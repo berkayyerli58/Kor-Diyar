@@ -1,7 +1,7 @@
 name: Kor Diyar - Derleme ve test
 on:
   push:
-    branches: ['gelistirme/performans-grafik-v1']
+    branches: ['gelistirme/performans-grafik-v1', 'gelistirme/yetenek-v2']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,7 @@ jobs:
         run: |
           npm ci
           node test/frame-gate.cjs
+          node test/skills-v2.cjs
           python build2.py --check-source
           cp src/main.js out-check.mjs
           node --check out-check.mjs
