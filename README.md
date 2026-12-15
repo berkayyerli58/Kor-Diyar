@@ -25,8 +25,8 @@ Tarih: 15 Aralık 2026. Çöl bölgesi (Kumhisar) bu sürümde tamamen kaldırı
 - En yüksek seviye 100 (`MAXLV`, game_fix.js). Karakter ve canavar ölçeği `KCH_S=1.2` (game_fix.js).
 
 ## Kurallar (kullanıcının istekleri)
-- Telifli oyun dosyası (Metin2 vb.) ve başka oyunlardan çıkarılmış model kullanılmaz.
-- Yalnızca ücretsiz ve lisansı doğrulanmış varlıklar; her biri ASSET_LICENSES.json'a yazılır.
+- Klasik Metin2 benzeri oynanış hissi hedeflenir; başka oyunların dosyaları ve modelleri kopyalanmaz.
+- Ücretsiz ve oyun kullanımına açık varlıklar tercih edilir; ücretli lisans belgesi aranmaz. Kaynak ve gereken atıf ASSET_LICENSES.json'a not edilir.
 - Ücretli API, abonelik, ücretli varlık yok.
 - Oyuncak / Minecraft / Roblox görünümü istenmiyor; gerçekçi hedefleniyor.
 - Hedef donanım: Ryzen 5 5600, GTX 1660 Ti, 1080p 60 FPS.
