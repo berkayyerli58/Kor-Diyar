@@ -23,7 +23,7 @@ rp("const skLv=i=>","let skLv=i=>")
 rp("if(crit){d*=2;","if(crit){d*=2+(S.critDmg||0)/100;")
 rp("g.gain.value=v*.7;","g.gain.value=v*.7*VOL.sfx*VOL.master;")
 rp("const k=1-e.hp/e.maxhp;u.crack=k;","const k=clamp(1-e.hp/e.maxhp,0,1);u.crack=k;")
-rp("out.push({kind:'mat',id:'book'+RI(0,7),q:1});","out.push({kind:'mat',id:P.spec?bookId(RI(0,3)):'change',q:1});")
+rp("out.push({kind:'mat',id:'book'+RI(0,7),q:1});","out.push({kind:'mat',id:P.spec?bookId(RI(0,SKN-1)):'change',q:1});")
 rp("d.kind==='mat'&&(MATDEF[d.id].book!==undefined||MATDEF[d.id].chest)","d.kind==='mat'&&MATDEF[d.id]&&(MATDEF[d.id].book!==undefined||MATDEF[d.id].chest)")
 s=s.replace("MATDEF[d.id].n+(d.q>1","(MATDEF[d.id]||{n:d.id}).n+(d.q>1")
 rp("if(drag.moved>5&&(drag.b===2||drag.b===0)){yaw-=dx*.006*P.ctl.sens;pitch=clamp(pitch+dy*.005*P.ctl.sens,.05,1.3)}","if(drag.moved>5&&(drag.b===2||drag.b===0)){MDX+=dx;MDY+=dy}")
@@ -61,6 +61,7 @@ rp("const rocks=await Promise.all(['rock_moss_set_01','rock_moss_set_02','boulde
 rp("const g=rocks[Math.floor(rnd()*4)];g.add(M4(x,y-.4,z,RS(0,6.28),RS(.8,2.8)))}","const g=rocks[Math.floor(rnd()*3)];const sc=RS(.8,2.4);g.add(M4(x,rockY(g,x,z,sc),z,RS(0,6.28),sc))}")
 rp("const g=rocks[Math.floor(rnd()*3)];g.add(M4(x,H(x,z)-.3,z,RS(0,6),RS(.7,1.8)))","const g=rocks[Math.floor(rnd()*3)];const sc=RS(.7,1.8);g.add(M4(x,rockY(g,x,z,sc),z,RS(0,6),sc))")
 rp("const later=(t,fn)=>hitQ.push({t,fn});","let later=(t,fn)=>hitQ.push({t,fn});")
+rp("1-4 yetenek · Q iksir","1-7 yetenek · Q iksir")
 rp("Math.abs(P.x)>HALF||Math.abs(P.z)>HALF){P.x=SPAWN.x;","(Math.abs(P.x)>HALF||Math.abs(P.z)>HALF)){P.x=SPAWN.x;")
 # Keep browser asset caches in sync with each published game version.
 release=hashlib.sha256((os.environ.get('GITHUB_SHA','')+s).encode('utf-8')).hexdigest()[:16]
