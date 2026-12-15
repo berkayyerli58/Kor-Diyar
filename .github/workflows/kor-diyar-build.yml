@@ -30,6 +30,10 @@ jobs:
           cp src/main.js out-check.mjs
           node --check out-check.mjs
           python build2.py --publish
+      - name: Add version marker and checksum manifest
+        run: |
+          printf '%s' "$GITHUB_SHA" > oyun/.kor-build
+          python kaynak/tools/patch_manifest.py oyun manifest.json
       - name: Store game build
         uses: actions/upload-artifact@v4
         with:
@@ -39,5 +43,8 @@ jobs:
             OYUNU_BASLAT.bat
             baslat.py
             guncelle.py
+            ILK_KURULUM.bat
+            manifest.json
+          include-hidden-files: true
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
