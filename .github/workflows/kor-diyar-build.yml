@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Test updater
+        run: python -m unittest -v test_guncelle
       - name: Test and compile
         working-directory: kaynak
         run: |
@@ -36,5 +38,6 @@ jobs:
             oyun/
             OYUNU_BASLAT.bat
             baslat.py
+            guncelle.py
           if-no-files-found: error
           retention-days: 7
