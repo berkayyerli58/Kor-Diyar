@@ -1,0 +1,15 @@
+
+:root{color-scheme:dark;--gold:#d8b46a;--ink:#efe6d2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d0c;color:var(--ink);font:14px/1.4 system-ui,Segoe UI,sans-serif}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#0b0d0c;z-index:9;font:600 18px Georgia,serif;color:var(--gold);text-align:center;padding:20px}
+#hud{position:fixed;left:10px;top:10px;background:#0b0907d9;border:1px solid #7d6232;border-radius:4px;padding:8px 10px;min-width:250px;z-index:5}
+#hud b{color:var(--gold)}#fps{font:700 22px ui-monospace,Consolas,monospace;color:#9fe08a}
+.row{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+button{background:linear-gradient(#5a4126,#2e2013);border:1px solid #a7834a;color:var(--gold);padding:6px 10px;min-height:34px;border-radius:3px;cursor:pointer;font:600 12px system-ui}
+button.on{background:linear-gradient(#a7834a,#5a4126);color:#fff}
+#stat{font:12px ui-monospace,Consolas,monospace;color:#cfc4ad;white-space:pre}
+#bench{margin-top:6px;font:12px ui-monospace,Consolas,monospace;color:#f3d36a;white-space:pre}
+#help{position:fixed;right:10px;bottom:10px;background:#0b0907c9;border:1px solid #5a4126;border-radius:4px;padding:6px 10px;font-size:12px;color:#cfc4ad;z-index:5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

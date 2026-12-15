@@ -1,0 +1,28 @@
+
+/* =================== SINIFA ÖZEL SİLAHLAR (137) ===================
+   Savaşçı: kılıç/estok/katana/çekiç/gürz (Poly Haven) · Suikastçı: hançer (Gölge Avcısı) / yay (Keskin Nişancı, modelin kendi yayı)
+   Kara Büyücü: asa · Ruh Muhafızı: mızrak (Sketchfab CC-BY). Silah çıkarılınca eldeki model kalkar; + seviyesine göre parlama. */
+const CW={asn:{id:'wpn_dagger',len:.42,grip:.16,drop:/sheath|strap|^c1|^c2/i,names:['Av Hançeri','Gölge Hançeri','Çift Ağızlı Hançer','Kadim Hançer','Ölüm Hançeri']},
+ mag:{id:'wpn_staff',len:1.75,grip:.42,names:['Çırak Asası','Büyülü Asa','Ruh Asası','Kadim Asa','Karanlık Asa']},
+ spi:{id:'wpn_spear',len:2.05,grip:.38,names:['Ruh Mızrağı','Kutsal Mızrak','Tılsımlı Mızrak','Kadim Mızrak','Ejder Mızrağı']},
+ war:{names:['Şövalye Kılıcı','Uzun Estok','Kadim Katana','Süslü Savaş Çekici','Kadim Gürz']}};
+const CWM={};
+async function clsWeapon(c){const d=CW[c];if(!d||!d.id)return null;if(CWM[c])return CWM[c];const src=await loadModel(d.id);const m=src.scene.clone(true);
+ if(d.drop){const rm=[];m.traverse(o=>{if(o.isMesh&&d.drop.test(o.name))rm.push(o)});rm.forEach(o=>o.parent.remove(o))}
+ m.updateMatrixWorld(true);let bb=new THREE.Box3().setFromObject(m);let sz=bb.getSize(new THREE.Vector3());const ax=sz.x>sz.y&&sz.x>sz.z?'x':sz.y>sz.z?'y':'z';
+ const k=d.len/sz[ax];m.scale.multiplyScalar(k);m.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(m);sz=bb.getSize(new THREE.Vector3());
+ // tutma noktası: ince uçtan (sap) itibaren oran; uçların kesitine bakarak sap ucunu bul
+ const v=new THREE.Vector3();const sl=lo=>{const b=new THREE.Box3();m.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const t=(v[ax]-bb.min[ax])/sz[ax];if(lo?t<.15:t>.85)b.expandByPoint(v)}});const s=b.getSize(new THREE.Vector3());s[ax]=0;return s.length()};
+ const butLo=c==='asn'?sl(true)>sl(false):sl(true)<sl(false);const axis=new THREE.Vector3();axis[ax]=butLo?1:-1;const grip=bb.getCenter(new THREE.Vector3());grip[ax]=butLo?bb.min[ax]+sz[ax]*d.grip:bb.max[ax]-sz[ax]*d.grip;
+ m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();reg(o.material)}});const inner=new THREE.Group();inner.add(m);m.position.sub(grip);inner.userData={axis,len:sz[ax]};CWM[c]=inner;return inner}
+{const _u=updWeapon;updWeapon=function(){if(!me)return;if(P.cls==='war')return _u();if(!HAND||!FIT)return;const it=P.eq.silah;const show=it&&!(P.cls==='asn'&&P.spec==='asn_nisanci');
+ const key=P.cls+(show?it.tier+'_'+it.plus+'_'+P.spec:'none');if(key===wKey)return;wKey=key;if(wHold){HAND.remove(wHold);wHold=null}if(!show)return;
+ const W_=CWM[P.cls];if(!W_){clsWeapon(P.cls).then(()=>{wKey='';updWeapon()});return}
+ const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar((1/ws.x)*(1+it.tier*.04));h.quaternion.setFromUnitVectors(inner.userData.axis,FIT.dir);HAND.add(h);wHold=h;
+ const p=it.plus;const col=p>=9?0xff7a2a:p>=7?0xffc840:p>=4?0x6ab8ff:0;const kk=p>=9?1.2:p>=7?.7:p>=4?.35:0;h.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material=o.material.clone();o.material.emissive.setHex(kk?col:0);o.material.emissiveIntensity=kk||1}})}}
+for(const c of ['asn','mag','spi'])CLASSES[c].weapon=true;
+// silah adları sınıfa göre
+function applyWeaponNames(){const d=CW[P.cls]||CW.war;TYPES.silah.tiers=d.names.slice();TYPES.silah.n={war:'Kılıç / Balta',asn:'Hançer',mag:'Asa',spi:'Mızrak'}[P.cls]||'Silah'}
+{const _e=enterWorld;enterWorld=async function(){await _e();applyWeaponNames();await clsWeapon(P.cls);wKey='';updWeapon();refreshWins()}}
+{const _s=SPEC_EL;_s.addEventListener('click',()=>later(.1,()=>{wKey='';updWeapon()}))}
+window.__view=(yaw,p,d)=>{window.__cam(yaw,p,d);return 'v'};

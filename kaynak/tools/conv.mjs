@@ -1,0 +1,10 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+import {dedup,prune,textureCompress,meshopt,resample} from '@gltf-transform/functions';
+import {MeshoptEncoder,MeshoptDecoder} from 'meshoptimizer';import sharp from 'sharp';import fs from 'fs';
+const [,,inp,out,tex]=process.argv;await MeshoptEncoder.ready;
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder});
+const json=JSON.parse(fs.readFileSync(inp,'utf8'));
+const doc=await io.readJSON({json,resources:{}});
+const T=+tex;
+await doc.transform(dedup(),resample(),prune(),textureCompress({encoder:sharp,targetFormat:'webp',resize:[T,T],quality:82}),meshopt({encoder:MeshoptEncoder,level:'medium'}));
+const b=await io.writeBinary(doc);fs.writeFileSync(out,b);console.log('ok',out,(fs.statSync(inp).size/1e6).toFixed(2),'->',(b.length/1e6).toFixed(2));

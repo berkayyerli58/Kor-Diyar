@@ -1,0 +1,219 @@
+# Geliştirme Durumu
+
+## 15 Aralık 2026 — Çöl kaldırıldı
+- Kumhisar çöl haritası, çöl canavarları (örümcekler, akrepler, yılanlar, golem, iskelet vb.), çöl bossları ve Kadim Firavun Mezarı derlemeden çıkarıldı; kodları `src_cool/` içinde yedekli. Işınlayıcı Ece yeniden Karataş'a ışınlıyor. Kumhisar'da kayıtlı karakterler başlangıç noktasına alınır.
+- Kalanlar: kamera ön ayarları ve serbest eğme, Sv.100 sınırı, karakter/canavar ölçeği %20, meshopt+WebP sıkıştırma.
+- Devir için DEVIR_NOTU.md'ye bak.
+Son güncelleme: 13 Aralık 2026. Her geliştirme oturumu bu dosyadan devam eder.
+
+## Altyapı
+- Motor: three.js 0.170, tek sayfa (index.html içine gömülü paket). Kaynak: build/src (main.js = world + A + mid + loot + sys + ctl + snd + B + end), asm.py + patch.py ile birleştirilir, esbuild ile paketlenir.
+- Modeller: assets/models (Poly Haven, LOD0/LOD1), assets/chars (Mixamo: warrior, mutant), dokular assets/tex, gökyüzü assets/hdri, sesler assets/sfx, imleçler assets/ui.
+
+## Uygulandı ve test edildi (yerel tarayıcıda, ekran görüntüsüyle)
+- Dünya: arazi (7 PBR katman), köy, nehir, köprü, şelale, savaş alanı, ağaçlar, çimen, HDRI, CSM gölge, SMAA, bloom, keskinlik, 4 grafik ayarı.
+- Savaşçı (Mixamo, 13 animasyon), 3'lü kombo, 4 yetenek; Mutant canavarlar (9 animasyon), elitler, 2 patron (öfke, çağırma, yer darbesi, hücum).
+- Kadim Mühürler (4 model ailesi), %75/%50/%25 koruyucu çağırma, parçalanma.
+- Merkezi ganimet tabloları, 7 nadirlik, seviye farkı, yerde eşyalar (havuzlu), etiketler, nadir bildirimleri, otomatik altın toplama.
+- Eldeki silahın gerçekten değişmesi (5 model), +4/+7/+9 ışıması.
+- NPC'ler (4), tüccar, demirci malzemeleri ve +10, görev zinciri (8), avlanma rehberi, simya (6 kristal, 5 kalite, 6 yuva), üretim (8 tarif), iksirler ve aktif etkiler, 8x8 envanter, 11 ekipman yuvası, IndexedDB kayıt.
+- Tıkla-yürü (A*), tıkla-saldır (otomatik yaklaşma ve saldırı), NPC'ye tıklayınca yürüyüp menü açma, menüden uzaklaşınca kapanma, eşyaya tıklayınca toplama, Tab ile hedef değiştirme, dinamik imleçler, hedef halkası, yaratık isim ve can göstergeleri (havuzlu, en fazla 22), Gök Yarığı için fareyle alan hedefleme.
+- Yetenek VFX: Kılıç Fırtınası (dönen hilaller, çatlak), Hücum (iz, darbe), Kut Kalkanı (glif, kubbe), Gök Yarığı (yıldırımlar, glif, çatlak), silah izi, isabet hilali. Kademeye göre değişen katmanlar.
+- Ayarlar penceresi (O): hassasiyet, yakınlaştırma, tıklayarak hareket, otomatik saldırı, otomatik iksir, otomatik toplama filtreleri, hasar rakamları, isimler.
+
+## Uygulandı, test edilmedi
+- Gerçek sesler (Kenney CC0: kılıç, darbe, metal, adım, para, kitap, sandık, kırılma, büyü). Başsız tarayıcıda ses çalınamadığı için duyarak denenmedi.
+- Kitap okuma, sandık açma, simülasyon, kristal takma, üretim düğmeleri tek tek tıklanmadı.
+- Gerçek donanımda FPS (kullanıcıdan rapor bekleniyor). Sağ tıkla kamera döndürmedeki takılmanın gittiği kullanıcı bilgisayarında doğrulanmadı.
+
+## Kısmen
+- Animasyon durum makinesi: Anim sınıfı geçişli oynatma yapıyor; Turn, Sprint, Dodge, Stun, Knockback, Draw/Sheathe ve binek animasyonları yok.
+- Modüler karakter: yalnızca silah değişiyor; zırh, kask ve pelerin parçaları değişmiyor (Paladin tek parça zırh).
+- Yaratık çeşitliliği: 5 tür aynı Mutant modelini kullanıyor (boy ve renk farkı). 
+
+## Eksik
+- Binekler ve petler (gerçekçi hayvan modeli gerekiyor).
+- Harita yöneticisi, ikinci köy, zindanlar, portallar, 15 harita.
+- 3 ek sınıf ve 32 aktif/16 pasif yetenek hedefi, 8 yetenek yuvası.
+- Hava durumu, gece-gündüz, başarımlar, unvanlar, madencilik, balıkçılık, toplama, kostümler, setler, depo.
+- Ayrı geliştirici test modu (test karakteri), animasyon/efekt/ses önizleme.
+- Tek tıkla yerel başlatıcı.
+
+## Engellenen (kullanıcı işlemi gerekiyor)
+- Mixamo: yeni yaratık modelleri (Warrok, Maw, Parasite, Skeletonzombie vb.) için Chrome'da Adobe hesabıyla giriş gerekli.
+- Sketchfab: gerçekçi at, kurt, panter, örümcek ve ejderha modelleri için Sketchfab hesabıyla giriş gerekli.
+
+## Güncelleme: 4 sınıf + hesap sistemi (13.12.2026)
+Uygulandı ve test edildi (Chrome swiftshader, otomatik test):
+- Giriş, kayıt, beni hatırla, ayarlar, çıkış. Yerel hesaplar, PBKDF2-SHA256 (150.000 tur) + tuz; şifre düz metin saklanmaz.
+- 5 yuvalı karakter seçimi; karakter oluşturma (ad + 4 sınıf); canlı 3D önizleme (sürükle: döndür, tekerlek: yakınlaştır); silme (ad yazarak onay).
+- Eski kayıt (kut_save_v1) ilk kayıt olan hesabın 1. yuvasına taşınır.
+- 4 sınıf, ayrı Mixamo modelleri: Savaşçı (iki elli kılıç), Suikastçı (yay), Kara Büyücü, Ruh Muhafızı. Sınıfa göre can/mana/saldırı/savunma çarpanları.
+- Sınıf başına 8 aktif yetenek (Sv. 1/10/20/30/40 açılır) + 4 pasif (Sv. 5/15/25/35). Kısayol 1-8.
+- Suikastçı, büyücü ve ruh muhafızı için menzilli normal saldırı (ok, ateş topu, ruh küresi mermileri).
+- Oyundan "Karakter seçimi" düğmesiyle çıkış; çıkışta otomatik kayıt.
+Uygulandı, test edilmedi:
+- Tüm 32 yeteneğin tek tek görsel denetimi. Rastgele örnekler çalıştı, hata yok.
+- Warrok modeli: yaban domuzu ve Tepegöz yerine bağlandı.
+Eksik: yüz/saç seçimi (modeller desteklemiyor), binekler, evcil hayvanlar, ikinci köy, zindanlar, menü müziği, gerçek donanımda FPS ölçümü.
+
+## Güncelleme: ikinci köy, zindan, evcil hayvan, menü müziği (13.12.2026)
+YAPI NOTU: Eski kaynak index.html artık yok; derleme `build/build2.py` ile yapılır (base_pre.js + src/game_cls.js + src/game_world2.js + base_post.js). Yedek: src_backup/.
+Uygulandı ve test edildi:
+- Kartal Yaylası (2. köy, -30,-250): 4 ev, pagoda, kapı, surlar, fenerler; güvenli bölge; ışınlanma listesinde.
+- 3 yeni NPC: Zindan Bekçisi Kaya, Seyis Aras (ahır), Hayvan Terbiyecisi İlay.
+- Kadim Mağara (zindan): kayalık halka (doğal sınır), Sv. 8+, 2 canavar dalgası (seviyeye göre tür) + Mağara Hükümdarı Gürzek (Warrok modeli). Zaferde Alkarısı Sandığı, köye dönüş.
+- Evcil hayvan: Kızıl Tilki (5.000 akçe, Sv. 5). Seni izler, altın +%10, yakındaki altını otomatik toplar.
+Uygulandı, kısmen test edildi:
+- Zindan 1. dalga doğdu (test edildi); 2. dalga, patron ve ödül akışı kodda var ama otomatik testte sonuna kadar oynatılmadı.
+- Menü müziği: Web Audio ile kodla üretilen özgün ezgi (dron + pentatonik telli). Başlığın ilk tıklamasıyla başlar; açma/kapama düğmesi var. Ses başsız tarayıcıda duyulamadı.
+Engellendi: Binekler. Ahır ve binme sistemi (R tuşu, hız bonusu, binek animasyonları) kodda hazır; gerçekçi CC-BY modeller (eşek, geyik, ayı, manda, ejderha, anka; ayrıca kurt ve beç tavuğu evcil hayvanları) Sketchfab girişi gerektiriyor. Chrome eklentisine bağlanılamadı.
+
+## Güncelleme: binekler, evcil hayvanlar, zombi ailesi (13-14.12.2026)
+Uygulandı ve test edildi (görsel kontrol):
+- 6 binek, her biri ayrı gerçekçi model (renk değişimi yok): Eyerli Eşek (Sv.5), Orman Geyiği (15), Boz Ayı (20), Kara Manda (25), Kor Anka (35, uçan), Kızıl Ejder (45, hızlı koşarken havalanır). Seyis Aras'tan alınır, R ile bin/in, hız bonusu. Yön baş-kuyruk kemiklerinden otomatik hizalanır.
+- Binici oturma pozu: Mixamo bacak kemikleri binerken kodla bükülür.
+- Evcil hayvan: Beç Tavuğu (tecrübe +%5), Kızıl Tilki.
+- Kemik Kemiren canavarları: Mixamo zombi modeli ve animasyonları.
+Test edilmedi: binekte yürüme/koşma ve ejderin havalanması (hareket otomatik testte oynatılmadı).
+Eklenmedi: geyik (Elk) modeli görünmedi; kurt modelinde yürüme yok; başka oyunlardan çıkarılmış ejderhalar reddedildi.
+
+## Büyük revizyon (14.12.2026, madde 124–153)
+### Uygulandı ve test edildi (otomatik tarayıcı testi, swiftshader)
+- 135 Normal saldırı baştan yazıldı (tek durum makinesi, hasar isabet anında bir kez). Test: Savaşçı 1.3 sn oyun zamanında 1 vuruş (aralık 1.0 sn), Suikastçı 2 ok (aralık 0.77 sn). Menzilli mermiler artık ilerliyor (eskiden tickProj bağlı değildi → okçu/büyücü hasar veremiyordu).
+- 134 Binek üzerinde saldırı: aynı saldırı yolu, menzil +0.9 m; binekli testte hasar uygulandı. Binici oturma pozu bacaklar bükülerek korunuyor.
+- 132 Hasar alırken: normal %3 / elit %8 / patron %15 yetenek kesilme; hareket ve saldırı kilitlenmiyor.
+- 143 Sürekli yürüme: hareketsizken idle bekçisi, odak/görünürlük/pencere açılışında tuş sıfırlama, ulaşılamayan hedefte komut iptali.
+- 124 ESC menüsü: duraklatma, Oyun/Grafik/Ses/Kontrol ayarları, karakter değiştir, ana menü, hesaptan çık, oyundan çık (onaylı, kayıtlı), zindanda "Zindandan Ayrıl". ESC önce açık pencereyi kapatır.
+- 138 Ölüm ekranı: Şehirden Başla / Bulunduğun Yerde (akçe karşılığı, zindan ve patron yakınında kapalı) / Karakter Seçimi; 5 sn koruma; komutlar temizlenir.
+- 128–129 Sv.10 uzmanlık: 8 uzmanlık × (4 aktif + 3 pasif). 32 yeteneğin hepsi testte çalıştı ve hasar verdi; hata yok. Pasifler istatistikleri değiştirir. Yetenek Ustası Doruk ile değişim (puan iadesi). Uzmanlığa özgü beceri kitapları.
+- 130 55 özgün yetenek ikonu (aktif kare bronz, pasif yuvarlak gümüş), kilitli soluk, bekleme süresi ve kalan saniye.
+- 125–126 Arayüz sıfırdan: ortak tasarım sistemi (ui.css), Cinzel + Alegreya Sans (Türkçe), bronz/taş dokular, portre (canlı yüz görüntüsü), seviye madalyonu, sayılı can/mana, ince TP çubuğu, güçlendirme simgeleri, hedef ve patron çerçeveleri, mini harita çerçevesi.
+- 127 İsim plakaları: oyuncu "seviye arması + isim (+unvan)"; sakin/saldırgan/elit/patron/mühür renkleri ayrı; uzaktakiler gizli.
+- 133 Ejderha bineği kaldırıldı; sahipsene bedeli iade, kayıtlar kimlikle temizlenir.
+- 137 Sınıf silahları: Savaşçı kılıç/estok/katana/çekiç/gürz, Suikastçı hançer (Gölge Avcısı; Nişancıda yay), Büyücü asa, Ruh Muhafızı mızrak — elde fiziksel model, +4/+7/+9 parlama. Silah adları sınıfa göre.
+- 139/141 Kut Kasabası baştan: taş meydan + çeşme, 4 cadde ve kapı kulesi, surlar, pazar tezgâhları, han, demirci ocağı, silahçı, zırhçı, iksirci, depo, ahır (çitli), eğitim alanı (mankenler), muhafız kulesi, küçük evler; toprak yollar, çamur. NPC'ler kendi binalarının önünde; nöbetçi ve devriye muhafızlar; demirci çekiç vurur.
+- 142 Geliştirme yalnızca demircide; envanterden sürükle-bırak; kıvılcım ve metal sesi.
+- 144–145 Zindan: giriş portalı (ayrılma onayı), bitişte çıkış portalı, 4 aşamalı takip paneli (Muhafızlar 8 → Kadim Mühür → Mağara Bekçisi → Hükümdar). Kurallar: anahtar yok; tamamlanmadan ayrılınca ilerleme silinir, bekleme yok; tamamlanınca 60 sn.
+- 147 Canavarlar 3–5'lik sürüler, yardım çağrısı; düşük seviye türler sakin (saldırılınca karşılık); bölgeden uzaklaşınca geri döner.
+- 148–149 Gerçek sesler: kılıç/ağır darbe, canavar acı/ölüm, patron kükremesi, ok/büyü, toplama, seviye, binek adımı; ortam: kasaba kuş-rüzgâr, orman, çeşme suyu, sakin kasaba müziği (CC0). Ses ayarları ESC'de.
+- 150 7 öğretici görev (silah kuşan → ilk canavar → topla → demirci → mühür → Sv.10 → uzmanlık).
+### Kısmen / test edilmedi
+- Seslerin duyulması (başsız tarayıcıda ses yok), gerçek FPS (GTX 1660 Ti'de ölçülmedi; FPS sınırı konmadı).
+- Sürükle-bırak ile geliştirme kodda var, otomatik testte sürükleme yapılmadı.
+### Yapılmadı (dürüst kayıt)
+- 136/146 Karakter modelleri değiştirilmedi (mevcut 4 Mixamo modeli zaten farklı); modüler zırh/kask parçaları yok (modeller tek parça), kask çıkarınca yüz değişmiyor.
+- 140 Yeni tepe/vadi/gizli mağara eklenmedi; mevcut arazi ve tek nehir köprüsü korunuyor (eğim sınırı yalnız çok dik yerlerde).
+- Gölge Avcısı için hançer saldırı animasyonları yok (Mixamo'dan ayrıca indirilmeli); yay animasyonları kullanılıyor.
+- Düzeltilen çökme: 8 eski beceri kitabı kimliği (book4–7) MATDEF'te yoktu; kitap düşünce hata veriyordu. Artık uzmanlığa özgü kitap ya da (uzmanlık yoksa) Efsun Değiştirme düşer.
+- Düzeltilen çökme: Kadim Mühüre çok yüksek hasar gelince çatlak efekti on binlerce parçacık üretiyordu (sınırlandı).
+
+
+## Performans revizyonu (14 Aralık 2026)
+### Yapıldı ve bu ortamda ölçüldü (yazılım GPU, Orta ayar, köy meydanı)
+- Kare başına üçgen: 5,1 milyon → 1,77 milyon. Draw call: 637 → 548. Patates: 226 draw call, 0,55 milyon üçgen.
+- Kamera donmasının kod tarafındaki kaynakları giderildi: 180 ms'de bir tüm ağaç/kaya örneklerinin frustum'a göre yeniden yazılıp GPU'ya yüklenmesi (dönerken nesnelerin geç belirmesi + takılma), her adımda binlerce gürültü hesabıyla çimen yeniden doldurma (yürürken/binekte donma), karede onlarca pahalı `H()` çağrısı.
+- Uzak yaratık yapay zekâsı 40/100/200 m kademeli seyrek güncelleniyor.
+- Isınma: yükleme ekranında tüm malzemeler derleniyor, dokular GPU'ya yükleniyor, sahne 8 yönden bir kez çiziliyor.
+- Rol sistemi: Oyuncu için panel açılmıyor (test edildi), ADMIN/GM/TL armaları görünüyor (ekran görüntüsüyle doğrulandı).
+- Görünmez duvar: eski köy binalarından kalan 8 çarpışma dairesi kaldırıldı; binalar kutu çarpışmasına geçti.
+### Doğrulanmadı
+- Gerçek FPS (GTX 1660 Ti) ve 30 sn sağ tık testi: bu ortamda donanım GPU yok (1–2 FPS yazılım çizimi). F9 panelindeki "Kamera testi 30 sn" düğmesiyle senin bilgisayarında ölçülmeli.
+- Minimum/önerilen sistem gereksinimleri test edilmedi.
+### Eksik (sıradaki)
+- Muhafız yükseklik/görünmezlik denetimi, efsun nesneleri, level 100 dönüşümü, savaşçı modeli, modüler ekipman, eşya ikonları, yeni haritalar.
+
+## Yelkor (1. köy) yenilemesi ve karakterler (14 Aralık 2026)
+### Yapıldı ve ekran görüntüsüyle kontrol edildi
+- Performans: kullanıcı Yüksek ayarda takılma olmadığını bildirdi.
+- Yelkor köyü referans görsellere göre baştan kuruldu: geniş toprak meydan, ortada koyu taş daire, kavisli kalkık saçaklı çatılar (yeşil-gri kiremit), mavi-gri sıva duvar, kırmızı sütunlar, altın mahya süsleri, beyaz taş sur + çatılı direkler, iki direkli tabelalı kapılar, ahşap gözcü kulesi, çadırlar, heykeller, fenerler. Tamamı kodla üretilmiş özgün geometri; hazır şehir paketi yok.
+- Zemin renk ayarı: parlak yeşil çim, açık toprak yollar, mavi-gri kaya; mavi gökyüzü ve bulutlar, hafif pus.
+- Savaşçı modeli değişti: Mixamo Knight D Pelegrini (gerçekçi oranlar, kılıçla normal saldırı çalışıyor).
+- Ruh Muhafızı modeli değişti: Mixamo Kachujin G Rosales (mızrak elinde).
+- NPC'ler artık siyah görünmüyor: muhafızlar Castle Guard 01, köylüler Peasant Man / Peasant Girl.
+### Doğrulanmadı / eksik
+- Muhafızların elinde silah yok. Köyde ağaç yok (referansta var). Harita kenarındaki dağlar duvar gibi görünüyor; dağ, nehir ve köprü düzeni referansa henüz uymuyor.
+- Modüler zırh/kask henüz yok (yeni modeller tek parça).
+
+## Grafik standardı yenilemesi — örnek bölge: Yelkor (14 Aralık 2026)
+### Yapıldı ve oyun içi ekran görüntüsüyle kontrol edildi
+- Modüler mimari sistemi (game_city3.js) ve yeni binalar: büyük tapınak (iki kademeli platform, çift saçak), açık demirhane (ocak, baca, örs, silah askısı), 2 katlı silahçı/zırhçı/iksirci (balkonlu), 3 katlı han, taş depo, ahır, taş gözcü kulesi (mazgallı), kemerli taş şehir kapıları (üstte köşk), taş surlar ve çatılı burçlar, evler, taş fenerler.
+- Gerçek PBR dokular + prosedürel kiremit normal map; çatılar kapalı hacim, ters normal yok, çift taraflı hile yok.
+- Arazi: harita kenarı duvar yerine sırtlı doğal dağlar; köy çevresinde 4 kubbe biçimli kayalık tepe. Çim/toprak doygunluğu düşürüldü. Pembe çiçekli ağaçlar eklendi.
+- Performans (yazılım GPU ölçümü, köy meydanı): Yüksek 654 draw call / 2,56 M üçgen; Düşük 206 draw call / 0,76 M üçgen.
+### Eksik
+- Yel değirmeni, su değirmeni, kale, büyük konak, söğüt ağacı, nehir ve köprüler köy çevresinde henüz yok.
+- Kamera binaların içine girebiliyor (kamera–bina çarpışması yok).
+- Gerçek donanımda FPS ölçümü kullanıcıda yapılmalı (F9).
+
+## Düzeltmeler (14 Aralık 2026, öğleden sonra) — ekran görüntüsüyle kontrol edildi
+- Şehir kapıları: kemerli geçit gerçekten açık (önceki şekil deliği üçgenlenemiyordu, kapı duvar gibi görünüyordu). Kanatlar geçidin iç duvarına yaslı. Sur uçları kapı yan yüzüne tam oturuyor.
+- Bina tabelaları: kapı yanında iki direkli, çatılı, iki yüzlü tabelalar; saçak altına gömülmüyor.
+- Pazar tezgâhları yeni mimari standardında yeniden yapıldı (taş kaide, kırmızı direkler, kiremit çatı, kumaş saçak, mallar).
+- Devriye muhafızı görünmeme / havada yürüme: devriye kodu karakterin iç kökünü taşıyordu (çift konum ofseti). Artık dış grup taşınıyor; muhafız zeminde yürüyor.
+- Kapı nöbetçileri kapı gövdesinin içinden çıkarılıp geçidin iç tarafına alındı.
+- İsim/seviye yazısı: altın çerçeveli seviye rozeti (Cinzel) + ince siyah dış çizgili isim.
+
+## Büyük Yelkor, yeni Karataş, köprüler, su (14 Aralık 2026) — ekran görüntüsüyle kontrol edildi
+- Harita 640 m → 1000 m (arazi 400×400 ızgara). Kenar dağları 290 m'den sonra başlıyor.
+- Yelkor büyütüldü: surlar 92–94 m yarıçap, dış halkada 18+ ev/dükkân, yel değirmeni (dönen kanatlar), 5 ek pazar tezgâhı, kapı içlerinde 8 gözcü kulesi, köy içinde ~45 ağaç (bir kısmı pembe çiçekli), ikinci halka yol.
+- Eski 2. köy (Kartal Yaylası) silindi. Yerine nehrin doğusunda, daha uzakta (235, −230) Karataş: granit zemin katlı, beyaz sıvalı, koyu ahşap direkli, mavi kiremitli evler; dört kuleli taş kale; kemerli kapılar; sur; yel değirmeni. Seyis, Hayvan Terbiyecisi ve Zindan Bekçisi burada.
+- Köprüler: Yelkor doğusundaki köprü yeni taş kemer tasarımıyla (önceki sürümde görünmüyordu ama üstünde yürünüyordu) ve Karataş yolunda ikinci köprü (z = −100). İkisi de yürünebilir (deckY köprü listesi).
+- Su: kıyıda açık turkuaz, ortada derin renk; kıyı boyunca akan köpük şeridi; ayna parlaklığı azaltıldı.
+### Eksik / doğrulanmadı
+- İkinci köprünün doğu ucu dik bir yamaca çıkıyor; yol rampası düzeltilmeli.
+- Statik birleştirme artık malzeme + 110 m hücre başına (görünmeyen şehir parçaları çizilmiyor). Köy meydanı ölçümü (yazılım GPU): Yüksek 1058 draw call / 3,7 M üçgen; Düşük 375 / 1,2 M. Gerçek FPS kullanıcıda ölçülmeli (F9).
+
+## Işınlayıcı, ayrı Karataş vadisi, geri sayımlar (14 Aralık 2026, akşam) — oyun içinde test edildi
+- Harita 1400 m. Karataş artık ana haritadan dağ halkasıyla ayrılmış ayrı bir vadide (560, −540); yürüyerek değil ışınlayıcıyla gidiliyor: Yelkor'da Işınlayıcı Ece + taş geçit kapısı, Karataş'ta Işınlayıcı Tarkan. Işınlanırken yükleme ekranı (ipucu + ilerleme çubuğu). Test: Yelkor → Karataş ışınlanma çalıştı.
+- Karataş surları düzeltildi: tek halka, iki kemerli kapı, sur uçları kapılara oturuyor.
+- Köprü uçları: arazi köprü güvertesine rampalanıyor, yol köprüye bağlanıyor (Yelkor köprüsü ekran görüntüsüyle kontrol edildi).
+- Geri sayımlar: karakter değiştir / ana menü / hesaptan çıkış / oyundan çık için 5 sn (hareket edersen iptal); ölümden sonra yeniden doğma seçenekleri 5 sn sonra açılıyor; oyuna girişte yükleme ekranı.
+- Büyük kayalar ve uçurum modelleri artık çarpışmalı (içinden geçilmiyor). Çarpışma sorgusu 16 m uzamsal ızgarayla hızlandırıldı.
+- Tepegöz ve arenasındaki kaya yığınları kaldırıldı (ileride başka bölgeye eklenecek).
+### Eksik
+- Karataş köprüsünün doğu tarafı dar bir yarıktan geçiyor; daha geniş bir yol yapılabilir.
+- Geri sayım ve ölüm ekranı kullanıcı tarafından denenmeli.
+
+## Düzeltmeler (14 Aralık 2026, 15:00 sonrası) — ekran görüntüsüyle kontrol edildi
+- Tepegöz bölgesindeki dağ kütlesi ve kaya yığınları kaldırıldı, alan ovaya bağlandı; iki köprü de iki yakada ovaya/yola iniyor.
+- Yarım kaya (rock_face) modelleri tamamen kaldırıldı; kalan kayalar taban izinin en alçak noktasına gömülüyor (havada kaya yok) ve çarpışmalı.
+- Saldırı mesafesi: canavar ve patron vuruşu yalnızca menzil içinde uygulanıyor; patron yer darbesi/hücumu uzaktan yapılamıyor (darbe en fazla menzil+4/7 m, hücum 7–26 m); 40 m'den uzak hedef bırakılıyor.
+- Sesler: tok "hit" katmanı tamamen kaldırıldı; her canavar türünün kendine özgü saldırı sesi (kurt, domuz/ayı, böcek, ölümsüz, taş, patron aileleri + türe göre perde/süre farkı). Binek toynak sesi çok kısık ve boğuk.
+- Oyuncu çerçevesi: düz siyah kutu kaldırıldı, solda yumuşak geçişli plaka + altın ayraç çizgisi; boş efekt satırı gizleniyor. Pencere çerçevesi 30 → 16 px (menülerdeki boşluk azaldı).
+### Doğrulanmadı
+- Ses değişiklikleri (test ortamında ses yok), uzaktan vuruş düzeltmesi gerçek oynanışta denenmeli.
+
+## KUMHİSAR — çöl krallığı, 1. aşama (14 Aralık 2026) — oyun içi ekran görüntüleriyle kontrol edildi
+- Karataş kaldırıldı; yerine ayrı bölge Kumhisar (1600 × 1600 m, kendi yükseklik ızgarası, 4×4 parçalı arazi). Hedef 3500 m'nin altında — sonraki aşamada büyütülecek.
+- Yelkor'daki Işınlayıcı Ece → Kumhisar (15. seviye şartı; GM+ muaf), Kumhisar'daki Işınlayıcı Tarkan → Yelkor; yükleme ekranı.
+- Şehir: kuzeyde altın soğan kubbeli saray (kasnaklı merkez kubbe, 4 yardımcı kubbe, 4 köşe kulesi, 2 minare, kemerli revaklar, büyük iwan kapı, kırmızı-altın bayraklar, geniş merdivenli yükseltilmiş avlu); ortada çeşmeli taş meydan ve ateş kazanları; batıda turkuaz vaha, kıyı kayaları, 3 ahşap iskele, şelale; doğuda demirci, silahçı, zırhçı, depo, pazar tenteleri; batıda iksirci, simyacı, tapınak (yetenek ustası); ahır; burçlu kum taşı surlar, kubbeli kuleler; güneyde kemerli büyük kapı + kanal üzerinde taş köprü.
+- Kum taşı blok dokusu (albedo + normal) ve kum/kaya üç düzlemli arazi malzemesi kodla üretildi; palmiyeler tek geometri + örnekleme (instancing).
+- Çöl: kum tepeleri, sırtlı kayalık dağlar, 4 kaya kemeri, 3 antik harabe, dış vahalar (palmiye kümeleri), dağa oyulmuş Kadim Firavun Mezarı girişi (merdiven, sütunlar, alınlık, güneş sembolü, ateş kazanları, Zindan Bekçisi).
+- Kumhisar NPC'leri Yelkor'daki işlevlerin aynısını kullanıyor (demirci geliştirmesi dahil).
+### Yapılmadı (sonraki aşama)
+- Yeni çöl yaratıkları (12 tür), 3 çöl bossu, 3 yeni Kadim Mühür, Kadim Firavun Mezarı'nın içi (25–40 oda) — mezar girişi şimdilik mevcut zindanı açıyor.
+- Sarayın içine girilmiyor; dev muhafız heykelleri yalnızca model yüklenince ekleniyor (doğrulanmadı).
+- Harita 3500 m değil 1600 m.
+
+## KUMHİSAR 2. aşama — çöl yaratıkları, bosslar, mühürler, mezar zindanı, atmosfer (14 Aralık 2026)
+Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi). Gerçek FPS kullanıcı bilgisayarında ölçülmedi.
+### Tamamlandı ve test edildi
+- **Yaratık üretim sistemi (kodla, harici model yok):** rijit iskelet + malzeme başına tek SkinnedMesh; animasyonlar AnimationClip olarak üretiliyor: boşta, yürüme, koşma, saldırı 1-2-3, kükreme, hasar, ölüm. Saldırı vuruş anı oyunun hasar zamanlamasıyla eşleşiyor.
+- **18 çöl yaratığı:** Çöl Çakalı, Kum Tilkisi, Zehirli Akrep (15), Çöl Haydudu (17), Dev Kertenkele, Kum Yılanı (18), Zırhlı Akrep, Çöl Örümceği (20), Boynuzlu Engerek, Kum Yağmacısı (22), Dev Böcek (23), Antik İskelet (24), Lanetli Mumya, Kraliyet Kobrası (25), Kum Golemi (27), Anubis Muhafızı (28), Antik Tapınak Muhafızı (29), Çöl İblisi (30). Akrep/yılan/dört ayaklı/böcek/golem/iskelet anatomileri kodla üretilmiş; haydut, yağmacı, mumya, Anubis, tapınak muhafızı ve iblis Mixamo karakterleri + özgün takılar ve kaplamalarla. Sürü halinde doğma ve sürü uyarısı.
+- **5 boss:** Skarath (20), Nefara (25), Ghorak (27), Anubhar (30), Amonkar (30, mezar salonu). Özel saldırılar: zehirli kuyruk + zehir etkisi, zehir bulutu, kaya fırlatma + şok dalgası, ruh mızrağı çizgisi, Amonkar'da can eşiğine göre 3 aşama (kum fırtınası, ruhların laneti). Çağırma, sandık düşüşü, özel ölüm sesi ve toz patlaması.
+- **3 çöl mührü:** Kum (aşınmış kum taşı anıt, altın yazıtlar), Güneş (turuncu çatlaklı dev kaya + güneş diski), Firavun (koyu taş dikili taş, altın tepe, turkuaz çatlaklar). Hasar aldıkça çatlak parlaklığı artar.
+- **Düşüşler:** 11 çöl malzemesi, Mezar Anahtarı, 6 sandık türü (efsun taşları, beceri kitabı, ekipman).
+- **Kadim Firavun Mezarı:** 30 oda + Amonkar salonu (31), tohumlu rastgele bağlantı, her girişte yeni muhafızlar, hazine odası (anahtar gerekir), çıkış geçidi. Zindan Bekçisi Sefer ile giriş (Sv. 25).
+- **Sesler:** aile başına kodla üretilen saldırı/hasar/ölüm sesleri (kurt, kertenkele, böcek, yılan tıslaması, iskelet takırtısı, mumya inlemesi, taş, iri yaratık, boss).
+- **Atmosfer:** çöl ışık profili, 4 hava durumu (açık, rüzgârlı, kum fırtınası, sıcak), oyuncu çevresinde kum zerrecikleri, bayrak/tente/palmiye rüzgâr gölgelendiricileri, meşale alevleri ve duman, zemine göre ayak sesi (kum/taş/ahşap/su), ayak tozu ve izleri, binek tozu.
+- **Arazi bölgeleri:** Çakal Ovaları, Akrep Vadisi, Yılan Kanyonu, Lanetli Harabeler, Kum Devleri Ovası, Antik Tapınak; hilal kum tepeleri, kuru nehir yatağı; çamur/çakıl/toprak yol kaplama geçişleri.
+- **Dekor:** kaktüs, dikenli çalı, kuru ağaç, kemikler, kayalar, sütunlar, dikili taşlar, lahitler, mastaba mezarlar, firavun heykelleri, taş akrep ve kobra heykelleri, çakal başlı muhafız heykelleri, dev yaratık iskeletleri, kervan kampı, haydut kampı, savaş arabası, kuyular. Şehirde baharat tezgâhları, halılar, testiler, sandıklar, taş banklar, demirci ocağı ve örsü, iksir rafları.
+- **Çevre hayvanları:** deve, tilki, kertenkele, küçük akrep, küçük yılan, tavşan, akbaba (dönerek uçar), vaha kuşları.
+- **8 keşif noktası** (ilk ziyarette TP, 3'ünde ödül).
+- **Ortam sesi ve müzik:** rüzgâr, esinti, pazar uğultusu, ateş, kuş, deve, akbaba, kanyonda yılan tıslaması, demirci çekici; kodla üretilen Hicaz esintili müzik (şehir/çöl/boss modları).
+### Eksik
+- Isı dalgalanması (ekran bozulma efekti) yok; ağ saldırısının yavaşlatması, sersemletme, savrulma animasyonları yok; Kum Solucanı ve saldırgan Çöl Akbabası yok.
+- Canavar Fabrikası yönetim paneli (canlı 3D önizleme, düzenleme) yok.
+- Blender ile üretilmiş dokulu GLB modeller yok: tüm yaratıklar kodla üretiliyor.
+- Harita hâlâ 1600 m.

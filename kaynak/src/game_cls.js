@@ -1,0 +1,210 @@
+
+/* =================== SINIFLAR (veri tabanlı) =================== */
+// tür: nova (çevre alanı), dash (atılma), buff (güçlendirme), ground (fareyle alan), line (mermi hattı), heal (iyileştirme), multi (çoklu hedef)
+const CLASSES={
+ war:{n:'Savaşçı',model:'cls_warrior',h:1.84,range:0,col:0xffd8a0,mods:{hp:1.25,mp:.8,atk:1.1,def:1.35},weapon:true,mat:{metalness:.12,roughness:.68},
+  d:'Ağır metal zırh ve iki elli kılıç. Yüksek can ve savunma; yakından ağır, etkili darbeler.',
+  skills:[{n:'Kılıç Hilali',t:'nova',mult:1.7,radius:7,mp:15,cd:4,anim:'atk3',lvl:1,col:0xffe0a0},{n:'Hücum',t:'dash',mult:2.2,radius:4,mp:20,cd:7,dist:13,lvl:1,col:0xff9a50},
+   {n:'Savaş Aurası',t:'buff',fx:'aspd',v:20,dur:12,mp:30,cd:22,lvl:1,col:0xff7040,anim:'power'},{n:'Yere Ağır Darbe',t:'ground',mult:3.6,radius:9,mp:45,cd:14,lvl:1,style:'quake',col:0xffb060,anim:'jumpatk'},
+   {n:'Döner Saldırı',t:'nova',mult:2.4,radius:6,mp:30,cd:9,anim:'kick',lvl:10,col:0xfff0c0},{n:'Şok Dalgası',t:'line',mult:2.8,mp:35,cd:10,range:18,lvl:20,col:0xffc070,anim:'atk2'},
+   {n:'Savunma Kalkanı',t:'buff',fx:'guard',v:45,dur:9,mp:40,cd:26,lvl:30,col:0x9fd0ff,anim:'block'},{n:'Savaş Öfkesi',t:'buff',fx:'atkp',v:35,dur:15,mp:60,cd:60,lvl:40,col:0xff3a2a,anim:'power'}],
+  passives:[{n:'Çelik Deri',d:'Savunma +%10',st:'defp',v:10},{n:'Ağır Kol',d:'Saldırı +%6',st:'atkp',v:6},{n:'Dayanıklılık',d:'Maks. HP +%8',st:'hpp',v:8},{n:'Savaş Ustalığı',d:'Kritik +%4',st:'crit',v:4}]},
+ asn:{n:'Suikastçı',model:'cls_assassin',h:1.72,range:15,col:0xb0ffb0,mods:{hp:.92,mp:1,atk:1.05,def:.85,crit:10,aspd:10},mat:{metalness:.15,roughness:.7},proj:'arrow',
+  d:'Hafif deri zırh ve yay. Çevik, uzaktan hızlı ve kritik saldırılar.',
+  skills:[{n:'Ok Yelpazesi',t:'multi',mult:1.5,radius:14,n_:5,mp:14,cd:4,lvl:1,col:0xc8ffb0,anim:'atk3'},{n:'Gölge Atılma',t:'dash',mult:1.8,radius:3,mp:18,cd:6,dist:12,lvl:1,col:0x8a6aff},
+   {n:'Gölge İzi',t:'buff',fx:'crit',v:25,dur:10,mp:25,cd:20,lvl:1,col:0x6a4aff,anim:'cast'},{n:'Ok Yağmuru',t:'ground',mult:3.2,radius:8,mp:40,cd:13,lvl:1,style:'arrows',col:0xd0ffc0,anim:'atk3'},
+   {n:'Zehirli Ok',t:'line',mult:3,mp:22,cd:7,range:22,lvl:10,col:0x7aff5a,anim:'atk1'},{n:'Kritik Atış',t:'line',mult:4.2,mp:35,cd:12,range:24,lvl:20,col:0xffe060,anim:'atk3'},
+   {n:'Görünmezlik',t:'buff',fx:'mspd',v:40,dur:8,mp:30,cd:30,lvl:30,col:0x404060,anim:'cast'},{n:'Gölge Patlaması',t:'nova',mult:3.5,radius:7,mp:55,cd:40,lvl:40,col:0x8a5aff,anim:'kick'}],
+  passives:[{n:'Keskin Göz',d:'Kritik +%6',st:'crit',v:6},{n:'Çeviklik',d:'Saldırı hızı +%8',st:'aspd',v:8},{n:'Hafif Adım',d:'Hareket hızı +%8',st:'mspd',v:8},{n:'Avcı',d:'Canavarlara karşı +%8',st:'vsmon',v:8}]},
+ mag:{n:'Kara Büyücü',model:'cls_mage',h:1.78,range:17,col:0xff8a40,mods:{hp:.8,mp:1.7,atk:1.25,def:.75},mat:{metalness:.05,roughness:.75},proj:'fire',
+  d:'Karanlık kıyafet ve büyü. Ateş, buz, yıldırım ve gölgeyle uzaktan yüksek alan hasarı.',
+  skills:[{n:'Alev Çemberi',t:'nova',mult:1.9,radius:7,mp:18,cd:5,lvl:1,col:0xff7a2a,anim:'atk3',style:'fire'},{n:'Buz Mızrağı',t:'line',mult:2.6,mp:20,cd:5,range:22,lvl:1,col:0x9fe0ff,anim:'atk1'},
+   {n:'Element Kalkanı',t:'buff',fx:'guard',v:35,dur:10,mp:35,cd:22,lvl:1,col:0xb080ff,anim:'cast'},{n:'Meteor',t:'ground',mult:4.4,radius:9,mp:55,cd:15,lvl:1,style:'meteor',col:0xff6020,anim:'atk3'},
+   {n:'Yıldırım',t:'multi',mult:2.2,radius:16,n_:4,mp:28,cd:8,lvl:10,col:0xbfe0ff,anim:'atk1'},{n:'Buz Alanı',t:'ground',mult:2.6,radius:10,mp:40,cd:14,lvl:20,style:'ice',col:0x9fe0ff,anim:'atk3'},
+   {n:'Gölge Küresi',t:'line',mult:3.8,mp:38,cd:9,range:24,lvl:30,col:0x8a4aff,anim:'atk1'},{n:'Element Fırtınası',t:'ground',mult:6,radius:12,mp:80,cd:45,lvl:40,style:'storm',col:0xffffff,anim:'atk3'}],
+  passives:[{n:'Büyü Gücü',d:'Saldırı +%10',st:'atkp',v:10},{n:'Derin Mana',d:'Maks. MP +%15',st:'mpp',v:15},{n:'Odak',d:'Kritik +%4',st:'crit',v:4},{n:'Element Ustası',d:'Mühürlere karşı +%10',st:'vsstone',v:10}]},
+ spi:{n:'Ruh Muhafızı',model:'cls_spirit',h:1.74,range:13,col:0x9fe8ff,mods:{hp:1.1,mp:1.35,atk:.95,def:1.15},mat:{metalness:.08,roughness:.65},proj:'spirit',
+  d:'Ruhani zırh. İyileştirme, koruyucu büyüler ve güçlü ruh alanı saldırıları.',
+  skills:[{n:'Ruh Dalgası',t:'nova',mult:1.6,radius:8,mp:16,cd:5,lvl:1,col:0x9fe8ff,anim:'atk3'},{n:'Ruh Zinciri',t:'line',mult:2.3,mp:18,cd:5,range:20,lvl:1,col:0xc0f0ff,anim:'atk1'},
+   {n:'İyileştirme',t:'heal',v:.4,mp:30,cd:12,lvl:1,col:0x7aff9a,anim:'cast'},{n:'Kadim Ruh',t:'ground',mult:3.8,radius:10,mp:50,cd:15,lvl:1,style:'spirit',col:0xc0f0ff,anim:'atk3'},
+   {n:'Koruyucu Aura',t:'buff',fx:'guard',v:40,dur:12,mp:35,cd:24,lvl:10,col:0xfff0a0,anim:'cast'},{n:'Güçlendirme',t:'buff',fx:'atkp',v:25,dur:15,mp:30,cd:30,lvl:20,col:0xffd060,anim:'cast'},
+   {n:'Arındırma',t:'heal',v:.7,mp:50,cd:35,lvl:30,col:0xffffff,anim:'cast'},{n:'Savunma Alanı',t:'ground',mult:2.5,radius:12,mp:60,cd:40,lvl:40,style:'spirit',col:0xfff0a0,anim:'atk3',guard:30}],
+  passives:[{n:'Ruh Bağı',d:'Maks. HP +%10',st:'hpp',v:10},{n:'Kutsal Zırh',d:'Savunma +%10',st:'defp',v:10},{n:'Berrak Zihin',d:'Maks. MP +%12',st:'mpp',v:12},{n:'Arınmış',d:'Hasar azaltma +%4',st:'reduce',v:4}]}};
+const cls=()=>CLASSES[P.cls]||CLASSES.war;
+let SKN=8;
+let SKILLS=()=>cls().skills;
+// yeteneklerin kademeli hali
+skStat=function(i){const s=SKILLS()[i]||SKILLS()[0],l=skLv(i)-1;return{...s,name:s.n,mult:s.mult?s.mult*(1+.06*l):0,radius:s.radius?s.radius*(1+.012*l):0,cd:s.cd*Math.max(.6,1-.012*l),mp:Math.round(s.mp*Math.max(.7,1-.01*l)),v:s.v?(s.t==='heal'?Math.min(.95,s.v*(1+.02*l)):s.v+l):0,dur:s.dur?s.dur+l*.2:0,reduce:s.fx==='guard'?Math.min(70,s.v+l):0}};
+let skOpen=i=>P.lvl>=(SKILLS()[i]||{lvl:999}).lvl;
+cds.length=SKN;cds.fill(0);
+function refreshBooks(){SKILLS().forEach((s,i)=>MATDEF['book'+i]={n:'Kitap: '+s.n,c:'#f3c240',d:`${cls().n}. ${s.n} yeteneğini 1 kademe geliştirir.`,book:i,cls:P.cls})}
+
+/* ---- mermiler (oklar, ateş, ruh): havuzlu ---- */
+const PJ=[],PJP=[];const pjGeo=new THREE.PlaneGeometry(1,1);
+function shoot(fx,fy,fz,tx,ty,tz,kind,col,spd,onHit,target){let p=PJP.pop();if(!p){const m=new THREE.Mesh(pjGeo,poolMat(TX.soft,0xffffff,1));const tail=new THREE.Mesh(pjGeo,poolMat(TX.arc,0xffffff,.8));const g=new THREE.Group();g.add(m,tail);p={g,m,tail}}
+ p.m.material.color.set(col);p.tail.material.color.set(col);const big=kind==='fire'||kind==='orb';p.m.scale.setScalar(kind==='arrow'?.25:big?.9:.6);p.tail.scale.set(kind==='arrow'?1.4:1.8,kind==='arrow'?.08:.4,1);
+ p.pos=new THREE.Vector3(fx,fy,fz);p.to=new THREE.Vector3(tx,ty,tz);p.spd=spd;p.onHit=onHit;p.target=target;p.kind=kind;p.col=col;p.life=3;p.g.position.copy(p.pos);scene.add(p.g);PJ.push(p)}
+function tickProj(dt){for(let i=PJ.length-1;i>=0;i--){const p=PJ[i];p.life-=dt;if(p.target&&!p.target.dead)p.to.set(p.target.x,H(p.target.x,p.target.z)+(p.target.kind==='stone'?2:1.2*sizeOf(p.target)),p.target.z);
+ const d=p.to.clone().sub(p.pos);const L=d.length();const st=p.spd*dt;if(L<=st||p.life<=0){p.pos.copy(p.to);scene.remove(p.g);PJ.splice(i,1);PJP.push(p);flash(p.pos.x,p.pos.y,p.pos.z,p.col,p.kind==='arrow'?.8:2,.2);if(p.kind!=='arrow')sparkFx(p.pos.x,p.pos.y,p.pos.z,p.col,6);p.onHit&&p.onHit();continue}
+ d.multiplyScalar(1/L);p.pos.addScaledVector(d,st);p.g.position.copy(p.pos);p.m.quaternion.copy(camera.quaternion);p.tail.quaternion.copy(camera.quaternion);
+ // kuyruk ekranda gidiş yönüne baksın
+ const a=p.pos.clone().project(camera),b=p.pos.clone().sub(d).project(camera);p.tail.rotateZ(Math.atan2(a.y-b.y,a.x-b.x));p.tail.position.set(0,0,0)}}
+const handPos=()=>[P.x+Math.sin(face)*.5,P.y+1.45,P.z+Math.cos(face)*.5];
+
+/* ---- normal saldırı: yakın veya menzilli ---- */
+let pReach=e=>cls().range||(1.9+sizeOf(e)*.9);let SHIELD_R=40;idbLoad=function(){};
+const _meleeBasic=basicAttack;
+basicAttack=function(){const C=cls();if(!C.range)return _meleeBasic();if(atkCd>0||dead||dash)return;let t=target&&!target.dead?target:null;if(!t){const n=nearest(C.range);if(n){t=n;setTarget(n)}else return}if(d2(t)>C.range+.5)return;faceTo(t);
+ const sp=1+S.aspd/100;atkCd=CFG.player.atkSpeed/sp*1.5;if(now-comboT>1.6)combo=0;combo++;comboT=now;const heavy=combo%3===0;if(me)me.an.once(heavy?'atk3':'atk1',1.4*sp);
+ later(.32/sp,()=>{if(t.dead)return;const [x,y,z]=handPos();shoot(x,y,z,t.x,H(t.x,t.z)+1.2,t.z,C.proj,C.col,C.proj==='arrow'?42:26,()=>{if(!t.dead)hurtEnt(t,heavy?1.3:1)},t);playSnd(C.proj==='arrow'?'swing':'magic',undefined,undefined,.45)})};
+
+/* ---- veri tabanlı yetenek yürütücüsü ---- */
+skill=function(i){if(dead||i>=SKN)return;const base=SKILLS()[i];if(!base)return;if(!skOpen(i)){log(`${base.n} Sv. ${base.lvl}'de açılır.`,'#b9a98a');return}
+ const s=skStat(i);if(cds[i]>0)return;if(P.mp<s.mp){log('Yeterli MP yok','#9fd0ff');return}
+ if(s.t==='ground'&&P.ctl.aoeAim&&(!AIM||AIM.i!==i)){AIM={i,x:P.x,z:P.z};aoe.visible=true;log('Hedef alanı seç: sol tık uygula, sağ tık veya Esc iptal.','#9fd0ff');return}
+ if(s.t==='ground'){castAim(i,P.x+Math.sin(face)*6,P.z+Math.cos(face)*6,false);return}
+ if((s.t==='line'||s.t==='multi')&&!(target&&!target.dead)){const n=nearest(s.range||s.radius||16);if(n)setTarget(n);else{log('Önce bir hedef seç.','#b9a98a');return}}
+ if(s.t==='dash')cancelCmd();P.mp-=s.mp;cds[i]=s.cd;const st=stageOf(skLv(i)),col=s.col||STG_COL[st],q=VQ();pop(P.x,P.y+3,P.z,s.n,'sk');if(me&&s.anim)me.an.once(s.anim,1.4);
+ if(s.t==='nova'){later(.3,()=>{const n=Math.round((2+st)*q);if(s.style==='fire'){for(let k=0;k<n+2;k++){const a=k/(n+2)*6.283;flash(P.x+Math.cos(a)*s.radius*.7,P.y+.6,P.z+Math.sin(a)*s.radius*.7,col,2.4,.5)}decal(P.x,P.z,TX.glyph,col,s.radius*2,1.2,.8,3)}
+   else for(let k=0;k<n;k++)later(k*.05,()=>slashArc(P.x,P.y+.7+k*.18,P.z,face+k*2.1,s.radius*(.55+k*.08),k%2?col:0xffffff,.35,R(-.25,.25),3.6));
+   ringFx(P.x,P.y+.3,P.z,s.radius,col,.4);if(st>=2)decal(P.x,P.z,TX.crack,col,s.radius*1.6,1.6,.7);lightBurst(P.x,P.y+1.5,P.z,col,24,.3);inR(P.x,P.z,s.radius).forEach(e=>hurtEnt(e,s.mult));sfxSkill(0,st)})}
+ if(s.t==='dash'){const fx_=Math.sin(face),fz=Math.cos(face);dash={dx:fx_,dz:fz,left:s.dist,hit:new Set(),s,st};sfxSkill(1,st)}
+ if(s.t==='buff'){if(s.fx==='guard'){shield=s.dur;SHIELD_R=s.reduce||s.v;shieldFx.material.color.set(col)}else{P.fx[s.fx]={v:s.v,t:s.dur};calc()}decal(P.x,P.z,TX.glyph,col,4.5,1.4,.9,2.5);flash(P.x,P.y+1.2,P.z,col,3.5,.35);lightBurst(P.x,P.y+1.5,P.z,col,18,.4);sfxSkill(2,st);log(`${s.n} etkin (${s.dur.toFixed(0)} sn)`,'#9fd0ff')}
+ if(s.t==='heal'){const h=Math.round(S.hp*s.v);P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl');pillarFx(P.x,P.z,col);decal(P.x,P.z,TX.glyph,col,5,1.2,.8,-2);lightBurst(P.x,P.y+1.5,P.z,col,20,.4);sfxSkill(2,st)}
+ if(s.t==='line'){const t=target;const [x,y,z]=handPos();later(.3,()=>{if(!t||t.dead)return;shoot(x,y,z,t.x,H(t.x,t.z)+1.2,t.z,cls().proj==='arrow'?'arrow':'orb',col,34,()=>{if(t.dead)return;hurtEnt(t,s.mult);inR(t.x,t.z,2.5).forEach(e=>{if(e!==t)hurtEnt(e,s.mult*.5)});ringFx(t.x,H(t.x,t.z)+.3,t.z,3,col,.35)},t)});sfxSkill(1,st)}
+ if(s.t==='multi'){const L=ents.filter(e=>!e.dead&&d2(e)<s.radius).sort((a,b)=>d2(a)-d2(b)).slice(0,s.n_||4);const [x,y,z]=handPos();L.forEach((e,k)=>later(.25+k*.07,()=>{if(e.dead)return;if(cls().proj==='fire'||s.n==='Yıldırım'){bolt(e.x,e.z,14,col);hurtEnt(e,s.mult)}else shoot(x,y,z,e.x,H(e.x,e.z)+1.2,e.z,'arrow',col,44,()=>{if(!e.dead)hurtEnt(e,s.mult)},e)}));sfxSkill(0,st)}};
+// alan yetenekleri: üsluba göre görsel
+castAim=function(i,x,z,direct){const s=skStat(i);if(!direct){if(cds[i]>0||P.mp<s.mp){AIM=null;aoe.visible=false;return}const d=Math.hypot(x-P.x,z-P.z);
+  if(d>AIM_RANGE){const tx=x,tz=z;goTo(x-(x-P.x)/d*(AIM_RANGE-2),z-(z-P.z)/d*(AIM_RANGE-2),()=>castAim(i,tx,tz));AIM=null;aoe.visible=false;return}
+  AIM=null;aoe.visible=false;P.mp-=s.mp;cds[i]=s.cd}
+ const st=stageOf(skLv(i)),col=s.col||0x9fd0ff,q=VQ(),sty=s.style||'quake';face=Math.atan2(x-P.x,z-P.z);if(me)me.an.once(s.anim||'power',1.2);pop(P.x,P.y+3,P.z,s.n,'sk');
+ decal(x,z,TX.glyph,col,s.radius*2.1,1.3,.8,-1.5);ringFx(x,gY(x,z)+.3,z,s.radius,col,.9);sfxSkill(3,st);
+ const hit=()=>{inR(x,z,s.radius).forEach(e=>hurtEnt(e,s.mult));ringFx(x,gY(x,z)+.4,z,s.radius,0xffffff,.5);if(st>=1||sty==='quake'||sty==='meteor')decal(x,z,TX.crack,col,s.radius*1.9,2.2,.75);lightBurst(x,gY(x,z)+4,z,col,55,.45);if(s.guard){shield=6}};
+ later(sty==='quake'?.55:.85,()=>{const n=Math.round((4+st*2)*q);
+  if(sty==='storm'||sty==='spirit'||s.n==='Gök Yarığı')for(let k=0;k<n;k++)later(k*.045,()=>{const a=R(0,6.283),r=Math.sqrt(Math.random())*s.radius;bolt(x+Math.cos(a)*r,z+Math.sin(a)*r,R(14,22),k%3?col:0xffffff)});
+  if(sty==='meteor'){shoot(x+8,gY(x,z)+30,z-8,x,gY(x,z),z,'fire',col,48,()=>{hit();for(let k=0;k<8;k++)flash(x+R(-3,3),gY(x,z)+R(.5,2),z+R(-3,3),0xffa040,3,.5)});return}
+  if(sty==='arrows'){for(let k=0;k<n*2;k++)later(k*.03,()=>{const a=R(0,6.283),r=Math.sqrt(Math.random())*s.radius;const tx=x+Math.cos(a)*r,tz=z+Math.sin(a)*r;shoot(tx+2,gY(tx,tz)+18,tz-2,tx,gY(tx,tz),tz,'arrow',col,50)})}
+  if(sty==='ice'){for(let k=0;k<n;k++){const a=R(0,6.283),r=Math.sqrt(Math.random())*s.radius;flash(x+Math.cos(a)*r,gY(x,z)+.5,z+Math.sin(a)*r,0xbfefff,2.5,.8)}}
+  if(sty==='quake'){slashArc(x,gY(x,z)+.4,z,0,s.radius*.8,col,.5,Math.PI/2-.05,6.2);sparkFx(x,gY(x,z)+.5,z,col,14)}
+  hit()})};
+
+/* ---- pasifler: sınıf ve seviye ile açılır (Sv. 5, 15, 25, 35) ---- */
+const PASLV=[5,15,25,35];
+{const _c=calc;calc=function(){_c();if(!S||!P.cls)return;const C=cls(),m=C.mods;S.hp=Math.round(S.hp*m.hp);S.mp=Math.round(S.mp*m.mp);S.atk=Math.round(S.atk*m.atk);S.def=Math.round(S.def*m.def);S.crit+=m.crit||0;S.aspd+=m.aspd||0;
+ C.passives.forEach((p,k)=>{if(P.lvl<PASLV[k])return;if(p.st==='defp')S.def=Math.round(S.def*(1+p.v/100));else if(p.st==='atkp')S.atk=Math.round(S.atk*(1+p.v/100));else if(p.st==='hpp')S.hp=Math.round(S.hp*(1+p.v/100));else if(p.st==='mpp')S.mp=Math.round(S.mp*(1+p.v/100));else S[p.st]=(S[p.st]||0)+p.v});
+ if(P.fx&&P.fx.atkp)S.atk=Math.round(S.atk*(1+P.fx.atkp.v/100));S.crit=Math.min(S.crit,80);P.hp=Math.min(P.hp,S.hp);P.mp=Math.min(P.mp,S.mp)}}
+
+/* ---- kısayol çubuğu: 8 yetenek + iksir ---- */
+HOT.length=0;['1','2','3','4','5','6','7','8'].forEach((k,i)=>HOT.push({k,c:['#c08a2a','#c0552a','#2a7ac0','#6a4ad0','#3a8a5a','#8a6a2a','#5a6ab0','#a03a3a'][i]}));HOT.push({k:'Q',c:'#b02a2a'});
+renderHot=function(){$('#hot').innerHTML=HOT.map((h,i)=>{const s=i<SKN?SKILLS()[i]:null;const n=s?s.n:'İksir';const lock=s&&!skOpen(i);return`<div class="hk ${lock?'lock':''}" data-h="${i}" style="--c:${h.c}" title="${s?esc(s.n)+(lock?' (Sv. '+s.lvl+')':''):'İksir'}"><b>${h.k}</b>${esc(n)}${lock?`<small>Sv.${s.lvl}</small>`:''}</div>`}).join('')};
+$('#hot').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;e.stopImmediatePropagation();const i=+b.dataset.h;if(i<SKN)skill(i);else potion()},true);
+addEventListener('keydown',e=>{if(typing(e)||!started)return;const m=/^Digit([5-8])$/.exec(e.code);if(m&&!e.repeat)skill(+m[1]-1)});
+renderSk=function(){const B=$('#skBd');const C=cls();B.innerHTML=`<p class="note">${esc(C.n)} · Beceri puanı: <b>${P.sp}</b> · Çırak kademesi puanla, üst kademeler beceri kitabıyla geliştirilir.</p>`+
+ SKILLS().map((b,i)=>{const s=skStat(i),l=skLv(i),st=STAGES[stageOf(l)],bk=P.mats['book'+i]||0,needBook=l>=STAGES[0].to,open=skOpen(i);
+  const eff=[s.mult?`Hasar x${s.mult.toFixed(2)}`:'',s.radius?`Alan ${s.radius.toFixed(1)} m`:'',s.range?`Menzil ${s.range} m`:'',s.t==='heal'?`İyileştirme %${Math.round(s.v*100)}`:'',s.t==='buff'?`Etki ${s.v} · ${s.dur.toFixed(0)} sn`:'',`MP ${s.mp}`,`Bekleme ${s.cd.toFixed(1)} sn`].filter(Boolean).join(' · ');
+  return`<div class="skr ${open?'':'dn'}"><div class="skn" style="border-color:${st.c}"><b>${i+1}. ${esc(b.n)}</b><small style="color:${st.c}">${open?st.n+' · Sv. '+l+'/'+SKMAX:'Sv. '+b.lvl+"'de açılır"}</small></div><div class="ske">${eff}</div>
+  <button class="mb" data-sku="${i}" ${l>=SKMAX||!open?'disabled':''}>${l>=SKMAX?'En üst kademe':needBook?`Kitap oku (${bk})`:'Geliştir (1 puan)'}</button></div>`}).join('')+
+ `<h4>Pasif yetenekler</h4>`+C.passives.map((p,k)=>`<div class="skr ${P.lvl>=PASLV[k]?'':'dn'}"><div class="skn"><b>${esc(p.n)}</b><small>${P.lvl>=PASLV[k]?'Etkin':'Sv. '+PASLV[k]+"'te açılır"}</small></div><div class="ske">${esc(p.d)}</div><span></span></div>`).join('')};
+
+/* =================== OYUNCU MODELİ (sınıfa göre) =================== */
+const CLSG={};async function clsModel(c){return CLSG[c]||(CLSG[c]=await loadChar(CLASSES[c].model))}
+let FITM=null;// Paladin kılıcından ölçülen tutuş (metre cinsinden), kılıçsız modellere uygulanır
+function measureFit(){const ch=makeChar(WAR,1.86,m=>m);me={obj:ch.obj,an:new Anim(ch)};ch.obj.updateMatrixWorld(true);const f=weaponFit();if(f){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FITM={dir:f.dir.clone(),grip:f.grip.clone().multiplyScalar(ws.x),len:f.len*ws.x}}me=null;HAND=null;SWORD0=null}
+async function setPlayerClass(c){const g=await clsModel(c);const C=CLASSES[c];if(me&&me.obj)scene.remove(me.obj);
+ const ch=makeChar(g,C.h,m=>{const n=m.clone();Object.assign(n,C.mat);n.envMapIntensity=1;return reg(n)});scene.add(ch.obj);me={obj:ch.obj,an:new Anim(ch)};me.an.loop('idle');
+ HAND=null;SWORD0=null;wHold=null;wKey='';FIT=null;
+ if(C.weapon&&FITM){ch.obj.updateMatrixWorld(true);ch.obj.traverse(o=>{if(o.isBone&&/RightHand$/.test(o.name))HAND=o});if(HAND){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FIT={dir:FITM.dir.clone(),grip:FITM.grip.clone().divideScalar(ws.x),len:FITM.len/ws.x}}}
+ updWeapon()}
+// kılıçsız modelde de silah: kademe 0 için estok
+updWeapon=function(){if(!me||!HAND||!FIT)return;const it=P.eq.silah;const key=it?it.tier+'_'+it.plus+'_'+(it.r||0):'none';if(key===wKey)return;wKey=key;if(wHold){HAND.remove(wHold);wHold=null}
+ if(!it)return;const W_=WPN[Math.max(0,it.tier-1)];if(!W_)return;const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar(1/ws.x);h.quaternion.setFromUnitVectors(inner.userData.axis,FIT.dir);HAND.add(h);wHold=h;
+ const p=it.plus;const col=p>=9?0xff7a2a:p>=7?0xffc840:p>=4?0x6ab8ff:0;const k=p>=9?1.2:p>=7?.7:p>=4?.35:0;h.traverse(o=>{if(o.isMesh&&o.material.emissive){if(!o.userData.mc){o.material=o.material.clone();o.userData.mc=1}o.material.emissive.setHex(k?col:0);o.material.emissiveIntensity=k||1}})};
+
+/* =================== YEREL HESAP, KARAKTER SEÇİMİ, OLUŞTURMA =================== */
+const ACC={user:null,slot:-1,t0:0};
+const accDB=()=>ls('kut_accounts')||{users:{},last:null,remember:null};
+const accSave=d=>ls('kut_accounts',d);
+const b2h=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pwHash(pw,salt,iter=150000){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+ return b2h(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:iter},k,256))}
+const charKey=(u,s)=>`kut_char_${u}_${s}`;
+function newChar(name,c){const p=newPlayer();p.name=name;p.cls=c;p.created=Date.now();p.play=0;return p}
+function migrateP(){P.sk=P.sk||[];while(P.sk.length<SKN)P.sk.push(1);P.sp=P.sp||0;P.pity=P.pity||{};P.mats=Object.assign({change:0,add:0,protect:0},P.mats);P.fx=P.fx||{};
+ P.opt=Object.assign({autoPot:false,autoPct:35},P.opt||{});P.cry=P.cry||{};P.cs=P.cs||[null,null,null,null,null,null];P.q=P.q||{act:{},done:[]};
+ P.ctl=Object.assign({sens:1,zoom:1,smooth:1,clickMove:true,autoAtk:true,autoLoot:false,lootF:{gold:true,pot:true,equip:false,book:true,mat:true,rare:true,minRar:2},follow:40,dmgNums:true,names:true,aoeAim:true},P.ctl||{});
+ if(!P.cls)P.cls='war';if(!P.name)P.name='Kahraman'}
+save=()=>{if(!ACC.user||ACC.slot<0)return;P.play=(P.play||0)+Math.max(0,(performance.now()-ACC.t0)/1000);ACC.t0=performance.now();P.zone=started?zoneName():P.zone;ls(charKey(ACC.user,ACC.slot),P);idbSave()};
+idbSave=function(){if(!IDB||!ACC.user)return;try{P.ts=Date.now();IDB.transaction('kayit','readwrite').objectStore('kayit').put(JSON.parse(JSON.stringify(P)),ACC.user+'_'+ACC.slot)}catch(e){}};
+
+const MENU=$('#acct');let menuMode='login',selSlot=0,newCls='war',preview=null,prevYaw=0,prevDist=4.2;
+function showMenu(mode){menuMode=mode;MENU.hidden=false;$('#hud').hidden=true;$('#intro').hidden=true;renderMenu()}
+function slotsOf(u){return [0,1,2,3,4].map(s=>ls(charKey(u,s)))}
+const fmtTime=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} sa ${m} dk`:`${m} dk`};
+function renderMenu(){const db=accDB();let h='';
+ if(menuMode==='login'||menuMode==='register'){const reg=menuMode==='register';
+  h=`<div class="mlogo"><b>KOR DİYAR</b><small>Yedi Kat Göğün Altında</small></div><form class="mbox" id="accF"><h3>${reg?'Yeni hesap':'Giriş'}</h3>
+  <label>Kullanıcı adı<input id="aU" autocomplete="username" maxlength="20" value="${esc(db.last||'')}"></label><label>Şifre<input id="aP" type="password" autocomplete="${reg?'new-password':'current-password'}" maxlength="64"></label>
+  ${reg?'<label>Şifre tekrar<input id="aP2" type="password" autocomplete="new-password" maxlength="64"></label>':'<label class="chk"><input type="checkbox" id="aR" '+(db.remember?'checked':'')+'> Beni hatırla</label>'}
+  <div id="aMsg" class="amsg"></div><button class="mb big" type="submit">${reg?'Hesap oluştur':'Giriş yap'}</button>
+  <div class="mrow"><button type="button" class="mb" data-m="${reg?'login':'register'}">${reg?'Girişe dön':'Kayıt ol'}</button><button type="button" class="mb" data-m="gfx">Ayarlar</button><button type="button" class="mb" data-m="quit">Oyundan çık</button></div>
+  <p class="note">Bu, bu bilgisayardaki yerel oyuncu profilidir. Şifreler PBKDF2 ile özetlenerek saklanır; çevrimiçi sunucu güvenliği yerine geçmez.</p></form>`}
+ if(menuMode==='gfx')h=`<div class="mbox"><h3>Grafik ayarları</h3><div class="mrow">${Object.entries(PRESETS).map(([k,p])=>`<button class="mb ${k===qk?'on':''}" data-gq="${k}">${esc(p.name)}</button>`).join('')}</div><p class="note">Seçim kaydedilir ve oyun yeniden yüklenir.</p><button class="mb" data-m="login">Geri</button></div>`;
+ if(menuMode==='quit')h=`<div class="mbox"><h3>Görüşmek üzere</h3><p class="note">Oyun kaydedildi. Bu sekmeyi kapatabilirsin.</p><button class="mb" data-m="login">Giriş ekranına dön</button></div>`;
+ if(menuMode==='select'){const sl=slotsOf(ACC.user);const c=sl[selSlot];
+  h=`<div class="msel"><div class="mlist"><h3>${esc(ACC.user)} · Karakterler</h3>${sl.map((p,i)=>p?`<button class="cslot ${i===selSlot?'on':''}" data-slot="${i}"><b>${esc(p.name)}</b><small>Sv. ${p.lvl} ${esc(CLASSES[p.cls||'war'].n)} · ${esc(p.zone||'Kut Köyü')}</small></button>`:`<button class="cslot empty ${i===selSlot?'on':''}" data-slot="${i}"><b>Boş yuva</b><small>Yeni karakter oluştur</small></button>`).join('')}
+  <div class="mrow"><button class="mb" data-m="logout">Çıkış yap</button></div></div>
+  <div class="minfo">${c?`<h2>${esc(c.name)}</h2><p>${esc(CLASSES[c.cls||'war'].n)} · Seviye ${c.lvl}</p><p class="note">Silah: ${c.eq&&c.eq.silah?esc(itemName(c.eq.silah)):'Yok'} · Zırh: ${c.eq&&c.eq.zirh?esc(itemName(c.eq.zirh)):'Yok'}<br>Son yer: ${esc(c.zone||'Kut Köyü')} · Oynama süresi: ${fmtTime(c.play)}</p>
+   <button class="mb big" data-m="enter" ${window.__ready?'':'disabled'}>${window.__ready?'Oyuna gir':'Dünya yükleniyor…'}</button><button class="mb" data-m="del">Karakteri sil</button>`:`<h2>Boş yuva</h2><button class="mb big" data-m="create">Yeni karakter oluştur</button>`}</div></div>`}
+ if(menuMode==='create'){const C=CLASSES[newCls];
+  h=`<div class="msel"><div class="mlist"><h3>Yeni karakter</h3><label>Karakter adı<input id="cN" maxlength="16" placeholder="Ad"></label><h4>Sınıf</h4>${Object.entries(CLASSES).map(([k,c])=>`<button class="cslot ${k===newCls?'on':''}" data-cls="${k}"><b>${esc(c.n)}</b><small>${esc(c.d)}</small></button>`).join('')}
+  <div class="mrow"><button class="mb" data-m="select">Geri</button><button class="mb big" data-m="make">Oluştur</button></div><div id="cMsg" class="amsg"></div></div>
+  <div class="minfo"><h2>${esc(C.n)}</h2><p class="note">${esc(C.d)}</p><p class="note">Can x${C.mods.hp} · Mana x${C.mods.mp} · Saldırı x${C.mods.atk} · Savunma x${C.mods.def}${C.range?' · Menzil '+C.range+' m':' · Yakın dövüş'}</p>
+  <h4>Yetenekler</h4><div class="skprev">${C.skills.map((s,i)=>`<button class="mb sm" data-prev="${i}">${esc(s.n)}</button>`).join('')}</div><p class="note" id="prevInfo">Bir yeteneğe tıklayarak önizle.</p>
+  <p class="note">Bu modelde yüz, saç ve ten seçeneği yok; her sınıfın kendi gerçekçi modeli var.</p></div></div>`}
+ if(menuMode==='del'){const c=slotsOf(ACC.user)[selSlot];h=`<div class="mbox"><h3>Karakteri sil</h3><p class="note">${esc(c.name)} kalıcı olarak silinecek. Onaylamak için adını yaz.</p><input id="dN"><div id="dMsg" class="amsg"></div><div class="mrow"><button class="mb" data-m="select">Vazgeç</button><button class="mb" data-m="delok">Sil</button></div></div>`}
+ MENU.innerHTML=h;const f=$('#accF');if(f)f.onsubmit=e=>{e.preventDefault();accSubmit()};
+ if((menuMode==='select'||menuMode==='create')&&window.__ready)showPreview()}
+async function accSubmit(){const u=($('#aU').value||'').trim(),pw=$('#aP').value||'',msg=$('#aMsg');const db=accDB();
+ if(!/^[\wçğıöşüÇĞİÖŞÜ.\-]{3,20}$/.test(u)){msg.textContent='Kullanıcı adı 3-20 harf veya rakam olmalı.';return}if(pw.length<4){msg.textContent='Şifre en az 4 karakter olmalı.';return}
+ if(menuMode==='register'){if(db.users[u]){msg.textContent='Bu kullanıcı adı zaten var.';return}if(pw!==$('#aP2').value){msg.textContent='Şifreler aynı değil.';return}
+  msg.textContent='Hesap oluşturuluyor…';const salt=b2h(crypto.getRandomValues(new Uint8Array(16)));db.users[u]={salt,hash:await pwHash(pw,salt),iter:150000,created:Date.now()};
+  const old=ls('kut_save_v1');if(old&&!db.migrated){old.name=old.name||'Kahraman';old.cls=old.cls||'war';ls(charKey(u,0),old);db.migrated=u}
+  db.last=u;accSave(db);ACC.user=u;selSlot=0;showMenu('select');return}
+ const a=db.users[u];if(!a){msg.textContent='Kullanıcı bulunamadı.';return}msg.textContent='Kontrol ediliyor…';if(await pwHash(pw,a.salt,a.iter)!==a.hash){msg.textContent='Şifre hatalı.';return}
+ db.last=u;db.remember=$('#aR').checked?u:null;accSave(db);ACC.user=u;selSlot=Math.max(0,slotsOf(u).findIndex(x=>x));showMenu('select')}
+MENU.addEventListener('click',async e=>{const b=e.target.closest('[data-m],[data-slot],[data-cls],[data-gq],[data-prev]');if(!b)return;const d=b.dataset;
+ if(d.slot!==undefined){selSlot=+d.slot;renderMenu();return}if(d.cls){newCls=d.cls;const n=$('#cN')?$('#cN').value:'';renderMenu();if($('#cN'))$('#cN').value=n;return}
+ if(d.gq){try{localStorage.setItem('kut_gfx',d.gq)}catch(_){}location.reload();return}
+ if(d.prev!==undefined){previewSkill(+d.prev);return}
+ const m=d.m;if(m==='login'||m==='register'||m==='gfx'||m==='quit'||m==='select'||m==='create'||m==='del'){if(m==='quit')save();showMenu(m);return}
+ if(m==='logout'){const db=accDB();db.remember=null;accSave(db);ACC.user=null;hidePreview();showMenu('login');return}
+ if(m==='delok'){const c=slotsOf(ACC.user)[selSlot];if(($('#dN').value||'').trim()!==c.name){$('#dMsg').textContent='Ad eşleşmedi.';return}lsDel(charKey(ACC.user,selSlot));showMenu('select');return}
+ if(m==='make'){const n=($('#cN').value||'').trim();if(n.length<3){$('#cMsg').textContent='Ad en az 3 harf olmalı.';return}ls(charKey(ACC.user,selSlot),newChar(n,newCls));showMenu('select');return}
+ if(m==='enter')enterWorld()});
+// canlı önizleme: köy meydanında, ışıklı
+const PREV={x:SPAWN.x+3,z:SPAWN.z+3};let prevCls=null,prevBusy=false;
+async function showPreview(){const c=menuMode==='create'?newCls:(slotsOf(ACC.user)[selSlot]||{}).cls;if(!c){hidePreview();return}if(prevCls===c&&preview)return;if(prevBusy)return;prevBusy=true;
+ const g=await clsModel(c);prevBusy=false;const now_=menuMode==='create'?newCls:(slotsOf(ACC.user)[selSlot]||{}).cls;if(now_!==c){showPreview();return}hidePreview();const C=CLASSES[c];const ch=makeChar(g,C.h,m=>{const n=m.clone();Object.assign(n,C.mat);return reg(n)});ch.obj.position.set(PREV.x,gY(PREV.x,PREV.z),PREV.z);scene.add(ch.obj);preview={obj:ch.obj,an:new Anim(ch)};preview.an.loop('idle');prevCls=c}
+function hidePreview(){if(preview){scene.remove(preview.obj);preview=null;prevCls=null}}
+function previewSkill(i){if(!preview)return;const C=CLASSES[newCls],s=C.skills[i];preview.an.once(s.anim||'atk1',1.2);const x=PREV.x,z=PREV.z,y=gY(x,z);
+ later(.3,()=>{if(s.t==='nova'||s.t==='ground')ringFx(x,y+.3,z,s.radius||5,s.col,.6);if(s.t==='ground')decal(x,z,TX.glyph,s.col,(s.radius||5)*2,1.4,.8,-1.5);if(s.t==='buff'||s.t==='heal')decal(x,z,TX.glyph,s.col,4,1.4,.9,2.5);flash(x,y+1.2,z,s.col,3,.4);lightBurst(x,y+1.5,z,s.col,20,.4)});
+ $('#prevInfo').textContent=`${s.n}: ${({nova:'çevre alan hasarı',dash:'atılma',buff:'güçlendirme',ground:'seçilen alana hasar',line:'tek hedef mermi',heal:'iyileştirme',multi:'çoklu hedef'})[s.t]} · MP ${s.mp} · Bekleme ${s.cd} sn${s.mult?' · Hasar x'+s.mult:''}${s.lvl>1?' · Sv. '+s.lvl+"'de açılır":''}`}
+function menuCam(dt){if(!preview){yaw+=dt*.04;const cx=SPAWN.x+18*Math.sin(yaw),cz=SPAWN.z+18*Math.cos(yaw);camera.position.set(cx,gY(SPAWN.x,SPAWN.z)+14,cz);camera.lookAt(SPAWN.x,gY(SPAWN.x,SPAWN.z)+3,SPAWN.z);return}
+ preview.an.update(dt);const y=gY(PREV.x,PREV.z);prevYaw+=dt*.12;camera.position.set(PREV.x+Math.sin(prevYaw)*prevDist,y+1.5,PREV.z+Math.cos(prevYaw)*prevDist);camera.lookAt(PREV.x,y+1.05,PREV.z)}
+MENU.addEventListener('wheel',e=>{prevDist=clamp(prevDist+Math.sign(e.deltaY)*.4,2.2,8)},{passive:true});
+{let dg=null;cv.addEventListener('pointerdown',e=>{if(!started)dg=e.clientX});addEventListener('pointerup',()=>dg=null);addEventListener('pointermove',e=>{if(dg!==null&&!started){prevYaw-=(e.clientX-dg)*.01;dg=e.clientX}})}
+async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||!window.__ready)return;MENU.hidden=true;hidePreview();
+ const L_=$('#load');L_.hidden=false;LD.stage='Karakter hazırlanıyor';showLD();
+ P=c;migrateP();refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
+ P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=Math.PI*.8;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
+ renderHot();renderQT();updHud();warmFx();L_.hidden=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
+ started=true;$('#hud').hidden=false;log(`${P.name} Kut Köyü'ne girdi. Çevredeki Kadim Mühürleri bul!`,'#f3d36a');save()}
+function backToSelect(){save();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj)scene.remove(me.obj);me=null;showMenu('select')}
+
+/* ---- canavar aileleri: farklı modeller ---- */
+let WROK=null,ZOMB=null;const MOBMODEL={domuz:'wrok',kemik:'zomb'};const BOSSMODEL={tepegoz:'wrok'};
+window.__testEnter=async(c)=>{ACC.user='deneme';const db=accDB();db.users.deneme=db.users.deneme||{salt:'x',hash:'x',iter:1};accSave(db);ls(charKey('deneme',0),newChar('Deneme',c||'war'));selSlot=0;await enterWorld()};
+window.__back=backToSelect;
+
+window.__pv=()=>[prevCls,prevBusy,!!preview,menuMode,newCls];
+function preloadClasses(){Object.keys(CLASSES).reduce((p,c)=>p.then(()=>clsModel(c)).catch(()=>{}),Promise.resolve()).then(()=>{if(menuMode==='select'||menuMode==='create')showPreview()})}
