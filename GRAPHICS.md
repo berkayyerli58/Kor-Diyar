@@ -4,7 +4,7 @@ Bu dosya projenin bağlayıcı grafik standardıdır. Sonraki bütün geliştirm
 
 ## 1. Hedef görünüm
 
-Özgün, **yarı gerçekçi, karanlık fantastik** MMORPG. Referans ruh hali: Metin2 Remastered, Black Desert Online, Knight Online, Diablo IV. Bu oyunların hiçbir dosyası, modeli, dokusu, adı ya da tasarımı kullanılmaz.
+Özgün, **yarı gerçekçi, karanlık fantastik** MMORPG. Referans tür ve ruh hali: klasik Metin2 tarzı MMORPG kamera, savaş ve bölgeler; gerçekçi karanlık fantastik görünüm. Başka oyunların dosyaları, modelleri, dokuları, isimleri veya özel tasarımları kopyalanmaz.
 
 **Yasak görünümler:** oyuncak gibi karakterler, Roblox veya Minecraft tarzı modeller, çizgi film görünümü, plastik zırhlar, basit geometrik karakterler, aşırı doygun renkler, bulanık dokular, amatör ışıklandırma, yapay görünen ağaçlar ve yaratıklar.
 
@@ -44,7 +44,7 @@ Hedef donanım: GTX 1660 Ti, Ryzen 5 5600, 32 GB RAM. Hedef: **1080p'de Yüksek 
 
 ## 4. Asset hattı
 
-1. **Kaynak:** Yalnızca lisansı doğrulanmış ücretsiz kaynaklar. Her dosya `ASSET_LICENSES.json`'a kaydedilir.
+1. **Kaynak:** Ücretsiz ve oyun kullanımına izin veren kaynaklar. Ücretli lisans belgesi aranmaz; kaynak ve gerekli atıf `ASSET_LICENSES.json`'a not edilir.
 2. **Modeller:** glTF 2.0. Her model için en az iki LOD üretilir:
    - LOD0: 4–14 bin üçgen, 1024 doku.
    - LOD1: LOD0'ın yaklaşık %25'i, 512 doku.
@@ -95,7 +95,7 @@ models/                                   (eski stilize modeller — kaldırıla
 
 ## 8. Kontrol listesi (her yeni asset için)
 
-- [ ] Lisans doğrulandı ve `ASSET_LICENSES.json`'a yazıldı
+- [ ] Ücretsiz ve oyun kullanımına açık; kaynak ve gerekli atıf kaydedildi
 - [ ] PBR haritaları tam (renk, normal, ARM)
 - [ ] LOD0 ve LOD1 üretildi, üçgen bütçesine uyuyor
 - [ ] WebP dokular, doğru renk uzayı
