@@ -1,5 +1,5 @@
 # Yeni yapı: dondurulmuş temel (base_pre/base_post) + modüller + yamalar
-import os, subprocess, sys
+import os, subprocess, sys, hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 os.chdir(ROOT)
@@ -62,6 +62,11 @@ rp("const g=rocks[Math.floor(rnd()*4)];g.add(M4(x,y-.4,z,RS(0,6.28),RS(.8,2.8)))
 rp("const g=rocks[Math.floor(rnd()*3)];g.add(M4(x,H(x,z)-.3,z,RS(0,6),RS(.7,1.8)))","const g=rocks[Math.floor(rnd()*3)];const sc=RS(.7,1.8);g.add(M4(x,rockY(g,x,z,sc),z,RS(0,6),sc))")
 rp("const later=(t,fn)=>hitQ.push({t,fn});","let later=(t,fn)=>hitQ.push({t,fn});")
 rp("Math.abs(P.x)>HALF||Math.abs(P.z)>HALF){P.x=SPAWN.x;","(Math.abs(P.x)>HALF||Math.abs(P.z)>HALF)){P.x=SPAWN.x;")
+# Keep browser asset caches in sync with each published game version.
+release=hashlib.sha256((os.environ.get('GITHUB_SHA','')+s).encode('utf-8')).hexdigest()[:16]
+cache='kut-assets-'+release
+rp("caches.open('kut-assets-v2')",f"caches.open('{cache}')")
+rp("caches.delete('kut-assets-v1')",f"caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('kut-assets-')&&k!=='{cache}').map(k=>caches.delete(k)))).catch(()=>{{}})")
 Path('src/main.js').write_text(s,encoding='utf-8')
 if '--check-source' in sys.argv:
     print('Source assembly OK');sys.exit(0)
