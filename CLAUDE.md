@@ -1,8 +1,8 @@
 # Kut: Yedi Kat Gök — Kalıcı geliştirme kuralları
 
 1. **Grafik standardı:** `GRAPHICS.md` bağlayıcıdır. Yeni her görsel iş oradaki render hattına, ayar seviyelerine ve asset kontrol listesine uyar.
-2. **Özgünlük:** Metin2, MisaOnline veya başka bir oyunun dosyaları, modelleri, dokuları, isimleri, animasyonları ve tasarımları kullanılmaz. Mekanikler serbesttir, görünüş özgün olur.
-3. **Lisans:** Yalnızca lisansı doğrulanmış ücretsiz assetler kullanılır. Her dosya kaynağı ve lisansıyla `ASSET_LICENSES.json`'a eklenir. Ücretli asset, abonelik veya ücretli API kullanılmaz.
+2. **Oynanış yönü:** Klasik Metin2 tarzı üçüncü şahıs MMORPG deneyimi hedeflenir: izometrik/uzak kamera, tıkla-yürü, seri kombo, sürü halinde yaratıklar, seviye bölgeleri, mühürler, binekli savaş, eşya geliştirme ve ganimet. Oyunun kendine ait adı, modelleri, haritaları, arayüz tasarımı ve içerikleri korunur; başka oyunların dosyaları kopyalanmaz.
+3. **Ücretsiz varlıklar:** Ücretli asset, abonelik veya ücretli API kullanılmaz. Ücretsiz ve oyun içinde kullanıma izin veren varlıklar tercih edilir; ayrıca ücretli lisans belgesi aranmaz. İzin belirsizse orijinal içerik veya kullanıma açık alternatif seçilir. Kaynak ve varsa atıf koşulları kısa şekilde `ASSET_LICENSES.json`'a not edilir.
 4. **Mevcut sistemler korunur:** Savaş, hasar, efsun, eşya geliştirme, envanter, seviye, kayıt (localStorage `kut_save_v1`, `kut_cfg_v2`) ve yönetim paneli bozulmaz. Grafik değişiklikleri görüntü katmanında kalır.
 5. **Performans:** Hedef GTX 1660 Ti, 1080p, Yüksek ayarda 60 FPS. Her büyük değişiklikten sonra test sahnesinde "Ölçüm turu" çalıştırılır ve sonuç not edilir.
 6. **Yer tutucu yasağı:** Eksik modeller basit geometrik şekillerle geçiştirilmez. Uygun ücretsiz model yoksa bu açıkça söylenir ve gerçek bir modelleme çözümü önerilir.
@@ -15,10 +15,10 @@
 - Her yayından önce oyun yerelde başlatılır, ekran görüntüsüyle kontrol edilir.
 
 ## 9. Hedef içerik (kullanıcı listesi, aşamalı)
-4 sınıf, karakter oluşturma, 150 seviye, 32 aktif + 16 pasif yetenek, kombo, kritik, alan saldırısı, boss savaşları, ganimet, 8x8 envanter, ekipman, +0..+10 silah geliştirme (elde görünen model değişir, seviyeye göre efekt), altın, NPC/tüccar, görevler, pet, otomatik kayıt (IndexedDB), 15 harita (orman, çöl, volkan, buz, bataklık, antik tapınak, karanlık kale, fantastik), portal/NPC geçişi, 20 binek (binekte savaş), dark fantasy arayüz (antrasit + bronz, mini/dünya haritası, 8 yetenek yuvası, boss can çubuğu, 3D karakter önizleme, binek koleksiyonu, görev paneli), ayrı Game Director paneli (kod değiştirmeden içerik ekleme, JSON içe aktarma), yerelde tek tıkla başlatma.
+4 sınıf, karakter oluşturma, 100 seviye, 8 uzmanlık × (4 aktif + 3 pasif) yetenek, kombo, kritik, alan saldırısı, boss savaşları, ganimet, 8x8 envanter, ekipman, +0..+10 silah geliştirme (elde görünen model değişir, seviyeye göre efekt), altın, NPC/tüccar, görevler, pet, otomatik kayıt (IndexedDB), 15 harita (orman, çöl, volkan, buz, bataklık, antik tapınak, karanlık kale, fantastik), portal/NPC geçişi, 20 binek (binekte savaş), dark fantasy arayüz (antrasit + bronz, mini/dünya haritası, 8 yetenek yuvası, boss can çubuğu, 3D karakter önizleme, binek koleksiyonu, görev paneli), ayrı Game Director paneli (kod değiştirmeden içerik ekleme, JSON içe aktarma), yerelde tek tıkla başlatma.
 - Hasar yazıları: normal beyaz, kritik altın, alınan kırmızı, iyileşme yeşil; yukarı süzülüp kaybolur.
 - Tamamlanmamış veya test edilmemiş özellik çalışıyor diye gösterilmez.
-- Metin2'nin kodu, isimleri, haritaları, müzikleri ve arayüzü kopyalanmaz; yalnızca genel MMORPG mekaniklerinden esinlenilir.
+- Metin2 tarzı genel MMORPG mekanikleri ve klasik kamera/ilerleme hissi hedeflenir; oyuna özgü kod, isimler, haritalar, müzik ve arayüz tasarımı kopyalanmaz.
 
 ## 10. Ganimet, mühür ve ekonomi kuralları
 - Bütün ödüller CFG.loot içindeki merkezi tablolardan gelir (mob, seal, boss, chests). Yeni ödül için motor kodu değiştirilmez; panelin Ganimet sekmesinden yüzde olarak düzenlenir.
@@ -50,7 +50,7 @@
 - Ekipman geliştirme yalnızca demircide (HUD'da geliştirme düğmesi yok, U tuşu kapalı).
 - Binekler benzersiz kimlikle yönetilir (MOUNTS); kaldırılan binek kayıtlardan temizlenir ve bedeli iade edilir. Ejderha bineği kaldırıldı.
 - Zindanlarda her zaman giriş portalı (ayrılma) + bitişte çıkış portalı + ESC'de "Zindandan Ayrıl". Oyuncu asla mahsur kalmaz. Anahtar tüketilmez; tamamlanmadan ayrılınca ilerleme sıfırlanır, bekleme yok; tamamlanınca 60 sn bekleme.
-- Sesler yalnızca CC0/CC-BY gerçek kayıtlar (Kenney, rubberduck 80 RPG SFX, OpenGameArt); her yeni kaynak ASSET_LICENSES.json'a.
+- Sesler ücretsiz, oyun kullanımına açık gerçek kayıtlardan seçilir; kaynak ve varsa atıf bilgisi ASSET_LICENSES.json'a not edilir.
 - Başka oyunlardan çıkarılmış modeller (Tarisland, Mir4 vb.) kullanılmaz.
 
 ## 13. Performans ve yetki kuralları (Aralık 2026, kalıcı)
@@ -80,3 +80,11 @@
 - Zorunlu klipler: idle, walk, run, atk1, atk2, atk3, roar, hit, death. Saldırı vuruş anı süre×%42–45'te olmalı (oyunun hasar zamanlamasıyla eş).
 - Yaratık başına malzeme sayısı en fazla 4; tek SkinnedMesh/malzeme. Uzak yaratıklarda animasyon seyrek güncellenir; çevre hayvanları 150 m dışında gizlenir.
 - Her aile kendi ses profiline sahip olmalı (KVF). Oyuncak/plastik görünüm, havada duran ya da gömülü yaratık kabul edilmez; ekran görüntüsüyle kontrol edilmeden yayılmaz.
+
+
+## 16. 15 Aralık 2026 — Güncel öncelikler (önceki çakışan kararların yerine geçer)
+- Mevcut Three.js tabanı, Yelkor ve Karataş, hesap/kayıt ve oynanış korunur. Kumhisar yedeği sadece yeni harita çalışması planlandığında ele alınır.
+- Kullanıcının hedefi klasik Metin2 benzeri oynanış hissine daha yakın, ancak özgün bir 3D RPG'dir. Görünüş gerçekçi ve karanlık fantastik, renkler ölçülü olmalıdır.
+- Sadece ücretsiz, kullanımına izin veren 3D modeller, dokular ve sesler. Ücretli lisans belgesi şart değildir; atıf gerektiğinde korunur. Başka oyunlardan alınmış dosyalar kullanılmaz.
+- 100 seviye sınırı; 10. seviyede iki uzmanlık seçeneği, her biri 4 aktif + 3 pasif. Önce sağ tık kamera ve ölçüm, sonra grafik kalitesi, sonra karakter/harita/içerik.
+- Geliştirme dalında kaynak derlemesi ve test yapılır; kullanıcı bilgisayarında ölçülmemiş FPS garanti edilmez. Çalışan yayın HTML'i test edilmeden değiştirilmez.
