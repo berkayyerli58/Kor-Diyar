@@ -1,3 +1,11 @@
+# 15 Aralık 2026 — Performans ve grafik v1 (geliştirme dalı)
+- FPS sınırlayıcısı sonraki kare zamanını koruyacak şekilde değiştirildi; 60/75/90/120/144/165/240 Hz simülasyonunda 60 FPS hedefi, 30/60/120 sınırları ve uzun bekleme testi geçti.
+- Kamera pointercancel, lostpointercapture, pencere odağı kaybı ve sekme gizlenmesinde sürükleme durumunu temizler. Kamera benchmarkı artık çizilen kareleri sayar.
+- HDRI/ortam ışığı ve arazideki yapay renk karışımı azaltıldı. Görsel kalite gerçek GPU üzerinde henüz kontrol edilmedi.
+- Kaynak birleştirme ve JavaScript sözdizimi kontrolü geçti. Tam esbuild derlemesi bu ortamda npm bağımlılıkları olmadığı için çalıştırılmadı. GitHub Actions derleme/test çıktısı hazırlamak üzere eklendi.
+- Windows/Linux bağıl derleme yolu, eksik shell.html durumunda yayın HTML'inden UI kurtarma, isteğe bağlı --publish ve tek tıkla yerel Python başlatıcı eklendi.
+- Ana yayın HTML'i bu dalda değiştirilmedi; yeni paket CI veya yerel derlemeden sonra oluşturulabilir. Canlı görüntü, 60 FPS ve gerçek kullanıcı kaydı korunumu doğrulanmadı.
+
 # Geliştirme Durumu
 
 ## 15 Aralık 2026 — Çöl kaldırıldı
