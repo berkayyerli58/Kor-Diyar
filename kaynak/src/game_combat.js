@@ -18,14 +18,19 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;let t=target&&
  if(ranged)playSnd('swing',undefined,undefined,.35)};
 function atkLand(){const t=ATK.t;if(!t||t.dead)return;const heavy=ATK.heavy;
  if(ATK.ranged){if(d2(t)>atkRange(t)+3)return;const C=cls();const [x,y,z]=handPos();const mY=mount?(me.obj.position.y-P.y):0;
-  shoot(x,y+mY,z,t.x,H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t)),t.z,C.proj,C.col,C.proj==='arrow'?46:30,()=>{if(!t.dead)hurtEnt(t,heavy?1.3:1)},t);playSnd(C.proj==='arrow'?'swing':'magic',undefined,undefined,.5);return}
- if(d2(t)>atkRange(t)+1.4)return;hurtEnt(t,heavy?1.3:1);const hy=t.kind==='stone'?2:1.2*sizeOf(t);
- slashArc(t.x,H(t.x,t.z)+hy,t.z,face+Math.PI/2,1.1+sizeOf(t)*.3,0xffffff,.2,heavy?0:(combo%2?-.4:.5));
- if(heavy){flash(t.x,H(t.x,t.z)+hy,t.z,0xffe0b0,1.6);lightBurst(t.x,H(t.x,t.z)+hy,t.z,0xffd0a0,12,.15)}
- // düşmanın darbe tepkisi: kısa geri itme ve sarsılma
- if(t.obj&&t.kind!=='stone'){t.kx=(t.x-P.x)/Math.max(.1,d2(t))*.35;t.kz=(t.z-P.z)/Math.max(.1,d2(t))*.35;t.kt=.12}}
+  shoot(x,y+mY,z,t.x,H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t)),t.z,C.proj,C.col,C.proj==='arrow'?46:30,()=>{if(!t.dead)landImpact(t,heavy,false)},t);playSnd(C.proj==='arrow'?'swing':'magic',undefined,undefined,.5);return}
+ if(d2(t)>atkRange(t)+.75||!moveOk(P.x,P.z,t.x,t.z))return;landImpact(t,heavy,true)}
+function landImpact(t,heavy,melee){
+ hurtEnt(t,heavy?1.3:1);const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
+ if(melee)slashArc(t.x,y,t.z,face+Math.PI/2,1.1+s*.3,heavy?0xffe0b0:0xffffff,.23,heavy?0:(combo%2?-.4:.5));
+ if(heavy){flash(t.x,y,t.z,0xffe0b0,1.25);lightBurst(t.x,y,t.z,0xffd0a0,8,.16)}
+ if(t.dead||!t.obj||t.kind==='stone')return;
+ if(t.starter&&t.an.lock<=0&&t.ch.acts.hit)t.an.once('hit',1.4,.06);
+ // Küçük, çarpışma kontrollü darbe geri tepmesi; saldıran yaratığın animasyonunu kesmez.
+ if(melee){const d=Math.max(.1,d2(t)),v=heavy?2.9:1.2;t.kx=(t.x-P.x)/d*v;t.kz=(t.z-P.z)/d*v;t.kt=.18}
+}
 function tickAtk(dt){if(!ATK.on)return;if(dead){ATK.on=false;return}if(!ATK.done&&now>=ATK.hitAt){ATK.done=true;atkLand()}if(now>=ATK.end)ATK.on=false}
-function tickKnock(dt){for(const e of ents){if(!e.kt||e.dead)continue;e.kt-=dt;const k=Math.min(1,dt*10);e.x+=e.kx*k*3;e.z+=e.kz*k*3;if(e.kt<=0)e.kt=0}}
+function tickKnock(dt){for(const e of ents){if(!e.kt)continue;if(e.dead){e.kt=0;continue}const step=Math.min(dt,e.kt),nx=e.x+e.kx*step,nz=e.z+e.kz*step;e.kt=Math.max(0,e.kt-step);if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz}else e.kt=0}}
 // hareket tuşuna basmak saldırıyı iptal eder (oyuncu her zaman hareket edebilir)
 const MOVE_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 addEventListener('keydown',e=>{if(!started||typing(e))return;if(MOVE_KEYS.has(e.code)&&me&&me.an.cur&&/atk/.test(me.an.cur.getClip().name)){ATK.on=false;me.an.lock=0}},true);

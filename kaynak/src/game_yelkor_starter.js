@@ -27,20 +27,32 @@ function starterPoint(c,ignore=null){
 }
 // Root-space combat curves, combined with the model's original skeletal idle.
 function starterCombatClips(ch,root,yaw,id){
- const base=root.position.clone(),q0=root.quaternion.clone(),dir=new THREE.Vector3(Math.sin(-yaw),0,Math.cos(-yaw)),right=new THREE.Vector3(dir.z,0,-dir.x);
- const add=(name,times,forward,lift,pitch,roll=[])=>{
+ const base=root.position.clone(),q0=root.quaternion.clone(),dir=new THREE.Vector3(Math.sin(-yaw),0,Math.cos(-yaw)),right=new THREE.Vector3(dir.z,0,-dir.x),bear=id==='vadi_ayi';
+ const idle=ch.acts.idle.getClip(),bones=[];
+ root.updateWorldMatrix(true,true);
+ root.traverse(b=>{if(!b.isBone)return;const n=b.name;
+  const role=/^(Rig)?Head_/.test(n)?'head':/^(Rig)?Neck1_/.test(n)?'neck':/^(RigLFLeg1|LegFL1)_/.test(n)?'left':/^(RigRFLeg1|LegFR1)_/.test(n)?'right':null;
+  if(!role)return;const src=idle.tracks.find(t=>t.name===n+'.quaternion');
+  bones.push({role,b,src,axis:new THREE.Vector3(1,0,0).applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize()});
+ });
+ const add=(name,times,forward,lift,pitch,roll=[],joints={})=>{
   const pos=[],rot=[];
   for(let i=0;i<times.length;i++){const p=base.clone().addScaledVector(dir,forward[i]);p.y+=lift[i];pos.push(...p.toArray());
    const q=new THREE.Quaternion().setFromAxisAngle(right,pitch[i]).multiply(new THREE.Quaternion().setFromAxisAngle(dir,roll[i]||0)).multiply(q0);rot.push(...q.toArray())}
-  const idleTracks=ch.acts.idle.getClip().tracks.filter(t=>!['.position','.quaternion',root.name+'.position',root.name+'.quaternion'].includes(t.name)).map(t=>t.clone());
-  const tracks=[...idleTracks,new THREE.VectorKeyframeTrack('.position',times,pos),new THREE.QuaternionKeyframeTrack('.quaternion',times,rot)];
+  const active=bones.filter(b=>joints[b.role]),used=new Set(['.position','.quaternion',root.name+'.position',root.name+'.quaternion',...active.map(b=>b.b.name+'.quaternion')]);
+  const tracks=[...idle.tracks.filter(t=>!used.has(t.name)).map(t=>t.clone()),new THREE.VectorKeyframeTrack('.position',times,pos),new THREE.QuaternionKeyframeTrack('.quaternion',times,rot)];
+  for(const {role,b,src,axis} of active){const values=[],sample=src?.createInterpolant();
+   for(let i=0;i<times.length;i++){const q=sample?new THREE.Quaternion().fromArray(sample.evaluate(times[i]%idle.duration)):b.quaternion.clone();q.multiply(new THREE.Quaternion().setFromAxisAngle(axis,joints[role][i]||0));values.push(...q.normalize().toArray())}
+   tracks.push(new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,values));
+  }
   const clip=new THREE.AnimationClip(name,times.at(-1),tracks);ch.acts[name]=ch.mixer.clipAction(clip);
  };
- const bear=id==='vadi_ayi';
- add('atk1',[0,.18,.39,.64,.95],[0,-.18,.72,.22,0],[0,bear?.24:.05,.13,.05,0],[0,bear?-.25:.13,-.22,.03,0]);
- add('atk2',[0,.2,.4,.7,1],[0,-.1,.58,.20,0],[0,.12,.1,.03,0],[0,-.09,.16,-.04,0],[0,.13,-.13,.06,0]);
- add('atk3',[0,.28,.52,.83,1.2],[0,-.28,.98,.33,0],[0,bear?.35:.06,.18,.05,0],[0,-.25,.24,.05,0]);
- add('roar',[0,.25,.65,1],[0,0,0,0],[0,.08,.1,0],[0,-.14,-.18,0]);
+ // Ayı ön pençesini kaldırıp savurur; manda başını indirip boynuzuyla atılır.
+ add('atk1',[0,.18,.39,.64,.95],[0,-.15,bear?.48:.75,.18,0],[0,bear?.20:.03,.07,.02,0],[0,bear?-.20:.10,bear?.08:-.18,.02,0],[0,bear?.08:0,bear?-.16:0,0,0],bear?{left:[0,-.62,.42,.1,0],head:[0,-.08,.15,0,0]}:{head:[0,.27,-.30,.06,0],neck:[0,.14,-.16,0,0]});
+ add('atk2',[0,.2,.4,.7,1],[0,-.12,.55,.17,0],[0,bear?.20:.02,.05,0,0],[0,-.09,.10,-.04,0],[0,bear?-.12:.06,bear?.18:-.09,.04,0],bear?{right:[0,-.65,.46,.08,0],head:[0,-.1,.12,0,0]}:{head:[0,.20,-.21,.08,0],neck:[0,.12,-.12,0,0]});
+ add('atk3',[0,.28,.52,.83,1.2],[0,-.25,.90,.25,0],[0,bear?.35:.04,.12,.03,0],[0,bear?-.30:.16,.14,.03,0],[],bear?{left:[0,-.50,.36,.08,0],right:[0,-.50,.36,.08,0],head:[0,-.17,.22,.03,0]}:{head:[0,.35,-.42,.09,0],neck:[0,.18,-.21,0,0]});
+ add('hit',[0,.10,.25,.38],[0,-.13,-.04,0],[0,.02,0,0],[0,-.1,.04,0],[0,.06,-.03,0],{head:[0,-.15,.08,0]});
+ add('roar',[0,.25,.65,1],[0,0,0,0],[0,.08,.1,0],[0,-.14,-.18,0],[],{head:[0,-.18,-.20,0]});
  add('death',[0,.25,.75,1.35],[0,-.1,-.16,-.16],[0,.06,.16,.12],[0,0,.04,.04],[0,.16,1.2,1.4]);
 }
 {const old=charFor;charFor=function(kind,c,type){

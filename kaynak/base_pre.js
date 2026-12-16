@@ -15,7 +15,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.17.2';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.17.3';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -34,7 +34,7 @@ renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.type=THREE.PCFSo
 const ANISO=Math.min(16,renderer.capabilities.getMaxAnisotropy());
 THREE.Cache.enabled=true;renderer.info.autoReset=false;
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.25,1400);
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.25,1400);
 camera.position.set(-150,58,150);
 
 /* ---------------- Asset önbelleği (Cache Storage + bellek) ---------------- */
@@ -667,7 +667,7 @@ function pop(x,y,z,txt,cls=''){if(P.ctl&&!P.ctl.dmgNums&&cls!=='me'&&cls!=='sk')
 const keys={};let target=null,started=false,god=false;
 let atkCd=0,potCd=0,dead=false,deadT=0,lastHurt=0,shield=0,now=0,face=0,moving=false,combo=0,comboT=0,dash=null;
 const cds=[0,0,0,0];
-let yaw=Math.PI*.15,pitch=.38,dist=9,distT=9;
+let yaw=Math.PI*.15,pitch=.66,dist=12,distT=12;
 let me=null;
 function setTarget(e){target=e;$('#tf').hidden=!e;updTF()}
 function updTF(){if(!target)return;const c=cfgOf(target);if(!c){setTarget(null);return}
@@ -740,7 +740,8 @@ function stepTo(e,tx,tz,spd,dt){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if
  if(!isWater(nx,nz)||deckY(nx,nz)>-1e8){e.x=nx;e.z=nz}e.face=Math.atan2(dx,dz);e.moving=true;return d<=s}
 function mobAttack(e,c,m){e.atkT=1.6;const ua=e.an;const clip=m>1?'atk3':(Math.random()<.5?'atk1':'atk2');const d=ua.once(clip,1.25);
  if(m>1){pop(e.x,H(e.x,e.z)+sizeOf(e)*2.6+1.2,e.z,c.skill,'sk');ringFx(P.x,P.y+.3,P.z,2.5,0xff5040,.35)}
- later(Math.min(.55,d*.45),()=>{if(!e.dead&&d2(e)<reach(e)+1)hurtMe(c.atk*m*(e.elite?1.4:1)*R(.9,1.1))})}
+ const impact=e.starter?({atk1:.39,atk2:.4,atk3:.52}[clip]/1.25):Math.min(.55,d*.45);
+ later(impact,()=>{if(!e.dead&&canBeHit()&&!inSafe()&&d2(e)<reach(e)+(e.starter?.4:1)&&(!e.starter||moveOk(e.x,e.z,P.x,P.z)))hurtMe(c.atk*m*(e.elite?1.4:1)*R(.9,1.1))})}
 function updMob(e,dt){const c=cfgOf(e);const d=d2(e);const hd=Math.hypot(e.x-e.hx,e.z-e.hz);e.moving=false;
  if(e.state==='idle'){if(!e.guard){if(e.wait>0)e.wait-=dt;else{if(!e.wp){const a=R(0,6.28),r=R(2,12);e.wp=[e.hx+Math.cos(a)*r,e.hz+Math.sin(a)*r]}if(stepTo(e,e.wp[0],e.wp[1],c.spd*.3,dt)){e.wp=null;e.wait=R(3,8)}}}
   if(d<c.aggro&&canBeHit()&&!inSafe()){e.state='chase';if(Math.random()<.5)e.an.once('roar',1.4)}}
@@ -806,7 +807,7 @@ function update(dt){now+=dt;frameN++;
   if(Math.hypot(P.x-t.x,P.z-t.z)<t.r&&canBeHit())hurtMe(t.dmg,true)}}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;f.upd(f,clamp(f.t/f.life,0,1));if(f.t>=f.life){scene.remove(f.mesh);releaseMats(f.mesh);fx.splice(i,1)}}
  // kamera (yere ve nesnelere gömülmez)
- dist+=(distT-dist)*Math.min(1,dt*6);const tx=P.x,ty=P.y+1.7,tz=P.z;
+ dist+=(distT-dist)*(1-Math.exp(-dt*9));const tx=P.x,ty=P.y+1.7,tz=P.z;
  let cx=tx+dist*Math.cos(pitch)*Math.sin(yaw),cz=tz+dist*Math.cos(pitch)*Math.cos(yaw),cy=ty+dist*Math.sin(pitch);cy=Math.max(cy,gY(cx,cz)+1.2);
  camera.position.set(cx,cy,cz);camera.lookAt(tx,ty,tz);
  // yazılar
@@ -1222,11 +1223,11 @@ let drag=null,hovT=0,hov=null,lastMove=null;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{if(drag)return;drag={x:e.clientX,y:e.clientY,moved:0,b:e.button,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{lastMove=e;if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
- if(drag.moved>5&&(drag.b===2||drag.b===0)){yaw-=dx*.006*P.ctl.sens;pitch=clamp(pitch+dy*.005*P.ctl.sens,.05,1.3)}}});
+ if(drag.moved>5&&drag.b===2){yaw-=dx*.006*P.ctl.sens;pitch=clamp(pitch+dy*.005*P.ctl.sens,.05,1.3)}}});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;try{cv.releasePointerCapture(e.pointerId)}catch(_){}if(!d||d.moved>5||!started)return;
  if(d.b===2){if(AIM){AIM=null;aoe.visible=false}return}
  if(d.b===0)worldClick(e.clientX,e.clientY)});
-cv.addEventListener('wheel',e=>{distT=clamp(distT+Math.sign(e.deltaY)*1.5*P.ctl.zoom,3.5,32)},{passive:true});
+cv.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?800:1);distT=clamp(distT*Math.exp(clamp(delta/100,-3,3)*.12*P.ctl.zoom),6,24)},{passive:false});
 function worldClick(cx,cy){if(dead)return;
  if(AIM){const g=groundAt(cx,cy);if(g){castAim(AIM.i,g[0],g[1])}return}
  const h=hoverAt(cx,cy);

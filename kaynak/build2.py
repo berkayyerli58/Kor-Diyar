@@ -21,7 +21,7 @@ rp("const k=1-e.hp/e.maxhp;u.crack=k;","const k=clamp(1-e.hp/e.maxhp,0,1);u.crac
 rp("out.push({kind:'mat',id:'book'+RI(0,7),q:1});","out.push({kind:'mat',id:P.spec?bookId(RI(0,3)):'change',q:1});")
 rp("d.kind==='mat'&&(MATDEF[d.id].book!==undefined||MATDEF[d.id].chest)","d.kind==='mat'&&MATDEF[d.id]&&(MATDEF[d.id].book!==undefined||MATDEF[d.id].chest)")
 s=s.replace("MATDEF[d.id].n+(d.q>1","(MATDEF[d.id]||{n:d.id}).n+(d.q>1")
-rp("if(drag.moved>5&&(drag.b===2||drag.b===0)){yaw-=dx*.006*P.ctl.sens;pitch=clamp(pitch+dy*.005*P.ctl.sens,.05,1.3)}","if(drag.moved>5&&(drag.b===2||drag.b===0)){MDX+=dx;MDY+=dy}")
+rp("if(drag.moved>5&&drag.b===2){yaw-=dx*.006*P.ctl.sens;pitch=clamp(pitch+dy*.005*P.ctl.sens,.05,1.3)}","if(drag.moved>5&&drag.b===2){MDX+=dx;MDY+=dy}")
 rp("for(const c of COL){const dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz<c.r*c.r)return false}return true}","for(const c of COL){const dx=x-c.x,dz=z-c.z;if(c.hw!=null){const co=Math.cos(c.ry||0),si=Math.sin(c.ry||0);const lx=co*dx-si*dz,lz=si*dx+co*dz;if(Math.abs(lx)<c.hw&&Math.abs(lz)<c.hd)return false;continue}if(dx*dx+dz*dz<c.r*c.r)return false}return true}")
 rp("const far=d>230;","const far=d>VISD;");rp("new InstLOD(lv,[90,330])","new InstLOD(lv,[55,280])")
 rp("cascades:3,mode:'practical'","cascades:2,mode:'practical'");rp("new CSM({maxFar:420,","new CSM({maxFar:190,");rp("if(!PRESETS[qk])qk='high';let Q=PRESETS[qk];","let Q=PRESETS[qk]||PRESETS.medium;")

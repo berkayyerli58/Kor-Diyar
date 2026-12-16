@@ -6,7 +6,8 @@
    - Fare: hareket birikir, karede bir kez uygulanır.
    - Uzak yaratık yapay zekâsı seyrek güncellenir.
    - Ölçüm: kare süreleri, update/render ayrımı, draw call, üçgen, aktif nesne sayıları. */
-let MDX=0,MDY=0;
+let MDX=0,MDY=0,camYawRemainder=0,camPitchRemainder=0;
+function tickCameraInput(dt){camYawRemainder+=MDX*.006*P.ctl.sens;camPitchRemainder+=MDY*.005*P.ctl.sens;MDX=MDY=0;const k=1-Math.exp(-dt*22),dy=camYawRemainder*k,dp=camPitchRemainder*k; yaw-=dy;pitch=clamp(pitch+dp,.24,1.12);camYawRemainder-=dy;camPitchRemainder-=dp;if(Math.abs(camYawRemainder)<.00005)camYawRemainder=0;if(Math.abs(camPitchRemainder)<.00005||pitch===.24||pitch===1.12)camPitchRemainder=0;}
 let FPSCAP=(()=>{try{const v=+localStorage.getItem('kut_fps');return [30,60,120].includes(v)?v:60}catch(_){return 60}})();
 const PF={fr:new Float32Array(2000),fi:0,fn:0,upd:0,rnd:0,ray:0,path:0,anim:0,animN:0,rayN:0,pathN:0,cam:0,t0:0,last:{}};
 
@@ -107,7 +108,7 @@ function tickLights(dt){if(!LPOOL.length)return;lpT-=dt;
 
 /* ---------- 8) Ölçüm sayaçları ---------- */
 {const _u=update;update=function(dt){const t=performance.now();
-  if(MDX||MDY){yaw-=MDX*.006*P.ctl.sens;pitch=clamp(pitch+MDY*.005*P.ctl.sens,.05,1.3);MDX=MDY=0}
+  tickCameraInput(dt)
   _u(dt);tickGrass(dt);tickLights(dt);PF.upd=performance.now()-t}}
 {const _h=hoverAt;hoverAt=function(){PF.rayN++;return _h.apply(this,arguments)};const _g=groundAt;groundAt=function(){PF.rayN++;return _g.apply(this,arguments)};
  const _f=findPath;findPath=function(){PF.pathN++;return _f.apply(this,arguments)};
