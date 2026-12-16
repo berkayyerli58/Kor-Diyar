@@ -1,0 +1,91 @@
+/* Yelkor'un özgün ana haritası. Tek bir topografya: plato, vadi,
+   sırtlar, nehir yatağı, gerçek eğimli yollar. Başka oyun haritası kullanılmaz.
+   Bu modül arazi ağı yapılmadan önce yüklenir; H_RAW bundan örnek alır. */
+const SIZE=1400,HALF=SIZE/2;
+const V2={x:3000,z:-40,r:62,h:8},DG={x:40,z:262,r:30};
+const VILLAGE={x:-70,z:30,r:100,h:42},BATTLE={x:310,z:-290,r:44},GATE={x:236,z:42};
+const FALL_Z=-168;
+const riverX=z=>155+28*Math.sin(z*.008)+12*Math.sin(z*.021+.4);
+function waterY(z){return z<FALL_Z-1?19.2:1.4}
+function riverBed(z){return waterY(z)-3.4}
+const dVil=(x,z)=>Math.min(Math.hypot(x-VILLAGE.x,z-VILLAGE.z),Math.hypot(x-V2.x,z-V2.z)*1.4,Math.hypot(x-DG.x,z-DG.z)*1.6);
+const YELKOR_BRIDGES=[{z:31,half:25,w:4.2,y0:5.1,rise:2.8,ab:-4.5,ar:10.5},{z:-100,half:24,w:3.5,y0:5.1,rise:2.7,ab:-4.5,ar:10.5},{z:340,half:25,w:3.1,y0:5.1,rise:2.8,ab:-4.5,ar:10.5}].map(b=>({...b,cx:riverX(b.z)}));
+const yb=(i,s)=>[YELKOR_BRIDGES[i].cx+s*YELKOR_BRIDGES[i].half,YELKOR_BRIDGES[i].z,5.1];
+const YELKOR_ROADS=[
+ // front: slowly falling switchback from south gate, with an open meadow below
+ {id:'front',width:4.8,blend:14,points:[[-70,30,42],[-70,124,42],[-70,139,40],[-83,164,32],[-112,188,24],[-137,219,16],[-144,250,11],[-135,288,8],[-104,321,7],[-80,345,7]]},
+ // meadows: a broad loop, not a level road grid
+ {id:'meadow',width:3.7,blend:10,points:[[-80,345,7],[-23,340,8],[32,355,7],[80,350,6],[103,340,5.8],yb(2,-1),yb(2,1),[220,340,7],[264,315,8],[320,290,10],[383,320,13]]},
+ // eastern gate winding descent to the main stone bridge
+ {id:'east',width:4.3,blend:13,points:[[-70,30,42],[22,30,42],[37,30,40],[58,43,31],[80,55,20],[106,43,11],yb(0,-1),yb(0,1),[226,31,7],[263,62,14],[300,106,21],[368,134,23]]},
+ // northern gate ridge road, winding across the narrow second bridge
+ {id:'north',width:3.6,blend:12,points:[[-70,30,42],[-70,-64,42],[-70,-82,41],[-48,-108,34],[-14,-137,25],[23,-149,17],[55,-139,12],[82,-114,8],yb(1,-1),yb(1,1),[206,-95,9],[245,-120,15],[286,-168,25]]},
+ // western trail: narrow path between rocky slopes, opens into a high meadow
+ {id:'west',width:2.7,blend:8,points:[[-70,30,42],[-162,30,42],[-183,29,40],[-215,12,34],[-234,-29,27],[-263,-62,20],[-296,-70,16],[-330,-49,15],[-370,-13,14],[-420,26,12]]},
+ // path between the west highland and southern clearing
+ {id:'westvalley',width:3.2,blend:9,points:[[-420,26,12],[-397,85,11],[-355,133,10],[-305,170,10],[-247,206,12],[-203,241,11],[-144,250,11]]},
+ // north woodland trail: separate highland approach, not straight through a mountain
+ {id:'forest',width:2.6,blend:9,points:[[-263,-62,20],[-270,-117,26],[-246,-167,33],[-208,-217,40],[-185,-273,36],[-123,-315,31],[-70,-340,30]]},
+ {id:'eastvalley',width:3.5,blend:11,points:[[368,134,23],[355,183,17],[334,228,12],[320,290,10]]}
+];
+const PATHS=YELKOR_ROADS.map(r=>r.points.map(([x,z])=>[x,z]));
+const YELKOR_SEGMENTS=YELKOR_ROADS.flatMap(r=>r.points.slice(1).map((b,i)=>{const a=r.points[i],dx=b[0]-a[0],dz=b[1]-a[1];return {a,b,dx,dz,l2:dx*dx+dz*dz,w:r.width,blend:r.blend,id:r.id,minX:Math.min(a[0],b[0])-r.blend-r.width,maxX:Math.max(a[0],b[0])+r.blend+r.width,minZ:Math.min(a[1],b[1])-r.blend-r.width,maxZ:Math.max(a[1],b[1])+r.blend+r.width}}));
+function segDist(px,pz,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((px-a[0])*dx+(pz-a[1])*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(px-a[0]-dx*t,pz-a[1]-dz*t)}
+// nearest segment, using squared distance to avoid a square root per segment.
+function yelkorRoadAt(x,z,nearOnly=false){let best=Infinity,out=null,u=0;
+ for(const s of YELKOR_SEGMENTS){if(nearOnly&&(x<s.minX||x>s.maxX||z<s.minZ||z>s.maxZ))continue;const t=clamp(((x-s.a[0])*s.dx+(z-s.a[1])*s.dz)/s.l2,0,1),dx=x-s.a[0]-s.dx*t,dz=z-s.a[1]-s.dz*t,k=dx*dx+dz*dz;if(k<best){best=k;out=s;u=t}}
+ return out?{d:Math.sqrt(best),w:out.w,blend:out.blend,h:lerp(out.a[2],out.b[2],u),id:out.id}:null}
+function pathDist(x,z){return yelkorRoadAt(x,z)?.d??Infinity}
+function yelkorRoadWeight(x,z){const r=yelkorRoadAt(x,z,true);if(!r)return 0;return 1-sm((r.d-r.w*.68)/(r.w*.58))}
+function yelkorRoadClearance(x,z,margin=0){const r=yelkorRoadAt(x,z);return r?r.d>r.w+margin:true}
+// Hand-authored macro elevation lattice: the low meadow basins are connected,
+// mountain ridges have continuity and slopes before any small texture/noise.
+const YELKOR_LEVELS=[
+ [106,100,77,66,57,82,106,126],
+ [86,72,54,34,30,63,83,111],
+ [77,48,38,31,22,51,67,98],
+ [71,38,17,39,11,26,54,94],
+ [68,37,13,25,8,13,35,94],
+ [81,45,11,8,7,12,24,89],
+ [96,62,31,14,10,28,63,111],
+ [125,103,81,61,42,76,108,133]
+];
+function yelkorMacro(x,z){const fx=clamp((x+700)/200,0,6.99999),fz=clamp((z+700)/200,0,6.99999),ix=fx|0,iz=fz|0,tx=sm(fx-ix),tz=sm(fz-iz);return lerp(lerp(YELKOR_LEVELS[iz][ix],YELKOR_LEVELS[iz][ix+1],tx),lerp(YELKOR_LEVELS[iz+1][ix],YELKOR_LEVELS[iz+1][ix+1],tx),tz)}
+// Connected, elongated ridge systems at the sides of valleys.
+const YELKOR_RIDGES=[
+ [[-560,-230],[-355,-268],84,35], [[-355,-268],[-310,-125],52,25],
+ [[-290,35],[-245,110],43,25], [[-500,190],[-410,370],92,34],
+ [[225,-370],[360,-240],80,39], [[430,-115],[510,200],96,48],
+ [[370,420],[220,540],86,37], [[-280,470],[-120,520],76,29]
+];
+const YELKOR_FIELDS=[
+ {name:'Kızıl Vadi',x:-145,z:320,rx:115,rz:100,h:9},
+ {name:'Batı Çayırı',x:-326,z:154,rx:90,rz:88,h:12},
+ {name:'Söğüt Ovası',x:300,z:270,rx:105,rz:89,h:12},
+ {name:'Çam Geçidi',x:-287,z:-142,rx:55,rz:78,h:29},
+ {name:'Gümüş Kıyı',x:230,z:100,rx:63,rz:80,h:10}
+];
+function yelkorFieldAt(x,z){for(const f of YELKOR_FIELDS){if(((x-f.x)/f.rx)**2+((z-f.z)/f.rz)**2<1)return f}return null}
+function H(x,z){
+ // Preserve separately loaded second village and its highland area; no changes to its art.
+ if(Math.abs(x)>HALF+10||Math.abs(z)>HALF+10){const d=Math.hypot(x-V2.x,z-V2.z);if(d<340){const h=8+fbm(x*.018,z*.018,3)*10;return lerp(V2.h,h+sm((d-V2.r-38)/30)*(1-sm((d-V2.r-170)/80))*90,sm((d-V2.r)/30))}return 40}
+ let h=yelkorMacro(x,z)+(fbm(x*.011+3,z*.011-7,4)-.46)*11+(fbm(x*.035,z*.035,3)-.44)*3.5;
+ for(const [a,b,w,hi] of YELKOR_RIDGES){const t=1-sm(segDist(x,z,a,b)/w);if(t>0)h+=t*hi*(.78+.4*fbm(x*.024,z*.024,3))}
+ // Broad, walkable basins rather than flat land with isolated hills.
+ for(const f of YELKOR_FIELDS){const d=Math.sqrt(((x-f.x)/f.rx)**2+((z-f.z)/f.rz)**2);if(d<1.25)h=lerp(f.h+(fbm(x*.028,z*.028,3)-.3)*5,h,sm((d-.55)/.7))}
+ const dv=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);
+ if(dv<203)h=lerp(VILLAGE.h,h,sm((dv-103)/100));
+ const dDG=Math.hypot(x-DG.x,z-DG.z);if(dDG<DG.r+20)h=lerp(4,h,sm((dDG-DG.r-2)/18));
+ // Wide valley around the river. Upstream water drops at the waterfall;
+ // dry approaches flatten at the bridge decks without damming the channel.
+ const rd=Math.abs(x-riverX(z));
+ const level=waterY(z);
+ if(rd<64)h=lerp(level+3.5,h,sm((rd-17)/47));
+ if(rd<28)h=lerp(riverBed(z),h,sm((rd-8)/20));
+ const road=yelkorRoadAt(x,z,true);
+ if(road&&rd>12&&road.d<road.w+road.blend){const riverBlend=sm((rd-12)/7),blend=(1-sm((road.d-road.w)/road.blend))*riverBlend;h=lerp(h,road.h,blend)}
+ // River stays open under the arched decks; no road can become a ford.
+ if(rd<13)h=Math.min(h,level-1.1);
+ return h;
+}
+function yelkorLandName(x,z){if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<=101)return 'Yelkor · Kızıl Hisar';const f=yelkorFieldAt(x,z);if(f)return f.name;if(Math.abs(x-riverX(z))<38)return 'Gümüş Irmak';if(z>125&&z<255&&x<-60&&x>-220)return 'Hisar Yokuşu';if(x<-190&&z<25)return 'Çam Geçidi';return z<30?'Kuzey Sırtları':'Yelkor Vadisi'}

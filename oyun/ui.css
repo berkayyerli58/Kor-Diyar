@@ -303,3 +303,5 @@ button.kd-tile{cursor:pointer;color:#fff}button.kd-tile:hover,button.kd-tile.on{
 .kd-shop-card{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;padding:9px;border:1px solid #674c2c;background:linear-gradient(145deg,#2b2017,#140f0a);border-radius:6px;align-items:center;min-width:0}
 .kd-shop-name b{font-size:13px;line-height:1.2;display:block}.kd-price{grid-column:1/-1;justify-self:stretch;margin:0!important}
 @media(max-width:540px){.kd-shop-grid{grid-template-columns:1fr}.kd-stack-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.kd-tab{padding:6px 8px}#wInv{max-height:calc(100vh - 150px)}}
+/* The actual Yelkor topographic plan in the exploration guide. */
+.yelkor-map{display:block;width:100%;height:auto;border:1px solid #866a43;border-radius:5px;margin:6px 0 12px;background:#211a14}

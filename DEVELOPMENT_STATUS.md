@@ -1,5 +1,11 @@
 # Geliştirme Durumu
 
+## 16 Aralık 2026 — Yelkor özgün arazi revizyonu (geliştirme dalı)
+- İlk köyün 1.400 × 1.400 m arazi tabanı baştan tasarlandı: 42 m hisar platosu, 7 m vadiye inen kademeli güney yolu, kuzey/batı dar geçitleri, üç köprü ve beş geniş doğal bölge. Gerçek arazi verisinden harita rehberi ve mini harita yolları.
+- Mevcut Yelkor bina ve şehir mimarisi korunuyor. 9 hizmet NPC’si meydana bakacak şekilde yerleşti; seyis geniş, çitli 30 × 34 m ahır/eğitim bölgesine taşındı.
+- Açık dünya canavarları, bossları ve mühürleri geçici olarak kapatıldı. Eski tanımlar, kayıt, envanter, görev ilerlemeleri ve zindan dalgaları silinmedi. Savaş görevleri beklemede.
+- 500/600 segmentli arazi ağına göre ana yol eğimi, üç köprü yaklaşımı ve su geçişleri test edildi; NPC ve canavar doğuşu mantığı testleri başarılı. Derleme başarılı. Tam 3D açılış, model görsel testi ve FPS ölçümü bekliyor. Canlı ana dal değiştirilmedi.
+
 ## 16 Aralık 2026 — Görsel market ve envanter (geliştirme dalı)
 - Özgün 52 eşya ikonlu iki WebP atlas; market sekmeleri, adetli alışveriş, ekipman/iksir/ganimet envanter filtreleri, adet göstergesi, açıklama ve kullanım düğmeleri. Mevcut kayıt biçimi korundu.
 - SP iksiri ganimeti, başarılı eşya toplamada kayıt, beceri kitabı/parşömeni görev düzeltmesi ve Sv.1–20 görev zincirine dört görev. Karakter ve yaratık modelleri değiştirilmedi.

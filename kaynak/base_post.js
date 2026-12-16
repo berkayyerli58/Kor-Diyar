@@ -24,18 +24,18 @@ function showLD(){if(window.__ready)return;const el=$('#load');if(!el||el.queryS
 const _say=say;say=t=>{LD.stage=t;showLD()};
 (async()=>{try{
  say('Işık ve gökyüzü yükleniyor…');await buildLighting();
- await buildTerrain();buildWater();await buildVillage();mergeStatic();await buildBattle();buildFire();await scatter();await buildTrees();buildGrass();
+ await buildTerrain();buildWater();await buildVillage();mergeStatic();buildFire();await scatter();await buildTrees();buildGrass();
  say('Savaşçı ve canavarlar yükleniyor…');[WAR,MUT,ROCK]=await Promise.all([loadChar('warrior'),loadChar('mutant'),loadModel('boulder_01_lod0')]);
  for(const id of ['rock_moss_set_01','boulder_01','rock_face_01'])SEALBASE[id]=(await loadModel(id+'_lod0')).scene;
  for(const id of WIDS)WPN.push(prepWeapon(await loadModel(id+'_lod0'),id));
  {const b=(await loadModel('treasure_chest_lod0')).scene.clone(true);b.scale.setScalar(.32);b.traverse(o=>{if(o.isMesh){o.castShadow=true;reg(o.material)}});BAG=b}
  measureFit();WROK=await loadChar('warrok');
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);
- say('Dünya canlanıyor…');syncCounts();for(const t in CFG.bosses)spawnBoss(t);buildNpcs();renderQT();
+ say('Yelkor yerleşimi hazırlanıyor…');syncCounts();buildNpcs();renderQT();
  GP.set(P.x,P.y,P.z);refillGrass(GP);buildPost();warmFx();renderHot();updHud();
  $('#load').hidden=true;window.__ready=true;renderMenu();requestAnimationFrame(frame);preloadClasses();
 }catch(err){console.error(err);$('#load').innerHTML='<div style="max-width:520px;text-align:center"><b>Yükleme başarısız oldu</b><br><small>'+esc(err.message)+'</small><br><br><button class="mb" onclick="location.reload()">Tekrar dene</button></div>'}})();
-$('#startB').onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}$('#intro').hidden=true;warmAudio();if(!started){started=true;$('#hud').hidden=false;yaw=face+Math.PI;log('Kut Köyü\'ne hoş geldin. Çevredeki Kadim Mühürleri bul ve yok et!','#f3d36a');log('Köy güvenli bölgedir, canavarlar buraya giremez.','#b9a98a')}};
+$('#startB').onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}$('#intro').hidden=true;warmAudio();if(!started){started=true;$('#hud').hidden=false;yaw=face+Math.PI;log('Yelkor’a hoş geldin. Güney kapısından vadiye inip yeni yolları keşfet!','#f3d36a');log('Köy güvenli bölgedir, canavarlar buraya giremez.','#b9a98a')}};
 addEventListener('beforeunload',()=>save());
 {const db=accDB();if(db.remember&&db.users[db.remember]){ACC.user=db.remember;selSlot=Math.max(0,slotsOf(ACC.user).findIndex(x=>x));showMenu('select')}else showMenu('login')}
 window.__dbg=()=>({ready:window.__ready,ents:ents.length,alive:ents.filter(e=>!e.dead).length,calls:renderer.info.render.calls,tris:renderer.info.render.triangles,P:[Math.round(P.x),Math.round(P.z)],hp:Math.round(P.hp)});
