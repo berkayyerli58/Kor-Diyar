@@ -15,7 +15,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.16.7';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.16.8';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -181,11 +181,11 @@ function treeMat(src,leaf,preset){const key=preset+(leaf?'L':'B');if(TMATS[key])
 async function scatter(){say('Kayalar ve bitki örtüsü yerleştiriliyor…');
  const rocks=await Promise.all(['rock_moss_set_01','rock_moss_set_02','boulder_01','rock_face_01'].map(id=>modelLOD(id,[55,200])));
  for(let i=0;i<260;i++){const x=RS(-HALF+10,HALF-10),z=RS(-HALF+10,HALF-10);if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r)continue;if(yelkorScenicReserved(x,z,8)||yelkorReserved(x,z,15)||!yelkorRoadClearance(x,z,12))continue;if(yelkorFieldAt(x,z)&&rnd()>.06)continue;
-  const y=H(x,z),sl=Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y);if(sl<.25&&rnd()>.35)continue;const g=rocks[Math.floor(rnd()*4)];g.add(M4(x,y-.4,z,RS(0,6.28),RS(.8,2.8)))}
+  if(Math.abs(z-FALL_Z)<40&&Math.abs(x-riverX(z))<54)continue;const y=H(x,z),sl=Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y);if(sl<.25&&rnd()>.35)continue;const g=rocks[Math.floor(rnd()*4)];g.add(M4(x,y-.4,z,RS(0,6.28),RS(.8,2.8)))}
  // nehir kenarı kaya dizileri
- for(let z=-600;z<600;z+=13){for(const s of [-1,1]){if(rnd()<.55)continue;const x=riverX(z)+s*RS(16,23);if(yelkorScenicReserved(x,z,8)||yelkorReserved(x,z,15)||!yelkorRoadClearance(x,z,13)||YELKOR_BRIDGES.some(b=>Math.abs(b.z-z)<16))continue;const g=rocks[Math.floor(rnd()*3)];g.add(M4(x,H(x,z)-.3,z,RS(0,6),RS(.7,1.8)))}}
+ for(let z=-600;z<600;z+=13){if(Math.abs(z-FALL_Z)<32)continue;for(const s of [-1,1]){if(rnd()<.55)continue;const x=riverX(z)+s*RS(16,23);if(yelkorScenicReserved(x,z,8)||yelkorReserved(x,z,15)||!yelkorRoadClearance(x,z,13)||YELKOR_BRIDGES.some(b=>Math.abs(b.z-z)<16))continue;const g=rocks[Math.floor(rnd()*3)];g.add(M4(x,H(x,z)-.3,z,RS(0,6),RS(.7,1.8)))}}
  const cliff=await modelLOD('namaqualand_cliff_01',[90,320]);
- for(const [x,z,s,r] of [[riverX(FALL_Z)-23,FALL_Z-4,3.4,0],[riverX(FALL_Z)+23,FALL_Z-4,3.4,-1.1],[-287,20,3.2,1],[-246,-91,2.7,2.2],[420,110,3.4,-.6]])if(!yelkorReserved(x,z,18)&&yelkorRoadClearance(x,z,18))cliff.add(M4(x,H(x,z)-3,z,r,s));
+ for(const [x,z,s,r] of [[-287,20,3.2,1],[-246,-91,2.7,2.2],[420,110,3.4,-.6]])if(!yelkorReserved(x,z,18)&&yelkorRoadClearance(x,z,18))cliff.add(M4(x,H(x,z)-3,z,r,s));
  const veg=await Promise.all(['fern_02','shrub_02'].map(id=>modelLOD(id,[40,90],true)));
  for(let i=0;i<900*Q.treeMul;i++){const x=RS(-HALF+20,HALF-20),z=RS(-HALF+20,HALF-20);const f=fbm(x*.02+30,z*.02-11,3);if(f<.46)continue;if(yelkorScenicReserved(x,z,1)||yelkorReserved(x,z,3)||!yelkorRoadClearance(x,z,2)||Math.abs(x-riverX(z))<16)continue;if(yelkorFieldAt(x,z)&&rnd()>.2)continue;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r)continue;
   veg[rnd()<.6?0:1].add(M4(x,H(x,z)-.1,z,RS(0,6.28),RS(.7,1.4)))}
@@ -226,38 +226,97 @@ function refillGrass(cp){const R2=Q.grassR;gUni.uR.value=R2;const m=new THREE.Ma
 /* ---------------- Su: nehir ve şelale ---------------- */
 // One owner for water meshes. Never reinterpret the river's five-vertex rows.
 const waterMats=[], WF={};
-function waterPattern(fall=false){
- const c=document.createElement('canvas');c.width=128;c.height=128;
- const ctx=c.getContext('2d'),pixels=ctx.createImageData(128,128);
- for(let z=0;z<128;z++)for(let x=0;x<128;x++){
-  const a=x*Math.PI/64,b=z*Math.PI/64;
-  const v=fall?.78+.12*Math.sin(a*9+b*2)+.07*Math.sin(a*19-b*3):
-   .82+.075*Math.sin(b*9+2*Math.sin(a*3))+.06*Math.sin(a*7-b*6)+.025*Math.sin(a*13+b*11);
-  const i=(z*128+x)*4,k=Math.max(140,Math.min(255,Math.round(v*255)));
-  pixels.data[i]=k;pixels.data[i+1]=Math.min(255,k+9);pixels.data[i+2]=Math.min(255,k+13);pixels.data[i+3]=255;
- }
- ctx.putImageData(pixels,0,0);const t=new THREE.CanvasTexture(c);
- t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;
-}
+// Real normal texture plus two independently moving wave layers. No scene-color
+// capture, no refraction target, no CSM and no transparent river depth conflicts.
 function stableWaterMaterial(fall=false){
- const m=new THREE.MeshBasicMaterial({color:fall?0x93b9bb:0x76a9a4,map:waterPattern(fall),vertexColors:!fall,
-  transparent:false,depthWrite:true,depthTest:true,side:THREE.DoubleSide,fog:true});
- m.userData.flow=m.map;m.userData.water=true;m.userData.fall=fall;waterMats.push(m);return m;
+ const flat=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1,THREE.RGBAFormat);flat.needsUpdate=true;
+ const uniforms=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
+  uTime:{value:0},uFall:{value:fall?1:0},uNormals:{value:flat},uDropZ:{value:FALL_Z},
+  uDeep:{value:new THREE.Color('#344942')},uShallow:{value:new THREE.Color('#77765a')},
+  uSky:{value:new THREE.Color('#a0b0b3')},uWhite:{value:new THREE.Color('#d6e0dc')}
+ }]);
+ const m=new THREE.ShaderMaterial({uniforms,transparent:false,depthWrite:true,depthTest:true,side:THREE.DoubleSide,fog:true,
+ vertexShader:`
+ varying vec3 vWaterWorld;varying vec2 vWaterUV;
+ #include <fog_pars_vertex>
+ void main(){
+  vWaterUV=uv;vWaterWorld=(modelMatrix*vec4(position,1.)).xyz;
+  vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+ }`,
+ fragmentShader:`
+ uniform float uTime,uFall,uDropZ;
+ uniform sampler2D uNormals;
+ uniform vec3 uDeep,uShallow,uSky,uWhite;
+ varying vec3 vWaterWorld;varying vec2 vWaterUV;
+ #include <fog_pars_fragment>
+ void main(){
+  vec2 p=vWaterWorld.xz; float t=uTime;
+  vec3 viewDir=normalize(cameraPosition-vWaterWorld);
+  vec3 color;
+  if(uFall>.5){
+   vec2 q=vec2(vWaterWorld.x*.35,vWaterWorld.y*.065+t*.8);
+   vec2 n=texture2D(uNormals,q).rg-.5;
+   vec2 k=texture2D(uNormals,vec2(q.x*1.71,q.y*.59+t*.21)).rg-.5;
+   float streak=smoothstep(.05,.37,abs(n.x+k.x*.65));
+   float curtain=.5+.5*sin(vWaterWorld.x*2.1+n.y*8.+sin(vWaterWorld.y*.28));
+   float foam=pow(1.-vWaterUV.y,3.)*.32+streak*.36;
+   color=mix(uDeep,uWhite,clamp(.39+curtain*.21+foam,.30,.90));
+  }else{
+   vec2 a=texture2D(uNormals,p*vec2(.072,.115)+vec2(t*.006,-t*.032)).rg*2.-1.;
+   vec2 rotated=mat2(.80,-.60,.60,.80)*p;
+   vec2 b=texture2D(uNormals,rotated*vec2(.126,.161)+vec2(-t*.015,-t*.04)).rg*2.-1.;
+   vec2 swell=vec2(sin(dot(p,vec2(.31,.54))-t*.71),cos(dot(p,vec2(-.49,.23))-t*.57));
+   vec2 ripple=(a*.36+b*.20)+swell*.026;
+   vec3 N=normalize(vec3(ripple.x,1.,ripple.y));
+   float face=max(dot(N,viewDir),0.);
+   float fresnel=.045+.86*pow(1.-face,4.);
+   float edge=smoothstep(.64,.99,abs(vWaterUV.x*2.-1.));
+   float depthTone=.5+.5*sin(dot(p,vec2(.12,.19))+a.x*.8+sin(p.y*.07));
+   vec3 body=mix(uDeep*mix(.75,1.13,depthTone),uShallow,edge*.62);
+   vec3 reflected=reflect(-viewDir,N);
+   float cloud=.52+.22*sin(reflected.x*8.+reflected.z*4.)+.15*sin(reflected.z*13.-reflected.x*6.);
+   vec3 sky=mix(uSky*.54,uSky*1.06,clamp(cloud,0.,1.));
+   color=mix(body,sky,fresnel);
+   vec3 lightDir=normalize(vec3(.55,.62,-.56));
+   float shine=pow(max(dot(N,normalize(lightDir+viewDir)),0.),70.)*.12;
+   color+=uWhite*shine;
+   // Soft turbulent water only below the falls, never a uniform white shore line.
+   float pool=smoothstep(uDropZ+1.,uDropZ+4.,vWaterWorld.z)*(1.-smoothstep(uDropZ+5.,uDropZ+18.,vWaterWorld.z));
+   float bubbles=smoothstep(.08,.42,abs(a.x+b.y*.8))*pool*(1.-edge*.8);
+   color=mix(color,uWhite,bubbles*.60+pool*.08);
+  }
+  gl_FragColor=vec4(max(color,vec3(.015)),1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+ }`});
+ m.userData.water=true;m.userData.fall=fall;waterMats.push(m);
+ // Keep a valid neutral normal until the existing asset finishes loading.
+ lazyTex('assets/tex/water_nor.webp',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;m.uniforms.uNormals.value=t;flat.dispose()});
+ return m;
 }
 function buildWater(){
  const m=stableWaterMaterial(),river=[];
  for(const [z0,z1,yf] of [[-HALF,FALL_Z-1,19.2],[FALL_Z+1,HALF,1.4]]){
-  const segs=Math.ceil((z1-z0)/3.5),pos=[],uv=[],idx=[],cols=[];
+  const segs=Math.ceil((z1-z0)/3.5),pos=[],uv=[],idx=[];
   for(let i=0;i<=segs;i++){const z=lerp(z0,z1,i/segs),cx=riverX(z),l=yelkorBankWidth(cx,z,yf,-1),r=yelkorBankWidth(cx,z,yf,1);
-   for(let j=0;j<5;j++){const t=j/4,x=cx+lerp(-l,r,t);pos.push(x,yf,z);uv.push(x/18,z/14);
-    const e=Math.abs(t-.5)*2;cols.push(lerp(.30,.70,e),lerp(.49,.78,e),lerp(.51,.73,e))}
+   for(let j=0;j<5;j++){const t=j/4,x=cx+lerp(-l,r,t);pos.push(x,yf,z);uv.push(t,z/14);}
    if(i<segs)for(let j=0;j<4;j++){const b=i*5+j;idx.push(b,b+5,b+1,b+1,b+5,b+6)}
   }
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.computeBoundingSphere();
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
   const w=new THREE.Mesh(g,m);w.name='Yelkor Irmak';w.userData.water=true;scene.add(w);river.push(w);
  }
- const cx=riverX(FALL_Z),fm=stableWaterMaterial(true),fg=new THREE.PlaneGeometry(26,17.8,1,1);
- const fall=new THREE.Mesh(fg,fm);fall.name='Yelkor Selale';fall.position.set(cx,10.3,FALL_Z);scene.add(fall);
+ // Curved waterfall sheet joins both river levels instead of a floating rectangle.
+ const fm=stableWaterMaterial(true),fp=[],fu=[],fi=[],rows=16,colsN=12;
+ for(let i=0;i<=rows;i++){const t=i/rows,z=FALL_Z-1+3*t,cx=riverX(z),y=lerp(19.2,1.4,t);
+  const l=lerp(yelkorBankWidth(riverX(FALL_Z-1),FALL_Z-1,19.2,-1),yelkorBankWidth(riverX(FALL_Z+2),FALL_Z+2,1.4,-1),t);
+  const r=lerp(yelkorBankWidth(riverX(FALL_Z-1),FALL_Z-1,19.2,1),yelkorBankWidth(riverX(FALL_Z+2),FALL_Z+2,1.4,1),t);
+  for(let j=0;j<=colsN;j++){const u=j/colsN;fp.push(cx+lerp(-l,r,u),y+.035,z+.14*Math.sin(Math.PI*t)*Math.sin(u*19));fu.push(u,1-t);
+   if(i<rows&&j<colsN){const k=i*(colsN+1)+j;fi.push(k,k+colsN+1,k+1,k+1,k+colsN+1,k+colsN+2)}}
+ }
+ const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(fu,2));fg.setIndex(fi);fg.computeVertexNormals();fg.computeBoundingSphere();
+ const fall=new THREE.Mesh(fg,fm);fall.name='Yelkor Selale';scene.add(fall);
  WF.river=river;WF.fall=fall;
 }
 window.__waterAudit=()=>({rivers:(WF.river||[]).map(w=>({vertices:w.geometry.attributes.position.count,triangles:w.geometry.index.count/3,opaque:!w.material.transparent,depth:w.material.depthWrite})),waterfall:!!WF.fall});
@@ -380,7 +439,7 @@ function buildPost(){const w=innerWidth*renderer.getPixelRatio(),h=innerHeight*r
  composer.addPass(new OutputPass());
  if(Q.smaa){smaaPass=new SMAAPass(w,h);composer.addPass(smaaPass)}
  if(Q.sharpen>0){sharpPass=new ShaderPass(SharpenShader);sharpPass.uniforms.res.value.set(w,h);sharpPass.uniforms.amt.value=Q.sharpen;composer.addPass(sharpPass)}}
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);if(sharpPass)sharpPass.uniforms.res.value.set(innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());if(csm)csm.updateFrustums()});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);if(sharpPass)sharpPass.uniforms.res.value.set(innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());if(csm)csm.updateFrustums()});
 
 
 

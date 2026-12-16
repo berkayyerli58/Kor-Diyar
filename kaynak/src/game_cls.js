@@ -154,7 +154,7 @@ function renderMenu(){const db=accDB();let h='';
   h=`<div class="msel"><div class="mlist"><h3>${esc(ACC.user)} · Karakterler</h3>${sl.map((p,i)=>p?`<button class="cslot ${i===selSlot?'on':''}" data-slot="${i}"><b>${esc(p.name)}</b><small>Sv. ${p.lvl} ${esc(CLASSES[p.cls||'war'].n)} · ${esc(p.zone||'Kut Köyü')}</small></button>`:`<button class="cslot empty ${i===selSlot?'on':''}" data-slot="${i}"><b>Boş yuva</b><small>Yeni karakter oluştur</small></button>`).join('')}
   <div class="mrow"><button class="mb" data-m="logout">Çıkış yap</button></div></div>
   <div class="minfo">${c?`<h2>${esc(c.name)}</h2><p>${esc(CLASSES[c.cls||'war'].n)} · Seviye ${c.lvl}</p><p class="note">Silah: ${c.eq&&c.eq.silah?esc(itemName(c.eq.silah)):'Yok'} · Zırh: ${c.eq&&c.eq.zirh?esc(itemName(c.eq.zirh)):'Yok'}<br>Son yer: ${esc(c.zone||'Kut Köyü')} · Oynama süresi: ${fmtTime(c.play)}</p>
-   <button class="mb big" data-m="enter" ${window.__ready?'':'disabled'}>Oyuna gir</button><button class="mb" data-m="del">Karakteri sil</button>`:`<h2>Boş yuva</h2><button class="mb big" data-m="create">Yeni karakter oluştur</button>`}</div></div>`}
+   <button class="mb big" data-m="enter" >Oyuna gir</button><button class="mb" data-m="del">Karakteri sil</button>`:`<h2>Boş yuva</h2><button class="mb big" data-m="create">Yeni karakter oluştur</button>`}</div></div>`}
  if(menuMode==='create'){const C=CLASSES[newCls];
   h=`<div class="msel"><div class="mlist"><h3>Yeni karakter</h3><label>Karakter adı<input id="cN" maxlength="16" placeholder="Ad"></label><h4>Sınıf</h4>${Object.entries(CLASSES).map(([k,c])=>`<button class="cslot ${k===newCls?'on':''}" data-cls="${k}"><b>${esc(c.n)}</b><small>${esc(c.d)}</small></button>`).join('')}
   <div class="mrow"><button class="mb" data-m="select">Geri</button><button class="mb big" data-m="make">Oluştur</button></div><div id="cMsg" class="amsg"></div></div>
@@ -180,14 +180,14 @@ MENU.addEventListener('click',async e=>{const b=e.target.closest('[data-m],[data
  if(m==='logout'){const db=accDB();db.remember=null;accSave(db);ACC.user=null;hidePreview();showMenu('login');return}
  if(m==='delok'){const c=slotsOf(ACC.user)[selSlot];if(($('#dN').value||'').trim()!==c.name){$('#dMsg').textContent='Ad eşleşmedi.';return}lsDel(charKey(ACC.user,selSlot));showMenu('select');return}
  if(m==='make'){const n=($('#cN').value||'').trim();if(n.length<3){$('#cMsg').textContent='Ad en az 3 harf olmalı.';return}ls(charKey(ACC.user,selSlot),newChar(n,newCls));showMenu('select');return}
- if(m==='enter'&&!enterBusy){try{await enterWorld()}catch(err){console.error(err);showMenu('select');const info=$('#acct .minfo');if(info){const note=document.createElement('p');note.className='amsg';note.textContent='Karakter açılamadı. Tekrar deneyebilirsin.';info.append(note)}}}});
+ if(m==='enter'&&!enterBusy){try{await enterWorld()}catch(err){console.error(err);showMenu('select');const info=$('#acct .minfo');if(info){const note=document.createElement('p');note.className='amsg';note.textContent=window.__ready?'Karakter açılamadı. Tekrar deneyebilirsin.':'Dünya yüklenemedi. Yeniden denemek için sayfayı yenile.';info.append(note)}}}});
 // Separate character stage: never render the village behind the account screens.
 const previewScene=new THREE.Scene(),previewCamera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,40);
 previewScene.add(new THREE.HemisphereLight(0xc5d8f4,0x6c4c36,2.2));
 for(const [color,intensity,x,y,z] of [[0xffdfb4,3.2,3,5,5],[0x779cd9,2,-3,3,2],[0xffa95c,3,0,3,-4]]){const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);previewScene.add(l)}
 let prevCls=null,prevBusy=false,previewToken=0,previewDirty=true,prevFX=null,enterBusy=false;
 function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='create')return newCls;if(menuMode==='select'){const c=slotsOf(ACC.user)[selSlot];return c?(c.cls||'war'):null}return null}
-async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview)return;if(!window.__ready)return;
+async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview)return;
  const token=++previewToken;dropPreview();prevBusy=true;
  try{const g=await clsModel(c);if(token!==previewToken||wantedPreview()!==c)return;
  const C=CLASSES[c],ch=makeChar(g,C.h,m=>{const n=m.clone();Object.assign(n,C.mat);n.envMapIntensity=0;return n});ch.obj.position.set(0,0,0);previewScene.add(ch.obj);preview={obj:ch.obj,an:new Anim(ch),mats:ch.mats};preview.an.loop('idle');prevCls=c;prevYaw=0;prevDist=4.2;previewDirty=true;
@@ -197,7 +197,8 @@ function hidePreview(){previewToken++;prevBusy=false;dropPreview();if(prevFX){pr
 function previewSkill(i){const C=CLASSES[newCls],s=C.skills[i];if(!s)return;
  if(preview){preview.an.once(s.anim||'atk1',1.2);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}
  const el=$('#prevInfo');if(el)el.textContent=`${s.n} · MP ${s.mp} · Bekleme ${s.cd} sn${s.mult?' · Hasar x'+s.mult:''}`}
-function menuCam(dt){
+let previewElapsed=0;function menuCam(dt){
+ previewElapsed+=dt;if(preview&&previewElapsed<1/24)return;dt=Math.min(.1,previewElapsed);previewElapsed=0;
  renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
  if(!preview||!wantedPreview()){if(previewDirty){renderer.clear();previewDirty=false}return}
  preview.an.update(dt);preview.an.loop('idle');
@@ -208,13 +209,13 @@ function menuCam(dt){
 }
 MENU.addEventListener('wheel',e=>{if(!wantedPreview()||e.target.closest('.mlist,.minfo'))return;prevDist=clamp(prevDist+Math.sign(e.deltaY)*.35,3,6)},{passive:true});
 {let dg=null;MENU.addEventListener('pointerdown',e=>{if(wantedPreview()&&!e.target.closest('.mlist,.minfo,button,input'))dg=e.clientX});addEventListener('pointerup',()=>dg=null);addEventListener('pointermove',e=>{if(dg!==null&&!started){prevYaw-=(e.clientX-dg)*.01;dg=e.clientX}})}
-async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||!window.__ready||enterBusy)return;enterBusy=true;MENU.hidden=true;hidePreview();
- const L_=$('#load');L_.hidden=false;L_.classList.add('transition-load');
- try{P=c;migrateP();refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
+async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||enterBusy)return;enterBusy=true;MENU.hidden=true;hidePreview();
+ const L_=$('#load');L_.hidden=false;L_.classList.add('transition-load');$('#menuProgress').hidden=window.__ready;
+ try{await ensureWorld();P=c;migrateP();refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
  started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
- }finally{enterBusy=false;L_.hidden=true;L_.classList.remove('transition-load')}}
+ }finally{enterBusy=false;L_.hidden=true;$('#menuProgress').hidden=true;L_.classList.remove('transition-load')}}
 function backToSelect(){save();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj)scene.remove(me.obj);me=null;showMenu('select')}
 
 /* ---- canavar aileleri: farklı modeller ---- */

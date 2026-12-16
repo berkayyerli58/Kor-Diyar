@@ -272,3 +272,9 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - İki özgün WebP giriş ve karakter arka planı gerçek IMG öğeleridir; mod seçimi ve katman sırası belirgindir. UI CSS, sürümle aynı HTML dosyasına gömülerek eski harici CSS ihtimali ortadan kaldırıldı.
 - Eşya atlasları taşabilecek IMG yerine CSS arka plan kırpması kullanır; markette 48px, depoda en fazla 42px yuvalar, yatay taşma engeli. Envanter/depo kayıt biçimi değişmedi.
 - Altı otomatik test grubu ve esbuild başarılı. Yerel Chromium'da menü ve eşya paneli yerleşimi kontrol edilir; Windows GPU'sunda tam 3B sahne ayrıca oyuncu tarafından doğrulanmalıdır.
+
+## 2026-12-16 — 2026.12.16.8: doğal su ve bağımsız giriş ekranı
+- Eski tekrarlı 128px desen kaldırıldı. Mevcut 512px su normal haritası iki farklı yön/hızla örneklenir; bakış açısına duyarlı Fresnel, doğal koyu yeşil-gri su, yumuşak kıyı rengi ve hafif güneş yansıması. Su opak ve derinlik yazan tek yüzey olarak kalır; ekran kopyalama veya ışın kırma render hedefi yoktur.
+- Şelale üst ve alt seviyeleri eğimli, çok satırlı su perdesiyle bağlar; alt akıntıya köpük eklendi. Şelalenin iki büyük yarım kaya modeli tamamen kaldırıldı ve yakınında rastgele kaya üretimi engellendi.
+- Giriş ve karakter salonu fotoğrafları kırpmasız, sabit, animasyonsuz ve koyu boşlukla görünür. NPC adları, ganimet, HUD ve diğer oyun panelleri menüde gizlidir. Karakter modeli ayrı sahnede en fazla 24 FPS ile önizlenir; şehir, arazi, HDRI, NPC ve model yüklemesi Oyuna gir ile başlar. Menü butonları taşmaz.
+- Otomatik su geometri testi, mevcut oyun testleri, gerçek Chromium WebGL su/şelale izolasyon testi ve gerçek giriş/kayıt/karakter akışı başarılı. Oyuna gir tıklamasına kadar şehir/HDri istekleri görülmedi; tam dünya yüklemesi ve kullanıcı GPU'su bu turda baştan sona test edilmedi.
