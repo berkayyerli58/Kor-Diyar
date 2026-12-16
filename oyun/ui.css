@@ -271,3 +271,37 @@ body[data-role=player] [data-w="wAdm"],body[data-role=player] #wAdm,body[data-ro
 /* pencereler: daha ince çerçeve, gereksiz boşluk yok */
 .win,.k-panel{border-width:16px!important;border-image:url(assets/ui/frame.png) 30 / 16px stretch!important}
 .win>h3{margin:-6px -6px 6px!important}
+
+/* Kor Diyar | eşya koleksiyonu */
+.kd-icon{display:block;width:100%;height:100%;min-width:0;min-height:0;background-image:url(assets/ui/items-atlas.webp);background-size:600% 600%;background-position:var(--kx) var(--ky);background-repeat:no-repeat;border-radius:3px;pointer-events:none}
+.kd-icon2{background-image:url(assets/ui/items-atlas2.webp);background-size:400% 400%}
+#grid .slot,#eqs .slot{padding:3px!important}
+#wInv{top:clamp(60px,12vh,125px)!important;max-height:calc(100vh - 185px);width:min(480px,96vw)!important;display:flex;flex-direction:column}
+#wInv[hidden],#wInv [hidden]{display:none!important}
+#wInv .bd{overflow:auto;min-height:0;grid-template-columns:50px minmax(0,1fr);gap:9px}
+#kdBagNav{grid-column:1/-1;display:grid;gap:8px}
+.kd-wallet,.kd-market-head{display:flex;align-items:center;justify-content:space-between;color:#d9c7a3;font-size:12px;background:#201811;border:1px solid #59442c;padding:9px 11px;border-radius:5px}
+.kd-wallet b,.kd-market-head b{font-size:17px;color:#edca76;font-variant-numeric:tabular-nums}
+.kd-wallet small,.kd-market-head small{font-size:11px;color:#beab86}
+.kd-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:3px 0 8px}
+.kd-tab{background:#21190f;border:1px solid #655037;color:#c9b895;padding:7px 11px;font:inherit;font-size:12px;border-radius:4px;cursor:pointer}
+.kd-tab.on,.kd-tab:hover{background:#503a20;color:#f9e3a9;border-color:#c59b50}
+#grid{grid-template-columns:repeat(8,minmax(0,1fr))!important;align-content:start;gap:3px}
+#grid .slot{width:100%;height:auto;aspect-ratio:1;min-width:0}
+#mats{display:grid;grid-column:1/-1;gap:8px;width:100%;padding-top:8px}
+.kd-stack-head{display:flex;justify-content:space-between;font-size:12px;color:#e1c695}
+.kd-stack-head span{color:#b2a083}
+.kd-stack-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.kd-tile{position:relative;width:100%;aspect-ratio:1;min-width:0;min-height:0;border:1px solid #82633b;border-radius:5px;background:#100c09;padding:2px;overflow:hidden}
+button.kd-tile{cursor:pointer;color:#fff}button.kd-tile:hover,button.kd-tile.on{outline:1px solid #ffd47a;border-color:#ffd47a}
+.kd-count{position:absolute;bottom:2px;right:3px;font:bold 11px/1.2 Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000,1px 1px #000;padding:1px 2px;background:#17110dc9;border-radius:2px}
+.kd-detail{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px;background:#211910;border:1px solid #5e442b;border-radius:5px}
+.kd-detail small,.kd-shop-name small{display:block;color:#c1b397;font-size:11px;line-height:1.4;margin-top:3px}
+.kd-empty{font-size:12px;color:#b7a583;margin:4px 0;grid-column:1/-1}
+.kd-market-head{margin-bottom:10px}.kd-qty{display:flex;align-items:center;gap:6px;font-size:12px;color:#d5c5a5;margin-bottom:10px}.kd-qty span{margin-right:auto}
+.kd-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kd-shop-card{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;padding:9px;border:1px solid #674c2c;background:linear-gradient(145deg,#2b2017,#140f0a);border-radius:6px;align-items:center;min-width:0}
+.kd-shop-name b{font-size:13px;line-height:1.2;display:block}.kd-price{grid-column:1/-1;justify-self:stretch;margin:0!important}
+@media(max-width:540px){.kd-shop-grid{grid-template-columns:1fr}.kd-stack-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.kd-tab{padding:6px 8px}#wInv{max-height:calc(100vh - 150px)}}
+/* The actual Yelkor topographic plan in the exploration guide. */
+.yelkor-map{display:block;width:100%;height:auto;border:1px solid #866a43;border-radius:5px;margin:6px 0 12px;background:#211a14}

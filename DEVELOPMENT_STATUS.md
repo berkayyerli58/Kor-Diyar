@@ -1,5 +1,16 @@
 # Geliştirme Durumu
 
+## 16 Aralık 2026 — Yelkor özgün arazi revizyonu (geliştirme dalı)
+- İlk köyün 1.400 × 1.400 m arazi tabanı baştan tasarlandı: 42 m hisar platosu, 7 m vadiye inen kademeli güney yolu, kuzey/batı dar geçitleri, üç köprü ve beş geniş doğal bölge. Gerçek arazi verisinden harita rehberi ve mini harita yolları.
+- Mevcut Yelkor bina ve şehir mimarisi korunuyor. 9 hizmet NPC’si meydana bakacak şekilde yerleşti; seyis geniş, çitli 30 × 34 m ahır/eğitim bölgesine taşındı.
+- Açık dünya canavarları, bossları ve mühürleri geçici olarak kapatıldı. Eski tanımlar, kayıt, envanter, görev ilerlemeleri ve zindan dalgaları silinmedi. Savaş görevleri beklemede.
+- 500/600 segmentli arazi ağına göre ana yol eğimi, üç köprü yaklaşımı ve su geçişleri test edildi; NPC ve canavar doğuşu mantığı testleri başarılı. Derleme başarılı. Tam 3D açılış, model görsel testi ve FPS ölçümü bekliyor. Canlı ana dal değiştirilmedi.
+
+## 16 Aralık 2026 — Görsel market ve envanter (geliştirme dalı)
+- Özgün 52 eşya ikonlu iki WebP atlas; market sekmeleri, adetli alışveriş, ekipman/iksir/ganimet envanter filtreleri, adet göstergesi, açıklama ve kullanım düğmeleri. Mevcut kayıt biçimi korundu.
+- SP iksiri ganimeti, başarılı eşya toplamada kayıt, beceri kitabı/parşömeni görev düzeltmesi ve Sv.1–20 görev zincirine dört görev. Karakter ve yaratık modelleri değiştirilmedi.
+- Derleme ve bağımsız market/çanta mantığı testleri başarılı. Tam 3D tarayıcı testi ve gerçek donanım FPS ölçümü bekliyor; bu aşama canlıya aktarılmadı.
+
 ## 15 Aralık 2026 — Çöl kaldırıldı
 - Kumhisar çöl haritası, çöl canavarları (örümcekler, akrepler, yılanlar, golem, iskelet vb.), çöl bossları ve Kadim Firavun Mezarı derlemeden çıkarıldı; kodları `src_cool/` içinde yedekli. Işınlayıcı Ece yeniden Karataş'a ışınlıyor. Kumhisar'da kayıtlı karakterler başlangıç noktasına alınır.
 - Kalanlar: kamera ön ayarları ve serbest eğme, Sv.100 sınırı, karakter/canavar ölçeği %20, meshopt+WebP sıkıştırma.
@@ -217,3 +228,10 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Canavar Fabrikası yönetim paneli (canlı 3D önizleme, düzenleme) yok.
 - Blender ile üretilmiş dokulu GLB modeller yok: tüm yaratıklar kodla üretiliyor.
 - Harita hâlâ 1600 m.
+
+## YELKOR — keşif ve kalite geliştirme (16 Aralık 2026)
+- Yongan gibi klasik başlangıç bölgelerinin güvenli yerleşim → kademeli avlanma → yeni bölge akışından esinlenen, özgün 1.400 × 1.400 m Yelkor. Kızıl sancaklar yeni özgün güneş/dağ motifli; mevcut köy binaları korunuyor.
+- Terk Edilmiş Hisar (açık taş avlu), Ay Işığı Tapınağı, kapalı Karanlık Geçit girişi ve fiziksel ahşap Gümüş Irmak İskelesi; yeni kavşak patikaları ve güncellenmiş arazi rehberi. Planlanan bölge seviyeleri 1–30. Açık dünya yaratıkları kapalı.
+- Üç keşif sandığı: bölge rehberinden 4,2 m yakınlıkta alınır; karakter başına bir kez, envanterden açınca 150 akçe ve iki MP iksiri. Karanlık Geçit'in içi henüz yok.
+- Engel kontrolü gerçek dünya koordinatlarında; hatalı düz çizgiye geri dönüş yok, sınırlı tekrar, NPC temas noktaları, kaya/ağaç ve iskele korkuluğu çarpışmaları; devriyeler konumlarını günceller ve görünmez eski gövde bırakmaz. Karataş ayrı arazi yüzeyi.
+- Doğrulama: üretim arazi eğim/ıslak yol/köprü testleri, navigasyon (engelli hedef, NPC yaklaşma, duvar, köprü, iskele, bölge sınırı), mevcut NPC/ahır/boş dünya ve envanter testleri, esbuild başarılı. Canlı 3D tarayıcı/GPU görüntüsü, kamera, karakter animasyonu ve FPS henüz doğrulanmadı. `window.__yelkorAudit()` gerçek yüklenen sahnede kapı/köprü/servis/keşif ağı için kontrol sağlar.

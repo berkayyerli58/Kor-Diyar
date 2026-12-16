@@ -1,0 +1,62 @@
+/* Original discovery locations, physical obstacles and a restrained dynamic atmosphere. */
+const YELKOR_FLAGS=[],YELKOR_CACHES=[{id:'hisar',x:-70,z:-363,name:'Hisar Sandığı'},{id:'magara',x:-212,z:-228,name:'Geçit Sandığı'},{id:'iskele',x:YELKOR_DOCK.cx+20,z:110,name:'İskele Sandığı'}];
+/* Performance module replaces the former finalize wrapper; restore physical rock footprints. */
+{const old=InstLOD.prototype.finalize;InstLOD.prototype.finalize=function(){old.call(this);if(!this.kid||!/rock|cliff|boulder/.test(this.kid)||!this.size||this._yelkorCollision)return;this._yelkorCollision=true;const v=new THREE.Vector3();for(let i=0;i<this.items.length;i++){v.setFromMatrixScale(this.items[i]);const p=this.pos[i],r=Math.min(10,Math.min(this.size.x,this.size.z)*v.x*.36);if(r>.65&&yelkorRoadClearance(p.x,p.z,r+1)&&!yelkorReserved(p.x,p.z,r))COL.push({x:p.x,z:p.z,r})}}}
+const dock=YELKOR_DOCK;
+{const old=deckY;deckY=function(x,z){const a=old(x,z);return Math.abs(z-dock.z)<=dock.w&&x>=dock.cx+dock.inner&&x<=dock.cx+dock.outer?Math.max(a,dock.y):a}}
+/* Terrain outside the main mesh: the existing second settlement was on an
+   invisible surface. Extend actual rendered ground without altering its buildings. */
+{const old=buildTerrain;buildTerrain=async function(){const r=await old();const g=new THREE.PlaneGeometry(340,340,136,136);g.rotateX(-Math.PI/2);const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i)+V2.x,z=p.getZ(i)+V2.z;p.setXYZ(i,x,H(x,z),z)}g.computeVertexNormals();const n=g.attributes.normal,w0=new Float32Array(p.count*4),w1=new Float32Array(p.count*4);
+ for(let i=0;i<p.count;i++){const s=sm((1-n.getY(i)-.12)/.35);w0[i*4]=1-s;w0[i*4+3]=s}
+ g.setAttribute('sw0',new THREE.BufferAttribute(w0,4));g.setAttribute('sw1',new THREE.BufferAttribute(w1,4));const m=new THREE.Mesh(g,r.material);m.receiveShadow=true;scene.add(m);return r}}
+function yelkorWall(x,z,w,d,h,ry=0){const M=aMats(),y=H(x,z);mesh(uvBox(w,h,d,2.3),M.stoneDark,x,y+h/2-.25,z,ry);mesh(uvBox(w+.15,.22,d+.17,1),M.stone,x,y+h-.15,z,ry);COL.push({x,z,hw:w/2+.12,hd:d/2+.12,ry})}
+function yelkorFlag(x,z,ry,scale=1){const M=aMats(),y=H(x,z);
+ mesh(uvBox(.23,6.5*scale,.23,1),M.dark,x,y+3.1*scale,z,ry);mesh(new THREE.CylinderGeometry(.48,.65,.45,10),M.stoneDark,x,y+.18,z,ry);COL.push({x,z,r:.62});
+ const group=new THREE.Group();group.position.set(x,y+5.8*scale,z);group.rotation.y=ry;scene.add(group);mesh(uvBox(2.2*scale,.14,.14,1),M.wood,.98*scale,.05,0,0,group);
+ const t=canvasT(256,448,(c,w,h)=>{const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#75231d');bg.addColorStop(.45,'#a43b31');bg.addColorStop(1,'#4e1415');c.fillStyle=bg;c.fillRect(0,0,w,h);c.strokeStyle='#c89f62';c.lineWidth=5;c.strokeRect(12,12,w-24,h-24);c.fillStyle='#c4a36a';c.beginPath();c.arc(128,155,39,0,Math.PI*2);c.fill();c.strokeStyle='#e2c38b';c.lineWidth=8;for(let j=0;j<3;j++){c.beginPath();c.moveTo(48,286+j*22);c.lineTo(128,220+j*22);c.lineTo(208,286+j*22);c.stroke()}for(let i=0;i<800;i++){c.fillStyle=i%2?'rgba(255,245,200,.07)':'rgba(0,0,0,.07)';const x=(i*83)%w,y=(i*97)%h;c.fillRect(x,y,1,4)}});
+ const g=new THREE.PlaneGeometry(1.9*scale,3.1*scale,10,14);g.translate(1.06*scale,-1.55*scale,0);const b=g.attributes.position;const m=new THREE.Mesh(g,reg(new THREE.MeshStandardMaterial({map:t,roughness:.95,side:THREE.DoubleSide})));m.receiveShadow=true;group.add(m);YELKOR_FLAGS.push({b,scale,phase:x*.11+z*.08});
+}
+function yelkorSigns(x,z,text,ry){const M=aMats(),y=H(x,z),g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);for(const s of [-1,1])mesh(uvBox(.2,2,.25,1),M.wood,s*.95,.9,0,0,g);mesh(uvBox(2.6,.9,.2,1),M.dark,0,1.7,0,0,g);const t=canvasT(512,160,(c,w,h)=>{c.fillStyle='#30231b';c.fillRect(0,0,w,h);c.strokeStyle='#b08b58';c.lineWidth=5;c.strokeRect(7,7,w-14,h-14);c.font='bold 38px Georgia, serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e7cfa0';c.fillText(text,w/2,h/2,w-28)});mesh(new THREE.PlaneGeometry(2.5,.82),new THREE.MeshStandardMaterial({map:t,roughness:1,side:THREE.DoubleSide}),0,1.7,.115,0,g);COL.push({x,z,hw:1.3,hd:.25,ry})}
+function yelkorLandmarks(){
+ const M=aMats(),[f,t,c]=YELKOR_LANDMARKS;
+ // Fortress courtyard: two broken side walls, accessible through a wide gate.
+ for(const s of [-1,1]){yelkorWall(f.x+s*12,f.z,2,24,4.1);yelkorWall(f.x+s*8,f.z+12,8,2,3.8);yelkorWall(f.x+s*10,f.z-11,5,2,5.2);for(let i=0;i<3;i++)yelkorWall(f.x+s*13,f.z-12+i*4,2.5,2.5,5+i*.65)}
+ yelkorWall(f.x,f.z-12,17,2,4.7);yelkorSigns(f.x+8,f.z+17,'TERK EDİLMİŞ HİSAR',0);
+ groundDisc(f.x,f.z,10,gmat('cobblestone_floor_08','#a4a39a'),2.3,.08,48,6);
+ // Shrine is a distant, fully modeled destination, not an invisible walk-through.
+ const ang=Math.atan2(t.approach[0]-t.x,t.approach[1]-t.z);temple3(t.x,t.z,ang);yelkorSigns(375,145,'AY IŞIĞI TAPINAĞI',-.9);
+ // A closed mine gate marks the future dungeon; visible bars and exact collider.
+ const a=Math.atan2(c.approach[0]-c.x,c.approach[1]-c.z),g=new THREE.Group(),y=H(c.x,c.z);g.position.set(c.x,y,c.z);g.rotation.y=a;scene.add(g);
+ mesh(uvBox(10,6,2.2,2.5),M.granite,0,2.7,-1,0,g);mesh(uvBox(5,4.2,.3,2),M.dark,0,1.9,.22,0,g);for(let i=-3;i<=3;i++)mesh(uvBox(.16,4,.16,1),M.iron,i*.64,2,.48,0,g);
+ for(const s of [-1,1]){mesh(uvBox(.55,4.7,.65,1),M.wood,s*2.8,2.3,.8,0,g);mesh(new THREE.DodecahedronGeometry(2.9,1),M.granite,s*4.5,1.5,-.5,s*.6,g)}mesh(uvBox(6.5,.65,1.1,1),M.wood,0,4.45,.8,0,g);COL.push({x:c.x,z:c.z,hw:5.6,hd:2.6,ry:a});yelkorSigns(-221,-226,'KARANLIK GEÇİT',a);
+ // Physical timber pier, open on shore, raised above water.
+ const start=dock.cx+dock.inner,end=dock.cx+dock.outer,L=end-start;
+ for(let x=start+.35;x<end;x+=.7)mesh(uvBox(.72,.26,dock.w*2,1),M.plank,x,dock.y-.13,dock.z,0);
+ for(let x=start+.35;x<end;x+=3.3)for(const z of [dock.z-dock.w+.25,dock.z+dock.w-.25]){const yb=H(x,z)-.5;mesh(uvBox(.3,dock.y-yb,.3,1),M.dark,x,(dock.y+yb)/2,z,0);mesh(uvBox(.18,1.15,.18,1),M.wood,x,dock.y+.6,z,0)}
+ for(const s of [-1,1]){const z=dock.z+s*(dock.w-.14);mesh(uvBox(L,.16,.16,1),M.wood,(start+end)/2,dock.y+.95,z,0);COL.push({x:(start+end)/2,z,hw:L/2,hd:.2,ry:0})}
+ mesh(uvBox(.2,.15,dock.w*2,1),M.wood,start+.12,dock.y+.95,dock.z,0);COL.push({x:start+.12,z:dock.z,hw:.24,hd:dock.w,ry:0});yelkorSigns(end+3,dock.z+3.4,'GÜMÜŞ IRMAK',0);
+ // Landmark color accents, road-side original coat of arms. Gate center remains free.
+ for(const [r,a] of GATES){const center=ANG(r-8,a);for(const s of [-1,1]){const x=center[0]+Math.cos(a)*9*s,z=center[1]-Math.sin(a)*9*s;yelkorFlag(x,z,a+Math.PI/2,s>0?1:.9)}}
+ yelkorFlag(f.x+10,f.z+17,0,.75);
+}
+{const old=buildVillage;buildVillage=async function(){await old();yelkorLandmarks();const model=await modelLOD('treasure_chest',[45,120]);for(const c of YELKOR_CACHES)model.add(M4(c.x,gY(c.x,c.z),c.z,0,.75));model.finalize()}}
+/* Patrol waypoints are validated against all static geometry after world assembly. */
+{const old=buildNpcs;buildNpcs=function(){for(const n of NPCS.filter(n=>n.patrol)){const points=Array.from({length:16},(_,i)=>ANG(22.5,i*Math.PI/8)),start=n.id==='devriye0'?0:8;let chosen=null;
+ for(let j=0;j<16;j++){const p=points[(start+j)%16],q=points[(start+j+1)%16],r=points[(start+j+2)%16];if(walkable(...p)&&losOk(...p,...q)&&losOk(...q,...r)&&losOk(...r,...p)){chosen=[p,q,r];break}}
+ if(chosen){[n.x,n.z]=chosen[0];n.patrol=chosen;n.pi=1}else{const p=points.find(p=>walkable(...p));if(p)[n.x,n.z]=p;n.patrol=null}}
+ const b=CITY.b.demirci;if(b){const pts=[-2,2,-4,4].map(off=>[b.door[0]+Math.cos(b.ry)*off,b.door[1]-Math.sin(b.ry)*off]);const p=pts.find(p=>walkable(...p));if(p)NPCS.push({id:'ocak_ciragi',n:'Demirci Çırağı',r:'Atölye',x:p[0],z:p[1],f:b.ry,open:()=>log('Çırak: Demirci meydanda, ustam orada hizmet veriyor.','#c8b48a')})}old();navReset()}}
+/* A slow ambient daylight cycle, no extra lights or shader recompiles. */
+let yelkorLightT=0,yelkorLightBases=null;
+{const old=update;update=function(dt){old(dt);if(!started||!window.__ready)return;yelkorLightT+=dt;if(yelkorLightT<.3)return;yelkorLightT=0;
+ for(const f of YELKOR_FLAGS){for(let i=0;i<f.b.count;i++){const x=f.b.getX(i),y=f.b.getY(i);f.b.setZ(i,Math.sin(now*1.45+f.phase+x*2.5+y*.8)*.13*f.scale*Math.min(1,Math.abs(y)/2)*Math.min(1,x))}f.b.needsUpdate=true}
+ if(!yelkorLightBases){yelkorLightBases=[];scene.traverse(o=>{if(o.isDirectionalLight||o.isHemisphereLight)yelkorLightBases.push([o,o.intensity])})}
+ const phase=(now/1080+.25)%1,day=.52+.48*sm((Math.sin(phase*Math.PI*2)+.3)/1.1);for(const [o,intensity] of yelkorLightBases)o.intensity=intensity*day;
+ scene.backgroundIntensity=.55+.45*day;scene.environmentIntensity=.65+.35*day;
+}}
+{const old=renderSysBody;renderSysBody=function(){old();if(sysKind!=='guide'||$('#wSys').hidden)return;const el=$('#sysBd');el.insertAdjacentHTML('beforeend','<h4>Keşif rotaları</h4>'+YELKOR_LANDMARKS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Planlanan seviye '+f.lvl+(f.id==='magara'?' · şimdilik kapalı giriş':'')+'</small></div>').join('')+'<h4>Planlanan avlanma seviyeleri</h4>'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · '+f.lvl+'</small></div>').join(''))}}
+MATDEF.chest_explore={n:'Keşif Sandığı',c:'#d9b77b',d:'Yelkor keşif ödülü; 150 akçe ve iki MP iksiri.',chest:'explore'};
+{const old=openChest;openChest=function(id){if(id!=='explore')return old(id);if(!(P.mats.chest_explore>0))return;P.mats.chest_explore--;P.gold+=150;P.mats.pot_mp_s=(P.mats.pot_mp_s||0)+2;log('Keşif Sandığı: 150 akçe ve 2 MP iksiri.','#e2c78e');playSnd('chest');refreshWins();save()}}
+{const old=renderSysBody;renderSysBody=function(){old();if(sysKind!=='guide'||$('#wSys').hidden)return;$('#sysBd').insertAdjacentHTML('beforeend','<h4>Gizli sandıklar</h4>'+YELKOR_CACHES.map(c=>'<div class="gr"><b>'+esc(c.name)+'</b> <button class="mb" data-ycache="'+c.id+'" '+(P.yelkorClaimed?.[c.id]?'disabled':'')+'>'+ (P.yelkorClaimed?.[c.id]?'Alındı':'Yakındayken al')+'</button></div>').join(''))}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ycache]');if(!b||!started||dead||DGS.on)return;const c=YELKOR_CACHES.find(c=>c.id===b.dataset.ycache);if(!c)return;if(Math.hypot(P.x-c.x,P.z-c.z)>4.2){log('Sandığın yanına yaklaş.','#b9a98a');return}P.yelkorClaimed=P.yelkorClaimed||{};if(P.yelkorClaimed[c.id])return;P.yelkorClaimed[c.id]=true;P.mats.chest_explore=(P.mats.chest_explore||0)+1;log('Keşif Sandığı envanterine eklendi.','#e2c78e');refreshWins();save();renderSysBody()});
+window.__yelkorAudit=()=>{if(!window.__ready)return {ready:false};return {ready:true,spawn:walkable(SPAWN.x,SPAWN.z),gates:GATES.map(([r,a])=>({a,clear:losOk(...ANG(r-12,a),...ANG(r+12,a))})),bridges:BRS.map(b=>({z:b.z,clear:losOk(b.cx-b.half,b.z,b.cx+b.half,b.z)})),landmarks:YELKOR_LANDMARKS.map(f=>({name:f.name,accessible:walkable(...f.approach),route:!!findPath(SPAWN.x,SPAWN.z,...f.approach)})),services:NPCS.filter(n=>YELKOR_SERVICES.includes(n.id)||n.id==='seyis0').map(n=>({id:n.id,route:!!navNpcPath(SPAWN.x,SPAWN.z,n)})),openWorld:ents.filter(e=>!e.dg).length}};

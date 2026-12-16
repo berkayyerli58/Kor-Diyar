@@ -1,0 +1,30 @@
+// Game-item module test with mock DOM and game state; does not exercise WebGL.
+const fs=require('fs'), vm=require('vm'), assert=require('node:assert/strict'),path=require('path');
+const src=fs.readFileSync(path.join(__dirname,'../src/game_items.js'),'utf8');
+const els={};const $=id=>els[id]||=( {innerHTML:'',hidden:false,scrollTop:0,prepend(){},textContent:''});
+const P={gold:3000,pot:20,mats:{pot_mp_s:2,book0:1,chest_alkarisi:1,book_test_0:1,claw:3},cry:{ice_1:2},inv:[],eq:{}};
+const p={hp_m:{n:'Orta',price:120},hp_l:{n:'Büyük',price:320},mp_s:{n:'MP',price:90},mp_l:{n:'MP büyük',price:260},town:{n:'Dönüş',price:150,scroll:'town'}};
+const MATDEF={book0:{n:'Beceri Parşömeni',scroll:1},book_test_0:{n:'Beceri Kitabı',book:0},chest_alkarisi:{n:'Alkarısı Sandığı',chest:'alkarisi'},claw:{n:'Pençe'}};
+for(const [k,v] of Object.entries(p))MATDEF['pot_'+k]={n:v.n,c:'#fff',d:'İksir',pot:k};
+const SLOTS=['silah','zirh','kask','ayak','kolye'];const TYPES=Object.fromEntries(SLOTS.map(s=>[s,{tiers:['Bir','İki','Üç','Dört'],base:[5,10,15,20],sl:'Güç'}]));
+const state={P,POT_DEF:p,MATDEF,SLOTS,TYPES,SHOPW:[{t:0,price:300},{t:1,price:1500}],INV_N:64,SHOPF:'',sysKind:'shop',dead:false,CRY:{ice:{c:'#fff'}},QUEST_DEF:[2,4,7,8].map(n=>({id:'q'+n,lvl:n})), $,document:{createElement:()=>({}),addEventListener(){}},fmt:String,esc:String,
+ renderInv(){},renderSysBody(){},openSys(){},NPC_OPEN_ID:()=>'',cryName:()=> 'Buz Kristali',nearNpc:()=>true, invFree:()=>64-P.inv.length, makeItem:(type,l)=>({type,tier:l/7}), potion(){P.pot--},log(){},tone(){},refreshWins(){},save(){state.saves++},saves:0};
+vm.createContext(state);vm.runInContext(src,state);
+const run=expr=>vm.runInContext(expr,state);
+assert.equal(run('kdStacks().length'),7);
+assert.match(run("kdMatIcon('chest_alkarisi')"),/--kx:100%;--ky:40%/);
+assert.match(run("kdMatIcon('book_test_0')"),/--kx:40%;--ky:40%/);
+assert.match(run("kdMatIcon('pot_mp_s')"),/--kx:60%;--ky:0%/);
+run("kdShopQty=10;kdBuy('pot:mp_s')");assert.equal(P.mats.pot_mp_s,12);assert.equal(P.gold,2100);assert.equal(state.saves,1);
+run("kdBuy('hp')");assert.equal(P.pot,30);assert.equal(P.gold,1700);
+run("kdShopTab='gear';kdBuy('gear:zirh:0')");assert.equal(P.inv[0].type,'zirh');assert.equal(P.gold,1460);
+run("kdBuy('gear:zirh:1')");assert.equal(P.gold,260);
+run("kdBuy('gear:silah:1')");assert.equal(P.gold,260);
+state.nearNpc=()=>false;run("kdShopTab='pot';kdShopQty=1;kdBuy('hp')");assert.equal(P.gold,260);
+state.nearNpc=()=>true;
+run("kdBagTab='loot';renderInv()");assert.match(els['#mats'].innerHTML,/Alkarısı Sandığı/);assert.match(els['#mats'].innerHTML,/Beceri Kitabı/);assert.match(els['#mats'].innerHTML,/Buz Kristali/);assert.ok(!els['#mats'].innerHTML.includes('Can İksiri'));
+run("kdSelected='chest_alkarisi';renderInv()");assert.match(els['#mats'].innerHTML,/data-use="chest_alkarisi"/);
+run("kdBagTab='pot';renderInv()");assert.match(els['#mats'].innerHTML,/SP İksiri/);assert.ok(!els['#mats'].innerHTML.includes('Alkarısı Sandığı'));
+run("kdRenderShop()");assert.match(els['#sysBd'].innerHTML,/data-kd-buy="pot:mp_s"/);
+assert.deepEqual(Array.from(run("QUEST_DEF.map(q=>q.lvl)")),[5,10,10,12,12,16,18,20]);
+console.log('PASS: icon routing, inventory categories and counts, chest action, 10x purchases, equipment prices, funds and distance checks, level 1–20 quest order.');
