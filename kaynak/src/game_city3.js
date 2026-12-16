@@ -96,10 +96,17 @@ function storey(g,w,d,y,h,M,o={}){const nx=Math.max(2,Math.round(w/3)),nz=Math.m
 function balcony(g,w,d,y,M){mesh(uvBox(w+1.6,.25,d+1.6,2),M.plank,0,y,0,0,g);const ry=y+.12;const n=Math.round((w+1.6)/.9);
  for(const [L,zz,rot] of [[w+1.6,d/2+.8,0],[w+1.6,-d/2-.8,0]]){mesh(uvBox(L,.1,.1,1),M.red,0,ry+.95,zz,0,g);mesh(uvBox(L,.08,.08,1),M.red,0,ry+.45,zz,0,g);for(let i=0;i<=n;i++)mesh(uvBox(.1,.95,.1,1),M.red,-L/2+L*i/n,ry+.48,zz,0,g)}
  for(const xx of [w/2+.8,-w/2-.8]){mesh(uvBox(.1,.1,d+1.6,1),M.red,xx,ry+.95,0,0,g);mesh(uvBox(.08,.08,d+1.6,1),M.red,xx,ry+.45,0,0,g)}}
-function sign3(g,txt,y,z,col='#1c2a3e',rot=0){const t=canvasT(512,128,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,col);gr.addColorStop(1,'#0a0f18');c.fillStyle=gr;c.fillRect(0,0,w,h);c.strokeStyle='#c49a48';c.lineWidth=10;c.strokeRect(6,6,w-12,h-12);c.strokeStyle='#6a4a1a';c.lineWidth=3;c.strokeRect(18,18,w-36,h-36);
-  c.fillStyle='#e8c870';c.shadowColor='#000';c.shadowBlur=6;c.font='bold 64px KCinzel, serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,w/2,h/2+4)});
- const M=aMats();const sg=new THREE.Group();sg.position.set(0,y,z);g.add(sg);mesh(uvBox(4.2,1.15,.18,1),M.dark,0,0,0,0,sg);mesh(new THREE.PlaneGeometry(4,1),reg(new THREE.MeshStandardMaterial({map:t,roughness:.5,emissive:0x221808,emissiveIntensity:.25})),0,0,.1,0,sg);return sg}
-
+// One solid board, independent readable face(s), no intersecting wooden overlays.
+function sign3(g,txt,y,z,col='#1c2a3e',two=false){
+ const t=canvasT(768,192,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,col);gr.addColorStop(1,'#100c09');c.fillStyle=gr;c.fillRect(0,0,w,h);c.strokeStyle='#d8af65';c.lineWidth=8;c.strokeRect(9,9,w-18,h-18);c.strokeStyle='#79502a';c.lineWidth=3;c.strokeRect(20,20,w-40,h-40);
+ c.fillStyle='#ffe3a0';c.font='bold 92px Georgia, serif';let fs=92;while(c.measureText(txt).width>w-72&&fs>36)c.font='bold '+(--fs)+'px Georgia, serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,w/2,h/2+2)});
+ t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
+ const M=aMats(),sg=new THREE.Group();sg.position.set(0,y,z);g.add(sg);
+ mesh(uvBox(4.8,1.3,.18,1),M.dark,0,0,0,0,sg);
+ const mat=new THREE.MeshBasicMaterial({map:t,toneMapped:false});
+ for(const side of two?[1,-1]:[1]){const face=new THREE.Mesh(new THREE.PlaneGeometry(4.68,1.17),mat);face.position.z=side*.145;face.rotation.y=side<0?Math.PI:0;sg.add(face)}
+ return sg}
+ 
 // ---------- yapı türleri ----------
 function base3(x,z,ry){const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=ry;scene.add(g);return g}
 function shop3(b,o){const M=aMats();const g=base3(b.x,b.z,b.ry);const w=o.w||b.w,d=o.d||b.d;const ph=o.ph||1.1;plinth(g,w+1.4,d+1.4,ph,M);
@@ -107,7 +114,7 @@ function shop3(b,o){const M=aMats();const g=base3(b.x,b.z,b.ry);const w=o.w||b.w
  if(o.floors>1){roof3(g,w,d,y-.05,1.1,1.5,.55,o.tile||M.tileG,true,false);balcony(g,w-1.2,d-1.2,y+.5,M);y=storey(g,w-1.2,d-1.2,y+.5,o.h2||2.9,M,{wallM:o.wallM,pm:o.pm})}
  if(o.floors>2){roof3(g,w-1.2,d-1.2,y-.05,1,1.3,.5,o.tile||M.tileG,true,false);y=storey(g,w-2.4,d-2.4,y+.4,2.6,M,{wallM:o.wallM});roof3(g,w-2.4,d-2.4,y-.05,o.rise||2.6,1.6,1,o.tile||M.tileG,true)}
  else roof3(g,o.floors>1?w-1.2:w,o.floors>1?d-1.2:d,y-.05,o.rise||Math.min(w,d)*.34,1.8,1.05,o.tile||M.tileG,o.hip!==false);
- if(o.sign)signPost(g,o.sign,Math.min(w/2-.6,3.4),d/2+.7+(o.stairs===false?0:1.9),o.signCol);
+ if(o.sign)signPost(g,o.sign,Math.min(w/2-.6,4.1),d/2+3.8,o.signCol);
  COL.push({x:b.x,z:b.z,hw:(w+1.4)/2,hd:(d+1.4)/2,ry:b.ry});return g}
 function temple3(x,z,ry){const M=aMats();const g=base3(x,z,ry);const w=16,d=11;
  // iki kademeli yüksek taş platform + geniş merdiven
@@ -115,9 +122,8 @@ function temple3(x,z,ry){const M=aMats();const g=base3(x,z,ry);const w=16,d=11;
  for(let i=0;i<4;i++)mesh(uvBox(8,(i+1)*.3,.5,1),M.stone,0,(i+1)*.15-.4+.8,d/2+4+(3-i)*.5,0,g);
  let y=storey(g,w,d,2.1,4.4,M,{door:1});roof3(g,w,d,y-.05,1.4,2.4,.8,M.tileG,true,false);
  y=storey(g,w-4,d-3,y+.8,3.2,M,{});roof3(g,w-4,d-3,y-.05,3.6,2.6,1.4,M.tileG,true,true);
- // önde iki bronz buhurdan + iki taş fener
- for(const s of [-1,1]){const cx=s*6,cz=d/2+7;mesh(new THREE.CylinderGeometry(.7,.5,.9,12),M.bronze,cx,1.25,cz,0,g);mesh(new THREE.CylinderGeometry(.12,.12,1,6),M.bronze,cx,1.9,cz,0,g);
-  const lx=s*3.6,lz=d/2+9.5;mesh(uvBox(.6,1.4,.6,1),M.stone,lx,1.3,lz,0,g);mesh(uvBox(1,.7,1,1),M.stoneDark,lx,2.35,lz,0,g);const r=new THREE.Group();r.position.set(lx,2.7,lz);g.add(r);roof3(r,.6,.6,0,.45,.35,.25,M.tileD,true,false)}
+ // retain the low incense bowls; remove roofed stone pillars in the approach.
+ for(const side of [-1,1]){const cx=side*6,cz=d/2+7;mesh(new THREE.CylinderGeometry(.7,.5,.9,12),M.bronze,cx,1.25,cz,0,g);mesh(new THREE.CylinderGeometry(.12,.12,1,6),M.bronze,cx,1.9,cz,0,g)}
  signPost(g,'TAPINAK',5.2,d/2+6.2,'#3a1410');COL.push({x,z,hw:(w+8)/2,hd:(d+8)/2,ry});return g}
 function forge3(b){const M=aMats();const g=base3(b.x,b.z,b.ry);const w=12,d=9;plinth(g,w+1,d+1,.6,M,false);
  // arka ve yan taş duvarlar, ön açık; ağır ahşap kolonlar
@@ -130,7 +136,7 @@ function forge3(b){const M=aMats();const g=base3(b.x,b.z,b.ry);const w=12,d=9;pl
  mesh(new THREE.BoxGeometry(1.9,.08,1.2),new THREE.MeshBasicMaterial({color:0xff6a20}),fx,2.04,fz+.2,0,g);
  mesh(uvBox(.5,.8,.5,1),M.dark,w/6,1,0,0,g);mesh(uvBox(1.1,.3,.5,1),M.iron,w/6,1.55,0,0,g);mesh(uvBox(1.6,.6,.8,1),M.plank,w/3,.9,d/4,0,g);
  mesh(uvBox(2.4,.12,.12,1),M.dark,w/4,2.5,-d/2+.7,0,g);for(let i=0;i<5;i++){const s=mesh(uvBox(.08,1.4,.04,1),M.iron,w/4-1+i*.5,2,-d/2+.75,0,g)}
- sign3(g,'DEMİRCİ',4.3,d/2+.35,'#3a1a10');COL.push({x:b.x,z:b.z,hw:(w+1)/2,hd:(d+1)/2,ry:b.ry});
+ signPost(g,'DEMİRCİ',4.1,d/2+3.6,'#3a1a10');COL.push({x:b.x,z:b.z,hw:(w+1)/2,hd:(d+1)/2,ry:b.ry});
  const L=new THREE.PointLight(0xff7a2a,10,10,2);g.updateMatrixWorld(true);L.position.copy(new THREE.Vector3(fx,2.6,fz+.5).applyMatrix4(g.matrixWorld));scene.add(L);FIRES.push(L);return g}
 function tower3(b){const M=aMats();const g=base3(b.x,b.z,0);mesh(uvBox(7,7,7,3),M.wallStone,0,3.1,0,0,g);mesh(uvBox(7.6,.4,7.6,2),M.stoneDark,0,6.8,0,0,g);
  for(let i=0;i<7;i++)for(const [xx,zz,r] of [[-3.3+i*1.1,3.6,0],[-3.3+i*1.1,-3.6,0],[3.6,-3.3+i*1.1,0],[-3.6,-3.3+i*1.1,0]])if(i%2===0)mesh(uvBox(.7,.7,.7,1),M.wallStone,xx,7.35,zz,0,g);
@@ -171,12 +177,8 @@ buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;
  shop3(B.iksir,{floors:2,sign:'İKSİRCİ',w:9,d:8,signCol:'#14301e'});shop3(B.han,{floors:3,sign:'HAN',w:15,d:10,signCol:'#3a1a10'});
  shop3(B.depo,{floors:1,sign:'DEPO',w:13,d:8,wallM:M.stone,tile:M.tileD,hip:false});shop3(B.ahir,{floors:1,sign:'AHIR',w:18,d:9,wallM:M.plank,tile:M.tileD,hip:false,h1:3,rise:2.2});yelkorStableYard();
  tower3(B.kule);
- SMALL.forEach((s,i)=>{if(Math.abs(s[1]-5.1)<.4||yelkorStableReserved(...ANG(s[0],s[1]),9))return;const b=place('ev'+s[1],...s);house3(b,i)});
  for(const [r,t] of GATES){const [x,z]=ANG(r,t);gate3(x,z,t)}
  for(let i=0;i<4;i++){const t0=GATES[i][1]+6.4/GATES[i][0],t1=GATES[(i+1)%4][1]-6.4/GATES[(i+1)%4][0];let a=t0,b=t1;if(b<a)b+=Math.PI*2;const pts=[];for(let k=0;k<=12;k++){const t=a+(b-a)*k/12;pts.push(ANG(GATES[i][0]+(GATES[(i+1)%4][0]-GATES[i][0])*k/12,t))}wall3(pts)}
- for(let i=0;i<8;i++){const t=i/8*Math.PI*2+.39;const [x,z]=ANG(19.5,t);{const g=base3(x,z,0);g.scale.setScalar(.75);mesh(uvBox(.7,1.6,.7,1),M.stone,0,.8,0,0,g);mesh(uvBox(1.1,.8,1.1,1),M.stoneDark,0,2,0,0,g);const r=new THREE.Group();r.position.y=2.45;g.add(r);roof3(r,.7,.7,0,.5,.4,.3,M.tileD,true,false);COL.push({x,z,r:.7})}}
- [.32,1.9,3.55,4.25].forEach((t,i)=>{const [x,z]=ANG(26,t);stall3(x,z,t+Math.PI,i)});
- {const [cx,cz]=ANG(44,5.62);for(let i=0;i<5;i++){const a=i/5*6.28;dummy(cx+Math.cos(a)*5,cz+Math.sin(a)*5)}}
  const PR={};for(const id of ['wooden_barrels_01','wooden_crate_02','wooden_bucket_01'])PR[id]=await modelLOD(id,[38,110]);
  const put=(id,x,z,ry=0,s=1)=>PR[id].add(M4(x,H(x,z),z,ry,s));
  for(const k of ['silah','zirh','iksir','depo']){const b=CITY.b[k];const sx=Math.cos(b.ry),sz=-Math.sin(b.ry);put('wooden_crate_02',b.door[0]+sx*3.6,b.door[1]+sz*3.6,b.ry);put('wooden_barrels_01',b.door[0]-sx*3.8,b.door[1]-sz*3.8,b.ry+1)}
@@ -195,14 +197,13 @@ function stall3(x,z,ry,i){const M=aMats();const g=base3(x,z,ry);const w=4.2,d=2.
  for(let k=0;k<3;k++){const j=mesh(new THREE.CylinderGeometry(.16,.2,.42,10),M.bronze,-1+k,1.85,-d/2+.45,0,g)}
  COL.push({x,z,hw:(w+.4)/2,hd:(d+.4)/2,ry})}
 
-// dükkân tabelası: kapı yanında iki direkli, çatılı, iki yüzlü tabela (bina girintisine gömülmez)
-function signPost(g,txt,x,z,col){const M=aMats();const sg=new THREE.Group();sg.position.set(x,0,z);g.add(sg);
- for(const s of [-1,1]){mesh(new THREE.CylinderGeometry(.11,.13,3.6,8),M.dark,s*2.05,1.8,0,0,sg);mesh(new THREE.CylinderGeometry(.22,.26,.3,8),M.stoneDark,s*2.05,.15,0,0,sg)}
- mesh(uvBox(4.6,.18,.22,1),M.red,0,3.55,0,0,sg);const r=new THREE.Group();r.position.y=3.65;sg.add(r);roof3(r,4.4,.5,0,.35,.3,.25,M.tileD,false,false,0);
- const f=sign3(sg,txt,2.75,.06,col);const b=sign3(sg,txt,2.75,-.06,col);b.rotation.y=Math.PI;
- for(const s of [-1,1])mesh(new THREE.CylinderGeometry(.015,.015,.45,4),M.iron,s*1.5,3.25,0,0,sg);
- COL.push(...[-1,1].map(s=>{const v=new THREE.Vector3(x+s*2.05,0,z).applyMatrix4(g.matrixWorld.compose(g.position,g.quaternion,g.scale));return{x:v.x,z:v.z,r:.3}}))}
-
+// Freestanding signs beside entrances: one board, no roof or crossbar across text.
+function signPost(g,txt,x,z,col){const M=aMats(),sg=new THREE.Group();sg.position.set(x,0,z);g.add(sg);
+ for(const side of [-1,1]){const xx=side*2.46;mesh(new THREE.CylinderGeometry(.10,.13,3.9,8),M.dark,xx,1.95,0,0,sg);mesh(new THREE.CylinderGeometry(.21,.25,.25,8),M.stoneDark,xx,.125,0,0,sg)}
+ sign3(sg,txt,3.35,0,col,true);
+ g.updateMatrixWorld(true);
+ COL.push(...[-1,1].map(side=>{const v=new THREE.Vector3(x+side*2.46,0,z).applyMatrix4(g.matrixWorld);return{x:v.x,z:v.z,r:.3}}))}
+ 
 /* =================== BÜYÜK YELKOR: dış halka, yel değirmeni, köprüler; KARATAŞ (2. köy) =================== */
 // köprüler: yürünebilir güverte listesi (gY bunları kullanır)
 const BRS=YELKOR_BRIDGES;
@@ -242,10 +243,9 @@ function villageTreeSpots(){const out=[];let s=91;const rr=()=>{s=(s*16807)%2147
 // büyük Yelkor: mevcut iç halkaya ek dış halka
 {const _bv=buildVillage;buildVillage=async function(){await _bv();const M=aMats();
   const gateA=GATES.map(g=>g[1]);const nearGate=t=>gateA.some(g=>{let d=Math.abs(((t-g)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);return d<.24});
-  let i=0;for(let k=0;k<22;k++){const t=k/22*Math.PI*2+.07;if(nearGate(t)||Math.abs(t-5.1)<.3)continue;const r=k%2?77:82;const [x,z]=ANG(r,t);if(yelkorStableReserved(x,z,10))continue;
+  let i=0;for(let k=0;k<22;k++){const t=k/22*Math.PI*2+.07;if(nearGate(t)||(t>4.8&&t<6.25))continue;const r=k%2?77:82;const [x,z]=ANG(r,t);if(yelkorStableReserved(x,z,10))continue;
    if(Math.abs(t-.8)<.14){windmill3(x,z,t+Math.PI);continue}
-   const w=7+(k%3)*1.5,d=6+(k%2);const b={x,z,ry:t+Math.PI,w,d};if(k%5===3)shop3(b,{floors:2,w,d,tile:M.tileB,wallM:M.plasterW});else house3(b,i++)}
-  [[58,1.75],[58,2.25],[58,4.0],[58,4.45],[58,5.85]].forEach(([r,t],j)=>{const [x,z]=ANG(r,t);if(!yelkorStableReserved(x,z,5))stall3(x,z,t+Math.PI,j)});
+   const w=7+(k%3)*1.5,d=6+(k%2);const b={x,z,ry:t+Math.PI,w,d};if(k%5!==3)house3(b,i++)}
   for(const [r,t] of GATES)for(const s of [-1,1]){const [x,z]=ANG(r-14,t+s*.16);tower3({x,z})}
   bridge()}}
 
@@ -269,12 +269,8 @@ buildWorld2=async function(){say('Karataş kasabası ve Kadim Mağara kuruluyor�
  const KR=56,KG=[0,Math.PI];for(const t of KG){const g=gate3(V.x+Math.sin(t)*KR,V.z+Math.cos(t)*KR,t);g.traverse(o=>{if(o.material===M.tileG)o.material=M.tileB})}
  for(let i=0;i<2;i++){const a0=KG[i]+6.4/KR;let a1=KG[(i+1)%2]-6.4/KR;if(a1<a0)a1+=Math.PI*2;const pts=[];for(let k=0;k<=14;k++){const a=a0+(a1-a0)*k/14;pts.push([V.x+Math.sin(a)*KR,V.z+Math.cos(a)*KR])}wall3(pts)}
  windmill3(V.x+Math.sin(4.3)*42,V.z+Math.cos(4.3)*42,4.3+Math.PI);for(let i=0;i<6;i++){const a=i/6*6.28;const g=base3(V.x+Math.sin(a)*16,V.z+Math.cos(a)*16,0);mesh(uvBox(.6,1.4,.6,1),M.stone,0,.7,0,0,g);mesh(uvBox(.9,.7,.9,1),M.stoneDark,0,1.75,0,0,g);const r=new THREE.Group();r.position.y=2.15;g.add(r);roof3(r,.6,.6,0,.45,.35,.25,M.tileB,true,false)}
- // zindan çevresi (eski Kadim Mağara halkası korunur)
- const A={};for(const id of ['stone_fire_pit','namaqualand_cliff_01','rock_moss_set_02','dead_tree_trunk'])A[id]=await modelLOD(id,[38,140]);
- const put=(id,x,z,ry=0,s=1,y)=>A[id].add(M4(x,y===undefined?H(x,z):y,z,ry,s));
- const n=22;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=DG.r+5+RS(0,3),x=DG.x+Math.cos(a)*r,z=DG.z+Math.sin(a)*r;put(i%2?'namaqualand_cliff_01':'namaqualand_cliff_01',x,z,-a+Math.PI/2+RS(-.3,.3),RS(3.2,4.4),H(x,z)-1.5)}
- for(let i=0;i<14;i++){const a=RS(0,6.28),r=RS(8,DG.r-4),x=DG.x+Math.cos(a)*r,z=DG.z+Math.sin(a)*r;put(i%3?'rock_moss_set_02':'dead_tree_trunk',x,z,RS(0,6),RS(.9,1.5))}
- for(let i=0;i<5;i++){const a=i/5*6.283,x=DG.x+Math.cos(a)*(DG.r-3),z=DG.z+Math.sin(a)*(DG.r-3);put('stone_fire_pit',x,z,0,1.2);const l=new THREE.PointLight(0xff4a2a,9,16,2);l.position.set(x,H(x,z)+1.3,z);scene.add(l);FIRES.push(l);EMB.push(new THREE.Vector3(x,H(x,z)+1,z))}
- for(const k in A)A[k].finalize()};
-
+ // Remove the artificial boulder ring and its props. Dungeon portals, encounters,
+ // and the gameplay radius remain in game_menus.js; natural terrain is untouched.
+};
+ 
 // Water is built once by base_pre.js; old two-column geometry conversion removed.

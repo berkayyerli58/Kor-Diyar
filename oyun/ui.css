@@ -327,16 +327,18 @@ button.kd-tile{cursor:pointer;color:#fff}button.kd-tile:hover,button.kd-tile.on{
 @media(max-width:680px){.ka-layout{grid-template-columns:1fr}.ka-place-list{max-height:170px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.ka-foot{flex-wrap:wrap}}
 
 /* Cinematic account screens / real 3D character sanctuary */
-#menuBack{position:fixed;inset:0;overflow:hidden;isolation:isolate;background:#0c0e13;pointer-events:none}
+#menuBack{position:fixed;inset:0;z-index:0;overflow:hidden;isolation:isolate;background:#0c0e13;pointer-events:none}
 body:not([data-kmenu]) #menuBack{display:none}
 #menuBack .menu-art,#menuBack .menu-light,#menuBack .menu-embers{position:absolute;inset:0;pointer-events:none}
-#menuBack .menu-art{background:#161313 url(assets/ui/login-cinematic.webp) center/cover no-repeat;transform:scale(1.025);animation:kd-breathe 24s ease-in-out infinite alternate}
+#menuBack .menu-art{width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.025);animation:kd-breathe 24s ease-in-out infinite alternate}
 #menuBack .menu-light{background:radial-gradient(ellipse at 35% 20%,#ef9c3b18,transparent 50%);animation:kd-glow 6s ease-in-out infinite alternate;mix-blend-mode:screen}
 #menuBack .menu-embers{inset:-20% 0;background-image:radial-gradient(2px 2px at 11% 22%,#ffc77999 60%,transparent),radial-gradient(1.5px 1.5px at 28% 72%,#ff9f48aa 60%,transparent),radial-gradient(2px 2px at 41% 55%,#ffd28fbb 60%,transparent),radial-gradient(1px 1px at 60% 84%,#ffc36ca0 60%,transparent),radial-gradient(1.5px 1.5px at 5% 90%,#ffb45abb 60%,transparent),radial-gradient(2px 2px at 78% 72%,#ffbe71bb 60%,transparent);background-size:460px 370px;animation:kd-embers 17s linear infinite;opacity:.63}
-body:is([data-kmenu=select],[data-kmenu=create],[data-kmenu=del]) #menuBack .menu-art{background-image:url(assets/ui/character-sanctuary.webp);transform:none;animation:none}
+#menuBack .menu-select{display:none}
+body:is([data-kmenu=select],[data-kmenu=create],[data-kmenu=del]) #menuBack .menu-login{display:none}
+body:is([data-kmenu=select],[data-kmenu=create],[data-kmenu=del]) #menuBack .menu-select{display:block;transform:none;animation:none}
 body:is([data-kmenu=select],[data-kmenu=create],[data-kmenu=del]) #menuBack .menu-light{background:radial-gradient(ellipse at 50% 17%,#8cbbff18,transparent 50%),radial-gradient(ellipse at 27% 38%,#ff9d3222,transparent 24%),radial-gradient(ellipse at 73% 38%,#ff9d3222,transparent 24%)}
 body:is([data-kmenu=select],[data-kmenu=create],[data-kmenu=del]) #menuBack .menu-embers{opacity:.23}
-#cv{z-index:1}
+#cv{z-index:1;background:transparent}
 body:is([data-kmenu=login],[data-kmenu=register],[data-kmenu=gfx],[data-kmenu=quit],[data-kmenu=del]) #cv{visibility:hidden}
 #acct{background:linear-gradient(90deg,#08090b05 25%,#08090b27 45%,#08090bc4 77%,#08090be5 100%)!important;overflow:hidden}
 body:is([data-kmenu=login],[data-kmenu=register]) #acct{justify-content:flex-end;align-items:center;padding:4vh clamp(30px,6vw,110px)}
@@ -377,7 +379,6 @@ body:is([data-kmenu=select],[data-kmenu=create],[data-kmenu=del]) #acct{backgrou
 
 /* Inventory v2: explicit icon frames, real image crops, shared storage layout. */
 .kd-icon,.kd-icon2{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;width:100%;height:100%;background-color:#120d09;isolation:isolate}
-.kd-icon img{position:absolute!important;max-width:none!important;max-height:none!important;object-fit:fill!important;transform:none!important;display:block;pointer-events:none}
 .slot:has(.kd-icon),.kd-tile:has(.kd-icon){position:relative}
 .slot>.kd-icon,.kd-tile>.kd-icon{position:absolute;inset:3px;width:auto!important;height:auto!important;aspect-ratio:auto}
 .slot .pl,.kd-count{z-index:2}
@@ -397,3 +398,15 @@ body:is([data-kmenu=select],[data-kmenu=create],[data-kmenu=del]) #acct{backgrou
 .kd-depot-action .kd-qty{margin-bottom:0}
 #wSys:has(.kd-depot-layout){width:min(920px,96vw)}
 @media(max-width:660px){.kd-depot-layout{grid-template-columns:1fr}.kd-depot-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+
+/* Compact icon slots remain square regardless of atlas image dimensions. */
+#sysBd{min-width:0;overflow-x:hidden}
+.kd-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.kd-shop-card{grid-template-columns:48px minmax(0,1fr);padding:7px;gap:7px}
+.kd-shop-card>.kd-tile,.kd-detail>.kd-tile{width:48px;height:48px;aspect-ratio:1;flex:none}
+.kd-shop-name{min-width:0;overflow-wrap:anywhere}
+.kd-shop-card .kd-price{min-height:30px!important;padding:5px!important}
+.kd-depot-grid{grid-template-columns:repeat(8,minmax(0,42px));justify-content:start}
+.kd-depot-grid>.kd-tile{width:100%;max-width:42px;aspect-ratio:1;min-height:0}
+.kd-stack-grid>.kd-tile{max-width:54px}
+@media(max-width:540px){.kd-shop-grid{grid-template-columns:1fr}.kd-depot-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}

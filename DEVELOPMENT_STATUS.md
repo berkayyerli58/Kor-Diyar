@@ -264,3 +264,11 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Kişisel depo: eski 40 ekipman yuvası korunur; ayrıca 40 yığın türü (iksir, malzeme, kristal). Seçerek 1/10/tümü aktarılır. Kapasite ve miktar denetimi, güvenli kayıt, eski karakter alanlarının korunması.
 - Kaynak ve çalıştırılabilir HTML aynı sürümde. Önceki beş otomatik test grubu ve yeni dağ/aktarımı testleri başarılı. Kullanıcı GPU'sunda siyah ekran ve FPS sonucu ayrıca doğrulanmalıdır.
 - Yelkor dünya atlası ve bölge rehberinin WebP arazi görselleri güncel yükseklik ızgarasından yeniden üretildi. Yeni su testi gerçek Three.js BufferGeometry ile iki nehir şeridinin satır sırasını, üçgen indekslerini, yukarı bakan sonlu normalleri ve opak malzemeyi doğruladı.
+
+## 2026-12-16 — 2026.12.16.7: Yelkor köy temizliği ve arayüz sağlamlaştırma
+- İşlevsiz eğitim kuklaları, iç halka dekor evleri, çatılı tezgâhlar, meydan ve tapınak önündeki taş fener sütunları kaldırıldı; dış halka seyreltilerek eğitim bölgesi açıldı. İşlevli yapılar, NPC'ler ve surlar korunur; silinen objeler çarpışma listesine eklenmez.
+- Eski Kadim Mağara yapay kaya halkası ve iç dekoru kaldırıldı; zindan giriş/çıkış, karşılaşmalar ve oyun alanı sınırı korunur.
+- Dükkân tabelaları tek ahşap levha, iki bağımsız okunaklı yüzey ve dış kenarda direkler kullanır; çatı ve üst üste gelen levhalar yoktur. Yazı boyutu metne göre ayarlanır.
+- İki özgün WebP giriş ve karakter arka planı gerçek IMG öğeleridir; mod seçimi ve katman sırası belirgindir. UI CSS, sürümle aynı HTML dosyasına gömülerek eski harici CSS ihtimali ortadan kaldırıldı.
+- Eşya atlasları taşabilecek IMG yerine CSS arka plan kırpması kullanır; markette 48px, depoda en fazla 42px yuvalar, yatay taşma engeli. Envanter/depo kayıt biçimi değişmedi.
+- Altı otomatik test grubu ve esbuild başarılı. Yerel Chromium'da menü ve eşya paneli yerleşimi kontrol edilir; Windows GPU'sunda tam 3B sahne ayrıca oyuncu tarafından doğrulanmalıdır.

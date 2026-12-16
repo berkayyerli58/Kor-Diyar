@@ -29,7 +29,8 @@ run("kdRenderShop()");assert.match(els['#sysBd'].innerHTML,/data-kd-buy="pot:mp_
 assert.deepEqual(Array.from(run("QUEST_DEF.map(q=>q.lvl)")),[5,10,10,12,12,16,18,20]);
 console.log('PASS: icon routing, inventory categories and counts, chest action, 10x purchases, equipment prices, funds and distance checks, level 1–20 quest order.');
 assert.match(run('kdSprite(51)'),/items-atlas2\.webp/);
-assert.match(run('kdSprite(0)'),/<img/);
+assert.doesNotMatch(run('kdSprite(0)'),/<img/);
+assert.match(run('kdSprite(0)'),/background-size:600% 600%/);
 state.sysKind='depot';state.nearNpc=()=>true;
 const held=P.inv[0];P.depot=[{type:'silah',tier:1,plus:4,u:987}];const stored=P.depot[0];
 assert.equal(run("kdDepotTransfer('bag','0','gear','all')"),true);
