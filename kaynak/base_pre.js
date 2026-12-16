@@ -15,7 +15,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.16.8';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.16.9';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -708,7 +708,7 @@ function skill(i){if(dead||i>3)return;const s=skStat(i);if(cds[i]>0)return;if(P.
  if(i===1){const fx_=Math.sin(face),fz=Math.cos(face);dash={dx:fx_,dz:fz,left:s.dist,hit:new Set(),s};if(me)me.an.once('run',2.2,.05)}
  if(i===2){shield=s.dur;if(me)me.an.once('block',1);log(`${s.name}: ${s.dur} sn boyunca %${s.reduce} hasar azaltma`,'#9fd0ff')}
  if(i===3){const x=P.x,z=P.z;if(me)me.an.once('power',1.2);ringFx(x,P.y+.4,z,s.radius,0x9fd0ff,.6);later(.9,()=>{for(let k=0;k<8;k++){const a=R(0,6.28),r=R(0,s.radius);pillarFx(x+Math.cos(a)*r,z+Math.sin(a)*r,0xbfe0ff)}ringFx(x,H(x,z)+.4,z,s.radius,0xffffff,.5);inR(x,z,s.radius).forEach(e=>hurtEnt(e,s.mult))})}}
-function potion(){if(potCd>0||dead)return;if(P.pot<=0){log('HP iksiri kalmadı','#ff8a70');return}P.pot--;potCd=1;const h=Math.round(S.hp*.35);P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl');tone(660,.15,'sine',.04)}
+function potion(){if(dead)return false;if(P.hp>=S.hp){log('Canın zaten dolu, iksir kullanmaya gerek yok.','#b9a98a');return false}if(potCd>0||pcd2>0)return false;if(P.pot<=0){log('Can iksiri kalmadı','#ff8a70');return false}P.pot--;potCd=1;const h=Math.min(Math.round(S.hp*.35),Math.ceil(S.hp-P.hp));P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl');tone(660,.15,'sine',.04);refreshWins();save();return true}
 const mountSoon=()=>log('Binekler yeni grafik sistemine taşınıyor; bir sonraki güncellemede geliyor.','#f3d36a');
 
 /* ---------- GİRDİ ---------- */
@@ -719,7 +719,7 @@ addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
  if(!started)return;keys[k]=true;
  if(k==='Space'||k==='Tab')e.preventDefault();
  if(e.repeat)return;
- ({Digit1:()=>skill(0),Digit2:()=>skill(1),Digit3:()=>skill(2),Digit4:()=>skill(3),KeyQ:potion,KeyE:talkNear,KeyJ:()=>{$('#wSys').hidden&&sysKind==='quest'?openSys('quest'):($('#wSys').hidden?openSys('quest'):$('#wSys').hidden=true)},KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyR:mountSoon,KeyF:mountSoon,
+ ({Digit1:()=>kdQuickUse(0),Digit2:()=>kdQuickUse(1),Digit3:()=>kdQuickUse(2),Digit4:()=>kdQuickUse(3),Digit5:()=>kdQuickUse(4),Digit6:()=>kdQuickUse(5),Digit7:()=>kdQuickUse(6),Digit8:()=>kdQuickUse(7),KeyQ:()=>kdQuickUse(8),KeyE:talkNear,KeyJ:()=>{$('#wSys').hidden&&sysKind==='quest'?openSys('quest'):($('#wSys').hidden?openSys('quest'):$('#wSys').hidden=true)},KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyR:mountSoon,KeyF:mountSoon,
    Tab:tabTarget,KeyO:()=>openSys('opts'),KeyI:()=>toggleWin('wInv'),KeyU:()=>toggleWin('wUp'),KeyK:()=>toggleWin('wEf'),KeyH:()=>{$('#intro').hidden=!$('#intro').hidden}}[k]||(()=>{}))()});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 /* fare girdisi game_ctl.js içinde (Girdi Yöneticisi) */
@@ -1036,7 +1036,7 @@ Object.assign(MATDEF,{luck:{n:'Kut Tılsımı',c:'#ffd88a',d:'Geliştirme başar
 P.fx=P.fx||{};P.opt=Object.assign({autoPot:false,autoPct:35},P.opt||{});
 let pcd2=0;
 function usePot(k){const p=POT_DEF[k],key='pot_'+k;if(!p||!(P.mats[key]>0)||dead)return;
- if(p.heal||p.mana){if(pcd2>0)return;pcd2=p.cd;if(p.heal){const h=Math.round(S.hp*p.heal);P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl')}else{P.mp=Math.min(S.mp,P.mp+S.mp*p.mana)}tone(660,.15,'sine',.04)}
+ if(p.heal||p.mana){if(p.heal&&P.hp>=S.hp){log('Canın zaten dolu, iksir kullanmaya gerek yok.','#b9a98a');return false}if(p.mana&&P.mp>=S.mp){log('SP zaten dolu, iksir kullanmaya gerek yok.','#b9a98a');return false}if(pcd2>0||potCd>0)return;pcd2=p.cd;if(p.heal){const h=Math.round(S.hp*p.heal);P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl')}else{P.mp=Math.min(S.mp,P.mp+S.mp*p.mana)}tone(660,.15,'sine',.04)}
  else if(p.fx){P.fx[p.fx]={v:p.v,t:p.t};calc();log(`${p.n}: ${p.d}`,p.c);[523,659].forEach((f,i)=>tone(f,.2,'sine',.04,i*.1))}
  else if(p.scroll==='town'){P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);setTarget(null);ringFx(P.x,P.y+.3,P.z,4,0x9fd0ff,.6);log('Kut Köyü\'ne döndün.','#9fd0ff')}
  else if(p.scroll==='tele'){openSys('tele');return}
@@ -1387,11 +1387,11 @@ const slotHTML=it=>it?icon(it)+(it.plus?`<span class="pl">+${it.plus}</span>`:''
 function renderInv(){$('#eqs').innerHTML=SLOTS.map(s=>`<div class="slot ${isSel('eq',s)?'sel':''}" data-eq="${s}">${P.eq[s]?slotHTML(P.eq[s]):`<span class="ph">${TYPES[s].n}</span>`}</div>`).join('');
  let g='';for(let i=0;i<INV_N;i++)g+=`<div class="slot ${isSel('inv',i)?'sel':''}" data-i="${i}">${slotHTML(P.inv[i])}</div>`;$('#grid').innerHTML=g;
  $('#mats').innerHTML=`<span>Akçe <b>${fmt(P.gold)}</b></span><span>HP İksiri <b>${P.pot}</b></span>`+Object.keys(MATDEF).filter(k=>P.mats[k]>0).map(k=>{const m=MATDEF[k];const u=m.book!==undefined?'Oku':m.chest?'Aç':m.pot?'Kullan':'';return`<span class="mt" title="${esc(m.d)}"><i style="color:${m.c}">${esc(m.n)}</i> <b>${P.mats[k]}</b>${u?`<button class="mb sm" data-use="${k}">${u}</button>`:''}</span>`}).join('')}
-function equipSel(){const it=getSel();if(!it)return;if(sel.src==='inv'){const old=P.eq[it.type];P.eq[it.type]=it;P.inv.splice(sel.i,1);if(old)P.inv.push(old);sel={src:'eq',slot:it.type}}
+function equipSel(){const it=getSel();if(!it||dead)return;if(sel.src==='inv'){if(!SLOTS.includes(it.type))return;const old=P.eq[it.type];P.eq[it.type]=it;if(old)P.inv[sel.i]=old;else P.inv.splice(sel.i,1);sel={src:'eq',slot:it.type}}
  else{if(P.inv.length>=INV_N){log('Envanter dolu','#ff8a70');return}P.inv.push(it);delete P.eq[sel.slot];sel={src:'inv',i:P.inv.length-1}}calc();refreshWins();save()}
 const W=$('#wInv'),tip=$('#tip');
-W.addEventListener('click',e=>{const s=e.target.closest('[data-eq],[data-i]');if(!s)return;sel=s.dataset.eq?{src:'eq',slot:s.dataset.eq}:{src:'inv',i:+s.dataset.i};if(!getSel())sel=null;refreshWins()});
-W.addEventListener('dblclick',e=>{const s=e.target.closest('[data-eq],[data-i]');if(!s)return;sel=s.dataset.eq?{src:'eq',slot:s.dataset.eq}:{src:'inv',i:+s.dataset.i};if(getSel())equipSel()});
+W.addEventListener('click',e=>{const s=e.target.closest('[data-eq],[data-i]');if(!s)return;sel=s.dataset.eq?{src:'eq',slot:s.dataset.eq}:{src:'inv',i:+s.dataset.i};if(!getSel())sel=null;kdSelected=null;kdSelectVisual();if(!$('#wUp').hidden)renderUp();if(!$('#wEf').hidden)renderEf()});
+W.addEventListener('dblclick',e=>{if(e.button!==0)return;const s=e.target.closest('[data-eq],[data-i]');if(!s)return;sel=s.dataset.eq?{src:'eq',slot:s.dataset.eq}:{src:'inv',i:+s.dataset.i};if(getSel())equipSel()});
 function tipOn(it,e){if(!it){tip.hidden=true;return}tip.innerHTML=tipHTML(it);tip.hidden=false;tipMove(e)}
 function tipMove(e){const r=tip.getBoundingClientRect();tip.style.left=Math.min(innerWidth-r.width-8,e.clientX+16)+'px';tip.style.top=Math.min(innerHeight-r.height-8,e.clientY+12)+'px'}
 document.addEventListener('pointermove',e=>{const s=e.target.closest&&e.target.closest('[data-eq],[data-i],[data-tipsel]');if(!s){tip.hidden=true;return}

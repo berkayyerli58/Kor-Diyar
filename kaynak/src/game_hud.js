@@ -27,12 +27,9 @@ for(const id of ['menu','st','tf','xp','hot'])$('#'+id).classList.add('k-hide');
 $('#hud').appendChild(HUD);HUD.hidden=false;
 
 /* ---- eylem çubuğu: Boşluk normal saldırı · 1-4 aktif · Q iksir · pasif göstergeleri ---- */
-renderHot=function(){const sk=SKILLS();const slots=[['Boşluk','basic','Normal saldırı',null]];for(let i=0;i<4;i++){const s=sk[i];slots.push([String(i+1),s?s.ic:null,s?s.n:(P.lvl<SPEC_LV?`Sv. ${SPEC_LV}'da uzmanlıkla açılır`:'Boş'),i])}
- $('#kslots').innerHTML=slots.map(([k,ic,n,i])=>{const lock=i!==null&&(!sk[i]||!skOpen(i));return`<div class="k-slot ${lock?'lock':''} ${i===null?'basic':''}" data-sk="${i===null?'b':i}" title="${esc(n)}">${ic?`<i class="sk-ic" style="${icoPos(ic)}"></i>`:''}<b class="k-key">${k}</b><s class="k-cd"></s><u class="k-cdt"></u></div>`}).join('')+
-  `<div class="k-slot pot" data-sk="q" title="Can iksiri"><i class="sk-ic" style="${icoPos('heart')}"></i><b class="k-key">Q</b><u class="k-cnt" id="kpot"></u><s class="k-cd"></s></div>`;
- const sp=spec();$('#kpas').innerHTML=sp?sp.pas.map((p,i)=>`<i class="sk-ic pas ${pasLv(i)?'':'lock'}" style="${icoPos(p.ic,30)}" title="${esc(p.n)}: ${esc(p.d)}${pasLv(i)?' · Kademe '+pasLv(i):' · Öğrenilmedi'}"></i>`).join(''):''};
-$('#kslots').addEventListener('click',e=>{const s=e.target.closest('[data-sk]');if(!s)return;const k=s.dataset.sk;if(k==='b'){const t=target&&!target.dead&&d2(target)<30?target:nearestAuto(isRanged()?atkRange(null)+1:6);if(t)cmdAttack(t)}else if(k==='q')potion();else skill(+k)});
-addEventListener('keydown',e=>{if(!started||typing(e))return;if(/^Digit[5-8]$/.test(e.code))e.stopImmediatePropagation();if(e.code==='KeyU'){e.stopImmediatePropagation();log('Ekipman geliştirme yalnızca demircide yapılır.','#b9a98a')}},true);
+renderHot=function(){kdRenderQuick();const sp=spec();$('#kpas').innerHTML=sp?sp.pas.map((p,i)=>`<i class="sk-ic pas ${pasLv(i)?'':'lock'}" style="${icoPos(p.ic,30)}" title="${esc(p.n)}: ${esc(p.d)}${pasLv(i)?' · Kademe '+pasLv(i):' · Öğrenilmedi'}"></i>`).join(''):''};
+$('#kslots').addEventListener('click',e=>{const s=e.target.closest('[data-sk],[data-qslot]');if(!s)return;if(s.dataset.sk==='b'){const t=target&&!target.dead&&d2(target)<30?target:nearestAuto(isRanged()?atkRange(null)+1:6);if(t)cmdAttack(t)}else if(s.dataset.qslot!==undefined)kdQuickUse(+s.dataset.qslot)});
+addEventListener('keydown',e=>{if(!started||typing(e))return;if(e.code==='KeyU'){e.stopImmediatePropagation();log('Ekipman geliştirme yalnızca demircide yapılır.','#b9a98a')}},true);
 
 /* ---- yetenek penceresi (L) ---- */
 renderSk=function(){const B=$('#skBd');const sp=spec();
@@ -40,7 +37,7 @@ renderSk=function(){const B=$('#skBd');const sp=spec();
  B.innerHTML=`<div class="k-skh"><div><h3>${esc(sp.n)}</h3><p>${esc(sp.d)}</p></div><div class="k-sp">Beceri puanı<b>${P.sp}</b></div></div><div class="k-div"></div><h4 class="k-sub">Aktif yetenekler</h4>`+
  sp.act.map((b,i)=>{const l=skLv(i),s=skStat(i),stg=STAGES[stageOf(Math.max(1,l))],bk=P.mats[bookId(i)]||0,needBook=l>=STAGES[0].to;
   const eff=[s.mult?`Hasar ×${s.mult.toFixed(2)}`:'',s.radius?`Alan ${s.radius.toFixed(1)} m`:'',s.stun?`Sersemletme ${s.stun} sn`:'',s.burn?'Yakar':'',s.dot?'Zehirler':'',s.slow?'Yavaşlatır':'',s.root?'Köklendirir':'',s.leech?`Can emme %${s.leech*100}`:'',s.heal?`İyileştirme %${Math.round(s.heal*100)}`:'',`MP ${s.mp}`,`Bekleme ${s.cd.toFixed(1)} sn`].filter(Boolean).join(' · ');
-  return`<div class="k-skr ${l?'':'off'}"><i class="sk-ic" style="${icoPos(b.ic)}"></i><div><b>${esc(b.n)}</b><small style="color:${l?stg.c:'#8a8070'}">${l?`${stg.n} · Kademe ${l}/${ACT_MAX}`:'Öğrenilmedi'}</small><p>${eff}</p></div>
+  return`<div class="k-skr ${l?'':'off'}"><i class="sk-ic kd-skill-drag" draggable="${l>0}" data-kd-skill="${i}" title="${l>0?'Kısayol çubuğuna sürükle':'Önce öğren'}" style="${icoPos(b.ic)}"></i><div><b>${esc(b.n)}</b><small style="color:${l?stg.c:'#8a8070'}">${l?`${stg.n} · Kademe ${l}/${ACT_MAX}`:'Öğrenilmedi'}</small><p>${eff}</p></div>
   <button class="k-btn" data-sku="${i}" ${l>=ACT_MAX?'disabled':''}>${l===0?'Öğren (1 puan)':l>=ACT_MAX?'Azami':needBook?`Kitap oku (${bk})`:'Geliştir (1 puan)'}</button></div>`}).join('')+
  `<h4 class="k-sub">Pasif yetenekler</h4>`+sp.pas.map((p,i)=>{const l=pasLv(i);return`<div class="k-skr pas ${l?'':'off'}"><i class="sk-ic pas" style="${icoPos(p.ic)}"></i><div><b>${esc(p.n)}</b><small>${l?`Kademe ${l}/${PAS_MAX}`:'Öğrenilmedi'}</small><p>${esc(p.d)}</p></div><button class="k-btn" data-pas="${i}" ${l>=PAS_MAX?'disabled':''}>${l>=PAS_MAX?'Azami':l?'Geliştir (1 puan)':'Öğren (1 puan)'}</button></div>`}).join('')+
  `<p class="k-note">Kademe 1-10 beceri puanıyla; Uzman ve üstü kademeler ${esc(sp.n)} beceri kitaplarıyla geliştirilir. Uzmanlığı Yetenek Ustası Doruk'tan değiştirebilirsin.</p>`};
@@ -52,9 +49,7 @@ function tickHud(dt){if(!started||!S)return;const hpF=clamp(P.hp/S.hp,0,1),mpF=c
  $('#khpt').textContent=`${fmtTR(P.hp)} / ${fmtTR(S.hp)}`;$('#kmp').style.width=mpF*100+'%';$('#kmpt').textContent=`${fmtTR(P.mp)} / ${fmtTR(S.mp)}`;
  if(P.lvl!==lastLv){lastLv=P.lvl;$('#klv').textContent=P.lvl;$('#kname').textContent=P.name;renderHot()}$('#kspec').textContent=spec()?spec().n:cls().n;
  const n=need(P.lvl),xf=P.exp/n;$('#kxpi').style.width=xf*100+'%';$('#kxpt').textContent=`Seviye ${P.lvl} · %${(xf*100).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})}`;
- $('#kgold').innerHTML=`<b>${fmtTR(P.gold)}</b> akçe`;const pc=$('#kpot');if(pc)pc.textContent=P.pot;
- const els=$('#kslots').children;for(let i=0;i<4;i++){const el=els[i+1];if(!el)continue;const s=SKILLS()[i];const cd=cds[i]>0&&s?cds[i]:0;const f=cd?cd/skStat(i).cd:0;el.style.setProperty('--cd',(f*100).toFixed(1));el.querySelector('.k-cdt').textContent=cd?(cd>=1?Math.ceil(cd):cd.toFixed(1)):'';el.classList.toggle('nomp',!!s&&skOpen(i)&&P.mp<skStat(i).mp)}
- if(els[0])els[0].style.setProperty('--cd',atkCd>0?(atkCd/atkInterval()*100).toFixed(1):0);
+ $('#kgold').innerHTML=`<b>${fmtTR(P.gold)}</b> akçe`;kdTickQuick();
  // güçlendirmeler ve etkiler
  const fx=[];for(const k in (P.fx||{})){const f=P.fx[k];fx.push(`<i class="k-buff" title="${esc((FXN&&FXN[k])||k)}"><span>${Math.ceil(f.t)}</span></i>`)}if(shield>0)fx.push(`<i class="k-buff sh" title="Koruma"><span>${Math.ceil(shield)}</span></i>`);if(protT>0)fx.push(`<i class="k-buff pr" title="Diriliş koruması"><span>${Math.ceil(protT)}</span></i>`);if(RAGE.v>0)fx.push(`<i class="k-buff rg" title="Öfke"><span>${RAGE.v|0}</span></i>`);
  const fh=fx.join('');if($('#kfx').innerHTML!==fh)$('#kfx').innerHTML=fh;

@@ -98,7 +98,7 @@ const PASLV=[5,15,25,35];
 HOT.length=0;['1','2','3','4','5','6','7','8'].forEach((k,i)=>HOT.push({k,c:['#c08a2a','#c0552a','#2a7ac0','#6a4ad0','#3a8a5a','#8a6a2a','#5a6ab0','#a03a3a'][i]}));HOT.push({k:'Q',c:'#b02a2a'});
 renderHot=function(){$('#hot').innerHTML=HOT.map((h,i)=>{const s=i<SKN?SKILLS()[i]:null;const n=s?s.n:'İksir';const lock=s&&!skOpen(i);return`<div class="hk ${lock?'lock':''}" data-h="${i}" style="--c:${h.c}" title="${s?esc(s.n)+(lock?' (Sv. '+s.lvl+')':''):'İksir'}"><b>${h.k}</b>${esc(n)}${lock?`<small>Sv.${s.lvl}</small>`:''}</div>`}).join('')};
 $('#hot').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;e.stopImmediatePropagation();const i=+b.dataset.h;if(i<SKN)skill(i);else potion()},true);
-addEventListener('keydown',e=>{if(typing(e)||!started)return;const m=/^Digit([5-8])$/.exec(e.code);if(m&&!e.repeat)skill(+m[1]-1)});
+// Numeric keys are routed through the saved quick slots by the main input handler.
 renderSk=function(){const B=$('#skBd');const C=cls();B.innerHTML=`<p class="note">${esc(C.n)} · Beceri puanı: <b>${P.sp}</b> · Çırak kademesi puanla, üst kademeler beceri kitabıyla geliştirilir.</p>`+
  SKILLS().map((b,i)=>{const s=skStat(i),l=skLv(i),st=STAGES[stageOf(l)],bk=P.mats['book'+i]||0,needBook=l>=STAGES[0].to,open=skOpen(i);
   const eff=[s.mult?`Hasar x${s.mult.toFixed(2)}`:'',s.radius?`Alan ${s.radius.toFixed(1)} m`:'',s.range?`Menzil ${s.range} m`:'',s.t==='heal'?`İyileştirme %${Math.round(s.v*100)}`:'',s.t==='buff'?`Etki ${s.v} · ${s.dur.toFixed(0)} sn`:'',`MP ${s.mp}`,`Bekleme ${s.cd.toFixed(1)} sn`].filter(Boolean).join(' · ');
@@ -211,7 +211,7 @@ MENU.addEventListener('wheel',e=>{if(!wantedPreview()||e.target.closest('.mlist,
 {let dg=null;MENU.addEventListener('pointerdown',e=>{if(wantedPreview()&&!e.target.closest('.mlist,.minfo,button,input'))dg=e.clientX});addEventListener('pointerup',()=>dg=null);addEventListener('pointermove',e=>{if(dg!==null&&!started){prevYaw-=(e.clientX-dg)*.01;dg=e.clientX}})}
 async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||enterBusy)return;enterBusy=true;MENU.hidden=true;hidePreview();
  const L_=$('#load');L_.hidden=false;L_.classList.add('transition-load');$('#menuProgress').hidden=window.__ready;
- try{await ensureWorld();P=c;migrateP();refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
+ try{await ensureWorld();P=c;migrateP();sel=null;kdSelected=null;kdBagPage=0;kdBagTab="all";refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
  started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()

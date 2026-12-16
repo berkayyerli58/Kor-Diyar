@@ -8,7 +8,7 @@ const MATDEF={book0:{n:'Beceri Parşömeni',scroll:1},book_test_0:{n:'Beceri Kit
 for(const [k,v] of Object.entries(p))MATDEF['pot_'+k]={n:v.n,c:'#fff',d:'İksir',pot:k};
 const SLOTS=['silah','zirh','kask','ayak','kolye'];const TYPES=Object.fromEntries(SLOTS.map(s=>[s,{tiers:['Bir','İki','Üç','Dört'],base:[5,10,15,20],sl:'Güç'}]));
 const state={P,POT_DEF:p,MATDEF,SLOTS,TYPES,SHOPW:[{t:0,price:300},{t:1,price:1500}],INV_N:64,SHOPF:'',sysKind:'shop',dead:false,CRY:{ice:{c:'#fff'}},QUEST_DEF:[2,4,7,8].map(n=>({id:'q'+n,lvl:n})), $,document:{createElement:()=>({}),addEventListener(){}},fmt:String,esc:String,
- renderInv(){},renderSysBody(){},openSys(){},NPC_OPEN_ID:()=>'',cryName:()=> 'Buz Kristali',nearNpc:()=>true, invFree:()=>64-P.inv.length, makeItem:(type,l)=>({type,tier:l/7}), potion(){P.pot--},log(){},tone(){},refreshWins(){},save(){state.saves++},saves:0};
+ started:true,SKILLS:()=>[{n:'Ateş',ic:'fire'}],skOpen:()=>true,icoPos:()=>'',skill:i=>state.usedSkill=i,usePot:k=>state.usedPot=k,itemName:it=>it.type,renderHot(){},renderInv(){},renderSysBody(){},openSys(){},NPC_OPEN_ID:()=>'',cryName:()=> 'Buz Kristali',nearNpc:()=>true, invFree:()=>64-P.inv.length, makeItem:(type,l)=>({type,tier:l/7}), potion(){P.pot--},log(){},tone(){},refreshWins(){},save(){state.saves++},saves:0};
 vm.createContext(state);vm.runInContext(src,state);
 const run=expr=>vm.runInContext(expr,state);
 assert.equal(run('kdStacks().length'),7);
@@ -22,9 +22,9 @@ run("kdBuy('gear:zirh:1')");assert.equal(P.gold,260);
 run("kdBuy('gear:silah:1')");assert.equal(P.gold,260);
 state.nearNpc=()=>false;run("kdShopTab='pot';kdShopQty=1;kdBuy('hp')");assert.equal(P.gold,260);
 state.nearNpc=()=>true;
-run("kdBagTab='loot';renderInv()");assert.match(els['#mats'].innerHTML,/Alkarısı Sandığı/);assert.match(els['#mats'].innerHTML,/Beceri Kitabı/);assert.match(els['#mats'].innerHTML,/Buz Kristali/);assert.ok(!els['#mats'].innerHTML.includes('Can İksiri'));
+run("kdBagTab='loot';renderInv()");assert.match(els['#grid'].innerHTML,/Alkarısı Sandığı/);assert.match(els['#grid'].innerHTML,/Beceri Kitabı/);assert.match(els['#grid'].innerHTML,/Buz Kristali/);assert.ok(!els['#grid'].innerHTML.includes('Can İksiri'));
 run("kdSelected='chest_alkarisi';renderInv()");assert.match(els['#mats'].innerHTML,/data-use="chest_alkarisi"/);
-run("kdBagTab='pot';renderInv()");assert.match(els['#mats'].innerHTML,/SP İksiri/);assert.ok(!els['#mats'].innerHTML.includes('Alkarısı Sandığı'));
+run("kdBagTab='pot';renderInv()");assert.match(els['#grid'].innerHTML,/SP İksiri/);assert.ok(!els['#grid'].innerHTML.includes('Alkarısı Sandığı'));
 run("kdRenderShop()");assert.match(els['#sysBd'].innerHTML,/data-kd-buy="pot:mp_s"/);
 assert.deepEqual(Array.from(run("QUEST_DEF.map(q=>q.lvl)")),[5,10,10,12,12,16,18,20]);
 console.log('PASS: icon routing, inventory categories and counts, chest action, 10x purchases, equipment prices, funds and distance checks, level 1–20 quest order.');
@@ -52,3 +52,33 @@ assert.equal(run("kdDepotTransfer('bag','0','gear','all')"),false);assert.equal(
 state.sysKind='shop';assert.equal(run("kdDepotTransfer('depot','0','gear','all')"),false);
 state.SHOPF='w';run("kdShopTab='pot';kdShopQty=1");let gold=P.gold;run("kdBuy('hp')");assert.equal(P.gold,gold);
 console.log('PASS: portrait atlas image crops, storage legacy items, stack conservation, capacity, proximity and specialty vendor restrictions.');
+
+assert.equal(run('kdQuickSlots().length'),9);
+assert.equal(run('kdQuickSlots()[8].id'),'hp');
+assert.equal(run("kdQuickAssign(4,{kind:'pot',id:'pot_mp_s'})"),true);
+assert.equal(run("kdQuickAssign(5,{kind:'skill',id:0})"),true);
+assert.equal(run("kdQuickAssign(8,{kind:'skill',id:0},5)"),true);
+assert.equal(run("kdQuickSlots()[5].id"),'hp');
+assert.equal(run("kdQuickSlots()[8].kind"),'skill');
+assert.equal(run("kdQuickAssign(6,{kind:'pot',id:'pot_town'})"),false);
+assert.equal(run("kdQuickUse(4)"),'mp_s');assert.equal(state.usedPot,'mp_s');
+assert.equal(run("kdQuickUse(8)"),true);assert.equal(state.usedSkill,0);
+assert.equal(run("kdQuickAssign(8,null)"),true);
+assert.equal(run("kdQuickSlots()[8]"),null);
+run("kdRenderQuick()");assert.match(els['#kslots'].innerHTML,/data-qslot="8"/);
+console.log('PASS: saved 9 shortcuts, moving/swapping and clearing, pot/skill activation, invalid scroll rejection.');
+// Execute the production consumption and equip functions in a small isolated game state.
+const pre=fs.readFileSync(path.join(__dirname,'../base_pre.js'),'utf8');
+const hpCode=pre.slice(pre.indexOf('function potion(){'),pre.indexOf('\nconst mountSoon'));
+const potCode=pre.slice(pre.indexOf('function usePot(k)'),pre.indexOf('function tickFx'));
+const equipCode=pre.slice(pre.indexOf('function equipSel(){'),pre.indexOf('const W=$(\'#wInv\')'));
+const hero={hp:100,mp:100,pot:3,mats:{pot_hp_m:2,pot_mp_s:2},inv:[{type:'silah',u:1}],eq:{silah:{type:'silah',u:2}}};
+const hctx=vm.createContext({P:hero,S:{hp:100,mp:100},POT_DEF:{hp_m:{heal:.5,cd:1},mp_s:{mana:.4,cd:1}},dead:false,potCd:0,pcd2:0,log(){},pop(){},tone(){},fmt:String,save(){},refreshWins(){},calc(){},SLOTS:['silah'],INV_N:64,sel:{src:'inv',i:0},getSel(){return hctx.sel.src==='inv'?hero.inv[hctx.sel.i]:hero.eq[hctx.sel.slot]}});
+vm.runInContext(hpCode+'\n'+potCode+'\n'+equipCode,hctx);
+vm.runInContext("potion();usePot('hp_m');usePot('mp_s')",hctx);
+assert.deepEqual([hero.pot,hero.mats.pot_hp_m,hero.mats.pot_mp_s],[3,2,2]);
+hero.hp=50;vm.runInContext('potion()',hctx);assert.equal(hero.hp,85);assert.equal(hero.pot,2);
+hero.mp=50;vm.runInContext("potCd=0;usePot('mp_s')",hctx);assert.equal(hero.mp,90);assert.equal(hero.mats.pot_mp_s,1);
+vm.runInContext('equipSel()',hctx);assert.equal(hero.eq.silah.u,1);assert.equal(hero.inv[0].u,2);
+vm.runInContext('equipSel()',hctx);assert.equal(hero.eq.silah,undefined);assert.equal(hero.inv.length,2);
+console.log('PASS: full HP/SP pot preservation, actual healing, equipment swaps and unequipping preserve both items.');
