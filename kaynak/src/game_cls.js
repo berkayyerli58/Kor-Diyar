@@ -107,7 +107,7 @@ renderSk=function(){const B=$('#skBd');const C=cls();B.innerHTML=`<p class="note
  `<h4>Pasif yetenekler</h4>`+C.passives.map((p,k)=>`<div class="skr ${P.lvl>=PASLV[k]?'':'dn'}"><div class="skn"><b>${esc(p.n)}</b><small>${P.lvl>=PASLV[k]?'Etkin':'Sv. '+PASLV[k]+"'te açılır"}</small></div><div class="ske">${esc(p.d)}</div><span></span></div>`).join('')};
 
 /* =================== OYUNCU MODELİ (sınıfa göre) =================== */
-const CLSG={};async function clsModel(c){return CLSG[c]||(CLSG[c]=await loadChar(CLASSES[c].model))}
+const CLSG={},CLSP={};async function clsModel(c){return CLSG[c]||(CLSP[c]||(CLSP[c]=loadChar(CLASSES[c].model).then(g=>CLSG[c]=g).finally(()=>delete CLSP[c])))}
 let FITM=null;// Paladin kılıcından ölçülen tutuş (metre cinsinden), kılıçsız modellere uygulanır
 function measureFit(){const ch=makeChar(WAR,1.86,m=>m);me={obj:ch.obj,an:new Anim(ch)};ch.obj.updateMatrixWorld(true);const f=weaponFit();if(f){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FITM={dir:f.dir.clone(),grip:f.grip.clone().multiplyScalar(ws.x),len:f.len*ws.x}}me=null;HAND=null;SWORD0=null}
 async function setPlayerClass(c){const g=await clsModel(c);const C=CLASSES[c];if(me&&me.obj)scene.remove(me.obj);
@@ -137,7 +137,7 @@ save=()=>{if(!ACC.user||ACC.slot<0)return;P.play=(P.play||0)+Math.max(0,(perform
 idbSave=function(){if(!IDB||!ACC.user)return;try{P.ts=Date.now();IDB.transaction('kayit','readwrite').objectStore('kayit').put(JSON.parse(JSON.stringify(P)),ACC.user+'_'+ACC.slot)}catch(e){}};
 
 const MENU=$('#acct');let menuMode='login',selSlot=0,newCls='war',preview=null,prevYaw=0,prevDist=4.2;
-function showMenu(mode){menuMode=mode;MENU.hidden=false;$('#hud').hidden=true;$('#intro').hidden=true;renderMenu()}
+function showMenu(mode){menuMode=mode;document.body.dataset.kmenu=mode;MENU.hidden=false;$('#hud').hidden=true;$('#intro').hidden=true;if(mode!=='select'&&mode!=='create')hidePreview();renderMenu()}
 function slotsOf(u){return [0,1,2,3,4].map(s=>ls(charKey(u,s)))}
 const fmtTime=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} sa ${m} dk`:`${m} dk`};
 function renderMenu(){const db=accDB();let h='';
@@ -147,14 +147,14 @@ function renderMenu(){const db=accDB();let h='';
   ${reg?'<label>Şifre tekrar<input id="aP2" type="password" autocomplete="new-password" maxlength="64"></label>':'<label class="chk"><input type="checkbox" id="aR" '+(db.remember?'checked':'')+'> Beni hatırla</label>'}
   <div id="aMsg" class="amsg"></div><button class="mb big" type="submit">${reg?'Hesap oluştur':'Giriş yap'}</button>
   <div class="mrow"><button type="button" class="mb" data-m="${reg?'login':'register'}">${reg?'Girişe dön':'Kayıt ol'}</button><button type="button" class="mb" data-m="gfx">Ayarlar</button><button type="button" class="mb" data-m="quit">Oyundan çık</button></div>
-  <p class="note">Bu, bu bilgisayardaki yerel oyuncu profilidir. Şifreler PBKDF2 ile özetlenerek saklanır; çevrimiçi sunucu güvenliği yerine geçmez.</p></form>`}
+  <p class="note local-note">Yerel oyuncu profili · Kayıtlar bu bilgisayarda saklanır.</p></form>`}
  if(menuMode==='gfx')h=`<div class="mbox"><h3>Grafik ayarları</h3><div class="mrow">${Object.entries(PRESETS).map(([k,p])=>`<button class="mb ${k===qk?'on':''}" data-gq="${k}">${esc(p.name)}</button>`).join('')}</div><p class="note">Seçim kaydedilir ve oyun yeniden yüklenir.</p><button class="mb" data-m="login">Geri</button></div>`;
  if(menuMode==='quit')h=`<div class="mbox"><h3>Görüşmek üzere</h3><p class="note">Oyun kaydedildi. Bu sekmeyi kapatabilirsin.</p><button class="mb" data-m="login">Giriş ekranına dön</button></div>`;
  if(menuMode==='select'){const sl=slotsOf(ACC.user);const c=sl[selSlot];
   h=`<div class="msel"><div class="mlist"><h3>${esc(ACC.user)} · Karakterler</h3>${sl.map((p,i)=>p?`<button class="cslot ${i===selSlot?'on':''}" data-slot="${i}"><b>${esc(p.name)}</b><small>Sv. ${p.lvl} ${esc(CLASSES[p.cls||'war'].n)} · ${esc(p.zone||'Kut Köyü')}</small></button>`:`<button class="cslot empty ${i===selSlot?'on':''}" data-slot="${i}"><b>Boş yuva</b><small>Yeni karakter oluştur</small></button>`).join('')}
   <div class="mrow"><button class="mb" data-m="logout">Çıkış yap</button></div></div>
   <div class="minfo">${c?`<h2>${esc(c.name)}</h2><p>${esc(CLASSES[c.cls||'war'].n)} · Seviye ${c.lvl}</p><p class="note">Silah: ${c.eq&&c.eq.silah?esc(itemName(c.eq.silah)):'Yok'} · Zırh: ${c.eq&&c.eq.zirh?esc(itemName(c.eq.zirh)):'Yok'}<br>Son yer: ${esc(c.zone||'Kut Köyü')} · Oynama süresi: ${fmtTime(c.play)}</p>
-   <button class="mb big" data-m="enter" ${window.__ready?'':'disabled'}>${window.__ready?'Oyuna gir':'Dünya yükleniyor…'}</button><button class="mb" data-m="del">Karakteri sil</button>`:`<h2>Boş yuva</h2><button class="mb big" data-m="create">Yeni karakter oluştur</button>`}</div></div>`}
+   <button class="mb big" data-m="enter" ${window.__ready?'':'disabled'}>Oyuna gir</button><button class="mb" data-m="del">Karakteri sil</button>`:`<h2>Boş yuva</h2><button class="mb big" data-m="create">Yeni karakter oluştur</button>`}</div></div>`}
  if(menuMode==='create'){const C=CLASSES[newCls];
   h=`<div class="msel"><div class="mlist"><h3>Yeni karakter</h3><label>Karakter adı<input id="cN" maxlength="16" placeholder="Ad"></label><h4>Sınıf</h4>${Object.entries(CLASSES).map(([k,c])=>`<button class="cslot ${k===newCls?'on':''}" data-cls="${k}"><b>${esc(c.n)}</b><small>${esc(c.d)}</small></button>`).join('')}
   <div class="mrow"><button class="mb" data-m="select">Geri</button><button class="mb big" data-m="make">Oluştur</button></div><div id="cMsg" class="amsg"></div></div>
@@ -162,8 +162,8 @@ function renderMenu(){const db=accDB();let h='';
   <h4>Yetenekler</h4><div class="skprev">${C.skills.map((s,i)=>`<button class="mb sm" data-prev="${i}">${esc(s.n)}</button>`).join('')}</div><p class="note" id="prevInfo">Bir yeteneğe tıklayarak önizle.</p>
   <p class="note">Bu modelde yüz, saç ve ten seçeneği yok; her sınıfın kendi gerçekçi modeli var.</p></div></div>`}
  if(menuMode==='del'){const c=slotsOf(ACC.user)[selSlot];h=`<div class="mbox"><h3>Karakteri sil</h3><p class="note">${esc(c.name)} kalıcı olarak silinecek. Onaylamak için adını yaz.</p><input id="dN"><div id="dMsg" class="amsg"></div><div class="mrow"><button class="mb" data-m="select">Vazgeç</button><button class="mb" data-m="delok">Sil</button></div></div>`}
- MENU.innerHTML=h;const f=$('#accF');if(f)f.onsubmit=e=>{e.preventDefault();accSubmit()};
- if((menuMode==='select'||menuMode==='create')&&window.__ready)showPreview()}
+ MENU.innerHTML=h+'<small class="menu-version">Sürüm '+GAME_BUILD+'</small>';const f=$('#accF');if(f)f.onsubmit=e=>{e.preventDefault();accSubmit()};
+ if(menuMode==='select'||menuMode==='create')showPreview()}
 async function accSubmit(){const u=($('#aU').value||'').trim(),pw=$('#aP').value||'',msg=$('#aMsg');const db=accDB();
  if(!/^[\wçğıöşüÇĞİÖŞÜ.\-]{3,20}$/.test(u)){msg.textContent='Kullanıcı adı 3-20 harf veya rakam olmalı.';return}if(pw.length<4){msg.textContent='Şifre en az 4 karakter olmalı.';return}
  if(menuMode==='register'){if(db.users[u]){msg.textContent='Bu kullanıcı adı zaten var.';return}if(pw!==$('#aP2').value){msg.textContent='Şifreler aynı değil.';return}
@@ -180,25 +180,41 @@ MENU.addEventListener('click',async e=>{const b=e.target.closest('[data-m],[data
  if(m==='logout'){const db=accDB();db.remember=null;accSave(db);ACC.user=null;hidePreview();showMenu('login');return}
  if(m==='delok'){const c=slotsOf(ACC.user)[selSlot];if(($('#dN').value||'').trim()!==c.name){$('#dMsg').textContent='Ad eşleşmedi.';return}lsDel(charKey(ACC.user,selSlot));showMenu('select');return}
  if(m==='make'){const n=($('#cN').value||'').trim();if(n.length<3){$('#cMsg').textContent='Ad en az 3 harf olmalı.';return}ls(charKey(ACC.user,selSlot),newChar(n,newCls));showMenu('select');return}
- if(m==='enter')enterWorld()});
-// canlı önizleme: köy meydanında, ışıklı
-const PREV={x:SPAWN.x+3,z:SPAWN.z+3};let prevCls=null,prevBusy=false;
-async function showPreview(){const c=menuMode==='create'?newCls:(slotsOf(ACC.user)[selSlot]||{}).cls;if(!c){hidePreview();return}if(prevCls===c&&preview)return;if(prevBusy)return;prevBusy=true;
- const g=await clsModel(c);prevBusy=false;const now_=menuMode==='create'?newCls:(slotsOf(ACC.user)[selSlot]||{}).cls;if(now_!==c){showPreview();return}hidePreview();const C=CLASSES[c];const ch=makeChar(g,C.h,m=>{const n=m.clone();Object.assign(n,C.mat);return reg(n)});ch.obj.position.set(PREV.x,gY(PREV.x,PREV.z),PREV.z);scene.add(ch.obj);preview={obj:ch.obj,an:new Anim(ch)};preview.an.loop('idle');prevCls=c}
-function hidePreview(){if(preview){scene.remove(preview.obj);preview=null;prevCls=null}}
-function previewSkill(i){if(!preview)return;const C=CLASSES[newCls],s=C.skills[i];preview.an.once(s.anim||'atk1',1.2);const x=PREV.x,z=PREV.z,y=gY(x,z);
- later(.3,()=>{if(s.t==='nova'||s.t==='ground')ringFx(x,y+.3,z,s.radius||5,s.col,.6);if(s.t==='ground')decal(x,z,TX.glyph,s.col,(s.radius||5)*2,1.4,.8,-1.5);if(s.t==='buff'||s.t==='heal')decal(x,z,TX.glyph,s.col,4,1.4,.9,2.5);flash(x,y+1.2,z,s.col,3,.4);lightBurst(x,y+1.5,z,s.col,20,.4)});
- $('#prevInfo').textContent=`${s.n}: ${({nova:'çevre alan hasarı',dash:'atılma',buff:'güçlendirme',ground:'seçilen alana hasar',line:'tek hedef mermi',heal:'iyileştirme',multi:'çoklu hedef'})[s.t]} · MP ${s.mp} · Bekleme ${s.cd} sn${s.mult?' · Hasar x'+s.mult:''}${s.lvl>1?' · Sv. '+s.lvl+"'de açılır":''}`}
-function menuCam(dt){if(!preview){yaw+=dt*.04;const cx=SPAWN.x+18*Math.sin(yaw),cz=SPAWN.z+18*Math.cos(yaw);camera.position.set(cx,gY(SPAWN.x,SPAWN.z)+14,cz);camera.lookAt(SPAWN.x,gY(SPAWN.x,SPAWN.z)+3,SPAWN.z);return}
- preview.an.update(dt);const y=gY(PREV.x,PREV.z);prevYaw+=dt*.12;camera.position.set(PREV.x+Math.sin(prevYaw)*prevDist,y+1.5,PREV.z+Math.cos(prevYaw)*prevDist);camera.lookAt(PREV.x,y+1.05,PREV.z)}
-MENU.addEventListener('wheel',e=>{prevDist=clamp(prevDist+Math.sign(e.deltaY)*.4,2.2,8)},{passive:true});
-{let dg=null;cv.addEventListener('pointerdown',e=>{if(!started)dg=e.clientX});addEventListener('pointerup',()=>dg=null);addEventListener('pointermove',e=>{if(dg!==null&&!started){prevYaw-=(e.clientX-dg)*.01;dg=e.clientX}})}
-async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||!window.__ready)return;MENU.hidden=true;hidePreview();
- const L_=$('#load');L_.hidden=false;LD.stage='Karakter hazırlanıyor';showLD();
- P=c;migrateP();refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
+ if(m==='enter'&&!enterBusy){try{await enterWorld()}catch(err){console.error(err);showMenu('select');const info=$('#acct .minfo');if(info){const note=document.createElement('p');note.className='amsg';note.textContent='Karakter açılamadı. Tekrar deneyebilirsin.';info.append(note)}}}});
+// Separate character stage: never render the village behind the account screens.
+const previewScene=new THREE.Scene(),previewCamera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,40);
+previewScene.add(new THREE.HemisphereLight(0xc5d8f4,0x6c4c36,2.2));
+for(const [color,intensity,x,y,z] of [[0xffdfb4,3.2,3,5,5],[0x779cd9,2,-3,3,2],[0xffa95c,3,0,3,-4]]){const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);previewScene.add(l)}
+let prevCls=null,prevBusy=false,previewToken=0,previewDirty=true,prevFX=null,enterBusy=false;
+function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='create')return newCls;if(menuMode==='select'){const c=slotsOf(ACC.user)[selSlot];return c?(c.cls||'war'):null}return null}
+async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview)return;if(!window.__ready)return;
+ const token=++previewToken;dropPreview();prevBusy=true;
+ try{const g=await clsModel(c);if(token!==previewToken||wantedPreview()!==c)return;
+ const C=CLASSES[c],ch=makeChar(g,C.h,m=>{const n=m.clone();Object.assign(n,C.mat);n.envMapIntensity=0;return n});ch.obj.position.set(0,0,0);previewScene.add(ch.obj);preview={obj:ch.obj,an:new Anim(ch),mats:ch.mats};preview.an.loop('idle');prevCls=c;prevYaw=0;prevDist=4.2;previewDirty=true;
+ }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken)prevBusy=false}}
+function dropPreview(){if(preview){preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
+function hidePreview(){previewToken++;prevBusy=false;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
+function previewSkill(i){const C=CLASSES[newCls],s=C.skills[i];if(!s)return;
+ if(preview){preview.an.once(s.anim||'atk1',1.2);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}
+ const el=$('#prevInfo');if(el)el.textContent=`${s.n} · MP ${s.mp} · Bekleme ${s.cd} sn${s.mult?' · Hasar x'+s.mult:''}`}
+function menuCam(dt){
+ renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
+ if(!preview||!wantedPreview()){if(previewDirty){renderer.clear();previewDirty=false}return}
+ preview.an.update(dt);preview.an.loop('idle');
+ if(prevFX){prevFX.t+=dt;const k=prevFX.t/.8;prevFX.mesh.scale.setScalar(1+k*5);prevFX.mesh.material.opacity=.8*Math.max(0,1-k);if(k>=1){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
+ const mobile=innerWidth<=820;previewCamera.aspect=innerWidth/innerHeight;previewCamera.updateProjectionMatrix();
+ const dist_=prevDist*(mobile?1.55:1);previewCamera.position.set(Math.sin(prevYaw)*dist_,1.13,Math.cos(prevYaw)*dist_);previewCamera.lookAt(0,mobile?1.12:.98,0);
+ renderer.info.reset();renderer.render(previewScene,previewCamera);previewDirty=true;
+}
+MENU.addEventListener('wheel',e=>{if(!wantedPreview()||e.target.closest('.mlist,.minfo'))return;prevDist=clamp(prevDist+Math.sign(e.deltaY)*.35,3,6)},{passive:true});
+{let dg=null;MENU.addEventListener('pointerdown',e=>{if(wantedPreview()&&!e.target.closest('.mlist,.minfo,button,input'))dg=e.clientX});addEventListener('pointerup',()=>dg=null);addEventListener('pointermove',e=>{if(dg!==null&&!started){prevYaw-=(e.clientX-dg)*.01;dg=e.clientX}})}
+async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||!window.__ready||enterBusy)return;enterBusy=true;MENU.hidden=true;hidePreview();
+ const L_=$('#load');L_.hidden=false;L_.classList.add('transition-load');
+ try{P=c;migrateP();refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
- renderHot();renderQT();updHud();warmFx();L_.hidden=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
- started=true;$('#hud').hidden=false;log(`${P.name} Kut Köyü'ne girdi. Çevredeki Kadim Mühürleri bul!`,'#f3d36a');save()}
+ syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
+ started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
+ }finally{enterBusy=false;L_.hidden=true;L_.classList.remove('transition-load')}}
 function backToSelect(){save();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj)scene.remove(me.obj);me=null;showMenu('select')}
 
 /* ---- canavar aileleri: farklı modeller ---- */

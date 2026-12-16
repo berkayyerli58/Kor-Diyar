@@ -27,9 +27,6 @@ die=(_d=>function(){_d();let n=6;const tick=()=>{const bs=[...DEAD.querySelector
   n--;let cd=DEAD.querySelector('.k-cd');if(!cd){cd=document.createElement('p');cd.className='k-cd k-note k-center';const l=DEAD.querySelector('.k-list');l&&l.before(cd)}
   bs.forEach(b=>{if(b.dataset.pre===undefined)b.dataset.pre=b.disabled?'1':'0';b.disabled=n>0||b.dataset.pre==='1'});cd.textContent=n>0?`Yeniden doğmak için ${n} saniye…`:'Hazır';if(n>0)setTimeout(tick,1000)};setTimeout(tick,1500)})(die);
 
-// ---- oyuna giriş yükleme ekranı ----
-{const _ew=enterWorld;enterWorld=async function(){const r=_ew.apply(this,arguments);if(started||window.__ready)loadingScreen(P.name?`${P.name}`:'Dünyaya giriliyor','Yelkor · Kut Diyarı',1800);return r}}
-
 // ---- ışınlayıcılar: Yelkor ↔ Karataş (ayrı vadi bölgesi) ----
 const PORTALS=[];
 function portal3(x,z,ry,dest){const M=aMats();const g=base3(x,z,ry);mesh(uvBox(6,.5,3,2),M.stone,0,.1,0,0,g);
