@@ -42,9 +42,8 @@ function yelkorLandmarks(){
 }
 {const old=buildVillage;buildVillage=async function(){await old();yelkorLandmarks();const model=await modelLOD('treasure_chest',[45,120]);for(const c of YELKOR_CACHES)model.add(M4(c.x,gY(c.x,c.z),c.z,0,.75));model.finalize()}}
 /* Patrol waypoints are validated against all static geometry after world assembly. */
-{const old=buildNpcs;buildNpcs=function(){for(const n of NPCS.filter(n=>n.patrol)){const points=Array.from({length:32},(_,i)=>ANG(22.5,i*Math.PI/16)),start=n.id==='devriye0'?0:16;let chosen=null,best=0;
- for(let j=0;j<16;j++){const arc=[];for(let k=0;k<10;k++){const p=points[(start+j+k)%32];if(!walkable(...p)||arc.length&&!losOk(...arc.at(-1),...p))break;arc.push(p)}
- if(arc.length>best&&arc.length>=3){best=arc.length;chosen=arc.concat(arc.slice(1,-1).reverse())}}
+{const old=buildNpcs;buildNpcs=function(){for(const n of NPCS.filter(n=>n.patrol)){const points=Array.from({length:16},(_,i)=>ANG(22.5,i*Math.PI/8)),start=n.id==='devriye0'?0:8;let chosen=null;
+ for(let j=0;j<16;j++){const p=points[(start+j)%16],q=points[(start+j+1)%16],r=points[(start+j+2)%16];if(walkable(...p)&&losOk(...p,...q)&&losOk(...q,...r)&&losOk(...r,...p)){chosen=[p,q,r];break}}
  if(chosen){[n.x,n.z]=chosen[0];n.patrol=chosen;n.pi=1}else{const p=points.find(p=>walkable(...p));if(p)[n.x,n.z]=p;n.patrol=null}}
  const b=CITY.b.demirci;if(b){const pts=[-2,2,-4,4].map(off=>[b.door[0]+Math.cos(b.ry)*off,b.door[1]-Math.sin(b.ry)*off]);const p=pts.find(p=>walkable(...p));if(p)NPCS.push({id:'ocak_ciragi',n:'Demirci Çırağı',r:'Atölye',x:p[0],z:p[1],f:b.ry,open:()=>log('Çırak: Demirci meydanda, ustam orada hizmet veriyor.','#c8b48a')})}old();navReset()}}
 /* A slow ambient daylight cycle, no extra lights or shader recompiles. */
