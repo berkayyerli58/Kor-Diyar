@@ -1,10 +1,13 @@
 /* Yelkor'un özgün ana haritası. Tek bir topografya: plato, vadi,
    sırtlar, nehir yatağı, gerçek eğimli yollar. Başka oyun haritası kullanılmaz.
    Bu modül arazi ağı yapılmadan önce yüklenir; H_RAW bundan örnek alır. */
-const SIZE=1400,HALF=SIZE/2,YELKOR_WALL_START=505,YELKOR_WALK_LIMIT=YELKOR_WALL_START;
-// Organic mountain ring, grown into the existing terrain mesh.
-function yelkorRim(x,z){const d=Math.max(Math.abs(x),Math.abs(z));const t=sm((d-YELKOR_WALL_START)/(HALF-YELKOR_WALL_START));
- const ridges=0.6+0.4*fbm(x*.017+17,z*.017-8,4);return t*(185+66*ridges+34*Math.pow(Math.abs(Math.sin(x*.019+z*.015)),1.8))}
+const SIZE=1400,HALF=SIZE/2,YELKOR_FOOTHILL_START=505,YELKOR_WALL_START=600,YELKOR_WALK_LIMIT=620;
+// Playable woodland foothills rise gently before the high, closed outer ridge.
+// The collision boundary is inside the steep skyline, not at the start of the forest.
+function yelkorRim(x,z){
+ const d=Math.max(Math.abs(x),Math.abs(z)),foot=sm((d-YELKOR_FOOTHILL_START)/(YELKOR_WALK_LIMIT-YELKOR_FOOTHILL_START)),wall=sm((d-YELKOR_WALL_START)/(HALF-YELKOR_WALL_START));
+ const ridges=0.6+0.4*fbm(x*.017+17,z*.017-8,4);return 26*foot+wall*(185+66*ridges+34*Math.pow(Math.abs(Math.sin(x*.019+z*.015)),1.8))
+}
 const V2={x:3000,z:-40,r:62,h:8},DG={x:40,z:262,r:30};
 const VILLAGE={x:-70,z:30,r:100,h:42},BATTLE={x:310,z:-290,r:44},GATE={x:236,z:42};
 const FALL_Z=-168,FALL_START=FALL_Z-32,FALL_END=FALL_Z+28;
@@ -66,7 +69,12 @@ const YELKOR_GROVES=[
  {x:-178,z:171,rx:49,rz:64,n:25,pine:false},{x:-208,z:82,rx:31,rz:49,n:19,pine:false},
  {x:-324,z:-119,rx:56,rz:72,n:30,pine:true},{x:-166,z:-287,rx:60,rz:44,n:24,pine:true},
  {x:58,z:-225,rx:60,rz:65,n:30,pine:true},{x:271,z:-38,rx:53,rz:53,n:25,pine:false},
- {x:382,z:205,rx:40,rz:62,n:25,pine:false},{x:34,z:392,rx:78,rz:36,n:24,pine:false}
+ {x:382,z:205,rx:40,rz:62,n:25,pine:false},{x:34,z:392,rx:78,rz:36,n:24,pine:false},
+ // Open forest belts around the newly playable lower mountain flanks.
+ {x:-555,z:-205,rx:35,rz:63,n:15,pine:true},{x:-546,z:185,rx:39,rz:70,n:15,pine:true},
+ {x:-325,z:550,rx:72,rz:37,n:16,pine:true},{x:45,z:552,rx:56,rz:35,n:14,pine:true},
+ {x:548,z:220,rx:36,rz:65,n:16,pine:true},{x:550,z:-230,rx:35,rz:62,n:15,pine:true},
+ {x:258,z:-548,rx:65,rz:34,n:15,pine:true},{x:-263,z:-550,rx:66,rz:35,n:16,pine:true}
 ];
 function yelkorBankWidth(cx,z,y,side){const f=yelkorCascadeFactor(z);for(let r=lerp(13,9.4,f);r<=34;r+=.35){if(H(cx+side*r,z)>=y+.10)return r+.5}return 34}
 const YELKOR_LEVELS=[

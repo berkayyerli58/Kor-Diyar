@@ -28,14 +28,17 @@ console.log(report);
 for(const k of ['front','bridge','dock','water','wall','blockedClick','npc'])assert.ok(report[k],k);
 assert.ok(report.f.every(f=>f.access),'all exploration approaches walkable');
 console.log('PASS: safe destinations and path segments, region separation, bridge, pier, blocked target and NPC approach.');
-assert.equal(run('navRegion(506,0)'),'');
-assert.equal(run('navRegion(0,506)'),'');
-assert.equal(run('navRegion(-506,0)'),'');
-assert.equal(run('navRegion(0,-506)'),'');
+assert.equal(run('navRegion(621,0)'),'');
+assert.equal(run('navRegion(0,621)'),'');
+assert.equal(run('navRegion(-621,0)'),'');
+assert.equal(run('navRegion(0,-621)'),'');
 assert.equal(run('walkable(650,650)'),false);
 assert.equal(run('walkable(0,-660)'),false);
 assert.equal(run('walkable(V2.x,V2.z)'),true);
-console.log('PASS: mountain perimeter blocks off-map walking while Karataş stays accessible.');
+const foothills=run(`[[-565,-210],[-565,180],[-330,560],[50,560],[550,200],[550,-250],[258,-560],[-260,-550]].map(([x,z])=>({x,z,walkable:walkable(x,z),approach:moveOk(x*.91,z*.91,x,z)}))`);
+console.log('Foothill access:',foothills);assert.ok(foothills.every(p=>p.walkable&&p.approach));
+assert.ok(run('navRegion(610,0)==="yelkor"&&navRegion(0,610)==="yelkor"'));
+console.log('PASS: accessible woodland foothills, closed outer ridge and Karataş separation.');
 
 const bridgeGuard=run(`YELKOR_BRIDGES.map(b=>{
  let checks=0;const failures=[];
@@ -50,7 +53,7 @@ const bridgeGuard=run(`YELKOR_BRIDGES.map(b=>{
 console.log(bridgeGuard);
 assert.ok(bridgeGuard.every(b=>b.failures.length===0&&b.cross&&b.approaches),'all six approaches and bridge rail sides safe');
 assert.equal(run('navRegion(500,0)'), 'yelkor');
-assert.ok(run('YELKOR_WALK_LIMIT===YELKOR_WALL_START'));
-assert.equal(run('moveOk(504,0,508,0)'),false);
-assert.equal(run('moveOk(0,-504,0,-508)'),false);
-console.log('PASS: bridge rails and six approach margins block swept movement; no walking onto perimeter mountain slopes.');
+assert.ok(run('YELKOR_WALK_LIMIT>YELKOR_WALL_START&&YELKOR_WALL_START>YELKOR_FOOTHILL_START'));
+assert.equal(run('moveOk(619,0,623,0)'),false);
+assert.equal(run('moveOk(0,-619,0,-623)'),false);
+console.log('PASS: bridge rails and six approach margins block swept movement; outer crest cannot be crossed.');

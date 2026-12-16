@@ -6,7 +6,7 @@ const HUNT_BANDS=[
  {name:'Çam Sırtları',min:9,max:12,lo:305,hi:365},
  {name:'Karanlık Orman',min:13,max:16,lo:365,hi:425},
  {name:'Gümüş Hududu',min:17,max:20,lo:425,hi:485},
- {name:'Kadim Hudut',min:21,max:25,lo:485,hi:640}
+ {name:'Kadim Hudut',min:21,max:25,lo:485,hi:1000}
 ];
 const HUNT_TYPES=[
  ['vadi_geyik','Vadi Geyiği','mnt_deer'],
@@ -57,7 +57,7 @@ async function loadStarterModels(){
 function huntBandAt(x,z){const d=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);return HUNT_BANDS.findIndex(b=>d>=b.lo&&d<b.hi)}
 function huntSafe(band,x,z){
  const b=HUNT_BANDS[band],d=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);
- return d>=b.lo&&d<b.hi&&Math.max(Math.abs(x),Math.abs(z))<485&&Math.hypot(x-DG.x,z-DG.z)>DG.r+27&&Math.abs(x-riverX(z))>36&&yelkorRoadClearance(x,z,5)&&!yelkorReserved(x,z,8)&&walkable(x,z);
+ return d>=b.lo&&d<b.hi&&Math.max(Math.abs(x),Math.abs(z))<YELKOR_WALK_LIMIT-20&&Math.hypot(x-DG.x,z-DG.z)>DG.r+27&&Math.abs(x-riverX(z))>36&&yelkorRoadClearance(x,z,5)&&!yelkorReserved(x,z,8)&&walkable(x,z);
 }
 function starterSafe(c,x,z,ignore=null){
  return huntSafe(c.band,x,z)&&(!ignore||Math.hypot(x-ignore.hx,z-ignore.hz)<=12)&&!ents.some(e=>e!==ignore&&!e.dead&&e.starter&&Math.hypot(e.x-x,e.z-z)<3.4);
@@ -112,7 +112,7 @@ function starterCombatClips(ch,root,yaw,id){
 // The slot owns location and respawn time even when its rendered model is streamed out.
 const HUNT_POOL=new Map(),HUNT_CAMPS=[],HUNT_SLOTS=[];
 {const old=yelkorLandName;yelkorLandName=function(x,z){const i=huntBandAt(x,z);if(i<0)return old(x,z);const b=HUNT_BANDS[i];return b.name+' · Sv. '+b.min+'–'+b.max}}
-const HUNT_CENTERS=[[[72,78],[-54,168],[-156,174],[-210,42],[-210,-60],[-84,-108],[18,-114],[60,-24]],[[114,168],[-102,258],[-258,162],[-294,-12],[-198,-162],[-36,-198],[24,-180],[132,78]],[[216,6],[-12,312],[-210,264],[-342,108],[-294,-114],[-144,-246],[174,-126],[204,-66]],[[228,144],[96,318],[-102,360],[-402,-18],[-282,-216],[-60,-306],[42,-300],[234,-144]],[[330,90],[42,402],[-198,390],[-444,96],[-420,-120],[-210,-324],[234,-246],[318,-90]],[[300,270],[234,360],[-108,468],[-468,216],[-108,-408],[-6,-408],[324,-192],[372,192]],[[396,300],[342,384],[-312,468],[-468,336],[-468,-276],[-210,-450],[324,-294],[432,96]]];
+const HUNT_CENTERS=[[[72,78],[-54,168],[-156,174],[-210,42],[-210,-60],[-84,-108],[18,-114],[60,-24]],[[114,168],[-102,258],[-258,162],[-294,-12],[-198,-162],[-36,-198],[24,-180],[132,78]],[[216,6],[-12,312],[-210,264],[-342,108],[-294,-114],[-144,-246],[174,-126],[204,-66]],[[228,144],[96,318],[-102,360],[-402,-18],[-282,-216],[-60,-306],[42,-300],[234,-144]],[[330,90],[42,402],[-198,390],[-444,96],[-420,-120],[-210,-324],[234,-246],[318,-90]],[[300,270],[234,360],[-108,468],[-468,216],[-108,-408],[-6,-408],[324,-192],[372,192],[-526,30],[-518,-92]],[[396,300],[342,384],[-312,468],[-468,336],[-468,-276],[-210,-450],[324,-294],[432,96],[-568,-220],[-570,170],[-562,386],[-416,562],[-150,570],[58,562],[280,548],[500,430],[558,210],[560,-32],[555,-258],[440,-500],[230,-556],[-30,-568],[-290,-555],[-520,-480]]];
 function buildHuntCamps(){
  HUNT_CAMPS.length=0;HUNT_SLOTS.length=0;
  HUNT_CENTERS.forEach((centers,band)=>centers.forEach(([x,z],ci)=>{
