@@ -137,4 +137,7 @@ function skyTex(){return cvTex(2048,1024,(x,w,h)=>{const g=x.createLinearGradien
 // ---- köy halkı ve muhafız modelleri (Mixamo: Castle Guard 01, Peasant Man, Peasant Girl) ----
 const NPCM={};const NPC_W=/Nergis|Melike|Nermin|Gül|Ayşe|Elif|Ece|İlay/;
 function npcModel(n){if(n.guard&&NPCM.guard)return NPCM.guard;if(NPC_W.test(n.n||'')&&NPCM.woman)return NPCM.woman;return NPCM.man||WAR}
-async function loadNpcModels(){for(const [k,f] of [['guard','npc_guard'],['man','npc_man'],['woman','npc_woman']]){try{NPCM[k]=await loadChar(f)}catch(e){console.warn('npc model',f,e)}}}
+async function loadNpcModels(){
+ const requested=[['guard','npc_guard'],['man','npc_man'],['woman','npc_woman'],['knight','cls_warrior','war'],['ranger','cls_assassin','asn'],['master','cls_spirit','spi']];
+ await Promise.all(requested.map(async([k,f,cls])=>{try{NPCM[k]=await (cls?clsModel(cls):loadChar(f))}catch(e){console.warn('npc model',f,e)}}));
+}

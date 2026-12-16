@@ -15,7 +15,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.17.5';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.17.6';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1100,12 +1100,12 @@ const NPCS=[{id:'demirci',n:'Demirci Ozan',r:'Silah ve zırh geliştirme',x:VILL
  {id:'simyaci',n:'Simyacı Nergis',r:'Kristal işleme ve üretim',x:VILLAGE.x-15,z:VILLAGE.z+6,f:Math.PI*.4,open:()=>openSys('alch')},
  {id:'muhtar',n:'Köy Muhtarı Tolun',r:'Görevler',x:VILLAGE.x-4,z:VILLAGE.z+12,f:Math.PI,open:()=>openSys('quest')}];
 function nearNpc(id){const n=NPCS.find(q=>q.id===id);return n&&Math.hypot(P.x-n.x,P.z-n.z)<6}
-function buildNpcs(){for(const n of NPCS){const ch=makeChar(WAR,1.84,m=>{const k=m.clone();k.metalness=.4;k.roughness=.6;k.envMapIntensity=1;return reg(k)});ch.obj.position.set(n.x,gY(n.x,n.z),n.z);ch.obj.rotation.y=n.f;{const pp=partsByShape(ch.obj);if(pp.sword)pp.sword.visible=false;if(pp.shield)pp.shield.visible=false}
-  scene.add(ch.obj);n.an=new Anim(ch);n.an.loop('idle');n.an.c.mixer.update(Math.random()*3);
+function buildNpcs(){for(const n of NPCS){const ch=npcAppearance(n);ch.obj.position.set(n.x,gY(n.x,n.z),n.z);ch.obj.rotation.y=n.f;
+  scene.add(ch.obj);n.an=new Anim(ch);n.an.loop('idle',n.idleRate||1);n.an.c.mixer.update(Math.random()*3);
   const el=document.createElement('div');el.className='lt npc';el.innerHTML=`<b>${esc(n.n)}</b><small>${esc(n.r)}</small>`;el.onclick=e=>{e.stopPropagation();talk(n)};$('#lootL').appendChild(el);n.el=el;if(!n.patrol)COL.push({x:n.x,z:n.z,r:.8,npc:n.id})}}
 function talk(n){if(Math.hypot(P.x-n.x,P.z-n.z)>7){log(`${n.n} ile konuşmak için yaklaş.`,'#b9a98a');return}n.open();tone(440,.08,'sine',.03)}
 function tickNpcs(dt){const w=innerWidth,h=innerHeight;for(const n of NPCS){if(!n.an)continue;const d=Math.hypot(n.x-camera.position.x,n.z-camera.position.z);if(d<80)n.an.update(dt);
- if(d>40){n.el.style.display='none';continue}tv.set(n.x,gY(n.x,n.z)+2.35,n.z).project(camera);if(tv.z>1){n.el.style.display='none';continue}n.el.style.display='';n.el.style.transform=`translate(${(tv.x*.5+.5)*w}px,${(-tv.y*.5+.5)*h}px) translate(-50%,-100%)`}}
+ if(d>40){n.el.style.display='none';continue}tv.set(n.x,gY(n.x,n.z)+(n.lookHeight||2.35),n.z).project(camera);if(tv.z>1){n.el.style.display='none';continue}n.el.style.display='';n.el.style.transform=`translate(${(tv.x*.5+.5)*w}px,${(-tv.y*.5+.5)*h}px) translate(-50%,-100%)`}}
 function talkNear(){const n=NPCS.slice().sort((a,b)=>Math.hypot(P.x-a.x,P.z-a.z)-Math.hypot(P.x-b.x,P.z-b.z))[0];if(n&&Math.hypot(P.x-n.x,P.z-n.z)<6)talk(n);else log('Yakında konuşulacak kimse yok.','#b9a98a')}
 
 /* =================== ÇOK AMAÇLI PENCERE: TÜCCAR, SİMYA, ÜRETİM, GÖREV, REHBER =================== */

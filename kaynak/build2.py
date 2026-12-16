@@ -2,7 +2,7 @@
 import subprocess,sys,os
 os.makedirs("out",exist_ok=True)
 pre=open('base_pre.js').read().replace('/* YELKOR_TERRAIN */',open('src/yelkor_terrain.js').read()).replace('/* NAVIGATION_MODULE */',open('src/navigation.js').read());post=open('base_post.js').read()
-mods=['src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js','src/game_yelkor.js','src/game_yelkor_life.js','src/game_yelkor_atlas.js','src/game_yelkor_starter.js']
+mods=['src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js','src/game_yelkor.js','src/game_yelkor_life.js','src/game_yelkor_atlas.js','src/game_yelkor_starter.js','src/game_npc_identity.js']
 s=pre+'\n'.join(open(m).read() for m in mods)+post
 def rp(a,b,cnt=1):
     global s
@@ -30,7 +30,6 @@ rp("vec3 tAlb;","vec3 tAlb;\nvec3 kGrade(vec3 c,int i){float l=dot(c,vec3(.299,.
 rp("texture(tD,vec3(u,float(i))).rgb;float hgt","texture(tD,vec3(u,float(i))).rgb;al[i]=kGrade(al[i],i);float hgt")
 rp("float macro=texture(tD,vec3(vWp.xz*.011,0.)).g;tAlb*=mix(.82,1.12,macro);","float macro=texture(tD,vec3(vWp.xz*.011,0.)).g;tAlb*=mix(.9,1.08,macro);")
 rp("SAFE={x:VILLAGE.x,z:VILLAGE.z,r:50}","SAFE={x:VILLAGE.x,z:VILLAGE.z,r:96}")
-rp("makeChar(WAR,1.84,m=>{const k=m.clone();k.metalness=.4;k.roughness=.6;k.envMapIntensity=1;return reg(k)})","makeChar(npcModel(n),n.guard?1.86:1.74,m=>{const k=m.clone();k.metalness=.08;k.roughness=.72;return reg(k)})")
 rp("try{ZOMB=await loadChar('zombie')}catch(e){console.warn('zombie',e)}","try{ZOMB=await loadChar('zombie')}catch(e){console.warn('zombie',e)}await loadNpcModels();")
 rp("if(leaf){m.color.multiplyScalar(.72)}","if(leaf){m.color.multiplyScalar(.72)}if(leaf&&/Aspen/.test(preset))m.customProgramCacheKey=()=>'warmleaf';")
 rp("m.onBeforeCompile=sh=>{sh.uniforms.uT=tUni.uT;","m.onBeforeCompile=sh=>{sh.uniforms.uT=tUni.uT;if(leaf&&/Aspen/.test(preset))sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\\n{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.47,.24)*(.38+l*1.5),.37);}');")
