@@ -10,12 +10,12 @@ from matplotlib.colors import LightSource, LinearSegmentedColormap
 from matplotlib.patches import Circle
 d=json.loads(Path('/tmp/yelkor-height.json').read_text());n=d['W'];a=np.array(d['values']).reshape(n,n)
 cmap=LinearSegmentedColormap.from_list('yelkor',['#2e4536','#72825a','#8b9469','#75796b','#565b59','#ada99a'])
-shade=LightSource(azdeg=315,altdeg=36).shade(a,cmap=cmap,vert_exag=1.65,dx=1400/(n-1),dy=1400/(n-1),blend_mode='soft',vmin=0,vmax=130)
+shade=LightSource(azdeg=315,altdeg=36).shade(a,cmap=cmap,vert_exag=1.65,dx=1400/(n-1),dy=1400/(n-1),blend_mode='soft',vmin=0,vmax=260)
 fig,ax=plt.subplots(figsize=(10,10),dpi=128,facecolor='#191713')
 fig.subplots_adjust(left=.04,right=.96,bottom=.045,top=.92)
 ax.imshow(shade,extent=(-700,700,700,-700),interpolation='bilinear')
 # Render the same route network and river centerline used by the game.
-river=np.array(d['river']);ax.plot(river[:,0],river[:,1],color='#223e4b',linewidth=11,solid_capstyle='round',zorder=2);ax.plot(river[:,0],river[:,1],color='#6fabb1',linewidth=7.8,zorder=3)
+river=np.array([p for p in d['river'] if abs(p[1])<=520]);ax.plot(river[:,0],river[:,1],color='#223e4b',linewidth=11,solid_capstyle='round',zorder=2);ax.plot(river[:,0],river[:,1],color='#6fabb1',linewidth=7.8,zorder=3)
 for r in d['roads']:
  p=np.array(r['points']);w=3.8 if r['id']=='front' else 2.8 if r['id'] in ('east','north','meadow') else 2
  ax.plot(p[:,0],p[:,1],color='#524936',linewidth=w+1.8,solid_capstyle='round',zorder=4);ax.plot(p[:,0],p[:,1],color='#e2c99a',linewidth=w,solid_capstyle='round',zorder=5)
@@ -62,7 +62,7 @@ bg=Image.fromarray((np.clip(shade[:,:,:3],0,1)*255).astype(np.uint8)).resize((ou
 dr=ImageDraw.Draw(bg)
 def pix(x,z):return ((x+700)*out/1400,(z+700)*out/1400)
 def path(points,c,w):dr.line([pix(x,z) for x,z,*_ in points],fill=c,width=max(1,round(w*out/1400)),joint='curve')
-path(d['river'],'#344f57',37);path(d['river'],'#60878d',30)
+visible_river=[p for p in d['river'] if abs(p[1])<=520];path(visible_river,'#344f57',37);path(visible_river,'#60878d',30)
 for r in d['roads']:
  path(r['points'],'#6d5d44',r['width']*2+2)
  path(r['points'],'#c4ad82',r['width']*2)

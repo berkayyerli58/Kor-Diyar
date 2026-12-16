@@ -1,7 +1,10 @@
 /* Yelkor'un özgün ana haritası. Tek bir topografya: plato, vadi,
    sırtlar, nehir yatağı, gerçek eğimli yollar. Başka oyun haritası kullanılmaz.
    Bu modül arazi ağı yapılmadan önce yüklenir; H_RAW bundan örnek alır. */
-const SIZE=1400,HALF=SIZE/2;
+const SIZE=1400,HALF=SIZE/2,YELKOR_WALL_START=505,YELKOR_WALK_LIMIT=635;
+// Organic mountain ring, grown into the existing terrain mesh.
+function yelkorRim(x,z){const d=Math.max(Math.abs(x),Math.abs(z));const t=sm((d-YELKOR_WALL_START)/(HALF-YELKOR_WALL_START));
+ const ridges=0.6+0.4*fbm(x*.017+17,z*.017-8,4);return t*(185+66*ridges+34*Math.pow(Math.abs(Math.sin(x*.019+z*.015)),1.8))}
 const V2={x:3000,z:-40,r:62,h:8},DG={x:40,z:262,r:30};
 const VILLAGE={x:-70,z:30,r:100,h:42},BATTLE={x:310,z:-290,r:44},GATE={x:236,z:42};
 const FALL_Z=-168;
@@ -105,6 +108,7 @@ function H(x,z){
  if(road&&rd>12&&road.d<road.w+road.blend){const riverBlend=sm((rd-12)/7),blend=(1-sm((road.d-road.w)/road.blend))*riverBlend;h=lerp(h,road.h,blend)}
  // River stays open under the arched decks; no road can become a ford.
  if(rd<13)h=Math.min(h,level-1.1);
- return h;
+ // Close even the river outlets behind the mountain ridge at the map ends.
+ const rim=yelkorRim(x,z);return Math.max(h+rim*.52,rim);
 }
 function yelkorLandName(x,z){if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<=101)return 'Yelkor · Kızıl Hisar';const l=YELKOR_LANDMARKS.find(f=>Math.hypot(x-f.x,z-f.z)<Math.max(12,f.r));if(l)return l.name;const f=yelkorFieldAt(x,z);if(f)return f.name;if(Math.abs(x-riverX(z))<38)return 'Gümüş Irmak';if(z>125&&z<255&&x<-60&&x>-220)return 'Hisar Yokuşu';if(x<-190&&z<25)return 'Çam Geçidi';return z<30?'Kuzey Sırtları':'Yelkor Vadisi'}

@@ -15,7 +15,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.16.5';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.16.6';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -224,23 +224,43 @@ function refillGrass(cp){const R2=Q.grassR;gUni.uR.value=R2;const m=new THREE.Ma
  grass.count=n;grass.instanceMatrix.needsUpdate=true;grass.userData.at.copy(cp)}
 
 /* ---------------- Su: nehir ve şelale ---------------- */
-const waterMats=[];
-function buildWater(){const wn=lazyTex('assets/tex/water_nor.webp');wn.wrapS=wn.wrapT=THREE.RepeatWrapping;
- const mk=()=>{const m=new THREE.MeshPhysicalMaterial({color:0x1d3a3a,roughness:.06,metalness:0,transparent:true,opacity:.86,normalMap:wn,normalScale:new THREE.Vector2(.55,.55),envMapIntensity:1.35,clearcoat:.6,clearcoatRoughness:.08});m.normalMap=wn.clone();m.normalMap.repeat.set(1,6);m.normalMap.needsUpdate=true;waterMats.push(m);return m};
- for(const [z0,z1,yf] of [[-320,FALL_Z-1,19.2],[FALL_Z+5,320,1.4]]){const segs=Math.ceil((z1-z0)/3.5),pos=[],uv=[],idx=[],cols=[];
+// One owner for water meshes. Never reinterpret the river's five-vertex rows.
+const waterMats=[], WF={};
+function waterPattern(fall=false){
+ const c=document.createElement('canvas');c.width=128;c.height=128;
+ const ctx=c.getContext('2d'),pixels=ctx.createImageData(128,128);
+ for(let z=0;z<128;z++)for(let x=0;x<128;x++){
+  const a=x*Math.PI/64,b=z*Math.PI/64;
+  const v=fall?.78+.12*Math.sin(a*9+b*2)+.07*Math.sin(a*19-b*3):
+   .82+.075*Math.sin(b*9+2*Math.sin(a*3))+.06*Math.sin(a*7-b*6)+.025*Math.sin(a*13+b*11);
+  const i=(z*128+x)*4,k=Math.max(140,Math.min(255,Math.round(v*255)));
+  pixels.data[i]=k;pixels.data[i+1]=Math.min(255,k+9);pixels.data[i+2]=Math.min(255,k+13);pixels.data[i+3]=255;
+ }
+ ctx.putImageData(pixels,0,0);const t=new THREE.CanvasTexture(c);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function stableWaterMaterial(fall=false){
+ const m=new THREE.MeshBasicMaterial({color:fall?0x93b9bb:0x76a9a4,map:waterPattern(fall),vertexColors:!fall,
+  transparent:false,depthWrite:true,depthTest:true,side:THREE.DoubleSide,fog:true});
+ m.userData.flow=m.map;m.userData.water=true;m.userData.fall=fall;waterMats.push(m);return m;
+}
+function buildWater(){
+ const m=stableWaterMaterial(),river=[];
+ for(const [z0,z1,yf] of [[-HALF,FALL_Z-1,19.2],[FALL_Z+1,HALF,1.4]]){
+  const segs=Math.ceil((z1-z0)/3.5),pos=[],uv=[],idx=[],cols=[];
   for(let i=0;i<=segs;i++){const z=lerp(z0,z1,i/segs),cx=riverX(z),l=yelkorBankWidth(cx,z,yf,-1),r=yelkorBankWidth(cx,z,yf,1);
-   for(let j=0;j<5;j++){const t=j/4,x=cx+lerp(-l,r,t);pos.push(x,yf,z);uv.push(t,(z-z0)/14);const edge=Math.abs(t-.5)*2;cols.push(lerp(.23,.55,edge),lerp(.42,.67,edge),lerp(.44,.59,edge))}
-   if(i<segs)for(let j=0;j<4;j++){const b=i*5+j;idx.push(b,b+5,b+1,b+1,b+5,b+6)}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));const m=mk();m.vertexColors=true;m.color.set(0x729990);m.roughness=.24;m.opacity=.91;m.clearcoat=.22;m.envMapIntensity=.86;m.normalScale.set(.32,.32);m.normalMap.repeat.set(1,1);const w=new THREE.Mesh(g,reg(m));w.receiveShadow=true;scene.add(w)}
- // şelale: dikey akış + köpük + sis
- const c=document.createElement('canvas');c.width=128;c.height=512;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,128,512);for(let i=0;i<260;i++){const px=Math.random()*128,w=Math.random()*3+1,l=Math.random()*200+60,py=Math.random()*512;const gr=x.createLinearGradient(0,py,0,py+l);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,255,255,${Math.random()*.6+.3})`);gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(px,py,w,l);x.fillRect(px,py-512,w,l)}
- const ft=new THREE.CanvasTexture(c);ft.wrapS=ft.wrapT=THREE.RepeatWrapping;
- const fm=new THREE.MeshStandardMaterial({vertexColors:true,color:0xdfeae8,alphaMap:ft,transparent:true,opacity:.92,roughness:.15,depthWrite:false,side:THREE.DoubleSide,envMapIntensity:1.2});fm.userData.flow=ft;waterMats.push(fm);
- const cx=riverX(FALL_Z);const fg=new THREE.PlaneGeometry(26,19.6,8,12);{const p=fg.attributes.position,c=[];for(let i=0;i<p.count;i++){const v=(p.getY(i)+9.8)/19.6,u=(p.getX(i)+13)/26;const a=Math.min(1,v<.92?1:(1-v)/.08)*Math.min(1,Math.min(u,1-u)/.12)*Math.min(1,v/.06+.25);c.push(1,1,1,a)}fg.setAttribute('color',new THREE.Float32BufferAttribute(c,4))}const fall=new THREE.Mesh(fg,fm);fall.position.set(cx,10.4,FALL_Z+.8);scene.add(fall);
- const fall2=fall.clone();fall2.material=fm.clone();fall2.material.alphaMap=ft;fall2.position.z+=1.4;fall2.scale.set(.9,1,1);scene.add(fall2);
- const mistT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
- const mist=new THREE.Group();for(let i=0;i<40;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:mistT,transparent:true,opacity:.25,depthWrite:false,color:0xe8f0f0}));s.position.set(cx+RS(-14,14),RS(1,6),FALL_Z+RS(2,10));s.scale.setScalar(RS(5,10));s.userData.v=RS(.3,.9);mist.add(s)}scene.add(mist);WF.mist=mist}
-const WF={};
+   for(let j=0;j<5;j++){const t=j/4,x=cx+lerp(-l,r,t);pos.push(x,yf,z);uv.push(x/18,z/14);
+    const e=Math.abs(t-.5)*2;cols.push(lerp(.30,.70,e),lerp(.49,.78,e),lerp(.51,.73,e))}
+   if(i<segs)for(let j=0;j<4;j++){const b=i*5+j;idx.push(b,b+5,b+1,b+1,b+5,b+6)}
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.computeBoundingSphere();
+  const w=new THREE.Mesh(g,m);w.name='Yelkor Irmak';w.userData.water=true;scene.add(w);river.push(w);
+ }
+ const cx=riverX(FALL_Z),fm=stableWaterMaterial(true),fg=new THREE.PlaneGeometry(26,17.8,1,1);
+ const fall=new THREE.Mesh(fg,fm);fall.name='Yelkor Selale';fall.position.set(cx,10.3,FALL_Z);scene.add(fall);
+ WF.river=river;WF.fall=fall;
+}
+window.__waterAudit=()=>({rivers:(WF.river||[]).map(w=>({vertices:w.geometry.attributes.position.count,triangles:w.geometry.index.count/3,opaque:!w.material.transparent,depth:w.material.depthWrite})),waterfall:!!WF.fall});
 
 /* ---------------- Asya esintili köy (PBR malzemelerle modellenmiş yapılar) ---------------- */
 let MAT={};

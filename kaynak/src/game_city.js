@@ -99,7 +99,7 @@ function stall(x,z,ry,col){const g=new THREE.Group();g.position.set(x,H(x,z),z);
  const cm=reg(new THREE.MeshStandardMaterial({color:col,roughness:.9,side:THREE.DoubleSide}));const c=new THREE.Mesh(new THREE.PlaneGeometry(3.8,2.6,6,1),cm);const p=c.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*2)*.06);c.geometry.computeVertexNormals();
  c.rotation.x=-Math.PI/2+.32;c.position.set(0,2.7,0);c.castShadow=true;g.add(c);for(let i=0;i<4;i++){const k=mesh(uvBox(.5,.4,.5,1),MAT.plaster,-1.1+i*.75,1.2,.2,0,g)}COL.push({x,z,r:1.8})}
 function fountain(x,z){const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);mesh(new THREE.CylinderGeometry(4,4.3,.9,8),MAT.stone,0,.45,0,0,g);mesh(new THREE.CylinderGeometry(3.6,3.6,.92,8),MAT.dark,0,.47,0,0,g);
- const wm=reg(new THREE.MeshStandardMaterial({color:0x2a4a5a,roughness:.08,metalness:.3,transparent:true,opacity:.86}));const w=new THREE.Mesh(new THREE.CircleGeometry(3.55,8),wm);w.rotation.x=-Math.PI/2;w.position.y=.82;g.add(w);CITY.water=w;
+ const wm=new THREE.MeshBasicMaterial({color:0x557d80,map:waterPattern(),depthWrite:true,transparent:false});const w=new THREE.Mesh(new THREE.CircleGeometry(3.55,8),wm);w.rotation.x=-Math.PI/2;w.position.y=.82;g.add(w);CITY.water=w;
  mesh(new THREE.CylinderGeometry(.5,.7,2.6,10),MAT.stone,0,1.6,0,0,g);mesh(new THREE.CylinderGeometry(1.5,.6,.5,10),MAT.stone,0,2.9,0,0,g);mesh(new THREE.CylinderGeometry(.25,.35,1,8),MAT.stone,0,3.5,0,0,g);COL.push({x,z,r:4.4});CITY.fx=[x,z]}
 function dummy(x,z){const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=R(0,6);scene.add(g);mesh(new THREE.CylinderGeometry(.12,.14,2.2,8),MAT.wood,0,1.1,0,0,g);mesh(uvBox(1.5,.12,.12,1),MAT.wood,0,1.6,0,0,g);
  const sm=reg(new THREE.MeshStandardMaterial({color:0x8a7650,roughness:1}));const s=new THREE.Mesh(new THREE.CylinderGeometry(.35,.32,.9,10),sm);s.position.y=1.5;s.castShadow=true;g.add(s);const h=new THREE.Mesh(new THREE.SphereGeometry(.26,10,8),sm);h.position.y=2.2;g.add(h);COL.push({x,z,r:.5})}
@@ -148,11 +148,5 @@ bridge=function(){const z=31,cx=riverX(z),span=34,w=7;const shape=new THREE.Shap
 
 /* ---- depo: 40 yuvalık kişisel saklama ---- */
 function openDepot(){P.depot=P.depot||[];openSys('depot')}
-{const _r=renderSysBody;renderSysBody=function(){if(sysKind!=='depot')return _r();if($('#wSys').hidden)return;P.depot=P.depot||[];
- $('#sysT').textContent='Depo';$('#sysBd').innerHTML=`<p class="k-note">Eşyaya tıklayarak depo ile çanta arasında taşı. Depo ${P.depot.length}/40 · Çanta ${P.inv.length}/${INV_N}</p>
- <h4 class="k-sub">Depo</h4><div class="k-grid">${Array.from({length:40},(_,i)=>{const it=P.depot[i];return`<div class="slot" ${it?`data-dep="${i}"`:''}>${it?slotHTML(it):''}</div>`}).join('')}</div>
- <h4 class="k-sub">Çanta</h4><div class="k-grid">${P.inv.map((it,i)=>`<div class="slot" data-dinv="${i}">${slotHTML(it)}</div>`).join('')}</div>`}}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-dep]'),b=e.target.closest('[data-dinv]');if(!a&&!b)return;if(!nearNpc('depocu')){log('Depoya erişmek için Depocu Hasan\'ın yanına git.','#ff8a70');return}
- if(a){if(P.inv.length>=INV_N){log('Çanta dolu.','#ff8a70');return}P.inv.push(P.depot.splice(+a.dataset.dep,1)[0])}else{if(P.depot.length>=40){log('Depo dolu.','#ff8a70');return}P.depot.push(P.inv.splice(+b.dataset.dinv,1)[0])}playSnd('loot');refreshWins();renderSysBody();save()});
 window.__city=()=>JSON.stringify(Object.fromEntries(Object.entries(CITY.b).slice(0,9).map(([k,b])=>[k,[b.x|0,b.z|0]])));
 window.__goNpc=id=>{const n=NPCS.find(x=>x.id===id);P.x=n.x+Math.sin(n.f)*2.5;P.z=n.z+Math.cos(n.f)*2.5;P.y=gY(P.x,P.z);face=Math.atan2(n.x-P.x,n.z-P.z);return [n.x|0,n.z|0]};

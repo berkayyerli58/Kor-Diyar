@@ -2,7 +2,7 @@
 const kdPotIcons={hp_m:1,hp_l:2,mp_s:3,mp_l:4,swift:5,fury:6,iron:7,wis:8,luckg:9,hunt:10,ward:11,town:12,tele:13};
 const kdMatIcons={change:31,add:31,protect:32,luck:32,upstone:33,claw:34,hide:35,bone:34,shade:30,frost:30};
 const kdGearIcons={silah:[18,36,19,37,38],zirh:[39,40,24,41,41],kask:[42,25,43,43,43],ayak:[44,45,26,26,26],kolye:[46,46,27,47,47],kalkan:[29,29,29,29,29]};
-function kdSprite(n){const second=n>=36,m=second?4:6,i=second?n-36:n;return '<span class="kd-icon'+(second?' kd-icon2':'')+'" aria-hidden="true" style="--kx:'+(i%m)*100/(m-1)+'%;--ky:'+Math.floor(i/m)*100/(m-1)+'%"></span>'}
+function kdSprite(n){n=Number.isInteger(n)&&n>=0&&n<52?n:30;const second=n>=36,m=second?4:6,i=second?n-36:n,c=i%m,r=Math.floor(i/m);return '<span class="kd-icon'+(second?' kd-icon2':'')+'" aria-hidden="true" style="--kx:'+c*100/(m-1)+'%;--ky:'+r*100/(m-1)+'%"><img draggable="false" alt="" src="assets/ui/items-atlas'+(second?'2':'')+'.webp" style="width:'+m*100+'%;height:'+m*100+'%;left:-'+c*100+'%;top:-'+r*100+'%"></span>'}
 function kdItemIcon(it){return kdSprite((kdGearIcons[it.type]||[18])[it.tier]??18)}
 function kdMatIcon(id){const m=MATDEF[id]||{};return kdSprite(m.pot?kdPotIcons[m.pot]??0:m.chest?17:m.book!==undefined?14:m.scroll?13:kdMatIcons[id]??30)}
 function kdCryIcon(id){return kdSprite(({fire:48,ice:49,bolt:50,earth:51,soul:31,shadow:30})[id.split('_')[0]]??30)}
@@ -10,10 +10,10 @@ function kdRewardIcon(d){return d.kind==='item'?kdItemIcon(d.it):d.kind==='pot'?
 for(const [k,n] of Object.entries({hp_m:'Can İksiri (Orta)',hp_l:'Can İksiri (Büyük)',mp_s:'SP İksiri (Küçük)',mp_l:'SP İksiri (Büyük)'})){POT_DEF[k].n=n;MATDEF['pot_'+k].n=n}
 let kdBagTab='all',kdSelected=null,kdShopTab='pot',kdShopQty=1;
 const kdHp={id:'hp',name:'Can İksiri (Küçük)',desc:'Canın %35’ini yeniler. Q tuşuyla da kullanılır.',color:'#ff8989',art:()=>kdSprite(0),action:'İç',group:'pot'};
-function kdStacks(){return [
- {...kdHp,count:P.pot||0},
- ...Object.entries(P.mats||{}).filter(([id,q])=>q>0&&MATDEF[id]).map(([id,count])=>{const m=MATDEF[id];return{id,count,name:m.n,desc:m.d,color:m.c,art:()=>kdMatIcon(id),action:m.chest?'Aç':m.book!==undefined||m.scroll?'Oku':m.pot?'Kullan':'',group:m.pot&&!POT_DEF[m.pot]?.scroll?'pot':'loot'}}),
- ...Object.entries(P.cry||{}).filter(([id,q])=>q>0&&CRY[id.split('_')[0]]).map(([id,count])=>({id:'cry:'+id,count,name:cryName(id),desc:'Simyacıda takılabilir veya birleştirilebilir.',color:CRY[id.split('_')[0]].c,art:()=>kdCryIcon(id),action:'',group:'loot'}))
+function kdStacks(state=P){return [
+ {...kdHp,count:state.pot||0},
+ ...Object.entries(state.mats||{}).filter(([id,q])=>q>0&&MATDEF[id]).map(([id,count])=>{const m=MATDEF[id];return{id,count,name:m.n,desc:m.d,color:m.c,art:()=>kdMatIcon(id),action:m.chest?'Aç':m.book!==undefined||m.scroll?'Oku':m.pot?'Kullan':'',group:m.pot&&!POT_DEF[m.pot]?.scroll?'pot':'loot'}}),
+ ...Object.entries(state.cry||{}).filter(([id,q])=>q>0&&CRY[id.split('_')[0]]).map(([id,count])=>({id:'cry:'+id,count,name:cryName(id),desc:'Simyacıda takılabilir veya birleştirilebilir.',color:CRY[id.split('_')[0]].c,art:()=>kdCryIcon(id),action:'',group:'loot'}))
  ].filter(x=>x.count>0)}
 const kdTabs=(tabs,current,key)=>'<div class="kd-tabs">'+tabs.map(([id,n])=>'<button type="button" class="kd-tab '+(id===current?'on':'')+'" data-kd-'+key+'="'+id+'" aria-pressed="'+(id===current)+'">'+n+'</button>').join('')+'</div>';
 function kdStackDetail(st){if(!st)return '<div class="kd-empty">Bir eşya seçerek açıklamasını görebilirsin.</div>';return '<div class="kd-detail"><div class="kd-tile">'+st.art()+'</div><div><b style="color:'+st.color+'">'+esc(st.name)+'</b><small>'+esc(st.desc||'')+' · '+fmt(st.count)+' adet</small></div>'+(st.action?'<button class="mb sm" '+(st.id==='hp'?'data-kd-hp-use':'data-use="'+esc(st.id)+'"')+'>'+st.action+'</button>':'')+'</div>'}
@@ -25,6 +25,8 @@ function kdStackDetail(st){if(!st)return '<div class="kd-empty">Bir eşya seçer
   let nav=$('#kdBagNav');if(!nav){nav=document.createElement('div');nav.id='kdBagNav';bd.prepend(nav)}
   nav.innerHTML='<div class="kd-wallet"><b>'+fmt(P.gold)+' <small>akçe</small></b><span>Ekipman '+P.inv.length+'/'+INV_N+'</span></div>'+kdTabs([['all','Tümü'],['gear','Ekipman'],['pot','İksirler'],['loot','Ganimet']],kdBagTab,'bag');
   const showGear=kdBagTab==='all'||kdBagTab==='gear';
+  const it=typeof getSel==='function'?getSel():null;
+  if(typeof getSel==='function'){const selected=$('#kdGearDetail')||document.createElement('div');selected.id='kdGearDetail';if(!$('#kdGearDetail'))actions.before(selected);selected.hidden=!showGear;selected.innerHTML=it?'<div class="kd-detail"><div class="kd-tile">'+kdItemIcon(it)+'</div><div><b>'+esc(itemName(it))+'</b><small>'+esc(TYPES[it.type].sl)+' +'+fmt(itemStat(it))+' · '+esc(rarOf(it).n)+'</small></div></div>':'<p class="kd-empty">Kuşanmak veya incelemek için ekipman seç.</p>';for(const b of actions.querySelectorAll('button'))b.disabled=!it;}
   eq.hidden=grid.hidden=actions.hidden=!showGear;
   const st=kdStacks().filter(s=>kdBagTab==='all'||s.group===kdBagTab);
   if(!st.some(s=>s.id===kdSelected))kdSelected=null;
@@ -38,12 +40,16 @@ function kdCatalog(){
  for(const type of types){const T=TYPES[type];if(!T)continue;for(const {t,price} of SHOPW){const tierPrice=Math.max(40,Math.round(price*({silah:1,zirh:.8,kask:.55,ayak:.5,kolye:.65,kalkan:.6}[type]||.6)/10)*10);gear.push({sku:'gear:'+type+':'+t,name:T.tiers[t],desc:'Seviye '+(t*7+1)+'+ · '+T.sl+' +'+T.base[t],color:'#e3d9be',price:tierPrice,art:()=>kdItemIcon({type,tier:t}),type,t})}}
  return{pot,scroll,gear};
 }
+function kdShopTabs(){return SHOPF==='w'||SHOPF==='a'?[['gear','Ekipman'],['sell','Satış']]:[['pot','İksirler'],['gear','Ekipman'],['scroll','Parşömenler'],['sell','Satış']]}
+function kdVendorNear(){const id=NPC_OPEN_ID()|| (SHOPF==='w'?'silahci':SHOPF==='a'?'zirhci':'tuccar');if(typeof NPCS!=='undefined'){const n=NPCS.find(n=>n.id===id);return !!(n&&['tuccar','silahci','zirhci'].includes(id)&&Math.hypot(P.x-n.x,P.z-n.z)<7)}return nearNpc(id)}
+function kdSell(i){if(sysKind!=='shop'||$('#wSys').hidden||dead||!kdVendorNear()||!Number.isInteger(i)||!P.inv[i])return false;const it=P.inv[i],price=sellPrice(it);if(!Number.isFinite(price)||price<0)return false;P.inv.splice(i,1);P.gold+=price;if(typeof sel!=='undefined')sel=null;log(esc(itemName(it))+' satıldı: '+fmt(price)+' akçe','#f3d36a');save();refreshWins();return true}
 function kdRenderShop(){
  const catalog=kdCatalog(),gear=kdShopTab==='gear',rows=catalog[kdShopTab]||[];
  const q=gear?1:kdShopQty,who=SHOPF==='w'?'Silahçı Kerem':SHOPF==='a'?'Zırhçı Melike':'Tüccar Ayaz';
  $('#sysT').textContent=who+' · Market';
  const B=$('#sysBd'),old=B.scrollTop;
- B.innerHTML='<div class="kd-market-head"><div><b>'+fmt(P.gold)+'</b><small> akçe</small></div><span>Çanta '+P.inv.length+'/'+INV_N+'</span></div>'+kdTabs([['pot','İksirler'],['gear','Ekipman'],['scroll','Parşömenler']],kdShopTab,'shop')+
+ if(kdShopTab==='sell'){B.innerHTML='<div class="kd-market-head"><b>'+fmt(P.gold)+' akçe</b><span>Çanta '+P.inv.length+'/'+INV_N+'</span></div>'+kdTabs(kdShopTabs(),kdShopTab,'shop')+'<div class="kd-shop-grid">'+(P.inv.map((it,i)=>'<div class="kd-shop-card"><div class="kd-tile">'+kdItemIcon(it)+'</div><div class="kd-shop-name"><b>'+esc(itemName(it))+'</b><small>'+esc(rarOf(it).n)+' · '+esc(TYPES[it.type].n)+'</small></div><button class="mb sm kd-price" data-kd-sell="'+i+'">Sat · '+fmt(sellPrice(it))+' akçe</button></div>').join('')||'<p class="kd-empty">Satılabilir ekipman yok.</p>')+'</div>';B.scrollTop=old;return}
+ B.innerHTML='<div class="kd-market-head"><div><b>'+fmt(P.gold)+'</b><small> akçe</small></div><span>Çanta '+P.inv.length+'/'+INV_N+'</span></div>'+kdTabs(kdShopTabs(),kdShopTab,'shop')+
  (!gear?'<div class="kd-qty"><span>Satın alma adedi</span>'+[1,10,50].map(n=>'<button class="kd-tab '+(q===n?'on':'')+'" data-kd-qty="'+n+'" aria-pressed="'+(q===n)+'">×'+n+'</button>').join('')+'</div>':'')+
  '<div class="kd-shop-grid">'+rows.map(r=>'<div class="kd-shop-card"><div class="kd-tile">'+r.art()+'</div><div class="kd-shop-name"><b style="color:'+r.color+'">'+esc(r.name)+'</b><small>'+esc(r.desc)+'</small>'+(!gear?'<small>Çantada: '+fmt(r.sku==='hp'?P.pot:r.count||0)+'</small>':'')+'</div><button class="mb sm kd-price" data-kd-buy="'+r.sku+'" '+(P.gold<r.price*q||gear&&invFree()<1?'disabled':'')+'>'+fmt(r.price*q)+' akçe</button></div>').join('')+'</div><p class="kd-empty">Ekipman satmak için envanterden seçip Sat düğmesine bas.</p>';
  B.scrollTop=old;
@@ -52,19 +58,62 @@ function kdRenderShop(){
  const prev=renderSysBody;renderSysBody=function(){if(sysKind!=='shop')return prev();if(!$('#wSys').hidden)kdRenderShop()};
  const open=openSys;openSys=function(k){if(k==='shop'){kdShopTab=/silahci|zirhci/.test(NPC_OPEN_ID())?'gear':'pot';kdShopQty=1}open(k)};
 }
-function kdBuy(sku){if(sysKind!=='shop'||$('#wSys').hidden||dead)return;if(!nearNpc('tuccar')){log('Alışveriş için tüccarın yanına git.','#ff8a70');return}const row=(kdCatalog()[kdShopTab]||[]).find(r=>r.sku===sku);if(!row)return;
- const gear=!!row.type,q=gear?1:kdShopQty,total=row.price*q;if(P.gold<total||gear&&invFree()<1)return;
+function kdBuy(sku){if(sysKind!=='shop'||$('#wSys').hidden||dead)return;if(!kdVendorNear()){log('Alışveriş için ilgili tüccarın yanına git.','#ff8a70');return}if(!kdShopTabs().some(t=>t[0]===kdShopTab)||kdShopTab==='sell')return;const row=(kdCatalog()[kdShopTab]||[]).find(r=>r.sku===sku);if(!row)return;
+ const gear=!!row.type,q=gear?1:kdShopQty,total=row.price*q;if(![1,10,50].includes(q)||!Number.isFinite(total)||total<0)return;if(P.gold<total||gear&&invFree()<1)return;
  if(gear)P.inv.push(makeItem(row.type,row.t*7,0,0));else if(sku==='hp')P.pot+=q;else{const k='pot_'+sku.slice(4);P.mats[k]=(P.mats[k]||0)+q}
  P.gold-=total;log('Satın alındı: '+row.name+(q>1?' ×'+q:''),'#f3d36a');tone(990,.06,'sine',.03);refreshWins();save();
 }
 document.addEventListener('click',e=>{
- const el=e.target.closest('[data-kd-bag],[data-kd-stack],[data-kd-hp-use],[data-kd-shop],[data-kd-qty],[data-kd-buy]');if(!el)return;const d=el.dataset;
+ const el=e.target.closest('[data-kd-bag],[data-kd-stack],[data-kd-hp-use],[data-kd-shop],[data-kd-qty],[data-kd-buy],[data-kd-sell]');if(!el)return;const d=el.dataset;
  if(d.kdBag&&['all','gear','pot','loot'].includes(d.kdBag)){kdBagTab=d.kdBag;kdSelected=null;renderInv()}
  if(d.kdStack){kdSelected=d.kdStack;renderInv()}
  if(d.kdHpUse!==undefined){const p=P.pot;potion();if(P.pot!==p){refreshWins();save()}}
- if(d.kdShop&&['pot','gear','scroll'].includes(d.kdShop)){kdShopTab=d.kdShop;kdShopQty=1;kdRenderShop();$('#sysBd').scrollTop=0}
+ if(d.kdShop&&kdShopTabs().some(t=>t[0]===d.kdShop)){kdShopTab=d.kdShop;kdShopQty=1;kdRenderShop();$('#sysBd').scrollTop=0}
  if(d.kdQty&&[1,10,50].includes(+d.kdQty)){kdShopQty=+d.kdQty;kdRenderShop()}
- if(d.kdBuy)kdBuy(d.kdBuy);
+ if(d.kdBuy)kdBuy(d.kdBuy);if(d.kdSell!==undefined)kdSell(+d.kdSell);
+});
+/* Storage v2: existing equipment stays in P.depot; stacks have separate slots. */
+const KD_DEPOT_CAP=40;
+let kdDepotTab='gear',kdDepotPick=null,kdDepotQty='all';
+function kdDepotState(){if(!Array.isArray(P.depot))P.depot=[];if(!P.depotStacks||typeof P.depotStacks!=='object')P.depotStacks={pot:0,mats:{},cry:{}};P.depotStacks.mats??={};P.depotStacks.cry??={};P.depotStacks.pot??=0;return P.depotStacks}
+function kdDepotStackRef(obj,id){if(id==='hp')return [obj,'pot'];if(id.startsWith('cry:')&&CRY[id.slice(4).split('_')[0]])return [obj.cry,id.slice(4)];if(MATDEF[id])return [obj.mats,id];return null}
+function kdDepotTransfer(side,id,kind,amount){
+ if(!['bag','depot'].includes(side)||sysKind!=='depot'||$('#wSys').hidden||dead||!nearNpc('depocu'))return false;
+ const store=kdDepotState(),into=side==='bag';
+ if(kind==='gear'){
+  const from=into?P.inv:P.depot,to=into?P.depot:P.inv,i=Number(id);
+  if(!Number.isInteger(i)||i<0||i>=from.length||!from[i]||to.length>=(into?KD_DEPOT_CAP:INV_N))return false;
+  to.push(from.splice(i,1)[0]);if(typeof sel!=='undefined')sel=null;
+ }else if(kind==='stack'){
+  const from=kdDepotStackRef(into?P:store,id),to=kdDepotStackRef(into?store:P,id);if(!from||!to||!from[0]||!to[0])return false;
+  const available=from[0][from[1]]||0,have=to[0][to[1]]||0,q=amount==='all'?available:Math.min(available,Number(amount));
+  if(!Number.isSafeInteger(q)||q<=0||!Number.isSafeInteger(have+q)||into&&have===0&&kdStacks(store).length>=KD_DEPOT_CAP)return false;
+  from[0][from[1]]=available-q;to[0][to[1]]=have+q;
+ }else return false;
+ kdDepotPick=null;save();refreshWins();return true;
+}
+function kdDepotRows(side,items,cap,kind){
+ const select=kdDepotPick,html=items.map((it,i)=>{const gear=kind==='gear',id=gear?i:it.id,name=gear?itemName(it):it.name;
+  return '<button class="kd-tile '+(select&&select.side===side&&select.id===String(id)?'on':'')+'" data-kd-storage-pick="'+side+':'+esc(String(id))+'" title="'+esc(name)+'" aria-label="'+esc(name)+'">'+(gear?kdItemIcon(it)+(it.plus?'<span class="kd-count">+'+it.plus+'</span>':''):it.art()+'<span class="kd-count">'+fmt(it.count)+'</span>')+'</button>'}).join('');
+ return '<div class="kd-depot-grid">'+html+Array.from({length:Math.max(0,cap-items.length)},()=>'<div class="kd-tile kd-blank"></div>').join('')+'</div>';
+}
+function kdRenderDepot(){
+ const store=kdDepotState(),gear=kdDepotTab==='gear',bag=gear?P.inv:kdStacks(),depot=gear?P.depot:kdStacks(store);
+ const picked=kdDepotPick,selected=picked?(picked.side==='bag'?bag:depot)[gear?Number(picked.id):(picked.side==='bag'?bag:depot).findIndex(st=>st.id===picked.id)]:null;
+ const name=selected?(gear?itemName(selected):selected.name):'Bir eşya seç';
+ $('#sysT').textContent='Depocu Hasan · Kişisel depo';
+ $('#sysBd').innerHTML=kdTabs([['gear','Ekipman'],['stack','İksir ve malzeme']],kdDepotTab,'depot-tab')+
+ '<div class="kd-depot-layout"><section><header><b>Depo</b><span>'+depot.length+'/'+KD_DEPOT_CAP+'</span></header>'+kdDepotRows('depot',depot,KD_DEPOT_CAP,kdDepotTab)+'</section><section><header><b>Çanta</b><span>'+bag.length+(gear?'/'+INV_N:' çeşit')+'</span></header>'+kdDepotRows('bag',bag,gear?INV_N:Math.max(16,bag.length),kdDepotTab)+'</section></div>'+
+ '<div class="kd-depot-action"><div><b>'+esc(name)+'</b>'+(selected?'<small>'+(gear?'Ekipman':fmt(selected.count)+' adet')+'</small>':'')+'</div>'+
+ (!gear?'<div class="kd-qty">'+[1,10,'all'].map(q=>'<button class="kd-tab '+(String(q)===kdDepotQty?'on':'')+'" data-kd-depot-qty="'+q+'">'+(q==='all'?'Tümü':q)+'</button>').join('')+'</div>':'')+
+ '<button class="mb" data-kd-storage-move '+(selected?'':'disabled')+'>'+(picked?.side==='depot'?'Çantaya al':'Depoya koy')+'</button></div>';
+}
+{const before=renderSysBody;renderSysBody=function(){if(sysKind==='depot'&&!$('#wSys').hidden){kdRenderDepot();return}before()};const open=openSys;openSys=function(k){if(k==='depot'){kdDepotTab='gear';kdDepotPick=null;kdDepotQty='all'}open(k)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kd-depot-tab],[data-kd-storage-pick],[data-kd-depot-qty],[data-kd-storage-move]');if(!b||sysKind!=='depot'||$('#wSys').hidden)return;
+ const d=b.dataset;if(d.kdDepotTab&&['gear','stack'].includes(d.kdDepotTab)){kdDepotTab=d.kdDepotTab;kdDepotPick=null;kdRenderDepot()}
+ else if(d.kdStoragePick){const [side,...id]=d.kdStoragePick.split(':');kdDepotPick={side,id:id.join(':')};kdRenderDepot()}
+ else if(['1','10','all'].includes(d.kdDepotQty)){kdDepotQty=d.kdDepotQty;kdRenderDepot()}
+ else if(d.kdStorageMove!==undefined&&kdDepotPick&&!kdDepotTransfer(kdDepotPick.side,kdDepotPick.id,kdDepotTab,kdDepotQty)){log('Aktarım yapılamadı. Kapasiteyi ve depocuya yakınlığını kontrol et.','#ff8a70')}
 });
 /* İlk 20 seviyenin görev zinciri; eski görev kimlikleri ve oyuncu kayıtları korunur. */
 Object.assign(QUEST_DEF.find(q=>q.id==='q2'),{lvl:5});

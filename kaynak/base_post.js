@@ -10,7 +10,7 @@ function frame(t){const dt=Math.min((t-last)/1000,.05);last=t;const T=TIME=t/100
  if(t-lastG>180){lastG=t;LODGROUPS.forEach(g=>g.update(camera.position))}
  if(grass){gUni.uT.value=T;gUni.uC.value.copy(camera.position);GP.set(P.x,P.y,P.z);if(grass.userData.at.distanceTo(GP)>Q.grassR*.4)refillGrass(GP)}
  tUni.uT.value=T;
- waterMats.forEach(m=>{if(m.userData.flow){m.userData.flow.offset.y=T*1.3}else{m.normalMap.offset.set(T*.01,-T*.09)}});
+ waterMats.forEach(m=>{if(m.userData.flow){m.userData.flow.offset.set(m.userData.fall?0:T*.009,T*(m.userData.fall?.55:-.065))}});
  if(WF.mist)WF.mist.children.forEach(s=>{s.position.y+=s.userData.v*dt;s.material.opacity=.22*(1-((s.position.y-1)/8));if(s.position.y>9){s.position.y=1}});
  tickFire(dt);
  if(csm)csm.update();else if(sun&&sun.castShadow){sun.target.position.set(P.x,0,P.z);sun.position.copy(sun.target.position).add(sunOff)}

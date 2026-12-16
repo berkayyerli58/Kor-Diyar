@@ -28,3 +28,8 @@ console.log(report);
 for(const k of ['front','bridge','dock','water','wall','blockedClick','npc'])assert.ok(report[k],k);
 assert.ok(report.f.every(f=>f.access),'all exploration approaches walkable');
 console.log('PASS: safe destinations and path segments, region separation, bridge, pier, blocked target and NPC approach.');
+assert.equal(run('navRegion(636,0)'),'');
+assert.equal(run('walkable(650,650)'),false);
+assert.equal(run('walkable(0,-660)'),false);
+assert.equal(run('walkable(V2.x,V2.z)'),true);
+console.log('PASS: mountain perimeter blocks off-map walking while Karataş stays accessible.');

@@ -256,3 +256,11 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - API/ham indirme başarısızsa resmi GitHub ZIP yedek kanalı kullanılır; bilinen sabit commit ve dosya listesi varsa ZIP bu hash'lerle doğrulanır. API tamamen yoksa resmi ana dal ZIP'i HTTPS/CRC ve sürüm tutarlılığıyla kontrol edilir.
 - İki kanal da başarısızsa önceki kurulum korunur; kullanıcı onayı olmadan eski oyun açılmaz. HTTP önbelleği, 8000 portu, kurulum klasörü, gerçek sürüm ve commit raporu iyileştirildi. `http://localhost:8000/__kor_status__` tanı sayfası eklendi.
 - 9 yerel otomatik test başarılı: güncelleme, bozuk/eksik dosya onarımı, eski dosya temizliği, iki farklı ZIP yedeği, çift hata, güvenli ZIP yolları, HTTP önbellek ve tanı. Kullanıcının Windows bilgisayarında gerçek ağ/3B görüntü henüz doğrulanmadı. Oyun içeriği ve sürümü 2026.12.16.5 değiştirilmedi.
+
+## 2026-12-16 — 2026.12.16.6: Yelkor su yüzeyi ve eşya sistemleri
+- Nehri zaten beş köşeli satırlardan oluşurken iki köşeli zanneden eski `game_city3.js` dönüştürücüsü kaldırıldı. Nehir/şelale tek üreticiden gelir; opak, derinlik yazan, HDR/CSM yansıma zincirinden bağımsız, hareketli dokulu malzeme kullanır. Sığ kıyı ve koyu merkez renkleri korunur. Köy çeşmesi de basit opak malzeme kullanır.
+- Yelkor'un dört kenarında organik dağ sırtı; 635 m yürüyüş sınırı, nehir çıkışlarının dağ altında kapanması. Karataş ve iç yollar, üç köprü, iskele korunur.
+- Mevcut iki özgün eşya atlası gerçek img kırpmasıyla tüm ekipman, market ve depoda kullanılır. Envanter sekmeleri, seçili ekipman bilgisi, market satış sekmesi, uzman dükkan kategorileri ve NPC yakınlık kontrolü.
+- Kişisel depo: eski 40 ekipman yuvası korunur; ayrıca 40 yığın türü (iksir, malzeme, kristal). Seçerek 1/10/tümü aktarılır. Kapasite ve miktar denetimi, güvenli kayıt, eski karakter alanlarının korunması.
+- Kaynak ve çalıştırılabilir HTML aynı sürümde. Önceki beş otomatik test grubu ve yeni dağ/aktarımı testleri başarılı. Kullanıcı GPU'sunda siyah ekran ve FPS sonucu ayrıca doğrulanmalıdır.
+- Yelkor dünya atlası ve bölge rehberinin WebP arazi görselleri güncel yükseklik ızgarasından yeniden üretildi. Yeni su testi gerçek Three.js BufferGeometry ile iki nehir şeridinin satır sırasını, üçgen indekslerini, yukarı bakan sonlu normalleri ve opak malzemeyi doğruladı.

@@ -277,16 +277,4 @@ buildWorld2=async function(){say('Karataş kasabası ve Kadim Mağara kuruluyor�
  for(let i=0;i<5;i++){const a=i/5*6.283,x=DG.x+Math.cos(a)*(DG.r-3),z=DG.z+Math.sin(a)*(DG.r-3);put('stone_fire_pit',x,z,0,1.2);const l=new THREE.PointLight(0xff4a2a,9,16,2);l.position.set(x,H(x,z)+1.3,z);scene.add(l);FIRES.push(l);EMB.push(new THREE.Vector3(x,H(x,z)+1,z))}
  for(const k in A)A[k].finalize()};
 
-// ---------------- su: palete uyumlu, kıyıda açık turkuaz, ortada derin, akış ve kıyı köpüğü ----------------
-{const _bw=buildWater;buildWater=function(){_bw();const foamT=canvasT(256,64,(c,w,h)=>{c.clearRect(0,0,w,h);for(let i=0;i<500;i++){c.fillStyle=`rgba(255,255,255,${Math.random()*.5})`;c.beginPath();c.ellipse(Math.random()*w,h*.5+(Math.random()-.5)*h*.6,1+Math.random()*4,1+Math.random()*2,0,0,7);c.fill()}},true);
-  const fm=new THREE.MeshStandardMaterial({map:foamT,transparent:true,opacity:.55,depthWrite:false,roughness:.6,color:0xffffff});fm.userData.flow=foamT;waterMats.push(fm);
-  for(const m of waterMats){if(!m.isMeshPhysicalMaterial)continue;m.color.set(0x2a6f78);m.opacity=.84;m.roughness=.12;m.envMapIntensity=.85;m.clearcoat=.35;m.normalScale.set(.4,.4);m.vertexColors=true;m.needsUpdate=true}
-  scene.traverse(o=>{if(!o.isMesh||!o.material||!o.material.isMeshPhysicalMaterial||!o.material.vertexColors)return;const p=o.geometry.attributes.position;const c=[];for(let i=0;i<p.count;i++){const edge=i%2;c.push(1,1,1)}
-   // 2 sütunlu şeridi 5 sütuna çıkar: kenarlar açık, orta koyu
-   const P=[],U=[],C=[],I=[];const rows=p.count/2;for(let r=0;r<rows;r++){const ax=p.getX(r*2),ay=p.getY(r*2),az=p.getZ(r*2),bx=p.getX(r*2+1),bz=p.getZ(r*2+1);
-    for(let k=0;k<5;k++){const u=k/4;P.push(ax+(bx-ax)*u,ay,az+(bz-az)*u);U.push(u,r*.25);const e=Math.abs(u-.5)*2;C.push(.7+e*.6,.85+e*.45,.85+e*.3)}
-    if(r<rows-1)for(let k=0;k<4;k++){const a=r*5+k,b=a+5;I.push(a,b,a+1,a+1,b,b+1)}}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();if(g.attributes.normal.getY(0)<0){const a=g.index.array;for(let i=0;i<a.length;i+=3){const t=a[i+1];a[i+1]=a[i+2];a[i+2]=t}g.computeVertexNormals()}o.geometry=g;
-   for(const side of [0,4]){const fp=[],fu=[],fi=[];for(let r=0;r<rows;r++){const k=r*5+side;const x=P[k*3],y=P[k*3+1],z=P[k*3+2];const dir=side?-1:1;fp.push(x,y+.03,z,x+dir*2.2,y+.03,z);fu.push(0,r*.4,1,r*.4);if(r<rows-1){const a=r*2;fi.push(a,a+2,a+1,a+1,a+2,a+3)}}
-    const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(fu,2));fg.setIndex(fi);fg.computeVertexNormals();if(fg.attributes.normal.getY(0)<0){const a=fg.index.array;for(let i=0;i<a.length;i+=3){const t=a[i+1];a[i+1]=a[i+2];a[i+2]=t}fg.computeVertexNormals()}
-    const f=new THREE.Mesh(fg,fm);f.renderOrder=2;scene.add(f)}})}}
+// Water is built once by base_pre.js; old two-column geometry conversion removed.
