@@ -1,0 +1,18 @@
+KOR DIYAR - BASLATICI 3.0
+=========================
+1. Oyunun tarayici sekmesini ve eski siyah baslatici penceresini kapatin.
+2. Bu ZIP icindeki 3 dosyayi OYUNU_BASLAT.bat dosyanizin bulundugu
+   mevcut ana oyun klasorune cikarin. (oyun/ alt klasorune DEGIL.)
+3. Windows sorarsa ayni adli eski dosyalari degistirin.
+4. OYUNU_BASLAT.bat dosyasini acin. Baslikta "Guncelleme sistemi 3.0"
+   yazmali. Interneti acik tutun; ilk onarim uzun surebilir.
+5. Guncelleme bittikten sonra oyun otomatik acilir.
+
+Oyun 2026.12.16.5 surumunde; giris ekranindaki surum degismediyse bu
+normaldir. Baslaticinin surumu 3.0. Guncelleme tamamlandiginda
+http://localhost:8000/__kor_status__ adresi dogrulanmis surumu ve
+commit kodunu gosterir. Tarayici adresi localhost:8000 olarak kalir;
+tarayici kayitlari, karakterler ve ayarlar silinmez.
+
+Sorun tekrar ederse GUNCELLEME_RAPORU.txt dosyasini gonderin.
+8000 port hatasi cikarsa eski siyah oyun penceresini kapatip deneyin.

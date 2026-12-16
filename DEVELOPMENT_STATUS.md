@@ -250,3 +250,9 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Teknik dosya yükleme mesajları yerine ince gösterge; girişte yapay 1.8 saniyelik ikinci yükleme kaldırıldı.
 - Windows başlatıcısı localhost:8000 adresini koruyarak yalnızca main dalındaki doğrulanmış oyun dosyalarını günceller. Eski dalın Actions paketi artık hedef değildir. İlk geçişte baslat.py ve guncelle.py değiştirilmeli. Oyun verileri tarayıcıdaki aynı origin'de kalır.
 - Yeni sürümde kaynakta ve paket version.json'da aynı sürüm değeri kullanılmalı.
+
+## 2026-12-16 — Windows başlatıcı 3.0
+- Her açılışta tüm oyun dosyaları Git blob hash'leriyle karşılaştırılır; eski sürüm işareti bozuk/eksik dosyaların onarılmasını engellemez.
+- API/ham indirme başarısızsa resmi GitHub ZIP yedek kanalı kullanılır; bilinen sabit commit ve dosya listesi varsa ZIP bu hash'lerle doğrulanır. API tamamen yoksa resmi ana dal ZIP'i HTTPS/CRC ve sürüm tutarlılığıyla kontrol edilir.
+- İki kanal da başarısızsa önceki kurulum korunur; kullanıcı onayı olmadan eski oyun açılmaz. HTTP önbelleği, 8000 portu, kurulum klasörü, gerçek sürüm ve commit raporu iyileştirildi. `http://localhost:8000/__kor_status__` tanı sayfası eklendi.
+- 9 yerel otomatik test başarılı: güncelleme, bozuk/eksik dosya onarımı, eski dosya temizliği, iki farklı ZIP yedeği, çift hata, güvenli ZIP yolları, HTTP önbellek ve tanı. Kullanıcının Windows bilgisayarında gerçek ağ/3B görüntü henüz doğrulanmadı. Oyun içeriği ve sürümü 2026.12.16.5 değiştirilmedi.

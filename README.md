@@ -37,3 +37,7 @@ Bir sürüm en fazla 256 MB. Şu anki toplam yaklaşık 90 MB.
 ### Windows güncelleme kanalı
 
 `OYUNU_BASLAT.bat`, `baslat.py` ve `guncelle.py` aynı klasörde bulunmalıdır; `oyun/` yerel oyun klasörüdür. Başlatıcı yalnızca bu deponun **main** dalındaki paketlenmiş `oyun/` dosyalarını, sabit commit ve Git blob doğrulamasıyla günceller. Tüm yeni sürümlerde `kaynak/build2.py` derlemesinden sonra `oyun/index.html` güncellenmelidir. Sürüm bilgisi `oyun/version.json` ve kaynakta eşleşmelidir. Karakter kayıtları için `http://localhost:8000/` adresi korunur.
+
+### Başlatıcı 3.0 — güncelleme onarımı
+
+Eski başlatıcıyı bir kez yeni `OYUNU_BASLAT.bat`, `baslat.py`, `guncelle.py` dosyalarıyla değiştirin. Başlatıcı normalde ana dalın sabit commit'indeki tüm oyun dosyalarını Git blob hash'leriyle karşılaştırır; eksik/bozuk dosyaları onarır. GitHub API veya ham dosya kanalı başarısızsa resmi depo ZIP'i kullanılır. ZIP kanalı da başarısız olursa eski sürüm açıkça onaylanmadan başlatılmaz. Hata ve sürüm bilgisi `GUNCELLEME_RAPORU.txt` içindedir. Oyun açıkken `http://localhost:8000/__kor_status__` gerçek sürümü, commit'i ve HTML hash'ini gösterir. Karakter kayıtlarının adresi değişmez. ZIP kanalı yalnızca API olmadığında kullanılabilir olduğundan, bu durumda doğrulama HTTPS, ZIP CRC, güvenli dosya yolları ve oyun sürümü tutarlılığı ile sınırlıdır.
