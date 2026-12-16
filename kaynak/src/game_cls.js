@@ -196,7 +196,7 @@ MENU.addEventListener('wheel',e=>{prevDist=clamp(prevDist+Math.sign(e.deltaY)*.4
 async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||!window.__ready)return;MENU.hidden=true;hidePreview();
  const L_=$('#load');L_.hidden=false;LD.stage='Karakter hazırlanıyor';showLD();
  P=c;migrateP();refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
- P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=Math.PI*.8;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
+ P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
  renderHot();renderQT();updHud();warmFx();L_.hidden=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
  started=true;$('#hud').hidden=false;log(`${P.name} Kut Köyü'ne girdi. Çevredeki Kadim Mühürleri bul!`,'#f3d36a');save()}
 function backToSelect(){save();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj)scene.remove(me.obj);me=null;showMenu('select')}

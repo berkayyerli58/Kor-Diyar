@@ -169,9 +169,9 @@ buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;
  forge3(B.demirci);
  shop3(B.silah,{floors:2,sign:'SİLAHÇI',w:10,d:8});shop3(B.zirh,{floors:2,sign:'ZIRHÇI',w:10,d:8,tile:M.tileB});
  shop3(B.iksir,{floors:2,sign:'İKSİRCİ',w:9,d:8,signCol:'#14301e'});shop3(B.han,{floors:3,sign:'HAN',w:15,d:10,signCol:'#3a1a10'});
- shop3(B.depo,{floors:1,sign:'DEPO',w:13,d:8,wallM:M.stone,tile:M.tileD,hip:false});shop3(B.ahir,{floors:1,sign:'AHIR',w:15,d:7,wallM:M.plank,tile:M.tileD,hip:false,h1:3,rise:2.2});
+ shop3(B.depo,{floors:1,sign:'DEPO',w:13,d:8,wallM:M.stone,tile:M.tileD,hip:false});shop3(B.ahir,{floors:1,sign:'AHIR',w:18,d:9,wallM:M.plank,tile:M.tileD,hip:false,h1:3,rise:2.2});yelkorStableYard();
  tower3(B.kule);
- SMALL.forEach((s,i)=>{if(Math.abs(s[1]-5.1)<.4)return;const b=place('ev'+s[1],...s);house3(b,i)});
+ SMALL.forEach((s,i)=>{if(Math.abs(s[1]-5.1)<.4||yelkorStableReserved(...ANG(s[0],s[1]),9))return;const b=place('ev'+s[1],...s);house3(b,i)});
  for(const [r,t] of GATES){const [x,z]=ANG(r,t);gate3(x,z,t)}
  for(let i=0;i<4;i++){const t0=GATES[i][1]+6.4/GATES[i][0],t1=GATES[(i+1)%4][1]-6.4/GATES[(i+1)%4][0];let a=t0,b=t1;if(b<a)b+=Math.PI*2;const pts=[];for(let k=0;k<=12;k++){const t=a+(b-a)*k/12;pts.push(ANG(GATES[i][0]+(GATES[(i+1)%4][0]-GATES[i][0])*k/12,t))}wall3(pts)}
  for(let i=0;i<8;i++){const t=i/8*Math.PI*2+.39;const [x,z]=ANG(19.5,t);{const g=base3(x,z,0);g.scale.setScalar(.75);mesh(uvBox(.7,1.6,.7,1),M.stone,0,.8,0,0,g);mesh(uvBox(1.1,.8,1.1,1),M.stoneDark,0,2,0,0,g);const r=new THREE.Group();r.position.y=2.45;g.add(r);roof3(r,.7,.7,0,.5,.4,.3,M.tileD,true,false);COL.push({x,z,r:.7})}}
@@ -205,7 +205,7 @@ function signPost(g,txt,x,z,col){const M=aMats();const sg=new THREE.Group();sg.p
 
 /* =================== BÜYÜK YELKOR: dış halka, yel değirmeni, köprüler; KARATAŞ (2. köy) =================== */
 // köprüler: yürünebilir güverte listesi (gY bunları kullanır)
-const BRS=[BR,{z:-100,cx:riverX(-100),half:22,w:3.4}];
+const BRS=YELKOR_BRIDGES;
 deckY=function(x,z){let y=-1e9;for(const b of BRS){const al=b.rot?z-b.z:x-b.cx,ac=b.rot?x-b.cx:z-b.z;if(Math.abs(ac)>b.w||Math.abs(al)>b.half)continue;const u=al/b.half;y=Math.max(y,(b.y0??5.1)+(b.rise??2.75)*(1-u*u))}return y};
 function bridge3(b){const M=aMats();const g=base3(b.cx,b.z,b.rot||0);g.position.y=0;const L=b.half*2,W=b.w*2;const n=24;const AB=b.ab??-2,AR=b.ar??8.5;
  // güverte: eğriyi izleyen taş döşeme + yan kemerli taş duvarlar (gerçek açıklıklı şekil)
@@ -236,16 +236,16 @@ function windmill3(x,z,ry){const M=aMats();const g=base3(x,z,ry);mesh(new THREE.
 
 // köy içi ağaç noktaları (dış halka, yol ve binalardan uzak)
 function villageTreeSpots(){const out=[];let s=91;const rr=()=>{s=(s*16807)%2147483647;return s/2147483647};
- for(let i=0;i<260&&out.length<46;i++){const a=rr()*Math.PI*2,r=56+rr()*32;const [x,z]=ANG(r,a);if(pathDist(x,z)<5)continue;
+ for(let i=0;i<260&&out.length<46;i++){const a=rr()*Math.PI*2,r=56+rr()*32;const [x,z]=ANG(r,a);if(!yelkorRoadClearance(x,z,3)||yelkorStableReserved(x,z,6))continue;
   let ok=true;for(const c of COL){if(Math.hypot(c.x-x,c.z-z)<(c.hw?Math.max(c.hw,c.hd)+5:c.r+4)){ok=false;break}}if(!ok)continue;out.push([x,z,rr()<.3?3:[0,1,4][Math.floor(rr()*3)]])}return out}
 
 // büyük Yelkor: mevcut iç halkaya ek dış halka
 {const _bv=buildVillage;buildVillage=async function(){await _bv();const M=aMats();
   const gateA=GATES.map(g=>g[1]);const nearGate=t=>gateA.some(g=>{let d=Math.abs(((t-g)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);return d<.24});
-  let i=0;for(let k=0;k<22;k++){const t=k/22*Math.PI*2+.07;if(nearGate(t)||Math.abs(t-5.1)<.3)continue;const r=k%2?77:82;const [x,z]=ANG(r,t);
+  let i=0;for(let k=0;k<22;k++){const t=k/22*Math.PI*2+.07;if(nearGate(t)||Math.abs(t-5.1)<.3)continue;const r=k%2?77:82;const [x,z]=ANG(r,t);if(yelkorStableReserved(x,z,10))continue;
    if(Math.abs(t-.8)<.14){windmill3(x,z,t+Math.PI);continue}
    const w=7+(k%3)*1.5,d=6+(k%2);const b={x,z,ry:t+Math.PI,w,d};if(k%5===3)shop3(b,{floors:2,w,d,tile:M.tileB,wallM:M.plasterW});else house3(b,i++)}
-  [[58,1.75],[58,2.25],[58,4.0],[58,4.45],[58,5.85]].forEach(([r,t],j)=>{const [x,z]=ANG(r,t);stall3(x,z,t+Math.PI,j)});
+  [[58,1.75],[58,2.25],[58,4.0],[58,4.45],[58,5.85]].forEach(([r,t],j)=>{const [x,z]=ANG(r,t);if(!yelkorStableReserved(x,z,5))stall3(x,z,t+Math.PI,j)});
   for(const [r,t] of GATES)for(const s of [-1,1]){const [x,z]=ANG(r-14,t+s*.16);tower3({x,z})}
   bridge()}}
 

@@ -5,7 +5,7 @@ const CITY={b:{}};// yapı adı → {x,z,ry,w,d,door:[x,z]}
 const ANG=(r,t)=>[VILLAGE.x+Math.sin(t)*r,VILLAGE.z+Math.cos(t)*r];
 function place(name,r,t,w,d){const [x,z]=ANG(r,t);const ry=t+Math.PI;const dx=Math.sin(ry),dz=Math.cos(ry);const b={x,z,ry,w,d,door:[x+dx*(d/2+2.6),z+dz*(d/2+2.6)],face:ry};CITY.b[name]=b;return b}
 // yerleşim (çağrıldığı anda NPC'ler doğru yere alınsın diye önce hesaplanır)
-const LAYOUT=[['han',38,.62,16,10],['demirci',37,1.12,11,8],['silah',35,2.0,9,8],['zirh',35,2.62,9,8],['iksir',37,3.72,9,8],['depo',38,4.22,13,8],['ahir',48,4.5,15,7],['egitim',44,5.62,0,0],['kule',57,1.36,6,6]];
+const LAYOUT=[['han',38,.62,16,10],['demirci',37,1.12,11,8],['silah',35,2.0,9,8],['zirh',35,2.62,9,8],['iksir',37,3.72,9,8],['depo',38,4.22,13,8],['ahir',78,.60,18,9],['egitim',44,5.62,0,0],['kule',57,1.36,6,6]];
 for(const l of LAYOUT)place(...l);
 const SMALL=[[54,.2,8,7],[55,.95,8,7],[54,1.82,8,7],[54,2.98,8,7],[53,3.42,8,7],[55,4.0,8,7],[55,5.95,8,7],[52,6.2,8,7]];
 
