@@ -228,3 +228,10 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Canavar Fabrikası yönetim paneli (canlı 3D önizleme, düzenleme) yok.
 - Blender ile üretilmiş dokulu GLB modeller yok: tüm yaratıklar kodla üretiliyor.
 - Harita hâlâ 1600 m.
+
+## YELKOR — keşif ve kalite geliştirme (16 Aralık 2026)
+- Yongan gibi klasik başlangıç bölgelerinin güvenli yerleşim → kademeli avlanma → yeni bölge akışından esinlenen, özgün 1.400 × 1.400 m Yelkor. Kızıl sancaklar yeni özgün güneş/dağ motifli; mevcut köy binaları korunuyor.
+- Terk Edilmiş Hisar (açık taş avlu), Ay Işığı Tapınağı, kapalı Karanlık Geçit girişi ve fiziksel ahşap Gümüş Irmak İskelesi; yeni kavşak patikaları ve güncellenmiş arazi rehberi. Planlanan bölge seviyeleri 1–30. Açık dünya yaratıkları kapalı.
+- Üç keşif sandığı: bölge rehberinden 4,2 m yakınlıkta alınır; karakter başına bir kez, envanterden açınca 150 akçe ve iki MP iksiri. Karanlık Geçit'in içi henüz yok.
+- Engel kontrolü gerçek dünya koordinatlarında; hatalı düz çizgiye geri dönüş yok, sınırlı tekrar, NPC temas noktaları, kaya/ağaç ve iskele korkuluğu çarpışmaları; devriyeler konumlarını günceller ve görünmez eski gövde bırakmaz. Karataş ayrı arazi yüzeyi.
+- Doğrulama: üretim arazi eğim/ıslak yol/köprü testleri, navigasyon (engelli hedef, NPC yaklaşma, duvar, köprü, iskele, bölge sınırı), mevcut NPC/ahır/boş dünya ve envanter testleri, esbuild başarılı. Canlı 3D tarayıcı/GPU görüntüsü, kamera, karakter animasyonu ve FPS henüz doğrulanmadı. `window.__yelkorAudit()` gerçek yüklenen sahnede kapı/köprü/servis/keşif ağı için kontrol sağlar.

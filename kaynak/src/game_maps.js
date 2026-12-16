@@ -53,7 +53,7 @@ NPCS.push({id:'isinlayici1',n:'Işınlayıcı Ece',r:'Karataş\'a ışınlan',x:
 // çarpışma için uzamsal ızgara (COL büyüdükçe yürünebilirlik sorgusu yavaşlamasın)
 let COLG=null,COLN=0;function colGrid(){if(COLG&&COLN===COL.length)return COLG;COLG=new Map();COLN=COL.length;for(const c of COL){const r=c.hw!=null?Math.hypot(c.hw,c.hd):c.r;const x0=Math.floor((c.x-r)/16),x1=Math.floor((c.x+r)/16),z0=Math.floor((c.z-r)/16),z1=Math.floor((c.z+r)/16);
   for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const k=i*4096+j;let a=COLG.get(k);if(!a)COLG.set(k,a=[]);a.push(c)}}return COLG}
-walkable=function(x,z){if(Math.abs(x)>HALF-28||Math.abs(z)>HALF-28)return false;
+walkable=function(x,z){if(!navRegion(x,z))return false;
  if(deckY(x,z)<-1e8){const h=H(x,z);if(isWater(x,z,h))return false;if(Math.abs(H(x+1,z)-H(x-1,z))+Math.abs(H(x,z+1)-H(x,z-1))>3.4)return false}
  const L=colGrid().get(Math.floor(x/16)*4096+Math.floor(z/16));if(!L)return true;
  for(const c of L){const dx=x-c.x,dz=z-c.z;if(c.hw!=null){const co=Math.cos(c.ry||0),si=Math.sin(c.ry||0);const lx=co*dx-si*dz,lz=si*dx+co*dz;if(Math.abs(lx)<c.hw&&Math.abs(lz)<c.hd)return false;continue}if(dx*dx+dz*dz<c.r*c.r)return false}return true};

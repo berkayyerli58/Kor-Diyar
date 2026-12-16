@@ -41,7 +41,7 @@ const sampled=run(`(()=>{
 console.log('Production terrain mesh:',sampled);assert.ok(sampled.every(o=>o.max<.7&&o.wet===0));
 
 if(process.argv.includes('--heightmap')){
- const grid=run(`(()=>{const W=421,values=[];for(let j=0;j<W;j++)for(let i=0;i<W;i++)values.push(H(-700+1400*i/(W-1),-700+1400*j/(W-1)));return {W,values,v:VILLAGE,roads:YELKOR_ROADS,bridges:YELKOR_BRIDGES,fields:YELKOR_FIELDS,river:Array.from({length:281},(_,i)=>[riverX(-700+i*5),-700+i*5])}})()`);
+ const grid=run(`(()=>{const W=421,values=[];for(let j=0;j<W;j++)for(let i=0;i<W;i++)values.push(H(-700+1400*i/(W-1),-700+1400*j/(W-1)));return {W,values,v:VILLAGE,roads:YELKOR_ROADS,bridges:YELKOR_BRIDGES,fields:YELKOR_FIELDS,landmarks:YELKOR_LANDMARKS,river:Array.from({length:281},(_,i)=>[riverX(-700+i*5),-700+i*5])}})()`);
  fs.writeFileSync('/tmp/yelkor-height.json',JSON.stringify(grid));
 }
 console.log('PASS: grade, bridge alignment, water crossings, natural basins, Karataş height.');

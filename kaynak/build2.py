@@ -1,8 +1,8 @@
 # Yeni yapı: dondurulmuş temel (base_pre/base_post) + modüller + yamalar
 import subprocess,sys,os
 os.makedirs("out",exist_ok=True)
-pre=open('base_pre.js').read().replace('/* YELKOR_TERRAIN */',open('src/yelkor_terrain.js').read());post=open('base_post.js').read()
-mods=['src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js','src/game_yelkor.js']
+pre=open('base_pre.js').read().replace('/* YELKOR_TERRAIN */',open('src/yelkor_terrain.js').read()).replace('/* NAVIGATION_MODULE */',open('src/navigation.js').read());post=open('base_post.js').read()
+mods=['src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js','src/game_yelkor.js','src/game_yelkor_life.js']
 s=pre+'\n'.join(open(m).read() for m in mods)+post
 def rp(a,b,cnt=1):
     global s
@@ -51,7 +51,6 @@ rp("const rocks=await Promise.all(['rock_moss_set_01','rock_moss_set_02','boulde
 rp("const g=rocks[Math.floor(rnd()*4)];g.add(M4(x,y-.4,z,RS(0,6.28),RS(.8,2.8)))}","const g=rocks[Math.floor(rnd()*3)];const sc=RS(.8,2.4);g.add(M4(x,rockY(g,x,z,sc),z,RS(0,6.28),sc))}")
 rp("const g=rocks[Math.floor(rnd()*3)];g.add(M4(x,H(x,z)-.3,z,RS(0,6),RS(.7,1.8)))","const g=rocks[Math.floor(rnd()*3)];const sc=RS(.7,1.8);g.add(M4(x,rockY(g,x,z,sc),z,RS(0,6),sc))")
 rp("const later=(t,fn)=>hitQ.push({t,fn});","let later=(t,fn)=>hitQ.push({t,fn});")
-rp("Math.abs(P.x)>HALF||Math.abs(P.z)>HALF){P.x=SPAWN.x;","(Math.abs(P.x)>HALF||Math.abs(P.z)>HALF)){P.x=SPAWN.x;")
 open('src/main.js','w').write(s)
 r=subprocess.run(['./node_modules/.bin/esbuild','src/main.js','--bundle','--format=iife','--minify','--target=es2020','--outfile=out/game.js'],capture_output=True,text=True)
 if r.returncode:print(r.stderr[:3000]);sys.exit(1)

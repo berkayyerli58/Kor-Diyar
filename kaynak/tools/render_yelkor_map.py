@@ -32,6 +32,11 @@ ax.text(v['x'],v['z']+2,'YELKOR',color='#fff0ce',fontsize=14,ha='center',va='cen
 ax.text(v['x'],v['z']+24,'42 m • Hisar',color='#fff0ce',fontsize=8,ha='center',va='center',zorder=10)
 for f in d['fields']:
  ax.text(f['x'],f['z']+38,f['name'],ha='center',va='center',fontsize=10,color='#fcf2db',weight='bold',bbox={'boxstyle':'round,pad=.25','fc':'#22271dbb','ec':'none'},zorder=11)
+for f in d.get('landmarks',[]):
+ ax.scatter(f['x'],f['z'],marker='D',s=30,c='#edc98b',edgecolors='#4b3526',linewidths=1,zorder=12)
+ offsets={'hisar':(8,-30),'tapinak':(54,-25),'magara':(-30,-24),'iskele':(79,-20)}
+ dx,dz=offsets[f['id']]
+ ax.annotate(f['name'],(f['x'],f['z']),xytext=(f['x']+dx,f['z']+dz),fontsize=8.2,color='#ffe9bd',weight='bold',ha='center',arrowprops={'arrowstyle':'-','color':'#cdb18b','lw':.7},bbox={'boxstyle':'round,pad=.24','fc':'#241e18df','ec':'none'},zorder=12)
 ax.annotate('Hisar Yokuşu\n42 → 7 m',xy=(-112,188),xytext=(-280,285),color='#fff2d0',fontsize=11,weight='bold',arrowprops={'arrowstyle':'-','color':'#e1cba1'},bbox={'boxstyle':'round,pad=.28','fc':'#27211dcc','ec':'none'},zorder=12)
 ax.text(415,-475,'Kuzey Sırtları',ha='center',fontsize=12,color='#ece0c9',weight='bold',zorder=11)
 ax.text(-452,395,'Batı Sırtları',ha='center',fontsize=12,color='#ece0c9',weight='bold',zorder=11)

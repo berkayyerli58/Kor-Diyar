@@ -10,6 +10,14 @@ function waterY(z){return z<FALL_Z-1?19.2:1.4}
 function riverBed(z){return waterY(z)-3.4}
 const dVil=(x,z)=>Math.min(Math.hypot(x-VILLAGE.x,z-VILLAGE.z),Math.hypot(x-V2.x,z-V2.z)*1.4,Math.hypot(x-DG.x,z-DG.z)*1.6);
 const YELKOR_BRIDGES=[{z:31,half:25,w:4.2,y0:5.1,rise:2.8,ab:-4.5,ar:10.5},{z:-100,half:24,w:3.5,y0:5.1,rise:2.7,ab:-4.5,ar:10.5},{z:340,half:25,w:3.1,y0:5.1,rise:2.8,ab:-4.5,ar:10.5}].map(b=>({...b,cx:riverX(b.z)}));
+const YELKOR_DOCK={z:110,cx:riverX(110),inner:7,outer:33,w:2.6,y:5.1};
+const YELKOR_LANDMARKS=[
+ {id:'hisar',name:'Terk Edilmiş Hisar',x:-70,z:-363,h:30,r:26,approach:[-70,-340],lvl:'25–30'},
+ {id:'tapinak',name:'Ay Işığı Tapınağı',x:396,z:140,h:23,r:25,approach:[368,134],lvl:'15–20'},
+ {id:'magara',name:'Karanlık Geçit',x:-231,z:-246,h:39,r:20,approach:[-214,-228],lvl:'20–25'},
+ {id:'iskele',name:'Gümüş Irmak İskelesi',x:YELKOR_DOCK.cx+33,z:110,h:5.1,r:0,approach:[YELKOR_DOCK.cx+33,110],lvl:'15–20'}
+];
+function yelkorReserved(x,z,m=0){return YELKOR_LANDMARKS.some(f=>Math.hypot(x-f.x,z-f.z)<f.r+m+8)||Math.abs(z-YELKOR_DOCK.z)<YELKOR_DOCK.w+m+5&&x>YELKOR_DOCK.cx-3&&x<YELKOR_DOCK.cx+YELKOR_DOCK.outer+m+6}
 const yb=(i,s)=>[YELKOR_BRIDGES[i].cx+s*YELKOR_BRIDGES[i].half,YELKOR_BRIDGES[i].z,5.1];
 const YELKOR_ROADS=[
  // front: slowly falling switchback from south gate, with an open meadow below
@@ -26,7 +34,9 @@ const YELKOR_ROADS=[
  {id:'westvalley',width:3.2,blend:9,points:[[-420,26,12],[-397,85,11],[-355,133,10],[-305,170,10],[-247,206,12],[-203,241,11],[-144,250,11]]},
  // north woodland trail: separate highland approach, not straight through a mountain
  {id:'forest',width:2.6,blend:9,points:[[-263,-62,20],[-270,-117,26],[-246,-167,33],[-208,-217,40],[-185,-273,36],[-123,-315,31],[-70,-340,30]]},
- {id:'eastvalley',width:3.5,blend:11,points:[[368,134,23],[355,183,17],[334,228,12],[320,290,10]]}
+ {id:'eastvalley',width:3.5,blend:11,points:[[368,134,23],[355,183,17],[334,228,12],[320,290,10]]},
+ {id:'mine',width:2.7,blend:10,points:[[-208,-217,40],[-214,-228,39]]},
+ {id:'dock',width:2.6,blend:12,points:[[226,31,7],[231,67,8],[YELKOR_DOCK.cx+33,110,5.1]]}
 ];
 const PATHS=YELKOR_ROADS.map(r=>r.points.map(([x,z])=>[x,z]));
 const YELKOR_SEGMENTS=YELKOR_ROADS.flatMap(r=>r.points.slice(1).map((b,i)=>{const a=r.points[i],dx=b[0]-a[0],dz=b[1]-a[1];return {a,b,dx,dz,l2:dx*dx+dz*dz,w:r.width,blend:r.blend,id:r.id,minX:Math.min(a[0],b[0])-r.blend-r.width,maxX:Math.max(a[0],b[0])+r.blend+r.width,minZ:Math.min(a[1],b[1])-r.blend-r.width,maxZ:Math.max(a[1],b[1])+r.blend+r.width}}));
@@ -59,11 +69,11 @@ const YELKOR_RIDGES=[
  [[370,420],[220,540],86,37], [[-280,470],[-120,520],76,29]
 ];
 const YELKOR_FIELDS=[
- {name:'Kızıl Vadi',x:-145,z:320,rx:115,rz:100,h:9},
- {name:'Batı Çayırı',x:-326,z:154,rx:90,rz:88,h:12},
- {name:'Söğüt Ovası',x:300,z:270,rx:105,rz:89,h:12},
- {name:'Çam Geçidi',x:-287,z:-142,rx:55,rz:78,h:29},
- {name:'Gümüş Kıyı',x:230,z:100,rx:63,rz:80,h:10}
+ {name:'Kızıl Vadi',lvl:'1–5',x:-145,z:320,rx:115,rz:100,h:9},
+ {name:'Batı Çayırı',lvl:'5–10',x:-326,z:154,rx:90,rz:88,h:12},
+ {name:'Söğüt Ovası',lvl:'15–20',x:300,z:270,rx:105,rz:89,h:12},
+ {name:'Çam Geçidi',lvl:'10–15',x:-287,z:-142,rx:55,rz:78,h:29},
+ {name:'Gümüş Kıyı',lvl:'15–20',x:230,z:100,rx:63,rz:80,h:10}
 ];
 function yelkorFieldAt(x,z){for(const f of YELKOR_FIELDS){if(((x-f.x)/f.rx)**2+((z-f.z)/f.rz)**2<1)return f}return null}
 function H(x,z){
@@ -73,6 +83,7 @@ function H(x,z){
  for(const [a,b,w,hi] of YELKOR_RIDGES){const t=1-sm(segDist(x,z,a,b)/w);if(t>0)h+=t*hi*(.78+.4*fbm(x*.024,z*.024,3))}
  // Broad, walkable basins rather than flat land with isolated hills.
  for(const f of YELKOR_FIELDS){const d=Math.sqrt(((x-f.x)/f.rx)**2+((z-f.z)/f.rz)**2);if(d<1.25)h=lerp(f.h+(fbm(x*.028,z*.028,3)-.3)*5,h,sm((d-.55)/.7))}
+ for(const f of YELKOR_LANDMARKS){if(!f.r)continue;const d=Math.hypot(x-f.x,z-f.z);if(d<f.r+15)h=lerp(f.h,h,sm((d-f.r)/15))}
  const dv=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);
  if(dv<203)h=lerp(VILLAGE.h,h,sm((dv-103)/100));
  const dDG=Math.hypot(x-DG.x,z-DG.z);if(dDG<DG.r+20)h=lerp(4,h,sm((dDG-DG.r-2)/18));
@@ -88,4 +99,4 @@ function H(x,z){
  if(rd<13)h=Math.min(h,level-1.1);
  return h;
 }
-function yelkorLandName(x,z){if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<=101)return 'Yelkor · Kızıl Hisar';const f=yelkorFieldAt(x,z);if(f)return f.name;if(Math.abs(x-riverX(z))<38)return 'Gümüş Irmak';if(z>125&&z<255&&x<-60&&x>-220)return 'Hisar Yokuşu';if(x<-190&&z<25)return 'Çam Geçidi';return z<30?'Kuzey Sırtları':'Yelkor Vadisi'}
+function yelkorLandName(x,z){if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<=101)return 'Yelkor · Kızıl Hisar';const l=YELKOR_LANDMARKS.find(f=>Math.hypot(x-f.x,z-f.z)<Math.max(12,f.r));if(l)return l.name;const f=yelkorFieldAt(x,z);if(f)return f.name;if(Math.abs(x-riverX(z))<38)return 'Gümüş Irmak';if(z>125&&z<255&&x<-60&&x>-220)return 'Hisar Yokuşu';if(x<-190&&z<25)return 'Çam Geçidi';return z<30?'Kuzey Sırtları':'Yelkor Vadisi'}

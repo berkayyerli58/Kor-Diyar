@@ -1,0 +1,30 @@
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const file=f=>fs.readFileSync(path.join(__dirname,'../'+f),'utf8');
+const pre=file('base_pre.js'),maps=file('src/game_maps.js'),terrain=file('src/yelkor_terrain.js'),nav=file('src/navigation.js');
+const math=pre.slice(pre.indexOf('function hash('),pre.indexOf('/* YELKOR_TERRAIN */'));
+const collisions=maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('window.__tele'));
+const ctx=vm.createContext({console,Math});vm.runInContext(math+'\n'+terrain+'\n'+`
+const COL=[];let walkable;
+function deckY(x,z){let y=-1e9;for(const b of YELKOR_BRIDGES)if(Math.abs(x-b.cx)<=b.half&&Math.abs(z-b.z)<=b.w){const u=(x-b.cx)/b.half;y=Math.max(y,b.y0+b.rise*(1-u*u))}
+const d=YELKOR_DOCK;if(Math.abs(z-d.z)<=d.w&&x>=d.cx+d.inner&&x<=d.cx+d.outer)y=Math.max(y,d.y);return y}
+const isWater=(x,z,h)=>Math.abs(x-riverX(z))<30&&h<waterY(z)+.25;
+`+nav+'\n'+collisions,ctx);
+const run=s=>vm.runInContext(s,ctx);
+assert.equal(run('walkable(-70,37)'),true);
+assert.equal(run('walkable(V2.x,V2.z)'),true);
+assert.equal(run('findPath(-70,37,V2.x,V2.z)'),null);
+const report=run(`(()=>{
+const validate=(x,z,p)=>!!p&&p.every(q=>{const ok=losOk(x,z,...q);[x,z]=q;return ok});
+let a=findPath(-70,37,-70,345),front=validate(-70,37,a);
+const b=YELKOR_BRIDGES[0],bridge=validate(b.cx-b.half,b.z,findPath(b.cx-b.half,b.z,b.cx+b.half,b.z));
+const f=YELKOR_LANDMARKS.map(f=>({name:f.name,access:walkable(...f.approach)}));
+const d=YELKOR_DOCK,dock=losOk(d.cx+d.outer,d.z,d.cx+d.inner+1,d.z),water=!walkable(d.cx+d.inner-3,d.z);
+COL.push({x:-70,z:50,hw:10,hd:1.4,ry:0});const p=findPath(-70,37,-70,60),wall=validate(-70,37,p)&&p.length>1;
+const q=findPath(-70,37,-70,50),blockedClick=validate(-70,37,q)&&walkable(...q.at(-1))&&q.at(-1)[1]!==50;
+COL.push({x:-60,z:39,r:.8});const np=navNpcPath(-70,37,{x:-60,z:39}),npc=validate(-70,37,np)&&Math.hypot(np.at(-1)[0]+60,np.at(-1)[1]-39)<3.2;
+return {front,bridge,dock,water,wall,blockedClick,npc,f}
+})()`);
+console.log(report);
+for(const k of ['front','bridge','dock','water','wall','blockedClick','npc'])assert.ok(report[k],k);
+assert.ok(report.f.every(f=>f.access),'all exploration approaches walkable');
+console.log('PASS: safe destinations and path segments, region separation, bridge, pier, blocked target and NPC approach.');

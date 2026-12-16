@@ -153,10 +153,10 @@ async function buildTrees(){say('Ağaçlar üretiliyor…');
    t.generate();t.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(t);const s=hgt/(bb.max.y-bb.min.y);
    const parts=[];for(const m of [t.branchesMesh,t.leavesMesh]){if(!m)continue;parts.push({geo:m.geometry,mat:treeMat(m.material,m===t.leavesMesh,preset),local:new THREE.Matrix4().makeScale(s,s,s)})}lv.push(parts)}
   const g=new InstLOD(lv,[90,330]);g.radius=hgt;groups.push(g)}
- const free=(x,z)=>{const y=H(x,z);if(Math.abs(x)>HALF-20||Math.abs(z)>HALF-20)return false;if(Math.abs(x-riverX(z))<16)return false;if(!yelkorRoadClearance(x,z,5))return false;if(yelkorFieldAt(x,z)&&rnd()>.12)return false;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r+4)return false;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-4)return false;if(y>70)return false;return true};
+ const free=(x,z)=>{if(yelkorReserved(x,z,10))return false;const y=H(x,z);if(Math.abs(x)>HALF-20||Math.abs(z)>HALF-20)return false;if(Math.abs(x-riverX(z))<16)return false;if(!yelkorRoadClearance(x,z,5))return false;if(yelkorFieldAt(x,z)&&rnd()>.12)return false;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r+4)return false;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-4)return false;if(y>70)return false;return true};
  const N=Math.round(420*Q.treeMul);let placed=0,tries=0;
  while(placed<N&&tries<N*40){tries++;const x=RS(-HALF,HALF),z=RS(-HALF,HALF);const f=fbm(x*.02+30,z*.02-11,3);if(f<.43&&rnd()>.12)continue;if(!free(x,z))continue;
-  const y=H(x,z);const pine=y>24||z<-140;const g=groups[pine?(rnd()<.5?2:5):[0,1,3,4][Math.floor(rnd()*4)]];g.add(M4(x,y-.3,z,RS(0,6.28),RS(.8,1.25)));placed++}
+  const y=H(x,z);const pine=y>24||z<-140;const g=groups[pine?(rnd()<.5?2:5):[0,1,3,4][Math.floor(rnd()*4)]];const sc=RS(.8,1.25);g.add(M4(x,y-.3,z,RS(0,6.28),sc));COL.push({x,z,r:.48*sc});placed++}
  // savaş alanında kuru ağaçlar
  groups.forEach(g=>g.finalize());return placed}
 const TREES=[];const TMATS={};const tUni={uT:{value:0}};
@@ -172,14 +172,14 @@ function treeMat(src,leaf,preset){const key=preset+(leaf?'L':'B');if(TMATS[key])
 /* ---------------- Kayalar, uçurumlar, bitki örtüsü ---------------- */
 async function scatter(){say('Kayalar ve bitki örtüsü yerleştiriliyor…');
  const rocks=await Promise.all(['rock_moss_set_01','rock_moss_set_02','boulder_01','rock_face_01'].map(id=>modelLOD(id,[55,200])));
- for(let i=0;i<260;i++){const x=RS(-HALF+10,HALF-10),z=RS(-HALF+10,HALF-10);if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r)continue;if(!yelkorRoadClearance(x,z,12))continue;if(yelkorFieldAt(x,z)&&rnd()>.06)continue;
+ for(let i=0;i<260;i++){const x=RS(-HALF+10,HALF-10),z=RS(-HALF+10,HALF-10);if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r)continue;if(yelkorReserved(x,z,15)||!yelkorRoadClearance(x,z,12))continue;if(yelkorFieldAt(x,z)&&rnd()>.06)continue;
   const y=H(x,z),sl=Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y);if(sl<.25&&rnd()>.35)continue;const g=rocks[Math.floor(rnd()*4)];g.add(M4(x,y-.4,z,RS(0,6.28),RS(.8,2.8)))}
  // nehir kenarı kaya dizileri
- for(let z=-600;z<600;z+=13){for(const s of [-1,1]){if(rnd()<.55)continue;const x=riverX(z)+s*RS(16,23);if(!yelkorRoadClearance(x,z,13)||YELKOR_BRIDGES.some(b=>Math.abs(b.z-z)<16))continue;const g=rocks[Math.floor(rnd()*3)];g.add(M4(x,H(x,z)-.3,z,RS(0,6),RS(.7,1.8)))}}
+ for(let z=-600;z<600;z+=13){for(const s of [-1,1]){if(rnd()<.55)continue;const x=riverX(z)+s*RS(16,23);if(yelkorReserved(x,z,15)||!yelkorRoadClearance(x,z,13)||YELKOR_BRIDGES.some(b=>Math.abs(b.z-z)<16))continue;const g=rocks[Math.floor(rnd()*3)];g.add(M4(x,H(x,z)-.3,z,RS(0,6),RS(.7,1.8)))}}
  const cliff=await modelLOD('namaqualand_cliff_01',[90,320]);
- for(const [x,z,s,r] of [[riverX(FALL_Z)-23,FALL_Z-4,3.4,0],[riverX(FALL_Z)+23,FALL_Z-4,3.4,-1.1],[-287,20,3.2,1],[-246,-91,2.7,2.2],[420,110,3.4,-.6]])if(yelkorRoadClearance(x,z,18))cliff.add(M4(x,H(x,z)-3,z,r,s));
+ for(const [x,z,s,r] of [[riverX(FALL_Z)-23,FALL_Z-4,3.4,0],[riverX(FALL_Z)+23,FALL_Z-4,3.4,-1.1],[-287,20,3.2,1],[-246,-91,2.7,2.2],[420,110,3.4,-.6]])if(!yelkorReserved(x,z,18)&&yelkorRoadClearance(x,z,18))cliff.add(M4(x,H(x,z)-3,z,r,s));
  const veg=await Promise.all(['fern_02','shrub_02'].map(id=>modelLOD(id,[40,90],true)));
- for(let i=0;i<900*Q.treeMul;i++){const x=RS(-HALF+20,HALF-20),z=RS(-HALF+20,HALF-20);const f=fbm(x*.02+30,z*.02-11,3);if(f<.46)continue;if(!yelkorRoadClearance(x,z,2)||Math.abs(x-riverX(z))<16)continue;if(yelkorFieldAt(x,z)&&rnd()>.2)continue;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r)continue;
+ for(let i=0;i<900*Q.treeMul;i++){const x=RS(-HALF+20,HALF-20),z=RS(-HALF+20,HALF-20);const f=fbm(x*.02+30,z*.02-11,3);if(f<.46)continue;if(yelkorReserved(x,z,3)||!yelkorRoadClearance(x,z,2)||Math.abs(x-riverX(z))<16)continue;if(yelkorFieldAt(x,z)&&rnd()>.2)continue;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r)continue;
   veg[rnd()<.6?0:1].add(M4(x,H(x,z)-.1,z,RS(0,6.28),RS(.7,1.4)))}
  const trunk=await modelLOD('dead_tree_trunk',[60,200]),stump=await modelLOD('tree_stump_01',[45,120]);
  for(let i=0;i<26;i++){const a=RS(0,6.28),r=RS(10,BATTLE.r+8),x=BATTLE.x+Math.cos(a)*r,z=BATTLE.z+Math.sin(a)*r;(rnd()<.5?trunk:stump).add(M4(x,H(x,z)-.2,z,RS(0,6.28),RS(.9,1.6)))}
@@ -997,7 +997,7 @@ const NPCS=[{id:'demirci',n:'Demirci Ozan',r:'Silah ve zırh geliştirme',x:VILL
 function nearNpc(id){const n=NPCS.find(q=>q.id===id);return n&&Math.hypot(P.x-n.x,P.z-n.z)<6}
 function buildNpcs(){for(const n of NPCS){const ch=makeChar(WAR,1.84,m=>{const k=m.clone();k.metalness=.4;k.roughness=.6;k.envMapIntensity=1;return reg(k)});ch.obj.position.set(n.x,gY(n.x,n.z),n.z);ch.obj.rotation.y=n.f;{const pp=partsByShape(ch.obj);if(pp.sword)pp.sword.visible=false;if(pp.shield)pp.shield.visible=false}
   scene.add(ch.obj);n.an=new Anim(ch);n.an.loop('idle');n.an.c.mixer.update(Math.random()*3);
-  const el=document.createElement('div');el.className='lt npc';el.innerHTML=`<b>${esc(n.n)}</b><small>${esc(n.r)}</small>`;el.onclick=e=>{e.stopPropagation();talk(n)};$('#lootL').appendChild(el);n.el=el;COL.push({x:n.x,z:n.z,r:.8})}}
+  const el=document.createElement('div');el.className='lt npc';el.innerHTML=`<b>${esc(n.n)}</b><small>${esc(n.r)}</small>`;el.onclick=e=>{e.stopPropagation();talk(n)};$('#lootL').appendChild(el);n.el=el;if(!n.patrol)COL.push({x:n.x,z:n.z,r:.8,npc:n.id})}}
 function talk(n){if(Math.hypot(P.x-n.x,P.z-n.z)>7){log(`${n.n} ile konuşmak için yaklaş.`,'#b9a98a');return}n.open();tone(440,.08,'sine',.03)}
 function tickNpcs(dt){const w=innerWidth,h=innerHeight;for(const n of NPCS){if(!n.an)continue;const d=Math.hypot(n.x-camera.position.x,n.z-camera.position.z);if(d<80)n.an.update(dt);
  if(d>40){n.el.style.display='none';continue}tv.set(n.x,gY(n.x,n.z)+2.35,n.z).project(camera);if(tv.z>1){n.el.style.display='none';continue}n.el.style.display='';n.el.style.transform=`translate(${(tv.x*.5+.5)*w}px,${(-tv.y*.5+.5)*h}px) translate(-50%,-100%)`}}
@@ -1066,37 +1066,26 @@ function idbLoad(){try{const g=IDB.transaction('kayit').objectStore('kayit').get
 P.ctl=Object.assign({sens:1,zoom:1,smooth:1,clickMove:true,autoAtk:true,autoLoot:false,lootF:{gold:true,pot:true,equip:false,book:true,mat:true,rare:true,minRar:2},follow:40,dmgNums:true,names:true,aoeAim:true},P.ctl||{});
 
 /* =================== YOL BULMA: önbellekli ızgara + A* =================== */
-const NG=2,NN=Math.ceil(SIZE/NG);const WGRID=new Uint8Array(NN*NN);// 0 bilinmiyor, 1 yürünür, 2 engel
-const gi=(x,z)=>[Math.floor((x+HALF)/NG),Math.floor((z+HALF)/NG)];
-const gc=(i,j)=>[i*NG-HALF+NG/2,j*NG-HALF+NG/2];
-function cellOk(i,j){if(i<0||j<0||i>=NN||j>=NN)return false;const k=j*NN+i;let v=WGRID[k];if(!v){const [x,z]=gc(i,j);v=WGRID[k]=walkable(x,z)?1:2}return v===1}
-function losOk(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/1);for(let k=1;k<=n;k++){const t=k/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;const [i,j]=gi(x,z);if(!cellOk(i,j))return false}return true}
-function findPath(sx,sz,tx,tz){if(losOk(sx,sz,tx,tz))return[[tx,tz]];
- let [ti,tj]=gi(tx,tz);if(!cellOk(ti,tj)){let best=null;for(let r=1;r<6&&!best;r++)for(let a=-r;a<=r;a++)for(const [di,dj] of [[a,-r],[a,r],[-r,a],[r,a]])if(!best&&cellOk(ti+di,tj+dj))best=[ti+di,tj+dj];if(!best)return null;[ti,tj]=best}
- const [si,sj]=gi(sx,sz);const key=(i,j)=>j*NN+i;const open=[[0,si,sj]],g=new Map([[key(si,sj),0]]),from=new Map();let it=0;const hh=(i,j)=>Math.hypot(i-ti,j-tj);
- while(open.length&&it++<24000){let bi=0;for(let k=1;k<open.length;k++)if(open[k][0]<open[bi][0])bi=k;const [,ci,cj]=open.splice(bi,1)[0];if(ci===ti&&cj===tj){const pts=[];let k=key(ci,cj);while(k!==undefined&&k!==key(si,sj)){pts.push(gc(k%NN,Math.floor(k/NN)));k=from.get(k)}pts.reverse();pts[pts.length-1]=[tx,tz];
-   const out=[];let ax=sx,az=sz,i0=0;while(i0<pts.length){let j=pts.length-1;while(j>i0&&!losOk(ax,az,pts[j][0],pts[j][1]))j--;out.push(pts[j]);[ax,az]=pts[j];i0=j+1}return out}
-  const cg=g.get(key(ci,cj));for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;const ni=ci+di,nj=cj+dj;if(!cellOk(ni,nj))continue;if(di&&dj&&(!cellOk(ci+di,cj)||!cellOk(ci,cj+dj)))continue;
-   const ng=cg+(di&&dj?1.414:1),nk=key(ni,nj);if(ng<(g.get(nk)??1e9)){g.set(nk,ng);from.set(nk,key(ci,cj));open.push([ng+hh(ni,nj),ni,nj])}}}return null}
+/* NAVIGATION_MODULE */
 
 /* =================== KARAKTER KONTROLCÜSÜ: tek emir =================== */
 let CMD=null;// {k:'move'|'attack'|'npc'|'pick'|'seal', ...}
 function cancelCmd(){CMD=null;mark.visible=false}
 function goTo(x,z,then){const p=findPath(P.x,P.z,x,z);if(!p){log('Oraya ulaşılamıyor.','#ff8a70');showMark(x,z,true);return false}CMD={k:'move',path:p,i:0,then};return true}
 function cmdAttack(e){setTarget(e);CMD={k:'attack',e,path:null,rp:0,lx:e.x,lz:e.z}}
-function cmdNpc(n){CMD={k:'npc',n,path:findPath(P.x,P.z,n.x,n.z)||[[n.x,n.z]],i:0}}
-function cmdPick(o){CMD={k:'pick',o,path:findPath(P.x,P.z,o.x,o.z)||[[o.x,o.z]],i:0}}
+function cmdNpc(n){if(!n)return;const path=navNpcPath(P.x,P.z,n);if(!path){cancelCmd();log('Bu kişiye ulaşılabilecek yol bulunamadı.','#b9a98a');return}CMD={k:'npc',n,path,i:0,lx:n.x,lz:n.z,rp:.7,tries:0}}
+function cmdPick(o){const path=findPath(P.x,P.z,o.x,o.z);if(!path){cancelCmd();return}CMD={k:'pick',o,path,i:0}}
 function followPath(c,spd,dt,stopAt=.3){if(!c.path||c.i>=c.path.length)return true;const [tx,tz]=c.path[c.i];const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);
- const last=c.i===c.path.length-1;if(d<(last?stopAt:.6)){c.i++;return c.i>=c.path.length}
- const s=Math.min(d,spd*dt);const nx=P.x+dx/d*s,nz=P.z+dz/d*s;let moved=false;if(walkable(nx,nz)){P.x=nx;P.z=nz;moved=true}else{if(walkable(nx,P.z)){P.x=nx;moved=true}if(walkable(P.x,nz)){P.z=nz;moved=true}}
- face=Math.atan2(dx,dz);c.stuck=moved?0:(c.stuck||0)+dt;if(c.stuck>.8){c.path=findPath(P.x,P.z,c.path[c.path.length-1][0],c.path[c.path.length-1][1]);c.i=0;c.stuck=0;if(!c.path)return true}return false}
+ const last=c.i===c.path.length-1;if(d<(last?stopAt:.23)){c.i++;return c.i>=c.path.length}
+ const s=Math.min(d,spd*dt);const nx=P.x+dx/d*s,nz=P.z+dz/d*s;let moved=false;if(walkable(nx,nz)){P.x=nx;P.z=nz;moved=true}else{if(Math.abs(nx-P.x)>.001&&walkable(nx,P.z)){P.x=nx;moved=true}if(Math.abs(nz-P.z)>.001&&walkable(P.x,nz)){P.z=nz;moved=true}}
+ face=Math.atan2(dx,dz);c.stuck=moved?0:(c.stuck||0)+dt;if(c.stuck>.8){const end=c.path[c.path.length-1];c.retries=(c.retries||0)+1;c.path=c.retries>2?null:findPath(P.x,P.z,end[0],end[1]);c.i=0;c.stuck=0;if(!c.path){c.failed=true;return true}}return false}
 function runCmd(dt){if(!CMD||dead||dash)return false;const spd=CFG.player.walk*(1+S.mspd/100);const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power|cast/.test(me.an.cur.getClip().name);
- if(CMD.k==='move'){if(atking)return false;const done=followPath(CMD,spd,dt);if(done){const t=CMD.then;cancelCmd();if(t)t()}return !done}
+ if(CMD.k==='move'){if(atking)return false;const done=followPath(CMD,spd,dt);if(done){const t=CMD.failed?null:CMD.then;if(CMD.failed)log('Yol kapalı. Başka bir noktayı seç.','#b9a98a');cancelCmd();if(t)t()}return !done}
  if(CMD.k==='attack'){const e=CMD.e;if(!e||e.dead){cancelCmd();return false}const d=d2(e),r=pReach(e);if(d>P.ctl.follow+20){cancelCmd();log('Hedef çok uzaklaştı.','#b9a98a');return false}
-  if(d>r+.2){if(atking)return false;CMD.rp-=dt;if(!CMD.path||CMD.rp<=0||Math.hypot(e.x-CMD.lx,e.z-CMD.lz)>2.5){CMD.path=findPath(P.x,P.z,e.x,e.z)||[[e.x,e.z]];CMD.i=0;CMD.rp=.7;CMD.lx=e.x;CMD.lz=e.z}followPath(CMD,spd,dt,r*.6);return true}
+  if(d>r+.2){if(atking)return false;CMD.rp-=dt;if(!CMD.path||CMD.rp<=0||Math.hypot(e.x-CMD.lx,e.z-CMD.lz)>2.5){CMD.path=findPath(P.x,P.z,e.x,e.z);if(!CMD.path){cancelCmd();return false}CMD.i=0;CMD.rp=.7;CMD.lx=e.x;CMD.lz=e.z}followPath(CMD,spd,dt,r*.6);if(CMD.failed){cancelCmd();return false}return true}
   faceTo(e);if(P.ctl.autoAtk||keys.Space)basicAttack();return false}
- if(CMD.k==='npc'){const n=CMD.n;if(Math.hypot(P.x-n.x,P.z-n.z)<3.2){face=Math.atan2(n.x-P.x,n.z-P.z);cancelCmd();NPC_OPEN=n;n.open();return false}if(atking)return false;followPath(CMD,spd,dt,2.5);return true}
- if(CMD.k==='pick'){const o=CMD.o;if(!o.d){cancelCmd();return false}if(Math.hypot(P.x-o.x,P.z-o.z)<loot().pickRange*.8){pickDrop(o);cancelCmd();return false}if(atking)return false;followPath(CMD,spd,dt,1);return true}
+ if(CMD.k==='npc'){const n=CMD.n;if(Math.hypot(P.x-n.x,P.z-n.z)<3.2){face=Math.atan2(n.x-P.x,n.z-P.z);cancelCmd();NPC_OPEN=n;n.open();return false}if(atking)return false;CMD.rp-=dt;if(CMD.rp<=0&&Math.hypot(n.x-CMD.lx,n.z-CMD.lz)>2){CMD.path=navNpcPath(P.x,P.z,n);CMD.i=0;CMD.lx=n.x;CMD.lz=n.z;CMD.rp=.7;if(!CMD.path){cancelCmd();return false}}const arrived=followPath(CMD,spd,dt,.35);if(arrived&&Math.hypot(P.x-n.x,P.z-n.z)>=3.2){cancelCmd();log('Bu kişiye yaklaşmak için tekrar tıkla.','#b9a98a');return false}return true}
+ if(CMD.k==='pick'){const o=CMD.o;if(!o.d){cancelCmd();return false}if(Math.hypot(P.x-o.x,P.z-o.z)<loot().pickRange*.8){pickDrop(o);cancelCmd();return false}if(atking)return false;if(followPath(CMD,spd,dt,1)&&Math.hypot(P.x-o.x,P.z-o.z)>=loot().pickRange*.8){cancelCmd();return false}return true}
  return false}
 let NPC_OPEN=null;// NPC'den uzaklaşınca menüleri kapat
 function npcWatch(){if(!NPC_OPEN)return;if(Math.hypot(P.x-NPC_OPEN.x,P.z-NPC_OPEN.z)>9){const id=NPC_OPEN.id;NPC_OPEN=null;if(id==='demirci'){$('#wUp').hidden=true}else $('#wSys').hidden=true}}
@@ -1257,9 +1246,11 @@ function warmFx(){const g=new THREE.Group();const add=m=>{const x=new THREE.Mesh
 function warmAudio(){for(const cat in SND.list)SND.list[cat].forEach((ab,k)=>{const key=cat+k;if(!SND.buf[key]&&AC)AC.decodeAudioData(ab.slice(0),b=>SND.buf[key]=b,()=>{})})}
 /* ---- son güvenli nokta: haritadan düşme / sıkışma koruması ---- */
 let safeT=0;const SAFEP={x:0,z:0,ok:false};
-function tickSafe(dt){if(dead)return;safeT-=dt;const okHere=walkable(P.x,P.z)||deckY(P.x,P.z)>-1e8;
- if(okHere){if(safeT<=0){SAFEP.x=P.x;SAFEP.z=P.z;SAFEP.ok=true;safeT=1}}else if(SAFEP.ok&&!dash){P.x=SAFEP.x;P.z=SAFEP.z;P.y=gY(P.x,P.z)}
- if(!isFinite(P.x)||!isFinite(P.z)||Math.abs(P.x)>HALF||Math.abs(P.z)>HALF){P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);log('Güvenli noktaya geri getirildin.','#9fd0ff')}}
+function tickSafe(dt){if(dead)return;safeT-=dt;const region=navRegion(P.x,P.z);
+ if(walkable(P.x,P.z)){if(safeT<=0||SAFEP.region!==region){SAFEP.x=P.x;SAFEP.z=P.z;SAFEP.region=region;SAFEP.ok=true;safeT=1}return}
+ if(dash)return;const safe=region&&SAFEP.ok&&SAFEP.region===region&&walkable(SAFEP.x,SAFEP.z)?[SAFEP.x,SAFEP.z]:region?navNearest(P.x,P.z,12):null;
+ const fallback=region==='karatas'?[V2.x+6,V2.z+18]:[SPAWN.x,SPAWN.z],p=safe||navNearest(...fallback,12)||fallback;
+ P.x=p[0];P.z=p[1];P.y=gY(P.x,P.z);cancelCmd();if(me)me.obj.position.set(P.x,P.y,P.z);SAFEP.ok=true;SAFEP.x=P.x;SAFEP.z=P.z;SAFEP.region=navRegion(P.x,P.z);safeT=1}
 
 /* =================== GERÇEK SES KÜTÜPHANESİ (Kenney, CC0) =================== */
 (async()=>{try{const r=await cachedFetch('assets/sfx/index.json');const idx=await r.json();for(const [cat,files] of Object.entries(idx))loadSnd(cat,files)}catch(e){}})();

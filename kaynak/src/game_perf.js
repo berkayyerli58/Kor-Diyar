@@ -66,7 +66,7 @@ function buildGrassCell(c){const n0=Q.grass;const m=new THREE.Matrix4(),q=new TH
  for(let t=0;t<n0*3&&M.length<n0;t++){const x=(c.ix+rr())*GCELL,z=(c.iz+rr())*GCELL;
   if(fbm(x*.045+3,z*.045-9,2)<.5)continue; // doğal öbekler, her yer çimen değil
   if(typeof inKH==='function'&&(inKH(x,z)||inKT(x,z)))continue;
-  if(Math.abs(x-riverX(z))<9)continue;if(!yelkorRoadClearance(x,z,1.3))continue;if(dVil(x,z)<100)continue;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-6)continue;
+  if(yelkorReserved(x,z,2)||Math.abs(x-riverX(z))<9)continue;if(!yelkorRoadClearance(x,z,1.3))continue;if(dVil(x,z)<100)continue;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-6)continue;
   const y=H(x,z);if(Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>.7||y>50)continue;
   e.set(0,rr()*6.28,0);q.setFromEuler(e);const sc=.65+rr()*.45;s.set(sc,sc*(.42+rr()*.25),sc);m.compose(v.set(x,y-.04,z),q,s);M.push(m.clone())}
  if(!M.length){c.mesh=false;return}
