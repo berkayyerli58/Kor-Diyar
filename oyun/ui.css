@@ -271,3 +271,7 @@ body[data-role=player] [data-w="wAdm"],body[data-role=player] #wAdm,body[data-ro
 /* pencereler: daha ince çerçeve, gereksiz boşluk yok */
 .win,.k-panel{border-width:16px!important;border-image:url(assets/ui/frame.png) 30 / 16px stretch!important}
 .win>h3{margin:-6px -6px 6px!important}
+
+/* Active buff slots are not passive indicators. */
+.k-slot.k-buff-slot{box-shadow:inset 0 0 0 1px #72b2a8,0 0 0 1px #24453e}.k-slot.k-buff-slot[data-sk="5"]{margin-left:7px}.k-skr-buff .sk-ic{box-shadow:0 0 0 1px #78b4a6}.k-actionbar .k-pas[hidden]{display:none}.k-slot.k-buff-slot .k-key{color:#b0e3d0}
+@media(max-width:1150px){.k-micro{bottom:86px}.k-actionbar{gap:3px;padding:7px}.k-slots{gap:3px}}

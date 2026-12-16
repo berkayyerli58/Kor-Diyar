@@ -8,6 +8,14 @@
    - Ölçüm: kare süreleri, update/render ayrımı, draw call, üçgen, aktif nesne sayıları. */
 let MDX=0,MDY=0;
 let FPSCAP=(()=>{try{const v=+localStorage.getItem('kut_fps');return [30,60,120].includes(v)?v:60}catch(_){return 60}})();
+// FPS deadline holds the requested cadence even on 75/90/144/165 Hz screens.
+function makeFrameGate(){let next=null,cap=null;return function(t,fps){
+ if(!Number.isFinite(fps)||fps<=0){next=null;cap=null;return true}
+ const step=1000/fps;
+ if(cap!==fps||next===null||t-next>250||t<next-step-250){cap=fps;next=t+step;return true}
+ if(t+.5<next)return false;
+ next+=Math.max(1,Math.floor((t-next)/step)+1)*step;return true
+}}
 const PF={fr:new Float32Array(2000),fi:0,fn:0,upd:0,rnd:0,ray:0,path:0,anim:0,animN:0,rayN:0,pathN:0,cam:0,t0:0,last:{}};
 
 /* ---------- 1) Yükseklik ızgarası ---------- */
@@ -51,6 +59,11 @@ if(qk==='ultra')qk='high';if(!PRESETS[qk])qk='medium';Q=PRESETS[qk];
 try{renderer.setPixelRatio(Math.min(devicePixelRatio,Q.pr));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.type=qk==='high'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap}catch(_){}
 {const _bl=buildLighting;buildLighting=async function(){const r=await _bl.apply(this,arguments);
   if(sun&&sun.castShadow){sun.shadow.mapSize.set(Q.smap,Q.smap);Object.assign(sun.shadow.camera,{left:-Q.shR,right:Q.shR,top:Q.shR,bottom:-Q.shR});sun.shadow.camera.updateProjectionMatrix()}
+  // Less ambient washout: preserve directional shadows and natural surface tones.
+  renderer.toneMappingExposure=.80;scene.environmentIntensity=.43;scene.backgroundIntensity=.78;
+  scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=.18});
+  if(sun){sun.intensity=2.25;sun.color.set(0xffecd0)}
+  if(csm)csm.lights.forEach(l=>{l.intensity=2.25;l.color.set(0xffecd0)});
   camera.far=Q.far;camera.updateProjectionMatrix();return r}}
 {const _bp=buildPost;buildPost=function(){_bp();
   const _r=composer.render.bind(composer);let fc=0;renderer.shadowMap.autoUpdate=false;
@@ -109,12 +122,17 @@ function tickLights(dt){if(!LPOOL.length)return;lpT-=dt;
 {const _u=update;update=function(dt){const t=performance.now();
   if(MDX||MDY){yaw-=MDX*.006*P.ctl.sens;pitch=clamp(pitch+MDY*.005*P.ctl.sens,.05,1.3);MDX=MDY=0}
   _u(dt);tickGrass(dt);tickLights(dt);PF.upd=performance.now()-t}}
+// A lost pointer or focus must never leave the camera dragging after release.
+function clearCameraDrag(){if(drag){const id=drag.id;drag=null;try{cv.releasePointerCapture(id)}catch(_){}}MDX=MDY=0;lastMove=null}
+cv.addEventListener('pointercancel',e=>{if(drag&&drag.id===e.pointerId)clearCameraDrag()});
+cv.addEventListener('lostpointercapture',e=>{if(drag&&drag.id===e.pointerId)clearCameraDrag()});
+addEventListener('blur',clearCameraDrag);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearCameraDrag()});
 {const _h=hoverAt;hoverAt=function(){PF.rayN++;return _h.apply(this,arguments)};const _g=groundAt;groundAt=function(){PF.rayN++;return _g.apply(this,arguments)};
  const _f=findPath;findPath=function(){PF.pathN++;return _f.apply(this,arguments)};
  const _au=Anim.prototype.update;Anim.prototype.update=function(){PF.animN++;return _au.apply(this,arguments)}}
-{const _fr=frame;let lastF=0;frame=function(t){
-  if(FPSCAP>0&&lastF&&t-lastF<1000/FPSCAP-2){requestAnimationFrame(frame);return}
-  const ft=lastF?t-lastF:16.7;lastF=t;const t0=performance.now();_fr(t);
+{const _fr=frame;let lastF=null;const allowFrame=makeFrameGate();frame=function(t){
+  if(!allowFrame(t,FPSCAP)){requestAnimationFrame(frame);return}
+  const elapsed=lastF===null?16.7:t-lastF;const ft=elapsed>250?1000/FPSCAP:elapsed;lastF=t;const t0=performance.now();_fr(t);
   PF.fr[PF.fi]=ft;PF.fi=(PF.fi+1)%PF.fr.length;PF.fn=Math.min(PF.fn+1,PF.fr.length);PF.cpu=performance.now()-t0;
   PF.anim=PF.animN;PF.animN=0;PF.acc=(PF.acc||0)+ft;if(PF.acc>1000){PF.ray=PF.rayN;PF.path=PF.pathN;PF.rayN=PF.pathN=0;PF.acc=0}
   if(PERFUI&&!PERFUI.hidden&&(PF.uiT=(PF.uiT||0)+ft)>500){PF.uiT=0;renderPerf()}}}
@@ -140,10 +158,10 @@ function openPerf(){if(!staffCan('perf')){log('Bu panel yalnızca yetkili hesapl
  PERFUI.hidden=!PERFUI.hidden;if(!PERFUI.hidden)renderPerf()}
 // sağ fare basılı 360° döndürmeyi gerçek olay yoluyla taklit eder (aynı pointer işleyicileri çalışır)
 function benchCam(sec=30,dxPerFrame=14){return new Promise(res=>{const r=cv.getBoundingClientRect();let x=r.left+r.width/2,y=r.top+r.height/2;const opt=(t)=>({pointerId:77,button:2,buttons:2,clientX:x,clientY:y,bubbles:true,pointerType:'mouse'});
- cv.dispatchEvent(new PointerEvent('pointerdown',opt()));const fr=[];let last=performance.now();const end=last+sec*1000;
- const step=()=>{const now=performance.now();fr.push(now-last);last=now;x+=dxPerFrame;if(x>r.right-5)x=r.left+5,cv.dispatchEvent(new PointerEvent('pointermove',{...opt(),movementX:0}));
+ cv.dispatchEvent(new PointerEvent('pointerdown',opt()));const fr=[];let last=performance.now(),fi=PF.fi;const end=last+sec*1000;
+ const step=()=>{const now=performance.now();while(fi!==PF.fi){fr.push(PF.fr[fi]);fi=(fi+1)%PF.fr.length}last=now;x+=dxPerFrame;if(x>r.right-5)x=r.left+5,cv.dispatchEvent(new PointerEvent('pointermove',{...opt(),movementX:0}));
   for(let k=0;k<4;k++)cv.dispatchEvent(new PointerEvent('pointermove',opt()));
-  if(now<end)requestAnimationFrame(step);else{cv.dispatchEvent(new PointerEvent('pointerup',opt()));const a=fr.slice(3);const avg=a.reduce((s,v)=>s+v,0)/a.length;const so=[...a].sort((p,q)=>q-p);const lo=so.slice(0,Math.max(1,Math.floor(a.length*.01)));
+  if(now<end)requestAnimationFrame(step);else{cv.dispatchEvent(new PointerEvent('pointerup',opt()));const a=fr.slice(3);if(!a.length){res({avg:0,low1:0,worst:0,n:0,ms:0});return}const avg=a.reduce((s,v)=>s+v,0)/a.length;const so=[...a].sort((p,q)=>q-p);const lo=so.slice(0,Math.max(1,Math.floor(a.length*.01)));
    res({avg:Math.round(1000/avg),low1:Math.round(1000/(lo.reduce((s,v)=>s+v,0)/lo.length)),worst:+so[0].toFixed(1),n:a.length,ms:+avg.toFixed(2)})}};requestAnimationFrame(step)})}
 window.__benchCam=(s,d)=>benchCam(s||10,d||14).then(r=>JSON.stringify(r));
 addEventListener('keydown',e=>{if(e.code==='F9'&&started){e.preventDefault();openPerf()}});

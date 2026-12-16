@@ -1,8 +1,11 @@
 # Yeni yapı: dondurulmuş temel (base_pre/base_post) + modüller + yamalar
-import subprocess,sys
-pre=open('base_pre.js').read();post=open('base_post.js').read()
+import os, subprocess, sys, hashlib
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+os.chdir(ROOT)
+pre=Path('base_pre.js').read_text(encoding='utf-8');post=Path('base_post.js').read_text(encoding='utf-8')
 mods=['src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js']
-s=pre+'\n'.join(open(m).read() for m in mods)+post
+s=pre+'\n'.join(Path(m).read_text(encoding='utf-8') for m in mods)+post
 def rp(a,b,cnt=1):
     global s
     assert a in s,('EKSİK',a[:90]);s=s.replace(a,b,cnt)
@@ -20,7 +23,7 @@ rp("const skLv=i=>","let skLv=i=>")
 rp("if(crit){d*=2;","if(crit){d*=2+(S.critDmg||0)/100;")
 rp("g.gain.value=v*.7;","g.gain.value=v*.7*VOL.sfx*VOL.master;")
 rp("const k=1-e.hp/e.maxhp;u.crack=k;","const k=clamp(1-e.hp/e.maxhp,0,1);u.crack=k;")
-rp("out.push({kind:'mat',id:'book'+RI(0,7),q:1});","out.push({kind:'mat',id:P.spec?bookId(RI(0,3)):'change',q:1});")
+rp("out.push({kind:'mat',id:'book'+RI(0,7),q:1});","out.push({kind:'mat',id:P.spec?bookId(RI(0,SKN-1)):'change',q:1});")
 rp("d.kind==='mat'&&(MATDEF[d.id].book!==undefined||MATDEF[d.id].chest)","d.kind==='mat'&&MATDEF[d.id]&&(MATDEF[d.id].book!==undefined||MATDEF[d.id].chest)")
 s=s.replace("MATDEF[d.id].n+(d.q>1","(MATDEF[d.id]||{n:d.id}).n+(d.q>1")
 rp("if(drag.moved>5&&(drag.b===2||drag.b===0)){yaw-=dx*.006*P.ctl.sens;pitch=clamp(pitch+dy*.005*P.ctl.sens,.05,1.3)}","if(drag.moved>5&&(drag.b===2||drag.b===0)){MDX+=dx;MDY+=dy}")
@@ -28,7 +31,7 @@ rp("for(const c of COL){const dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz<c.r*c.r)return fa
 rp("const far=d>230;","const far=d>VISD;");rp("new InstLOD(lv,[90,330])","new InstLOD(lv,[55,280])")
 rp("cascades:3,mode:'practical'","cascades:2,mode:'practical'");rp("new CSM({maxFar:420,","new CSM({maxFar:190,");rp("if(!PRESETS[qk])qk='high';let Q=PRESETS[qk];","let Q=PRESETS[qk]||PRESETS.medium;")
 rp("w[5]=(1-sm((dv-24)/10))*2.6;","{const pl=1-sm((dv-82)/12);const pt=sm((fbm(x*.07+5,z*.07-2,2)-.53)/.07);w[2]+=pl*2.6*(1-pt*.9);w[0]+=pl*pt*2.2;w[1]*=1-pl;w[5]=0}")
-rp("vec3 tAlb;","vec3 tAlb;\nvec3 kGrade(vec3 c,int i){float l=dot(c,vec3(.299,.587,.114));vec3 T=c;float a=0.;if(i==0){T=vec3(.17,.36,.06);a=.72;}else if(i==1){T=vec3(.13,.28,.05);a=.7;}else if(i==2){T=vec3(.52,.4,.19);a=.72;}else if(i==3){T=vec3(.22,.25,.31);a=.65;}else if(i==5){T=vec3(.17,.17,.18);a=.6;}else if(i==6){T=vec3(.45,.36,.18);a=.7;}return mix(c,T*(.45+l*1.6),a);}")
+rp("vec3 tAlb;","vec3 tAlb;\nvec3 kGrade(vec3 c,int i){float l=dot(c,vec3(.299,.587,.114));vec3 T=c;float a=0.;if(i==0){T=vec3(.28,.34,.18);a=.30;}else if(i==1){T=vec3(.24,.29,.15);a=.28;}else if(i==2){T=vec3(.46,.38,.26);a=.30;}else if(i==3){T=vec3(.29,.30,.30);a=.25;}else if(i==5){T=vec3(.25,.25,.24);a=.20;}else if(i==6){T=vec3(.40,.34,.26);a=.28;}return mix(c,T*(.45+l*1.6),a);}")
 rp("texture(tD,vec3(u,float(i))).rgb;float hgt","texture(tD,vec3(u,float(i))).rgb;al[i]=kGrade(al[i],i);float hgt")
 rp("float macro=texture(tD,vec3(vWp.xz*.011,0.)).g;tAlb*=mix(.82,1.12,macro);","float macro=texture(tD,vec3(vWp.xz*.011,0.)).g;tAlb*=mix(.9,1.08,macro);")
 rp("SAFE={x:VILLAGE.x,z:VILLAGE.z,r:50}","SAFE={x:VILLAGE.x,z:VILLAGE.z,r:96}")
@@ -58,10 +61,37 @@ rp("const rocks=await Promise.all(['rock_moss_set_01','rock_moss_set_02','boulde
 rp("const g=rocks[Math.floor(rnd()*4)];g.add(M4(x,y-.4,z,RS(0,6.28),RS(.8,2.8)))}","const g=rocks[Math.floor(rnd()*3)];const sc=RS(.8,2.4);g.add(M4(x,rockY(g,x,z,sc),z,RS(0,6.28),sc))}")
 rp("const g=rocks[Math.floor(rnd()*3)];g.add(M4(x,H(x,z)-.3,z,RS(0,6),RS(.7,1.8)))","const g=rocks[Math.floor(rnd()*3)];const sc=RS(.7,1.8);g.add(M4(x,rockY(g,x,z,sc),z,RS(0,6),sc))")
 rp("const later=(t,fn)=>hitQ.push({t,fn});","let later=(t,fn)=>hitQ.push({t,fn});")
+rp("1-4 yetenek · Q iksir","1-7 yetenek · Q iksir")
 rp("Math.abs(P.x)>HALF||Math.abs(P.z)>HALF){P.x=SPAWN.x;","(Math.abs(P.x)>HALF||Math.abs(P.z)>HALF)){P.x=SPAWN.x;")
-open('src/main.js','w').write(s)
-r=subprocess.run(['./node_modules/.bin/esbuild','src/main.js','--bundle','--format=iife','--minify','--target=es2020','--outfile=out/game.js'],capture_output=True,text=True)
-if r.returncode:print(r.stderr[:3000]);sys.exit(1)
-sh=open('shell.html').read();b=open('out/game.js').read().replace('</script','<\\/script')
-open('out/index.html','w').write(sh+'\n<link rel="stylesheet" href="ui.css">\n<script>'+b+'</script>\n</body>\n</html>\n')
-open('/tmp/site/index.html','w').write(open('out/index.html').read());print('ok',len(b))
+# Keep browser asset caches in sync with each published game version.
+release=hashlib.sha256((os.environ.get('GITHUB_SHA','')+s).encode('utf-8')).hexdigest()[:16]
+cache='kut-assets-'+release
+rp("caches.open('kut-assets-v2')",f"caches.open('{cache}')")
+rp("caches.delete('kut-assets-v1')",f"caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('kut-assets-')&&k!=='{cache}').map(k=>caches.delete(k)))).catch(()=>{{}})")
+Path('src/main.js').write_text(s,encoding='utf-8')
+if '--check-source' in sys.argv:
+    print('Source assembly OK');sys.exit(0)
+Path('out').mkdir(exist_ok=True)
+# Invoke the JS CLI via Node on both Windows and Linux (no platform-specific .bin wrapper).
+subprocess.run(['node','-e',"require('esbuild').buildSync({entryPoints:['src/main.js'],bundle:true,format:'iife',minify:true,target:'es2020',outfile:'out/game.js'})"],check=True)
+shell=Path('shell.html')
+if shell.exists():
+    sh=shell.read_text(encoding='utf-8')
+else:
+    # Recover the original UI from the shipped game if the handoff omitted shell.html.
+    published=ROOT.parent/'oyun'/'index.html'
+    sh=published.read_text(encoding='utf-8')
+    marker='<link rel="stylesheet" href="ui.css">'
+    if sh.count(marker)!=1:raise RuntimeError('Game HTML shell marker is missing or ambiguous')
+    sh=sh.split(marker,1)[0]
+# The bundle already includes Three.js; remove the old unused external r128 script.
+sh=sh.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>','')
+b=Path('out/game.js').read_text(encoding='utf-8').replace('</script','<\\\\/script')
+out=Path('out/index.html')
+out.write_text(sh+'\n<link rel="stylesheet" href="ui.css">\n<script>'+b+'</script>\n</body>\n</html>\n',encoding='utf-8')
+if '--publish' in sys.argv:
+    target=ROOT.parent/'oyun'/'index.html'
+    tmp=target.with_suffix('.html.tmp')
+    tmp.write_bytes(out.read_bytes())
+    tmp.replace(target)
+print('Build OK',len(b))
