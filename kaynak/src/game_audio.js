@@ -31,7 +31,6 @@ function tickAmb(dt){if(!AC||!AMB.on)return;const inTown=Math.hypot(P.x-VILLAGE.
  const tgt={town:inTown&&!DGS.on?.32:0,forest:!inTown&&!DGS.on?.28:0,water:DGS.on?0:Math.max(CITY.fx?clamp(1-Math.hypot(P.x-CITY.fx[0],P.z-CITY.fx[1])/16,0,1)*.45:0,navRegion(P.x,P.z)==='yelkor'?clamp(1-Math.abs(P.x-riverX(P.z))/42,0,1)*.36:0),music:inTown&&!DGS.on?.16*VOL.music/.7:0};
  for(const k in AMB.g){const g=AMB.g[k].gain;g.value+=(tgt[k]*V_*(k==='music'?1:VOL.sfx)-g.value)*Math.min(1,dt*.8)}}
 // demirci çekici ve NPC bekleme davranışları
-let hamT=2;function tickTown(dt){hamT-=dt;const n=NPCS.find(x=>x.id==='ocak_ciragi');if(n&&n.an&&hamT<=0){hamT=R(2.2,3.4);const d=Math.hypot(P.x-n.x,P.z-n.z);if(d<45){n.an.once('atk1',1.1);later(.35,()=>{playSnd('metal',n.x,n.z,.85,R(.9,1.05));const b=CITY.b.demirci;sparkFx(n.x+Math.sin(n.f)*1.2,gY(n.x,n.z)+1,n.z+Math.cos(n.f)*1.2,0xffb050,6)})}}
- for(const m of NPCS)if(m.an&&m.an.lock<=0&&!m.patrol)m.an.loop('idle')}
+function tickTown(dt){for(const n of NPCS)if(n.an&&!n.patrol&&n.an.lock<=0&&n.an.cur!==n.an.c.acts.idle)n.an.loop('idle',n.idleRate||1)}
 {const _u=update;update=function(dt){_u(dt);tickAmb(dt);tickTown(dt)}}
 {const _e=enterWorld;enterWorld=async function(){await _e();ambStart()}}
