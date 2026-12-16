@@ -2,7 +2,7 @@
 import subprocess,sys,os
 os.makedirs("out",exist_ok=True)
 pre=open('base_pre.js').read().replace('/* YELKOR_TERRAIN */',open('src/yelkor_terrain.js').read()).replace('/* NAVIGATION_MODULE */',open('src/navigation.js').read());post=open('base_post.js').read()
-mods=['src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js','src/game_yelkor.js','src/game_yelkor_life.js']
+mods=['src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js','src/game_yelkor.js','src/game_yelkor_life.js','src/game_yelkor_atlas.js']
 s=pre+'\n'.join(open(m).read() for m in mods)+post
 def rp(a,b,cnt=1):
     global s
@@ -26,20 +26,19 @@ rp("for(const c of COL){const dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz<c.r*c.r)return fa
 rp("const far=d>230;","const far=d>VISD;");rp("new InstLOD(lv,[90,330])","new InstLOD(lv,[55,280])")
 rp("cascades:3,mode:'practical'","cascades:2,mode:'practical'");rp("new CSM({maxFar:420,","new CSM({maxFar:190,");rp("if(!PRESETS[qk])qk='high';let Q=PRESETS[qk];","let Q=PRESETS[qk]||PRESETS.medium;")
 rp("w[5]=(1-sm((dv-24)/10))*2.6;","{const pl=1-sm((dv-82)/12);const pt=sm((fbm(x*.07+5,z*.07-2,2)-.53)/.07);w[2]+=pl*.7*(1-pt*.65);w[0]+=pl*pt*1.2;w[1]*=1-pl;w[5]=0}")
-rp("vec3 tAlb;","vec3 tAlb;\nvec3 kGrade(vec3 c,int i){float l=dot(c,vec3(.299,.587,.114));vec3 T=c;float a=0.;if(i==0){T=vec3(.17,.36,.06);a=.72;}else if(i==1){T=vec3(.13,.28,.05);a=.7;}else if(i==2){T=vec3(.52,.4,.19);a=.72;}else if(i==3){T=vec3(.22,.25,.31);a=.65;}else if(i==5){T=vec3(.17,.17,.18);a=.6;}else if(i==6){T=vec3(.45,.36,.18);a=.7;}return mix(c,T*(.45+l*1.6),a);}")
+rp("vec3 tAlb;","vec3 tAlb;\nvec3 kGrade(vec3 c,int i){float l=dot(c,vec3(.299,.587,.114));vec3 T=c;float a=0.;if(i==0){T=vec3(.20,.26,.13);a=.26;}else if(i==1){T=vec3(.17,.21,.12);a=.27;}else if(i==2){T=vec3(.36,.28,.18);a=.25;}else if(i==3){T=vec3(.28,.30,.31);a=.20;}else if(i==5){T=vec3(.25,.24,.23);a=.15;}else if(i==6){T=vec3(.25,.23,.16);a=.24;}return mix(c,T*(.42+l*1.6),a);}")
 rp("texture(tD,vec3(u,float(i))).rgb;float hgt","texture(tD,vec3(u,float(i))).rgb;al[i]=kGrade(al[i],i);float hgt")
 rp("float macro=texture(tD,vec3(vWp.xz*.011,0.)).g;tAlb*=mix(.82,1.12,macro);","float macro=texture(tD,vec3(vWp.xz*.011,0.)).g;tAlb*=mix(.9,1.08,macro);")
 rp("SAFE={x:VILLAGE.x,z:VILLAGE.z,r:50}","SAFE={x:VILLAGE.x,z:VILLAGE.z,r:96}")
 rp("makeChar(WAR,1.84,m=>{const k=m.clone();k.metalness=.4;k.roughness=.6;k.envMapIntensity=1;return reg(k)})","makeChar(npcModel(n),n.guard?1.86:1.74,m=>{const k=m.clone();k.metalness=.08;k.roughness=.72;return reg(k)})")
 rp("try{ZOMB=await loadChar('zombie')}catch(e){console.warn('zombie',e)}","try{ZOMB=await loadChar('zombie')}catch(e){console.warn('zombie',e)}await loadNpcModels();")
-rp("if(leaf){m.color.multiplyScalar(.72)}","if(leaf){m.color.multiplyScalar(.72)}if(leaf&&/Aspen/.test(preset))m.customProgramCacheKey=()=>'pinkleaf';")
-rp("m.onBeforeCompile=sh=>{sh.uniforms.uT=tUni.uT;","m.onBeforeCompile=sh=>{sh.uniforms.uT=tUni.uT;if(leaf&&/Aspen/.test(preset))sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\\n{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.5,.72)*(.3+l*2.4),.92);}');")
+rp("if(leaf){m.color.multiplyScalar(.72)}","if(leaf){m.color.multiplyScalar(.72)}if(leaf&&/Aspen/.test(preset))m.customProgramCacheKey=()=>'warmleaf';")
+rp("m.onBeforeCompile=sh=>{sh.uniforms.uT=tUni.uT;","m.onBeforeCompile=sh=>{sh.uniforms.uT=tUni.uT;if(leaf&&/Aspen/.test(preset))sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\\n{float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.47,.24)*(.38+l*1.5),.37);}');")
 rp("cy=ty+dist*Math.sin(pitch);cy=Math.max(cy,gY(cx,cz)+1.2);","cy=ty+dist*Math.sin(pitch);{const kf=camFit(tx,ty,tz,cx,cy,cz);cx=tx+(cx-tx)*kf;cy=ty+(cy-ty)*kf;cz=tz+(cz-tz)*kf}cy=Math.max(cy,gY(cx,cz)+1.2);")
 rp("const seg=Q.tex>1?400:320;","const seg=Q.tex>1?600:500;")
 rp("for(const [z0,z1,yf] of [[-320,FALL_Z-1,19.2],[FALL_Z+5,320,1.4]])","for(const [z0,z1,yf] of [[-HALF,FALL_Z-1,19.2],[FALL_Z+5,HALF,1.4]])")
 rp("for(let z=-320;z<=320;z+=20){const x=90+(riverX(z)-P.x)*sc,y=90+(z-P.z)*sc;z===-320?","for(let z=-700;z<=700;z+=20){const x=90+(riverX(z)-P.x)*sc,y=90+(z-P.z)*sc;z===-700?")
-rp("const N=Math.round(420*Q.treeMul);","const N=Math.round(1500*Q.treeMul);")
-rp(" // savaş alanında kuru ağaçlar"," try{for(const [x,z,k] of villageTreeSpots()){const y=H(x,z);groups[k].add(M4(x,y-.3,z,RS(0,6.28),RS(.75,1.05)));placed++}}catch(e){console.warn(e)}\n // savaş alanında kuru ağaçlar")
+rp(" // savaş alanında kuru ağaçlar"," try{for(const [x,z,k] of villageTreeSpots()){const y=H(x,z);if(!spaced(x,z))continue;groups[k].add(M4(x,y-.23,z,RS(0,6.28),RS(.75,1.05)));treeLocations.set(treeKey(x,z),[x,z]);COL.push({x,z,r:.43});placed++}}catch(e){console.warn(e)}\n // savaş alanında kuru ağaçlar")
 rp("const d=Math.min(scr(e.x,H(e.x,e.z)+hy,e.z),scr(e.x,H(e.x,e.z)+hy*.4,e.z))-(e.kind==='boss'?34:e.kind==='stone'?22:6*s);","const d=Math.min(scr(e.x,H(e.x,e.z)+hy,e.z),scr(e.x,H(e.x,e.z)+hy*.4,e.z))-(e.kind==='boss'?12:e.kind==='stone'?10:4*s);")
 rp("if(e.slT<=0){e.slT=c.slamCd*em;","if(e.slT<=0&&d<c.slamR+6){e.slT=c.slamCd*em;")
 rp("else if(e.chT<=0&&d>7){","else if(e.chT<=0&&d>7&&d<22){")

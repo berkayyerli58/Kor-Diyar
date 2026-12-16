@@ -131,9 +131,9 @@ function skyTex(){return cvTex(2048,1024,(x,w,h)=>{const g=x.createLinearGradien
  let s=7;const rr=()=>{s=(s*16807)%2147483647;return s/2147483647};
  for(let i=0;i<70;i++){const cx=rr()*w,cy=h*(.22+rr()*.26),sc=.4+rr()*1.2;for(let k=0;k<14;k++){const px=cx+(rr()-.5)*160*sc,py=cy+(rr()-.5)*30*sc,r=(20+rr()*40)*sc*(1-(cy/h)*.8);const gg=x.createRadialGradient(px,py,0,px,py,r);gg.addColorStop(0,'rgba(255,255,255,.85)');gg.addColorStop(.6,'rgba(245,248,255,.4)');gg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gg;x.beginPath();x.arc(px,py,r,0,7);x.fill()}}})}
 {const _bl2=buildLighting;buildLighting=async function(){const r=await _bl2.apply(this,arguments);
-  const t=skyTex();t.mapping=THREE.EquirectangularReflectionMapping;t.repeat.set(1,1);scene.background=t;scene.backgroundIntensity=1;scene.backgroundBlurriness=0;
-  scene.fog.color.set(0xc6d8e6);scene.fog.density=Q.fog*.3;renderer.toneMappingExposure=1.02;scene.environmentIntensity=.75;
-  scene.traverse(o=>{if(o.isHemisphereLight){o.intensity=.85;o.color.set(0xcfe4ff);o.groundColor.set(0x6a7a3a)}if(o.isDirectionalLight){o.color.set(0xfff4e0);o.intensity=2.9}});return r}}
+  if(K_REAL_SKY)scene.background=K_REAL_SKY;scene.backgroundIntensity=.92;scene.backgroundBlurriness=.012;
+  scene.fog.color.set(0x9daab0);scene.fog.density=Q.fog*.43;renderer.toneMappingExposure=.90;scene.environmentIntensity=.72;
+  scene.traverse(o=>{if(o.isHemisphereLight){o.intensity=.62;o.color.set(0xc7d9e4);o.groundColor.set(0x786e51)}if(o.isDirectionalLight){o.color.set(0xffebd5);o.intensity=2.35}});return r}}
 // ---- köy halkı ve muhafız modelleri (Mixamo: Castle Guard 01, Peasant Man, Peasant Girl) ----
 const NPCM={};const NPC_W=/Nergis|Melike|Nermin|Gül|Ayşe|Elif|Ece|İlay/;
 function npcModel(n){if(n.guard&&NPCM.guard)return NPCM.guard;if(NPC_W.test(n.n||'')&&NPCM.woman)return NPCM.woman;return NPCM.man||WAR}

@@ -50,9 +50,13 @@ function yelkorLandmarks(){
 let yelkorLightT=0,yelkorLightBases=null;
 {const old=update;update=function(dt){old(dt);if(!started||!window.__ready)return;yelkorLightT+=dt;if(yelkorLightT<.3)return;yelkorLightT=0;
  for(const f of YELKOR_FLAGS){for(let i=0;i<f.b.count;i++){const x=f.b.getX(i),y=f.b.getY(i);f.b.setZ(i,Math.sin(now*1.45+f.phase+x*2.5+y*.8)*.13*f.scale*Math.min(1,Math.abs(y)/2)*Math.min(1,x))}f.b.needsUpdate=true}
- if(!yelkorLightBases){yelkorLightBases=[];scene.traverse(o=>{if(o.isDirectionalLight||o.isHemisphereLight)yelkorLightBases.push([o,o.intensity])})}
- const phase=(now/1080+.25)%1,day=.52+.48*sm((Math.sin(phase*Math.PI*2)+.3)/1.1);for(const [o,intensity] of yelkorLightBases)o.intensity=intensity*day;
- scene.backgroundIntensity=.55+.45*day;scene.environmentIntensity=.65+.35*day;
+ if(!yelkorLightBases){yelkorLightBases=[];scene.traverse(o=>{if(o.isDirectionalLight||o.isHemisphereLight)yelkorLightBases.push([o,o.intensity,o.color.clone()])})}
+ const phase=(now/1080+.25)%1,s=Math.sin(phase*Math.PI*2),day=sm((s+.18)/1.05),dusk=(1-day)*sm((s+.72)/.62);
+ const warm=new THREE.Color(0xf4ab76),cool=new THREE.Color(0x92a9ce),fogDay=new THREE.Color(0x9daab0),fogNight=new THREE.Color(0x41546b),fogDusk=new THREE.Color(0xa68c82);
+ for(const [o,intensity,base] of yelkorLightBases){o.intensity=intensity*(o.isHemisphereLight?.48+.52*day:.23+.77*day);o.color.copy(cool).lerp(warm,dusk).lerp(base,day)}
+ scene.backgroundIntensity=.26+.66*day;scene.environmentIntensity=.33+.39*day;
+ if(scene.fog){scene.fog.color.copy(fogNight).lerp(fogDusk,dusk).lerp(fogDay,day);scene.fog.density=Q.fog*(.43+.11*(1-day))}
+ renderer.toneMappingExposure=.88+.02*day;
 }}
 {const old=renderSysBody;renderSysBody=function(){old();if(sysKind!=='guide'||$('#wSys').hidden)return;const el=$('#sysBd');el.insertAdjacentHTML('beforeend','<h4>Keşif rotaları</h4>'+YELKOR_LANDMARKS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Planlanan seviye '+f.lvl+(f.id==='magara'?' · şimdilik kapalı giriş':'')+'</small></div>').join('')+'<h4>Planlanan avlanma seviyeleri</h4>'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · '+f.lvl+'</small></div>').join(''))}}
 MATDEF.chest_explore={n:'Keşif Sandığı',c:'#d9b77b',d:'Yelkor keşif ödülü; 150 akçe ve iki MP iksiri.',chest:'explore'};

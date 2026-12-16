@@ -115,11 +115,11 @@ void terrainSample(){float w[7];w[0]=vS0.x;w[1]=vS0.y;w[2]=vS0.z;w[3]=vS0.w;w[4]
  const m=new THREE.Mesh(g,reg(mat));m.receiveShadow=true;scene.add(m);return m}
 
 /* ---------------- Gökyüzü, ışık, sis ---------------- */
-let sun,csm=null;
+let sun,csm=null,K_REAL_SKY=null;
 async function buildLighting(){
  const r=await cachedFetch('assets/hdri/kloofendal_misty_morning_puresky_2k.json');const j=await r.json();const bin=Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0));
  const hdr=new RGBELoader().parse(bin.buffer);const t=new THREE.DataTexture(hdr.data,hdr.width,hdr.height,THREE.RGBAFormat,hdr.type);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.LinearSRGBColorSpace;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;
- const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;scene.background=t;scene.backgroundIntensity=.85;scene.environmentIntensity=.55;scene.backgroundBlurriness=.02;
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(t).texture;scene.background=t;K_REAL_SKY=t;scene.backgroundIntensity=.85;scene.environmentIntensity=.55;scene.backgroundBlurriness=.02;
  scene.fog=new THREE.FogExp2(0x7f8b8e,Q.fog);
  scene.add(new THREE.HemisphereLight(0xb9c6cf,0x3b3427,.25));
  const dir=new THREE.Vector3(-.55,-.62,.56).normalize();
@@ -153,10 +153,17 @@ async function buildTrees(){say('Ağaçlar üretiliyor…');
    t.generate();t.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(t);const s=hgt/(bb.max.y-bb.min.y);
    const parts=[];for(const m of [t.branchesMesh,t.leavesMesh]){if(!m)continue;parts.push({geo:m.geometry,mat:treeMat(m.material,m===t.leavesMesh,preset),local:new THREE.Matrix4().makeScale(s,s,s)})}lv.push(parts)}
   const g=new InstLOD(lv,[90,330]);g.radius=hgt;groups.push(g)}
- const free=(x,z)=>{if(yelkorReserved(x,z,10))return false;const y=H(x,z);if(Math.abs(x)>HALF-20||Math.abs(z)>HALF-20)return false;if(Math.abs(x-riverX(z))<16)return false;if(!yelkorRoadClearance(x,z,5))return false;if(yelkorFieldAt(x,z)&&rnd()>.12)return false;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r+4)return false;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-4)return false;if(y>70)return false;return true};
- const N=Math.round(420*Q.treeMul);let placed=0,tries=0;
+ const treeLocations=new Map();
+ const treeKey=(x,z)=>Math.floor(x/6)+','+Math.floor(z/6);
+ const spaced=(x,z)=>{const i=Math.floor(x/6),j=Math.floor(z/6);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const q=treeLocations.get((i+a)+','+(j+b));if(q&&Math.hypot(x-q[0],z-q[1])<5.5)return false}return !treeLocations.has(treeKey(x,z))};
+ const free=(x,z)=>{if(!spaced(x,z)||yelkorScenicReserved(x,z,2)||yelkorReserved(x,z,10))return false;const y=H(x,z);if(Math.abs(x)>HALF-20||Math.abs(z)>HALF-20)return false;if(Math.abs(x-riverX(z))<16)return false;if(!yelkorRoadClearance(x,z,5))return false;if(yelkorFieldAt(x,z)&&rnd()>.12)return false;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r+4)return false;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-4)return false;if(y>70)return false;return true};
+ const N=Math.round(1320*Q.treeMul);let placed=0,tries=0;
  while(placed<N&&tries<N*40){tries++;const x=RS(-HALF,HALF),z=RS(-HALF,HALF);const f=fbm(x*.02+30,z*.02-11,3);if(f<.43&&rnd()>.12)continue;if(!free(x,z))continue;
-  const y=H(x,z);const pine=y>24||z<-140;const g=groups[pine?(rnd()<.5?2:5):[0,1,3,4][Math.floor(rnd()*4)]];const sc=RS(.8,1.25);g.add(M4(x,y-.3,z,RS(0,6.28),sc));COL.push({x,z,r:.48*sc});placed++}
+  const y=H(x,z);const pine=y>24||z<-140;const g=groups[pine?(rnd()<.5?2:5):[0,1,3,4][Math.floor(rnd()*4)]];const sc=RS(.8,1.25);g.add(M4(x,y-.3,z,RS(0,6.28),sc));COL.push({x,z,r:.48*sc});treeLocations.set(treeKey(x,z),[x,z]);placed++}
+ // Art-directed woodland groups, with a clear road corridor and quiet open meadows.
+ for(const b of YELKOR_GROVES){const total=Math.round(b.n*Q.treeMul);let count=0;
+  for(let i=0;i<total*22&&count<total;i++){const a=RS(0,Math.PI*2),r=Math.sqrt(rnd()),x=b.x+Math.cos(a)*b.rx*r,z=b.z+Math.sin(a)*b.rz*r;
+   if(!free(x,z)||yelkorFieldAt(x,z))continue;const y=H(x,z);if(Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>1.1)continue;const k=b.pine?(rnd()<.68?2:5):(rnd()<.23?3:rnd()<.6?0:1),sc=RS(.78,1.18);groups[k].add(M4(x,y-.23,z,RS(0,6.28),sc));COL.push({x,z,r:.48*sc});treeLocations.set(treeKey(x,z),[x,z]);count++;placed++}}
  // savaş alanında kuru ağaçlar
  groups.forEach(g=>g.finalize());return placed}
 const TREES=[];const TMATS={};const tUni={uT:{value:0}};
@@ -172,16 +179,19 @@ function treeMat(src,leaf,preset){const key=preset+(leaf?'L':'B');if(TMATS[key])
 /* ---------------- Kayalar, uçurumlar, bitki örtüsü ---------------- */
 async function scatter(){say('Kayalar ve bitki örtüsü yerleştiriliyor…');
  const rocks=await Promise.all(['rock_moss_set_01','rock_moss_set_02','boulder_01','rock_face_01'].map(id=>modelLOD(id,[55,200])));
- for(let i=0;i<260;i++){const x=RS(-HALF+10,HALF-10),z=RS(-HALF+10,HALF-10);if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r)continue;if(yelkorReserved(x,z,15)||!yelkorRoadClearance(x,z,12))continue;if(yelkorFieldAt(x,z)&&rnd()>.06)continue;
+ for(let i=0;i<260;i++){const x=RS(-HALF+10,HALF-10),z=RS(-HALF+10,HALF-10);if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r)continue;if(yelkorScenicReserved(x,z,8)||yelkorReserved(x,z,15)||!yelkorRoadClearance(x,z,12))continue;if(yelkorFieldAt(x,z)&&rnd()>.06)continue;
   const y=H(x,z),sl=Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y);if(sl<.25&&rnd()>.35)continue;const g=rocks[Math.floor(rnd()*4)];g.add(M4(x,y-.4,z,RS(0,6.28),RS(.8,2.8)))}
  // nehir kenarı kaya dizileri
- for(let z=-600;z<600;z+=13){for(const s of [-1,1]){if(rnd()<.55)continue;const x=riverX(z)+s*RS(16,23);if(yelkorReserved(x,z,15)||!yelkorRoadClearance(x,z,13)||YELKOR_BRIDGES.some(b=>Math.abs(b.z-z)<16))continue;const g=rocks[Math.floor(rnd()*3)];g.add(M4(x,H(x,z)-.3,z,RS(0,6),RS(.7,1.8)))}}
+ for(let z=-600;z<600;z+=13){for(const s of [-1,1]){if(rnd()<.55)continue;const x=riverX(z)+s*RS(16,23);if(yelkorScenicReserved(x,z,8)||yelkorReserved(x,z,15)||!yelkorRoadClearance(x,z,13)||YELKOR_BRIDGES.some(b=>Math.abs(b.z-z)<16))continue;const g=rocks[Math.floor(rnd()*3)];g.add(M4(x,H(x,z)-.3,z,RS(0,6),RS(.7,1.8)))}}
  const cliff=await modelLOD('namaqualand_cliff_01',[90,320]);
  for(const [x,z,s,r] of [[riverX(FALL_Z)-23,FALL_Z-4,3.4,0],[riverX(FALL_Z)+23,FALL_Z-4,3.4,-1.1],[-287,20,3.2,1],[-246,-91,2.7,2.2],[420,110,3.4,-.6]])if(!yelkorReserved(x,z,18)&&yelkorRoadClearance(x,z,18))cliff.add(M4(x,H(x,z)-3,z,r,s));
  const veg=await Promise.all(['fern_02','shrub_02'].map(id=>modelLOD(id,[40,90],true)));
- for(let i=0;i<900*Q.treeMul;i++){const x=RS(-HALF+20,HALF-20),z=RS(-HALF+20,HALF-20);const f=fbm(x*.02+30,z*.02-11,3);if(f<.46)continue;if(yelkorReserved(x,z,3)||!yelkorRoadClearance(x,z,2)||Math.abs(x-riverX(z))<16)continue;if(yelkorFieldAt(x,z)&&rnd()>.2)continue;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r)continue;
+ for(let i=0;i<900*Q.treeMul;i++){const x=RS(-HALF+20,HALF-20),z=RS(-HALF+20,HALF-20);const f=fbm(x*.02+30,z*.02-11,3);if(f<.46)continue;if(yelkorScenicReserved(x,z,1)||yelkorReserved(x,z,3)||!yelkorRoadClearance(x,z,2)||Math.abs(x-riverX(z))<16)continue;if(yelkorFieldAt(x,z)&&rnd()>.2)continue;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r)continue;
   veg[rnd()<.6?0:1].add(M4(x,H(x,z)-.1,z,RS(0,6.28),RS(.7,1.4)))}
- const trunk=await modelLOD('dead_tree_trunk',[60,200]),stump=await modelLOD('tree_stump_01',[45,120]);
+ // River margins and trail verges: real fern/shrub instances, never on bridge or walking lane.
+ for(let z=-400;z<450;z+=18){for(const side of [-1,1]){if(rnd()>.75)continue;const x=riverX(z)+side*RS(24,34);if(!yelkorRoadClearance(x,z,4)||yelkorReserved(x,z,5)||H(x,z)<waterY(z)+.65||Math.abs(z-FALL_Z)<18)continue;
+   for(let i=0;i<3;i++){const px=x+RS(-2,2),pz=z+RS(-3,3);if(!yelkorRoadClearance(px,pz,3)||yelkorReserved(px,pz,3)||H(px,pz)<waterY(pz)+.45)continue;veg[0].add(M4(px,H(px,pz)-.06,pz,RS(0,6.28),RS(.75,1.15)))}}}
+ const trunk=await modelLOD('dead_tree_trunk' ,[60,200]),stump=await modelLOD('tree_stump_01',[45,120]);
  for(let i=0;i<26;i++){const a=RS(0,6.28),r=RS(10,BATTLE.r+8),x=BATTLE.x+Math.cos(a)*r,z=BATTLE.z+Math.sin(a)*r;(rnd()<.5?trunk:stump).add(M4(x,H(x,z)-.2,z,RS(0,6.28),RS(.9,1.6)))}
  for(const g of [...rocks,cliff,...veg,trunk,stump])g.finalize()}
 
@@ -216,8 +226,11 @@ function refillGrass(cp){const R2=Q.grassR;gUni.uR.value=R2;const m=new THREE.Ma
 const waterMats=[];
 function buildWater(){const wn=lazyTex('assets/tex/water_nor.webp');wn.wrapS=wn.wrapT=THREE.RepeatWrapping;
  const mk=()=>{const m=new THREE.MeshPhysicalMaterial({color:0x1d3a3a,roughness:.06,metalness:0,transparent:true,opacity:.86,normalMap:wn,normalScale:new THREE.Vector2(.55,.55),envMapIntensity:1.35,clearcoat:.6,clearcoatRoughness:.08});m.normalMap=wn.clone();m.normalMap.repeat.set(1,6);m.normalMap.needsUpdate=true;waterMats.push(m);return m};
- for(const [z0,z1,yf] of [[-320,FALL_Z-1,19.2],[FALL_Z+5,320,1.4]]){const segs=120,pos=[],uv=[],idx=[];for(let i=0;i<=segs;i++){const z=z0+(z1-z0)*i/segs,cx=riverX(z),hw=17;pos.push(cx-hw,yf,z,cx+hw,yf,z);uv.push(0,i/segs*((z1-z0)/14),1,i/segs*((z1-z0)/14));if(i<segs){const b=i*2;idx.push(b,b+2,b+1,b+1,b+2,b+3)}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const m=mk();m.normalMap.repeat.set(1,1);const w=new THREE.Mesh(g,reg(m));w.receiveShadow=true;scene.add(w)}
+ for(const [z0,z1,yf] of [[-320,FALL_Z-1,19.2],[FALL_Z+5,320,1.4]]){const segs=Math.ceil((z1-z0)/3.5),pos=[],uv=[],idx=[],cols=[];
+  for(let i=0;i<=segs;i++){const z=lerp(z0,z1,i/segs),cx=riverX(z),l=yelkorBankWidth(cx,z,yf,-1),r=yelkorBankWidth(cx,z,yf,1);
+   for(let j=0;j<5;j++){const t=j/4,x=cx+lerp(-l,r,t);pos.push(x,yf,z);uv.push(t,(z-z0)/14);const edge=Math.abs(t-.5)*2;cols.push(lerp(.23,.55,edge),lerp(.42,.67,edge),lerp(.44,.59,edge))}
+   if(i<segs)for(let j=0;j<4;j++){const b=i*5+j;idx.push(b,b+5,b+1,b+1,b+5,b+6)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));const m=mk();m.vertexColors=true;m.color.set(0x729990);m.roughness=.24;m.opacity=.91;m.clearcoat=.22;m.envMapIntensity=.86;m.normalScale.set(.32,.32);m.normalMap.repeat.set(1,1);const w=new THREE.Mesh(g,reg(m));w.receiveShadow=true;scene.add(w)}
  // şelale: dikey akış + köpük + sis
  const c=document.createElement('canvas');c.width=128;c.height=512;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,128,512);for(let i=0;i<260;i++){const px=Math.random()*128,w=Math.random()*3+1,l=Math.random()*200+60,py=Math.random()*512;const gr=x.createLinearGradient(0,py,0,py+l);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,255,255,${Math.random()*.6+.3})`);gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(px,py,w,l);x.fillRect(px,py-512,w,l)}
  const ft=new THREE.CanvasTexture(c);ft.wrapS=ft.wrapT=THREE.RepeatWrapping;

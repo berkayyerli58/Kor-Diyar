@@ -305,3 +305,23 @@ button.kd-tile{cursor:pointer;color:#fff}button.kd-tile:hover,button.kd-tile.on{
 @media(max-width:540px){.kd-shop-grid{grid-template-columns:1fr}.kd-stack-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.kd-tab{padding:6px 8px}#wInv{max-height:calc(100vh - 150px)}}
 /* The actual Yelkor topographic plan in the exploration guide. */
 .yelkor-map{display:block;width:100%;height:auto;border:1px solid #866a43;border-radius:5px;margin:6px 0 12px;background:#211a14}
+
+/* Yelkor world atlas – georeferenced terrain, travel markers and discoveries. */
+#mmc{cursor:pointer}
+#wSys:has(#ka-map){width:min(940px,96vw);max-height:92vh}
+.ka-layout{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px;align-items:start}
+.ka-mapwrap{position:relative;aspect-ratio:1;background:#21271e;border:1px solid #947c52;overflow:hidden}
+#ka-map{display:block;width:100%;height:100%;cursor:crosshair}
+.ka-ctrl{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}
+.ka-north{position:absolute;top:8px;right:10px;color:#fff0cb;font-family:KCinzel,serif;font-weight:bold;background:#28221bd9;padding:4px 8px;border:1px solid #ac9062}
+.ka-list{min-width:0;display:flex;flex-direction:column;gap:7px}
+#ka-info{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #665236;background:#1c1812}
+#ka-info b{color:#eed6ab;font:600 14px KCinzel,serif}
+#ka-info small{color:#bfae8e;font:11px KSans,system-ui}
+.ka-place-list{max-height:50vh;overflow:auto}
+.ka-place{width:100%;display:grid;grid-template-columns:10px 1fr;gap:3px 7px;text-align:left;background:#211d16;border:1px solid #493d2b;color:#e8d5ab;padding:7px 8px;margin:0 0 4px;cursor:pointer;font:12px KSans,system-ui}
+.ka-place:hover,.ka-place:focus-visible{border-color:#d1ae77;background:#38301f}
+.ka-place i{width:7px;height:7px;background:var(--mark);transform:rotate(45deg);align-self:center}
+.ka-place small{grid-column:2;color:#b4a38b;font-size:10px}
+.ka-foot{color:#a9977a;display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-top:8px}
+@media(max-width:680px){.ka-layout{grid-template-columns:1fr}.ka-place-list{max-height:170px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.ka-foot{flex-wrap:wrap}}
