@@ -54,13 +54,13 @@ function tickHud(dt){if(!started||!S)return;const hpF=clamp(P.hp/S.hp,0,1),mpF=c
  const fx=[];for(const k in (P.fx||{})){const f=P.fx[k];fx.push(`<i class="k-buff" title="${esc((FXN&&FXN[k])||k)}"><span>${Math.ceil(f.t)}</span></i>`)}if(shield>0)fx.push(`<i class="k-buff sh" title="Koruma"><span>${Math.ceil(shield)}</span></i>`);if(protT>0)fx.push(`<i class="k-buff pr" title="Diriliş koruması"><span>${Math.ceil(protT)}</span></i>`);if(RAGE.v>0)fx.push(`<i class="k-buff rg" title="Öfke"><span>${RAGE.v|0}</span></i>`);
  const fh=fx.join('');if($('#kfx').innerHTML!==fh)$('#kfx').innerHTML=fh;
  // hedef ve patron çerçeveleri
- const t=target&&!target.dead?target:null;const isB=t&&t.kind==='boss';$('#ktf').hidden=!t||isB;$('#kboss').hidden=!isB;
+ const t=target&&!target.dead?target:null;const isB=!!t&&t.kind==='boss';const hideTarget=!t||isB,hideBoss=!isB;if($('#ktf').hidden!==hideTarget)$('#ktf').hidden=hideTarget;if($('#kboss').hidden!==hideBoss)$('#kboss').hidden=hideBoss;
  if(t){const c=cfgOf(t);const f=clamp(t.hp/t.maxhp,0,1);if(isB){$('#kbn').textContent=c.name+` · Sv. ${c.lvl}`;$('#kbb').style.width=f*100+'%';bShow=bShow>f?Math.max(f,bShow-dt*.3):f;$('#kbd').style.width=bShow*100+'%';$('#kbh').textContent=`${fmtTR(Math.max(0,t.hp))} / ${fmtTR(t.maxhp)}`}
   else{$('#ktlv').textContent=c.lvl;$('#ktn').textContent=(t.elite?'Elit ':'')+c.name;$('#kts').textContent=t.kind==='stone'?'Kadim Mühür':t.elite?'Elit':t.passive?'Sakin':'Saldırgan';$('#ktf').className='k-tf '+(t.kind==='stone'?'seal':t.elite?'elite':t.passive?'pas':'aggr');
    $('#ktb').style.width=f*100+'%';tShow=tShow>f?Math.max(f,tShow-dt*.4):f;$('#ktd').style.width=tShow*100+'%';$('#kth').textContent=`${fmtTR(Math.max(0,t.hp))} / ${fmtTR(t.maxhp)}`;
    const tf=[t.stun>0?'<i class="k-st stun">Sersem</i>':'',t.slow?'<i class="k-st slow">Yavaş</i>':'',t.root>0?'<i class="k-st root">Kök</i>':'',t.dots&&t.dots.length?'<i class="k-st dot">Süreli hasar</i>':''].join('');if($('#ktfx').innerHTML!==tf)$('#ktfx').innerHTML=tf}}
  if(porDone!==P.cls+(me?me.obj.uuid:''))drawPortrait()}
-{const _u=update;update=function(dt){_u(dt);tickHud(dt)}}
+{const _u=update;let hudElapsed=0;update=function(dt){_u(dt);hudElapsed+=dt;if(hudElapsed>=.05){const elapsed=hudElapsed;hudElapsed=0;tickHud(elapsed)}}}
 // portre: oyuncunun yüzünü sahneden ayrı bir kamerayla çiz
 const porCam=new THREE.PerspectiveCamera(22,1,.05,20);let porRT=null;
 function drawPortrait(){if(!me)return;let head=null;me.obj.traverse(o=>{if(!head&&o.isBone&&/Head$/.test(o.name))head=o});if(!head)return;me.obj.updateMatrixWorld(true);

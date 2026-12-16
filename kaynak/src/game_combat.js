@@ -44,7 +44,8 @@ function tickStuck(dt){if(!me||dead)return;const mv=Math.hypot(P.x-STK.x,P.z-STK
  if(moving&&mv<1e-3){STK.t+=dt;if(STK.t>.6){if(CMD&&CMD.k!=='attack')cancelCmd();STK.t=0;me.an.lock=0;me.an.loop('idle')}}else STK.t=0;
  if(!moving&&!ATK.on&&me.an.lock<=0&&me.an.cur&&/^(walk|run)$/.test(me.an.cur.getClip().name))me.an.loop('idle')}
 addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in keys)keys[k]=false});
-addEventListener('contextmenu',()=>{for(const k of MOVE_KEYS)keys[k]=false});
+// Right-clicking a shortcut or rotating the camera must not cancel held movement.
+// Native focus loss remains covered by blur/visibilitychange.
 
 {const _u=update;update=function(dt){_u(dt);tickProj(dt);tickAtk(dt);tickKnock(dt);tickStuck(dt);if(castT>0)castT-=dt}}
 window.__atkState=()=>JSON.stringify({on:ATK.on,cd:atkCd.toFixed(2),lock:me.an.lock.toFixed(2),cur:me.an.cur&&me.an.cur.getClip().name});

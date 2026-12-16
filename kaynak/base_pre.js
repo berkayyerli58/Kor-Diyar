@@ -15,7 +15,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.16.9';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.17.1';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -82,7 +82,7 @@ async function buildTerrain(){
   const pw=yelkorRoadWeight(x,z);w[2]=pw*3.6;
   const dv=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);w[5]=(1-sm((dv-24)/10))*2.6;
   const db=Math.hypot(x-BATTLE.x,z-BATTLE.z);w[4]=(1-sm((db-BATTLE.r+10)/18))*(0.7+fbm(x*.07,z*.07,3))*2;
-  w[3]=sm((slope-.15)/.16)*4.7+sm((y-82)/37)*1.5;
+  w[3]=sm((slope-.15)/.16)*4.7+sm((y-82)/37)*1.5+yelkorCascadeFactor(z)*(1-sm((rd-24)/11))*sm((y-waterY(z)+1)/3)*2.8;
   let s=0;for(const v of w)s+=v;for(let k=0;k<7;k++){const v=w[k]/s;if(k<4)w0[i*4+k]=v;else w1[i*4+k-4]=v}}
  g.setAttribute('sw0',new THREE.BufferAttribute(w0,4));g.setAttribute('sw1',new THREE.BufferAttribute(w1,4));
  // tek-hücre PBR doku dizileri
@@ -231,16 +231,16 @@ const waterMats=[], WF={};
 function stableWaterMaterial(fall=false){
  const flat=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1,THREE.RGBAFormat);flat.needsUpdate=true;
  const uniforms=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
-  uTime:{value:0},uFall:{value:fall?1:0},uNormals:{value:flat},uDropZ:{value:FALL_Z},
+  uTime:{value:0},uFall:{value:fall?1:0},uNormals:{value:flat},uDropZ:{value:FALL_END},
   uDeep:{value:new THREE.Color('#344942')},uShallow:{value:new THREE.Color('#77765a')},
   uSky:{value:new THREE.Color('#a0b0b3')},uWhite:{value:new THREE.Color('#d6e0dc')}
  }]);
  const m=new THREE.ShaderMaterial({uniforms,transparent:false,depthWrite:true,depthTest:true,side:THREE.DoubleSide,fog:true,
  vertexShader:`
- varying vec3 vWaterWorld;varying vec2 vWaterUV;
+ varying vec3 vWaterWorld;varying vec2 vWaterUV;varying float vRapid;
  #include <fog_pars_vertex>
  void main(){
-  vWaterUV=uv;vWaterWorld=(modelMatrix*vec4(position,1.)).xyz;
+  vWaterUV=uv;vWaterWorld=(modelMatrix*vec4(position,1.)).xyz;vRapid=1.-abs(normal.y);
   vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
  }`,
@@ -248,21 +248,15 @@ function stableWaterMaterial(fall=false){
  uniform float uTime,uFall,uDropZ;
  uniform sampler2D uNormals;
  uniform vec3 uDeep,uShallow,uSky,uWhite;
- varying vec3 vWaterWorld;varying vec2 vWaterUV;
+ varying vec3 vWaterWorld;varying vec2 vWaterUV;varying float vRapid;
  #include <fog_pars_fragment>
+ float waterHash(vec2 p){p=fract(p*vec2(.1031,.11369));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
+ float waterNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(waterHash(i),waterHash(i+vec2(1,0)),f.x),mix(waterHash(i+vec2(0,1)),waterHash(i+vec2(1,1)),f.x),f.y);}
  void main(){
   vec2 p=vWaterWorld.xz; float t=uTime;
   vec3 viewDir=normalize(cameraPosition-vWaterWorld);
   vec3 color;
-  if(uFall>.5){
-   vec2 q=vec2(vWaterWorld.x*.35,vWaterWorld.y*.065+t*.8);
-   vec2 n=texture2D(uNormals,q).rg-.5;
-   vec2 k=texture2D(uNormals,vec2(q.x*1.71,q.y*.59+t*.21)).rg-.5;
-   float streak=smoothstep(.05,.37,abs(n.x+k.x*.65));
-   float curtain=.5+.5*sin(vWaterWorld.x*2.1+n.y*8.+sin(vWaterWorld.y*.28));
-   float foam=pow(1.-vWaterUV.y,3.)*.32+streak*.36;
-   color=mix(uDeep,uWhite,clamp(.39+curtain*.21+foam,.30,.90));
-  }else{
+  {
    vec2 a=texture2D(uNormals,p*vec2(.072,.115)+vec2(t*.006,-t*.032)).rg*2.-1.;
    vec2 rotated=mat2(.80,-.60,.60,.80)*p;
    vec2 b=texture2D(uNormals,rotated*vec2(.126,.161)+vec2(-t*.015,-t*.04)).rg*2.-1.;
@@ -284,7 +278,20 @@ function stableWaterMaterial(fall=false){
    // Soft turbulent water only below the falls, never a uniform white shore line.
    float pool=smoothstep(uDropZ+1.,uDropZ+4.,vWaterWorld.z)*(1.-smoothstep(uDropZ+5.,uDropZ+18.,vWaterWorld.z));
    float bubbles=smoothstep(.08,.42,abs(a.x+b.y*.8))*pool*(1.-edge*.8);
-   color=mix(color,uWhite,bubbles*.60+pool*.08);
+   color=mix(color,uWhite,bubbles*.42+pool*.07);
+   if(uFall>.5){
+    float rapid=smoothstep(.025,.33,vRapid);
+    vec2 flowUV=vec2(p.x*.16,p.y*.23-t*.72);
+    vec2 f=texture2D(uNormals,flowUV).rg-.5;
+    vec2 g=texture2D(uNormals,vec2(flowUV.x*.57+flowUV.y*.12,flowUV.y*.41-t*.29)).rg-.5;
+    // Irregular, advected foam patches rather than equally spaced white stripes.
+    vec2 q=vec2(p.x*.65,p.y*.31-t*.85);q.x+=(waterNoise(q*.75)-.5)*1.8+f.x*.6;
+    float current=waterNoise(q)+.45*waterNoise(q*2.3+g*1.9);
+    float foamPatches=smoothstep(.69,1.15,current);
+    float bubbles=smoothstep(.18,.49,abs(f.x+g.y*.7));
+    float foam=rapid*(.045+.53*foamPatches+.18*bubbles)*(1.-edge*.80);
+    color=mix(color,uWhite*.92,clamp(foam,0.,.72));
+   }
   }
   gl_FragColor=vec4(max(color,vec3(.015)),1.);
   #include <tonemapping_fragment>
@@ -298,7 +305,7 @@ function stableWaterMaterial(fall=false){
 }
 function buildWater(){
  const m=stableWaterMaterial(),river=[];
- for(const [z0,z1,yf] of [[-HALF,FALL_Z-1,19.2],[FALL_Z+1,HALF,1.4]]){
+ for(const [z0,z1,yf] of [[-HALF,FALL_START,waterY(FALL_START)],[FALL_END,HALF,waterY(FALL_END)]]){
   const segs=Math.ceil((z1-z0)/3.5),pos=[],uv=[],idx=[];
   for(let i=0;i<=segs;i++){const z=lerp(z0,z1,i/segs),cx=riverX(z),l=yelkorBankWidth(cx,z,yf,-1),r=yelkorBankWidth(cx,z,yf,1);
    for(let j=0;j<5;j++){const t=j/4,x=cx+lerp(-l,r,t);pos.push(x,yf,z);uv.push(t,z/14);}
@@ -307,12 +314,14 @@ function buildWater(){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
   const w=new THREE.Mesh(g,m);w.name='Yelkor Irmak';w.userData.water=true;scene.add(w);river.push(w);
  }
- // Curved waterfall sheet joins both river levels instead of a floating rectangle.
- const fm=stableWaterMaterial(true),fp=[],fu=[],fi=[],rows=16,colsN=12;
- for(let i=0;i<=rows;i++){const t=i/rows,z=FALL_Z-1+3*t,cx=riverX(z),y=lerp(19.2,1.4,t);
-  const l=lerp(yelkorBankWidth(riverX(FALL_Z-1),FALL_Z-1,19.2,-1),yelkorBankWidth(riverX(FALL_Z+2),FALL_Z+2,1.4,-1),t);
-  const r=lerp(yelkorBankWidth(riverX(FALL_Z-1),FALL_Z-1,19.2,1),yelkorBankWidth(riverX(FALL_Z+2),FALL_Z+2,1.4,1),t);
-  for(let j=0;j<=colsN;j++){const u=j/colsN;fp.push(cx+lerp(-l,r,u),y+.035,z+.14*Math.sin(Math.PI*t)*Math.sin(u*19));fu.push(u,1-t);
+ // A continuous contoured cascade follows the same elevation function as the terrain.
+ const fm=stableWaterMaterial(true),fp=[],fu=[],fi=[],rows=Math.ceil((FALL_END-FALL_START)/.55),colsN=16;
+ for(let i=0;i<=rows;i++){
+  const t=i/rows,z=lerp(FALL_START,FALL_END,t),cx=riverX(z),level=waterY(z);
+  const l=yelkorBankWidth(cx,z,level,-1),r=yelkorBankWidth(cx,z,level,1);
+  for(let j=0;j<=colsN;j++){const u=j/colsN,x=cx+lerp(-l,r,u);
+   const ripple=Math.sin(t*Math.PI)*(.09*(fbm(x*.31,z*.27,3)-.5)+.04*Math.sin(x*1.27+z*.51));
+   fp.push(x,level+ripple,z);fu.push(u,z/14);
    if(i<rows&&j<colsN){const k=i*(colsN+1)+j;fi.push(k,k+colsN+1,k+1,k+1,k+colsN+1,k+colsN+2)}}
  }
  const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(fu,2));fg.setIndex(fi);fg.computeVertexNormals();fg.computeBoundingSphere();
@@ -439,7 +448,7 @@ function buildPost(){const w=innerWidth*renderer.getPixelRatio(),h=innerHeight*r
  composer.addPass(new OutputPass());
  if(Q.smaa){smaaPass=new SMAAPass(w,h);composer.addPass(smaaPass)}
  if(Q.sharpen>0){sharpPass=new ShaderPass(SharpenShader);sharpPass.uniforms.res.value.set(w,h);sharpPass.uniforms.amt.value=Q.sharpen;composer.addPass(sharpPass)}}
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);if(sharpPass)sharpPass.uniforms.res.value.set(innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());if(csm)csm.updateFrustums()});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(!started&&!enterBusy&&previewModeActive){setupPreviewRender(true);return}renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);if(sharpPass)sharpPass.uniforms.res.value.set(innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());if(csm)csm.updateFrustums()});
 
 
 
@@ -716,12 +725,14 @@ const typing=e=>e.target&&e.target.matches&&e.target.matches('input,textarea,sel
 addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
  if(k==='F10'||k==='KeyP'){e.preventDefault();toggleWin('wAdm');return}
  if(k==='Escape'){closeAll();return}
- if(!started)return;keys[k]=true;
- if(k==='Space'||k==='Tab')e.preventDefault();
+ if(!started||PAUSED||PAUSED_LD||dead)return;keys[k]=true;
+ if(k==='Space'||k==='Tab'||MOVE_KEYS.has(k))e.preventDefault();
  if(e.repeat)return;
  ({Digit1:()=>kdQuickUse(0),Digit2:()=>kdQuickUse(1),Digit3:()=>kdQuickUse(2),Digit4:()=>kdQuickUse(3),Digit5:()=>kdQuickUse(4),Digit6:()=>kdQuickUse(5),Digit7:()=>kdQuickUse(6),Digit8:()=>kdQuickUse(7),KeyQ:()=>kdQuickUse(8),KeyE:talkNear,KeyJ:()=>{$('#wSys').hidden&&sysKind==='quest'?openSys('quest'):($('#wSys').hidden?openSys('quest'):$('#wSys').hidden=true)},KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyR:mountSoon,KeyF:mountSoon,
    Tab:tabTarget,KeyO:()=>openSys('opts'),KeyI:()=>toggleWin('wInv'),KeyU:()=>toggleWin('wUp'),KeyK:()=>toggleWin('wEf'),KeyH:()=>{$('#intro').hidden=!$('#intro').hidden}}[k]||(()=>{}))()});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+// Text input must not steer the avatar; clicking ordinary panel buttons does not reset keys.
+addEventListener('focusin',e=>{if(typing(e))for(const k in keys)keys[k]=false});
 /* fare girdisi game_ctl.js içinde (Girdi Yöneticisi) */
 
 /* ---------- GÜNCELLEME ---------- */
@@ -760,13 +771,13 @@ function update(dt){now+=dt;frameN++;
  let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
  moving=false;
  if(!dead){
-  if(dash){const st=Math.min(dash.left,40*dt);for(let k=0;k<st;k+=.5){const nx=P.x+dash.dx*.5,nz=P.z+dash.dz*.5;if(!walkable(nx,nz)){dash.left=0;break}P.x=nx;P.z=nz;inR(P.x,P.z,dash.s.radius).forEach(e=>dash.hit.add(e))}
+  if(dash){const st=Math.min(dash.left,40*dt);for(let k=0;k<st;k+=.5){const nx=P.x+dash.dx*.5,nz=P.z+dash.dz*.5;if(!moveOk(P.x,P.z,nx,nz)){dash.left=0;break}P.x=nx;P.z=nz;inR(P.x,P.z,dash.s.radius).forEach(e=>dash.hit.add(e))}
    dash.left-=st;face=Math.atan2(dash.dx,dash.dz);if(dash.left<=0){dash.hit.forEach(e=>hurtEnt(e,dash.s.mult));ringFx(P.x,gY(P.x,P.z)+.4,P.z,dash.s.radius,0xff9a50,.4);if(me)me.an.once('atk2',1.5);dashImpact(dash.s,dash.st||0);dash=null}}
   else{const fx_=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx_;let dx=fx_*iz+rx*ix,dz=fz*iz+rz*ix;
    if(!ix&&!iz&&keys.Space&&target&&!target.dead){const d=d2(target);if(d>reach(target)&&d<40){dx=target.x-P.x;dz=target.z-P.z}}
    const L=Math.hypot(dx,dz);const walk=keys.ShiftLeft||keys.ShiftRight;const spd=CFG.player.walk*(1+S.mspd/100)*(walk?.38:1);
    const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power/.test(me.an.cur.getClip().name);
-   if(L>0&&!atking){dx/=L;dz/=L;const nx=P.x+dx*spd*dt,nz=P.z+dz*spd*dt;if(walkable(nx,P.z))P.x=nx;if(walkable(P.x,nz))P.z=nz;face=Math.atan2(dx,dz);moving=true}else if(L===0&&runCmd(dt))moving=true;
+   if(L>0&&!atking){dx/=L;dz/=L;const nx=P.x+dx*spd*dt,nz=P.z+dz*spd*dt;if(moveOk(P.x,P.z,nx,P.z))P.x=nx;if(moveOk(P.x,P.z,P.x,nz))P.z=nz;face=Math.atan2(dx,dz);moving=true}else if(L===0&&runCmd(dt))moving=true;
    if(keys.Space)basicAttack()}
   P.y=gY(P.x,P.z)}
  atkCd-=dt;potCd-=dt;shield-=dt;for(let i=0;i<SKN;i++)cds[i]=Math.max(0,cds[i]-dt);
@@ -1170,7 +1181,7 @@ function cmdNpc(n){if(!n)return;const path=navNpcPath(P.x,P.z,n);if(!path){cance
 function cmdPick(o){const path=findPath(P.x,P.z,o.x,o.z);if(!path){cancelCmd();return}CMD={k:'pick',o,path,i:0}}
 function followPath(c,spd,dt,stopAt=.3){if(!c.path||c.i>=c.path.length)return true;const [tx,tz]=c.path[c.i];const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);
  const last=c.i===c.path.length-1;if(d<(last?stopAt:.23)){c.i++;return c.i>=c.path.length}
- const s=Math.min(d,spd*dt);const nx=P.x+dx/d*s,nz=P.z+dz/d*s;let moved=false;if(walkable(nx,nz)){P.x=nx;P.z=nz;moved=true}else{if(Math.abs(nx-P.x)>.001&&walkable(nx,P.z)){P.x=nx;moved=true}if(Math.abs(nz-P.z)>.001&&walkable(P.x,nz)){P.z=nz;moved=true}}
+ const s=Math.min(d,spd*dt);const nx=P.x+dx/d*s,nz=P.z+dz/d*s;let moved=false;if(moveOk(P.x,P.z,nx,nz)){P.x=nx;P.z=nz;moved=true}else{if(Math.abs(nx-P.x)>.001&&moveOk(P.x,P.z,nx,P.z)){P.x=nx;moved=true}if(Math.abs(nz-P.z)>.001&&moveOk(P.x,P.z,P.x,nz)){P.z=nz;moved=true}}
  face=Math.atan2(dx,dz);c.stuck=moved?0:(c.stuck||0)+dt;if(c.stuck>.8){const end=c.path[c.path.length-1];c.retries=(c.retries||0)+1;c.path=c.retries>2?null:findPath(P.x,P.z,end[0],end[1]);c.i=0;c.stuck=0;if(!c.path){c.failed=true;return true}}return false}
 function runCmd(dt){if(!CMD||dead||dash)return false;const spd=CFG.player.walk*(1+S.mspd/100);const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power|cast/.test(me.an.cur.getClip().name);
  if(CMD.k==='move'){if(atking)return false;const done=followPath(CMD,spd,dt);if(done){const t=CMD.failed?null:CMD.then;if(CMD.failed)log('Yol kapalı. Başka bir noktayı seç.','#b9a98a');cancelCmd();if(t)t()}return !done}
@@ -1392,9 +1403,10 @@ function equipSel(){const it=getSel();if(!it||dead)return;if(sel.src==='inv'){if
 const W=$('#wInv'),tip=$('#tip');
 W.addEventListener('click',e=>{const s=e.target.closest('[data-eq],[data-i]');if(!s)return;sel=s.dataset.eq?{src:'eq',slot:s.dataset.eq}:{src:'inv',i:+s.dataset.i};if(!getSel())sel=null;kdSelected=null;kdSelectVisual();if(!$('#wUp').hidden)renderUp();if(!$('#wEf').hidden)renderEf()});
 W.addEventListener('dblclick',e=>{if(e.button!==0)return;const s=e.target.closest('[data-eq],[data-i]');if(!s)return;sel=s.dataset.eq?{src:'eq',slot:s.dataset.eq}:{src:'inv',i:+s.dataset.i};if(getSel())equipSel()});
-function tipOn(it,e){if(!it){tip.hidden=true;return}tip.innerHTML=tipHTML(it);tip.hidden=false;tipMove(e)}
-function tipMove(e){const r=tip.getBoundingClientRect();tip.style.left=Math.min(innerWidth-r.width-8,e.clientX+16)+'px';tip.style.top=Math.min(innerHeight-r.height-8,e.clientY+12)+'px'}
-document.addEventListener('pointermove',e=>{const s=e.target.closest&&e.target.closest('[data-eq],[data-i],[data-tipsel]');if(!s){tip.hidden=true;return}
+let tipMarkup='',tipW=0,tipH=0,tipVW=0,tipVH=0;
+function tipOn(it,e){if(!it){if(!tip.hidden)tip.hidden=true;return}const markup=tipHTML(it),changed=markup!==tipMarkup;if(changed){tip.innerHTML=markup;tipMarkup=markup}if(tip.hidden){tip.hidden=false;tipW=0}if(changed||!tipW||tipVW!==innerWidth||tipVH!==innerHeight){const r=tip.getBoundingClientRect();tipW=r.width;tipH=r.height;tipVW=innerWidth;tipVH=innerHeight}tipMove(e)}
+function tipMove(e){tip.style.left=Math.max(0,Math.min(innerWidth-tipW-8,e.clientX+16))+'px';tip.style.top=Math.max(0,Math.min(innerHeight-tipH-8,e.clientY+12))+'px'}
+document.addEventListener('pointermove',e=>{const s=e.target.closest&&e.target.closest('[data-eq],[data-i],[data-tipsel]');if(!s){if(!tip.hidden)tip.hidden=true;return}
  const it=s.dataset.tipsel!==undefined?getSel():s.dataset.eq?P.eq[s.dataset.eq]:P.inv[+s.dataset.i];tipOn(it,e)});
 $('#bEq').onclick=equipSel;
 $('#bSell').onclick=()=>{const it=getSel();if(!it)return;if(sel.src==='eq'){log('Önce eşyayı çıkar','#ff8a70');return}const g=sellPrice(it);P.gold+=g;P.inv.splice(sel.i,1);sel=null;log(`${itemName(it)} satıldı: +${fmt(g)} akçe`,'#f3d36a');refreshWins();save()};

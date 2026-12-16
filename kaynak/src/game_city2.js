@@ -108,7 +108,7 @@ buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;
  const V=VILLAGE,B=CITY.b;
  // meydan ortasında koyu taş daire (geri kalanı arazide toprak)
  const cob=gmat('cobblestone_floor_08','#9a9a9e');groundDisc(V.x,V.z,15,cob,2.6,.06,56,9);
- hall(B.han.x,B.han.z,B.han.ry,16,10,2,{sign:'HAN',signCol:'#3a1a10'});forge2(B.demirci);
+ forge2(B.demirci);
  hall(B.silah.x,B.silah.z,B.silah.ry,9,8,3,{sign:'SİLAHÇI',fh:3});hall(B.zirh.x,B.zirh.z,B.zirh.ry,9,8,3,{sign:'ZIRHÇI',fh:3});
  hall(B.iksir.x,B.iksir.z,B.iksir.ry,9,8,2,{sign:'İKSİRCİ',signCol:'#14281c'});hall(B.depo.x,B.depo.z,B.depo.ry,13,8,1,{sign:'DEPO',rise:2.6});
  stable2(B.ahir);tower2(B.kule);

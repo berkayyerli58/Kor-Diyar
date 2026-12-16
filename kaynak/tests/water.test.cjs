@@ -17,7 +17,12 @@ for(const m of rivers){
  assert.equal(m.material.transparent,false);assert.equal(m.material.depthWrite,true);assert.equal(m.material.isShaderMaterial,true);assert.equal(m.material.uniforms.uNormals.value.isDataTexture,true);assert.equal(m.material.uniforms.uTime.value,0);assert.equal(m.material.normalMap,undefined);
 }
 assert.equal(ctx.scene.children.length,3);
-const fall=ctx.scene.children.find(m=>m.name==='Yelkor Selale');assert.ok(fall.geometry.attributes.position.count>100);assert.ok([...fall.geometry.attributes.position.array].every(Number.isFinite));assert.equal(fall.material.depthWrite,true);assert.ok(!pre.includes('riverX(FALL_Z)-23')&&!pre.includes('riverX(FALL_Z)+23'));
+const fall=ctx.scene.children.find(m=>m.name==='Yelkor Selale');assert.ok(fall.geometry.attributes.position.count>1000);
+const fp=fall.geometry.attributes.position,cols=17;
+assert.ok(fp.getZ(fp.count-1)-fp.getZ(0)>50,'cascade spreads over terrain, not a wall');
+for(let r=1;r<fp.count/cols;r++)assert.ok(fp.getZ(r*cols)>fp.getZ((r-1)*cols));
+assert.ok(fp.getY(0)-fp.getY(fp.count-1)>17);
+assert.ok(vm.runInContext('YELKOR_CASCADES.length===3 && waterY(FALL_START)===19.2 && Math.abs(waterY(FALL_END)-1.4)<1e-8',ctx));assert.ok([...fall.geometry.attributes.position.array].every(Number.isFinite));assert.equal(fall.material.depthWrite,true);assert.ok(!pre.includes('riverX(FALL_Z)-23')&&!pre.includes('riverX(FALL_Z)+23'));
 assert.equal(ctx.window.__waterAudit().waterfall,true);
 assert.ok(!file('src/game_city3.js').includes('const _bw=buildWater'));
 console.log('PASS: production river geometry has monotonic 5-column rows, finite upward normals, valid triangles, one waterfall, opaque material and no duplicate conversion.');

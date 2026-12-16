@@ -285,3 +285,21 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Tuşlar 1–8 ve Q artık karakter bazında kaydedilen kişisel 9 kısayoldur. Beceri penceresindeki öğrenilmiş aktif yetenek veya çantadaki iksir sürüklenir; kısayol sürüklenerek taşınır/değiştirilir, sağ tık kaldırır. Normal saldırı Boşluk ile sabittir. CD ve adet göstergeleri atanan içeriği izler.
 - Küçük/orta/büyük HP ile SP iksirleri dolu kaynakta tüketilmez; kullanıcıya açıklama yazılır. İyileştirme iksirleri ortak bekleme süresine uyar.
 - Gerçek tarayıcı DOM denemesinde çift tıklama, iksir ve yetenek sürüklemesi, kısayol değişimi, sağ tık temizleme, dolu can/SP ve normal tüketim başarılı. Üretim pot ve ekipman işlevlerinin birim testleri ile diğer otomatik gruplar başarılı; gerçek Windows oyunu içindeki test oyuncuya bırakılmıştır.
+
+## 2026-12-16 — 2026.12.16.10: doğal şelale, hafif karakter önizlemesi, han kaldırıldı
+- Gümüş Irmak şelalesi araziyle sürekli birleşen üç kademeli, yaklaşık 60 metre uzunluğunda dar ve düzensiz kanal; düz beyaz perde kaldırıldı. Eğim ve akışa göre köpük, kaya çıkıntıları araziye gömülü. Gerçek Chromium WebGL izolasyon testinde üç açıdan çizildi; kasa GPU'sunda tam dünya testi yapılmadı.
+- Karakter önizlemesinde sabit 24 FPS sınırlayıcısı kaldırıldı, ekran boyutuna göre daha düşük çözünürlük ve gerektiğinde uyarlamalı ölçek kullanılıyor. Gölge ve ağır PBR haritaları yalnız menü modelinde kapalı; dünya kalitesi oyuna girişte geri yüklenir. Aynı sınıfın tekrar tekrar yüklenmesi engellendi.
+- Yelkor han binası, tabelası, çarpışması ve Hancı Nermin kaldırıldı; eski NPC ve ahır yerleşimleri değişmedi. Ahır, Seyis Gül ve binek etkileşimi korunur.
+- Tüm otomatik test grupları geçti. Gerçek menü denemesinde 1917×920 boyutta önizleme oranı 0.626, dünya kapalı ve gölge kapalı; oyuna girişte profil çözünürlüğü 0.67 olarak geri yüklendi, JS hatası yok. Oyuncunun bilgisayarındaki akıcılık ayrıca kontrol edilmelidir.
+
+### Panel açıkken hareket düzeltmesi (aynı sürüm, yayın bekliyor)
+- Tüm gövdenin hidden mutasyonlarına tepki verip açık herhangi bir pencere varken hareket tuşlarını sıfırlayan gözlemci kaldırıldı. Envanter, yetenek, market, depo ve diğer modal olmayan pencereler artık basılı hareket tuşunu kesmez. Sağ tık da basılı hareketi iptal etmez.
+- Gerçek duraklatma, yükleme, ölüm, metin alanı odağı ve tarayıcı odağı kaybında hareket engelleme/sıfırlama korunuyor. Yön tuşlarının paneli kaydırması engellendi.
+- Eşya açıklamasının içeriği değişmedikçe DOM yeniden kurulmaz; boyut ölçümü önbelleğe alınır. HUD 20 Hz güncellenir; hedef görünürlük alanları yalnız değişince yazılır.
+- İzole gerçek Chromium DOM/girdi senaryosunda eski kodla 400 ms içinde 0 hareket karesi, yeni kodla 24 hareket karesi; envanter, sağ tık ve metin odağı testi başarılı. Tüm yedi otomatik test grubu geçti. Windows'ta 3B oyun içi performans ölçümü yapılmadı.
+
+## 2026-12-17 — 2026.12.17.1: doğal su akışı, korumalı köprüler ve dış dağ sınırı
+- Önceki yayın bekleyen .10 düzeltmelerini (han, karakter ekranı, panel hareketi) kapsar. Şelale üç doğal kademe, düzensiz akış/köpük deseni ve temiz kanal; düzenli beyaz çizgiler ve sivri izole kaya çıkıntıları kaldırıldı. Gerçek Chromium WebGL izolasyon testinde yeni akış çizildi; tam dünya kullanıcı donanımında ölçülmedi.
+- 3 köprüde fiziksel kesintisiz yan korkuluklar ve uçlarda altı metre uzatılmış taş korkuluk/apron. Güverte ile giriş yolu aynı yükseklikte; yürüme, tıkla-yürü ve atılma kısa adımlarla çarpışmayı örnekler.
+- Yelkor dış dağ yükseliş başlangıcı (505 m) yürüyüş sınırı; iç tepeler ve Karataş korunur. Eski sınır ötesindeki kayıt güvenli doğma noktasına taşınabilir.
+- 60 korkuluk/kenar testi, üç köprü geçişi ve altı yaklaşım başarılı. Dış sınır, yol bulma, eşya ve panel hareketi testleri çalıştırıldı.

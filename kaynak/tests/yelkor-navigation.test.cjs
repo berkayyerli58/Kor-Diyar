@@ -28,8 +28,29 @@ console.log(report);
 for(const k of ['front','bridge','dock','water','wall','blockedClick','npc'])assert.ok(report[k],k);
 assert.ok(report.f.every(f=>f.access),'all exploration approaches walkable');
 console.log('PASS: safe destinations and path segments, region separation, bridge, pier, blocked target and NPC approach.');
-assert.equal(run('navRegion(636,0)'),'');
+assert.equal(run('navRegion(506,0)'),'');
+assert.equal(run('navRegion(0,506)'),'');
+assert.equal(run('navRegion(-506,0)'),'');
+assert.equal(run('navRegion(0,-506)'),'');
 assert.equal(run('walkable(650,650)'),false);
 assert.equal(run('walkable(0,-660)'),false);
 assert.equal(run('walkable(V2.x,V2.z)'),true);
 console.log('PASS: mountain perimeter blocks off-map walking while Karataş stays accessible.');
+
+const bridgeGuard=run(`YELKOR_BRIDGES.map(b=>{
+ let checks=0;const failures=[];
+ for(const end of [-1,1])for(const side of [-1,1])for(const off of [-b.half,-2,0,2,5.5]){
+  const x=b.cx+end*(b.half+off),z=b.z+side*(b.w-.2);
+  if(walkable(x,z)||moveOk(x,b.z,x,b.z+side*(b.w+1.6)))failures.push([x,z]);checks++;
+ }
+ const cross=losOk(b.cx-b.half-7,b.z,b.cx+b.half+7,b.z);
+ const a=walkable(b.cx-b.half-5,b.z)&&walkable(b.cx+b.half+5,b.z);
+ return {z:b.z,checks,failures,cross,approaches:a};
+})`);
+console.log(bridgeGuard);
+assert.ok(bridgeGuard.every(b=>b.failures.length===0&&b.cross&&b.approaches),'all six approaches and bridge rail sides safe');
+assert.equal(run('navRegion(500,0)'), 'yelkor');
+assert.ok(run('YELKOR_WALK_LIMIT===YELKOR_WALL_START'));
+assert.equal(run('moveOk(504,0,508,0)'),false);
+assert.equal(run('moveOk(0,-504,0,-508)'),false);
+console.log('PASS: bridge rails and six approach margins block swept movement; no walking onto perimeter mountain slopes.');

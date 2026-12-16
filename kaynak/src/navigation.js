@@ -9,6 +9,8 @@ function navRegion(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return '';if
 function navReset(){WGRID.clear();navVersion=COL.length}
 function cellOk(i,j){if(navVersion!==COL.length)navReset();const [x,z]=gc(i,j);if(!navRegion(x,z))return false;const key=navKey(i,j);if(!WGRID.has(key))WGRID.set(key,walkable(x,z));return WGRID.get(key)}
 function losOk(ax,az,bx,bz){if(navRegion(ax,az)!==navRegion(bx,bz)||!walkable(bx,bz))return false;const d=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/.5));for(let k=1;k<=n;k++){const t=k/n;if(!walkable(lerp(ax,bx,t),lerp(az,bz,t)))return false}return true}
+// Sweep movement rather than checking only the endpoint, including fast mounts/dashes.
+function moveOk(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/.35));for(let k=1;k<=n;k++){const t=k/n;if(!walkable(lerp(ax,bx,t),lerp(az,bz,t)))return false}return true}
 class NavHeap{
  constructor(){this.a=[]}
  push(v){const a=this.a;let i=a.length;a.push(v);while(i>0){const p=(i-1)>>1;if(a[p][0]<=v[0])break;a[i]=a[p];i=p}a[i]=v}

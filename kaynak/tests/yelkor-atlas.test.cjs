@@ -8,7 +8,7 @@ const data=run(`(()=>{
  const p={x:-70,z:37,q:{done:[]}},f=atlasPoint('guney');const wrong=atlasRecord(p,f);p.x=f.x;p.z=f.z;const first=atlasRecord(p,f),again=atlasRecord(p,f);const before=atlasPrerequisite(p,'ye2');p.q.done.push('ye1');const after=atlasPrerequisite(p,'ye2');
  const map=YELKOR_ATLAS.map(f=>{const q=atlasCoord(f.x,f.z),r=atlasUnproject(...q);return {id:f.id,inside:q.every(x=>x>=0&&x<=1024),roundtrip:Math.hypot(r[0]-f.x,r[1]-f.z),height:H(f.x,f.z),wet:Math.abs(f.x-riverX(f.z))<30&&H(f.x,f.z)<waterY(f.z)+.25}});
  let banks=0,maxGap=0,minWidth=Infinity;
- for(let z=-660;z<=660;z+=7){if(Math.abs(z-FALL_Z)<10)continue;const cx=riverX(z),h=waterY(z);for(const side of [-1,1]){const width=yelkorBankWidth(cx,z,h,side);banks++;minWidth=Math.min(minWidth,width);maxGap=Math.max(maxGap,h-H(cx+side*width,z))}}
+ for(let z=-660;z<=660;z+=7){if(yelkorCascadeFactor(z)>0)continue;const cx=riverX(z),h=waterY(z);for(const side of [-1,1]){const width=yelkorBankWidth(cx,z,h,side);banks++;minWidth=Math.min(minWidth,width);maxGap=Math.max(maxGap,h-H(cx+side*width,z))}}
  return {wrong,first,again,before,after,map,banks,minWidth,maxGap,ids:YELKOR_EXPLORATION.map(q=>q.id)}
 })()`);
 console.log(data);

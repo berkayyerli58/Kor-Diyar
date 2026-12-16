@@ -185,33 +185,48 @@ MENU.addEventListener('click',async e=>{const b=e.target.closest('[data-m],[data
 const previewScene=new THREE.Scene(),previewCamera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,40);
 previewScene.add(new THREE.HemisphereLight(0xc5d8f4,0x6c4c36,2.2));
 for(const [color,intensity,x,y,z] of [[0xffdfb4,3.2,3,5,5],[0x779cd9,2,-3,3,2],[0xffa95c,3,0,3,-4]]){const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);previewScene.add(l)}
-let prevCls=null,prevBusy=false,previewToken=0,previewDirty=true,prevFX=null,enterBusy=false;
+let pendingPreviewClass=null,prevCls=null,prevBusy=false,previewToken=0,previewDirty=true,prevFX=null,enterBusy=false;
 function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='create')return newCls;if(menuMode==='select'){const c=slotsOf(ACC.user)[selSlot];return c?(c.cls||'war'):null}return null}
-async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview)return;
- const token=++previewToken;dropPreview();prevBusy=true;
+async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview||prevBusy&&pendingPreviewClass===c)return;
+ const token=++previewToken;dropPreview();prevBusy=true;pendingPreviewClass=c;
  try{const g=await clsModel(c);if(token!==previewToken||wantedPreview()!==c)return;
- const C=CLASSES[c],ch=makeChar(g,C.h,m=>{const n=m.clone();Object.assign(n,C.mat);n.envMapIntensity=0;return n});ch.obj.position.set(0,0,0);previewScene.add(ch.obj);preview={obj:ch.obj,an:new Anim(ch),mats:ch.mats};preview.an.loop('idle');prevCls=c;prevYaw=0;prevDist=4.2;previewDirty=true;
- }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken)prevBusy=false}}
+ const C=CLASSES[c],ch=makeChar(g,C.h,m=>{const n=m.clone();Object.assign(n,C.mat);n.envMapIntensity=0;n.normalMap=null;n.roughnessMap=null;n.metalnessMap=null;n.aoMap=null;return n});ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:new Anim(ch),mats:ch.mats};preview.an.loop('idle');prevCls=c;prevYaw=0;prevDist=4.2;previewDirty=true;
+ }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken){prevBusy=false;pendingPreviewClass=null}}}
 function dropPreview(){if(preview){preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
-function hidePreview(){previewToken++;prevBusy=false;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
+function hidePreview(){previewToken++;prevBusy=false;pendingPreviewClass=null;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
 function previewSkill(i){const C=CLASSES[newCls],s=C.skills[i];if(!s)return;
  if(preview){preview.an.once(s.anim||'atk1',1.2);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}
  const el=$('#prevInfo');if(el)el.textContent=`${s.n} · MP ${s.mp} · Bekleme ${s.cd} sn${s.mult?' · Hasar x'+s.mult:''}`}
-let previewElapsed=0;function menuCam(dt){
- previewElapsed+=dt;if(preview&&previewElapsed<1/24)return;dt=Math.min(.1,previewElapsed);previewElapsed=0;
+// Render only the small character stage at a reduced pixel density. Photo/UI stay full-resolution.
+let previewModeActive=false,previewScale=0,previewSlow=0,previewWidth=0,previewHeight=0;
+function setupPreviewRender(force=false){
+ const scale=Math.min(devicePixelRatio,.75,1200/innerWidth,780/innerHeight);
+ if(!previewModeActive||force||previewWidth!==innerWidth||previewHeight!==innerHeight){
+  previewModeActive=true;previewScale=scale;previewSlow=0;previewWidth=innerWidth;previewHeight=innerHeight;
+  renderer.setPixelRatio(scale);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;
+  previewCamera.aspect=innerWidth/innerHeight;previewCamera.updateProjectionMatrix();previewDirty=true;
+ }
+}
+function restoreWorldRender(){if(!previewModeActive)return;previewModeActive=false;renderer.setPixelRatio(Math.min(devicePixelRatio,Q.pr));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=Q.shadow!=='none';if(composer)composer.setSize(innerWidth,innerHeight)}
+function menuCam(dt){
+ if(document.hidden)return;
+ if(!preview||!wantedPreview()){if(previewDirty){renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);renderer.clear();previewDirty=false}return}
+ setupPreviewRender();
+ // Do not quantize 60 Hz frames into uneven 24/20 FPS steps. Lower preview resolution instead.
+ previewSlow=dt>.035?previewSlow+1:Math.max(0,previewSlow-2);
+ if(previewSlow>12&&previewScale>.42){previewScale=Math.max(.42,previewScale*.8);renderer.setPixelRatio(previewScale);renderer.setSize(innerWidth,innerHeight);previewSlow=0}
  renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
- if(!preview||!wantedPreview()){if(previewDirty){renderer.clear();previewDirty=false}return}
  preview.an.update(dt);preview.an.loop('idle');
  if(prevFX){prevFX.t+=dt;const k=prevFX.t/.8;prevFX.mesh.scale.setScalar(1+k*5);prevFX.mesh.material.opacity=.8*Math.max(0,1-k);if(k>=1){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
- const mobile=innerWidth<=820;previewCamera.aspect=innerWidth/innerHeight;previewCamera.updateProjectionMatrix();
- const dist_=prevDist*(mobile?1.55:1);previewCamera.position.set(Math.sin(prevYaw)*dist_,1.13,Math.cos(prevYaw)*dist_);previewCamera.lookAt(0,mobile?1.12:.98,0);
+ const mobile=innerWidth<=820,dist_=prevDist*(mobile?1.55:1);previewCamera.position.set(Math.sin(prevYaw)*dist_,1.13,Math.cos(prevYaw)*dist_);previewCamera.lookAt(0,mobile?1.12:.98,0);
  renderer.info.reset();renderer.render(previewScene,previewCamera);previewDirty=true;
 }
+window.__previewAudit=()=>({active:previewModeActive,pixelRatio:renderer.getPixelRatio(),worldReady:window.__ready,shadow:renderer.shadowMap.enabled,preview:!!preview});
 MENU.addEventListener('wheel',e=>{if(!wantedPreview()||e.target.closest('.mlist,.minfo'))return;prevDist=clamp(prevDist+Math.sign(e.deltaY)*.35,3,6)},{passive:true});
 {let dg=null;MENU.addEventListener('pointerdown',e=>{if(wantedPreview()&&!e.target.closest('.mlist,.minfo,button,input'))dg=e.clientX});addEventListener('pointerup',()=>dg=null);addEventListener('pointermove',e=>{if(dg!==null&&!started){prevYaw-=(e.clientX-dg)*.01;dg=e.clientX}})}
 async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||enterBusy)return;enterBusy=true;MENU.hidden=true;hidePreview();
  const L_=$('#load');L_.hidden=false;L_.classList.add('transition-load');$('#menuProgress').hidden=window.__ready;
- try{await ensureWorld();P=c;migrateP();sel=null;kdSelected=null;kdBagPage=0;kdBagTab="all";refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
+ try{restoreWorldRender();await ensureWorld();P=c;migrateP();sel=null;kdSelected=null;kdBagPage=0;kdBagTab="all";refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
  started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()

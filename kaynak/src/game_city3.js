@@ -174,7 +174,7 @@ buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;
  temple3(...ANG(44,5.1),5.1+Math.PI);
  forge3(B.demirci);
  shop3(B.silah,{floors:2,sign:'SİLAHÇI',w:10,d:8});shop3(B.zirh,{floors:2,sign:'ZIRHÇI',w:10,d:8,tile:M.tileB});
- shop3(B.iksir,{floors:2,sign:'İKSİRCİ',w:9,d:8,signCol:'#14301e'});shop3(B.han,{floors:3,sign:'HAN',w:15,d:10,signCol:'#3a1a10'});
+ shop3(B.iksir,{floors:2,sign:'İKSİRCİ',w:9,d:8,signCol:'#14301e'});
  shop3(B.depo,{floors:1,sign:'DEPO',w:13,d:8,wallM:M.stone,tile:M.tileD,hip:false});shop3(B.ahir,{floors:1,sign:'AHIR',w:18,d:9,wallM:M.plank,tile:M.tileD,hip:false,h1:3,rise:2.2});yelkorStableYard();
  tower3(B.kule);
  for(const [r,t] of GATES){const [x,z]=ANG(r,t);gate3(x,z,t)}
@@ -217,7 +217,16 @@ function bridge3(b){const M=aMats();const g=base3(b.cx,b.z,b.rot||0);g.position.
  for(let i=0;i<n;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1];const L2=Math.hypot(x1-x0,y1-y0);const d=mesh(uvBox(L2+.05,.14,W-.2,2),M.cob,(x0+x1)/2,(y0+y1)/2+.02,0,0,g);d.rotation.z=Math.atan2(y1-y0,x1-x0);
   for(const s of [-1,1]){const r=mesh(uvBox(L2+.05,.5,.35,1.5),M.stoneDark,(x0+x1)/2,(y0+y1)/2+.3,s*(W/2-.17),0,g);r.rotation.z=d.rotation.z}
   if(i%3===0)for(const s of [-1,1]){mesh(uvBox(.4,1.1,.4,1),M.red,x0,y0+.6,s*(W/2-.17),0,g);mesh(uvBox(.55,.18,.55,1),M.tileD,x0,y0+1.2,s*(W/2-.17),0,g)}}
- for(const s of [-1,1]){const r=mesh(new THREE.BoxGeometry(L,.12,.14),M.red,0,0,0,0,g);r.visible=false}
+ // Continue parapets six metres onto both dry approaches; joined to the bridge rails.
+ for(const end of [-1,1])for(const side of [-1,1]){
+  const ac=side*(b.w-.17),segments=6;
+  for(let i=0;i<segments;i++){const a0=end*(b.half+i*YELKOR_RAIL_END/segments),a1=end*(b.half+(i+1)*YELKOR_RAIL_END/segments);
+   const y0=i===0?b.y0:Math.max(H(b.cx+a0,b.z+ac),b.y0-.10),y1=Math.max(H(b.cx+a1,b.z+ac),b.y0-.10);
+   const wall=mesh(uvBox(Math.hypot(a1-a0,y1-y0)+.04,.62,.42,1.5),M.stoneDark,(a0+a1)/2,(y0+y1)/2+.31,ac,0,g);wall.rotation.z=Math.atan2(y1-y0,a1-a0)+(end<0?Math.PI:0);
+  }
+  const a=end*(b.half+YELKOR_RAIL_END),y=H(b.cx+a,b.z+ac);
+  mesh(uvBox(.68,1.0,.64,1),M.stone,a,y+.5,ac,0,g);mesh(uvBox(.78,.15,.73,1),M.stoneDark,a,y+1.02,ac,0,g);
+ }
  for(const sx of [-1,1])for(const s of [-1,1]){const lg=new THREE.Group();lg.position.set(sx*(b.half+1),pts[sx<0?0:n][1],s*(W/2-.2));g.add(lg);mesh(uvBox(.6,1.6,.6,1),M.stone,0,.8,0,0,lg);mesh(uvBox(.9,.7,.9,1),M.stoneDark,0,1.95,0,0,lg);const rr=new THREE.Group();rr.position.y=2.35;lg.add(rr);roof3(rr,.6,.6,0,.45,.35,.25,M.tileD,true,false)}
  return g}
 bridge=function(){for(const b of BRS)bridge3(b)};

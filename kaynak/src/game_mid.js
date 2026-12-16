@@ -152,12 +152,14 @@ const typing=e=>e.target&&e.target.matches&&e.target.matches('input,textarea,sel
 addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
  if(k==='F10'||k==='KeyP'){e.preventDefault();toggleWin('wAdm');return}
  if(k==='Escape'){closeAll();return}
- if(!started)return;keys[k]=true;
- if(k==='Space'||k==='Tab')e.preventDefault();
+ if(!started||PAUSED||PAUSED_LD||dead)return;keys[k]=true;
+ if(k==='Space'||k==='Tab'||MOVE_KEYS.has(k))e.preventDefault();
  if(e.repeat)return;
  ({Digit1:()=>skill(0),Digit2:()=>skill(1),Digit3:()=>skill(2),Digit4:()=>skill(3),KeyQ:potion,KeyR:mountSoon,KeyF:mountSoon,
    Tab:()=>{const n=nearest(35);if(n)setTarget(n)},KeyI:()=>toggleWin('wInv'),KeyU:()=>toggleWin('wUp'),KeyK:()=>toggleWin('wEf'),KeyH:()=>{$('#intro').hidden=!$('#intro').hidden}}[k]||(()=>{}))()});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+// Text input must not steer the avatar; clicking ordinary panel buttons does not reset keys.
+addEventListener('focusin',e=>{if(typing(e))for(const k in keys)keys[k]=false});
 /* fare girdisi game_ctl.js içinde (Girdi Yöneticisi) */
 
 /* ---------- GÜNCELLEME ---------- */

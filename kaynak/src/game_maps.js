@@ -6,7 +6,7 @@ function bridgeRamp(x,z,h){for(const bz of BR_RAMP){const cx=riverX(bz),half=22,
 
 // ---- yükleme ekranı ----
 const KLD=document.createElement('div');KLD.id='kload';KLD.hidden=true;document.body.appendChild(KLD);
-const TIPS=['Kadim Mühürler canı azaldıkça etrafına yaratık çağırır.','Ekipmanını yalnızca demircide geliştirebilirsin.','Sağ fareyle kamerayı döndür, tekerlekle yakınlaştır.','Bineğe R ile bin, binek üzerinde de saldırabilirsin.','Han\'da dinlenmek canını ve manayı doldurur.'];
+const TIPS=['Kadim Mühürler canı azaldıkça etrafına yaratık çağırır.','Ekipmanını yalnızca demircide geliştirebilirsin.','Sağ fareyle kamerayı döndür, tekerlekle yakınlaştır.','Bineğe R ile bin, binek üzerinde de saldırabilirsin.'];
 function loadingScreen(title,sub,ms=2600){return new Promise(res=>{const tip=TIPS[Math.floor(Math.random()*TIPS.length)];
  KLD.innerHTML=`<div class="kl-in"><div class="kl-crest">KOR DİYAR</div><h2>${esc(title)}</h2><p>${esc(sub||'')}</p><div class="kl-bar"><i></i></div><small>${esc(tip)}</small></div>`;KLD.hidden=false;KLD.classList.remove('out');
  const bar=KLD.querySelector('.kl-bar i');const t0=performance.now();PAUSED_LD=true;
@@ -50,7 +50,7 @@ NPCS.push({id:'isinlayici1',n:'Işınlayıcı Ece',r:'Karataş\'a ışınlan',x:
 // çarpışma için uzamsal ızgara (COL büyüdükçe yürünebilirlik sorgusu yavaşlamasın)
 let COLG=null,COLN=0;function colGrid(){if(COLG&&COLN===COL.length)return COLG;COLG=new Map();COLN=COL.length;for(const c of COL){const r=c.hw!=null?Math.hypot(c.hw,c.hd):c.r;const x0=Math.floor((c.x-r)/16),x1=Math.floor((c.x+r)/16),z0=Math.floor((c.z-r)/16),z1=Math.floor((c.z+r)/16);
   for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const k=i*4096+j;let a=COLG.get(k);if(!a)COLG.set(k,a=[]);a.push(c)}}return COLG}
-walkable=function(x,z){if(!navRegion(x,z))return false;
+walkable=function(x,z){if(!navRegion(x,z)||yelkorBridgeRailBlocked(x,z))return false;
  if(deckY(x,z)<-1e8){const h=H(x,z);if(isWater(x,z,h))return false;if(Math.abs(H(x+1,z)-H(x-1,z))+Math.abs(H(x,z+1)-H(x,z-1))>3.4)return false}
  const L=colGrid().get(Math.floor(x/16)*4096+Math.floor(z/16));if(!L)return true;
  for(const c of L){const dx=x-c.x,dz=z-c.z;if(c.hw!=null){const co=Math.cos(c.ry||0),si=Math.sin(c.ry||0);const lx=co*dx-si*dz,lz=si*dx+co*dz;if(Math.abs(lx)<c.hw&&Math.abs(lz)<c.hd)return false;continue}if(dx*dx+dz*dz<c.r*c.r)return false}return true};

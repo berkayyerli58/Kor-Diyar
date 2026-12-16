@@ -5,7 +5,7 @@ const CITY={b:{}};// yapı adı → {x,z,ry,w,d,door:[x,z]}
 const ANG=(r,t)=>[VILLAGE.x+Math.sin(t)*r,VILLAGE.z+Math.cos(t)*r];
 function place(name,r,t,w,d){const [x,z]=ANG(r,t);const ry=t+Math.PI;const dx=Math.sin(ry),dz=Math.cos(ry);const b={x,z,ry,w,d,door:[x+dx*(d/2+2.6),z+dz*(d/2+2.6)],face:ry};CITY.b[name]=b;return b}
 // yerleşim (çağrıldığı anda NPC'ler doğru yere alınsın diye önce hesaplanır)
-const LAYOUT=[['han',38,.62,16,10],['demirci',37,1.12,11,8],['silah',35,2.0,9,8],['zirh',35,2.62,9,8],['iksir',37,3.72,9,8],['depo',38,4.22,13,8],['ahir',78,.60,18,9],['egitim',44,5.62,0,0],['kule',57,1.36,6,6]];
+const LAYOUT=[['demirci',37,1.12,11,8],['silah',35,2.0,9,8],['zirh',35,2.62,9,8],['iksir',37,3.72,9,8],['depo',38,4.22,13,8],['ahir',78,.60,18,9],['egitim',44,5.62,0,0],['kule',57,1.36,6,6]];
 for(const l of LAYOUT)place(...l);
 const SMALL=[[54,.2,8,7],[55,.95,8,7],[54,1.82,8,7],[54,2.98,8,7],[53,3.42,8,7],[55,4.0,8,7],[55,5.95,8,7],[52,6.2,8,7]];
 
@@ -19,7 +19,6 @@ const addNpc=(id,n,r,b,off,open)=>{const B=CITY.b[b];const [x,z]=B.door;const ox
 addNpc('silahci','Silahçı Kerem','Silah dükkânı','silah',0,()=>{SHOPF='w';openSys('shop')});
 addNpc('zirhci','Zırhçı Melike','Zırh dükkânı','zirh',0,()=>{SHOPF='a';openSys('shop')});
 addNpc('depocu','Depocu Hasan','Depo','depo',0,()=>openDepot());
-addNpc('hanci','Hancı Nermin','Han · dinlen','han',0,()=>{P.hp=S.hp;P.mp=S.mp;save();log('Handa dinlendin: can ve mana doldu, ilerleme kaydedildi.','#9fe8b0');playSnd('book')});
 addNpc('seyis0','Ahır Ustası Gül','Binekler','ahir',-3,()=>openSys('stable'));
 // muhafızlar: kapılarda nöbet, ikisi caddede devriye
 const GATES=[[92,Math.PI/2],[94,Math.PI],[92,-Math.PI/2],[94,0]];
@@ -116,7 +115,7 @@ buildVillage=async function(){say('Kut Kasabası kuruluyor…');COL.length=0;
  {const b=CITY.b.ahir;groundDisc(b.door[0],b.door[1],6.5,mud,3,.08,28,5)}
  groundStrip([ANG(46,1.6),ANG(80,1.75),ANG(120,1.95)],4,dirt,3);groundStrip([ANG(48,3.14),ANG(78,3.05)],4,dirt,3);groundStrip([ANG(46,-1.57),ANG(76,-1.5)],4,dirt,3);groundStrip([ANG(48,0),ANG(82,.1)],4,dirt,3);
  // yapılar
- const B=CITY.b;mhouse(B.han.x,B.han.z,B.han.ry,B.han.w,B.han.d,2,{sign:'HAN',signCol:'#3a1a10'});forge(B.demirci);
+ const B=CITY.b;forge(B.demirci);
  mhouse(B.silah.x,B.silah.z,B.silah.ry,B.silah.w,B.silah.d,2,{sign:'SİLAHÇI'});mhouse(B.zirh.x,B.zirh.z,B.zirh.ry,B.zirh.w,B.zirh.d,2,{sign:'ZIRHÇI'});
  mhouse(B.iksir.x,B.iksir.z,B.iksir.ry,B.iksir.w,B.iksir.d,1,{sign:'İKSİRCİ',signCol:'#14281c'});mhouse(B.depo.x,B.depo.z,B.depo.ry,B.depo.w,B.depo.d,1,{stone:1,sign:'DEPO',chimney:false});
  stable(B.ahir);tower(B.kule);for(const s of SMALL){const b=place('ev'+s[1],...s);mhouse(b.x,b.z,b.ry,b.w,b.d,RI(1,2))}

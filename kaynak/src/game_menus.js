@@ -49,8 +49,8 @@ addEventListener('keydown',e=>{if(e.code!=='Escape'||!started)return;e.stopImmed
  if(!ESC.hidden){if(escView!=='main'){escView='main';renderEsc()}else escClose();return}
  if(AIM){AIM=null;aoe.visible=false;return}{const sp=$('#spec');if(sp&&!sp.hidden)return}if(anyWinOpen()){closeAll();NPC_OPEN=null;return}if(dead)return;escOpen()},true);
 {const _u=update;update=function(dt){if(PAUSED)return;_u(dt)}}
-// pencere açılınca basılı tuşları bırak (takılı yürüme önlemi)
-new MutationObserver(()=>{if(anyWinOpen())for(const k of MOVE_KEYS)keys[k]=false}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+// Non-modal windows never clear held movement keys. Only actual pause, focus loss and text editing do.
+// Tooltips, HUD flags and NPC labels mutate hidden constantly while running.
 
 /* =================== ÖLÜM EKRANI =================== */
 const DEAD=document.createElement('div');DEAD.id='deathm';DEAD.className='k-overlay k-death';DEAD.hidden=true;document.body.appendChild(DEAD);

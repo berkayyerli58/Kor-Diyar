@@ -1,18 +1,26 @@
 /* Yelkor'un özgün ana haritası. Tek bir topografya: plato, vadi,
    sırtlar, nehir yatağı, gerçek eğimli yollar. Başka oyun haritası kullanılmaz.
    Bu modül arazi ağı yapılmadan önce yüklenir; H_RAW bundan örnek alır. */
-const SIZE=1400,HALF=SIZE/2,YELKOR_WALL_START=505,YELKOR_WALK_LIMIT=635;
+const SIZE=1400,HALF=SIZE/2,YELKOR_WALL_START=505,YELKOR_WALK_LIMIT=YELKOR_WALL_START;
 // Organic mountain ring, grown into the existing terrain mesh.
 function yelkorRim(x,z){const d=Math.max(Math.abs(x),Math.abs(z));const t=sm((d-YELKOR_WALL_START)/(HALF-YELKOR_WALL_START));
  const ridges=0.6+0.4*fbm(x*.017+17,z*.017-8,4);return t*(185+66*ridges+34*Math.pow(Math.abs(Math.sin(x*.019+z*.015)),1.8))}
 const V2={x:3000,z:-40,r:62,h:8},DG={x:40,z:262,r:30};
 const VILLAGE={x:-70,z:30,r:100,h:42},BATTLE={x:310,z:-290,r:44},GATE={x:236,z:42};
-const FALL_Z=-168;
+const FALL_Z=-168,FALL_START=FALL_Z-32,FALL_END=FALL_Z+28;
+const YELKOR_CASCADES=[[-197,-188,6.5],[-181,-172,6.0],[-163,-151,5.3]];
+// The river is a continuous sequence of three rocky cascades, never a vertical dam.
+function yelkorCascadeFactor(z){return sm((z-FALL_START+12)/12)*(1-sm((z-FALL_END)/12))}
+function yelkorChannelScale(z){const f=yelkorCascadeFactor(z);return lerp(1,.62+.09*Math.sin(z*.27)+.035*Math.sin(z*.65),f)}
+
 const riverX=z=>155+28*Math.sin(z*.008)+12*Math.sin(z*.021+.4);
-function waterY(z){return z<FALL_Z-1?19.2:1.4}
+function waterY(z){let y=19.2;for(const [a,b,drop] of YELKOR_CASCADES)y-=drop*sm((z-a)/(b-a));return y}
 function riverBed(z){return waterY(z)-3.4}
 const dVil=(x,z)=>Math.min(Math.hypot(x-VILLAGE.x,z-VILLAGE.z),Math.hypot(x-V2.x,z-V2.z)*1.4,Math.hypot(x-DG.x,z-DG.z)*1.6);
 const YELKOR_BRIDGES=[{z:31,half:25,w:4.2,y0:5.1,rise:2.8,ab:-4.5,ar:10.5},{z:-100,half:24,w:3.5,y0:5.1,rise:2.7,ab:-4.5,ar:10.5},{z:340,half:25,w:3.1,y0:5.1,rise:2.8,ab:-4.5,ar:10.5}].map(b=>({...b,cx:riverX(b.z)}));
+// Shared physical rail dimensions: bridge and approach use one continuous collision band.
+const YELKOR_RAIL_END=6,YELKOR_RAIL_IN=.68,YELKOR_RAIL_OUT=.9;
+function yelkorBridgeRailBlocked(x,z){for(const b of YELKOR_BRIDGES){const a=Math.abs(x-b.cx),c=Math.abs(z-b.z);if(a<=b.half+YELKOR_RAIL_END&&c>=b.w-YELKOR_RAIL_IN&&c<=b.w+YELKOR_RAIL_OUT)return true}return false}
 const YELKOR_DOCK={z:110,cx:riverX(110),inner:7,outer:33,w:2.6,y:5.1};
 const YELKOR_LANDMARKS=[
  {id:'hisar',name:'Terk Edilmiş Hisar',x:-70,z:-363,h:30,r:26,approach:[-70,-340],lvl:'25–30'},
@@ -60,7 +68,7 @@ const YELKOR_GROVES=[
  {x:58,z:-225,rx:60,rz:65,n:30,pine:true},{x:271,z:-38,rx:53,rz:53,n:25,pine:false},
  {x:382,z:205,rx:40,rz:62,n:25,pine:false},{x:34,z:392,rx:78,rz:36,n:24,pine:false}
 ];
-function yelkorBankWidth(cx,z,y,side){for(let r=13;r<=34;r+=.5){if(H(cx+side*r,z)>=y+.10)return r+.5}return 34}
+function yelkorBankWidth(cx,z,y,side){const f=yelkorCascadeFactor(z);for(let r=lerp(13,9.4,f);r<=34;r+=.35){if(H(cx+side*r,z)>=y+.10)return r+.5}return 34}
 const YELKOR_LEVELS=[
  [106,100,77,66,57,82,106,126],
  [86,72,54,34,30,63,83,111],
@@ -103,11 +111,24 @@ function H(x,z){
  const rd=Math.abs(x-riverX(z));
  const level=waterY(z);
  if(rd<64)h=lerp(level+3.5,h,sm((rd-17)/47));
- if(rd<28)h=lerp(riverBed(z),h,sm((rd-8)/20));
+ const cascade=yelkorCascadeFactor(z),crd=rd/yelkorChannelScale(z);
+ if(crd<28)h=lerp(riverBed(z),h,sm((crd-8)/20));
+ // Natural uneven ledges are part of the terrain, not floating rock models.
+ if(cascade>0&&rd<36){
+  const dx=x-riverX(z),flank=sm((crd-11)/5)*(1-sm((rd-24)/12));
+  const ledge=(1.1+1.6*fbm(x*.13,z*.13,3)+.75*Math.sin(z*.32+dx*.21))*flank*cascade;
+  h+=Math.max(0,ledge);
+ }
+
  const road=yelkorRoadAt(x,z,true);
  if(road&&rd>12&&road.d<road.w+road.blend){const riverBlend=sm((rd-12)/7),blend=(1-sm((road.d-road.w)/road.blend))*riverBlend;h=lerp(h,road.h,blend)}
  // River stays open under the arched decks; no road can become a ford.
- if(rd<13)h=Math.min(h,level-1.1);
+ if(crd<13)h=Math.min(h,level-1.1);
+ // Keep the channel clear of isolated pointy rock tops. Natural rock banks remain.
+ // Broad dry stone-road aprons meet the deck at the same height on both banks.
+ for(const b of YELKOR_BRIDGES){const a=Math.abs(x-b.cx),c=Math.abs(z-b.z);if(a<b.half-3||a>b.half+18||c>b.w+6)continue;
+  const weight=sm((a-b.half+3)/3)*(1-sm((a-b.half-6)/12))*(1-sm((c-b.w-1)/5));h=lerp(h,b.y0-.035,weight);
+ }
  // Close even the river outlets behind the mountain ridge at the map ends.
  const rim=yelkorRim(x,z);return Math.max(h+rim*.52,rim);
 }

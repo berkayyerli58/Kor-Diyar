@@ -16,10 +16,10 @@ function yelkorStableYard(){
  for(const s of [-1,1]){const [x,z]=yelkorStablePoint(s*11,1);const y=H(x,z);mesh(uvBox(1.5,.65,3.1,1),M.wood,x,y+.32,z,a);mesh(uvBox(1.2,.07,2.7,1),M.dark,x,y+.62,z,a);COL.push({x,z,hw:.9,hd:1.65,ry:a})}
 }
 // All merchants inhabit the open center square, faced toward the plaza.
-const YELKOR_SERVICES=['demirci','tuccar','simyaci','silahci','zirhci','depocu','hanci','muhtar','ustasi'];
+const YELKOR_SERVICES=['demirci','tuccar','simyaci','silahci','zirhci','depocu','muhtar','ustasi'];
 for(let i=0;i<YELKOR_SERVICES.length;i++){
  const n=NPCS.find(n=>n.id===YELKOR_SERVICES[i]);if(!n)continue;
- const a=.36+i*Math.PI*2/YELKOR_SERVICES.length,[x,z]=ANG(14,a);n.x=x;n.z=z;n.f=Math.atan2(VILLAGE.x-x,VILLAGE.z-z);
+ const a=.36+(i>=6?i+1:i)*Math.PI*2/9,[x,z]=ANG(14,a);n.x=x;n.z=z;n.f=Math.atan2(VILLAGE.x-x,VILLAGE.z-z);
 }
 {
  const n=NPCS.find(n=>n.id==='seyis0');if(n){const [x,z]=yelkorStablePoint(-8,-7);n.x=x;n.z=z;n.f=Math.atan2(VILLAGE.x-x,VILLAGE.z-z);n.n='Seyis Gül';n.r='Binekler · Ahır ve eğitim alanı'}
