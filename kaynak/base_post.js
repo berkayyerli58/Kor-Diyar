@@ -34,6 +34,7 @@ function ensureWorld(){if(window.__ready)return Promise.resolve();if(worldLoad)r
  {const b=(await loadModel('treasure_chest_lod0')).scene.clone(true);b.scale.setScalar(.32);b.traverse(o=>{if(o.isMesh){o.castShadow=true;reg(o.material)}});BAG=b}
  measureFit();WROK=await loadChar('warrok');
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);
+ say('Kızıl Vadi hayvanları yükleniyor…');await loadStarterModels();
  say('Yelkor yerleşimi hazırlanıyor…');syncCounts();buildNpcs();renderQT();
  GP.set(P.x,P.y,P.z);refillGrass(GP);buildPost();warmFx();renderHot();updHud();
  window.__ready=true;$('#menuProgress').hidden=true;

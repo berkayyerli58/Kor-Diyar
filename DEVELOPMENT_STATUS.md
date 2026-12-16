@@ -303,3 +303,9 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - 3 köprüde fiziksel kesintisiz yan korkuluklar ve uçlarda altı metre uzatılmış taş korkuluk/apron. Güverte ile giriş yolu aynı yükseklikte; yürüme, tıkla-yürü ve atılma kısa adımlarla çarpışmayı örnekler.
 - Yelkor dış dağ yükseliş başlangıcı (505 m) yürüyüş sınırı; iç tepeler ve Karataş korunur. Eski sınır ötesindeki kayıt güvenli doğma noktasına taşınabilir.
 - 60 korkuluk/kenar testi, üç köprü geçişi ve altı yaklaşım başarılı. Dış sınır, yol bulma, eşya ve panel hareketi testleri çalıştırıldı.
+
+## 2026-12-17 — 2026.12.17.2: Kızıl Vadi 1–5 av başlangıcı
+- İki mevcut, lisans kayıtlı gerçekçi ve iskelet animasyonlu hayvan modeli kullanıldı: 11 Yaban Mandası (Sv.2, saldırı gelmedikçe sakin) ve 8 Orman Ayısı (Sv.4, yakın mesafeden saldırgan). Uygun kurt ve domuz modeli mevcut olmadığından yanlış görsel kullanılmadı; bu türler ertelendi.
+- Kendi üç saldırı, tehdit ve ölüm hareket eğrileri, özgün modelin idle/walk/run animasyonlarıyla çalışır. Çarpışma örneklemeli hareket, güvenli köyden uzak av alanı, yol açıklığı, ayrı doğma noktaları ve 25m takip sınırı. Eski düşük-seviye pasif etiketleyicisi yeni türlerin özel davranışını ezmez.
+- Muhtar Tolun'da ardışık üç yeni av görevi: manda, ayı ve deri teslimi. Harita / miniharita av işareti, görev takipçisi, XP, akçe, mevcut ganimet/deri, iksir ve geliştirme ödülleri. Diğer eski yaratıklar, mühürler ve açık dünya bossları kapalı; zindan ayrı tutulur. 
+- Gerçek Chromium oyun dünyası denemesinde her iki hayvan dosyası, 19 model ve hareket klipleri yüklendi, av bölgesinde görüntü alındı, JS hatası yok. Denemede bulunan eski pasif etiketleme hatası düzeltildi; son davranış kodu birim testi ile doğrulandı. Kullanıcının cihazında canlı savaş, ses ve grafik performansı ölçülmedi; saldırı/ölüm eğrileri ilk geçiştir.

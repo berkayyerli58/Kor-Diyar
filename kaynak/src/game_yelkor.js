@@ -36,13 +36,13 @@ for(let i=0;i<YELKOR_SERVICES.length;i++){
  const old=syncCounts;syncCounts=function(){if(!YELKOR_EMPTY)return old();for(const e of ents.slice())if(!e.dg)removeEnt(e)};
  const boss=spawnBoss;spawnBoss=function(t,...a){if(YELKOR_EMPTY&&t!=='zindan')return null;return boss(t,...a)};
 }
-const yelkorQuestPaused=q=>YELKOR_EMPTY&&['kill','seal','boss','collect'].includes(q.ev);
+const yelkorQuestPaused=q=>YELKOR_EMPTY&&!q.yelkorStarter&&['kill','seal','boss','collect'].includes(q.ev);
 {
  const old=qAccept;qAccept=function(id){const q=qDef(id);if(q&&yelkorQuestPaused(q)){log('Yelkor savaş görevleri yeni yaratıklar eklenene kadar beklemede.','#d9b47c');return}return old(id)};
  const render=renderSysBody;renderSysBody=function(){
-  if(sysKind==='guide'&&!$('#wSys').hidden){$('#sysT').textContent='Yelkor · Bölge rehberi';$('#sysBd').innerHTML='<p class="note">İlk köyün yeni arazisi keşfe açık. Açık dünya canavarları, mühürler ve bosslar yeni modeller eklenene kadar kapalı.</p><img class="yelkor-map" src="assets/ui/yelkor-harita.webp" alt="Yelkor’un arazi planı: yüksek köy, vadiler ve üç köprü">'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Keşif alanı</small></div>').join('')+'<div class="gr"><b>Hisar Yokuşu</b><small> · Güney kapısından vadiye</small></div><div class="gr"><b>Gümüş Irmak</b><small> · Üç taş köprü</small></div>';return}
+  if(sysKind==='guide'&&!$('#wSys').hidden){$('#sysT').textContent='Yelkor · Bölge rehberi';$('#sysBd').innerHTML='<p class="note">Kızıl Vadi (1–5): Yaban Mandası ve Orman Ayısı avı açık. Diğer bölgelerin yaratıkları, mühürleri ve bossları henüz kapalı.</p><img class="yelkor-map" src="assets/ui/yelkor-harita.webp" alt="Yelkor’un arazi planı: yüksek köy, vadiler ve üç köprü">'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Keşif alanı</small></div>').join('')+'<div class="gr"><b>Hisar Yokuşu</b><small> · Güney kapısından vadiye</small></div><div class="gr"><b>Gümüş Irmak</b><small> · Üç taş köprü</small></div>';return}
   render();
-  if(sysKind==='quest'&&!$('#wSys').hidden){for(const e of $('#sysBd').querySelectorAll('[data-qa]')){const q=qDef(e.dataset.qa);if(q&&yelkorQuestPaused(q)){e.disabled=true;e.textContent='Beklemede'}}const note=document.createElement('p');note.className='note';note.textContent='Canavar ve mühür görevleri geçici olarak beklemede; önceki görev ilerlemeleri korunuyor.';$('#sysBd').prepend(note)}
+  if(sysKind==='quest'&&!$('#wSys').hidden){for(const e of $('#sysBd').querySelectorAll('[data-qa]')){const q=qDef(e.dataset.qa);if(q&&yelkorQuestPaused(q)){e.disabled=true;e.textContent='Beklemede'}}const note=document.createElement('p');note.className='note';note.textContent='Kızıl Vadi av görevleri açık; diğer savaş görevleri beklemede.';$('#sysBd').prepend(note)}
  };
  const tut=renderTut;renderTut=function(){const t=tutCur();if(t&&YELKOR_EMPTY&&['kill','pick','seal'].includes(t.ev)){TUTEL.hidden=!started||DGS.on;TUTEL.innerHTML='<div class="k-tt">Yelkor · Keşif</div><div class="k-st cur"><b>Vadiye in</b><span>Güney kapısından yeni yolları ve köprüleri keşfet. Savaş görevleri yeni canavarlarla açılacak.</span></div>';return}return tut()}
 }

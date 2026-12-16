@@ -42,7 +42,7 @@ QUEST_DEF.sort((a,b)=>a.lvl-b.lvl);
    replace its visible tracker with genuine exploration, not a fake kill. */
 {const prev=renderTut;renderTut=function(){if(!YELKOR_EMPTY)return prev();TUTEL.hidden=!started||DGS.on||navRegion(P.x,P.z)!=='yelkor';if(TUTEL.hidden)return;
  const active=YELKOR_EXPLORATION.find(q=>P.q.act[q.id]!==undefined),next=YELKOR_EXPLORATION.find(q=>!P.q.done.includes(q.id));
- if(!next){TUTEL.innerHTML='<div class="k-tt">Yelkor keşfi tamamlandı</div><div class="k-st cur"><b>Yeni içerikleri bekle</b><span>Canavarlar eklenince savaş görevleri açılacak.</span></div>';return}
+ if(!next){TUTEL.innerHTML='<div class="k-tt">Yelkor keşfi tamamlandı</div><div class="k-st cur"><b>Yeni içerikleri bekle</b><span>Yeni av bölgeleri ve mühürler sonraki aşamada açılacak.</span></div>';return}
  const q=active||next,f=atlasPoint(q.point),complete=active&&P.q.act[q.id]>=1,how=complete?'Muhtar Tolun’a dön ve görevi teslim et.':active?f.name+' bölgesine git.':'Muhtar Tolun’dan keşif görevi al.';
  TUTEL.innerHTML='<div class="k-tt">Keşif · '+(YELKOR_EXPLORATION.filter(q=>P.q.done.includes(q.id)).length)+'/'+YELKOR_EXPLORATION.length+'</div><div class="k-st cur"><b>'+esc(q.name)+'</b><span>'+esc(how)+'</span></div>'
 }}
