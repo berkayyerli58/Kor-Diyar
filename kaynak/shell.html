@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kut: Yedi Kat Gök</title>
+<meta name="claude:search" content="Tarayıcıda oynanan tek kişilik, yarı gerçekçi karanlık fantastik 3D aksiyon RPG. Zırhlı savaşçıyla canavarları, Kut Çekirdeklerini ve patronları kesip efsun basar, eşyalarını +9'a kadar geliştirirsin. PBR dokulu dağ köyü, nehir, şelale ve savaş alanı; MMORPG tarzı envanter ve yönetim paneli.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--w1:#30210f;--w2:#1b120a;--edge:#9a7742;--gold:#ecc66f;--ink:#f3e9d2;--dim:#b9a98a;--blue:#9fd0ff;--red:#e0503c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1410;color:var(--ink);font:15px/1.4 'Alegreya Sans',system-ui,sans-serif;user-select:none}
+h1,h2,h3,button{font-family:Cinzel,Georgia,serif}
+button{cursor:pointer}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#0d1410;color:var(--gold);font:600 20px Cinzel,serif;z-index:50}
+.win{position:fixed;background:linear-gradient(#2d1f12,#170f08);border:2px solid var(--edge);outline:1px solid #000;box-shadow:inset 0 0 0 1px #5a4124,0 14px 40px #000c;border-radius:5px;z-index:20;color:var(--ink)}
+.win>h3{margin:0;padding:7px 10px;font:800 15px Cinzel,serif;color:var(--gold);background:linear-gradient(#4d3620,#2a1c10);border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;align-items:center;letter-spacing:.5px}
+.x{background:none;border:1px solid #7a5d33;color:var(--gold);width:28px;height:28px;border-radius:3px;font:700 14px sans-serif}
+.mb{background:linear-gradient(#634528,#3a2715);border:1px solid #b08b4f;color:var(--gold);font:600 13px Cinzel,serif;padding:8px 12px;min-height:38px;border-radius:3px}
+.mb:hover{filter:brightness(1.25)}.mb:disabled{opacity:.45;cursor:default;filter:none}
+.mb.red{background:linear-gradient(#6d2a1e,#3b140d);border-color:#c46a52}
+.slot{position:relative;width:46px;height:46px;background:#120c06;border:1px solid #6b5230;box-shadow:inset 0 0 6px #000;border-radius:3px;display:grid;place-items:center;padding:4px;cursor:pointer}
+.slot.sel{outline:2px solid var(--gold);box-shadow:0 0 10px #ecc66f88}
+.slot .pl{position:absolute;right:2px;bottom:0;font:800 11px Cinzel;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+.slot .ph{font-size:11px;color:#7d6a4c;text-align:center}
+#tip{position:fixed;z-index:40;pointer-events:none;min-width:220px;max-width:300px;background:#0b0805ee;border:1px solid #8a6b3d;padding:8px 10px;border-radius:3px;box-shadow:0 6px 20px #000}
+.tn{font:700 15px Cinzel;margin-bottom:4px}.tl{color:var(--dim);font-size:13px}.tb{color:var(--blue);font-size:14px}.te{color:#6e6250;font-size:13px}
+</style>
+<canvas id="cv"></canvas>
+<div id="load">Kut: Yedi Kat Gök yükleniyor…</div>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#hud>*{pointer-events:auto}
+#menu{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:60vw}
+#menu .mb{font-size:12px;padding:6px 9px;min-height:34px}
+#tf{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(420px,70vw);background:#120c06d9;border:1px solid var(--edge);border-radius:4px;padding:6px 10px;text-align:center}
+#tf b{font:700 15px Cinzel;color:var(--gold)}#tf small{color:var(--dim)}
+.bar{height:14px;background:#2a0d08;border:1px solid #000;border-radius:2px;overflow:hidden;position:relative;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(#e2553e,#8e1d10);width:100%}
+.bar span{position:absolute;inset:0;font:700 11px/14px sans-serif;color:#fff;text-shadow:0 0 2px #000}
+#mm{position:absolute;right:10px;top:10px;width:186px;text-align:center}
+#mmc{width:180px;height:180px;border-radius:50%;border:3px solid var(--edge);box-shadow:0 0 0 2px #000,0 6px 20px #000a;background:#1f2f1b}
+#pos{font:600 12px Cinzel;color:var(--gold);text-shadow:0 0 3px #000}
+#log{position:absolute;left:10px;bottom:118px;width:min(380px,60vw);max-height:170px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;text-shadow:0 0 3px #000,0 0 2px #000;pointer-events:none}
+#log div{animation:fade 9s forwards}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+#st{position:absolute;left:10px;bottom:22px;width:min(300px,45vw);background:#120c06d9;border:1px solid var(--edge);border-radius:4px;padding:6px 8px}
+#st .row{display:flex;align-items:center;gap:8px}
+#lv{width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:800 15px Cinzel;color:var(--gold);background:#2a1c10;flex:none}
+#st .bar{flex:1}
+#mpb i{background:linear-gradient(#5aa0ff,#1c4aa0)}
+#gold{font:600 13px Cinzel;color:var(--gold);margin-top:4px}
+#hot{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:5px;background:#120c06d9;border:1px solid var(--edge);border-radius:4px;padding:6px}
+.hk{position:relative;width:54px;height:54px;border:1px solid #7a5d33;border-radius:3px;background:radial-gradient(circle at 50% 35%,var(--c,#5a3),#130c06 75%);display:grid;place-items:end center;font:600 10px/1.1 'Alegreya Sans';color:#fff;text-align:center;padding:2px;text-shadow:0 0 3px #000;cursor:pointer}
+.hk b{position:absolute;left:3px;top:1px;font:800 12px Cinzel;color:var(--gold)}
+.hk::after{content:'';position:absolute;inset:0;background:conic-gradient(#000b calc(var(--cd,0)*1%),transparent 0);border-radius:3px}
+#xp{position:absolute;left:0;right:0;bottom:0;height:10px;background:#1a1208;border-top:1px solid #5a4124}
+#xp i{display:block;height:100%;width:0;background:linear-gradient(#f5d77a,#a77a1c)}
+#xp span{position:absolute;inset:0;text-align:center;font:700 9px/10px sans-serif;color:#fff}
+#hint{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);font:600 13px Cinzel;color:var(--gold);text-shadow:0 0 4px #000;pointer-events:none}
+#banner{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);font:800 clamp(26px,5vw,46px) Cinzel;color:var(--gold);text-shadow:0 0 18px #000,0 0 30px #ecc66f66;pointer-events:none;z-index:30;opacity:0;white-space:nowrap}
+#banner.on{animation:bn 1.8s forwards}#banner.bad{color:#ff6a50}
+@keyframes bn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+#dmgs{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.dmg{position:absolute;font:800 18px Cinzel;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;transform:translate(-50%,-50%);white-space:nowrap}
+.dmg.cr{color:#ffd24a;font-size:26px}.dmg.me{color:#ff5a4a}.dmg.sk{color:#d8a8ff;font-size:16px}.dmg.hl{color:#7dff8a}.dmg.xp{color:#f5d77a;font-size:15px}
+#dead{position:fixed;inset:0;background:#300805aa;display:grid;place-items:center;z-index:25;font:800 34px Cinzel;color:#ffb0a0;text-shadow:0 0 10px #000}
+</style>
+<div id="hud" hidden>
+  <div id="menu">
+    <button class="mb" data-w="wInv">Envanter (I)</button>
+    <button class="mb" data-w="wUp">Geliştir (U)</button>
+    <button class="mb" data-w="wEf">Efsun (K)</button>
+    <button class="mb" data-w="wSk">Yetenekler (L)</button>
+    <button class="mb" onclick="window.__open&&window.__open('quest')">Görevler (J)</button>
+    <button class="mb" onclick="window.__open&&window.__open('guide')">Rehber (G)</button>
+    <button class="mb" onclick="window.__open&&window.__open('opts')">Ayarlar (O)</button>
+    <button class="mb" onclick="window.__back&&window.__back()">Karakter seçimi</button>
+    <button class="mb" data-w="wAdm">Panel (F10 / P)</button>
+    <button class="mb" id="helpB">Yardım (H)</button>
+  </div>
+  <div id="tf" hidden><b id="tfn"></b> <small id="tfl"></small><div class="bar"><i id="tfb"></i><span id="tfh"></span></div><small id="tfs"></small></div>
+  <div id="mm"><canvas id="mmc" width="180" height="180"></canvas><div id="pos"></div></div>
+  <div id="log"></div>
+  <div id="hint"></div>
+  <div id="st">
+    <div class="row"><div id="lv">1</div><div style="flex:1">
+      <div class="bar"><i id="hpb"></i><span id="hpt"></span></div>
+      <div class="bar" id="mpb"><i id="mpi"></i><span id="mpt"></span></div>
+    </div></div>
+    <div id="gold"></div>
+  </div>
+  <div id="hot"></div>
+  <div id="xp"><i id="xpi"></i><span id="xpt"></span></div>
+</div>
+<div id="dmgs"></div>
+<div id="banner"></div><div id="lootL"></div><div id="rareN"></div>
+<style>
+#lootL{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.lt{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;font:600 12px 'Alegreya Sans',sans-serif;padding:2px 7px;background:#0d0a07d0;border:1px solid #5a4124;border-radius:2px;white-space:nowrap;text-shadow:0 1px 2px #000}
+.lt.rare{border-color:currentColor;box-shadow:0 0 10px -2px currentColor}
+#rareN{position:fixed;left:50%;top:21%;transform:translate(-50%,-8px);opacity:0;pointer-events:none;z-index:12;text-align:center;padding:10px 26px;background:linear-gradient(90deg,#0000,#120c07e8 18%,#120c07e8 82%,#0000);transition:opacity .35s,transform .35s}
+#rareN.on{opacity:1;transform:translate(-50%,0)}#rareN small{display:block;font:700 12px Cinzel,serif;letter-spacing:.06em;color:#d8c48a}#rareN b{font:800 20px Cinzel,serif;text-shadow:0 0 12px currentColor}
+#wSk{left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,96vw)}#skBd{padding:12px;display:grid;gap:8px}
+.skr{display:grid;grid-template-columns:170px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid #3e2c18;padding-bottom:8px}
+.skn{border-left:3px solid;padding-left:8px}.skn b{display:block;color:var(--gold);font-family:Cinzel,serif}.ske{font-size:13px;color:var(--dim)}
+#wChest{left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,96vw)}#chBd{padding:14px}
+.chlid{height:6px;margin:0 auto 10px;width:60%;background:linear-gradient(90deg,#0000,#ffd88a,#0000);animation:chl 1s ease-out}@keyframes chl{0%{transform:scaleX(0);opacity:0}100%{transform:scaleX(1);opacity:1}}
+.chg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.chi{border:1px solid var(--c);background:#1a120b;padding:8px;text-align:center;color:var(--c);font-size:13px;opacity:0;animation:chi .45s forwards}
+.chi .ci{width:40px;height:40px;margin:0 auto 4px}.chi small{display:block;color:var(--dim)}@keyframes chi{0%{opacity:0;transform:translateY(8px) scale(.9)}100%{opacity:1;transform:none}}
+.mt i{font-style:normal}
+#acct{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#0000 30%,#05040380 75%,#020201d8);color:var(--ink);font-family:'Alegreya Sans',sans-serif}
+#acct .mlogo{position:absolute;top:8vh;left:0;right:0;text-align:center;pointer-events:none}#acct .mlogo b{display:block;font:700 clamp(40px,7vw,86px)/1 Cinzel,serif;letter-spacing:.08em;color:#e8c77a;text-shadow:0 2px 0 #3a250e,0 0 30px #d8902a88,0 6px 24px #000}#acct .mlogo small{font:600 16px Cinzel,serif;color:#c8b48a;letter-spacing:.3em}
+#acct .mbox{width:min(380px,92vw);margin-top:16vh;padding:22px 24px;background:linear-gradient(#1d150ce8,#0e0a06f0);border:1px solid #8a6a3a;box-shadow:inset 0 0 0 1px #000,0 0 0 1px #2a1d10,0 20px 60px #000c;display:flex;flex-direction:column;gap:10px}
+#acct h3{margin:0 0 4px;font:700 20px Cinzel,serif;color:#e8c77a;text-align:center}#acct label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#c8b48a}#acct label.chk{flex-direction:row;align-items:center}
+#acct input:not([type=checkbox]){background:#0b0805;border:1px solid #6a5030;color:#f3e9d2;padding:9px 10px;font:16px 'Alegreya Sans',sans-serif}#acct input:focus{outline:1px solid #e8c77a}
+#acct .mb.big{font-size:15px;padding:10px;min-height:44px}#acct .mrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.amsg{min-height:18px;color:#ff9a7a;font-size:13px;text-align:center}
+#acct .msel{position:absolute;inset:0;display:grid;grid-template-columns:minmax(260px,330px) 1fr minmax(260px,340px);pointer-events:none}#acct .msel>*{pointer-events:auto}
+#acct .mlist{grid-column:1;margin:20px;padding:16px;background:linear-gradient(#1d150ce8,#0e0a06f0);border:1px solid #8a6a3a;display:flex;flex-direction:column;gap:8px;overflow:auto}
+#acct .minfo{grid-column:3;margin:20px;padding:16px;background:linear-gradient(#1d150cd8,#0e0a06e8);border:1px solid #8a6a3a;align-self:end;display:flex;flex-direction:column;gap:8px}#acct .minfo h2{margin:0;font:700 26px Cinzel,serif;color:#e8c77a}#acct .minfo p{margin:0}
+.cslot{text-align:left;background:#140e08;border:1px solid #4d3820;color:var(--ink);padding:9px 10px;cursor:pointer}.cslot b{display:block;font:700 15px Cinzel,serif;color:#e8d9b8}.cslot small{color:#b9a98a;font-size:12px}.cslot.on{border-color:#e8c77a;box-shadow:0 0 12px -4px #e8c77a}.cslot.empty b{color:#8a7a5a}
+.skprev{display:flex;flex-wrap:wrap;gap:4px}.hk.lock{opacity:.45}.hk small{display:block;font-size:10px}.skr.dn{opacity:.5}
+@media(max-width:820px){#acct .msel{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}#acct .minfo{grid-column:1}}
+#acct[hidden]{display:none}
+#wSys{left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,96vw);max-height:86vh;display:flex;flex-direction:column}#sysBd{padding:12px;overflow:auto}
+.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:10px}.shi{border:1px solid #4d3820;background:#1a120b;padding:8px;display:flex;flex-direction:column;gap:4px}.shi small{color:var(--dim);font-size:12px}
+.qr{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #3e2c18;padding:8px 0}.qr b{color:var(--gold)}.qr small{display:block;color:var(--dim)}.qr .rw{color:#d8c48a}.qr.dn{opacity:.55}
+.gr{border-bottom:1px solid #3e2c18;padding:6px 0}.gr b{color:var(--gold)}.gr small{color:var(--dim)}.gd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim)}.gd b{color:#f3e9d2}
+.csl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}.cs{border:1px solid var(--c);min-height:86px;padding:6px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 22%,#140d07),#140d07);font-size:11px;display:flex;flex-direction:column;gap:3px;text-align:center}.cs b{color:var(--c)}.cs small{color:var(--dim)}
+#load .ldbar{width:320px;height:6px;background:#2a1d10;border:1px solid #6a5030;margin:10px auto 6px}#load .ldbar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a30,#f3d36a)}
+#fxbar{position:fixed;left:16px;bottom:118px;display:flex;gap:6px;z-index:6;pointer-events:none}.fxi{background:#120c07d8;border:1px solid #8a6f3e;padding:3px 7px;font-size:12px;color:var(--dim)}.fxi b{color:var(--gold);margin-right:5px}
+#qtrack{position:fixed;right:14px;top:236px;width:220px;z-index:6;pointer-events:none;font-size:13px;color:var(--dim);background:linear-gradient(90deg,#0000,#120c07c8 30%);padding:6px 8px;text-align:right}#qtrack b{color:#e8d9b8}#qtrack .ok b{color:#9fe08a}
+.np{position:absolute;left:0;top:0;pointer-events:none;text-align:center;font:600 12px 'Alegreya Sans',sans-serif;color:#e8e0cc;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap}
+.np i{display:block;width:64px;height:4px;margin:2px auto 0;background:#000a;border:1px solid #0008}.np i b{display:block;height:100%;background:#c8342a}
+.np.aggr span{color:#ff8a70}.np.elite span{color:#ffb050}.np.boss span{color:#e090ff;font-size:14px}.np.seal span{color:#9fe0ff}.np.sel span{font-size:14px;color:#fff}.np.sel i{width:90px}
+.lt.npc{text-align:center;background:#0d0a07b8;border-color:#8a6f3e;color:#f3d36a}.lt.npc small{display:block;color:#b9a98a;font-size:11px}
+#grid{grid-template-columns:repeat(8,minmax(0,40px))!important}#grid .slot{height:40px}
+#eqs{grid-template-columns:repeat(2,46px)!important}.mb.sm{min-height:24px;padding:2px 7px;font-size:11px;margin-left:4px}
+</style>
+<div id="acct" hidden></div><div id="fxbar"></div><div id="qtrack" hidden></div><div class="win" id="wSys" hidden><h3><span id="sysT"></span><button class="x" data-close>✕</button></h3><div id="sysBd"></div></div>
+<div class="win" id="wSk" hidden><h3>Yetenekler<button class="x" data-close>✕</button></h3><div id="skBd"></div></div>
+<div class="win" id="wChest" hidden><h3>Sandık<button class="x" data-close>✕</button></h3><div id="chBd"></div></div>
+<div id="dead" hidden>Öldün… köyde dirileceksin</div>
+
+<style>
+#wInv{right:12px;top:220px;width:min(470px,96vw)}
+#wInv .bd{padding:10px;display:grid;grid-template-columns:auto 1fr;gap:12px}
+#eqs{display:grid;grid-template-columns:46px 46px;gap:6px;align-content:start}
+#eqs .slot{width:46px}
+#grid{display:grid;grid-template-columns:repeat(8,minmax(0,46px));gap:3px}
+#mats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--dim);border-top:1px solid #4d3820;padding-top:8px}
+#mats b{color:var(--gold)}
+#invAct{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<div class="win" id="wInv" hidden>
+  <h3>Envanter<button class="x" data-close>✕</button></h3>
+  <div class="bd"><div id="eqs"></div><div id="grid"></div><div id="mats"></div>
+  <div id="invAct"><button class="mb" id="bEq">Kuşan / Çıkar</button><button class="mb" id="bSell">Sat</button><button class="mb" data-w="wUp">Geliştir</button><button class="mb" data-w="wEf">Efsun</button></div></div>
+</div>
+
+<style>
+#wUp{left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,96vw)}
+#wUp .bd,#wEf .bd{padding:12px}
+.ubox{display:flex;gap:12px;align-items:center}
+.big{width:72px;height:72px;flex:none}
+.urow{display:flex;justify-content:space-between;border-bottom:1px solid #3e2c18;padding:5px 0;font-size:14px}
+.urow b{color:var(--gold)}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px}
+#upRes{min-height:28px;text-align:center;font:800 18px Cinzel;margin-top:8px}
+.shake{animation:shk .45s}@keyframes shk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.shine{animation:shn 1s}@keyframes shn{0%{box-shadow:0 0 0 #fff0}30%{box-shadow:0 0 30px #ffe08a,0 0 60px #ecc66f}100%{box-shadow:0 0 0 #fff0}}
+</style>
+<div class="win" id="wUp" hidden>
+  <h3>Demirci: Eşya Geliştirme<button class="x" data-close>✕</button></h3>
+  <div class="bd" id="upBd"></div>
+</div>
+
+<style>
+#wEf{left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,96vw)}
+.efp{background:#0b0805;border:1px solid #8a6b3d;border-radius:3px;padding:10px;margin:10px 0;box-shadow:inset 0 0 14px #000}
+.efl{font-size:15px;color:var(--blue);padding:3px 4px;border-radius:2px;min-height:26px}
+.efl.e{color:#5e5444}
+.efl.roll{color:#fff;filter:blur(.4px)}
+.efl.glow{animation:glw .9s}
+@keyframes glw{0%{background:#ecc66f66;color:#fff;text-shadow:0 0 8px #ffe08a}100%{background:transparent}}
+.efl.hit{color:#ffd24a}
+.efa{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;border-top:1px solid #4d3820;padding-top:10px;margin-top:8px}
+.efa select,.efa input{background:#120c06;color:var(--ink);border:1px solid #6b5230;border-radius:3px;font-size:16px;padding:5px;min-height:36px}
+.efa input{width:76px}
+.spark{animation:spk 0.8s}
+@keyframes spk{0%{box-shadow:0 0 0 #0000}40%{box-shadow:0 0 22px #9fd0ff,0 0 44px #6a8cff}100%{box-shadow:0 0 0 #0000}}
+</style>
+<div class="win" id="wEf" hidden>
+  <h3>Efsun Masası<button class="x" data-close>✕</button></h3>
+  <div class="bd" id="efBd"></div>
+</div>
+
+<style>
+#wAdm{left:50%;top:50%;transform:translate(-50%,-50%);width:min(980px,97vw);height:min(80vh,720px);display:flex;flex-direction:column}
+#admTabs{display:flex;gap:4px;flex-wrap:wrap;padding:8px;border-bottom:1px solid #4d3820}
+#admTabs .mb{font-size:12px;padding:5px 9px;min-height:34px}
+#admTabs .mb.on{background:linear-gradient(#a07c45,#634528);color:#fff}
+#admBd{flex:1;overflow:auto;padding:10px}
+#admBd table{border-collapse:collapse;font-size:13px}
+#admBd th{position:sticky;top:-10px;background:#2a1c10;color:var(--gold);padding:5px;text-align:left;white-space:nowrap;font-weight:700}
+#admBd td{padding:3px;border-bottom:1px solid #3a2915}
+#admBd input,#admBd select,#admBd textarea{background:#120c06;color:var(--ink);border:1px solid #6b5230;border-radius:3px;font-size:14px;padding:4px}
+#admBd input[type=number]{width:78px}#admBd input[type=text]{width:140px}
+#admBd input[type=color]{width:44px;height:30px;padding:1px}
+#admBd textarea{width:100%;height:220px;font:12px monospace}
+.ag{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+#admBd h4{font:700 14px Cinzel;color:var(--gold);margin:8px 0 4px}
+.note{color:var(--dim);font-size:13px;margin:4px 0 10px}
+</style>
+<div class="win" id="wAdm" hidden>
+  <h3>Yönetim Paneli<button class="x" data-close>✕</button></h3>
+  <div id="admTabs"></div>
+  <div id="admBd"></div>
+</div>
+<div id="tip" hidden></div>
+
+<style>
+#intro{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#0b141088,#050806ee)}
+#intro .card{width:min(640px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(#2d1f12f2,#140d07f2);border:2px solid var(--edge);border-radius:6px;padding:22px 26px;box-shadow:0 20px 60px #000}
+#intro h1{margin:0;font:800 clamp(32px,6vw,50px)/1.05 Cinzel;color:var(--gold);text-shadow:0 0 24px #ecc66f55}
+#intro p{color:var(--dim);margin:6px 0 14px;font-size:16px}
+#keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 18px;font-size:15px;margin-bottom:16px}
+#keys div{display:flex;gap:8px;border-bottom:1px solid #3e2c18;padding:3px 0}
+#keys b{color:var(--gold);min-width:92px;font-family:Cinzel;font-size:13px}
+#startB{font-size:18px;padding:12px 26px}
+</style>
+<div id="intro" hidden>
+  <div class="card">
+    <h1>Kut: Yedi Kat Gök</h1>
+    <p>Gökten düşen Kut Çekirdekleri bozkırı bozuyor. Çekirdekleri kır, canavarları ve patronları kes, ejderhana binip yedi kat göğün altını gez.</p>
+    <div id="keys">
+      <div><b>W A S D</b>Yürü</div>
+      <div><b>Sağ / sol sürükle</b>Kamerayı çevir</div>
+      <div><b>Tekerlek</b>Yakınlaş / uzaklaş</div>
+      <div><b>Boşluk</b>Saldır (basılı tut)</div>
+      <div><b>Sol tık</b>Hedef seç</div>
+      <div><b>Z</b>Yakındaki eşyaları topla</div><div><b>E</b>Yakındaki kişiyle konuş</div><div><b>J · G</b>Görevler · Avlanma rehberi</div><div><b>L</b>Yetenekler</div><div><b>Tab</b>En yakın hedef</div>
+      <div><b>1 2 3 4</b>Yetenekler</div>
+      <div><b>Q</b>HP iksiri</div>
+      <div><b>Shift</b>Yürü (basılıyken)</div>
+      <div><b>Tekerlek</b>Kamerayı yaklaştır</div>
+      <div><b>I · U · K</b>Envanter · Geliştir · Efsun</div>
+      <div><b>F10 veya P</b>Yönetim paneli</div>
+      <div><b>Esc</b>Pencereleri kapat</div>
+    </div>
+    <button class="mb" id="startB">Oyuna Başla</button>
+  </div>
+</div>

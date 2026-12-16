@@ -1,5 +1,10 @@
 # Geliştirme Durumu
 
+## 16 Aralık 2026 — Görsel market ve envanter (geliştirme dalı)
+- Özgün 52 eşya ikonlu iki WebP atlas; market sekmeleri, adetli alışveriş, ekipman/iksir/ganimet envanter filtreleri, adet göstergesi, açıklama ve kullanım düğmeleri. Mevcut kayıt biçimi korundu.
+- SP iksiri ganimeti, başarılı eşya toplamada kayıt, beceri kitabı/parşömeni görev düzeltmesi ve Sv.1–20 görev zincirine dört görev. Karakter ve yaratık modelleri değiştirilmedi.
+- Derleme ve bağımsız market/çanta mantığı testleri başarılı. Tam 3D tarayıcı testi ve gerçek donanım FPS ölçümü bekliyor; bu aşama canlıya aktarılmadı.
+
 ## 15 Aralık 2026 — Çöl kaldırıldı
 - Kumhisar çöl haritası, çöl canavarları (örümcekler, akrepler, yılanlar, golem, iskelet vb.), çöl bossları ve Kadim Firavun Mezarı derlemeden çıkarıldı; kodları `src_cool/` içinde yedekli. Işınlayıcı Ece yeniden Karataş'a ışınlıyor. Kumhisar'da kayıtlı karakterler başlangıç noktasına alınır.
 - Kalanlar: kamera ön ayarları ve serbest eğme, Sv.100 sınırı, karakter/canavar ölçeği %20, meshopt+WebP sıkıştırma.

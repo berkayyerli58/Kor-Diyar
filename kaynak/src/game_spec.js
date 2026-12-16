@@ -180,12 +180,12 @@ SPEC_EL.addEventListener('click',e=>{const b=e.target.closest('[data-spec]');if(
 // beceri geliştirme: puanla 1-10 (Çırak); sonrası uzmanlığa özgü beceri kitabıyla
 skillUp=function(i,useBook){const st=specState();if(!st)return;const l=st.a[i]||0;if(l>=ACT_MAX){log('Bu yetenek zaten Aşkın kademesinde.','#b9a98a');return}
  if(l<STAGES[0].to){if(P.sp<=0){log('Beceri puanın yok. Seviye atlayınca kazanırsın.','#ff8a70');return}P.sp--}
- else{const k=bookId(i);if(!(P.mats[k]>0)){log(`Bu kademe için ${MATDEF[k].n} gerekir.`,'#ff8a70');return}P.mats[k]--;if(me)me.an.once('cast',1.1);playSnd('book')}
+ else{const k=bookId(i);if(!(P.mats[k]>0)){log(`Bu kademe için ${MATDEF[k].n} gerekir.`,'#ff8a70');return}P.mats[k]--;if(me)me.an.once('cast',1.1);playSnd('book');qEvent('book','*')}
  st.a[i]=l+1;const s=STAGES[stageOf(l+1)];log(l===0?`${SKILLS()[i].n} öğrenildi!`:`${SKILLS()[i].n} seviye ${l+1} (${s.n})`,s.c);if(l===0)banner(SKILLS()[i].n);pillarFx(P.x,P.z,0xffd24a);renderHot();refreshWins();save()};
 function pasUp(i){const st=specState();if(!st)return;if((st.p[i]||0)>=PAS_MAX)return;if(P.sp<=0){log('Beceri puanın yok.','#ff8a70');return}P.sp--;st.p[i]=(st.p[i]||0)+1;calc();log(`${spec().pas[i].n} ${st.p[i]}. kademe`,'#9fe8b0');refreshWins();renderHot();save()}
 const bookId=i=>'book_'+P.spec+'_'+i;
 refreshBooks=function(){for(const [k,s] of Object.entries(SPECS))s.act.forEach((a,i)=>{MATDEF['book_'+k+'_'+i]={n:'Kitap: '+a.n,c:'#f3c240',d:`${s.n} beceri kitabı. ${a.n} yeteneğini Uzman ve üstü kademelerde 1 kademe geliştirir.`,book:i,spec:k}})};refreshBooks();
-{const _um=useMat;useMat=function(id){const m=MATDEF[id];if(m&&m.spec){if(m.spec!==P.spec){log('Bu kitap senin uzmanlığına ait değil.','#ff8a70');return}skillUp(m.book,true);return}_um(id)}}
+{const _um=useMat;useMat=function(id){const m=MATDEF[id];if(m&&m.spec){if(m.spec!==P.spec){log('Bu kitap senin uzmanlığına ait değil.','#ff8a70');return}if(skLv(m.book)<STAGES[0].to){log('Bu kitap için beceriyi önce puanla 10. kademeye çıkar.','#ff8a70');return}skillUp(m.book,true);return}_um(id)}}
 // düşen kitaplar: eski 'book0..' yerine uzmanlığa özgü
 {const _rt=rollTable;rollTable=function(...a){const out=_rt(...a);if(!out)return out;for(const o of out)if(o.kind==='mat'&&/^book\d$/.test(o.id)){if(!P.spec){o.id='mat_odun';o.kind='gold';o.q=Math.max(5,(o.q||1)*25)}else o.id=bookId(RI(0,3))}return out}}
 // uzmanlık değiştirme: puanlar iade
@@ -204,4 +204,4 @@ window.__prep=sp=>{P.ctl.aoeAim=false;window.__spec(sp);window.__fightSetup(fals
 window.__res=sp=>JSON.stringify({sp,dmg:Math.round(1e6-window.__tgt.hp),hits:window.__hits,mp:Math.round(P.mp)});
 // eski/genel kitap kimlikleri: "Beceri Parşömeni" (1 beceri puanı) olarak güvenle tanımlı
 for(let i=0;i<8;i++)MATDEF['book'+i]={n:'Beceri Parşömeni',c:'#e8c070',d:'Okununca 1 beceri puanı verir.',scroll:1};
-{const _um=useMat;useMat=function(id){const m=MATDEF[id];if(m&&m.scroll&&/^book\d$/.test(id)){if(!(P.mats[id]>0))return;P.mats[id]--;P.sp=(P.sp||0)+1;log('Beceri Parşömeni okundu: +1 beceri puanı.','#f3d36a');playSnd('book');refreshWins();save();return}_um(id)}}
+{const _um=useMat;useMat=function(id){const m=MATDEF[id];if(m&&m.scroll&&/^book\d$/.test(id)){if(!(P.mats[id]>0))return;P.mats[id]--;P.sp=(P.sp||0)+1;qEvent('book','*');log('Beceri Parşömeni okundu: +1 beceri puanı.','#f3d36a');playSnd('book');refreshWins();save();return}_um(id)}}

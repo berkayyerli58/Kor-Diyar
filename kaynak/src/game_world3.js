@@ -47,7 +47,7 @@ function tutEv(ev){const t=tutCur();if(t&&t.ev===ev)tutDone()}
 const TUTEL=document.createElement('div');TUTEL.className='k-track k-tut';document.body.appendChild(TUTEL);
 function renderTut(){const t=tutCur();TUTEL.hidden=!t||!started||DGS.on;if(!t)return;TUTEL.innerHTML=`<div class="k-tt">Başlangıç · ${P.tut+1}/${TUT.length}</div><div class="k-st cur"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></div>`}
 {const _k=kill;kill=function(e){const s=e.kind;_k(e);if(s==='mob'||s==='boss')tutEv('kill');if(s==='stone')tutEv('seal')}}
-{const _p=pickDrop;pickDrop=function(o){_p(o);tutEv('pick')}}
+{const _p=pickDrop;pickDrop=function(o,...a){const ok=_p(o,...a);if(ok)tutEv('pick');return ok}}
 {const _c=cmdNpc;cmdNpc=function(n){_c(n);const w=setInterval(()=>{if(NPC_OPEN===n){clearInterval(w);tutEv('npc_'+n.id)}if(!CMD||CMD.n!==n)clearInterval(w)},300)}}
 {const _u=update;update=function(dt){_u(dt);if(frameN%30===0){const t=tutCur();if(t&&t.chk&&t.chk())tutDone();renderTut()}}}
 window.__tut=()=>JSON.stringify({tut:P.tut,cur:tutCur()&&tutCur().id});

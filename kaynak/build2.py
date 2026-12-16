@@ -1,7 +1,8 @@
 # Yeni yapı: dondurulmuş temel (base_pre/base_post) + modüller + yamalar
-import subprocess,sys
+import subprocess,sys,os
+os.makedirs("out",exist_ok=True)
 pre=open('base_pre.js').read();post=open('base_post.js').read()
-mods=['src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js']
+mods=['src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js']
 s=pre+'\n'.join(open(m).read() for m in mods)+post
 def rp(a,b,cnt=1):
     global s
@@ -64,4 +65,5 @@ r=subprocess.run(['./node_modules/.bin/esbuild','src/main.js','--bundle','--form
 if r.returncode:print(r.stderr[:3000]);sys.exit(1)
 sh=open('shell.html').read();b=open('out/game.js').read().replace('</script','<\\/script')
 open('out/index.html','w').write(sh+'\n<link rel="stylesheet" href="ui.css">\n<script>'+b+'</script>\n</body>\n</html>\n')
-open('/tmp/site/index.html','w').write(open('out/index.html').read());print('ok',len(b))
+if os.path.isdir('/tmp/site'): open('/tmp/site/index.html','w').write(open('out/index.html').read())
+print('ok',len(b))

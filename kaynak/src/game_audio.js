@@ -13,7 +13,7 @@ const sndT={};const throttle=(k,s)=>{if((sndT[k]||0)>now)return false;sndT[k]=no
 // oyuncu hasar alınca
 {const _h=hurtMe;hurtMe=function(d,raw){const h0=P.hp;_h(d,raw);if(P.hp<h0&&throttle('me',.45))playSnd('hit',undefined,undefined,.35,.8)}}
 // toplama ve seviye
-{const _p=pickDrop;pickDrop=function(o){const g=o.d&&o.d.kind==='gold';_p(o);playSnd(g?'coin2':'pick',undefined,undefined,.6)}}
+{const _p=pickDrop;pickDrop=function(o,...a){const g=o.d&&o.d.kind==='gold';const ok=_p(o,...a);if(ok)playSnd(g?'coin2':'pick',undefined,undefined,.6);return ok}}
 {const _g=gainExp;gainExp=function(x){const l=P.lvl;_g(x);if(P.lvl>l){playSnd('gem',undefined,undefined,.9,.8);later(.15,()=>playSnd('chain',undefined,undefined,.6,1.2))}}}
 // binek adımları
 // binek adımı: sentezlenmiş yumuşak toynak sesi (taşta daha tok, çimde boğuk), ikili tırıs ritmi

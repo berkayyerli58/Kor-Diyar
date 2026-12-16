@@ -465,7 +465,7 @@ const ICON={
  ayak:'<path d="M10 4 L19 4 L19 20 L29 24 L29 30 L8 30 Z"/>',
  kolye:'<path d="M7 5 Q17 22 27 5" fill="none" stroke="#d8c48a" stroke-width="2.5"/><circle cx="17" cy="22" r="7"/>'
 };
-const icon=it=>`<svg viewBox="0 0 34 34" width="100%" height="100%"><g fill="${rarOf(it).c}" stroke="#1a1008" stroke-width="1.2">${ICON[it.type]}</g></svg>`;
+const icon=it=>kdItemIcon(it);
 const plusCol=p=>p>=9?'#ff9a3c':p>=7?'#f3d36a':p>=4?'#9fd0ff':'#f3e9d2';
 const pool=k=>CFG.efsun.pool.find(p=>p.k===k);
 const bText=b=>{const p=pool(b.k);if(!p)return '?';return p.p?`${p.n} %${b.v}`:`${p.n} +${b.v}`};
@@ -623,7 +623,7 @@ function kill(e){const c=cfgOf(e);e.dead=true;if(e.an){e.an.once('death',1,.15);
  if(e.kind==='stone'){log(`${c.name} yok edildi!`,'#d8a8ff');ringFx(e.x,H(e.x,e.z)+.5,e.z,14,new THREE.Color(c.color).getHex(),.9);for(let i=0;i<5;i++)pillarFx(e.x+R(-3,3),e.z+R(-3,3),new THREE.Color(c.color).getHex());e.obj.visible=false;sealShatter(e)}
  if(e.guard){e.rT=1e9;e.removeAfter=true}else e.rT=e.kind==='mob'?14:c.respawn;
  if(target===e)setTarget(null);refreshWins()}
-function gainExp(x){P.exp+=x;while(P.exp>=need(P.lvl)){P.exp-=need(P.lvl);P.lvl++;P.sp=(P.sp||0)+1;calc();P.hp=S.hp;P.mp=S.mp;banner(`Seviye ${P.lvl}!`);sfx.lvl();log(`Seviye atladın: ${P.lvl}`,'#f3d36a');ringFx(P.x,P.y+.3,P.z,6,0xffd24a,1);pillarFx(P.x,P.z,0xffd24a)}}
+function gainExp(x){P.exp+=x;while(P.lvl<100&&P.exp>=need(P.lvl)){P.exp-=need(P.lvl);P.lvl++;P.sp=(P.sp||0)+1;calc();P.hp=S.hp;P.mp=S.mp;banner(`Seviye ${P.lvl}!`);sfx.lvl();log(`Seviye atladın: ${P.lvl}`,'#f3d36a');ringFx(P.x,P.y+.3,P.z,6,0xffd24a,1);pillarFx(P.x,P.z,0xffd24a)}}
 function hurtMe(d,raw){if(god||dead)return;if(raw)d*=1-(S.eres||0)/100;if(!raw)d=Math.max(1,d-S.def*.6);d*=1-S.reduce/100;if(shield>0)d*=1-SHIELD_R/100;d=Math.round(d);
  P.hp-=d;lastHurt=now;pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');if(P.hp<=0){P.hp=0;die()}else if(me&&me.an.lock<=0&&Math.random()<.3)me.an.once('hit',1.3)}
 function die(){dead=true;deadT=4;$('#dead').hidden=false;setTarget(null);if(me){me.an.once('death',1,.15);me.an.lock=99}for(const e of ents)if(e.state==='chase')e.state='return'}
@@ -790,7 +790,7 @@ function rollTable(tab,src,mult,pk){const out=[];
   if(r.pity&&pk)P.pity[pk]=0;
   const q=RI(r.min||1,r.max||1);
   if(r.cat==='equip'){let rar=wpick(r.rar);if(src.lvl<12)rar=Math.min(rar,3);out.push({kind:'item',it:makeItem(SLOTS[RI(0,4)],src.lvl,rar,wpick(r.plus||[100]))})}
-  else if(r.cat==='potion')out.push({kind:'pot',q});
+  else if(r.cat==='potion'){if(Math.random()<.28)out.push({kind:'mat',id:src.lvl>=20?'pot_mp_l':'pot_mp_s',q});else out.push({kind:'pot',q})}
   else if(r.cat==='zmat')out.push({kind:'mat',id:src.zmat||'claw',q});
   else if(r.cat==='mat')out.push({kind:'mat',id:r.id,q});
   else if(r.cat==='book')out.push({kind:'mat',id:'book'+RI(0,7),q:1});
@@ -827,7 +827,7 @@ function pickDrop(o,click){if(!o.d)return false;const dist=Math.hypot(o.x-P.x,o.
  const d=o.d;if(d.kind==='item'&&invFree()<=0){if(!o.warned){log('Envanter dolu! Eşya yerde bekliyor.','#ff8a70');o.warned=1}return false}
  if(d.kind==='gold')P.gold+=d.q;else if(d.kind==='pot')P.pot+=d.q;else if(d.kind==='mat'){P.mats[d.id]=(P.mats[d.id]||0)+d.q;qEvent('collect',d.id,d.q)}else if(d.kind==='cry')P.cry[d.id]=(P.cry[d.id]||0)+d.q;else P.inv.push(d.it);
  log('Toplandı: '+ddesc(d),dcol(d));d.kind==='gold'?(playSnd('coin',undefined,undefined,.5)||tone(1320,.06,'sine',.03)):sfx.drop();
- const i=DROPS.indexOf(o);if(i>=0)DROPS.splice(i,1);freeDrop(o);refreshWins();return true}
+ const i=DROPS.indexOf(o);if(i>=0)DROPS.splice(i,1);freeDrop(o);refreshWins();save();return true}
 function pickNear(){let n=0;for(const o of DROPS.slice())if(Math.hypot(o.x-P.x,o.z-P.z)<loot().pickRange*1.6&&pickDrop(o))n++;if(!n)log('Yakında toplanacak eşya yok.','#b9a98a')}
 function tickDrops(dt){const w=innerWidth,h=innerHeight;
  for(const o of DROPS.slice()){o.t+=dt;if(o.t>loot().despawn){DROPS.splice(DROPS.indexOf(o),1);freeDrop(o);continue}
@@ -899,7 +899,7 @@ function openChest(id){const k='chest_'+id;if(!(P.mats[k]>0))return;const tab=lo
  const rew=rollTable({rolls:tab.rolls},{lvl:cfgOf({kind:'boss',type:id}).lvl,zmat:ZMAT[CFG.bosses[id].summon]},1,null);const g=RI(tab.gold[0],tab.gold[1]);rew.unshift({kind:'gold',q:g});
  const items=rew.filter(d=>d.kind==='item');if(items.length>invFree()){log(`Sandık için envanterde ${items.length} boş yer gerekir.`,'#ff8a70');return}
  P.mats[k]--;for(const d of rew){if(d.kind==='cry')P.cry[d.id]=(P.cry[d.id]||0)+d.q;else if(d.kind==='gold')P.gold+=d.q;else if(d.kind==='pot')P.pot+=d.q;else if(d.kind==='mat')P.mats[d.id]=(P.mats[d.id]||0)+d.q;else P.inv.push(d.it)}
- const W=$('#wChest');$('#chBd').innerHTML=`<div class="chlid"></div><p class="tl" style="text-align:center">${esc(MATDEF[k].n)} açıldı</p><div class="chg">${rew.map((d,i)=>`<div class="chi" style="--c:${dcol(d)};animation-delay:${.25+i*.12}s">${d.kind==='item'?`<div class="ci">${icon(d.it)}</div>`:''}<span>${esc(ddesc(d))}</span>${d.kind==='item'?`<small>${rarOf(d.it).n}</small>`:''}</div>`).join('')}</div>`;
+ const W=$('#wChest');$('#chBd').innerHTML=`<div class="chlid"></div><p class="tl" style="text-align:center">${esc(MATDEF[k].n)} açıldı</p><div class="chg">${rew.map((d,i)=>`<div class="chi" style="--c:${dcol(d)};animation-delay:${.25+i*.12}s">${d.kind==='gold'?'':`<div class="ci">${kdRewardIcon(d)}</div>`}<span>${esc(ddesc(d))}</span>${d.kind==='item'?`<small>${rarOf(d.it).n}</small>`:''}</div>`).join('')}</div>`;
  W.hidden=false;playSnd('chest');[262,330,392,523,659].forEach((f,i)=>tone(f,.3,'triangle',.05,i*.09));refreshWins();save()}
 
 /* =================== SİLAH: ELDE GÖRÜNEN MODEL =================== */

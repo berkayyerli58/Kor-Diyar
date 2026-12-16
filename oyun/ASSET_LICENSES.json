@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-16",
  "rule": "Yalnızca lisansı doğrulanmış ücretsiz assetler. Başka oyunlardan çıkarılmış dosya yok. Ücretli asset yok.",
  "sources": {
   "polyhaven": {
@@ -234,6 +234,15 @@
      "url": "https://opengameart.org/content/waterflow-sound"
     }
    ]
+  },
+  "kor-diyar-item-art": {
+   "name": "Kor Diyar özgün eşya ikonları",
+   "source": "Bu proje için AI görsel üretimi; başka oyun varlığı kopyalanmadı",
+   "files": [
+    "assets/ui/items-atlas.webp",
+    "assets/ui/items-atlas2.webp"
+   ],
+   "attribution": "Harici asset atfı yok"
   }
  },
  "assets": [
