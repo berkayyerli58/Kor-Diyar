@@ -228,3 +228,6 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Canavar Fabrikası yönetim paneli (canlı 3D önizleme, düzenleme) yok.
 - Blender ile üretilmiş dokulu GLB modeller yok: tüm yaratıklar kodla üretiliyor.
 - Harita hâlâ 1600 m.
+
+## 16 Aralık 2026 — Yelkor grafik ve atlas
+Gerçek HDRI, dengeli PBR renkleri, kıyı arazi uyumlu su, doğal orman kümeleri, yol tabelaları, M tuşuyla dünya haritası ve keşif işaretleri. Muhtar Tolun'dan sekiz sıralı barışçıl görev; gerçek ziyaret, teslim, tek ödül. Savaş görevleri ve yeni canavarlar beklemede. Otomatik testler/derleme geçti; canlı 3B ve FPS doğrulanmadı.

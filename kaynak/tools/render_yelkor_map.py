@@ -52,3 +52,29 @@ from PIL import Image
 tmp='/tmp/yelkor-map.png';fig.savefig(tmp,dpi=128,facecolor=fig.get_facecolor());plt.close(fig)
 Image.open(tmp).convert('RGB').save(target,quality=91)
 print(target)
+
+# Exact georeferenced canvas raster for both interactive maps. Every pixel is the
+# same X/Z bounds as the game: left/top -700, right/bottom +700. No marginal frame.
+from PIL import ImageDraw
+out=2048
+bg=Image.fromarray((np.clip(shade[:,:,:3],0,1)*255).astype(np.uint8)).resize((out,out),Image.Resampling.BICUBIC).convert('RGB')
+# Draw in exact world pixel coordinates; labels and markers are engine-side.
+dr=ImageDraw.Draw(bg)
+def pix(x,z):return ((x+700)*out/1400,(z+700)*out/1400)
+def path(points,c,w):dr.line([pix(x,z) for x,z,*_ in points],fill=c,width=max(1,round(w*out/1400)),joint='curve')
+path(d['river'],'#344f57',37);path(d['river'],'#60878d',30)
+for r in d['roads']:
+ path(r['points'],'#6d5d44',r['width']*2+2)
+ path(r['points'],'#c4ad82',r['width']*2)
+for b in d['bridges']:
+ path([(b['cx']-b['half'],b['z']),(b['cx']+b['half'],b['z'])],'#514536',2*b['w']+3)
+ path([(b['cx']-b['half'],b['z']),(b['cx']+b['half'],b['z'])],'#e0cfab',2*b['w'])
+vx,vz=d['v']['x'],d['v']['z'];a=pix(vx-d['v']['r'],vz-d['v']['r']);b=pix(vx+d['v']['r'],vz+d['v']['r']);dr.ellipse([a,b],fill='#8d7960',outline='#e0c391',width=2)
+for r in d['roads']:
+ path(r['points'],'#6d5d44',r['width']*2+2);path(r['points'],'#c4ad82',r['width']*2)
+# Central square only; building/service markers use live NPCW positions.
+a=pix(vx-17,vz-17);b=pix(vx+17,vz+17);dr.ellipse([a,b],fill='#b5a890',outline='#eddbc1',width=1)
+for b in d['bridges']:
+ path([(b['cx']-b['half'],b['z']),(b['cx']+b['half'],b['z'])],'#514536',2*b['w']+3)
+ path([(b['cx']-b['half'],b['z']),(b['cx']+b['half'],b['z'])],'#e0cfab',2*b['w'])
+atlas=target.with_name('yelkor-relief.webp');bg.resize((1024,1024),Image.Resampling.LANCZOS).save(atlas,quality=88,method=6);print(atlas)

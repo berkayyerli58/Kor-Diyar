@@ -50,6 +50,14 @@ function yelkorRoadWeight(x,z){const r=yelkorRoadAt(x,z,true);if(!r)return 0;ret
 function yelkorRoadClearance(x,z,margin=0){const r=yelkorRoadAt(x,z);return r?r.d>r.w+margin:true}
 // Hand-authored macro elevation lattice: the low meadow basins are connected,
 // mountain ridges have continuity and slopes before any small texture/noise.
+// Irregular authored woodland silhouettes surrounding open play fields.
+const YELKOR_GROVES=[
+ {x:-178,z:171,rx:49,rz:64,n:25,pine:false},{x:-208,z:82,rx:31,rz:49,n:19,pine:false},
+ {x:-324,z:-119,rx:56,rz:72,n:30,pine:true},{x:-166,z:-287,rx:60,rz:44,n:24,pine:true},
+ {x:58,z:-225,rx:60,rz:65,n:30,pine:true},{x:271,z:-38,rx:53,rz:53,n:25,pine:false},
+ {x:382,z:205,rx:40,rz:62,n:25,pine:false},{x:34,z:392,rx:78,rz:36,n:24,pine:false}
+];
+function yelkorBankWidth(cx,z,y,side){for(let r=13;r<=34;r+=.5){if(H(cx+side*r,z)>=y+.10)return r+.5}return 34}
 const YELKOR_LEVELS=[
  [106,100,77,66,57,82,106,126],
  [86,72,54,34,30,63,83,111],
