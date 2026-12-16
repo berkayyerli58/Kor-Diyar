@@ -243,3 +243,10 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Mini harita ve M tuşuyla açılan dünya atlası aynı 1.400 × 1.400 m koordinat rasterını kullanır. Gerçek köy ayak izleri, oyuncu yönü, bölge seçimleri, yakınlaştırma, konum işareti ve keşif durumu. İşaretleme yol gösterir, ışınlamaz veya otomatik yürütmez.
 - Muhtar Tolun'dan sırayla alınan 8 barışçıl keşif görevi, gerçek konum yakınlığı ve karakter bazında kalıcı kayıt ile işler. Muhtara dönüş ve tek ödül, sonraki görevi açma. Savaş görevleri açık dünya modelleri gelene kadar beklemede; 1–30 avlanma seviyeleri henüz plan niteliğinde.
 - Test: 5 otomatik grup (arazi/köprü, navigasyon/iskele, yerleşim, envanter, atlas/görev). 372 kıyı örneği, atlas dünya koordinat gidiş-dönüşü, gerçek görev ödül kodunda yakınlık/sıra/tek ödeme; esbuild ve JS sözdizimi kontrolü başarılı. 3B sahne ve gerçek FPS için oyun içi kullanıcı testi gerekli: yürütülebilir Chromium bu ortamda mevcut değil.
+
+## 2026-12-16 — Giriş / karakter sahnesi ve ana sürüm güncellemesi
+- Giriş: özgün dört sınıf sinematik WebP, düşük maliyetli animasyon ve kıvılcım katmanları.
+- Karakter seçimi: bağımsız 3B karakter sahnesi, taş salon görseli, sürükleyerek döndürme; dünya render edilmez.
+- Teknik dosya yükleme mesajları yerine ince gösterge; girişte yapay 1.8 saniyelik ikinci yükleme kaldırıldı.
+- Windows başlatıcısı localhost:8000 adresini koruyarak yalnızca main dalındaki doğrulanmış oyun dosyalarını günceller. Eski dalın Actions paketi artık hedef değildir. İlk geçişte baslat.py ve guncelle.py değiştirilmeli. Oyun verileri tarayıcıdaki aynı origin'de kalır.
+- Yeni sürümde kaynakta ve paket version.json'da aynı sürüm değeri kullanılmalı.

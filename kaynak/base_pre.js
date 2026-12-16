@@ -14,7 +14,8 @@ import {Tree} from '@dgreenheck/ez-tree';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
-const $=s=>document.querySelector(s);const L=$('#load');let say=t=>L.textContent=t;
+const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
+const GAME_BUILD='2026.12.16.5';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -26,7 +27,7 @@ let qk=(()=>{try{return localStorage.getItem('kut_gfx')||'high'}catch(e){return 
 
 /* ---------------- Renderer ---------------- */
 const cv=$('#cv');
-const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false});
+const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:false,powerPreference:'high-performance',stencil:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,Q.pr));renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -37,8 +38,8 @@ const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.25,1400);
 camera.position.set(-150,58,150);
 
 /* ---------------- Asset önbelleği (Cache Storage + bellek) ---------------- */
-async function cachedFetch(url){try{const c=await caches.open('kut-assets-v2');let r=await c.match(url);if(!r){r=await fetch(url);if(r.ok)c.put(url,r.clone())}return r}catch(e){return fetch(url)}}
-const gltfL=new GLTFLoader();gltfL.setMeshoptDecoder(MeshoptDecoder);try{caches.delete('kut-assets-v1')}catch(e){}const texL=new THREE.TextureLoader();
+async function cachedFetch(url){try{const c=await caches.open('kut-assets-'+GAME_BUILD);let r=await c.match(url);if(!r){r=await fetch(url);if(r.ok)c.put(url,r.clone())}return r}catch(e){return fetch(url)}}
+const gltfL=new GLTFLoader();gltfL.setMeshoptDecoder(MeshoptDecoder);try{caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('kut-assets-')&&k!=='kut-assets-'+GAME_BUILD).map(k=>caches.delete(k)))).catch(()=>{})}catch(e){}const texL=new THREE.TextureLoader();
 const _cib=window.createImageBitmap?window.createImageBitmap.bind(window):null;try{window.createImageBitmap=undefined}catch(e){}
 function b64(s){const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function toGLB(txt){const j=JSON.parse(txt);const parts=[];let off=0;const add=u=>{const o=off;parts.push(u);off+=u.length;const pad=(4-off%4)%4;if(pad){parts.push(new Uint8Array(pad));off+=pad}return o};
