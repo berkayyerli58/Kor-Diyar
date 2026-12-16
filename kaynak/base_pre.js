@@ -15,7 +15,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.17.3';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.17.4';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -697,7 +697,7 @@ function kill(e){const c=cfgOf(e);e.dead=true;if(e.an){e.an.once('death',1,.15);
  dropLoot(e);
  if(e.kind==='boss'){banner(`${c.name} yenildi!`);log(`${c.name} yenildi! `,'#f3d36a');ringFx(e.x,H(e.x,e.z)+.5,e.z,25,0xffd24a,1.2)}
  if(e.kind==='stone'){log(`${c.name} yok edildi!`,'#d8a8ff');ringFx(e.x,H(e.x,e.z)+.5,e.z,14,new THREE.Color(c.color).getHex(),.9);for(let i=0;i<5;i++)pillarFx(e.x+R(-3,3),e.z+R(-3,3),new THREE.Color(c.color).getHex());e.obj.visible=false;sealShatter(e)}
- if(e.guard){e.rT=1e9;e.removeAfter=true}else e.rT=e.kind==='mob'?14:c.respawn;
+ if(e.guard){e.rT=1e9;e.removeAfter=true}else e.rT=e.kind==='mob'?(e.huntSlot?c.respawn:14):c.respawn;
  if(target===e)setTarget(null);refreshWins()}
 function gainExp(x){P.exp+=x;while(P.lvl<100&&P.exp>=need(P.lvl)){P.exp-=need(P.lvl);P.lvl++;P.sp=(P.sp||0)+1;calc();P.hp=S.hp;P.mp=S.mp;banner(`Seviye ${P.lvl}!`);sfx.lvl();log(`Seviye atladın: ${P.lvl}`,'#f3d36a');ringFx(P.x,P.y+.3,P.z,6,0xffd24a,1);pillarFx(P.x,P.z,0xffd24a)}}
 function hurtMe(d,raw){if(god||dead)return;if(raw)d*=1-(S.eres||0)/100;if(!raw)d=Math.max(1,d-S.def*.6);d*=1-S.reduce/100;if(shield>0)d*=1-SHIELD_R/100;d=Math.round(d);
@@ -740,7 +740,7 @@ function stepTo(e,tx,tz,spd,dt){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if
  if(!isWater(nx,nz)||deckY(nx,nz)>-1e8){e.x=nx;e.z=nz}e.face=Math.atan2(dx,dz);e.moving=true;return d<=s}
 function mobAttack(e,c,m){e.atkT=1.6;const ua=e.an;const clip=m>1?'atk3':(Math.random()<.5?'atk1':'atk2');const d=ua.once(clip,1.25);
  if(m>1){pop(e.x,H(e.x,e.z)+sizeOf(e)*2.6+1.2,e.z,c.skill,'sk');ringFx(P.x,P.y+.3,P.z,2.5,0xff5040,.35)}
- const impact=e.starter?({atk1:.39,atk2:.4,atk3:.52}[clip]/1.25):Math.min(.55,d*.45);
+ const impact=e.starter&&cfgOf(e).quad?({atk1:.39,atk2:.4,atk3:.52}[clip]/1.25):Math.min(.55,d*.45);
  later(impact,()=>{if(!e.dead&&canBeHit()&&!inSafe()&&d2(e)<reach(e)+(e.starter?.4:1)&&(!e.starter||moveOk(e.x,e.z,P.x,P.z)))hurtMe(c.atk*m*(e.elite?1.4:1)*R(.9,1.1))})}
 function updMob(e,dt){const c=cfgOf(e);const d=d2(e);const hd=Math.hypot(e.x-e.hx,e.z-e.hz);e.moving=false;
  if(e.state==='idle'){if(!e.guard){if(e.wait>0)e.wait-=dt;else{if(!e.wp){const a=R(0,6.28),r=R(2,12);e.wp=[e.hx+Math.cos(a)*r,e.hz+Math.sin(a)*r]}if(stepTo(e,e.wp[0],e.wp[1],c.spd*.3,dt)){e.wp=null;e.wait=R(3,8)}}}
@@ -793,7 +793,7 @@ function update(dt){now+=dt;frameN++;
  for(const e of ents.slice()){
   if(e.dead){if(e.dyingT>0){e.dyingT-=dt;if(e.an)e.an.update(dt);if(e.dyingT<=0){e.obj.visible=false;if(e.removeAfter){removeEnt(e);continue}}}
    e.rT-=dt;if(e.rT<=0){const c=cfgOf(e);e.dead=false;e.obj.visible=true;e.hp=e.maxhp=Math.round(c.hp*(e.elite?2.5:1));e.flash=0;if(e.an){e.an.reset();e.an.loop('idle')}
-    if(e.kind==='mob'){[e.x,e.z]=zonePoint(c);e.hx=e.x;e.hz=e.z;e.state='idle'}else if(e.kind==='stone'){[e.x,e.z]=zonePoint(c);e.waveDone=0}else{e.x=e.hx=c.x;e.z=e.hz=c.z;e.state='idle';e.sum1=e.sum2=e.enr=false;resetEm(e)}}continue}
+    if(e.kind==='mob'){[e.x,e.z]=e.huntSlot?e.huntSlot.pos:zonePoint(c);e.hx=e.x;e.hz=e.z;e.state='idle';e.wp=null;e.wait=R(1,3);e.blocked=0;e.kt=0;e.atkT=0}else if(e.kind==='stone'){[e.x,e.z]=zonePoint(c);e.waveDone=0}else{e.x=e.hx=c.x;e.z=e.hz=c.z;e.state='idle';e.sum1=e.sum2=e.enr=false;resetEm(e)}}continue}
   const d=d2(e);const far=d>230;e.obj.visible=!far;if(far&&e.state!=='chase')continue;
   if(e.kind==='mob')updMob(e,dt);else if(e.kind==='boss')updBoss(e,dt);else updStone(e,dt);
   if(e.dead)continue;

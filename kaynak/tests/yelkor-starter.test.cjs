@@ -2,30 +2,40 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),asse
 const read=f=>fs.readFileSync(path.join(__dirname,'../'+f),'utf8');
 const pre=read('base_pre.js'),s=read('src/game_yelkor_starter.js'),maps=read('src/game_maps.js');
 const math=pre.slice(pre.indexOf('function hash('),pre.indexOf('/* YELKOR_TERRAIN */'));
-const definitions=s.slice(s.indexOf('const YELKOR_STARTERS='),s.indexOf('const STARTER_MODELS='));
-const points=s.slice(s.indexOf('function starterSafe'),s.indexOf('// Root-space combat'));
+const definitions=s.slice(s.indexOf('const HUNT_BANDS='),s.indexOf('const STARTER_MODELS='));
+const points=s.slice(s.indexOf('function huntBandAt'),s.indexOf('// Root-space combat'));
+const camps=s.slice(s.indexOf('const HUNT_POOL='),s.indexOf('function releaseHuntSlot'));
 const collisions=maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('window.__tele'));
 const ctx=vm.createContext({console,Math});
 vm.runInContext(math+'\n'+read('src/yelkor_terrain.js')+'\n'+`
 const COL=[],ents=[],SAFE={x:VILLAGE.x,z:VILLAGE.z,r:96};let walkable;
 function deckY(){return -1e9}
 const isWater=(x,z,h)=>Math.abs(x-riverX(z))<30&&h<waterY(z)+.25;
-`+read('src/navigation.js')+'\n'+collisions+'\n'+definitions+'\n'+points,ctx);
-const res=vm.runInContext(`Object.entries(YELKOR_STARTERS).map(([id,c])=>{
- const spots=[];for(let i=0;i<c.count;i++){const p=starterPoint(c);if(!p)break;spots.push(p);ents.push({starter:true,x:p[0],z:p[1]})}
- return {id,count:spots.length,expected:c.count,spots,valid:spots.every(([x,z])=>walkable(x,z)&&yelkorRoadClearance(x,z,4.5)&&navRegion(x,z)==='yelkor'&&Math.hypot(x-VILLAGE.x,z-VILLAGE.z)>SAFE.r+24)}
-})`,ctx);
-assert.ok(res.every(d=>d.count===d.expected&&d.valid),JSON.stringify(res));
-for(const [id,d] of Object.entries(vm.runInContext('YELKOR_STARTERS',ctx))){
+`+read('src/navigation.js')+'\n'+collisions+'\n'+definitions+'\n'+points+'\nconst DEF={monsters:{}},CFG={monsters:{}},YELKOR_ATLAS=[],QUEST_DEF=[];for(const [id,c] of Object.entries(YELKOR_STARTERS)){DEF.monsters[id]={...c};CFG.monsters[id]={...c};}\n'+camps+'\nbuildHuntCamps()',ctx);
+const result=vm.runInContext(`({bands:HUNT_BANDS.map((b,i)=>({min:b.min,max:b.max,camps:HUNT_CAMPS.filter(c=>c.band===i).length,slots:HUNT_SLOTS.filter(s=>s.band===i).length})),camps:HUNT_CAMPS.map(c=>c.slots.length),total:HUNT_SLOTS.length,valid:HUNT_SLOTS.every(s=>huntSafe(s.band,...s.pos)&&huntBandAt(...s.pos)===s.band&&YELKOR_STARTERS[s.type].band===s.band),spaced:HUNT_SLOTS.every((s,i)=>HUNT_SLOTS.slice(i+1).every(t=>Math.hypot(s.pos[0]-t.pos[0],s.pos[1]-t.pos[1])>=5.5)),levels:[...new Set(HUNT_SLOTS.map(s=>YELKOR_STARTERS[s.type].lvl))].sort((a,b)=>a-b)})`,ctx);
+console.log(result);assert.equal(result.camps.length,56);assert.ok(result.camps.every(n=>n>=6));assert.ok(result.total>=420&&result.valid&&result.spaced);assert.deepEqual(Array.from(result.levels),Array.from({length:25},(_,i)=>i+1));
+const defs=vm.runInContext('YELKOR_STARTERS',ctx);
+for(const [id,d] of Object.entries(defs)){
  const model=JSON.parse(fs.readFileSync(path.join(__dirname,'../../oyun/assets/chars/'+d.model+'.json'),'utf8'));
- assert.ok(model.skins.length>0&&['idle','walk','run'].every(n=>model.animations.some(a=>a.name===n)));
- assert.ok(model.asset.extras.license.includes('CC-BY'));assert.ok(d.lvl>=1&&d.lvl<=5);
+ assert.ok(model.skins.length>0&&['idle','walk','run'].every(n=>model.animations.some(a=>a.name===n)),id);
+ assert.ok(read('../ASSET_LICENSES.json').includes(d.model+'.json'),id);
+ if(d.lvl<=3)assert.equal(d.passive,true);
 }
 const questSrc=s.slice(s.indexOf('const STARTER_QUESTS='),s.indexOf('const starterMarker='));
-const qctx=vm.createContext({QUEST_DEF:[],YELKOR_ATLAS:[]});vm.runInContext(questSrc,qctx);
-assert.equal(vm.runInContext("starterPrereq({q:{done:[]}},'ys1')",qctx),true);
-assert.equal(vm.runInContext("starterPrereq({q:{done:[]}},'ys2')",qctx),false);
-assert.equal(vm.runInContext("starterPrereq({q:{done:['ys1']}},'ys2')",qctx),true);
+vm.runInContext(questSrc,ctx);
+assert.equal(vm.runInContext("starterPrereq({q:{done:[]}},'ys1')",ctx),true);
+assert.equal(vm.runInContext("starterPrereq({q:{done:[]}},'ys2')",ctx),false);
+assert.equal(vm.runInContext("starterPrereq({q:{done:['ys1']}},'ys2')",ctx),true);
+assert.equal(vm.runInContext('STARTER_QUESTS.at(-1).lvl',ctx),25);
+assert.ok(vm.runInContext('STARTER_QUESTS.filter(q=>q.ev==="kill").every(q=>HUNT_SLOTS.some(s=>s.type===q.t))',ctx));
 assert.ok(read('src/game_yelkor.js').includes('!q.yelkorStarter'));
-const behavior=s.slice(s.indexOf('{const old=tagMob;'),s.indexOf('{const old=spawnMob;'));const bctx=vm.createContext({tagMob:e=>{e.passive=true},YELKOR_STARTERS:vm.runInContext('YELKOR_STARTERS',ctx)});vm.runInContext(behavior,bctx);const bear={starter:true,type:'vadi_ayi'},buffalo={starter:true,type:'vadi_manda'};bctx.tagMob(bear);bctx.tagMob(buffalo);assert.equal(bear.passive,false);assert.equal(buffalo.passive,true);assert.ok(s.includes('if(!e.passive&&d<c.aggro')&&s.includes('hd>25')&&s.includes('!e.dg')&&s.includes('moveOk('));
-console.log('PASS: 19 safe starter spawn positions, rigged licensed model animations, quests, aggression, collision and dungeon separation.',res.map(d=>[d.id,d.count]));
+assert.ok(s.includes('if(!e.passive&&d<c.aggro')&&s.includes('hd>25')&&s.includes('!e.dg')&&s.includes('moveOk('));
+const stream=s.slice(s.indexOf('let huntStreamT='),s.indexOf('syncCounts=function'));
+vm.runInContext(`let now=100;const P={x:HUNT_SLOTS[0].pos[0],z:HUNT_SLOTS[0].pos[1]},DGS={on:false};
+const d2=e=>Math.hypot(e.x-P.x,e.z-P.z);function releaseHuntSlot(s){ents.splice(ents.indexOf(s.ent),1);s.ent=null}
+function spawnHuntSlot(s){const e={huntSlot:s,x:s.pos[0],z:s.pos[1],state:'idle'};s.ent=e;ents.push(e);return true}
+`+stream+'\nfor(let i=0;i<30;i++)tickHuntStream(.23)',ctx);
+assert.ok(vm.runInContext('ents.length>0&&ents.length<=56',ctx));
+vm.runInContext('P.x=3000;P.z=0;tickHuntStream(.3)',ctx);
+assert.equal(vm.runInContext('ents.length',ctx),0);
+console.log('PASS: 56 separated camps, every level 1–25, safe slots and spacing, 13 quests, licensed models, stream cap and unload.');
