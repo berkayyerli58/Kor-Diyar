@@ -23,11 +23,24 @@ function kdSkillStyle(s,clsId=P.cls){
 }
 const KD_SPELL_FX=[],KD_FX_CAP=38,KD_VEIL_GEO=new THREE.CylinderGeometry(1,1,1,40,1,true);
 const kdFxClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Only visual timing: original hit delays, cooldowns, damage and movement stay unchanged.
+const KD_CAST_TIMING=Object.freeze({
+ normal:{life:1.25,r:1.60,h:3.45,delay:.20,echoLife:1.03},
+ heavy:{life:1.65,r:2.05,h:4.15,delay:.25,echoLife:1.34},
+ aura:{life:2.12,r:2.20,h:4.35,delay:.30,echoLife:1.65}
+});
+function kdCastTiming(s){return s.t==='weaponAura'?KD_CAST_TIMING.aura:s.mp>=29?KD_CAST_TIMING.heavy:KD_CAST_TIMING.normal}
 function kdFxPalette(s){const style=kdSkillStyle(s),p=KD_FX_PALETTES[style],c=new THREE.Color(s.col||p[1]);return style==='aura'?{style,base:c.clone().multiplyScalar(.64),hi:c.clone().lerp(new THREE.Color(0xffe7bf),.25)}:{style,base:new THREE.Color(p[0]).lerp(c,.45),hi:new THREE.Color(p[1]).lerp(c,.28)}}
 function kdFxRemove(f){scene.remove(f.obj);if(f.own)f.obj.geometry.dispose();f.obj.material.dispose()}
-function kdFxAdd(obj,life,own=true,update=null){
- while(KD_SPELL_FX.length>=KD_FX_CAP)kdFxRemove(KD_SPELL_FX.shift());
- scene.add(obj);KD_SPELL_FX.push({obj,life,age:0,own,update});return obj;
+function kdFxAdd(obj,life,own=true,update=null,opts={}){
+ const priority=opts.priority||0,delay=opts.delay||0,entry={obj,life,age:-delay,own,update,priority};
+ // Sustained/area ticks cannot erase a new cast's long-lived signature aura.
+ if(KD_SPELL_FX.length>=KD_FX_CAP){
+  let at=0;for(let i=1;i<KD_SPELL_FX.length;i++)if(KD_SPELL_FX[i].priority<KD_SPELL_FX[at].priority)at=i;
+  if(KD_SPELL_FX[at].priority>priority){kdFxRemove(entry);return null}
+  kdFxRemove(KD_SPELL_FX.splice(at,1)[0]);
+ }
+ obj.visible=delay<=0;scene.add(obj);KD_SPELL_FX.push(entry);return obj;
 }
 function kdFxMaterial(p,vs,fs,extra={}){
  return new THREE.ShaderMaterial({uniforms:{uAge:{value:0},uBase:{value:p.base},uHi:{value:p.hi},...extra},
@@ -37,55 +50,55 @@ const KD_FX_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix
 const KD_FIELD_FS=`
  varying vec2 vUv;uniform float uAge;uniform vec3 uBase,uHi;uniform float uMode,uPower;
  void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x);if(r>1.)discard;
- float k=uAge,fade=smoothstep(0.,.10,k)*(1.-smoothstep(.55,1.,k));
- float front=.16+.77*smoothstep(0.,.80,k);float wave=exp(-pow((r-front)/.055,2.));
- float edge=exp(-pow((r-.83)/.032,2.));float inner=exp(-pow((r-.52)/.025,2.));
+ float k=uAge,fade=smoothstep(0.,.13,k)*(1.-smoothstep(.72,1.,k));
+ float front=.18+.72*smoothstep(.04,.82,k);float wave=exp(-pow((r-front)/.072,2.));float echo=exp(-pow((r-max(.06,front-.16))/.055,2.))*.35*smoothstep(.12,.32,k);
+ float edge=exp(-pow((r-.83)/.044,2.));float inner=exp(-pow((r-.52)/.035,2.));
  float teeth=smoothstep(.68,.96,sin(a*12.+k*4.)*.5+.5);float runes=edge*(.28+.7*teeth)+inner*(.25+.5*pow(abs(sin(a*6.-k*3.)),8.));
- float core=pow(max(0.,1.-r),2.)*(.22+.1*sin(k*16.));float v=wave*.72+core+runes*mix(.28,.85,uMode);
- vec3 c=mix(uBase,uHi,clamp(wave*.8+runes*.5,0.,1.));gl_FragColor=vec4(c,clamp(v*fade*uPower,0.,.82));}
+ float core=pow(max(0.,1.-r),1.65)*(.30+.12*sin(k*14.));float v=wave*.82+echo+core+runes*mix(.42,.93,uMode);
+ vec3 c=mix(uBase,uHi,clamp(wave*.85+runes*.6,0.,1.));gl_FragColor=vec4(c,clamp(v*fade*uPower,0.,.88));}
 `;
-function kdSkillField(s,x,z,r,life=.75,persistent=false){
+function kdSkillField(s,x,z,r,life=.75,persistent=false,opts={}){
  if(![x,z,r,life].every(Number.isFinite)||r<=0||life<=0)return;
- r=kdFxClamp(r,.65,12);const p=kdFxPalette(s),seg=VQ()<.6?12:22,positions=[],uv=[],idx=[];
+ r=kdFxClamp(r,.65,12);const p=kdFxPalette(s),seg=VQ()<.6?12:opts.delay?16:22,positions=[],uv=[],idx=[];
  // Resample the actual walkable surface; the sigil stays on hills, not a flat floating disk.
  for(let j=0;j<=seg;j++)for(let i=0;i<=seg;i++){const u=i/seg,v=j/seg,px=x+(u*2-1)*r,pz=z+(v*2-1)*r;positions.push(px-x,gY(px,pz)+.085,pz-z);uv.push(u,v)}
  for(let j=0;j<seg;j++)for(let i=0;i<seg;i++){const k=j*(seg+1)+i;idx.push(k,k+seg+1,k+1,k+1,k+seg+1,k+seg+2)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
- const mat=kdFxMaterial(p,KD_FX_VS,KD_FIELD_FS,{uMode:{value:persistent?1:.62},uPower:{value:persistent?.74:1.0}});
- const m=new THREE.Mesh(g,mat);m.position.set(x,0,z);m.renderOrder=4;return kdFxAdd(m,life);
+ const mat=kdFxMaterial(p,KD_FX_VS,KD_FIELD_FS,{uMode:{value:persistent?1:.62},uPower:{value:(persistent?.88:1.0)*(opts.power||1)}});
+ const m=new THREE.Mesh(g,mat);m.position.set(x,0,z);m.renderOrder=4;return kdFxAdd(m,life,true,null,opts);
 }
 const KD_VEIL_FS=`
  varying vec2 vUv;uniform float uAge;uniform vec3 uBase,uHi;uniform float uPower;
  float hash(float x){return fract(sin(x*127.1)*43758.5453);}
  void main(){float k=uAge,y=vUv.y,x=vUv.x;
- float fade=smoothstep(0.,.14,k)*(1.-smoothstep(.52,1.,k));
- float ribbons=pow(max(0.,sin(x*6.283*9.+sin(y*8.-k*5.)*.8+k*5.)),7.);
+ float fade=smoothstep(0.,.16,k)*(1.-smoothstep(.74,1.,k));
+ float ribbons=pow(max(0.,sin(x*6.283*9.+sin(y*7.-k*6.)*.9+k*5.)),4.5);
  float fine=pow(max(0.,sin(x*6.283*19.-y*4.+k*9.)),13.);
  float wisps=sin(y*18.-k*10.+sin(x*6.283*5.)*2.)*.5+.5;
- float taper=smoothstep(0.,.12,y)*pow(1.-y,1.45);
- float glow=(ribbons*(.28+.55*wisps)+fine*.18+.055)*taper*fade*uPower;
- gl_FragColor=vec4(mix(uBase,uHi,clamp(ribbons*.62+fine*.4,0.,1.)),glow);}
+ float taper=smoothstep(0.,.085,y)*pow(1.-y,1.17);
+ float glow=(ribbons*(.30+.64*wisps)+fine*.23+.085)*taper*fade*uPower;
+ gl_FragColor=vec4(mix(uBase,uHi,clamp(ribbons*.72+fine*.4,0.,1.)),clamp(glow,0.,.78));}
 `;
-function kdSkillVeil(s,x,z,r,height,life=.72,power=1){
+function kdSkillVeil(s,x,z,r,height,life=.72,power=1,opts={}){
  if(![x,z,r,height,life].every(Number.isFinite)||life<=0)return;
  const p=kdFxPalette(s),mat=kdFxMaterial(p,KD_FX_VS,KD_VEIL_FS,{uPower:{value:power}});
  const m=new THREE.Mesh(KD_VEIL_GEO,mat),y=gY(x,z);m.position.set(x,y+height*.5,z);m.scale.set(r,height,r);m.renderOrder=5;
- return kdFxAdd(m,life,false,(m,k)=>{const grow=.79+.23*Math.sin(Math.PI*k*.82);m.scale.set(r*grow,height*(.7+.3*Math.min(1,k*4)),r*grow);m.position.y=y+m.scale.y*.5;m.rotation.y=k*.65});
+ return kdFxAdd(m,life,false,(m,k)=>{const open=kdFxClamp(k/.26,0,1),ease=open*open*(3-2*open),grow=.62+.45*ease;m.scale.set(r*grow,height*(.53+.47*ease),r*grow);m.position.y=y+m.scale.y*.5;m.rotation.y=k*.85},opts);
 }
 const KD_PARTICLE_VS=`
  attribute vec3 aVel;attribute float aSeed,aSize;uniform float uAge,uLife,uPixels,uGravity,uSwirl;varying float vFade,vSeed;
- void main(){float t=uAge*uLife;vec3 p=position+aVel*t;p.y-=uGravity*t*t*.5;
+ void main(){float t=uAge*min(uLife,1.15);vec3 p=position+aVel*t;p.y-=uGravity*t*t*.5;
  p.x+=sin(aSeed*19.+t*7.)*uSwirl*t;p.z+=cos(aSeed*16.+t*6.)*uSwirl*t;
  vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
- float burst=smoothstep(0.,.08,uAge)*(1.-smoothstep(.38,1.,uAge));
- gl_PointSize=clamp(aSize*uPixels/max(1.,-mv.z)*(1.-uAge*.45),1.,34.);vFade=burst;vSeed=aSeed;}
+ float burst=smoothstep(0.,.12,uAge)*(1.-smoothstep(.68,1.,uAge));
+ gl_PointSize=clamp(aSize*uPixels/max(1.,-mv.z)*(1.-uAge*.28),1.,42.);vFade=burst;vSeed=aSeed;}
 `;
 const KD_PARTICLE_FS=`
  uniform vec3 uBase,uHi;varying float vFade,vSeed;
  void main(){vec2 p=gl_PointCoord-.5;float sd=length(p*vec2(1.05,1.0));float core=exp(-sd*sd*40.),halo=exp(-sd*sd*12.);
  float a=(core*.76+halo*.24)*vFade*(1.-smoothstep(.26,.51,sd));vec3 c=mix(uBase,uHi,core*(.6+vSeed*.4));gl_FragColor=vec4(c,a);}
 `;
-function kdSkillParticles(s,x,y,z,count=36,r=1,life=.75,mode='burst',dir=0){
+function kdSkillParticles(s,x,y,z,count=36,r=1,life=.75,mode='burst',dir=0,opts={}){
  if(![x,y,z,count,r,life].every(Number.isFinite)||life<=0)return;
  const q=VQ(),p=kdFxPalette(s),n=Math.max(6,Math.min(85,Math.round(count*q))),ps=[],vs=[],seed=[],size=[];
  for(let i=0;i<n;i++){const a=mode==='forward'?dir+(Math.random()-.5)*1.05:Math.random()*Math.PI*2;
@@ -93,17 +106,17 @@ function kdSkillParticles(s,x,y,z,count=36,r=1,life=.75,mode='burst',dir=0){
   ps.push(Math.sin(a)*d,Math.random()*.2,Math.cos(a)*d);
   const speed=(.8+Math.random()*2.6)*(mode==='forward'?1.8:1)*(mode==='inward'?-1:1);
   vs.push(Math.sin(a)*speed,mode==='rise'?2.1+Math.random()*3.6:mode==='forward'?.3+Math.random()*1.3:1+Math.random()*3.4,Math.cos(a)*speed);
-  seed.push(Math.random());size.push((.07+Math.random()*.15)*(mode==='rise'?1.22:1.0));
+  seed.push(Math.random());size.push((.08+Math.random()*.17)*(mode==='rise'?1.28:1.0)*(opts.size||1));
  }
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('aVel',new THREE.Float32BufferAttribute(vs,3));g.setAttribute('aSeed',new THREE.Float32BufferAttribute(seed,1));g.setAttribute('aSize',new THREE.Float32BufferAttribute(size,1));
  const m=kdFxMaterial(p,KD_PARTICLE_VS,KD_PARTICLE_FS,{uLife:{value:life},uPixels:{value:innerHeight*.8*(renderer.getPixelRatio?.()||1)},uGravity:{value:mode==='rise'||mode==='inward'?-.4:5.0},uSwirl:{value:mode==='rise'||mode==='inward'?.95:.24}});
- const obj=new THREE.Points(g,m);obj.position.set(x,y,z);obj.frustumCulled=false;obj.renderOrder=6;return kdFxAdd(obj,life);
+ const obj=new THREE.Points(g,m);obj.position.set(x,y,z);obj.frustumCulled=false;obj.renderOrder=6;return kdFxAdd(obj,life,true,null,opts);
 }
 const KD_ARC_FS=`
  varying vec2 vUv;uniform vec3 uBase,uHi;uniform float uAge;
  void main(){float head=smoothstep(0.,.65,uAge);float tip=exp(-pow((vUv.x-head)/.24,2.));
  float edge=pow(max(0.,1.-abs(vUv.y*2.-1.)),2.);float cut=smoothstep(0.,.18,vUv.x)*(1.-smoothstep(.78,1.,vUv.x));
- float fade=(1.-smoothstep(.32,1.,uAge));float stripe=exp(-pow((vUv.y-.72)/.09,2.));
+ float fade=smoothstep(0.,.07,uAge)*(1.-smoothstep(.62,1.,uAge));float stripe=exp(-pow((vUv.y-.72)/.09,2.));
  gl_FragColor=vec4(mix(uBase,uHi,clamp(stripe*.85+tip*.35,0.,1.)),(edge*.55+stripe*.35)*cut*(.30+tip*.70)*fade);}
 `;
 function kdSkillArc(x,y,z,dir,r,col,life=.34,tilt=0,sweep=2.4){
@@ -113,35 +126,38 @@ function kdSkillArc(x,y,z,dir,r,col,life=.34,tilt=0,sweep=2.4){
   for(let k=0;k<2;k++){const rad=r-(k?0:thick);positions.push(Math.sin(a)*rad,Math.sin(a-dir)*tilt*rad,Math.cos(a)*rad);uv.push(t,k)}
   if(i<n)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
- const m=new THREE.Mesh(g,kdFxMaterial(p,KD_FX_VS,KD_ARC_FS));m.position.set(x,y,z);m.renderOrder=5;return kdFxAdd(m,life,true,(m,k)=>m.scale.setScalar(.90+.16*k));
+ const m=new THREE.Mesh(g,kdFxMaterial(p,KD_FX_VS,KD_ARC_FS));m.position.set(x,y,z);m.renderOrder=5;return kdFxAdd(m,kdFxClamp(life*1.9,.48,.88),true,(m,k)=>m.scale.setScalar(.86+.23*k));
 }
 function kdSkillLink(s,a,b,life=.38,thick=.065){
  if(!a.every(Number.isFinite)||!b.every(Number.isFinite))return;const p=kdFxPalette(s),start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),d=start.distanceTo(end);if(d<.1)return;
  const pts=[];for(let i=0;i<=8;i++){const k=i/8,v=start.clone().lerp(end,k),j=Math.sin(Math.PI*k)*Math.min(.45,d*.055);v.x+=(Math.random()-.5)*j;v.y+=(Math.random()-.5)*j;v.z+=(Math.random()-.5)*j;pts.push(v)}
  const geom=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,thick,5,false),mat=new THREE.MeshBasicMaterial({color:p.hi,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
- const m=new THREE.Mesh(geom,mat);m.renderOrder=6;return kdFxAdd(m,life,true,(m,k)=>{m.material.opacity=.88*Math.pow(1-k,1.4)});
+ const m=new THREE.Mesh(geom,mat);m.renderOrder=6;return kdFxAdd(m,kdFxClamp(life*1.6,.62,1.22),true,(m,k)=>{m.material.opacity=.88*(1-Math.pow(k,2.1))});
 }
 function kdSkillCastVfx(s){
- const p=kdFxPalette(s),x=P.x,z=P.z,y=P.y,rank=kdFxClamp((s.lv||1)/26,0,1),big=(s.mp>=29||s.t==='weaponAura'),r=big?1.75:1.20,life=s.t==='weaponAura'?.95:big?.70:.46;
- // A short activation kick even without an enemy; invalid casts never reach this point.
+ const p=kdFxPalette(s),x=P.x,z=P.z,y=P.y,rank=kdFxClamp((s.lv||1)/26,0,1),big=(s.mp>=29||s.t==='weaponAura'),timing=kdCastTiming(s),r=timing.r*(1+rank*.085),life=timing.life;
+ // Phase 1: energy rises and gathers. Phase 2: a larger radius pulse opens.
+ // The delayed echo is purely VFX; no skill, attack, animation or damage event is queued.
  kdImpactKick(s.t==='weaponAura'?'invoke':big?'castHeavy':'cast');
- kdSkillField(s,x,z,r,life,true);
- kdSkillVeil(s,x,z,r*.75,2.65+rank*.5,life,big?.95:.65);
- kdSkillParticles(s,x,y+.12,z,big?48:29,r*.7,life,'rise');
- lightBurst(x,y+1.1,z,p.hi.getHex(),big?22:12,life*.6);
+ kdSkillField(s,x,z,r,life,true,{priority:2,power:1.12});
+ kdSkillVeil(s,x,z,r*.79,timing.h+rank*.45,life,big?1.15:.94,{priority:2});
+ kdSkillParticles(s,x,y+.12,z,big?60:40,r*.72,life,'rise',0,{priority:2,size:1.23});
+ kdSkillField(s,x,z,r*1.42,timing.echoLife,false,{delay:timing.delay,priority:2,power:.82});
+ lightBurst(x,y+1.1,z,p.hi.getHex(),big?25:15,life*.52);
 }
 function kdSkillImpactVfx(s,x,z,r=2.2,power=1){
- const p=kdFxPalette(s),y=gY(x,z),rad=kdFxClamp(r,.8,10),heavy=power>=1.2;
- kdSkillField(s,x,z,rad,heavy?.9:.58,false);
- kdSkillParticles(s,x,y+.25,z,heavy?68:42,Math.min(rad,3),heavy?.9:.62,p.style==='void'?'inward':'burst');
+ const p=kdFxPalette(s),y=gY(x,z),rad=kdFxClamp(r,.8,10),heavy=power>=1.2,life=heavy?1.42:1.02;
+ kdSkillField(s,x,z,rad,life,false,{priority:1,power:1.10});
+ kdSkillParticles(s,x,y+.25,z,heavy?76:48,Math.min(rad,3),life,p.style==='void'?'inward':'burst',0,{priority:1,size:1.12});
  if(['earth','ember','void','holy','dragon','frost','storm'].includes(p.style))
-  kdSkillVeil(s,x,z,Math.min(rad*.4,2.1),heavy?4.8:2.7,heavy?.7:.48,heavy?1:.75);
- lightBurst(x,y+1.2,z,p.hi.getHex(),heavy?37:21,heavy?.38:.23);
+  kdSkillVeil(s,x,z,Math.min(rad*.45,2.5),heavy?5.7:3.55,heavy?1.25:.94,heavy?1.06:.86,{priority:1});
+ lightBurst(x,y+1.2,z,p.hi.getHex(),heavy?37:21,heavy?.44:.30);
 }
 function kdClearSkillVfx(){while(KD_SPELL_FX.length)kdFxRemove(KD_SPELL_FX.pop())}
 function tickKdSkillVfx(dt){
  for(let i=KD_SPELL_FX.length-1;i>=0;i--){const f=KD_SPELL_FX[i];f.age+=dt;const k=f.age/f.life;
   if(k>=1){KD_SPELL_FX.splice(i,1);kdFxRemove(f);continue}
+  if(k<0)continue;f.obj.visible=true;
   if(f.obj.material.uniforms?.uAge)f.obj.material.uniforms.uAge.value=k;f.update?.(f.obj,k);
  }
 }

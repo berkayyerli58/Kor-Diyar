@@ -6,16 +6,16 @@ const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8'),vfx=read('../sr
 const make=(cls='war',quality=1)=>{
  const scene=new THREE.Scene(),kicks=[],lights=[],P={x:0,y:.2,z:0,cls};
  return new Function('THREE','scene','P','VQ','gY','innerHeight','renderer','kdImpactKick','lightBurst','PAUSED','update',vfx+
- ';return {KD_SPELL_FX,KD_FX_CAP,kdSkillStyle,kdSkillCastVfx,kdSkillImpactVfx,kdSkillField,kdSkillArc,kdSkillLink,kdSkillParticles,tickKdSkillVfx,scene,P};')(THREE,scene,P,()=>quality,(x,z)=>.2+x*.07+z*.04,1080,{getPixelRatio:()=>1},k=>kicks.push(k),(...a)=>lights.push(a),false,()=>{});
+ ';return {KD_SPELL_FX,KD_FX_CAP,kdCastTiming,kdSkillStyle,kdSkillCastVfx,kdSkillImpactVfx,kdSkillField,kdSkillArc,kdSkillLink,kdSkillParticles,tickKdSkillVfx,scene,P};')(THREE,scene,P,()=>quality,(x,z)=>.2+x*.07+z*.04,1080,{getPixelRatio:()=>1},k=>kicks.push(k),(...a)=>lights.push(a),false,()=>{});
 };
 test('cast activation creates terrain-following floor aura, wisps and one batched particle system for every class',()=>{
  for(const [cls,col] of [['war',0x60c7ff],['asn',0x57e5a0],['mag',0xa37aff],['spi',0xffbc58]]){
-  const c=make(cls);c.kdSkillCastVfx({t:'weaponAura',col,lv:12,mp:20});assert.equal(c.KD_SPELL_FX.length,3);
-  const [field,veil,particles]=c.KD_SPELL_FX.map(f=>f.obj);
-  assert.ok(particles.isPoints);assert.equal(particles.geometry.attributes.position.count,48);
+  const c=make(cls);c.kdSkillCastVfx({t:'weaponAura',col,lv:12,mp:20});assert.equal(c.KD_SPELL_FX.length,4);
+  const [field,veil,particles,echo]=c.KD_SPELL_FX.map(f=>f.obj);
+  assert.ok(particles.isPoints);assert.equal(particles.geometry.attributes.position.count,60);assert.equal(echo.visible,false);
   assert.ok(veil.geometry.isBufferGeometry&&veil.material.depthWrite===false);
   const pos=field.geometry.attributes.position;for(let i=0;i<pos.count;i++)assert.ok(Math.abs(pos.getY(i)-(.285+pos.getX(i)*.07+pos.getZ(i)*.04))<1e-6);
-  c.tickKdSkillVfx(.22);assert.ok(veil.material.uniforms.uAge.value>0);c.tickKdSkillVfx(1);assert.equal(c.scene.children.length,0);
+  c.tickKdSkillVfx(.22);assert.ok(veil.material.uniforms.uAge.value>0);assert.equal(echo.visible,false);c.tickKdSkillVfx(.15);assert.equal(echo.visible,true);c.tickKdSkillVfx(1.0);assert.ok(c.scene.children.length>=3);c.tickKdSkillVfx(1);assert.equal(c.scene.children.length,0);
  }
 });
 test('every specialization type maps to an original visual style, links and arcs are finite, resources are bounded',()=>{
@@ -41,4 +41,14 @@ test('skill casts trigger VFX only after successful payment and use fallback ani
  const api=new Function('P','cds','me','ATK','SKILLS','skOpen','skStat','dead','PAUSED','wHold','kdSkillCastVfx','calc','playSnd','log','renderHot','refreshWins','save','castT','skill','SPEC_LV',s+';return {skill,kdSkillPlay}')(P,cds,me,{on:true},()=>[aura],()=>true,()=>aura,false,false,{},()=>events.push('fx'),()=>{},()=>{},()=>{},()=>{},()=>{},()=>{},0,null,10);
  api.skill(0);assert.equal(P.mp,82);assert.deepEqual(events,['cast','fx']);api.skill(0);assert.deepEqual(events,['cast','fx']);api.kdSkillPlay('jumpatk');api.kdSkillPlay('kick');assert.deepEqual(events.slice(-2),['atk3','atk2']);
  assert.ok(spec.includes("kdSkillCastVfx(s);pop(P.x,P.y+3")&&spec.includes("if(cds[i]>0||P.mp<s.mp)"));
+});
+
+test('new skill timing is deliberately visible for longer, with staged expansion and bounded priority',()=>{
+ const c=make('war');for(const [s,min] of [[{t:'cone',mp:14},1.2],[{t:'slam',mp:40},1.6],[{t:'weaponAura',mp:18},2.1]]){
+  const profile=c.kdCastTiming(s);assert.ok(profile.life>=min&&profile.delay>=.20&&profile.r>=1.6&&profile.h>=3.4);
+  c.kdSkillCastVfx({...s,col:0x60c7ff,lv:1});const effects=c.KD_SPELL_FX.slice(-4);assert.ok(effects.every(f=>f.priority===2));assert.equal(effects[3].obj.visible,false);
+  c.tickKdSkillVfx(profile.delay+.01);assert.equal(effects[3].obj.visible,true);c.tickKdSkillVfx(.45);assert.ok(effects.every(f=>c.KD_SPELL_FX.includes(f)));
+  for(let i=0;i<80;i++)c.kdSkillImpactVfx({t:'meteor',col:0xff5a10},i*.1,0,3,1.4);
+  assert.ok(effects.every(f=>c.KD_SPELL_FX.includes(f)));assert.ok(c.KD_SPELL_FX.length<=c.KD_FX_CAP);c.tickKdSkillVfx(3);assert.equal(c.scene.children.length,0);
+ }
 });
