@@ -2,8 +2,8 @@
 /* =================== SAVAŞ VE ÇEVRE SESLERİ (CC0: Kenney, rubberduck 80 RPG SFX, OpenGameArt ortam sesleri) =================== */
 const sndT={};const throttle=(k,s)=>{if((sndT[k]||0)>now)return false;sndT[k]=now+s;return true};
 // isabet: silah türüne göre
-{const _l=atkLand;atkLand=function(){const t=ATK.t;const ok=t&&!t.dead;_l();if(!ok)return;if(ATK.ranged)return;
- if(P.spec==='war_yikim'||ATK.heavy)playSnd('stonehit',t.x,t.z,.7,.85);playSnd('blade',t.x,t.z,.75);playSnd('hit',t.x,t.z,.45)}}
+{const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(!hit||!melee||opts.secondary)return hit;
+ if(P.spec==='war_yikim'||heavy)playSnd('stonehit',t.x,t.z,.7,.85);playSnd('blade',t.x,t.z,.75);playSnd('hit',t.x,t.z,.45);return hit}}
 // ok ve büyü bırakma
 {const _s=shoot;shoot=function(fx,fy,fz,tx,ty,tz,kind,...r){if(throttle('sh'+kind,.06))playSnd(kind==='arrow'?'swing':kind==='fire'?'fire':'spell',fx,fz,kind==='arrow'?.45:.55,kind==='arrow'?1.5:1);return _s(fx,fy,fz,tx,ty,tz,kind,...r)}}
 // canavar hasarı ve ölümü, patron kükremesi

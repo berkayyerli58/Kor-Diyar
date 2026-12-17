@@ -4,38 +4,75 @@
    hasar isabet anında ve yalnızca bir kez uygulanır. Yakın/uzak, binekli/bineksiz aynı yol. */
 const WPN_ARCH={// sınıf + silah türü → saldırı aralığı (sn), menzil, isabet anı (aralığa oran)
  war:{iv:.66,hit:.40,range:0},asn:{iv:.60,hit:.48,range:12},mag:{iv:.75,hit:.48,range:11},spi:{iv:.72,hit:.48,range:10}};
-const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false};
+const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false,step:0,dir:0,weight:1};
 let isRanged=()=>!!(WPN_ARCH[P.cls]||WPN_ARCH.war).range;
 let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.range:1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)};
 pReach=atkRange;
-function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return Math.max(.32,A.iv/Math.max(.5,1+(S.aspd||0)/100))}
+// Üst iki mevcut silah modeli (çekiç/gürz) daha ağır hissettirir; eski animasyon kütüphanesi korunur.
+function kdWeaponWeight(){return P.cls==='war'&&Number(P.eq?.silah?.tier)>=3?1.12:1}
+function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return Math.max(.32,A.iv*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
+function kdAttackable(e){return !!(e&&!e.dead&&e.obj?.visible!==false&&ents.includes(e))}
+function kdFront(e,dir,arc){const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);return d<.12||(dx*Math.sin(dir)+dz*Math.cos(dir))/d>=Math.cos(arc/2)}
+function kdReachable(e,dir,arc,ranged,margin=.6){
+ return kdAttackable(e)&&d2(e)<=atkRange(e)+margin&&kdFront(e,dir,arc)&&(ranged||moveOk(P.x,P.z,e.x,e.z))}
+function kdAutoFront(ranged){let t=null,d=Infinity;for(const e of ents){
+ if(e.kind==='boss'||e.kind==='stone'||!kdReachable(e,face,Math.PI* .85,ranged))continue;
+ const n=d2(e);if(n<d){t=e;d=n}
+ }return t}
 basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
- // SPACE hedef yokken de saldırır; yalnızca gerçek ve menzil içindeki hedefe hasar uygulanır.
- let t=target&&!target.dead&&d2(target)<=atkRange(target)+.6?target:null;
- if(!t){const n=nearestAuto(isRanged()?atkRange(null)+1:4.5);if(n&&d2(n)<=atkRange(n)+.6){t=n;setTarget(n)}}
- if(t)faceTo(t);const iv=atkInterval();atkCd=iv;if(now-comboT>iv*2.2)combo=0;const ranged=isRanged();
- const clip=ranged?(combo%3===2?'atk3':'atk1'):['atk1','atk2','atk3'][combo%3];const heavy=combo%3===2;combo++;comboT=now;
- const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=Math.max(1,dur/(iv*.88));me.an.once(clip,ts,.055);
- // Kombo sırasında araya idle animasyonu karışmasın; yeni vuruş veya hareket kilidi kaldırır.
+ const ranged=isRanged();
+ // Seçilmiş hedefe dön; hedef yoksa sadece karakterin önündeki ulaşılabilir sıradan yaratığı seç.
+ let t=kdAttackable(target)&&d2(target)<=atkRange(target)+.6&&(ranged||moveOk(P.x,P.z,target.x,target.z))?target:null;
+ if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
+ if(t)faceTo(t);const iv=atkInterval();atkCd=iv;if(now-comboT>iv*2.2)combo=0;
+ const step=combo%3,heavy=step===2,weight=kdWeaponWeight();
+ const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk3']:['atk1','atk2','atk3'])[step];
+ const clip=me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip;
+ combo++;comboT=now;
+ const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=Math.max(1,dur/(iv*.88));me.an.once(clip,ts,clip.startsWith('kd_')?.085:.055);
  me.an.lock=iv*.98;
- const A=WPN_ARCH[P.cls]||WPN_ARCH.war;Object.assign(ATK,{on:true,t,hitAt:now+iv*A.hit,end:now+iv*.92,done:false,heavy,ranged});
- playSnd('swing',undefined,undefined,.35)};
-function atkLand(){const t=ATK.t;
- if(!t){if(ATK.ranged){const C=cls(),[x,y,z]=handPos(),r=atkRange(null);shoot(x,y,z,x+Math.sin(face)*r,y,z+Math.cos(face)*r,C.proj,C.col,C.proj==='arrow'?46:30)}return}
- if(t.dead)return;const heavy=ATK.heavy;
- if(ATK.ranged){if(d2(t)>atkRange(t)+3)return;const C=cls();const [x,y,z]=handPos();
-  shoot(x,y,z,t.x,H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t)),t.z,C.proj,C.col,C.proj==='arrow'?46:30,()=>{if(!t.dead)landImpact(t,heavy,false)},t);playSnd(C.proj==='arrow'?'swing':'magic',undefined,undefined,.5);return}
- if(d2(t)>atkRange(t)+.75||!moveOk(P.x,P.z,t.x,t.z))return;landImpact(t,heavy,true)}
-function landImpact(t,heavy,melee){
- hurtEnt(t,heavy?1.3:1);const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
- if(melee)slashArc(t.x,y,t.z,face+Math.PI/2,1.1+s*.3,heavy?0xffe0b0:0xffffff,.23,heavy?0:(combo%2?-.4:.5));
- if(heavy){flash(t.x,y,t.z,0xffe0b0,1.25);lightBurst(t.x,y,t.z,0xffd0a0,8,.16)}
- if(t.dead||!t.obj||t.kind==='stone')return;
- if(t.starter&&t.an.lock<=0&&t.ch.acts.hit)t.an.once('hit',1.4,.06);
- // Küçük, çarpışma kontrollü darbe geri tepmesi; saldıran yaratığın animasyonunu kesmez.
- if(melee){const d=Math.max(.1,d2(t)),v=heavy?2.9:1.2;t.kx=(t.x-P.x)/d*v;t.kz=(t.z-P.z)/d*v;t.kt=.18}
+ const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
+ // Az farklı temas anları, üçüncü darbede daha uzun hazırlık; darbe sadece bir kez gerçekleşir.
+ const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.50][step]);
+ Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+iv*.92,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me});
+ playSnd('swing',undefined,undefined,weight>1?.47:.35,weight>1?.85:1)};
+function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
+ if(ranged){
+  const C=cls(),[x,y,z]=handPos(),r=atkRange(null);
+  if(!kdAttackable(t)||d2(t)>atkRange(t)+3){
+   shoot(x,y,z,x+Math.sin(dir)*r,y,z+Math.cos(dir)*r,C.proj,C.col,C.proj==='arrow'?46:30);return}
+  shoot(x,y,z,t.x,H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t)),t.z,C.proj,C.col,C.proj==='arrow'?46:30,
+   ()=>{if(!dead&&me===actor&&kdAttackable(t))landImpact(t,heavy,false,{dir,step,weight})},t);return
+ }
+ // Bir darbe: tek görsel yay, seçili hedef + en çok iki ön taraftaki normal yaratık.
+ // Boşlukta da silah hareketi görünür; arkadaki, duvar arkasındaki, ölü hedefler hasar almaz.
+ if(P.cls==='war'&&P.eq?.silah){const [x,y,z]=handPos();const r=weight>1?1.75:1.45;
+  slashArc(P.x+Math.sin(dir)*.48,y,P.z+Math.cos(dir)*.48,dir+Math.PI/2,r,heavy?0xffe0b0:0xdce9ff,.18,step===0?-.35:step===1?.35:0,heavy?2.8:2.1)}
+ const arc=heavy?Math.PI*1.05:Math.PI*.82,hit=[];
+ if(kdReachable(t,dir,arc,false,.75))hit.push(t);
+ const extra=ents.filter(e=>e.kind==='mob'&&!hit.includes(e)&&kdReachable(e,dir,arc,false,.2)).sort((a,b)=>d2(a)-d2(b));
+ for(const e of extra){if(hit.length>=3)break;hit.push(e)}
+ for(let i=0;i<hit.length;i++)landImpact(hit[i],heavy,true,{dir,step,weight,secondary:i>0});
 }
-function tickAtk(dt){if(!ATK.on)return;if(dead){ATK.on=false;return}if(!ATK.done&&now>=ATK.hitAt){ATK.done=true;atkLand()}if(now>=ATK.end)ATK.on=false}
+function landImpact(t,heavy,melee,opts={}){
+ if(!kdAttackable(t))return false;
+ const scale=opts.secondary?.55:1;
+ hurtEnt(t,(heavy?1.3:1)*scale);const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
+ if(heavy&&!opts.secondary){flash(t.x,y,t.z,0xffe0b0,1.25);lightBurst(t.x,y,t.z,0xffd0a0,8,.16)}
+ if(t.dead||!t.obj||t.kind==='stone')return true;
+ // Var olan hit klibi yalnızca müsait yaratıkta oynatılır; saldırısı kesilmez, boss sersemletilmez.
+ if(t.kind==='mob'&&t.an?.lock<=0&&t.ch?.acts?.hit){
+  t.an.once('hit',Math.max(1.4,(t.ch.acts.hit.getClip?.()?.duration||.4)/.32),.045);
+  t.an.lock=Math.min(t.an.lock,heavy?.30:.20);
+ }
+ if(melee&&t.kind==='mob'){
+  const d=Math.max(.1,d2(t)),dir=opts.dir??face,v=(heavy?4.7:1.4)*(opts.weight||1)*(t.elite?.45:1)*(opts.secondary?.72:1);
+  const dx=t.x-P.x,dz=t.z-P.z;
+  t.kx=d2(t)<.1?Math.sin(dir)*v:dx/d*v;t.kz=d2(t)<.1?Math.cos(dir)*v:dz/d*v;t.kt=heavy?.22:.14;
+ }
+ return true
+}
+function tickAtk(dt){if(!ATK.on)return;if(dead||ATK.actor!==me||(!ATK.done&&me.an.cur&&me.an.cur.getClip().name!==ATK.clip)){ATK.on=false;return}if(!ATK.done&&now>=ATK.hitAt){ATK.done=true;atkLand()}if(now>=ATK.end)ATK.on=false}
 function tickKnock(dt){for(const e of ents){if(!e.kt)continue;if(e.dead){e.kt=0;continue}const step=Math.min(dt,e.kt),nx=e.x+e.kx*step,nz=e.z+e.kz*step;e.kt=Math.max(0,e.kt-step);if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz}else e.kt=0}}
 // hareket tuşuna basmak saldırıyı iptal eder (oyuncu her zaman hareket edebilir)
 const MOVE_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
@@ -62,4 +99,4 @@ addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in keys)
 window.__atkState=()=>JSON.stringify({on:ATK.on,cd:atkCd.toFixed(2),lock:me.an.lock.toFixed(2),cur:me.an.cur&&me.an.cur.getClip().name});
 
 // otomatik hedef: patron ve mühür kendiliğinden seçilmez, yalnızca yakındaki normal yaratıklar
-function nearestAuto(r){let b=null,bd=r;for(const e of ents){if(e.dead||e.kind==='boss'||e.kind==='stone'||!e.obj.visible)continue;const d=d2(e);if(d<bd){bd=d;b=e}}return b}
+function nearestAuto(r){let b=null,bd=r;for(const e of ents){if(!kdAttackable(e)||e.kind==='boss'||e.kind==='stone')continue;const d=d2(e);if(d<bd){bd=d;b=e}}return b}

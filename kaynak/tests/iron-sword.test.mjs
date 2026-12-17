@@ -68,3 +68,18 @@ test('actual warrior equip/unequip, finger morph, fixed grip through idle/walk/a
  context.P.eq.silah={tier:0,plus:7,r:0};context.updWeapon();assert.ok(context.getHolder());assert.equal(mesh.morphTargetInfluences[0],1);
  let glow=false;context.getHolder().traverse(o=>{if(o.isMesh&&o.material.emissiveIntensity>.6&&o.material.emissive.getHex()===0xffc840)glow=true});assert.ok(glow);
 });
+test('Meshy warrior normal attack segments preserve every track and sampled impact pose',async()=>{
+ const g=await parse(warrior);
+ const apply=new Function('THREE',cls.slice(cls.indexOf('const KD_WAR_STRIKES='),cls.indexOf('async function clsModel'))+';return kdWarriorStrikeClips')(THREE);
+ const originals=g.animations.slice();apply(g);apply(g);
+ assert.equal(g.animations.length,originals.length+3);
+ const mixer=new THREE.AnimationMixer(g.scene),hand=g.scene.getObjectByName('mixamorigRightHand');
+ for(const [name,start,contact] of [['atk1',.58,.95],['atk2',.68,1.08],['atk3',1.88,2.28]]){
+  const src=g.animations.find(a=>a.name===name),cut=g.animations.find(a=>a.name==='kd_'+name);
+  assert.ok(cut.duration>.70&&cut.duration<.82);assert.equal(cut.tracks.length,src.tracks.length);
+  assert.ok(cut.validate());assert.ok(Math.abs(cut.userData.kdContact-(contact-start))<1e-6);
+  const pose=(clip,t)=>{mixer.stopAllAction();mixer.clipAction(clip).reset().play();mixer.setTime(t);g.scene.updateMatrixWorld(true);return hand.getWorldPosition(new THREE.Vector3())};
+  const a=pose(src,contact),b=pose(cut,cut.userData.kdContact);
+  assert.ok(a.distanceTo(b)<.18,name+' contact hand pose delta '+a.distanceTo(b));
+ }
+});

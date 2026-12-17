@@ -28,7 +28,7 @@ $('#hud').appendChild(HUD);HUD.hidden=false;
 
 /* ---- eylem çubuğu: Boşluk normal saldırı · 1-4 aktif · Q iksir · pasif göstergeleri ---- */
 renderHot=function(){kdRenderQuick();const sp=spec();$('#kpas').innerHTML=sp?sp.pas.map((p,i)=>`<i class="sk-ic pas ${pasLv(i)?'':'lock'}" style="${icoPos(p.ic,30)}" title="${esc(p.n)}: ${esc(p.d)}${pasLv(i)?' · Kademe '+pasLv(i):' · Öğrenilmedi'}"></i>`).join(''):''};
-$('#kslots').addEventListener('click',e=>{const s=e.target.closest('[data-sk],[data-qslot]');if(!s)return;if(s.dataset.sk==='b'){const t=target&&!target.dead&&d2(target)<30?target:nearestAuto(isRanged()?atkRange(null)+1:6);if(t)cmdAttack(t)}else if(s.dataset.qslot!==undefined)kdQuickUse(+s.dataset.qslot)});
+$('#kslots').addEventListener('click',e=>{const s=e.target.closest('[data-sk],[data-qslot]');if(!s)return;if(s.dataset.sk==='b'){const t=target&&!target.dead&&d2(target)<30?target:nearestAuto(isRanged()?atkRange(null)+1:6);if(t)cmdAttack(t);else basicAttack()}else if(s.dataset.qslot!==undefined)kdQuickUse(+s.dataset.qslot)});
 addEventListener('keydown',e=>{if(!started||typing(e))return;if(e.code==='KeyU'){e.stopImmediatePropagation();log('Ekipman geliştirme yalnızca demircide yapılır.','#b9a98a')}},true);
 
 /* ---- yetenek penceresi (L) ---- */

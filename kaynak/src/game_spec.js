@@ -100,8 +100,8 @@ function skHit(e,mult,o={}){if(!e||e.dead)return;SKHIT=true;let m=mult*(1+(S.ski
  if(o.stun)e.stun=Math.max(e.stun||0,e.kind==='boss'?o.stun*.35:o.stun);if(o.slow){e.slow=o.slow;e.slowT=o.slowT||3}if(o.root)e.root=e.kind==='boss'?o.root*.3:o.root;
  if(o.burn)addDot(e,o.burn*(1+(S.burnM||0)/100),4*(1+(S.burnM||0)/100),0xff7a2a);if(o.poison)addDot(e,o.poison*(1+(S.poisonM||0)/100),o.poisonT||6,0x7aff5a);if(o.bleed)addDot(e,o.bleed,4,0xff3040)}
 // normal saldırı pasifleri: zehir, sersemletme, öfke, ölümcül
-{const _l=atkLand;atkLand=function(){const t=ATK.t,heavy=ATK.heavy;_l();if(!t||t.dead)return;RAGE.add(6);
- if(S.poisonM&&Math.random()*100<S.poisonM)addDot(t,.25*(1+S.poisonM/100),5,0x7aff5a);if(heavy&&S.heavyStun&&Math.random()*100<S.heavyStun)t.stun=Math.max(t.stun||0,t.kind==='boss'?.4:1)}}
+{const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(!hit||opts.secondary)return hit;RAGE.add(6);if(t.dead)return hit;
+ if(S.poisonM&&Math.random()*100<S.poisonM)addDot(t,.25*(1+S.poisonM/100),5,0x7aff5a);if(heavy&&S.heavyStun&&Math.random()*100<S.heavyStun)t.stun=Math.max(t.stun||0,t.kind==='boss'?.4:1);return hit}}
 {const _h=hurtMe;hurtMe=function(d,raw){if(S.dodge&&Math.random()*100<S.dodge){pop(P.x,P.y+2.6,P.z,'Kaçındı','hl');return}RAGE.add(4);return _h(d,raw)}}
 const RAGE={v:0,add(x){if(!pasLv(2)&&P.spec!=='war_yikim')return;this.v=Math.min(100,this.v+x)},tick(dt){this.v=Math.max(0,this.v-dt*(now-lastHurt>6?6:0))}};
 {const _u=update;update=function(dt){_u(dt);tickStatus(dt);RAGE.tick(dt);tickChannels(dt);if(!dead){if(S.hpRegen&&now-lastHurt<8)P.hp=Math.min(S.hp,P.hp+S.hp*S.hpRegen/100*dt);if(S.mpRegen>1)P.mp=Math.min(S.mp,P.mp+S.mp*.02*(S.mpRegen-1)*dt)}}}

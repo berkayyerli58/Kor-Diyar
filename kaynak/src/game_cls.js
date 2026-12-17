@@ -115,13 +115,32 @@ renderSk=function(){const B=$('#skBd');const C=cls();B.innerHTML=`<p class="note
 // The four original Meshy exports are loaded on demand; retain legacy models as a recovery path.
 const MESHY_MODELS={war:'warrior',asn:'assassin',mag:'mage',spi:'spirit'};
 const CLSG={},CLSP={};
+// Meshy savaşçısının uzun çoklu saldırı dizilerinden ölçülmüş tek darbe klipleri.
+// Orijinal atk1/2/3 yeteneklerde kalır; normal komboda doğal tempoda tek kılıç geçişi oynar.
+const KD_WAR_STRIKES={atk1:[.58,1.35,.95],atk2:[.68,1.46,1.08],atk3:[1.88,2.64,2.28]};
+function kdWarriorStrikeClips(g){
+ for(const [name,[start,end,contact]] of Object.entries(KD_WAR_STRIKES)){
+  const src=g.animations.find(a=>a.name===name),id='kd_'+name;
+  if(!src||src.duration<end||g.animations.some(a=>a.name===id))continue;
+  const duration=end-start,count=Math.ceil(duration*60),times=Array.from({length:count+1},(_,i)=>duration*i/count);
+  const tracks=src.tracks.map(track=>{
+   // Tüm kemikleri örnekle: alt klipte anahtar karesi olmayan sabit kemikler de korunur.
+   const sample=track.createInterpolant(),values=[];
+   for(const t of times)values.push(...sample.evaluate(start+t));
+   const C=track.ValueTypeName==='quaternion'?THREE.QuaternionKeyframeTrack:track.ValueTypeName==='vector'?THREE.VectorKeyframeTrack:THREE.NumberKeyframeTrack;
+   return new C(track.name,times,values)
+  });
+  const clip=new THREE.AnimationClip(id,duration,tracks);
+  clip.userData={kdContact:contact-start};g.animations.push(clip);
+ }
+}
 async function clsModel(c){
  if(CLSG[c])return CLSG[c];
  if(CLSP[c])return CLSP[c];
  return CLSP[c]=(async()=>{
   try{const r=await cachedFetch('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb');if(!r.ok)throw new Error('GLB '+r.status);const ab=await r.arrayBuffer();const g=await new Promise((resolve,reject)=>gltfL.parse(ab,'',resolve,reject));
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }

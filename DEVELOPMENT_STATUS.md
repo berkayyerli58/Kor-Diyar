@@ -367,3 +367,9 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Savaşçı normal saldırı aralığı 1,00 → 0,66 sn; Suikastçı 0,85 → 0,60 sn; Kara Büyücü 1,10 → 0,75 sn; Ruh Muhafızı 1,05 → 0,72 sn. Animasyon zamanlaması ve kombo geçişleri bu aralığa uyarlanır; saldırı hızı bonusu korundu, aşırı hız için alt sınır var. Vuruş hasarı değiştirilmedi.
 - Hedefsiz saldırı korunur. Online bağlantı kullanıcının isteğiyle ertelendi.
 - 21 Node testi başarılı; gerçek GPU üzerinde kullanıcı kontrolü beklenir.
+
+### 2026.12.17.22 — Savaş motoru V2, ilk aşama
+- Meshy savaşçısının 3–4,3 sn süren çok hareketli kaynak kliplerinden üç adet 0,76–0,78 sn tek darbe klibi oluşturulur. Gerçek Demir Kılıç ucunun hareketi ölçülerek temas zamanları seçildi, bütün kemik izleri 60 Hz örneklendi. Orijinal klipler yeteneklerde korunur. Çekiç/gürz mevcut alternatif sırayı ve daha ağır tempoyu kullanır.
+- Yakın saldırı doğrulanmış ön konide en fazla üç canlı hedefe isabet edebilir; ilk hedef tam hasar, yan hedefler %55 hasar alır. Arka/duvar arkasındaki hedefler ve otomatik boss/mühür seçimi engellenir. Üçüncü darbe sıradan yaratıklarda daha güçlü, elitlerde azaltılmış geri tepme oluşturur; boss/mühür yerinden itilmez.
+- Ses, öfke ve pasifler gerçek isabetle tetiklenir; yan hedeflerden ek öfke kazanılmaz. Menzilli darbe mermi ulaşmadan uygulanmaz, ölüm/sınıf değişimi/animasyon iptali hayalet hasarı engeller. Hedefsiz Space ve normal saldırı düğmesi korunur.
+- 25 Node testi, 9 güncelleyici testi, gerçek model kemik/temas örneklemesi ve oyun derlemesi başarılı. Windows GPU'da görsel akıcılık/FPS, denge ve efekt görünümü ayrıca kontrol edilmelidir. Harita, yeni karakter modelleri ve çevrimiçi sistem değişmedi.
