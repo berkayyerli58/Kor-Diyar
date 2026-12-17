@@ -220,7 +220,7 @@ MENU.addEventListener('click',async e=>{const b=e.target.closest('[data-m],[data
 // Separate character stage: never render the village behind the account screens.
 const previewScene=new THREE.Scene(),previewCamera=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.05,40);
 previewScene.add(new THREE.HemisphereLight(0xe5efff,0x58473c,.75));
-for(const [color,intensity,x,y,z] of [[0xffebda,1.65,-3,4,5],[0xcbdfff,.85,4,2.5,4],[0xffca8a,1.8,1,3,-4]]){const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);previewScene.add(l)}
+for(const [color,intensity,x,y,z] of [[0xffebda,1.25,-3,4,5],[0xcbdfff,.65,4,2.5,4],[0xffca8a,1.4,1,3,-4]]){const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);previewScene.add(l)}
 let previewEnvTarget=null,previewEnvAttempted=false;
 function ensurePreviewEnvironment(){
  if(previewEnvAttempted)return;previewEnvAttempted=true;
@@ -236,7 +236,7 @@ function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='crea
 async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview||prevBusy&&pendingPreviewClass===c)return;
  const token=++previewToken;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}prevBusy=true;pendingPreviewClass=c;
  try{const g=await clsModel(c);if(token!==previewToken||wantedPreview()!==c)return;
- const C=CLASSES[c],ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m,true));ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:playerModelAnim(ch,g),mats:ch.mats,meshy:!!g.userData?.meshy,height:C.h};
+ const C=CLASSES[c],ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m,true));ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:playerModelAnim(ch,g),mats:ch.mats,meshy:!!g.userData?.meshy,height:C.h,nextGesture:3,gestureIndex:0};
  preview.an.loop('idle');preview.an.update(0);prevCls=c;prevYaw=0;prevDist=1;previewDirty=true;
  }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken){prevBusy=false;pendingPreviewClass=null}}}
 function dropPreview(){previewAnimating=false;if(preview){preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
@@ -244,8 +244,7 @@ function hidePreview(){previewToken++;prevBusy=false;pendingPreviewClass=null;dr
 function previewSkill(i){const C=CLASSES[newCls],s=C.skills[i];if(!s)return;
  if(preview){previewDirty=true;preview.an.once(s.anim||'atk1',1.2);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}
  const el=$('#prevInfo');if(el)el.textContent=`${s.n} · MP ${s.mp} · Bekleme ${s.cd} sn${s.mult?' · Hasar x'+s.mult:''}`}
-// Native-resolution menu, isolated from world settings. Meshy idle pose is static;
-// redraw only on interaction/skill playback so the GPU is idle while the player reads.
+// Native-resolution menu with continuous idle and periodic class gestures.
 let previewModeActive=false,previewScale=0,previewWidth=0,previewHeight=0,previewSavedExposure=.82,previewAnimating=false;
 function setupPreviewRender(force=false){
  const scale=Math.min(Math.max(1,devicePixelRatio),1.5,2560/innerWidth,1440/innerHeight);
@@ -261,14 +260,13 @@ function menuCam(dt){
  if(document.hidden)return;
  if(!preview||!wantedPreview()){if(previewDirty){renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);renderer.clear();previewDirty=false}return}
  setupPreviewRender();ensurePreviewEnvironment();
- const playing=!preview.meshy||preview.an.lock>0||!!prevFX;
+ const playing=true;
  if(!previewDirty&&!playing&&!previewAnimating)return;
  previewAnimating=playing;renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
  preview.an.update(dt);preview.an.loop('idle');
- // Complete the return to the safe idle pose before stopping rendering.
- if(preview.meshy&&!playing){preview.an.update(.3)}
+ if(!prevFX&&preview.an.lock<=0){preview.nextGesture-=dt;if(preview.nextGesture<=0){const moves=({war:['block','atk1'],asn:['cast','atk1'],mag:['cast','atk3'],spi:['cast','atk2']})[prevCls]||['cast'];preview.an.once(moves[preview.gestureIndex++%moves.length],.85,.25);preview.nextGesture=7;}}
  if(prevFX){prevFX.t+=dt;const k=prevFX.t/.8;prevFX.mesh.scale.setScalar(1+k*5);prevFX.mesh.material.opacity=.8*Math.max(0,1-k);if(k>=1){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
- const mobile=innerWidth<=820,h=preview.height,span=h/(mobile?.48:.80);
+ const mobile=innerWidth<=820,h=preview.height,span=h/(mobile?.42:.64);
  const dist_=span/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)))*prevDist;
  const centerY=mobile?h*.5-span*.22:h*.5;
  previewCamera.position.set(Math.sin(prevYaw)*dist_,centerY+.11,Math.cos(prevYaw)*dist_);previewCamera.lookAt(0,centerY,0);
