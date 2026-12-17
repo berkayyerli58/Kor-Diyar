@@ -255,7 +255,7 @@ function setupPreviewRender(force=false){
   previewCamera.aspect=innerWidth/innerHeight;previewCamera.updateProjectionMatrix();previewDirty=true;
  }
 }
-function restoreWorldRender(){if(!previewModeActive)return;previewModeActive=false;renderer.toneMappingExposure=previewSavedExposure;renderer.setPixelRatio(Math.min(devicePixelRatio,Q.pr));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=Q.shadow!=='none';if(composer)composer.setSize(innerWidth,innerHeight)}
+function restoreWorldRender(){if(!previewModeActive)return;previewModeActive=false;renderer.toneMappingExposure=previewSavedExposure;renderer.setPixelRatio(Math.min(devicePixelRatio,Q.pr));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);composer.reset();}if(sharpPass)sharpPass.uniforms.res.value.set(innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());}
 function menuCam(dt){
  if(document.hidden)return;
  if(!preview||!wantedPreview()){if(previewDirty){renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);renderer.clear();previewDirty=false}return}
@@ -280,7 +280,7 @@ async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||enterBusy)
  try{restoreWorldRender();await ensureWorld();P=c;migrateP();sel=null;kdSelected=null;kdBagPage=0;kdBagTab="all";refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
- started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
+ renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);}started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
  }finally{enterBusy=false;L_.hidden=true;$('#menuProgress').hidden=true;L_.classList.remove('transition-load')}}
 function backToSelect(){save();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj)scene.remove(me.obj);me=null;showMenu('select')}
 
