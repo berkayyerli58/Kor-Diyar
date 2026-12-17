@@ -36,7 +36,7 @@ test('actual assassin rig carries, runs, draws, releases and unequips the bow',a
  let P={cls:'asn',eq:{silah:{tier:0,plus:0}}},me=actor,wHold=null,dead=false,now=0;
  const reg=m=>m;
  ${code}
- return {mount:()=>wHold=kdBowMount(actor,model,P.eq.silah),pose:clock=>kdBowPose(actor,.016,clock),restore:()=>kdBowRestore(actor),detach:()=>kdBowDetach(actor),has:kdBowEquipped,P,actor};
+ return {mount:()=>wHold=kdBowMount(actor,model,P.eq.silah),pose:clock=>kdBowPose(actor,.016,clock),restore:()=>kdBowRestore(actor),detach:()=>kdBowDetach(actor),has:kdBowEquipped,source:kdBowSource,length:KD_ARROW_LENGTH,P,actor};
  `)(THREE,actor,asset.scene);
  function anim(name,t=0){env.restore();mixer.stopAllAction();const a=mixer.clipAction(g.animations.find(a=>a.name===name));a.reset().play();mixer.update(t);obj.updateMatrixWorld(true);actor.an.cur=a;}
  anim('idle');const h=env.mount();assert.ok(h);assert.equal(h.parent,root.getObjectByName('mixamorigLeftHand'));assert.ok(env.has());
@@ -53,13 +53,32 @@ test('actual assassin rig carries, runs, draws, releases and unequips the bow',a
   const tips=[-.60,.55].map(y=>h.localToWorld(new THREE.Vector3(.28,y,0)));
   assert.ok(tips.every(p=>p.y<1.33&&p.z>.15));
  }
- anim('idle');actor.an.cur={getClip:()=>({name:'kd_bow_atk'})};actor.kdBow.shot={start:0,release:.5,end:.85,pitch:0};
+ anim('idle');const bone=n=>root.getObjectByName('mixamorig'+n),point=n=>bone(n).getWorldPosition(new THREE.Vector3());
+ const idleL=point('LeftFoot'),idleR=point('RightFoot'),idleHip=point('Hips');
+ assert.equal(actor.kdBow.faces.length,1,'focus morph built on the original character');
+ const faceMorph=actor.kdBow.faces[0],delta=faceMorph.mesh.geometry.morphAttributes.position[0].array;
+ assert.ok(delta.some(x=>Math.abs(x)>1e-5),'focused expression has a real bounded mesh deformation');
+ assert.ok(delta.every(x=>Math.abs(x)<.012),'face is not exaggerated or distorted');
+ actor.an.cur={getClip:()=>({name:'kd_bow_atk'})};actor.kdBow.shot={start:0,release:.5,end:.85,pitch:0};
  env.pose(.47);obj.updateMatrixWorld(true);let mesh;actor.kdBow.bow.traverse(o=>{if(o.isMesh&&o.morphTargetInfluences)mesh=o});
  assert.ok(mesh.morphTargetInfluences[0]>.9);assert.equal(actor.kdBow.arrow.visible,true);
  assert.ok(new THREE.Vector3(0,1,0).applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion())).y>.95,'bow is upright only when aiming');
  const nock=h.localToWorld(actor.kdBow.arrow.position.clone()),right=actor.kdBow.R.hand.localToWorld(actor.kdBow.R.grip.clone());
- console.log('full draw hand/nock gap',right.distanceTo(nock));assert.ok(right.distanceTo(nock)<.14);
- env.restore();env.pose(.59);assert.ok(mesh.morphTargetInfluences[0]<.05);assert.equal(actor.kdBow.arrow.visible,false);
+ console.log('full draw hand/nock gap',right.distanceTo(nock));assert.ok(right.distanceTo(nock)<.045,'draw palm meets the string');
+ const L=point('LeftFoot'),R=point('RightFoot'),hip=point('Hips');
+ assert.ok(L.z-idleL.z>.15&&idleR.z-R.z>.065,'left foot leads and right foot braces');
+ assert.ok(Math.abs(L.y-idleL.y)<.015&&Math.abs(R.y-idleR.y)<.015,'both feet are planted at full draw');
+ assert.ok(hip.z-idleHip.z>.035&&hip.y<idleHip.y-.025,'weight shifts forward and down');
+ assert.ok(point('LeftArm').z-point('RightArm').z>.11,'chest turns into the archery stance');
+ assert.ok(point('RightForeArm').x<point('RightArm').x-.13,'drawing elbow opens away from the torso');
+ assert.ok(faceMorph.mesh.morphTargetInfluences[faceMorph.index]>.9);
+ assert.ok(env.length>.8);
+ const tip=h.localToWorld(actor.kdBow.arrow.position.clone().add(new THREE.Vector3(-env.length,0,0)));
+ assert.ok(tip.distanceTo(new THREE.Vector3(...env.source()))<.001,'projectile starts at the drawn arrowhead');
+ env.restore();assert.equal(faceMorph.mesh.morphTargetInfluences[faceMorph.index],0);obj.updateMatrixWorld(true);assert.ok(point('Hips').distanceTo(idleHip)<1e-6,'hip offset is restored before next mixer update');
+ env.pose(.59);assert.ok(mesh.morphTargetInfluences[0]<.05);assert.equal(actor.kdBow.arrow.visible,false);
+ assert.ok(new THREE.Vector3(...env.source()).distanceTo(tip)<.001,'release retains the arrowhead instead of jumping to the bow grip');
+ env.restore();env.pose(.86);assert.ok(point('LeftFoot').distanceTo(idleL)<1e-5&&point('RightFoot').distanceTo(idleR)<1e-5,'stance fully recovers');
  env.P.eq.silah=null;env.detach();assert.equal(h.parent,null);assert.equal(actor.kdBow,null);assert.equal(env.has(),false);
 });
 
@@ -86,4 +105,25 @@ test('assassin has centered upper/lower body, balanced forward stride and ground
   if(name!=='idle'){const extent=a=>Math.max(...a)-Math.min(...a);assert.ok(extent(samples.L)>.43&&extent(samples.R)>.43);assert.ok(Math.abs(extent(samples.L)-extent(samples.R))<.035,'both legs take equal strides')}
   for(const tr of clip.tracks){const size=tr.getValueSize(),a=Array.from(tr.values.slice(0,size)),b=Array.from(tr.values.slice(-size));assert.ok(Math.max(...a.map((v,i)=>Math.abs(v-b[i])))<.0001,'loop closes without a jump')}
  }
+});
+
+test('arrow projectile uses a larger tip, camera-aligned trail and safe pooled reuse',()=>{
+ const cls=read('../src/game_cls.js').toString(),projectiles=cls.slice(cls.indexOf('const PJ='),cls.indexOf('const handPos='));
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,1.6,.1,100);
+ camera.position.set(3,2,6);camera.lookAt(0,1,0);camera.updateMatrixWorld(true);
+ const env=new Function('THREE','scene','camera',`
+ const TX={soft:new THREE.Texture(),arc:new THREE.Texture()},effects=[];
+ const poolMat=(map,col,opacity)=>new THREE.MeshBasicMaterial({map,color:col,opacity,transparent:true});
+ const flash=(...a)=>effects.push(a),sparkFx=(...a)=>effects.push(a),H=()=>0,sizeOf=()=>1;
+ ${code}
+ ${projectiles}
+ return {shoot,tick:tickProj,active:PJ,free:PJP,effects,length:KD_ARROW_LENGTH,TX};
+ `)(THREE,scene,camera);
+ let hits=0;env.shoot(0,1,0,0,1,10,'arrow',0xb0ffb0,46,()=>hits++);
+ const p=env.active[0];assert.ok(p.arrow.visible&&p.m.visible);
+ assert.ok(Math.abs(p.arrow.position.z+env.length)<1e-6);
+ assert.ok(p.tail.position.z<-1.3&&p.tail.scale.y>.18&&p.tail.material.map===env.TX.soft);
+ env.tick(.05);assert.equal(hits,0);assert.ok(p.pos.z>2&&p.pos.z<3);
+ env.tick(.3);assert.equal(hits,1);assert.equal(env.active.length,0);assert.equal(env.free.length,1);
+ env.shoot(0,1,0,2,1,0,'orb',0xff99ff,20);assert.equal(env.active[0],p);assert.equal(p.arrow.visible,false);assert.equal(p.tail.material.map,env.TX.arc);assert.ok(p.tail.position.lengthSq()<1e-8);
 });

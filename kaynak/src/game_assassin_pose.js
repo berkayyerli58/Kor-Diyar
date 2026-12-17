@@ -73,6 +73,42 @@ function kdAssassinLocomotion(g,clone=SkeletonUtils.clone){
    solve(l.arm,l.elbow,l.hand,wrist,V(l.sign*.48,-.12,-1));
   }
  }
+ // This original Meshy asset has no facial bones or blend shapes. Build one
+ // small model-specific focus expression on its own mesh, in the corrected
+ // idle pose. Weight only head vertices on the front of the face; hair/neck
+ // and the rest of the body are kept intact.
+ pose('idle',0);
+ const faceBase=point(head);
+ const focusMeshes=[];
+ root.traverse(o=>{
+  if(!o.isSkinnedMesh||o.geometry.morphAttributes.position?.length)return;
+  const geo=o.geometry,p=geo.attributes.position,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight;
+  if(!p||!si||!sw)return;
+  const headIndex=o.skeleton.bones.findIndex(b=>b.name==='mixamorigHead');if(headIndex<0)return;
+  const delta=new Float32Array(p.count*3),v=V(),m=new THREE.Matrix3();
+  const gauss=(v,r)=>Math.exp(-.5*(v/r)**2);
+  const trans=(i,v)=>o.localToWorld(o.applyBoneTransform(i,v.clone()));
+  let touched=0;
+  for(let i=0;i<p.count;i++){
+   let weight=0;for(let k=0;k<4;k++)if(si.getComponent(i,k)===headIndex)weight+=sw.getComponent(i,k);
+   if(weight<.74)continue;
+   v.fromBufferAttribute(p,i);const world=trans(i,v),x=world.x-faceBase.x-.022,y=world.y-faceBase.y,z=world.z-faceBase.z;
+   if(z<.035||z>.13||Math.abs(x)>.062||y<-.006||y>.113)continue;
+   const mask=Math.min(1,(z-.035)/.027)*Math.min(1,(.062-Math.abs(x))/.012);
+   const brow=gauss(Math.abs(x)-.023,.016)*gauss(y-.078,.011);
+   const upperEye=gauss(Math.abs(x)-.025,.015)*gauss(y-.057,.008);
+   const mouth=gauss(x,.017)*gauss(y-.016,.007);
+   // Slight inward brow/lid movement and relaxed mouth rather than a frozen
+   // grimace. Displacements are bounded to just a few millimetres at 1.72 m.
+   const d=V(-Math.sign(x)*.0016*brow,-.0034*brow-.0016*upperEye,-.0021*mouth).multiplyScalar(mask*weight);
+   if(d.lengthSq()<1e-9)continue;
+   const dx=trans(i,v.clone().add(V(1,0,0))).sub(world),dy=trans(i,v.clone().add(V(0,1,0))).sub(world),dz=trans(i,v.clone().add(V(0,0,1))).sub(world);
+   m.set(dx.x,dy.x,dz.x,dx.y,dy.y,dz.y,dx.z,dy.z,dz.z).invert();d.applyMatrix3(m);
+   delta.set(d.toArray(),i*3);touched++;
+  }
+  if(touched>20){const att=new THREE.BufferAttribute(delta,3);att.name='kdFocus';geo.morphTargetsRelative=true;geo.morphAttributes.position=[att];focusMeshes.push(geo)}
+ });
+ if(focusMeshes.length)g.scene.traverse(o=>{if(o.isSkinnedMesh&&focusMeshes.includes(o.geometry))o.updateMorphTargets()});
  const result=[];
  for(const mode of ['idle','walk','run']){
   const duration=mode==='idle'?2.8:mode==='walk'?1.03:.66,n=Math.ceil(duration*30),times=Array.from({length:n+1},(_,i)=>duration*i/n);

@@ -42,14 +42,36 @@ function refreshBooks(){SKILLS().forEach((s,i)=>MATDEF['book'+i]={n:'Kitap: '+s.
 
 /* ---- mermiler (oklar, ateş, ruh): havuzlu ---- */
 const PJ=[],PJP=[];const pjGeo=new THREE.PlaneGeometry(1,1);
+function kdAimProjectile(p,d){
+ if(p.arrow?.visible){
+  const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),d);
+  p.arrow.quaternion.copy(q);
+  // p.pos is the actual tip/impact point, not the nock. No visual overshoot.
+  p.arrow.position.copy(d).multiplyScalar(-KD_ARROW_LENGTH);
+ }
+ p.m.quaternion.copy(camera.quaternion);p.tail.quaternion.copy(camera.quaternion);
+ const a=p.pos.clone().project(camera),b=p.pos.clone().sub(d).project(camera),dx=a.x-b.x,dy=a.y-b.y;
+ p.tail.rotateZ(Math.atan2(dy,dx));
+ if(p.kind==='arrow'){
+  p.tail.position.copy(d).multiplyScalar(-1.42);
+  // Preserve a directional streak under changing camera angles; don't display
+  // a huge horizontal billboard when the arrow is travelling straight at us.
+  const view=camera.position.clone().sub(p.pos).normalize(),visible=Math.sqrt(Math.max(0,1-d.dot(view)**2));
+  p.tail.scale.set(.45+2.30*visible,.22,1);
+ }else p.tail.position.set(0,0,0);
+}
 function shoot(fx,fy,fz,tx,ty,tz,kind,col,spd,onHit,target){let p=PJP.pop();if(!p){const m=new THREE.Mesh(pjGeo,poolMat(TX.soft,0xffffff,1));const tail=new THREE.Mesh(pjGeo,poolMat(TX.arc,0xffffff,.8));const g=new THREE.Group();g.add(m,tail);p={g,m,tail}}
- if(kind==='arrow'&&!p.arrow){p.arrow=kdMakeArrow();p.g.add(p.arrow)}if(p.arrow)p.arrow.visible=kind==='arrow';p.m.visible=kind!=='arrow';p.tail.material.color.set(col);p.m.material.color.set(col);const big=kind==='fire'||kind==='orb';p.m.scale.setScalar(kind==='arrow'?.25:big?.9:.6);p.tail.scale.set(kind==='arrow'?1.4:1.8,kind==='arrow'?.08:.4,1);
- p.pos=new THREE.Vector3(fx,fy,fz);p.to=new THREE.Vector3(tx,ty,tz);p.spd=spd;p.onHit=onHit;p.target=target;p.kind=kind;p.col=col;p.life=3;p.g.position.copy(p.pos);if(p.arrow&&p.arrow.visible)p.arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),p.to.clone().sub(p.pos).normalize());scene.add(p.g);PJ.push(p)}
+ const arrow=kind==='arrow';if(arrow&&!p.arrow){p.arrow=kdMakeArrow();p.g.add(p.arrow)}if(p.arrow)p.arrow.visible=arrow;
+ p.m.visible=true;p.tail.material.color.set(col);p.m.material.color.set(col);if(arrow)p.m.material.color.lerp(new THREE.Color(0xfff2c8),.65);
+ const tailMap=arrow?TX.soft:TX.arc;if(p.tail.material.map!==tailMap){p.tail.material.map=tailMap;p.tail.material.needsUpdate=true}
+ p.tail.material.opacity=arrow?.85:.8;p.m.material.opacity=arrow?.72:1;
+ const big=kind==='fire'||kind==='orb';p.m.scale.setScalar(arrow?.46:big?.9:.6);p.tail.scale.set(arrow?2.75:1.8,arrow?.22:.4,1);
+ p.pos=new THREE.Vector3(fx,fy,fz);p.to=new THREE.Vector3(tx,ty,tz);p.spd=spd;p.onHit=onHit;p.target=target;p.kind=kind;p.col=col;p.life=3;p.g.position.copy(p.pos);
+ const d=p.to.clone().sub(p.pos);if(d.lengthSq()>1e-8)kdAimProjectile(p,d.normalize());scene.add(p.g);PJ.push(p)
+}
 function tickProj(dt){for(let i=PJ.length-1;i>=0;i--){const p=PJ[i];p.life-=dt;if(p.target&&!p.target.dead)p.to.set(p.target.x,H(p.target.x,p.target.z)+(p.target.kind==='stone'?2:1.2*sizeOf(p.target)),p.target.z);
- const d=p.to.clone().sub(p.pos);const L=d.length();const st=p.spd*dt;if(L<=st||p.life<=0){p.pos.copy(p.to);scene.remove(p.g);PJ.splice(i,1);PJP.push(p);flash(p.pos.x,p.pos.y,p.pos.z,p.col,p.kind==='arrow'?.8:2,.2);if(p.kind!=='arrow')sparkFx(p.pos.x,p.pos.y,p.pos.z,p.col,6);p.onHit&&p.onHit();continue}
- d.multiplyScalar(1/L);p.pos.addScaledVector(d,st);p.g.position.copy(p.pos);if(p.arrow?.visible)p.arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d);p.m.quaternion.copy(camera.quaternion);p.tail.quaternion.copy(camera.quaternion);
- // kuyruk ekranda gidiş yönüne baksın
- const a=p.pos.clone().project(camera),b=p.pos.clone().sub(d).project(camera);p.tail.rotateZ(Math.atan2(a.y-b.y,a.x-b.x));p.tail.position.set(0,0,0)}}
+ const d=p.to.clone().sub(p.pos);const L=d.length();const st=p.spd*dt;if(L<=st||p.life<=0){p.pos.copy(p.to);scene.remove(p.g);PJ.splice(i,1);PJP.push(p);flash(p.pos.x,p.pos.y,p.pos.z,p.col,p.kind==='arrow'?1.12:2,p.kind==='arrow'?.16:.2);sparkFx(p.pos.x,p.pos.y,p.pos.z,p.col,p.kind==='arrow'?4:6);p.onHit&&p.onHit();continue}
+ d.multiplyScalar(1/L);p.pos.addScaledVector(d,st);p.g.position.copy(p.pos);kdAimProjectile(p,d)}}
 const handPos=()=>{
  const bow=kdBowSource();if(bow)return bow;
  const b=me?.meshy&&(P.cls==='asn'?(me.leftHand||HAND):HAND);
