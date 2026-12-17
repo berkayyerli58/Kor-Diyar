@@ -141,7 +141,7 @@ async function clsModel(c){
  return CLSP[c]=(async()=>{
   try{const r=await cachedFetch('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb');if(!r.ok)throw new Error('GLB '+r.status);const ab=await r.arrayBuffer();const g=await new Promise((resolve,reject)=>gltfL.parse(ab,'',resolve,reject));
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(c==='asn'){const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(c==='asn'){kdAssassinLocomotion(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }

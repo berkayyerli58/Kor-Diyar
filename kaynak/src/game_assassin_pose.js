@@ -1,0 +1,90 @@
+/* Original Kor Diyar assassin locomotion. The Meshy bind pose has a rotated
+   pelvis, staggered hip sockets and a twisted chest. Build balanced keyframes
+   once at model load; no per-frame IK burden on the game renderer. */
+function kdAssassinLocomotion(g,clone=SkeletonUtils.clone){
+ const root=clone(g.scene);root.updateMatrixWorld(true);
+ const box=new THREE.Box3().setFromObject(root,true),scale=1.72/Math.max(.01,box.max.y-box.min.y);
+ root.scale.multiplyScalar(scale);root.position.y-=box.min.y*scale;root.updateMatrixWorld(true);
+ const bone=n=>root.getObjectByName('mixamorig'+n);
+ const names=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot','LeftToeBase','RightToeBase','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand'];
+ if(!names.every(n=>bone(n)))return false;
+ const idle=g.animations.find(a=>a.name==='idle');if(!idle)return false;
+ const mixer=new THREE.AnimationMixer(root);mixer.clipAction(idle).play();mixer.update(0);root.updateMatrixWorld(true);
+ const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});
+ const rest=bones.map(b=>({b,pos:b.position.clone(),q:b.quaternion.clone()}));
+ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Y=V(0,1,0),F=V(0,0,1);
+ const point=b=>b.getWorldPosition(V()),wq=b=>b.getWorldQuaternion(new THREE.Quaternion());
+ const rotate=(axis,angle)=>new THREE.Quaternion().setFromAxisAngle(axis,angle);
+ const aim=(pitch,yaw=0,roll=0)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch,yaw,roll,'YXZ'));
+ function setQ(b,q){b.quaternion.copy(wq(b.parent).invert().multiply(q)).normalize();b.updateWorldMatrix(false,true)}
+ function setP(b,p){b.position.copy(b.parent.worldToLocal(p.clone()));b.updateWorldMatrix(false,true)}
+ function basis(side,up){const y=up.clone().normalize(),x=side.clone().addScaledVector(y,-side.dot(y)).normalize(),z=x.clone().cross(y).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
+ const hip=bone('Hips'),s0=bone('Spine'),s1=bone('Spine1'),chest=bone('Spine2'),neck=bone('Neck'),head=bone('Head');
+ const hipFrame=basis(bone('LeftUpLeg').position.clone().sub(bone('RightUpLeg').position),s0.position).invert();
+ const chestFrame=basis(point(bone('LeftArm')).sub(point(bone('RightArm'))).applyQuaternion(wq(chest).invert()),neck.position).invert();
+ const limbs=['Left','Right'].map((side,i)=>{
+  const a=bone(side+'UpLeg'),b=bone(side+'Leg'),c=bone(side+'Foot'),toe=bone(side+'ToeBase');
+  const dir=point(toe).sub(point(c)),theta=Math.atan2(dir.x,dir.z);
+  const footQ=rotate(Y,(i===0?.065:-.065)-theta).multiply(wq(c));
+  return {sign:i===0?1:-1,a,b,c,toe,footQ,l1:point(a).distanceTo(point(b)),l2:point(b).distanceTo(point(c)),arm:bone(side+'Arm'),elbow:bone(side+'ForeArm'),hand:bone(side+'Hand')};
+ });
+ function turn(b,from,to){if(from.lengthSq()<1e-9||to.lengthSq()<1e-9)return;setQ(b,new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize()).multiply(wq(b)))}
+ function solve(a,b,c,target,pole){
+  const A=point(a),B=point(b),C=point(c),l1=A.distanceTo(B),l2=B.distanceTo(C);
+  const d=target.clone().sub(A),l=THREE.MathUtils.clamp(d.length(),Math.abs(l1-l2)+.003,l1+l2-.004);d.normalize();
+  const p=pole.clone().addScaledVector(d,-pole.dot(d));if(p.lengthSq()<1e-8)p.copy(F).addScaledVector(d,-F.dot(d));p.normalize();
+  const x=(l1*l1+l*l-l2*l2)/(2*l),K=A.clone().addScaledVector(d,x).addScaledVector(p,Math.sqrt(Math.max(0,l1*l1-x*x)));
+  turn(a,B.clone().sub(A),K.clone().sub(A));const E=point(b),W=point(c);
+  turn(b,W.sub(E),A.clone().addScaledVector(d,l).sub(E));
+ }
+ const smooth=t=>t*t*(3-2*t);
+ function foot(mode,phase,sign){
+  if(mode==='idle')return {p:V(sign*.160,.121,sign===1?.015:-.015),pitch:0};
+  const run=mode==='run',stance=run?.48:.62,reach=run?.335:.25,raise=run?.235:.105;
+  const f=(phase+(sign===1?0:.5))%1;
+  let z,dy,pitch=0;
+  if(f<stance){z=reach*(1-2*f/stance);dy=0}
+  else{const u=(f-stance)/(1-stance);z=-reach+2*reach*smooth(u);dy=raise*Math.sin(Math.PI*u)**2;pitch=Math.sin(2*Math.PI*u)*(run?.22:.13)}
+  return {p:V(sign*.145,.121+dy,z),pitch};
+ }
+ function pose(mode,t){
+  for(const r of rest){r.b.position.copy(r.pos);r.b.quaternion.copy(r.q)}root.updateMatrixWorld(true);
+  const moving=mode!=='idle',run=mode==='run',phase=t%1,k=phase*Math.PI*2;
+  const step=moving?Math.sin(k):0,bob=moving?Math.cos(k*2):Math.sin(k),lean=run?.11:moving?.025:0;
+  const hipYaw=moving?step*(run?.048:.035):0;
+  const feet=limbs.map(l=>foot(mode,phase,l.sign));
+  setP(hip,V(moving?.009*Math.sin(k):0,mode==='idle'?.857+.003*bob:(run?.805:.826)+.012*bob,0));
+  setQ(hip,aim(run?.025:0,hipYaw,moving?.012*Math.sin(k):0).multiply(hipFrame));
+  // Preserve each femur/shin length and lower the pelvis only enough for a planted foot.
+  let lower=0;
+  for(let i=0;i<2;i++){const l=limbs[i],a=point(l.a),p=feet[i].p,dx=a.x-p.x,dz=a.z-p.z;const maxY=Math.sqrt(Math.max(.1,(l.l1+l.l2-(mode==='idle'?.005:.009))**2-dx*dx-dz*dz));lower=Math.max(lower,a.y-p.y-maxY)}
+  if(lower>0)setP(hip,point(hip).add(V(0,-lower,0)));
+  // Realigned shoulders/head remain centered above the pelvis. Movement is forward,
+  // with a slight counter-rotation and no permanent side lean.
+  setQ(s0,aim(lean*.65,-hipYaw*.3,0));setQ(s1,aim(lean*.9,-hipYaw*.5,0));
+  setQ(chest,aim(lean,-hipYaw*.75,0).multiply(chestFrame));
+  setQ(neck,aim(lean*.22,0,0));setQ(head,aim(run?.02:0,0,0));
+  for(let i=0;i<2;i++){const l=limbs[i],f=feet[i];
+   solve(l.a,l.b,l.c,f.p,V(l.sign*.06,0,1));
+   setQ(l.c,rotate(V(1,0,0),f.pitch).multiply(l.footQ));
+   // Easy arm swing on the opposite phase of the stride. No lifted, hunched shoulders.
+   const shoulder=point(l.arm),swing=moving?Math.cos(k+(l.sign===1?Math.PI:0))*(run?.17:.13):0;
+   const wrist=shoulder.clone().add(V(l.sign*(run?.09:.075),run?-.38:-.425,(run?.09:.055)+swing));
+   solve(l.arm,l.elbow,l.hand,wrist,V(l.sign*.48,-.12,-1));
+  }
+ }
+ const result=[];
+ for(const mode of ['idle','walk','run']){
+  const duration=mode==='idle'?2.8:mode==='walk'?1.03:.66,n=Math.ceil(duration*30),times=Array.from({length:n+1},(_,i)=>duration*i/n);
+  const qs=bones.map(()=>[]),ps=[];
+  for(let i=0;i<=n;i++){pose(mode,i/n);ps.push(...hip.position.toArray());
+   for(let j=0;j<bones.length;j++){const q=bones[j].quaternion.toArray(),v=qs[j],p=v.length;if(p&&q.reduce((a,x,k)=>a+x*v[p-4+k],0)<0)for(let k=0;k<4;k++)q[k]*=-1;v.push(...q)}
+  }
+  const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,qs[i]));
+  tracks.push(new THREE.VectorKeyframeTrack(hip.name+'.position',times,ps));
+  const clip=new THREE.AnimationClip(mode,duration,tracks);clip.userData={kdBalancedLocomotion:true};result.push(clip);
+ }
+ // Original melee/skill/reaction/death clips and the textured GLB stay intact.
+ for(const c of result){const i=g.animations.findIndex(a=>a.name===c.name);if(i>=0)g.animations[i]=c;else g.animations.push(c)}
+ mixer.stopAllAction();return true;
+}

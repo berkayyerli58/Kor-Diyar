@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url));
@@ -18,6 +19,7 @@ function noImages(b){
 }
 const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
+const fix=new Function('THREE','SkeletonUtils',read('../src/game_assassin_pose.js').toString()+';return kdAssassinLocomotion')(THREE,{clone});
 const code=read('../src/game_bow.js').toString().split('// Keep the existing generic equipment slot')[0];
 test('optimized original bow includes PBR textures and a draw morph at the string',()=>{
  const j=metadata(bow),p=j.meshes[0].primitives[0],mat=j.materials[0],pos=j.accessors[p.attributes.POSITION],morph=j.accessors[p.targets[0].POSITION];
@@ -25,7 +27,7 @@ test('optimized original bow includes PBR textures and a draw morph at the strin
  assert.ok(Math.abs(pos.max[1]-pos.min[1]-1.15)<.005);assert.ok(morph.max[0]>.20&&morph.max[0]<.23);assert.equal(j.skins,undefined);assert.ok(bow.length<2600000);
 });
 test('actual assassin rig carries, runs, draws, releases and unequips the bow',async()=>{
- const g=await parse(assassin),asset=await parse(bow);const root=g.scene;root.updateMatrixWorld(true);
+ const g=await parse(assassin),asset=await parse(bow);assert.ok(fix(g));const root=g.scene;root.updateMatrixWorld(true);
  const bb=new THREE.Box3().setFromObject(root,true),scale=1.72/(bb.max.y-bb.min.y);
  root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;
  const obj=new THREE.Group();obj.add(root);obj.updateMatrixWorld(true);
@@ -59,4 +61,29 @@ test('actual assassin rig carries, runs, draws, releases and unequips the bow',a
  console.log('full draw hand/nock gap',right.distanceTo(nock));assert.ok(right.distanceTo(nock)<.14);
  env.restore();env.pose(.59);assert.ok(mesh.morphTargetInfluences[0]<.05);assert.equal(actor.kdBow.arrow.visible,false);
  env.P.eq.silah=null;env.detach();assert.equal(h.parent,null);assert.equal(actor.kdBow,null);assert.equal(env.has(),false);
+});
+
+test('assassin has centered upper/lower body, balanced forward stride and grounded feet',async()=>{
+ const g=await parse(assassin),oldAtk=g.animations.find(a=>a.name==='atk1');assert.ok(fix(g));
+ assert.equal(g.animations.find(a=>a.name==='atk1'),oldAtk,'combat clips preserved');
+ const root=g.scene;root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),scale=1.72/(bb.max.y-bb.min.y);
+ root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;
+ const bone=n=>root.getObjectByName('mixamorig'+n),pos=n=>bone(n).getWorldPosition(new THREE.Vector3()),mixer=new THREE.AnimationMixer(root);
+ for(const name of ['idle','walk','run']){
+  const clip=g.animations.find(a=>a.name===name);assert.ok(clip.userData.kdBalancedLocomotion);mixer.stopAllAction();const action=mixer.clipAction(clip);action.reset().play();
+  const samples={L:[],R:[]};
+  for(let i=0;i<48;i++){
+   mixer.setTime(clip.duration*i/48);root.updateMatrixWorld(true);
+   const hips=pos('LeftUpLeg').sub(pos('RightUpLeg')),shoulders=pos('LeftArm').sub(pos('RightArm')),head=pos('Head'),pelvis=pos('Hips');
+   assert.ok(Math.abs(hips.z)<.035&&Math.abs(hips.y)<.03,'hip sockets aligned');
+   assert.ok(Math.abs(shoulders.z)<.045&&Math.abs(shoulders.y)<.038,'shoulders aligned');
+   assert.ok(Math.abs(head.x-pelvis.x)<.065,'head centered over waist');
+   const L=pos('LeftFoot'),R=pos('RightFoot');assert.ok(L.x>.085&&R.x<-.085,'legs never cross');
+   assert.ok(L.y>.11&&R.y>.11,'feet do not sink below ankle level');
+   if(name==='idle')assert.ok(Math.abs(L.z-R.z)<.065&&Math.abs(L.y-R.y)<.025&&head.y>1.45);
+   samples.L.push(L.z);samples.R.push(R.z);
+  }
+  if(name!=='idle'){const extent=a=>Math.max(...a)-Math.min(...a);assert.ok(extent(samples.L)>.43&&extent(samples.R)>.43);assert.ok(Math.abs(extent(samples.L)-extent(samples.R))<.035,'both legs take equal strides')}
+  for(const tr of clip.tracks){const size=tr.getValueSize(),a=Array.from(tr.values.slice(0,size)),b=Array.from(tr.values.slice(-size));assert.ok(Math.max(...a.map((v,i)=>Math.abs(v-b[i])))<.0001,'loop closes without a jump')}
+ }
 });
