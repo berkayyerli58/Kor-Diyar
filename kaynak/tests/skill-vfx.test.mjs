@@ -1,0 +1,44 @@
+import fs from 'node:fs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8'),vfx=read('../src/game_skill_vfx.js'),spec=read('../src/game_spec.js'),pre=read('../base_pre.js');
+const make=(cls='war',quality=1)=>{
+ const scene=new THREE.Scene(),kicks=[],lights=[],P={x:0,y:.2,z:0,cls};
+ return new Function('THREE','scene','P','VQ','gY','innerHeight','renderer','kdImpactKick','lightBurst','PAUSED','update',vfx+
+ ';return {KD_SPELL_FX,KD_FX_CAP,kdSkillStyle,kdSkillCastVfx,kdSkillImpactVfx,kdSkillField,kdSkillArc,kdSkillLink,kdSkillParticles,tickKdSkillVfx,scene,P};')(THREE,scene,P,()=>quality,(x,z)=>.2+x*.07+z*.04,1080,{getPixelRatio:()=>1},k=>kicks.push(k),(...a)=>lights.push(a),false,()=>{});
+};
+test('cast activation creates terrain-following floor aura, wisps and one batched particle system for every class',()=>{
+ for(const [cls,col] of [['war',0x60c7ff],['asn',0x57e5a0],['mag',0xa37aff],['spi',0xffbc58]]){
+  const c=make(cls);c.kdSkillCastVfx({t:'weaponAura',col,lv:12,mp:20});assert.equal(c.KD_SPELL_FX.length,3);
+  const [field,veil,particles]=c.KD_SPELL_FX.map(f=>f.obj);
+  assert.ok(particles.isPoints);assert.equal(particles.geometry.attributes.position.count,48);
+  assert.ok(veil.geometry.isBufferGeometry&&veil.material.depthWrite===false);
+  const pos=field.geometry.attributes.position;for(let i=0;i<pos.count;i++)assert.ok(Math.abs(pos.getY(i)-(.285+pos.getX(i)*.07+pos.getZ(i)*.04))<1e-6);
+  c.tickKdSkillVfx(.22);assert.ok(veil.material.uniforms.uAge.value>0);c.tickKdSkillVfx(1);assert.equal(c.scene.children.length,0);
+ }
+});
+test('every specialization type maps to an original visual style, links and arcs are finite, resources are bounded',()=>{
+ const c=make('mag',.45),s={t:'meteor',id:'meteor',col:0xff5a10};
+ const types=[...spec.matchAll(/t:'([a-zA-Z]+)'/g)].map(m=>m[1]);for(const t of types.filter(t=>!['a','p'].includes(t)))assert.ok(c.kdSkillStyle({t}));
+ assert.equal(c.kdSkillStyle({t:'chain',id:'golgezincir'}),'void');
+ c.kdSkillImpactVfx(s,1,2,8,1.6);c.kdSkillLink(s,[0,3,0],[2,1,4]);c.kdSkillArc(0,1,0,.5,2,0xff7a40);
+ for(const f of c.KD_SPELL_FX){assert.ok(Array.from(f.obj.geometry.attributes.position.array).every(Number.isFinite))}
+ let disposed=0;c.KD_SPELL_FX[0].obj.geometry.addEventListener('dispose',()=>disposed++);
+ for(let i=0;i<50;i++)c.kdSkillImpactVfx(s,i*.1,0,2,1.5);
+ assert.ok(disposed>0);assert.ok(c.KD_SPELL_FX.length<=c.KD_FX_CAP);assert.ok(c.scene.children.length<=c.KD_FX_CAP);
+ c.tickKdSkillVfx(2);assert.equal(c.scene.children.length,0);
+});
+test('activation shake is distinct from actual damage shake and remains bounded',()=>{
+ const src=pre.slice(pre.indexOf('const KD_IMPACT='),pre.indexOf('function hurtEnt('));const a=new Function(src+';return {kdImpactKick,kdImpactOffset,KD_PULSE}')();
+ for(const [profile,amp] of [['cast',.068],['castHeavy',.11],['invoke',.098]]){a.kdImpactKick(profile);assert.equal(a.KD_PULSE.amp,amp);let peak=0;for(let i=0;i<40;i++)peak=Math.max(peak,Math.hypot(...a.kdImpactOffset(1/120)));assert.ok(peak>0&&peak<.12);assert.equal(Math.hypot(...a.kdImpactOffset(.01)),0)}
+ const c=make();c.kdSkillParticles({t:'slam',col:0xffaa33},0,0,0,70,1,.5,'rise');assert.equal(c.KD_SPELL_FX[0].obj.geometry.attributes.position.count,70);
+});
+test('skill casts trigger VFX only after successful payment and use fallback animation on missing clips',()=>{
+ const s=spec.slice(spec.indexOf('function kdSkillPlay('),spec.indexOf('const skSnd='));
+ const aura={n:'Çeliğin Ruhu',id:'weapon_aura',t:'weaponAura',mp:18,cd:42,v:12,dur:30,col:0x60c7ff,lv:1};
+ const P={cls:'war',lvl:10,mp:100,fx:{},eq:{silah:{}}},cds=[0],events=[],me={an:{c:{acts:{cast:{},atk3:{},atk2:{},atk1:{}}},once(n){events.push(n)},lock:.3}};
+ const api=new Function('P','cds','me','ATK','SKILLS','skOpen','skStat','dead','PAUSED','wHold','kdSkillCastVfx','calc','playSnd','log','renderHot','refreshWins','save','castT','skill','SPEC_LV',s+';return {skill,kdSkillPlay}')(P,cds,me,{on:true},()=>[aura],()=>true,()=>aura,false,false,{},()=>events.push('fx'),()=>{},()=>{},()=>{},()=>{},()=>{},()=>{},0,null,10);
+ api.skill(0);assert.equal(P.mp,82);assert.deepEqual(events,['cast','fx']);api.skill(0);assert.deepEqual(events,['cast','fx']);api.kdSkillPlay('jumpatk');api.kdSkillPlay('kick');assert.deepEqual(events.slice(-2),['atk3','atk2']);
+ assert.ok(spec.includes("kdSkillCastVfx(s);pop(P.x,P.y+3")&&spec.includes("if(cds[i]>0||P.mp<s.mp)"));
+});

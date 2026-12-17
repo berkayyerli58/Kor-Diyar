@@ -303,7 +303,7 @@ async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||enterBusy)
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
  renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);}started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
  }finally{enterBusy=false;L_.hidden=true;$('#menuProgress').hidden=true;L_.classList.remove('transition-load')}}
-function backToSelect(){save();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj)scene.remove(me.obj);me=null;showMenu('select')}
+function backToSelect(){save();kdClearSkillVfx();kdClearWeaponAura();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj)scene.remove(me.obj);me=null;showMenu('select')}
 
 /* ---- canavar aileleri: farklı modeller ---- */
 let WROK=null,ZOMB=null;const MOBMODEL={domuz:'wrok',kemik:'zomb'};const BOSSMODEL={tepegoz:'wrok'};
@@ -315,11 +315,12 @@ function preloadClasses(){if(menuMode==='select'||menuMode==='create')showPrevie
 
 // Weapon-only colored aura: material emissive + a thin, view-space outline.
 // No floating white trail, no per-frame mesh creation, no bright full-screen sprites.
-let auraWeapon=null,auraMaterials=[],auraShells=[],auraPhase=0;
+let auraWeapon=null,auraMaterials=[],auraShells=[],auraGlows=[],auraPhase=0;
 function kdClearWeaponAura(){
  for(const a of auraMaterials){if(a.o.material===a.active)a.o.material=a.original;for(const m of Array.isArray(a.active)?a.active:[a.active])m.dispose()}
  for(const h of auraShells){h.removeFromParent();h.material.dispose()}
- auraWeapon=null;auraMaterials=[];auraShells=[];
+ for(const g of auraGlows){g.sprite.removeFromParent();g.sprite.material.dispose()}
+ auraWeapon=null;auraMaterials=[];auraShells=[];auraGlows=[];
 }
 function kdAttachWeaponAura(holder,col){
  auraWeapon=holder;const meshes=[];holder.traverse(o=>{if(o.isMesh&&o.geometry?.attributes?.normal&&o.material)meshes.push(o)});
@@ -329,6 +330,14 @@ function kdAttachWeaponAura(holder,col){
   const mat=new THREE.ShaderMaterial({uniforms:{uColor:{value:new THREE.Color(col)},uGlow:{value:.45}},vertexShader:'void main(){vec4 p=modelViewMatrix*vec4(position,1.0);p.xyz+=normalize(normalMatrix*normal)*0.018;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 uColor;uniform float uGlow;void main(){gl_FragColor=vec4(uColor,uGlow);}',side:THREE.BackSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:true,toneMapped:false});
   const h=new THREE.Mesh(o.geometry,mat);h.frustumCulled=false;h.renderOrder=3;h.userData.kdAuraShell=true;o.add(h);auraShells.push(h)
  }
+ // Colored, soft glow follows the actual equipped blade/weapon, not a white screen-space trail.
+ const end=holder.userData.bladeEnd,start=holder.userData.bladeStart??0,axis=holder.userData.bladeAxis;
+ if(Number.isFinite(end)&&end>start&&axis){
+  const len=end-start;for(let i=0;i<4;i++){const k=(i+.5)/4,base=.15+Math.min(.38,len*.30)*Math.sin(Math.PI*k);
+   const mat=new THREE.SpriteMaterial({map:TX.soft,color:col,transparent:true,opacity:.42,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,toneMapped:false});
+   const sprite=new THREE.Sprite(mat);sprite.position.copy(axis).multiplyScalar(start+len*k);sprite.scale.set(base,base,1);sprite.renderOrder=5;holder.add(sprite);auraGlows.push({sprite,base,k});
+  }
+ }
 }
 function tickWeaponAura(dt){
  const fx=P.fx?.weaponAura;if(dead&&fx){delete P.fx.weaponAura;calc()}
@@ -337,7 +346,8 @@ function tickWeaponAura(dt){
  const col=KD_AURA[P.cls]?.col||0x60c7ff;if(auraWeapon!==wHold){kdClearWeaponAura();kdAttachWeaponAura(wHold,col)}
  auraPhase+=dt;const fade=Math.min(1,fx.t/.55),pulse=(.82+.18*Math.sin(auraPhase*6))*fade;
  for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.65+Math.min(.65,(fx.v||0)/50))*pulse}}
- for(const h of auraShells)h.material.uniforms.uGlow.value=.48*pulse;
+ for(const h of auraShells)h.material.uniforms.uGlow.value=.58*pulse;
+ for(const g of auraGlows){const v=.84+.16*Math.sin(auraPhase*8+g.k*5);g.sprite.material.opacity=.50*pulse*v;g.sprite.scale.set(g.base*v,g.base*v,1)}
 }
 {const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)}}
 

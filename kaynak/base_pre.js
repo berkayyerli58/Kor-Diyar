@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.17.25';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.17.26';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -685,7 +685,7 @@ function nearest(r){let b=null,bd=r;for(const e of ents){if(e.dead)continue;cons
 
 // Kısa, kamera-yerel darbe tepkileri. Hasar veya hareket durumunu değiştirmez.
 const KD_IMPACT=Object.freeze({
- hit:[.042,.15,false],finisher:[.072,.20,false],critical:[.085,.21,false],skill:[.065,.19,false],
+ hit:[.042,.15,false],finisher:[.072,.20,false],critical:[.085,.21,false],skill:[.078,.21,false],cast:[.068,.18,false],castHeavy:[.110,.24,false],invoke:[.098,.26,false],
  hurt:[.055,.17,true],elite:[.075,.20,true],boss:[.095,.23,true]
 });
 const KD_PULSE={age:0,amp:0,dur:0,incoming:false,side:1};
@@ -707,7 +707,7 @@ function hurtEnt(e,mult,kind){if(e.dead)return;const c=cfgOf(e);let base=S.atk*R
  let d=Math.max(1,base-def);d*=1+(e.kind==='mob'?S.vsmon:e.kind==='stone'?S.vsstone:S.vsboss)/100;
  const crit=Math.random()*100<S.crit;if(crit){d*=2;cls='cr'}
  if(c.lvl>P.lvl+6)d*=.7;d=Math.round(d);e.hp-=d;e.flash=.085;if(kind!=='dot'&&kind!=='secondary')kdImpactKick(crit?'critical':kind==='finisher'?'finisher':kind==='skill'||mult>=1.4?'skill':'hit');
- const s=sizeOf(e),hy=e.kind==='stone'?4.5:2.6*s;pop(e.x,H(e.x,e.z)+hy+.6,e.z,fmt(d),cls);crit?sfx.crit():sfx.hit();if(kind!=='dot')sparkFx(e.x,H(e.x,e.z)+hy*.55,e.z,crit?0xe5b15e:0xc4a17b,kind==='secondary'?1:crit?5:3);if(kind!=='dot'&&kind!=='secondary'&&(mult>=1.4||crit)){const col=({war:0xffc47a,asn:0xa8e9bd,mag:0xff7840,spi:0x8edfff})[P.cls]||0xffd6a0;const y=H(e.x,e.z)+hy*.55;flash(e.x,y,e.z,col,Math.min(1.35,.55+mult*.2),.12);sparkFx(e.x,y,e.z,col,Math.min(7,Math.round(3+mult)));if(kind==='skill'||mult>=1.4){ringFx(e.x,H(e.x,e.z)+.12,e.z,Math.min(3,1+mult*.35),col,.24);lightBurst(e.x,y,e.z,col,Math.min(14,4+mult*2),.14);}}
+ const s=sizeOf(e),hy=e.kind==='stone'?4.5:2.6*s;pop(e.x,H(e.x,e.z)+hy+.6,e.z,fmt(d),cls);crit?sfx.crit():sfx.hit();if(kind!=='dot')sparkFx(e.x,H(e.x,e.z)+hy*.55,e.z,crit?0xe5b15e:0xc4a17b,kind==='secondary'?1:crit?5:3);if(kind!=='dot'&&kind!=='secondary'&&kind!=='skill'&&(mult>=1.4||crit)){const col=({war:0xffc47a,asn:0xa8e9bd,mag:0xff7840,spi:0x8edfff})[P.cls]||0xffd6a0;const y=H(e.x,e.z)+hy*.55;flash(e.x,y,e.z,col,Math.min(1.35,.55+mult*.2),.12);sparkFx(e.x,y,e.z,col,Math.min(7,Math.round(3+mult)));if(kind==='skill'||mult>=1.4){ringFx(e.x,H(e.x,e.z)+.12,e.z,Math.min(3,1+mult*.35),col,.24);lightBurst(e.x,y,e.z,col,Math.min(14,4+mult*2),.14);}}
  if(S.leech>0){const h=d*S.leech/100;P.hp=Math.min(S.hp,P.hp+h)}
  if(e.kind!=='stone'&&e.state!=='return')e.state='chase';if(e.kind==='stone')sealHurtFx(e);
  if(e.kind==='stone'){const th=Math.floor((1-e.hp/e.maxhp)*(c.waves+1));while(e.waveDone<Math.min(th,c.waves)){e.waveDone++;
