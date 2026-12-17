@@ -681,12 +681,13 @@ const d2=e=>Math.hypot(e.x-P.x,e.z-P.z);
 const reach=e=>1.9+sizeOf(e)*.9;
 function nearest(r){let b=null,bd=r;for(const e of ents){if(e.dead)continue;const d=d2(e);if(d<bd){bd=d;b=e}}return b}
 
+let impactTrauma=0;
 function hurtEnt(e,mult){if(e.dead)return;const c=cfgOf(e);let base=S.atk*R(.9,1.1)*mult;let def=c.def,cls='';
  if(Math.random()*100<S.pierce){def=0}
  let d=Math.max(1,base-def);d*=1+(e.kind==='mob'?S.vsmon:e.kind==='stone'?S.vsstone:S.vsboss)/100;
  const crit=Math.random()*100<S.crit;if(crit){d*=2;cls='cr'}
- if(c.lvl>P.lvl+6)d*=.7;d=Math.round(d);e.hp-=d;e.flash=.12;
- const s=sizeOf(e),hy=e.kind==='stone'?4.5:2.6*s;pop(e.x,H(e.x,e.z)+hy+.6,e.z,fmt(d),cls);crit?sfx.crit():sfx.hit();sparkFx(e.x,H(e.x,e.z)+hy*.55,e.z,crit?0xffc84a:0xffe8c8,crit?10:5);
+ if(c.lvl>P.lvl+6)d*=.7;d=Math.round(d);e.hp-=d;e.flash=.12;impactTrauma=Math.max(impactTrauma,Math.min(.85,.12+Math.max(0,mult-1)*.22+(crit?.18:0)));
+ const s=sizeOf(e),hy=e.kind==='stone'?4.5:2.6*s;pop(e.x,H(e.x,e.z)+hy+.6,e.z,fmt(d),cls);crit?sfx.crit():sfx.hit();sparkFx(e.x,H(e.x,e.z)+hy*.55,e.z,crit?0xffc84a:0xffe8c8,crit?10:5);if(mult>=1.4||crit){const col=({war:0xffc47a,asn:0xa8e9bd,mag:0xff7840,spi:0x8edfff})[P.cls]||0xffd6a0;const y=H(e.x,e.z)+hy*.55;flash(e.x,y,e.z,col,Math.min(2.2,.8+mult*.3),.16);sparkFx(e.x,y,e.z,col,Math.min(14,Math.round(5+mult*2)));ringFx(e.x,H(e.x,e.z)+.12,e.z,Math.min(4,1.2+mult*.5),col,.28);lightBurst(e.x,y,e.z,col,Math.min(28,8+mult*4),.16);}
  if(S.leech>0){const h=d*S.leech/100;P.hp=Math.min(S.hp,P.hp+h)}
  if(e.kind!=='stone'&&e.state!=='return')e.state='chase';if(e.kind==='stone')sealHurtFx(e);
  if(e.kind==='stone'){const th=Math.floor((1-e.hp/e.maxhp)*(c.waves+1));while(e.waveDone<Math.min(th,c.waves)){e.waveDone++;
