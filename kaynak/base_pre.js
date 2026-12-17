@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.17.28';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.17.29';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -804,7 +804,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
    const L=Math.hypot(dx,dz);const walk=keys.ShiftLeft||keys.ShiftRight;const spd=CFG.player.walk*(1+S.mspd/100)*(walk?.38:1);
    const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power/.test(me.an.cur.getClip().name);
    if(L>0&&!atking){dx/=L;dz/=L;const nx=P.x+dx*spd*dt,nz=P.z+dz*spd*dt;if(moveOk(P.x,P.z,nx,P.z))P.x=nx;if(moveOk(P.x,P.z,P.x,nz))P.z=nz;face=Math.atan2(dx,dz);moving=true}else if(L===0&&runCmd(dt))moving=true;
-   if(keys.Space&&!(CMD?.k==='attack'&&moving))basicAttack();tickAttackAdvance()}
+   if(CMD?.skillRange==null){if(keys.Space&&!(CMD?.k==='attack'&&moving))basicAttack()}tickAttackAdvance()}
   P.y=gY(P.x,P.z)}
  atkCd-=dt;potCd-=dt;shield-=dt;for(let i=0;i<SKN;i++)cds[i]=Math.max(0,cds[i]-dt);
  for(let i=hitQ.length-1;i>=0;i--){const h=hitQ[i];h.t-=dt;if(h.t<=0){hitQ.splice(i,1);h.fn()}}
@@ -813,7 +813,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(me){me.obj.position.set(P.x,P.y,P.z);let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
   if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight;if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving)me.an.loop(walk?'walk':'run',walk?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05));else me.an.loop('idle')}
   if(!me.secondaryMotion)me.secondaryMotion=new KDSecondaryMotion(me.obj);
-  me.secondaryMotion.restore();me.an.update(dt);me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount)}
+  kdBowRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount);kdBowPose(me,dt)}
  shieldFx.visible=shield>0;if(shield>0){shieldFx.position.set(P.x,P.y+1.2,P.z);shieldFx.material.opacity=.1+.06*Math.sin(now*6)}
  // varlıklar
  for(const e of ents.slice()){
@@ -1212,9 +1212,9 @@ function followPath(c,spd,dt,stopAt=.3){if(!c.path||c.i>=c.path.length)return tr
  face=Math.atan2(dx,dz);c.stuck=moved?0:(c.stuck||0)+dt;if(c.stuck>.8){const end=c.path[c.path.length-1];c.retries=(c.retries||0)+1;c.path=c.retries>2?null:findPath(P.x,P.z,end[0],end[1]);c.i=0;c.stuck=0;if(!c.path){c.failed=true;return true}}return false}
 function runCmd(dt){if(!CMD||dead||dash)return false;const spd=CFG.player.walk*(1+S.mspd/100);const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power|cast/.test(me.an.cur.getClip().name);
  if(CMD.k==='move'){if(atking)return false;const done=followPath(CMD,spd,dt);if(done){const t=CMD.failed?null:CMD.then;if(CMD.failed)log('Yol kapalı. Başka bir noktayı seç.','#b9a98a');cancelCmd();if(t)t()}return !done}
- if(CMD.k==='attack'){const e=CMD.e;if(!e||e.dead){cancelCmd();return false}const d=d2(e),r=pReach(e);if(d>P.ctl.follow+20){cancelCmd();log('Hedef çok uzaklaştı.','#b9a98a');return false}
+ if(CMD.k==='attack'){const e=CMD.e;if(!e||e.dead){cancelCmd();return false}const d=d2(e),r=CMD.skillRange??pReach(e);if(d>P.ctl.follow+20){cancelCmd();log('Hedef çok uzaklaştı.','#b9a98a');return false}
   if(d>r+.2){if(atking)return false;CMD.rp-=dt;if(!CMD.path||CMD.rp<=0||Math.hypot(e.x-CMD.lx,e.z-CMD.lz)>2.5){CMD.path=findPath(P.x,P.z,e.x,e.z);if(!CMD.path){cancelCmd();return false}CMD.i=0;CMD.rp=.7;CMD.lx=e.x;CMD.lz=e.z}followPath(CMD,spd,dt,r*.6);if(CMD.failed){cancelCmd();return false}return true}
-  if(atking)return false;faceTo(e);if(P.ctl.autoAtk||keys.Space)basicAttack();return false}
+  if(atking)return false;faceTo(e);if(CMD.skillRange==null&&(P.ctl.autoAtk||keys.Space))basicAttack();return false}
  if(CMD.k==='npc'){const n=CMD.n;if(Math.hypot(P.x-n.x,P.z-n.z)<3.2){face=Math.atan2(n.x-P.x,n.z-P.z);cancelCmd();NPC_OPEN=n;n.open();return false}if(atking)return false;CMD.rp-=dt;if(CMD.rp<=0&&Math.hypot(n.x-CMD.lx,n.z-CMD.lz)>2){CMD.path=navNpcPath(P.x,P.z,n);CMD.i=0;CMD.lx=n.x;CMD.lz=n.z;CMD.rp=.7;if(!CMD.path){cancelCmd();return false}}const arrived=followPath(CMD,spd,dt,.35);if(arrived&&Math.hypot(P.x-n.x,P.z-n.z)>=3.2){cancelCmd();log('Bu kişiye yaklaşmak için tekrar tıkla.','#b9a98a');return false}return true}
  if(CMD.k==='pick'){const o=CMD.o;if(!o.d){cancelCmd();return false}if(Math.hypot(P.x-o.x,P.z-o.z)<loot().pickRange*.8){pickDrop(o);cancelCmd();return false}if(atking)return false;if(followPath(CMD,spd,dt,1)&&Math.hypot(P.x-o.x,P.z-o.z)>=loot().pickRange*.8){cancelCmd();return false}return true}
  return false}

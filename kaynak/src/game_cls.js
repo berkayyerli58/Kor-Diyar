@@ -43,14 +43,15 @@ function refreshBooks(){SKILLS().forEach((s,i)=>MATDEF['book'+i]={n:'Kitap: '+s.
 /* ---- mermiler (oklar, ateş, ruh): havuzlu ---- */
 const PJ=[],PJP=[];const pjGeo=new THREE.PlaneGeometry(1,1);
 function shoot(fx,fy,fz,tx,ty,tz,kind,col,spd,onHit,target){let p=PJP.pop();if(!p){const m=new THREE.Mesh(pjGeo,poolMat(TX.soft,0xffffff,1));const tail=new THREE.Mesh(pjGeo,poolMat(TX.arc,0xffffff,.8));const g=new THREE.Group();g.add(m,tail);p={g,m,tail}}
- p.m.material.color.set(col);p.tail.material.color.set(col);const big=kind==='fire'||kind==='orb';p.m.scale.setScalar(kind==='arrow'?.25:big?.9:.6);p.tail.scale.set(kind==='arrow'?1.4:1.8,kind==='arrow'?.08:.4,1);
- p.pos=new THREE.Vector3(fx,fy,fz);p.to=new THREE.Vector3(tx,ty,tz);p.spd=spd;p.onHit=onHit;p.target=target;p.kind=kind;p.col=col;p.life=3;p.g.position.copy(p.pos);scene.add(p.g);PJ.push(p)}
+ if(kind==='arrow'&&!p.arrow){p.arrow=kdMakeArrow();p.g.add(p.arrow)}if(p.arrow)p.arrow.visible=kind==='arrow';p.m.visible=kind!=='arrow';p.tail.material.color.set(col);p.m.material.color.set(col);const big=kind==='fire'||kind==='orb';p.m.scale.setScalar(kind==='arrow'?.25:big?.9:.6);p.tail.scale.set(kind==='arrow'?1.4:1.8,kind==='arrow'?.08:.4,1);
+ p.pos=new THREE.Vector3(fx,fy,fz);p.to=new THREE.Vector3(tx,ty,tz);p.spd=spd;p.onHit=onHit;p.target=target;p.kind=kind;p.col=col;p.life=3;p.g.position.copy(p.pos);if(p.arrow&&p.arrow.visible)p.arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),p.to.clone().sub(p.pos).normalize());scene.add(p.g);PJ.push(p)}
 function tickProj(dt){for(let i=PJ.length-1;i>=0;i--){const p=PJ[i];p.life-=dt;if(p.target&&!p.target.dead)p.to.set(p.target.x,H(p.target.x,p.target.z)+(p.target.kind==='stone'?2:1.2*sizeOf(p.target)),p.target.z);
  const d=p.to.clone().sub(p.pos);const L=d.length();const st=p.spd*dt;if(L<=st||p.life<=0){p.pos.copy(p.to);scene.remove(p.g);PJ.splice(i,1);PJP.push(p);flash(p.pos.x,p.pos.y,p.pos.z,p.col,p.kind==='arrow'?.8:2,.2);if(p.kind!=='arrow')sparkFx(p.pos.x,p.pos.y,p.pos.z,p.col,6);p.onHit&&p.onHit();continue}
- d.multiplyScalar(1/L);p.pos.addScaledVector(d,st);p.g.position.copy(p.pos);p.m.quaternion.copy(camera.quaternion);p.tail.quaternion.copy(camera.quaternion);
+ d.multiplyScalar(1/L);p.pos.addScaledVector(d,st);p.g.position.copy(p.pos);if(p.arrow?.visible)p.arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d);p.m.quaternion.copy(camera.quaternion);p.tail.quaternion.copy(camera.quaternion);
  // kuyruk ekranda gidiş yönüne baksın
  const a=p.pos.clone().project(camera),b=p.pos.clone().sub(d).project(camera);p.tail.rotateZ(Math.atan2(a.y-b.y,a.x-b.x));p.tail.position.set(0,0,0)}}
 const handPos=()=>{
+ const bow=kdBowSource();if(bow)return bow;
  const b=me?.meshy&&(P.cls==='asn'?(me.leftHand||HAND):HAND);
  if(b){const v=b.getWorldPosition(new THREE.Vector3());if(Number.isFinite(v.x+v.y+v.z)&&Math.hypot(v.x-P.x,v.z-P.z)<4)return[v.x,v.y,v.z]}
  return[P.x+Math.sin(face)*.5,P.y+1.45+(mount&&me?me.obj.position.y-P.y:0),P.z+Math.cos(face)*.5];
@@ -140,7 +141,7 @@ async function clsModel(c){
  return CLSP[c]=(async()=>{
   try{const r=await cachedFetch('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb');if(!r.ok)throw new Error('GLB '+r.status);const ab=await r.arrayBuffer();const g=await new Promise((resolve,reject)=>gltfL.parse(ab,'',resolve,reject));
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(c==='asn'){const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }
@@ -298,12 +299,12 @@ MENU.addEventListener('wheel',e=>{if(!wantedPreview()||e.target.closest('.mlist,
 {let dg=null;MENU.addEventListener('pointerdown',e=>{if(wantedPreview()&&!e.target.closest('.mlist,.minfo,button,input'))dg=e.clientX});addEventListener('pointerup',()=>dg=null);addEventListener('pointermove',e=>{if(dg!==null&&!started){prevYaw-=(e.clientX-dg)*.01;dg=e.clientX;previewDirty=true}})}
 async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||enterBusy)return;enterBusy=true;MENU.hidden=true;hidePreview();
  const L_=$('#load');L_.hidden=false;L_.classList.add('transition-load');$('#menuProgress').hidden=window.__ready;
- try{restoreWorldRender();await ensureWorld();P=c;migrateP();sel=null;kdSelected=null;kdBagPage=0;kdBagTab="all";refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
+ try{restoreWorldRender();await ensureWorld();P=c;migrateP();if(P.cls==='asn'&&P.spec!=='asn_golge')await kdLoadStarterBow();sel=null;kdSelected=null;kdBagPage=0;kdBagTab="all";refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
  renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);}started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
  }finally{enterBusy=false;L_.hidden=true;$('#menuProgress').hidden=true;L_.classList.remove('transition-load')}}
-function backToSelect(){save();kdClearSkillVfx();kdClearWeaponAura();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj)scene.remove(me.obj);me=null;showMenu('select')}
+function backToSelect(){save();kdClearSkillVfx();kdClearWeaponAura();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj){kdBowDetach(me);scene.remove(me.obj)}me=null;showMenu('select')}
 
 /* ---- canavar aileleri: farklı modeller ---- */
 let WROK=null,ZOMB=null;const MOBMODEL={domuz:'wrok',kemik:'zomb'};const BOSSMODEL={tepegoz:'wrok'};

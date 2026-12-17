@@ -83,3 +83,6 @@ test('Meshy warrior normal attack segments preserve every track and sampled impa
   assert.ok(a.distanceTo(b)<.18,name+' contact hand pose delta '+a.distanceTo(b));
  }
 });
+
+// Also run the original archer asset/rig integration checks in the release gate.
+import './starter-bow.test.mjs';
