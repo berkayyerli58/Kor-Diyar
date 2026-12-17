@@ -209,7 +209,7 @@ async function accSubmit(){const u=($('#aU').value||'').trim(),pw=$('#aP').value
  const a=db.users[u];if(!a){msg.textContent='Kullanıcı bulunamadı.';return}msg.textContent='Kontrol ediliyor…';if(await pwHash(pw,a.salt,a.iter)!==a.hash){msg.textContent='Şifre hatalı.';return}
  db.last=u;db.remember=$('#aR').checked?u:null;accSave(db);ACC.user=u;selSlot=Math.max(0,slotsOf(u).findIndex(x=>x));showMenu('select')}
 MENU.addEventListener('click',async e=>{const b=e.target.closest('[data-m],[data-slot],[data-cls],[data-gq],[data-prev]');if(!b)return;const d=b.dataset;
- if(d.slot!==undefined){selSlot=+d.slot;renderMenu();return}if(d.cls){newCls=d.cls;const n=$('#cN')?$('#cN').value:'';renderMenu();if($('#cN'))$('#cN').value=n;return}
+ if(d.slot!==undefined){selSlot=+d.slot;if(preview)preview.nextGesture=.35;renderMenu();return}if(d.cls){if(preview)preview.nextGesture=.35;newCls=d.cls;const n=$('#cN')?$('#cN').value:'';renderMenu();if($('#cN'))$('#cN').value=n;return}
  if(d.gq){try{localStorage.setItem('kut_gfx',d.gq)}catch(_){}location.reload();return}
  if(d.prev!==undefined){previewSkill(+d.prev);return}
  const m=d.m;if(m==='login'||m==='register'||m==='gfx'||m==='quit'||m==='select'||m==='create'||m==='del'){if(m==='quit')save();showMenu(m);return}
@@ -233,11 +233,11 @@ function ensurePreviewEnvironment(){
 const previewShadow=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,2,64,64,62);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(.45,'rgba(0,0,0,.27)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.83),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=-.008;previewScene.add(m);return m})();
 let pendingPreviewClass=null,prevCls=null,prevBusy=false,previewToken=0,previewDirty=true,prevFX=null,enterBusy=false;
 function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='create')return newCls;if(menuMode==='select'){const c=slotsOf(ACC.user)[selSlot];return c?(c.cls||'war'):null}return null}
-async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview||prevBusy&&pendingPreviewClass===c)return;
+async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview){return}if(prevBusy&&pendingPreviewClass===c)return;
  const token=++previewToken;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}prevBusy=true;pendingPreviewClass=c;
  try{const g=await clsModel(c);if(token!==previewToken||wantedPreview()!==c)return;
- const C=CLASSES[c],ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m,true));ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:playerModelAnim(ch,g),mats:ch.mats,meshy:!!g.userData?.meshy,height:C.h,nextGesture:3,gestureIndex:0};
- preview.an.loop('idle');preview.an.update(0);prevCls=c;prevYaw=0;prevDist=1;previewDirty=true;
+ const C=CLASSES[c],ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m,true));ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:playerModelAnim(ch,g),mats:ch.mats,meshy:!!g.userData?.meshy,height:C.h,nextGesture:.35,gestureIndex:0,idleTime:0};
+ preview.obj.userData.idleBaseY=preview.obj.scale.y;preview.an.loop('idle');preview.an.update(0);prevCls=c;prevYaw=0;prevDist=1;previewDirty=true;
  }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken){prevBusy=false;pendingPreviewClass=null}}}
 function dropPreview(){previewAnimating=false;if(preview){preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
 function hidePreview(){previewToken++;prevBusy=false;pendingPreviewClass=null;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
@@ -264,7 +264,7 @@ function menuCam(dt){
  if(!previewDirty&&!playing&&!previewAnimating)return;
  previewAnimating=playing;renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
  preview.an.update(dt);preview.an.loop('idle');
- if(!prevFX&&preview.an.lock<=0){preview.nextGesture-=dt;if(preview.nextGesture<=0){const moves=({war:['block','atk1'],asn:['cast','atk1'],mag:['cast','atk3'],spi:['cast','atk2']})[prevCls]||['cast'];preview.an.once(moves[preview.gestureIndex++%moves.length],.85,.25);preview.nextGesture=7;}}
+ if(!prevFX&&preview.an.lock<=0){preview.idleTime+=dt;const b=Math.sin(preview.idleTime*2.1);preview.obj.scale.y=preview.obj.userData.idleBaseY*(1+b*.006);preview.obj.rotation.z=Math.sin(preview.idleTime*1.1)*.006;preview.nextGesture-=dt;if(preview.nextGesture<=0){const move=({war:'atk1',asn:'atk1',mag:'cast',spi:'cast'})[prevCls]||'atk1';preview.an.once(move,1,.25);preview.nextGesture=Infinity;}}else{preview.obj.scale.y=preview.obj.userData.idleBaseY;preview.obj.rotation.z=0;}
  if(prevFX){prevFX.t+=dt;const k=prevFX.t/.8;prevFX.mesh.scale.setScalar(1+k*5);prevFX.mesh.material.opacity=.8*Math.max(0,1-k);if(k>=1){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
  const mobile=innerWidth<=820,h=preview.height,span=h/(mobile?.42:.64);
  const dist_=span/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)))*prevDist;
