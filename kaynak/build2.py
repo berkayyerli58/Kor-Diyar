@@ -12,7 +12,6 @@ rp("await buildVillage();mergeStatic();","await buildVillage();await buildWorld2
 n=s.count("Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<");s=s.replace("Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<","dVil(x,z)<");print('dVil',n)
 rp("const M_=(kind==='boss'?BOSSMODEL[type]:MOBMODEL[type])==='wrok'&&WROK?WROK:MUT;","const mk_=kind==='boss'?BOSSMODEL[type]:MOBMODEL[type];const M_=mk_==='wrok'&&WROK?WROK:mk_==='zomb'&&ZOMB?ZOMB:MUT;")
 rp("measureFit();WROK=await loadChar('warrok');","measureFit();WROK=await loadChar('warrok');try{ZOMB=await loadChar('zombie')}catch(e){console.warn('zombie',e)}")
-rp("else if(me&&me.an.lock<=0&&Math.random()<.3)me.an.once('hit',1.3)}","else hitReact('mob')}")
 rp("function die(){dead=true;deadT=4;","function die(){dead=true;deadT=4;clearMoveState();")
 rp("const skLv=i=>","let skLv=i=>")
 rp("if(crit){d*=2;","if(crit){d*=2+(S.critDmg||0)/100;")

@@ -146,7 +146,7 @@ window.__al=()=>{if(!mount)return 'none';mount.obj.updateMatrixWorld(true);let h
  let hb=null;me.obj.traverse(o=>{if(!hb&&o.isBone&&/Head$/.test(o.name))hb=o});let nose='';if(hb){const a=hb.localToWorld(new THREE.Vector3(0,0,10)).sub(hb.getWorldPosition(new THREE.Vector3()));nose=[a.x,a.z].map(v=>v.toFixed(2)).join(',')}
  return JSON.stringify({id:mount.id,head:h&&h.name,tail:t&&t.name,dir:[d.x.toFixed(2),d.z.toFixed(2)],meFwd:[fwd.x.toFixed(2),fwd.z.toFixed(2)],riderNoseLocalZ:nose,ry:mount.ry.toFixed(2)})};
 /* ---- test kancaları: saldırı ölçümü ---- */
-window.__hits=0;{const _h=hurtEnt;hurtEnt=function(e,m){if(!e.dead)window.__hits++;return _h(e,m)}}
+window.__hits=0;{const _h=hurtEnt;hurtEnt=function(e,m,k){if(!e.dead)window.__hits++;return _h(e,m,k)}}
 window.__fightSetup=(mounted)=>{const e=ents.filter(x=>x.kind==='mob'&&!x.dead).sort((a,b)=>d2(a)-d2(b))[0];P.x=e.x+3;P.z=e.z+3;P.y=gY(P.x,P.z);e.state='idle';window.__hits=0;window.__tgt=e;god=true;if(mounted){P.mounts=Object.keys(MOUNTS);rideMount('donkey')}return d2(e).toFixed(1)};
 window.__fightGo=()=>{cmdAttack(window.__tgt);window.__hits=0;window.__t0=now;window.__hp0=window.__tgt.hp;return 'go'};
 window.__fightRes=()=>JSON.stringify({gameT:(now-window.__t0).toFixed(2),iv:atkInterval().toFixed(2),dmg:Math.round(window.__hp0-window.__tgt.hp),hits:window.__hits,tHp:window.__tgt.hp,dead:window.__tgt.dead,d:d2(window.__tgt).toFixed(1),cmd:CMD&&CMD.k,lock:me.an.lock.toFixed(2),cur:me.an.cur&&me.an.cur.getClip().name,mount:!!mount});

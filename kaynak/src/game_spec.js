@@ -91,13 +91,13 @@ function tickStatus(dt){for(const e of ents){if(e.dead)continue;if(e.stun>0)e.st
 // yetenek hasarı: bonuslar, nüfuz, kritik, can emme
 let SKHIT=false;
 function skHit(e,mult,o={}){if(!e||e.dead)return;SKHIT=true;let m=mult*(1+(S.skillp||0)/100);if(S.pen&&e.kind!=='stone')m*=1+S.pen/220;if(o.execute&&e.hp/e.maxhp<o.execute)m*=2.4;if(o.exec2&&e.kind==='boss')m*=1.5;
- if(S.spellCrit&&Math.random()*100<S.spellCrit)m*=1.6+(S.critDmg||0)/100;if(S.rageDmg&&RAGE.v>=100)m*=1+S.rageDmg/100;const h0=e.hp;hurtEnt(e,m);SKHIT=false;
+ if(S.spellCrit&&Math.random()*100<S.spellCrit)m*=1.6+(S.critDmg||0)/100;if(S.rageDmg&&RAGE.v>=100)m*=1+S.rageDmg/100;const h0=e.hp;hurtEnt(e,m,'skill');SKHIT=false;
  const dealt=Math.max(0,h0-e.hp);if(o.leech||S.leech){const h=dealt*((o.leech||0)+(S.leech||0)/100);if(h>=1){P.hp=Math.min(S.hp,P.hp+h)}}
  if(o.stun)e.stun=Math.max(e.stun||0,e.kind==='boss'?o.stun*.35:o.stun);if(o.slow){e.slow=o.slow;e.slowT=o.slowT||3}if(o.root)e.root=e.kind==='boss'?o.root*.3:o.root;
  if(o.burn)addDot(e,o.burn*(1+(S.burnM||0)/100),4*(1+(S.burnM||0)/100),0xff7a2a);if(o.poison)addDot(e,o.poison*(1+(S.poisonM||0)/100),o.poisonT||6,0x7aff5a);if(o.bleed)addDot(e,o.bleed,4,0xff3040)}
 // Öfke yalnızca Yıkım Ustası'nın aktif Öfke Patlaması için bir kaynak.
 {const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(hit&&!opts.secondary)RAGE.add(6);return hit}}
-{const _h=hurtMe;hurtMe=function(d,raw){if(S.dodge&&Math.random()*100<S.dodge){pop(P.x,P.y+2.6,P.z,'Kaçındı','hl');return}RAGE.add(4);return _h(d,raw)}}
+{const _h=hurtMe;hurtMe=function(d,raw){if(god||dead)return 0;if(S.dodge&&Math.random()*100<S.dodge){pop(P.x,P.y+2.6,P.z,'Kaçındı','hl');return 0}const damage=_h.apply(this,arguments);if(damage>0)RAGE.add(4);return damage}}
 const RAGE={v:0,add(x){if(P.spec!=='war_yikim')return;this.v=Math.min(100,this.v+x)},tick(dt){this.v=Math.max(0,this.v-dt*(now-lastHurt>6?6:0))}};
 {const _u=update;update=function(dt){_u(dt);tickStatus(dt);RAGE.tick(dt);tickChannels(dt);if(!dead){if(S.hpRegen&&now-lastHurt<8)P.hp=Math.min(S.hp,P.hp+S.hp*S.hpRegen/100*dt);if(S.mpRegen>1)P.mp=Math.min(S.mp,P.mp+S.mp*.02*(S.mpRegen-1)*dt)}}}
 

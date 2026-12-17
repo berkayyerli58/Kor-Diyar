@@ -11,7 +11,7 @@ const sndT={};const throttle=(k,s)=>{if((sndT[k]||0)>now)return false;sndT[k]=no
  else if(e.kind!=='stone'&&throttle('mh'+(e.obj&&e.obj.uuid),.7))playSnd('mhurt',e.x,e.z,.45,e.kind==='boss'?.7:R(.9,1.2))}}
 {const _b=updBoss;updBoss=function(e,dt){const l0=e.an&&e.an.cur&&e.an.cur.getClip().name;_b(e,dt);const l1=e.an&&e.an.cur&&e.an.cur.getClip().name;if(l1!==l0&&/atk|roar/.test(l1||'')&&throttle('ba'+(e.obj&&e.obj.uuid),1.5))playSnd(/roar/.test(l1)?'roar':'stonehit',e.x,e.z,.9,.75)}}
 // oyuncu hasar alınca
-{const _h=hurtMe;hurtMe=function(d,raw){const h0=P.hp;_h(d,raw);if(P.hp<h0&&throttle('me',.45))playSnd('hit',undefined,undefined,.35,.8)}}
+{const _h=hurtMe;hurtMe=function(d,raw){const damage=_h.apply(this,arguments);if(damage>0&&throttle('me',.45))playSnd('hit',undefined,undefined,.35,.8);return damage}}
 // toplama ve seviye
 {const _p=pickDrop;pickDrop=function(o,...a){const g=o.d&&o.d.kind==='gold';const ok=_p(o,...a);if(ok)playSnd(g?'coin2':'pick',undefined,undefined,.6);return ok}}
 {const _g=gainExp;gainExp=function(x){const l=P.lvl;_g(x);if(P.lvl>l){playSnd('gem',undefined,undefined,.9,.8);later(.15,()=>playSnd('chain',undefined,undefined,.6,1.2))}}}

@@ -68,7 +68,7 @@ function revive(mode){const fee=Math.max(100,Math.round(P.gold*.05));
  P.y=gY(P.x,P.z);dead=false;DEAD.hidden=true;protT=5;clearMoveState();if(me){me.an.reset();me.an.loop('idle')}for(const e of ents)if(e.state==='chase')e.state='return';
  ringFx(P.x,P.y+.3,P.z,3,0xfff0c0,.8);pillarFx&&pillarFx(P.x,P.z,0xfff0c0);log('Yeniden doğdun. 5 saniye korunuyorsun.','#9fe8b0');save()}
 DEAD.addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b||b.disabled)return;const m=b.dataset.rv;if(m==='char'){P.hp=S.hp;dead=false;DEAD.hidden=true;backToSelect();return}revive(m)});
-hurtMe=(_h=>function(d,raw){if(protT>0)return;return _h(d,raw)})(hurtMe);
+hurtMe=(_h=>function(d,raw){if(protT>0)return 0;return _h.apply(this,arguments)})(hurtMe);
 {const _u=update;update=function(dt){_u(dt);if(protT>0){protT-=dt;if(me)me.obj.traverse(o=>{if(o.isMesh&&o.material.emissive)o.material.emissiveIntensity=protT>0?1+Math.sin(now*10)*.5:1})}}}
 
 /* =================== ZİNDAN: aşamalar, portallar, ilerleme paneli =================== */

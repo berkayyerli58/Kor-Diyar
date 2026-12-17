@@ -66,7 +66,7 @@ let CUR_ATT=null,ATT_LATE=null;
 {const _um=updMob;updMob=function(e,dt){CUR_ATT=e;try{return _um.apply(this,arguments)}finally{CUR_ATT=null}}}
 {const _ub=updBoss;updBoss=function(e,dt){CUR_ATT=e;try{return _ub.apply(this,arguments)}finally{CUR_ATT=null}}}
 {const _l=later;later=function(t,fn){const a=CUR_ATT;if(!a)return _l(t,fn);return _l(t,()=>{ATT_LATE=a;try{fn()}finally{ATT_LATE=null}})}}
-{const _hm=hurtMe;hurtMe=function(d,raw){const a=CUR_ATT||ATT_LATE;if(a&&!a.dead&&a.kind!=='stone'&&!raw&&d2(a)>reach(a)+2.2)return;return _hm.apply(this,arguments)}}
+{const _hm=hurtMe;hurtMe=function(d,raw,source,heavy){const a=source||CUR_ATT||ATT_LATE;if(a&&(a.dead||(!raw&&a.kind!=='stone'&&d2(a)>reach(a)+2.2)))return 0;return _hm.call(this,d,raw,a,heavy)}}
 {const _u=update;update=function(dt){_u(dt);if(target&&!target.dead&&d2(target)>40){setTarget(null);if(CMD&&CMD.k==='attack')cancelCmd()}}}
 
 // ---- sesler: tok "hit" katmanı kaldırıldı; her canavar türünün kendine özgü saldırı sesi ----
@@ -80,7 +80,7 @@ function monsterHitSnd(e){if(!AC)return;try{const v=voiceOf(e);const t=AC.curren
  const L=Math.floor(AC.sampleRate*v.dur);const b2=AC.createBuffer(1,L,AC.sampleRate);const q=b2.getChannelData(0);for(let i=0;i<L;i++){const k=i/L;q[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.min(1,k*6))*Math.pow(1-k,1.5)}
  const n2=AC.createBufferSource();n2.buffer=b2;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(v.f*3,t);bp.frequency.exponentialRampToValueAtTime(v.f*1.4,t+v.dur);bp.Q.value=v.q;const g2=AC.createGain();g2.gain.value=vol*1.6;n2.connect(bp);bp.connect(g2);g2.connect(AC.destination);n2.start(t+.01);
  if(v.growl){const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(v.f,t);o.frequency.exponentialRampToValueAtTime(v.f*.6,t+v.dur);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=v.f*4;const og=AC.createGain();og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(vol*.5*(1+v.grit),t+.02);og.gain.exponentialRampToValueAtTime(.0001,t+v.dur);o.connect(lp);lp.connect(og);og.connect(AC.destination);o.start(t);o.stop(t+v.dur+.05)}}catch(_){}}
-{const _hm2=hurtMe;hurtMe=function(d,raw){const h0=P.hp;const a=CUR_ATT||ATT_LATE;_hm2.apply(this,arguments);if(P.hp<h0&&a&&throttle('mv'+(a.obj&&a.obj.uuid),.35))monsterHitSnd(a)}}
+{const _hm2=hurtMe;hurtMe=function(d,raw,source,heavy){const a=source||CUR_ATT||ATT_LATE;const damage=_hm2.call(this,d,raw,a,heavy);if(damage>0&&a&&throttle('mv'+(a.obj&&a.obj.uuid),.35))monsterHitSnd(a);return damage}}
 playSnd=(_p=>function(cat){if(cat==='hit')return false;return _p.apply(this,arguments)})(playSnd);
 hoof=function(acc){if(!AC)return;try{const t=AC.currentTime,v=(acc?.035:.022)*VOL.sfx*VOL.master;const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(48,t+.08);
  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=300;const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(lp);lp.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.12)}catch(_){}};

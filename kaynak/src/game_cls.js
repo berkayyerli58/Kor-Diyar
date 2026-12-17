@@ -188,7 +188,7 @@ const charKey=(u,s)=>`kut_char_${u}_${s}`;
 function newChar(name,c){const p=newPlayer();p.name=name;p.cls=c;p.created=Date.now();p.play=0;return p}
 function migrateP(){P.sk=P.sk||[];while(P.sk.length<SKN)P.sk.push(1);P.sp=P.sp||0;P.pity=P.pity||{};P.mats=Object.assign({change:0,add:0,protect:0},P.mats);P.fx=P.fx||{};
  P.opt=Object.assign({autoPot:false,autoPct:35},P.opt||{});P.cry=P.cry||{};P.cs=P.cs||[null,null,null,null,null,null];P.q=P.q||{act:{},done:[]};
- P.ctl=Object.assign({sens:1,zoom:1,smooth:1,clickMove:true,autoAtk:true,autoLoot:false,lootF:{gold:true,pot:true,equip:false,book:true,mat:true,rare:true,minRar:2},follow:40,dmgNums:true,names:true,aoeAim:true},P.ctl||{});
+ P.ctl=Object.assign({sens:1,zoom:1,smooth:1,clickMove:true,autoAtk:true,autoLoot:false,lootF:{gold:true,pot:true,equip:false,book:true,mat:true,rare:true,minRar:2},follow:40,dmgNums:true,names:true,aoeAim:true,impactShake:true},P.ctl||{});
  if(!P.cls)P.cls='war';if(!P.name)P.name='Kahraman'}
 save=()=>{if(!ACC.user||ACC.slot<0)return;P.play=(P.play||0)+Math.max(0,(performance.now()-ACC.t0)/1000);ACC.t0=performance.now();P.zone=started?zoneName():P.zone;ls(charKey(ACC.user,ACC.slot),P);idbSave()};
 idbSave=function(){if(!IDB||!ACC.user)return;try{P.ts=Date.now();IDB.transaction('kayit','readwrite').objectStore('kayit').put(JSON.parse(JSON.stringify(P)),ACC.user+'_'+ACC.slot)}catch(e){}};

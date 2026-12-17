@@ -56,8 +56,8 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
 function landImpact(t,heavy,melee,opts={}){
  if(!kdAttackable(t))return false;
  const scale=opts.secondary?.55:1;
- hurtEnt(t,(heavy?1.3:1)*scale);if(!opts.secondary)impactTrauma=Math.max(impactTrauma,heavy?.44:.25);const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
- if(heavy&&!opts.secondary){flash(t.x,y,t.z,0xffe0b0,1.25);lightBurst(t.x,y,t.z,0xffd0a0,8,.16)}
+ hurtEnt(t,(heavy?1.3:1)*scale,opts.secondary?'secondary':heavy?'finisher':'normal');const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
+ if(heavy&&!opts.secondary){flash(t.x,y,t.z,0xcfa16c,.72,.11);lightBurst(t.x,y,t.z,0xd3a16b,4,.11)}
  if(t.dead||!t.obj||t.kind==='stone')return true;
  // Var olan hit klibi yalnızca müsait yaratıkta oynatılır; saldırısı kesilmez, boss sersemletilmez.
  if(t.kind==='mob'&&t.an?.lock<=0&&t.ch?.acts?.hit){
@@ -78,11 +78,11 @@ const MOVE_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','Arro
 addEventListener('keydown',e=>{if(!started||typing(e))return;if(MOVE_KEYS.has(e.code)&&me&&me.an.cur&&/atk/.test(me.an.cur.getClip().name)){ATK.on=false;me.an.lock=0}},true);
 
 /* ---- hasar alırken: yetenek kesilme ihtimali %3 (elit %8, patron ağır vuruşu %15) ---- */
-let castT=0;// yetenek animasyonu süresi
+let castT=0,lastFlinch=-Infinity;// yetenek animasyonu süresi, geri tepme aralığı
 {const _s=skill;skill=function(i){const before=cds[i];_s(i);if(cds[i]>before&&me)castT=me.an.lock}}
 function hitReact(src){if(!me||dead)return;const p=src==='boss'?.15:src==='elite'?.08:.03;
  if(castT>0&&me.an.lock>0){if(Math.random()<p){me.an.once('hit',1.4);me.an.lock=.3;castT=0;log('Yeteneğin kesildi!','#ff9a70')}return}
- if(ATK.on||moving||mount)return;if(Math.random()<.18){me.an.once('hit',1.5);me.an.lock=Math.min(me.an.lock,.25)}}
+ if(ATK.on||moving||mount||me.an.lock>0||now-lastFlinch<.55)return;const a=me.an.c?.acts?.hit;if(!a)return;lastFlinch=now;const dur=src==='mob'?.18:.22;me.an.once('hit',Math.max(1.5,a.getClip().duration/dur),.045);me.an.lock=Math.min(me.an.lock,dur);}
 
 /* ---- sürekli yürüme bekçisi ---- */
 const STK={x:0,z:0,t:0};
