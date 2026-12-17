@@ -9,7 +9,7 @@ const SPECS={
  war_yikim:{cls:'war',n:'Yıkım Ustası',d:'Ağır, yavaş ve sarsıcı darbeler. Öfke biriktirir, sersemletir, zayıflamış düşmanları infaz eder.',col:'#d0743a',
   act:[{id:'kiyamet',n:'Kıyamet Darbesi',t:'slam',mult:3.4,stun:1.6,mp:18,cd:7,anim:'jumpatk',col:0xffa040,ic:'hammer'},
    {id:'yeryuzu',n:'Yeryüzü Kırılması',t:'fissure',mult:2.6,len:16,w:3.2,mp:24,cd:9,anim:'atk3',col:0xff8a3a,ic:'crack'},
-   {id:'ofke',n:'Üç Yönlü Kesme',t:'rage',mult:2.2,radius:7,mp:20,cd:12,anim:'power',col:0xff3a20,ic:'rage'},
+   {id:'ofke',n:'Üçlü Darbe',t:'rage',mult:2.2,radius:7,mp:20,cd:12,anim:'power',col:0xff3a20,ic:'rage'},
    {id:'devkiran',n:'Dev Kıran',t:'execute',mult:3,exec:.3,mp:30,cd:14,anim:'kick',col:0xffd060,ic:'giant'}]},
  war_kilic:{cls:'war',n:'Kılıç Ustası',d:'Hızlı, akıcı kılıç sanatı. Yay kesikleri, dönen çelik fırtınası ve ölümcül seriler.',col:'#9fc8ff',
   act:[{id:'hilal',n:'Hilal Kesimi',t:'cone',mult:2.1,radius:7,arc:2.2,mp:14,cd:5,anim:'atk2',col:0xcfe6ff,ic:'crescent'},
@@ -222,22 +222,31 @@ function kdWarClip(name,dur){
 }
 function kdWarStart(s,spin,total){
  if(!me)return;
- kdWarSequence={actor:me,dir:face,s,spin,total,t:0,next:0,marks:spin?[.24,.48,.72]:[.19,.56,.95],end:spin?.96:1.23};
- ATK.on=false;cancelCmd();kdWarClip(spin?'atk2':'atk1',spin?.96:.37);
+ kdWarSequence={actor:me,dir:face,s,spin,total,t:0,next:0,marks:spin?[.32,.64,.96]:[.19,.56,.95],end:spin?1.28:1.23};
+ ATK.on=false;cancelCmd();kdWarClip(spin?'atk2':'atk1',spin?1.28:.37);
 }
 {const prev=basicAttack;basicAttack=function(){if(!kdWarSequence)prev()}}
 {const prev=update;update=function(dt){
  prev(dt);const w=kdWarSequence;if(!w)return;
  if(dead||me!==w.actor||moving||dash){kdWarSequence=null;return}
  w.t+=dt;
- if(w.spin){face=w.dir;me.obj.rotation.y=w.dir+Math.PI*2*Math.min(1,w.t/w.end)}
+ if(w.spin){face=w.dir;me.obj.rotation.y=w.dir+Math.PI*2*Math.min(1,w.t/w.end);
+ if(w.t>=(w.fxAt||0)){w.fxAt=w.t+.085;const a=me.obj.rotation.y;
+ kdSkillArc(P.x,P.y+1.05,P.z,a,4.2,0xffb547,.22,.12,2.8);
+ kdSkillArc(P.x,P.y+1.35,P.z,a-.65,3.7,0x897bff,.20,-.15,2.5);
+ }}
  if(!w.spin&&w.t>=.36&&!w.second){w.second=true;kdWarClip('atk2',.39)}
  if(!w.spin&&w.t>=.75&&!w.third){w.third=true;kdWarClip('atk3',.48)}
  while(w.next<w.marks.length&&w.t>=w.marks[w.next]){
  const j=w.next++,d=w.spin?w.dir+Math.PI*2*w.marks[j]/w.end:w.dir;
- kdSkillArc(P.x,P.y+1.15,P.z,d,Math.min(w.s.radius,3.4),j===2?0xffe0a0:0xcdeaff,.22,w.spin?.08:[-.55,.45,-.25][j],w.spin?2.7:2.2);
+ kdImpactKick(j===2?'finisher':'skill');
+ const tilt=w.spin?.08:[-.55,.45,-.25][j];
+ kdSkillArc(P.x,P.y+1.15,P.z,d,w.spin?4.4:5.4,j===2?0xffce65:0x91dfff,.30,tilt,w.spin?3.1:2.35);
+ kdSkillArc(P.x,P.y+1.22,P.z,d-.12,w.spin?3.9:4.8,0xffffff,.20,tilt,w.spin?2.7:1.95);
+ if(!w.spin)kdSkillParticles(w.s,P.x+Math.sin(d)*2.8,P.y+1,P.z+Math.cos(d)*2.8,32,1,.42,'forward',d);
+
  playSnd('swing',undefined,undefined,.75);
- for(const e of (w.spin?inR(P.x,P.z,Math.min(w.s.radius,3.4)):inCone(P.x,P.z,Math.min(w.s.radius,3.8),2.3))){
+ for(const e of (w.spin?inR(P.x,P.z,Math.min(w.s.radius,4.4)):inCone(P.x,P.z,Math.min(w.s.radius,5.4),2.3))){
  if(!kdAttackable(e)||!moveOk(P.x,P.z,e.x,e.z))continue;
  skHit(e,w.total/3);kdSkillParticles(w.s,e.x,gY(e.x,e.z)+1,e.z,18,.45,.3,'forward',d);
  }
