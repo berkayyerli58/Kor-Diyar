@@ -119,6 +119,8 @@ function kdSkillPlay(name,speed=1.35,fade=.075){
  if(!acts[name])name=acts.atk3?'atk3':acts.atk1?'atk1':'idle';
  return me.an.once(name,speed,fade);
 }
+let kdPendingSkill=null;
+function kdCastReach(s,t){if(s.t==='execute')return 20;if(['slam','flurry','poison'].includes(s.t))return atkRange(t)+.3;if(s.t==='step')return 12;return Math.max(2,Math.min(s.radius? s.radius*.72:s.len?s.len*.8:s.dist?s.dist*.8:(spec().range||6),18));}
 skill=function(i){if(dead||PAUSED||kdWarSequence||kdDevRush)return;const base=SKILLS()[i];if(!base){if(P.lvl<SPEC_LV)log(`Sınıf yetenekleri Sv. ${SPEC_LV}'da uzmanlıkla açılır.`,'#b9a98a');return}
  if(!skOpen(i)){log(`${base.n} henüz öğrenilmedi. Yetenek penceresinden (L) puan ver.`,'#b9a98a');return}
  const s=skStat(i);if(cds[i]>0)return;if(P.mp<s.mp){log('Yeterli MP yok','#9fd0ff');return}
@@ -131,10 +133,11 @@ skill=function(i){if(dead||PAUSED||kdWarSequence||kdDevRush)return;const base=SK
   log(s.n+': saldırı +%'+s.v.toFixed(1)+' · '+s.dur+' sn','#9fd0ff');renderHot();refreshWins();save();return
  }
  const R_=(s.radius||0),rng=(spec().range||6)+(S.xrange||0)+4;const st=stageOf(skLv(i));const col=s.col;const q=VQ();
+ if(target&&!target.dead&&kdAttackable(target)){const reach=kdCastReach(s,target);if(d2(target)>reach){kdPendingSkill={i,t:target,age:0};cmdAttack(target);return}faceTo(target);}
  // hedef gerektirenler
  const needT=['slam','execute','flurry','step','poison','smite','snipe','lance','chain','blast'].includes(s.t);let t=null;
  if(needT){t=tgtOr(Math.max(rng,s.t==='step'?14:s.t==='execute'?22:s.t==='slam'||s.t==='flurry'||s.t==='poison'?5:rng));if(!t){log('Önce bir hedef seç.','#b9a98a');return}
-  if(['slam','flurry','poison'].includes(s.t)&&d2(t)>atkRange(t)+1.5){cmdAttack(t);log('Hedefe yaklaşılıyor…','#b9a98a');return}faceTo(t)}
+  if(['slam','flurry','poison'].includes(s.t)&&d2(t)>atkRange(t)+1.5){kdPendingSkill={i,t,age:0};cmdAttack(t);return}faceTo(t)}
  if(s.t==='rain'||s.t==='zone'||s.t==='meteor'||s.t==='implode'||s.t==='judge'){if(P.ctl.aoeAim&&(!AIM||AIM.i!==i)){AIM={i,x:P.x,z:P.z};aoe.visible=true;aoe.scale.setScalar(R_||5);log('Alanı seç: sol tık uygula, sağ tık veya Esc iptal.','#9fd0ff');return}
   const tt=target&&!target.dead?target:null;castAim(i,tt?tt.x:P.x+Math.sin(face)*7,tt?tt.z:P.z+Math.cos(face)*7,false);return}
  P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;pop(P.x,P.y+3,P.z,s.n,'sk');if(me&&s.anim)kdSkillPlay(s.anim,1.35);castT=me?me.an.lock:0;if(P.cls!=='war')kdSkillCastVfx(s);playSnd(skSnd(s),undefined,undefined,.8);
@@ -224,7 +227,7 @@ function kdWarClip(name,dur){
 function kdWarStart(s,spin,total){
  if(!me)return;
  kdWarSequence={actor:me,dir:face,s,spin,total,t:0,next:0,marks:spin?[.32,.64,.96]:[.19,.56,.95],end:spin?1.28:1.23};
- ATK.on=false;cancelCmd();kdSkillParticles(s,P.x,P.y+.6,P.z,65,1.1,.65,'inward',face,{priority:2,size:1.8});kdWarClip(spin?'atk2':'atk1',spin?1.28:.37);
+ ATK.on=false;cancelCmd();kdSkillParticles(s,P.x,P.y+.6,P.z,30,1.1,.5,'inward',face,{priority:2,size:1.8});kdWarClip(spin?'atk2':'atk1',spin?1.28:.37);
 }
 {const prev=basicAttack;basicAttack=function(){if(!kdWarSequence&&!kdDevRush)prev()}}
 {const prev=update;update=function(dt){
@@ -232,7 +235,7 @@ function kdWarStart(s,spin,total){
  if(dead||me!==w.actor||moving||dash){kdWarSequence=null;return}
  w.t+=dt;
  if(w.spin){face=w.dir;me.obj.rotation.y=w.dir+Math.PI*2*Math.min(1,w.t/w.end);
- if(w.t>=(w.fxAt||0)){w.fxAt=w.t+.14;const a=me.obj.rotation.y;
+ if(w.t>=(w.fxAt||0)){w.fxAt=w.t+.23;const a=me.obj.rotation.y;
  kdWarWave(a,5.4,.15,3.7,.48,true);
  }}
  if(!w.spin&&w.t>=.36&&!w.second){w.second=true;kdWarClip('atk2',.39)}
@@ -241,7 +244,7 @@ function kdWarStart(s,spin,total){
  const j=w.next++,d=w.spin?w.dir+Math.PI*2*w.marks[j]/w.end:w.dir;
  kdImpactKick(j===2?'finisher':'skill');
  const tilt=w.spin?.08:[-.55,.45,-.25][j];
- kdWarWave(d,w.spin?5.8:8.2,tilt,w.spin?4.8:3.3,.78,w.spin);
+ kdWarWave(d,w.spin?5.2:6.8,tilt,w.spin?4.8:3.3,.58,w.spin);
  if(!w.spin)kdSkillParticles(w.s,P.x+Math.sin(d)*2.8,P.y+1,P.z+Math.cos(d)*2.8,32,1,.42,'forward',d);
 
  playSnd('swing',undefined,undefined,.75);
@@ -294,8 +297,8 @@ function kdWarWave(dir,r,tilt,sweep,life,spin){
  c=mix(c,uHi,core);
  gl_FragColor=vec4(c,clamp((core*.95+mist*.45+strands*.4)*taper*fade,0.,1.));
  }`;
- for(let layer=0;layer<3;layer++){
- const ps=[],uv=[],idx=[],n=64;
+ for(let layer=0;layer<2;layer++){
+ const ps=[],uv=[],idx=[],n=32;
  for(let i=0;i<=n;i++){const t=i/n,a=dir-sweep/2+t*sweep-layer*.19;
  const radius=r*(1-layer*.12)*(.83+.17*Math.sin(t*Math.PI));
  const width=r*(.18+.25*Math.sin(t*Math.PI));
@@ -306,5 +309,12 @@ function kdWarWave(dir,r,tilt,sweep,life,spin){
  const m=new THREE.Mesh(g,kdFxMaterial(p,KD_FX_VS,fs));m.position.set(P.x,P.y+1.1,P.z);m.renderOrder=6;
  kdFxAdd(m,life,true,(o,k)=>{o.scale.setScalar(.72+.45*Math.sqrt(k));o.rotation.y=(spin?.85:.22)*k;},{priority:2});
  }
- kdSkillParticles({t:'cone',col:0x83ffdb},P.x,P.y+1,P.z,48,1.8,.7,spin?'rise':'forward',dir,{priority:1,size:1.7});
+ kdSkillParticles({t:'cone',col:0x83ffdb},P.x,P.y+1,P.z,22,1.8,.55,spin?'rise':'forward',dir,{priority:1,size:1.25});
 }
+
+{const prev=update;update=function(dt){
+ prev(dt);const q=kdPendingSkill;if(!q||PAUSED)return;
+ q.age+=dt;if(dead||q.t.dead||target!==q.t||q.age>15||!kdAttackable(q.t)){kdPendingSkill=null;return}
+ const s=skStat(q.i);if(!s||cds[q.i]>0){kdPendingSkill=null;return}
+ if(d2(q.t)<=kdCastReach(s,q.t)){kdPendingSkill=null;cancelCmd();ATK.on=false;faceTo(q.t);skill(q.i)}
+}}
