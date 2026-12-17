@@ -31,7 +31,8 @@ const CLASSES={
    {n:'Arındırma',t:'heal',v:.7,mp:50,cd:35,lvl:30,col:0xffffff,anim:'cast'},{n:'Savunma Alanı',t:'ground',mult:2.5,radius:12,mp:60,cd:40,lvl:40,style:'spirit',col:0xfff0a0,anim:'atk3',guard:30}],
   passives:[{n:'Ruh Bağı',d:'Maks. HP +%10',st:'hpp',v:10},{n:'Kutsal Zırh',d:'Savunma +%10',st:'defp',v:10},{n:'Berrak Zihin',d:'Maks. MP +%12',st:'mpp',v:12},{n:'Arınmış',d:'Hasar azaltma +%4',st:'reduce',v:4}]}};
 const cls=()=>CLASSES[P.cls]||CLASSES.war;
-let SKN=8;
+for(const [c,ids] of Object.entries({war:[0,4,1,5,2,6],asn:[0,1,3,4,2,6],mag:[0,1,3,4,2,7],spi:[0,1,3,7,2,4]})){const old=CLASSES[c].skills;CLASSES[c].skills=ids.map(i=>({...old[i],lvl:1}));CLASSES[c].passives=[];}Object.assign(CLASSES.war.skills[0],{n:'Üç Yönlü Kesme'});Object.assign(CLASSES.war.skills[1],{n:'Kılıç Çevirme'});Object.assign(CLASSES.war.skills[2],{n:'Hamle'});Object.assign(CLASSES.war.skills[3],{n:'Kılıç Dalgası'});Object.assign(CLASSES.war.skills[5],{n:'Çelik Beden'});CLASSES.mag.skills[5]={n:'Büyü Gücü',t:'buff',fx:'atkp',v:25,dur:40,mp:30,cd:45,lvl:1,col:0xb080ff,anim:'cast'};
+let SKN=6;
 let SKILLS=()=>cls().skills;
 // yeteneklerin kademeli hali
 skStat=function(i){const s=SKILLS()[i]||SKILLS()[0],l=skLv(i)-1;return{...s,name:s.n,mult:s.mult?s.mult*(1+.06*l):0,radius:s.radius?s.radius*(1+.012*l):0,cd:s.cd*Math.max(.6,1-.012*l),mp:Math.round(s.mp*Math.max(.7,1-.01*l)),v:s.v?(s.t==='heal'?Math.min(.95,s.v*(1+.02*l)):s.v+l):0,dur:s.dur?s.dur+l*.2:0,reduce:s.fx==='guard'?Math.min(70,s.v+l):0}};
@@ -103,12 +104,12 @@ HOT.length=0;['1','2','3','4','5','6','7','8'].forEach((k,i)=>HOT.push({k,c:['#c
 renderHot=function(){$('#hot').innerHTML=HOT.map((h,i)=>{const s=i<SKN?SKILLS()[i]:null;const n=s?s.n:'İksir';const lock=s&&!skOpen(i);return`<div class="hk ${lock?'lock':''}" data-h="${i}" style="--c:${h.c}" title="${s?esc(s.n)+(lock?' (Sv. '+s.lvl+')':''):'İksir'}"><b>${h.k}</b>${esc(n)}${lock?`<small>Sv.${s.lvl}</small>`:''}</div>`}).join('')};
 $('#hot').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;e.stopImmediatePropagation();const i=+b.dataset.h;if(i<SKN)skill(i);else potion()},true);
 // Numeric keys are routed through the saved quick slots by the main input handler.
-renderSk=function(){const B=$('#skBd');const C=cls();B.innerHTML=`<p class="note">${esc(C.n)} · Beceri puanı: <b>${P.sp}</b> · Çırak kademesi puanla, üst kademeler beceri kitabıyla geliştirilir.</p>`+
+renderSk=function(){const B=$('#skBd');const C=cls();B.innerHTML=`<p class="note">${esc(C.n)} · Beceri puanı: <b>${P.sp}</b> · Normal kademe puanla, üst kademeler beceri kitabıyla geliştirilir.</p>`+
  SKILLS().map((b,i)=>{const s=skStat(i),l=skLv(i),st=STAGES[stageOf(l)],bk=P.mats['book'+i]||0,needBook=l>=STAGES[0].to,open=skOpen(i);
   const eff=[s.mult?`Hasar x${s.mult.toFixed(2)}`:'',s.radius?`Alan ${s.radius.toFixed(1)} m`:'',s.range?`Menzil ${s.range} m`:'',s.t==='heal'?`İyileştirme %${Math.round(s.v*100)}`:'',s.t==='buff'?`Etki ${s.v} · ${s.dur.toFixed(0)} sn`:'',`MP ${s.mp}`,`Bekleme ${s.cd.toFixed(1)} sn`].filter(Boolean).join(' · ');
   return`<div class="skr ${open?'':'dn'}"><div class="skn" style="border-color:${st.c}"><b>${i+1}. ${esc(b.n)}</b><small style="color:${st.c}">${open?st.n+' · Sv. '+l+'/'+SKMAX:'Sv. '+b.lvl+"'de açılır"}</small></div><div class="ske">${eff}</div>
   <button class="mb" data-sku="${i}" ${l>=SKMAX||!open?'disabled':''}>${l>=SKMAX?'En üst kademe':needBook?`Kitap oku (${bk})`:'Geliştir (1 puan)'}</button></div>`}).join('')+
- `<h4>Pasif yetenekler</h4>`+C.passives.map((p,k)=>`<div class="skr ${P.lvl>=PASLV[k]?'':'dn'}"><div class="skn"><b>${esc(p.n)}</b><small>${P.lvl>=PASLV[k]?'Etkin':'Sv. '+PASLV[k]+"'te açılır"}</small></div><div class="ske">${esc(p.d)}</div><span></span></div>`).join('')};
+ ''};
 
 /* =================== OYUNCU MODELİ (sınıfa göre) =================== */
 // The four original Meshy exports are loaded on demand; retain legacy models as a recovery path.
