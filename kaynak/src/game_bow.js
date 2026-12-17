@@ -76,14 +76,23 @@ function kdBowPose(actor,dt,clock=now){
  const rot=root.getWorldQuaternion(new THREE.Quaternion()),axis=v=>new THREE.Vector3(...v).applyQuaternion(rot);
  const W=[1,0,0],F=[0,0,1],U=[0,1,0],left=axis(W),front=axis(F),up=axis(U);
  const L=r.L,R=r.R,sh=kdBowPoint(L.upper),swing=(cur==='run'||cur==='walk')?Math.sin(clock*10)*.035:Math.sin(clock*2)*.013;
- // Carry at the outside of the left thigh; when firing, extend towards the target.
- const lGoal=sh.clone().addScaledVector(left,.17-.10*lift).addScaledVector(up,-.30+.29*lift+swing*(1-lift)).addScaledVector(front,.16+.28*lift+swing*(1-lift));
- kdBowIK(r,L,lGoal,left.clone().addScaledVector(up,-.55));
- const f=front.clone().addScaledVector(up,aimPitch*lift).normalize();
- const vertical=up.clone().addScaledVector(front,-.28*(1-lift)-aimPitch*lift).normalize();
- // The bow rear points back, the long axis stays upright and never rotates independently of the palm.
- vertical.addScaledVector(f,-vertical.dot(f)).normalize();
- const back=f.clone().negate(),side=back.clone().cross(vertical).normalize(),q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(back,vertical,side));
+ // Low carry across the front of the hips, not upright beside the shoulder.
+ // The wrist hangs naturally and only extends forward as the bow is raised to shoot.
+ const running=cur==='run'||cur==='walk';
+ const carryReach=running?.32:.43;
+ const lGoal=sh.clone().addScaledVector(left,.12-.05*lift).addScaledVector(up,-.43+.42*lift+swing*(1-lift)).addScaledVector(front,carryReach+(.44-carryReach)*lift+swing*(1-lift));
+ const elbowPole=front.clone().negate().addScaledVector(left,.45).addScaledVector(up,-.20).lerp(left.clone().addScaledVector(up,-.55),lift);
+ kdBowIK(r,L,lGoal,elbowPole);
+ // During locomotion the long axis spans left-to-right and the string faces up.
+ // Turn the entire grip frame together (wrist, bow and fingers), not the mesh alone.
+ const carryF=front.clone().multiplyScalar(-.28).addScaledVector(up,-.96).normalize();
+ const carryY=left.clone().multiplyScalar(-.97).addScaledVector(up,.23).addScaledVector(front,.07+Math.sin(clock*7)*.035*(running?1:0));
+ carryY.addScaledVector(carryF,-carryY.dot(carryF)).normalize();
+ const aimF=front.clone().addScaledVector(up,aimPitch*lift).normalize();
+ const aimY=up.clone().addScaledVector(aimF,-up.dot(aimF)).normalize();
+ const frame=(forward,long)=>{const back=forward.clone().negate();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(back,long,back.clone().cross(long).normalize()))};
+ const q=frame(carryF,carryY).slerp(frame(aimF,aimY),lift).normalize();
+ const f=new THREE.Vector3(-1,0,0).applyQuaternion(q),vertical=new THREE.Vector3(0,1,0).applyQuaternion(q);
  kdBowHand(r,L,f,vertical);kdBowFingers(r,L,.78);
  r.holder.position.copy(L.grip);r.holder.quaternion.copy(L.hand.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));r.holder.updateWorldMatrix(true,true);
  // A real nock follows the deforming string; the right wrist is solved to the same point.

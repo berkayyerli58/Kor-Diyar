@@ -44,10 +44,17 @@ test('actual assassin rig carries, runs, draws, releases and unequips the bow',a
   assert.ok(h.position.distanceTo(grip)<.00001);
   const center=h.getWorldPosition(new THREE.Vector3());assert.ok(center.x>.12&&center.y>.67&&center.z<.7);
   const low=h.localToWorld(new THREE.Vector3(0,-.60,0));assert.ok(low.y>.12);
+  // Carry must span across the hips, not up beside the shoulder.
+  const axis=new THREE.Vector3(0,1,0).applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion()));
+  assert.ok(Math.abs(axis.x)>.92&&Math.abs(axis.y)<.27);
+  assert.ok(center.y>.78&&center.y<1.08&&center.z>.13);
+  const tips=[-.60,.55].map(y=>h.localToWorld(new THREE.Vector3(.28,y,0)));
+  assert.ok(tips.every(p=>p.y<1.33&&p.z>.15));
  }
  anim('idle');actor.an.cur={getClip:()=>({name:'kd_bow_atk'})};actor.kdBow.shot={start:0,release:.5,end:.85,pitch:0};
  env.pose(.47);obj.updateMatrixWorld(true);let mesh;actor.kdBow.bow.traverse(o=>{if(o.isMesh&&o.morphTargetInfluences)mesh=o});
  assert.ok(mesh.morphTargetInfluences[0]>.9);assert.equal(actor.kdBow.arrow.visible,true);
+ assert.ok(new THREE.Vector3(0,1,0).applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion())).y>.95,'bow is upright only when aiming');
  const nock=h.localToWorld(actor.kdBow.arrow.position.clone()),right=actor.kdBow.R.hand.localToWorld(actor.kdBow.R.grip.clone());
  console.log('full draw hand/nock gap',right.distanceTo(nock));assert.ok(right.distanceTo(nock)<.14);
  env.restore();env.pose(.59);assert.ok(mesh.morphTargetInfluences[0]<.05);assert.equal(actor.kdBow.arrow.visible,false);
