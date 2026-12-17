@@ -31,6 +31,7 @@ function ensureWorld(){if(window.__ready)return Promise.resolve();if(worldLoad)r
  say('Savaşçı ve canavarlar yükleniyor…');[WAR,MUT,ROCK]=await Promise.all([loadChar('warrior'),loadChar('mutant'),loadModel('boulder_01_lod0')]);
  for(const id of ['rock_moss_set_01','boulder_01','rock_face_01'])SEALBASE[id]=(await loadModel(id+'_lod0')).scene;
  for(const id of WIDS)WPN.push(prepWeapon(await loadModel(id+'_lod0'),id));
+ await loadIronSword();
  {const b=(await loadModel('treasure_chest_lod0')).scene.clone(true);b.scale.setScalar(.32);b.traverse(o=>{if(o.isMesh){o.castShadow=true;reg(o.material)}});BAG=b}
  measureFit();WROK=await loadChar('warrok');
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);

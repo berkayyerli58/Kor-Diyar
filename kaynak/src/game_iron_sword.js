@@ -1,0 +1,72 @@
+/* Kor Diyar: level-1 sword, authored grip coordinates and a reversible hand pose.
+ * The Meshy warrior has no finger bones; bend only right-hand weighted vertices
+ * in bind-space. The weapon and fist then follow the existing hand bone together.
+ */
+let KD_IRON_SWORD=null;
+async function loadIronSword(){
+ try{
+  const r=await cachedFetch('assets/models/war_sword_lv01.glb');
+  if(!r.ok)throw new Error('Demir Kılıç GLB '+r.status);
+  const buf=await r.arrayBuffer();
+  const g=await new Promise((resolve,reject)=>gltfL.parse(buf,'',resolve,reject));
+  const inner=new THREE.Group();inner.name='war_sword_lv01';inner.add(g.scene);
+  inner.userData={axis:new THREE.Vector3(0,1,0),len:1.05,bladeStart:.17,bladeEnd:.883};
+  inner.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=reg(o.material.clone())}});
+  return KD_IRON_SWORD=inner;
+ }catch(e){console.warn('Demir Kılıç yüklenemedi, eski silah kullanılacak.',e);return null}
+}
+const KD_GRIP_AXIS=new THREE.Vector3(-.713,-.06,.699).normalize();
+const KD_GRIP_ACROSS=new THREE.Vector3(0,1,0).addScaledVector(KD_GRIP_AXIS,-KD_GRIP_AXIS.y).normalize();
+const KD_GRIP_NORMAL=KD_GRIP_ACROSS.clone().cross(KD_GRIP_AXIS).normalize();
+const KD_GRIP_ORIGIN=new THREE.Vector3(-.5,9.5,-.8);
+const KD_GRIP_R=3.1,KD_GRIP_T=1.6;
+const KD_GRIP_POS=KD_GRIP_ORIGIN.clone().addScaledVector(KD_GRIP_ACROSS,KD_GRIP_T).addScaledVector(KD_GRIP_NORMAL,-KD_GRIP_R);
+const KD_GRIP_ROT=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(KD_GRIP_ACROSS,KD_GRIP_AXIS,KD_GRIP_NORMAL));
+function kdPrepareWarriorGrip(root,hand){
+ // Only the original fingerless warrior uses these measured local coordinates.
+ if(!hand||hand.children.some(b=>b.isBone))return false;
+ let changed=0;
+ root.traverse(o=>{
+  if(!o.isSkinnedMesh||!o.skeleton||o.geometry.morphAttributes.position?.length)return;
+  const bi=o.skeleton.bones.indexOf(hand);if(bi<0)return;
+  const g=o.geometry,p=g.attributes.position,js=g.attributes.skinIndex,ws=g.attributes.skinWeight,n=g.attributes.normal;
+  if(!p||!js||!ws)return;
+  const toHand=o.skeleton.boneInverses[bi].clone().multiply(o.bindMatrix),back=toHand.clone().invert();
+  const hn=new THREE.Matrix3().getNormalMatrix(toHand),bn=new THREE.Matrix3().getNormalMatrix(back);
+  const dp=new Float32Array(p.count*3),dn=n?new Float32Array(n.count*3):null;
+  const v=new THREE.Vector3(),v0=new THREE.Vector3(),local=new THREE.Vector3(),norm=new THREE.Vector3(),origNorm=new THREE.Vector3();
+  let count=0;
+  for(let i=0;i<p.count;i++){
+   let w=0;for(let k=0;k<4;k++)if(js.array[i*4+k]===bi)w+=ws.array[i*4+k]*(ws.normalized?(ws.array instanceof Uint8Array?1/255:ws.array instanceof Uint16Array?1/65535:1):1);
+   if(w<=.55)continue;
+   v0.fromBufferAttribute(p,i);local.copy(v0).applyMatrix4(toHand).sub(KD_GRIP_ORIGIN);
+   const s=local.dot(KD_GRIP_AXIS),t=local.dot(KD_GRIP_ACROSS),z=local.dot(KD_GRIP_NORMAL);
+   const angle=Math.max(0,Math.min(2.65,(t-KD_GRIP_T)/KD_GRIP_R));
+   const f=Math.max(0,Math.min(1,(3.9-s)/1.5))*Math.max(0,Math.min(1,(w-.55)/.35));
+   if(angle<1e-6||f<1e-6)continue;
+   const radius=Math.max(.65,KD_GRIP_R+z);
+   const t1=KD_GRIP_T+radius*Math.sin(angle),z1=-KD_GRIP_R+radius*Math.cos(angle);
+   v.copy(local).addScaledVector(KD_GRIP_ACROSS,(t1-t)*f).addScaledVector(KD_GRIP_NORMAL,(z1-z)*f).add(KD_GRIP_ORIGIN).applyMatrix4(back).sub(v0);
+   dp.set(v.toArray(),i*3);
+   if(dn){
+    origNorm.fromBufferAttribute(n,i);norm.copy(origNorm).applyMatrix3(hn).normalize();
+    norm.applyAxisAngle(KD_GRIP_AXIS,angle*f).applyMatrix3(bn).normalize().sub(origNorm);
+    dn.set(norm.toArray(),i*3);
+   }
+   count++;
+  }
+  if(count<40)return;
+  const geom=g.clone();geom.morphTargetsRelative=true;
+  geom.morphAttributes.position=[new THREE.BufferAttribute(dp,3)];
+  if(dn)geom.morphAttributes.normal=[new THREE.BufferAttribute(dn,3)];
+  o.geometry=geom;o.updateMorphTargets();o.userData.kdIronGrip=true;changed+=count;
+ });
+ return changed>0;
+}
+function kdSetWarriorGrip(root,active){
+ root.traverse(o=>{if(o.userData.kdIronGrip&&o.morphTargetInfluences)o.morphTargetInfluences[0]=active?1:0});
+}
+function kdFitIronSword(holder){
+ holder.position.copy(KD_GRIP_POS);holder.quaternion.copy(KD_GRIP_ROT);
+ holder.userData.kdCalibratedGrip=true;
+}

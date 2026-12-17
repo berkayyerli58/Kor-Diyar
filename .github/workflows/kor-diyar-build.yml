@@ -29,14 +29,16 @@ jobs:
           npm ci
           python build2.py
           node --check out/game.js
+          node --test tests/iron-sword.test.mjs
       - name: Publish
         run: |
           cp kaynak/out/index.html oyun/index.html
-          python -c 'import re; from pathlib import Path; p=Path("oyun/index.html"); s=p.read_text(); s=re.sub(r"2026\.12\.17\.(?:8|10|11|12|13|14|15|16)\b","2026.12.17.17",s); assert "2026.12.17.17" in s; p.write_text(s)'
-          python -c 'import json; from pathlib import Path; p=Path("oyun/version.json"); d=json.loads(p.read_text()); d["version"]="2026.12.17.17"; p.write_text(json.dumps(d)+"\n")'
-          python -c 'import guncelle; from pathlib import Path; assert guncelle.version_of(Path("oyun")) == "2026.12.17.17"'
+          python -c 'import re; from pathlib import Path; p=Path("oyun/index.html"); s=p.read_text(); s=re.sub(r"2026\.12\.17\.(?:8|10|11|12|13|14|15|16|17)\b","2026.12.17.18",s); assert "2026.12.17.18" in s; p.write_text(s)'
+          python -c 'import json; from pathlib import Path; p=Path("oyun/version.json"); d=json.loads(p.read_text()); d["version"]="2026.12.17.18"; p.write_text(json.dumps(d)+"\n")'
+          python -c 'import guncelle; from pathlib import Path; assert guncelle.version_of(Path("oyun")) == "2026.12.17.18"'
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add oyun/index.html oyun/version.json
-          git diff --cached --quiet || git commit -m "Publish character preview build"
+          git diff --cached --quiet || git commit -m "Publish level-1 iron sword build"
           git push
+

@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.17.10';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.17.18';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -528,7 +528,7 @@ const RAR=[{n:'Normal',c:'#ece7dc',m:1,b:[0,1]},{n:'Nadir',c:'#6fd46a',m:1.08,b:
 const rarOf=it=>RAR[it&&it.r||0];
 const SLOTS=['silah','zirh','kask','ayak','kolye'];
 const TYPES={
- silah:{n:'Silah',stat:'atk',sl:'Saldırı Değeri',base:[14,28,46,68,96],tiers:['Şövalye Kılıcı','Uzun Estok','Kadim Katana','Süslü Savaş Çekici','Kadim Gürz']},
+ silah:{n:'Silah',stat:'atk',sl:'Saldırı Değeri',base:[14,28,46,68,96],tiers:['Demir Kılıç','Uzun Estok','Kadim Katana','Süslü Savaş Çekici','Kadim Gürz']},
  zirh:{n:'Zırh',stat:'def',sl:'Savunma',base:[8,16,26,38,55],tiers:['Deri Zırh','Pullu Zırh','Akıncı Zırhı','Gök Zırhı','Ejder Pulu Zırh']},
  kask:{n:'Kask',stat:'def',sl:'Savunma',base:[4,9,15,22,32],tiers:['Deri Börk','Demir Miğfer','Alp Miğferi','Gök Miğferi','Ejder Tacı']},
  ayak:{n:'Ayakkabı',stat:'def',sl:'Savunma',base:[3,7,12,18,26],tiers:['Çarık','Deri Çizme','Akıncı Çizmesi','Rüzgâr Çizmesi','Ejder Çizmesi']},
@@ -1288,7 +1288,7 @@ const TRN=14;const trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('po
 const trailMat=vMat(canvasTex(64,16,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'#fff');x.fillStyle=g;x.fillRect(0,0,w,h)}),0xcfe6ff,.85);
 const trail=new THREE.Mesh(trailGeo,trailMat);trail.frustumCulled=false;trail.visible=false;scene.add(trail);const TP=[];let trailOn=0;
 const _a=new THREE.Vector3(),_b=new THREE.Vector3();
-function bladePts(){if(!HAND||!FIT)return null;let len=FIT.len;if(wHold)len=wHold.children[0].userData.len;const base=FIT.grip.clone().addScaledVector(FIT.dir,len*.22),tip=FIT.grip.clone().addScaledVector(FIT.dir,len*.98);
+function bladePts(){if(!HAND||!FIT)return null;if(wHold?.userData.bladeEnd){wHold.updateWorldMatrix(true,false);return[wHold.localToWorld(new THREE.Vector3(0,wHold.userData.bladeStart,0)),wHold.localToWorld(new THREE.Vector3(0,wHold.userData.bladeEnd,0))]}let len=FIT.len;if(wHold)len=wHold.children[0].userData.len;const base=FIT.grip.clone().addScaledVector(FIT.dir,len*.22),tip=FIT.grip.clone().addScaledVector(FIT.dir,len*.98);
  if(wHold){const ws=new THREE.Vector3();HAND.getWorldScale(ws);base.copy(FIT.grip).addScaledVector(FIT.dir,len*.22/ws.x);tip.copy(FIT.grip).addScaledVector(FIT.dir,len*.98/ws.x)}HAND.updateWorldMatrix(true,false);return[HAND.localToWorld(base),HAND.localToWorld(tip)]}
 function tickTrail(dt){const att=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power/.test(me.an.cur.getClip().name);if(att)trailOn=.12;else trailOn-=dt;
  if(trailOn>0){const b=bladePts();if(b){TP.unshift([b[0].clone(),b[1].clone()]);if(TP.length>TRN)TP.length=TRN}}else{TP.length=Math.max(0,TP.length-2)}

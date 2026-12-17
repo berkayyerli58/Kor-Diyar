@@ -5,7 +5,7 @@
 const CW={asn:{id:'wpn_dagger',len:.42,grip:.16,drop:/sheath|strap|^c1|^c2/i,names:['Av Hançeri','Gölge Hançeri','Çift Ağızlı Hançer','Kadim Hançer','Ölüm Hançeri']},
  mag:{id:'wpn_staff',len:1.75,grip:.42,names:['Çırak Asası','Büyülü Asa','Ruh Asası','Kadim Asa','Karanlık Asa']},
  spi:{id:'wpn_spear',len:2.05,grip:.38,names:['Ruh Mızrağı','Kutsal Mızrak','Tılsımlı Mızrak','Kadim Mızrak','Ejder Mızrağı']},
- war:{names:['Şövalye Kılıcı','Uzun Estok','Kadim Katana','Süslü Savaş Çekici','Kadim Gürz']}};
+ war:{names:['Demir Kılıç','Uzun Estok','Kadim Katana','Süslü Savaş Çekici','Kadim Gürz']}};
 const CWM={};
 async function clsWeapon(c){const d=CW[c];if(!d||!d.id)return null;if(CWM[c])return CWM[c];const src=await loadModel(d.id);const m=src.scene.clone(true);
  if(d.drop){const rm=[];m.traverse(o=>{if(o.isMesh&&d.drop.test(o.name))rm.push(o)});rm.forEach(o=>o.parent.remove(o))}
