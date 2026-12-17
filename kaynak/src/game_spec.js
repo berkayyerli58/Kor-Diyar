@@ -9,7 +9,7 @@ const SPECS={
  war_yikim:{cls:'war',n:'Yıkım Ustası',d:'Ağır, yavaş ve sarsıcı darbeler. Öfke biriktirir, sersemletir, zayıflamış düşmanları infaz eder.',col:'#d0743a',
   act:[{id:'kiyamet',n:'Kıyamet Darbesi',t:'slam',mult:3.4,stun:1.6,mp:18,cd:7,anim:'jumpatk',col:0xffa040,ic:'hammer'},
    {id:'yeryuzu',n:'Yeryüzü Kırılması',t:'fissure',mult:2.6,len:16,w:3.2,mp:24,cd:9,anim:'atk3',col:0xff8a3a,ic:'crack'},
-   {id:'ofke',n:'Üçlü Darbe',t:'rage',mult:2.2,radius:7,mp:20,cd:12,anim:'power',col:0xff3a20,ic:'rage'},
+   {id:'ofke',n:'Üç Yönlü Kesme',t:'rage',mult:2.2,radius:7,mp:20,cd:12,anim:'power',col:0xff3a20,ic:'rage'},
    {id:'devkiran',n:'Dev Kıran',t:'execute',mult:3,exec:.3,mp:30,cd:14,anim:'kick',col:0xffd060,ic:'giant'}]},
  war_kilic:{cls:'war',n:'Kılıç Ustası',d:'Hızlı, akıcı kılıç sanatı. Yay kesikleri, dönen çelik fırtınası ve ölümcül seriler.',col:'#9fc8ff',
   act:[{id:'hilal',n:'Hilal Kesimi',t:'cone',mult:2.1,radius:7,arc:2.2,mp:14,cd:5,anim:'atk2',col:0xcfe6ff,ic:'crescent'},
@@ -54,7 +54,7 @@ const KD_AURA={
  mag:{n:'Gece Ateşi',col:0xa37aff,ic:'elements'},
  spi:{n:'Altın Ruh',col:0xffbc58,ic:'sun'}
 };
-for(const sp of Object.values(SPECS)){const a=KD_AURA[sp.cls];sp.act.push({id:'weapon_aura',n:a.n,t:'weaponAura',mp:18,cd:42,dur:30,anim:'cast',col:a.col,ic:a.ic})}
+for(const sp of Object.values(SPECS)){const a=KD_AURA[sp.cls];sp.act.push({id:'weapon_aura',n:sp.cls==='war'?'Hava Kılıcı':a.n,t:'weaponAura',mp:18,cd:42,dur:30,anim:'cast',col:a.col,ic:a.ic})}
 const spec=()=>P.spec&&SPECS[P.spec]?SPECS[P.spec]:null;
 const specsOf=c=>Object.entries(SPECS).filter(([,s])=>s.cls===c);
 function kdMigratePassive(p){
@@ -224,7 +224,7 @@ function kdWarClip(name,dur){
 function kdWarStart(s,spin,total){
  if(!me)return;
  kdWarSequence={actor:me,dir:face,s,spin,total,t:0,next:0,marks:spin?[.32,.64,.96]:[.19,.56,.95],end:spin?1.28:1.23};
- ATK.on=false;cancelCmd();kdWarClip(spin?'atk2':'atk1',spin?1.28:.37);
+ ATK.on=false;cancelCmd();kdSkillParticles(s,P.x,P.y+.6,P.z,65,1.1,.65,'inward',face,{priority:2,size:1.8});kdWarClip(spin?'atk2':'atk1',spin?1.28:.37);
 }
 {const prev=basicAttack;basicAttack=function(){if(!kdWarSequence&&!kdDevRush)prev()}}
 {const prev=update;update=function(dt){
@@ -232,9 +232,8 @@ function kdWarStart(s,spin,total){
  if(dead||me!==w.actor||moving||dash){kdWarSequence=null;return}
  w.t+=dt;
  if(w.spin){face=w.dir;me.obj.rotation.y=w.dir+Math.PI*2*Math.min(1,w.t/w.end);
- if(w.t>=(w.fxAt||0)){w.fxAt=w.t+.085;const a=me.obj.rotation.y;
- kdSkillArc(P.x,P.y+1.05,P.z,a,4.2,0xffb547,.22,.12,2.8);
- kdSkillArc(P.x,P.y+1.35,P.z,a-.65,3.7,0x897bff,.20,-.15,2.5);
+ if(w.t>=(w.fxAt||0)){w.fxAt=w.t+.14;const a=me.obj.rotation.y;
+ kdWarWave(a,5.4,.15,3.7,.48,true);
  }}
  if(!w.spin&&w.t>=.36&&!w.second){w.second=true;kdWarClip('atk2',.39)}
  if(!w.spin&&w.t>=.75&&!w.third){w.third=true;kdWarClip('atk3',.48)}
@@ -242,8 +241,7 @@ function kdWarStart(s,spin,total){
  const j=w.next++,d=w.spin?w.dir+Math.PI*2*w.marks[j]/w.end:w.dir;
  kdImpactKick(j===2?'finisher':'skill');
  const tilt=w.spin?.08:[-.55,.45,-.25][j];
- kdSkillArc(P.x,P.y+1.15,P.z,d,w.spin?4.4:7.2,j===2?0xffce65:0x91dfff,.30,tilt,w.spin?3.1:2.85);
- kdSkillArc(P.x,P.y+1.22,P.z,d-.12,w.spin?3.9:6.5,0xffffff,.20,tilt,w.spin?2.7:1.95);
+ kdWarWave(d,w.spin?5.8:8.2,tilt,w.spin?4.8:3.3,.78,w.spin);
  if(!w.spin)kdSkillParticles(w.s,P.x+Math.sin(d)*2.8,P.y+1,P.z+Math.cos(d)*2.8,32,1,.42,'forward',d);
 
  playSnd('swing',undefined,undefined,.75);
@@ -278,3 +276,35 @@ function kdDevCharge(s,t){
  skHit(c.t,c.s.mult,{execute:c.s.exec,exec2:1});
  }
 }}
+
+/* Layered organic sword-energy ribbons, independent of the generic spell circles. */
+function kdWarWave(dir,r,tilt,sweep,life,spin){
+ const p={base:new THREE.Color(spin?0x7255ff:0x00bda0),hi:new THREE.Color(0xeaffff)};
+ const fs=`
+ varying vec2 vUv;uniform float uAge;uniform vec3 uBase,uHi;
+ void main(){
+ float x=vUv.x,y=vUv.y,k=uAge;
+ float wave=.48+.12*sin(x*21.-k*12.)+.055*sin(x*57.+k*8.);
+ float d=abs(y-wave);float core=exp(-d*d*170.);
+ float mist=exp(-d*d*15.)*(.55+.45*sin(x*38.+y*17.-k*11.));
+ float strands=exp(-pow((y-wave-.18*sin(x*13.+k*7.))*12.,2.));
+ float taper=pow(max(0.,sin(x*3.14159)),.55);
+ float fade=smoothstep(0.,.055,k)*(1.-smoothstep(.38,1.,k));
+ vec3 c=mix(uBase,vec3(.08,1.,.64),smoothstep(.1,.9,y));
+ c=mix(c,uHi,core);
+ gl_FragColor=vec4(c,clamp((core*.95+mist*.45+strands*.4)*taper*fade,0.,1.));
+ }`;
+ for(let layer=0;layer<3;layer++){
+ const ps=[],uv=[],idx=[],n=64;
+ for(let i=0;i<=n;i++){const t=i/n,a=dir-sweep/2+t*sweep-layer*.19;
+ const radius=r*(1-layer*.12)*(.83+.17*Math.sin(t*Math.PI));
+ const width=r*(.18+.25*Math.sin(t*Math.PI));
+ for(let j=0;j<2;j++){const rad=radius-(1-j)*width;
+ ps.push(Math.sin(a)*rad,Math.sin(a-dir)*tilt*rad+layer*.28+Math.sin(t*6.28)*.23,Math.cos(a)*rad);uv.push(t,j)}
+ if(i<n)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+ const m=new THREE.Mesh(g,kdFxMaterial(p,KD_FX_VS,fs));m.position.set(P.x,P.y+1.1,P.z);m.renderOrder=6;
+ kdFxAdd(m,life,true,(o,k)=>{o.scale.setScalar(.72+.45*Math.sqrt(k));o.rotation.y=(spin?.85:.22)*k;},{priority:2});
+ }
+ kdSkillParticles({t:'cone',col:0x83ffdb},P.x,P.y+1,P.z,48,1.8,.7,spin?'rise':'forward',dir,{priority:1,size:1.7});
+}
