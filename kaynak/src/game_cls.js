@@ -5,7 +5,7 @@ const CLASSES={
  war:{n:'Savaşçı',model:'cls_warrior',h:1.84,range:0,col:0xffd8a0,mods:{hp:1.25,mp:.8,atk:1.1,def:1.35},weapon:true,mat:{metalness:.12,roughness:.68},
   d:'Ağır metal zırh ve iki elli kılıç. Yüksek can ve savunma; yakından ağır, etkili darbeler.',
   skills:[{n:'Kılıç Hilali',t:'nova',mult:1.7,radius:7,mp:15,cd:4,anim:'atk3',lvl:1,col:0xffe0a0},{n:'Hücum',t:'dash',mult:2.2,radius:4,mp:20,cd:7,dist:13,lvl:1,col:0xff9a50},
-   {n:'Savaş Aurası',t:'buff',fx:'aspd',v:20,dur:12,mp:30,cd:22,lvl:1,col:0xff7040,anim:'power'},{n:'Yere Ağır Darbe',t:'ground',mult:3.6,radius:9,mp:45,cd:14,lvl:1,style:'quake',col:0xffb060,anim:'jumpatk'},
+   {n:'Hava Kılıcı',t:'buff',fx:'atkp',v:25,dur:45,mp:30,cd:50,lvl:1,col:0x9edfff,anim:'power'},{n:'Yere Ağır Darbe',t:'ground',mult:3.6,radius:9,mp:45,cd:14,lvl:1,style:'quake',col:0xffb060,anim:'jumpatk'},
    {n:'Döner Saldırı',t:'nova',mult:2.4,radius:6,mp:30,cd:9,anim:'kick',lvl:10,col:0xfff0c0},{n:'Şok Dalgası',t:'line',mult:2.8,mp:35,cd:10,range:18,lvl:20,col:0xffc070,anim:'atk2'},
    {n:'Savunma Kalkanı',t:'buff',fx:'guard',v:45,dur:9,mp:40,cd:26,lvl:30,col:0x9fd0ff,anim:'block'},{n:'Savaş Öfkesi',t:'buff',fx:'atkp',v:35,dur:15,mp:60,cd:60,lvl:40,col:0xff3a2a,anim:'power'}],
   passives:[{n:'Çelik Deri',d:'Savunma +%10',st:'defp',v:10},{n:'Ağır Kol',d:'Saldırı +%6',st:'atkp',v:6},{n:'Dayanıklılık',d:'Maks. HP +%8',st:'hpp',v:8},{n:'Savaş Ustalığı',d:'Kritik +%4',st:'crit',v:4}]},
@@ -291,3 +291,8 @@ window.__back=backToSelect;
 
 window.__pv=()=>[prevCls,prevBusy,!!preview,menuMode,newCls];
 function preloadClasses(){if(menuMode==='select'||menuMode==='create')showPreview()}
+
+// Weapon aura follows the equipped weapon and restores its upgrade glow on expiry.
+let auraWeapon=null,auraMaterials=[],auraTick=0;
+function tickWeaponAura(dt){if(auraWeapon!==wHold){auraWeapon=wHold;auraMaterials=[];if(wHold)wHold.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){o.material=o.material.clone();auraMaterials.push({m:o.material,c:o.material.emissive.clone(),i:o.material.emissiveIntensity})}})}const active=P.cls==='war'&&P.fx?.atkp?.t>0;for(const a of auraMaterials){a.m.emissive.copy(active?new THREE.Color(0x83cfff):a.c);a.m.emissiveIntensity=active?1.1+Math.sin(performance.now()*.008)*.35:a.i;}auraTick-=dt;if(active&&wHold&&auraTick<=0){auraTick=.12;const p=wHold.getWorldPosition(new THREE.Vector3());flash(p.x,p.y,p.z,0x9edfff,.45,.14);}}
+{const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)}}
