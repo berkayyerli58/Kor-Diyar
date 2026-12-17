@@ -357,3 +357,8 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Vuruş izi, eski sabit el ekseni yerine takılan silahın kendi eksenini ve gerçek sap/baş mesafesini izler; silah değişince eski iz temizlenir, silahsız savaşçıda kılıç izi çizilmez.
 - Derleme HTML sürümünü tek kaynak olan GAME_BUILD'den üretir. PR testi yayın yapmaz; testten geçmiş ana dal derlemesi aynı sürümü paket manifestine yazar. Gerçek Windows GPU ve görsel kılıç teması ayrıca kontrol edilmelidir.
 - Gerçek savaşçı iskeleti ve dört mevcut silah modeliyle doğrulama dahil 17 Node testi, 9 güncelleyici testi ve paket derlemesi başarılı.
+
+### 2026.12.17.20 — Hedefsiz normal saldırı
+- SPACE canavar olmadan da normal saldırı animasyonunu, kombo ve savurma sesini çalıştırır. Menzilli sınıflar bakılan yöne isabetsiz mermi atabilir; hedef yokken hasar ve hedefe bağlı pasif kazanımı yok.
+- SPACE tek başına yürüme emri vermez; tıklayarak hedefe yaklaşma korunur. Yakındaki geçerli hedefler menzil içinde vurulabilir.
+- 20 Node testi başarılı. Gerçek oyun ekranında kullanıcı doğrulaması bekleniyor.

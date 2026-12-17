@@ -1,0 +1,23 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
+const combat=fs.readFileSync(__dirname+'/../src/game_combat.js','utf8'),pre=fs.readFileSync(__dirname+'/../base_pre.js','utf8');
+function setup(cls='war'){
+ const e={P:{cls,x:0,y:0,z:0},S:{aspd:0},dead:false,dash:null,mount:null,atkCd:0,now:0,combo:0,comboT:0,face:0,target:null,ents:[],hits:[],shots:[],sounds:[],clips:[],sizeOf:e=>{assert.ok(e);return 1},moveOk:()=>true,H:()=>0,d2:t=>Math.hypot(t.x,t.z),slashArc(){},flash(){},lightBurst(){},handPos:()=>[0,1.4,0]};
+ e.me={an:{c:{acts:{}},lock:0,once(name){e.clips.push(name);this.lock=.8}}};e.setTarget=t=>e.target=t;e.faceTo=t=>e.face=Math.atan2(t.x,t.z);e.hurtEnt=(t,m)=>e.hits.push([t,m]);e.playSnd=(...a)=>e.sounds.push(a);e.cls=()=>({proj:cls==='asn'?'arrow':cls==='mag'?'fire':'spirit',col:0xffffff});e.shoot=(...a)=>e.shots.push(a);
+ const ctx=vm.createContext(e);
+ vm.runInContext('let pReach,basicAttack;'+combat.slice(combat.indexOf('const WPN_ARCH'),combat.indexOf('function tickKnock'))+'\n'+combat.slice(combat.indexOf('function nearestAuto'))+'\nthis.attack=basicAttack;this.tick=tickAtk;',ctx);
+ const advance=()=>{ctx.now+=2;ctx.tick(2);ctx.atkCd=0};
+ return {ctx,advance};
+}
+test('SPACE has a three-step melee combo without a monster, damage or movement',()=>{
+ const {ctx,advance}=setup();for(let i=0;i<3;i++){ctx.attack();ctx.attack();advance()}
+ assert.deepEqual(ctx.clips,['atk1','atk2','atk3']);assert.equal(ctx.hits.length,0);assert.equal(ctx.sounds.length,3);assert.equal(ctx.target,null);assert.equal(ctx.face,0);
+ assert.ok(pre.includes("if(keys.Space&&!(CMD?.k==='attack'&&moving))basicAttack()"));assert.ok(!pre.includes('keys.Space&&target&&!target.dead'));
+});
+test('ranged classes release forward projectiles without a target',()=>{
+ for(const id of ['asn','mag','spi']){const {ctx,advance}=setup(id);ctx.face=Math.PI/2;ctx.attack();advance();assert.equal(ctx.clips.length,1);assert.equal(ctx.shots.length,1);assert.ok(ctx.shots[0][3]>9);assert.ok(Math.abs(ctx.shots[0][5])<1e-6);assert.equal(ctx.shots[0][9],undefined);assert.equal(ctx.hits.length,0)}
+});
+test('targets in range still receive exactly one hit; far or dead targets do not prevent free swings',()=>{
+ const {ctx,advance}=setup();const mob={kind:'mob',x:0,z:2,dead:false,obj:{visible:true}};ctx.ents.push(mob);ctx.attack();advance();ctx.tick(1);assert.equal(ctx.hits.length,1);assert.equal(ctx.target,mob);
+ mob.z=20;ctx.attack();advance();assert.equal(ctx.hits.length,1);assert.equal(ctx.clips.length,2);mob.dead=true;ctx.attack();advance();assert.equal(ctx.clips.length,3);assert.equal(ctx.hits.length,1);
+ ctx.dead=true;ctx.attack();assert.equal(ctx.clips.length,3);
+});
