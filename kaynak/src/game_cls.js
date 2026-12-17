@@ -167,6 +167,37 @@ async function clsModel(c){
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }
+// Keep face shading soft while preserving the armor's metal/normal PBR detail.
+function kdAssassinFaceMaterial(material){
+ const previous=material.onBeforeCompile;
+ material.onBeforeCompile=(sh,r)=>{
+  previous?.call(material,sh,r);
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float kdFaceMask;\nvarying float vKdFaceMask;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvKdFaceMask=kdFaceMask;');
+  // The original 2048px atlas has the painted gaze a few texels off-center.
+  // Recenter only the eye detail with a tapered local UV correction. No extra
+  // texture lookup or blur of the remaining face/armor.
+  const map=THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )','texture2D( map, kdEyeUv )');
+  const eyes=`#ifdef USE_MAP
+  vec2 kdPx=vMapUv*2048.0;
+  vec2 kdA=kdPx-vec2(1575.0,1197.0),kdB=kdPx-vec2(1506.0,1233.0);
+  vec2 kdAxis=vec2(-.906,.423),kdAcross=vec2(-.423,-.906);
+  vec2 kdEa=vec2(dot(kdA,kdAxis)/7.0,dot(kdA,kdAcross)/4.2);
+  vec2 kdEb=vec2(dot(kdB,kdAxis)/7.0,dot(kdB,kdAcross)/4.2);
+  float kdWa=max(0.0,1.0-dot(kdEa,kdEa)*.34),kdWb=max(0.0,1.0-dot(kdEb,kdEb)*.34);
+  vec2 kdEyeUv=vMapUv+(vec2(2.6,-.6)*kdWa*kdWa+vec2(3.5,-1.0)*kdWb*kdWb)*vKdFaceMask/2048.0;
+  #endif
+  `;
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vKdFaceMask;')
+   .replace('#include <map_fragment>',eyes+map+'\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.035,1.015,1.005),vKdFaceMask*.8);')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,max(roughnessFactor,.72),vKdFaceMask*.85);')
+   .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,metalnessFactor*.15,vKdFaceMask*.88);')
+   .replace('#include <normal_fragment_maps>','vec3 kdSkinNormal=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(normal,kdSkinNormal,vKdFaceMask*.68));');
+ };
+ material.customProgramCacheKey=()=> 'kd-assassin-soft-skin-v2';
+ material.defaultAttributeValues={...(material.defaultAttributeValues||{}),kdFaceMask:[0]};
+ return material;
+}
 function playerModelMaterial(c,g,m,preview=false){const n=m.clone();
  if(!g.userData?.meshy)Object.assign(n,CLASSES[c].mat);
  n.envMapIntensity=preview?.8:1;
@@ -182,6 +213,7 @@ function playerModelMaterial(c,g,m,preview=false){const n=m.clone();
   if(n.map)n.map.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy());
   if(n.normalScale)n.normalScale.multiplyScalar(.85);
  }
+ if(c==='asn'&&g.userData?.kdFaceRefined)kdAssassinFaceMaterial(n);
  return preview?n:reg(n);
 }
 function playerModelAnim(ch,g){const an=new Anim(ch);if(g.userData?.meshy){const once=an.once.bind(an);
@@ -281,7 +313,10 @@ async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePre
  const token=++previewToken;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}prevBusy=true;pendingPreviewClass=c;
  try{const g=await clsModel(c);if(token!==previewToken||wantedPreview()!==c)return;
  const C=CLASSES[c],ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m,true));ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:playerModelAnim(ch,g),mats:ch.mats,meshy:!!g.userData?.meshy,height:C.h,nextGesture:.35,gestureIndex:0,idleTime:0};
- preview.obj.userData.idleBaseY=preview.obj.scale.y;preview.an.loop('idle');preview.an.update(0);prevCls=c;prevYaw=0;prevDist=1;previewDirty=true;
+ preview.idleClip=ch.acts.kd_select_idle?'kd_select_idle':'idle';
+ preview.obj.userData.idleBaseY=preview.obj.scale.y;preview.an.loop(preview.idleClip);preview.an.update(0);
+ prevCls=c;prevYaw=c==='asn'&&preview.idleClip==='kd_select_idle'?.23:0;prevDist=1;previewDirty=true;
+ if(preview.idleClip==='kd_select_idle')preview.nextGesture=Infinity;
  }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken){prevBusy=false;pendingPreviewClass=null}}}
 function dropPreview(){previewAnimating=false;if(preview){preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
 function hidePreview(){previewToken++;prevBusy=false;pendingPreviewClass=null;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
@@ -307,13 +342,17 @@ function menuCam(dt){
  const playing=true;
  if(!previewDirty&&!playing&&!previewAnimating)return;
  previewAnimating=playing;renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
- preview.an.update(dt);preview.an.loop('idle');
- if(!prevFX&&preview.an.lock<=0){preview.idleTime+=dt;const b=Math.sin(preview.idleTime*2.1);preview.obj.scale.y=preview.obj.userData.idleBaseY*(1+b*.006);preview.obj.rotation.z=Math.sin(preview.idleTime*1.1)*.006;preview.nextGesture-=dt;if(preview.nextGesture<=0){const move=({war:'atk1',asn:'atk1',mag:'cast',spi:'cast'})[prevCls]||'atk1';preview.an.once(move,1,.25);preview.nextGesture=Infinity;}}else{preview.obj.scale.y=preview.obj.userData.idleBaseY;preview.obj.rotation.z=0;}
+ renderer.toneMappingExposure=prevCls==='asn'?.94:1;
+ preview.an.update(dt);preview.an.loop(preview.idleClip||'idle');
+ // The assassin's portrait clip already contains very small breathing and
+ // weight shifts. Never stretch the whole body or auto-trigger a combat clip.
+ if(preview.idleClip==='kd_select_idle'){preview.obj.scale.y=preview.obj.userData.idleBaseY;preview.obj.rotation.z=0;}
+ else if(!prevFX&&preview.an.lock<=0){preview.idleTime+=dt;const b=Math.sin(preview.idleTime*2.1);preview.obj.scale.y=preview.obj.userData.idleBaseY*(1+b*.006);preview.obj.rotation.z=Math.sin(preview.idleTime*1.1)*.006;preview.nextGesture-=dt;if(preview.nextGesture<=0){const move=({war:'atk1',asn:'atk1',mag:'cast',spi:'cast'})[prevCls]||'atk1';preview.an.once(move,1,.25);preview.nextGesture=Infinity;}}else{preview.obj.scale.y=preview.obj.userData.idleBaseY;preview.obj.rotation.z=0;}
  if(prevFX){prevFX.t+=dt;const k=prevFX.t/.8;prevFX.mesh.scale.setScalar(1+k*5);prevFX.mesh.material.opacity=.8*Math.max(0,1-k);if(k>=1){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
  const mobile=innerWidth<=820,h=preview.height,span=h/(mobile?.42:.64);
  const dist_=span/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)))*prevDist;
  const centerY=mobile?h*.5-span*.22:h*.5;
- previewCamera.position.set(Math.sin(prevYaw)*dist_,centerY+.11,Math.cos(prevYaw)*dist_);previewCamera.lookAt(0,centerY,0);
+ previewCamera.position.set(Math.sin(prevYaw)*dist_,centerY+(prevCls==='asn'?.19:.11),Math.cos(prevYaw)*dist_);previewCamera.lookAt(0,centerY,0);
  renderer.info.reset();renderer.render(previewScene,previewCamera);previewDirty=false;
 }
 window.__previewAudit=()=>({active:previewModeActive,pixelRatio:renderer.getPixelRatio(),worldReady:window.__ready,shadow:renderer.shadowMap.enabled,preview:!!preview,meshy:preview?.meshy,environment:!!previewScene.environment,pbr:!!preview?.mats.some(m=>m.normalMap&&m.roughnessMap&&m.metalnessMap)});

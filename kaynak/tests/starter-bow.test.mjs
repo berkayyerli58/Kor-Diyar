@@ -127,3 +127,41 @@ test('arrow projectile uses a larger tip, camera-aligned trail and safe pooled r
  env.tick(.3);assert.equal(hits,1);assert.equal(env.active.length,0);assert.equal(env.free.length,1);
  env.shoot(0,1,0,2,1,0,'orb',0xff99ff,20);assert.equal(env.active[0],p);assert.equal(p.arrow.visible,false);assert.equal(p.tail.material.map,env.TX.arc);assert.ok(p.tail.position.lengthSq()<1e-8);
 });
+
+test('assassin portrait polish is localized, keeps the skin rig, and has a separate grounded selection loop',async()=>{
+ const g=await parse(assassin);let mesh;g.scene.traverse(o=>{if(o.isSkinnedMesh)mesh=o});const geo=mesh.geometry;
+ const old=Float32Array.from(geo.attributes.position.array),normals=Float32Array.from(geo.attributes.normal.array);
+ const skin=Array.from(geo.attributes.skinWeight.array),indices=Array.from(geo.index.array),walk=g.animations.find(a=>a.name==='walk');
+ assert.ok(fix(g));assert.ok(g.userData.kdFaceRefined);
+ const p=geo.attributes.position,mask=geo.attributes.kdFaceMask,n=geo.attributes.normal;
+ let touched=0,changed=0,largest=0;
+ for(let i=0;i<p.count;i++){
+  const d=Math.hypot(p.getX(i)-old[i*3],p.getY(i)-old[i*3+1],p.getZ(i)-old[i*3+2]);
+  const w=mask.getX(i);assert.ok(w>=0&&w<=1.00001);
+  assert.ok(Number.isFinite(n.getX(i)+n.getY(i)+n.getZ(i)));
+  if(w===0){assert.ok(d<1e-9);assert.equal(n.getX(i),normals[i*3]);assert.equal(n.getY(i),normals[i*3+1]);assert.equal(n.getZ(i),normals[i*3+2])}
+  else touched++;
+  if(d>1e-6)changed++;largest=Math.max(largest,d);
+ }
+ assert.ok(changed>80&&touched<1500&&touched>100);assert.ok(largest<.009,'facial correction bounded to millimeters');
+ assert.deepEqual(Array.from(geo.attributes.skinWeight.array),skin);assert.deepEqual(Array.from(geo.index.array),indices);
+ assert.notEqual(g.animations.find(a=>a.name==='walk'),walk);const pose=g.animations.find(a=>a.name==='kd_select_idle');assert.ok(pose?.userData.kdSelectionPortrait);
+ for(const tr of pose.tracks){const k=tr.getValueSize(),first=Array.from(tr.values.slice(0,k)),last=Array.from(tr.values.slice(-k));assert.ok(first.every((x,i)=>Math.abs(x-last[i])<1e-4),'select loop is seamless')}
+ const r=clone(g.scene);r.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(r,true),s=1.72/(box.max.y-box.min.y);r.scale.multiplyScalar(s);r.position.y=-box.min.y*s;
+ const mixer=new THREE.AnimationMixer(r);mixer.clipAction(pose).play();const position=n=>r.getObjectByName('mixamorig'+n).getWorldPosition(new THREE.Vector3());
+ for(let k=0;k<12;k++){
+  mixer.setTime(k*pose.duration/12);r.updateMatrixWorld(true);
+  const L=position('LeftFoot'),R=position('RightFoot'),head=position('Head'),hip=position('Hips');
+  assert.ok(L.z-R.z>.10&&L.x>.10&&R.x<-.10,'natural staggered stance');
+  assert.ok(Math.abs(L.y-R.y)<.015&&L.y>.105&&R.y>.105,'both shoes grounded');
+  assert.ok(head.y>1.44&&Math.abs(head.x-hip.x)<.10,'head upright and balanced');
+ }
+ const source=read('../src/game_cls.js').toString(),shaderCode=source.slice(source.indexOf('function kdAssassinFaceMaterial('),source.indexOf('function playerModelMaterial('));
+ const shaderFn=new Function('THREE',shaderCode+';return kdAssassinFaceMaterial')(THREE);
+ const mat=shaderFn(new THREE.MeshStandardMaterial());
+ const sh={vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};
+ mat.onBeforeCompile(sh,null);
+ assert.ok(sh.vertexShader.includes('attribute float kdFaceMask'));
+ assert.ok(sh.fragmentShader.includes('texture2D( map, kdEyeUv )')&&sh.fragmentShader.includes('normal=normalize(mix(normal,kdSkinNormal'));
+ assert.ok(source.includes("preview.an.loop(preview.idleClip||'idle')")&&source.includes("if(preview.idleClip==='kd_select_idle'){preview.obj.scale.y="));
+});
