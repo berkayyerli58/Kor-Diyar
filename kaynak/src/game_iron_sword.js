@@ -73,3 +73,17 @@ function kdFitWarriorWeapon(holder,axis){
  holder.userData.kdCalibratedGrip=true;
 }
 function kdFitIronSword(holder){kdFitWarriorWeapon(holder,new THREE.Vector3(0,1,0))}
+
+// Enlarge along the authored weapon axis, not the hand bone or grip pivot.
+// Keep handle thickness very close to its original fit. Per-instance metadata
+// is copied so repeated equip/unequip can never compound the visual scale.
+const KD_WEAPON_LENGTH_SCALE=1.18,KD_WEAPON_WIDTH_SCALE=1.045,KD_BOW_SCALE=1.14;
+function kdScaleHeldWeapon(inner,holder){
+ const source=inner.userData,axis=source.axis.clone().normalize(),length=source.len;
+ const major=Math.abs(axis.x)>Math.abs(axis.y)&&Math.abs(axis.x)>Math.abs(axis.z)?'x':Math.abs(axis.y)>Math.abs(axis.z)?'y':'z';
+ const factor=new THREE.Vector3(KD_WEAPON_WIDTH_SCALE,KD_WEAPON_WIDTH_SCALE,KD_WEAPON_WIDTH_SCALE);factor[major]=KD_WEAPON_LENGTH_SCALE;inner.scale.multiply(factor);
+ const start=source.bladeStart??length*.20,end=source.bladeEnd??length*.90;
+ inner.userData={...source,len:length*KD_WEAPON_LENGTH_SCALE,bladeStart:start*KD_WEAPON_LENGTH_SCALE,bladeEnd:end*KD_WEAPON_LENGTH_SCALE};
+ holder.userData.bladeStart=inner.userData.bladeStart;holder.userData.bladeEnd=inner.userData.bladeEnd;holder.userData.bladeAxis=axis;
+ holder.userData.kdWeaponScale=KD_WEAPON_LENGTH_SCALE;
+}

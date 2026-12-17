@@ -174,7 +174,7 @@ async function setPlayerClass(c){const g=await clsModel(c);const C=CLASSES[c];if
  updWeapon()}
 // Kılıç: level 1 özel model; diğer kademeler mevcut silahlarını korur.
 updWeapon=function(){if(!me||!HAND||!FIT)return;const it=P.eq.silah;const key=it?it.tier+'_'+it.plus+'_'+(it.r||0):'none';if(key===wKey)return;wKey=key;if(wHold){wHold.removeFromParent();wHold=null}if(me.kdIronGrip)kdSetWarriorGrip(me.obj,false);
- if(!it)return;const iron=it.tier===0&&KD_IRON_SWORD;const W_=iron||WPN[Math.max(0,it.tier-1)];if(!W_)return;const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar(1/ws.x);const gripDir=FIT.dir.clone().normalize();if(me.meshy){const finger=HAND.children.find(b=>b.isBone&&/middle|index/i.test(b.name));if(finger&&finger.position.lengthSq()>1e-8){const along=finger.position.clone().normalize();const thumb=HAND.children.find(b=>b.isBone&&/thumb/i.test(b.name));if(thumb){const across=thumb.position.clone().addScaledVector(along,-thumb.position.dot(along));if(across.lengthSq()>1e-8){across.normalize();if(across.dot(gripDir)<0)across.negate();gripDir.copy(across);}}h.position.copy(finger.position).multiplyScalar(.45);}}if(P.cls==='war'&&me.meshy&&!iron&&!me.kdIronGrip){HAND.updateWorldMatrix(true,false);const q=HAND.getWorldQuaternion(new THREE.Quaternion()).invert();const facing=me.obj.getWorldQuaternion(new THREE.Quaternion());gripDir.set(.15,.48,.86).applyQuaternion(facing).applyQuaternion(q).normalize();}h.quaternion.setFromUnitVectors(inner.userData.axis,gripDir);h.userData.bladeStart=inner.userData.bladeStart??inner.userData.len*.20;h.userData.bladeEnd=inner.userData.bladeEnd??inner.userData.len*.90;h.userData.bladeAxis=inner.userData.axis.clone();if(P.cls==='war'&&me.meshy&&me.kdIronGrip){kdFitWarriorWeapon(h,h.userData.bladeAxis);kdSetWarriorGrip(me.obj,true)}HAND.add(h);wHold=h;h.userData.gripRest=h.quaternion.clone();
+ if(!it)return;const iron=it.tier===0&&KD_IRON_SWORD;const W_=iron||WPN[Math.max(0,it.tier-1)];if(!W_)return;const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar(1/ws.x);const gripDir=FIT.dir.clone().normalize();if(me.meshy){const finger=HAND.children.find(b=>b.isBone&&/middle|index/i.test(b.name));if(finger&&finger.position.lengthSq()>1e-8){const along=finger.position.clone().normalize();const thumb=HAND.children.find(b=>b.isBone&&/thumb/i.test(b.name));if(thumb){const across=thumb.position.clone().addScaledVector(along,-thumb.position.dot(along));if(across.lengthSq()>1e-8){across.normalize();if(across.dot(gripDir)<0)across.negate();gripDir.copy(across);}}h.position.copy(finger.position).multiplyScalar(.45);}}if(P.cls==='war'&&me.meshy&&!iron&&!me.kdIronGrip){HAND.updateWorldMatrix(true,false);const q=HAND.getWorldQuaternion(new THREE.Quaternion()).invert();const facing=me.obj.getWorldQuaternion(new THREE.Quaternion());gripDir.set(.15,.48,.86).applyQuaternion(facing).applyQuaternion(q).normalize();}h.quaternion.setFromUnitVectors(inner.userData.axis,gripDir);kdScaleHeldWeapon(inner,h);if(P.cls==='war'&&me.meshy&&me.kdIronGrip){kdFitWarriorWeapon(h,h.userData.bladeAxis);kdSetWarriorGrip(me.obj,true)}HAND.add(h);wHold=h;h.userData.gripRest=h.quaternion.clone();
  const p=it.plus;const col=p>=9?0xff7a2a:p>=7?0xffc840:p>=4?0x6ab8ff:0;const k=p>=9?1.2:p>=7?.7:p>=4?.35:0;h.traverse(o=>{if(o.isMesh&&o.material.emissive){if(!o.userData.mc){o.material=o.material.clone();o.userData.mc=1}o.material.emissive.setHex(k?col:0);o.material.emissiveIntensity=k||1}})};
 
 /* =================== YEREL HESAP, KARAKTER SEÇİMİ, OLUŞTURMA =================== */
@@ -313,41 +313,79 @@ window.__back=backToSelect;
 window.__pv=()=>[prevCls,prevBusy,!!preview,menuMode,newCls];
 function preloadClasses(){if(menuMode==='select'||menuMode==='create')showPreview()}
 
-// Weapon-only colored aura: material emissive + a thin, view-space outline.
-// No floating white trail, no per-frame mesh creation, no bright full-screen sprites.
-let auraWeapon=null,auraMaterials=[],auraShells=[],auraGlows=[],auraPhase=0;
+// Timed, weapon-locked flame. Three intersecting tapered surfaces give a
+// volumetric colored fire from any orbit angle, with no outline or white trail.
+let auraWeapon=null,auraMaterials=[],auraFlames=[],auraPhase=0;
+const KD_AURA_VS=`
+ varying vec2 vUv;uniform float uTime;
+ void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+`;
+const KD_AURA_FS=`
+ varying vec2 vUv;uniform float uTime,uFade,uTip,uPower;uniform vec3 uColor;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+ void main(){float y=vUv.y,x=vUv.x*2.-1.;
+ float n=noise(vec2(x*4.2,y*6.5-uTime*2.8));float m=noise(vec2(x*9.0,y*13.-uTime*4.5));
+ float bend=(noise(vec2(y*5.3-uTime*2.,1.4))-.5)*.42;
+ float radial=abs(x+bend*smoothstep(.06,.7,y));
+ float shape=1.-smoothstep(.39+.12*n,.92+.06*m,radial);
+ float tongue=smoothstep(.05,.82,n*.67+m*.33);
+ float root=smoothstep(0.,.12,y),tip=1.-smoothstep(.82,1.,y);
+ float heart=exp(-radial*radial*8.)*(.62+.38*n);
+ // The core is luminous but still colored; the moving outer tongues are softer.
+ vec3 core=mix(uColor,vec3(1.,.93,.65),.28+.18*heart);
+ vec3 outer=uColor*(.70+.30*tongue);
+ vec3 rgb=mix(outer,core,heart*.83);
+ float afterTip=smoothstep(uTip-.09,uTip+.12,y);
+ float a=shape*root*tip*(.25+.42*tongue+.20*heart)*(1.-afterTip*.16)*uFade*uPower;
+ gl_FragColor=vec4(rgb,clamp(a,0.,.65));}
+`;
+function kdAuraFlameGeometry(axis,start,end,extension,width){
+ const dir=axis.clone().normalize(),side=new THREE.Vector3(Math.abs(dir.y)<.9?0:1,Math.abs(dir.y)<.9?1:0,0).cross(dir).normalize(),other=dir.clone().cross(side),len=end-start,total=len+extension,tip=len/total;
+ const pos=[],uv=[],idx=[],segments=24;
+ for(let plane=0;plane<3;plane++){
+  const a=plane*Math.PI/3,radial=side.clone().multiplyScalar(Math.cos(a)).addScaledVector(other,Math.sin(a)),base=pos.length/3;
+  for(let j=0;j<=segments;j++){const t=j/segments,along=start+t*total;
+   const root=Math.min(1,t/.10),tail=t<=tip?1:Math.pow(Math.max(0,(1-t)/(1-tip)),.72);
+   const w=width*(.72+.28*Math.sin(Math.PI*Math.min(1,t/tip)))*root*tail;
+   for(const sign of [-1,1]){const v=dir.clone().multiplyScalar(along).addScaledVector(radial,sign*w);pos.push(...v.toArray());uv.push(sign<0?0:1,t)}
+   if(j<segments){const k=base+j*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}
+  }
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.userData={start,end,extension,tip};return g;
+}
 function kdClearWeaponAura(){
  for(const a of auraMaterials){if(a.o.material===a.active)a.o.material=a.original;for(const m of Array.isArray(a.active)?a.active:[a.active])m.dispose()}
- for(const h of auraShells){h.removeFromParent();h.material.dispose()}
- for(const g of auraGlows){g.sprite.removeFromParent();g.sprite.material.dispose()}
- auraWeapon=null;auraMaterials=[];auraShells=[];auraGlows=[];
+ for(const f of auraFlames){f.removeFromParent();f.geometry.dispose();f.material.dispose()}
+ auraWeapon=null;auraMaterials=[];auraFlames=[];
+}
+function kdCreateWeaponFlame(holder,col,axis,start,end,extension,width){
+ if(!Number.isFinite(start+end+extension+width)||end<=start||extension<=0||width<=0)return;
+ const geo=kdAuraFlameGeometry(axis,start,end,extension,width),mat=new THREE.ShaderMaterial({
+ uniforms:{uTime:{value:0},uFade:{value:0},uTip:{value:geo.userData.tip},uPower:{value:1},uColor:{value:new THREE.Color(col)}},
+ vertexShader:KD_AURA_VS,fragmentShader:KD_AURA_FS,transparent:true,depthTest:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false});
+ const flame=new THREE.Mesh(geo,mat);flame.userData.kdWeaponFlame=true;flame.renderOrder=5;flame.frustumCulled=false;holder.add(flame);auraFlames.push(flame);
 }
 function kdAttachWeaponAura(holder,col){
- auraWeapon=holder;const meshes=[];holder.traverse(o=>{if(o.isMesh&&o.geometry?.attributes?.normal&&o.material)meshes.push(o)});
- for(const o of meshes){
-  const original=o.material,materials=(Array.isArray(original)?original:[original]).map(m=>m.clone()),active=Array.isArray(original)?materials:materials[0];
-  o.material=active;auraMaterials.push({o,original,active,materials});
-  const mat=new THREE.ShaderMaterial({uniforms:{uColor:{value:new THREE.Color(col)},uGlow:{value:.45}},vertexShader:'void main(){vec4 p=modelViewMatrix*vec4(position,1.0);p.xyz+=normalize(normalMatrix*normal)*0.018;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 uColor;uniform float uGlow;void main(){gl_FragColor=vec4(uColor,uGlow);}',side:THREE.BackSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:true,toneMapped:false});
-  const h=new THREE.Mesh(o.geometry,mat);h.frustumCulled=false;h.renderOrder=3;h.userData.kdAuraShell=true;o.add(h);auraShells.push(h)
- }
- // Colored, soft glow follows the actual equipped blade/weapon, not a white screen-space trail.
+ auraWeapon=holder;const meshes=[];holder.traverse(o=>{if(o.isMesh&&!o.userData.kdWeaponFlame&&o.material)meshes.push(o)});
+ for(const o of meshes){const original=o.material,materials=(Array.isArray(original)?original:[original]).map(m=>m.clone()),active=Array.isArray(original)?materials:materials[0];o.material=active;auraMaterials.push({o,original,active,materials})}
  const end=holder.userData.bladeEnd,start=holder.userData.bladeStart??0,axis=holder.userData.bladeAxis;
  if(Number.isFinite(end)&&end>start&&axis){
-  const len=end-start;for(let i=0;i<4;i++){const k=(i+.5)/4,base=.15+Math.min(.38,len*.30)*Math.sin(Math.PI*k);
-   const mat=new THREE.SpriteMaterial({map:TX.soft,color:col,transparent:true,opacity:.42,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,toneMapped:false});
-   const sprite=new THREE.Sprite(mat);sprite.position.copy(axis).multiplyScalar(start+len*k);sprite.scale.set(base,base,1);sprite.renderOrder=5;holder.add(sprite);auraGlows.push({sprite,base,k});
-  }
+  const len=end-start,extension=Math.min(.60,Math.max(.16,len*.49)),width=Math.min(.29,Math.max(.105,len*.205));
+  kdCreateWeaponFlame(holder,col,axis,Math.max(0,start-len*.08),end,extension,width);
+ }else if(holder.userData.kdAuraBow){
+  // Bow energy follows both limbs rather than drawing an imaginary blade.
+  const b=holder.userData.kdAuraBow;for(const sign of [-1,1]){const len=sign<0?b.neg:b.pos;if(len>.06)kdCreateWeaponFlame(holder,col,b.axis.clone().multiplyScalar(sign),0,len,Math.min(.22,len*.25),Math.min(.13,Math.max(.06,len*.13)))}
  }
 }
 function tickWeaponAura(dt){
  const fx=P.fx?.weaponAura;if(dead&&fx){delete P.fx.weaponAura;calc()}
  const active=!dead&&fx?.t>0&&fx.cls===P.cls&&!!wHold;
  if(!active){if(auraWeapon)kdClearWeaponAura();return}
- const col=KD_AURA[P.cls]?.col||0x60c7ff;if(auraWeapon!==wHold){kdClearWeaponAura();kdAttachWeaponAura(wHold,col)}
- auraPhase+=dt;const fade=Math.min(1,fx.t/.55),pulse=(.82+.18*Math.sin(auraPhase*6))*fade;
- for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.65+Math.min(.65,(fx.v||0)/50))*pulse}}
- for(const h of auraShells)h.material.uniforms.uGlow.value=.58*pulse;
- for(const g of auraGlows){const v=.84+.16*Math.sin(auraPhase*8+g.k*5);g.sprite.material.opacity=.50*pulse*v;g.sprite.scale.set(g.base*v,g.base*v,1)}
+ const col=KD_AURA[P.cls]?.col||0x60c7ff;if(auraWeapon!==wHold){kdClearWeaponAura();kdAttachWeaponAura(wHold,col);auraPhase=0}
+ auraPhase+=dt;const fade=Math.min(1,auraPhase/.24,fx.t/.65),pulse=(.88+.12*Math.sin(auraPhase*4.5))*fade;
+ for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.70+Math.min(.65,(fx.v||0)/50))*pulse}}
+ for(const f of auraFlames){const u=f.material.uniforms;u.uTime.value=auraPhase;u.uFade.value=pulse;u.uPower.value=.92+Math.min(.28,(fx.v||0)/100)}
 }
 {const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)}}
 

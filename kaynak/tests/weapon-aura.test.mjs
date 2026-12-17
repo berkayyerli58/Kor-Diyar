@@ -16,15 +16,17 @@ test('all eight specialties have four attacks and one timed class aura, with pas
  assert.equal(c.auraStats(26).v,32);assert.ok(c.auraStats(10).cd>c.auraStats(10).dur);
  assert.ok(!read('../src/game_hud.js').includes('Pasif yetenekler'));assert.ok(pre.includes('function tickTrail(dt){TP.length=0;trail.visible=false;trailOn=0}'));assert.ok(!combat.slice(combat.indexOf('function atkLand'),combat.indexOf('function tickAtk')).includes('slashArc('));
 });
-test('aura follows each weapon, restores original material and removes outline on expiry',()=>{
+test('aura follows each weapon, restores original material and removes animated, elongated flame on expiry',()=>{
  const a=new THREE.Group(),b=new THREE.Group(),c=new THREE.Group();
  const mat=new THREE.MeshStandardMaterial({color:0x555555,emissive:0x123456,emissiveIntensity:.6});
- for(const group of [a,b,c])group.add(new THREE.Mesh(new THREE.BoxGeometry(1,1,1),mat));
+ for(const group of [a,b,c]){group.add(new THREE.Mesh(new THREE.BoxGeometry(1,1,1),mat));group.userData={bladeStart:.15,bladeEnd:1.05,bladeAxis:new THREE.Vector3(0,1,0)}}
  const p={cls:'war',fx:{weaponAura:{cls:'war',t:30,v:12}}};const state={P:p,THREE,dead:false,wHold:a,KD_AURA:{war:{col:0x60c7ff},asn:{col:0x57e5a0},mag:{col:0xa37aff},spi:{col:0xffbc58}},calc(){}};
  const context=vm.createContext(state);
  vm.runInContext(clsSrc.slice(clsSrc.indexOf('let auraWeapon='),clsSrc.indexOf('{const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)'))+';this.tick=tickWeaponAura;',context);
  for(const [id,holder] of [['war',a],['asn',b],['mag',c],['spi',a]]){p.cls=id;p.fx.weaponAura.cls=id;context.wHold=holder;context.tick(.016);
-  assert.notEqual(holder.children[0].material,mat);assert.equal(holder.children[0].material.emissive.getHex(),state.KD_AURA[id].col);assert.equal(holder.children[0].children.length,1);
+  assert.notEqual(holder.children[0].material,mat);assert.equal(holder.children[0].material.emissive.getHex(),state.KD_AURA[id].col);const flame=holder.children.find(o=>o.userData.kdWeaponFlame);assert.ok(flame);assert.equal(holder.children[0].children.length,0);
+  flame.geometry.computeBoundingBox();assert.ok(flame.geometry.boundingBox.max.y>1.35);assert.ok(flame.geometry.boundingBox.max.x>.1);assert.equal(flame.material.uniforms.uColor.value.getHex(),state.KD_AURA[id].col);
+  const time=flame.material.uniforms.uTime.value;context.tick(.3);assert.ok(flame.material.uniforms.uTime.value>time);assert.ok(flame.material.uniforms.uFade.value>.5);
  }
- p.fx.weaponAura.t=0;context.tick(.016);for(const group of [a,b,c]){assert.equal(group.children[0].material,mat);assert.equal(group.children[0].children.length,0)}assert.equal(mat.emissive.getHex(),0x123456);assert.equal(mat.emissiveIntensity,.6);
+ const last=a.children.find(o=>o.userData.kdWeaponFlame);let disposed=0;last.geometry.addEventListener('dispose',()=>disposed++);p.fx.weaponAura.t=0;context.tick(.016);assert.equal(disposed,1);for(const group of [a,b,c]){assert.equal(group.children[0].material,mat);assert.equal(group.children[0].children.length,0);assert.equal(group.children.length,1)}assert.equal(mat.emissive.getHex(),0x123456);assert.equal(mat.emissiveIntensity,.6);
 });

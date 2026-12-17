@@ -50,7 +50,7 @@ test('actual warrior equip/unequip, finger morph, fixed grip through idle/walk/a
  pose('idle',.1);context.updWeapon();const h=context.getHolder();assert.equal(h.parent,hand);assert.equal(mesh.morphTargetInfluences[0],1);assert.ok(h.userData.kdCalibratedGrip);
  const localPos=h.position.clone(),localRot=h.quaternion.clone();assert.ok(localPos.distanceTo(new THREE.Vector3(-2.7387,11.0971,-2.9465))<.002);
  const worldDir=new THREE.Vector3(0,1,0).applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion()));assert.ok(worldDir.y>.3&&worldDir.z>.8);
- for(const name of ['idle','walk','run','atk1','atk2','atk3','cast']){pose(name,.3);context.correctWarriorGrip(.1);assert.ok(h.position.distanceTo(localPos)<1e-6);assert.ok(h.quaternion.angleTo(localRot)<1e-6);const [base,tip]=context.bladePts();assert.ok(Math.abs(base.distanceTo(tip)-.713)<.002);}
+ for(const name of ['idle','walk','run','atk1','atk2','atk3','cast']){pose(name,.3);context.correctWarriorGrip(.1);assert.ok(h.position.distanceTo(localPos)<1e-6);assert.ok(h.quaternion.angleTo(localRot)<1e-6);const [base,tip]=context.bladePts();assert.ok(Math.abs(base.distanceTo(tip)-.713*1.18)<.002);}
  context.P.eq.silah=null;context.updWeapon();assert.equal(context.getHolder(),null);assert.equal(h.parent,null);assert.equal(mesh.morphTargetInfluences[0],0);assert.equal(context.bladePts(),null);
  // All old weapon meshes have their own authored longitudinal axes. The same palm frame
  // must be used with each, and trails must follow the actual transformed holder.
@@ -61,8 +61,8 @@ test('actual warrior equip/unequip, finger morph, fixed grip through idle/walk/a
   const weapon=prep(await parse(Buffer.from(toGLB(read('../../oyun/assets/models/'+ids[i]+'_lod0.json').toString()))),ids[i]);
   const {axis,bladeStart:start,bladeEnd:end}=weapon.userData;assert.ok(start>0&&end>start);context.WPN.push(weapon);
   context.P.eq.silah={tier:i+1,plus:0,r:0};pose('idle',.1);context.updWeapon();const holder=context.getHolder();assert.equal(holder.parent,hand);assert.ok(holder.userData.kdCalibratedGrip);assert.equal(mesh.morphTargetInfluences[0],1);
-  assert.ok(holder.position.distanceTo(localPos)<1e-6);assert.ok(axis.clone().applyQuaternion(holder.quaternion).distanceTo(new THREE.Vector3(0,1,0).applyQuaternion(localRot))<1e-6);
-  for(const anim of ['idle','walk','run','atk1','atk2','atk3']){pose(anim,.3);context.correctWarriorGrip(.1);const pair=context.bladePts();const expected=[start,end].map(n=>holder.localToWorld(axis.clone().multiplyScalar(n)));assert.ok(pair[0].distanceTo(expected[0])<1e-6);assert.ok(pair[1].distanceTo(expected[1])<1e-6);assert.ok(Math.abs(pair[0].distanceTo(pair[1])-(end-start))<.002)}
+  assert.ok(holder.position.distanceTo(localPos)<1e-6);assert.equal(holder.userData.bladeEnd,end*1.18);assert.equal(weapon.userData.bladeEnd,end);assert.ok(axis.clone().applyQuaternion(holder.quaternion).distanceTo(new THREE.Vector3(0,1,0).applyQuaternion(localRot))<1e-6);
+  for(const anim of ['idle','walk','run','atk1','atk2','atk3']){pose(anim,.3);context.correctWarriorGrip(.1);const pair=context.bladePts();const expected=[start,end].map(n=>holder.localToWorld(axis.clone().multiplyScalar(n*1.18)));assert.ok(pair[0].distanceTo(expected[0])<1e-6);assert.ok(pair[1].distanceTo(expected[1])<1e-6);assert.ok(Math.abs(pair[0].distanceTo(pair[1])-(end-start)*1.18)<.002)}
  }
  context.P.eq.silah=null;context.updWeapon();assert.equal(context.bladePts(),null);assert.equal(mesh.morphTargetInfluences[0],0);
  context.P.eq.silah={tier:0,plus:7,r:0};context.updWeapon();assert.ok(context.getHolder());assert.equal(mesh.morphTargetInfluences[0],1);

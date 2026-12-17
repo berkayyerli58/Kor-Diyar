@@ -5,8 +5,8 @@ import * as THREE from 'three';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8'),vfx=read('../src/game_skill_vfx.js'),spec=read('../src/game_spec.js'),pre=read('../base_pre.js');
 const make=(cls='war',quality=1)=>{
  const scene=new THREE.Scene(),kicks=[],lights=[],P={x:0,y:.2,z:0,cls};
- return new Function('THREE','scene','P','VQ','gY','innerHeight','renderer','kdImpactKick','lightBurst','PAUSED','update',vfx+
- ';return {KD_SPELL_FX,KD_FX_CAP,kdCastTiming,kdSkillStyle,kdSkillCastVfx,kdSkillImpactVfx,kdSkillField,kdSkillArc,kdSkillLink,kdSkillParticles,tickKdSkillVfx,scene,P};')(THREE,scene,P,()=>quality,(x,z)=>.2+x*.07+z*.04,1080,{getPixelRatio:()=>1},k=>kicks.push(k),(...a)=>lights.push(a),false,()=>{});
+ return new Function('THREE','scene','P','VQ','gY','innerHeight','renderer','kdImpactKick','lightBurst','PAUSED','update','KD_WEAPON_LENGTH_SCALE',vfx+
+ ';return {KD_SPELL_FX,KD_FX_CAP,kdCastTiming,kdSkillStyle,kdSkillCastVfx,kdSkillImpactVfx,kdSkillField,kdSkillArc,kdSkillLink,kdSkillParticles,tickKdSkillVfx,scene,P};')(THREE,scene,P,()=>quality,(x,z)=>.2+x*.07+z*.04,1080,{getPixelRatio:()=>1},k=>kicks.push(k),(...a)=>lights.push(a),false,()=>{},1.18);
 };
 test('cast activation creates terrain-following floor aura, wisps and one batched particle system for every class',()=>{
  for(const [cls,col] of [['war',0x60c7ff],['asn',0x57e5a0],['mag',0xa37aff],['spi',0xffbc58]]){
@@ -23,6 +23,8 @@ test('every specialization type maps to an original visual style, links and arcs
  const types=[...spec.matchAll(/t:'([a-zA-Z]+)'/g)].map(m=>m[1]);for(const t of types.filter(t=>!['a','p'].includes(t)))assert.ok(c.kdSkillStyle({t}));
  assert.equal(c.kdSkillStyle({t:'chain',id:'golgezincir'}),'void');
  c.kdSkillImpactVfx(s,1,2,8,1.6);c.kdSkillLink(s,[0,3,0],[2,1,4]);c.kdSkillArc(0,1,0,.5,2,0xff7a40);
+ const arc=c.KD_SPELL_FX.at(-1).obj.geometry.attributes.position;
+ let max=0;for(let i=0;i<arc.count;i++)max=Math.max(max,Math.hypot(arc.getX(i),arc.getZ(i)));assert.ok(Math.abs(max-2*1.18)<1e-6);
  for(const f of c.KD_SPELL_FX){assert.ok(Array.from(f.obj.geometry.attributes.position.array).every(Number.isFinite))}
  let disposed=0;c.KD_SPELL_FX[0].obj.geometry.addEventListener('dispose',()=>disposed++);
  for(let i=0;i<50;i++)c.kdSkillImpactVfx(s,i*.1,0,2,1.5);

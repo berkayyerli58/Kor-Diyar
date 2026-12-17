@@ -121,7 +121,7 @@ const KD_ARC_FS=`
 `;
 function kdSkillArc(x,y,z,dir,r,col,life=.34,tilt=0,sweep=2.4){
  if(![x,y,z,dir,r,life,tilt,sweep].every(Number.isFinite)||r<=0)return;
- const p=kdFxPalette({t:'cone',col}),positions=[],uv=[],idx=[],n=32;
+ r*=KD_WEAPON_LENGTH_SCALE;const p=kdFxPalette({t:'cone',col}),positions=[],uv=[],idx=[],n=32;
  for(let i=0;i<=n;i++){const t=i/n,a=dir-sweep/2+t*sweep,thick=(.06+.17*Math.sin(Math.PI*t))*r;
   for(let k=0;k<2;k++){const rad=r-(k?0:thick);positions.push(Math.sin(a)*rad,Math.sin(a-dir)*tilt*rad,Math.cos(a)*rad);uv.push(t,k)}
   if(i<n)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
@@ -135,12 +135,12 @@ function kdSkillLink(s,a,b,life=.38,thick=.065){
  const m=new THREE.Mesh(geom,mat);m.renderOrder=6;return kdFxAdd(m,kdFxClamp(life*1.6,.62,1.22),true,(m,k)=>{m.material.opacity=.88*(1-Math.pow(k,2.1))});
 }
 function kdSkillCastVfx(s){
- const p=kdFxPalette(s),x=P.x,z=P.z,y=P.y,rank=kdFxClamp((s.lv||1)/26,0,1),big=(s.mp>=29||s.t==='weaponAura'),timing=kdCastTiming(s),r=timing.r*(1+rank*.085),life=timing.life;
+ const p=kdFxPalette(s),x=P.x,z=P.z,y=P.y,rank=kdFxClamp((s.lv||1)/26,0,1),big=(s.mp>=29||s.t==='weaponAura'),timing=kdCastTiming(s),r=timing.r*(1+rank*.085)*KD_WEAPON_LENGTH_SCALE,life=timing.life;
  // Phase 1: energy rises and gathers. Phase 2: a larger radius pulse opens.
  // The delayed echo is purely VFX; no skill, attack, animation or damage event is queued.
  kdImpactKick(s.t==='weaponAura'?'invoke':big?'castHeavy':'cast');
  kdSkillField(s,x,z,r,life,true,{priority:2,power:1.12});
- kdSkillVeil(s,x,z,r*.79,timing.h+rank*.45,life,big?1.15:.94,{priority:2});
+ kdSkillVeil(s,x,z,r*.79,(timing.h+rank*.45)*1.15,life,big?1.15:.94,{priority:2});
  kdSkillParticles(s,x,y+.12,z,big?60:40,r*.72,life,'rise',0,{priority:2,size:1.23});
  kdSkillField(s,x,z,r*1.42,timing.echoLife,false,{delay:timing.delay,priority:2,power:.82});
  lightBurst(x,y+1.1,z,p.hi.getHex(),big?25:15,life*.52);
@@ -150,7 +150,7 @@ function kdSkillImpactVfx(s,x,z,r=2.2,power=1){
  kdSkillField(s,x,z,rad,life,false,{priority:1,power:1.10});
  kdSkillParticles(s,x,y+.25,z,heavy?76:48,Math.min(rad,3),life,p.style==='void'?'inward':'burst',0,{priority:1,size:1.12});
  if(['earth','ember','void','holy','dragon','frost','storm'].includes(p.style))
-  kdSkillVeil(s,x,z,Math.min(rad*.45,2.5),heavy?5.7:3.55,heavy?1.25:.94,heavy?1.06:.86,{priority:1});
+  kdSkillVeil(s,x,z,Math.min(rad*.52,2.9),heavy?6.5:4.1,heavy?1.25:.94,heavy?1.06:.86,{priority:1});
  lightBurst(x,y+1.2,z,p.hi.getHex(),heavy?37:21,heavy?.44:.30);
 }
 function kdClearSkillVfx(){while(KD_SPELL_FX.length)kdFxRemove(KD_SPELL_FX.pop())}
