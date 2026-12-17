@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.17.24';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.17.25';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -464,7 +464,7 @@ function merge(d,s){if(s===undefined||s===null)return clone(d);if(typeof s!=='ob
 
 /* ---------- AYARLAR (yönetim panelinden değişir) ---------- */
 const DEF={
- player:{baseHp:260,hpLvl:46,baseMp:120,mpLvl:12,baseAtk:24,atkLvl:7,baseDef:4,defLvl:2,walk:9,atkSpeed:.55},
+ player:{baseHp:260,hpLvl:46,baseMp:120,mpLvl:12,baseAtk:24,atkLvl:7,baseDef:4,defLvl:2,walk:6,atkSpeed:.55},
  mounts:{horse:{name:'Bozkır Atı',speed:21},dragon:{name:'Gök Ejderi',speed:46,climb:20,maxAlt:230}},
  skills:[
   {name:'Kılıç Fırtınası',mult:1.6,radius:7,mp:15,cd:4},
@@ -522,6 +522,8 @@ Object.assign(DEF.stones.s3,{name:'Gölge Kuyusu Mührü',lvl:20,waves:3,skill:'
 Object.assign(DEF.bosses.alkarisi,{size:1.9,x:40,z:-158});Object.assign(DEF.bosses.tepegoz,{size:2.6,x:210,z:40});
 let CFG=merge(DEF,ls('kut_cfg_v5'));
 const saveCfg=()=>ls('kut_cfg_v5',CFG);
+// Eski varsayılan 9'u bir defaya mahsus yeni 6'ya taşı; özel panel ayarları korunur.
+if(!ls('kut_walk6_v1')){if(CFG.player.walk===9){CFG.player.walk=6;saveCfg()}ls('kut_walk6_v1',true)}
 
 const RAR=[{n:'Normal',c:'#ece7dc',m:1,b:[0,1]},{n:'Nadir',c:'#6fd46a',m:1.08,b:[1,2]},{n:'Epik',c:'#b47aff',m:1.16,b:[2,3]},{n:'Efsanevi',c:'#f3c240',m:1.26,b:[3,4]},
  {n:'Mitik',c:'#ff4b3a',m:1.38,b:[4,5]},{n:'İlahi',c:'#7fd8ff',m:1.5,b:[5,5]},{n:'Kadim',c:'#c9b48a',m:1.65,b:[5,5]}];
@@ -598,7 +600,7 @@ async function loadChar(id){const r=await cachedFetch('assets/chars/'+id+'.json'
 function makeChar(g,h,matFn){const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true);const s=h/Math.max(.01,bb.max.y-bb.min.y);
  root.scale.multiplyScalar(s);root.position.y=-bb.min.y*s;const mats=[];
  root.traverse(m=>{if(m.isMesh){m.castShadow=Q.shadow!=='none';m.receiveShadow=true;m.frustumCulled=false;m.material=matFn(m.material);mats.push(m.material)}});
- const obj=new THREE.Group();obj.add(root);const mixer=new THREE.AnimationMixer(root);const acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);return {obj,mixer,acts,mats}}
+ const obj=new THREE.Group();obj.add(root);obj.userData.kdPickBounds=[bb.min.x*s,0,bb.min.z*s,bb.max.x*s,h,bb.max.z*s];const mixer=new THREE.AnimationMixer(root);const acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);return {obj,mixer,acts,mats}}
 class Anim{constructor(c){this.c=c;this.cur=null;this.lock=0}
  _go(a,once,fade,ts){a.reset();a.enabled=true;a.setEffectiveTimeScale(ts);a.setEffectiveWeight(1);a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);a.clampWhenFinished=once;
   if(this.cur&&this.cur!==a)a.crossFadeFrom(this.cur,fade,true);a.play();this.cur=a}
@@ -798,11 +800,11 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
   if(dash){const st=Math.min(dash.left,40*dt);for(let k=0;k<st;k+=.5){const nx=P.x+dash.dx*.5,nz=P.z+dash.dz*.5;if(!moveOk(P.x,P.z,nx,nz)){dash.left=0;break}P.x=nx;P.z=nz;inR(P.x,P.z,dash.s.radius).forEach(e=>dash.hit.add(e))}
    dash.left-=st;face=Math.atan2(dash.dx,dash.dz);if(dash.left<=0){dash.hit.forEach(e=>hurtEnt(e,dash.s.mult));ringFx(P.x,gY(P.x,P.z)+.4,P.z,dash.s.radius,0xff9a50,.4);if(me)me.an.once('atk2',1.5);dashImpact(dash.s,dash.st||0);dash=null}}
   else{const fx_=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx_;let dx=fx_*iz+rx*ix,dz=fz*iz+rz*ix;
-   // SPACE tek başına yürütmez; tıklanmış hedefe koşma runCmd üzerinden devam eder.
+   // SPACE yalnız saldırı animasyonundaki kontrollü adımı üretir; normal koşu başlatmaz.
    const L=Math.hypot(dx,dz);const walk=keys.ShiftLeft||keys.ShiftRight;const spd=CFG.player.walk*(1+S.mspd/100)*(walk?.38:1);
    const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power/.test(me.an.cur.getClip().name);
    if(L>0&&!atking){dx/=L;dz/=L;const nx=P.x+dx*spd*dt,nz=P.z+dz*spd*dt;if(moveOk(P.x,P.z,nx,P.z))P.x=nx;if(moveOk(P.x,P.z,P.x,nz))P.z=nz;face=Math.atan2(dx,dz);moving=true}else if(L===0&&runCmd(dt))moving=true;
-   if(keys.Space&&!(CMD?.k==='attack'&&moving))basicAttack()}
+   if(keys.Space&&!(CMD?.k==='attack'&&moving))basicAttack();tickAttackAdvance()}
   P.y=gY(P.x,P.z)}
  atkCd-=dt;potCd-=dt;shield-=dt;for(let i=0;i<SKN;i++)cds[i]=Math.max(0,cds[i]-dt);
  for(let i=hitQ.length-1;i>=0;i--){const h=hitQ[i];h.t-=dt;if(h.t<=0){hitQ.splice(i,1);h.fn()}}
@@ -1212,7 +1214,7 @@ function runCmd(dt){if(!CMD||dead||dash)return false;const spd=CFG.player.walk*(
  if(CMD.k==='move'){if(atking)return false;const done=followPath(CMD,spd,dt);if(done){const t=CMD.failed?null:CMD.then;if(CMD.failed)log('Yol kapalı. Başka bir noktayı seç.','#b9a98a');cancelCmd();if(t)t()}return !done}
  if(CMD.k==='attack'){const e=CMD.e;if(!e||e.dead){cancelCmd();return false}const d=d2(e),r=pReach(e);if(d>P.ctl.follow+20){cancelCmd();log('Hedef çok uzaklaştı.','#b9a98a');return false}
   if(d>r+.2){if(atking)return false;CMD.rp-=dt;if(!CMD.path||CMD.rp<=0||Math.hypot(e.x-CMD.lx,e.z-CMD.lz)>2.5){CMD.path=findPath(P.x,P.z,e.x,e.z);if(!CMD.path){cancelCmd();return false}CMD.i=0;CMD.rp=.7;CMD.lx=e.x;CMD.lz=e.z}followPath(CMD,spd,dt,r*.6);if(CMD.failed){cancelCmd();return false}return true}
-  faceTo(e);if(P.ctl.autoAtk||keys.Space)basicAttack();return false}
+  if(atking)return false;faceTo(e);if(P.ctl.autoAtk||keys.Space)basicAttack();return false}
  if(CMD.k==='npc'){const n=CMD.n;if(Math.hypot(P.x-n.x,P.z-n.z)<3.2){face=Math.atan2(n.x-P.x,n.z-P.z);cancelCmd();NPC_OPEN=n;n.open();return false}if(atking)return false;CMD.rp-=dt;if(CMD.rp<=0&&Math.hypot(n.x-CMD.lx,n.z-CMD.lz)>2){CMD.path=navNpcPath(P.x,P.z,n);CMD.i=0;CMD.lx=n.x;CMD.lz=n.z;CMD.rp=.7;if(!CMD.path){cancelCmd();return false}}const arrived=followPath(CMD,spd,dt,.35);if(arrived&&Math.hypot(P.x-n.x,P.z-n.z)>=3.2){cancelCmd();log('Bu kişiye yaklaşmak için tekrar tıkla.','#b9a98a');return false}return true}
  if(CMD.k==='pick'){const o=CMD.o;if(!o.d){cancelCmd();return false}if(Math.hypot(P.x-o.x,P.z-o.z)<loot().pickRange*.8){pickDrop(o);cancelCmd();return false}if(atking)return false;if(followPath(CMD,spd,dt,1)&&Math.hypot(P.x-o.x,P.z-o.z)>=loot().pickRange*.8){cancelCmd();return false}return true}
  return false}
@@ -1237,10 +1239,27 @@ const RC=new THREE.Raycaster(),NDC=new THREE.Vector2();
 function groundAt(cx,cy){NDC.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);RC.setFromCamera(NDC,camera);const o=RC.ray.origin,d=RC.ray.direction;let prev=0;
  for(let t=1;t<320;t+=1.5){const x=o.x+d.x*t,z=o.z+d.z*t,y=o.y+d.y*t;if(y<gY(x,z)){let a=prev,b=t;for(let k=0;k<10;k++){const m=(a+b)/2;const xm=o.x+d.x*m,zm=o.z+d.z*m;if(o.y+d.y*m<gY(xm,zm))b=m;else a=m}return[o.x+d.x*b,o.z+d.z*b]}prev=t}return null}
 const pv=new THREE.Vector3();
-function hoverAt(cx,cy){let best=null,bd=46,kind='';const scr=(x,y,z)=>{pv.set(x,y,z).project(camera);if(pv.z>1)return 1e9;return Math.hypot((pv.x*.5+.5)*innerWidth-cx,(-pv.y*.5+.5)*innerHeight-cy)};
- for(const e of ents){if(e.dead||!e.obj.visible||d2(e)>90)continue;const s=sizeOf(e),hy=e.kind==='stone'?2.4:1.2*s;const d=Math.min(scr(e.x,H(e.x,e.z)+hy,e.z),scr(e.x,H(e.x,e.z)+hy*.4,e.z))-(e.kind==='boss'?34:e.kind==='stone'?22:6*s);if(d<bd){bd=d;best=e;kind=e.kind}}
- for(const n of NPCS){const d=Math.min(scr(n.x,gY(n.x,n.z)+1.2,n.z),scr(n.x,gY(n.x,n.z)+.5,n.z))-10;if(d<bd){bd=d;best=n;kind='npc'}}
- for(const o of DROPS){if(!o.d)continue;const d=scr(o.x,gY(o.x,o.z)+.2,o.z)+4;if(d<bd){bd=d;best=o;kind='drop'}}return best?{o:best,kind}:null}
+// Görünür 3B gövdenin döndürülmüş sınırlarını ekrana yansıt. Tek küçük nokta yerine
+// baş, gövde ve bacakların tamamı hedeflenir; küçük tilkiler için asgari piksel alanı.
+function kdPickRect(e){
+ const o=e.obj,b=o.userData.kdPickBounds||(e.kind==='stone'?[-2.1,0,-2.1,2.1,5.2,2.1]:[-.7,0,-.7,.7,2.4,.7]);
+ o.updateWorldMatrix(true,false);
+ let l=Infinity,r=-Infinity,t=Infinity,bt=-Infinity,z=0,n=0;
+ for(let i=0;i<8;i++){pv.set(b[i&1?3:0],b[i&2?4:1],b[i&4?5:2]).applyMatrix4(o.matrixWorld).project(camera);
+  if(pv.z<-1||pv.z>1||!Number.isFinite(pv.x+pv.y+pv.z))continue;
+  const x=(pv.x*.5+.5)*innerWidth,y=(-pv.y*.5+.5)*innerHeight;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);bt=Math.max(bt,y);z+=pv.z;n++}
+ if(!n||r<0||l>innerWidth||bt<0||t>innerHeight)return null;
+ const x=(l+r)/2,y=(t+bt)/2,hw=Math.max(17,(r-l)/2),hh=Math.max(15,(bt-t)/2);return {x,y,hw,hh,z:z/n};
+}
+function kdPickScore(rect,cx,cy){if(!rect)return Infinity;const dx=Math.abs(cx-rect.x),dy=Math.abs(cy-rect.y),outside=Math.hypot(Math.max(0,dx-rect.hw),Math.max(0,dy-rect.hh));
+ if(outside>12)return Infinity;
+ // Önce gövdeye isabet, sonra merkez yakınlığı ve az farkla öndeki yaratık.
+ return outside*2+Math.hypot(dx/rect.hw,dy/rect.hh)*12+rect.z*.6;
+}
+function hoverAt(cx,cy){let best=null,bd=Infinity,kind='';camera.updateMatrixWorld(true);const scr=(x,y,z)=>{pv.set(x,y,z).project(camera);if(pv.z<-1||pv.z>1)return Infinity;return Math.hypot((pv.x*.5+.5)*innerWidth-cx,(-pv.y*.5+.5)*innerHeight-cy)};
+ for(const e of ents){if(e.dead||!e.obj.visible||d2(e)>90)continue;const d=kdPickScore(kdPickRect(e),cx,cy);if(d<bd){bd=d;best=e;kind=e.kind}}
+ for(const n of NPCS){const d=Math.min(scr(n.x,gY(n.x,n.z)+1.2,n.z),scr(n.x,gY(n.x,n.z)+.5,n.z));if(d<36&&d*.5<bd){bd=d*.5;best=n;kind='npc'}}
+ for(const o of DROPS){if(!o.d)continue;const d=scr(o.x,gY(o.x,o.z)+.2,o.z);if(d<28&&d*.65+3<bd){bd=d*.65+3;best=o;kind='drop'}}return best?{o:best,kind}:null}
 const CUR=k=>`url(assets/ui/cur_${k}.png) 3 3, ${k==='no'?'not-allowed':k==='move'?'default':'pointer'}`;
 let curK='';function setCur(k){if(k!==curK){curK=k;cv.style.cursor=CUR(k)}}
 let drag=null,hovT=0,hov=null,lastMove=null;

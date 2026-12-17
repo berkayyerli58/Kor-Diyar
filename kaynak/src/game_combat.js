@@ -4,7 +4,7 @@
    hasar isabet anında ve yalnızca bir kez uygulanır. Yakın/uzak, binekli/bineksiz aynı yol. */
 const WPN_ARCH={// sınıf + silah türü → saldırı aralığı (sn), menzil, isabet anı (aralığa oran)
  war:{iv:.66,hit:.40,range:0},asn:{iv:.60,hit:.48,range:12},mag:{iv:.75,hit:.48,range:11},spi:{iv:.72,hit:.48,range:10}};
-const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false,step:0,dir:0,weight:1};
+const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false,step:0,dir:0,weight:1,advance:0,advanceUsed:0,start:0,advanceEnd:0};
 let isRanged=()=>!!(WPN_ARCH[P.cls]||WPN_ARCH.war).range;
 let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.range:1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)};
 pReach=atkRange;
@@ -34,7 +34,9 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
  // Az farklı temas anları, üçüncü darbede daha uzun hazırlık; darbe sadece bir kez gerçekleşir.
  const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.50][step]);
- Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+iv*.92,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me});
+ // Yalnız yakın dövüşte, animasyonun temasına bağlı küçük ileri adım. Binekli/menzilli saldırı sabit kalır.
+ const advance=ranged||mount?0:[.44,.58,.80][step]/Math.sqrt(weight);
+ Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+iv*.92,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance,advanceUsed:0,advanceEnd:now+Math.min(iv*.83,contact+iv*.12)});
  playSnd('swing',undefined,undefined,weight>1?.47:.35,weight>1?.85:1)};
 function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){
@@ -71,7 +73,30 @@ function landImpact(t,heavy,melee,opts={}){
  }
  return true
 }
-function tickAtk(dt){if(!ATK.on)return;if(dead||ATK.actor!==me||(!ATK.done&&me.an.cur&&me.an.cur.getClip().name!==ATK.clip)){ATK.on=false;return}if(!ATK.done&&now>=ATK.hitAt){ATK.done=true;atkLand()}if(now>=ATK.end)ATK.on=false}
+// Karakterin ayakları fiziksel olarak ilerler; aynı darbe ikinci kez hareket üretemez.
+function kdBodyRadius(e){
+ const b=e.obj?.userData?.kdPickBounds,scale=e.obj?.scale;
+ if(b&&scale){const x=Math.max(Math.abs(b[0]),Math.abs(b[3]))*Math.abs(scale.x),z=Math.max(Math.abs(b[2]),Math.abs(b[5]))*Math.abs(scale.z);
+  return Math.min(e.kind==='stone'?2.2:2.0,Math.max(.28,Math.hypot(x,z)*.76))}
+ return e.kind==='stone'?1.8:Math.min(2,.38+sizeOf(e)*.44);
+}
+function kdAdvanceClear(ax,az,bx,bz){
+ if(!moveOk(ax,az,bx,bz))return false;
+ for(const e of ents){if(!e||e.dead||e.obj?.visible===false)continue;
+  const r=.42+kdBodyRadius(e),old=Math.hypot(e.x-ax,e.z-az),next=Math.hypot(e.x-bx,e.z-bz);
+  // İç içe doğmuşsa dışarı çıkabilsin, ama yeni bir gövdenin içinden geçmesin.
+  if(next<r-1e-5&&next<old-1e-5)return false;
+ }return true;
+}
+function tickAttackAdvance(){
+ if(!ATK.on||!ATK.advance||dead||dash||mount||moving||ATK.actor!==me||!me||me.an.cur&&me.an.cur.getClip().name!==ATK.clip)return;
+ const p=Math.max(0,Math.min(1,(now-ATK.start)/Math.max(.03,ATK.advanceEnd-ATK.start)));
+ // Ease in/out, FPS bağımsız; engellenmiş mesafe sonraki kareye borç olarak taşınmaz.
+ const desired=ATK.advance*p*p*(3-2*p);let left=Math.max(0,desired-ATK.advanceUsed);ATK.advanceUsed=desired;
+ const dx=Math.sin(ATK.dir),dz=Math.cos(ATK.dir);
+ while(left>1e-6){const s=Math.min(.10,left),nx=P.x+dx*s,nz=P.z+dz*s;if(!kdAdvanceClear(P.x,P.z,nx,nz))break;P.x=nx;P.z=nz;left-=s}
+}
+function tickAtk(dt){if(!ATK.on)return;if(dead||dash||ATK.actor!==me||(me.an.cur&&me.an.cur.getClip().name!==ATK.clip)){ATK.on=false;return}if(!ATK.done&&now>=ATK.hitAt){ATK.done=true;atkLand()}if(now>=ATK.end)ATK.on=false}
 function tickKnock(dt){for(const e of ents){if(!e.kt)continue;if(e.dead){e.kt=0;continue}const step=Math.min(dt,e.kt),nx=e.x+e.kx*step,nz=e.z+e.kz*step;e.kt=Math.max(0,e.kt-step);if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz}else e.kt=0}}
 // hareket tuşuna basmak saldırıyı iptal eder (oyuncu her zaman hareket edebilir)
 const MOVE_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);

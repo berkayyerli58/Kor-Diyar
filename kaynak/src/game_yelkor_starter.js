@@ -99,6 +99,7 @@ function starterCombatClips(ch,root,yaw,id){
  const ch=makeChar(g,2.4,m=>{const n=tintMat(m,c.color,0,.86);n.color.lerp(new THREE.Color(1,1,1),.7);return n});
  if(!c.quad){ch.obj.scale.setScalar(c.size);return ch}
  const root=ch.obj.children[0],yaw=headYaw(ch.obj),pivot=new THREE.Group();ch.obj.remove(root);pivot.add(root);pivot.rotation.y=yaw;ch.obj.add(pivot);
+ const b=ch.obj.userData.kdPickBounds;if(b){pivot.updateMatrix();const box=new THREE.Box3(new THREE.Vector3(...b.slice(0,3)),new THREE.Vector3(...b.slice(3))).applyMatrix4(pivot.matrix);ch.obj.userData.kdPickBounds=[...box.min.toArray(),...box.max.toArray()]}
  starterCombatClips(ch,root,yaw,type);ch.obj.scale.setScalar(c.size);return ch;
 }}
 {const old=makeElite;makeElite=function(e){if(YELKOR_STARTERS[e.type])return;return old(e)}}

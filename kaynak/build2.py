@@ -36,7 +36,6 @@ rp("cy=ty+dist*Math.sin(pitch);cy=Math.max(cy,gY(cx,cz)+1.2);","cy=ty+dist*Math.
 rp("const seg=Q.tex>1?400:320;","const seg=Q.tex>1?600:500;")
 rp("for(let z=-320;z<=320;z+=20){const x=90+(riverX(z)-P.x)*sc,y=90+(z-P.z)*sc;z===-320?","for(let z=-700;z<=700;z+=20){const x=90+(riverX(z)-P.x)*sc,y=90+(z-P.z)*sc;z===-700?")
 rp(" // savaş alanında kuru ağaçlar"," try{for(const [x,z,k] of villageTreeSpots()){const y=H(x,z);if(!spaced(x,z))continue;groups[k].add(M4(x,y-.23,z,RS(0,6.28),RS(.75,1.05)));treeLocations.set(treeKey(x,z),[x,z]);COL.push({x,z,r:.43});placed++}}catch(e){console.warn(e)}\n // savaş alanında kuru ağaçlar")
-rp("const d=Math.min(scr(e.x,H(e.x,e.z)+hy,e.z),scr(e.x,H(e.x,e.z)+hy*.4,e.z))-(e.kind==='boss'?34:e.kind==='stone'?22:6*s);","const d=Math.min(scr(e.x,H(e.x,e.z)+hy,e.z),scr(e.x,H(e.x,e.z)+hy*.4,e.z))-(e.kind==='boss'?12:e.kind==='stone'?10:4*s);")
 rp("if(e.slT<=0){e.slT=c.slamCd*em;","if(e.slT<=0&&d<c.slamR+6){e.slT=c.slamCd*em;")
 rp("else if(e.chT<=0&&d>7){","else if(e.chT<=0&&d>7&&d<22){")
 rp("if(d<24&&canBeHit()){e.state='chase';","if(d<18&&canBeHit()){e.state='chase';")
