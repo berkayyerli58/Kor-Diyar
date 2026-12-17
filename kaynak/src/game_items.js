@@ -43,8 +43,9 @@ renderInv=function(){
 const KD_KEYS=['1','2','3','4','5','6','7','8','Q'];
 function kdValidQuick(a){return !!a&&(a.kind==='skill'&&Number.isInteger(a.id)&&a.id>=0&&a.id<8||a.kind==='pot'&&kdHotDrink(a.id))}
 function kdQuickSlots(){
- if(!Array.isArray(P.quickSlots))P.quickSlots=KD_KEYS.map((_,i)=>i<4?{kind:'skill',id:i}:i===8?{kind:'pot',id:'hp'}:null);
+ if(!Array.isArray(P.quickSlots))P.quickSlots=KD_KEYS.map((_,i)=>i<5?{kind:'skill',id:i}:i===8?{kind:'pot',id:'hp'}:null);
  if(P.quickSlots.length!==KD_KEYS.length||P.quickSlots.some(a=>a!==null&&!kdValidQuick(a)))P.quickSlots=KD_KEYS.map((_,i)=>kdValidQuick(P.quickSlots[i])?P.quickSlots[i]:null);
+ if(!P.kdAuraQuick){if(!P.quickSlots.some(a=>a?.kind==='skill'&&a.id===4)){const i=P.quickSlots.findIndex((a,i)=>i<8&&a===null);if(i>=0)P.quickSlots[i]={kind:'skill',id:4}}P.kdAuraQuick=1}
  return P.quickSlots;
 }
 function kdQuickCount(id){return id==='hp'?P.pot||0:P.mats[id]||0}

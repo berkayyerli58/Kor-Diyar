@@ -313,9 +313,32 @@ window.__back=backToSelect;
 window.__pv=()=>[prevCls,prevBusy,!!preview,menuMode,newCls];
 function preloadClasses(){if(menuMode==='select'||menuMode==='create')showPreview()}
 
-// Weapon aura follows the equipped weapon and restores its upgrade glow on expiry.
-let auraWeapon=null,auraMaterials=[],auraTick=0;
-function tickWeaponAura(dt){if(auraWeapon!==wHold){auraWeapon=wHold;auraMaterials=[];if(wHold)wHold.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){o.material=o.material.clone();auraMaterials.push({m:o.material,c:o.material.emissive.clone(),i:o.material.emissiveIntensity})}})}const active=P.cls==='war'&&P.fx?.atkp?.t>0;for(const a of auraMaterials){a.m.emissive.copy(active?new THREE.Color(0x83cfff):a.c);a.m.emissiveIntensity=active?1.1+Math.sin(performance.now()*.008)*.35:a.i;}auraTick-=dt;if(active&&wHold&&auraTick<=0){auraTick=.12;const p=wHold.getWorldPosition(new THREE.Vector3());flash(p.x,p.y,p.z,0x9edfff,.45,.14);}}
+// Weapon-only colored aura: material emissive + a thin, view-space outline.
+// No floating white trail, no per-frame mesh creation, no bright full-screen sprites.
+let auraWeapon=null,auraMaterials=[],auraShells=[],auraPhase=0;
+function kdClearWeaponAura(){
+ for(const a of auraMaterials){if(a.o.material===a.active)a.o.material=a.original;for(const m of Array.isArray(a.active)?a.active:[a.active])m.dispose()}
+ for(const h of auraShells){h.removeFromParent();h.material.dispose()}
+ auraWeapon=null;auraMaterials=[];auraShells=[];
+}
+function kdAttachWeaponAura(holder,col){
+ auraWeapon=holder;const meshes=[];holder.traverse(o=>{if(o.isMesh&&o.geometry?.attributes?.normal&&o.material)meshes.push(o)});
+ for(const o of meshes){
+  const original=o.material,materials=(Array.isArray(original)?original:[original]).map(m=>m.clone()),active=Array.isArray(original)?materials:materials[0];
+  o.material=active;auraMaterials.push({o,original,active,materials});
+  const mat=new THREE.ShaderMaterial({uniforms:{uColor:{value:new THREE.Color(col)},uGlow:{value:.45}},vertexShader:'void main(){vec4 p=modelViewMatrix*vec4(position,1.0);p.xyz+=normalize(normalMatrix*normal)*0.018;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 uColor;uniform float uGlow;void main(){gl_FragColor=vec4(uColor,uGlow);}',side:THREE.BackSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:true,toneMapped:false});
+  const h=new THREE.Mesh(o.geometry,mat);h.frustumCulled=false;h.renderOrder=3;h.userData.kdAuraShell=true;o.add(h);auraShells.push(h)
+ }
+}
+function tickWeaponAura(dt){
+ const fx=P.fx?.weaponAura;if(dead&&fx){delete P.fx.weaponAura;calc()}
+ const active=!dead&&fx?.t>0&&fx.cls===P.cls&&!!wHold;
+ if(!active){if(auraWeapon)kdClearWeaponAura();return}
+ const col=KD_AURA[P.cls]?.col||0x60c7ff;if(auraWeapon!==wHold){kdClearWeaponAura();kdAttachWeaponAura(wHold,col)}
+ auraPhase+=dt;const fade=Math.min(1,fx.t/.55),pulse=(.82+.18*Math.sin(auraPhase*6))*fade;
+ for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.65+Math.min(.65,(fx.v||0)/50))*pulse}}
+ for(const h of auraShells)h.material.uniforms.uGlow.value=.48*pulse;
+}
 {const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)}}
 
 function correctWarriorGrip(dt){if(!wHold||!HAND||!me||P.cls!=='war'||!wHold.userData.bladeAxis||wHold.userData.kdCalibratedGrip)return;const a=me.an;const idle=a&&(a.cur==='idle'||a.current==='idle'||(!a.lock&& !a.locked));HAND.updateWorldMatrix(true,false);const q=HAND.getWorldQuaternion(new THREE.Quaternion()).invert();const facing=me.obj.getWorldQuaternion(new THREE.Quaternion());const dir=new THREE.Vector3(.15,.48,.86).applyQuaternion(facing).applyQuaternion(q).normalize();const target=idle?new THREE.Quaternion().setFromUnitVectors(wHold.userData.bladeAxis,dir):wHold.userData.gripRest;wHold.quaternion.slerp(target,Math.min(1,dt*18));}

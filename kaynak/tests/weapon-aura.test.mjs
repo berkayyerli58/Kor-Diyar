@@ -1,0 +1,30 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
+const specSrc=read('../src/game_spec.js'),clsSrc=read('../src/game_cls.js'),pre=read('../base_pre.js'),combat=read('../src/game_combat.js');
+test('all eight specialties have four attacks and one timed class aura, with passive points refunded once',()=>{
+ const p={cls:'war',spec:'war_kilic',sp:2,ss:{war_kilic:{a:[1,2,3,4],p:[1,2,3]}},fx:{},hp:100,mp:100};
+ const c=vm.createContext({P:p,S:{atk:100,hp:100,mp:100},CLASSES:{war:{},asn:{},mag:{},spi:{}},FXN:{},cds:[],SKN:4,calc(){this.S.atk=100},SKILLS:null,skLv:null,skOpen:null,skStat:null});
+ vm.runInContext(specSrc.slice(specSrc.indexOf('const SPECS='),specSrc.indexOf('// menzil:'))+';this.specs=SPECS;this.migrate=kdMigratePassive;this.auraStats=kdAuraStats;',c);
+ assert.equal(c.migrate(p),6);assert.equal(p.sp,8);assert.equal(c.migrate(p),0);assert.equal(p.ss.war_kilic.a[4],1);assert.equal(p.ss.war_kilic.p,undefined);
+ assert.equal(c.SKN,5);assert.equal(c.cds.length,5);
+ const cols=new Set();for(const sp of Object.values(c.specs)){assert.equal(sp.pas,undefined);assert.equal(sp.act.length,5);assert.equal(sp.act.filter(x=>x.t==='weaponAura').length,1);cols.add(sp.act[4].col)}assert.equal(cols.size,4);
+ assert.equal(c.auraStats(1).dur,30);assert.equal(c.auraStats(10).dur,66);assert.equal(c.auraStats(26).dur,130);
+ assert.equal(c.auraStats(26).v,32);assert.ok(c.auraStats(10).cd>c.auraStats(10).dur);
+ assert.ok(!read('../src/game_hud.js').includes('Pasif yetenekler'));assert.ok(pre.includes('function tickTrail(dt){TP.length=0;trail.visible=false;trailOn=0}'));assert.ok(!combat.slice(combat.indexOf('function atkLand'),combat.indexOf('function tickAtk')).includes('slashArc('));
+});
+test('aura follows each weapon, restores original material and removes outline on expiry',()=>{
+ const a=new THREE.Group(),b=new THREE.Group(),c=new THREE.Group();
+ const mat=new THREE.MeshStandardMaterial({color:0x555555,emissive:0x123456,emissiveIntensity:.6});
+ for(const group of [a,b,c])group.add(new THREE.Mesh(new THREE.BoxGeometry(1,1,1),mat));
+ const p={cls:'war',fx:{weaponAura:{cls:'war',t:30,v:12}}};const state={P:p,THREE,dead:false,wHold:a,KD_AURA:{war:{col:0x60c7ff},asn:{col:0x57e5a0},mag:{col:0xa37aff},spi:{col:0xffbc58}},calc(){}};
+ const context=vm.createContext(state);
+ vm.runInContext(clsSrc.slice(clsSrc.indexOf('let auraWeapon='),clsSrc.indexOf('{const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)'))+';this.tick=tickWeaponAura;',context);
+ for(const [id,holder] of [['war',a],['asn',b],['mag',c],['spi',a]]){p.cls=id;p.fx.weaponAura.cls=id;context.wHold=holder;context.tick(.016);
+  assert.notEqual(holder.children[0].material,mat);assert.equal(holder.children[0].material.emissive.getHex(),state.KD_AURA[id].col);assert.equal(holder.children[0].children.length,1);
+ }
+ p.fx.weaponAura.t=0;context.tick(.016);for(const group of [a,b,c]){assert.equal(group.children[0].material,mat);assert.equal(group.children[0].children.length,0)}assert.equal(mat.emissive.getHex(),0x123456);assert.equal(mat.emissiveIntensity,.6);
+});

@@ -373,3 +373,9 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Yakın saldırı doğrulanmış ön konide en fazla üç canlı hedefe isabet edebilir; ilk hedef tam hasar, yan hedefler %55 hasar alır. Arka/duvar arkasındaki hedefler ve otomatik boss/mühür seçimi engellenir. Üçüncü darbe sıradan yaratıklarda daha güçlü, elitlerde azaltılmış geri tepme oluşturur; boss/mühür yerinden itilmez.
 - Ses, öfke ve pasifler gerçek isabetle tetiklenir; yan hedeflerden ek öfke kazanılmaz. Menzilli darbe mermi ulaşmadan uygulanmaz, ölüm/sınıf değişimi/animasyon iptali hayalet hasarı engeller. Hedefsiz Space ve normal saldırı düğmesi korunur.
 - 25 Node testi, 9 güncelleyici testi, gerçek model kemik/temas örneklemesi ve oyun derlemesi başarılı. Windows GPU'da görsel akıcılık/FPS, denge ve efekt görünümü ayrıca kontrol edilmelidir. Harita, yeni karakter modelleri ve çevrimiçi sistem değişmedi.
+
+### 2026.12.17.23 — Sade saldırı, süreli silah güçlendirme
+- Normal saldırının beyaz kayan yayı ve silah şeridi kapatıldı. Gerçek isabette kısa, sınırlı kamera sarsıntısı; son darbede daha belirgin tepki, azaltılmış hareket erişilebilirlik tercihi korunur.
+- Sekiz uzmanlıkta pasif beceriler çıkarıldı, dört saldırı + bir sınıfa özgü aktif silah güçlendirmesi kaldı. Eski pasif puanları bir defa iade edilir. 10. seviyede uzmanlıkla gelen güçlendirme 1. kademede 30 sn, her kademe +4 sn (26. kademe 130 sn); saldırı +%12 → +%32. Bekleme süresi etkiden 12 sn uzun. Beşinci beceri için kısayol, beceri kitabı ve süre göstergesi mevcut.
+- Mevcut kılıç, yay/hançer, asa ve mızrak üzerinde sınıfa özgü renkli emissive + ince siluet parlaması; süre bitince orijinal + seviyesinin malzemesi geri gelir. Yeni silah modeli eklenmedi.
+- 27 Node, 9 güncelleyici testi ve paket derlemesi başarılı. Shader görünümü ve sarsıntı şiddeti gerçek GPU'da kullanıcı tarafından kontrol edilmelidir.

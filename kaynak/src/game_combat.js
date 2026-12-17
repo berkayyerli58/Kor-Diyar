@@ -46,8 +46,7 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  }
  // Bir darbe: tek görsel yay, seçili hedef + en çok iki ön taraftaki normal yaratık.
  // Boşlukta da silah hareketi görünür; arkadaki, duvar arkasındaki, ölü hedefler hasar almaz.
- if(P.cls==='war'&&P.eq?.silah){const [x,y,z]=handPos();const r=weight>1?1.75:1.45;
-  slashArc(P.x+Math.sin(dir)*.48,y,P.z+Math.cos(dir)*.48,dir+Math.PI/2,r,heavy?0xffe0b0:0xdce9ff,.18,step===0?-.35:step===1?.35:0,heavy?2.8:2.1)}
+ // Normal saldırıda beyaz yay ve kayma efekti yok; gerçek silah animasyonu kullanılır.
  const arc=heavy?Math.PI*1.05:Math.PI*.82,hit=[];
  if(kdReachable(t,dir,arc,false,.75))hit.push(t);
  const extra=ents.filter(e=>e.kind==='mob'&&!hit.includes(e)&&kdReachable(e,dir,arc,false,.2)).sort((a,b)=>d2(a)-d2(b));
@@ -57,7 +56,7 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
 function landImpact(t,heavy,melee,opts={}){
  if(!kdAttackable(t))return false;
  const scale=opts.secondary?.55:1;
- hurtEnt(t,(heavy?1.3:1)*scale);const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
+ hurtEnt(t,(heavy?1.3:1)*scale);if(!opts.secondary)impactTrauma=Math.max(impactTrauma,heavy?.44:.25);const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
  if(heavy&&!opts.secondary){flash(t.x,y,t.z,0xffe0b0,1.25);lightBurst(t.x,y,t.z,0xffd0a0,8,.16)}
  if(t.dead||!t.obj||t.kind==='stone')return true;
  // Var olan hit klibi yalnızca müsait yaratıkta oynatılır; saldırısı kesilmez, boss sersemletilmez.

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
 const combat=fs.readFileSync(__dirname+'/../src/game_combat.js','utf8'),pre=fs.readFileSync(__dirname+'/../base_pre.js','utf8');
 function setup(cls='war'){
- const e={P:{cls,x:0,y:0,z:0},S:{aspd:0},dead:false,dash:null,mount:null,atkCd:0,now:0,combo:0,comboT:0,face:0,target:null,ents:[],hits:[],shots:[],sounds:[],clips:[],speeds:[],sizeOf:e=>{assert.ok(e);return 1},moveOk:()=>true,H:()=>0,d2:t=>Math.hypot(t.x,t.z),slashArc(){},flash(){},lightBurst(){},handPos:()=>[0,1.4,0]};
+ const e={P:{cls,x:0,y:0,z:0},S:{aspd:0},dead:false,dash:null,mount:null,atkCd:0,impactTrauma:0,now:0,combo:0,comboT:0,face:0,target:null,ents:[],hits:[],shots:[],sounds:[],clips:[],speeds:[],sizeOf:e=>{assert.ok(e);return 1},moveOk:()=>true,H:()=>0,d2:t=>Math.hypot(t.x,t.z),slashArc(){},flash(){},lightBurst(){},handPos:()=>[0,1.4,0]};
  e.me={an:{c:{acts:Object.fromEntries(['atk1','atk2','atk3'].map(n=>[n,{getClip:()=>({duration:1.6})}]))},lock:0,once(name,ts,fade){e.clips.push(name);e.speeds.push([ts,fade]);this.lock=.8}}};e.setTarget=t=>e.target=t;e.faceTo=t=>e.face=Math.atan2(t.x,t.z);e.hurtEnt=(t,m)=>e.hits.push([t,m]);e.playSnd=(...a)=>e.sounds.push(a);e.cls=()=>({proj:cls==='asn'?'arrow':cls==='mag'?'fire':'spirit',col:0xffffff});e.shoot=(...a)=>e.shots.push(a);
  const ctx=vm.createContext(e);
  vm.runInContext('let pReach,basicAttack;'+combat.slice(combat.indexOf('const WPN_ARCH'),combat.indexOf('function tickKnock'))+'\n'+combat.slice(combat.indexOf('function nearestAuto'))+'\nthis.attack=basicAttack;this.tick=tickAtk;this.interval=atkInterval;this.state=ATK;',ctx);

@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.17.22';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.17.23';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1291,10 +1291,7 @@ const _a=new THREE.Vector3(),_b=new THREE.Vector3();
 function bladePts(){if(!HAND||!FIT||(P.cls==='war'&&!wHold))return null;if(wHold?.userData.bladeEnd){wHold.updateWorldMatrix(true,false);const a=wHold.userData.bladeAxis||new THREE.Vector3(0,1,0);return[wHold.localToWorld(a.clone().multiplyScalar(wHold.userData.bladeStart)),wHold.localToWorld(a.clone().multiplyScalar(wHold.userData.bladeEnd))]}let len=FIT.len;if(wHold)len=wHold.children[0].userData.len;const base=FIT.grip.clone().addScaledVector(FIT.dir,len*.22),tip=FIT.grip.clone().addScaledVector(FIT.dir,len*.98);
  if(wHold){const ws=new THREE.Vector3();HAND.getWorldScale(ws);base.copy(FIT.grip).addScaledVector(FIT.dir,len*.22/ws.x);tip.copy(FIT.grip).addScaledVector(FIT.dir,len*.98/ws.x)}HAND.updateWorldMatrix(true,false);return[HAND.localToWorld(base),HAND.localToWorld(tip)]}
 let trailHolder=null;
-function tickTrail(dt){if(trailHolder!==wHold){TP.length=0;trailHolder=wHold}const att=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power/.test(me.an.cur.getClip().name);if(att)trailOn=.12;else trailOn-=dt;
- if(trailOn>0){const b=bladePts();if(b){TP.unshift([b[0].clone(),b[1].clone()]);if(TP.length>TRN)TP.length=TRN}else{TP.length=0}}else{TP.length=Math.max(0,TP.length-2)}
- trail.visible=TP.length>2;if(!trail.visible)return;const p=trailGeo.attributes.position;for(let i=0;i<TRN;i++){const s=TP[Math.min(i,TP.length-1)];p.setXYZ(i*2,s[0].x,s[0].y,s[0].z);p.setXYZ(i*2+1,s[1].x,s[1].y,s[1].z)}p.needsUpdate=true;
- const it=P.eq.silah,pl=it?it.plus:0;trailMat.color.set(pl>=9?0xff8a3a:pl>=7?0xffd060:pl>=4?0x7fc0ff:0xd8e8ff)}
+function tickTrail(dt){TP.length=0;trail.visible=false;trailOn=0}
 
 /* ---- yetenek kademesine göre efektler ---- */
 const STG_COL=[0xd8e0ea,0x8fe08a,0x7fc0ff,0xe0c890,0xffd24a];

@@ -462,3 +462,5 @@ body[data-kmenu] :is(#lootL,#rareN,#banner,#hud,#fxbar,#qtrack,#dgq,.win){displa
 .kd-type-mark{position:absolute;inset:4px;display:grid;place-items:center;background:radial-gradient(ellipse,#614b2e,#1b130c 70%);border:1px solid #a18453;border-radius:6px;color:#ebcc8b;font:bold 12px Georgia,serif;pointer-events:none}
 
 @media(min-width:821px){body:is([data-kmenu=login],[data-kmenu=register]) #acct .mlogo{left:auto;right:clamp(30px,6vw,110px);width:min(390px,30vw);top:5vh;text-align:center}body:is([data-kmenu=login],[data-kmenu=register]) #acct .mlogo b{font-size:clamp(30px,3.1vw,56px)!important;white-space:nowrap}body:is([data-kmenu=login],[data-kmenu=register]) #acct .mlogo small{font-size:clamp(10px,1vw,14px)}body:is([data-kmenu=login],[data-kmenu=register]) #acct .mbox{margin-top:10vh;max-height:72vh}}
+
+.k-buff.kd-aura::before{background:radial-gradient(#bcf4ff,#2788a7);box-shadow:0 0 4px #66d5e9}
