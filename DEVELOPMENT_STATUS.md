@@ -345,3 +345,8 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Suikastçı'nın baştan çıkan altı doğrulanmış saç kemiği hareket sistemine tanıtıldı. Diğer üç modelde bağımsız saç veya kumaş kemiği bulunmadığından bu efekt uygulanamaz. Ruh Muhafızı'nda etek hâlâ bacaklara bağlıdır; bağımsız kumaş fiziği ve gerçek modüler zırh katmanları tamamlanmadı. Yüzdeki yardımcı kemiklere animasyon yazılmaz.
 - Büyü/ok çıkışları yeni modelin el kemiğini izler; mevcut özgün skill efektleri korunur. Yeni archer'da önceki lisanslı yay geometrisi ayrı aksesuar olarak kullanılır. Hareket ve saldırı sırasında görsel doğrulama, el-silah tutuşu ve kumaş teması gerçek GPU'da ayrıca kontrol edilmelidir.
 - Dört GLB, her klipte beş örnek zaman üzerinden iskelet, skin-weight toplamı, sonlu mesh sınırları ve zorunlu klipler için test edildi. 15 Node testi ve 9 güncelleyici testi başarılı; derleme başarılı. Bu ortamda gerçek GPU tarayıcı çalışmadığından canlı görüntü/FPS doğrulaması yapılamadı.
+
+### 2026.12.17.10 — Karakter önizleme ve aydınlatma
+- Seçim/oluşturma sahnesi tam PBR kaplamalarını, ayrı stüdyo ışığını ve ortam yansımasını kullanır; sabit güvenli idle pozu yalnızca gerektiğinde yeniden çizilir. Ekrana göre kamera ve çözünürlük ayarlanır.
+- Dört Meshy karakterin oyun içi malzeme yansımaları, metalik parlaklığı ve albedo katsayıları dengelendi; arazi ışıkları değişmedi.
+- Model ve mevcut mekanik testleri çalıştırıldı. Gerçek GPU ile görsel karşılaştırma henüz yapılmadı.
