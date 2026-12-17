@@ -32,9 +32,9 @@ jobs:
       - name: Publish
         run: |
           cp kaynak/out/index.html oyun/index.html
-          python -c 'import re; from pathlib import Path; p=Path("oyun/index.html"); s=p.read_text(); s=re.sub(r"2026\.12\.17\.(?:8|10|11|12|13)\b","2026.12.17.14",s); assert "2026.12.17.14" in s; p.write_text(s)'
-          python -c 'import json; from pathlib import Path; p=Path("oyun/version.json"); d=json.loads(p.read_text()); d["version"]="2026.12.17.14"; p.write_text(json.dumps(d)+"\n")'
-          python -c 'import guncelle; from pathlib import Path; assert guncelle.version_of(Path("oyun")) == "2026.12.17.14"'
+          python -c 'import re; from pathlib import Path; p=Path("oyun/index.html"); s=p.read_text(); s=re.sub(r"2026\.12\.17\.(?:8|10|11|12|13|14)\b","2026.12.17.15",s); assert "2026.12.17.15" in s; p.write_text(s)'
+          python -c 'import json; from pathlib import Path; p=Path("oyun/version.json"); d=json.loads(p.read_text()); d["version"]="2026.12.17.15"; p.write_text(json.dumps(d)+"\n")'
+          python -c 'import guncelle; from pathlib import Path; assert guncelle.version_of(Path("oyun")) == "2026.12.17.15"'
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add oyun/index.html oyun/version.json
