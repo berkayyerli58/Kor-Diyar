@@ -3,20 +3,22 @@
    Normal saldırı: tek durum makinesi. Animasyon hızı saldırı aralığına göre ayarlanır,
    hasar isabet anında ve yalnızca bir kez uygulanır. Yakın/uzak, binekli/bineksiz aynı yol. */
 const WPN_ARCH={// sınıf + silah türü → saldırı aralığı (sn), menzil, isabet anı (aralığa oran)
- war:{iv:1.0,hit:.42,range:0},asn:{iv:.85,hit:.5,range:12},mag:{iv:1.1,hit:.5,range:11},spi:{iv:1.05,hit:.5,range:10}};
+ war:{iv:.66,hit:.40,range:0},asn:{iv:.60,hit:.48,range:12},mag:{iv:.75,hit:.48,range:11},spi:{iv:.72,hit:.48,range:10}};
 const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false};
 let isRanged=()=>!!(WPN_ARCH[P.cls]||WPN_ARCH.war).range;
 let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.range:1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)};
 pReach=atkRange;
-function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return A.iv/(1+(S.aspd||0)/100)}
+function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return Math.max(.32,A.iv/Math.max(.5,1+(S.aspd||0)/100))}
 basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  // SPACE hedef yokken de saldırır; yalnızca gerçek ve menzil içindeki hedefe hasar uygulanır.
  let t=target&&!target.dead&&d2(target)<=atkRange(target)+.6?target:null;
  if(!t){const n=nearestAuto(isRanged()?atkRange(null)+1:4.5);if(n&&d2(n)<=atkRange(n)+.6){t=n;setTarget(n)}}
  if(t)faceTo(t);const iv=atkInterval();atkCd=iv;if(now-comboT>iv*2.2)combo=0;const ranged=isRanged();
  const clip=ranged?(combo%3===2?'atk3':'atk1'):['atk1','atk2','atk3'][combo%3];const heavy=combo%3===2;combo++;comboT=now;
- const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=Math.max(1,dur/(iv*.92));me.an.once(clip,ts,.08);me.an.lock=Math.min(me.an.lock,iv*.8);
- const A=WPN_ARCH[P.cls]||WPN_ARCH.war;Object.assign(ATK,{on:true,t,hitAt:now+iv*A.hit,end:now+iv*.8,done:false,heavy,ranged});
+ const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=Math.max(1,dur/(iv*.88));me.an.once(clip,ts,.055);
+ // Kombo sırasında araya idle animasyonu karışmasın; yeni vuruş veya hareket kilidi kaldırır.
+ me.an.lock=iv*.98;
+ const A=WPN_ARCH[P.cls]||WPN_ARCH.war;Object.assign(ATK,{on:true,t,hitAt:now+iv*A.hit,end:now+iv*.92,done:false,heavy,ranged});
  playSnd('swing',undefined,undefined,.35)};
 function atkLand(){const t=ATK.t;
  if(!t){if(ATK.ranged){const C=cls(),[x,y,z]=handPos(),r=atkRange(null);shoot(x,y,z,x+Math.sin(face)*r,y,z+Math.cos(face)*r,C.proj,C.col,C.proj==='arrow'?46:30)}return}

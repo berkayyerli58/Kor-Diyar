@@ -1,11 +1,11 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
 const combat=fs.readFileSync(__dirname+'/../src/game_combat.js','utf8'),pre=fs.readFileSync(__dirname+'/../base_pre.js','utf8');
 function setup(cls='war'){
- const e={P:{cls,x:0,y:0,z:0},S:{aspd:0},dead:false,dash:null,mount:null,atkCd:0,now:0,combo:0,comboT:0,face:0,target:null,ents:[],hits:[],shots:[],sounds:[],clips:[],sizeOf:e=>{assert.ok(e);return 1},moveOk:()=>true,H:()=>0,d2:t=>Math.hypot(t.x,t.z),slashArc(){},flash(){},lightBurst(){},handPos:()=>[0,1.4,0]};
- e.me={an:{c:{acts:{}},lock:0,once(name){e.clips.push(name);this.lock=.8}}};e.setTarget=t=>e.target=t;e.faceTo=t=>e.face=Math.atan2(t.x,t.z);e.hurtEnt=(t,m)=>e.hits.push([t,m]);e.playSnd=(...a)=>e.sounds.push(a);e.cls=()=>({proj:cls==='asn'?'arrow':cls==='mag'?'fire':'spirit',col:0xffffff});e.shoot=(...a)=>e.shots.push(a);
+ const e={P:{cls,x:0,y:0,z:0},S:{aspd:0},dead:false,dash:null,mount:null,atkCd:0,now:0,combo:0,comboT:0,face:0,target:null,ents:[],hits:[],shots:[],sounds:[],clips:[],speeds:[],sizeOf:e=>{assert.ok(e);return 1},moveOk:()=>true,H:()=>0,d2:t=>Math.hypot(t.x,t.z),slashArc(){},flash(){},lightBurst(){},handPos:()=>[0,1.4,0]};
+ e.me={an:{c:{acts:Object.fromEntries(['atk1','atk2','atk3'].map(n=>[n,{getClip:()=>({duration:1.6})}]))},lock:0,once(name,ts,fade){e.clips.push(name);e.speeds.push([ts,fade]);this.lock=.8}}};e.setTarget=t=>e.target=t;e.faceTo=t=>e.face=Math.atan2(t.x,t.z);e.hurtEnt=(t,m)=>e.hits.push([t,m]);e.playSnd=(...a)=>e.sounds.push(a);e.cls=()=>({proj:cls==='asn'?'arrow':cls==='mag'?'fire':'spirit',col:0xffffff});e.shoot=(...a)=>e.shots.push(a);
  const ctx=vm.createContext(e);
- vm.runInContext('let pReach,basicAttack;'+combat.slice(combat.indexOf('const WPN_ARCH'),combat.indexOf('function tickKnock'))+'\n'+combat.slice(combat.indexOf('function nearestAuto'))+'\nthis.attack=basicAttack;this.tick=tickAtk;',ctx);
- const advance=()=>{ctx.now+=2;ctx.tick(2);ctx.atkCd=0};
+ vm.runInContext('let pReach,basicAttack;'+combat.slice(combat.indexOf('const WPN_ARCH'),combat.indexOf('function tickKnock'))+'\n'+combat.slice(combat.indexOf('function nearestAuto'))+'\nthis.attack=basicAttack;this.tick=tickAtk;this.interval=atkInterval;',ctx);
+ const advance=()=>{const dt=ctx.interval()+.01;ctx.now+=dt;ctx.tick(dt);ctx.atkCd=0};
  return {ctx,advance};
 }
 test('SPACE has a three-step melee combo without a monster, damage or movement',()=>{
@@ -20,4 +20,12 @@ test('targets in range still receive exactly one hit; far or dead targets do not
  const {ctx,advance}=setup();const mob={kind:'mob',x:0,z:2,dead:false,obj:{visible:true}};ctx.ents.push(mob);ctx.attack();advance();ctx.tick(1);assert.equal(ctx.hits.length,1);assert.equal(ctx.target,mob);
  mob.z=20;ctx.attack();advance();assert.equal(ctx.hits.length,1);assert.equal(ctx.clips.length,2);mob.dead=true;ctx.attack();advance();assert.equal(ctx.clips.length,3);assert.equal(ctx.hits.length,1);
  ctx.dead=true;ctx.attack();assert.equal(ctx.clips.length,3);
+});
+
+test('normal attack cadence and clip playback are faster in all four classes',()=>{
+ for(const [id,prev] of Object.entries({war:1,asn:.85,mag:1.1,spi:1.05})){
+  const {ctx,advance}=setup(id);let interval=ctx.interval();assert.ok(interval<prev*.78, id);ctx.attack();assert.ok(1.6/ctx.speeds[0][0]<=interval*.88+.00001);assert.ok(ctx.me.an.lock>=interval*.95);
+  ctx.attack();assert.equal(ctx.clips.length,1);advance();ctx.attack();assert.equal(ctx.clips.length,2);
+  ctx.S.aspd=10000;assert.ok(ctx.interval()>=.32);
+ }
 });

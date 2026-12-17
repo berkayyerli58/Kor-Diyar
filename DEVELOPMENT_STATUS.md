@@ -362,3 +362,8 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - SPACE canavar olmadan da normal saldırı animasyonunu, kombo ve savurma sesini çalıştırır. Menzilli sınıflar bakılan yöne isabetsiz mermi atabilir; hedef yokken hasar ve hedefe bağlı pasif kazanımı yok.
 - SPACE tek başına yürüme emri vermez; tıklayarak hedefe yaklaşma korunur. Yakındaki geçerli hedefler menzil içinde vurulabilir.
 - 20 Node testi başarılı. Gerçek oyun ekranında kullanıcı doğrulaması bekleniyor.
+
+### 2026.12.17.21 — Hızlı normal vuruşlar
+- Savaşçı normal saldırı aralığı 1,00 → 0,66 sn; Suikastçı 0,85 → 0,60 sn; Kara Büyücü 1,10 → 0,75 sn; Ruh Muhafızı 1,05 → 0,72 sn. Animasyon zamanlaması ve kombo geçişleri bu aralığa uyarlanır; saldırı hızı bonusu korundu, aşırı hız için alt sınır var. Vuruş hasarı değiştirilmedi.
+- Hedefsiz saldırı korunur. Online bağlantı kullanıcının isteğiyle ertelendi.
+- 21 Node testi başarılı; gerçek GPU üzerinde kullanıcı kontrolü beklenir.
