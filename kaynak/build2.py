@@ -1,5 +1,5 @@
 # Yeni yapı: dondurulmuş temel (base_pre/base_post) + modüller + yamalar
-import subprocess,sys,os
+import subprocess,sys,os,re
 os.makedirs("out",exist_ok=True)
 pre=open('base_pre.js').read().replace('/* YELKOR_TERRAIN */',open('src/yelkor_terrain.js').read()).replace('/* NAVIGATION_MODULE */',open('src/navigation.js').read());post=open('base_post.js').read()
 mods=['src/game_secondary_motion.js','src/game_iron_sword.js','src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js','src/game_yelkor.js','src/game_yelkor_life.js','src/game_yelkor_atlas.js','src/game_yelkor_starter.js','src/game_npc_identity.js']
@@ -51,7 +51,9 @@ rp("const later=(t,fn)=>hitQ.push({t,fn});","let later=(t,fn)=>hitQ.push({t,fn})
 open('src/main.js','w').write(s)
 r=subprocess.run(['./node_modules/.bin/esbuild','src/main.js','--bundle','--format=iife','--minify','--target=es2020','--outfile=out/game.js'],capture_output=True,text=True)
 if r.returncode:print(r.stderr[:3000]);sys.exit(1)
-sh=open('shell.html').read();b=open('out/game.js').read().replace('</script','<\\/script')
+version=re.search(r"const GAME_BUILD='([0-9.]+)'",pre).group(1)
+sh=open('shell.html').read();assert sh.count('__KOR_BUILD__')==1;sh=sh.replace('__KOR_BUILD__',version)
+b=open('out/game.js').read().replace('</script','<\\/script')
 open('out/index.html','w').write(sh+'\n<style id="kor-release-ui">'+open('../oyun/ui.css').read()+'</style>\n<script>'+b+'</script>\n</body>\n</html>\n')
 if os.path.isdir('/tmp/site'): open('/tmp/site/index.html','w').write(open('out/index.html').read())
 print('ok',len(b))

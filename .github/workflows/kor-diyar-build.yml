@@ -1,6 +1,12 @@
 name: Kor Diyar - Derleme
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'kaynak/**'
+      - 'oyun/ui.css'
+      - '.github/workflows/kor-diyar-build.yml'
   push:
     branches: [main]
     paths:
@@ -8,9 +14,9 @@ on:
       - 'oyun/ui.css'
       - '.github/workflows/kor-diyar-build.yml'
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: kor-diyar-build
+  group: kor-diyar-build-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -23,22 +29,52 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Build
+      - name: Build and test
         working-directory: kaynak
         run: |
           npm ci
           python build2.py
           node --check out/game.js
           node --test tests/iron-sword.test.mjs
-      - name: Publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kor-diyar-built-html
+          path: kaynak/out/index.html
+          if-no-files-found: error
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: kor-diyar-built-html
+          path: kaynak/out
+      - name: Publish verified build
         run: |
           cp kaynak/out/index.html oyun/index.html
-          python -c 'import re; from pathlib import Path; p=Path("oyun/index.html"); s=p.read_text(); s=re.sub(r"2026\.12\.17\.(?:8|10|11|12|13|14|15|16|17)\b","2026.12.17.18",s); assert "2026.12.17.18" in s; p.write_text(s)'
-          python -c 'import json; from pathlib import Path; p=Path("oyun/version.json"); d=json.loads(p.read_text()); d["version"]="2026.12.17.18"; p.write_text(json.dumps(d)+"\n")'
-          python -c 'import guncelle; from pathlib import Path; assert guncelle.version_of(Path("oyun")) == "2026.12.17.18"'
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          from guncelle import version_of
+          source=Path('kaynak/base_pre.js').read_text(encoding='utf-8')
+          version=re.search(r"const GAME_BUILD='([0-9.]+)'",source).group(1)
+          p=Path('oyun/version.json')
+          d=json.loads(p.read_text(encoding='utf-8'))
+          d['version']=version
+          p.write_text(json.dumps(d)+'\n', encoding='utf-8')
+          assert version_of(Path('oyun')) == version
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add oyun/index.html oyun/version.json
-          git diff --cached --quiet || git commit -m "Publish level-1 iron sword build"
-          git push
-
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish verified game build"
+            git push
+          fi

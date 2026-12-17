@@ -350,3 +350,10 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Seçim/oluşturma sahnesi tam PBR kaplamalarını, ayrı stüdyo ışığını ve ortam yansımasını kullanır; sabit güvenli idle pozu yalnızca gerektiğinde yeniden çizilir. Ekrana göre kamera ve çözünürlük ayarlanır.
 - Dört Meshy karakterin oyun içi malzeme yansımaları, metalik parlaklığı ve albedo katsayıları dengelendi; arazi ışıkları değişmedi.
 - Model ve mevcut mekanik testleri çalıştırıldı. Gerçek GPU ile görsel karşılaştırma henüz yapılmadı.
+
+
+### 2026.12.17.19 — Silah kavrama ve iz efektleri
+- 17.18'in yeni Demir Kılıç modeli, karakterler, beceriler ve harita korunur. Mevcut dört üst kademe silahı, parmak kemiği olmayan Meshy savaşçının ölçülmüş avuç koordinatına ve kapalı el pozuna bağlanır. Başka iskeletlerde önceki güvenli yol sürer.
+- Vuruş izi, eski sabit el ekseni yerine takılan silahın kendi eksenini ve gerçek sap/baş mesafesini izler; silah değişince eski iz temizlenir, silahsız savaşçıda kılıç izi çizilmez.
+- Derleme HTML sürümünü tek kaynak olan GAME_BUILD'den üretir. PR testi yayın yapmaz; testten geçmiş ana dal derlemesi aynı sürümü paket manifestine yazar. Gerçek Windows GPU ve görsel kılıç teması ayrıca kontrol edilmelidir.
+- Gerçek savaşçı iskeleti ve dört mevcut silah modeliyle doğrulama dahil 17 Node testi, 9 güncelleyici testi ve paket derlemesi başarılı.

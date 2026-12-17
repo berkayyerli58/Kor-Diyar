@@ -66,7 +66,10 @@ function kdPrepareWarriorGrip(root,hand){
 function kdSetWarriorGrip(root,active){
  root.traverse(o=>{if(o.userData.kdIronGrip&&o.morphTargetInfluences)o.morphTargetInfluences[0]=active?1:0});
 }
-function kdFitIronSword(holder){
- holder.position.copy(KD_GRIP_POS);holder.quaternion.copy(KD_GRIP_ROT);
+// Convert each authored weapon's local blade axis into the one measured palm frame.
+function kdFitWarriorWeapon(holder,axis){
+ const align=new THREE.Quaternion().setFromUnitVectors(axis.clone().normalize(),new THREE.Vector3(0,1,0));
+ holder.position.copy(KD_GRIP_POS);holder.quaternion.copy(KD_GRIP_ROT).multiply(align);
  holder.userData.kdCalibratedGrip=true;
 }
+function kdFitIronSword(holder){kdFitWarriorWeapon(holder,new THREE.Vector3(0,1,0))}
