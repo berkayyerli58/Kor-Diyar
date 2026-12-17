@@ -49,7 +49,11 @@ function tickProj(dt){for(let i=PJ.length-1;i>=0;i--){const p=PJ[i];p.life-=dt;i
  d.multiplyScalar(1/L);p.pos.addScaledVector(d,st);p.g.position.copy(p.pos);p.m.quaternion.copy(camera.quaternion);p.tail.quaternion.copy(camera.quaternion);
  // kuyruk ekranda gidiş yönüne baksın
  const a=p.pos.clone().project(camera),b=p.pos.clone().sub(d).project(camera);p.tail.rotateZ(Math.atan2(a.y-b.y,a.x-b.x));p.tail.position.set(0,0,0)}}
-const handPos=()=>[P.x+Math.sin(face)*.5,P.y+1.45,P.z+Math.cos(face)*.5];
+const handPos=()=>{
+ const b=me?.meshy&&(P.cls==='asn'?(me.leftHand||HAND):HAND);
+ if(b){const v=b.getWorldPosition(new THREE.Vector3());if(Number.isFinite(v.x+v.y+v.z)&&Math.hypot(v.x-P.x,v.z-P.z)<4)return[v.x,v.y,v.z]}
+ return[P.x+Math.sin(face)*.5,P.y+1.45+(mount&&me?me.obj.position.y-P.y:0),P.z+Math.cos(face)*.5];
+};
 
 /* ---- normal saldırı: yakın veya menzilli ---- */
 let pReach=e=>cls().range||(1.9+sizeOf(e)*.9);let SHIELD_R=40;idbLoad=function(){};
@@ -107,13 +111,34 @@ renderSk=function(){const B=$('#skBd');const C=cls();B.innerHTML=`<p class="note
  `<h4>Pasif yetenekler</h4>`+C.passives.map((p,k)=>`<div class="skr ${P.lvl>=PASLV[k]?'':'dn'}"><div class="skn"><b>${esc(p.n)}</b><small>${P.lvl>=PASLV[k]?'Etkin':'Sv. '+PASLV[k]+"'te açılır"}</small></div><div class="ske">${esc(p.d)}</div><span></span></div>`).join('')};
 
 /* =================== OYUNCU MODELİ (sınıfa göre) =================== */
-const CLSG={},CLSP={};async function clsModel(c){return CLSG[c]||(CLSP[c]||(CLSP[c]=loadChar(CLASSES[c].model).then(g=>CLSG[c]=g).finally(()=>delete CLSP[c])))}
+// The four original Meshy exports are loaded on demand; retain legacy models as a recovery path.
+const MESHY_MODELS={war:'warrior',asn:'assassin',mag:'mage',spi:'spirit'};
+const CLSG={},CLSP={};
+async function clsModel(c){
+ if(CLSG[c])return CLSG[c];
+ if(CLSP[c])return CLSP[c];
+ return CLSP[c]=(async()=>{
+  try{const r=await cachedFetch('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb');if(!r.ok)throw new Error('GLB '+r.status);const ab=await r.arrayBuffer();const g=await new Promise((resolve,reject)=>gltfL.parse(ab,'',resolve,reject));
+   if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
+   g.userData={...(g.userData||{}),meshy:true};return CLSG[c]=g;
+  }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
+ })().finally(()=>delete CLSP[c]);
+}
+function playerModelMaterial(c,g,m,preview=false){const n=m.clone();
+ if(!g.userData?.meshy)Object.assign(n,CLASSES[c].mat);
+ n.envMapIntensity=preview?0:1;
+ if(preview){n.normalMap=null;n.roughnessMap=null;n.metalnessMap=null;n.aoMap=null}
+ return preview?n:reg(n);
+}
+function playerModelAnim(ch,g){const an=new Anim(ch);if(g.userData?.meshy){const once=an.once.bind(an);
+ an.once=(n,ts=1,fade=.1)=>{if(!ch.acts[n])n=({dodge:'run',block:'cast',draw:'cast'})[n]||n;const a=ch.acts[n];if(a&&n!=='death')ts=Math.max(ts,a.getClip().duration/(n==='hit'?.45:1.25));return once(n,ts,fade)}
+ }return an;}
 let FITM=null;// Paladin kılıcından ölçülen tutuş (metre cinsinden), kılıçsız modellere uygulanır
 function measureFit(){const ch=makeChar(WAR,1.86,m=>m);me={obj:ch.obj,an:new Anim(ch)};ch.obj.updateMatrixWorld(true);const f=weaponFit();if(f){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FITM={dir:f.dir.clone(),grip:f.grip.clone().multiplyScalar(ws.x),len:f.len*ws.x}}me=null;HAND=null;SWORD0=null}
 async function setPlayerClass(c){const g=await clsModel(c);const C=CLASSES[c];if(me&&me.obj)scene.remove(me.obj);
- const ch=makeChar(g,C.h,m=>{const n=m.clone();Object.assign(n,C.mat);n.envMapIntensity=1;return reg(n)});scene.add(ch.obj);me={obj:ch.obj,an:new Anim(ch)};me.an.loop('idle');
+ const ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m));scene.add(ch.obj);me={obj:ch.obj,an:playerModelAnim(ch,g),meshy:!!g.userData?.meshy};me.an.loop('idle');
  HAND=null;SWORD0=null;wHold=null;wKey='';FIT=null;
- if(C.weapon&&FITM){ch.obj.updateMatrixWorld(true);ch.obj.traverse(o=>{if(o.isBone&&/RightHand$/.test(o.name))HAND=o});if(HAND){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FIT={dir:FITM.dir.clone(),grip:FITM.grip.clone().divideScalar(ws.x),len:FITM.len/ws.x}}}
+ if(FITM){ch.obj.updateMatrixWorld(true);ch.obj.traverse(o=>{if(o.isBone&&/RightHand$/.test(o.name))HAND=o;if(o.isBone&&/LeftHand$/.test(o.name))me.leftHand=o});if(HAND){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FIT={dir:FITM.dir.clone(),grip:FITM.grip.clone().divideScalar(ws.x),len:FITM.len/ws.x}}}
  updWeapon()}
 // kılıçsız modelde de silah: kademe 0 için estok
 updWeapon=function(){if(!me||!HAND||!FIT)return;const it=P.eq.silah;const key=it?it.tier+'_'+it.plus+'_'+(it.r||0):'none';if(key===wKey)return;wKey=key;if(wHold){HAND.remove(wHold);wHold=null}
@@ -190,7 +215,7 @@ function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='crea
 async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview||prevBusy&&pendingPreviewClass===c)return;
  const token=++previewToken;dropPreview();prevBusy=true;pendingPreviewClass=c;
  try{const g=await clsModel(c);if(token!==previewToken||wantedPreview()!==c)return;
- const C=CLASSES[c],ch=makeChar(g,C.h,m=>{const n=m.clone();Object.assign(n,C.mat);n.envMapIntensity=0;n.normalMap=null;n.roughnessMap=null;n.metalnessMap=null;n.aoMap=null;return n});ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:new Anim(ch),mats:ch.mats};preview.an.loop('idle');prevCls=c;prevYaw=0;prevDist=4.2;previewDirty=true;
+ const C=CLASSES[c],ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m,true));ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:playerModelAnim(ch,g),mats:ch.mats};preview.an.loop('idle');prevCls=c;prevYaw=0;prevDist=4.2;previewDirty=true;
  }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken){prevBusy=false;pendingPreviewClass=null}}}
 function dropPreview(){if(preview){preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
 function hidePreview(){previewToken++;prevBusy=false;pendingPreviewClass=null;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
@@ -239,4 +264,4 @@ window.__testEnter=async(c)=>{ACC.user='deneme';const db=accDB();db.users.deneme
 window.__back=backToSelect;
 
 window.__pv=()=>[prevCls,prevBusy,!!preview,menuMode,newCls];
-function preloadClasses(){Object.keys(CLASSES).reduce((p,c)=>p.then(()=>clsModel(c)).catch(()=>{}),Promise.resolve()).then(()=>{if(menuMode==='select'||menuMode==='create')showPreview()})}
+function preloadClasses(){if(menuMode==='select'||menuMode==='create')showPreview()}

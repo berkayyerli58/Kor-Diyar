@@ -243,6 +243,11 @@
     "assets/ui/items-atlas2.webp"
    ],
    "attribution": "Harici asset atfı yok"
+  },
+  "meshy_user_exports": {
+   "license": "Kullanıcı tarafından sağlanan özgün Meshy Pro çıktıları",
+   "origin": "Berkay Yerli tarafından yüklenen dört GLB",
+   "notes": "Kullanıcıya ait proje varlıkları; Meshy hesap lisansının ticari kullanım şartları kullanıcı tarafından doğrulanmalıdır."
   }
  },
  "assets": [

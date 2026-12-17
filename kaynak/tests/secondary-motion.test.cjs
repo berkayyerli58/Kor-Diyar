@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),THREE=require('three');
+const source=fs.readFileSync(path.join(__dirname,'../src/game_secondary_motion.js'),'utf8');
+const Motion=vm.runInNewContext(source+'\nKDSecondaryMotion',{THREE,Math,Number});
+const root=new THREE.Group(),head=new THREE.Bone(),hair=new THREE.Bone(),cape=new THREE.Bone();
+head.name='mixamorigHead';hair.name='Hair_01';cape.name='Cape_01';
+root.add(head,cape);head.add(hair);
+const motion=new Motion(root);
+assert.equal(motion.bones.length,2);
+const dt=1/60,rest=hair.quaternion.clone(),headRest=head.quaternion.clone();
+for(let i=0;i<120;i++){motion.restore();motion.apply(dt,0,10*dt)}
+assert(hair.quaternion.angleTo(rest)>.15,'running hair motion');
+assert(head.quaternion.angleTo(headRest)<1e-7,'head never rotated');
+motion.restore();assert(hair.quaternion.angleTo(rest)<1e-7,'no accumulating drift');
+for(let i=0;i<180;i++)motion.apply(dt,0,0);
+assert(hair.quaternion.angleTo(rest)<.001,'hair settles after stopping');
+for(let i=0;i<60;i++)motion.apply(dt,0,3*dt);
+assert(hair.quaternion.angleTo(rest)>.04,'walking hair motion');
+for(let i=0;i<90;i++)motion.apply(dt,0,24*dt,true);
+assert(hair.quaternion.angleTo(rest)>.15,'mounted hair motion');
+const empty=new Motion(new THREE.Group());empty.apply(dt,1,2);assert.equal(empty.bones.length,0);
+console.log('PASS: walking, running, mounted hair; settling; no head movement or drift; safe missing hair bones.');

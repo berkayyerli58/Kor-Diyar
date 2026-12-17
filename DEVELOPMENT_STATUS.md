@@ -336,3 +336,12 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 
 ## 2026-12-17 — 2026.12.17.8: 2026.12.17.7 geri alındı
 - Kullanıcı geri bildirimi üzerine 17.7 NPC meslek hareketleri, tezgâh eklemeleri, ahır hayvanı ve yeni devriye düzeni kaldırıldı; 17.6'nın oyun içeriği geri getirildi. Yalnız güncelleyicinin otomatik olarak algılaması için sürüm 17.8 olarak yükseltildi. Kayıt verileri korunur. Yeni animasyonlar ancak modele uygun kliplerle ileride hazırlanacaktır.
+
+## 2026-12-17 — 2026.12.17.9: yeni Kor Diyar karakterleri
+- Kullanıcının Meshy Pro hesabından sağladığı dört özgün GLB oyun sınıflarına bağlandı. Sınıflar değişmeden korunur; sadece model ve hareket verisi değiştirilir. Yeni dosya yüklenemezse önceki model kullanılır.
+- 30.000 üçgenli modellerin renk dokuları 2K, normal ve metal/pürüzlülük dokuları 1K olarak optimize edildi; kaynak GLB'ler değiştirilmedi. Yeni dosyalar toplam yaklaşık 22 MiB. İhtiyaç olduğunda yüklenir.
+- Reddedilen eski Idle klipleri kullanılmadı; nötr A-pozdan gevşetilmiş sabit duruş oluşturuldu. Yürüyüş/koşu ve mevcut saldırı klipleri eşlendi, eksik Ruh Muhafızı klipleri Kara Büyücü'nün hareketlerinden rest-frame retarget ile türetildi. Savaşçı ölüm hareketi de retarget edildi. Suikastçı aynı yay çekiş klibini birden çok saldırıya kullanır; sınıfa özgü ayrı hançer klibi yoktur.
+- Binek için mutlak oturuş pozu eklendi; mevcut binek sistemi korunur, yeni modellerde art arda bacak döndürme kapatıldı. Ata binme/inme geçiş klipleri yok.
+- Suikastçı'nın baştan çıkan altı doğrulanmış saç kemiği hareket sistemine tanıtıldı. Diğer üç modelde bağımsız saç veya kumaş kemiği bulunmadığından bu efekt uygulanamaz. Ruh Muhafızı'nda etek hâlâ bacaklara bağlıdır; bağımsız kumaş fiziği ve gerçek modüler zırh katmanları tamamlanmadı. Yüzdeki yardımcı kemiklere animasyon yazılmaz.
+- Büyü/ok çıkışları yeni modelin el kemiğini izler; mevcut özgün skill efektleri korunur. Yeni archer'da önceki lisanslı yay geometrisi ayrı aksesuar olarak kullanılır. Hareket ve saldırı sırasında görsel doğrulama, el-silah tutuşu ve kumaş teması gerçek GPU'da ayrıca kontrol edilmelidir.
+- Dört GLB, her klipte beş örnek zaman üzerinden iskelet, skin-weight toplamı, sonlu mesh sınırları ve zorunlu klipler için test edildi. 15 Node testi ve 9 güncelleyici testi başarılı; derleme başarılı. Bu ortamda gerçek GPU tarayıcı çalışmadığından canlı görüntü/FPS doğrulaması yapılamadı.

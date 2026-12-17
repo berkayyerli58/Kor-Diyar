@@ -65,6 +65,7 @@ let lastPX=0,lastPZ=0;
 function tickMount(dt){if(!mount||!me)return;const D=MOUNTS[mount.id];const sp=Math.hypot(P.x-lastPX,P.z-lastPZ)/Math.max(dt,1e-3);mount.alt=(mount.alt||0)+(((D.flyRun&&sp>9)?D.flyRun:0)-(mount.alt||0))*Math.min(1,dt*1.5);
  mount.obj.position.set(P.x,gY(P.x,P.z)+(D.fly?D.fly+Math.sin(TIME*2)*.25:0)+mount.alt,P.z);mount.obj.rotation.y=me.obj.rotation.y+mount.ry+(D.ry||0);mount.an.loop(sp>9?'run':sp>.5?'walk':'idle',sp>9?Math.min(1.6,sp/14):Math.max(.6,sp/4));mount.an.update(dt);
  me.obj.position.y+=D.seat-.85+(D.fly?D.fly+Math.sin(TIME*2)*.25:0)+mount.alt;
+ if(me.meshy&&me.an.c.acts.ride)return; // new rigs have an absolute seated pose, no accumulating leg rotations
  // binici oturma pozu: Mixamo bacak kemikleri animasyondan sonra bükülür
  if(!me.legs){const L={};me.obj.traverse(o=>{if(!o.isBone)return;for(const k of ['LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot'])if(new RegExp(k+'$').test(o.name))L[k]=o});me.legs=L}
  const L=me.legs;if(L.LeftUpLeg&&L.RightUpLeg){L.LeftUpLeg.rotateX(-1.25);L.RightUpLeg.rotateX(-1.25);L.LeftUpLeg.rotateZ(-.42);L.RightUpLeg.rotateZ(.42);if(L.LeftLeg)L.LeftLeg.rotateX(1.35);if(L.RightLeg)L.RightLeg.rotateX(1.35);if(L.LeftFoot)L.LeftFoot.rotateX(-.3);if(L.RightFoot)L.RightFoot.rotateX(-.3)}if(me.an.lock<=.05){me.an.loop('idle');me.an.lock=.1}}

@@ -15,8 +15,34 @@ async function clsWeapon(c){const d=CW[c];if(!d||!d.id)return null;if(CWM[c])ret
  const v=new THREE.Vector3();const sl=lo=>{const b=new THREE.Box3();m.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const t=(v[ax]-bb.min[ax])/sz[ax];if(lo?t<.15:t>.85)b.expandByPoint(v)}});const s=b.getSize(new THREE.Vector3());s[ax]=0;return s.length()};
  const butLo=c==='asn'?sl(true)>sl(false):sl(true)<sl(false);const axis=new THREE.Vector3();axis[ax]=butLo?1:-1;const grip=bb.getCenter(new THREE.Vector3());grip[ax]=butLo?bb.min[ax]+sz[ax]*d.grip:bb.max[ax]-sz[ax]*d.grip;
  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();reg(o.material)}});const inner=new THREE.Group();inner.add(m);m.position.sub(grip);inner.userData={axis,len:sz[ax]};CWM[c]=inner;return inner}
-{const _u=updWeapon;updWeapon=function(){if(!me)return;if(P.cls==='war')return _u();if(!HAND||!FIT)return;const it=P.eq.silah;const show=it&&!(P.cls==='asn'&&P.spec==='asn_nisanci');
- const key=P.cls+(show?it.tier+'_'+it.plus+'_'+P.spec:'none');if(key===wKey)return;wKey=key;if(wHold){HAND.remove(wHold);wHold=null}if(!show)return;
+// The new archer has no baked bow. Recover the existing licensed bow as a
+// standalone asset, in its original left-hand frame, not as part of the old body.
+let KD_BOW=null,KD_BOW_PROMISE=null;
+function kdLoadBow(){
+ if(KD_BOW)return Promise.resolve(KD_BOW);
+ if(KD_BOW_PROMISE)return KD_BOW_PROMISE;
+ return KD_BOW_PROMISE=loadChar('cls_assassin').then(g=>{
+  const ch=makeChar(g,CLASSES.asn.h,m=>m);ch.obj.updateMatrixWorld(true);
+  let bow=null,hand=null;ch.obj.traverse(o=>{if(o.isSkinnedMesh&&/bow_mesh/i.test(o.name))bow=o;if(o.isBone&&/LeftHand$/.test(o.name))hand=o});
+  if(!bow||!hand)throw new Error('Yay geometrisi bulunamadı');
+  const geo=bow.geometry.clone(),p=geo.attributes.position,v=new THREE.Vector3(),q=new THREE.Quaternion();
+  hand.getWorldQuaternion(q).invert();const origin=hand.getWorldPosition(new THREE.Vector3());
+  for(let i=0;i<p.count;i++){bow.getVertexPosition(i,v);bow.localToWorld(v);v.sub(origin).applyQuaternion(q);p.setXYZ(i,v.x,v.y,v.z)}
+  geo.deleteAttribute('skinIndex');geo.deleteAttribute('skinWeight');geo.computeVertexNormals();geo.computeBoundingBox();
+  const m=new THREE.Mesh(geo,reg(bow.material.clone()));m.castShadow=true;KD_BOW=m;return m;
+ }).catch(e=>{console.warn('Yay yüklenemedi',e);return null}).finally(()=>KD_BOW_PROMISE=null);
+}
+{const _u=updWeapon;updWeapon=function(){if(!me)return;if(P.cls==='war')return _u();if(!HAND||!FIT)return;const it=P.eq.silah;
+ if(P.cls==='asn'&&me.meshy&&P.spec!=='asn_golge'){
+  const key=it?'meshy_bow_'+it.tier+'_'+it.plus:'meshy_bow_empty';
+  if(key===wKey)return;wKey=key;if(wHold){wHold.removeFromParent();wHold=null}
+  if(!it||!me.leftHand)return;
+  const h=me.leftHand,player=me;
+  if(!KD_BOW){kdLoadBow().then(b=>{if(b&&me===player&&wKey===key){wKey='';updWeapon()}});return}
+  const item=new THREE.Group(),bow=KD_BOW.clone(),ws=h.getWorldScale(new THREE.Vector3());bow.userData.len=1;item.add(bow);item.scale.setScalar(1/Math.max(ws.x,.00001));h.add(item);wHold=item;return;
+ }
+ const show=it&&!(P.cls==='asn'&&P.spec==='asn_nisanci');
+ const key=P.cls+(show?it.tier+'_'+it.plus+'_'+P.spec:'none');if(key===wKey)return;wKey=key;if(wHold){wHold.removeFromParent();wHold=null}if(!show)return;
  const W_=CWM[P.cls];if(!W_){clsWeapon(P.cls).then(()=>{wKey='';updWeapon()});return}
  const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar((1/ws.x)*(1+it.tier*.04));h.quaternion.setFromUnitVectors(inner.userData.axis,FIT.dir);HAND.add(h);wHold=h;
  const p=it.plus;const col=p>=9?0xff7a2a:p>=7?0xffc840:p>=4?0x6ab8ff:0;const kk=p>=9?1.2:p>=7?.7:p>=4?.35:0;h.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material=o.material.clone();o.material.emissive.setHex(kk?col:0);o.material.emissiveIntensity=kk||1}})}}

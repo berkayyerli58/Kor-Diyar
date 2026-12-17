@@ -17,8 +17,8 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;let t=target&&
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;Object.assign(ATK,{on:true,t,hitAt:now+iv*A.hit,end:now+iv*.8,done:false,heavy,ranged});
  if(ranged)playSnd('swing',undefined,undefined,.35)};
 function atkLand(){const t=ATK.t;if(!t||t.dead)return;const heavy=ATK.heavy;
- if(ATK.ranged){if(d2(t)>atkRange(t)+3)return;const C=cls();const [x,y,z]=handPos();const mY=mount?(me.obj.position.y-P.y):0;
-  shoot(x,y+mY,z,t.x,H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t)),t.z,C.proj,C.col,C.proj==='arrow'?46:30,()=>{if(!t.dead)landImpact(t,heavy,false)},t);playSnd(C.proj==='arrow'?'swing':'magic',undefined,undefined,.5);return}
+ if(ATK.ranged){if(d2(t)>atkRange(t)+3)return;const C=cls();const [x,y,z]=handPos();
+  shoot(x,y,z,t.x,H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t)),t.z,C.proj,C.col,C.proj==='arrow'?46:30,()=>{if(!t.dead)landImpact(t,heavy,false)},t);playSnd(C.proj==='arrow'?'swing':'magic',undefined,undefined,.5);return}
  if(d2(t)>atkRange(t)+.75||!moveOk(P.x,P.z,t.x,t.z))return;landImpact(t,heavy,true)}
 function landImpact(t,heavy,melee){
  hurtEnt(t,heavy?1.3:1);const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;

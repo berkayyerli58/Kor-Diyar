@@ -15,7 +15,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.17.6';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.17.9';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -767,7 +767,7 @@ function updStone(e,dt){const c=cfgOf(e);const u=e.obj.userData;u.cr.rotation.y+
 
 let saveT=0,mmT=0,hudT=0,frameN=0;
 const tv=new THREE.Vector3();
-function update(dt){now+=dt;frameN++;
+function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(dead){deadT-=dt;if(deadT<=0){dead=false;$('#dead').hidden=true;P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);P.hp=S.hp;P.mp=S.mp;if(me){me.an.reset();me.an.loop('idle')}log('Köyde dirildin','#9fd0ff')}}
  let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
  moving=false;
@@ -786,8 +786,9 @@ function update(dt){now+=dt;frameN++;
  if(!dead){P.mp=Math.min(S.mp,P.mp+S.mp*.02*dt);if(now-lastHurt>5)P.hp=Math.min(S.hp,P.hp+S.hp*.03*dt)}
  // oyuncu modeli
  if(me){me.obj.position.set(P.x,P.y,P.z);let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
-  if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight;if(moving)me.an.loop(walk?'walk':'run',walk?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05));else me.an.loop('idle')}
-  me.an.update(dt)}
+  if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight;if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving)me.an.loop(walk?'walk':'run',walk?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05));else me.an.loop('idle')}
+  if(!me.secondaryMotion)me.secondaryMotion=new KDSecondaryMotion(me.obj);
+  me.secondaryMotion.restore();me.an.update(dt);me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount)}
  shieldFx.visible=shield>0;if(shield>0){shieldFx.position.set(P.x,P.y+1.2,P.z);shieldFx.material.opacity=.1+.06*Math.sin(now*6)}
  // varlıklar
  for(const e of ents.slice()){
