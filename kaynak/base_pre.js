@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.19.64';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.19.65';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -726,7 +726,7 @@ function nearest(r){let b=null,bd=r;for(const e of ents){if(e.dead)continue;cons
 
 // Kısa, kamera-yerel darbe tepkileri. Hasar veya hareket durumunu değiştirmez.
 const KD_IMPACT=Object.freeze({
- wingEquip:[.064,.26,false],hit:[.042,.15,false],finisher:[.072,.20,false],critical:[.085,.21,false],skill:[.078,.21,false],cast:[.068,.18,false],castHeavy:[.110,.24,false],invoke:[.098,.26,false],
+ rankNormal:[.045,.16,false],rankMaster:[.075,.21,false],rankGrand:[.115,.30,false],rankPerfect:[.185,.42,false],wingEquip:[.064,.26,false],hit:[.042,.15,false],finisher:[.072,.20,false],critical:[.085,.21,false],skill:[.078,.21,false],cast:[.068,.18,false],castHeavy:[.110,.24,false],invoke:[.098,.26,false],
  saber:[.083,.20,true],saberHeavy:[.115,.25,true],hurt:[.055,.17,true],elite:[.075,.20,true],boss:[.095,.23,true]
 });
 const KD_PULSE={age:0,amp:0,dur:0,incoming:false,side:1};
@@ -1026,8 +1026,8 @@ function sealShatter(e){const c=cfgOf(e);const col=new THREE.Color(c.color).getH
  playSnd('shatter',e.x,e.z,1)||[180,120,90].forEach((f,i)=>tone(f,.5,'sawtooth',.05,i*.07));tone(110,.5,'sawtooth',.04)}
 
 /* =================== KADEMELİ YETENEKLER VE BECERİ KİTAPLARI =================== */
-const STAGES=[{n:'Çırak',to:10,c:'#c8c2b4'},{n:'Uzman',to:15,c:'#6fd46a'},{n:'Usta',to:20,c:'#6ab0f0'},{n:'Kadim',to:25,c:'#c9b48a'},{n:'Aşkın',to:26,c:'#ffd24a'}];
-const SKMAX=26;
+const STAGES=[{n:'Normal',to:15,c:'#fff0ed'},{n:'Master',to:24,c:'#a3caff'},{n:'Grand Master',to:33,c:'#ffce58'},{n:'Perfect Master',to:34,c:'#ff976b'}];
+const SKMAX=34;
 const skLv=i=>(P.sk&&P.sk[i])||1;
 const stageOf=l=>STAGES.findIndex(s=>l<=s.to);
 function skStat(i){const s=CFG.skills[i],l=skLv(i)-1;return{...s,mult:s.mult?s.mult*(1+.06*l):0,radius:s.radius?s.radius*(1+.012*l):0,cd:s.cd*Math.max(.6,1-.012*l),mp:Math.round(s.mp*Math.max(.7,1-.01*l)),reduce:s.reduce?Math.min(70,s.reduce+l):0,dur:s.dur?s.dur+l*.2:0}}
@@ -1390,7 +1390,7 @@ let trailHolder=null;
 function tickTrail(dt){TP.length=0;trail.visible=false;trailOn=0}
 
 /* ---- yetenek kademesine göre efektler ---- */
-const STG_COL=[0xd8e0ea,0x8fe08a,0x7fc0ff,0xe0c890,0xffd24a];
+const STG_COL=[0xfff0ed,0xa3caff,0xffce58,0xff976b];
 function chestPos(){return[P.x,P.y+1.2,P.z]}
 basicAttack=function(){if(atkCd>0||dead||dash)return;let t=target&&!target.dead?target:null;if(!t||d2(t)>reach(t)+.5){const n=nearest(5.5);if(n&&d2(n)<=reach(n)+.5){t=n;setTarget(n)}}
  if(!t)return;if(d2(t)>reach(t)+.5)return;faceTo(t);const sp=1+S.aspd/100;atkCd=CFG.player.atkSpeed/sp*1.35;

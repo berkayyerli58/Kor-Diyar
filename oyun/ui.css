@@ -640,3 +640,14 @@ body[data-kmenu] :is(#lootL,#rareN,#banner,#hud,#fxbar,#qtrack,#dgq,.win){displa
 .kd-workshop details{padding:0;border-top:1px solid #55452f}.kd-workshop summary{padding:9px 11px;color:#e4c594;background:#2d2419;cursor:pointer;font-weight:600}.kd-lab-editorbody{padding:9px 11px;display:grid;gap:6px}.kd-lab-subhead{color:#c5a46f;font-size:11px;margin-top:4px}.kd-lab-axis{display:grid;grid-template-columns:55px minmax(0,1fr) 54px;gap:5px;align-items:center}.kd-lab-axis input[type=number]{width:54px;box-sizing:border-box;text-align:right}.kd-lab-axis input[type=range]{width:100%}
 .kd-lab-footer{padding:8px 12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-top:1px solid #735c39;background:#211b14;flex:none}.kd-lab-footer>span{margin-right:auto;color:#c5a46f;min-width:60px;font-size:11px}.kd-workshop .kd-lab-primary{background:linear-gradient(#8c6b37,#594321);border-color:#c6a264;color:#fff2cf;font-weight:700}.kd-workshop pre{padding:0 10px}
 @media(max-width:900px){.kd-workshop{inset:2vh 1vw}.kd-lab-layout{grid-template-columns:minmax(0,1fr) 268px}.kd-lab-stagebar{padding:5px}.kd-lab-stagebar button{padding:3px 5px}.kd-lab-toolbar{gap:5px}.kd-lab-footer{gap:4px}.kd-lab-footer button,.kd-lab-file{font-size:11px}}
+
+/* Skill grades: readable rank stamp in both skill window and quickbar. */
+.kd-skill-rank-icon{position:relative;width:46px;height:46px;display:block}
+.kd-skill-rank-icon .sk-ic{display:block}
+.kd-rank-m{--kd-rank:#a3caff;--kd-rank-bg:#234b86}
+.kd-rank-g{--kd-rank:#ffce58;--kd-rank-bg:#825813}
+.kd-rank-p{--kd-rank:#ff976b;--kd-rank-bg:#8c3419}
+.kd-rank-mark{position:absolute;right:2px;bottom:2px;z-index:5;color:var(--kd-rank,#fff);background:#100c0be8;border:1px solid var(--kd-rank,#c7a265);font:800 11px/1.05 Arial,sans-serif;padding:2px;border-radius:3px;text-shadow:0 1px 2px #000;pointer-events:none}
+.kd-skill-rank-icon.kd-rank-m,.kd-skill-rank-icon.kd-rank-g,.kd-skill-rank-icon.kd-rank-p,#kbar .k-slot.kd-rank-m,#kbar .k-slot.kd-rank-g,#kbar .k-slot.kd-rank-p{outline:1px solid var(--kd-rank);box-shadow:0 0 7px color-mix(in srgb,var(--kd-rank) 48%,transparent);border-radius:4px}
+.kd-skill-rank-icon[class*="kd-rank-"] .sk-ic,#kbar .k-slot[class*="kd-rank-"] .sk-ic{background-color:var(--kd-rank-bg);background-blend-mode:screen}
+#kbar .k-slot.kd-rank-p,.kd-skill-rank-icon.kd-rank-p{box-shadow:0 0 10px #ff976baa,inset 0 0 6px #ffce58}

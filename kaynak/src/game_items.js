@@ -4,7 +4,7 @@ const kdMatIcons={change:31,add:31,protect:32,luck:32,upstone:33,claw:34,hide:35
 const kdGearIcons={silah:[18,36,19,37,38],zirh:[39,40,24,41,41],kask:[42,25,43,43,43],ayak:[44,45,26,26,26],kolye:[46,46,27,47,47],kalkan:[29,29,29,29,29],yuzuk:[28,28,28,28,28]};
 function kdSprite(n){n=Number.isInteger(n)&&n>=0&&n<52?n:30;const second=n>=36,m=second?4:6,i=second?n-36:n,c=i%m,r=Math.floor(i/m);return '<span class="kd-icon'+(second?' kd-icon2':'')+'" aria-hidden="true" style="--kx:'+c*100/(m-1)+'%;--ky:'+r*100/(m-1)+'%;display:block;background-image:url(assets/ui/items-atlas'+(second?'2':'')+'.webp);background-size:'+m*100+'% '+m*100+'%;background-position:var(--kx) var(--ky);background-repeat:no-repeat"></span>'}
 function kdItemIcon(it){if(it.type==='kanat')return '<img src="assets/meshy/wing_icon_'+it.tier+'.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';if(it.type==='silah'&&P.cls==='spi')return '<img src="assets/ui/spi_fan_lv01.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';if(it.type==='silah'&&kdIsBowClass()&&it.tier===0)return '<img src="assets/ui/asn_bow_lv01.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';const icons=kdGearIcons[it.type];if(icons)return kdSprite(icons[it.tier]??icons[0]);return '<span class="kd-type-mark">'+esc(({eldiven:'EL',kupe:'KÜ',kemer:'KE',pelerin:'PE'})[it.type]||'EŞ')+'</span>'}
-function kdMatIcon(id){const m=MATDEF[id]||{};return kdSprite(m.pot?kdPotIcons[m.pot]??0:m.chest?17:m.book!==undefined?14:m.scroll?13:kdMatIcons[id]??30)}
+function kdMatIcon(id){const m=MATDEF[id]||{};return kdSprite(m.pot?kdPotIcons[m.pot]??0:m.chest?17:m.grand?33:m.book!==undefined?14:m.scroll?13:kdMatIcons[id]??30)}
 function kdCryIcon(id){return kdSprite(({fire:48,ice:49,bolt:50,earth:51,soul:31,shadow:30})[id.split('_')[0]]??30)}
 function kdRewardIcon(d){return d.kind==='item'?kdItemIcon(d.it):d.kind==='pot'?kdSprite(0):d.kind==='cry'?kdCryIcon(d.id):kdMatIcon(d.id)}
 for(const [k,n] of Object.entries({hp_m:'Can İksiri (Orta)',hp_l:'Can İksiri (Büyük)',mp_s:'SP İksiri (Küçük)',mp_l:'SP İksiri (Büyük)'})){POT_DEF[k].n=n;MATDEF['pot_'+k].n=n}
@@ -12,7 +12,7 @@ let kdBagTab='all',kdSelected=null,kdShopTab='wings',kdShopQty=1;
 const kdHp={id:'hp',name:'Can İksiri (Küçük)',desc:'Canın %35’ini yeniler. Kısayol çubuğuna sürüklenebilir.',color:'#ff8989',art:()=>kdSprite(0),action:'İç',group:'pot'};
 function kdStacks(state=P){return [
  {...kdHp,count:state.pot||0},
- ...Object.entries(state.mats||{}).filter(([id,q])=>q>0&&MATDEF[id]).map(([id,count])=>{const m=MATDEF[id];return{id,count,name:m.n,desc:m.d,color:m.c,art:()=>kdMatIcon(id),action:m.chest?'Aç':m.book!==undefined||m.scroll?'Oku':m.pot?'Kullan':'',group:m.pot&&!POT_DEF[m.pot]?.scroll?'pot':'loot'}}),
+ ...Object.entries(state.mats||{}).filter(([id,q])=>q>0&&MATDEF[id]).map(([id,count])=>{const m=MATDEF[id];return{id,count,name:m.n,desc:m.d,color:m.c,art:()=>kdMatIcon(id),action:m.chest?'Aç':m.grand?'Kullan':m.book!==undefined||m.scroll?'Oku':m.pot?'Kullan':'',group:m.pot&&!POT_DEF[m.pot]?.scroll?'pot':'loot'}}),
  ...Object.entries(state.cry||{}).filter(([id,q])=>q>0&&CRY[id.split('_')[0]]).map(([id,count])=>({id:'cry:'+id,count,name:cryName(id),desc:'Simyacıda takılabilir veya birleştirilebilir.',color:CRY[id.split('_')[0]].c,art:()=>kdCryIcon(id),action:'',group:'loot'}))
  ].filter(x=>x.count>0)}
 const kdTabs=(tabs,current,key)=>'<div class="kd-tabs">'+tabs.map(([id,n])=>'<button type="button" class="kd-tab '+(id===current?'on':'')+'" data-kd-'+key+'="'+id+'" aria-pressed="'+(id===current)+'">'+n+'</button>').join('')+'</div>';
@@ -81,9 +81,9 @@ function kdQuickUse(index){
 function kdRenderQuick(){
  const skills=SKILLS(),q=kdQuickSlots();
  $('#kslots').innerHTML='<div class="k-slot basic" data-sk="b" title="Normal saldırı"><i class="sk-ic" style="'+icoPos('basic')+'"></i><b class="k-key">Boşluk</b><s class="k-cd"></s></div>'+q.map((a,i)=>{
- const s=a?.kind==='skill'?skills[a.id]:null,pot=a?.kind==='pot',lock=a?.kind==='skill'&&(!s||!skOpen(a.id)),name=pot?(a.id==='hp'?kdHp.name:MATDEF[a.id]?.n):s?.n;
+ const s=a?.kind==='skill'?skills[a.id]:null,pot=a?.kind==='pot',lock=a?.kind==='skill'&&(!s||!skOpen(a.id)),name=pot?(a.id==='hp'?kdHp.name:MATDEF[a.id]?.n):s?.n,rank=s?skLv(a.id):0;
  const art=pot?(a.id==='hp'?kdSprite(0):kdMatIcon(a.id)):s?'<i class="sk-ic" style="'+icoPos(s.ic)+'"></i>':'';
- return '<div class="k-slot kd-quick '+(lock?'lock ':'')+(pot?'kd-quick-pot':'')+'" data-qslot="'+i+'" draggable="'+!!a+'" role="button" tabindex="0" title="'+esc(name||'Boş kısayol')+' · Sürükleyerek değiştir, sağ tıkla kaldır">'+art+'<b class="k-key">'+KD_KEYS[i]+'</b><s class="k-cd"></s><u class="k-cdt"></u><u class="k-cnt">'+(pot?fmt(kdQuickCount(a.id)):'')+'</u></div>'}).join('');
+ return '<div class="k-slot kd-quick '+(lock?'lock ':'')+(pot?'kd-quick-pot':'')+kdRankClass(rank)+'" data-qslot="'+i+'" draggable="'+!!a+'" role="button" tabindex="0" title="'+esc(name||'Boş kısayol')+' · Sürükleyerek değiştir, sağ tıkla kaldır">'+art+kdRankBadge(rank)+'<b class="k-key">'+KD_KEYS[i]+'</b><s class="k-cd"></s><u class="k-cdt"></u><u class="k-cnt">'+(pot?fmt(kdQuickCount(a.id)):'')+'</u></div>'}).join('');
 }
 function kdTickQuick(){
  const els=$('#kslots').children;if(els[0])els[0].style.setProperty('--cd',atkCd>0?atkCd/atkInterval()*100:0);

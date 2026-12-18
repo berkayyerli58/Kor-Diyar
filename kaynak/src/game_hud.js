@@ -36,13 +36,13 @@ addEventListener('keydown',e=>{if(!started||typing(e))return;if(e.code==='KeyU')
 
 /* ---- yetenek penceresi (L) ---- */
 renderSk=function(){const B=$('#skBd');const sp=spec();
- if(!sp){B.innerHTML=`<div class="k-empty"><h3>Sınıf yetenekleri kilitli</h3><p>Seviye ${SPEC_LV}'a ulaştığında iki uzmanlıktan birini seçeceksin. O zamana kadar normal saldırıyla savaş, ekipman topla ve görevleri tamamla.</p><p class="k-note">Şu anki seviye: ${P.lvl} / ${SPEC_LV}</p></div>`;return}
+ if(!sp){B.innerHTML=`<div class="k-empty"><h3>Sınıf yetenekleri kilitli</h3><p>Seviye ${SPEC_LV}'a ulaştığında sınıf yeteneklerin otomatik açılacak.</p><p class="k-note">Şu anki seviye: ${P.lvl} / ${SPEC_LV}</p></div>`;return}
  B.innerHTML=`<div class="k-skh"><div><h3>${esc(sp.n)}</h3><p>${esc(sp.d)}</p></div><div class="k-sp">Beceri puanı<b>${P.sp}</b></div></div><div class="k-div"></div><h4 class="k-sub">Aktif yetenekler</h4>`+
- sp.act.map((b,i)=>{const l=skLv(i),s=skStat(i),stg=STAGES[stageOf(Math.max(1,l))],bk=P.mats[bookId(i)]||0,needBook=l>=STAGES[0].to;
+ sp.act.map((b,i)=>{const l=skLv(i),s=skStat(i),stg=STAGES[stageOf(Math.max(1,l))],bk=P.mats[bookId(i)]||0,stone=P.mats[KD_GRAND_STONE]||0,mode=kdRankUpgrade(l);
   const eff=[s.mult?`Hasar ×${s.mult.toFixed(2)}`:'',s.t==='blessing'?`Hasar azaltma +%${s.v.toFixed(1)} · Süre ${s.dur} sn`:s.t==='weaponAura'?`Saldırı +%${s.v.toFixed(1)} · Süre ${s.dur} sn`:'',s.radius?`Alan ${s.radius.toFixed(1)} m`:'',s.stun?`Sersemletme ${s.stun} sn`:'',s.burn?'Yakar':'',s.dot?'Zehirler':'',s.slow?'Yavaşlatır':'',s.root?'Köklendirir':'',s.leech?`Can emme %${s.leech*100}`:'',s.heal?`İyileştirme %${Math.round(s.heal*100)}`:'',`MP ${s.mp}`,`Bekleme ${s.cd.toFixed(1)} sn`].filter(Boolean).join(' · ');
-  return`<div class="k-skr ${l?'':'off'}"><i class="sk-ic kd-skill-drag" draggable="${l>0}" data-kd-skill="${i}" title="${l>0?'Kısayol çubuğuna sürükle':'Önce öğren'}" style="${icoPos(b.ic)}"></i><div><b>${esc(b.n)}</b><small style="color:${l?stg.c:'#8a8070'}">${l?`${stg.n} · Kademe ${l}/${ACT_MAX}`:'Öğrenilmedi'}</small><p>${eff}</p></div>
-  <button class="k-btn" data-sku="${i}" ${l>=ACT_MAX?'disabled':''}>${l===0?'Öğren (1 puan)':l>=ACT_MAX?'Azami':needBook?`Kitap oku (${bk})`:'Geliştir (1 puan)'}</button></div>`}).join('')+
- `<p class="k-note">Kademe 1-10 beceri puanıyla; Uzman ve üstü kademeler ${esc(sp.n)} beceri kitaplarıyla geliştirilir. Uzmanlığı Yetenek Ustası Doruk'tan değiştirebilirsin.</p>`};
+  return`<div class="k-skr ${l?'':'off'}"><div class="kd-skill-rank-icon${kdRankClass(l)}"><i class="sk-ic kd-skill-drag" draggable="${l>0}" data-kd-skill="${i}" title="${l>0?'Kısayol çubuğuna sürükle':'Önce öğren'}" style="${icoPos(b.ic)}"></i>${kdRankBadge(l)}</div><div><b>${esc(b.n)}</b><small style="color:${l?stg.c:'#8a8070'}">${l?`${stg.n} · ${kdRankLabel(l)}`:'Öğrenilmedi'}</small><p>${eff}</p></div>
+  <button class="k-btn" data-sku="${i}" ${l>=ACT_MAX?'disabled':''}>${l===0?'Öğren (1 puan)':mode==='max'?'Azami':mode==='book'?`Kitap oku (${bk})`:mode==='stone'?`Taş kullan (${stone})`:'Geliştir (1 puan)'}</button></div>`}).join('')+
+ `<p class="k-note">1–15: beceri puanı · Sonraki puanla M1 · M1 sonrası kitap · G1 sonrası Yüce Ruh Taşı · G9 sonrası Perfect Master.</p>`};
 
 /* ---- canlı güncelleme ---- */
 let hpShow=1,tShow=1,bShow=1,lastLv=-1,porDone='';

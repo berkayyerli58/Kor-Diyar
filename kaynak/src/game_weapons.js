@@ -57,5 +57,4 @@ for(const c of ['asn','mag','spi'])CLASSES[c].weapon=true;
 // silah adları sınıfa göre
 function applyWeaponNames(){const d=CW[P.cls]||CW.war;TYPES.silah.tiers=d.names.slice();TYPES.silah.n={war:'Kılıç / Balta',asn:'Hançer',mag:'Asa',spi:'Yelpaze'}[P.cls]||'Silah'}
 {const _e=enterWorld;enterWorld=async function(){await _e();applyWeaponNames();await clsWeapon(P.cls);wKey='';updWeapon();refreshWins()}}
-{const _s=SPEC_EL;_s.addEventListener('click',()=>later(.1,()=>{wKey='';updWeapon()}))}
 window.__view=(yaw,p,d)=>{window.__cam(yaw,p,d);return 'v'};

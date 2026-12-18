@@ -1,5 +1,13 @@
 /* KOR DIYAR — Original spell VFX. Terrain-conforming fields, translucent energy
    veils, GPU particles and curved cuts. Independent of combat damage. */
+// Rank art direction: normal pearl, M ice-blue, G solar gold, P molten gold.
+const KD_SKILL_RANK_ART=Object.freeze([
+ {index:0,base:0xb0a7bf,hi:0xfff0ed,core:0xffffff,css:'#fff0ed',size:.82,power:.76,life:.92,shake:'rankNormal'},
+ {index:1,base:0x586ddb,hi:0xa3caff,core:0xe7faff,css:'#a3caff',size:1.04,power:1.0,life:1.04,shake:'rankMaster'},
+ {index:2,base:0xc48422,hi:0xffce58,core:0xfff4bf,css:'#ffce58',size:1.25,power:1.19,life:1.12,shake:'rankGrand'},
+ {index:3,base:0xdb4824,hi:0xff976b,core:0xfff4b5,css:'#ff976b',size:1.70,power:1.58,life:1.30,shake:'rankPerfect'}
+]);
+function kdSkillRank(lv){return KD_SKILL_RANK_ART[lv>=34?3:lv>=25?2:lv>=16?1:0]}
 const KD_FX_STYLES=Object.freeze({
  slam:'earth',fissure:'earth',rage:'ember',execute:'steel',cone:'steel',spin:'steel',dashline:'steel',flurry:'steel',
  step:'shadow',poison:'poison',massacre:'shadow',pierce:'arrow',rain:'arrow',blast:'ember',snipe:'shadow',
@@ -30,7 +38,7 @@ const KD_CAST_TIMING=Object.freeze({
  aura:{life:2.12,r:2.20,h:4.35,delay:.30,echoLife:1.65}
 });
 function kdCastTiming(s){return s.t==='weaponAura'?KD_CAST_TIMING.aura:s.mp>=29?KD_CAST_TIMING.heavy:KD_CAST_TIMING.normal}
-function kdFxPalette(s){const style=kdSkillStyle(s),p=KD_FX_PALETTES[style],c=new THREE.Color(s.col||p[1]);return style==='aura'?{style,base:c.clone().multiplyScalar(.64),hi:c.clone().lerp(new THREE.Color(0xffe7bf),.25)}:{style,base:new THREE.Color(p[0]).lerp(c,.45),hi:new THREE.Color(p[1]).lerp(c,.28)}}
+function kdFxPalette(s){const style=kdSkillStyle(s),p=KD_FX_PALETTES[style],c=new THREE.Color(s.col||p[1]);if(Number.isFinite(s.lv)){const r=kdSkillRank(s.lv);return {style,base:new THREE.Color(r.base),hi:new THREE.Color(r.hi)}}return style==='aura'?{style,base:c.clone().multiplyScalar(.64),hi:c.clone().lerp(new THREE.Color(0xffe7bf),.25)}:{style,base:new THREE.Color(p[0]).lerp(c,.45),hi:new THREE.Color(p[1]).lerp(c,.28)}}
 function kdFxRemove(f){scene.remove(f.obj);if(f.own)f.obj.geometry.dispose();f.obj.material.dispose()}
 function kdFxAdd(obj,life,own=true,update=null,opts={}){
  const priority=opts.priority||0,delay=opts.delay||0,entry={obj,life,age:-delay,own,update,priority,alive:opts.alive};
@@ -134,21 +142,32 @@ function kdSkillLink(s,a,b,life=.38,thick=.065){
  const geom=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,thick,5,false),mat=new THREE.MeshBasicMaterial({color:p.hi,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
  const m=new THREE.Mesh(geom,mat);m.renderOrder=6;return kdFxAdd(m,kdFxClamp(life*1.6,.62,1.22),true,(m,k)=>{m.material.opacity=.88*(1-Math.pow(k,2.1))});
 }
+function kdRankCastAccent(s,x=P.x,z=P.z){
+ const rank=kdSkillRank(s.lv||1);kdImpactKick(rank.shake);
+ if(rank.index<2)return;
+ const r=rank.index===3?3.0:1.9,y=gY(x,z);
+ kdSkillField(s,x,z,r,rank.index===3?1.5:.95,false,{priority:2,power:rank.power});
+ if(rank.index===3){
+  kdSkillField(s,x,z,r*1.65,1.35,false,{priority:2,delay:.12,power:1.3});
+  kdSkillVeil(s,x,z,r*.73,4.3,1.42,1.35,{priority:2});
+  kdSkillParticles(s,x,y+.15,z,72,r*.97,1.25,'burst',0,{priority:2,size:1.55});
+ }
+}
 function kdSkillCastVfx(s){
- const p=kdFxPalette(s),x=P.x,z=P.z,y=P.y,rank=kdFxClamp((s.lv||1)/26,0,1),big=(s.mp>=29||s.t==='weaponAura'),timing=kdCastTiming(s),r=timing.r*(1+rank*.085)*KD_WEAPON_LENGTH_SCALE,life=timing.life;
+ const p=kdFxPalette(s),x=P.x,z=P.z,y=P.y,tier=kdSkillRank(s.lv||1),rank=tier.index/3,big=(s.mp>=29||s.t==='weaponAura'),timing=kdCastTiming(s),r=timing.r*tier.size*KD_WEAPON_LENGTH_SCALE,life=timing.life*tier.life;
  // Phase 1: energy rises and gathers. Phase 2: a larger radius pulse opens.
  // The delayed echo is purely VFX; no skill, attack, animation or damage event is queued.
- kdImpactKick(s.t==='weaponAura'?'invoke':big?'castHeavy':'cast');
- kdSkillField(s,x,z,r,life,true,{priority:2,power:1.12});
- kdSkillVeil(s,x,z,r*.79,(timing.h+rank*.45)*1.15,life,big?1.15:.94,{priority:2});
- kdSkillParticles(s,x,y+.12,z,big?60:40,r*.72,life,'rise',0,{priority:2,size:1.23});
+ kdRankCastAccent(s,x,z);
+ kdSkillField(s,x,z,r,life,true,{priority:2,power:1.12*tier.power});
+ kdSkillVeil(s,x,z,r*.79,(timing.h+rank*.45)*tier.size,life,(big?1.15:.94)*tier.power,{priority:2});
+ kdSkillParticles(s,x,y+.12,z,Math.round((big?60:40)*(1+rank*.55)),r*.72,life,'rise',0,{priority:2,size:1.23});
  kdSkillField(s,x,z,r*1.42,timing.echoLife,false,{delay:timing.delay,priority:2,power:.82});
  lightBurst(x,y+1.1,z,p.hi.getHex(),big?25:15,life*.52);
 }
 function kdSkillImpactVfx(s,x,z,r=2.2,power=1){
- const p=kdFxPalette(s),y=gY(x,z),rad=kdFxClamp(r,.8,10),heavy=power>=1.2,life=heavy?1.42:1.02;
- kdSkillField(s,x,z,rad,life,false,{priority:1,power:1.10});
- kdSkillParticles(s,x,y+.25,z,heavy?76:48,Math.min(rad,3),life,p.style==='void'?'inward':'burst',0,{priority:1,size:1.12});
+ const p=kdFxPalette(s),y=gY(x,z),tier=kdSkillRank(s.lv||1),rad=kdFxClamp(r*tier.size,.8,10),heavy=power>=1.2,life=(heavy?1.42:1.02)*tier.life;
+ kdSkillField(s,x,z,rad,life,false,{priority:1,power:1.10*tier.power});
+ kdSkillParticles(s,x,y+.25,z,Math.round((heavy?76:48)*(1+tier.index*.18)),Math.min(rad,3),life,p.style==='void'?'inward':'burst',0,{priority:1,size:1.12});
  if(['earth','ember','void','holy','dragon','frost','storm'].includes(p.style))
   kdSkillVeil(s,x,z,Math.min(rad*.52,2.9),heavy?6.5:4.1,heavy?1.25:.94,heavy?1.06:.86,{priority:1});
  lightBurst(x,y+1.2,z,p.hi.getHex(),heavy?37:21,heavy?.44:.30);

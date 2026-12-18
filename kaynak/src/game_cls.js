@@ -388,7 +388,7 @@ MENU.addEventListener('wheel',e=>{if(!wantedPreview()||e.target.closest('.mlist,
 {let dg=null;MENU.addEventListener('pointerdown',e=>{if(wantedPreview()&&!e.target.closest('.mlist,.minfo,button,input'))dg=e.clientX});addEventListener('pointerup',()=>dg=null);addEventListener('pointermove',e=>{if(dg!==null&&!started){prevYaw-=(e.clientX-dg)*.01;dg=e.clientX;previewDirty=true}})}
 async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||!kdClassAvailable(c.cls||'war')||enterBusy)return;enterBusy=true;MENU.hidden=true;hidePreview();
  const L_=$('#load');L_.hidden=false;L_.classList.add('transition-load');$('#menuProgress').hidden=window.__ready;
- try{restoreWorldRender();await ensureWorld();P=c;migrateP();sel=null;kdSelected=null;kdBagPage=0;kdBagTab="all";refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
+ try{restoreWorldRender();await ensureWorld();P=c;migrateP();kdEnsureSpec(P);sel=null;kdSelected=null;kdBagPage=0;kdBagTab="all";refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
  resetWorldFramebuffer();started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
@@ -467,7 +467,7 @@ function kdAttachWeaponAura(holder,col){
    // Broad violet flame around the crystal, not the entire wooden shaft.
    const from=Math.max(0,end-.29);
    kdCreateWeaponFlame(holder,col,axis,from,end,.32,.19);
-   kdCreateWeaponFlame(holder,0xcaa0ff,axis,Math.max(0,end-.21),end,.20,.10);
+   kdCreateWeaponFlame(holder,new THREE.Color(col).lerp(new THREE.Color(0xffffff),.48).getHex(),axis,Math.max(0,end-.21),end,.20,.10);
   }else kdCreateWeaponFlame(holder,col,axis,Math.max(0,start-len*.08),end,extension,width);
  }else if(holder.userData.kdAuraBow){
   // Bow energy follows both limbs rather than drawing an imaginary blade.
@@ -478,16 +478,17 @@ function tickWeaponAura(dt){
  const fx=P.fx?.weaponAura;if(dead&&fx){delete P.fx.weaponAura;calc()}
  const active=!dead&&fx?.t>0&&fx.cls===P.cls&&!!wHold;
  if(!active){if(auraWeapon)kdClearWeaponAura();return}
- const col=KD_AURA[P.cls]?.col||0x60c7ff;if(auraWeapon!==wHold){kdClearWeaponAura();kdAttachWeaponAura(wHold,col);auraPhase=0}
+ const col=fx.col??KD_AURA[P.cls]?.col??0x60c7ff;if(auraWeapon!==wHold){kdClearWeaponAura();kdAttachWeaponAura(wHold,col);auraPhase=0}
  auraPhase+=dt;const fade=Math.min(1,auraPhase/.24,fx.t/.65),pulse=(P.cls==='mag'?(.92+.04*Math.sin(auraPhase*2.6)):(.88+.12*Math.sin(auraPhase*4.5)))*fade;
  if(wHold.userData.kdFan&&typeof kdFanSetTipAura==='function'){
   // Start visibly on the first frame and keep the palm halo throughout
   // the buff. The effect is removed by the same equipment lifecycle.
   const fanPulse=(.91+.09*Math.sin(auraPhase*3.4))*Math.min(1,.52+auraPhase/.24,fx.t/.40);
-  kdFanSetTipAura(wHold,col,.94*fanPulse);return
+  const rank=typeof kdSkillRank==='function'?kdSkillRank(fx.lv||1):null;kdFanSetTipAura(wHold,col,Math.min(1,.94*fanPulse*(rank?.power??1)),rank?.size??1);return
  }
+ const tier=typeof kdSkillRank==='function'&&fx.lv?kdSkillRank(fx.lv):null;
  for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.70+Math.min(.65,(fx.v||0)/50))*pulse*(P.cls==='mag'?.87:1)}}
- for(const f of auraFlames){const u=f.material.uniforms;u.uTime.value=auraPhase;u.uFade.value=pulse;u.uPower.value=(.92+Math.min(.28,(fx.v||0)/100))*(P.cls==='mag'?.87:1)}
+ for(const f of auraFlames){const u=f.material.uniforms;u.uTime.value=auraPhase;u.uFade.value=pulse;u.uPower.value=(.92+Math.min(.28,(fx.v||0)/100))*(P.cls==='mag'?.87:1)*(tier?.power??1)}
 }
 {const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)}}
 

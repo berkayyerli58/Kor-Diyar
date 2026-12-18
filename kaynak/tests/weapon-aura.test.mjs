@@ -7,9 +7,9 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
 const specSrc=read('../src/game_spec.js'),clsSrc=read('../src/game_cls.js'),pre=read('../base_pre.js'),combat=read('../src/game_combat.js');
 test('all eight specialties have five active skills and one timed class aura, with passive points refunded once',()=>{
- const p={cls:'war',spec:'war_kilic',sp:2,ss:{war_kilic:{a:[1,2,3,4],p:[1,2,3]}},fx:{},hp:100,mp:100};
+ const p={cls:'war',lvl:20,spec:'war_kilic',sp:2,ss:{war_kilic:{a:[1,2,3,4],p:[1,2,3]}},fx:{},hp:100,mp:100};
  const c=vm.createContext({P:p,S:{atk:100,hp:100,mp:100},CLASSES:{war:{},asn:{},mag:{},spi:{}},FXN:{},cds:[],SKN:4,calc(){},SKILLS:null,skLv:null,skOpen:null,skStat:null});
- vm.runInContext(specSrc.slice(specSrc.indexOf('const SPECS='),specSrc.indexOf('// menzil:'))+';this.specs=SPECS;this.migrate=kdMigratePassive;this.auraStats=kdAuraStats;',c);
+ vm.runInContext(read('../src/game_skill_vfx.js').split('const KD_FX_STYLES')[0]+'\n'+specSrc.slice(specSrc.indexOf('const SPECS='),specSrc.indexOf('// menzil:'))+';this.specs=SPECS;this.migrate=kdMigratePassive;this.auraStats=kdAuraStats;',c);
  assert.equal(c.migrate(p),6);assert.equal(p.sp,8);assert.equal(c.migrate(p),0);assert.equal(p.ss.war_kilic.a[4],1);assert.equal(p.ss.war_kilic.p,undefined);
  assert.equal(c.SKN,5);assert.equal(c.cds.length,5);
  const cols=new Set();for(const sp of Object.values(c.specs)){assert.equal(sp.pas,undefined);assert.equal(sp.act.length,5);assert.equal(sp.act.filter(x=>x.t==='weaponAura').length,1);cols.add(sp.act[4].col)}assert.equal(cols.size,4);

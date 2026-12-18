@@ -33,12 +33,9 @@ function kdMagicProfile(s,c=P.cls){
  if(s.style==='storm'||s.id==='yildirim')mode='storm';
  if(c==='spi'&&mode==='ember'&&s.t!=='meteor')mode='holy';
  if(mode==='aura'&&c==='spi')mode='holy';
- const lv=Math.max(1,Math.min(26,Number(s.lv)||1)),rank=lv>=26?4:lv>=21?3:lv>=16?2:lv>=11?1:0;
- const colors=KD_MAGIC_COLS[mode],base=new THREE.Color(colors[0]),hi=new THREE.Color(colors[1]),core=new THREE.Color(colors[2]);
- // Higher skill ranks visibly add secondary rings, longer tongues, and a
- // warmer/brighter core without turning every effect into a white flash.
- if(rank>=3)hi.lerp(core,(rank-2)*.11);
- return {mode,rank,base,hi,core,scale:1+rank*.105,life:1+rank*.085,shape:['ember','frost','storm','void','holy','dragon','aura'].indexOf(mode)};
+ const tier=kdSkillRank(s.lv||1),rank=tier.index;
+ const colors=KD_MAGIC_COLS[mode],base=new THREE.Color(Number.isFinite(s.lv)?tier.base:colors[0]),hi=new THREE.Color(Number.isFinite(s.lv)?tier.hi:colors[1]),core=new THREE.Color(Number.isFinite(s.lv)?tier.core:colors[2]);
+ return {mode,rank,base,hi,core,scale:tier.size,life:tier.life,power:tier.power,shape:['ember','frost','storm','void','holy','dragon','aura'].indexOf(mode)};
 }
 const KD_MAGIC_PLANE_FS=`
  varying vec2 vUv;uniform float uAge,uStyle,uPower;uniform vec3 uBase,uHi,uCore;
@@ -186,34 +183,34 @@ const KD_FAN_LIGHT_FS=`
   gl_FragColor=vec4(col,min(.72,energy*fade*uPower)*(1.-smoothstep(.94,1.,r)));
  }`;
 function kdFanCastVfx(s,caster,focus){
- const p=kdMagicProfile(s),l=KD_FAN_LIGHTS[s.id]||KD_FAN_LIGHTS.ilahidarbe,profile={...p,base:new THREE.Color(l[0]),hi:new THREE.Color(l[1]),core:new THREE.Color(l[2]),shape:l[3]};
+ const p=kdMagicProfile(s),l=KD_FAN_LIGHTS[s.id]||KD_FAN_LIGHTS.ilahidarbe,profile={...p,shape:l[3]},glow=p.hi.getHex();
  const point=focus()||new THREE.Vector3(P.x,P.y+1.25,P.z),action=caster?.an.cur,holder=caster?.kdFan?.holder,release=kdMagicRelease(s,.38);
- const life=Math.min(2.35,Math.max(.76,release+.32)),r=Math.min(1.24,l[4]*.43*(1+p.rank*.065));
+ const life=Math.min(2.35,Math.max(.76,release+.32)),r=Math.min(2.15,l[4]*.43*p.scale);
  const alive=()=>!dead&&caster===me&&caster?.an.cur===action&&(!holder||holder.parent&&caster.kdFan?.holder===holder);
  // Ay Halesi is a timed weapon buff. Its actual socket halo takes
  // over immediately, rather than drawing a second large cast orb.
  if(s.t==='weaponAura'&&holder?.kdFanLight&&typeof tickWeaponAura==='function'){
   tickWeaponAura(0);
-  kdSkillParticles({...s,col:l[1]},point.x,point.y,point.z,16,.25,.65,'rise',0,{priority:2,size:.78,alive});
+  kdSkillParticles({...s,col:glow},point.x,point.y,point.z,16,.25,.65,'rise',0,{priority:2,size:.78,alive});
   return
  }
- if(typeof kdFanSetCastGlow==='function')kdFanSetCastGlow(caster,l[1]);
- const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,.94));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;
+ if(typeof kdFanSetCastGlow==='function')kdFanSetCastGlow(caster,glow);
+ const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,.94*p.power));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;
  kdFxAdd(orb,life,false,(o,t)=>{const g=focus();if(g)o.position.copy(g);if(typeof camera!=='undefined')o.quaternion.copy(camera.quaternion);const size=r*(.52+.48*smoothstepMagic(t/.32))*(1+.045*Math.sin(t*19));o.scale.setScalar(size);}, {priority:2,alive});
  // Cropped, thin orbit on rituals and high tiers, always at the same palm.
- if([2,3,7,8,9,10].includes(l[3])||p.rank>=3)kdMagicCrown(s,point,r*.39,life*.93,focus,{priority:2,power:.55,alive});
- kdSkillParticles({...s,col:l[1]},point.x,point.y,point.z,10+3*(l[3]%3),.22,Math.min(life,.62),'rise',0,{priority:2,size:.72,alive});
- if(typeof later==='function')later(release,()=>{if(!alive())return;const g=focus();if(!g)return;kdSkillParticles({...s,col:l[1]},g.x,g.y,g.z,18,.42,.47,'burst',0,{priority:2,size:.82});lightBurst(g.x,g.y,g.z,l[1],7,.16);if(s.t!=='blessing')kdImpactKick('hit')});
+ if([2,3,7,8,9,10].includes(l[3])||p.rank>=2)kdMagicCrown(s,point,r*.39,life*.93,focus,{priority:2,power:.55,alive});
+ kdSkillParticles({...s,col:glow},point.x,point.y,point.z,10+3*(l[3]%3)+p.rank*8,.22,Math.min(life,.62),'rise',0,{priority:2,size:.72,alive});
+ if(typeof later==='function')later(release,()=>{if(!alive())return;const g=focus();if(!g)return;kdSkillParticles({...s,col:glow},g.x,g.y,g.z,18,.42,.47,'burst',0,{priority:2,size:.82});lightBurst(g.x,g.y,g.z,glow,7+4*p.rank,.16);if(s.t!=='blessing')kdImpactKick('hit')});
 }
 function kdMagicCast(s){
  const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,focus=()=>kdMagicFocus(caster,holder,P.cls==='spi'&&s.t==='weaponAura');
- if(caster)kdMagicAnimate(s,caster);
+ if(caster)kdMagicAnimate(s,caster);kdRankCastAccent(s);
  if(P.cls==='spi'){kdFanCastVfx(s,caster,focus);return}
  const night=P.cls==='mag'&&s.t==='weaponAura',x=P.x,z=P.z,y=P.y,point=focus()||new THREE.Vector3(x,y+1.4,z),heavy=['meteor','implode','judge','holy','weaponAura'].includes(s.t)||s.mp>=35,guard=['weaponAura','buff','heal'].includes(s.t),life=night?.95:(heavy?1.28:1.0)*1.15,r=(guard?1.86:1.25)*p.scale;
  // Charge is concentrated at the real weapon and the open left palm. The
  // ground sigil/columns are reserved for rituals and final impacts.
- if(!night)kdImpactKick(heavy?'cast':'hit');
- kdMagicOrb(s,point,night?1.12/p.scale:heavy?1.95:1.42,life,focus,{priority:2,power:night?.68:1});
+ 
+ kdMagicOrb(s,point,night?1.12*(.88+.18*p.rank)/p.scale:heavy?1.95:1.42,life,focus,{priority:2,power:night?.68*(1+.22*p.rank):p.power});
  kdMagicCrown(s,point,night?.68/p.scale:heavy?1.60:1.12,life,focus,{priority:2,power:night?.66:1});
  kdSkillParticles(s,point.x,point.y,point.z,night?11:heavy?45:29,night?.27:.65,life,'rise',0,{priority:2,size:night?.65:1.15});
  if(!night&&(guard||heavy||['zone','meteor','implode','holy','judge','nova','ground','drain'].includes(s.t))){
@@ -235,7 +232,7 @@ function kdMagicCast(s){
  }
 }
 function kdMagicImpact(s,x,z,r=2.2,power=1){
- const p=kdMagicProfile(s),rad=kdFxClamp(r,.9,10),heavy=power>=1.2,life=(heavy?1.24:.94)*p.life,y=gY(x,z),high=p.mode==='holy'||p.mode==='storm';
+ const p=kdMagicProfile(s),rad=kdFxClamp(r*p.scale,.9,10),heavy=power>=1.2,life=(heavy?1.24:.94)*p.life,y=gY(x,z),high=p.mode==='holy'||p.mode==='storm';
  kdSkillField(s,x,z,rad,life,false,{priority:1,power:.92});
  kdMagicColumns(s,x,z,Math.min(rad,5),life,heavy?5+p.rank*.5:3,heavy?1.16:.92,{priority:1});
  kdSkillParticles(s,x,y+.12,z,heavy?58:36,Math.min(rad,2.8),life,p.mode==='void'?'inward':'burst',0,{priority:1,size:1.25});
@@ -268,7 +265,7 @@ function kdMagicShoot(s,...args){
 // bands and a soft ground glow. Persistent, follows the actor, never
 // respawns particles every frame or covers the character in an opaque shell.
 const KD_BLESSING_FS=`
- varying vec2 vUv;uniform float uTime,uFade;
+ varying vec2 vUv;uniform float uTime,uFade;uniform vec3 uTint;
  void main(){float a=vUv.x*6.28318,y=vUv.y;
  float lean=.27*sin(y*3.14159)+uTime*.27;
  float stripe=pow(max(0.,cos(a*9.+lean*3.)),23.);
@@ -276,21 +273,21 @@ const KD_BLESSING_FS=`
  float envelope=sin(y*3.14159)*(.62+.38*sin(y*16.-uTime*3.+a*2.));
  float halo=sin(y*3.14159)*.025;
  float alpha=(stripe*.54+fine*.19)*envelope+halo;
- vec3 c=mix(vec3(.12,.34,.82),vec3(.55,.85,1.),stripe);
+ vec3 c=mix(uTint*.54,mix(uTint,vec3(1.),.35),stripe);
  gl_FragColor=vec4(c,alpha*uFade);}
 `;
 const KD_BLESS_FLOOR_FS=`
- varying vec2 vUv;uniform float uFade,uTime;
+ varying vec2 vUv;uniform float uFade,uTime;uniform vec3 uTint;
  void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;
  float a=atan(p.y,p.x);float rim=exp(-pow((r-.70)/.035,2.));
  float rays=pow(max(0.,cos(a*9.+uTime*.55)),16.)*exp(-pow((r-.75)/.23,2.));
  float glow=exp(-pow((r-.66)/.21,2.))*.15;
- gl_FragColor=vec4(mix(vec3(.11,.34,.75),vec3(.43,.78,1.),rim),min(.56,(rim*.47+rays*.19+glow)*uFade));}
+ gl_FragColor=vec4(mix(uTint*.5,mix(uTint,vec3(1.),.3),rim),min(.56,(rim*.47+rays*.19+glow)*uFade));}
 `;
 let kdBlessingAura=null;
 function kdCreateBlessingAura(){
  const group=new THREE.Group();group.name='kd_lunar_blessing';group.userData.age=0;
- const mat=fs=>new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uFade:{value:0}},vertexShader:KD_FX_VS,fragmentShader:fs,side:THREE.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending});
+ const mat=fs=>new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uFade:{value:0},uTint:{value:new THREE.Color(0x83caff)}},vertexShader:KD_FX_VS,fragmentShader:fs,side:THREE.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending});
  const shell=new THREE.Mesh(new THREE.CylinderGeometry(.99,.99,2.32,48,1,true),mat(KD_BLESSING_FS));shell.position.y=1.16;shell.renderOrder=5;group.add(shell);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(2.85,2.85),mat(KD_BLESS_FLOOR_FS));ground.rotation.x=-Math.PI/2;ground.position.y=.09;ground.renderOrder=4;group.add(ground);
  for(let i=0;i<2;i++){
@@ -309,14 +306,14 @@ function kdTickBlessing(dt){
  if(!kdBlessingAura)kdBlessingAura=kdCreateBlessingAura();
  const g=kdBlessingAura;g.userData.age+=Math.max(0,dt);const t=g.userData.age,fade=Math.min(1,t/.5,b.t/.6);
  me.obj.getWorldPosition(g.position);
- for(const o of g.children){if(o.material.uniforms){o.material.uniforms.uTime.value=t;o.material.uniforms.uFade.value=fade}else{o.material.opacity=fade*(.29+.10*Math.sin(t*2));o.rotation.z+=dt*.18}}
+ for(const o of g.children){if(o.material.uniforms){o.material.uniforms.uTime.value=t;o.material.uniforms.uFade.value=fade;o.material.uniforms.uTint.value.setHex(b.col??0x83caff)}else{o.material.color.setHex(b.col??0x83caff);o.material.opacity=fade*(.29+.10*Math.sin(t*2));o.rotation.z+=dt*.18}}
 }
 
 // A gold-and-jade spectral dragon motif rises in an expanding spiral.
 // A tapered body and two crest ribbons are one bounded transient mesh.
 function kdDragonRoarVfx(s,x,z,r){
  const p=kdMagicProfile(s),q=VQ(),steps=q<.6?32:64,pos=[],uv=[],idx=[],y=gY(x,z);
- const profile={...p,base:new THREE.Color(0x277a69),hi:new THREE.Color(0xf2bb50),core:new THREE.Color(0xffecba)};
+ const profile=p;
  function strip(n,point){const start=pos.length/3;for(let i=0;i<=n;i++){const t=i/n;for(const side of [-1,1]){pos.push(...point(t,side));uv.push(t,(side+1)/2)}if(i<n){const a=start+i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}}
  const radius=Math.min(4.0,r*.54);
  strip(steps,(t,side)=>{const a=-Math.PI*.60+t*Math.PI*2.55,rad=radius*(.22+.78*t),w=(.05+.38*Math.sin(Math.PI*t)+.23*Math.pow(t,7));return [Math.cos(a)*(rad+side*w),.20+2.9*t+side*w*.60,Math.sin(a)*(rad+side*w)]});
@@ -326,10 +323,10 @@ function kdDragonRoarVfx(s,x,z,r){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
  const m=new THREE.Mesh(geo,kdMagicMat(profile,KD_MAGIC_CROWN_FS,1.18));m.name='kd_dragon_roar_crest';m.position.set(x,y,z);m.renderOrder=6;
  kdFxAdd(m,1.38*p.life,true,(o,t)=>{o.rotation.y=t*1.20;const k=.52+.56*smoothstepMagic(t/.40);o.scale.set(k,.70+.30*smoothstepMagic(t/.32),k)},{priority:2});
- const gold={...s,col:0xe8bc62},jade={...s,col:0x55d8ab};
+ const gold={...s,col:p.hi.getHex()},jade={...s,col:p.base.getHex()};
  kdSkillField(gold,x,z,r,1.22,true,{priority:2,power:1.08});
  kdMagicColumns(gold,x,z,r,1.16,5,1.04,{priority:2});
  kdSkillVeil(jade,x,z,r*.75,2.9,1.18,.75,{priority:1});
  kdSkillParticles(jade,x,y+.65,z,56,r*.66,.86,'burst',0,{priority:2,size:1.22});
- kdImpactKick('cast');
+ kdImpactKick(kdSkillRank(s.lv||1).shake);
 }

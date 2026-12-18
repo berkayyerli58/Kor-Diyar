@@ -9,7 +9,7 @@ for(const [k,v] of Object.entries(p))MATDEF['pot_'+k]={n:v.n,c:'#fff',d:'İksir'
 const SLOTS=['silah','zirh','kask','ayak','kolye'];const TYPES=Object.fromEntries(SLOTS.map(s=>[s,{tiers:['Bir','İki','Üç','Dört'],base:[5,10,15,20],sl:'Güç'}]));
 TYPES.kanat={tiers:['Kızıl','Şimşek','Göksel'],base:[0,0,0],sl:'Kozmetik'};
 const state={KD_WING_TYPES:[{id:'wings_crimson',name:'Kızıl',col:'#fff'},{id:'wings_lightning',name:'Şimşek',col:'#fff'},{id:'wings_feather',name:'Göksel',col:'#fff'}],P,POT_DEF:p,MATDEF,SLOTS,TYPES,SHOPW:[{t:0,price:300},{t:1,price:1500}],INV_N:64,SHOPF:'',sysKind:'shop',dead:false,CRY:{ice:{c:'#fff'}},QUEST_DEF:[2,4,7,8].map(n=>({id:'q'+n,lvl:n})), $,document:{createElement:()=>({}),addEventListener(){}},fmt:String,esc:String,
- started:true,SKILLS:()=>[{n:'Ateş',ic:'fire'}],skOpen:()=>true,icoPos:()=>'',skill:i=>state.usedSkill=i,usePot:k=>state.usedPot=k,itemName:it=>it.type,renderHot(){},renderInv(){},renderSysBody(){},openSys(){},NPC_OPEN_ID:()=>'',cryName:()=> 'Buz Kristali',nearNpc:()=>true, invFree:()=>64-P.inv.length, makeItem:(type,l)=>({type,tier:l/7}), potion(){P.pot--},log(){},tone(){},refreshWins(){},save(){state.saves++},saves:0};
+ started:true,SKILLS:()=>[{n:'Ateş',ic:'fire'}],skOpen:()=>true,skLv:()=>16,kdRankClass:()=> ' kd-rank-m',kdRankBadge:()=>'<span class="kd-rank-mark">M1</span>',icoPos:()=>'',skill:i=>state.usedSkill=i,usePot:k=>state.usedPot=k,itemName:it=>it.type,renderHot(){},renderInv(){},renderSysBody(){},openSys(){},NPC_OPEN_ID:()=>'',cryName:()=> 'Buz Kristali',nearNpc:()=>true, invFree:()=>64-P.inv.length, makeItem:(type,l)=>({type,tier:l/7}), potion(){P.pot--},log(){},tone(){},refreshWins(){},save(){state.saves++},saves:0};
 vm.createContext(state);vm.runInContext(src,state);
 const run=expr=>vm.runInContext(expr,state);
 assert.equal(run('kdStacks().length'),7);
@@ -73,7 +73,7 @@ assert.equal(run("kdQuickUse(4)"),'mp_s');assert.equal(state.usedPot,'mp_s');
 assert.equal(run("kdQuickUse(8)"),true);assert.equal(state.usedSkill,0);
 assert.equal(run("kdQuickAssign(8,null)"),true);
 assert.equal(run("kdQuickSlots()[8]"),null);
-run("kdRenderQuick()");assert.match(els['#kslots'].innerHTML,/data-qslot="8"/);
+run("kdRenderQuick()");assert.match(els['#kslots'].innerHTML,/data-qslot="8"/);assert.match(els['#kslots'].innerHTML,/kd-rank-mark">M1/);
 console.log('PASS: saved 9 shortcuts, moving/swapping and clearing, pot/skill activation, invalid scroll rejection.');
 // Execute the production consumption and equip functions in a small isolated game state.
 const pre=fs.readFileSync(path.join(__dirname,'../base_pre.js'),'utf8');

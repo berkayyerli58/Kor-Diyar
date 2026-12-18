@@ -153,8 +153,8 @@ function kdFanConfigureLight(holder,inner,plus=0){
  // so a wrist turn cannot flatten the round light into a thin line.
  const halo=new THREE.Mesh(new THREE.PlaneGeometry(.01,.01),new THREE.ShaderMaterial({
   transparent:true,depthTest:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
-  uniforms:{uColor:{value:new THREE.Color(0xffbc58)},uStrength:{value:0},uTime:{value:0}},
-  vertexShader:'varying vec2 vUv; void main(){vUv=uv;vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);p.xy+=(uv-.5)*.73;gl_Position=projectionMatrix*p;}',
+  uniforms:{uColor:{value:new THREE.Color(0xffbc58)},uStrength:{value:0},uTime:{value:0},uSize:{value:1}},
+  vertexShader:'uniform float uSize;varying vec2 vUv; void main(){vUv=uv;vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);p.xy+=(uv-.5)*.73*uSize;gl_Position=projectionMatrix*p;}',
   fragmentShader:`
    varying vec2 vUv;uniform vec3 uColor;uniform float uStrength,uTime;
    void main(){
@@ -180,10 +180,10 @@ function kdFanRefreshTipLight(holder){
  l.tips.emissive.setHex(col);l.tips.emissiveIntensity=power*1.15;
  l.points.material.uniforms.uColor.value.setHex(col);l.points.material.uniforms.uStrength.value=power;l.points.material.uniforms.uTime.value=l.clock;l.points.visible=power>.035;
  const auraPower=THREE.MathUtils.clamp(l.aura?.power||0,0,1),u=l.halo.material.uniforms;
- u.uColor.value.setHex(l.aura?.col??0xffbc58);u.uStrength.value=auraPower;u.uTime.value=l.clock;l.halo.visible=auraPower>.035;
+ u.uColor.value.setHex(l.aura?.col??0xffbc58);u.uStrength.value=auraPower;u.uTime.value=l.clock;u.uSize.value=l.aura?.size||1;l.halo.visible=auraPower>.035;
 }
-function kdFanSetTipAura(holder,col,power){
- const l=holder?.kdFanLight;if(!l)return;l.aura=power>0?{col,power}:null;kdFanRefreshTipLight(holder);
+function kdFanSetTipAura(holder,col,power,size=1){
+ const l=holder?.kdFanLight;if(!l)return;l.aura=power>0?{col,power,size}:null;kdFanRefreshTipLight(holder);
 }
 function kdFanSetCastGlow(actor,col){
  const holder=actor?.kdFan?.holder,l=holder?.kdFanLight;if(!l)return;

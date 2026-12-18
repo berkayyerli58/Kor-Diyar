@@ -181,6 +181,5 @@ function kdBowAimPitch(t){if(!t)return 0;return THREE.MathUtils.clamp((gY(t.x,t.
  else{wKey='';old()}
  }}
 {const old=applyWeaponNames;applyWeaponNames=function(){old();if(kdIsBowClass()){TYPES.silah.n='Yay';TYPES.silah.tiers=['Kızıl Av Yayı','Uzun Av Yayı','Gölge Yayı','Kadim Yay','Gece Yayı']}}}
-SPEC_EL.addEventListener('click',()=>later(.12,()=>{applyWeaponNames();refreshWins()}));
 {const old=isRanged;isRanged=()=>P.cls==='asn'?kdHasBow():old()}
 {const old=atkRange;atkRange=e=>P.cls==='asn'&&!kdHasBow()?1.9+(e?sizeOf(e):1)*.9+(mount?.9:0):old(e);pReach=atkRange}

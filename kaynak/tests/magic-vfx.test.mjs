@@ -10,7 +10,7 @@ function make(cls='mag',quality=1){
 }
 test('all original mage and spirit specializations have unique visual families, ranks and distinct cast body motions',()=>{
  const c=make(),samples=[['zone','atesfirt','ember'],['lance','buzmizrak','frost'],['chain','yildirim','storm'],['meteor','meteor','ember'],['drain','ruhpatl','void'],['chain','golgezincir','void'],['orb','karakure','void'],['implode','bosluk','void'],['smite','ilahidarbe','holy'],['pierce','ruhmizrak','holy'],['holy','kutsal','holy'],['judge','yargi','holy'],['breath','ejderalev','dragon'],['cone','ruhpence','dragon'],['pierce','kadimnefes','dragon'],['meteor','ejderfirt','dragon']];
- for(const [t,id,mode] of samples){const a=c.kdMagicProfile({t,id,lv:1}),b=c.kdMagicProfile({t,id,lv:26});assert.equal(a.mode,mode);assert.ok(b.scale>a.scale&&b.life>a.life&&b.rank===4);}
+ for(const [t,id,mode] of samples){const a=c.kdMagicProfile({t,id,lv:1}),b=c.kdMagicProfile({t,id,lv:34});assert.equal(a.mode,mode);assert.ok(b.scale>a.scale&&b.life>a.life&&b.rank===3);}
  assert.equal(c.kdMagicClipName({t:'lance'}),'kd_magic_bolt');assert.equal(c.kdMagicClipName({t:'zone'}),'kd_magic_area');assert.equal(c.kdMagicClipName({t:'weaponAura'}),'kd_magic_guard');assert.equal(c.kdMagicClipName({t:'orb'}),'kd_magic_channel');
  const names=samples.map(([t,id])=>c.kdMagicClipName({t,id}));assert.equal(new Set(names).size,16);assert.equal(c.kdMagicClipName({t:'weaponAura',id:'weapon_aura'},'mag'),'kd_magic_nightfire');assert.equal(c.kdMagicClipName({t:'weaponAura',id:'weapon_aura'},'spi'),'kd_magic_goldspirit');
 });

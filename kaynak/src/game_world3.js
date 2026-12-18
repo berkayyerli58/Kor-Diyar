@@ -39,7 +39,7 @@ const TUT=[{id:'t_eq',n:'İlk silahını kuşan',d:'Envanteri (I) aç ve bir sil
  {id:'t_smith',n:'Demirciyi ziyaret et',d:'Kut Köyü\'ndeki Demirci Ozan\'a tıkla.',ev:'npc_demirci',rw:{gold:250,exp:150}},
  {id:'t_seal',n:'İlk Kadim Mührü yok et',d:'Haritadaki parlayan kristal kümelerden birini parçala.',ev:'seal',rw:{gold:600,exp:500}},
  {id:'t_lv10',n:'10. seviyeye ulaş',d:'Avlan, görevleri tamamla ve güçlen.',chk:()=>P.lvl>=SPEC_LV,rw:{gold:1500,exp:0}},
- {id:'t_spec',n:'Uzmanlığını seç',d:'Seviye 10\'da açılan ekrandan iki uzmanlıktan birini seç.',chk:()=>!!P.spec,rw:{gold:2000,exp:800,mats:{change:3}}}];
+ {id:'t_spec',n:'Sınıf yeteneklerini aç',d:'Seviye 10\'da sınıf yeteneklerin otomatik açılır.',chk:()=>!!P.spec,rw:{gold:2000,exp:800,mats:{change:3}}}];
 function tutCur(){P.tut=P.tut||0;return TUT[P.tut]||null}
 function tutDone(){const t=tutCur();if(!t)return;P.tut++;const r=t.rw;P.gold+=r.gold||0;if(r.exp)gainExp(r.exp);if(r.pot)P.pot+=r.pot;if(r.mats)for(const k in r.mats)P.mats[k]=(P.mats[k]||0)+r.mats[k];
  banner('Görev tamamlandı');log(`Görev tamamlandı: ${t.n} · +${fmt(r.gold||0)} akçe${r.exp?' · +'+fmt(r.exp)+' TP':''}`,'#f3d36a');playSnd('coin');renderTut();save()}
