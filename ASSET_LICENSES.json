@@ -246,11 +246,17 @@
   },
   "meshy_user_exports": {
    "license": "Kullanıcı tarafından sağlanan özgün Meshy Pro çıktıları",
-   "origin": "Berkay Yerli tarafından yüklenen dört GLB",
+   "origin": "Berkay Yerli tarafından yüklenen karakter ve ekipman GLB dosyaları",
    "notes": "Kullanıcıya ait proje varlıkları; Meshy hesap lisansının ticari kullanım şartları kullanıcı tarafından doğrulanmalıdır."
   }
  },
  "assets": [
+  {
+   "source": "meshy_user_exports",
+   "files": ["assets/armor/war_armor_lv01.glb", "assets/armor/mag_armor_lv01.glb", "assets/armor/spi_armor_lv01.glb", "assets/ui/war_armor_lv01.png", "assets/ui/mag_armor_lv01.png", "assets/ui/spi_armor_lv01.png"],
+   "notes": "Kullanıcı tarafından sağlanan Bronze Sentinel, Voidweaver Sentinel, Moonlit Astral Regalia. Mevcut karakter iskeletlerine uyarlanmış ve optimize edilmiş; ikonlar bu modellerden türetilmiştir.",
+   "added": "2026-12-19"
+  },
   {
    "source": "polyhaven",
    "type": "hdri",
