@@ -4,8 +4,8 @@ function make(cls='mag',quality=1){
  const scene=new THREE.Scene(),P={x:0,y:.15,z:0,cls},actor={obj:new THREE.Group(),an:{lock:.85,c:{acts:{}},once(name,ts){this.played=name;this.lock=.8}}},hand=new THREE.Bone(),holder=new THREE.Group(),camera=new THREE.PerspectiveCamera();
  hand.name='mixamorigRightHand';hand.position.set(-.35,1.0,.15);actor.obj.add(hand);hand.add(holder);holder.userData={bladeAxis:new THREE.Vector3(0,1,0),bladeEnd:.95};actor.kdMageStaff={holder};
  for(const n of ['bolt','area','guard','channel'])actor.an.c.acts['kd_magic_'+n]={getClip:()=>({duration:1.05})};
- for(const n of ['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','nightfire','goldspirit'])actor.an.c.acts['kd_magic_'+n]={getClip:()=>({duration:1.18,userData:{hit:.4}})};
- const api=new Function('THREE','scene','P','VQ','gY','innerHeight','renderer','kdImpactKick','lightBurst','PAUSED','update','KD_WEAPON_LENGTH_SCALE','me','wHold','camera',vfx+'\n'+magic+'\n;return {KD_SPELL_FX,KD_FX_CAP,kdMagicProfile,kdMagicClipName,kdMagicCast,kdMagicImpact,kdMagicSource,kdSkillLink,kdMagicColumns,kdMagicCrown,kdSkillCastVfx,kdSkillImpactVfx,tickKdSkillVfx,scene}')(THREE,scene,P,()=>quality,(x,z)=>.15+x*.04+z*.02,900,{getPixelRatio:()=>1},()=>{},()=>{},false,()=>{},1.18,actor,holder,camera);
+ for(const n of ['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi','nightfire','goldspirit'])actor.an.c.acts['kd_magic_'+n]={getClip:()=>({duration:1.18,userData:{hit:.4}})};
+ const api=new Function('THREE','scene','P','VQ','gY','innerHeight','renderer','kdImpactKick','lightBurst','PAUSED','update','KD_WEAPON_LENGTH_SCALE','me','wHold','camera','dead','calc',vfx+'\n'+magic+'\n;return {KD_SPELL_FX,KD_FX_CAP,kdMagicProfile,kdMagicClipName,kdMagicCast,kdMagicImpact,kdMagicSource,kdSkillLink,kdMagicColumns,kdMagicCrown,kdSkillCastVfx,kdSkillImpactVfx,tickKdSkillVfx,scene,kdTickBlessing,kdDragonRoarVfx}')(THREE,scene,P,()=>quality,(x,z)=>.15+x*.04+z*.02,900,{getPixelRatio:()=>1},()=>{},()=>{},false,()=>{},1.18,actor,holder,camera,false,()=>{});
  return {...api,P,actor,hand,holder};
 }
 test('all original mage and spirit specializations have unique visual families, ranks and distinct cast body motions',()=>{
@@ -59,11 +59,25 @@ test('short recorded effort sounds are scheduled once per successful cast, class
 });
 
 test('Ay Işığı casts slower, distinct round fan lights follow the actual weapon focus and clean themselves up',()=>{
- const c=make('spi');c.holder.userData.kdFan=true;const ids=['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','weapon_aura'],styles=new Set();
+ const c=make('spi');c.holder.userData.kdFan=true;const ids=['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi','weapon_aura'],styles=new Set();
  for(const id of ids){const s={id,t:id==='weapon_aura'?'weaponAura':'smite',lv:16,mp:25,col:0xffefa0};c.kdMagicCast(s);
  const orb=c.KD_SPELL_FX.find(f=>f.obj.name==='kd_fan_light_'+id)?.obj;assert.ok(orb);styles.add(orb.material.uniforms.uStyle.value);
  assert.ok(c.actor.an.lock>1.75,'deliberate cast duration');c.tickKdSkillVfx(.35);assert.ok(orb.scale.x>1.7);
  c.hand.position.x+=.17;c.hand.rotation.x+=.19;c.tickKdSkillVfx(.16);assert.ok(orb.position.distanceTo(new THREE.Vector3(...c.kdMagicSource()))<1e-6);
  c.tickKdSkillVfx(4);assert.equal(c.scene.children.length,0);
  }assert.equal(styles.size,ids.length);
+});
+
+test('lunar blessing follows the player while active and its four meshes dispose on expiry',()=>{
+ const c=make('spi');c.P.fx={ayBlessing:{cls:'spi',v:25,t:35}};c.kdTickBlessing(.6);
+ const g=c.scene.getObjectByName('kd_lunar_blessing');assert.ok(g);assert.equal(g.children.length,4);
+ c.actor.obj.position.set(4,.5,-3);c.kdTickBlessing(.25);assert.deepEqual(g.position.toArray(),[4,.5,-3]);
+ assert.ok(g.children[0].material.uniforms.uFade.value>.9);let disposed=0;g.children.forEach(o=>o.geometry.addEventListener('dispose',()=>disposed++));
+ delete c.P.fx.ayBlessing;c.kdTickBlessing(.1);assert.equal(c.scene.children.length,0);assert.equal(disposed,4);
+});
+test('dragon roar produces a unique rising crest, terrain field and bounded finite effects',()=>{
+ const c=make('spi');c.kdDragonRoarVfx({id:'ejderyankisi',t:'dragonRoar',lv:16,col:0xe9b05a},2,3,7.3);
+ const crest=c.scene.getObjectByName('kd_dragon_roar_crest');assert.ok(crest);assert.ok(crest.geometry.attributes.position.count>100);assert.ok(c.KD_SPELL_FX.length===5);
+ for(const e of c.KD_SPELL_FX)assert.ok(Array.from(e.obj.geometry.attributes.position.array).every(Number.isFinite));
+ c.tickKdSkillVfx(3);assert.equal(c.scene.children.length,0);
 });

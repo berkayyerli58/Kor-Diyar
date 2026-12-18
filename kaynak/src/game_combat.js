@@ -3,7 +3,7 @@
    Normal saldırı: tek durum makinesi. Animasyon hızı saldırı aralığına göre ayarlanır,
    hasar isabet anında ve yalnızca bir kez uygulanır. Yakın/uzak, binekli/bineksiz aynı yol. */
 const WPN_ARCH={// sınıf + silah türü → saldırı aralığı (sn), menzil, isabet anı (aralığa oran)
- war:{iv:.66,hit:.40,range:0},asn:{iv:.65,hit:.64,range:12},mag:{iv:.75,hit:.48,range:11},spi:{iv:1.00,hit:.48,range:0}};
+ war:{iv:.66,hit:.40,range:0},asn:{iv:.65,hit:.64,range:12},mag:{iv:.75,hit:.48,range:11},spi:{iv:.86,hit:.48,range:0}};
 const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false,step:0,dir:0,weight:1,advance:0,advanceUsed:0,start:0,advanceEnd:0};
 let isRanged=()=>!!(WPN_ARCH[P.cls]||WPN_ARCH.war).range;
 let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.range:P.cls==='spi'?1.45+(e?sizeOf(e):1)*.75:1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)};
@@ -26,7 +26,7 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  // Seçilmiş hedefe dön; hedef yoksa sadece karakterin önündeki ulaşılabilir sıradan yaratığı seç.
  let t=kdAttackable(target)&&d2(target)<=atkRange(target)+.6&&(ranged||moveOk(P.x,P.z,target.x,target.z))?target:null;
  if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
- if(P.cls!=='war'&&!t)return;
+ if(P.cls!=='war'&&P.cls!=='spi'&&!t)return;
  if(t)faceTo(t);const iv=atkInterval();atkCd=iv;if(now-comboT>iv*2.2)combo=0;
  const step=combo%3,heavy=step===2,weight=kdWeaponWeight();
  const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk3']:['atk1','atk2','atk3'])[step];

@@ -1,5 +1,5 @@
 /* Ay Işığı — original folding war fan. Metre-sized geometry, hand-centred
-   pivot, real pleated leaf, metal ribs, and eight individually posed spells. */
+   pivot, real pleated leaf, metal ribs, and individually posed spells. */
 const KD_FAN_REST=[.18,-.43,.06,.115,-.43,.06,-.13,-.80,-.59,0,0,0,0];
 const KD_FAN_MOVES=Object.freeze({
  atk1:{d:.86,hit:.39,k:[
@@ -49,6 +49,16 @@ const KD_FAN_MOVES=Object.freeze({
   [.40,.44,.13,.14,.42,.06,.11,-.94,.27,.18,.05,.38,.045,.06],
   [.67,.26,.19,.34,.33,.23,.27,-.28,.72,.63,.03,-.24,.024,-.03],
   [.94,.23,-.19,.27,.23,-.25,.12,-.40,-.24,.88,.05,.10,.02,.012]]},
+ aykutsama:{d:1.16,hit:.62,k:[
+  [.21,.21,.02,.21,.18,.04,.26,-.46,.50,.73,-.04,-.08,.015,-.02],
+  [.44,.37,.27,.08,.37,.25,.10,-.72,.68,.12,-.07,.04,.025,.02],
+  [.62,.31,.37,.02,.30,.36,.06,-.36,.91,.20,-.09,.02,.035,0],
+  [.90,.27,.03,.21,.25,.02,.24,-.60,.22,.77,.02,.04,.02,0]]},
+ ejderyankisi:{d:1.36,hit:.68,k:[
+  [.20,.18,-.14,.33,.19,-.13,.31,-.34,.27,.90,.04,-.12,.04,0],
+  [.47,.25,.38,.12,.28,.37,.12,-.28,.91,.23,-.14,-.16,.025,-.025],
+  [.68,.43,.12,.32,.43,.06,.29,-.83,.09,.55,.15,.14,.070,.02],
+  [.92,.37,-.08,.22,.37,-.08,.20,-.73,-.22,.65,.08,.06,.04,.01]]},
  goldspirit:{d:1.14,hit:.42,k:[
   [.22,-.14,.05,.31,-.12,.02,.31,.43,.41,.80,-.03,.12,.02,.02],
   [.42,.34,.35,.11,.35,.33,.15,-.60,.79,.12,-.11,-.10,.035,-.025],
@@ -112,8 +122,16 @@ function kdFanPose(actor){
  const r=actor?.kdFan;if(!r)return;const a=actor.an.cur,name=a?.getClip()?.name||'idle';if(['death','hit','ride'].includes(name))return;
  const {V,q,set}=kdMageMath(actor.obj),facing=q(actor.obj),run=name==='run',moving=run||name==='walk',time=a?.time||0,phase=time/(a?.getClip()?.duration||1);
  const mode=name.startsWith('kd_fan_')?name.slice(7):name.startsWith('kd_magic_')?name.slice(9):'',f=kdFanMotion(mode,time);
+ // Retain the animated forearm/hand relation while carrying the fan. A
+ // full world-space alignment was twisting the wrist sharply backwards.
+ if(!mode||!KD_FAN_MOVES[mode]){
+  const wrist=q(r.hand),from=V(0,1,0).applyQuaternion(r.localFrame).applyQuaternion(wrist).normalize();
+  const to=V(-.65,-.32,.69+(moving?.14*Math.cos(phase*2*Math.PI):0)).normalize().applyQuaternion(facing);
+  const delta=new THREE.Quaternion().setFromUnitVectors(from,to),angle=delta.angleTo(new THREE.Quaternion());
+  const limited=new THREE.Quaternion().slerp(delta,Math.min(1,.78/Math.max(.001,angle)));
+  if(!r.saved)r.saved=r.hand.quaternion.clone();set(r.hand,limited.multiply(wrist));r.holder.updateWorldMatrix(true,true);return;
+ }
  const radial=V(f[6],f[7],f[8]);
- if(moving){radial.set(-.17,-.85,-.48+.29*Math.cos(phase*2*Math.PI));}
  radial.normalize();
  // Side-on carry in a relaxed hand; during strikes the fan face follows its
  // own radial motion. The orthogonal frame avoids rotating the model off-axis.
@@ -123,7 +141,7 @@ function kdFanPose(actor){
  desiredNormal.normalize();
  const side=radial.clone().cross(desiredNormal).normalize();
  const dest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side,radial,desiredNormal)).premultiply(facing).multiply(r.localFrame.clone().invert());
- if(!r.saved)r.saved=r.hand.quaternion.clone();set(r.hand,dest);r.holder.updateWorldMatrix(true,true);
+ const current=q(r.hand),angle=current.angleTo(dest);if(!r.saved)r.saved=r.hand.quaternion.clone();set(r.hand,current.slerp(dest,Math.min(1,1.05/Math.max(.001,angle))));r.holder.updateWorldMatrix(true,true);
 }
 function kdFanClips(g,height){
  const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),scale=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;

@@ -1,6 +1,6 @@
 
 /* =================== UZMANLIK SİSTEMİ (Sv. 10) ===================
-   Her sınıf iki uzmanlık; her uzmanlık 5 aktif (4 saldırı + 1 silah güçlendirme), kendine özgü mekanik, animasyon, efekt ve beceri kitabı.
+   Her sınıf iki uzmanlık; her uzmanlık 5 aktif (saldırı ve destek yetenekleri), kendine özgü mekanik, animasyon, efekt ve beceri kitabı.
    1-9: yalnızca normal saldırı. 10'da seçim ekranı, 3 başlangıç puanı; sonraki her seviye 1 puan. */
 // t: slam stun · fissure çizgi · rage öfke · execute infaz · cone yay · spin kanal · dashline atılma · flurry seri · step gölge adımı ·
 //    poison zehir · massacre katliam · pierce delici · rain yağmur · blast patlayıcı · snipe uzun atış · zone alan · lance mızrak(yavaşlat) ·
@@ -36,16 +36,16 @@ const SPECS={
    {id:'golgezincir',n:'Gölge Zinciri',t:'chain',mult:1.5,jumps:4,root:1.5,mp:20,cd:9,anim:'atk1',col:0x7a3aff,ic:'chainic'},
    {id:'karakure',n:'Karanlık Küre',t:'orb',mult:.7,len:24,radius:3,tick:.25,mp:26,cd:10,anim:'atk1',col:0x5a2aaa,ic:'darkorb'},
    {id:'bosluk',n:'Boşluk Çöküşü',t:'implode',mult:4.2,radius:9,mp:44,cd:17,anim:'atk3',col:0x8a40ff,ic:'void'}]},
- spi_ilahi:{cls:'spi',n:'İlahi Ruh',d:'Işıkla vurur ve iyileştirir. Gecikmeli yargı ışınları ve kutsal patlamalar.',col:'#ffe9a0',
+ spi_ilahi:{cls:'spi',n:'İlahi Ruh',d:'Işıkla vurur, iyileştirir ve mavi Kutsama ile korunur. Ejderin Yankısı çevredeki düşmanları sarsar.',col:'#ffe9a0',
   act:[{id:'ilahidarbe',n:'İlahi Darbe',t:'smite',mult:2.6,heal:.06,mp:16,cd:5,anim:'atk1',col:0xfff0b0,ic:'sun'},
    {id:'ruhmizrak',n:'Ay Yeli',t:'pierce',mult:2.3,len:22,mp:18,cd:7,anim:'atk1',col:0xc0f0ff,ic:'holy'},
-   {id:'kutsal',n:'Kutsal Patlama',t:'holy',mult:2,radius:7,heal:.18,mp:30,cd:12,anim:'atk3',col:0xffffff,ic:'holy'},
-   {id:'yargi',n:'Yargı Işığı',t:'judge',mult:5,radius:5,delay:1.2,mp:40,cd:16,anim:'cast',col:0xfff4c0,ic:'judge'}]},
- spi_ejder:{cls:'spi',n:'Ejder Ruhu',d:'Kadim ejderin ruhunu çağırır: alev nefesi, pençe ve ateş fırtınası.',col:'#ff6a3a',
+   {id:'aykutsama',n:'Kutsama',t:'blessing',v:25,dur:35,mp:28,cd:50,anim:'cast',col:0x83caff,ic:'crystal'},
+   {id:'ejderyankisi',n:'Ejderin Yankısı',t:'dragonRoar',mult:4,radius:7.3,stun:.85,mp:40,cd:16,anim:'atk3',col:0xe9b05a,ic:'dragonstorm'}]},
+ spi_ejder:{cls:'spi',n:'Ejder Ruhu',d:'Kadim ejderin ruhunu çağırır: alev nefesi, pençe, Kutsama ve Ejderin Yankısı.',col:'#ff6a3a',
   act:[{id:'ejderalev',n:'Ejder Alevi',t:'breath',mult:.5,radius:9,arc:1.1,dur:1.8,tick:.2,burn:.3,mp:22,cd:8,anim:'atk3',col:0xff7a2a,ic:'dragonflame'},
    {id:'ruhpence',n:'Ruh Pençesi',t:'cone',mult:2.2,radius:5,arc:1.7,hits:2,bleed:.25,mp:16,cd:6,anim:'atk1',col:0xff9a5a,ic:'claw'},
-   {id:'kadimnefes',n:'Kadim Nefes',t:'pierce',mult:2.8,len:20,burn:.3,mp:26,cd:10,anim:'atk3',col:0xffb060,ic:'breath'},
-   {id:'ejderfirt',n:'Ejder Fırtınası',t:'meteor',mult:.9,radius:10,n_:8,mp:46,cd:18,anim:'cast',col:0xff4a1a,ic:'dragonstorm'}]}};
+   {id:'aykutsama',n:'Kutsama',t:'blessing',v:25,dur:35,mp:28,cd:50,anim:'cast',col:0x83caff,ic:'crystal'},
+   {id:'ejderyankisi',n:'Ejderin Yankısı',t:'dragonRoar',mult:4,radius:7.3,stun:.85,mp:40,cd:16,anim:'atk3',col:0xe9b05a,ic:'dragonstorm'}]}};
 SPECS.war_yikim.act[1]={...SPECS.war_kilic.act[1]};
 const SPEC_LV=10,ACT_MAX=26;
 const KD_AURA={
@@ -71,14 +71,17 @@ SKILLS=()=>spec()?spec().act:[];
 skLv=i=>{const s=specState();return s?(s.a[i]||0):0};
 skOpen=i=>skLv(i)>0;
 function kdAuraStats(rank){const l=Math.min(ACT_MAX,Math.max(1,Math.floor(rank)||1))-1;return{dur:30+4*l,v:12+l*.8,cd:42+4*l}}
+function kdBlessingStats(rank){const l=Math.min(ACT_MAX,Math.max(1,Math.floor(rank)||1))-1;return{dur:35+l,v:25+.6*l,cd:50+l}}
 skStat=function(i){const b=SKILLS()[i];if(!b)return{cd:1,mp:0,mult:0,radius:0,n:'',name:'',t:''};const l=Math.max(1,skLv(i))-1;
+ if(b.t==='blessing')return{...b,...kdBlessingStats(l+1),mp:Math.round(b.mp*(1+.02*l)),name:b.n,lv:l+1};
  if(b.t==='weaponAura')return{...b,...kdAuraStats(l+1),mp:Math.round(b.mp*(1+.02*l)),name:b.n,lv:l+1};
  return{...b,name:b.n,mult:(b.mult||0)*(1+.07*l),radius:b.radius?b.radius*(1+.012*l):0,cd:b.cd*Math.max(.62,1-.012*l),mp:Math.round(b.mp*(1+.03*l)),dur:b.dur?b.dur*(1+.01*l):0,lv:l+1}};
 for(const c in CLASSES)CLASSES[c].passives=[];
 SKN=5;cds.length=SKN;cds.fill(0);
-FXN.weaponAura='Silah Güçlendirme';
+FXN.weaponAura='Silah Güçlendirme';FXN.ayBlessing='Kutsama';
 {const _c=calc;calc=function(){_c();if(!S||!P.cls)return;
  const a=P.fx?.weaponAura;if(a?.t>0&&a.cls===P.cls)S.atk=Math.round(S.atk*(1+Math.max(0,Math.min(32,a.v||0))/100));
+ const b=P.fx?.ayBlessing;if(b?.t>0&&P.cls==='spi'&&b.cls===P.cls)S.reduce=Math.min(75,(S.reduce||0)+Math.max(0,Math.min(40,b.v||0)));
  P.hp=Math.min(P.hp,S.hp);P.mp=Math.min(P.mp,S.mp)}}
 // menzil: uzmanlık ve pasif
 {const _r=atkRange;atkRange=e=>{const sp=spec();if(sp&&sp.range!==undefined){const base=sp.range?sp.range+(S.xrange||0):1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)}return _r(e)};pReach=atkRange}
@@ -101,7 +104,7 @@ function skHit(e,mult,o={}){if(!e||e.dead)return;SKHIT=true;let m=mult*(1+(S.ski
 {const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(hit&&!opts.secondary)RAGE.add(6);return hit}}
 {const _h=hurtMe;hurtMe=function(d,raw){if(god||dead)return 0;if(S.dodge&&Math.random()*100<S.dodge){pop(P.x,P.y+2.6,P.z,'Kaçındı','hl');return 0}const damage=_h.apply(this,arguments);if(damage>0)RAGE.add(4);return damage}}
 const RAGE={v:0,add(x){if(P.spec!=='war_yikim')return;this.v=Math.min(100,this.v+x)},tick(dt){this.v=Math.max(0,this.v-dt*(now-lastHurt>6?6:0))}};
-{const _u=update;update=function(dt){_u(dt);tickStatus(dt);RAGE.tick(dt);tickChannels(dt);if(!dead){if(S.hpRegen&&now-lastHurt<8)P.hp=Math.min(S.hp,P.hp+S.hp*S.hpRegen/100*dt);if(S.mpRegen>1)P.mp=Math.min(S.mp,P.mp+S.mp*.02*(S.mpRegen-1)*dt)}}}
+{const _u=update;update=function(dt){_u(dt);tickStatus(dt);RAGE.tick(dt);tickChannels(dt);kdTickBlessing(dt);if(!dead){if(S.hpRegen&&now-lastHurt<8)P.hp=Math.min(S.hp,P.hp+S.hp*S.hpRegen/100*dt);if(S.mpRegen>1)P.mp=Math.min(S.mp,P.mp+S.mp*.02*(S.mpRegen-1)*dt)}}}
 
 /* ---- kanal ve zaman içindeki etkiler (dönen fırtına, ok yağmuru, ateş alanı, nefes, küre) ---- */
 const CH=[];
@@ -126,6 +129,12 @@ function kdCastReach(s,t){if(kdHasBow()){if(s.t==='blast'||s.t==='snipe')return 
 skill=function(i){if(dead||PAUSED||kdWarSequence||kdDevRush)return;if(kdMagicClass(P.cls)&&me?.an?.lock>0&&me.an.cur?.getClip()?.name.startsWith('kd_magic_'))return;const base=SKILLS()[i];if(!base){if(P.lvl<SPEC_LV)log(`Sınıf yetenekleri Sv. ${SPEC_LV}'da uzmanlıkla açılır.`,'#b9a98a');return}
  if(!skOpen(i)){log(`${base.n} henüz öğrenilmedi. Yetenek penceresinden (L) puan ver.`,'#b9a98a');return}
  const s=skStat(i);if(P.cls==='spi'&&!P.eq?.silah){log('Önce yelpazeni kuşan.','#b9a98a');return}if(kdIsBowClass()&&!P.eq?.silah&&['pierce','blast','snipe','rain'].includes(s.t)){log('Önce yayını kuşan.','#b9a98a');return}if(cds[i]>0)return;if(P.mp<s.mp){log('Yeterli MP yok','#9fd0ff');return}
+ if(s.t==='blessing'){
+  if(P.fx?.ayBlessing?.t>0)return;
+  P.mp-=s.mp;cds[i]=s.cd;P.fx=P.fx||{};P.fx.ayBlessing={v:s.v,t:s.dur,cls:P.cls};calc();
+  ATK.on=false;kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);playSnd('magic',undefined,undefined,.38);
+  log(s.n+': alınan hasar -%'+s.v.toFixed(1)+' · '+s.dur+' sn','#9fd0ff');renderHot();refreshWins();save();return
+ }
  if(s.t==='weaponAura'){
   if(!P.eq?.silah||!wHold){log('Önce silahını kuşan.','#b9a98a');return}
   if(P.fx?.weaponAura?.t>0){log('Silah güçlendirmesi zaten etkin.','#b9a98a');return}
@@ -146,6 +155,7 @@ skill=function(i){if(dead||PAUSED||kdWarSequence||kdDevRush)return;if(kdMagicCla
  P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;pop(P.x,P.y+3,P.z,s.n,'sk');if(me&&s.anim&&(!kdMagicClass(P.cls)||!me.an.c?.acts?.[kdMagicClipName(s)])){if(!(kdBowEquipped()&&['pierce','blast','snipe'].includes(s.t)&&kdBowStart(s.t==='snipe'?1.02:.64,s.t==='snipe'?.75:.35,kdBowAimPitch(t||target))))kdSkillPlay(s.anim,1.35);}castT=me?me.an.lock:0;if(P.cls!=='war')kdSkillCastVfx(s);kdCastVoice(s);playSnd(skSnd(s),undefined,undefined,kdMagicClass(P.cls)?.54:.68);
  const [fx,fz]=fwd();const L=(x)=>Math.round(x*q);
  switch(s.t){
+ case'dragonRoar':{const actor=me;later(kdMagicRelease(s,.68),()=>{if(dead||P.cls!=='spi'||me!==actor)return;const x=P.x,z=P.z;kdDragonRoarVfx(s,x,z,s.radius);for(const e of inR(x,z,s.radius))if(kdAttackable(e)&&moveOk(x,z,e.x,e.z))skHit(e,s.mult,{stun:s.stun})});break}
  case'slam':later(kdMagicRelease(s,.45),()=>{if(t.dead)return;decal(t.x,t.z,TX.crack,0x92582d,5,1.6,.66);kdSkillImpactVfx(s,t.x,t.z,3.6,1.4);skHit(t,s.mult,{stun:s.stun});RAGE.add(10)});break;
  case'fissure':later(kdMagicRelease(s,.4),()=>{const n=L(8);for(let k=0;k<n;k++)later(k*.05,()=>{const d=2+k*(s.len/n),x=P.x+fx*d,z=P.z+fz*d;decal(x,z,TX.crack,col,s.w*1.4,1.8,.75,R(0,6));kdSkillVeil(s,x,z,.86,3.05+k*.27,.95,1.03);kdSkillParticles(s,x,gy(x,z)+.16,z,25,.8,.95,'rise')});inLine(P.x,P.z,fx,fz,s.len,s.w).forEach(e=>skHit(e,s.mult,{stun:.6}));lightBurst(P.x+fx*6,P.y+1,P.z+fz*6,col,30,.3)});break;
  case'rage':{const r=RAGE.v;RAGE.v=0;kdWarStart(s,false,s.mult*(1+r/100));break}
@@ -205,7 +215,7 @@ refreshBooks=function(){for(const [k,s] of Object.entries(SPECS))s.act.forEach((
 {const _rt=rollTable;rollTable=function(...a){const out=_rt(...a);if(!out)return out;for(const o of out)if(o.kind==='mat'&&/^book\d$/.test(o.id)){if(!P.spec){o.id='mat_odun';o.kind='gold';o.q=Math.max(5,(o.q||1)*25)}else o.id=bookId(RI(0,SKN-1))}return out}}
 // uzmanlık değiştirme: puanlar iade
 function respec(){const st=specState();if(!st)return;const cost=Math.max(5000,P.lvl*800);if(P.gold<cost){log(`Uzmanlık değişimi ${fmt(cost)} akçe ister.`,'#ff8a70');return}P.gold-=cost;
- let back=0;st.a.forEach((l,i)=>{back+=Math.min(l,STAGES[0].to)-((i===0||i===4)?1:0)});P.sp+=Math.max(0,back);delete P.ss[P.spec];if(P.fx)delete P.fx.weaponAura;P.spec=null;calc();renderHot();closeAll();openSpecPick();log(`Uzmanlık sıfırlandı, ${back} puan iade edildi.`,'#f3d36a');save()}
+ let back=0;st.a.forEach((l,i)=>{back+=Math.min(l,STAGES[0].to)-((i===0||i===4)?1:0)});P.sp+=Math.max(0,back);delete P.ss[P.spec];if(P.fx){delete P.fx.weaponAura;delete P.fx.ayBlessing;}P.spec=null;calc();renderHot();closeAll();openSpecPick();log(`Uzmanlık sıfırlandı, ${back} puan iade edildi.`,'#f3d36a');save()}
 NPCS.push({id:'ustasi',n:'Yetenek Ustası Doruk',r:'Uzmanlık',x:SPAWN.x+14,z:SPAWN.z-6,f:-Math.PI/2,open:()=>openSys('master')});
 {const _r=renderSysBody;renderSysBody=function(){if(sysKind!=='master')return _r();if($('#wSys').hidden)return;const sp=spec();const cost=Math.max(5000,P.lvl*800);
  $('#sysT').textContent='Yetenek Ustası';$('#sysBd').innerHTML=sp?`<p class="k-note">Şu anki uzmanlığın: <b>${esc(sp.n)}</b>. Değiştirirsen öğrendiğin yeteneklerin puanları iade edilir; kitapla geliştirilen kademeler kaybolur.</p><button class="k-btn" data-respec="1">Uzmanlığı değiştir (${fmt(cost)} akçe)</button>`:

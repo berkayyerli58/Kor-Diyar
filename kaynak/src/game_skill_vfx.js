@@ -4,7 +4,7 @@ const KD_FX_STYLES=Object.freeze({
  slam:'earth',fissure:'earth',rage:'ember',execute:'steel',cone:'steel',spin:'steel',dashline:'steel',flurry:'steel',
  step:'shadow',poison:'poison',massacre:'shadow',pierce:'arrow',rain:'arrow',blast:'ember',snipe:'shadow',
  zone:'ember',lance:'frost',chain:'storm',meteor:'ember',drain:'void',orb:'void',implode:'void',
- smite:'holy',holy:'holy',judge:'holy',breath:'dragon',weaponAura:'aura'
+ smite:'holy',holy:'holy',judge:'holy',breath:'dragon',weaponAura:'aura',blessing:'frost',dragonRoar:'dragon'
 });
 const KD_FX_PALETTES=Object.freeze({
  earth:[0x9c592b,0xffc47e],ember:[0xc54c19,0xffbe63],steel:[0x3b87b8,0xb4eaff],shadow:[0x542b99,0xb38aff],

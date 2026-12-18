@@ -40,9 +40,9 @@ test('skill casts trigger VFX only after successful payment and use fallback ani
  const s=spec.slice(spec.indexOf('function kdSkillPlay('),spec.indexOf('const skSnd='));
  const aura={n:'Çeliğin Ruhu',id:'weapon_aura',t:'weaponAura',mp:18,cd:42,v:12,dur:30,col:0x60c7ff,lv:1};
  const P={cls:'war',lvl:10,mp:100,fx:{},eq:{silah:{}}},cds=[0],events=[],me={an:{c:{acts:{cast:{},atk3:{},atk2:{},atk1:{}}},once(n){events.push(n)},lock:.3}};
- const api=new Function('P','cds','me','ATK','SKILLS','skOpen','skStat','dead','PAUSED','wHold','kdSkillCastVfx','calc','playSnd','log','renderHot','refreshWins','save','castT','skill','SPEC_LV',s+';return {skill,kdSkillPlay}')(P,cds,me,{on:true},()=>[aura],()=>true,()=>aura,false,false,{},()=>events.push('fx'),()=>{},()=>{},()=>{},()=>{},()=>{},()=>{},0,null,10);
+ const api=new Function('P','cds','me','ATK','SKILLS','skOpen','skStat','dead','PAUSED','wHold','kdSkillCastVfx','calc','playSnd','log','renderHot','refreshWins','save','castT','skill','SPEC_LV','kdWarSequence','kdDevRush','kdMagicClass','kdIsBowClass','kdCastVoice',s+';return {skill,kdSkillPlay}')(P,cds,me,{on:true},()=>[aura],()=>true,()=>aura,false,false,{},()=>events.push('fx'),()=>{},()=>{},()=>{},()=>{},()=>{},()=>{},0,null,10,false,false,()=>false,()=>false,()=>{});
  api.skill(0);assert.equal(P.mp,82);assert.deepEqual(events,['cast','fx']);api.skill(0);assert.deepEqual(events,['cast','fx']);api.kdSkillPlay('jumpatk');api.kdSkillPlay('kick');assert.deepEqual(events.slice(-2),['atk3','atk2']);
- assert.ok(spec.includes("kdSkillCastVfx(s);pop(P.x,P.y+3")&&spec.includes("if(cds[i]>0||P.mp<s.mp)"));
+ assert.ok(spec.includes("if(cds[i]>0)return;if(P.mp<s.mp)")&&spec.includes("P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;pop("));
 });
 
 test('new skill timing is deliberately visible for longer, with staged expansion and bounded priority',()=>{
@@ -53,4 +53,14 @@ test('new skill timing is deliberately visible for longer, with staged expansion
   for(let i=0;i<80;i++)c.kdSkillImpactVfx({t:'meteor',col:0xff5a10},i*.1,0,3,1.4);
   assert.ok(effects.every(f=>c.KD_SPELL_FX.includes(f)));assert.ok(c.KD_SPELL_FX.length<=c.KD_FX_CAP);c.tickKdSkillVfx(3);assert.equal(c.scene.children.length,0);
  }
+});
+
+
+test('Kutsama is a self-only timed defense and Ejderin Yankısı only hits reachable enemies once on release',()=>{
+ const code=spec.slice(spec.indexOf('function kdSkillPlay('),spec.indexOf('const skSnd='));
+ const bless={id:'aykutsama',n:'Kutsama',t:'blessing',v:25,dur:35,mp:28,cd:50},roar={id:'ejderyankisi',n:'Ejderin Yankısı',t:'dragonRoar',radius:7.3,mult:4,stun:.85,mp:40,cd:16,anim:'atk3'};
+ const P={cls:'spi',lvl:22,mp:100,x:0,y:0,z:0,fx:{},eq:{silah:{}}},cds=[0,0],log=[],hits=[],queue=[],a={x:0,z:3,dead:false},b={x:3,z:0,dead:false},wall={x:5,z:3,dead:false},hidden={x:2,z:2,dead:false,hidden:true};const me={an:{lock:0,c:{acts:{atk3:{}}},once(){}}};
+ const env={P,S:{xrange:0},cds,me,ATK:{on:true},SKILLS:()=>[bless,roar],skOpen:()=>true,skStat:i=>[bless,roar][i],dead:false,PAUSED:false,wHold:{},kdSkillCastVfx:s=>log.push(s.id),calc(){},playSnd(){},log(){},renderHot(){},refreshWins(){},save(){},castT:0,skill:null,SPEC_LV:10,kdWarSequence:false,kdDevRush:false,kdMagicClass:()=>true,kdIsBowClass:()=>false,kdCastVoice(){},kdMagicClipName:()=>'',kdBowEquipped:()=>false,kdHasBow:()=>false,kdAttackable:e=>!!e&&!e.dead&&!e.hidden,target:null,nearestAuto:()=>a,setTarget(){},d2:e=>Math.hypot(e.x,e.z),faceTo(){},spec:()=>({}),stageOf:()=>0,skLv:()=>1,VQ:()=>1,pop(){},skSnd:()=> 'magic',fwd:()=>[0,1],later:(t,fn)=>queue.push(fn),kdMagicRelease:()=>1,kdDragonRoarVfx:()=>log.push('roar'),inR:()=>[a,b,wall,hidden],moveOk:(x,z,nx)=>nx<5,skHit:(e,n,o)=>hits.push([e,n,o.stun])};
+ const api=new Function(...Object.keys(env),code+';return {skill} ')(...Object.values(env));api.skill(0);assert.equal(P.mp,72);assert.equal(P.fx.ayBlessing.t,35);assert.equal(hits.length,0);api.skill(0);assert.equal(P.mp,72);
+ api.skill(1);assert.equal(P.mp,32);assert.equal(hits.length,0);assert.equal(queue.length,1);queue.shift()();assert.deepEqual(hits,[[a,4,.85],[b,4,.85]]);assert.equal(log.filter(x=>x==='roar').length,1);
 });

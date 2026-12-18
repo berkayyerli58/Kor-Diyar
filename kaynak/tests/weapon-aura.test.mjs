@@ -5,13 +5,16 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
 const specSrc=read('../src/game_spec.js'),clsSrc=read('../src/game_cls.js'),pre=read('../base_pre.js'),combat=read('../src/game_combat.js');
-test('all eight specialties have four attacks and one timed class aura, with passive points refunded once',()=>{
+test('all eight specialties have five active skills and one timed class aura, with passive points refunded once',()=>{
  const p={cls:'war',spec:'war_kilic',sp:2,ss:{war_kilic:{a:[1,2,3,4],p:[1,2,3]}},fx:{},hp:100,mp:100};
- const c=vm.createContext({P:p,S:{atk:100,hp:100,mp:100},CLASSES:{war:{},asn:{},mag:{},spi:{}},FXN:{},cds:[],SKN:4,calc(){this.S.atk=100},SKILLS:null,skLv:null,skOpen:null,skStat:null});
+ const c=vm.createContext({P:p,S:{atk:100,hp:100,mp:100},CLASSES:{war:{},asn:{},mag:{},spi:{}},FXN:{},cds:[],SKN:4,calc(){},SKILLS:null,skLv:null,skOpen:null,skStat:null});
  vm.runInContext(specSrc.slice(specSrc.indexOf('const SPECS='),specSrc.indexOf('// menzil:'))+';this.specs=SPECS;this.migrate=kdMigratePassive;this.auraStats=kdAuraStats;',c);
  assert.equal(c.migrate(p),6);assert.equal(p.sp,8);assert.equal(c.migrate(p),0);assert.equal(p.ss.war_kilic.a[4],1);assert.equal(p.ss.war_kilic.p,undefined);
  assert.equal(c.SKN,5);assert.equal(c.cds.length,5);
  const cols=new Set();for(const sp of Object.values(c.specs)){assert.equal(sp.pas,undefined);assert.equal(sp.act.length,5);assert.equal(sp.act.filter(x=>x.t==='weaponAura').length,1);cols.add(sp.act[4].col)}assert.equal(cols.size,4);
+ for(const k of ['spi_ilahi','spi_ejder']){assert.equal(c.specs[k].act[2].t,'blessing');assert.equal(c.specs[k].act[3].t,'dragonRoar')}
+ p.cls='spi';p.spec='spi_ilahi';p.ss.spi_ilahi={a:[1,1,1,1,1]};p.fx.ayBlessing={cls:'spi',t:35,v:25};c.calc();assert.equal(c.S.reduce,25);assert.equal(c.skStat(2).dur,35);assert.equal(c.skStat(2).v,25);assert.equal(c.skStat(3).radius,7.3);
+ p.fx.ayBlessing.t=0;c.S.reduce=0;c.calc();assert.equal(c.S.reduce,0);
  assert.equal(c.auraStats(1).dur,30);assert.equal(c.auraStats(10).dur,66);assert.equal(c.auraStats(26).dur,130);
  assert.equal(c.auraStats(26).v,32);assert.ok(c.auraStats(10).cd>c.auraStats(10).dur);
  assert.ok(!read('../src/game_hud.js').includes('Pasif yetenekler'));assert.ok(pre.includes('function tickTrail(dt){TP.length=0;trail.visible=false;trailOn=0}'));assert.ok(!combat.slice(combat.indexOf('function atkLand'),combat.indexOf('function tickAtk')).includes('slashArc('));

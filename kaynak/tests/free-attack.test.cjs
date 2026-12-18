@@ -13,8 +13,12 @@ test('SPACE has a three-step melee combo without a monster or phantom damage, wi
  assert.deepEqual(ctx.clips,['atk1','atk2','atk3']);assert.equal(ctx.hits.length,0);assert.equal(ctx.sounds.length,3);assert.equal(ctx.target,null);assert.equal(ctx.face,0);assert.ok(Math.abs(ctx.P.z-1.82)<1e-6);assert.equal(ctx.P.x,0);
  assert.ok(pre.includes("if(keys.Space&&!(CMD?.k==='attack'&&moving))basicAttack()"));assert.ok(!pre.includes('keys.Space&&target&&!target.dead'));
 });
-test('non-warriors do not animate, advance, launch or consume cooldown without a real target',()=>{
- for(const id of ['asn','mag','spi']){const {ctx,advance}=setup(id);ctx.face=Math.PI/2;ctx.attack();advance();assert.equal(ctx.clips.length,0);assert.equal(ctx.shots.length,0);assert.equal(ctx.hits.length,0);assert.equal(ctx.P.z,0);assert.equal(ctx.atkCd,0)}
+test('ranged classes do not animate, advance, launch or consume cooldown without a real target',()=>{
+ for(const id of ['asn','mag']){const {ctx,advance}=setup(id);ctx.face=Math.PI/2;ctx.attack();advance();assert.equal(ctx.clips.length,0);assert.equal(ctx.shots.length,0);assert.equal(ctx.hits.length,0);assert.equal(ctx.P.z,0);assert.equal(ctx.atkCd,0)}
+});
+test('Ay Işığı can freely swing the equipped fan and advance without a target',()=>{
+ const {ctx,advance}=setup('spi');for(let i=1;i<=3;i++){ctx.me.an.c.acts['kd_fan_atk'+i]={getClip:()=>({duration:.9,userData:{kdContact:.4}})};ctx.attack();advance()}
+ assert.deepEqual(ctx.clips,['kd_fan_atk1','kd_fan_atk2','kd_fan_atk3']);assert.equal(ctx.hits.length,0);assert.equal(ctx.shots.length,0);assert.ok(ctx.P.z>1.8);
 });
 test('Ay Işığı performs three physical fan hits, with forward steps and no magical projectile',()=>{
  const {ctx,advance}=setup('spi'),mob={kind:'mob',x:0,z:2.1,dead:false,obj:{visible:true}};
@@ -29,7 +33,7 @@ test('targets in range still receive exactly one hit; far or dead targets do not
 });
 
 test('fan melee cadence is deliberate, other classes keep their prior attack speeds',()=>{
- for(const [id,expected] of Object.entries({war:.66,asn:.65,mag:.75,spi:1.0})){
+ for(const [id,expected] of Object.entries({war:.66,asn:.65,mag:.75,spi:.86})){
   const {ctx,advance}=setup(id);const mob={kind:'mob',x:0,z:id==='spi'?2:1.6,obj:{visible:true},dead:false};ctx.ents.push(mob);
   let interval=ctx.interval();assert.equal(interval,expected,id);ctx.attack();assert.ok(1.6/ctx.speeds[0][0]<=interval*.88+.00001);assert.ok(ctx.me.an.lock>=interval*.95);
   ctx.attack();assert.equal(ctx.clips.length,1);advance();ctx.attack();assert.equal(ctx.clips.length,2);
@@ -65,7 +69,7 @@ test('attack advance is smooth, frame-rate independent, and follows the starting
 test('swing steps stop at terrain obstacles and creature clearance; ranged, mounted or cancelled swings do not move',()=>{
  const wall=setup();wall.ctx.moveOk=(x,z,nx,nz)=>nz<.2;wall.ctx.attack();wall.advance();assert.ok(wall.ctx.P.z>0&&wall.ctx.P.z<.2);
  const mob=setup(),e={kind:'mob',x:0,z:1.45,obj:{visible:true},dead:false};mob.ctx.ents.push(e);mob.ctx.attack();mob.advance();assert.ok(e.z-mob.ctx.P.z>=1.24-1e-6);assert.equal(mob.ctx.hits.length,1);
- for(const id of ['asn','mag','spi']){const r=setup(id);r.ctx.attack();r.advance();assert.equal(r.ctx.P.z,0)}
+ for(const id of ['asn','mag']){const r=setup(id);r.ctx.attack();r.advance();assert.equal(r.ctx.P.z,0)}
  const mounted=setup();mounted.ctx.mount={};mounted.ctx.attack();mounted.advance();assert.equal(mounted.ctx.P.z,0);
  const cancelled=setup();cancelled.ctx.attack();cancelled.ctx.me.an.cur={getClip:()=>({name:'cast'})};cancelled.advance();assert.equal(cancelled.ctx.P.z,0);
 });

@@ -154,7 +154,7 @@ function kdNaturalGait(g,cls,height){
  if(!H||!S||!M||!C||!N||!F||legs.some(l=>!l.a||!l.b||!l.c||!l.toe||!l.arm||!l.elbow||!l.hand))return false;
  const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),baseQ=new Map([H,S,M,C,N,F].map(b=>[b,q(b)]));
  for(const l of legs){l.ankle=p(l.c);l.toeVector=p(l.toe).sub(l.ankle);l.footQ=q(l.c);l.foreQ=q(l.elbow);l.handQ=q(l.hand);l.len=p(l.a).distanceTo(p(l.b))+p(l.b).distanceTo(p(l.c));l.armLen=p(l.arm).distanceTo(p(l.elbow))+p(l.elbow).distanceTo(p(l.hand))}
- const heavy=cls==='war',light=cls==='spi',style=heavy?.80:light?.93:1;
+ const heavy=cls==='war',style=heavy?.80:1;
  const smooth=t=>t*t*(3-2*t);
  for(const mode of ['walk','run']){
   const running=mode==='run',dur=running?.68:1.05,stance=running?.30:.60,front=(running?.43:.33)*height/1.78,back=(running?.44:.29)*height/1.78,stepLen=(front+back)/stance;
@@ -203,7 +203,7 @@ function kdNaturalGait(g,cls,height){
     // Carried weapons retain a smaller arm swing; free arm leads naturally.
     const swing=counter*(running?.44:.34)*(armed?.62:1)*style;
     const pendulum=swing+(running?.19:.06),radius=l.armLen*(running?.79:.92);
-    const wrist=shoulder.clone().add(V(l.sign*(heavy?.10:l.sign<0?(light?.17:.16):.085),-radius*Math.cos(pendulum),radius*Math.sin(pendulum)+(running?.055:.015)));
+    const wrist=shoulder.clone().add(V(l.sign*(heavy?.10:l.sign<0?.16:.085),-radius*Math.cos(pendulum),radius*Math.sin(pendulum)+(running?.055:.015)));
     ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.45,-.10,-1));
     set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.handQ));
     if(heavy&&l.sign===-1){
