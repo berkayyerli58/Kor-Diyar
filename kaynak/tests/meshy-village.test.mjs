@@ -6,8 +6,8 @@ const api=new Function('THREE','TYPES','SLOTS','SkeletonUtils',animalCode+wingCo
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function stripTextures(b){const l=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+l)),bin=b.subarray(28+l);for(const m of j.meshes)for(const p of m.primitives)delete p.material;for(const k of ['materials','textures','images','samplers'])delete j[k];let data=Buffer.from(JSON.stringify(j));data=Buffer.concat([data,Buffer.alloc((4-data.length%4)%4,32)]);const h=Buffer.alloc(20),bh=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+data.length+bin.length,8);h.writeUInt32LE(data.length,12);h.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(bin.length,0);bh.writeUInt32LE(0x004e4942,4);return Buffer.concat([h,data,bh,bin])}
 async function model(id){const raw=read('../../oyun/assets/meshy/'+id+'.glb'),b=stripTextures(raw);assert.ok(raw.length<510000,id);return await new Promise((r,j)=>loader.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'',r,j))}
-test('all eight retained creature models are real optimized models with valid locomotion and separate cloned skeletons',async()=>{
- assert.equal(Object.keys(api.animals).length,8);
+test('all six retained creature models are real optimized models with valid locomotion and separate cloned skeletons',async()=>{
+ assert.equal(Object.keys(api.animals).length,6);
  for(const id of ['cat_ginger','horse_ivory','horse_war','lynxwolf','wolf','ram_regal','ember'])assert.ok(!api.animals[id],id);
  for(const [id,o] of Object.entries(api.animals)){
   const g=await model(id),a=api.rig(g,o),m=a.scene.children[0],p=m.geometry.attributes.position,w=m.geometry.attributes.skinWeight;assert.ok(p.count>100,id);assert.ok(a.animations.length===9,id+' animations '+a.animations.length);assert.ok(m.geometry.index.count/3<13000,id);assert.equal(m.skeleton.bones.length,id==='saber'?20:12,id);

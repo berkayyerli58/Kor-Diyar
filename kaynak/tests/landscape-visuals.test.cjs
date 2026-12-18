@@ -27,4 +27,4 @@ for(const [id,b,a,hp,lvl,oldLvl] of result.sizes){assert.ok(a/b>=1.117&&a/b<=1.1
 assert.match(pre,/const B=4,SEG=3/);assert.match(pre,/uR\*\.72,uR\*1\.05/);
 assert.match(read('base_post.js'),/gUni\.uC\.value\.copy\(GP\)/);
 assert.match(read('src/game_perf.js'),/if\(rr\(\)>=density\)continue/);
-console.log('PASS: finite terrain blend, stable natural density, no grass in roads/rivers/village/steep cliffs, 27 proportional creature sizes, unchanged monster HP/levels',JSON.stringify({...result,sizes:result.sizes.length}));
+console.log('PASS: finite terrain blend, stable natural density, no grass in roads/rivers/village/steep cliffs, 25 proportional creature sizes, unchanged monster HP/levels',JSON.stringify({...result,sizes:result.sizes.length}));

@@ -91,8 +91,57 @@ function npcHeld(ch,weapon,len){
  const d=new THREE.Vector3(0,.9,.35).normalize();m.quaternion.setFromUnitVectors(weapon.userData.axis,d);m.scale.setScalar(len/Math.max(.01,weapon.userData.len));npcMount(ch,m,b);
 }
 function npcVisibleBounds(root){const b=new THREE.Box3();root.updateMatrixWorld(true);root.traverse(o=>{if(o.isMesh&&o.visible)b.expandByObject(o,true)});return b}
+/* User-supplied Meshy villagers already have a finished pose and outfit.
+   A minimal stand-in-place breathing rig keeps feet fixed, face rigid, and
+   hands/accessories in their authored pose. No humanoid gait retargeting. */
+const KD_NPC_MODELS=Object.freeze({
+ muhtar:'npc_chronicler',seyis0:'npc_peasant',ustasi:'npc_wanderer',
+ silahci:'npc_darksteel',simyaci:'npc_green'
+});
+const KD_NPC_READY=new Map();
+function kdVillageNpcRig(g,id){
+ const root=g.scene;root.updateMatrixWorld(true);
+ const meshes=[];root.traverse(o=>{if(o.isMesh)meshes.push(o)});
+ if(meshes.length!==1||meshes[0].isSkinnedMesh)throw Error('Unexpected villager geometry: '+id);
+ const source=meshes[0],geo=source.geometry.clone();geo.applyMatrix4(source.matrixWorld);geo.computeBoundingBox();
+ const b=geo.boundingBox,h=b.max.y-b.min.y;
+ if(!Number.isFinite(h)||h<.01)throw Error('Invalid villager bounds: '+id);
+ // Original +Z-facing stance and proportions. Normalize ground, not width.
+ geo.translate(-(b.min.x+b.max.x)*.5,-b.min.y,-(b.min.z+b.max.z)*.5);
+ geo.scale(1/h,1/h,1/h);geo.computeBoundingBox();geo.computeBoundingSphere();
+ const pos=geo.attributes.position,si=new Uint16Array(pos.count*4),sw=new Float32Array(pos.count*4);
+ for(let i=0;i<pos.count;i++){
+   let u=THREE.MathUtils.clamp((pos.getY(i)-.45)/.31,0,1);u=u*u*(3-2*u);
+   si[i*4]=0;si[i*4+1]=1;sw[i*4]=1-u;sw[i*4+1]=u;
+ }
+ geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
+ const base=new THREE.Bone();base.name='KD_NPC_Base';
+ const chest=new THREE.Bone();chest.name='KD_NPC_Chest';chest.position.set(0,.54,0);base.add(chest);
+ const mesh=new THREE.SkinnedMesh(geo,source.material);mesh.name=id;mesh.add(base);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton([base,chest]));mesh.frustumCulled=false;
+ const scene=new THREE.Group();scene.add(mesh);
+ const times=[0,1.1,2.2,3.3,4.4],quats=[];
+ for(const angle of [0,-.007,0,.007,0])quats.push(...new THREE.Quaternion().setFromEuler(new THREE.Euler(angle,0,0)).toArray());
+ const idle=new THREE.AnimationClip('idle',4.4,[
+   new THREE.VectorKeyframeTrack('KD_NPC_Chest.position',times,[0,.54,0,0,.5425,0,0,.54,0,0,.5385,0,0,.54,0]),
+   new THREE.QuaternionKeyframeTrack('KD_NPC_Chest.quaternion',times,quats)
+ ]);
+ return {scene,animations:[idle]};
+}
+async function kdLoadVillageNpcs(){
+ await Promise.all(Object.values(KD_NPC_MODELS).map(async id=>{
+   try{KD_NPC_READY.set(id,kdVillageNpcRig(await kdLoadMeshy(id),id))}
+   catch(e){console.warn('Yelkor villager fallback',id,e)}
+ }));
+}
+function kdNpcAuthenticAppearance(n,role){
+ const id=KD_NPC_MODELS[n.id],g=!n.patrol&&KD_NPC_READY.get(id);if(!g)return null;
+ const ch=makeChar(g,role.h,m=>{const k=m.clone();k.roughness=Math.max(.55,k.roughness||0);k.envMapIntensity=.65;return reg(k)});
+ n.lookHeight=role.h*KCH_S+.18;n.identity=id;n.idleRate=.85+hash(n.id.length,n.id.charCodeAt(0))*.24;
+ return ch;
+}
 function npcAppearance(n){
- const role=npcRole(n),actual=NPCM[role.model]?role.model:n.guard&&NPCM.guard?'guard':NPCM.man?'man':'warrior',g=NPCM[actual]||WAR;
+ const role=npcRole(n),authored=kdNpcAuthenticAppearance(n,role);if(authored)return authored;
+ const actual=NPCM[role.model]?role.model:n.guard&&NPCM.guard?'guard':NPCM.man?'man':'warrior',g=NPCM[actual]||WAR;
  const ch=makeChar(g,role.h,m=>{const k=m.clone();k.metalness=Math.min(k.metalness||0,.18);k.roughness=Math.max(k.roughness||0,.63);if(k.map)k.map=npcRoleTexture(k.map,role);return reg(k)});
  // Only remove visible weapon pieces identified by meaningful names. Never
  // guess by geometry size (which used to accidentally hide clothing meshes).

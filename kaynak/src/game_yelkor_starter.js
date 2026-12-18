@@ -8,11 +8,9 @@ const HUNT_BANDS=[
  {name:'Gümüş Hududu',min:17,max:20,lo:425,hi:485},
  {name:'Kadim Hudut',min:21,max:25,lo:485,hi:1000}
 ];
-// Retain quest IDs and save compatibility. Three different level 1 cats.
+// Retain quest IDs and save compatibility. One retained level 1 cat.
 const HUNT_TYPES=[
  ['vadi_geyik','Tekir Kedi','kd_cat_real',1,.235],
- ['kedi_gri','Gri Kedi','kd_cat_grey',1,.23],
- ['kedi_kizil','Kızıl Kedi','kd_cat_goose',1,.24],
  ['vadi_manda','Yaban Tavşanı','kd_rabbit',2,.25],
  ['vadi_tilki','Kızıl Tilki','kd_fox',3,.34],
  ['vadi_ayi','Yaban Domuzu','kd_pig',4,.37],
@@ -38,7 +36,7 @@ const HUNT_TYPES=[
  ['kizil_nobetci','Kor Boynuzlu Manda','mnt_buffalo',24,.86],
  ['kadim_yarikan','Yelkor’un Kadim Kaplanı','kd_saber',25,.90]
 ];
-const KD_WILDLIFE_SCALE=Object.freeze({kd_cat_real:1.12,kd_cat_grey:1.12,kd_cat_goose:1.12,kd_rabbit:1.12,kd_fox:1.15,kd_pig:1.16,kd_ram_curly:1.15,mnt_deer:1.13,mnt_bear:1.15,mnt_buffalo:1.15,kd_saber:1.18});
+const KD_WILDLIFE_SCALE=Object.freeze({kd_cat_real:1.12,kd_rabbit:1.12,kd_fox:1.15,kd_pig:1.16,kd_ram_curly:1.15,mnt_deer:1.13,mnt_bear:1.15,mnt_buffalo:1.15,kd_saber:1.18});
 const YELKOR_STARTERS=Object.fromEntries(HUNT_TYPES.map(([id,name,model,lvl,baseSize])=>{
  const size=Math.round(baseSize*(KD_WILDLIFE_SCALE[model]||1)*1000)/1000;
  const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=lvl<=3||model==='mnt_deer',bear=model==='mnt_bear';
@@ -47,7 +45,7 @@ const YELKOR_STARTERS=Object.fromEntries(HUNT_TYPES.map(([id,name,model,lvl,base
 }));
 const STARTER_MODELS=new Map();
 // Retire the unique removed cat ID from both saved/admin and default spawn tables.
-delete CFG.monsters.kedi_sari;delete DEF.monsters.kedi_sari;delete ZMAT.kedi_sari;
+for(const id of ['kedi_sari','kedi_gri','kedi_kizil']){delete CFG.monsters[id];delete DEF.monsters[id];delete ZMAT[id]}
 for(const [id,d] of Object.entries(YELKOR_STARTERS)){
  const c={...d,starterId:id};DEF.monsters[id]=c;CFG.monsters[id]={...CFG.monsters[id],...c,starterId:id,model:d.model,zx:d.zx,zz:d.zz,zr:d.zr};
  ZMAT[id]=d.quad?'hide':d.model==='zombie'?'bone':d.model==='warrok'?'shade':'claw';

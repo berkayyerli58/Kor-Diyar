@@ -1,7 +1,7 @@
 /* User-supplied Meshy creatures. Small shared meshes are auto-rigged once;
    every spawned instance has its own skeleton and bounded animation mixer. */
 const KD_MESHY_ANIMALS=Object.freeze({
- cat_grey:{yaw:0,sit:true},cat_real:{yaw:0},cat_goose:{yaw:-Math.PI/2},
+ cat_real:{yaw:0},
  rabbit:{yaw:0,sit:true},pig:{yaw:0},fox:{yaw:0},ram_curly:{yaw:0},saber:{yaw:0,profile:'saber'}
 });
 const KD_MESHY_ASSETS=new Map(),KD_MESHY_RIGS=new Map();
