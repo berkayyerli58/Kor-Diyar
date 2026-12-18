@@ -8,10 +8,9 @@ const HUNT_BANDS=[
  {name:'Gümüş Hududu',min:17,max:20,lo:425,hi:485},
  {name:'Kadim Hudut',min:21,max:25,lo:485,hi:1000}
 ];
-// Retain quest IDs and save compatibility. Four different level 1 cats.
+// Retain quest IDs and save compatibility. Three different level 1 cats.
 const HUNT_TYPES=[
  ['vadi_geyik','Tekir Kedi','kd_cat_real',1,.235],
- ['kedi_sari','Sarman Kedi','kd_cat_ginger',1,.24],
  ['kedi_gri','Gri Kedi','kd_cat_grey',1,.23],
  ['kedi_kizil','Kızıl Kedi','kd_cat_goose',1,.24],
  ['vadi_manda','Yaban Tavşanı','kd_rabbit',2,.25],
@@ -19,24 +18,24 @@ const HUNT_TYPES=[
  ['vadi_ayi','Yaban Domuzu','kd_pig',4,.37],
  ['iri_manda','Kıvırcık Boynuzlu Koç','kd_ram_curly',5,.46],
  ['sirt_geyik','Sırt Geyiği','mnt_deer',6,.57],
- ['boz_ayi','Boz Kurt','kd_wolf',7,.47],
- ['kara_manda','Yaban Koçu','kd_ram_regal',8,.48],
+ ['boz_ayi','Yaban Geyiği','mnt_deer',7,.61],
+ ['kara_manda','Sırt Koçu','kd_ram_curly',8,.51],
  ['golge_tilki','Kara Orman Tilkisi','kd_fox',9,.42],
  ['sirt_ayi','Sırt Ayısı','mnt_bear',10,.62],
- ['cakil_manda','Orman Vaşağı','kd_lynxwolf',11,.54],
+ ['cakil_manda','Orman Mandası','mnt_buffalo',11,.61],
  ['lanetli_gezgin','Kılıç Dişli Kaplan','kd_saber',12,.60],
- ['kayip_nobetci','Karanlık Kurt','kd_wolf',13,.59],
- ['orman_yaratik','Fildişi Küheylan','kd_horse_ivory',14,.74],
+ ['kayip_nobetci','Kara Orman Ayısı','mnt_bear',13,.65],
+ ['orman_yaratik','Gümüş Boynuzlu Koç','kd_ram_curly',14,.60],
  ['derin_ayi','Derin Orman Ayısı','mnt_bear',15,.70],
- ['curumus_avci','Kor Savaş Atı','kd_horse_war',16,.78],
- ['gumus_yaratik','Kor Yelesi','kd_ember',17,.66],
- ['golge_nobetci','Gümüş Vaşak','kd_lynxwolf',18,.68],
+ ['curumus_avci','Orman Kaplanı','kd_saber',16,.66],
+ ['gumus_yaratik','Gümüş Sırtlı Ayı','mnt_bear',17,.72],
+ ['golge_nobetci','Sert Boynuzlu Manda','mnt_buffalo',18,.68],
  ['karanlik_avci','Karanlık Kaplan','kd_saber',19,.70],
  ['hudut_yaratik','Yaban Mandası','mnt_buffalo',20,.72],
- ['kadim_nobetci','Kızıl Ay Kurdu','kd_ember',21,.74],
- ['kara_lanetli','Hudut Vaşağı','kd_lynxwolf',22,.75],
+ ['kadim_nobetci','Hudut Ayısı','mnt_bear',21,.79],
+ ['kara_lanetli','Kadim Manda','mnt_buffalo',22,.78],
  ['tas_yarikan','Kadim Kaplan','kd_saber',23,.79],
- ['kizil_nobetci','Kor Dişli Kurt','kd_ember',24,.81],
+ ['kizil_nobetci','Kor Boynuzlu Manda','mnt_buffalo',24,.86],
  ['kadim_yarikan','Yelkor’un Kadim Kaplanı','kd_saber',25,.90]
 ];
 const YELKOR_STARTERS=Object.fromEntries(HUNT_TYPES.map(([id,name,model,lvl,size])=>{
@@ -45,6 +44,8 @@ const YELKOR_STARTERS=Object.fromEntries(HUNT_TYPES.map(([id,name,model,lvl,size
  return [id,{name,model,lvl,band,quad,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:bear?'Pençe Savuruşu':/ram|buffalo/.test(model)?'Boynuz Darbesi':model.includes('horse')?'Çifte':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
 }));
 const STARTER_MODELS=new Map();
+// Retire the unique removed cat ID from both saved/admin and default spawn tables.
+delete CFG.monsters.kedi_sari;delete DEF.monsters.kedi_sari;delete ZMAT.kedi_sari;
 for(const [id,d] of Object.entries(YELKOR_STARTERS)){
  const c={...d,starterId:id};DEF.monsters[id]=c;CFG.monsters[id]={...CFG.monsters[id],...c,starterId:id,model:d.model,zx:d.zx,zz:d.zz,zr:d.zr};
  ZMAT[id]=d.quad?'hide':d.model==='zombie'?'bone':d.model==='warrok'?'shade':'claw';
@@ -221,5 +222,5 @@ const starterMarker=q=>{
  const n=P.q.act[q.id],active=n!==undefined,how=active?(n>=q.n?'Muhtar Tolun’a dön ve görevi teslim et.':q.d):P.lvl<q.lvl?'Bu görev için '+q.lvl+'. seviyeye ulaş.':'Muhtar Tolun’dan av görevini al.';
  TUTEL.hidden=false;const h='<div class="k-tt">Yelkor Avı · '+STARTER_QUESTS.filter(q=>P.q.done.includes(q.id)).length+'/'+STARTER_QUESTS.length+'</div><div class="k-st cur"><b>'+esc(q.name)+(active?' · '+n+'/'+q.n:'')+'</b><span>'+esc(how)+'</span></div>';if(h!==markup||TUTEL.innerHTML!==h){TUTEL.innerHTML=h;markup=h}
 }}
-window.__huntAudit=()=>({bands:HUNT_BANDS.map((b,i)=>({...b,camps:HUNT_CAMPS.filter(c=>c.band===i).length,slots:HUNT_SLOTS.filter(s=>s.band===i).length})),total:HUNT_SLOTS.length,active:HUNT_SLOTS.filter(s=>s.ent).length,camps:HUNT_CAMPS.map(c=>({id:c.id,x:c.x,z:c.z,count:c.slots.length,band:c.band})),models:[...new Set(Object.values(YELKOR_STARTERS).filter(c=>STARTER_MODELS.has(HUNT_TYPES[c.lvl-1][0])).map(c=>c.model))]});
+window.__huntAudit=()=>({bands:HUNT_BANDS.map((b,i)=>({...b,camps:HUNT_CAMPS.filter(c=>c.band===i).length,slots:HUNT_SLOTS.filter(s=>s.band===i).length})),total:HUNT_SLOTS.length,active:HUNT_SLOTS.filter(s=>s.ent).length,camps:HUNT_CAMPS.map(c=>({id:c.id,x:c.x,z:c.z,count:c.slots.length,band:c.band})),models:[...new Set(Object.entries(YELKOR_STARTERS).filter(([id])=>STARTER_MODELS.has(id)).map(([,c])=>c.model))]});
 window.__starterAudit=()=>({models:[...STARTER_MODELS.keys()],animals:ents.filter(e=>e.starter).map(e=>({type:e.type,x:e.x,z:e.z,hp:e.hp,passive:e.passive,clips:Object.keys(e.ch.acts)})),quests:STARTER_QUESTS.map(q=>q.id)});

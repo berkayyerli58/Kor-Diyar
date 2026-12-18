@@ -1,9 +1,8 @@
 /* User-supplied Meshy creatures. Small shared meshes are auto-rigged once;
    every spawned instance has its own skeleton and bounded animation mixer. */
 const KD_MESHY_ANIMALS=Object.freeze({
- cat_ginger:{yaw:0,sit:true},cat_grey:{yaw:0,sit:true},cat_real:{yaw:0},cat_goose:{yaw:-Math.PI/2},
- rabbit:{yaw:0,sit:true},pig:{yaw:0},fox:{yaw:0},wolf:{yaw:-Math.PI/2},ram_curly:{yaw:0},ram_regal:{yaw:-Math.PI/2},
- lynxwolf:{yaw:-Math.PI/2},saber:{yaw:0},ember:{yaw:0},horse_war:{yaw:Math.PI/2},horse_ivory:{yaw:0}
+ cat_grey:{yaw:0,sit:true},cat_real:{yaw:0},cat_goose:{yaw:-Math.PI/2},
+ rabbit:{yaw:0,sit:true},pig:{yaw:0},fox:{yaw:0},ram_curly:{yaw:0},saber:{yaw:0}
 });
 const KD_MESHY_ASSETS=new Map(),KD_MESHY_RIGS=new Map();
 async function kdLoadMeshy(id){
@@ -65,9 +64,16 @@ function kdRigAnimal(g,opts={}){
  return {scene,animations:clips,userData:{kdMeshyAnimal:true}};
 }
 async function kdLoadAnimal(id){if(!KD_MESHY_RIGS.has(id)){const p=kdLoadMeshy(id).then(g=>kdRigAnimal(g,KD_MESHY_ANIMALS[id]));KD_MESHY_RIGS.set(id,p);p.catch(()=>KD_MESHY_RIGS.delete(id))}return KD_MESHY_RIGS.get(id)}
-// Horses can also be purchased from Seyis; same rig, independent instance.
+// Retired horses are no longer offered or loaded. Refund ownership once, before the normal character save.
 {const old=loadChar;loadChar=function(id){if(id.startsWith('kd_')&&KD_MESHY_ANIMALS[id.slice(3)])return kdLoadAnimal(id.slice(3));return old(id)}}
-Object.assign(MOUNTS,{ivory:{n:'Fildişi Küheylan',model:'kd_horse_ivory',h:1.87,spd:36,price:18000,lvl:10,seat:1.38,ry:0},warhorse:{n:'Kor Savaş Atı',model:'kd_horse_war',h:1.95,spd:44,price:32000,lvl:15,seat:1.40,ry:0}});
+function kdRetireHorses(p){
+ const prices={ivory:18000,warhorse:32000},retired=id=>Object.hasOwnProperty.call(prices,id),owned=Array.isArray(p.mounts)?p.mounts:[];
+ const refund=[...new Set(owned)].reduce((sum,id)=>sum+(retired(id)?prices[id]:0),0);
+ p.mounts=owned.filter(id=>!retired(id));if(retired(p.mnt))p.mnt=p.mounts.find(id=>MOUNTS[id])||null;if(retired(p.ride))p.ride=null;
+ if(refund)p.gold=(Number(p.gold)||0)+refund;
+ return refund;
+}
+{const old=migrateP;migrateP=function(){old();kdRetireHorses(P)}}
 // The supplied workshop is a sheet of disconnected props, not a building.
  // Extract discrete objects from the sheet so nothing floats in front of the forge.
 function kdSmithPiece(geo,x0,x1,y0,y1){
