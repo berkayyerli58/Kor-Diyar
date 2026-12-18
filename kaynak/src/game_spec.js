@@ -56,7 +56,7 @@ const KD_AURA={
 };
 for(const sp of Object.values(SPECS)){const a=KD_AURA[sp.cls];sp.act.push({id:'weapon_aura',n:sp.cls==='war'?'Hava Kılıcı':a.n,t:'weaponAura',mp:18,cd:42,dur:30,anim:'cast',col:a.col,ic:a.ic})}
 const spec=()=>P.spec&&SPECS[P.spec]?SPECS[P.spec]:null;
-const specsOf=c=>Object.entries(SPECS).filter(([,s])=>s.cls===c);
+const specsOf=c=>kdClassAvailable(c)?Object.entries(SPECS).filter(([,s])=>s.cls===c):[];
 function kdMigratePassive(p){
  let refund=0;
  for(const [k,st] of Object.entries(p.ss||{})){if(!st||typeof st!=='object')continue;
@@ -187,7 +187,7 @@ function openSpecPick(){const L=specsOf(P.cls);PAUSED=true;clearMoveState();
  <div class="k-specs">${L.map(([k,s])=>`<div class="k-spec" style="--sc:${s.col}"><h3>${esc(s.n)}</h3><p>${esc(s.d)}</p><div class="k-sicons">${s.act.map(a=>`<i class="sk-ic" style="${icoPos(a.ic)}" title="${esc(a.n)}"></i>`).join('')}</div>
   <ul>${s.act.map(a=>`<li><b>${esc(a.n)}</b></li>`).join('')}</ul><button class="k-btn k-gold" data-spec="${k}">${esc(s.n)} ol</button></div>`).join('')}</div></div>`;
  SPEC_EL.hidden=false}
-SPEC_EL.addEventListener('click',e=>{const b=e.target.closest('[data-spec]');if(!b)return;const k=b.dataset.spec;P.spec=k;const st=specState();if(!P.specInit){P.specInit=1;P.sp=(P.sp||0)+3}
+SPEC_EL.addEventListener('click',e=>{const b=e.target.closest('[data-spec]');if(!b)return;const k=b.dataset.spec;if(!kdClassAvailable(P.cls)||SPECS[k]?.cls!==P.cls)return;P.spec=k;const st=specState();if(!P.specInit){P.specInit=1;P.sp=(P.sp||0)+3}
  st.a[0]=Math.max(1,st.a[0]);st.a[4]=Math.max(1,st.a[4]||0);SPEC_EL.hidden=true;PAUSED=false;calc();renderHot();refreshWins();banner(SPECS[k].n);pillarFx(P.x,P.z,0xffd24a);sfx.lvl();qEvent&&qEvent('spec','*');log(`${SPECS[k].n} oldun. İlk yeteneğin açıldı; 3 beceri puanını Yetenekler (L) penceresinde kullan.`,'#f3d36a');save()});
 // seviye atlama: 10'a ulaşınca seçim ekranı; her seviyede 1 puan (mevcut gainExp verir)
 {const _g=gainExp;gainExp=function(x){const l0=P.lvl;_g(x);if(P.lvl!==l0){renderHot();if(P.lvl>=SPEC_LV&&!P.spec)later(1.2,openSpecPick)}}}

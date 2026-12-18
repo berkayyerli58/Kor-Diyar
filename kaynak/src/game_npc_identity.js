@@ -7,7 +7,7 @@ const NPC_ROLES={
  depocu:{model:'man',h:1.75,width:1.13,cloth:'#3f5364',trim:'#6b5137',hair:'#6b665b',pouch:true},
  simyaci:{model:'woman',h:1.68,width:.98,cloth:'#355d4b',trim:'#919356',pouch:true,bottle:true},
  silahci:{model:'knight',h:1.80,width:1.02,cloth:'#6b6050',sword:true},
- zirhci:{model:'ranger',h:1.72,width:1.04,cloth:'#625e4b',pouch:true},
+ zirhci:{model:'armorer',h:1.72,width:1.04,cloth:'#625e4b',pouch:true},
  ustasi:{model:'master',h:1.78,width:.98,cloth:'#555a61'},
  seyis0:{model:'woman',h:1.70,width:1.04,cloth:'#766041',trim:'#584d37',apron:true,pouch:true},
  isinlayici1:{model:'woman',h:1.73,width:.99,cloth:'#61577e',trim:'#ac9f78',cape:true},

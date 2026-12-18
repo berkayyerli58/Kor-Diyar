@@ -9,7 +9,7 @@ assert.equal(new Set(required.map(id=>roles[id].model)).size,6);
 assert.equal(roles.demirci.hammer,true);assert.equal(roles.demirci.apron,true);assert.equal(roles.silahci.sword,true);
 assert.equal(roles.simyaci.bottle,true);assert.equal(roles.muhtar.cape,true);
 assert.equal(new Set(required.map(id=>JSON.stringify(roles[id]))).size,required.length);
-const assetIds=['npc_guard','npc_man','npc_woman','cls_warrior','cls_assassin','cls_spirit'];
+const assetIds=['npc_guard','npc_man','npc_woman','cls_warrior','cls_mage','cls_spirit'];
 for(const id of assetIds){const d=JSON.parse(read('../oyun/assets/chars/'+id+'.json'));assert.ok(d.skins.length&&d.animations.some(a=>a.name==='idle'),id);assert.ok(models.includes(id),id);assert.ok(read('../ASSET_LICENSES.json').includes(id+'.json'),id)}
 assert.ok(pre.includes('const ch=npcAppearance(n)')&&pre.includes('n.lookHeight||2.35'));
 assert.ok(src.includes('k.map=npcRoleTexture(k.map,role)')&&src.includes('bone.attach(mesh)'));

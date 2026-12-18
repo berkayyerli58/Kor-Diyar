@@ -138,6 +138,6 @@ function skyTex(){return cvTex(2048,1024,(x,w,h)=>{const g=x.createLinearGradien
 const NPCM={};const NPC_W=/Nergis|Melike|Nermin|Gül|Ayşe|Elif|Ece|İlay/;
 function npcModel(n){if(n.guard&&NPCM.guard)return NPCM.guard;if(NPC_W.test(n.n||'')&&NPCM.woman)return NPCM.woman;return NPCM.man||WAR}
 async function loadNpcModels(){
- const requested=[['guard','npc_guard'],['man','npc_man'],['woman','npc_woman'],['knight','cls_warrior','war'],['ranger','cls_assassin','asn'],['master','cls_spirit','spi']];
+ const requested=[['guard','npc_guard'],['man','npc_man'],['woman','npc_woman'],['knight','cls_warrior','war'],['armorer','cls_mage','mag'],['master','cls_spirit','spi']];
  await Promise.all(requested.map(async([k,f,cls])=>{try{NPCM[k]=await (cls?clsModel(cls):loadChar(f))}catch(e){console.warn('npc model',f,e)}}));
 }

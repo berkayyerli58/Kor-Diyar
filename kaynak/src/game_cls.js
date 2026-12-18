@@ -30,6 +30,9 @@ const CLASSES={
    {n:'Koruyucu Aura',t:'buff',fx:'guard',v:40,dur:12,mp:35,cd:24,lvl:10,col:0xfff0a0,anim:'cast'},{n:'Güçlendirme',t:'buff',fx:'atkp',v:25,dur:15,mp:30,cd:30,lvl:20,col:0xffd060,anim:'cast'},
    {n:'Arındırma',t:'heal',v:.7,mp:50,cd:35,lvl:30,col:0xffffff,anim:'cast'},{n:'Savunma Alanı',t:'ground',mult:2.5,radius:12,mp:60,cd:40,lvl:40,style:'spirit',col:0xfff0a0,anim:'atk3',guard:30}],
   passives:[{n:'Ruh Bağı',d:'Maks. HP +%10',st:'hpp',v:10},{n:'Kutsal Zırh',d:'Savunma +%10',st:'defp',v:10},{n:'Berrak Zihin',d:'Maks. MP +%12',st:'mpp',v:12},{n:'Arınmış',d:'Hasar azaltma +%4',st:'reduce',v:4}]}};
+// The assassin is retired from play. Keep its definitions and saves for a possible future redesign.
+const KD_PLAYABLE_CLASSES=Object.freeze(['war','mag','spi']);
+const kdClassAvailable=c=>KD_PLAYABLE_CLASSES.includes(c);
 const cls=()=>CLASSES[P.cls]||CLASSES.war;
 for(const [c,ids] of Object.entries({war:[0,4,1,5,2,6],asn:[0,1,3,4,2,6],mag:[0,1,3,4,2,7],spi:[0,1,3,7,2,4]})){const old=CLASSES[c].skills;CLASSES[c].skills=ids.map(i=>({...old[i],lvl:1}));CLASSES[c].passives=[];}Object.assign(CLASSES.war.skills[0],{n:'Üç Yönlü Kesme'});Object.assign(CLASSES.war.skills[1],{n:'Kılıç Çevirme'});Object.assign(CLASSES.war.skills[2],{n:'Hamle'});Object.assign(CLASSES.war.skills[3],{n:'Kılıç Dalgası'});Object.assign(CLASSES.war.skills[5],{n:'Çelik Beden'});CLASSES.mag.skills[5]={n:'Büyü Gücü',t:'buff',fx:'atkp',v:25,dur:40,mp:30,cd:45,lvl:1,col:0xb080ff,anim:'cast'};
 let SKN=6;
@@ -158,6 +161,7 @@ function kdWarriorStrikeClips(g){
  }
 }
 async function clsModel(c){
+ if(!kdClassAvailable(c))throw Error('Bu sınıf şu an kullanılamıyor.');
  if(CLSG[c])return CLSG[c];
  if(CLSP[c])return CLSP[c];
  return CLSP[c]=(async()=>{
@@ -248,7 +252,7 @@ const b2h=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(
 async function pwHash(pw,salt,iter=150000){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
  return b2h(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:iter},k,256))}
 const charKey=(u,s)=>`kut_char_${u}_${s}`;
-function newChar(name,c){const p=newPlayer();p.name=name;p.cls=c;p.created=Date.now();p.play=0;return p}
+function newChar(name,c){if(!kdClassAvailable(c))return null;const p=newPlayer();p.name=name;p.cls=c;p.created=Date.now();p.play=0;return p}
 function migrateP(){P.sk=P.sk||[];while(P.sk.length<SKN)P.sk.push(1);P.sp=P.sp||0;P.pity=P.pity||{};P.mats=Object.assign({change:0,add:0,protect:0},P.mats);P.fx=P.fx||{};
  P.opt=Object.assign({autoPot:false,autoPct:35},P.opt||{});P.cry=P.cry||{};P.cs=P.cs||[null,null,null,null,null,null];P.q=P.q||{act:{},done:[]};
  P.ctl=Object.assign({sens:1,zoom:1,smooth:1,clickMove:true,autoAtk:true,autoLoot:false,lootF:{gold:true,pot:true,equip:false,book:true,mat:true,rare:true,minRar:2},follow:40,dmgNums:true,names:true,aoeAim:true,impactShake:true},P.ctl||{});
@@ -258,7 +262,21 @@ idbSave=function(){if(!IDB||!ACC.user)return;try{P.ts=Date.now();IDB.transaction
 
 const MENU=$('#acct');let menuMode='login',selSlot=0,newCls='war',preview=null,prevYaw=0,prevDist=1;
 function showMenu(mode){menuMode=mode;document.body.dataset.kmenu=mode;MENU.hidden=false;$('#hud').hidden=true;$('#intro').hidden=true;if(mode!=='select'&&mode!=='create')hidePreview();renderMenu()}
-function slotsOf(u){return [0,1,2,3,4].map(s=>ls(charKey(u,s)))}
+function slotsOf(u){return [0,1,2,3,4].map(s=>{const p=ls(charKey(u,s));return p&&kdClassAvailable(p.cls||'war')?p:null})}
+// Disabled characters disappear from the playable list. Before reusing their
+// slot, preserve the complete old record in an account-specific archive; fail
+// safely if local storage is full or inaccessible.
+function kdPutNewCharacter(u,s,name,c){
+ if(!u||!Number.isInteger(s)||s<0||s>4||!kdClassAvailable(c))return false;
+ const key=charKey(u,s),old=ls(key);
+ if(old){
+  if(kdClassAvailable(old.cls||'war'))return false;
+  const k='kut_retired_'+u+'_'+s,archive=ls(k)||[];
+  const json=JSON.stringify(old);if(!archive.some(p=>JSON.stringify(p)===json)){archive.push(old);ls(k,archive)}
+  if(!(ls(k)||[]).some(p=>JSON.stringify(p)===json))return false;
+ }
+ const next=newChar(name,c);ls(key,next);const saved=ls(key);return !!saved&&saved.created===next.created&&saved.cls===c&&saved.name===name;
+}
 const fmtTime=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} sa ${m} dk`:`${m} dk`};
 function renderMenu(){const db=accDB();let h='';
  if(menuMode==='login'||menuMode==='register'){const reg=menuMode==='register';
@@ -275,13 +293,13 @@ function renderMenu(){const db=accDB();let h='';
   <div class="mrow"><button class="mb" data-m="logout">Çıkış yap</button></div></div>
   <div class="minfo">${c?`<h2>${esc(c.name)}</h2><p>${esc(CLASSES[c.cls||'war'].n)} · Seviye ${c.lvl}</p><p class="note">Silah: ${c.eq&&c.eq.silah?esc(itemName(c.eq.silah)):'Yok'} · Zırh: ${c.eq&&c.eq.zirh?esc(itemName(c.eq.zirh)):'Yok'}<br>Son yer: ${esc(c.zone||'Kut Köyü')} · Oynama süresi: ${fmtTime(c.play)}</p>
    <button class="mb big" data-m="enter" >Oyuna gir</button><button class="mb" data-m="del">Karakteri sil</button>`:`<h2>Boş yuva</h2><button class="mb big" data-m="create">Yeni karakter oluştur</button>`}</div></div>`}
- if(menuMode==='create'){const C=CLASSES[newCls];
-  h=`<div class="msel"><div class="mlist"><h3>Yeni karakter</h3><label>Karakter adı<input id="cN" maxlength="16" placeholder="Ad"></label><h4>Sınıf</h4>${Object.entries(CLASSES).map(([k,c])=>`<button class="cslot ${k===newCls?'on':''}" data-cls="${k}"><b>${esc(c.n)}</b><small>${esc(c.d)}</small></button>`).join('')}
+ if(menuMode==='create'){if(!kdClassAvailable(newCls))newCls='war';const C=CLASSES[newCls];
+  h=`<div class="msel"><div class="mlist"><h3>Yeni karakter</h3><label>Karakter adı<input id="cN" maxlength="16" placeholder="Ad"></label><h4>Sınıf</h4>${Object.entries(CLASSES).filter(([k])=>kdClassAvailable(k)).map(([k,c])=>`<button class="cslot ${k===newCls?'on':''}" data-cls="${k}"><b>${esc(c.n)}</b><small>${esc(c.d)}</small></button>`).join('')}
   <div class="mrow"><button class="mb" data-m="select">Geri</button><button class="mb big" data-m="make">Oluştur</button></div><div id="cMsg" class="amsg"></div></div>
   <div class="minfo"><h2>${esc(C.n)}</h2><p class="note">${esc(C.d)}</p><p class="note">Can x${C.mods.hp} · Mana x${C.mods.mp} · Saldırı x${C.mods.atk} · Savunma x${C.mods.def}${C.range?' · Menzil '+C.range+' m':' · Yakın dövüş'}</p>
   <h4>Yetenekler</h4><div class="skprev">${C.skills.map((s,i)=>`<button class="mb sm" data-prev="${i}">${esc(s.n)}</button>`).join('')}</div><p class="note" id="prevInfo">Bir yeteneğe tıklayarak önizle.</p>
   <p class="note">Bu modelde yüz, saç ve ten seçeneği yok; her sınıfın kendi gerçekçi modeli var.</p></div></div>`}
- if(menuMode==='del'){const c=slotsOf(ACC.user)[selSlot];h=`<div class="mbox"><h3>Karakteri sil</h3><p class="note">${esc(c.name)} kalıcı olarak silinecek. Onaylamak için adını yaz.</p><input id="dN"><div id="dMsg" class="amsg"></div><div class="mrow"><button class="mb" data-m="select">Vazgeç</button><button class="mb" data-m="delok">Sil</button></div></div>`}
+ if(menuMode==='del'){const c=slotsOf(ACC.user)[selSlot];if(!c){showMenu('select');return}h=`<div class="mbox"><h3>Karakteri sil</h3><p class="note">${esc(c.name)} kalıcı olarak silinecek. Onaylamak için adını yaz.</p><input id="dN"><div id="dMsg" class="amsg"></div><div class="mrow"><button class="mb" data-m="select">Vazgeç</button><button class="mb" data-m="delok">Sil</button></div></div>`}
  MENU.innerHTML=h+'<small class="menu-version">Sürüm '+GAME_BUILD+'</small>';const f=$('#accF');if(f)f.onsubmit=e=>{e.preventDefault();accSubmit()};
  if(menuMode==='select'||menuMode==='create')showPreview()}
 async function accSubmit(){const u=($('#aU').value||'').trim(),pw=$('#aP').value||'',msg=$('#aMsg');const db=accDB();
@@ -293,13 +311,13 @@ async function accSubmit(){const u=($('#aU').value||'').trim(),pw=$('#aP').value
  const a=db.users[u];if(!a){msg.textContent='Kullanıcı bulunamadı.';return}msg.textContent='Kontrol ediliyor…';if(await pwHash(pw,a.salt,a.iter)!==a.hash){msg.textContent='Şifre hatalı.';return}
  db.last=u;db.remember=$('#aR').checked?u:null;accSave(db);ACC.user=u;selSlot=Math.max(0,slotsOf(u).findIndex(x=>x));showMenu('select')}
 MENU.addEventListener('click',async e=>{const b=e.target.closest('[data-m],[data-slot],[data-cls],[data-gq],[data-prev]');if(!b)return;const d=b.dataset;
- if(d.slot!==undefined){selSlot=+d.slot;if(preview)preview.nextGesture=.35;renderMenu();return}if(d.cls){if(preview)preview.nextGesture=.35;newCls=d.cls;const n=$('#cN')?$('#cN').value:'';renderMenu();if($('#cN'))$('#cN').value=n;return}
+ if(d.slot!==undefined){selSlot=+d.slot;if(preview)preview.nextGesture=.35;renderMenu();return}if(d.cls){if(!kdClassAvailable(d.cls))return;if(preview)preview.nextGesture=.35;newCls=d.cls;const n=$('#cN')?$('#cN').value:'';renderMenu();if($('#cN'))$('#cN').value=n;return}
  if(d.gq){try{localStorage.setItem('kut_gfx',d.gq)}catch(_){}location.reload();return}
  if(d.prev!==undefined){previewSkill(+d.prev);return}
  const m=d.m;if(m==='login'||m==='register'||m==='gfx'||m==='quit'||m==='select'||m==='create'||m==='del'){if(m==='quit')save();showMenu(m);return}
  if(m==='logout'){const db=accDB();db.remember=null;accSave(db);ACC.user=null;hidePreview();showMenu('login');return}
- if(m==='delok'){const c=slotsOf(ACC.user)[selSlot];if(($('#dN').value||'').trim()!==c.name){$('#dMsg').textContent='Ad eşleşmedi.';return}lsDel(charKey(ACC.user,selSlot));showMenu('select');return}
- if(m==='make'){const n=($('#cN').value||'').trim();if(n.length<3){$('#cMsg').textContent='Ad en az 3 harf olmalı.';return}ls(charKey(ACC.user,selSlot),newChar(n,newCls));showMenu('select');return}
+ if(m==='delok'){const c=slotsOf(ACC.user)[selSlot];if(!c){showMenu('select');return}if(($('#dN').value||'').trim()!==c.name){$('#dMsg').textContent='Ad eşleşmedi.';return}lsDel(charKey(ACC.user,selSlot));showMenu('select');return}
+ if(m==='make'){const n=($('#cN').value||'').trim();if(n.length<3){$('#cMsg').textContent='Ad en az 3 harf olmalı.';return}if(!kdPutNewCharacter(ACC.user,selSlot,n,newCls)){$('#cMsg').textContent='Karakter oluşturulamadı. Kayıt alanını kontrol edip tekrar dene.';return}showMenu('select');return}
  if(m==='enter'&&!enterBusy){try{await enterWorld()}catch(err){console.error(err);showMenu('select');const info=$('#acct .minfo');if(info){const note=document.createElement('p');note.className='amsg';note.textContent=window.__ready?'Karakter açılamadı. Tekrar deneyebilirsin.':'Dünya yüklenemedi. Yeniden denemek için sayfayı yenile.';info.append(note)}}}});
 // Separate character stage: never render the village behind the account screens.
 const previewScene=new THREE.Scene(),previewCamera=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.05,40);
@@ -325,7 +343,7 @@ function ensurePreviewEnvironment(){
 // Lightweight contact shadow: no costly realtime shadow-map or world render.
 const previewShadow=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,2,64,64,62);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(.45,'rgba(0,0,0,.27)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.83),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=-.008;previewScene.add(m);return m})();
 let pendingPreviewClass=null,prevCls=null,prevBusy=false,previewToken=0,previewDirty=true,prevFX=null,enterBusy=false;
-function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='create')return newCls;if(menuMode==='select'){const c=slotsOf(ACC.user)[selSlot];return c?(c.cls||'war'):null}return null}
+function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='create')return kdClassAvailable(newCls)?newCls:null;if(menuMode==='select'){const c=slotsOf(ACC.user)[selSlot];return c?(c.cls||'war'):null}return null}
 async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview){return}if(prevBusy&&pendingPreviewClass===c)return;
  const token=++previewToken;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}prevBusy=true;pendingPreviewClass=c;
  try{const g=await clsModel(c);if(token!==previewToken||wantedPreview()!==c)return;
@@ -375,9 +393,9 @@ function menuCam(dt){
 window.__previewAudit=()=>({active:previewModeActive,pixelRatio:renderer.getPixelRatio(),worldReady:window.__ready,shadow:renderer.shadowMap.enabled,preview:!!preview,meshy:preview?.meshy,environment:!!previewScene.environment,pbr:!!preview?.mats.some(m=>m.normalMap&&m.roughnessMap&&m.metalnessMap)});
 MENU.addEventListener('wheel',e=>{if(!wantedPreview()||e.target.closest('.mlist,.minfo'))return;prevDist=clamp(prevDist+Math.sign(e.deltaY)*.07,.9,1.5);previewDirty=true},{passive:true});
 {let dg=null;MENU.addEventListener('pointerdown',e=>{if(wantedPreview()&&!e.target.closest('.mlist,.minfo,button,input'))dg=e.clientX});addEventListener('pointerup',()=>dg=null);addEventListener('pointermove',e=>{if(dg!==null&&!started){prevYaw-=(e.clientX-dg)*.01;dg=e.clientX;previewDirty=true}})}
-async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||enterBusy)return;enterBusy=true;MENU.hidden=true;hidePreview();
+async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||!kdClassAvailable(c.cls||'war')||enterBusy)return;enterBusy=true;MENU.hidden=true;hidePreview();
  const L_=$('#load');L_.hidden=false;L_.classList.add('transition-load');$('#menuProgress').hidden=window.__ready;
- try{restoreWorldRender();await ensureWorld();P=c;migrateP();if(P.cls==='asn'&&P.spec!=='asn_golge')await kdLoadStarterBow();sel=null;kdSelected=null;kdBagPage=0;kdBagTab="all";refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
+ try{restoreWorldRender();await ensureWorld();P=c;migrateP();sel=null;kdSelected=null;kdBagPage=0;kdBagTab="all";refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
  renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);}started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
@@ -386,7 +404,7 @@ function backToSelect(){save();kdClearSkillVfx();kdClearWeaponAura();started=fal
 
 /* ---- canavar aileleri: farklı modeller ---- */
 let WROK=null,ZOMB=null;const MOBMODEL={domuz:'wrok',kemik:'zomb'};const BOSSMODEL={tepegoz:'wrok'};
-window.__testEnter=async(c)=>{ACC.user='deneme';const db=accDB();db.users.deneme=db.users.deneme||{salt:'x',hash:'x',iter:1};accSave(db);ls(charKey('deneme',0),newChar('Deneme',c||'war'));selSlot=0;await enterWorld()};
+window.__testEnter=async(c)=>{if(!kdClassAvailable(c||'war'))return false;ACC.user='deneme';const db=accDB();db.users.deneme=db.users.deneme||{salt:'x',hash:'x',iter:1};accSave(db);ls(charKey('deneme',0),newChar('Deneme',c||'war'));selSlot=0;await enterWorld()};
 window.__back=backToSelect;
 
 window.__pv=()=>[prevCls,prevBusy,!!preview,menuMode,newCls];

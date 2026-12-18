@@ -188,3 +188,5 @@ test('anatomical facial landmarks face forward with level eyes rather than follo
 
 // The release workflow runs this entry point; include the actual mage rig tests.
 import './mage-staff.test.mjs';
+
+import './retired-class.test.mjs';
