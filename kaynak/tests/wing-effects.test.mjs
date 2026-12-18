@@ -47,9 +47,9 @@ for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','sp
   const spine=a.root.getObjectByName('mixamorigSpine2');a.mixer.stopAllAction();spine.rotateY(Math.PI);api.pose(a,.03,1);assert.ok(maxFront(a,w)<-.035);spine.rotateY(-Math.PI);api.detach(a);
  }console.log(cls,'furthest local front coordinate',worst);
 });
-test('each actual wing gets its own additive aura, colored lightning or white glints, gold equip burst, and complete cleanup',async()=>{
+test('each actual wing gets its own additive aura, surface-bound colored light or white glints, gold equip burst, and complete cleanup',async()=>{
  const a=await hero('warrior','war',1.84);let w;
- for(let tier=0;tier<3;tier++){pulses=[];lights=[];w=mount(a,tier,true);const f=w.fx,source=f.mesh,mat=f.material;assert.equal(f.rim.skeleton,source.skeleton);assert.notEqual(mat,f.original);assert.equal(f.stars.length,2);assert.equal(f.bolts.length,tier===2?0:4);assert.equal(f.rim.material.uniforms.uColor.value.getHex(),api.types[tier].energy);
+ for(let tier=0;tier<3;tier++){pulses=[];lights=[];w=mount(a,tier,true);const f=w.fx,source=f.mesh,mat=f.material;assert.equal(f.rim.skeleton,source.skeleton);assert.notEqual(mat,f.original);assert.equal(f.stars.length,2);assert.equal(f.bolts.length,0);assert.equal(f.rim.material.uniforms.uColor.value.getHex(),api.types[tier].energy);
   assert.equal(f.equip.g.parent,a.obj);assert.deepEqual(pulses,['wingEquip']);assert.equal(lights.length,1);assert.ok(api.types[tier].width>=(tier===2?1.62:2.40));
   const e=f.equip,old=e.glyph.material;let disposed=false;old.addEventListener('dispose',()=>disposed=true);let peak=0;
   for(let i=0;i<110;i++){api.pose(a,1/60,.5);peak=Math.max(peak,f.rim.material.uniforms.uFlash.value);for(const b of f.bolts)assert.ok(b.m.geometry.attributes.position.array.every(Number.isFinite))}
@@ -57,4 +57,14 @@ test('each actual wing gets its own additive aura, colored lightning or white gl
   let freed=0;for(const v of [f.rim.material,mat,...f.stars.flatMap(o=>[o.material,o.geometry]),...f.bolts.flatMap(o=>[o.m.material,o.m.geometry])])v.addEventListener('dispose',()=>freed++);
   const count=2+f.stars.length*2+f.bolts.length*2;api.detach(a);assert.equal(a.kdWings,null);assert.equal(w.obj.parent,null);assert.equal(source.material,f.original);assert.equal(freed,count);
  }
+});
+test('preloaded true wing GLBs attach synchronously on first equip, swaps, and removal',async()=>{
+ const sources=animal.slice(0,animal.indexOf('// Retired horses'))+wing.slice(0,wing.indexOf('{const old=update;'))+pose;
+ let loads=0;
+ const loader=async path=>{loads++;return parse(read('../../oyun/'+path))};
+ const io=new Function('THREE','TYPES','SLOTS','SkeletonUtils','kdLoadAsset','kdImpactKick','lightBurst','log','let me=null,P={eq:{}},moving=false;'+sources+';return {preload:kdWingPreload,ready:KD_WING_READY,actor(a){me=a;kdSyncWings(0)},equip(t){P.eq.kanat=t===null?null:{tier:t};kdSyncWings(0)}}')(THREE,{},[],{clone},loader,()=>{},()=>{},()=>{});
+ const preload=await io.preload();assert.ok(preload.every(r=>r.status==='fulfilled'));assert.equal(io.ready.size,3);assert.equal(loads,3);
+ const a=await hero('warrior','war',1.84);io.actor(a);
+ for(const t of [0,1,2,0]){io.equip(t);assert.equal(a.kdWings.tier,t);assert.equal(a.kdWings.obj.parent,a.obj);assert.equal(a.kdWings.fx.bolts.length,0);assert.ok(a.kdWings.fx.equip);assert.ok(maxFront(a,a.kdWings)<-.035)}
+ io.equip(null);assert.equal(a.kdWings,null);assert.equal(loads,3);
 });

@@ -5,6 +5,7 @@
 let TIME=0,fpsAcc=0,fpsN=0,fpsV=0,lastG=0,last=performance.now();
 const GP=new THREE.Vector3();const sunOff=new THREE.Vector3(110,124,-112);
 function frame(t){const dt=Math.min(Math.max(0,(t-last)/1000),started?.05:.12);last=t;const T=TIME=t/1000;
+ if(KD_LAB){requestAnimationFrame(frame);return}
  if(!started){if(!MENU.hidden)menuCam(dt);requestAnimationFrame(frame);return}if(started){try{update(dt)}catch(err){console.error(err);if(!window.__errShown){window.__errShown=1;log('Beklenmeyen hata yakalandı, oyun devam ediyor: '+err.message,'#ff8a70')}}}
  PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM);
  if(t-lastG>180){lastG=t;LODGROUPS.forEach(g=>g.update(camera.position))}
@@ -26,12 +27,13 @@ say=t=>{LD.stage=t;console.debug('[Kor Diyar]',t);showLD()};
 let worldLoad=null;window.__ready=false;
 function ensureWorld(){if(window.__ready)return Promise.resolve();if(worldLoad)return worldLoad;
  worldLoad=(async()=>{
+ const wingsReady=kdWingPreload();
  say('Işık ve gökyüzü yükleniyor…');await buildLighting();
  await buildTerrain();buildWater();await buildVillage();mergeStatic();buildFire();await scatter();await buildTrees();buildGrass();
  say('Savaşçı ve canavarlar yükleniyor…');[WAR,MUT,ROCK]=await Promise.all([loadChar('warrior'),loadChar('mutant'),loadModel('boulder_01_lod0')]);
  for(const id of ['rock_moss_set_01','boulder_01','rock_face_01'])SEALBASE[id]=(await loadModel(id+'_lod0')).scene;
  for(const id of WIDS)WPN.push(prepWeapon(await loadModel(id+'_lod0'),id));
- await loadIronSword();
+ await loadIronSword();await wingsReady;
  {const b=(await loadModel('treasure_chest_lod0')).scene.clone(true);b.scale.setScalar(.32);b.traverse(o=>{if(o.isMesh){o.castShadow=true;reg(o.material)}});BAG=b}
  measureFit();WROK=await loadChar('warrok');
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);

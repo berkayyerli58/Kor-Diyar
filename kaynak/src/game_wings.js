@@ -6,7 +6,7 @@ const KD_WING_TYPES=[
  {id:'wings_feather',name:'Göksel Tüy Kanatları',width:1.62,col:'#f2db9f',energy:0xe9f4ff,core:0xffffff}
 ];
 TYPES.kanat={n:'Kanat',stat:'def',sl:'Kozmetik',base:[0,0,0],tiers:KD_WING_TYPES.map(w=>w.name)};SLOTS.push('kanat');
-const KD_WING_RIGS=new Map();
+const KD_WING_RIGS=new Map(),KD_WING_READY=new Map();
 function kdWingRig(g,width){
  const {geo,mat,box}=kdMeshyGeometry(g),P=geo.attributes.position;
  const s=width/Math.max(.01,box.max.x-box.min.x);geo.scale(s,s,s);geo.computeBoundingBox();
@@ -28,7 +28,8 @@ function kdWingRig(g,width){
   if(best>=0)probes.add(best);
  }scene.userData.kdBackProbes=[...probes];return scene;
 }
-async function kdWingAsset(tier){const w=KD_WING_TYPES[tier];if(!w)return null;if(!KD_WING_RIGS.has(tier)){const p=kdLoadMeshy(w.id).then(g=>kdWingRig(g,w.width));KD_WING_RIGS.set(tier,p);p.catch(()=>KD_WING_RIGS.delete(tier))}return KD_WING_RIGS.get(tier)}
+async function kdWingPreload(){return Promise.allSettled(KD_WING_TYPES.map((_,i)=>kdWingAsset(i)))}
+async function kdWingAsset(tier){const w=KD_WING_TYPES[tier];if(!w)return null;if(!KD_WING_RIGS.has(tier)){const p=kdLoadMeshy(w.id).then(g=>{const rig=kdWingRig(g,w.width);KD_WING_READY.set(tier,rig);return rig});KD_WING_RIGS.set(tier,p);p.catch(()=>KD_WING_RIGS.delete(tier))}return KD_WING_RIGS.get(tier)}
 function kdWingDetach(actor){if(!actor?.kdWings)return;const w=actor.kdWings;kdWingFxDispose(w);w.obj?.removeFromParent();w.obj?.getObjectByName('KDBackWings')?.skeleton.dispose();actor.kdWings=null}
 function kdWingFrame(actor){
  const o=actor.obj,bone=n=>o.getObjectByName('mixamorig'+n)||o.getObjectByName(n),s=bone('Spine2')||bone('Spine1')||bone('Spine'),n=bone('Neck'),l=bone('LeftArm'),r=bone('RightArm');
@@ -81,10 +82,11 @@ void main(){
  gl_Position=projectionMatrix*mv;gl_Position.z-=.00012*gl_Position.w;
 }`;
 const KD_WING_RIM_FS=`
-varying vec3 vN,vV,vLocal;uniform vec3 uColor,uCore;uniform float uTime,uFlash;
+varying vec3 vN,vV,vLocal;uniform vec3 uColor,uCore;uniform float uTime,uFlash,uElectric;
 void main(){float rim=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.2);
  float wave=pow(.5+.5*sin(vLocal.y*7.+vLocal.x*2.4-uTime*2.6),5.);
- float strength=.055+.34*rim+.095*wave;
+ float crack=pow(max(0.,sin(vLocal.x*21.+vLocal.y*9.+sin(vLocal.y*19.+uTime*4.)*2.5+sin(vLocal.x*13.-uTime*2.)*1.5)),16.)*pow(.5+.5*sin(vLocal.y*8.-uTime*3.),2.);
+ float strength=.055+.34*rim+.095*wave+crack*.14*uElectric;
  vec3 c=mix(uColor,uCore,clamp(rim*.55+wave*.22,0.,1.));
  gl_FragColor=vec4(mix(c,vec3(1.,.65,.16),uFlash*.8),clamp(strength+uFlash*.52,0.,.88));}`;
 const KD_WING_BOLT_FS=`
@@ -172,12 +174,12 @@ function kdWingFxAttach(actor,w,burst=false){
  // authored albedo, normals and metallic/roughness maps intact.
  const original=mesh.material,material=original.clone();mesh.material=material;
  if(material.emissive){material.emissive.set(palette.energy);material.emissiveMap=material.map||null;material.emissiveIntensity=.24}
- const rimMat=kdWingFXMat(KD_WING_RIM_VS,KD_WING_RIM_FS,{...kdWingUniforms(palette),uFlash:{value:0}});
+ const rimMat=kdWingFXMat(KD_WING_RIM_VS,KD_WING_RIM_FS,{...kdWingUniforms(palette),uFlash:{value:0},uElectric:{value:w.tier===2?0:1}});
  const rim=new THREE.SkinnedMesh(mesh.geometry,rimMat);rim.name='KDWingRim';rim.bind(mesh.skeleton,mesh.bindMatrix);rim.frustumCulled=false;rim.renderOrder=6;mesh.add(rim);
  const fx=w.fx={mesh,material,original,rim,bolts:[],stars:[],equip:null};
  for(const [side,bone] of [[1,w.left],[-1,w.right]]){
   const paths=kdWingTrace(mesh,side,bone);
-  if(w.tier!==2)for(let i=0;i<paths.length;i++){if(paths[i].length<2)continue;const b=kdWingRibbon(paths[i],palette,(side+1)*2+i*2.9);bone.add(b.m);fx.bolts.push(b)}
+  // Outer straight electric ribbons retired. The mesh rim and inner glints keep the original light.
   const points=[],seeds=[];for(let i=0;i<paths.length;i++)for(let k=0;k<paths[i].length;k+=2){const p=paths[i][k];points.push(p.x,p.y,p.z-.04);seeds.push((k*.17+i*.41+side*.26)%1)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));geo.setAttribute('aSeed',new THREE.Float32BufferAttribute(seeds,1));
   const stars=new THREE.Points(geo,kdWingFXMat(KD_WING_POINTS_VS,KD_WING_POINTS_FS,{...kdWingUniforms(palette),uPower:{value:0},uOpacity:{value:1}}));stars.frustumCulled=false;stars.renderOrder=8;bone.add(stars);fx.stars.push(stars);
@@ -206,6 +208,12 @@ function kdWingFxDispose(w){
  w.fx=null;
 }
 let kdWingSeq=0,kdWingWanted=null;
+function kdWingMountNow(actor,key,g,burst){
+ if(!g||!actor||P.eq?.kanat?.tier!==key||me!==actor)return false;
+ const obj=SkeletonUtils.clone(g);actor.obj.add(obj);
+ const w=actor.kdWings={tier:key,obj,left:obj.getObjectByName('KDWingLeft'),right:obj.getObjectByName('KDWingRight'),age:0,motion:0};
+ kdWingPose(actor,0,0);kdWingFxAttach(actor,w,burst);return true;
+}
 function kdSyncWings(dt){
  const actor=me,tier=P.eq?.kanat?.tier,valid=actor&&Number.isInteger(tier)&&KD_WING_TYPES[tier],key=valid?tier:null;
  if(!actor){kdWingWanted=null;return}
@@ -213,15 +221,14 @@ function kdSyncWings(dt){
  if(actor.kdWings?.tier!==key){
   if(actor.kdWings)kdWingDetach(actor);
   if(key!==null&&(kdWingWanted?.actor!==actor||kdWingWanted.tier!==key)){
-   const seq=++kdWingSeq;kdWingWanted={actor,tier:key,burst:changed};kdWingAsset(key).then(g=>{
-    if(seq!==kdWingSeq||me!==actor||P.eq?.kanat?.tier!==key||!g)return;
-    const burst=kdWingWanted?.burst,obj=SkeletonUtils.clone(g);actor.obj.add(obj);
-    const w=actor.kdWings={tier:key,obj,left:obj.getObjectByName('KDWingLeft'),right:obj.getObjectByName('KDWingRight'),age:0,motion:0};kdWingPose(actor,0,0);kdWingFxAttach(actor,w,burst);
-   }).catch(e=>{if(seq===kdWingSeq){log('Kanat modeli yüklenemedi.','#ff8a70');console.warn(e)}})
+   const seq=++kdWingSeq;kdWingWanted={actor,tier:key,burst:changed};const ready=KD_WING_READY.get(key);
+   if(ready){kdWingMountNow(actor,key,ready,changed)}
+   else kdWingAsset(key).then(g=>{if(seq!==kdWingSeq||me!==actor||P.eq?.kanat?.tier!==key)return;kdWingMountNow(actor,key,g,kdWingWanted?.burst)}).catch(e=>{if(seq===kdWingSeq){log('Kanat modeli yüklenemedi.','#ff8a70');console.warn(e)}})
   }else if(key===null&&kdWingWanted){kdWingWanted=null;++kdWingSeq}
  }
  if(actor.kdWings)kdWingPose(actor,dt,moving?1:0)
 }
 {const old=update;update=function(dt){old(dt);kdSyncWings(dt)}}
-{const old=setPlayerClass;setPlayerClass=async function(c){++kdWingSeq;kdWingWanted=null;kdWingDetach(me);return old(c)}}
+{const old=equipSel;equipSel=function(){const prev=P.eq?.kanat;const r=old();if(prev!==P.eq?.kanat&&me)kdSyncWings(0);return r}}
+{const old=setPlayerClass;setPlayerClass=async function(c){++kdWingSeq;kdWingWanted=null;kdWingDetach(me);const result=await old(c);kdSyncWings(0);return result}}
 {const old=backToSelect;backToSelect=function(){++kdWingSeq;kdWingWanted=null;kdWingDetach(me);return old()}}
