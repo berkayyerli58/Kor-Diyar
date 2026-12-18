@@ -55,6 +55,7 @@ jobs:
             /kaynak/base_pre.js
             /oyun/index.html
             /oyun/version.json
+            /oyun/ui.css
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
