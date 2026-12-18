@@ -68,3 +68,15 @@ test('preloaded true wing GLBs attach synchronously on first equip, swaps, and r
  for(const t of [0,1,2,0]){io.equip(t);assert.equal(a.kdWings.tier,t);assert.equal(a.kdWings.obj.parent,a.obj);assert.equal(a.kdWings.fx.bolts.length,0);assert.ok(a.kdWings.fx.equip);assert.ok(maxFront(a,a.kdWings)<-.035)}
  io.equip(null);assert.equal(a.kdWings,null);assert.equal(loads,3);
 });
+test('first equip and every unrendered movement frame keep wings on the back at real map positions',async()=>{
+ const a=await hero('spirit','spi',1.74);const idle=a.g.animations.find(c=>c.name==='idle');a.mixer.clipAction(idle).play();a.mixer.update(0);
+ for(const tier of [0,1,2]){
+  a.obj.position.set(127,42,-96);a.obj.rotation.y=1.4;
+  // No renderer/matrix refresh between world-position change and mounting!
+  const w=mount(a,tier,true);
+  for(let i=0;i<80;i++){a.obj.position.set((i<40?127:-235)+i*.11,42+Math.sin(i*.2),-96+i*.17);a.obj.rotation.set(.08*Math.sin(i*.2),1.4+i*.17,.04*Math.cos(i*.1));a.mixer.update(1/60);api.pose(a,1/60,1);
+   assert.ok(w.obj.position.z>-.65&&w.obj.position.z<-.08,'wing anchor within half a metre of character, not left behind '+w.obj.position.z);assert.ok(Math.abs(w.obj.position.x)<.12);assert.ok(maxFront(a,w)<-.035);
+   const rootToWing=a.obj.worldToLocal(w.obj.getWorldPosition(V()));assert.ok(rootToWing.distanceTo(w.obj.position)<1e-5);
+  }api.detach(a);assert.equal(w.obj.parent,null);
+ }
+});

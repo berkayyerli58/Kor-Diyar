@@ -20,7 +20,6 @@ const MAXLV=100;
 {const _g=gainExp;gainExp=function(x){if(P.lvl>=MAXLV){P.lvl=MAXLV;P.exp=0;return}_g(x);if(P.lvl>=MAXLV){P.lvl=MAXLV;P.exp=0;calc()}}}
 {const _e=enterWorld;enterWorld=async function(...a){const r=await _e.apply(this,a);if(P&&P.lvl>MAXLV){const old=P.lvl;P.lvl=MAXLV;P.exp=0;P.sp=Math.min(P.sp||0,MAXLV);calc();P.hp=S.hp;P.mp=S.mp;save();log(`Seviye ${old} → ${MAXLV} olarak düzeltildi (en yüksek seviye ${MAXLV}).`,'#f3d36a')}return r}}
 
-// ── Karakter/canavar ölçeği: bütün canlı modeller %20 büyük (heykeller h>=6 hariç), binek oturma yüksekliği de aynı oranda ──
+// ── Karakter/canavar ölçeği: canlı modeller %20 büyük (heykeller h>=6 hariç); binek oturağı gerçek yüzeyden ölçülür. ──
 const KCH_S=1.2;
 {const _mc=makeChar;makeChar=function(g,h,f){return _mc(g,h<6?h*KCH_S:h,f)}}
-try{for(const m of Object.values(MOUNTS))if(m.seat)m.seat*=KCH_S}catch(e){}

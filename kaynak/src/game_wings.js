@@ -33,7 +33,7 @@ async function kdWingAsset(tier){const w=KD_WING_TYPES[tier];if(!w)return null;i
 function kdWingDetach(actor){if(!actor?.kdWings)return;const w=actor.kdWings;kdWingFxDispose(w);w.obj?.removeFromParent();w.obj?.getObjectByName('KDBackWings')?.skeleton.dispose();actor.kdWings=null}
 function kdWingFrame(actor){
  const o=actor.obj,bone=n=>o.getObjectByName('mixamorig'+n)||o.getObjectByName(n),s=bone('Spine2')||bone('Spine1')||bone('Spine'),n=bone('Neck'),l=bone('LeftArm'),r=bone('RightArm');
- o.updateWorldMatrix(true,true);const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp;
+ o.updateWorldMatrix(true,false);o.updateMatrixWorld(true);const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp;
  if(!s)return {position:V(0,1.28,-.19),rotation:new THREE.Quaternion()};
  const c=o.worldToLocal(s.getWorldPosition(V())),up=n?o.worldToLocal(n.getWorldPosition(V())).sub(c).normalize():V(0,1,0);
  // Character-forward (+Z) stays authoritative. Shoulder basis can twist
@@ -57,9 +57,12 @@ function kdWingPose(actor,dt,movement=0){
  // Keep the *deformed* wings behind the actor, not just the pivot. A
  // small backward correction covers flapping, running, and spinning attacks.
  const mesh=w.obj.getObjectByName('KDBackWings'),points=w.obj.userData.kdBackProbes;
- if(mesh&&points?.length){w.obj.updateWorldMatrix(true,true);const toRoot=new THREE.Matrix4().copy(actor.obj.matrixWorld).invert().multiply(mesh.matrixWorld),v=new THREE.Vector3();let front=-Infinity;
+ if(mesh&&points?.length){
+  // SkinnedMesh refreshes its attached inverse bind matrix in updateMatrixWorld,
+  // not updateWorldMatrix. Stale world coordinates incorrectly pushed wings metres away.
+  w.obj.updateMatrixWorld(true);const toRoot=new THREE.Matrix4().copy(actor.obj.matrixWorld).invert().multiply(mesh.matrixWorld),v=new THREE.Vector3();let front=-Infinity;
   for(const i of points){mesh.getVertexPosition(i,v).applyMatrix4(toRoot);front=Math.max(front,v.z)}
-  const correction=Math.max(0,front+.075);w.obj.position.z-=correction;
+  const correction=Math.max(0,front+.075);w.obj.position.z-=correction;w.obj.updateMatrixWorld(true);
  }
  if(w.fx)kdWingFxTick(actor,w,step);
 }

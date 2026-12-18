@@ -43,7 +43,7 @@ function kdBindWeaponSocket(actor,holder,side,profile){
 }
 function kdUnbindWeaponSocket(actor,holder){if(!holder)return;kdWeaponRigRestore(actor);for(const [side,r] of actor?.kdSockets||[])if(r.holder===holder)actor.kdSockets.delete(side);holder.removeFromParent()}
 function kdRigClear(actor){if(!actor)return;kdWarriorFeetRestore(actor);actor.kdFootState=null;kdWeaponRigRestore(actor);kdMountedRestore(actor);for(const r of actor.kdSockets?.values()||[])r.holder.removeFromParent();actor.kdSockets?.clear();actor.kdSeat=null}
-function kdMountedLowerPose(actor,mounted,dt){
+function kdMountedLowerPose(actor,mounted,dt,phase){
  const clip=actor.an?.c?.acts?.ride?.getClip();if(!clip||!actor.meshy)return;
  let state=actor.kdSeat;
  if(!state||state.clip!==clip){
@@ -51,7 +51,7 @@ function kdMountedLowerPose(actor,mounted,dt){
   state=actor.kdSeat={clip,tracks,weight:0,time:0};
  }
  state.weight=THREE.MathUtils.lerp(state.weight,mounted?1:0,1-Math.exp(-Math.max(0,dt)*23));if(state.weight<.002&&!mounted)return;
- if(mounted)state.time=(state.time+dt)%clip.duration;
+ if(mounted){if(Number.isFinite(phase)){state.weight=1;state.time=(phase%1)*clip.duration}else state.time=(state.time+dt)%clip.duration}
  const layer=kdRigLayer(actor,'kdSeatLayer'),w=state.weight;
  for(const t of state.tracks){kdRigSave(layer,t.b);t.value.fromArray(t.sample.evaluate(state.time));if(t.prop==='position')t.b.position.lerp(t.value,w);else t.b.quaternion.slerp(t.value,w)}
  actor.obj.updateMatrixWorld(true);

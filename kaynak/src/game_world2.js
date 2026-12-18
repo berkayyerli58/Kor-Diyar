@@ -56,19 +56,15 @@ const MOUNTS={// her biri ayrı bir model (renk değişimiyle üretilmiş binek 
  phoenix:{n:'Kor Anka (uçan)',model:'mnt_phoenix',h:2.2,spd:60,price:150000,lvl:35,seat:1.1,ry:0,fly:2.2},
  dragon:{n:'Kızıl Ejder (koşarken uçar)',model:'mnt_dragon',h:2.6,spd:80,price:400000,lvl:45,seat:1.75,ry:0,flyRun:5}};
 let mount=null,mSeq=0;
-async function rideMount(id){const my=++mSeq;if(mount){scene.remove(mount.obj);mount=null;P.ride=null;calc();if(me)me.an.lock=0;if(!id){log('Binekten indin.','#b9a98a');return}}
+async function rideMount(id){const my=++mSeq;
+ if(mount){kdMountDispose(mount);mount=null;P.ride=null;calc();if(me){kdMountResetRider(me);me.obj.position.set(P.x,P.y,P.z);me.an.lock=0;me.an.loop('idle')}if(!id)log('Binekten indin.','#b9a98a')}
  if(!id)return;const D=MOUNTS[id];if(!D)return;if(DGS.on){log('Zindanda bineğe binilemez.','#ff8a70');return}let g;try{g=await loadChar(D.model)}catch(e){log('Binek modeli yüklenemedi.','#ff8a70');return}
- if(my!==mSeq)return;if(mount){scene.remove(mount.obj);mount=null}
- const ch=makeChar(g,D.h,m=>reg(m.clone()));scene.add(ch.obj);mount={id,obj:ch.obj,an:new Anim(ch),ry:headYaw(ch.obj)};mount.an.loop('idle');P.ride=id;calc();log(`${D.n} bineğine bindin. (R: in)`,'#9fd0ff')}
-mountSoon=()=>{if(mount)rideMount(null);else if(P.mnt&&MOUNTS[P.mnt])rideMount(P.mnt);else log('Bineğin yok. Karataş\'ndaki Seyis Aras\'tan alabilirsin.','#b9a98a')};
+ if(my!==mSeq||!me||dead||DGS.on)return;if(mount)kdMountDispose(mount);
+ const ch=makeChar(g,D.h,m=>reg(m.clone()));mount=kdMountBuild(ch,id,D);scene.add(mount.obj);mount.obj.visible=false;lastPX=P.x;lastPZ=P.z;P.ride=id;calc();log(`${D.n} bineğine bindin. (R: in)`,'#9fd0ff')}
+mountSoon=()=>{if(mount)rideMount(null);else if(P.mnt&&MOUNTS[P.mnt])rideMount(P.mnt);else log("Bineğin yok. Karataş'taki Seyis Aras'tan alabilirsin.",'#b9a98a')};
 let lastPX=0,lastPZ=0;
-function tickMount(dt){if(!mount||!me)return;const D=MOUNTS[mount.id];const sp=Math.hypot(P.x-lastPX,P.z-lastPZ)/Math.max(dt,1e-3);mount.alt=(mount.alt||0)+(((D.flyRun&&sp>9)?D.flyRun:0)-(mount.alt||0))*Math.min(1,dt*1.5);
- mount.obj.position.set(P.x,gY(P.x,P.z)+(D.fly?D.fly+Math.sin(TIME*2)*.25:0)+mount.alt,P.z);mount.obj.rotation.y=me.obj.rotation.y+mount.ry+(D.ry||0);mount.an.loop(sp>9?'run':sp>.5?'walk':'idle',sp>9?Math.min(1.6,sp/14):Math.max(.6,sp/4));mount.an.update(dt);
- me.obj.position.y+=D.seat-.85+(D.fly?D.fly+Math.sin(TIME*2)*.25:0)+mount.alt;
- if(me.meshy&&me.an.c.acts.ride)return; // new rigs have an absolute seated pose, no accumulating leg rotations
- // binici oturma pozu: Mixamo bacak kemikleri animasyondan sonra bükülür
- if(!me.legs){const L={};me.obj.traverse(o=>{if(!o.isBone)return;for(const k of ['LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot'])if(new RegExp(k+'$').test(o.name))L[k]=o});me.legs=L}
- const L=me.legs;if(L.LeftUpLeg&&L.RightUpLeg){L.LeftUpLeg.rotateX(-1.25);L.RightUpLeg.rotateX(-1.25);L.LeftUpLeg.rotateZ(-.42);L.RightUpLeg.rotateZ(.42);if(L.LeftLeg)L.LeftLeg.rotateX(1.35);if(L.RightLeg)L.RightLeg.rotateX(1.35);if(L.LeftFoot)L.LeftFoot.rotateX(-.3);if(L.RightFoot)L.RightFoot.rotateX(-.3)}if(me.an.lock<=.05){me.an.loop('idle');me.an.lock=.1}}
+function tickMount(dt,travel){if(!mount||!me)return;const D=MOUNTS[mount.id],sp=(Number.isFinite(travel)?travel:Math.hypot(P.x-lastPX,P.z-lastPZ))/Math.max(dt,1e-3);
+ kdMountTick(mount,dt,P.x,P.y,P.z,me.obj.rotation.y,sp,CFG.player.walk*(1+(S.mspd||0)/100),TIME,D);mount.obj.visible=true}
 {const _c=calc;calc=function(){_c();if(!S)return;if(P.ride&&MOUNTS[P.ride])S.mspd=(S.mspd||0)+MOUNTS[P.ride].spd;if(P.pet&&PETS[P.pet]&&PETS[P.pet].st==='expb')S.expb=(S.expb||0)+PETS[P.pet].v}}
 {const _k=kill;kill=function(e){const g0=P.gold;_k(e);if(P.pet&&PETS[P.pet]&&PETS[P.pet].st==='goldp'&&P.gold>g0)P.gold+=Math.round((P.gold-g0)*PETS[P.pet].v/100)}}
 
@@ -108,7 +104,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dg],[data-
  renderSysBody()});
 // giriş/çıkışta evcil hayvan ve binek durumu
 {const _e=enterWorld;enterWorld=async function(){await _e();if(me)me.legs=null;if(P.pet&&PETS[P.pet])summonPet(P.pet);P.ride=null;calc()}}
-{const _b=backToSelect;backToSelect=function(){if(pet){scene.remove(pet.obj);pet=null}if(mount){scene.remove(mount.obj);mount=null}if(DGS.on)dgLeave(false);_b()}}
+{const _b=backToSelect;backToSelect=function(){if(pet){scene.remove(pet.obj);pet=null}++mSeq;if(mount){kdMountDispose(mount);mount=null;kdMountResetRider(me)}if(DGS.on)dgLeave(false);_b()}}
 window.__dg=()=>({on:DGS.on,wave:DGS.wave,alive:DGS.list.filter(e=>!e.dead).length,boss:DGS.boss?[DGS.boss.hp,DGS.boss.dead]:null});
 window.__dgIn=()=>{P.lvl=Math.max(P.lvl,10);dgEnter()};window.__dgKill=()=>{DGS.list.forEach(e=>{if(!e.dead)hurtEnt(e,1e6)});if(DGS.boss&&!DGS.boss.dead)DGS.boss.hp=1};
 window.__mnt=id=>{P.mounts=Object.keys(MOUNTS);P.mnt=id;rideMount(id)};window.__pet=id=>{P.pets=['fox','fowl'];summonPet(id||'fox')};window.__v2=()=>{P.x=V2.x+6;P.z=V2.z+10;P.y=gY(P.x,P.z)};
