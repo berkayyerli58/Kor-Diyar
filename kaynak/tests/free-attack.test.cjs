@@ -16,15 +16,30 @@ test('SPACE has a three-step melee combo without a monster or phantom damage, wi
 test('ranged classes do not animate, advance, launch or consume cooldown without a real target',()=>{
  for(const id of ['asn','mag']){const {ctx,advance}=setup(id);ctx.face=Math.PI/2;ctx.attack();advance();assert.equal(ctx.clips.length,0);assert.equal(ctx.shots.length,0);assert.equal(ctx.hits.length,0);assert.equal(ctx.P.z,0);assert.equal(ctx.atkCd,0)}
 });
-test('Ay Işığı can freely swing the equipped fan and advance without a target',()=>{
- const {ctx,advance}=setup('spi');for(let i=1;i<=3;i++){ctx.me.an.c.acts['kd_fan_atk'+i]={getClip:()=>({duration:.9,userData:{kdContact:.4}})};ctx.attack();advance()}
- assert.deepEqual(ctx.clips,['kd_fan_atk1','kd_fan_atk2','kd_fan_atk3']);assert.equal(ctx.hits.length,0);assert.equal(ctx.shots.length,0);assert.ok(ctx.P.z>1.8);
+function installFanChain(ctx){
+ const clip={name:'kd_fan_atk_chain',duration:2.06,userData:{kdFanChain:true,kdContacts:[.34,.98,1.65],kdSwings:[0,.66,1.34]}};
+ ctx.me.an.c.acts[clip.name]={getClip:()=>clip};
+ const old=ctx.me.an.once;ctx.me.an.once=function(...args){old.apply(this,args);this.cur=this.c.acts[args[0]]};
+ return (dt)=>{ctx.now+=dt;ctx.advanceMotion();ctx.tick(dt);ctx.atkCd=Math.max(0,ctx.atkCd-dt)};
+}
+test('Ay Işığı swings the entire chain from one input without phantom damage',()=>{
+ const {ctx}=setup('spi'),tick=installFanChain(ctx);ctx.attack();
+ for(let i=0;i<145;i++)tick(1/60);
+ assert.deepEqual(ctx.clips,['kd_fan_atk_chain']);assert.equal(ctx.hits.length,0);assert.equal(ctx.shots.length,0);assert.equal(ctx.sounds.length,3);
+ assert.ok(Math.abs(ctx.P.z-1.32)<1e-6);assert.equal(ctx.state.on,false);
 });
-test('Ay Işığı performs three physical fan hits, with forward steps and no magical projectile',()=>{
- const {ctx,advance}=setup('spi'),mob={kind:'mob',x:0,z:2.1,dead:false,obj:{visible:true}};
- ctx.ents.push(mob);for(let i=0;i<3;i++){ctx.me.an.c.acts['kd_fan_atk'+(i+1)]={getClip:()=>({duration:.9,userData:{kdContact:.4}})};mob.z=ctx.P.z+2.1;ctx.attack();advance()}
- assert.deepEqual(ctx.clips,['kd_fan_atk1','kd_fan_atk2','kd_fan_atk3']);assert.equal(ctx.hits.length,3);assert.equal(ctx.shots.length,0);assert.ok(ctx.P.z>1.0);assert.equal(ctx.hits[2][2],'finisher');
- ctx.P.eq.silah=null;ctx.attack();advance();assert.equal(ctx.clips.length,3);
+test('Ay Işığı lands three continuous physical hits and finishes once',()=>{
+ const {ctx}=setup('spi'),tick=installFanChain(ctx),mob={kind:'mob',x:0,z:2.1,dead:false,obj:{visible:true}};ctx.ents.push(mob);
+ ctx.attack();const hits=[...ctx.state.chain.hits];let last=0;
+ for(let i=0;i<3;i++){tick(hits[i]-last-.001);assert.equal(ctx.hits.length,i);ctx.attack();tick(.002);last=hits[i]+.001;assert.equal(ctx.hits.length,i+1);assert.ok(ctx.state.on)}
+ tick(.6);assert.deepEqual(ctx.clips,['kd_fan_atk_chain']);assert.equal(ctx.hits.length,3);assert.equal(ctx.shots.length,0);assert.ok(ctx.P.z>.6);
+ assert.deepEqual(ctx.hits.map(h=>h[2]),['normal','normal','finisher']);assert.equal(ctx.sounds.length,3);assert.equal(ctx.state.on,false);
+ ctx.attack();assert.equal(ctx.clips.length,2);ctx.P.eq.silah=null;tick(3);assert.equal(ctx.hits.length,3);ctx.attack();assert.equal(ctx.clips.length,2);
+});
+test('fan chain catches up on slow frames and cancels remaining contacts when interrupted',()=>{
+ for(const cancel of [null,'unequip','cast']){const {ctx}=setup('spi'),tick=installFanChain(ctx),mob={kind:'mob',x:0,z:2.1,dead:false,obj:{visible:true}};ctx.ents.push(mob);ctx.attack();tick(.5);assert.equal(ctx.hits.length,1);
+ if(cancel==='unequip')ctx.P.eq.silah=null;if(cancel==='cast')ctx.me.an.cur={getClip:()=>({name:'cast'})};tick(2.5);tick(1);
+ assert.equal(ctx.hits.length,cancel?1:3);assert.equal(ctx.state.on,false);assert.equal(ctx.clips.length,1);}
 });
 test('targets in range still receive exactly one hit; far or dead targets do not prevent free swings',()=>{
  const {ctx,advance}=setup();const mob={kind:'mob',x:0,z:2,dead:false,obj:{visible:true}};ctx.ents.push(mob);ctx.attack();advance();ctx.tick(1);assert.equal(ctx.hits.length,1);assert.equal(ctx.target,mob);

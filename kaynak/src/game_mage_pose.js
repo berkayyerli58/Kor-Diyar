@@ -186,7 +186,7 @@ function kdNaturalGait(g,cls,height){
  if(staffAcross&&staffAlong)staffAcross.addScaledVector(staffAlong,-staffAcross.dot(staffAlong)).normalize();
  const staffLocal=staffAcross&&staffAlong?new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(staffAcross,staffAlong,staffAcross.clone().cross(staffAlong))):null;
  function carryWrist(l,fan){
-  const down=p(l.hand).sub(p(l.elbow)).normalize(),wanted=fan?V(-.94,-.12,.31):V(-.13,1,.09),local=fan?palmLocal:staffLocal,localAcross=fan?palmAcross:staffAcross;if(!local||!localAcross)return;
+  const down=p(l.hand).sub(p(l.elbow)).normalize(),wanted=fan?V(-.64,-.15,-.76):V(-.13,1,.09),local=fan?palmLocal:staffLocal,localAcross=fan?palmAcross:staffAcross;if(!local||!localAcross)return;
   const across=wanted.clone().addScaledVector(down,-wanted.dot(down)).normalize();
   const normal=across.clone().cross(down).normalize(),dest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,down,normal)).multiply(local.clone().invert());
   const current=q(l.hand),from=localAcross.clone().applyQuaternion(current);from.addScaledVector(down,-from.dot(down)).normalize();

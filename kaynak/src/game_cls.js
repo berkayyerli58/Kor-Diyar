@@ -474,7 +474,7 @@ function kdAttachWeaponAura(holder,col){
   const len=end-start,extension=Math.min(.60,Math.max(.16,len*.49)),width=Math.min(.29,Math.max(.105,len*.205));
   if(holder.userData.kdFan){
    // Enhance the two outer ribs and central fan leaf, never a sword beam.
-   for(const a of [-.72,0,.72])kdCreateWeaponFlame(holder,new THREE.Color(col).getHex(),new THREE.Vector3(Math.sin(a),Math.cos(a),0),.24,.45,.10,.075);
+   for(const a of [-.72,0,.72])kdCreateWeaponFlame(holder,new THREE.Color(col).getHex(),new THREE.Vector3(Math.sin(a),Math.cos(a),0),Math.max(start,end*.52),end,.085,.065);
   }else if(P.cls==='mag'){
    // Broad violet flame around the crystal, not the entire wooden shaft.
    const from=Math.max(0,end-.29);
