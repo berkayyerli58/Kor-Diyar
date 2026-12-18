@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.18.43';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.18.44';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -554,7 +554,7 @@ let uid=Date.now();
 function newItem(type,lvl,nb){const tier=clamp(Math.floor(lvl/7),0,4);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k));if(b)it.b.push(b)}return it}
 const itemStat=it=>Math.round(TYPES[it.type].base[it.tier]*rarOf(it).m*(1+it.plus*CFG.upgrade.statPer/100));
 const itemName=it=>TYPES[it.type].tiers[it.tier]+(it.plus?` +${it.plus}`:'');
-function tipHTML(it){const T=TYPES[it.type];const max=CFG.efsun.max;let h=`<div class="tn" style="color:${rarOf(it).c}">${esc(itemName(it))}</div><div class="tl" style="color:${rarOf(it).c}">${rarOf(it).n}</div><div class="tl">${T.n} · Seviye ${it.tier*7+1}+</div><div class="tl" style="color:#f3e9d2">${T.sl} +${itemStat(it)}</div><div style="height:6px"></div>`;
+function tipHTML(it){if(it.type==='kanat')return '<div class="tn">'+esc(itemName(it))+'</div><div class="tl">Sv. 1 · Kozmetik · Sırtta takılır</div><div class="tl">Savaş bonusu vermez.</div>';const T=TYPES[it.type];const max=CFG.efsun.max;let h=`<div class="tn" style="color:${rarOf(it).c}">${esc(itemName(it))}</div><div class="tl" style="color:${rarOf(it).c}">${rarOf(it).n}</div><div class="tl">${T.n} · Seviye ${it.tier*7+1}+</div><div class="tl" style="color:#f3e9d2">${T.sl} +${itemStat(it)}</div><div style="height:6px"></div>`;
  it.b.forEach(b=>h+=`<div class="tb">${esc(bText(b))}</div>`);for(let i=it.b.length;i<max;i++)h+=`<div class="te">— boş efsun yuvası —</div>`;
  return h+`<div class="tl" style="margin-top:6px">Satış: ${fmt(sellPrice(it))} akçe</div>`}
 const sellPrice=it=>(it.tier+1)*60*(1+it.plus);
@@ -1466,7 +1466,7 @@ $('#bEq').onclick=equipSel;
 $('#bSell').onclick=()=>{const it=getSel();if(!it)return;if(sel.src==='eq'){log('Önce eşyayı çıkar','#ff8a70');return}const g=sellPrice(it);P.gold+=g;P.inv.splice(sel.i,1);sel=null;log(`${itemName(it)} satıldı: +${fmt(g)} akçe`,'#f3d36a');refreshWins();save()};
 
 // geliştirme
-function renderUp(){const it=getSel(),B=$('#upBd');if(!it){B.innerHTML='<p class="tl">Envanterden (I) bir eşya seç, sonra burada geliştir.</p><button class="mb" data-w="wInv">Envanteri aç</button>';return}
+function renderUp(){const it=getSel(),B=$('#upBd');if(it?.type==='kanat'){B.innerHTML='<p class="tl">Kanatlar kozmetik eşyadır, geliştirilemez.</p>';return}if(!it){B.innerHTML='<p class="tl">Envanterden (I) bir eşya seç, sonra burada geliştir.</p><button class="mb" data-w="wInv">Envanteri aç</button>';return}
  const U=CFG.upgrade,p=it.plus;if(p>=U.chance.length){B.innerHTML=`<div class="ubox"><div class="slot big" data-tipsel>${slotHTML(it)}</div><div><div class="tn" style="color:${plusCol(p)}">${esc(itemName(it))}</div><div class="tl">En yüksek seviyede.</div></div></div>`;return}
  const nx={...it,plus:p+1};
  B.innerHTML=`<div class="ubox"><div class="slot big" id="upSlot" data-tipsel>${slotHTML(it)}</div><div><div class="tn" style="color:${plusCol(p)}">${esc(itemName(it))}</div><div class="tl">+${p} → <b style="color:${plusCol(p+1)}">+${p+1}</b></div></div></div>
@@ -1477,7 +1477,7 @@ function renderUp(){const it=getSel(),B=$('#upBd');if(!it){B.innerHTML='<p class
  <label class="chk"><input type="checkbox" id="upProt" ${P.mats.protect?'':'disabled'}> Koruma Tılsımı kullan (${P.mats.protect} adet)</label>
  <label class="chk"><input type="checkbox" id="upLuck" ${P.mats.luck?'':'disabled'}> Kut Tılsımı kullan (+%10 şans, ${P.mats.luck||0} adet)</label><button class="mb" id="upGo" ${P.gold<U.cost[p]||!upHas(it,p)?'disabled':''}>Geliştir</button><div id="upRes"></div>`;
  $('#upGo').onclick=doUp}
-function doUp(){const it=getSel();if(!it||it.plus>=CFG.upgrade.chance.length)return;const U=CFG.upgrade,p=it.plus;if(P.gold<U.cost[p]||!upHas(it,p))return;if(!nearNpc('demirci')){log('Geliştirme için Demirci Ozan\'ın yanına git.','#ff8a70');return}const luck=$('#upLuck').checked&&P.mats.luck>0;const prot=$('#upProt').checked&&P.mats.protect>0;
+function doUp(){const it=getSel();if(!it||it.type==='kanat'||it.plus>=CFG.upgrade.chance.length)return;const U=CFG.upgrade,p=it.plus;if(P.gold<U.cost[p]||!upHas(it,p))return;if(!nearNpc('demirci')){log('Geliştirme için Demirci Ozan\'ın yanına git.','#ff8a70');return}const luck=$('#upLuck').checked&&P.mats.luck>0;const prot=$('#upProt').checked&&P.mats.protect>0;
  P.gold-=U.cost[p];if(prot)P.mats.protect--;if(luck)P.mats.luck--;upTake(it,p);
  if(Math.random()*100<U.chance[p]+(luck?10:0)){it.plus++;qEvent('upg','*',it.plus);calc();renderUp();const s=$('#upSlot');s.classList.add('shine');$('#upRes').innerHTML=`<span style="color:#f3d36a">BAŞARILI! +${it.plus}</span>`;sfx.up();if(it.plus>=7)banner(`${itemName(it)}!`)}
  else{if(p+1>U.burnFrom&&!prot){const name=itemName(it);if(sel.src==='eq')delete P.eq[sel.slot];else P.inv.splice(sel.i,1);sel=null;calc();renderUp();$('#upBd').classList.add('shake');setTimeout(()=>$('#upBd').classList.remove('shake'),500);$('#upBd').insertAdjacentHTML('beforeend',`<div id="upRes" style="color:#ff6a50">${esc(name)} YANDI!</div>`);sfx.burn();banner('Eşya yandı!',true)}
@@ -1487,7 +1487,7 @@ function refreshWins2(skip){['wInv','wEf'].forEach(i=>{if(i!==skip&&!$('#'+i).hi
 
 // efsun
 let auto=null;function stopAuto(){if(auto){clearInterval(auto);auto=null;const b=$('#efAuto');if(b)b.textContent='Otomatik Başlat'}}
-function renderEf(){const it=getSel(),B=$('#efBd');if(!it){stopAuto();B.innerHTML='<p class="tl">Envanterden (I) bir eşya seç, sonra efsun bas.</p><button class="mb" data-w="wInv">Envanteri aç</button>';return}
+function renderEf(){const it=getSel(),B=$('#efBd');if(it?.type==='kanat'){stopAuto();B.innerHTML='<p class="tl">Kanatlara efsun eklenmez.</p>';return}if(!it){stopAuto();B.innerHTML='<p class="tl">Envanterden (I) bir eşya seç, sonra efsun bas.</p><button class="mb" data-w="wInv">Envanteri aç</button>';return}
  const max=CFG.efsun.max,pl=poolFor(it.type);const prevK=$('#efK')?$('#efK').value:'',prevV=$('#efV')?$('#efV').value:'';
  let lines='';for(let i=0;i<max;i++){const b=it.b[i];lines+=`<div class="efl ${b?'':'e'}" id="efl${i}">${b?esc(bText(b)):'— boş efsun yuvası —'}</div>`}
  B.innerHTML=`<div class="ubox"><div class="slot big" id="efSlot" data-tipsel>${slotHTML(it)}</div><div><div class="tn" style="color:${plusCol(it.plus)}">${esc(itemName(it))}</div><div class="tl">${TYPES[it.type].sl} +${itemStat(it)}</div></div></div>
@@ -1503,10 +1503,10 @@ function animLines(fast){const it=getSel();const pl=poolFor(it.type);$('#efSlot'
  for(let i=0;i<CFG.efsun.max;i++){const el=$('#efl'+i);if(!el)continue;const b=it.b[i];if(!b){el.className='efl e';el.textContent='— boş efsun yuvası —';continue}
   const fin=bText(b);if(fast){el.className='efl';void el.offsetWidth;el.className='efl glow';el.textContent=fin;continue}
   let n=0;el.className='efl roll';const iv=setInterval(()=>{const p=pl[RI(0,pl.length-1)];el.textContent=p.p?`${p.n} %${RI(p.min,p.max)}`:`${p.n} +${RI(p.min,p.max)}`;if(++n>5+i*2){clearInterval(iv);el.textContent=fin;el.className='efl glow'}},45)}}
-function efChange(fast){const it=getSel();if(!it)return;if(P.mats.change<=0){log('Efsun Değiştirme kalmadı','#ff8a70');return}if(!it.b.length){log('Bu eşyada efsun yok, önce Efsun Ekle kullan','#ff8a70');return}
+function efChange(fast){const it=getSel();if(!it||it.type==='kanat')return;if(P.mats.change<=0){log('Efsun Değiştirme kalmadı','#ff8a70');return}if(!it.b.length){log('Bu eşyada efsun yok, önce Efsun Ekle kullan','#ff8a70');return}
  P.mats.change--;const n=it.b.length;it.b=[];for(let i=0;i<n;i++){const b=rollBonus(it.type,it.b.map(x=>x.k));if(b)it.b.push(b)}calc();
  $('#efC').textContent=`Efsunu Değiştir (${P.mats.change})`;animLines(fast);if(!fast)sfx.ef();else tone(1200,.05,'sine',.02);refreshWins2('wEf')}
-function efAdd(){const it=getSel();if(!it)return;if(it.b.length>=CFG.efsun.max){log('Tüm efsun yuvaları dolu','#ff8a70');return}if(P.mats.add<=0){log('Efsun Ekleme kalmadı','#ff8a70');return}
+function efAdd(){const it=getSel();if(!it||it.type==='kanat')return;if(it.b.length>=CFG.efsun.max){log('Tüm efsun yuvaları dolu','#ff8a70');return}if(P.mats.add<=0){log('Efsun Ekleme kalmadı','#ff8a70');return}
  P.mats.add--;if(Math.random()*100<CFG.efsun.addChance){const b=rollBonus(it.type,it.b.map(x=>x.k));if(b)it.b.push(b);calc();renderEf();animLines(false);sfx.ef();log('Yeni efsun eklendi','#9fd0ff')}
  else{renderEf();$('#efBd').classList.add('shake');setTimeout(()=>$('#efBd').classList.remove('shake'),500);log('Efsun ekleme başarısız','#ff8a70');tone(160,.25,'sawtooth',.05)}refreshWins2('wEf');save()}
 

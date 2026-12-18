@@ -16,11 +16,10 @@ const result=vm.runInContext(`({bands:HUNT_BANDS.map((b,i)=>({min:b.min,max:b.ma
 console.log(result);assert.equal(result.camps.length,74);assert.ok(result.camps.every(n=>n>=6));assert.ok(result.total>=550&&result.valid&&result.spaced);assert.deepEqual(Array.from(result.levels),Array.from({length:25},(_,i)=>i+1));
 const defs=vm.runInContext('YELKOR_STARTERS',ctx);
 for(const [id,d] of Object.entries(defs)){
- const model=JSON.parse(fs.readFileSync(path.join(__dirname,'../../oyun/assets/chars/'+d.model+'.json'),'utf8'));
- assert.ok(model.skins.length>0&&['idle','walk','run'].every(n=>model.animations.some(a=>a.name===n)),id);
- assert.ok(read('../ASSET_LICENSES.json').includes(d.model+'.json'),id);
+ if(d.model.startsWith('kd_')){const model=fs.readFileSync(path.join(__dirname,'../../oyun/assets/meshy/'+d.model.slice(3)+'.glb'));assert.equal(model.subarray(0,4).toString(),'glTF');assert.ok(model.length<510000,id)}else{const model=JSON.parse(fs.readFileSync(path.join(__dirname,'../../oyun/assets/chars/'+d.model+'.json'),'utf8'));assert.ok(model.skins.length>0&&['idle','walk','run'].every(n=>model.animations.some(a=>a.name===n)),id);assert.ok(read('../ASSET_LICENSES.json').includes(d.model+'.json'),id)}
  if(d.lvl<=3)assert.equal(d.passive,true);
 }
+assert.equal(Object.values(defs).filter(d=>d.lvl===1).length,4);assert.ok(Object.values(defs).filter(d=>d.lvl===1).every(d=>d.model.startsWith('kd_cat_')));assert.ok(Object.values(defs).every(d=>!['mutant','zombie','warrok'].includes(d.model)));
 const questSrc=s.slice(s.indexOf('const STARTER_QUESTS='),s.indexOf('const starterMarker='));
 vm.runInContext(questSrc,ctx);
 assert.equal(vm.runInContext("starterPrereq({q:{done:[]}},'ys1')",ctx),true);

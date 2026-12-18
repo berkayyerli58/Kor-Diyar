@@ -7,7 +7,8 @@ const p={hp_m:{n:'Orta',price:120},hp_l:{n:'Büyük',price:320},mp_s:{n:'MP',pri
 const MATDEF={book0:{n:'Beceri Parşömeni',scroll:1},book_test_0:{n:'Beceri Kitabı',book:0},chest_alkarisi:{n:'Alkarısı Sandığı',chest:'alkarisi'},claw:{n:'Pençe'}};
 for(const [k,v] of Object.entries(p))MATDEF['pot_'+k]={n:v.n,c:'#fff',d:'İksir',pot:k};
 const SLOTS=['silah','zirh','kask','ayak','kolye'];const TYPES=Object.fromEntries(SLOTS.map(s=>[s,{tiers:['Bir','İki','Üç','Dört'],base:[5,10,15,20],sl:'Güç'}]));
-const state={P,POT_DEF:p,MATDEF,SLOTS,TYPES,SHOPW:[{t:0,price:300},{t:1,price:1500}],INV_N:64,SHOPF:'',sysKind:'shop',dead:false,CRY:{ice:{c:'#fff'}},QUEST_DEF:[2,4,7,8].map(n=>({id:'q'+n,lvl:n})), $,document:{createElement:()=>({}),addEventListener(){}},fmt:String,esc:String,
+TYPES.kanat={tiers:['Kızıl','Şimşek','Göksel'],base:[0,0,0],sl:'Kozmetik'};
+const state={KD_WING_TYPES:[{id:'wings_crimson',name:'Kızıl',col:'#fff'},{id:'wings_lightning',name:'Şimşek',col:'#fff'},{id:'wings_feather',name:'Göksel',col:'#fff'}],P,POT_DEF:p,MATDEF,SLOTS,TYPES,SHOPW:[{t:0,price:300},{t:1,price:1500}],INV_N:64,SHOPF:'',sysKind:'shop',dead:false,CRY:{ice:{c:'#fff'}},QUEST_DEF:[2,4,7,8].map(n=>({id:'q'+n,lvl:n})), $,document:{createElement:()=>({}),addEventListener(){}},fmt:String,esc:String,
  started:true,SKILLS:()=>[{n:'Ateş',ic:'fire'}],skOpen:()=>true,icoPos:()=>'',skill:i=>state.usedSkill=i,usePot:k=>state.usedPot=k,itemName:it=>it.type,renderHot(){},renderInv(){},renderSysBody(){},openSys(){},NPC_OPEN_ID:()=>'',cryName:()=> 'Buz Kristali',nearNpc:()=>true, invFree:()=>64-P.inv.length, makeItem:(type,l)=>({type,tier:l/7}), potion(){P.pot--},log(){},tone(){},refreshWins(){},save(){state.saves++},saves:0};
 vm.createContext(state);vm.runInContext(src,state);
 const run=expr=>vm.runInContext(expr,state);
@@ -31,6 +32,7 @@ console.log('PASS: icon routing, inventory categories and counts, chest action, 
 assert.match(run('kdSprite(51)'),/items-atlas2\.webp/);
 assert.doesNotMatch(run('kdSprite(0)'),/<img/);
 assert.match(run('kdSprite(0)'),/background-size:600% 600%/);
+state.SHOPF='a';run("kdShopTab='wings';kdShopQty=50;kdBuy('wing:2')");assert.equal(P.inv.at(-1).type,'kanat');assert.equal(P.inv.at(-1).tier,2);assert.equal(P.gold,160);assert.match(run("kdItemIcon(P.inv.at(-1))"),/wing_icon_2/);
 state.sysKind='depot';state.nearNpc=()=>true;
 const held=P.inv[0];P.depot=[{type:'silah',tier:1,plus:4,u:987}];const stored=P.depot[0];
 assert.equal(run("kdDepotTransfer('bag','0','gear','all')"),true);

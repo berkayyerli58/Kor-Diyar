@@ -8,49 +8,52 @@ const HUNT_BANDS=[
  {name:'Gümüş Hududu',min:17,max:20,lo:425,hi:485},
  {name:'Kadim Hudut',min:21,max:25,lo:485,hi:1000}
 ];
+// Retain quest IDs and save compatibility. Four different level 1 cats.
 const HUNT_TYPES=[
- ['vadi_geyik','Vadi Geyiği','mnt_deer'],
- ['vadi_manda','Yaban Mandası','mnt_buffalo'],
- ['vadi_tilki','Kızıl Tilki','pet_fox'],
- ['vadi_ayi','Orman Ayısı','mnt_bear'],
- ['iri_manda','İri Yaban Mandası','mnt_buffalo'],
- ['sirt_geyik','Sırt Geyiği','mnt_deer'],
- ['boz_ayi','Boz Ayı','mnt_bear'],
- ['kara_manda','Kara Manda','mnt_buffalo'],
- ['golge_tilki','Gölge Tilkisi','pet_fox'],
- ['sirt_ayi','Sırt Ayısı','mnt_bear'],
- ['cakil_manda','Çakıl Mandası','mnt_buffalo'],
- ['lanetli_gezgin','Lanetli Gezgin','zombie'],
- ['kayip_nobetci','Kayıp Nöbetçi','zombie'],
- ['orman_yaratik','Orman Yarıkanı','mutant'],
- ['derin_ayi','Derin Orman Ayısı','mnt_bear'],
- ['curumus_avci','Çürümüş Avcı','zombie'],
- ['gumus_yaratik','Gümüş Hudut Yaratığı','mutant'],
- ['golge_nobetci','Gölge Nöbetçisi','warrok'],
- ['karanlik_avci','Karanlık Avcı','zombie'],
- ['hudut_yaratik','Hudut Yaratığı','mutant'],
- ['kadim_nobetci','Kadim Nöbetçi','warrok'],
- ['kara_lanetli','Kara Lanetli','zombie'],
- ['tas_yarikan','Taş Yarıkanı','mutant'],
- ['kizil_nobetci','Kızıl Nöbetçi','warrok'],
- ['kadim_yarikan','Kadim Yarıkan','mutant']
+ ['vadi_geyik','Tekir Kedi','kd_cat_real',1,.235],
+ ['kedi_sari','Sarman Kedi','kd_cat_ginger',1,.24],
+ ['kedi_gri','Gri Kedi','kd_cat_grey',1,.23],
+ ['kedi_kizil','Kızıl Kedi','kd_cat_goose',1,.24],
+ ['vadi_manda','Yaban Tavşanı','kd_rabbit',2,.25],
+ ['vadi_tilki','Kızıl Tilki','kd_fox',3,.34],
+ ['vadi_ayi','Yaban Domuzu','kd_pig',4,.37],
+ ['iri_manda','Kıvırcık Boynuzlu Koç','kd_ram_curly',5,.46],
+ ['sirt_geyik','Sırt Geyiği','mnt_deer',6,.57],
+ ['boz_ayi','Boz Kurt','kd_wolf',7,.47],
+ ['kara_manda','Yaban Koçu','kd_ram_regal',8,.48],
+ ['golge_tilki','Kara Orman Tilkisi','kd_fox',9,.42],
+ ['sirt_ayi','Sırt Ayısı','mnt_bear',10,.62],
+ ['cakil_manda','Orman Vaşağı','kd_lynxwolf',11,.54],
+ ['lanetli_gezgin','Kılıç Dişli Kaplan','kd_saber',12,.60],
+ ['kayip_nobetci','Karanlık Kurt','kd_wolf',13,.59],
+ ['orman_yaratik','Fildişi Küheylan','kd_horse_ivory',14,.74],
+ ['derin_ayi','Derin Orman Ayısı','mnt_bear',15,.70],
+ ['curumus_avci','Kor Savaş Atı','kd_horse_war',16,.78],
+ ['gumus_yaratik','Kor Yelesi','kd_ember',17,.66],
+ ['golge_nobetci','Gümüş Vaşak','kd_lynxwolf',18,.68],
+ ['karanlik_avci','Karanlık Kaplan','kd_saber',19,.70],
+ ['hudut_yaratik','Yaban Mandası','mnt_buffalo',20,.72],
+ ['kadim_nobetci','Kızıl Ay Kurdu','kd_ember',21,.74],
+ ['kara_lanetli','Hudut Vaşağı','kd_lynxwolf',22,.75],
+ ['tas_yarikan','Kadim Kaplan','kd_saber',23,.79],
+ ['kizil_nobetci','Kor Dişli Kurt','kd_ember',24,.81],
+ ['kadim_yarikan','Yelkor’un Kadim Kaplanı','kd_saber',25,.90]
 ];
-const YELKOR_STARTERS=Object.fromEntries(HUNT_TYPES.map(([id,name,model],i)=>{
- const lvl=i+1,band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=/^(mnt_|pet_)/.test(model),passive=lvl<=3||model==='mnt_deer',bear=model==='mnt_bear';
- const size=quad?(model==='pet_fox'?.38:model==='mnt_deer'?.62:bear?.66:.58)+Math.min(.24,lvl*.009):.82+Math.min(.32,lvl*.012);
+const YELKOR_STARTERS=Object.fromEntries(HUNT_TYPES.map(([id,name,model,lvl,size])=>{
+ const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=lvl<=3||model==='mnt_deer',bear=model==='mnt_bear';
  const hp=Math.round(40+18*lvl+3.6*lvl*lvl),atk=Math.round(6+2.5*lvl+.075*lvl*lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
- return [id,{name,model,lvl,band,quad,hp,atk,def,spd:quad?4.2+Math.min(.9,lvl*.025):4.0+lvl*.035,exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:bear?'Pençe Savuruşu':model==='mnt_buffalo'?'Boynuz Darbesi':quad?'Atılma':'Ağır Darbe',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
+ return [id,{name,model,lvl,band,quad,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:bear?'Pençe Savuruşu':/ram|buffalo/.test(model)?'Boynuz Darbesi':model.includes('horse')?'Çifte':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
 }));
 const STARTER_MODELS=new Map();
 for(const [id,d] of Object.entries(YELKOR_STARTERS)){
- const c={...d,starterId:id};DEF.monsters[id]=c;CFG.monsters[id]={...c,...CFG.monsters[id],starterId:id,model:d.model,zx:d.zx,zz:d.zz,zr:d.zr};
+ const c={...d,starterId:id};DEF.monsters[id]=c;CFG.monsters[id]={...CFG.monsters[id],...c,starterId:id,model:d.model,zx:d.zx,zz:d.zz,zr:d.zr};
  ZMAT[id]=d.quad?'hide':d.model==='zombie'?'bone':d.model==='warrok'?'shade':'claw';
 }
 MATDEF.hide.n='Yaban Derisi';MATDEF.hide.d='Yaban hayvanlarından elde edilen geliştirme malzemesi.';
 async function loadStarterModels(){
  const models=new Map();
  await Promise.all(Object.entries(YELKOR_STARTERS).map(async([id,d])=>{
-  try{if(!models.has(d.model))models.set(d.model,d.model==='mutant'?Promise.resolve(MUT):d.model==='warrok'?Promise.resolve(WROK):loadChar(d.model));const g=await models.get(d.model);if(!g||!['idle','walk','run'].every(n=>g.animations.some(a=>a.name===n)))throw Error('Eksik hareket animasyonu');STARTER_MODELS.set(id,g)}
+  try{if(!models.has(d.model))models.set(d.model,loadChar(d.model));const g=await models.get(d.model);if(!g||!['idle','walk','run'].every(n=>g.animations.some(a=>a.name===n)))throw Error('Eksik hareket animasyonu');STARTER_MODELS.set(id,g)}
   catch(e){console.warn('Yelkor: '+d.name+' modeli yüklenemedi; bölge boş bırakıldı.',e)}
  }));
 }
@@ -96,7 +99,8 @@ function starterCombatClips(ch,root,yaw,id){
 {const old=charFor;charFor=function(kind,c,type){
  const g=kind==='mob'&&STARTER_MODELS.get(type);if(!g)return old(kind,c,type);
  const cached=HUNT_POOL.get(type)?.pop();if(cached){cached.obj.visible=true;return cached}
- const ch=makeChar(g,2.4,m=>{const n=tintMat(m,c.color,0,.86);n.color.lerp(new THREE.Color(1,1,1),.7);return n});
+ const ch=makeChar(g,2.4,m=>{if(g.userData?.kdMeshyAnimal){const n=m.clone();n.userData.baseEm=n.emissive?.clone()||new THREE.Color(0);return reg(n)}const n=tintMat(m,c.color,0,.86);n.color.lerp(new THREE.Color(1,1,1),.7);return n});
+ if(g.userData?.kdMeshyAnimal){ch.obj.scale.setScalar(c.size);return ch}
  if(!c.quad){ch.obj.scale.setScalar(c.size);return ch}
  const root=ch.obj.children[0],yaw=headYaw(ch.obj),pivot=new THREE.Group();ch.obj.remove(root);pivot.add(root);pivot.rotation.y=yaw;ch.obj.add(pivot);
  const b=ch.obj.userData.kdPickBounds;if(b){pivot.updateMatrix();const box=new THREE.Box3(new THREE.Vector3(...b.slice(0,3)),new THREE.Vector3(...b.slice(3))).applyMatrix4(pivot.matrix);ch.obj.userData.kdPickBounds=[...box.min.toArray(),...box.max.toArray()]}
@@ -189,13 +193,13 @@ function starterMove(e,tx,tz,spd,dt){
  }
 }}
 const STARTER_QUESTS=[
- {id:'ys1',name:'Vadiye İlk Av',d:'Hisar eteklerinde 4 Yaban Mandası yen ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_manda',n:4,lvl:1,rw:{gold:240,exp:88,mats:{pot_hp_m:3}}},
- {id:'ys2',name:'Ormanın Pençesi',d:'Vadi çayırlarında 4 Orman Ayısı yen ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_ayi',n:4,lvl:3,rw:{gold:420,exp:150,mats:{pot_hp_m:4,upstone:1}}},
+ {id:'ys1',name:'Vadiye İlk Av',d:'Hisar eteklerinde 4 Yaban Tavşanı yen ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_manda',n:4,lvl:1,rw:{gold:240,exp:88,mats:{pot_hp_m:3}}},
+ {id:'ys2',name:'Vadi Çayırları',d:'Vadi çayırlarında 4 Yaban Domuzu yen ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_ayi',n:4,lvl:3,rw:{gold:420,exp:150,mats:{pot_hp_m:4,upstone:1}}},
  {id:'ys3',name:'Dericinin Siparişi',d:'Yaban hayvanlarından düşen 3 deri parçasını topla ve Muhtar Tolun’a götür.',ev:'collect',t:'hide',n:3,lvl:4,rw:{gold:350,exp:120,mats:{upstone:2}}}
 , ...[
- [4,6,'sirt_geyik','Yaban Patikası',8],[5,8,'kara_manda','Kara Sürü',10],[6,10,'sirt_ayi','Sırtların Avcısı',10],
- [7,12,'lanetli_gezgin','İlk Lanet',12],[8,14,'orman_yaratik','Orman Muhafızı',12],[9,16,'curumus_avci','Ormanın Derinliği',14],
- [10,18,'golge_nobetci','Gümüş Hudut',14],[11,20,'hudut_yaratik','Hudut Savunması',16],[12,23,'tas_yarikan','Kadim Av',16],[13,25,'kadim_yarikan','Yelkor Ustası',20]
+ [4,6,'sirt_geyik','Yaban Patikası',8],[5,8,'kara_manda','Boynuzlu Sürü',10],[6,10,'sirt_ayi','Sırtların Avcısı',10],
+ [7,12,'lanetli_gezgin','Kaplanın İzi',12],[8,14,'orman_yaratik','Orman Muhafızı',12],[9,16,'curumus_avci','Ormanın Derinliği',14],
+ [10,18,'golge_nobetci','Gümüş Hudut',14],[11,20,'hudut_yaratik','Manda Sürüsü',16],[12,23,'tas_yarikan','Kadim Av',16],[13,25,'kadim_yarikan','Yelkor Ustası',20]
  ].map(([n,lvl,t,name,count])=>({id:'ys'+n,name,lvl,ev:'kill',t,n:count,d:YELKOR_STARTERS[t].name+' ('+count+') yen; Muhtar Tolun’a dön.',rw:{gold:Math.round(85*lvl*count/4),exp:Math.round(60*lvl+lvl*lvl*4),mats:{pot_hp_m:Math.min(15,3+Math.floor(lvl/2)),upstone:Math.min(6,1+Math.floor(lvl/5))}}}))
 ].map(q=>({...q,yelkorStarter:true}));
 QUEST_DEF.push(...STARTER_QUESTS);QUEST_DEF.sort((a,b)=>a.lvl-b.lvl);
