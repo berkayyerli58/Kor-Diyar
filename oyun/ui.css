@@ -609,7 +609,6 @@ body[data-kmenu] :is(#lootL,#rareN,#banner,#hud,#fxbar,#qtrack,#dgq,.win){displa
 .kd-eq-anatomy [data-eq="kupe"]{left:74%;top:19%;width:15%}
 .kd-eq-anatomy [data-eq="kolye"]{left:91%;top:19%;width:15%}
 .kd-eq-anatomy [data-eq="kemer"]{left:74%;top:46%;width:15%}
-.kd-eq-anatomy [data-eq="pelerin"]{left:91%;top:46%;width:15%}
 .kd-eq-anatomy [data-eq="kalkan"]{left:74%;top:73%;width:15%}
 .kd-eq-anatomy [data-eq="yuzuk"]{left:91%;top:73%;width:15%}
 @media(max-height:800px){.kd-eq-anatomy{aspect-ratio:1.27}.kd-eq-anatomy .kd-eq-cell small{font-size:10px}.kd-eq-anatomy .kd-eq-icon{width:26px;height:26px}}

@@ -245,7 +245,7 @@ async function pwHash(pw,salt,iter=150000){const k=await crypto.subtle.importKey
  return b2h(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:iter},k,256))}
 const charKey=(u,s)=>`kut_char_${u}_${s}`;
 function newChar(name,c){if(!kdClassAvailable(c))return null;const p=newPlayer();p.name=name;p.cls=c;p.created=Date.now();p.play=0;return p}
-function migrateP(){P.sk=P.sk||[];while(P.sk.length<SKN)P.sk.push(1);P.sp=P.sp||0;P.pity=P.pity||{};P.mats=Object.assign({change:0,add:0,protect:0},P.mats);P.fx=P.fx||{};
+function migrateP(){kdRetireCapes(P);P.sk=P.sk||[];while(P.sk.length<SKN)P.sk.push(1);P.sp=P.sp||0;P.pity=P.pity||{};P.mats=Object.assign({change:0,add:0,protect:0},P.mats);P.fx=P.fx||{};
  P.opt=Object.assign({autoPot:false,autoPct:35},P.opt||{});P.cry=P.cry||{};P.cs=P.cs||[null,null,null,null,null,null];P.q=P.q||{act:{},done:[]};
  P.ctl=Object.assign({sens:1,zoom:1,smooth:1,clickMove:true,autoAtk:true,autoLoot:false,lootF:{gold:true,pot:true,equip:false,book:true,mat:true,rare:true,minRar:2},follow:40,dmgNums:true,names:true,aoeAim:true,impactShake:true},P.ctl||{});
  if(!P.cls)P.cls='war';if(!P.name)P.name='Kahraman'}

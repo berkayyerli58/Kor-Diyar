@@ -21,8 +21,8 @@ const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-const source=['game_weapon_rig','game_mage_pose','game_iron_sword','game_cape'].map(n=>read('../src/'+n+'.js').toString().split('{const old=update;')[0]).join('\n');
-const api=new Function('THREE','SkeletonUtils',source+';return {gait:kdNaturalGait,rate:kdGaitRate,prepare:kdPrepareWarriorGrip,fit:kdFitWarriorWeapon,scale:kdScaleHeldWeapon,grip:kdSetWarriorGrip,bind:kdBindWeaponSocket,after:kdWeaponRigAfterPose,restore:kdWeaponRigRestore,plant:kdWarriorPlantFeet,feetRestore:kdWarriorFeetRestore,cape:kdCapeAttach,capePose:kdCapePose,capeDetach:kdCapeDetach,frame:kdCapeFrame}')(THREE,{clone});
+const source=['game_weapon_rig','game_mage_pose','game_iron_sword'].map(n=>read('../src/'+n+'.js').toString().split('{const old=update;')[0]).join('\n');
+const api=new Function('THREE','SkeletonUtils',source+';return {gait:kdNaturalGait,rate:kdGaitRate,prepare:kdPrepareWarriorGrip,fit:kdFitWarriorWeapon,scale:kdScaleHeldWeapon,grip:kdSetWarriorGrip,bind:kdBindWeaponSocket,after:kdWeaponRigAfterPose,restore:kdWeaponRigRestore,plant:kdWarriorPlantFeet,feetRestore:kdWarriorFeetRestore}')(THREE,{clone});
 async function make(file,cls,h=1.84,factor=1){
  const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb'));api.gait(g,cls,h);
  const r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=h*factor/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;
@@ -65,15 +65,8 @@ test('warrior stance foot pinning is reversible and reduces world contact slidin
   const original=drift(false),corrected=drift(true);console.log(name,'stance drift metres/frame',original,corrected);assert.ok(corrected<original,'foot contact drifts less than authored pose alone');
  }
 });
-for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','spirit',1.74]])test(cls+' all five capes attach behind shoulders, follow motion and dispose on unequip',async()=>{
- const a=await make(file,cls,h,1.2),{obj,an}=a;an.cur=an.c.acts.idle.reset().play();an.c.mixer.update(.2);obj.updateMatrixWorld(true);let old=null,colors=[];
- for(let tier=0;tier<5;tier++){
-  if(old){let disposed=false;old.mesh.geometry.addEventListener('dispose',()=>disposed=true);const current=api.cape(a,tier);assert.ok(disposed);assert.equal(old.mesh.parent,null);old=current}else old=api.cape(a,tier);
-  const c=old;assert.ok(c);assert.equal(c.mesh.parent,obj);assert.equal(c.tier,tier);const geo=c.mesh.geometry,at=geo.attributes.position;assert.equal(geo.index.count/3,864);assert.ok(at.array.every(Number.isFinite));colors.push(Array.from(geo.attributes.color.array.slice(0,3)));
-  const frame=api.frame(a);const front=V(0,0,1).applyQuaternion(frame.rot);const hem=V().fromBufferAttribute(at,c.rows*(c.cols+1)+Math.floor(c.cols/2)).applyQuaternion(frame.rot);
-  assert.ok(hem.y<-.5);assert.ok(hem.dot(front)<-.10);
-  const before=at.getZ(c.rows*(c.cols+1)+Math.floor(c.cols/2));for(let i=0;i<30;i++){obj.position.z+=.1;api.capePose(a,1/60)}assert.ok(c.motion>.7);assert.ok(at.getZ(c.rows*(c.cols+1)+Math.floor(c.cols/2))<before-.10);assert.ok(at.array.every(Number.isFinite));
-  a.kdMounted=true;for(let i=0;i<30;i++)api.capePose(a,1/60);assert.ok(c.seat>.7);a.kdMounted=false;
- }
- assert.equal(new Set(colors.map(JSON.stringify)).size,5);api.capeDetach(a);assert.equal(a.kdCape,null);assert.equal(old.mesh.parent,null);
+test('retired capes are removed from equipment/inventory/depot once, and only existing capes are refunded',()=>{
+ const pre=read('../base_pre.js').toString(),source=pre.slice(pre.indexOf('function kdRetireCapes('),pre.indexOf('kdRetireCapes(P);')),retire=new Function(source+';return kdRetireCapes')();
+ const sword={type:'silah',tier:1,plus:2},wing={type:'kanat',tier:1,plus:0},cape={type:'pelerin',tier:2,plus:1},p={gold:100,eq:{pelerin:cape,kanat:wing},inv:[sword,cape],depot:[cape,sword]};
+ assert.equal(retire(p),1080);assert.equal(p.gold,1180);assert.deepEqual(p.eq,{kanat:wing});assert.deepEqual(p.inv,[sword]);assert.deepEqual(p.depot,[sword]);assert.equal(retire(p),0);assert.equal(p.gold,1180);assert.ok(!read('../build2.py').toString().includes('game_cape.js'));
 });

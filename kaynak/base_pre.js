@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.18.59';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.19.60';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -726,7 +726,7 @@ function nearest(r){let b=null,bd=r;for(const e of ents){if(e.dead)continue;cons
 
 // Kısa, kamera-yerel darbe tepkileri. Hasar veya hareket durumunu değiştirmez.
 const KD_IMPACT=Object.freeze({
- hit:[.042,.15,false],finisher:[.072,.20,false],critical:[.085,.21,false],skill:[.078,.21,false],cast:[.068,.18,false],castHeavy:[.110,.24,false],invoke:[.098,.26,false],
+ wingEquip:[.064,.26,false],hit:[.042,.15,false],finisher:[.072,.20,false],critical:[.085,.21,false],skill:[.078,.21,false],cast:[.068,.18,false],castHeavy:[.110,.24,false],invoke:[.098,.26,false],
  saber:[.083,.20,true],saberHeavy:[.115,.25,true],hurt:[.055,.17,true],elite:[.075,.20,true],boss:[.095,.23,true]
 });
 const KD_PULSE={age:0,amp:0,dur:0,incoming:false,side:1};
@@ -1090,18 +1090,25 @@ Object.assign(TYPES,{
  eldiven:{n:'Eldiven',stat:'atk',sl:'Saldırı Değeri',base:[3,6,10,15,22],tiers:['Deri Eldiven','Zincir Eldiven','Akıncı Eldiveni','Gök Eldiveni','Kadim Eldiven']},
  kupe:{n:'Küpe',stat:'hp',sl:'Maks. HP',base:[30,70,130,210,320],tiers:['Bakır Küpe','Gümüş Küpe','Kehribar Küpe','Gök Taşı Küpe','Kadim Küpe']},
  yuzuk:{n:'Yüzük',stat:'atk',sl:'Saldırı Değeri',base:[4,8,13,19,27],tiers:['Demir Yüzük','Gümüş Yüzük','Mühürlü Yüzük','Gök Yüzüğü','Kadim Yüzük']},
- kemer:{n:'Kemer',stat:'hp',sl:'Maks. HP',base:[40,90,160,250,380],tiers:['Deri Kemer','Tokalı Kemer','Akıncı Kuşağı','Gök Kuşağı','Kadim Kuşak']},
- pelerin:{n:'Pelerin',stat:'def',sl:'Savunma',base:[3,7,12,18,26],tiers:['Yün Pelerin','Keçe Pelerin','Akıncı Pelerini','Gök Pelerini','Kadim Pelerin']}});
-SLOTS.push('kalkan','eldiven','kupe','yuzuk','kemer','pelerin');
+ kemer:{n:'Kemer',stat:'hp',sl:'Maks. HP',base:[40,90,160,250,380],tiers:['Deri Kemer','Tokalı Kemer','Akıncı Kuşağı','Gök Kuşağı','Kadim Kuşak']}});
+SLOTS.push('kalkan','eldiven','kupe','yuzuk','kemer');
 Object.assign(ICON,{
  kalkan:'<path d="M17 3 L29 7 Q29 22 17 31 Q5 22 5 7 Z"/><path d="M17 7 L17 27" stroke="#1a1008" stroke-width="1.5"/>',
  eldiven:'<path d="M9 30 L9 16 L8 8 Q8 6 10 6 Q12 6 12 8 L13 14 L13 5 Q13 3 15 3 Q17 3 17 5 L17 13 L18 5 Q18 3 20 3 Q22 3 22 5 L22 14 L24 9 Q25 7 27 8 Q28 9 27 11 L24 22 L24 30 Z"/>',
  kupe:'<circle cx="17" cy="8" r="4" fill="none" stroke="#d8c48a" stroke-width="2"/><path d="M17 12 L22 22 L17 31 L12 22 Z"/>',
  yuzuk:'<circle cx="17" cy="20" r="9" fill="none" stroke-width="4" stroke="currentColor"/><path d="M12 9 L17 3 L22 9 L17 13 Z"/>',
- kemer:'<rect x="3" y="13" width="28" height="9" rx="2"/><rect x="13" y="11" width="9" height="13" fill="none" stroke="#d8c48a" stroke-width="2"/>',
- pelerin:'<path d="M10 4 L24 4 L30 31 Q17 27 4 31 Z"/><path d="M10 4 Q17 9 24 4" fill="none" stroke="#1a1008" stroke-width="1.5"/>'});
-{const ext={hp:'kemer kupe pelerin',mp:'kupe',atkv:'eldiven yuzuk',defv:'kalkan pelerin eldiven',crit:'yuzuk kupe eldiven',pierce:'yuzuk',vsmon:'eldiven yuzuk',vsstone:'kalkan',vsboss:'yuzuk kupe',aspd:'eldiven',mspd:'pelerin',leech:'yuzuk',expb:'kupe kemer',reduce:'kalkan kemer pelerin'};
+ kemer:'<rect x="3" y="13" width="28" height="9" rx="2"/><rect x="13" y="11" width="9" height="13" fill="none" stroke="#d8c48a" stroke-width="2"/>'});
+{const ext={hp:'kemer kupe',mp:'kupe',atkv:'eldiven yuzuk',defv:'kalkan eldiven',crit:'yuzuk kupe eldiven',pierce:'yuzuk',vsmon:'eldiven yuzuk',vsstone:'kalkan',vsboss:'yuzuk kupe',aspd:'eldiven',leech:'yuzuk',expb:'kupe kemer',reduce:'kalkan kemer'};
  for(const p of CFG.efsun.pool){const e=ext[p.k];if(e)for(const w of e.split(' '))if(!p.t.split(/\s+/).includes(w))p.t+=' '+w}}
+// Retired capes are removed from equipment, inventory and depot once.
+ // Preserve their previous sell value so existing players do not lose gold.
+function kdRetireCapes(p){
+ let refund=0;const retire=it=>{if(it?.type!=='pelerin')return false;refund+=(Math.max(0,Math.min(4,Number(it.tier)||0))+1)*60*(1+Math.max(0,Math.min(9,Number(it.plus)||0)));return true};
+ if(p.eq)for(const k of Object.keys(p.eq))if(k==='pelerin'||p.eq[k]?.type==='pelerin'){retire(p.eq[k]);delete p.eq[k]}
+ for(const k of ['inv','depot'])if(Array.isArray(p[k]))p[k]=p[k].filter(it=>!retire(it));
+ if(refund)p.gold=(Number(p.gold)||0)+refund;return refund;
+}
+kdRetireCapes(P);
 const INV_N=64;
 
 /* =================== İKSİRLER, PARŞÖMENLER, AKTİF ETKİLER =================== */
@@ -1186,7 +1193,7 @@ function talkNear(){const n=NPCS.slice().sort((a,b)=>Math.hypot(P.x-a.x,P.z-a.z)
 /* =================== ÇOK AMAÇLI PENCERE: TÜCCAR, SİMYA, ÜRETİM, GÖREV, REHBER =================== */
 let sysKind='shop',alchTab='cry';
 function openSys(k){sysKind=k;$('#wSys').hidden=false;renderSysBody()}
-const SHOPW=[0,1,2,3].map(t=>({t,price:[300,1500,6000,20000][t]}));
+const SHOPW=[0,1,2,3,4].map(t=>({t,price:[300,1500,6000,20000,60000][t]}));
 const RECIPES=[
  {id:'r1',n:'Büyük HP İksiri x2',need:{claw:3},gold:100,out:{mats:{pot_hp_l:2}}},
  {id:'r2',n:'Demirci Taşı',need:{bone:4,claw:2},gold:300,out:{mats:{upstone:1}}},
