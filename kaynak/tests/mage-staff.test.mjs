@@ -53,10 +53,17 @@ test('actual staff shaft sits in the right palm and stays out of the torso while
  for(const name of ['idle','walk','run','cast','atk1','kd_magic_bolt','kd_magic_area','kd_magic_guard','kd_magic_channel']){
   const clip=g.animations.find(c=>c.name===name);restore(actor);mix.stopAllAction();const action=mix.clipAction(clip);action.reset().play();actor.an.cur=action;
   for(const f of [.05,.25,.5,.75,.95]){
-   restore(actor);mix.setTime(clip.duration*f);obj.updateMatrixWorld(true);const before=a.parent.quaternion.clone();pose(actor);obj.updateMatrixWorld(true);
+   restore(actor);mix.setTime(clip.duration*f);obj.updateMatrixWorld(true);const before=a.parent.quaternion.clone(),rig=actor.kdMageStaff,oldFinger=rig.middle.quaternion.clone();
+   pose(actor);obj.updateMatrixWorld(true);
+   assert.equal(rig.fingersSaved.size,6,'both finger chains are closed while equipped');
+   const joint=n=>rig.hand.worldToLocal(r.getObjectByName('mixamorigRightHand'+n).getWorldPosition(new THREE.Vector3()));
+   const knuckle=joint('Middle1'),curl=joint('Middle3'),thumb=joint('Thumb3');
+   assert.ok(curl.clone().sub(knuckle).dot(rig.normal)>.03,'fingers curl around the palm side');
+   assert.ok(curl.clone().sub(rig.grip).dot(rig.normal)>0,'fingers wrap past the shaft center');
+   assert.ok(thumb.distanceTo(rig.grip)<.044,'thumb closes against the grip');
    const axis=weapon.userData.axis.clone().applyQuaternion(a.getWorldQuaternion(new THREE.Quaternion())),grip=a.getWorldPosition(new THREE.Vector3()),foot=a.localToWorld(weapon.userData.axis.clone().multiplyScalar(-.735)),top=a.localToWorld(weapon.userData.axis.clone().multiplyScalar(1.015));
    assert.ok(grip.x-r.getObjectByName('mixamorigHips').getWorldPosition(new THREE.Vector3()).x<-.22&&grip.y>.70,'staff is at side and above ground: '+grip.toArray());assert.ok(axis.y>(name==='idle'?.85:['walk','run'].includes(name)?.54:.39)&&top.y>foot.y+.65,'crystal points upward '+name+' '+f+' '+axis.toArray());assert.ok(foot.y>.04,'staff bottom stays above feet');assert.ok(grip.distanceTo(a.parent.localToWorld(actor.kdMageStaff.grip.clone()))<1e-6);
-   restore(actor);assert.ok(a.parent.quaternion.toArray().every((v,i)=>Math.abs(v-before.toArray()[i])<1e-8),'arm restored before the mixer');
+   restore(actor);assert.ok(rig.middle.quaternion.equals(oldFinger),'finger pose returns to the animation before mixing');assert.ok(a.parent.quaternion.toArray().every((v,i)=>Math.abs(v-before.toArray()[i])<1e-8),'arm restored before the mixer');
   }
  }
  detach(actor);assert.equal(a.parent,null);assert.equal(actor.kdMageStaff,null);

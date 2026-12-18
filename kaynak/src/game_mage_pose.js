@@ -50,16 +50,36 @@ function kdMageMount(actor,model,it,kind='mag'){
  const normal=across.clone().cross(along).normalize();
  const frame=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,along,normal));
  // The original spirit has a fingerless rig; its hand is in centimetres.
- const grip=spirit?V(0,8.9,-.65).addScaledVector(along,1.4).addScaledVector(normal,2.8):middle.position.clone().multiplyScalar(.58).addScaledVector(normal,.016);
+ const grip=spirit?V(0,8.9,-.65).addScaledVector(along,1.4).addScaledVector(normal,2.8):middle.position.clone().multiplyScalar(.95).addScaledVector(normal,.032);
  if(spirit){kdPrepareSpiritGrip(root,hand,across,along,normal);kdSpiritGrip(root,true)}
  const h=new THREE.Group(),inner=model.clone(true);inner.userData={...model.userData};h.add(inner);h.name='kd_staff_equipped';h.position.copy(grip);h.scale.setScalar(1/Math.max(.00001,hand.getWorldScale(V()).x));h.quaternion.setFromUnitVectors(inner.userData.axis,across);h.userData={bladeAxis:inner.userData.axis.clone(),bladeStart:inner.userData.bladeStart,bladeEnd:inner.userData.bladeEnd,kdWeaponScale:1};
  inner.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material=o.material.clone();const plus=it.plus||0;if(plus>=4){o.material.emissive.setHex(plus>=9?0xff7a2a:plus>=7?0xffc840:0x6ab8ff);o.material.emissiveIntensity=plus>=9?.85:plus>=7?.5:.25}}});
- hand.add(h);actor.kdMageStaff={hand,upper,elbow,middle,thumb,along,across,normal,frame,grip,holder:h,inner,kind,saved:new Map()};return h;
+ hand.add(h);actor.kdMageStaff={hand,upper,elbow,middle,thumb,along,across,normal,frame,grip,holder:h,inner,kind,saved:new Map(),fingersSaved:new Map()};return h;
 }
-function kdMageRestore(actor){const r=actor?.kdMageStaff;if(!r)return;for(const [b,q] of r.saved)b.quaternion.copy(q);r.saved.clear()}
+function kdMageRestore(actor){const r=actor?.kdMageStaff;if(!r)return;for(const [b,q] of r.saved)b.quaternion.copy(q);r.saved.clear();for(const [b,q] of r.fingersSaved)b.quaternion.copy(q);r.fingersSaved.clear()}
 function kdMageDetach(actor){const r=actor?.kdMageStaff;if(!r)return;kdMageRestore(actor);if(r.kind==='spi')kdSpiritGrip(actor.obj,false);r.holder.removeFromParent();r.inner.traverse(o=>{if(o.isMesh&&o.material?.emissive)o.material.dispose()});actor.kdMageStaff=null}
+// This Meshy rig uses one joint chain for the four fingers and one for the
+// thumb. Close the two chains around the actual shaft, never around the wrist.
+function kdMageCloseGrip(root,r){
+ if(r.kind!=='mag'||!r.middle||!r.thumb)return;
+ const {V,p,q,set,bone}=kdMageMath(root),handQ=q(r.hand);
+ const aim=(b,d)=>{
+  if(!b)return;
+  if(!r.fingersSaved.has(b))r.fingersSaved.set(b,b.quaternion.clone());
+  const from=V(0,1,0).applyQuaternion(q(b)),to=d.normalize().applyQuaternion(handQ);
+  set(b,new THREE.Quaternion().setFromUnitVectors(from,to).multiply(q(b)));
+ };
+ const bend=(a)=>r.along.clone().multiplyScalar(Math.cos(a)).addScaledVector(r.normal,Math.sin(a));
+ const mid=[r.middle,bone('RightHandMiddle2'),bone('RightHandMiddle3')];
+ mid.forEach((b,i)=>aim(b,bend([.45,1.98,3.20][i])));
+ const thumb=[r.thumb,bone('RightHandThumb2'),bone('RightHandThumb3')];
+ // Thumb approaches from its own side and caps the closed fingers.
+ const thumbDir=(a,n,t)=>r.across.clone().multiplyScalar(a).addScaledVector(r.normal,n).addScaledVector(r.along,t);
+ [thumbDir(.18,.77,.52),thumbDir(-.65,.32,.68),thumbDir(-.86,-.20,.33)].forEach((d,i)=>aim(thumb[i],d));
+}
 function kdMageStaffPose(actor,dt=0){
  const r=actor?.kdMageStaff;if(!r)return;const root=actor.obj,a=actor.an.cur,name=a?.getClip()?.name||'idle';
+ kdMageCloseGrip(root,r);
  if(['death','hit','ride'].includes(name))return;
  const {V,p,q,set,ik,bone}=kdMageMath(root),facing=q(root),axis=(x,y,z)=>V(x,y,z).applyQuaternion(facing),moving=name==='run'||name==='walk',cast=/^(atk|cast|power|draw|jumpatk|block|kick|kd_magic_)/.test(name),phase=(a?.time||0)/(a?.getClip()?.duration||1);
  const t=cast?Math.sin(Math.PI*THREE.MathUtils.clamp(phase,0,1))**.75:0,wave=Math.sin(phase*2*Math.PI)*.012;
@@ -137,35 +157,46 @@ function kdNaturalGait(g,cls,height){
  const heavy=cls==='war',light=cls==='spi',style=heavy?.80:light?.93:1;
  const smooth=t=>t*t*(3-2*t);
  for(const mode of ['walk','run']){
-  const running=mode==='run',dur=running?.68:1.05,stance=running?.35:.62,front=(running?.49:.36)*height/1.78,back=(running?.54:.30)*height/1.78,stepLen=(front+back)/stance;
+  const running=mode==='run',dur=running?.68:1.05,stance=running?.30:.60,front=(running?.43:.33)*height/1.78,back=(running?.44:.29)*height/1.78,stepLen=(front+back)/stance;
   const Nframes=Math.ceil(dur*40),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
-  for(let i=0;i<=Nframes;i++){
+  const nominalY=base.y-(running?.070:.022);
+  function setup(i,hipY){
    for(const r of rest){r.b.position.copy(r.p);r.b.quaternion.copy(r.q)}root.updateMatrixWorld(true);
-   const phase=(i/Nframes)%1,k=phase*Math.PI*2,weight=Math.sin(k),stride=Math.cos(k),impact=Math.cos(2*k),lean=(running?.19:.045)*(heavy?.92:1);
+   const phase=(i/Nframes)%1,k=phase*Math.PI*2,weight=Math.sin(k),stride=Math.cos(k),lean=(running?.15:.035)*(heavy?.92:1);
    // Pelvis translates toward the supporting foot; each hip advances as its
    // leg lands. Spine progressively counter-rotates rather than rigidly
    // rotating as a block, and shoulders follow the opposite foot.
-   const transfer=(running?.029:.036)*style*weight,drop=running?.070:.022;
-   const air=running&&phase%0.5>stance?Math.sin(Math.PI*((phase%0.5-stance)/(.5-stance)))*.013:0;
-   pos(H,V(base.x+transfer,base.y-drop-(running?.013:.009)*impact+air,base.z+(running?.014:.006)*Math.sin(2*k)));
+   const transfer=(running?.029:.036)*style*weight;
+   pos(H,V(base.x+transfer,hipY,base.z+(running?.010:.004)*Math.sin(2*k)));
    const yaw=-(running?.095:.115)*style*stride,roll=(running?.027:.035)*style*weight;
    set(H,rot(lean*.32,yaw,roll).multiply(baseQ.get(H)));
    set(S,rot(lean*.58,yaw*.30,roll*.24).multiply(baseQ.get(S)));
    set(M,rot(lean*.85,-yaw*.43,-roll*.55).multiply(baseQ.get(M)));
-   set(C,rot(lean+.010*Math.cos(2*k),-yaw*.94,-roll*.85).multiply(baseQ.get(C)));
+   set(C,rot(lean+.004*Math.cos(2*k),-yaw*.94,-roll*.85).multiply(baseQ.get(C)));
    set(N,rot(lean*.29,-yaw*.30,-roll*.28).multiply(baseQ.get(N)));
-   set(F,rot(-.018+.008*Math.sin(2*k),-yaw*.09,-roll*.10).multiply(baseQ.get(F)));
+   set(F,rot(-.018+.004*Math.sin(2*k),-yaw*.09,-roll*.10).multiply(baseQ.get(F)));
    const feet=legs.map(l=>{
     const f=(phase+(l.sign===1?0:.5))%1;let z,y,angle;
     if(f<stance){const u=f/stance;z=front-(front+back)*u;y=0;angle=-.12*(1-smooth(Math.min(1,u/.23)))+.30*smooth(Math.max(0,(u-.70)/.30))}
-    else{const u=(f-stance)/(1-stance);z=-back+(front+back)*smooth(u);y=(running?.235:.115)*Math.sin(Math.PI*u)**1.6;angle=.30*(1-u)-.12*u-.13*Math.sin(2*Math.PI*u)}
+    else{const u=(f-stance)/(1-stance);z=-back+(front+back)*smooth(u);y=(running?.135:.067)*Math.sin(Math.PI*u)**1.6;angle=.30*(1-u)-.12*u-.13*Math.sin(2*Math.PI*u)}
     // Roll around the contact patch, preserving the toe/heel clearance.
     const r=rot(angle),toeY=l.toeVector.clone().applyQuaternion(r).y,heel=V(0,-l.ankle.y,-.085),heelY=heel.clone().applyQuaternion(r).y;
     const clearance=Math.max(0,l.toeVector.y-toeY,heel.y-heelY);
     const width=Math.max(heavy?.15:.105,Math.min(.17,Math.abs(l.ankle.x-base.x)*.84));
     return {pt:V(base.x+l.sign*width,l.ankle.y+y+clearance,l.ankle.z+z),angle};
    });
-   let lower=0;for(let j=0;j<2;j++){const l=legs[j],a=p(l.a),f=feet[j].pt;lower=Math.max(lower,a.y-f.y-Math.sqrt(Math.max(.03,(l.len-.008)**2-(a.x-f.x)**2-(a.z-f.z)**2)))}if(lower>0)pos(H,p(H).add(V(0,-lower,0)));
+   return {feet,stride};
+  }
+  const requiredDrop=feet=>{
+   let lower=0;for(let j=0;j<2;j++){const l=legs[j],a=p(l.a),f=feet[j].pt;lower=Math.max(lower,a.y-f.y-Math.sqrt(Math.max(.03,(l.len-.008)**2-(a.x-f.x)**2-(a.z-f.z)**2)))}
+   return lower;
+  };
+  // Compute a single reachable pelvis height for the whole cycle. Individual
+  // IK reach corrections used to drive the body up/down as the stride changed.
+  let maxDrop=0;for(let i=0;i<=Nframes;i++)maxDrop=Math.max(maxDrop,requiredDrop(setup(i,nominalY).feet));
+  const fixedY=nominalY-maxDrop-.005;
+  for(let i=0;i<=Nframes;i++){
+   const {feet,stride}=setup(i,fixedY+.002*Math.cos(4*Math.PI*i/Nframes));
    for(let j=0;j<2;j++){
     const l=legs[j],f=feet[j];ik(l.a,l.b,l.c,f.pt,V(l.sign*.065,0,1));set(l.c,rot(f.angle,l.sign*.045,0).multiply(l.footQ));
     const shoulder=p(l.arm),counter=-stride*l.sign,armed=l.sign===-1&&heavy;

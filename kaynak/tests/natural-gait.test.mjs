@@ -36,9 +36,9 @@ for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','sp
    const hv=p('LeftUpLeg').sub(p('RightUpLeg')),sv=p('LeftArm').sub(p('RightArm'));
    xs.push(hip.x);ys.push(hip.y);hipYaw.push(hv.z);chestYaw.push(sv.z);footZ.push(L.z);footY.push(L.y);headY.push(head.y);headRoll.push(new THREE.Euler().setFromQuaternion(q('Head'),'YXZ').z);
   }
-  const span=a=>Math.max(...a)-Math.min(...a);assert.ok(span(xs)>.04&&span(xs)<.08,'weight shifts laterally');assert.ok(span(ys)>.015&&span(ys)<.14,'body absorbs footfalls');assert.ok(span(hipYaw)>.020&&span(chestYaw)>.020,'pelvis and shoulders rotate visibly');
+  const span=a=>Math.max(...a)-Math.min(...a);assert.ok(span(xs)>.04&&span(xs)<.08,'weight shifts laterally');assert.ok(span(ys)>.002&&span(ys)<.009,'body absorbs footfalls');assert.ok(span(hipYaw)>.020&&span(chestYaw)>.020,'pelvis and shoulders rotate visibly');
   const corr=hipYaw.reduce((s,x,i)=>s+x*chestYaw[i],0);assert.ok(corr<0,'pelvis and chest counter-rotate');
-  assert.ok(span(footZ)>.55&&span(footY)>.10,'actual foot travels and lifts');assert.ok(span(headY)<.14&&span(headRoll)<.055,'steady head and no excessive body bob');
+  assert.ok(span(footZ)>.55&&span(footY)>(name==='run'?.115:.055)&&span(footY)<.18,'actual foot travels and lifts');assert.ok(span(headY)<.025&&span(headRoll)<.055,'steady head and no excessive body bob');
   for(const track of c.tracks){const n=track.getValueSize(),first=track.values.slice(0,n),last=track.values.slice(-n);assert.ok(first.every((v,i)=>Math.abs(v-last[i])<1e-4),'seamless loop')}
   const speed=name==='run'?6:1.56,ts=rate({an:{c:{acts:{[name]:a}}}},name,speed);
   assert.ok(Math.abs(c.userData.kdStrideMeters*ts/c.duration-speed)<.02,'measured world speed matches stride rate');
