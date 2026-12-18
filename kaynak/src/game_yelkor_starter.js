@@ -175,6 +175,116 @@ function starterMove(e,tx,tz,spd,dt){
 }
 // Authored saber attacks do not use the generic attack timer. Strike only once
 // at the pose's actual contact, in the direction established by its wind-up.
+// Physical creature FX: claw-tip ribbons baked from the attack animation,
+// soft airborne dust, falling dirt chips and impact sparks. No spell circles.
+// The shared visual budget disposes of every geometry/material automatically.
+const KD_SABER_TRAIL_FS=`
+ varying vec2 vUv;uniform float uAge;uniform float uBite;
+ void main(){
+  float t=vUv.x,s=vUv.y;float head=min(1.25,uAge*1.75);
+  float reveal=1.-smoothstep(head-.03,head+.12,t);
+  float fade=(1.-smoothstep(.48,1.,uAge))*smoothstep(0.,.10,uAge);
+  float ends=smoothstep(0.,.12,t)*(1.-smoothstep(.91,1.,t));
+  float edge=pow(max(0.,1.-abs(s*2.-1.)),1.2);
+  float core=exp(-pow((s-.55)/.17,2.0));
+  vec3 col=mix(vec3(.65,.48,.31),vec3(1.,.96,.84),core*.84+edge*.16);
+  gl_FragColor=vec4(col,reveal*fade*ends*(.64*edge+.34*core)*mix(1.,.62,uBite));
+ }`;
+const KD_SABER_PARTICLE_VS=`
+ attribute vec3 aVel;attribute float aSeed,aSize;
+ uniform float uAge,uLife,uPixels,uImpact;varying float vSeed,vFade,vChip;
+ void main(){
+  float t=uAge*uLife;float chip=step(.70,aSeed);
+  vec3 p=position+aVel*t;
+  p.y-=mix(.36,6.2,chip)*t*t*.5;
+  if(uImpact<.5)p.y=max(p.y,.015);
+  vec4 mv=modelViewMatrix*vec4(p,1.);
+  gl_Position=projectionMatrix*mv;
+  float swell=mix(1.+uAge*1.6,1.-uAge*.28,chip);
+  gl_PointSize=clamp(aSize*swell*uPixels/max(1.,-mv.z),1.,46.);
+  vFade=smoothstep(0.,.09,uAge)*(1.-smoothstep(.42,1.,uAge));
+  vSeed=aSeed;vChip=chip;
+ }`;
+const KD_SABER_PARTICLE_FS=`
+ uniform float uImpact;varying float vSeed,vFade,vChip;
+ void main(){
+  vec2 p=gl_PointCoord*2.-1.;float d=length(p),a=atan(p.y,p.x);
+  float noise=sin(a*5.+vSeed*37.)*.08+sin(a*9.-vSeed*20.)*.06;
+  float cloud=pow(max(0.,1.-d+noise),1.65);
+  float flake=1.-smoothstep(.48,.72,max(abs(p.x+p.y*.35),abs(p.y-p.x*.18)));
+  float alpha=mix(cloud*.68,flake*.92,vChip)*vFade;
+  vec3 dirt=mix(vec3(.36,.265,.15),vec3(.65,.53,.34),vSeed);
+  vec3 spark=mix(vec3(.85,.56,.26),vec3(1.,.94,.78),vSeed);
+  gl_FragColor=vec4(mix(dirt,spark,uImpact),alpha);
+ }`;
+function kdSaberSwipeFx(e,c,a){
+ const trace=a.action?.getClip?.()?.userData?.strikeTrace;
+ if(!trace?.length)return;
+ const bite=a.clip==='atk2',heavy=a.clip==='atk3',positions=[],uv=[],ids=[];
+ const n=bite?1:heavy?2:3,width=bite?.095:heavy?.074:.065;
+ const scale=c.size*2.4,Y=new THREE.Vector3(0,1,0),eye=camera.position.clone().sub(new THREE.Vector3(e.x,H(e.x,e.z),e.z)).applyAxisAngle(Y,-a.face).divideScalar(scale);
+ for(const path of trace){
+  if(path.length<2)continue;
+  for(let j=0;j<n;j++){
+   const start=positions.length/3,off=j-(n-1)/2;
+   for(let i=0;i<path.length;i++){
+    const q=path[i].p,t=i/(path.length-1),w=width*(.28+.72*Math.sin(Math.PI*t));
+    // Let only the thin feathered tip extend beyond the paw, not the hit area.
+    const center=new THREE.Vector3(q[0],q[1],q[2]+.055+.15*Math.sin(Math.PI*t));
+    const p0=path[Math.max(0,i-1)].p,p1=path[Math.min(path.length-1,i+1)].p;
+    const along=new THREE.Vector3(p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]),cross=along.cross(eye.clone().sub(center));
+    if(cross.lengthSq()<1e-7)cross.set(0,1,0);else cross.normalize();
+    center.addScaledVector(cross,off*(heavy?.17:.155));
+    positions.push(...center.clone().addScaledVector(cross,-w).toArray(),...center.clone().addScaledVector(cross,w).toArray());uv.push(t,0,t,1);
+    if(i<path.length-1)ids.push(start+i*2,start+i*2+1,start+i*2+2,start+i*2+1,start+i*2+3,start+i*2+2);
+   }
+  }
+ }
+ if(!ids.length)return;
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ids);
+ const mat=new THREE.ShaderMaterial({vertexShader:KD_FX_VS,fragmentShader:KD_SABER_TRAIL_FS,uniforms:{uAge:{value:0},uBite:{value:bite?1:0}},transparent:true,side:THREE.DoubleSide,depthWrite:false,depthTest:true,blending:THREE.NormalBlending,toneMapped:false});
+ const obj=new THREE.Mesh(g,mat);obj.position.set(e.x,H(e.x,e.z),e.z);obj.rotation.y=a.face;obj.scale.setScalar(c.size*2.4);obj.frustumCulled=false;obj.renderOrder=5;
+ return kdFxAdd(obj,heavy?.37:bite?.24:.36,true,null,{priority:1});
+}
+function kdSaberDebris(x,y,z,dir,scale,impact=false,heavy=false){
+ const q=VQ(),n=Math.max(7,Math.round((heavy?35:impact?19:17)*q)),p=[],vel=[],size=[],seed=[];
+ const life=impact?(heavy?.34:.25):(heavy?.85:.57);
+ for(let i=0;i<n;i++){
+  const v=Math.random(),a=dir+(Math.random()-.5)*(impact?3.8:Math.PI*2),r=Math.random()*(impact?.17:.35)*scale;
+  const speed=(impact?1.65+v*3.8:.48+v*1.6)*scale;
+  p.push(Math.sin(a)*r,Math.random()*(impact?.30:.08)*scale,Math.cos(a)*r);
+  vel.push(Math.sin(a)*speed,(impact?.4+Math.random()*2.4:.20+Math.random()*(v>.70?2.5:.60))*scale,Math.cos(a)*speed);
+  size.push(scale*(v>.70?.055+v*.050:impact?.075+v*.07:.14+v*.19));seed.push(v);
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('aVel',new THREE.Float32BufferAttribute(vel,3));g.setAttribute('aSize',new THREE.Float32BufferAttribute(size,1));g.setAttribute('aSeed',new THREE.Float32BufferAttribute(seed,1));
+ const mat=new THREE.ShaderMaterial({vertexShader:KD_SABER_PARTICLE_VS,fragmentShader:KD_SABER_PARTICLE_FS,uniforms:{uAge:{value:0},uLife:{value:life},uPixels:{value:innerHeight*.85*(renderer.getPixelRatio?.()||1)},uImpact:{value:impact?1:0}},transparent:true,depthWrite:false,depthTest:true,blending:THREE.NormalBlending,toneMapped:false});
+ const obj=new THREE.Points(g,mat);obj.position.set(x,y,z);obj.frustumCulled=false;obj.renderOrder=4;
+ return kdFxAdd(obj,life,true,null,{priority:1});
+}
+function kdSaberVisual(e,c,a,phase){
+ if(Math.hypot(e.x-P.x,e.z-P.z)>38)return;
+ const heavy=a.clip==='atk3',scale=c.size*2.4,dx=Math.sin(a.face),dz=Math.cos(a.face);
+ if(phase==='prepare'){
+  const x=e.x-dx*scale*.45,z=e.z-dz*scale*.45;
+  kdSaberDebris(x,H(x,z)+.04,z,a.face+Math.PI,scale,false,false);
+  playSnd('step_grass',e.x,e.z,.42,.78);
+ }else if(phase==='release'){
+  kdSaberSwipeFx(e,c,a);
+  playSnd(a.clip==='atk2'?'roar':'swing',e.x,e.z,heavy?.70:.56,a.clip==='atk2'?.93:heavy?.70:.85);
+ }else if(phase==='land'){
+  const x=e.x+dx*scale*.74,z=e.z+dz*scale*.74;
+  kdSaberDebris(x,H(x,z)+.045,z,a.face,scale,false,true);
+  playSnd('step_grass',x,z,.74,.62);
+ }else if(phase==='impact'){
+  const y=P.y+1.08;
+  kdSaberDebris(P.x,y,P.z,a.face,Math.max(.75,scale*.72),true,heavy);
+  flash(P.x,y,P.z,0xffe2bc,heavy?1.25:.85,heavy?.15:.11);
+  kdImpactKick(heavy?'saberHeavy':'saber');
+  // Keep the generic hit sound; reinforce a leap with a low, short thump.
+  if(heavy)playSnd('stonehit',P.x,P.z,.34,.72);
+ }
+}
+
 function kdSaberGaitRate(c,walk){
  const native=(walk?.40/.92/.60:.49/.68/.32)*2.4*c.size;
  return Math.max(.65,Math.min(1.55,c.spd*(walk?.34:1)/native));
@@ -195,12 +305,15 @@ function kdSaberTick(e,c,dt){
  const a=e.kdSaberAtk;if(!a)return false;
  if(e.dead||e.an.cur!==a.action||e.state!=='chase'){e.kdSaberAtk=null;return false}
  e.face=a.face;e.moving=false;a.time+=dt;
+ if(a.clip==='atk3'&&!a.prepared&&a.time>=.30){a.prepared=true;kdSaberVisual(e,c,a,'prepare')}
+ if(!a.released&&a.time>=a.release){a.released=true;kdSaberVisual(e,c,a,'release')}
  if(!a.spent&&a.time>=a.contact){a.spent=true;
   if(canBeHit()&&!inSafe()&&kdSaberContact(a,c,e.x,e.z,P.x,P.z)&&moveOk(e.x,e.z,P.x,P.z)){
    const damage=hurtMe(c.atk*a.m*R(.9,1.1),false,e,a.m>1);
-   if(damage>0){sparkFx(P.x,P.y+1.08,P.z,0xbf9b68,a.m>1?4:2)}
-  }else playSnd('swing',e.x,e.z,.18,.75);
+   if(damage>0)kdSaberVisual(e,c,a,'impact');
+  }
  }
+ if(a.land&&!a.landed&&a.time>=a.land){a.landed=true;kdSaberVisual(e,c,a,'land')}
  if(a.time>=a.duration){e.kdSaberAtk=null;e.an.lock=0}
  return true;
 }

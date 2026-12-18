@@ -22,9 +22,9 @@ function kdMeshyGeometry(g,yaw=0){
 // A protected rigid face, independent chest/pelvis and articulated paws replace
 // the generic animal rig. Animation is baked once; agents share the clips.
 const KD_SABER_ATTACKS=Object.freeze({
- atk1:{duration:1.02,contact:.46,reach:1.10,side:.40},
- atk2:{duration:1.14,contact:.53,reach:1.15,side:.32},
- atk3:{duration:1.48,contact:.69,reach:1.28,side:.48}
+ atk1:{duration:1.10,contact:.46,reach:1.10,side:.48,release:.30},
+ atk2:{duration:1.20,contact:.53,reach:1.15,side:.32,release:.37},
+ atk3:{duration:1.53,contact:.69,reach:1.28,side:.48,release:.50,land:.91}
 });
 function kdRigSaber(g){
  const {geo,mat}=kdMeshyGeometry(g,0),P=geo.attributes.position,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),clamp=THREE.MathUtils.clamp;
@@ -81,27 +81,32 @@ function kdRigSaber(g){
  }
  // Pose values: root fore/aft, root height, body pitch/roll, pelvis, chest,
  // neck, skull, tail; then independent fore/hind paw xyz offsets (normalised).
- const neutral=()=>[0,0,0,0,0,0,0,0,0,...Array(12).fill(0)];
+ const neutral=()=>[0,0,0,0,0,0,0,0,0,...Array(15).fill(0)];
  const k=(t,body={},limbs={})=>{const a=neutral();for(const [i,v] of Object.entries(body))a[+i]=v;for(const [i,v] of Object.entries(limbs))a.splice(9+(+i)*3,3,...v);return[t,a]};
  const lerpPose=(frames,t)=>{for(let i=1;i<frames.length;i++)if(t<=frames[i][0]){const [a,x]=frames[i-1],[b,y]=frames[i],u=clamp((t-a)/(b-a),0,1),f=u*u*(3-2*u);return x.map((v,j)=>v+(y[j]-v)*f)}return frames.at(-1)[1]};
  const clips=[],groundVerts=[];
  for(let i=0;i<P.count;i++)if(P.getY(i)<.18)groundVerts.push(i);
  const allVerts=Array.from({length:P.count},(_,i)=>i),tmp=V();
  function bake(name,d,pose,death=false){
-  const steps=Math.ceil(d*36),times=Array.from({length:steps+1},(_,i)=>d*i/steps),pos=[],qs=bones.map(()=>[]);
+  const steps=Math.ceil(d*36),times=Array.from({length:steps+1},(_,i)=>d*i/steps),pos=[],qs=bones.map(()=>[]),attack=KD_SABER_ATTACKS[name],trace=attack?(name==='atk3'?[[],[]]:[[]]):null;
   for(const t of times){
    const a=pose(t);for(const b of bones)rot(b);
-   root.position.copy(base).add(V(0,a[1],a[0]));rot(root,a[2],0,a[3]);rot(pelvis,a[4]);rot(chest,a[5]);rot(spine,a[5]*.30);rot(neck,a[6]);rot(head,a[7],0,-a[3]*.15);rot(tail,-a[4]*.45,a[8],a[8]*.12);rot(tailTip,.06*Math.sin(t/d*Math.PI*2),a[8]*.8);
+   root.position.copy(base).add(V(0,a[1],a[0]));rot(root,a[2],0,a[3]);rot(pelvis,a[4],-a[21]*.18);rot(chest,a[5],a[21]);rot(spine,a[5]*.30,a[21]*.20);rot(neck,a[6],a[22]*.35);rot(head,a[7],a[22],-a[3]*.15);rot(tail,-a[4]*.45,a[8],a[8]*.12);rot(tailTip,.06*Math.sin(t/d*Math.PI*2),a[8]*.8);
    scene.updateMatrixWorld(true);
    if(death&&t>d*.39){const f=smooth(d*.39,d*.88,t);for(let i=0;i<legs.length;i++){const l=legs[i];rot(l.upper,(i<2?-.55:.48)*f,0,l.sign*.18*f);rot(l.lower,(i<2?.85:-.60)*f);rot(l.foot,-.23*f)}}
    else for(let i=0;i<legs.length;i++){const l=legs[i],x=a[9+i*3],y=a[10+i*3],z=a[11+i*3];solve(l,l.paw.clone().add(V(x,y,z)),y>.02?-Math.min(.36,y*1.35):0)}
    scene.updateMatrixWorld(true);mesh.skeleton.update();let floor=Infinity;
    for(const i of (death?allVerts:groundVerts))floor=Math.min(floor,mesh.getVertexPosition(i,tmp).y);
    if(floor<-.008||(death&&t>d*.85))root.position.y+=-.008-floor;
+   if(attack&&t>=attack.release-.035&&t<=attack.contact+.07){
+    scene.updateMatrixWorld(true);
+    if(name==='atk2')trace[0].push({t,p:head.localToWorld(V(0,-.07,.22)).toArray()});
+    else for(let i=0;i<trace.length;i++)trace[i].push({t,p:legs[i].foot.localToWorld(V(0,-.02,.075)).toArray()});
+   }
    pos.push(...root.position.toArray());bones.forEach((b,i)=>qs[i].push(...b.quaternion.toArray()));
   }
   const c=new THREE.AnimationClip(name,d,[new THREE.VectorKeyframeTrack(root.name+'.position',times,pos),...bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,qs[i]))]);
-  c.userData={kdAnimal:true,kdSaber:true,...(['walk','run'].includes(name)?{kdBodyGait:true}:{}),...(KD_SABER_ATTACKS[name]?{contact:KD_SABER_ATTACKS[name].contact}:{})};clips.push(c);
+  c.userData={kdAnimal:true,kdSaber:true,...(['walk','run'].includes(name)?{kdBodyGait:true}:{}),...(KD_SABER_ATTACKS[name]?{contact:attack.contact,strikeTrace:trace}:{})};clips.push(c);
  }
  bake('idle',3.2,t=>{const p=t/3.2*Math.PI*2,a=neutral();a[1]=.008*Math.sin(p);a[5]=.014*Math.sin(p);a[6]=-.018*Math.sin(p);a[7]=.012*Math.sin(p);a[8]=.11*Math.sin(p);return a});
  for(const [name,d,stride,clearance,stance,phase] of [['walk',.92,.40,.075,.60,[0,.5,.75,.25]],['run',.68,.49,.125,.32,[.13,.24,.67,.78]]]){
@@ -112,17 +117,17 @@ function kdRigSaber(g){
  }
  // Palpable three-stage action: load, contact, recovery. The stance leg stays
  // down while the other foreleg sweeps out and lands; the bite uses the neck.
- const claw=[k(0),k(.23,{0:-.13,1:-.055,2:-.05,3:.06,5:-.10,6:.08,8:-.20},{0:[-.07,.32,-.06]}),
-  k(.46,{0:.22,1:.025,2:-.10,3:-.12,5:.09,6:.14,7:-.10,8:.21},{0:[.19,.25,.48],1:[0,0,.17],2:[0,0,.02],3:[0,0,.02]}),
-  k(.67,{0:.15,1:-.02,2:.05,3:-.035},{0:[.01,0,.31],1:[0,0,.12]}),k(1.02)];
- const bite=[k(0),k(.26,{0:-.16,1:-.035,2:.035,5:-.07,6:-.22,7:-.18,8:.15},{1:[.015,.05,-.05]}),
-  k(.53,{0:.30,1:-.025,2:.16,5:.06,6:.18,7:.15,8:-.17},{0:[0,0,.24],1:[0,0,.30],2:[0,0,.05],3:[0,0,.05]}),
-  k(.78,{0:.18,1:-.025,2:.06,6:.07,7:.05},{0:[0,0,.18],1:[0,0,.19]}),k(1.14)];
- const pounce=[k(0),k(.32,{0:-.14,1:-.10,2:-.11,4:.13,5:-.05,6:.15,8:-.23},{0:[0,0,-.09],1:[0,0,-.09]}),
-  k(.50,{0:.11,1:.25,2:-.14,4:-.15,5:.10,6:.02,8:.19},{0:[-.025,.38,.30],1:[.025,.36,.33],2:[0,.09,.02],3:[0,.08,.03]}),
-  k(.69,{0:.34,1:.13,2:.10,4:-.03,5:.10,6:.12,7:-.08,8:.10},{0:[-.025,.17,.52],1:[.025,.17,.52],2:[0,.07,.14],3:[0,.07,.15]}),
+ const claw=[k(0),k(.23,{0:-.15,1:-.04,2:-.09,3:.09,5:-.13,6:.10,8:-.24,21:-.24,22:.12},{0:[-.085,.38,-.06]}),
+  k(.46,{0:.23,1:.025,2:-.12,3:-.12,5:.11,6:.14,7:-.10,8:.27,21:.26,22:-.16},{0:[.21,.25,.49],1:[0,0,.17],2:[0,0,.02],3:[0,0,.02]}),
+  k(.58,{0:.20,1:-.015,2:.06,3:-.07,21:.18,22:-.08},{0:[.23,.10,.37],1:[0,0,.15]}),k(.77,{0:.10,1:-.02,2:.025,3:-.025},{0:[.01,0,.20],1:[0,0,.08]}),k(1.10)];
+ const bite=[k(0),k(.26,{0:-.17,1:-.045,2:-.035,5:-.09,6:-.29,7:-.21,8:.18},{1:[.015,.05,-.05]}),
+  k(.53,{0:.32,1:-.025,2:.18,5:.09,6:.23,7:.19,8:-.21},{0:[0,0,.24],1:[0,0,.30],2:[0,0,.05],3:[0,0,.05]}),
+  k(.64,{0:.27,1:-.02,2:.08,6:-.05,7:-.09},{0:[0,0,.23],1:[0,0,.25]}),k(.85,{0:.13,1:-.025,2:.045,6:.04,7:.03},{0:[0,0,.15],1:[0,0,.15]}),k(1.20)];
+ const pounce=[k(0),k(.32,{0:-.16,1:-.12,2:-.14,4:.17,5:-.08,6:.18,8:-.27},{0:[0,0,-.09],1:[0,0,-.09]}),
+  k(.50,{0:.13,1:.31,2:-.18,4:-.18,5:.12,6:.02,8:.23},{0:[-.035,.42,.34],1:[.035,.41,.35],2:[0,.09,.02],3:[0,.08,.03]}),
+  k(.69,{0:.35,1:.16,2:.15,4:-.03,5:.12,6:.15,7:-.10,8:.12},{0:[-.025,.17,.52],1:[.025,.17,.52],2:[0,.07,.14],3:[0,.07,.15]}),
   k(.91,{0:.35,1:-.10,2:.11,4:.15,5:.06,8:-.08},{0:[0,0,.52],1:[0,0,.51],2:[0,0,.24],3:[0,0,.23]}),
-  k(1.16,{0:.15,1:-.025,2:.02},{0:[0,0,.22],1:[0,0,.22],2:[0,0,.10],3:[0,0,.10]}),k(1.48)];
+  k(1.16,{0:.15,1:-.025,2:.02},{0:[0,0,.22],1:[0,0,.22],2:[0,0,.10],3:[0,0,.10]}),k(1.53)];
  for(const [name,frames] of [['atk1',claw],['atk2',bite],['atk3',pounce]])bake(name,KD_SABER_ATTACKS[name].duration,t=>lerpPose(frames,t));
  const hit=[k(0),k(.11,{0:-.10,1:-.035,2:-.08,3:.065,6:-.10,7:.10,8:.19}),k(.27,{0:-.03,1:0,2:.02,3:-.025,8:-.07}),k(.44)];
  bake('hit',.44,t=>lerpPose(hit,t));

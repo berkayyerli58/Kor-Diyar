@@ -49,23 +49,42 @@ test('saber anatomy has a rigid skull, independent support paws, and authored co
  assert.ok(wind.left.y>idle.left.y+.20);assert.ok(claw.left.z>idle.left.z+.30);assert.ok(claw.left.x>idle.left.x+.10);
  assert.ok(pounce.height>idle.height+.17);assert.ok(pounce.right.y>idle.right.y+.20);
  assert.ok(bite.right.z>idle.right.z+.17);assert.ok(claw.left.distanceTo(bite.left)>.15);
- for(const [name,t] of [['atk1',.46],['atk2',.53],['atk3',.69]])assert.equal(clip(name).userData.contact,t);
+ for(const [name,t] of [['atk1',.46],['atk2',.53],['atk3',.69]]){const c=clip(name);assert.equal(c.userData.contact,t);assert.ok(c.userData.strikeTrace.every(path=>path.length>=5&&path.every(frame=>frame.p.every(Number.isFinite))));}
 });
 test('saber damage lands once at contact, supports dodging, cancellation and terrain blocking',()=>{
  const starter=read('../src/game_yelkor_starter.js').toString(),attack=animal.slice(animal.indexOf('const KD_SABER_ATTACKS='),animal.indexOf('function kdRigSaber('));
  const code=starter.slice(starter.indexOf('function kdSaberGaitRate('),starter.indexOf('{const old=updMob;updMob=function(e,dt){'));
  const env=new Function(attack+code+`
  let P={x:0,y:0,z:1.55},hits=0,blocked=false,safe=false;
+ const phases=[],kdSaberVisual=(e,c,a,phase)=>phases.push(phase);
  const H=()=>0,R=()=>1,canBeHit=()=>true,inSafe=()=>safe,moveOk=()=>!blocked,pop=()=>{},playSnd=()=>{},sparkFx=()=>{},hurtMe=()=>++hits;
  function actor(){const an={cur:{},once(n){this.cur={name:n};return KD_SABER_ATTACKS[n].duration}};return{x:0,z:0,face:0,an,state:'chase',dead:false}}
  const c={size:.6,atk:10,sCd:8,spd:4.52};
- return {start:(e,m)=>kdSaberStart(e,c,m),step:(e,dt)=>kdSaberTick(e,c,dt),actor,hits:()=>hits,set:(x,z)=>Object.assign(P,{x,z}),block:v=>blocked=v,safe:v=>safe=v,rate:w=>kdSaberGaitRate(c,w)};
+ return {start:(e,m)=>kdSaberStart(e,c,m),step:(e,dt)=>kdSaberTick(e,c,dt),actor,hits:()=>hits,set:(x,z)=>Object.assign(P,{x,z}),block:v=>blocked=v,safe:v=>safe=v,rate:w=>kdSaberGaitRate(c,w),phases};
  `)();
- const a=env.actor();env.start(a,1);env.step(a,.45);assert.equal(env.hits(),0);env.step(a,.02);assert.equal(env.hits(),1);env.step(a,.7);assert.equal(env.hits(),1);assert.equal(a.kdSaberAtk,null);
+ const a=env.actor();env.start(a,1);env.step(a,.45);assert.equal(env.hits(),0);env.step(a,.02);assert.equal(env.hits(),1);env.step(a,.7);assert.equal(env.hits(),1);assert.equal(a.kdSaberAtk,null);assert.deepEqual(env.phases,['release','impact']);
  const b=env.actor();env.start(b,1.5);env.set(0,-1);env.step(b,.8);assert.equal(env.hits(),1);env.set(0,1.55);env.step(b,.1);assert.equal(env.hits(),1);
  const c=env.actor();env.start(c,1);c.an.cur={name:'hit'};env.step(c,.6);assert.equal(env.hits(),1);assert.equal(c.kdSaberAtk,null);
  const d=env.actor();env.start(d,1);env.block(true);env.step(d,.6);assert.equal(env.hits(),1);env.block(false);
  const e=env.actor();env.start(e,1.5);env.safe(true);env.step(e,.8);assert.equal(env.hits(),1);env.safe(false);
- const f=env.actor();env.start(f,1.5);env.step(f,.68);assert.equal(env.hits(),1);env.step(f,.02);assert.equal(env.hits(),2);
+ const f=env.actor();env.start(f,1.5);env.step(f,.68);assert.equal(env.hits(),1);env.step(f,.02);assert.equal(env.hits(),2);env.step(f,.24);assert.equal(env.phases.at(-1),'land');
  assert.ok(env.rate(true)>0&&env.rate(false)>0);
+});
+test('creature attack effects follow baked paw paths, render three bands and respect the shared FX budget',async()=>{
+ const a=api.rig(await model('saber'),api.animals.saber),source=read('../src/game_yelkor_starter.js').toString(),code=source.slice(source.indexOf('const KD_SABER_TRAIL_FS='),source.indexOf('function kdSaberGaitRate('));
+ const created=[],kicks=[],sounds=[],flashes=[];
+ const p={x:0,y:0,z:1.6},camera={position:new THREE.Vector3(4,5,7)},renderer={getPixelRatio:()=>1};
+ const f=new Function('THREE','P','camera','renderer','created','kicks','sounds','flashes',`
+ const KD_FX_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
+ const innerHeight=1080,H=()=>0,VQ=()=>.7,kdFxAdd=(o,life,own,update,opts)=>{created.push({o,life,own,opts});return o};
+ const kdImpactKick=k=>kicks.push(k),playSnd=(...s)=>sounds.push(s),flash=(...a)=>flashes.push(a);
+ `+code+';return {visual:kdSaberVisual,swipe:kdSaberSwipeFx}')(THREE,p,camera,renderer,created,kicks,sounds,flashes);
+ const c={size:.6},e={x:0,z:0},attack=(n)=>({clip:n,face:0,action:{getClip:()=>a.animations.find(c=>c.name===n)}});
+ const claw=attack('atk1');f.visual(e,c,claw,'release');assert.equal(created.length,1);
+ const g=created[0].o.geometry,trace=claw.action.getClip().userData.strikeTrace[0];assert.equal(g.attributes.position.count,trace.length*6);assert.ok(Array.from(g.attributes.position.array).every(Number.isFinite));assert.equal(created[0].own,true);assert.equal(created[0].opts.priority,1);
+ assert.equal(created[0].o.material.blending,THREE.NormalBlending);
+ f.visual(e,c,claw,'impact');assert.deepEqual(kicks,['saber']);assert.equal(flashes.length,1);assert.ok(created.at(-1).o.isPoints);
+ const heavy=attack('atk3');f.visual(e,c,heavy,'prepare');f.visual(e,c,heavy,'release');f.visual(e,c,heavy,'land');assert.equal(kicks.length,1);f.visual(e,c,heavy,'impact');assert.equal(kicks.at(-1),'saberHeavy');assert.ok(created.every(x=>x.own&&x.life<=.85));
+ const before=created.length;f.visual({x:90,z:0},c,claw,'release');assert.equal(created.length,before);
+ for(const x of created){x.o.geometry.dispose();x.o.material.dispose()}
 });
