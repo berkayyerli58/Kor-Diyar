@@ -4,6 +4,8 @@
    hasar isabet anında ve yalnızca bir kez uygulanır. Yakın/uzak, binekli/bineksiz aynı yol. */
 const WPN_ARCH={// sınıf + silah türü → saldırı aralığı (sn), menzil, isabet anı (aralığa oran)
  war:{iv:.66,hit:.40,range:0},asn:{iv:.65,hit:.64,range:12},mag:{iv:.75,hit:.48,range:11},spi:{iv:.86,hit:.48,range:0}};
+// Shared three-strike root-motion budget, independent of weapon/class.
+const KD_NORMAL_STRIDE=Object.freeze([.44,.58,.80]);
 const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false,step:0,dir:0,weight:1,advance:0,advanceUsed:0,start:0,advanceEnd:0,chain:null};
 let isRanged=()=>!!(WPN_ARCH[P.cls]||WPN_ARCH.war).range;
 let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.range:P.cls==='spi'?1.45+(e?sizeOf(e):1)*.75:1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)};
@@ -44,9 +46,13 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
  // Az farklı temas anları, üçüncü darbede daha uzun hazırlık; darbe sadece bir kez gerçekleşir.
  const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.50][step]);
- // Yalnız yakın dövüşte, animasyonun temasına bağlı küçük ileri adım. Binekli/menzilli saldırı sabit kalır.
- const advance=ranged||mount?0:(fan?[.38,.46,.90][step]:[.44,.58,.80][step])/Math.sqrt(weight);
- Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance,advanceUsed:0,advanceEnd:now+(fan?Math.min(activeDur*.95,contact+iv*.14):Math.min(iv*.83,contact+iv*.12)),chain:null,fan:!!fan});
+ // Bütün normal saldırılar aynı ileri adımı kullanır. Hedef zorunluluğu
+ // menzilli sınıflarda korunur; binekler ve yetenekler ayrı çalışır.
+ const advance=mount?0:KD_NORMAL_STRIDE[step];
+ // Keep a follow-through after contact, so a struck creature's recoil
+ // can open space for the final part of the step instead of stopping cold.
+ const advanceFor=Math.min(activeDur*.96,Math.max(activeDur*.88,contact+iv*.22));
+ Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance,advanceUsed:0,advanceEnd:now+advanceFor,chain:null,fan:!!fan});
  if(!bow)playSnd('swing',undefined,undefined,weight>1?.47:.35,weight>1?.85:1)};
 function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){
@@ -104,7 +110,7 @@ function tickAttackAdvance(){
  const p=Math.max(0,Math.min(1,(now-ATK.start)/Math.max(.03,ATK.advanceEnd-ATK.start)));
  // Ease in/out, FPS bağımsız; engellenmiş mesafe sonraki kareye borç olarak taşınmaz.
  let desired=ATK.advance*p*p*(3-2*p);
- if(ATK.fan&&!P.eq?.silah)return;
+ if((ATK.fan&&!P.eq?.silah)||(ATK.ranged&&!kdAttackable(ATK.t)))return;
  let left=Math.max(0,desired-ATK.advanceUsed);ATK.advanceUsed=desired;
  const dx=Math.sin(ATK.dir),dz=Math.cos(ATK.dir);
  while(left>1e-6){const s=Math.min(.10,left),nx=P.x+dx*s,nz=P.z+dz*s;if(!kdAdvanceClear(P.x,P.z,nx,nz))break;P.x=nx;P.z=nz;left-=s}

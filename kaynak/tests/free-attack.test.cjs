@@ -2,9 +2,9 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const combat=fs.readFileSync(__dirname+'/../src/game_combat.js','utf8'),pre=fs.readFileSync(__dirname+'/../base_pre.js','utf8');
 function setup(cls='war'){
  const e={keys:{Space:false},P:{cls,x:0,y:0,z:0,eq:{silah:{tier:0}}},S:{aspd:0},dead:false,dash:null,mount:null,moving:false,atkCd:0,now:0,combo:0,comboT:0,face:0,target:null,ents:[],hits:[],shots:[],sounds:[],clips:[],speeds:[],sizeOf:e=>{assert.ok(e);return 1},moveOk:()=>true,H:()=>0,d2:t=>Math.hypot(t.x-e.P.x,t.z-e.P.z),slashArc(){},flash(){},lightBurst(){},handPos:()=>[0,1.4,0]};
- e.me={an:{c:{acts:Object.fromEntries(['atk1','atk2','atk3'].map(n=>[n,{getClip:()=>({duration:1.6})}]))},lock:0,once(name,ts,fade){e.clips.push(name);e.speeds.push([ts,fade]);this.lock=.8}}};e.setTarget=t=>e.target=t;e.faceTo=t=>e.face=Math.atan2(t.x,t.z);e.hurtEnt=(t,m,kind)=>e.hits.push([t,m,kind]);e.playSnd=(...a)=>e.sounds.push(a);e.cls=()=>({proj:cls==='asn'?'arrow':cls==='mag'?'fire':'spirit',col:0xffffff});e.shoot=(...a)=>e.shots.push(a);
+ e.me={an:{c:{acts:Object.fromEntries(['atk1','atk2','atk3'].map(n=>[n,{getClip:()=>({duration:1.6})}]))},lock:0,once(name,ts,fade){e.clips.push(name);e.speeds.push([ts,fade]);this.lock=.8}}};e.setTarget=t=>e.target=t;e.faceTo=t=>e.face=Math.atan2(t.x-e.P.x,t.z-e.P.z);e.hurtEnt=(t,m,kind)=>e.hits.push([t,m,kind]);e.playSnd=(...a)=>e.sounds.push(a);e.cls=()=>({proj:cls==='asn'?'arrow':cls==='mag'?'fire':'spirit',col:0xffffff});e.shoot=(...a)=>e.shots.push(a);
  const ctx=vm.createContext(e);
- vm.runInContext('let pReach,basicAttack;'+combat.slice(combat.indexOf('const WPN_ARCH'),combat.indexOf('function tickKnock'))+'\n'+combat.slice(combat.indexOf('function nearestAuto'))+'\nthis.attack=basicAttack;this.tick=tickAtk;this.advanceMotion=tickAttackAdvance;this.interval=atkInterval;this.state=ATK;this.requested=kdFanAttackRequested;this.queue=kdQueueFanAttack;',ctx);
+ vm.runInContext('let pReach,basicAttack;'+combat.slice(combat.indexOf('const WPN_ARCH'),combat.indexOf('// hareket tuşuna basmak'))+'\n'+combat.slice(combat.indexOf('function nearestAuto'))+'\nthis.attack=basicAttack;this.tick=tickAtk;this.knock=tickKnock;this.advanceMotion=tickAttackAdvance;this.interval=atkInterval;this.state=ATK;this.requested=kdFanAttackRequested;this.queue=kdQueueFanAttack;',ctx);
  const advance=()=>{const dt=ctx.interval()+.01;ctx.now+=dt;ctx.advanceMotion();ctx.tick(dt);ctx.atkCd=0};
  return {ctx,advance};
 }
@@ -23,7 +23,7 @@ function installFanStrikes(ctx){
 }
 test('a single press gives exactly one fan strike, with no phantom damage',()=>{
  const {ctx}=setup('spi'),tick=installFanStrikes(ctx);ctx.queue();for(let i=0;i<145;i++)tick(1/60);
- assert.deepEqual(ctx.clips,['kd_fan_atk1']);assert.equal(ctx.hits.length,0);assert.equal(ctx.shots.length,0);assert.equal(ctx.sounds.length,1);assert.ok(Math.abs(ctx.P.z-.38)<1e-6);assert.equal(ctx.state.on,false);
+ assert.deepEqual(ctx.clips,['kd_fan_atk1']);assert.equal(ctx.hits.length,0);assert.equal(ctx.shots.length,0);assert.equal(ctx.sounds.length,1);assert.ok(Math.abs(ctx.P.z-.44)<1e-6);assert.equal(ctx.state.on,false);
 });
 test('holding attack executes right, left, spin as individual contacts and advances',()=>{
  const {ctx}=setup('spi'),tick=installFanStrikes(ctx),mob={kind:'mob',x:0,z:2.1,dead:false,obj:{visible:true}};ctx.ents.push(mob);ctx.keys.Space=true;
@@ -70,7 +70,7 @@ test('third hit has stronger recoil; cancelled swings and delayed ranged misses 
 test('normal combat uses short measured warrior clip contact rather than whole sequences',()=>{
  const {ctx,advance}=setup();ctx.me.an.c.acts.kd_atk1={getClip:()=>({duration:.77,userData:{kdContact:.37}})};ctx.attack();
  assert.equal(ctx.clips[0],'kd_atk1');assert.ok(Math.abs(ctx.state.hitAt-.37/ctx.speeds[0][0])<1e-6);advance();
- ctx.P.eq={silah:{tier:3}};assert.ok(ctx.interval()>.66&&ctx.interval()<.8);
+ ctx.P.eq={silah:{tier:3}};assert.ok(ctx.interval()>.66&&ctx.interval()<.8);ctx.attack();assert.equal(ctx.state.advance,.58,'heavy weapon changes cadence but not the shared step');
 });
 
 test('attack advance is smooth, frame-rate independent, and follows the starting aim',()=>{
@@ -78,10 +78,39 @@ test('attack advance is smooth, frame-rate independent, and follows the starting
  for(const f of [20,30,60,120])assert.ok(Math.abs(travel(f)-.44)<1e-6);
  const {ctx,advance}=setup();ctx.face=Math.PI/2;ctx.attack();ctx.face=0;advance();assert.ok(Math.abs(ctx.P.x-.44)<1e-6);assert.ok(Math.abs(ctx.P.z)<1e-6);
 });
-test('swing steps stop at terrain obstacles and creature clearance; ranged, mounted or cancelled swings do not move',()=>{
+test('swing steps stop at terrain obstacles and creature clearance; untargeted ranged, mounted or cancelled swings do not move',()=>{
  const wall=setup();wall.ctx.moveOk=(x,z,nx,nz)=>nz<.2;wall.ctx.attack();wall.advance();assert.ok(wall.ctx.P.z>0&&wall.ctx.P.z<.2);
  const mob=setup(),e={kind:'mob',x:0,z:1.45,obj:{visible:true},dead:false};mob.ctx.ents.push(e);mob.ctx.attack();mob.advance();assert.ok(e.z-mob.ctx.P.z>=1.24-1e-6);assert.equal(mob.ctx.hits.length,1);
  for(const id of ['asn','mag']){const r=setup(id);r.ctx.attack();r.advance();assert.equal(r.ctx.P.z,0)}
  const mounted=setup();mounted.ctx.mount={};mounted.ctx.attack();mounted.advance();assert.equal(mounted.ctx.P.z,0);
  const cancelled=setup();cancelled.ctx.attack();cancelled.ctx.me.an.cur={getClip:()=>({name:'cast'})};cancelled.advance();assert.equal(cancelled.ctx.P.z,0);
+});
+
+test('warrior, Ay Işığı and targeted ranged classes share identical first, second and third forward distances',()=>{
+ for(const id of ['war','spi','mag','asn'])for(const fps of [20,30,60,120]){
+  const {ctx}=setup(id);if(id==='spi')installFanStrikes(ctx);
+  if(id==='mag'||id==='asn')ctx.ents.push({kind:'mob',x:0,z:8,dead:false,obj:{visible:true}});
+  const steps=[.44,.58,.80];let previous=0;
+  for(let i=0;i<3;i++){ctx.attack();assert.equal(ctx.state.step,i,id);assert.equal(ctx.state.advance,steps[i],id);
+   const end=ctx.state.end;while(ctx.now<end+1e-6){ctx.now+=1/fps;ctx.advanceMotion();ctx.tick(1/fps)}
+   assert.ok(Math.abs(ctx.P.z-previous-steps[i])<1e-6,id+' at '+fps+' FPS: '+(ctx.P.z-previous));previous=ctx.P.z;ctx.atkCd=0;
+  }
+ }
+});
+test('Ay Işığı and targeted mage stop at a wall or creature and cannot slide after cancellation',()=>{
+ for(const id of ['spi','mag']){
+  const {ctx}=setup(id);if(id==='spi')installFanStrikes(ctx);const mob={kind:'mob',x:0,z:3,dead:false,obj:{visible:true}};ctx.ents.push(mob);ctx.moveOk=(ax,az,bx,bz)=>bz<.24||bz===3;
+  ctx.attack();for(let i=0;i<75;i++){ctx.now+=1/60;ctx.advanceMotion();ctx.tick(1/60)}assert.ok(ctx.P.z>.12&&ctx.P.z<.24,id);
+  ctx.moveOk=()=>true;ctx.atkCd=0;ctx.attack();const old=ctx.P.z;ctx.me.an.cur={getClip:()=>({name:'cast'})};ctx.now+=.3;ctx.advanceMotion();ctx.tick(.3);assert.equal(ctx.P.z,old);
+ }
+ const t=setup('mag'),ctx=t.ctx;const enemy={kind:'mob',x:0,z:5,dead:false,obj:{visible:true}};ctx.ents.push(enemy);ctx.attack();enemy.dead=true;ctx.now+=.2;ctx.advanceMotion();assert.equal(ctx.P.z,0);
+});
+
+test('both melee classes follow a real target recoil during the same strike without passing through it',()=>{
+ for(const id of ['war','spi']){
+  const {ctx}=setup(id);if(id==='spi')installFanStrikes(ctx);const mob={kind:'mob',x:0,z:1.24,dead:false,obj:{visible:true}};ctx.ents.push(mob);
+  ctx.attack();const end=ctx.state.end;let atHit=0;
+  while(ctx.now<end+.01){ctx.now+=1/60;ctx.advanceMotion();ctx.tick(1/60);if(ctx.hits.length===0)atHit=ctx.P.z;ctx.knock(1/60);assert.ok(mob.z-ctx.P.z>=1.24-1e-6)}
+  assert.equal(ctx.hits.length,1);assert.ok(ctx.P.z>atHit+.05,id+' follows the target after impact');
+ }
 });

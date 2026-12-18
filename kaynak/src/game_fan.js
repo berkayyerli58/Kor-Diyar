@@ -216,7 +216,7 @@ function kdFanClips(g,height){
   for(const time of times){
    for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
    const f=kdFanMotion(name,time),[rx,ry,rz,lx,ly,lz,,,,lean,turn,drop,roll]=f,w=Math.sin(Math.PI*time/m.d),effort=melee?Math.max(Math.abs(turn),Math.abs(lean)*2,Math.abs(roll)*2):w,step=melee?Math.sin(Math.PI*time/m.d)**2:0;
-   pos(H,base.clone().add(V(-.022*effort,-drop,Math.max(0,lean)*.13)));set(H,rot(lean*.35,turn*.34,roll*.42).multiply(baseQ.get(H)));
+   pos(H,base.clone().add(V(-.022*effort,-drop,Math.max(0,lean)*(melee?.22:.13))));set(H,rot(lean*.35,turn*.34,roll*.42).multiply(baseQ.get(H)));
    set(S,rot(lean*.6,turn*.48,roll*.3).multiply(baseQ.get(S)));set(M,rot(lean*.82,turn*.76,roll*.65).multiply(baseQ.get(M)));set(C,rot(lean,turn,roll).multiply(baseQ.get(C)));set(N,rot(-lean*.28,-turn*.35,-roll*.23).multiply(baseQ.get(N)));set(F,rot(-lean*.42,-turn*.26,-roll*.35).multiply(baseQ.get(F)));
    for(const l of legs){
     const lead=(name==='atk2'?l.sign<0:l.sign>0);let foot;
@@ -224,8 +224,8 @@ function kdFanClips(g,height){
      // Alternate the leading foot; boundary offsets derived from shared
      // guard pose so transitions never insert a neutral standing frame.
      const spin=name==='atk3',u=time/m.d,shift=THREE.MathUtils.clamp(turn*.32,-.15,.15);
-     const lift=spin?(l.sign<0?.07*Math.sin(Math.PI*THREE.MathUtils.clamp((time-.14)/.30,0,1)):.065*Math.sin(Math.PI*THREE.MathUtils.clamp((time-.42)/.34,0,1))):lead?.032*Math.sin(Math.PI*u)**4:0;
-     foot=l.foot.clone().add(V(l.sign*.025*effort,lift,l.sign*shift+(lead?.12:-.08)*step));
+     const lift=spin?(l.sign<0?.07*Math.sin(Math.PI*THREE.MathUtils.clamp((time-.14)/.30,0,1)):.065*Math.sin(Math.PI*THREE.MathUtils.clamp((time-.42)/.34,0,1))):lead?.075*Math.sin(Math.PI*u)**3:.032*Math.sin(Math.PI*THREE.MathUtils.clamp((u-.48)/.52,0,1))**2;
+     foot=l.foot.clone().add(V(l.sign*.025*effort,lift,l.sign*shift+(lead?(spin?.15:.23):-.12)*step));
     }else foot=l.foot.clone().add(V(l.sign*.025*w,0,l.sign*.045*w));
     ik(l.a,l.b,l.c,foot,V(l.sign*.12,0,1));set(l.c,l.footQ);
     const a=l.sign<0?[rx,ry,rz]:[lx,ly,lz],shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*a[0],a[1],a[2]));
