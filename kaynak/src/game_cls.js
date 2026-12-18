@@ -169,7 +169,7 @@ async function clsModel(c){
  return CLSP[c]=(async()=>{
   try{const r=await cachedFetch('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb');if(!r.ok)throw new Error('GLB '+r.status);const ab=await r.arrayBuffer();const g=await new Promise((resolve,reject)=>gltfL.parse(ab,'',resolve,reject));
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='spi')kdFanClips(g,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='spi')kdFanClips(g,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);kdDualDaggerClips(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }
@@ -230,20 +230,20 @@ function playerModelMaterial(c,g,m,preview=false){const n=m.clone();
  if(c==='asn'&&g.userData?.kdFaceRefined)kdAssassinFaceMaterial(n);
  return preview?n:reg(n);
 }
-function playerModelAnim(ch,g){const an=new Anim(ch);if(g.userData?.meshy){const once=an.once.bind(an);
+function playerModelAnim(ch,g){const an=new Anim(ch);if(g.userData?.meshy){an.kdBlend=true;const once=an.once.bind(an);
  an.once=(n,ts=1,fade=.1)=>{if(!ch.acts[n])n=({dodge:'run',block:'cast',draw:'cast'})[n]||n;const a=ch.acts[n];if(a&&n!=='death'&&!a.getClip().userData?.kdFanCast&&!a.getClip().userData?.kdFanStrike)ts=Math.max(ts,a.getClip().duration/(n==='hit'?.45:1.25));return once(n,ts,fade)}
  }return an;}
 let FITM=null;// Paladin kılıcından ölçülen tutuş (metre cinsinden), kılıçsız modellere uygulanır
 function measureFit(){const ch=makeChar(WAR,1.86,m=>m);me={obj:ch.obj,an:new Anim(ch)};ch.obj.updateMatrixWorld(true);const f=weaponFit();if(f){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FITM={dir:f.dir.clone(),grip:f.grip.clone().multiplyScalar(ws.x),len:f.len*ws.x}}me=null;HAND=null;SWORD0=null}
-async function setPlayerClass(c){const g=await clsModel(c);const C=CLASSES[c];if(me&&me.obj)scene.remove(me.obj);
+async function setPlayerClass(c){const g=await clsModel(c);const C=CLASSES[c];if(me&&me.obj){kdReleasePlayerWeapons(me);scene.remove(me.obj)}
  const ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m));scene.add(ch.obj);ch.obj.userData.kdGaitScale=KCH_S;me={obj:ch.obj,an:playerModelAnim(ch,g),meshy:!!g.userData?.meshy};me.an.loop('idle');
  HAND=null;SWORD0=null;wHold=null;wKey='';FIT=null;
  if(FITM){ch.obj.updateMatrixWorld(true);ch.obj.traverse(o=>{if(o.isBone&&/RightHand$/.test(o.name))HAND=o;if(o.isBone&&/LeftHand$/.test(o.name))me.leftHand=o});if(HAND){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FIT={dir:FITM.dir.clone(),grip:FITM.grip.clone().divideScalar(ws.x),len:FITM.len/ws.x}}}
  if(c==='war'&&me.meshy&&HAND)me.kdIronGrip=kdPrepareWarriorGrip(me.obj,HAND);
  updWeapon()}
 // Kılıç: level 1 özel model; diğer kademeler mevcut silahlarını korur.
-updWeapon=function(){if(!me||!HAND||!FIT)return;const it=P.eq.silah;const key=it?it.tier+'_'+it.plus+'_'+(it.r||0):'none';if(key===wKey)return;wKey=key;if(wHold){wHold.removeFromParent();wHold=null}if(me.kdIronGrip)kdSetWarriorGrip(me.obj,false);
- if(!it)return;const iron=it.tier===0&&KD_IRON_SWORD;const W_=iron||WPN[Math.max(0,it.tier-1)];if(!W_)return;const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar(1/ws.x);const gripDir=FIT.dir.clone().normalize();if(me.meshy){const finger=HAND.children.find(b=>b.isBone&&/middle|index/i.test(b.name));if(finger&&finger.position.lengthSq()>1e-8){const along=finger.position.clone().normalize();const thumb=HAND.children.find(b=>b.isBone&&/thumb/i.test(b.name));if(thumb){const across=thumb.position.clone().addScaledVector(along,-thumb.position.dot(along));if(across.lengthSq()>1e-8){across.normalize();if(across.dot(gripDir)<0)across.negate();gripDir.copy(across);}}h.position.copy(finger.position).multiplyScalar(.45);}}if(P.cls==='war'&&me.meshy&&!iron&&!me.kdIronGrip){HAND.updateWorldMatrix(true,false);const q=HAND.getWorldQuaternion(new THREE.Quaternion()).invert();const facing=me.obj.getWorldQuaternion(new THREE.Quaternion());gripDir.set(.15,.48,.86).applyQuaternion(facing).applyQuaternion(q).normalize();}h.quaternion.setFromUnitVectors(inner.userData.axis,gripDir);kdScaleHeldWeapon(inner,h);if(P.cls==='war'&&me.meshy&&me.kdIronGrip){kdFitWarriorWeapon(h,h.userData.bladeAxis);kdSetWarriorGrip(me.obj,true)}HAND.add(h);wHold=h;h.userData.gripRest=h.quaternion.clone();
+updWeapon=function(){if(!me||!HAND||!FIT)return;const it=P.eq.silah;const key=it?it.tier+'_'+it.plus+'_'+(it.r||0):'none';if(key===wKey)return;wKey=key;if(wHold){kdUnbindWeaponSocket(me,wHold);wHold=null}if(me.kdIronGrip)kdSetWarriorGrip(me.obj,false);
+ if(!it)return;const iron=it.tier===0&&KD_IRON_SWORD;const W_=iron||WPN[Math.max(0,it.tier-1)];if(!W_)return;const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar(1/ws.x);const gripDir=FIT.dir.clone().normalize();if(me.meshy){const finger=HAND.children.find(b=>b.isBone&&/middle|index/i.test(b.name));if(finger&&finger.position.lengthSq()>1e-8){const along=finger.position.clone().normalize();const thumb=HAND.children.find(b=>b.isBone&&/thumb/i.test(b.name));if(thumb){const across=thumb.position.clone().addScaledVector(along,-thumb.position.dot(along));if(across.lengthSq()>1e-8){across.normalize();if(across.dot(gripDir)<0)across.negate();gripDir.copy(across);}}h.position.copy(finger.position).multiplyScalar(.45);}}if(P.cls==='war'&&me.meshy&&!iron&&!me.kdIronGrip){HAND.updateWorldMatrix(true,false);const q=HAND.getWorldQuaternion(new THREE.Quaternion()).invert();const facing=me.obj.getWorldQuaternion(new THREE.Quaternion());gripDir.set(.15,.48,.86).applyQuaternion(facing).applyQuaternion(q).normalize();}h.quaternion.setFromUnitVectors(inner.userData.axis,gripDir);kdScaleHeldWeapon(inner,h);if(P.cls==='war'&&me.meshy&&me.kdIronGrip){kdFitWarriorWeapon(h,h.userData.bladeAxis);kdSetWarriorGrip(me.obj,true)}kdBindWeaponSocket(me,h,'Right','sword');wHold=h;h.userData.gripRest=h.quaternion.clone();
  const p=it.plus;const col=p>=9?0xff7a2a:p>=7?0xffc840:p>=4?0x6ab8ff:0;const k=p>=9?1.2:p>=7?.7:p>=4?.35:0;h.traverse(o=>{if(o.isMesh&&o.material.emissive){if(!o.userData.mc){o.material=o.material.clone();o.userData.mc=1}o.material.emissive.setHex(k?col:0);o.material.emissiveIntensity=k||1}})};
 
 /* =================== YEREL HESAP, KARAKTER SEÇİMİ, OLUŞTURMA =================== */
@@ -381,7 +381,7 @@ function menuCam(dt){
  if(!previewDirty&&!playing&&!previewAnimating)return;
  previewAnimating=playing;renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
  kdPreviewGrade(prevCls==='asn');
- kdFanRestore(preview);preview.an.update(dt);preview.an.loop(preview.idleClip||'idle');kdFanPose(preview);
+ kdWeaponRigRestore(preview);kdFanRestore(preview);preview.an.update(dt);preview.an.loop(preview.idleClip||'idle');kdFanPose(preview);kdWeaponRigAfterPose(preview,dt);
  // The assassin's portrait clip already contains very small breathing and
  // weight shifts. Never stretch the whole body or auto-trigger a combat clip.
  if(preview.idleClip==='kd_select_idle'){preview.obj.scale.y=preview.obj.userData.idleBaseY;preview.obj.rotation.z=0;}
@@ -403,7 +403,7 @@ async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||!kdClassAv
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
  renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);}started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
  }finally{enterBusy=false;L_.hidden=true;$('#menuProgress').hidden=true;L_.classList.remove('transition-load')}}
-function backToSelect(){save();kdClearSkillVfx();kdClearWeaponAura();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj){kdBowDetach(me);scene.remove(me.obj)}me=null;showMenu('select')}
+function backToSelect(){save();kdClearSkillVfx();kdClearWeaponAura();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj){kdReleasePlayerWeapons(me);scene.remove(me.obj)}me=null;showMenu('select')}
 
 /* ---- canavar aileleri: farklı modeller ---- */
 let WROK=null,ZOMB=null;const MOBMODEL={domuz:'wrok',kemik:'zomb'};const BOSSMODEL={tepegoz:'wrok'};

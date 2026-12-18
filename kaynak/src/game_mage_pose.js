@@ -1,11 +1,11 @@
 /* Kor Diyar mage: measured mage skeleton, reversible staff grip, balanced
    locomotion. Build locomotion clips once; staff offsets follow the palm. */
 function kdMageMath(root){
- const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),q=b=>b.getWorldQuaternion(new THREE.Quaternion()),p=b=>b.getWorldPosition(V()),bone=n=>root.getObjectByName('mixamorig'+n),rot=(x=0,y=0,z=0)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'YXZ'));
+ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),q=b=>b.getWorldQuaternion(new THREE.Quaternion()),p=b=>b.getWorldPosition(V()),bone=n=>kdRigBone(root,n),rot=(x=0,y=0,z=0)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'YXZ'));
  function set(b,w){b.quaternion.copy(q(b.parent).invert().multiply(w)).normalize();b.updateWorldMatrix(false,true)}
  function pos(b,w){b.position.copy(b.parent.worldToLocal(w.clone()));b.updateWorldMatrix(false,true)}
  function turn(b,from,to){if(from.lengthSq()>1e-8&&to.lengthSq()>1e-8)set(b,new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize()).multiply(q(b)))}
- function ik(a,b,c,target,pole){const A=p(a),B=p(b),C=p(c),l1=A.distanceTo(B),l2=B.distanceTo(C),d=target.clone().sub(A),len=THREE.MathUtils.clamp(d.length(),Math.abs(l1-l2)+.003,l1+l2-.004);d.normalize();const u=pole.clone().addScaledVector(d,-pole.dot(d)).normalize(),s=(l1*l1+len*len-l2*l2)/(2*len),K=A.clone().addScaledVector(d,s).addScaledVector(u,Math.sqrt(Math.max(0,l1*l1-s*s)));turn(a,B.sub(A),K.sub(A));const E=p(b);turn(b,p(c).sub(E),A.addScaledVector(d,len).sub(E))}
+ function ik(a,b,c,target,pole){return kdSolveTwoBone(a,b,c,target,pole,set)}
  return {V,q,p,bone,rot,set,pos,ik};
 }
 function kdMageLocomotion(g,height=1.78){
@@ -54,10 +54,10 @@ function kdMageMount(actor,model,it,kind='mag'){
  if(spirit){kdPrepareSpiritGrip(root,hand,across,along,normal);kdSpiritGrip(root,true)}
  const h=new THREE.Group(),inner=model.clone(true);inner.userData={...model.userData};h.add(inner);h.name='kd_staff_equipped';h.position.copy(grip);h.scale.setScalar(1/Math.max(.00001,hand.getWorldScale(V()).x));h.quaternion.setFromUnitVectors(inner.userData.axis,across);h.userData={bladeAxis:inner.userData.axis.clone(),bladeStart:inner.userData.bladeStart,bladeEnd:inner.userData.bladeEnd,kdWeaponScale:1};
  inner.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material=o.material.clone();const plus=it.plus||0;if(plus>=4){o.material.emissive.setHex(plus>=9?0xff7a2a:plus>=7?0xffc840:0x6ab8ff);o.material.emissiveIntensity=plus>=9?.85:plus>=7?.5:.25}}});
- hand.add(h);actor.kdMageStaff={hand,upper,elbow,middle,thumb,along,across,normal,frame,grip,holder:h,inner,kind,saved:new Map(),fingersSaved:new Map()};return h;
+ h.userData.kdShaftLower=Math.max(.05,(inner.userData.len||1.75)-(inner.userData.bladeEnd||1.015));kdBindWeaponSocket(actor,h,'Right','staff');actor.kdMageStaff={hand,upper,elbow,middle,thumb,along,across,normal,frame,grip,holder:h,inner,kind,saved:new Map(),fingersSaved:new Map()};return h;
 }
 function kdMageRestore(actor){const r=actor?.kdMageStaff;if(!r)return;for(const [b,q] of r.saved)b.quaternion.copy(q);r.saved.clear();for(const [b,q] of r.fingersSaved)b.quaternion.copy(q);r.fingersSaved.clear()}
-function kdMageDetach(actor){const r=actor?.kdMageStaff;if(!r)return;kdMageRestore(actor);if(r.kind==='spi')kdSpiritGrip(actor.obj,false);r.holder.removeFromParent();r.inner.traverse(o=>{if(o.isMesh&&o.material?.emissive)o.material.dispose()});actor.kdMageStaff=null}
+function kdMageDetach(actor){const r=actor?.kdMageStaff;if(!r)return;kdWeaponRigRestore(actor);kdMageRestore(actor);if(r.kind==='spi')kdSpiritGrip(actor.obj,false);kdUnbindWeaponSocket(actor,r.holder);r.inner.traverse(o=>{if(o.isMesh&&o.material?.emissive)o.material.dispose()});actor.kdMageStaff=null}
 // This Meshy rig uses one joint chain for the four fingers and one for the
 // thumb. Close the two chains around the actual shaft, never around the wrist.
 function kdMageCloseGrip(root,r){

@@ -87,7 +87,7 @@ function tickDungeon(dt){if(DGS.cd>0)DGS.cd-=dt;if(!DGS.on)return;
  if(dead)return;if(DGS.t>0){DGS.t-=dt;if(DGS.t<=0&&DGS.wave<3)dgWave();return}
  if(DGS.wave<3&&DGS.list.every(e=>e.dead)){DGS.list=DGS.list.filter(e=>!e.dead);DGS.t=4;log(`Dalga ${DGS.wave} temizlendi.`,'#9fe8b0')}
  if(DGS.wave===3&&DGS.boss&&DGS.boss.dead&&!DGS.won){DGS.won=true;banner('Kadim Mağara fethedildi!');P.mats.chest_alkarisi=(P.mats.chest_alkarisi||0)+1;log('Ödül: Alkarısı Sandığı envantere eklendi.','#f3d36a');later(12,()=>{DGS.won=false;dgLeave(true)});log('12 saniye içinde köye döneceksin.','#f3d36a')}}
-{const _u=update;update=function(dt){_u(dt);tickDungeon(dt);tickMount(dt);tickPet(dt);lastPX=P.x;lastPZ=P.z}}
+{const _u=update;update=function(dt){_u(dt);tickDungeon(dt);tickPet(dt);lastPX=P.x;lastPZ=P.z}}
 
 /* ---- pencereler: zindan, ahır, evcil hayvanlar ---- */
 {const _r=renderSysBody;renderSysBody=function(){if(!['dungeon','stable','pets'].includes(sysKind))return _r();if($('#wSys').hidden)return;let h='',title='';

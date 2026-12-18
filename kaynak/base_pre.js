@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.18.55';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.18.56';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -641,7 +641,7 @@ function makeChar(g,h,matFn){const root=SkeletonUtils.clone(g.scene);root.update
  root.traverse(m=>{if(m.isMesh){m.castShadow=Q.shadow!=='none';m.receiveShadow=true;m.frustumCulled=false;m.material=matFn(m.material);mats.push(m.material)}});
  const obj=new THREE.Group();obj.add(root);obj.userData.kdPickBounds=[bb.min.x*s,0,bb.min.z*s,bb.max.x*s,h,bb.max.z*s];const mixer=new THREE.AnimationMixer(root);const acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);return {obj,mixer,acts,mats}}
 class Anim{constructor(c){this.c=c;this.cur=null;this.lock=0}
- _go(a,once,fade,ts){a.reset();a.enabled=true;a.setEffectiveTimeScale(ts);a.setEffectiveWeight(1);a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);a.clampWhenFinished=once;
+ _go(a,once,fade,ts){const previousWeight=this.kdBlend&&this.kdActive?.has(a)?a.getEffectiveWeight():0,previousTime=a.time; a.reset();a.enabled=true;a.setEffectiveTimeScale(ts);a.setEffectiveWeight(1);a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);a.clampWhenFinished=once;
   if(this.cur&&this.cur!==a){
    // Warp speeds clips by the ratio of their durations: a long idle could
    // accelerate a short cast several times at its first keyframes.
@@ -649,12 +649,18 @@ class Anim{constructor(c){this.c=c;this.cur=null;this.lock=0}
    // Continue the same supporting foot when changing run/walk speed.
    if(!once&&from?.kdBodyGait&&to?.kdBodyGait&&from?.kdGaitVersion===2&&to?.kdGaitVersion===2){a.time=(this.cur.time/this.cur.getClip().duration%1)*a.getClip().duration;fade=Math.min(fade,.16)}
    else if(!once&&(from?.kdGaitVersion===2||to?.kdGaitVersion===2)&&!this.cur.getClip().name.startsWith('kd_magic_'))fade=Math.min(fade,to?.kdBodyGait?.17:.22);
-   a.crossFadeFrom(this.cur,fade,!authored);
-  }a.play();this.cur=a;this.rate=ts}
+   if(this.kdBlend){
+    if(previousWeight>0&&!once)a.time=previousTime;
+    const fromWeights=new Map();for(const old of this.kdActive||[this.cur])if(old!==a){const w=old.getEffectiveWeight();if(w>1e-4)fromWeights.set(old,w);else old.stop()}
+    const total=[...fromWeights.values()].reduce((sum,w)=>sum+w,0);
+    if(total>1e-5){for(const [old,w] of fromWeights){old.stopFading();old.setEffectiveWeight(w/total*(1-previousWeight));fromWeights.set(old,w/total*(1-previousWeight))}a.setEffectiveWeight(previousWeight);this.kdTransition={from:fromWeights,to:a,start:previousWeight,time:0,duration:Math.max(.025,fade)};this.kdActive=new Set([...fromWeights.keys(),a])}
+    else {this.kdTransition=null;this.kdActive=new Set([a]);}
+   }else a.crossFadeFrom(this.cur,fade,!authored);
+  }a.play();this.cur=a;this.rate=ts;if(this.kdBlend&&!this.kdActive)this.kdActive=new Set([a])}
  loop(n,ts=1,dt=1/60){if(this.lock>0)return;const a=this.c.acts[n];if(!a)return;if(this.cur===a){if(a.getClip().userData?.kdBodyGait){this.rate+=(ts-this.rate)*(1-Math.exp(-Math.max(0,Math.min(.1,dt))*11));a.setEffectiveTimeScale(this.rate)}else a.setEffectiveTimeScale(ts);return}this._go(a,false,.25,ts)}
  once(n,ts=1,fade=.1){const a=this.c.acts[n];if(!a)return 0;this._go(a,true,fade,ts);const d=a.getClip().duration/ts;this.lock=d*.9;return d}
- reset(){this.lock=0;this.cur=null;this.c.mixer.stopAllAction()}
- update(dt){this.lock-=dt;this.c.mixer.update(dt)}}
+ reset(){this.lock=0;this.cur=null;this.kdTransition=null;this.kdActive=null;this.c.mixer.stopAllAction()}
+ update(dt){this.lock-=dt;const tr=this.kdTransition;if(tr){tr.time+=dt;const u=Math.min(1,tr.time/tr.duration),w=u*u*(3-2*u);for(const [old,weight] of tr.from)old.setEffectiveWeight(weight*(1-w));tr.to.setEffectiveWeight(tr.start+(1-tr.start)*w);if(u>=1){for(const old of tr.from.keys())old.stop();this.kdActive=new Set([tr.to]);this.kdTransition=null}}this.c.mixer.update(dt)}}
 function tintMat(src,col,em,rough=.74){const m=src.clone();m.metalness=0;m.roughness=rough;m.envMapIntensity=.85;m.color=new THREE.Color(1,1,1).lerp(new THREE.Color(col),.42);
  m.emissive=new THREE.Color(em||0);m.emissiveIntensity=1;m.userData.baseEm=m.emissive.clone();return reg(m)}
 
@@ -865,10 +871,10 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  for(let i=hitQ.length-1;i>=0;i--){const h=hitQ[i];h.t-=dt;if(h.t<=0){hitQ.splice(i,1);h.fn()}}
  if(!dead){P.mp=Math.min(S.mp,P.mp+S.mp*.02*dt);if(now-lastHurt>5)P.hp=Math.min(S.hp,P.hp+S.hp*.03*dt)}
  // oyuncu modeli
- if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY,P.z);let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
+ if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=!mount&&moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY,P.z);let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
   if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight,travel=Math.hypot(P.x-hairPX,P.z-hairPZ),pace=travel/Math.max(.001,dt),name=walk&&pace<CFG.player.walk*(1+S.mspd/100)*.5?'walk':'run';if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving&&travel>.00001)me.an.loop(name,kdGaitRate(me,name,pace,name==='walk'?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05)),dt);else me.an.loop('idle')}
   if(!me.secondaryMotion)me.secondaryMotion=new KDSecondaryMotion(me.obj);
-  kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me)}
+  kdWeaponRigRestore(me);kdDualDaggerRestore(me);kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);kdMountedRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.kdMounted=!!mount;tickMount(dt);kdMountedLowerPose(me,!!mount,dt);me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdDualDaggerPose(me);if(!dead)kdWeaponRigAfterPose(me,dt,!!mount);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me)}
  shieldFx.visible=shield>0;if(shield>0){shieldFx.position.set(P.x,P.y+1.2,P.z);shieldFx.material.opacity=.1+.06*Math.sin(now*6)}
  // varlıklar
  for(const e of ents.slice()){

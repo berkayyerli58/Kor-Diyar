@@ -20,7 +20,7 @@ function noImages(b){
 const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
 
-const code=read('../src/game_mage_pose.js').toString();
+const code=read('../src/game_weapon_rig.js').toString()+read('../src/game_mage_pose.js').toString();
 const {gait,rate}=new Function('THREE','SkeletonUtils',code+';return {gait:kdNaturalGait,rate:kdGaitRate}')(THREE,{clone});
 for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','spirit',1.74]])test(cls+' natural gait actively transfers weight and counter-rotates the actual torso with grounded, synchronized footfalls',async()=>{
  const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb')),combat=g.animations.find(a=>a.name==='atk1');assert.ok(gait(g,cls,h));assert.equal(g.animations.find(a=>a.name==='atk1'),combat);

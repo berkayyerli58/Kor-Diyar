@@ -134,10 +134,10 @@ function kdFanMount(actor,it){
  // sideways like a shield. The handle centre remains inside the fist.
  holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-1.48));
  holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),.40));
- holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),1.24));
+ holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),.55));
  holder.add(inner);holder.userData={kdFan:true,bladeAxis:V(0,1,0),bladeStart:.11,bladeEnd:KD_FAN_RADIUS,kdWeaponScale:1};
  kdFanConfigureLight(holder,inner,it.plus||0);
- hand.add(holder);actor.kdFan={hand,grip,holder,inner,saved:null,localFrame:holder.quaternion.clone()};return holder;
+ kdBindWeaponSocket(actor,holder,'Right','fan');actor.kdFan={hand,grip,holder,inner,saved:null,localFrame:holder.quaternion.clone()};return holder;
 }
 // One small light per metal tip. The cloth, hinges, ribs and grip retain
 // their actual PBR materials even when the persistent class aura is active.
@@ -172,7 +172,7 @@ function kdFanTipTick(actor,dt){
  kdFanRefreshTipLight(holder);
 }
 function kdFanRestore(actor){const r=actor?.kdFan;if(r?.saved){r.hand.quaternion.copy(r.saved);r.saved=null}}
-function kdFanDetach(actor){const r=actor?.kdFan;if(!r)return;kdFanRestore(actor);kdSpiritGrip(actor.obj,false);r.holder.removeFromParent();const geo=new Set(),mat=new Set();r.inner.traverse(o=>{if(o.isMesh||o.isPoints){geo.add(o.geometry);mat.add(o.material)}});geo.forEach(g=>g.dispose());mat.forEach(m=>m.dispose());actor.kdFan=null}
+function kdFanDetach(actor){const r=actor?.kdFan;if(!r)return;kdWeaponRigRestore(actor);kdFanRestore(actor);kdSpiritGrip(actor.obj,false);kdUnbindWeaponSocket(actor,r.holder);const geo=new Set(),mat=new Set();r.inner.traverse(o=>{if(o.isMesh||o.isPoints){geo.add(o.geometry);mat.add(o.material)}});geo.forEach(g=>g.dispose());mat.forEach(m=>m.dispose());actor.kdFan=null}
 function kdFanPose(actor){
  const r=actor?.kdFan;if(!r)return;const a=actor.an.cur,name=a?.getClip()?.name||'idle';if(['death','hit','ride'].includes(name))return;
  const {V,q,set}=kdMageMath(actor.obj),facing=q(actor.obj),run=name==='run',moving=run||name==='walk',time=a?.time||0,phase=time/(a?.getClip()?.duration||1);

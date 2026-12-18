@@ -18,7 +18,7 @@ function noImages(b){
 }
 const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
-const moduleCode=read('../src/game_iron_sword.js').toString(),cls=read('../src/game_cls.js').toString(),pre=read('../base_pre.js').toString();
+const moduleCode=read('../src/game_weapon_rig.js').toString()+read('../src/game_iron_sword.js').toString(),cls=read('../src/game_cls.js').toString(),pre=read('../base_pre.js').toString();
 const updater=cls.slice(cls.indexOf('updWeapon=function(){'),cls.indexOf('/* =================== YEREL HESAP'));
 const correct=cls.match(/function correctWarriorGrip\(dt\)\{[^\n]+/)[0];
 const trail=pre.slice(pre.indexOf('function bladePts(){'),pre.indexOf('function tickTrail(dt)'));

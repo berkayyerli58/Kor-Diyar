@@ -20,7 +20,7 @@ function noImages(b){
 const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
 
-const code=read('../src/game_mage_pose.js').toString();
+const code=read('../src/game_weapon_rig.js').toString()+read('../src/game_mage_pose.js').toString();
 const {fix,mount,pose,restore,detach}=new Function('THREE','SkeletonUtils',code+';return {fix:g=>kdNaturalGait(g,"mag",1.78)&&kdMagicPoseClips(g,1.78),mount:kdMageMount,pose:kdMageStaffPose,restore:kdMageRestore,detach:kdMageDetach}')(THREE,{clone});
 async function staff(kind='mag'){
  const j=JSON.parse(read('../../oyun/assets/models/'+(kind==='spi'?'wpn_spear':'wpn_staff')+'.json'));

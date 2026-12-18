@@ -5,7 +5,7 @@ function kdAssassinLocomotion(g,clone=SkeletonUtils.clone){
  const root=clone(g.scene);root.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(root,true),scale=1.72/Math.max(.01,box.max.y-box.min.y);
  root.scale.multiplyScalar(scale);root.position.y-=box.min.y*scale;root.updateMatrixWorld(true);
- const bone=n=>root.getObjectByName('mixamorig'+n);
+ const bone=n=>kdRigBone(root,n);
  const names=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot','LeftToeBase','RightToeBase','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand'];
  if(!names.every(n=>bone(n)))return false;
  const idle=g.animations.find(a=>a.name==='idle');if(!idle)return false;
@@ -29,14 +29,7 @@ function kdAssassinLocomotion(g,clone=SkeletonUtils.clone){
   return {sign:i===0?1:-1,a,b,c,toe,footQ,l1:point(a).distanceTo(point(b)),l2:point(b).distanceTo(point(c)),arm:bone(side+'Arm'),elbow:bone(side+'ForeArm'),hand:bone(side+'Hand')};
  });
  function turn(b,from,to){if(from.lengthSq()<1e-9||to.lengthSq()<1e-9)return;setQ(b,new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize()).multiply(wq(b)))}
- function solve(a,b,c,target,pole){
-  const A=point(a),B=point(b),C=point(c),l1=A.distanceTo(B),l2=B.distanceTo(C);
-  const d=target.clone().sub(A),l=THREE.MathUtils.clamp(d.length(),Math.abs(l1-l2)+.003,l1+l2-.004);d.normalize();
-  const p=pole.clone().addScaledVector(d,-pole.dot(d));if(p.lengthSq()<1e-8)p.copy(F).addScaledVector(d,-F.dot(d));p.normalize();
-  const x=(l1*l1+l*l-l2*l2)/(2*l),K=A.clone().addScaledVector(d,x).addScaledVector(p,Math.sqrt(Math.max(0,l1*l1-x*x)));
-  turn(a,B.clone().sub(A),K.clone().sub(A));const E=point(b),W=point(c);
-  turn(b,W.sub(E),A.clone().addScaledVector(d,l).sub(E));
- }
+ function solve(a,b,c,target,pole){return kdSolveTwoBone(a,b,c,target,pole,setQ)}
  let headCorrection=new THREE.Quaternion();
  const smooth=t=>t*t*(3-2*t);
  function foot(mode,phase,sign){

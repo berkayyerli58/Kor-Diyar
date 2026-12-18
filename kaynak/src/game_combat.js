@@ -35,7 +35,7 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  if(t)faceTo(t);const iv=atkInterval();atkCd=iv;if(now-comboT>iv*2.2)combo=0;
  const step=combo%3,heavy=step===2,weight=kdWeaponWeight();
  const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk3']:['atk1','atk2','atk3'])[step];
- const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const clip=fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip;
+ const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const clip=fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip;
  combo++;comboT=now;
  const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=fan?dur/(iv*(heavy?1.15:.86)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;
  if(fan){kdFanQueuedUntil=-Infinity;atkCd=activeDur;combo=heavy?0:combo;comboT=now}

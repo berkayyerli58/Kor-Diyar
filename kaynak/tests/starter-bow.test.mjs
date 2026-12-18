@@ -19,8 +19,8 @@ function noImages(b){
 }
 const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
-const fix=new Function('THREE','SkeletonUtils',read('../src/game_assassin_pose.js').toString()+';return kdAssassinLocomotion')(THREE,{clone});
-const code=read('../src/game_bow.js').toString().split('// Keep the existing generic equipment slot')[0];
+const fix=new Function('THREE','SkeletonUtils',read('../src/game_weapon_rig.js').toString()+read('../src/game_assassin_pose.js').toString()+';return kdAssassinLocomotion')(THREE,{clone});
+const code=read('../src/game_weapon_rig.js').toString()+read('../src/game_bow.js').toString().split('// Keep the existing generic equipment slot')[0];
 test('optimized original bow includes PBR textures and a draw morph at the string',()=>{
  const j=metadata(bow),p=j.meshes[0].primitives[0],mat=j.materials[0],pos=j.accessors[p.attributes.POSITION],morph=j.accessors[p.targets[0].POSITION];
  assert.equal(j.accessors[p.indices].count/3,5500);assert.equal(j.images.length,3);assert.ok(mat.normalTexture&&mat.pbrMetallicRoughness.baseColorTexture&&mat.pbrMetallicRoughness.metallicRoughnessTexture);
@@ -168,7 +168,7 @@ test('assassin portrait polish is localized, keeps the skin rig, and has a separ
 
 test('anatomical facial landmarks face forward with level eyes rather than following the misaligned head bone',async()=>{
  const g=await parse(assassin);assert.ok(fix(g));const r=g.scene;
- const faceFrame=new Function('THREE','SkeletonUtils',read('../src/game_assassin_pose.js').toString()+';return kdAssassinFaceFrame')(THREE,{clone});
+ const faceFrame=new Function('THREE','SkeletonUtils',read('../src/game_weapon_rig.js').toString()+read('../src/game_assassin_pose.js').toString()+';return kdAssassinFaceFrame')(THREE,{clone});
  const box=new THREE.Box3().setFromObject(r,true),s=1.72/(box.max.y-box.min.y);r.scale.multiplyScalar(s);r.position.y=-box.min.y*s;
  const mixer=new THREE.AnimationMixer(r);
  for(const name of ['idle','kd_select_idle','walk','run']){

@@ -23,13 +23,14 @@ function kdMakeArrow(){
   const fin=new THREE.BoxGeometry(.006,.047,.122);for(let i=0;i<3;i++){const f=new THREE.Mesh(fin,feather);f.position.set(Math.sin(i*2.094)*.023,Math.cos(i*2.094)*.023,.072);f.rotation.z=-i*2.094;a.add(f)}KD_ARROW_TEMPLATE=a;
  }return KD_ARROW_TEMPLATE.clone(true);
 }
-function kdBowBone(root,side,name){let b=null;root.traverse(o=>{if(o.isBone&&o.name.endsWith(side+name))b=o});return b}
+function kdBowBone(root,side,name){return kdRigBone(root,side+name)}
 function kdBowArm(root,side){const upper=kdBowBone(root,side,'Arm'),elbow=kdBowBone(root,side,'ForeArm'),hand=kdBowBone(root,side,'Hand'),index=kdBowBone(root,side,'HandIndex1'),pinky=kdBowBone(root,side,'HandPinky1');
  if(!upper||!elbow||!hand||!index||!pinky)return null;
  const along=new THREE.Vector3(0,1,0),across=pinky.position.clone().sub(index.position);across.addScaledVector(along,-across.dot(along)).normalize();const n=across.clone().cross(along).normalize();
  const palmFrame=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,along,n));
  const fingers=[];for(const f of ['Index','Middle','Ring','Pinky'])for(let i=1;i<=3;i++){const b=kdBowBone(root,side,'Hand'+f+i);if(b)fingers.push({b,i,rest:b.quaternion.clone()})}
- return {upper,elbow,hand,palmFrame,across,n,along,grip:along.clone().multiplyScalar(.065).addScaledVector(n,.015),fingers};
+ const thumbs=[];for(let i=1;i<=3;i++){const b=kdBowBone(root,side,'HandThumb'+i);if(b)thumbs.push({b,rest:b.quaternion.clone(),i})}
+ return {upper,elbow,hand,palmFrame,across,n,along,thumbs,grip:along.clone().multiplyScalar(.065).addScaledVector(n,.015),fingers};
 }
 function kdBowRig(actor){
  const root=actor.obj,L=kdBowArm(root,'Left'),R=kdBowArm(root,'Right');if(!L||!R)return null;
@@ -43,16 +44,7 @@ function kdBowSave(r,b){if(!r.saved.has(b))r.saved.set(b,b.quaternion.clone())}
 function kdBowWorldQuat(r,b,q){kdBowSave(r,b);const p=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();b.quaternion.copy(p.multiply(q)).normalize();b.updateWorldMatrix(false,true)}
 function kdBowPoint(b){return b.getWorldPosition(new THREE.Vector3())}
 function kdBowTurn(r,b,from,to){const q=new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize()).multiply(b.getWorldQuaternion(new THREE.Quaternion()));kdBowWorldQuat(r,b,q)}
-function kdBowIK(r,a,goal,pole){
- const A=kdBowPoint(a.upper),B=kdBowPoint(a.elbow),C=kdBowPoint(a.hand),l1=A.distanceTo(B),l2=B.distanceTo(C);
- if(l1<.01||l2<.01)return;
- const d=goal.clone().sub(A),len=Math.max(Math.abs(l1-l2)+.003,Math.min(l1+l2-.004,d.length()));d.normalize();
- const u=pole.clone().addScaledVector(d,-pole.dot(d));if(u.lengthSq()<1e-6)u.set(0,-1,0).addScaledVector(d,d.y);u.normalize();
- const c=(l1*l1+len*len-l2*l2)/(2*len),ep=A.clone().addScaledVector(d,c).addScaledVector(u,Math.sqrt(Math.max(0,l1*l1-c*c)));
- kdBowTurn(r,a.upper,B.clone().sub(A),ep.clone().sub(A));
- const e=kdBowPoint(a.elbow),h=kdBowPoint(a.hand),end=A.clone().addScaledVector(d,len);
- kdBowTurn(r,a.elbow,h.sub(e),end.sub(e));
-}
+function kdBowIK(r,a,goal,pole){return kdSolveTwoBone(a.upper,a.elbow,a.hand,goal,pole,(b,q)=>kdBowWorldQuat(r,b,q))}
 function kdBowHandQuat(a,forward,up){
  const across=up.clone().negate(),along=forward.clone().addScaledVector(across,-forward.dot(across)).normalize(),normal=across.clone().cross(along).normalize();
  const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,along,normal)).multiply(a.palmFrame.clone().invert());
@@ -62,6 +54,13 @@ function kdBowHand(r,a,forward,up){kdBowWorldQuat(r,a.hand,kdBowHandQuat(a,forwa
 function kdBowFingers(r,a,strength){
  const axis=a.across.clone().applyQuaternion(a.hand.getWorldQuaternion(new THREE.Quaternion()));
  for(const f of a.fingers){kdBowSave(r,f.b);f.b.quaternion.copy(f.rest);f.b.updateWorldMatrix(false,true);const q=f.b.getWorldQuaternion(new THREE.Quaternion());const rot=new THREE.Quaternion().setFromAxisAngle(axis,([0,.70,1.08,.65][f.i])*strength);kdBowWorldQuat(r,f.b,rot.multiply(q))}
+ // Thumb opposes the finger chain rather than pointing out of the fist.
+ const handQ=kdRigQuat(a.hand);for(const f of a.thumbs||[]){
+  kdBowSave(r,f.b);f.b.quaternion.copy(f.rest);f.b.updateWorldMatrix(false,true);
+  const q=kdRigQuat(f.b),from=new THREE.Vector3(0,1,0).applyQuaternion(q);
+  const to=a.across.clone().multiplyScalar([0,.65,.85,.82][f.i]).addScaledVector(a.n,[0,.62,.35,.10][f.i]).addScaledVector(a.along,[0,.42,.4,.3][f.i]).normalize().applyQuaternion(handQ);
+  const dest=new THREE.Quaternion().setFromUnitVectors(from,to).multiply(q);kdBowWorldQuat(r,f.b,q.slerp(dest,Math.min(1,strength*.83)));
+ }
 }
 function kdBowMount(actor,model,it){
  const r=kdBowRig(actor);if(!r)return null;const h=new THREE.Group(),scale=r.L.hand.getWorldScale(new THREE.Vector3()).x;
@@ -69,9 +68,11 @@ function kdBowMount(actor,model,it){
  const bow=model.clone(true);bow.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.userData.kdBowOwnedMaterial=true;const p=it.plus||0;if(p>=4&&o.material.emissive){o.material.emissive.setHex(p>=9?0xff8c39:p>=7?0xffc840:0x6ab8ff);o.material.emissiveIntensity=p>=9?.62:p>=7?.35:.15}}});
  h.add(bow);const arrow=kdMakeArrow();arrow.visible=false;h.add(arrow);
  h.userData.kdAuraBow={axis:new THREE.Vector3(0,1,0),neg:.60,pos:.55};h.userData.kdWeaponScale=1;
- r.L.hand.add(h);r.actor=actor;r.holder=h;r.bow=bow;r.arrow=arrow;actor.kdBow=r;return h;
+ // The bow-to-palm transform is constant, even while aiming/drawing.
+ h.quaternion.copy(kdBowHandQuat(r.L,new THREE.Vector3(-1,0,0),new THREE.Vector3(0,1,0)).invert());
+ kdBindWeaponSocket(actor,h,'Left','bow');r.actor=actor;r.holder=h;r.bow=bow;r.arrow=arrow;actor.kdBow=r;return h;
 }
-function kdBowDetach(actor){if(!actor?.kdBow)return;const r=actor.kdBow;kdBowRestore(actor);r.holder.removeFromParent();r.bow.traverse(o=>{if(o.userData.kdBowOwnedMaterial)o.material.dispose()});actor.kdBow=null}
+function kdBowDetach(actor){if(!actor?.kdBow)return;const r=actor.kdBow;kdWeaponRigRestore(actor);kdBowRestore(actor);kdUnbindWeaponSocket(actor,r.holder);r.bow.traverse(o=>{if(o.userData.kdBowOwnedMaterial)o.material.dispose()});actor.kdBow=null}
 function kdBowSmooth(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 // Grounded, asymmetric stance. All offsets are layered on the balanced mixer
 // pose and restored on the next frame; no root teleport or cumulative drift.
@@ -82,18 +83,18 @@ function kdBowStance(r,w,draw,recoil,pitch,left,front,up,rising){
  const turn=(base,yaw,lean=0,roll=0)=>rot(up,yaw).multiply(rot(left,lean)).multiply(rot(front,roll)).multiply(base);
  const hip=kdBowPoint(b.hip),hq=q(b.hip),sq=q(b.spine),s1q=q(b.spine1),cq=q(b.chest),nq=q(b.neck),headQ=q(b.head);
  const feet=b.legs.map(l=>({p:kdBowPoint(l.hand),q:q(l.hand)}));
- if(!r.savedP.has(b.hip))r.savedP.set(b.hip,b.hip.position.clone());
+ if(!r.actor?.kdMounted){if(!r.savedP.has(b.hip))r.savedP.set(b.hip,b.hip.position.clone());
  // Left foot leads, right heel braces; weight settles as the string tightens.
  b.hip.position.copy(b.hip.parent.worldToLocal(hip.addScaledVector(front,.042*w+.012*draw-.015*recoil).addScaledVector(left,.022*w).addScaledVector(up,-.035*w-.009*draw)));
  b.hip.updateWorldMatrix(false,true);
- kdBowWorldQuat(r,b.hip,turn(hq,-.28*w,.035*w));
+ kdBowWorldQuat(r,b.hip,turn(hq,-.28*w,.035*w));}
  kdBowWorldQuat(r,b.spine,turn(sq,-.38*w,.055*w));
  kdBowWorldQuat(r,b.spine1,turn(s1q,-.50*w,.082*w));
  kdBowWorldQuat(r,b.chest,turn(cq,-.65*w-.045*draw+.055*recoil,.08*w-.045*recoil));
  // Eyes remain on the target while the chest opens; keep the neck near vertical.
  kdBowWorldQuat(r,b.neck,turn(nq,-.13*w,-pitch*.34*w,.018*w));
  kdBowWorldQuat(r,b.head,turn(headQ,-.045*w,-pitch*.70*w-.025*w,.035*w));
- for(let i=0;i<2;i++){
+ if(!r.actor?.kdMounted)for(let i=0;i<2;i++){
   const leg=b.legs[i],f=feet[i],sign=i===0?1:-1;
   const goal=f.p.clone().addScaledVector(front,(i===0?.185:-.085)*w).addScaledVector(left,sign*.032*w);
   // A small lift during the stepping motion, not during the planted aim.
@@ -139,7 +140,7 @@ function kdBowPose(actor,dt,clock=now){
  const q=frame(carryF,carryY).slerp(frame(aimF,aimY),lift).normalize();
  const f=new THREE.Vector3(-1,0,0).applyQuaternion(q),vertical=new THREE.Vector3(0,1,0).applyQuaternion(q);
  kdBowHand(r,L,f,vertical);kdBowFingers(r,L,.78);
- r.holder.position.copy(L.grip);r.holder.quaternion.copy(L.hand.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));r.holder.updateWorldMatrix(true,true);
+ r.holder.updateWorldMatrix(true,true);
  // Drawing hand's palm, not the wrist center, follows the actual string. After
  // release the string snaps forward but the hand follows through beside the cheek.
  const nockX=KD_BOW_REST+KD_BOW_DRAW*draw;
@@ -172,7 +173,7 @@ function kdBowAimPitch(t){if(!t)return 0;return THREE.MathUtils.clamp((gY(t.x,t.
  if(!kdIsBowClass()||!me.meshy||!me.leftHand){if(me.kdBow){kdBowDetach(me);wHold=null;wKey=''}return old()}
  const it=P.eq?.silah,key='kd_bow_'+(it?it.u+'_'+it.tier+'_'+it.plus:'empty');
  if(wKey===key)return;
- if(me.kdBow)kdBowDetach(me);if(wHold){wHold.removeFromParent();wHold=null}wKey=key;
+ if(me.kdBow)kdBowDetach(me);if(me.kdDualDagger)kdDualDaggerDetach(me);if(wHold){kdUnbindWeaponSocket(me,wHold);wHold=null}wKey=key;
  if(!it){if(ATK.actor===me)ATK.on=false;return}
  const actor=me;
  if(!KD_STARTER_BOW){kdLoadStarterBow().then(b=>{if(me!==actor||wKey!==key)return;wKey='';if(b)updWeapon();else old()});return}

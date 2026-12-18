@@ -21,7 +21,7 @@ function noImages(b){
 const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
 
-const source=read('../src/game_mage_pose.js').toString()+read('../src/game_fan.js').toString();
+const source=read('../src/game_weapon_rig.js').toString()+read('../src/game_mage_pose.js').toString()+read('../src/game_fan.js').toString();
 const api=new Function('THREE','SkeletonUtils','mergeGeometries',source+';return {fix:kdMageLocomotion,gait:kdNaturalGait,clips:kdFanClips,mount:kdFanMount,pose:kdFanPose,restore:kdFanRestore,detach:kdFanDetach}')(THREE,{clone},mergeGeometries);
 test('Ay Işığı uses a genuine grasped fan and stable gait with unique three-hit and distinct spell animations',async()=>{
  const g=await parse(mage);assert.ok(api.gait(g,'spi',1.74));assert.ok(api.clips(g,1.74));

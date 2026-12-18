@@ -46,11 +46,12 @@ function kdLoadBow(){
   const item=new THREE.Group(),bow=KD_BOW.clone(),ws=h.getWorldScale(new THREE.Vector3());bow.userData={...bow.userData,len:1};bow.scale.multiplyScalar(KD_BOW_SCALE);item.add(bow);item.scale.setScalar(1/Math.max(ws.x,.00001));const bb=bow.geometry.boundingBox||new THREE.Box3().setFromBufferAttribute(bow.geometry.attributes.position),sz=bb.getSize(new THREE.Vector3()),major=sz.x>sz.y&&sz.x>sz.z?'x':sz.y>sz.z?'y':'z',axis=new THREE.Vector3();axis[major]=1;item.userData.kdAuraBow={axis,neg:Math.max(0,-bb.min[major])*KD_BOW_SCALE,pos:Math.max(0,bb.max[major])*KD_BOW_SCALE};item.userData.kdWeaponScale=KD_BOW_SCALE;h.add(item);wHold=item;return;
  }
  const show=it&&!(P.cls==='asn'&&P.spec==='asn_nisanci');
- const key=P.cls+(show?it.tier+'_'+it.plus+'_'+P.spec:'none');if(key===wKey)return;wKey=key;if(me.kdMageStaff)kdMageDetach(me);if(me.kdFan){if(auraWeapon===wHold)kdClearWeaponAura();kdFanDetach(me);}if(wHold){wHold.removeFromParent();wHold=null}if(!show)return;
+ const key=P.cls+(show?it.tier+'_'+it.plus+'_'+P.spec:'none');if(key===wKey)return;wKey=key;if(me.kdDualDagger)kdDualDaggerDetach(me);if(me.kdMageStaff)kdMageDetach(me);if(me.kdFan){if(auraWeapon===wHold)kdClearWeaponAura();kdFanDetach(me);}if(wHold){kdUnbindWeaponSocket(me,wHold);wHold=null}if(!show)return;
  if(P.cls==='spi'){wHold=kdFanMount(me,it);if(wHold)kdFanPose(me);return}
- const W_=CWM[P.cls];if(!W_){clsWeapon(P.cls).then(()=>{wKey='';updWeapon()});return}
+ const W_=CWM[P.cls];if(!W_){const actor=me;clsWeapon(P.cls).then(w=>{if(w&&me===actor&&wKey===key){wKey='';updWeapon()}});return}
+ if(P.cls==='asn'&&me.meshy&&P.spec==='asn_golge'){wHold=kdDualDaggerMount(me,W_,it);if(wHold){kdDualDaggerPose(me);return}}
  if(P.cls==='mag'&&me.meshy){wHold=kdMageMount(me,W_,it,P.cls);if(wHold){kdMageStaffPose(me);return}}
- const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar((1/ws.x)*(1+it.tier*.04));h.quaternion.setFromUnitVectors(inner.userData.axis,FIT.dir);kdScaleHeldWeapon(inner,h);HAND.add(h);wHold=h;
+ const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar((1/ws.x)*(1+it.tier*.04));h.quaternion.setFromUnitVectors(inner.userData.axis,FIT.dir);kdScaleHeldWeapon(inner,h);kdBindWeaponSocket(me,h,'Right',P.cls==='mag'?'staff':'dagger');wHold=h;
  const p=it.plus;const col=p>=9?0xff7a2a:p>=7?0xffc840:p>=4?0x6ab8ff:0;const kk=p>=9?1.2:p>=7?.7:p>=4?.35:0;h.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material=o.material.clone();o.material.emissive.setHex(kk?col:0);o.material.emissiveIntensity=kk||1}})}}
 for(const c of ['asn','mag','spi'])CLASSES[c].weapon=true;
 // silah adları sınıfa göre
