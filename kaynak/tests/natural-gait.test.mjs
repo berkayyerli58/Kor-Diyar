@@ -40,7 +40,8 @@ for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','sp
   const corr=hipYaw.reduce((s,x,i)=>s+x*chestYaw[i],0);assert.ok(corr<0,'pelvis and chest counter-rotate');
   assert.ok(span(footZ)>.55&&span(footY)>.10,'actual foot travels and lifts');
   for(const track of c.tracks){const n=track.getValueSize(),first=track.values.slice(0,n),last=track.values.slice(-n);assert.ok(first.every((v,i)=>Math.abs(v-last[i])<1e-4),'seamless loop')}
-  const speed=name==='run'?6:2.28,ts=rate({an:{c:{acts:{[name]:a}}}},name,speed);
+  const speed=name==='run'?6:1.56,ts=rate({an:{c:{acts:{[name]:a}}}},name,speed);
   assert.ok(Math.abs(c.userData.kdStrideMeters*ts/c.duration-speed)<.02,'measured world speed matches stride rate');
+  const cadence=2*ts/c.duration;assert.ok(name==='run'?cadence>3.4&&cadence<4.5:cadence>2.5&&cadence<3.3,'realistic footfall cadence');
  }
 });

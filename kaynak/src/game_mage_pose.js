@@ -29,7 +29,7 @@ function kdMageLocomotion(g,height=1.78){
   let lower=0;for(let i=0;i<2;i++){const a=p(legs[i].a),f=feet[i].pt,L=legs[i].l1+legs[i].l2-.007;lower=Math.max(lower,a.y-f.y-Math.sqrt(Math.max(.05,L*L-(a.x-f.x)**2-(a.z-f.z)**2)))}if(lower>0)pos(hip,p(hip).add(V(0,-lower,0)));
   for(let i=0;i<2;i++){const l=legs[i],f=feet[i];ik(l.a,l.b,l.c,f.pt,V(l.sign*.06,0,1));set(l.c,rot(f.angle,l.sign*(select?.055:0)).multiply(l.footQ));
    const swing=moving?Math.cos(k+(l.sign===1?Math.PI:0))*(run?.19:.13):.01*breathe;
-   const shoulder=p(l.arm),w=shoulder.clone().add(V(l.sign*(select?.12:.105),select?-.425:run?-.34:-.44,(select?.11:.09)+swing));
+   const shoulder=p(l.arm),w=shoulder.clone().add(V(l.sign*(select?.12:l.sign<0?.165:.105),select?-.425:run?-.34:-.44,(select?.11:.09)+swing));
    ik(l.arm,l.elbow,l.hand,w,V(l.sign*.65,-.15,-1));
    // Let the wrist follow the forearm's natural bind-space orientation.
    set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
@@ -62,13 +62,36 @@ function kdMageStaffPose(actor){
  const r=actor?.kdMageStaff;if(!r)return;const root=actor.obj,a=actor.an.cur,name=a?.getClip()?.name||'idle';
  if(['death','hit','ride'].includes(name))return;
  const {V,p,q,set,ik,bone}=kdMageMath(root),facing=q(root),axis=(x,y,z)=>V(x,y,z).applyQuaternion(facing),moving=name==='run'||name==='walk',cast=/^(atk|cast|power|draw|jumpatk|block|kick|kd_magic_)/.test(name),phase=(a?.time||0)/(a?.getClip()?.duration||1);
- const t=cast?Math.sin(Math.PI*THREE.MathUtils.clamp(phase,0,1))**.75:0,wave=moving?Math.sin(phase*2*Math.PI)*.035:Math.sin(phase*2*Math.PI)*.012;
+ const t=cast?Math.sin(Math.PI*THREE.MathUtils.clamp(phase,0,1))**.75:0,wave=Math.sin(phase*2*Math.PI)*.012;
+ // Do NOT solve the arm toward a fixed world-space carry target during gait.
+ // The gait already animates the shoulder, elbow and wrist through a natural
+ // pendulum. Only adjust the real palm's grip orientation; the shaft travels
+ // with the arm, including the backwards half of each swing.
+ if(moving||name==='idle'){
+  r.saved.set(r.hand,r.hand.quaternion.clone());
+  const running=name==='run',k=phase*2*Math.PI,swing=moving?Math.cos(k-.24):0;
+  let shaft=axis(-.04+.025*Math.sin(k),moving?.88:1,moving?(running?.51:.32)+(running?.77:.66)*swing:.17+.025*Math.sin(k)).normalize();
+  const w=q(r.hand),actual=r.across.clone().applyQuaternion(w);
+  const align=dir=>set(r.hand,new THREE.Quaternion().setFromUnitVectors(actual,dir).multiply(w));
+  align(shaft);r.holder.updateWorldMatrix(true,true);
+  // The long staff is allowed to swing, but the lower end never scrapes the
+  // floor. Tilt it a little farther along the swing rather than pinning the arm.
+  const lower=Math.max(.05,(r.inner.userData.len||1.75)-(r.inner.userData.bladeEnd||1.015));
+  const end=r.holder.localToWorld(r.inner.userData.axis.clone().normalize().multiplyScalar(-lower));
+  const floor=typeof gY==='function'?gY(end.x,end.z):p(root).y;
+  const gap=end.y-floor;
+  if(Number.isFinite(gap)&&gap<.07){
+   const grip=p(r.holder),maxUp=THREE.MathUtils.clamp((grip.y-floor-.075)/lower,.35,.98),local=shaft.clone().applyQuaternion(facing.clone().invert());
+   if(local.y>maxUp){const flat=V(local.x,0,local.z);if(flat.lengthSq()<.01)flat.set(-.05,0,.3);flat.normalize().multiplyScalar(Math.sqrt(1-maxUp*maxUp));shaft=axis(flat.x,maxUp,flat.z).normalize();align(shaft);r.holder.updateWorldMatrix(true,true)}
+  }
+  return;
+ }
  for(const b of [r.upper,r.elbow,r.hand])r.saved.set(b,b.quaternion.clone());
  const area=name==='kd_magic_area'||name==='kd_magic_guard',channel=name==='kd_magic_channel';
- const shoulder=p(r.upper),goal=shoulder.clone().add(axis(-.20-(area?.08:.045)*t,-.43+(area?.43:channel?.29:.22)*t+wave,.20+(moving?.045:0)+(area?.14:.29)*t));
+ const shoulder=p(r.upper),goal=shoulder.clone().add(axis(-.20-(area?.08:.045)*t,-.43+(area?.43:channel?.29:.22)*t+wave,.20+(area?.14:.29)*t));
  ik(r.upper,r.elbow,r.hand,goal,axis(-.55,-.5,-.8));
  const sweep=Math.sin(phase*2*Math.PI)*t;
- const shaft=axis(-.13-(area?.27:.08)*t+(area?.18:0)*sweep,1-(area?.12:channel?.38:.45)*t,(moving?.54:.12)+(area?.32:channel?.95:1.08)*t).normalize();
+ const shaft=axis(-.13-(area?.27:.08)*t+(area?.18:0)*sweep,1-(area?.12:channel?.38:.45)*t,(.12)+(area?.32:channel?.95:1.08)*t).normalize();
  // Direct the fingers forward, with the shaft across the palm. As the body
  // turns, the grip and staff rotate together on the real hand bone.
  const reach=axis(-.12,-.13,.98);reach.addScaledVector(shaft,-reach.dot(shaft)).normalize();
@@ -89,7 +112,7 @@ function kdNaturalGait(g,cls,height){
  const heavy=cls==='war',light=cls==='spi',style=heavy?.80:light?.93:1;
  const smooth=t=>t*t*(3-2*t);
  for(const mode of ['walk','run']){
-  const running=mode==='run',dur=running?.68:1.05,stance=running?.44:.62,front=(running?.49:.36)*height/1.78,back=(running?.54:.30)*height/1.78,stepLen=(front+back)/stance;
+  const running=mode==='run',dur=running?.68:1.05,stance=running?.35:.62,front=(running?.49:.36)*height/1.78,back=(running?.54:.30)*height/1.78,stepLen=(front+back)/stance;
   const Nframes=Math.ceil(dur*40),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
   for(let i=0;i<=Nframes;i++){
    for(const r of rest){r.b.position.copy(r.p);r.b.quaternion.copy(r.q)}root.updateMatrixWorld(true);
@@ -97,9 +120,10 @@ function kdNaturalGait(g,cls,height){
    // Pelvis translates toward the supporting foot; each hip advances as its
    // leg lands. Spine progressively counter-rotates rather than rigidly
    // rotating as a block, and shoulders follow the opposite foot.
-   const transfer=(running?.038:.052)*style*weight,drop=running?.105:.047;
-   pos(H,V(base.x+transfer,base.y-drop-(running?.020:.014)*impact,base.z+(running?.025:.010)*Math.sin(2*k)));
-   const yaw=-(running?.12:.15)*style*stride,roll=(running?.043:.065)*style*weight;
+   const transfer=(running?.038:.052)*style*weight,drop=running?.070:.022;
+   const air=running&&phase%0.5>stance?Math.sin(Math.PI*((phase%0.5-stance)/(.5-stance)))*.025:0;
+   pos(H,V(base.x+transfer,base.y-drop-(running?.020:.014)*impact+air,base.z+(running?.025:.010)*Math.sin(2*k)));
+   const yaw=-(running?.12:.15)*style*stride,roll=(running?.040:.056)*style*weight;
    set(H,rot(lean*.32,yaw,roll).multiply(baseQ.get(H)));
    set(S,rot(lean*.58,yaw*.30,roll*.24).multiply(baseQ.get(S)));
    set(M,rot(lean*.85,-yaw*.43,-roll*.55).multiply(baseQ.get(M)));
@@ -119,11 +143,11 @@ function kdNaturalGait(g,cls,height){
    let lower=0;for(let j=0;j<2;j++){const l=legs[j],a=p(l.a),f=feet[j].pt;lower=Math.max(lower,a.y-f.y-Math.sqrt(Math.max(.03,(l.len-.008)**2-(a.x-f.x)**2-(a.z-f.z)**2)))}if(lower>0)pos(H,p(H).add(V(0,-lower,0)));
    for(let j=0;j<2;j++){
     const l=legs[j],f=feet[j];ik(l.a,l.b,l.c,f.pt,V(l.sign*.065,0,1));set(l.c,rot(f.angle,l.sign*.045,0).multiply(l.footQ));
-    const shoulder=p(l.arm),counter=-stride*l.sign,armed=l.sign===-1&&cls!=='mag';
+    const shoulder=p(l.arm),counter=-stride*l.sign,armed=l.sign===-1&&heavy;
     // Carried weapons retain a smaller arm swing; free arm leads naturally.
-    const swing=counter*(running?.27:.19)*(armed?.50:1)*style;
-    const reachZ=(running?.15:.075)+swing;
-    const wrist=shoulder.clone().add(V(l.sign*(heavy?.10:.085),-l.armLen*(running?.66:.88)+.04*Math.abs(counter),reachZ));
+    const swing=counter*(running?.52:.39)*(armed?.62:1)*style;
+    const pendulum=swing+(running?.19:.06),radius=l.armLen*(running?.79:.92);
+    const wrist=shoulder.clone().add(V(l.sign*(heavy?.10:l.sign<0?(light?.17:.16):.085),-radius*Math.cos(pendulum),radius*Math.sin(pendulum)+(running?.055:.015)));
     ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.45,-.10,-1));
     set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.handQ));
     if(heavy&&l.sign===-1){

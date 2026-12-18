@@ -55,7 +55,7 @@ test('actual staff shaft sits in the right palm and stays out of the torso while
   for(const f of [.05,.25,.5,.75,.95]){
    restore(actor);mix.setTime(clip.duration*f);obj.updateMatrixWorld(true);const before=a.parent.quaternion.clone();pose(actor);obj.updateMatrixWorld(true);
    const axis=weapon.userData.axis.clone().applyQuaternion(a.getWorldQuaternion(new THREE.Quaternion())),grip=a.getWorldPosition(new THREE.Vector3()),foot=a.localToWorld(weapon.userData.axis.clone().multiplyScalar(-.735)),top=a.localToWorld(weapon.userData.axis.clone().multiplyScalar(1.015));
-   assert.ok(grip.x<-.25&&grip.y>.70,'staff is at side and above ground: '+grip.toArray());assert.ok(axis.y>(['idle','walk','run'].includes(name)?.70:.39)&&top.y>foot.y+.65,'crystal points upward '+name+' '+f+' '+axis.toArray());assert.ok(foot.y>.04,'staff bottom stays above feet');assert.ok(grip.distanceTo(a.parent.localToWorld(actor.kdMageStaff.grip.clone()))<1e-6);
+   assert.ok(grip.x-r.getObjectByName('mixamorigHips').getWorldPosition(new THREE.Vector3()).x<-.22&&grip.y>.70,'staff is at side and above ground: '+grip.toArray());assert.ok(axis.y>(name==='idle'?.85:['walk','run'].includes(name)?.54:.39)&&top.y>foot.y+.65,'crystal points upward '+name+' '+f+' '+axis.toArray());assert.ok(foot.y>.04,'staff bottom stays above feet');assert.ok(grip.distanceTo(a.parent.localToWorld(actor.kdMageStaff.grip.clone()))<1e-6);
    restore(actor);assert.ok(a.parent.quaternion.toArray().every((v,i)=>Math.abs(v-before.toArray()[i])<1e-8),'arm restored before the mixer');
   }
  }
@@ -74,10 +74,41 @@ test('spirit guard uses a measured palm grip and reversible hand closure, plus f
   for(const f of [0,.16,.35,.5,.72,.9]){
    restore(actor);mix.setTime(c.duration*f);obj.updateMatrixWorld(true);pose(actor);obj.updateMatrixWorld(true);
    const axis=weapon.userData.axis.clone().applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion())),grip=h.getWorldPosition(new THREE.Vector3()),bottom=h.localToWorld(weapon.userData.axis.clone().multiplyScalar(-.779));
-   assert.ok(grip.x<-.22&&axis.y>(['idle','walk','run'].includes(name)?.70:.39)&&bottom.y>.035,'weapon remains at the side and clear of ground '+name+' '+f+' '+grip.toArray()+' axis '+axis.toArray()+' bottom '+bottom.y);assert.ok(grip.distanceTo(h.parent.localToWorld(actor.kdMageStaff.grip.clone()))<1e-6);
+   assert.ok(grip.x-r.getObjectByName('mixamorigHips').getWorldPosition(new THREE.Vector3()).x<-.20&&axis.y>(name==='idle'?.85:['walk','run'].includes(name)?.54:.39)&&bottom.y>.035,'weapon remains at the side and clear of ground '+name+' '+f+' '+grip.toArray()+' axis '+axis.toArray()+' bottom '+bottom.y);assert.ok(grip.distanceTo(h.parent.localToWorld(actor.kdMageStaff.grip.clone()))<1e-6);
    left.push(r.getObjectByName('mixamorigLeftHand').getWorldPosition(new THREE.Vector3()).y);
   }
   if(name.startsWith('kd_magic_'))assert.ok(Math.max(...left)-Math.min(...left)>.15,'free hand joins casting');
  }
  detach(actor);assert.equal(mesh.morphTargetInfluences[0],0);assert.equal(h.parent,null);
+});
+
+test('staff and spear gait uses the original moving shoulder/elbow, with a swinging hand-locked shaft instead of a fixed carry IK target',async()=>{
+ for(const [kind,file,height] of [['mag','mage',1.78],['spi','spirit',1.74]]){
+  const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb'));
+  const polish=new Function('THREE','SkeletonUtils',code+';return (g,h,c)=>kdMageLocomotion(g,h)&&kdNaturalGait(g,c,h)')(THREE,{clone});
+  assert.ok(polish(g,height,kind));const weapon=await staff(kind),r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=height/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;
+  const obj=new THREE.Group();obj.add(r);obj.updateMatrixWorld(true);const actor={obj,an:{cur:null}},mix=new THREE.AnimationMixer(r),holder=mount(actor,weapon,{plus:0},kind);
+  const rig=actor.kdMageStaff;assert.ok(holder&&rig);
+  for(const name of ['walk','run']){
+   restore(actor);mix.stopAllAction();const c=g.animations.find(a=>a.name===name),a=mix.clipAction(c);a.reset().play();actor.an.cur=a;
+   const z=[],shaftZ=[],topZ=[];
+   for(let i=0;i<48;i++){
+    restore(actor);mix.setTime(c.duration*i/48);obj.updateMatrixWorld(true);
+    const upper=rig.upper.quaternion.clone(),elbow=rig.elbow.quaternion.clone(),wrist=rig.hand.getWorldPosition(new THREE.Vector3());
+    pose(actor);obj.updateMatrixWorld(true);
+    assert.ok(rig.upper.quaternion.equals(upper)&&rig.elbow.quaternion.equals(elbow),'weapon rig must not overwrite the gait arm');
+    assert.ok(rig.hand.getWorldPosition(new THREE.Vector3()).distanceTo(wrist)<1e-8,'wrist trajectory comes entirely from the gait animation');
+    assert.equal(rig.saved.size,1,'only palm orientation is adjusted');
+    const axis=weapon.userData.axis.clone().applyQuaternion(holder.getWorldQuaternion(new THREE.Quaternion())),lower=holder.localToWorld(weapon.userData.axis.clone().multiplyScalar(-(weapon.userData.len-weapon.userData.bladeEnd))),top=holder.localToWorld(weapon.userData.axis.clone().multiplyScalar(weapon.userData.bladeEnd));
+    assert.ok(lower.y>.065,'long weapon never touches level ground');assert.ok(axis.y>.53&&holder.parent===rig.hand);
+    assert.ok(holder.getWorldPosition(new THREE.Vector3()).distanceTo(rig.hand.localToWorld(rig.grip.clone()))<1e-6,'grip remains fixed in palm');
+    z.push(wrist.z);shaftZ.push(axis.z);topZ.push(top.z);
+   }
+   const span=a=>Math.max(...a)-Math.min(...a);
+   assert.ok(span(z)>.25,'visible natural forward/backwards arm swing');
+   assert.ok(Math.min(...shaftZ)<-.20&&Math.max(...shaftZ)>.65,'shaft visibly tilts backward and forward');
+   assert.ok(span(topZ)>1.0,'crystal/spearhead follows the arm pendulum');
+  }
+  detach(actor);
+ }
 });
