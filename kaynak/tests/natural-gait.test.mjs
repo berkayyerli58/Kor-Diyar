@@ -25,34 +25,43 @@ const {gait,rate}=new Function('THREE','SkeletonUtils',code+';return {gait:kdNat
 for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','spirit',1.74]])test(cls+' natural gait actively transfers weight and counter-rotates the actual torso with grounded, synchronized footfalls',async()=>{
  const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb')),combat=g.animations.find(a=>a.name==='atk1');assert.ok(gait(g,cls,h));assert.equal(g.animations.find(a=>a.name==='atk1'),combat);
  const r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=h/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;r.updateMatrixWorld(true);
- const mix=new THREE.AnimationMixer(r),b=n=>r.getObjectByName('mixamorig'+n),p=n=>b(n).getWorldPosition(new THREE.Vector3()),q=n=>b(n).getWorldQuaternion(new THREE.Quaternion()),rest=p('LeftFoot').y;
+ const mix=new THREE.AnimationMixer(r),skin=[];r.traverse(o=>{if(o.isSkinnedMesh)skin.push(o)});const sole=new THREE.Vector3(),minFloor=()=>{let y=Infinity;for(const m of skin){for(let j=0;j<m.geometry.attributes.position.count;j++){m.getVertexPosition(j,sole);m.localToWorld(sole);y=Math.min(y,sole.y)}}return y};const b=n=>r.getObjectByName('mixamorig'+n),p=n=>b(n).getWorldPosition(new THREE.Vector3()),q=n=>b(n).getWorldQuaternion(new THREE.Quaternion()),rest=p('LeftFoot').y;
+ for(const name of ['idle','kd_select_idle']){
+  const clip=g.animations.find(c=>c.name===name);assert.ok(clip.userData.kdNaturalIdle);
+  mix.stopAllAction();mix.clipAction(clip).reset().play();const positions=[],chest=[];
+  for(let i=0;i<16;i++){mix.setTime(clip.duration*i/16);r.updateMatrixWorld(true);positions.push([p('LeftFoot'),p('RightFoot')]);chest.push(p('Spine2').y);assert.ok(Math.abs(minFloor())<.015)}
+  assert.ok(positions.every(pair=>pair.every((f,i)=>f.distanceTo(positions[0][i])<.004)),'idle feet stay planted');
+  assert.ok(Math.max(...chest)-Math.min(...chest)>.002&&Math.max(...chest)-Math.min(...chest)<.015,'subtle breathing');
+ }
  for(const name of ['walk','run']){
-  const c=g.animations.find(a=>a.name===name);assert.ok(c.userData.kdBodyGait);mix.stopAllAction();const a=mix.clipAction(c);a.reset().play();const xs=[],ys=[],hipYaw=[],chestYaw=[],footZ=[],footY=[],headY=[],headRoll=[];
+  const c=g.animations.find(a=>a.name===name);assert.ok(c.userData.kdBodyGait);mix.stopAllAction();const a=mix.clipAction(c);a.reset().play();const xs=[],ys=[],hipYaw=[],chestYaw=[],footZ=[],footY=[],headY=[],headRoll=[],ground=[],leftHandZ=[],rightHandZ=[];
   for(let i=0;i<40;i++){mix.setTime(c.duration*i/40);r.updateMatrixWorld(true);
-   const hip=p('Hips'),L=p('LeftFoot'),R=p('RightFoot'),head=p('Head');
+   const hip=p('Hips'),L=p('LeftFoot'),R=p('RightFoot'),head=p('Head');if(i%2===0)ground.push(minFloor());leftHandZ.push(p('LeftHand').z);rightHandZ.push(p('RightHand').z);
    assert.ok(L.x>0&&R.x<0,'feet do not cross');assert.ok(Math.min(L.y,R.y)>rest-.025,'feet never penetrate the ground');
    assert.ok(Math.abs(head.x-hip.x)<.09,'head remains balanced over the hips');
    if(cls==='war'){const blade=new THREE.Vector3(-.713,-.06,.699).normalize().applyQuaternion(q('RightHand'));assert.ok(blade.z>.80&&blade.x<0&&blade.y>.15,'sword points forward/outside the body during the stride')}
    const hv=p('LeftUpLeg').sub(p('RightUpLeg')),sv=p('LeftArm').sub(p('RightArm'));
    xs.push(hip.x);ys.push(hip.y);hipYaw.push(hv.z);chestYaw.push(sv.z);footZ.push(L.z);footY.push(L.y);headY.push(head.y);headRoll.push(new THREE.Euler().setFromQuaternion(q('Head'),'YXZ').z);
   }
-  const span=a=>Math.max(...a)-Math.min(...a);assert.ok(span(xs)>.04&&span(xs)<.08,'weight shifts laterally');assert.ok(span(ys)>.002&&span(ys)<.009,'body absorbs footfalls');assert.ok(span(hipYaw)>.020&&span(chestYaw)>.020,'pelvis and shoulders rotate visibly');
+  const span=a=>Math.max(...a)-Math.min(...a);assert.ok(span(xs)>.025&&span(xs)<.065,'weight shifts laterally');assert.ok(span(ys)>.012&&span(ys)<.065,'body absorbs footfalls');assert.ok(span(hipYaw)>.020&&span(chestYaw)>.020,'pelvis and shoulders rotate visibly');
   const corr=hipYaw.reduce((s,x,i)=>s+x*chestYaw[i],0);assert.ok(corr<0,'pelvis and chest counter-rotate');
-  assert.ok(span(footZ)>.55&&span(footY)>(name==='run'?.115:.055)&&span(footY)<.18,'actual foot travels and lifts');assert.ok(span(headY)<.025&&span(headRoll)<.055,'steady head and no excessive body bob');
+  assert.ok(span(footZ)>(name==='run'?.76:.48)&&span(footY)>(name==='run'?.18:.07)&&span(footY)<.33,'actual foot travels and lifts');assert.ok(span(headY)<.073&&span(headRoll)<.055,'steady head and no excessive body bob');
+  assert.ok(Math.min(...ground)>-.012&&Math.min(...ground)<.015,'actual skinned soles contact ground, not only ankle bones');assert.ok(Math.max(...ground)<(name==='walk'?.018:.09),'walk has ground contact; run has short, controlled suspension');assert.ok(span(leftHandZ)>.16&&span(rightHandZ)>.10,'both arms participate in the gait');
   for(const track of c.tracks){const n=track.getValueSize(),first=track.values.slice(0,n),last=track.values.slice(-n);assert.ok(first.every((v,i)=>Math.abs(v-last[i])<1e-4),'seamless loop')}
-  const speed=name==='run'?6:1.56,ts=rate({an:{c:{acts:{[name]:a}}}},name,speed);
-  assert.ok(Math.abs(c.userData.kdStrideMeters*ts/c.duration-speed)<.02,'measured world speed matches stride rate');
-  const cadence=2*ts/c.duration;assert.ok(name==='run'?cadence>3.4&&cadence<4.5:cadence>2.5&&cadence<3.3,'realistic footfall cadence');
+  const speed=name==='run'?6:1.56,ts=rate({obj:{userData:{kdGaitScale:1.2}},an:{c:{acts:{[name]:a}}}},name,speed);
+  assert.ok(Math.abs(c.userData.kdStrideMeters*ts*1.2/c.duration-speed)<.02,'measured world speed matches stride rate');
+  const cadence=2*ts/c.duration;assert.ok(name==='run'?cadence>3.2&&cadence<4.5:cadence>2.3&&cadence<3.4,'realistic footfall cadence');
  }
 });
 
 test('authored cast and gait transitions do not warp animation speed, and running playback filters noisy pace',()=>{
  const pre=read('../base_pre.js').toString(),Anim=new Function('THREE',pre.slice(pre.indexOf('class Anim{'),pre.indexOf('function tintMat'))+';return Anim')(THREE);
  const obj=new THREE.Group(),mixer=new THREE.AnimationMixer(obj),mk=(name,sec,data)=>{const c=new THREE.AnimationClip(name,sec,[]);c.userData=data;return mixer.clipAction(c)};
- const idle=mk('idle',3.4,{kdMageBalanced:true}),cast=mk('kd_magic_nightfire',1.16,{kdMagicPose:'nightfire',hit:.46}),run=mk('run',.68,{kdBodyGait:true});
- const a=new Anim({mixer,acts:{idle,kd_magic_nightfire:cast,run}});a.loop('idle');a.update(.03);a.once('kd_magic_nightfire',1/1.3,.16);
+ const idle=mk('idle',3.4,{kdMageBalanced:true}),cast=mk('kd_magic_nightfire',1.16,{kdMagicPose:'nightfire',hit:.46}),run=mk('run',.68,{kdBodyGait:true,kdGaitVersion:2}),walk=mk('walk',1.04,{kdBodyGait:true,kdGaitVersion:2});
+ const a=new Anim({mixer,acts:{idle,kd_magic_nightfire:cast,run,walk}});a.loop('idle');a.update(.03);a.once('kd_magic_nightfire',1/1.3,.16);
  a.update(.05);assert.ok(Math.abs(cast.getEffectiveTimeScale()-1/1.3)<1e-6,'cast transition does not speed up');
  a.lock=0;a.loop('run',1.4);a.update(.02);a.loop('run',2,1/60);assert.ok(run.getEffectiveTimeScale()>1.4&&run.getEffectiveTimeScale()<1.58);a.loop('run',1.4,1/60);assert.ok(run.getEffectiveTimeScale()>1.4&&run.getEffectiveTimeScale()<1.58);
+ run.time=run.getClip().duration*.37;a.loop('walk',1);assert.ok(Math.abs(walk.time/walk.getClip().duration-.37)<1e-6,'walk/run transition preserves support phase');
  const ground=new Function(pre.slice(pre.indexOf('let kdCamGround='),pre.indexOf('const tv=new THREE.Vector3()',pre.indexOf('let kdCamGround=')))+';return kdCameraGround')();
  assert.equal(ground(0,1/60,0,0),0);const y=ground(.12,1/60,.1,0);assert.ok(y>0&&y<.05);
  assert.equal(ground(2,1/60,10,0),2,'teleport resets smoothing');

@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.18.49';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.18.50';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -646,6 +646,9 @@ class Anim{constructor(c){this.c=c;this.cur=null;this.lock=0}
    // Warp speeds clips by the ratio of their durations: a long idle could
    // accelerate a short cast several times at its first keyframes.
    const from=this.cur.getClip().userData,to=a.getClip().userData,authored=from?.kdSaber||to?.kdSaber||from?.kdBodyGait||to?.kdBodyGait||from?.kdMagicPose||to?.kdMagicPose||from?.kdMageBalanced||to?.kdMageBalanced||this.cur.getClip().name.startsWith('kd_')||a.getClip().name.startsWith('kd_');
+   // Continue the same supporting foot when changing run/walk speed.
+   if(!once&&from?.kdBodyGait&&to?.kdBodyGait&&from?.kdGaitVersion===2&&to?.kdGaitVersion===2){a.time=(this.cur.time/this.cur.getClip().duration%1)*a.getClip().duration;fade=Math.min(fade,.16)}
+   else if(!once&&(from?.kdGaitVersion===2||to?.kdGaitVersion===2)&&!this.cur.getClip().name.startsWith('kd_magic_'))fade=Math.min(fade,to?.kdBodyGait?.17:.22);
    a.crossFadeFrom(this.cur,fade,!authored);
   }a.play();this.cur=a;this.rate=ts}
  loop(n,ts=1,dt=1/60){if(this.lock>0)return;const a=this.c.acts[n];if(!a)return;if(this.cur===a){if(a.getClip().userData?.kdBodyGait){this.rate+=(ts-this.rate)*(1-Math.exp(-Math.max(0,Math.min(.1,dt))*11));a.setEffectiveTimeScale(this.rate)}else a.setEffectiveTimeScale(ts);return}this._go(a,false,.25,ts)}
@@ -1455,7 +1458,14 @@ function tickSafe(dt){if(dead)return;safeT-=dt;const region=navRegion(P.x,P.z);
  sfx.hit=()=>{playSnd('hit',undefined,undefined,.7)||t0.hit()};
  sfx.crit=()=>{playSnd('metal',undefined,undefined,.8)||t0.crit();playSnd('hit',undefined,undefined,.6)};
  sfx.drop=()=>{playSnd('loot',undefined,undefined,.6)||t0.drop()}}
-let stepT=0;function tickSteps(dt,mv){if(!mv||dead){stepT=0;return}stepT-=dt;if(stepT<=0){const walk=keys.ShiftLeft||keys.ShiftRight;stepT=walk?.55:.34;playSnd(inSafe()?'step_stone':'step_grass',undefined,undefined,.28)}}
+let stepT=0,kdFootfall=-1;function tickSteps(dt,mv){
+ if(!mv||dead){stepT=0;kdFootfall=-1;return}
+ const a=me?.an?.cur,c=a?.getClip();
+ if(!mount&&c?.userData?.kdBodyGait&&c.userData.kdGaitVersion===2){
+  const beat=Math.floor(((a.time/c.duration)%1)*2);if(beat!==kdFootfall){kdFootfall=beat;playSnd(inSafe()?'step_stone':'step_grass',undefined,undefined,.28)}return;
+ }
+ kdFootfall=-1;stepT-=dt;if(stepT<=0){const walk=keys.ShiftLeft||keys.ShiftRight;stepT=walk?.55:.34;playSnd(inSafe()?'step_stone':'step_grass',undefined,undefined,.28)}
+}
 
 /* ---------- HUD ---------- */
 const HOT=[{k:'1',c:'#c08a2a'},{k:'2',c:'#c0552a'},{k:'3',c:'#2a7ac0'},{k:'4',c:'#6a4ad0'},{k:'Q',c:'#b02a2a'}];

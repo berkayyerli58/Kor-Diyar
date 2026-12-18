@@ -169,7 +169,7 @@ async function clsModel(c){
  return CLSP[c]=(async()=>{
   try{const r=await cachedFetch('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb');if(!r.ok)throw new Error('GLB '+r.status);const ab=await r.arrayBuffer();const g=await new Promise((resolve,reject)=>gltfL.parse(ab,'',resolve,reject));
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(c==='mag'||c==='spi'){kdMageLocomotion(g,CLASSES[c].h);kdMagicPoseClips(g,CLASSES[c].h)}if(c==='spi')kdFanClips(g,CLASSES[c].h);if(kdClassAvailable(c))kdNaturalGait(g,c,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='spi')kdFanClips(g,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }
@@ -236,7 +236,7 @@ function playerModelAnim(ch,g){const an=new Anim(ch);if(g.userData?.meshy){const
 let FITM=null;// Paladin kılıcından ölçülen tutuş (metre cinsinden), kılıçsız modellere uygulanır
 function measureFit(){const ch=makeChar(WAR,1.86,m=>m);me={obj:ch.obj,an:new Anim(ch)};ch.obj.updateMatrixWorld(true);const f=weaponFit();if(f){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FITM={dir:f.dir.clone(),grip:f.grip.clone().multiplyScalar(ws.x),len:f.len*ws.x}}me=null;HAND=null;SWORD0=null}
 async function setPlayerClass(c){const g=await clsModel(c);const C=CLASSES[c];if(me&&me.obj)scene.remove(me.obj);
- const ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m));scene.add(ch.obj);me={obj:ch.obj,an:playerModelAnim(ch,g),meshy:!!g.userData?.meshy};me.an.loop('idle');
+ const ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m));scene.add(ch.obj);ch.obj.userData.kdGaitScale=KCH_S;me={obj:ch.obj,an:playerModelAnim(ch,g),meshy:!!g.userData?.meshy};me.an.loop('idle');
  HAND=null;SWORD0=null;wHold=null;wKey='';FIT=null;
  if(FITM){ch.obj.updateMatrixWorld(true);ch.obj.traverse(o=>{if(o.isBone&&/RightHand$/.test(o.name))HAND=o;if(o.isBone&&/LeftHand$/.test(o.name))me.leftHand=o});if(HAND){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FIT={dir:FITM.dir.clone(),grip:FITM.grip.clone().divideScalar(ws.x),len:FITM.len/ws.x}}}
  if(c==='war'&&me.meshy&&HAND)me.kdIronGrip=kdPrepareWarriorGrip(me.obj,HAND);

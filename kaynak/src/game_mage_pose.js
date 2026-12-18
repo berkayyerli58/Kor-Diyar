@@ -88,6 +88,13 @@ function kdMageStaffPose(actor,dt=0){
  // pendulum. Only adjust the real palm's grip orientation; the shaft travels
  // with the arm, including the backwards half of each swing.
  if(moving||name==='idle'){
+  if(a?.getClip()?.userData?.kdGaitVersion===2){
+   r.holder.updateWorldMatrix(true,true);
+   const lower=Math.max(.05,(r.inner.userData.len||1.75)-(r.inner.userData.bladeEnd||1.015));
+   const end=r.holder.localToWorld(r.inner.userData.axis.clone().normalize().multiplyScalar(-lower));
+   const floor=typeof gY==='function'?gY(end.x,end.z):p(root).y;
+   if(end.y>=floor+.05){r.carryAxis=null;return} // terrain fallback only
+  }
   r.saved.set(r.hand,r.hand.quaternion.clone());
   const running=name==='run',k=phase*2*Math.PI,swing=moving?Math.cos(k-.24):0;
   const localShaft=V(-.065+.015*Math.sin(k),moving?.94:1,moving?(running?.36:.25)+(running?.60:.54)*swing:.17+.012*Math.sin(k)).normalize();
@@ -144,90 +151,145 @@ function kdMageStaffPose(actor,dt=0){
  set(r.hand,dest);r.holder.updateWorldMatrix(true,true);
 }
 
-/* Full-body gait, grounded to each model's own measured anatomy. Unlike the
-   imported clips which keep the hip translation constant, every step moves
-   the center of mass over the planted leg and counter-rotates the torso. */
+/* Locomotion v2. Original heel-to-toe / running footfall choreography.
+   Targets describe contact-relative foot motion in metres; each body is solved
+   against its own proportions, rather than copying another character's pose. */
 function kdNaturalGait(g,cls,height){
- const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(root,true),scale=height/(box.max.y-box.min.y);root.scale.multiplyScalar(scale);root.position.y=-box.min.y*scale;root.updateMatrixWorld(true);
+ const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(root,true),scale=height/(box.max.y-box.min.y);
+ if(!Number.isFinite(scale)||scale<=0)return false;
+ root.scale.multiplyScalar(scale);root.position.y=-box.min.y*scale;root.updateMatrixWorld(true);
  const {V,p,q,rot,bone,pos,set,ik}=kdMageMath(root),H=bone('Hips'),S=bone('Spine'),M=bone('Spine1'),C=bone('Spine2'),N=bone('Neck'),F=bone('Head');
  const legs=['Left','Right'].map((s,i)=>({sign:i===0?1:-1,a:bone(s+'UpLeg'),b:bone(s+'Leg'),c:bone(s+'Foot'),toe:bone(s+'ToeBase'),arm:bone(s+'Arm'),elbow:bone(s+'ForeArm'),hand:bone(s+'Hand')}));
  if(!H||!S||!M||!C||!N||!F||legs.some(l=>!l.a||!l.b||!l.c||!l.toe||!l.arm||!l.elbow||!l.hand))return false;
- const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),baseQ=new Map([H,S,M,C,N,F].map(b=>[b,q(b)]));
- for(const l of legs){l.ankle=p(l.c);l.toeVector=p(l.toe).sub(l.ankle);l.footQ=q(l.c);l.foreQ=q(l.elbow);l.handQ=q(l.hand);l.len=p(l.a).distanceTo(p(l.b))+p(l.b).distanceTo(p(l.c));l.armLen=p(l.arm).distanceTo(p(l.elbow))+p(l.elbow).distanceTo(p(l.hand))}
- const heavy=cls==='war',style=heavy?.80:1;
- const smooth=t=>t*t*(3-2*t);
- for(const mode of ['walk','run']){
-  const running=mode==='run',dur=running?.68:1.05,stance=running?.30:.60,front=(running?.43:.33)*height/1.78,back=(running?.44:.29)*height/1.78,stepLen=(front+back)/stance;
-  const Nframes=Math.ceil(dur*40),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
-  const nominalY=base.y-(running?.070:.022);
-  function setup(i,hipY){
+ const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),baseQ=new Map([H,S,M,C,N,F].map(b=>[b,q(b)])),unit=height/1.78;
+ const heavy=cls==='war',spirit=cls==='spi',mage=cls==='mag',clamp=THREE.MathUtils.clamp,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+ for(const l of legs){l.ankle=p(l.c);l.toeVector=p(l.toe).sub(l.ankle);l.footQ=q(l.c);l.foreQ=q(l.elbow);l.handQ=q(l.hand);l.len=p(l.a).distanceTo(p(l.b))+p(l.b).distanceTo(p(l.c));l.upperLen=p(l.arm).distanceTo(p(l.elbow));l.foreLen=p(l.elbow).distanceTo(p(l.hand))}
+ // The fan handle's physical axis crosses the fingers. Rotate around the
+ // actual forearm, distributing pronation along the forearm rather than
+ // breaking the wrist. This leaves the fan plane outside the right thigh.
+ // Measure the shoe sole in the actual skinned mesh, not just from a
+ // toe bone. This accounts for heels, pointed boots and different anatomy.
+ for(const l of legs){const bins=new Map(),pt=V();
+  root.traverse(o=>{if(!o.isSkinnedMesh)return;const verts=o.geometry.attributes.position;
+   for(let i=0;i<verts.count;i++){o.getVertexPosition(i,pt);o.localToWorld(pt);
+    if(Math.abs(pt.x-l.ankle.x)>.115*unit||pt.y>l.ankle.y+.015*unit||Math.abs(pt.z-l.ankle.z)>.30*unit)continue;
+    const v=pt.clone().sub(l.ankle),key=Math.round(v.z/(.008*unit));if(!bins.has(key)||v.y<bins.get(key).y)bins.set(key,v);
+   }
+  });
+  l.sole=[...bins.values()];if(!l.sole.length)l.sole=[V(0,-l.ankle.y,-.075*unit),l.toeVector.clone().setY(-l.ankle.y)];
+  l.heel=l.sole.reduce((a,b)=>a.z<b.z?a:b);l.tip=l.sole.reduce((a,b)=>a.z>b.z?a:b);
+ }
+ const palmAcross=V(-.73,0,.68).normalize(),palmAlong=V(0,1,0),palmNormal=palmAcross.clone().cross(palmAlong);
+ const palmLocal=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(palmAcross,palmAlong,palmNormal));
+ const middle=bone('RightHandMiddle1'),thumb=bone('RightHandThumb1');
+ const staffAlong=middle?.position.clone().normalize(),staffAcross=thumb&&middle?thumb.position.clone().sub(middle.position):null;
+ if(staffAcross&&staffAlong)staffAcross.addScaledVector(staffAlong,-staffAcross.dot(staffAlong)).normalize();
+ const staffLocal=staffAcross&&staffAlong?new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(staffAcross,staffAlong,staffAcross.clone().cross(staffAlong))):null;
+ function carryWrist(l,fan){
+  const down=p(l.hand).sub(p(l.elbow)).normalize(),wanted=fan?V(-.94,-.12,.31):V(-.13,1,.09),local=fan?palmLocal:staffLocal,localAcross=fan?palmAcross:staffAcross;if(!local||!localAcross)return;
+  const across=wanted.clone().addScaledVector(down,-wanted.dot(down)).normalize();
+  const normal=across.clone().cross(down).normalize(),dest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,down,normal)).multiply(local.clone().invert());
+  const current=q(l.hand),from=localAcross.clone().applyQuaternion(current);from.addScaledVector(down,-from.dot(down)).normalize();
+  const angle=Math.atan2(down.dot(from.clone().cross(across)),clamp(from.dot(across),-1,1));
+  set(l.elbow,new THREE.Quaternion().setFromAxisAngle(down,angle*.72).multiply(q(l.elbow)));set(l.hand,dest);
+ }
+ const profiles={
+  idle:{dur:4.8},select:{dur:5.2},
+  walk:{dur:1.04,stance:.62,front:.29*unit,back:.30*unit,lift:.090*unit},
+  run:{dur:.74,stance:.34,front:.415*unit,back:.46*unit,lift:(spirit?.205:.225)*unit}
+ };
+ for(const mode of ['idle','select','walk','run']){
+  const profile=profiles[mode],running=mode==='run',moving=running||mode==='walk',select=mode==='select',dur=profile.dur,Nframes=Math.ceil(dur*48),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
+  const stepLen=moving?(profile.front+profile.back)/profile.stance:0;
+  function layout(i,hipY){
    for(const r of rest){r.b.position.copy(r.p);r.b.quaternion.copy(r.q)}root.updateMatrixWorld(true);
-   const phase=(i/Nframes)%1,k=phase*Math.PI*2,weight=Math.sin(k),stride=Math.cos(k),lean=(running?.15:.035)*(heavy?.92:1);
-   // Pelvis translates toward the supporting foot; each hip advances as its
-   // leg lands. Spine progressively counter-rotates rather than rigidly
-   // rotating as a block, and shoulders follow the opposite foot.
-   const transfer=(running?.029:.036)*style*weight;
-   pos(H,V(base.x+transfer,hipY,base.z+(running?.010:.004)*Math.sin(2*k)));
-   const yaw=-(running?.095:.115)*style*stride,roll=(running?.027:.035)*style*weight;
-   set(H,rot(lean*.32,yaw,roll).multiply(baseQ.get(H)));
-   set(S,rot(lean*.58,yaw*.30,roll*.24).multiply(baseQ.get(S)));
-   set(M,rot(lean*.85,-yaw*.43,-roll*.55).multiply(baseQ.get(M)));
-   set(C,rot(lean+.004*Math.cos(2*k),-yaw*.94,-roll*.85).multiply(baseQ.get(C)));
-   set(N,rot(lean*.29,-yaw*.30,-roll*.28).multiply(baseQ.get(N)));
-   set(F,rot(-.018+.004*Math.sin(2*k),-yaw*.09,-roll*.10).multiply(baseQ.get(F)));
+   const phase=(i/Nframes)%1,k=phase*Math.PI*2,weight=Math.sin(k-.12),forward=Math.cos(k),breath=Math.sin(k),idleShift=(select?.021:.012)*unit;
+   const yaw=moving?-(running?.13:.10)*forward*(heavy?.88:1):(select?-.105:-.045)+.008*breath;
+   const roll=moving?(running?.020:.029)*weight:(select?-.027:-.018)+.003*breath;
+   const lean=moving?(running?.19:.040):.012;
+   const side=moving?(running?.019:.024)*unit*weight:idleShift+.003*breath;
+   pos(H,V(base.x+side,hipY,base.z+(moving?(running?.015:.008)*Math.sin(2*k):.008)));
+   set(H,rot(lean*.28,yaw,roll).multiply(baseQ.get(H)));
+   set(S,rot(lean*.49,yaw*.30,roll*.40).multiply(baseQ.get(S)));
+   set(M,rot(lean*.77,-yaw*.43,-roll*.30).multiply(baseQ.get(M)));
+   set(C,rot(lean+.005*breath,-yaw*.84,-roll*.72).multiply(baseQ.get(C)));
+   set(N,rot(lean*.22,-yaw*.17,-roll*.26).multiply(baseQ.get(N)));
+   set(F,rot(-.022+(running?.009:.004)*Math.sin(2*k),select?.035:0,-roll*.10).multiply(baseQ.get(F)));
    const feet=legs.map(l=>{
-    const f=(phase+(l.sign===1?0:.5))%1;let z,y,angle;
-    if(f<stance){const u=f/stance;z=front-(front+back)*u;y=0;angle=-.12*(1-smooth(Math.min(1,u/.23)))+.30*smooth(Math.max(0,(u-.70)/.30))}
-    else{const u=(f-stance)/(1-stance);z=-back+(front+back)*smooth(u);y=(running?.135:.067)*Math.sin(Math.PI*u)**1.6;angle=.30*(1-u)-.12*u-.13*Math.sin(2*Math.PI*u)}
-    // Roll around the contact patch, preserving the toe/heel clearance.
-    const r=rot(angle),toeY=l.toeVector.clone().applyQuaternion(r).y,heel=V(0,-l.ankle.y,-.085),heelY=heel.clone().applyQuaternion(r).y;
-    const clearance=Math.max(0,l.toeVector.y-toeY,heel.y-heelY);
-    const width=Math.max(heavy?.15:.105,Math.min(.17,Math.abs(l.ankle.x-base.x)*.84));
+    const f=(phase+(l.sign===1?0:.5))%1;let z=0,y=0,angle=0;
+    if(moving){
+     const {stance,front,back,lift}=profile,land=running?-.075:-.17,push=running?.48:.39;
+     if(f<stance){const u=f/stance;z=front-(front+back)*u;angle=land*(1-smooth(u/.22))+push*smooth((u-.64)/.36)}
+     else{
+      const u=(f-stance)/(1-stance),e=smooth(u);
+      // Continue a little backwards at toe-off, sweep ahead, then brake
+      // before heel strike. The contact section itself is linear in time.
+      z=-back+(front+back)*e-stepLen*(1-stance)*u*(1-u)*(1-2*u)*.65;
+      y=lift*Math.pow(Math.sin(Math.PI*u),running?1.25:1.65)*(1.14-.28*u);
+      angle=push*(1-e)+land*e+(running?.19:.09)*Math.sin(2*Math.PI*u);
+     }
+    }else z=(select?l.sign*.060:l.sign*.035)*unit;
+    const r=rot(angle),probe=V();let minY=Infinity;
+    for(const sample of l.sole)minY=Math.min(minY,probe.copy(sample).applyQuaternion(r).y);
+    const clearance=Math.max(-.012*unit,-minY-l.ankle.y)+.004*unit;
+    const pivot=angle<0?l.heel:l.tip;z+=pivot.z-probe.copy(pivot).applyQuaternion(r).z;
+    const width=moving?clamp(Math.abs(l.ankle.x-base.x)*.78,.095*unit,.155*unit):clamp(Math.abs(l.ankle.x-base.x)*1.04,.112*unit,.175*unit);
     return {pt:V(base.x+l.sign*width,l.ankle.y+y+clearance,l.ankle.z+z),angle};
    });
-   return {feet,stride};
+   return {feet,k,forward};
   }
-  const requiredDrop=feet=>{
-   let lower=0;for(let j=0;j<2;j++){const l=legs[j],a=p(l.a),f=feet[j].pt;lower=Math.max(lower,a.y-f.y-Math.sqrt(Math.max(.03,(l.len-.008)**2-(a.x-f.x)**2-(a.z-f.z)**2)))}
-   return lower;
+  // Support-leg reach sets a smooth ceiling for pelvis height. No
+  // permanent deep crouch and no exaggerated vertical camera/body bounce.
+  const nominal=base.y-(moving?(running?.054:.023):.022)*unit,limits=[];
+  for(let i=0;i<Nframes;i++){
+   const k=i/Nframes*Math.PI*2,hipY=nominal+(moving?(running?.025:.014)*unit*-Math.cos(2*k-(running?.85:.25)):.0032*unit*Math.sin(k));
+   const {feet}=layout(i,hipY);let drop=0;
+   for(let j=0;j<2;j++){const l=legs[j],a=p(l.a),f=feet[j].pt;drop=Math.max(drop,a.y-f.y-Math.sqrt(Math.max(.012,(l.len-.007)**2-(a.x-f.x)**2-(a.z-f.z)**2)))}
+   limits.push(hipY-drop-.003);
+  }
+  const low=Math.min(...limits),range=(moving?(running?.054:.035):.009)*unit;
+  const hipAt=i=>{
+   const at=d=>limits[(i+d+Nframes)%Nframes],ceiling=at(0),avg=(at(-2)+2*at(-1)+3*ceiling+2*at(1)+at(2))/9;
+   return Math.min(ceiling,avg,low+range);
   };
-  // Compute a single reachable pelvis height for the whole cycle. Individual
-  // IK reach corrections used to drive the body up/down as the stride changed.
-  let maxDrop=0;for(let i=0;i<=Nframes;i++)maxDrop=Math.max(maxDrop,requiredDrop(setup(i,nominalY).feet));
-  const fixedY=nominalY-maxDrop-.005;
   for(let i=0;i<=Nframes;i++){
-   const {feet,stride}=setup(i,fixedY+.002*Math.cos(4*Math.PI*i/Nframes));
+   const {feet,k,forward}=layout(i,hipAt(i%Nframes));
    for(let j=0;j<2;j++){
-    const l=legs[j],f=feet[j];ik(l.a,l.b,l.c,f.pt,V(l.sign*.065,0,1));set(l.c,rot(f.angle,l.sign*.045,0).multiply(l.footQ));
-    const shoulder=p(l.arm),counter=-stride*l.sign,armed=l.sign===-1&&heavy;
-    // Carried weapons retain a smaller arm swing; free arm leads naturally.
-    const swing=counter*(running?.44:.34)*(armed?.62:1)*style;
-    const pendulum=swing+(running?.19:.06),radius=l.armLen*(running?.79:.92);
-    const wrist=shoulder.clone().add(V(l.sign*(heavy?.10:l.sign<0?.16:.085),-radius*Math.cos(pendulum),radius*Math.sin(pendulum)+(running?.055:.015)));
-    ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.45,-.10,-1));
+    const l=legs[j],f=feet[j];
+    ik(l.a,l.b,l.c,f.pt,V(l.sign*.035,0,1));set(l.c,rot(f.angle,l.sign*(moving?.028:.07),0).multiply(l.footQ));
+    // Arms swing from the shoulders with opposite-foot timing. Hands carry
+    // through the whole arc; elbows retain a soft bend and fold on the way up.
+    const shoulder=p(l.arm),counter=-forward*l.sign,armed=l.sign===-1;
+    const swing=moving?counter*(running?(armed?(mage?.43:.32):.48):(armed?(mage?.30:.22):.29)):(armed?.10:.025)+.012*Math.sin(k);
+    const upperPitch=swing+(running?.04:.01),bend=moving?(running?(armed?(mage?1.05:.52):.90):(armed?(mage?.92:.18):.26)):(armed?(mage?1.02:.18):.10);
+    const flex=bend+(moving?(running?.12:.055)*(counter+1):.012*Math.sin(k));
+    const outward=armed?(spirit?.38:heavy?.21:.46):.18;
+    const upper=V(l.sign*outward,-Math.cos(upperPitch),Math.sin(upperPitch)).normalize(),lower=V(l.sign*.025,-Math.cos(upperPitch+flex),Math.sin(upperPitch+flex)).normalize();
+    const wrist=shoulder.clone().addScaledVector(upper,l.upperLen*.995).addScaledVector(lower,l.foreLen*.995);
+    ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.14,0,-1));
     set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.handQ));
-    if(heavy&&l.sign===-1){
-     // The calibrated sword stays on the palm axis, outside the body; don't
-     // swing the long blade through the chest when the upper arm counter-turns.
-     const w=q(l.hand),localAxis=V(-.713,-.06,.699).normalize(),actual=localAxis.applyQuaternion(w);
-     const carry=V(-.13,running?.28:.40,.92).normalize();
+    if(armed&&(spirit||mage))carryWrist(l,spirit);
+    if(armed&&heavy){
+     const w=q(l.hand),localAxis=V(-.713,-.06,.699).normalize(),actual=localAxis.clone().applyQuaternion(w),carry=V(-.22,running?.30:.36,.90).normalize();
      set(l.hand,new THREE.Quaternion().setFromUnitVectors(actual,carry).multiply(w));
     }
    }
    hips.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const a=bones[j].quaternion.toArray(),v=data[j],n=v.length;if(n&&a.reduce((s,x,k)=>s+x*v[n-4+k],0)<0)for(let k=0;k<4;k++)a[k]*=-1;v.push(...a)}
   }
   const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,data[i]));tracks.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hips));
-  const clip=new THREE.AnimationClip(mode,dur,tracks);clip.userData={kdBodyGait:true,kdStrideMeters:stepLen,kdMageBalanced:cls==='mag'};
-  const at=g.animations.findIndex(a=>a.name===mode);if(at>=0)g.animations[at]=clip;else g.animations.push(clip);
+  const name=select?'kd_select_idle':mode,clip=new THREE.AnimationClip(name,dur,tracks);
+  clip.userData={kdBodyGait:moving,kdNaturalIdle:!moving,kdStrideMeters:stepLen,kdContactPhase:0,kdStance:profile.stance||0,kdGaitVersion:2,kdMageBalanced:mage};
+  const at=g.animations.findIndex(a=>a.name===name);if(at>=0)g.animations[at]=clip;else g.animations.push(clip);
  }
  return true;
 }
-// Match the contact foot's ground travel to world movement in metres/sec.
-// Original fixed playback (.7 at default run speed) caused visible skating.
+// The game renders characters at 1.2x their authored height. Use the actual
+// visual scale in stride playback, otherwise the feet travel 20% too fast.
 function kdGaitRate(actor,name,speed,fallback=1){
  const clip=actor?.an?.c?.acts?.[name]?.getClip(),stride=clip?.userData?.kdStrideMeters;
  if(!stride||!Number.isFinite(speed))return fallback;
- return THREE.MathUtils.clamp(speed*clip.duration/stride,.35,2.5);
+ const size=actor?.obj?.userData?.kdGaitScale||1;
+ return THREE.MathUtils.clamp(speed*clip.duration/(stride*size),.20,2.5);
 }
 
 // A separate measured morph for the spirit's fingerless hand. No hand model or

@@ -125,6 +125,9 @@ function kdFanPose(actor){
  // Retain the animated forearm/hand relation while carrying the fan. A
  // full world-space alignment was twisting the wrist sharply backwards.
  if(!mode||!KD_FAN_MOVES[mode]){
+  // New carry clips already place the palm and forearm anatomically.
+  // Never rotate the wrist a second time in idle, walk or run.
+  if(a?.getClip()?.userData?.kdGaitVersion===2){r.holder.updateWorldMatrix(true,true);return}
   const wrist=q(r.hand),from=V(0,1,0).applyQuaternion(r.localFrame).applyQuaternion(wrist).normalize();
   const to=V(-.65,-.32,.69+(moving?.14*Math.cos(phase*2*Math.PI):0)).normalize().applyQuaternion(facing);
   const delta=new THREE.Quaternion().setFromUnitVectors(from,to),angle=delta.angleTo(new THREE.Quaternion());
