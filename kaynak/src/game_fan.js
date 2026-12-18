@@ -1,6 +1,6 @@
 /* Ay Işığı — original folding war fan. Metre-sized geometry, hand-centred
    pivot, real pleated leaf, metal ribs, and individually posed spells. */
-const KD_FAN_REST=[.18,-.43,.06,.115,-.43,.06,-.80,-.23,-.57,0,0,0,0];
+const KD_FAN_REST=[.18,-.43,.06,.115,-.43,.06,-.84,-.18,.43,0,0,0,0];
 const KD_FAN_MOVES=Object.freeze({
  // Each clip has one contact. The first two finish in the next guard
  // instead of returning to idle; third is a full-body turning finisher.
@@ -88,7 +88,7 @@ function kdFanSpin(t){
  // A 360-degree step-turn; accelerated through the cut, ending forward.
  const f=THREE.MathUtils.smoothstep(t,.10,.73);return -Math.PI*2*f;
 }
-const KD_FAN_RADIUS=.38,KD_FAN_ANGLE=1.10;
+const KD_FAN_RADIUS=.35,KD_FAN_ANGLE=.87;
 function kdMakeFan(tier=0){
  const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),radius=KD_FAN_RADIUS,angle=KD_FAN_ANGLE,pleats=12;
  const mat=(color,metalness,roughness)=>new THREE.MeshStandardMaterial({color,metalness,roughness,side:THREE.DoubleSide});
@@ -112,10 +112,10 @@ function kdMakeFan(tier=0){
   rod(V((radius-.029)*Math.sin(a),(radius-.029)*Math.cos(a),.018),V((radius+.015)*Math.sin(a),(radius+.015)*Math.cos(a),.020),.007,.001,guards);
  }
  for(const [arr,m] of [[rods,steel],[guards,brass]]){const geo=mergeGeometries(arr,false);arr.forEach(x=>x.dispose());const ob=new THREE.Mesh(geo,m);ob.castShadow=true;g.add(ob)}
- const handle=new THREE.Mesh(new THREE.CylinderGeometry(.021,.018,.081,12),wood);handle.position.y=0;handle.castShadow=true;g.add(handle);
- const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.04,16),brass);pivot.rotation.x=Math.PI/2;pivot.position.y=.030;g.add(pivot);
- const cap=new THREE.Mesh(new THREE.SphereGeometry(.019,12,8),brass);cap.position.y=-.053;g.add(cap);
- const ruby=mat(0x7f141f,.45,.25);for(const sign of [-1,1]){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.020,0),ruby);gem.scale.z=.52;gem.position.set(0,.030,sign*.024);g.add(gem)}
+ const handle=new THREE.Mesh(new THREE.CylinderGeometry(.021,.018,.052,12),wood);handle.position.y=0;handle.castShadow=true;g.add(handle);
+ const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.04,16),brass);pivot.rotation.x=Math.PI/2;pivot.position.y=.021;g.add(pivot);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.019,12,8),brass);cap.position.y=-.030;g.add(cap);
+ const ruby=mat(0x7f141f,.45,.25);for(const sign of [-1,1]){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.020,0),ruby);gem.scale.z=.52;gem.position.set(0,.021,sign*.024);g.add(gem)}
  g.userData={axis:V(0,1,0),bladeStart:.11,bladeEnd:radius,len:.42,kdFan:true};return g;
 }
 function kdFanMount(actor,it){
@@ -129,9 +129,11 @@ function kdFanMount(actor,it){
  // Handle axis is across the fingers. Its broad face rests along the palm.
  const binormal=along.clone().cross(across).normalize();
  holder.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along,across,binormal));
- // A diagonal carry exposes the open leaf rather than its thin edge.
- // Roll about its handle, not the wrist: the grip point remains locked.
- holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),.38));
+ // The compact pivot grip is grasped diagonally through the palm, so
+ // gravity points the open blade toward the ground instead of standing
+ // sideways like a shield. The handle centre remains inside the fist.
+ holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-1.15));
+ holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),.26));
  holder.add(inner);holder.userData={kdFan:true,bladeAxis:V(0,1,0),bladeStart:.11,bladeEnd:KD_FAN_RADIUS,kdWeaponScale:1};
  inner.traverse(o=>{if(o.isMesh){o.material.emissive.setHex(it.plus>=9?0xffb64a:it.plus>=7?0xffe095:it.plus>=4?0x8bc7ff:0);o.material.emissiveIntensity=it.plus>=9?.65:it.plus>=7?.42:it.plus>=4?.22:0;}});
  hand.add(holder);actor.kdFan={hand,grip,holder,inner,saved:null,localFrame:holder.quaternion.clone()};return holder;
@@ -150,7 +152,7 @@ function kdFanPose(actor){
   // Never rotate the wrist a second time in idle, walk or run.
   if(a?.getClip()?.userData?.kdGaitVersion===2){r.holder.updateWorldMatrix(true,true);return}
   const wrist=q(r.hand),from=V(0,1,0).applyQuaternion(r.localFrame).applyQuaternion(wrist).normalize();
-  const to=V(-.80,-.23,-.57+(moving?.14*Math.cos(phase*2*Math.PI):0)).normalize().applyQuaternion(facing);
+  const to=V(-.48,-.85,.18+(moving?.14*Math.cos(phase*2*Math.PI):0)).normalize().applyQuaternion(facing);
   const delta=new THREE.Quaternion().setFromUnitVectors(from,to),angle=delta.angleTo(new THREE.Quaternion());
   const limited=new THREE.Quaternion().slerp(delta,Math.min(1,.78/Math.max(.001,angle)));
   if(!r.saved)r.saved=r.hand.quaternion.clone();set(r.hand,limited.multiply(wrist));r.holder.updateWorldMatrix(true,true);return;

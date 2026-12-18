@@ -186,7 +186,7 @@ function kdNaturalGait(g,cls,height){
  if(staffAcross&&staffAlong)staffAcross.addScaledVector(staffAlong,-staffAcross.dot(staffAlong)).normalize();
  const staffLocal=staffAcross&&staffAlong?new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(staffAcross,staffAlong,staffAcross.clone().cross(staffAlong))):null;
  function carryWrist(l,fan){
-  const down=p(l.hand).sub(p(l.elbow)).normalize(),wanted=fan?V(-.80,-.23,-.57):V(-.13,1,.09),local=fan?palmLocal:staffLocal,localAcross=fan?palmAcross:staffAcross;if(!local||!localAcross)return;
+  const down=p(l.hand).sub(p(l.elbow)).normalize(),wanted=fan?V(-.84,-.18,.43):V(-.13,1,.09),local=fan?palmLocal:staffLocal,localAcross=fan?palmAcross:staffAcross;if(!local||!localAcross)return;
   const across=wanted.clone().addScaledVector(down,-wanted.dot(down)).normalize();
   const normal=across.clone().cross(down).normalize(),dest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,down,normal)).multiply(local.clone().invert());
   const current=q(l.hand),from=localAcross.clone().applyQuaternion(current);from.addScaledVector(down,-from.dot(down)).normalize();
@@ -261,10 +261,10 @@ function kdNaturalGait(g,cls,height){
     // through the whole arc; elbows retain a soft bend and fold on the way up.
     const shoulder=p(l.arm),counter=-forward*l.sign,armed=l.sign===-1;
     const swing=moving?counter*(running?(armed?(mage?.43:.32):.48):(armed?(mage?.30:.22):.29)):(armed?.10:.025)+.012*Math.sin(k);
-    const upperPitch=swing+(running?.04:.01),bend=moving?(running?(armed?(mage?1.05:.52):.90):(armed?(mage?.92:.18):.26)):(armed?(mage?1.02:.18):.10);
+    const upperPitch=swing+(running?.04:.01),bend=moving?(running?(armed?(mage?1.05:.52):.90):(armed?(mage?.92:.18):.26)):(armed?(mage?1.02:spirit?.27:.18):.10);
     const flex=bend+(moving?(running?.12:.055)*(counter+1):.012*Math.sin(k));
-    const outward=armed?(spirit?.38:heavy?.21:.46):.18;
-    const upper=V(l.sign*outward,-Math.cos(upperPitch),Math.sin(upperPitch)).normalize(),lower=V(l.sign*.025,-Math.cos(upperPitch+flex),Math.sin(upperPitch+flex)).normalize();
+    const outward=armed?(spirit?.54:heavy?.21:.46):.18;
+    const upper=V(l.sign*outward,-Math.cos(upperPitch),Math.sin(upperPitch)).normalize(),lower=V(l.sign*(armed&&spirit?.07:.025),-Math.cos(upperPitch+flex),Math.sin(upperPitch+flex)).normalize();
     const wrist=shoulder.clone().addScaledVector(upper,l.upperLen*.995).addScaledVector(lower,l.foreLen*.995);
     ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.14,0,-1));
     set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.handQ));
