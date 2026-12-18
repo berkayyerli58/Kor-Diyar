@@ -41,7 +41,7 @@ const HUNT_TYPES=[
 const YELKOR_STARTERS=Object.fromEntries(HUNT_TYPES.map(([id,name,model,lvl,size])=>{
  const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=lvl<=3||model==='mnt_deer',bear=model==='mnt_bear';
  const hp=Math.round(40+18*lvl+3.6*lvl*lvl),atk=Math.round(6+2.5*lvl+.075*lvl*lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
- return [id,{name,model,lvl,band,quad,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:bear?'Pençe Savuruşu':/ram|buffalo/.test(model)?'Boynuz Darbesi':model.includes('horse')?'Çifte':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
+ return [id,{name,model,lvl,band,quad,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:model==='kd_saber'?'Kaplan Sıçrayışı':bear?'Pençe Savuruşu':/ram|buffalo/.test(model)?'Boynuz Darbesi':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
 }));
 const STARTER_MODELS=new Map();
 // Retire the unique removed cat ID from both saved/admin and default spawn tables.
@@ -173,8 +173,40 @@ function starterMove(e,tx,tz,spd,dt){
  e.face=Math.atan2(dx,dz);e.moving=moved;e.blocked=moved?0:(e.blocked||0)+dt;
  return d<=s+.4;
 }
+// Authored saber attacks do not use the generic attack timer. Strike only once
+// at the pose's actual contact, in the direction established by its wind-up.
+function kdSaberGaitRate(c,walk){
+ const native=(walk?.40/.92/.60:.49/.68/.32)*2.4*c.size;
+ return Math.max(.65,Math.min(1.55,c.spd*(walk?.34:1)/native));
+}
+function kdSaberRange(c){return Math.max(1.2,2.4*c.size*1.04+.30)}
+function kdSaberContact(a,c,x,z,px,pz){
+ const dx=px-x,dz=pz-z,forward=dx*Math.sin(a.face)+dz*Math.cos(a.face),side=Math.abs(dx*Math.cos(a.face)-dz*Math.sin(a.face)),scale=2.4*c.size;
+ return forward>=0&&forward<=a.reach*scale+.38&&side<=a.side*scale+.35;
+}
+function kdSaberStart(e,c,m){
+ const clip=m>1?'atk3':(e.kdSaberCombo=(e.kdSaberCombo||0)+1)%2?'atk1':'atk2',p=KD_SABER_ATTACKS[clip];
+ const duration=e.an.once(clip,1,.11);if(!duration)return false;
+ e.an.lock=duration;e.kdSaberAtk={...p,clip,face:e.face,m,time:0,spent:false,action:e.an.cur};
+ e.atkT=.58;if(m>1){e.sT=c.sCd;pop(e.x,H(e.x,e.z)+c.size*2.6+1.05,e.z,c.skill,'sk');playSnd('roar',e.x,e.z,.42,.8)}
+ return true;
+}
+function kdSaberTick(e,c,dt){
+ const a=e.kdSaberAtk;if(!a)return false;
+ if(e.dead||e.an.cur!==a.action||e.state!=='chase'){e.kdSaberAtk=null;return false}
+ e.face=a.face;e.moving=false;a.time+=dt;
+ if(!a.spent&&a.time>=a.contact){a.spent=true;
+  if(canBeHit()&&!inSafe()&&kdSaberContact(a,c,e.x,e.z,P.x,P.z)&&moveOk(e.x,e.z,P.x,P.z)){
+   const damage=hurtMe(c.atk*a.m*R(.9,1.1),false,e,a.m>1);
+   if(damage>0){sparkFx(P.x,P.y+1.08,P.z,0xbf9b68,a.m>1?4:2)}
+  }else playSnd('swing',e.x,e.z,.18,.75);
+ }
+ if(a.time>=a.duration){e.kdSaberAtk=null;e.an.lock=0}
+ return true;
+}
 {const old=updMob;updMob=function(e,dt){
- if(!e.starter)return old(e,dt);const c=cfgOf(e),d=d2(e),hd=Math.hypot(e.x-e.hx,e.z-e.hz);e.moving=false;
+ if(!e.starter)return old(e,dt);const c=cfgOf(e),d=d2(e),hd=Math.hypot(e.x-e.hx,e.z-e.hz),saber=c.model==='kd_saber';e.moving=false;
+ if(saber&&kdSaberTick(e,c,dt))return;
  if(e.state==='idle'){
   if(!e.passive&&d<c.aggro&&canBeHit()&&!inSafe()){e.state='chase';e.wp=null;e.an.once('roar',1.25);playSnd('roar',e.x,e.z,.45,.85);return}
   e.wait-=dt;if(e.wait>0)return;
@@ -184,15 +216,23 @@ function starterMove(e,tx,tz,spd,dt){
  if(e.state==='chase'){
   if(!canBeHit()||inSafe()||hd>25||d>34||e.blocked>1.5){e.state='return';e.blocked=0;return}
   if(e.an.lock>0)return;
-  if(d>reach(e)+.05){starterMove(e,P.x,P.z,c.spd,dt);return}
+  if(d>(saber?kdSaberRange(c):reach(e)+.05)){starterMove(e,P.x,P.z,c.spd,dt);return}
   e.face=Math.atan2(P.x-e.x,P.z-e.z);e.atkT-=dt;e.sT-=dt;
-  if(e.atkT<=0){const m=e.sT<=0?c.sMult:1;if(m>1)e.sT=c.sCd;mobAttack(e,c,m);e.atkT=2.1;playSnd(e.passive?'mhurt':'roar',e.x,e.z,.32,e.passive?.7:.9)}return;
+  if(e.atkT<=0){const m=e.sT<=0?c.sMult:1;
+   if(saber){const turn=Math.atan2(Math.sin(e.face-e.obj.rotation.y),Math.cos(e.face-e.obj.rotation.y));if(Math.abs(turn)>.35)return;kdSaberStart(e,c,m)}
+   else{if(m>1)e.sT=c.sCd;mobAttack(e,c,m);e.atkT=2.1;playSnd(e.passive?'mhurt':'roar',e.x,e.z,.32,e.passive?.7:.9)}
+  }return;
  }
  if(e.state==='return'){
   if(starterMove(e,e.hx,e.hz,c.spd,dt)){e.state='idle';e.hp=e.maxhp;e.wait=R(1,4);e.blocked=0}
   else if(e.blocked>2){e.hp=Math.min(e.maxhp,e.hp+dt*8);e.wp=null;if(d>24&&walkable(e.hx,e.hz)){e.x=e.hx;e.z=e.hz;e.state='idle';e.hp=e.maxhp;e.blocked=0}}
  }
 }}
+// Light flinches are separate from committed leaps, and never replace the death clip.
+{const old=hurtEnt;hurtEnt=function(e,m,kind){const was=e.dead,hp=e.hp;const r=old(e,m,kind);
+ if(!was&&!e.dead&&e.starter&&cfgOf(e).model==='kd_saber'&&e.hp<hp&&kind!=='dot'&&kind!=='secondary'&&!e.kdSaberAtk&&e.an.lock<=0&&now-(e.kdSaberFlinch??-99)>.65){
+  e.kdSaberFlinch=now;e.an.once('hit',1,.065);e.an.lock=.39;
+ }return r}}
 const STARTER_QUESTS=[
  {id:'ys1',name:'Vadiye İlk Av',d:'Hisar eteklerinde 4 Yaban Tavşanı yen ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_manda',n:4,lvl:1,rw:{gold:240,exp:88,mats:{pot_hp_m:3}}},
  {id:'ys2',name:'Vadi Çayırları',d:'Vadi çayırlarında 4 Yaban Domuzu yen ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_ayi',n:4,lvl:3,rw:{gold:420,exp:150,mats:{pot_hp_m:4,upstone:1}}},
