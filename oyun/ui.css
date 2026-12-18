@@ -536,24 +536,36 @@ body[data-kmenu] :is(#lootL,#rareN,#banner,#hud,#fxbar,#qtrack,#dgq,.win){displa
 @media(max-width:760px){#kbar{transform:translateX(-50%) scale(.78);transform-origin:bottom center;bottom:53px}#kgold{bottom:50px;right:9px;font-size:12px}#kmicro{gap:2px;padding:3px}.k-mic{width:30px;height:30px}#log{bottom:145px!important}#hint{bottom:141px!important}}
 @media(max-width:540px){#kbar{transform:translateX(-50%) scale(.58)}#kgold{bottom:48px;font-size:11px}.k-unit{transform:scale(.8);transform-origin:top left}.k-tf{top:105px;width:250px}.k-boss{top:100px}}
 @media(prefers-reduced-motion:reduce){.kd-orb-liquid:before,.kd-orb-liquid:after{animation:none}}
-/* Perimeter equipment slots, actual character portrait and 30-slot bag pages. */
+/* Equipment mapped to a neutral anatomical outline and 30-slot bag pages. */
 #wInv{width:min(338px,calc(100vw - 24px))!important;top:clamp(22px,5vh,48px)!important;right:15px;max-height:calc(100vh - 130px)!important}
 #wInv .bd{padding:3px!important;gap:7px}
 #eqs{padding:7px;background:linear-gradient(155deg,#211b15,#100d0a 70%);border:1px solid #6c5435;border-radius:5px}
 .kd-eq-head{font:700 15px var(--k-t);color:#f0d6a5;padding:0 1px 7px}.kd-eq-head small{font-size:12px;color:#d8bb85}
-.kd-eq-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,46px);gap:4px}
-.kd-eq-cell{border:1px solid #695234;border-radius:4px;background:linear-gradient(#241d16,#100e0b);box-shadow:inset 0 0 0 2px #17120e;justify-content:center;padding:2px}
-.kd-eq-cell:hover{border-color:#cea86d}
-.kd-eq-icon{width:28px;height:28px}
-.kd-eq-cell small{font:600 11px/1 var(--k-t),system-ui,sans-serif;margin-top:1px;color:#d6c6ab}
-.kd-eq-empty{font:20px/1 Georgia,serif;color:#94754b;opacity:.7}
-.kd-eq-portrait{grid-area:2/2/4/4;min-width:0;position:relative;overflow:hidden;border:1px solid #a18252;border-radius:8px;background:radial-gradient(ellipse at 50% 30%,#4f3d28,#17110d 75%);box-shadow:inset 0 0 0 3px #2f2418;padding:4px;cursor:pointer}
-.kd-eq-portrait canvas{width:auto;max-width:100%;height:100%;object-fit:contain;display:block;margin:auto;border-radius:4px}
-.kd-eq-portrait span{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#0b0908);font:600 12px var(--k-t);padding:9px 0 3px;color:#efdeb8}
-.kd-eq-portrait:hover{border-color:#f2ca85}
-.kd-eq-cell[data-eq="silah"]{grid-area:2/1}.kd-eq-cell[data-eq="zirh"]{grid-area:1/2}.kd-eq-cell[data-eq="kask"]{grid-area:1/1}.kd-eq-cell[data-eq="ayak"]{grid-area:4/2}
-.kd-eq-cell[data-eq="kolye"]{grid-area:1/3}.kd-eq-cell[data-eq="kalkan"]{grid-area:2/4}.kd-eq-cell[data-eq="eldiven"]{grid-area:3/1}.kd-eq-cell[data-eq="kupe"]{grid-area:1/4}
-.kd-eq-cell[data-eq="yuzuk"]{grid-area:3/4}.kd-eq-cell[data-eq="kemer"]{grid-area:4/1}.kd-eq-cell[data-eq="pelerin"]{grid-area:4/3}.kd-eq-cell[data-eq="kanat"]{grid-area:4/4}
+/* Outfit map: hand, head, chest, waist and footwear have fixed anatomical anchors. */
+.kd-eq-anatomy{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,43px);gap:4px;padding:5px 1px;background:radial-gradient(ellipse at 50% 48%,#3d2d1b50,transparent 67%);border-top:1px solid #51412e}
+.kd-eq-outline{position:absolute;z-index:-1;inset:3px 0;width:100%;height:calc(100% - 6px);pointer-events:none;overflow:visible}
+.kd-eq-body{fill:#30261c70;stroke:#a3895e;stroke-width:1.6;stroke-linejoin:round;opacity:.9}
+.kd-eq-body-detail{fill:none;stroke:#786240;stroke-width:1;opacity:.62;stroke-linecap:round}
+.kd-eq-anatomy .kd-eq-cell{z-index:1;border:1px solid #79603c;border-radius:4px;background:#17120edb;box-shadow:inset 0 0 0 1px #332719;justify-content:center;padding:2px 1px;align-self:center;justify-self:center;width:100%;height:43px;max-width:52px}
+.kd-eq-anatomy .kd-eq-cell.kd-equipped{background:linear-gradient(#35291e,#110e0c);border-color:#a4814d}
+.kd-eq-anatomy .kd-eq-cell:hover,.kd-eq-anatomy .kd-eq-cell:focus-visible{border-color:#e7c485;outline:1px solid #e7c485}
+.kd-eq-anatomy .kd-eq-icon{width:29px;height:29px;flex:0 0 29px}
+.kd-eq-anatomy .kd-eq-cell small{font:600 10px/1.1 var(--k-t),system-ui,sans-serif;margin:0;color:#e0cba8;overflow:visible}
+.kd-eq-anatomy .kd-eq-cell:not(.kd-equipped) .kd-eq-icon{border:1px solid #554531;border-radius:3px;background:#110e0b7d}
+.kd-eq-anatomy .kd-eq-cell.kd-eq-drop{outline:2px solid #f5d08b;box-shadow:0 0 12px #d9ae5b88}
+.kd-eq-anatomy [data-eq="kask"]{grid-area:1/3}
+.kd-eq-anatomy [data-eq="zirh"]{grid-area:2/3}
+.kd-eq-anatomy [data-eq="kemer"]{grid-area:3/3}
+.kd-eq-anatomy [data-eq="silah"]{grid-area:3/2}
+.kd-eq-anatomy [data-eq="kalkan"]{grid-area:3/4}
+.kd-eq-anatomy [data-eq="ayak"]{grid-area:5/3}
+.kd-eq-anatomy [data-eq="kolye"]{grid-area:2/4}
+.kd-eq-anatomy [data-eq="kupe"]{grid-area:1/4}
+.kd-eq-anatomy [data-eq="eldiven"]{grid-area:3/1}
+.kd-eq-anatomy [data-eq="yuzuk"]{grid-area:3/5}
+.kd-eq-anatomy [data-eq="pelerin"]{grid-area:2/5}
+.kd-eq-anatomy [data-eq="kanat"]{grid-area:2/1}
+@media(max-height:800px){.kd-eq-anatomy{grid-template-rows:repeat(5,37px);gap:3px}.kd-eq-anatomy .kd-eq-cell{height:37px}.kd-eq-anatomy .kd-eq-icon{width:24px;height:24px;flex-basis:24px}.kd-eq-anatomy .kd-eq-cell small{font-size:10px}}
 #kdBagNav .kd-tabs{margin:4px 0;gap:3px}
 #kdBagNav .kd-tab{font:600 13px/1.1 var(--k-t),system-ui,sans-serif;padding:5px 3px;min-height:25px}
 .kd-bag-head{font:700 15px var(--k-t);color:#e7c98f}

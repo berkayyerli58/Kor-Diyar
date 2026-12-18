@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.18.56';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.18.57';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1519,7 +1519,6 @@ function tipMove(e){tip.style.left=Math.max(0,Math.min(innerWidth-tipW-8,e.clien
 document.addEventListener('pointermove',e=>{const s=e.target.closest&&e.target.closest('[data-eq],[data-i],[data-tipsel]');if(!s){if(!tip.hidden)tip.hidden=true;return}
  const it=s.dataset.tipsel!==undefined?getSel():s.dataset.eq?P.eq[s.dataset.eq]:P.inv[+s.dataset.i];tipOn(it,e)});
 $('#bEq').onclick=equipSel;
-$('#bSell').onclick=()=>{const it=getSel();if(!it)return;if(sel.src==='eq'){log('Önce eşyayı çıkar','#ff8a70');return}const g=sellPrice(it);P.gold+=g;P.inv.splice(sel.i,1);sel=null;log(`${itemName(it)} satıldı: +${fmt(g)} akçe`,'#f3d36a');refreshWins();save()};
 
 // geliştirme
 function renderUp(){const it=getSel(),B=$('#upBd');if(it?.type==='kanat'){B.innerHTML='<p class="tl">Kanatlar kozmetik eşyadır, geliştirilemez.</p>';return}if(!it){B.innerHTML='<p class="tl">Envanterden (I) bir eşya seç, sonra burada geliştir.</p><button class="mb" data-w="wInv">Envanteri aç</button>';return}

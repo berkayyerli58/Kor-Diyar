@@ -84,3 +84,19 @@ hero.mp=50;vm.runInContext("potCd=0;usePot('mp_s')",hctx);assert.equal(hero.mp,9
 vm.runInContext('equipSel()',hctx);assert.equal(hero.eq.silah.u,1);assert.equal(hero.inv[0].u,2);
 vm.runInContext('equipSel()',hctx);assert.equal(hero.eq.silah,undefined);assert.equal(hero.inv.length,2);
 console.log('PASS: full HP/SP pot preservation, actual healing, equipment swaps and unequipping preserve both items.');
+// Anatomical inventory: each original equipment slot remains clickable and
+// type-checked. No portrait draw or upgrade/enchant/sell buttons in the bag.
+const shell=fs.readFileSync(path.join(__dirname,'../shell.html'),'utf8');
+const inventory=shell.slice(shell.indexOf('id="wInv"'),shell.indexOf('<style>',shell.indexOf('id="wInv"')));
+assert.doesNotMatch(inventory,/id="bSell"|data-w="wUp"|data-w="wEf"/);
+assert.match(inventory,/id="bEq"/);
+assert.doesNotMatch(run('kdEquipCabinet()'),/kdInvPortrait|<canvas|data-w="wChar"/);
+assert.match(run('kdEquipCabinet()'),/class="kd-eq-outline"/);
+for(const s of SLOTS)assert.match(run('kdEquipCabinet()'),new RegExp('data-eq="'+s+'"'));
+const css=fs.readFileSync(path.join(__dirname,'../../oyun/ui.css'),'utf8');
+for(const [slot,pos] of [['kask','1/3'],['zirh','2/3'],['silah','3/2'],['ayak','5/3']])assert.ok(css.includes('.kd-eq-anatomy [data-eq="'+slot+'"]{grid-area:'+pos+'}'));
+P.inv=[{type:'silah',u:701}];P.eq={silah:{type:'silah',u:702}};state.sel=null;state.getSel=()=>state.sel?.src==='inv'?P.inv[state.sel.i]:P.eq[state.sel?.slot];state.calc=()=>{};vm.runInContext(equipCode,state);
+const drop=P.inv[0];assert.equal(run("kdEquipDrop(P.inv[0],'kask')"),false);assert.equal(P.inv[0],drop);assert.equal(P.eq.silah.u,702);
+assert.equal(run("kdEquipDrop(P.inv[0],'silah')"),true);assert.equal(P.eq.silah,drop);assert.equal(P.inv[0].u,702);
+assert.equal(run("kdEquipDrop({type:'silah'},'silah')"),false);
+console.log('PASS: anatomical equipment positions, portrait/action removal, correct-slot drag swaps and wrong-slot rejection.');

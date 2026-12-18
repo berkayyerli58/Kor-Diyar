@@ -33,7 +33,7 @@ function kdTickExperience(dt){
 function kdCopyPortraits(){
  const source=$('#kpor');
  if(!source||!source.getContext)return;
- for(const id of ['kdInvPortrait','kdCharPortrait']){const canvas=$('#'+id);if(!canvas||!canvas.getContext)continue;const c=canvas.getContext('2d');if(c){c.clearRect(0,0,96,96);c.drawImage(source,0,0,96,96)}}
+ for(const id of ['kdCharPortrait']){const canvas=$('#'+id);if(!canvas||!canvas.getContext)continue;const c=canvas.getContext('2d');if(c){c.clearRect(0,0,96,96);c.drawImage(source,0,0,96,96)}}
 }
 function kdCharacterValues(p,s,required){
  const number=k=>Math.round(Number(s[k])||0);
