@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.19.66';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.19.67';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -580,7 +580,7 @@ function rollBonus(type,ex){const l=poolFor(type).filter(p=>!ex.includes(p.k));i
 let uid=Date.now();
 function newItem(type,lvl,nb){const tier=clamp(Math.floor(lvl/7),0,4);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k));if(b)it.b.push(b)}return it}
 const itemStat=it=>Math.round(TYPES[it.type].base[it.tier]*rarOf(it).m*(1+it.plus*CFG.upgrade.statPer/100));
-const itemName=it=>TYPES[it.type].tiers[it.tier]+(it.plus?` +${it.plus}`:'');
+const itemName=(it,c=P.cls)=>kdGearName(it,c)+(it.plus?` +${it.plus}`:'');
 function tipHTML(it){if(it.type==='kanat')return '<div class="tn">'+esc(itemName(it))+'</div><div class="tl">Sv. 1 · Kozmetik · Sırtta takılır</div><div class="tl">Savaş bonusu vermez.</div>';const T=TYPES[it.type];const max=CFG.efsun.max;let h=`<div class="tn" style="color:${rarOf(it).c}">${esc(itemName(it))}</div><div class="tl" style="color:${rarOf(it).c}">${rarOf(it).n}</div><div class="tl">${T.n} · Seviye ${it.tier*7+1}+</div><div class="tl" style="color:#f3e9d2">${T.sl} +${itemStat(it)}</div><div style="height:6px"></div>`;
  it.b.forEach(b=>h+=`<div class="tb">${esc(bText(b))}</div>`);for(let i=it.b.length;i<max;i++)h+=`<div class="te">— boş efsun yuvası —</div>`;
  return h+`<div class="tl" style="margin-top:6px">Satış: ${fmt(sellPrice(it))} akçe</div>`}
@@ -1503,7 +1503,7 @@ const slotHTML=it=>it?icon(it)+(it.plus?`<span class="pl">+${it.plus}</span>`:''
 function renderInv(){$('#eqs').innerHTML=SLOTS.map(s=>`<div class="slot ${isSel('eq',s)?'sel':''}" data-eq="${s}">${P.eq[s]?slotHTML(P.eq[s]):`<span class="ph">${TYPES[s].n}</span>`}</div>`).join('');
  let g='';for(let i=0;i<INV_N;i++)g+=`<div class="slot ${isSel('inv',i)?'sel':''}" data-i="${i}">${slotHTML(P.inv[i])}</div>`;$('#grid').innerHTML=g;
  $('#mats').innerHTML=`<span>Akçe <b>${fmt(P.gold)}</b></span><span>HP İksiri <b>${P.pot}</b></span>`+Object.keys(MATDEF).filter(k=>P.mats[k]>0).map(k=>{const m=MATDEF[k];const u=m.book!==undefined?'Oku':m.chest?'Aç':m.pot?'Kullan':'';return`<span class="mt" title="${esc(m.d)}"><i style="color:${m.c}">${esc(m.n)}</i> <b>${P.mats[k]}</b>${u?`<button class="mb sm" data-use="${k}">${u}</button>`:''}</span>`}).join('')}
-function equipSel(){const it=getSel();if(!it||dead)return;if(sel.src==='inv'){if(!SLOTS.includes(it.type))return;const old=P.eq[it.type];P.eq[it.type]=it;if(old)P.inv[sel.i]=old;else P.inv.splice(sel.i,1);sel={src:'eq',slot:it.type}}
+function equipSel(){const it=getSel();if(!it||dead)return;if(sel.src==='inv'){if(!SLOTS.includes(it.type))return;if(typeof kdGearAllowed==='function'&&!kdGearAllowed(it)){log('Bu ekipman sınıfına veya seviyene uygun değil.','#ff8a70');return}const old=P.eq[it.type];P.eq[it.type]=it;if(old)P.inv[sel.i]=old;else P.inv.splice(sel.i,1);sel={src:'eq',slot:it.type}}
  else{if(P.inv.length>=INV_N){log('Envanter dolu','#ff8a70');return}P.inv.push(it);delete P.eq[sel.slot];sel={src:'inv',i:P.inv.length-1}}calc();refreshWins();save()}
 const W=$('#wInv'),tip=$('#tip');
 W.addEventListener('click',e=>{const s=e.target.closest('[data-eq],[data-i]');if(!s)return;sel=s.dataset.eq?{src:'eq',slot:s.dataset.eq}:{src:'inv',i:+s.dataset.i};if(!getSel())sel=null;kdSelected=null;kdSelectVisual();if(!$('#wUp').hidden)renderUp();if(!$('#wEf').hidden)renderEf()});

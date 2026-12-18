@@ -244,11 +244,11 @@ const b2h=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(
 async function pwHash(pw,salt,iter=150000){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
  return b2h(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:iter},k,256))}
 const charKey=(u,s)=>`kut_char_${u}_${s}`;
-function newChar(name,c){if(!kdClassAvailable(c))return null;const p=newPlayer();p.name=name;p.cls=c;p.created=Date.now();p.play=0;return p}
+function newChar(name,c){if(!kdClassAvailable(c))return null;const p=newPlayer();p.name=name;p.cls=c;p.created=Date.now();p.play=0;if(typeof kdTagClassGear==='function')kdTagClassGear(p);return p}
 function migrateP(){kdRetireCapes(P);P.sk=P.sk||[];while(P.sk.length<SKN)P.sk.push(1);P.sp=P.sp||0;P.pity=P.pity||{};P.mats=Object.assign({change:0,add:0,protect:0},P.mats);P.fx=P.fx||{};
  P.opt=Object.assign({autoPot:false,autoPct:35},P.opt||{});P.cry=P.cry||{};P.cs=P.cs||[null,null,null,null,null,null];P.q=P.q||{act:{},done:[]};
  P.ctl=Object.assign({sens:1,zoom:1,smooth:1,clickMove:true,autoAtk:true,autoLoot:false,lootF:{gold:true,pot:true,equip:false,book:true,mat:true,rare:true,minRar:2},follow:40,dmgNums:true,names:true,aoeAim:true,impactShake:true},P.ctl||{});
- if(!P.cls)P.cls='war';if(!P.name)P.name='Kahraman'}
+ if(!P.cls)P.cls='war';if(!P.name)P.name='Kahraman';kdTagClassGear(P)}
 save=()=>{if(!ACC.user||ACC.slot<0)return;P.play=(P.play||0)+Math.max(0,(performance.now()-ACC.t0)/1000);ACC.t0=performance.now();P.zone=started?zoneName():P.zone;ls(charKey(ACC.user,ACC.slot),P);idbSave()};
 idbSave=function(){if(!IDB||!ACC.user)return;try{P.ts=Date.now();IDB.transaction('kayit','readwrite').objectStore('kayit').put(JSON.parse(JSON.stringify(P)),ACC.user+'_'+ACC.slot)}catch(e){}};
 
@@ -283,7 +283,7 @@ function renderMenu(){const db=accDB();let h='';
  if(menuMode==='select'){const sl=slotsOf(ACC.user);const c=sl[selSlot];
   h=`<div class="msel"><div class="mlist"><h3>${esc(ACC.user)} · Karakterler</h3>${sl.map((p,i)=>p?`<button class="cslot ${i===selSlot?'on':''}" data-slot="${i}"><b>${esc(p.name)}</b><small>Sv. ${p.lvl} ${esc(CLASSES[p.cls||'war'].n)} · ${esc(p.zone||'Kut Köyü')}</small></button>`:`<button class="cslot empty ${i===selSlot?'on':''}" data-slot="${i}"><b>Boş yuva</b><small>Yeni karakter oluştur</small></button>`).join('')}
   <div class="mrow"><button class="mb" data-m="logout">Çıkış yap</button></div></div>
-  <div class="minfo">${c?`<h2>${esc(c.name)}</h2><p>${esc(CLASSES[c.cls||'war'].n)} · Seviye ${c.lvl}</p><p class="note">Silah: ${c.eq&&c.eq.silah?esc(itemName(c.eq.silah)):'Yok'} · Zırh: ${c.eq&&c.eq.zirh?esc(itemName(c.eq.zirh)):'Yok'}<br>Son yer: ${esc(c.zone||'Kut Köyü')} · Oynama süresi: ${fmtTime(c.play)}</p>
+  <div class="minfo">${c?`<h2>${esc(c.name)}</h2><p>${esc(CLASSES[c.cls||'war'].n)} · Seviye ${c.lvl}</p><p class="note">Silah: ${c.eq&&c.eq.silah?esc(itemName(c.eq.silah,c.cls)):'Yok'} · Zırh: ${c.eq&&c.eq.zirh?esc(itemName(c.eq.zirh,c.cls)):'Yok'}<br>Son yer: ${esc(c.zone||'Kut Köyü')} · Oynama süresi: ${fmtTime(c.play)}</p>
    <button class="mb big" data-m="enter" >Oyuna gir</button><button class="mb" data-m="del">Karakteri sil</button>`:`<h2>Boş yuva</h2><button class="mb big" data-m="create">Yeni karakter oluştur</button>`}</div></div>`}
  if(menuMode==='create'){if(!kdClassAvailable(newCls))newCls='war';const C=CLASSES[newCls];
   h=`<div class="msel"><div class="mlist"><h3>Yeni karakter</h3><label>Karakter adı<input id="cN" maxlength="16" placeholder="Ad"></label><h4>Sınıf</h4>${Object.entries(CLASSES).filter(([k])=>kdClassAvailable(k)).map(([k,c])=>`<button class="cslot ${k===newCls?'on':''}" data-cls="${k}"><b>${esc(c.n)}</b><small>${esc(c.d)}</small></button>`).join('')}
@@ -336,17 +336,17 @@ function ensurePreviewEnvironment(){
 const previewShadow=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,2,64,64,62);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(.45,'rgba(0,0,0,.27)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.83),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=-.008;previewScene.add(m);return m})();
 let pendingPreviewClass=null,prevCls=null,prevBusy=false,previewToken=0,previewDirty=true,prevFX=null,enterBusy=false;
 function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='create')return kdClassAvailable(newCls)?newCls:null;if(menuMode==='select'){const c=slotsOf(ACC.user)[selSlot];return c?(c.cls||'war'):null}return null}
-async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview){return}if(prevBusy&&pendingPreviewClass===c)return;
+async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview){kdSyncPreviewArmor(preview,c);return}if(prevBusy&&pendingPreviewClass===c)return;
  const token=++previewToken;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}prevBusy=true;pendingPreviewClass=c;
  try{const g=await clsModel(c);if(token!==previewToken||wantedPreview()!==c)return;
  const C=CLASSES[c],ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m,true));ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:playerModelAnim(ch,g),mats:ch.mats,meshy:!!g.userData?.meshy,height:C.h,nextGesture:.35,gestureIndex:0,idleTime:0};
  preview.idleClip=ch.acts.kd_select_idle?'kd_select_idle':'idle';
  preview.obj.userData.idleBaseY=preview.obj.scale.y;preview.an.loop(preview.idleClip);preview.an.update(0);
  if(c==='spi'){const it=menuMode==='create'?{tier:0,plus:0}:slotsOf(ACC.user)[selSlot]?.eq?.silah;if(it)kdFanMount(preview,it);kdFanPose(preview)}
- prevCls=c;prevYaw=(c==='asn'||c==='mag')&&preview.idleClip==='kd_select_idle'?.085:0;prevDist=1;previewDirty=true;
+ kdSyncPreviewArmor(preview,c);prevCls=c;prevYaw=(c==='asn'||c==='mag')&&preview.idleClip==='kd_select_idle'?.085:0;prevDist=1;previewDirty=true;
  if(preview.idleClip==='kd_select_idle')preview.nextGesture=Infinity;
  }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken){prevBusy=false;pendingPreviewClass=null}}}
-function dropPreview(){previewAnimating=false;if(preview){kdFanDetach(preview);preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
+function dropPreview(){previewAnimating=false;if(preview){kdArmorDetach(preview);kdFanDetach(preview);preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
 function hidePreview(){previewToken++;prevBusy=false;pendingPreviewClass=null;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
 function previewSkill(i){const C=CLASSES[newCls],s=C.skills[i];if(!s)return;
  if(preview){previewDirty=true;preview.an.once(kdMagicClass(newCls)&&preview.an.c.acts[kdMagicClipName(s,newCls)]?kdMagicClipName(s,newCls):s.anim||'atk1',kdMagicClass(newCls)?.78:1.0);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}

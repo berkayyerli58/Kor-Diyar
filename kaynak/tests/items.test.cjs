@@ -108,3 +108,13 @@ const drop=P.inv[0];assert.equal(run("kdEquipDrop(P.inv[0],'kask')"),false);asse
 assert.equal(run("kdEquipDrop(P.inv[0],'silah')"),true);assert.equal(P.eq.silah,drop);assert.equal(P.inv[0].u,702);
 assert.equal(run("kdEquipDrop({type:'silah'},'silah')"),false);
 console.log('PASS: anatomical equipment positions, portrait/action removal, correct-slot drag swaps and wrong-slot rejection.');
+// Released class armor and weapon definitions automatically populate the equipment merchant.
+state.SHOPF='w';state.sysKind='shop';state.nearNpc=()=>true;state.kdIsBowClass=()=>false;P.lvl=1;
+for(const [cls,armor,weapon] of [['war','Bronz Muhafız Zırhı','Demir Kılıç'],['mag','Kara Çırak Zırhı','Çırak Asası'],['spi','Ay Işığı Zırhı','Ay Yelpazesi']]){
+ P.cls=cls;P.gold=1000;P.inv=[];run("kdShopTab='gear';kdShopQty=1;kdRenderShop()");
+ assert.match(els['#sysBd'].innerHTML,new RegExp(armor));assert.match(els['#sysBd'].innerHTML,new RegExp(weapon));assert.match(els['#sysBd'].innerHTML,new RegExp(cls+'_armor_lv01.png'));
+ run("kdBuy('gear:zirh:0');kdBuy('gear:silah:0')");
+ assert.deepEqual(P.inv.map(it=>it.gearClass),[cls,cls]);assert.equal(P.gold,460);
+ assert.ok(run('kdGearAllowed(P.inv[0])'));assert.ok(!run("kdGearAllowed({type:'zirh',tier:0,gearClass:'asn'})"));
+}
+console.log('PASS: class-based starter stock, real armor icons, correct item identity and purchase prices.');
