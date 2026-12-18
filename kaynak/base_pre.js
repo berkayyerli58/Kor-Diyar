@@ -4,19 +4,13 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
-import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {CSM} from 'three/addons/csm/CSM.js';
 import {Tree} from '@dgreenheck/ez-tree';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.18.57';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.18.58';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -28,7 +22,7 @@ let qk=(()=>{try{return localStorage.getItem('kut_gfx')||'high'}catch(e){return 
 
 /* ---------------- Renderer ---------------- */
 const cv=$('#cv');
-const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:false,powerPreference:'high-performance',stencil:false});
+const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:qk!=='low'&&qk!=='potato',powerPreference:'high-performance',stencil:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,Q.pr));renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -51,12 +45,11 @@ function toGLB(txt){const j=JSON.parse(txt);const parts=[];let off=0;const add=u
  let js=new TextEncoder().encode(JSON.stringify(j));const jp=(4-js.length%4)%4;const jsP=new Uint8Array(js.length+jp).fill(32);jsP.set(js);
  const out=new Uint8Array(12+8+jsP.length+8+bin.length);const dv=new DataView(out.buffer);dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);
  dv.setUint32(12,jsP.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(jsP,20);dv.setUint32(20+jsP.length,bin.length,true);dv.setUint32(24+jsP.length,0x004E4942,true);out.set(bin,28+jsP.length);return out.buffer}
-async function blobTex(url){const r=await cachedFetch(url);const u=URL.createObjectURL(await r.blob());return texL.load(u)}
-function lazyTex(url,onL){const t=new THREE.Texture();cachedFetch(url).then(r=>r.blob()).then(b=>{const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;onL&&onL(t)};im.src=URL.createObjectURL(b)});return t}
+async function blobTex(url){const r=await cachedFetch(url);const u=URL.createObjectURL(await r.blob());try{return await texL.loadAsync(u)}finally{URL.revokeObjectURL(u)}}
+function lazyTex(url,onL){const t=new THREE.Texture();cachedFetch(url).then(r=>r.blob()).then(b=>{const im=new Image();const u=URL.createObjectURL(b);im.onload=()=>{URL.revokeObjectURL(u);t.image=im;t.needsUpdate=true;onL&&onL(t)};im.onerror=()=>URL.revokeObjectURL(u);im.src=u});return t}
 
 const MODEL={};
-async function loadModel(id){if(MODEL[id])return MODEL[id];const r=await cachedFetch('assets/models/'+id+'.json');const txt=await r.text();
- return MODEL[id]=await new Promise((res,rej)=>gltfL.parse(toGLB(txt),'assets/models/',res,rej))}
+async function loadModel(id){if(MODEL[id])return MODEL[id];return MODEL[id]=await kdLoadAsset('assets/models/'+id+'.json',{profile:'static'})}
 const TEX={};
 function tex(id,kind,size,srgb){const k=`${id}_${kind}_${size}k`;if(TEX[k])return TEX[k];const t=lazyTex('assets/tex/'+k+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return TEX[k]=t}
 function pbr(id,rep=1,opt={}){const s=opt.size||1;const m=new THREE.MeshStandardMaterial({map:tex(id,'diff',s,true),normalMap:tex(id,'nor',s),roughnessMap:tex(id,'arm',s),aoMap:tex(id,'arm',s),metalness:0,roughness:1,...opt.mat});
@@ -164,7 +157,7 @@ async function buildLighting(){
  scene.fog=new THREE.FogExp2(0x7f8b8e,Q.fog);
  scene.add(new THREE.HemisphereLight(0xb9c6cf,0x3b3427,.25));
  const dir=new THREE.Vector3(-.55,-.62,.56).normalize();
- if(Q.shadow==='csm'){csm=new CSM({maxFar:420,cascades:3,mode:'practical',parent:scene,shadowMapSize:2048,lightDirection:dir,camera,lightIntensity:2.4,shadowBias:-.00025,lightMargin:80});
+ if(Q.shadow==='csm'){csm=new CSM({maxFar:420,cascades:3,mode:'practical',parent:scene,shadowMapSize:Q.smap||2048,lightDirection:dir,camera,lightIntensity:2.4,shadowBias:-.00025,lightMargin:80});
   csm.lights.forEach(l=>{l.color.set(0xfff0d8);l.shadow.normalBias=.04})}
  else{sun=new THREE.DirectionalLight(0xfff0d8,2.4);sun.position.copy(dir).multiplyScalar(-200);scene.add(sun,sun.target);
   if(Q.shadow==='single'){sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:500});sun.shadow.bias=-.0004;sun.shadow.normalBias=.05}}}
@@ -477,18 +470,13 @@ function tickFire(dt){if(!fireSys)return;const p=fireSys.geometry.attributes.pos
  p.needsUpdate=true;l.needsUpdate=true;FIRES.forEach((f,i)=>f.intensity=(f.userData.b??=f.intensity)*(.85+Math.sin(TIME*13+i*7)*.08+Math.sin(TIME*23+i)*.06))}
 
 /* ---------------- Son işleme: SMAA/MSAA, minimum bloom, kontrollü keskinlik, ACES ---------------- */
-let composer,sharpPass,bloomPass,smaaPass;
-const SharpenShader={uniforms:{tDiffuse:{value:null},res:{value:new THREE.Vector2()},amt:{value:.2}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 res;uniform float amt;varying vec2 vUv;void main(){vec2 p=1./res;vec4 c=texture2D(tDiffuse,vUv);vec3 n=texture2D(tDiffuse,vUv+vec2(0,p.y)).rgb+texture2D(tDiffuse,vUv-vec2(0,p.y)).rgb+texture2D(tDiffuse,vUv+vec2(p.x,0)).rgb+texture2D(tDiffuse,vUv-vec2(p.x,0)).rgb;
- vec3 mn=min(c.rgb,min(texture2D(tDiffuse,vUv+vec2(0,p.y)).rgb,texture2D(tDiffuse,vUv+vec2(p.x,0)).rgb)),mx=max(c.rgb,max(texture2D(tDiffuse,vUv+vec2(0,p.y)).rgb,texture2D(tDiffuse,vUv+vec2(p.x,0)).rgb));
- vec3 s=c.rgb+(c.rgb*4.-n)*amt;gl_FragColor=vec4(clamp(s,mn*.9,mx*1.1),c.a);}`};
-function buildPost(){const w=innerWidth*renderer.getPixelRatio(),h=innerHeight*renderer.getPixelRatio();
- const rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:Q.msaa});composer=new EffectComposer(renderer,rt);composer.addPass(new RenderPass(scene,camera));
- if(Q.bloom){bloomPass=new UnrealBloomPass(new THREE.Vector2(w,h),.12,.35,.92);composer.addPass(bloomPass)}
- composer.addPass(new OutputPass());
- if(Q.smaa){smaaPass=new SMAAPass(w,h);composer.addPass(smaaPass)}
- if(Q.sharpen>0){sharpPass=new ShaderPass(SharpenShader);sharpPass.uniforms.res.value.set(w,h);sharpPass.uniforms.amt.value=Q.sharpen;composer.addPass(sharpPass)}}
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(!started&&!enterBusy&&previewModeActive){setupPreviewRender(true);return}renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);if(sharpPass)sharpPass.uniforms.res.value.set(innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());if(csm)csm.updateFrustums()});
+let worldFrameIndex=0;
+function kdWorldPixelRatio(){return Math.min(devicePixelRatio,Q.pr,Q.maxPixels?Math.sqrt(Q.maxPixels/Math.max(1,innerWidth*innerHeight)):Infinity)}
+function resetWorldFramebuffer(){renderer.resetState();renderer.setRenderTarget(null);renderer.setPixelRatio(kdWorldPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissor(0,0,innerWidth,innerHeight);renderer.setScissorTest(false);renderer.autoClear=true;renderer.setClearColor(0x000000,1);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;worldFrameIndex=0;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(csm)csm.updateFrustums()}
+function renderWorldFrame(){renderer.setRenderTarget(null);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissorTest(false);renderer.autoClear=true;worldFrameIndex++;renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled&&(worldFrameIndex===1||worldFrameIndex%Math.max(1,Q.shEvery||1)===0);const t=typeof performance!=='undefined'?performance.now():0;renderer.render(scene,camera);if(typeof PF!=='undefined')PF.rnd=performance.now()-t}
+window.__renderAudit=()=>({frame:worldFrameIndex,ratio:renderer.getPixelRatio(),shadow:renderer.shadowMap.enabled,draw:renderer.info.render.calls});
+function buildPost(){resetWorldFramebuffer()}
+addEventListener('resize',()=>{if(!started&&!enterBusy&&previewModeActive){setupPreviewRender(true);return}resetWorldFramebuffer()});
 
 
 
@@ -635,10 +623,10 @@ const SPAWN={x:VILLAGE.x,z:VILLAGE.z+7};
 
 /* ---------- karakter modelleri (Mixamo, iskelet animasyonlu) ---------- */
 let WAR=null,MUT=null,ROCK=null;
-async function loadChar(id){const r=await cachedFetch('assets/chars/'+id+'.json');const txt=await r.text();return await new Promise((res,rej)=>gltfL.parse(toGLB(txt),'',res,rej))}
+async function loadChar(id){return await kdLoadAsset('assets/chars/'+id+'.json',{profile:'native',fresh:true})}
 function makeChar(g,h,matFn){const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true);const s=h/Math.max(.01,bb.max.y-bb.min.y);
- root.scale.multiplyScalar(s);root.position.y=-bb.min.y*s;const mats=[];
- root.traverse(m=>{if(m.isMesh){m.castShadow=Q.shadow!=='none';m.receiveShadow=true;m.frustumCulled=false;m.material=matFn(m.material);mats.push(m.material)}});
+ root.scale.multiplyScalar(s);root.position.multiplyScalar(s);root.position.y-=bb.min.y*s;const mats=[];
+ root.traverse(m=>{if(m.isMesh){m.castShadow=Q.shadow!=='none';m.receiveShadow=true;m.frustumCulled=false;m.material=Array.isArray(m.material)?m.material.map(matFn):matFn(m.material);mats.push(...(Array.isArray(m.material)?m.material:[m.material]))}});
  const obj=new THREE.Group();obj.add(root);obj.userData.kdPickBounds=[bb.min.x*s,0,bb.min.z*s,bb.max.x*s,h,bb.max.z*s];const mixer=new THREE.AnimationMixer(root);const acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);return {obj,mixer,acts,mats}}
 class Anim{constructor(c){this.c=c;this.cur=null;this.lock=0}
  _go(a,once,fade,ts){const previousWeight=this.kdBlend&&this.kdActive?.has(a)?a.getEffectiveWeight():0,previousTime=a.time; a.reset();a.enabled=true;a.setEffectiveTimeScale(ts);a.setEffectiveWeight(1);a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);a.clampWhenFinished=once;

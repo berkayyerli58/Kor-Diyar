@@ -25,7 +25,7 @@ H=function(x,z){if(HG){const fx=(x+HALF)/HGS,fz=(z+HALF)/HGS;if(fx>=0&&fz>=0&&fx
 /* ---------- 2) Hücreli InstLOD ---------- */
 const SGL=new Map();let MSR=false;
 function staticLOD(g,L){if(!MSR||!g.index)return g;const key=g.uuid+L;if(SGL.has(key))return SGL.get(key);const t=g.index.count/3;let out=g;
- try{if(L===0&&t>5000)out=simplifyGeo(g,.45,.01)||g;else if(L>=1&&t>1500)out=simplifyGeo(g,.35,.04)||g}catch(e){}SGL.set(key,out);return out}
+ try{if(L>=1&&t>1500)out=simplifyGeo(g,.5,.025)||g}catch(e){}SGL.set(key,out);return out}
 InstLOD.prototype.finalize=function(){const n=this.items.length;this.pos=this.items.map(m=>new THREE.Vector3().setFromMatrixPosition(m));
  this.meshes.forEach(lv=>lv.forEach(m=>scene.remove(m)));
  const CS=clamp((this.dists[0]||60)*1.15,56,130);const map=new Map();
@@ -44,19 +44,17 @@ InstLOD.prototype.update=function(cp){if(!this.cells)return;const m=Q.lod;
 /* ---------- 3) Grafik ön ayarları (gerçek yük farkı) ---------- */
 for(const k in PRESETS)delete PRESETS[k];
 Object.assign(PRESETS,{
- potato:{name:'Patates',pr:.67,tex:1,shadow:'none',smap:0,smaa:false,msaa:0,bloom:false,grass:0,grassR:0,treeMul:.4,fog:.0085,lod:.5,sharpen:0,far:340,lights:0,direct:true,fx:.4,shEvery:0},
- low:   {name:'Düşük',  pr:.85,tex:1,shadow:'single',smap:1024,shR:45,smaa:false,msaa:0,bloom:false,grass:110,grassR:26,treeMul:.55,fog:.0068,lod:.65,sharpen:0,far:520,lights:1,direct:true,fx:.6,shEvery:3},
- medium:{name:'Orta',   pr:1,  tex:1,shadow:'single',smap:2048,shR:70,smaa:true,msaa:0,bloom:false,grass:180,grassR:36,treeMul:.8,fog:.0054,lod:.85,sharpen:.12,far:850,lights:3,direct:false,fx:.85,shEvery:1},
- high:  {name:'Yüksek', pr:1,  tex:1,shadow:'csm',smap:2048,smaa:true,msaa:0,bloom:true,grass:260,grassR:46,treeMul:1,fog:.0046,lod:1,sharpen:.2,far:1400,lights:4,direct:false,fx:1,shEvery:1}});
-if(qk==='ultra')qk='high';if(!PRESETS[qk])qk='medium';Q=PRESETS[qk];
-try{renderer.setPixelRatio(Math.min(devicePixelRatio,Q.pr));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.type=qk==='high'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap}catch(_){}
+ low:{name:'Düşük',pr:.75,maxPixels:1280*720,tex:1,shadow:'single',smap:1024,shR:45,grass:110,grassR:26,treeMul:.55,fog:.0068,lod:.65,far:520,lights:1,direct:true,fx:.6,shEvery:3},
+ medium:{name:'Orta',pr:1,maxPixels:1920*1080,tex:1,shadow:'single',smap:1536,shR:70,grass:180,grassR:36,treeMul:.8,fog:.0054,lod:.85,far:850,lights:3,direct:true,fx:.85,shEvery:2},
+ high:{name:'Yüksek',pr:1,maxPixels:1920*1080,tex:1,shadow:'csm',smap:2048,shR:90,grass:260,grassR:46,treeMul:1,fog:.0046,lod:1,far:1400,lights:4,direct:true,fx:1,shEvery:1},
+ ultra:{name:'Ultra',pr:2,maxPixels:2560*1440,tex:2,shadow:'csm',smap:3072,shR:110,grass:320,grassR:56,treeMul:1,fog:.0042,lod:1.35,far:1600,lights:4,direct:true,fx:1,shEvery:1}});
+if(qk==='potato')qk='low';if(!PRESETS[qk])qk='medium';Q=PRESETS[qk];
+try{renderer.setPixelRatio(kdWorldPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.type=qk==='high'||qk==='ultra'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap}catch(_){}
+
 {const _bl=buildLighting;buildLighting=async function(){const r=await _bl.apply(this,arguments);
   if(sun&&sun.castShadow){sun.shadow.mapSize.set(Q.smap,Q.smap);Object.assign(sun.shadow.camera,{left:-Q.shR,right:Q.shR,top:Q.shR,bottom:-Q.shR});sun.shadow.camera.updateProjectionMatrix()}
   camera.far=Q.far;camera.updateProjectionMatrix();return r}}
-{const _bp=buildPost;buildPost=function(){_bp();
-  const _r=composer.render.bind(composer);let fc=0;renderer.shadowMap.autoUpdate=false;
-  composer.render=function(dt){fc++;if(renderer.shadowMap.enabled)renderer.shadowMap.needsUpdate=Q.shEvery<=1||fc%Q.shEvery===0;
-   const t=performance.now();if(Q.direct)renderer.render(scene,camera);else _r(dt);PF.rnd=performance.now()-t}}}
+
 
 /* ---------- 4) Çimen: hücreli, kısa, seyrek ---------- */
 const GCELL=24,GC=new Map();let gQueue=[];
@@ -160,27 +158,29 @@ window.__tris=()=>{const fr=new THREE.Frustum().setFromProjectionMatrix(new THRE
 /* ---------- 9) Karakter LOD (aynı köşe verisi, sadeleştirilmiş indeks) + frustum culling ---------- */
 import {MeshoptSimplifier} from 'meshoptimizer';
 const LODG=new WeakMap();MeshoptSimplifier.ready.then(()=>MSR=true);let VISD=200;
-function simplifyGeo(geo,ratio,err){const pos=geo.attributes.position;if(!geo.index||!pos)return null;
- const n=pos.count;const P3=new Float32Array(n*3);for(let i=0;i<n;i++){P3[i*3]=pos.getX(i);P3[i*3+1]=pos.getY(i);P3[i*3+2]=pos.getZ(i)}
+function simplifyGeo(geo,ratio,err){const pos=geo.attributes.position;if(!geo.index||!pos||!kdCanIndexLOD(geo))return null;
+ const n=pos.count,P3=new Float32Array(n*3);for(let i=0;i<n;i++){P3[i*3]=pos.getX(i);P3[i*3+1]=pos.getY(i);P3[i*3+2]=pos.getZ(i)}
  const idx=geo.index.array instanceof Uint32Array?geo.index.array:new Uint32Array(geo.index.array);
  const target=Math.max(300,Math.floor(idx.length*ratio/3)*3);const [out]=MeshoptSimplifier.simplify(idx,P3,3,target,err,['LockBorder']);
- if(!out||out.length>=idx.length*.9)return null;const g=new THREE.BufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);
- g.setIndex(new THREE.BufferAttribute(n>65535?out:new Uint16Array(out),1));g.groups=[];g.addGroup(0,out.length,0);g.boundingBox=geo.boundingBox;g.boundingSphere=geo.boundingSphere;return g}
-async function buildCharLOD(scene){try{await MeshoptSimplifier.ready}catch(_){return}
- const geos=new Set();scene.traverse(o=>{if(o.isSkinnedMesh&&o.geometry&&o.geometry.index&&o.geometry.index.count>3000)geos.add(o.geometry)});
- for(const g of geos){if(LODG.has(g))continue;try{const l1=simplifyGeo(g,.3,.02),l2=simplifyGeo(g,.1,.08);LODG.set(g,[g,l1||g,l2||l1||g])}catch(e){console.warn('lod',e)}}}
+ if(!out||out.length>=idx.length*.9)return null;
+ const g=new THREE.BufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);
+ g.setIndex(new THREE.BufferAttribute(n>65535?out:new Uint16Array(out),1));if(geo.groups.length)g.addGroup(0,out.length,geo.groups[0].materialIndex);
+ g.boundingBox=geo.boundingBox;g.boundingSphere=geo.boundingSphere;g.name=geo.name;g.userData={...geo.userData,kdLOD:true};return g}
+async function buildCharLOD(root){try{await MeshoptSimplifier.ready}catch(_){return}
+ root.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry?.index||o.geometry.index.count<3000||LODG.has(o.geometry))return;const g=o.geometry;try{const l1=simplifyGeo(g,.65,.008),l2=simplifyGeo(g,.4,.02);LODG.set(g,[g,l1||g,l2||l1||g])}catch(e){console.warn('lod',e)}})}
 {const _lc=loadChar;loadChar=async function(id){const r=await _lc(id);await buildCharLOD(r.scene);return r}}
-const SKL=[];let sklT=0,lodT=0,bsN=0;const _wp=new THREE.Vector3();
+const SKL=[];let sklT=0,lodT=0;const _wp=new THREE.Vector3();
 function tickCharLOD(dt){sklT-=dt;lodT-=dt;
  if(sklT<=0){sklT=1.5;SKL.length=0;scene.traverse(o=>{if(o.isSkinnedMesh){if(!o.userData.g0&&LODG.has(o.geometry))o.userData.g0=o.geometry;SKL.push(o)}})}
- bsN=0;
- for(const m of SKL){if(!m.frustumCulled&&!m.userData.bsDone&&bsN<4&&m.visible){bsN++;try{m.computeBoundingSphere();m.boundingSphere.radius*=1.6;m.frustumCulled=true}catch(_){}m.userData.bsDone=1}}
  if(lodT>0)return;lodT=.2;const cp=camera.position;
- for(const m of SKL){const L=m.userData.g0&&LODG.get(m.userData.g0);m.getWorldPosition(_wp);const d=_wp.distanceTo(cp);
-  if(L){const k=d<20*Q.lod+4?0:d<48*Q.lod+6?1:2;if(m.geometry!==L[k])m.geometry=L[k]}
-  const cs=Q.shadow!=='none'&&d<(qk==='high'?45:28);if(m.castShadow!==cs)m.castShadow=cs}}
+ for(const m of SKL){if(!m.parent)continue;let p=m,hero=false;while(p){if(typeof me!=='undefined'&&me?.obj===p){hero=true;break}p=p.parent}
+ const L=m.userData.g0&&LODG.get(m.userData.g0);m.getWorldPosition(_wp);const d=_wp.distanceTo(cp);
+ if(L){const old=m.userData.kdLODLevel||0,k=hero?0:kdLODLevel(d,Q.lod,old);m.userData.kdLODLevel=k;if(m.geometry!==L[k])m.geometry=L[k]}
+ if(!hero&&d>32&&!m.userData.bsDone)try{m.computeBoundingSphere();m.boundingSphere.radius*=2.5;m.userData.bsDone=1}catch(_){}
+ m.frustumCulled=!hero&&d>32&&!!m.userData.bsDone;
+ const cs=Q.shadow!=='none'&&(hero||d<(qk==='ultra'?60:qk==='high'?45:28));if(m.castShadow!==cs)m.castShadow=cs}}
 {const _u2=update;update=function(dt){_u2(dt);try{tickCharLOD(dt)}catch(e){console.warn(e)}}}
-VISD=({potato:95,low:125,medium:165,high:210})[qk]||165;
+VISD=({low:125,medium:165,high:210,ultra:260})[qk]||165;
 /* ---------- kamera–bina çarpışması: kamera bina kutularının içine girmez ---------- */
 let CAMB=[],cambT=0,camK=1;
 function camFit(tx,ty,tz,cx,cy,cz){cambT-=1/60;if(cambT<=0){cambT=.5;CAMB=COL.filter(c=>c.hw!=null&&Math.hypot(c.x-tx,c.z-tz)<45)}

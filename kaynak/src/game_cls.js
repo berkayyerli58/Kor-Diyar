@@ -167,7 +167,7 @@ async function clsModel(c){
  if(CLSG[c])return CLSG[c];
  if(CLSP[c])return CLSP[c];
  return CLSP[c]=(async()=>{
-  try{const r=await cachedFetch('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb');if(!r.ok)throw new Error('GLB '+r.status);const ab=await r.arrayBuffer();const g=await new Promise((resolve,reject)=>gltfL.parse(ab,'',resolve,reject));
+  try{const g=await kdLoadAsset('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb',{profile:'humanoid',fresh:true});
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
    g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='spi')kdFanClips(g,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);kdDualDaggerClips(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
@@ -214,19 +214,9 @@ function kdAssassinFaceMaterial(material){
 }
 function playerModelMaterial(c,g,m,preview=false){const n=m.clone();
  if(!g.userData?.meshy)Object.assign(n,CLASSES[c].mat);
- n.envMapIntensity=preview?.8:1;
- if(g.userData?.meshy){
-  // World lighting remains unchanged. Reduce character-only reflectance and specular peaks.
-  n.color.multiplyScalar(preview?.92:.76);
-  n.metalness*=preview?.8:.55;
-  n.roughness=Math.min(1.2,n.roughness*1.16);
-  if(!preview){n.envMap=scene.environment;n.envMapIntensity=.40;}
- }
- if(preview){
-  // Keep the authored PBR texture channels; don't replace them with a flat surface.
-  if(n.map)n.map.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  if(n.normalScale)n.normalScale.multiplyScalar(.85);
- }
+ // Preserve GLTF material factors, normal scale and all authored texture channels.
+ if(g.userData?.meshy){n.envMapIntensity=preview?.8:1;kdPbrMaterial(n)}
+ else n.envMapIntensity=preview?.8:1;
  if(c==='asn'&&g.userData?.kdFaceRefined)kdAssassinFaceMaterial(n);
  return preview?n:reg(n);
 }
@@ -372,7 +362,7 @@ function setupPreviewRender(force=false){
   previewCamera.aspect=innerWidth/innerHeight;previewCamera.updateProjectionMatrix();previewDirty=true;
  }
 }
-function restoreWorldRender(){if(!previewModeActive)return;previewModeActive=false;renderer.toneMappingExposure=previewSavedExposure;renderer.setPixelRatio(Math.min(devicePixelRatio,Q.pr));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);composer.reset();}if(sharpPass)sharpPass.uniforms.res.value.set(innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio());}
+function restoreWorldRender(){if(!previewModeActive)return;previewModeActive=false;renderer.toneMappingExposure=previewSavedExposure;resetWorldFramebuffer();}
 function menuCam(dt){
  if(document.hidden)return;
  if(!preview||!wantedPreview()){if(previewDirty){renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);renderer.clear();previewDirty=false}return}
@@ -401,7 +391,7 @@ async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||!kdClassAv
  try{restoreWorldRender();await ensureWorld();P=c;migrateP();sel=null;kdSelected=null;kdBagPage=0;kdBagTab="all";refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
  P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
- renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);}started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
+ resetWorldFramebuffer();started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
  }finally{enterBusy=false;L_.hidden=true;$('#menuProgress').hidden=true;L_.classList.remove('transition-load')}}
 function backToSelect(){save();kdClearSkillVfx();kdClearWeaponAura();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj){kdReleasePlayerWeapons(me);scene.remove(me.obj)}me=null;showMenu('select')}
 

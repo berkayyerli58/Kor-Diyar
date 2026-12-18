@@ -541,31 +541,15 @@ body[data-kmenu] :is(#lootL,#rareN,#banner,#hud,#fxbar,#qtrack,#dgq,.win){displa
 #wInv .bd{padding:3px!important;gap:7px}
 #eqs{padding:7px;background:linear-gradient(155deg,#211b15,#100d0a 70%);border:1px solid #6c5435;border-radius:5px}
 .kd-eq-head{font:700 15px var(--k-t);color:#f0d6a5;padding:0 1px 7px}.kd-eq-head small{font-size:12px;color:#d8bb85}
-/* Outfit map: hand, head, chest, waist and footwear have fixed anatomical anchors. */
-.kd-eq-anatomy{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,43px);gap:4px;padding:5px 1px;background:radial-gradient(ellipse at 50% 48%,#3d2d1b50,transparent 67%);border-top:1px solid #51412e}
-.kd-eq-outline{position:absolute;z-index:-1;inset:3px 0;width:100%;height:calc(100% - 6px);pointer-events:none;overflow:visible}
+/* Anatomical outline, preserved from previous equipment cabinet. */
+.kd-eq-outline{position:absolute;z-index:-1;pointer-events:none;overflow:visible}
 .kd-eq-body{fill:#30261c70;stroke:#a3895e;stroke-width:1.6;stroke-linejoin:round;opacity:.9}
 .kd-eq-body-detail{fill:none;stroke:#786240;stroke-width:1;opacity:.62;stroke-linecap:round}
-.kd-eq-anatomy .kd-eq-cell{z-index:1;border:1px solid #79603c;border-radius:4px;background:#17120edb;box-shadow:inset 0 0 0 1px #332719;justify-content:center;padding:2px 1px;align-self:center;justify-self:center;width:100%;height:43px;max-width:52px}
 .kd-eq-anatomy .kd-eq-cell.kd-equipped{background:linear-gradient(#35291e,#110e0c);border-color:#a4814d}
 .kd-eq-anatomy .kd-eq-cell:hover,.kd-eq-anatomy .kd-eq-cell:focus-visible{border-color:#e7c485;outline:1px solid #e7c485}
-.kd-eq-anatomy .kd-eq-icon{width:29px;height:29px;flex:0 0 29px}
-.kd-eq-anatomy .kd-eq-cell small{font:600 10px/1.1 var(--k-t),system-ui,sans-serif;margin:0;color:#e0cba8;overflow:visible}
+.kd-eq-anatomy .kd-eq-cell small{font:600 11px/1.1 var(--k-t),system-ui,sans-serif;margin:0;color:#e0cba8;overflow:visible}
 .kd-eq-anatomy .kd-eq-cell:not(.kd-equipped) .kd-eq-icon{border:1px solid #554531;border-radius:3px;background:#110e0b7d}
 .kd-eq-anatomy .kd-eq-cell.kd-eq-drop{outline:2px solid #f5d08b;box-shadow:0 0 12px #d9ae5b88}
-.kd-eq-anatomy [data-eq="kask"]{grid-area:1/3}
-.kd-eq-anatomy [data-eq="zirh"]{grid-area:2/3}
-.kd-eq-anatomy [data-eq="kemer"]{grid-area:3/3}
-.kd-eq-anatomy [data-eq="silah"]{grid-area:3/2}
-.kd-eq-anatomy [data-eq="kalkan"]{grid-area:3/4}
-.kd-eq-anatomy [data-eq="ayak"]{grid-area:5/3}
-.kd-eq-anatomy [data-eq="kolye"]{grid-area:2/4}
-.kd-eq-anatomy [data-eq="kupe"]{grid-area:1/4}
-.kd-eq-anatomy [data-eq="eldiven"]{grid-area:3/1}
-.kd-eq-anatomy [data-eq="yuzuk"]{grid-area:3/5}
-.kd-eq-anatomy [data-eq="pelerin"]{grid-area:2/5}
-.kd-eq-anatomy [data-eq="kanat"]{grid-area:2/1}
-@media(max-height:800px){.kd-eq-anatomy{grid-template-rows:repeat(5,37px);gap:3px}.kd-eq-anatomy .kd-eq-cell{height:37px}.kd-eq-anatomy .kd-eq-icon{width:24px;height:24px;flex-basis:24px}.kd-eq-anatomy .kd-eq-cell small{font-size:10px}}
 #kdBagNav .kd-tabs{margin:4px 0;gap:3px}
 #kdBagNav .kd-tab{font:600 13px/1.1 var(--k-t),system-ui,sans-serif;padding:5px 3px;min-height:25px}
 .kd-bag-head{font:700 15px var(--k-t);color:#e7c98f}
@@ -608,3 +592,38 @@ body[data-kmenu] :is(#lootL,#rareN,#banner,#hud,#fxbar,#qtrack,#dgq,.win){displa
 .k-por[data-w]{cursor:pointer}
 @media(max-width:420px){#kbar{transform:translateX(-50%) scale(.51)}#kgold{bottom:45px;right:5px}}
 @media(max-width:350px){#kbar{transform:translateX(-50%) scale(.45)}}
+
+/* Equipment cabinet: separate anatomical and accessory regions. */
+.kd-eq-anatomy{position:relative;isolation:isolate;display:block;aspect-ratio:1.12;height:auto;padding:0;border:1px solid #6f5738;border-radius:5px;background:radial-gradient(ellipse at 35% 46%,#392d1b69,transparent 55%),#12100d;overflow:hidden}
+.kd-eq-anatomy:after{content:"";position:absolute;top:0;bottom:0;left:64%;width:1px;background:linear-gradient(transparent,#8a6b44 12%,#594326 88%,transparent);pointer-events:none}
+.kd-eq-anatomy .kd-eq-outline{inset:3% auto 3% 12%;width:60%;height:94%;opacity:.72}
+.kd-eq-anatomy .kd-eq-cell{position:absolute;z-index:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;width:17%;max-width:none;height:20%;transform:translate(-50%,-50%);border-radius:3px;border:1px solid #a0804e;background:linear-gradient(145deg,#302719,#13100c 65%);box-shadow:inset 0 0 0 2px #21190f,0 2px 5px #0008}
+.kd-eq-anatomy .kd-eq-icon{width:clamp(22px,3vw,36px);height:clamp(22px,3vw,36px);flex:0 1 auto}
+.kd-eq-anatomy .kd-eq-cell small{font-size:11px}
+.kd-eq-anatomy [data-eq="kask"]{left:42%;top:14%}
+.kd-eq-anatomy [data-eq="zirh"]{left:42%;top:36%;width:22%;height:24%}
+.kd-eq-anatomy [data-eq="silah"]{left:28%;top:59%}
+.kd-eq-anatomy [data-eq="ayak"]{left:42%;top:86%}
+.kd-eq-anatomy [data-eq="kanat"]{left:10%;top:27%}
+.kd-eq-anatomy [data-eq="eldiven"]{left:10%;top:50%}
+.kd-eq-anatomy [data-eq="kupe"]{left:74%;top:19%;width:15%}
+.kd-eq-anatomy [data-eq="kolye"]{left:91%;top:19%;width:15%}
+.kd-eq-anatomy [data-eq="kemer"]{left:74%;top:46%;width:15%}
+.kd-eq-anatomy [data-eq="pelerin"]{left:91%;top:46%;width:15%}
+.kd-eq-anatomy [data-eq="kalkan"]{left:74%;top:73%;width:15%}
+.kd-eq-anatomy [data-eq="yuzuk"]{left:91%;top:73%;width:15%}
+@media(max-height:800px){.kd-eq-anatomy{aspect-ratio:1.27}.kd-eq-anatomy .kd-eq-cell small{font-size:10px}.kd-eq-anatomy .kd-eq-icon{width:26px;height:26px}}
+/* Independent GM diagnostics. */
+.kd-model-lab{position:fixed;z-index:10000;inset:5vh max(3vw,16px);background:#17120e;color:#e7d5b5;border:1px solid #967849;box-shadow:0 10px 60px #000c;overflow:auto;padding:12px;font:13px/1.4 system-ui,sans-serif}
+.kd-model-lab header,.kd-lab-labels{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#292017;border-bottom:1px solid #765d39}
+.kd-model-lab header strong{font-size:18px;color:#f3d79c}
+.kd-lab-controls{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;align-items:center}
+.kd-lab-controls label{display:flex;gap:5px;align-items:center}
+.kd-model-lab :is(button,select,input){color:#ecd8b6;background:#211b14;border:1px solid #6b5537;padding:4px;border-radius:3px}
+.kd-model-lab input[type=number]{width:64px}
+.kd-model-lab input[type=file]{max-width:200px}
+.kd-lab-labels b{width:50%;text-align:center}
+.kd-model-lab canvas{width:100%;height:42vh;min-height:220px;display:block;touch-action:none}
+.kd-lab-status{padding:6px 0;color:#f1ca7c}
+.kd-model-lab details{border-top:1px solid #5e4b32;padding:6px;cursor:default}
+.kd-model-lab pre{white-space:pre-wrap;max-height:35vh;overflow:auto;color:#d5c6a9}

@@ -129,7 +129,7 @@ function kdVillageNpcRig(g,id){
 }
 async function kdLoadVillageNpcs(){
  await Promise.all(Object.values(KD_NPC_MODELS).map(async id=>{
-   try{KD_NPC_READY.set(id,kdVillageNpcRig(await kdLoadMeshy(id),id))}
+   try{const g=kdVillageNpcRig(await kdLoadMeshy(id),id);if(typeof buildCharLOD==='function')await buildCharLOD(g.scene);KD_NPC_READY.set(id,g)}
    catch(e){console.warn('Yelkor villager fallback',id,e)}
  }));
 }

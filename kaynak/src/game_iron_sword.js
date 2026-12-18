@@ -5,10 +5,7 @@
 let KD_IRON_SWORD=null;
 async function loadIronSword(){
  try{
-  const r=await cachedFetch('assets/models/war_sword_lv01.glb');
-  if(!r.ok)throw new Error('Demir Kılıç GLB '+r.status);
-  const buf=await r.arrayBuffer();
-  const g=await new Promise((resolve,reject)=>gltfL.parse(buf,'',resolve,reject));
+  const g=typeof kdLoadAsset==='function'?await kdLoadAsset('assets/models/war_sword_lv01.glb',{profile:'static'}):await (async()=>{const r=await cachedFetch('assets/models/war_sword_lv01.glb');if(!r.ok)throw Error('Demir Kılıç GLB '+r.status);const buf=await r.arrayBuffer();return new Promise((resolve,reject)=>gltfL.parse(buf,'',resolve,reject))})();
   const inner=new THREE.Group();inner.name='war_sword_lv01';inner.add(g.scene);
   inner.userData={axis:new THREE.Vector3(0,1,0),len:1.05,bladeStart:.17,bladeEnd:.883};
   inner.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=reg(o.material.clone())}});

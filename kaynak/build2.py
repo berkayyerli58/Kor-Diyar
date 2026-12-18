@@ -2,7 +2,7 @@
 import subprocess,sys,os,re
 os.makedirs("out",exist_ok=True)
 pre=open('base_pre.js').read().replace('/* YELKOR_TERRAIN */',open('src/yelkor_terrain.js').read()).replace('/* NAVIGATION_MODULE */',open('src/navigation.js').read());post=open('base_post.js').read()
-mods=['src/game_weapon_rig.js','src/game_secondary_motion.js','src/game_iron_sword.js','src/game_assassin_pose.js','src/game_mage_pose.js','src/game_fan.js','src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_skill_vfx.js','src/game_magic.js','src/game_spec.js','src/game_hud.js','src/game_interface.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_bow.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js','src/game_meshy_animals.js','src/game_wings.js','src/game_yelkor.js','src/game_yelkor_life.js','src/game_yelkor_atlas.js','src/game_yelkor_starter.js','src/game_npc_identity.js']
+mods=['src/game_model_pipeline.js','src/game_weapon_rig.js','src/game_secondary_motion.js','src/game_iron_sword.js','src/game_assassin_pose.js','src/game_mage_pose.js','src/game_fan.js','src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_skill_vfx.js','src/game_magic.js','src/game_spec.js','src/game_hud.js','src/game_interface.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_bow.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js','src/game_meshy_animals.js','src/game_wings.js','src/game_yelkor.js','src/game_yelkor_life.js','src/game_yelkor_atlas.js','src/game_yelkor_starter.js','src/game_npc_identity.js','src/game_model_lab.js']
 s=pre+'\n'.join(open(m).read() for m in mods)+post
 def rp(a,b,cnt=1):
     global s
@@ -23,7 +23,7 @@ s=s.replace("MATDEF[d.id].n+(d.q>1","(MATDEF[d.id]||{n:d.id}).n+(d.q>1")
 rp("if(drag.moved>5&&drag.b===2){yaw-=dx*.006*P.ctl.sens;pitch=clamp(pitch+dy*.005*P.ctl.sens,.05,1.3)}","if(drag.moved>5&&drag.b===2){MDX+=dx;MDY+=dy}")
 rp("for(const c of COL){const dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz<c.r*c.r)return false}return true}","for(const c of COL){const dx=x-c.x,dz=z-c.z;if(c.hw!=null){const co=Math.cos(c.ry||0),si=Math.sin(c.ry||0);const lx=co*dx-si*dz,lz=si*dx+co*dz;if(Math.abs(lx)<c.hw&&Math.abs(lz)<c.hd)return false;continue}if(dx*dx+dz*dz<c.r*c.r)return false}return true}")
 rp("const far=d>230;","const far=d>VISD;");rp("new InstLOD(lv,[90,330])","new InstLOD(lv,[55,280])")
-rp("cascades:3,mode:'practical'","cascades:2,mode:'practical'");rp("new CSM({maxFar:420,","new CSM({maxFar:190,");rp("if(!PRESETS[qk])qk='high';let Q=PRESETS[qk];","let Q=PRESETS[qk]||PRESETS.medium;")
+rp("cascades:3,mode:'practical'","cascades:qk==='ultra'?3:2,mode:'practical'");rp("new CSM({maxFar:420,","new CSM({maxFar:qk==='ultra'?250:190,");rp("if(!PRESETS[qk])qk='high';let Q=PRESETS[qk];","let Q=PRESETS[qk]||PRESETS.medium;")
 rp("SAFE={x:VILLAGE.x,z:VILLAGE.z,r:50}","SAFE={x:VILLAGE.x,z:VILLAGE.z,r:96}")
 rp("try{ZOMB=await loadChar('zombie')}catch(e){console.warn('zombie',e)}","try{ZOMB=await loadChar('zombie')}catch(e){console.warn('zombie',e)}await loadNpcModels();")
 rp("if(leaf){m.color.multiplyScalar(.72)}","if(leaf){m.color.multiplyScalar(.72)}if(leaf&&/Aspen/.test(preset))m.customProgramCacheKey=()=>'warmleaf';")

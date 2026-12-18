@@ -8,13 +8,13 @@ const KD_MESHY_ASSETS=new Map(),KD_MESHY_RIGS=new Map();
 async function kdLoadMeshy(id){
  if(!/^[a-z_]+$/.test(id))throw Error('Invalid model name');
  if(!KD_MESHY_ASSETS.has(id)){
-  const promise=(async()=>{const r=await cachedFetch('assets/meshy/'+id+'.glb');if(!r.ok)throw Error('Model '+id+': '+r.status);const b=await r.arrayBuffer();return await new Promise((ok,fail)=>gltfL.parse(b,'',ok,fail))})();
+  const promise=(async()=>{if(typeof kdLoadAsset==='function')return kdLoadAsset('assets/meshy/'+id+'.glb',{profile:KD_MESHY_ANIMALS[id]?'quadruped':'native'});const r=await cachedFetch('assets/meshy/'+id+'.glb');if(!r.ok)throw Error('Model '+id+': '+r.status);const b=await r.arrayBuffer();return await new Promise((ok,fail)=>gltfL.parse(b,'',ok,fail))})();
   KD_MESHY_ASSETS.set(id,promise);promise.catch(()=>KD_MESHY_ASSETS.delete(id));
  }
  return KD_MESHY_ASSETS.get(id)
 }
 function kdMeshyGeometry(g,yaw=0){
- let src=null;g.scene.traverse(o=>{if(!src&&o.isMesh)src=o});if(!src)throw Error('Missing mesh');
+ const meshes=[];g.scene.traverse(o=>{if(o.isMesh)meshes.push(o)});const src=meshes[0];if(meshes.length!==1||src.isSkinnedMesh||Object.values(src.geometry.morphAttributes||{}).some(a=>a.length))throw Error('Anatomik işlem yalnızca tek, rig içermeyen ve morph hedefi olmayan model için uygundur.');
  g.scene.updateMatrixWorld(true);const geo=src.geometry.clone();geo.applyMatrix4(src.matrixWorld);geo.rotateY(yaw);geo.computeBoundingBox();
  const box=geo.boundingBox,center=box.getCenter(new THREE.Vector3());geo.translate(-center.x,-box.min.y,-center.z);geo.scale(1/Math.max(.01,box.max.y-box.min.y),1/Math.max(.01,box.max.y-box.min.y),1/Math.max(.01,box.max.y-box.min.y));geo.computeBoundingBox();return {geo,mat:src.material,box:geo.boundingBox};
 }
@@ -160,9 +160,9 @@ function kdRigAnimal(g,opts={}){
  for(let i=0;i<P.count;i++){
   const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let leg=legs[0],dist=Infinity;
   for(const l of legs){const d=((x-l.x)/Math.max(.065,halfX))**2+((z-l.z)/Math.max(.12,halfZ))**2;if(d<dist){dist=d;leg=l}}
-  const limb=(1-smooth(leg.hy-.13,leg.hy+.10,y))*(1-smooth(.35,2.8,dist)),knee=1-smooth(leg.ky-.10,leg.ky+.14,y);
+  let limb=(1-smooth(leg.hy-.13,leg.hy+.10,y))*(1-smooth(.35,2.8,dist)),knee=1-smooth(leg.ky-.10,leg.ky+.14,y);
   const h=smooth(halfZ*.26,halfZ*.82,z)*smooth(.40,.77,y),t=(1-smooth(-halfZ*.98,-halfZ*.63,z))*smooth(.22,.58,y);
-  const tip=Math.max(h,t)*(1-limb),off=4*i;ids.set([1,leg.ix,leg.il,h>t?2:3],off);weights.set([Math.max(0,1-limb-tip),limb*(1-knee),limb*knee,tip],off)
+  limb*=1-Math.max(h,t);const tip=Math.max(h,t)*(1-limb),off=4*i;ids.set([1,leg.ix,leg.il,h>t?2:3],off);weights.set([Math.max(0,1-limb-tip),limb*(1-knee),limb*knee,tip],off)
  }
  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(ids,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
  const mesh=new THREE.SkinnedMesh(geo,mat);mesh.name='KDAnimalMesh';mesh.add(root);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.frustumCulled=false;
@@ -186,7 +186,7 @@ function kdRigAnimal(g,opts={}){
  make('death',1.1,u=>({fall:Math.PI*.49*THREE.MathUtils.smoothstep(u,0,1),headPitch:.08*u}));
  return {scene,animations:clips,userData:{kdMeshyAnimal:true}};
 }
-async function kdLoadAnimal(id){if(!KD_MESHY_RIGS.has(id)){const p=kdLoadMeshy(id).then(g=>kdRigAnimal(g,KD_MESHY_ANIMALS[id]));KD_MESHY_RIGS.set(id,p);p.catch(()=>KD_MESHY_RIGS.delete(id))}return KD_MESHY_RIGS.get(id)}
+async function kdLoadAnimal(id){if(!KD_MESHY_RIGS.has(id)){const p=kdLoadMeshy(id).then(async g=>{if(!KD_MESHY_ANIMALS[id])throw Error('Tanımlanmamış anatomi: '+id);const rig=kdRigAnimal(g,KD_MESHY_ANIMALS[id]);if(typeof buildCharLOD==='function')await buildCharLOD(rig.scene);return rig});KD_MESHY_RIGS.set(id,p);p.catch(()=>KD_MESHY_RIGS.delete(id))}return KD_MESHY_RIGS.get(id)}
 // Retired horses are no longer offered or loaded. Refund ownership once, before the normal character save.
 {const old=loadChar;loadChar=function(id){if(id.startsWith('kd_')&&KD_MESHY_ANIMALS[id.slice(3)])return kdLoadAnimal(id.slice(3));return old(id)}}
 function kdRetireHorses(p){

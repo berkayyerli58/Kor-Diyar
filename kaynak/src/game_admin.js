@@ -8,7 +8,7 @@ const PERMS={
  tl:['panel','tp','spawn','spawnboss','inspect','test','invis','perf','coords','collision','event','drop','exp','gmlog','map','boss','stone'],
  admin:['*']};
 // yönetim paneli sekmesi → gereken yetki
-const TABPERM={gfx:'panel',mon:'spawn',stone:'stone',loot:'drop',boss:'boss',skill:'skills',efsun:'economy',up:'economy',mount:'economy',act:'tp',cfg:'config',roles:'roles',log:'gmlog',perf:'perf'};
+const TABPERM={gfx:'panel',mon:'spawn',stone:'stone',loot:'drop',boss:'boss',skill:'skills',efsun:'economy',up:'economy',mount:'economy',act:'tp',cfg:'config',roles:'roles',log:'gmlog',perf:'perf',model:'inspect'};
 function myRole(){try{const u=ACC.user&&accDB().users[ACC.user];return (u&&ROLES[u.role])?u.role:'player'}catch(_){return 'player'}}
 staffCan=function(perm){const r=myRole();if(r==='player')return false;const l=PERMS[r];return l.includes('*')||l.includes(perm)};
 // sahipsiz kayıtlarda ilk hesap ADMIN olur (tek kişilik yerel oyun). Sonraki hesaplar Oyuncu başlar.
@@ -21,15 +21,16 @@ function applyRoleUI(){const r=myRole();document.body.dataset.role=r;if(r==='pla
 // panel açma denetimi (buton gizlemenin ötesinde)
 {const _tw=toggleWin;toggleWin=function(id){if(id==='wAdm'&&!staffCan('panel')){$('#wAdm').hidden=true;return}return _tw(id)}}
 // sekmeleri role göre süz; yeni sekmeler
-TABS.push(['roles','Hesap ve Yetki'],['log','Yönetici Kayıtları'],['perf','Performans']);
+TABS.push(['roles','Hesap ve Yetki'],['log','Yönetici Kayıtları'],['perf','Performans'],['model','3D Model Lab']);
 {const _ra=renderAdm;renderAdm=function(){if(!staffCan('panel'))return;if(!staffCan(TABPERM[tab]||'*'))tab='gfx';
   const keep=TABS.slice();TABS.length=0;keep.forEach(t=>{if(staffCan(TABPERM[t[0]]||'*'))TABS.push(t)});
-  try{if(tab==='roles'||tab==='log'||tab==='perf'){$('#admTabs').innerHTML=TABS.map(([k,l])=>`<button class="mb ${k===tab?'on':''}" data-tab="${k}">${l}</button>`).join('');$('#admBd').innerHTML=admExtra(tab)}else _ra()}finally{TABS.length=0;keep.forEach(t=>TABS.push(t))}}}
+  try{if(tab==='roles'||tab==='log'||tab==='perf'||tab==='model'){$('#admTabs').innerHTML=TABS.map(([k,l])=>`<button class="mb ${k===tab?'on':''}" data-tab="${k}">${l}</button>`).join('');$('#admBd').innerHTML=admExtra(tab)}else _ra()}finally{TABS.length=0;keep.forEach(t=>TABS.push(t))}}}
 function admExtra(t){const r=myRole();
  if(t==='roles'){const d=accDB();return `<p class="note">Rolün: <b>${ROLES[r].n}</b>. Yetkiler yerel hesap kaydında tutulur; bu çevrimdışı bir yönetim sistemidir, sunucu güvenliği değildir.</p>
   <table class="k-tbl"><tr><th>Hesap</th><th>Rol</th></tr>${Object.keys(d.users).map(u=>`<tr><td>${esc(u)}${u===ACC.user?' (sen)':''}</td><td><select data-role="${esc(u)}" ${staffCan('roles')&&u!==ACC.user?'':'disabled'}>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${(d.users[u].role||'player')===k?'selected':''}>${v.n}</option>`).join('')}</select></td></tr>`).join('')}</table>
   <p class="note">Kendi rolünü düşüremezsin; son ADMIN hesabı korunur.</p>`}
  if(t==='log')return `<table class="k-tbl"><tr><th>Zaman</th><th>Hesap</th><th>Rol</th><th>İşlem</th></tr>${admLogList().slice(0,120).map(x=>`<tr><td>${new Date(x.t).toLocaleString('tr-TR')}</td><td>${esc(x.u||'')}</td><td>${esc(ROLES[x.r]?ROLES[x.r].n:x.r)}</td><td>${esc(x.w)}</td></tr>`).join('')||'<tr><td colspan=4>Kayıt yok</td></tr>'}</table>`;
+ if(t==='model')return '<p>Model, rig, doku ve LOD karşılaştırması.</p><button class="mb" data-adm2="model">3D Model Laboratuvarını aç</button>';
  if(t==='perf')return `<p class="note">Anlık ölçüm paneli (F9). Kamera testi sağ fare sürüklemesini gerçek olay yoluyla 360° taklit eder.</p><button class="mb" data-adm2="perf">Performans panelini aç/kapat</button> <button class="mb" data-adm2="col">Çarpışma görünümü</button> <button class="mb" data-adm2="coord">Koordinatları göster</button>`;return ''}
 // her yönetici işleminde rol denetimi + kayıt (yakalama aşaması: temel işleyiciden önce çalışır)
 const admGuard=e=>{const w=e.target.closest&&e.target.closest('#wAdm');if(!w)return;
@@ -43,7 +44,7 @@ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closes
  if(d.users[u].role==='admin'&&nr!=='admin'&&Object.values(d.users).filter(x=>x.role==='admin').length<=1){log('Son ADMIN hesabı düşürülemez.','#ff8a70');renderAdm();return}
  d.users[u].role=nr;accSave(d);log(`${u} hesabının rolü: ${ROLES[nr].n}`,'#9fd0ff');renderAdm()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adm2]');if(!b||!staffCan('panel'))return;const k=b.dataset.adm2;
- if(k==='perf'&&staffCan('perf'))openPerf();if(k==='col'&&staffCan('collision'))toggleColView();if(k==='coord'&&staffCan('coords'))COORDS=!COORDS});
+ if(k==='model'&&staffCan('inspect'))openModelLab();if(k==='perf'&&staffCan('perf'))openPerf();if(k==='col'&&staffCan('collision'))toggleColView();if(k==='coord'&&staffCan('coords'))COORDS=!COORDS});
 
 /* ---- çarpışma görünümü ---- */
 let COLV=null;function toggleColView(){if(COLV){scene.remove(COLV);COLV.traverse(o=>{if(o.geometry)o.geometry.dispose()});COLV=null;return}
@@ -62,10 +63,8 @@ function updStaffBadge(){if(typeof MYNP==='undefined')return;let b=MYNP.querySel
 try{ensureOwner()}catch(_){}document.body.dataset.role='player';
 // koordinat göstergesi (GM+)
 {const el=document.createElement('div');el.id='kcoord';el.hidden=true;document.body.appendChild(el);let t=0;const _u=update;update=function(dt){_u(dt);t-=dt;if(t>0)return;t=.2;const on=COORDS&&staffCan('coords');el.hidden=!on;if(on)el.textContent=`X ${P.x.toFixed(1)}  Z ${P.z.toFixed(1)}  Y ${P.y.toFixed(1)}  · yön ${(((face%6.283)+6.283)%6.283*57.3).toFixed(0)}°`}}
-window.__role=()=>myRole();window.__setRole=r=>{const d=accDB();if(d.users[ACC.user]){d.users[ACC.user].role=r;accSave(d);applyRoleUI()}return myRole()};
+window.__role=()=>myRole();
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.opt==='ctl.staffFx')setTimeout(updStaffBadge,0)});
-window.__admTest=(step)=>{if(step==='open'){toggleWin('wAdm');return JSON.stringify({u:ACC.user,r:myRole(),hidden:$('#wAdm').hidden})}if(step==='perf'){COORDS=true;openPerf();return String(!!PERFUI&&!PERFUI.hidden)}if(step==='col'){toggleColView();return String(COLV?COLV.children.length:0)}
- if(step==='mkacc'){const d=accDB();d.users.testgm={created:Date.now()+1,role:'player'};if(!ACC.user){d.users.testadmin={created:1,role:'admin'};ACC.user='testadmin'}accSave(d);applyRoleUI();return myRole()}};
 window.__npcMat=()=>{const n=NPCS.find(q=>q.an);const out=[];n.an.c.mixer.getRoot().traverse(o=>{if(o.isMesh){const m=o.material;out.push([o.name,m.type,!!m.map,m.map&&m.map.image&&(m.map.image.width||m.map.image.data&&'data'),m.color.getHexString(),m.metalness,m.roughness,!!m.metalnessMap,m.emissive&&m.emissive.getHexString(),o.visible])}});return JSON.stringify(out)};
 
 window.__tp2=(x,z)=>{P.x=x;P.z=z;P.y=gY(x,z);return 'ok'};

@@ -94,7 +94,9 @@ assert.doesNotMatch(run('kdEquipCabinet()'),/kdInvPortrait|<canvas|data-w="wChar
 assert.match(run('kdEquipCabinet()'),/class="kd-eq-outline"/);
 for(const s of SLOTS)assert.match(run('kdEquipCabinet()'),new RegExp('data-eq="'+s+'"'));
 const css=fs.readFileSync(path.join(__dirname,'../../oyun/ui.css'),'utf8');
-for(const [slot,pos] of [['kask','1/3'],['zirh','2/3'],['silah','3/2'],['ayak','5/3']])assert.ok(css.includes('.kd-eq-anatomy [data-eq="'+slot+'"]{grid-area:'+pos+'}'));
+assert.doesNotMatch(run('kdEquipCabinet()'),/kd-eq-head|Seviye/);
+for(const [slot,pos] of [['kask','left:42%;top:14%'],['zirh','left:42%;top:36%;width:22%;height:24%'],['silah','left:28%;top:59%'],['ayak','left:42%;top:86%']])assert.ok(css.includes('.kd-eq-anatomy [data-eq="'+slot+'"]{'+pos));
+assert.ok(css.includes('left:64%;width:1px'));
 P.inv=[{type:'silah',u:701}];P.eq={silah:{type:'silah',u:702}};state.sel=null;state.getSel=()=>state.sel?.src==='inv'?P.inv[state.sel.i]:P.eq[state.sel?.slot];state.calc=()=>{};vm.runInContext(equipCode,state);
 const drop=P.inv[0];assert.equal(run("kdEquipDrop(P.inv[0],'kask')"),false);assert.equal(P.inv[0],drop);assert.equal(P.eq.silah.u,702);
 assert.equal(run("kdEquipDrop(P.inv[0],'silah')"),true);assert.equal(P.eq.silah,drop);assert.equal(P.inv[0].u,702);

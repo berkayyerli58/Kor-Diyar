@@ -9,8 +9,7 @@ function kdBowEquipped(){return kdHasBow()&&!!me?.kdBow&&wHold===me.kdBow.holder
 function kdLoadStarterBow(){
  if(KD_STARTER_BOW)return Promise.resolve(KD_STARTER_BOW);
  if(KD_STARTER_BOW_LOAD)return KD_STARTER_BOW_LOAD;
- return KD_STARTER_BOW_LOAD=(async()=>{const r=await cachedFetch('assets/models/asn_bow_lv01.glb');if(!r.ok)throw Error('Yay GLB '+r.status);
-  const g=await new Promise((resolve,reject)=>r.arrayBuffer().then(b=>gltfL.parse(b,'',resolve,reject),reject));
+ return KD_STARTER_BOW_LOAD=(async()=>{const g=typeof kdLoadAsset==='function'?await kdLoadAsset('assets/models/asn_bow_lv01.glb',{profile:'static'}):await (async()=>{const r=await cachedFetch('assets/models/asn_bow_lv01.glb');if(!r.ok)throw Error('Yay GLB '+r.status);return new Promise((resolve,reject)=>r.arrayBuffer().then(b=>gltfL.parse(b,'',resolve,reject),reject))})();
   g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=reg(o.material.clone());o.material.envMapIntensity=.55}});
   return KD_STARTER_BOW=g.scene;
  })().catch(e=>{console.warn('Başlangıç yayı yüklenemedi',e);return null}).finally(()=>KD_STARTER_BOW_LOAD=null);
