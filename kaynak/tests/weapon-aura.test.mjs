@@ -45,20 +45,29 @@ test('Night Fire uses a restrained two-layer purple flame on the crystal, and re
 });
 
 
-test('fan uses only thirteen metal tip lights for both timed aura and individual casts; cloth and other PBR materials remain untouched',()=>{
+test('fan uses thirteen metal tip lights and the persistent right-hand halo; cloth and other PBR materials remain untouched',()=>{
  const P={cls:'spi',fx:{weaponAura:{cls:'spi',t:30,v:12}}},scene=new THREE.Scene(),holder=new THREE.Group();
  const state={P,THREE,mergeGeometries,dead:false,wHold:holder,KD_AURA:{spi:{col:0xffbc58}},calc(){}},c=vm.createContext(state);
  const fan=read('../src/game_fan.js');
  vm.runInContext(fan+'\n'+clsSrc.slice(clsSrc.indexOf('let auraWeapon='),clsSrc.indexOf('{const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)'))+';this.makeFan=kdMakeFan;this.configure=kdFanConfigureLight;this.tick=tickWeaponAura;this.cast=kdFanSetCastGlow;this.tipTick=kdFanTipTick;',c);
  const inner=c.makeFan(0);holder.add(inner);scene.add(holder);holder.userData={kdFan:true,bladeStart:.11,bladeEnd:.35,bladeAxis:new THREE.Vector3(0,1,0)};c.configure(holder,inner,0);const l=holder.kdFanLight;
- const other=[];inner.traverse(o=>{if(o.isMesh&&!o.userData.kdFanMetalTips)other.push([o,o.material,o.material.emissive.getHex(),o.material.emissiveIntensity])});
+ const other=[];inner.traverse(o=>{if(o.isMesh&&!o.userData.kdFanMetalTips&&!o.userData.kdFanAuraEffect)other.push([o,o.material,o.material.emissive.getHex(),o.material.emissiveIntensity])});
  const assertCloth=()=>{for(const [o,m,col,power] of other){assert.equal(o.material,m);assert.equal(m.emissive.getHex(),col);assert.equal(m.emissiveIntensity,power)}};
- assert.equal(l.points.geometry.attributes.position.count,13);assert.equal(l.points.visible,false);assertCloth();
- c.tick(.35);assert.ok(l.points.visible);assert.ok(l.tips.emissiveIntensity>0&&l.tips.emissive.getHex()===0xffbc58);assertCloth();assert.ok(!holder.children.some(o=>o.userData.kdWeaponFlame));
+ assert.equal(l.points.geometry.attributes.position.count,13);assert.equal(l.points.visible,false);assert.equal(l.halo.visible,false);assertCloth();
+ c.tick(0);assert.ok(l.halo.visible&&l.points.visible,'visible immediately on activation');c.tick(.35);assert.ok(l.points.visible);assert.ok(l.halo.material.uniforms.uStrength.value>.8);assert.ok(l.tips.emissiveIntensity>0&&l.tips.emissive.getHex()===0xffbc58);assertCloth();assert.ok(!holder.children.some(o=>o.userData.kdWeaponFlame));
+ // Weapon socket transformations move the halo with the real right hand,
+ // even several seconds after the cast animation has finished.
+ const hand=new THREE.Bone();hand.name='mixamorigRightHand';scene.add(hand);hand.add(holder);holder.position.set(.03,.1,.05);
+ for(let i=0;i<5;i++){hand.position.set(i*.2,1+i*.07,-i*.15);hand.rotation.set(i*.2,i*.3,i*.13);scene.updateMatrixWorld(true);c.tick(1);
+ assert.ok(l.halo.getWorldPosition(new THREE.Vector3()).distanceTo(holder.getWorldPosition(new THREE.Vector3()))<1e-7);assert.ok(l.halo.visible&&l.halo.material.uniforms.uStrength.value>.72);}
  const action={time:.32,getClip:()=>({name:'kd_magic_aykutsama',duration:1.15,userData:{hit:.62}})},actor={an:{cur:action},kdFan:{holder}};
- c.cast(actor,0x88d7ff);c.tipTick(actor,.06);assert.equal(l.tips.emissive.getHex(),0x88d7ff);assertCloth();
+ c.cast(actor,0x88d7ff);c.tipTick(actor,.06);assert.equal(l.tips.emissive.getHex(),0x88d7ff);assert.ok(l.halo.visible);assert.equal(l.halo.material.uniforms.uColor.value.getHex(),0xffbc58);assertCloth();
  actor.an.cur=null;c.tipTick(actor,.06);assert.equal(l.tips.emissive.getHex(),0xffbc58);assertCloth();
- P.fx.weaponAura.t=0;c.tick(.1);assert.equal(l.points.visible,false);assert.equal(l.tips.emissiveIntensity,0);assertCloth();
- const stronger=c.makeFan(2),h=new THREE.Group();h.add(stronger);c.configure(h,stronger,9);assert.equal(h.kdFanLight.points.visible,true);assert.equal(h.kdFanLight.tips.emissive.getHex(),0xffb64a);
- stronger.traverse(o=>{if(o.isMesh&&!o.userData.kdFanMetalTips)assert.equal(o.material.emissive.getHex(),0)});
+ P.fx.weaponAura.t=0;c.tick(.1);assert.equal(l.halo.visible,false);assert.equal(l.points.visible,false);assert.equal(l.tips.emissiveIntensity,0);assertCloth();
+ const stronger=c.makeFan(2),h=new THREE.Group();h.add(stronger);h.userData.kdFan=true;c.configure(h,stronger,9);assert.equal(h.kdFanLight.points.visible,true);assert.equal(h.kdFanLight.tips.emissive.getHex(),0xffb64a);
+ assert.equal(h.kdFanLight.halo.visible,false,'upgrade shine is not the skill buff');
+ P.fx.weaponAura.t=30;c.tick(.3);assert.ok(l.halo.visible);
+ c.wHold=h;scene.add(h);c.tick(.1);assert.equal(l.halo.visible,false);assert.ok(h.kdFanLight.halo.visible);
+ c.dead=true;c.tick(.1);assert.equal(h.kdFanLight.halo.visible,false);assert.equal(P.fx.weaponAura,undefined);
+ stronger.traverse(o=>{if(o.isMesh&&!o.userData.kdFanMetalTips&&!o.userData.kdFanAuraEffect)assert.equal(o.material.emissive.getHex(),0)});
 });

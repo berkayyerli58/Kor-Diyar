@@ -480,7 +480,12 @@ function tickWeaponAura(dt){
  if(!active){if(auraWeapon)kdClearWeaponAura();return}
  const col=KD_AURA[P.cls]?.col||0x60c7ff;if(auraWeapon!==wHold){kdClearWeaponAura();kdAttachWeaponAura(wHold,col);auraPhase=0}
  auraPhase+=dt;const fade=Math.min(1,auraPhase/.24,fx.t/.65),pulse=(P.cls==='mag'?(.92+.04*Math.sin(auraPhase*2.6)):(.88+.12*Math.sin(auraPhase*4.5)))*fade;
- if(wHold.userData.kdFan&&typeof kdFanSetTipAura==='function'){kdFanSetTipAura(wHold,col,.48*pulse);return}
+ if(wHold.userData.kdFan&&typeof kdFanSetTipAura==='function'){
+  // Start visibly on the first frame and keep the palm halo throughout
+  // the buff. The effect is removed by the same equipment lifecycle.
+  const fanPulse=(.91+.09*Math.sin(auraPhase*3.4))*Math.min(1,.52+auraPhase/.24,fx.t/.40);
+  kdFanSetTipAura(wHold,col,.94*fanPulse);return
+ }
  for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.70+Math.min(.65,(fx.v||0)/50))*pulse*(P.cls==='mag'?.87:1)}}
  for(const f of auraFlames){const u=f.material.uniforms;u.uTime.value=auraPhase;u.uFade.value=pulse;u.uPower.value=(.92+Math.min(.28,(fx.v||0)/100))*(P.cls==='mag'?.87:1)}
 }

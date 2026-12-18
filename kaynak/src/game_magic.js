@@ -20,6 +20,7 @@ function kdMagicClipName(s,c=P.cls){
  return 'kd_magic_'+(['weaponAura','buff','heal'].includes(s.t)?'guard':['zone','meteor','implode','holy','judge','nova','ground','drain'].includes(s.t)?'area':['breath','orb'].includes(s.t)?'channel':'bolt');
 }
 function kdMagicRelease(s,fallback,c=P.cls){
+ if(s.t==='dragonRoar')return 0;
  if(!kdMagicClass(c))return fallback*(c==='war'?1.16:1);
  const id=kdMagicClipName(s,c).slice(9),m=c==='spi'&&typeof KD_FAN_MOVES!=='undefined'?KD_FAN_MOVES[id]:typeof KD_MAGIC_MOVES!=='undefined'?KD_MAGIC_MOVES[id]:null;
  return (m?.hit??fallback)*kdMagicTempo(c);
@@ -117,10 +118,11 @@ function kdMagicCrown(s,point,r,life=1.0,follow=null,opts={}){
  const m=new THREE.Mesh(geo,kdMagicMat(p,KD_MAGIC_CROWN_FS,1.03*(opts.power??1)));m.name='kd_magic_crown_'+p.mode;m.position.copy(point);m.renderOrder=6;
  return kdFxAdd(m,life*p.life,true,(m,t)=>{if(follow){const pt=follow();if(pt)m.position.copy(pt)}m.rotation.y=t*Math.PI*1.3;m.rotation.x=(p.mode==='holy'?.20:.36)*Math.sin(t*3.1);m.scale.setScalar(.60+.52*smoothstepMagic(t/.30))},opts);
 }
-function kdMagicFocus(actor,holder){
+function kdMagicFocus(actor,holder,weaponHand=false){
  if(!actor?.obj)return null;
  const w=holder||actor.kdFan?.holder||actor.kdMageStaff?.holder;
  if(w?.parent&&w.userData.kdFan){
+  if(weaponHand)return w.getWorldPosition(new THREE.Vector3());
   // Cast from the free palm, not from the fabric or the outer fan blade.
   const palm=actor.obj.getObjectByName('mixamorigLeftHand');
   if(palm){const scale=Math.max(.00001,palm.getWorldScale(new THREE.Vector3()).y);return palm.localToWorld(new THREE.Vector3(0,.054/scale,0))}
@@ -188,6 +190,13 @@ function kdFanCastVfx(s,caster,focus){
  const point=focus()||new THREE.Vector3(P.x,P.y+1.25,P.z),action=caster?.an.cur,holder=caster?.kdFan?.holder,release=kdMagicRelease(s,.38);
  const life=Math.min(2.35,Math.max(.76,release+.32)),r=Math.min(1.24,l[4]*.43*(1+p.rank*.065));
  const alive=()=>!dead&&caster===me&&caster?.an.cur===action&&(!holder||holder.parent&&caster.kdFan?.holder===holder);
+ // Ay Halesi is a timed weapon buff. Its actual socket halo takes
+ // over immediately, rather than drawing a second large cast orb.
+ if(s.t==='weaponAura'&&holder?.kdFanLight&&typeof tickWeaponAura==='function'){
+  tickWeaponAura(0);
+  kdSkillParticles({...s,col:l[1]},point.x,point.y,point.z,16,.25,.65,'rise',0,{priority:2,size:.78,alive});
+  return
+ }
  if(typeof kdFanSetCastGlow==='function')kdFanSetCastGlow(caster,l[1]);
  const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,.94));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;
  kdFxAdd(orb,life,false,(o,t)=>{const g=focus();if(g)o.position.copy(g);if(typeof camera!=='undefined')o.quaternion.copy(camera.quaternion);const size=r*(.52+.48*smoothstepMagic(t/.32))*(1+.045*Math.sin(t*19));o.scale.setScalar(size);}, {priority:2,alive});
@@ -197,7 +206,7 @@ function kdFanCastVfx(s,caster,focus){
  if(typeof later==='function')later(release,()=>{if(!alive())return;const g=focus();if(!g)return;kdSkillParticles({...s,col:l[1]},g.x,g.y,g.z,18,.42,.47,'burst',0,{priority:2,size:.82});lightBurst(g.x,g.y,g.z,l[1],7,.16);if(s.t!=='blessing')kdImpactKick('hit')});
 }
 function kdMagicCast(s){
- const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,focus=()=>kdMagicFocus(caster,holder);
+ const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,focus=()=>kdMagicFocus(caster,holder,P.cls==='spi'&&s.t==='weaponAura');
  if(caster)kdMagicAnimate(s,caster);
  if(P.cls==='spi'){kdFanCastVfx(s,caster,focus);return}
  const night=P.cls==='mag'&&s.t==='weaponAura',x=P.x,z=P.z,y=P.y,point=focus()||new THREE.Vector3(x,y+1.4,z),heavy=['meteor','implode','judge','holy','weaponAura'].includes(s.t)||s.mp>=35,guard=['weaponAura','buff','heal'].includes(s.t),life=night?.95:(heavy?1.28:1.0)*1.15,r=(guard?1.86:1.25)*p.scale;

@@ -58,12 +58,12 @@ test('short recorded effort sounds are scheduled once per successful cast, class
  for(const cat of ['effort_low','effort_high']){assert.ok(idx[cat].length>=1);for(const f of idx[cat])assert.ok(fs.statSync(new URL('../../oyun/assets/sfx/'+f,import.meta.url)).size>1000);}
 });
 
-test('Ay Işığı casts slower, distinct round fan lights follow the free palm and clean themselves up',()=>{
+test('Ay Işığı casts retain distinct round lights, Ay Halesi uses the right grip, and transient effects clean themselves up',()=>{
  const c=make('spi');c.holder.userData.kdFan=true;const ids=['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi','weapon_aura'],styles=new Set();
  for(const id of ids){const s={id,t:id==='weapon_aura'?'weaponAura':'smite',lv:16,mp:25,col:0xffefa0};c.kdMagicCast(s);
  const orb=c.KD_SPELL_FX.find(f=>f.obj.name==='kd_fan_light_'+id)?.obj;assert.ok(orb);styles.add(orb.material.uniforms.uStyle.value);
- assert.ok(c.actor.an.lock>1.75,'deliberate cast duration');c.tickKdSkillVfx(.35);assert.ok(orb.scale.x>.62&&orb.scale.x<1.28);assert.ok(orb.position.distanceTo(c.left.localToWorld(new THREE.Vector3(0,.054,0)))<1e-6);
- const before=orb.position.clone();c.hand.position.x+=.17;c.hand.rotation.x+=.19;c.tickKdSkillVfx(.05);assert.ok(orb.position.distanceTo(before)<1e-6,'moving fan does not drag the spell orb');c.left.position.x+=.18;c.left.rotation.x=.32;c.tickKdSkillVfx(.11);assert.ok(orb.position.distanceTo(new THREE.Vector3(...c.kdMagicSource()))<1e-6);
+ assert.ok(c.actor.an.lock>1.75,'deliberate cast duration');c.tickKdSkillVfx(.35);assert.ok(orb.scale.x>.62&&orb.scale.x<1.28);const right=id==='weapon_aura';const focus=()=>right?c.holder.getWorldPosition(new THREE.Vector3()):c.left.localToWorld(new THREE.Vector3(0,.054,0));assert.ok(orb.position.distanceTo(focus())<1e-6);
+ const before=orb.position.clone();c.hand.position.x+=.17;c.hand.rotation.x+=.19;c.tickKdSkillVfx(.05);assert.ok(right?orb.position.distanceTo(before)>.1:orb.position.distanceTo(before)<1e-6,'only Ay Halesi follows the fan hand');c.left.position.x+=.18;c.left.rotation.x=.32;c.tickKdSkillVfx(.11);assert.ok(orb.position.distanceTo(focus())<1e-6);
  c.actor.an.cur=null;c.tickKdSkillVfx(.02);assert.equal(c.scene.children.length,0,'interrupted casts immediately dispose their charge light');
  }assert.equal(styles.size,ids.length);
 });

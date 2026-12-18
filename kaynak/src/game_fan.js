@@ -145,17 +145,42 @@ function kdFanConfigureLight(holder,inner,plus=0){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(inner.userData.kdTipPositions,3));
  const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,toneMapped:false,
   uniforms:{uColor:{value:new THREE.Color(0xffd28a)},uStrength:{value:0},uTime:{value:0}},
-  vertexShader:'uniform float uTime; varying float vPulse; void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(45.0/max(1.0,-p.z),2.5,8.0);vPulse=.78+.22*sin(uTime*5.+position.x*36.);}',
+  vertexShader:'uniform float uTime; varying float vPulse; void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(108.0/max(1.0,-p.z),3.0,16.0);vPulse=.78+.22*sin(uTime*5.+position.x*36.);}',
   fragmentShader:'uniform vec3 uColor;uniform float uStrength;varying float vPulse;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float halo=exp(-r*r*4.5),core=exp(-r*r*23.);gl_FragColor=vec4(mix(uColor,vec3(1.,.95,.83),core*.65),(halo*.45+core*.48)*uStrength*vPulse*(1.-smoothstep(.8,1.,r)));}'});
  const points=new THREE.Points(geo,material);points.name='kd_fan_tip_sparks';points.renderOrder=8;points.frustumCulled=false;points.visible=false;inner.add(points);
+ // The permanent halo lives at the fan pivot inside the right fist, not
+ // at the free palm, blade tip or world position. Billboard in view space
+ // so a wrist turn cannot flatten the round light into a thin line.
+ const halo=new THREE.Mesh(new THREE.PlaneGeometry(.01,.01),new THREE.ShaderMaterial({
+  transparent:true,depthTest:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
+  uniforms:{uColor:{value:new THREE.Color(0xffbc58)},uStrength:{value:0},uTime:{value:0}},
+  vertexShader:'varying vec2 vUv; void main(){vUv=uv;vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);p.xy+=(uv-.5)*.73;gl_Position=projectionMatrix*p;}',
+  fragmentShader:`
+   varying vec2 vUv;uniform vec3 uColor;uniform float uStrength,uTime;
+   void main(){
+    vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x),t=uTime;
+    if(r>1.)discard;
+    float ring=exp(-pow((r-.67-.027*sin(a*5.+t*3.))/.085,2.));
+    float wave=.62+.38*cos(a*6.-t*4.+r*12.);
+    float filaments=pow(.5+.5*sin(a*9.+r*18.-t*5.),7.)*exp(-pow((r-.54)/.23,2.));
+    float rim=exp(-pow((r-.83)/.045,2.))*(.25+.75*pow(.5+.5*cos(a*3.+t*2.),4.));
+    float centre=exp(-r*r*16.),haze=exp(-r*r*4.);
+    vec3 gold=mix(uColor,vec3(1.,.93,.68),clamp(centre*.75+ring*.36,0.,1.));
+    vec3 rgb=mix(gold,vec3(.55,.37,.94),rim*.65);
+    float alpha=(ring*.72*wave+filaments*.25+rim*.38+centre*.30+haze*.20)*uStrength*(1.-smoothstep(.91,1.,r));
+    gl_FragColor=vec4(rgb,min(.84,alpha));
+   }`}));
+ halo.name='kd_fan_right_hand_halo';halo.userData.kdFanAuraEffect=true;halo.renderOrder=9;halo.frustumCulled=false;halo.visible=false;inner.add(halo);
  const base=plus>=9?{col:0xffb64a,power:.40}:plus>=7?{col:0xffe095,power:.28}:plus>=4?{col:0x8bc7ff,power:.16}:null;
- holder.kdFanLight={tips:inner.kdFanTipMesh.material,points,base,aura:null,cast:null,clock:0};kdFanRefreshTipLight(holder);
+ holder.kdFanLight={tips:inner.kdFanTipMesh.material,points,halo,base,aura:null,cast:null,clock:0};kdFanRefreshTipLight(holder);
 }
 function kdFanRefreshTipLight(holder){
  const l=holder?.kdFanLight;if(!l)return;
  const v=l.cast?.power>.015?l.cast:l.aura?.power>.015?l.aura:l.base,col=v?.col??0,power=THREE.MathUtils.clamp(v?.power||0,0,1);
  l.tips.emissive.setHex(col);l.tips.emissiveIntensity=power*1.15;
  l.points.material.uniforms.uColor.value.setHex(col);l.points.material.uniforms.uStrength.value=power;l.points.material.uniforms.uTime.value=l.clock;l.points.visible=power>.035;
+ const auraPower=THREE.MathUtils.clamp(l.aura?.power||0,0,1),u=l.halo.material.uniforms;
+ u.uColor.value.setHex(l.aura?.col??0xffbc58);u.uStrength.value=auraPower;u.uTime.value=l.clock;l.halo.visible=auraPower>.035;
 }
 function kdFanSetTipAura(holder,col,power){
  const l=holder?.kdFanLight;if(!l)return;l.aura=power>0?{col,power}:null;kdFanRefreshTipLight(holder);
