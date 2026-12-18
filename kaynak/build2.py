@@ -2,7 +2,7 @@
 import subprocess,sys,os,re
 os.makedirs("out",exist_ok=True)
 pre=open('base_pre.js').read().replace('/* YELKOR_TERRAIN */',open('src/yelkor_terrain.js').read()).replace('/* NAVIGATION_MODULE */',open('src/navigation.js').read());post=open('base_post.js').read()
-mods=['src/game_secondary_motion.js','src/game_iron_sword.js','src/game_assassin_pose.js','src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_skill_vfx.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_bow.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js','src/game_yelkor.js','src/game_yelkor_life.js','src/game_yelkor_atlas.js','src/game_yelkor_starter.js','src/game_npc_identity.js']
+mods=['src/game_secondary_motion.js','src/game_iron_sword.js','src/game_assassin_pose.js','src/game_mage_pose.js','src/game_cls.js','src/game_world2.js','src/game_combat.js','src/game_menus.js','src/game_skill_vfx.js','src/game_spec.js','src/game_hud.js','src/game_world3.js','src/game_city.js','src/game_city2.js','src/game_city3.js','src/game_audio.js','src/game_weapons.js','src/game_bow.js','src/game_perf.js','src/game_admin.js','src/game_maps.js','src/game_fix.js','src/game_items.js','src/game_yelkor.js','src/game_yelkor_life.js','src/game_yelkor_atlas.js','src/game_yelkor_starter.js','src/game_npc_identity.js']
 s=pre+'\n'.join(open(m).read() for m in mods)+post
 def rp(a,b,cnt=1):
     global s

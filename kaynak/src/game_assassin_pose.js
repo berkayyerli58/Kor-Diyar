@@ -37,6 +37,7 @@ function kdAssassinLocomotion(g,clone=SkeletonUtils.clone){
   turn(a,B.clone().sub(A),K.clone().sub(A));const E=point(b),W=point(c);
   turn(b,W.sub(E),A.clone().addScaledVector(d,l).sub(E));
  }
+ let headCorrection=new THREE.Quaternion();
  const smooth=t=>t*t*(3-2*t);
  function foot(mode,phase,sign){
   if(mode==='idle')return {p:V(sign*.160,.121,sign===1?.015:-.015),pitch:0};
@@ -48,7 +49,7 @@ function kdAssassinLocomotion(g,clone=SkeletonUtils.clone){
   else{const u=(f-stance)/(1-stance);z=-reach+2*reach*smooth(u);dy=raise*Math.sin(Math.PI*u)**2;pitch=Math.sin(2*Math.PI*u)*(run?.22:.13)}
   return {p:V(sign*.145,.121+dy,z),pitch};
  }
- function pose(mode,t){
+ function pose(mode,t,faceReference=false){
   for(const r of rest){r.b.position.copy(r.pos);r.b.quaternion.copy(r.q)}root.updateMatrixWorld(true);
   const selecting=mode==='select',moving=mode!=='idle'&&!selecting,run=mode==='run',phase=t%1,k=phase*Math.PI*2;
   const step=moving?Math.sin(k):0,bob=moving?Math.cos(k*2):Math.sin(k),lean=run?.11:moving?.025:0;
@@ -65,8 +66,11 @@ function kdAssassinLocomotion(g,clone=SkeletonUtils.clone){
   setQ(s0,aim(lean*.65,selecting?.02:-hipYaw*.3,selecting?.025:0));
   setQ(s1,aim(lean*.9,selecting?.048:-hipYaw*.5,selecting?.036:0));
   setQ(chest,aim(selecting?-.025+Math.sin(k)*.009:lean,selecting?.075:-hipYaw*.75,selecting?.026:0).multiply(chestFrame));
-  setQ(neck,aim(selecting?-.01:lean*.22,selecting?.105:0,0));
-  setQ(head,aim(selecting?-.028+Math.sin(k)*.009:run?.02:0,selecting?.205+.014*Math.sin(k):0,selecting?-.024:0));
+  // The raw head joint axes are not the anatomical face axes on this asset.
+  // Retain the old reference only while constructing the face morphs; the
+  // animation uses the calibrated face orientation and a relaxed neck.
+  setQ(neck,faceReference?aim(0):aim(selecting?.062:.064+lean*.22,selecting?.033:0,0));
+  setQ(head,faceReference?aim(0):aim(selecting?.020+Math.sin(k)*.005:run?.069:.040,selecting?.066+.010*Math.sin(k):0,0).multiply(headCorrection));
   for(let i=0;i<2;i++){const l=limbs[i],f=feet[i];
    solve(l.a,l.b,l.c,f.p,V(l.sign*.06,0,1));
    setQ(l.c,rotate(Y,selecting?l.sign*.085:0).multiply(rotate(V(1,0,0),f.pitch)).multiply(l.footQ));
@@ -92,7 +96,7 @@ function kdAssassinLocomotion(g,clone=SkeletonUtils.clone){
  // small model-specific focus expression on its own mesh, in the corrected
  // idle pose. Weight only head vertices on the front of the face; hair/neck
  // and the rest of the body are kept intact.
- pose('idle',0);
+ pose('idle',0,true);
  const faceBase=point(head);
  if(kdAssassinRefineFace(root,faceBase))g.userData={...(g.userData||{}),kdFaceRefined:true};
  const focusMeshes=[];
@@ -125,6 +129,10 @@ function kdAssassinLocomotion(g,clone=SkeletonUtils.clone){
   if(touched>20){const att=new THREE.BufferAttribute(delta,3);att.name='kdFocus';geo.morphTargetsRelative=true;geo.morphAttributes.position=[att];focusMeshes.push(geo)}
  });
  if(focusMeshes.length)g.scene.traverse(o=>{if(o.isSkinnedMesh&&focusMeshes.includes(o.geometry))o.updateMorphTargets()});
+ const faceFrame=kdAssassinFaceFrame(root);
+ // A fallback still corrects the obvious upward tilt if the original texture
+ // atlas is unavailable. The original model uses the measured orientation.
+ headCorrection=faceFrame?faceFrame.clone().invert():aim(.205,-.22,-.08);
  const result=[];
  for(const mode of ['idle','walk','run','select']){
   const duration=mode==='select'?4.6:mode==='idle'?2.8:mode==='walk'?1.03:.66,n=Math.ceil(duration*30),times=Array.from({length:n+1},(_,i)=>duration*i/n);
@@ -219,4 +227,38 @@ function kdAssassinRefineFace(root,head){
   n.needsUpdate=true;geo.setAttribute('kdFaceMask',new THREE.BufferAttribute(mask,1));geo.computeBoundingBox();geo.computeBoundingSphere();geo.userData.kdFaceRefined=true;done=true;
  });
  return done;
+}
+
+/* Locate facial landmarks on the original atlas and interpolate their actual
+   skinned positions, rather than assuming that a bone quaternion faces +Z.
+   The resulting basis is anatomical: level eyes, vertical chin-to-forehead,
+   and a forward vector perpendicular to both. */
+function kdAssassinFaceFrame(root){
+ const coords=[[1575,1197],[1506,1233],[1566.05,1264.02],[1504.49,1135.33]],points=Array(4).fill(null);
+ root.updateWorldMatrix(true,true);
+ root.traverse(o=>{
+  if(!o.isSkinnedMesh||!o.geometry.attributes.uv||!o.geometry.index)return;
+  const g=o.geometry,uv=g.attributes.uv,idx=g.index,head=o.skeleton.bones.find(b=>b.name==='mixamorigHead');
+  if(!head)return;const c=head.getWorldPosition(new THREE.Vector3());
+  for(let k=0;k<coords.length;k++){
+   if(points[k])continue;
+   const u=coords[k][0]/2048,v=coords[k][1]/2048;
+   for(let f=0;f<idx.count;f+=3){
+    const a=idx.getX(f),b=idx.getX(f+1),d=idx.getX(f+2),ax=uv.getX(a),ay=uv.getY(a),bx=uv.getX(b)-ax,by=uv.getY(b)-ay,dx=uv.getX(d)-ax,dy=uv.getY(d)-ay;
+    const det=bx*dy-by*dx;if(Math.abs(det)<1e-12)continue;
+    const s=((u-ax)*dy-(v-ay)*dx)/det,t=(bx*(v-ay)-by*(u-ax))/det;
+    if(s<-.00001||t<-.00001||s+t>1.00001)continue;
+    const p=o.localToWorld(o.getVertexPosition(a,new THREE.Vector3())).multiplyScalar(1-s-t)
+     .addScaledVector(o.localToWorld(o.getVertexPosition(b,new THREE.Vector3())),s)
+     .addScaledVector(o.localToWorld(o.getVertexPosition(d,new THREE.Vector3())),t);
+    if(p.distanceTo(c)<.24){points[k]=p;break}
+   }
+  }
+ });
+ if(points.some(p=>!p))return null;
+ const x=points[1].clone().sub(points[0]).normalize(),y=points[2].clone().sub(points[3]).normalize();
+ // Preserve the eye line as the horizontal axis; orthogonalize the vertical.
+ y.addScaledVector(x,-x.dot(y)).normalize();const z=x.clone().cross(y).normalize();
+ if(!Number.isFinite(z.x+z.y+z.z)||z.lengthSq()<.95)return null;
+ return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
 }

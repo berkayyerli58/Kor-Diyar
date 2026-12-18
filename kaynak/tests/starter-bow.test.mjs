@@ -165,3 +165,26 @@ test('assassin portrait polish is localized, keeps the skin rig, and has a separ
  assert.ok(sh.fragmentShader.includes('texture2D( map, kdEyeUv )')&&sh.fragmentShader.includes('normal=normalize(mix(normal,kdSkinNormal'));
  assert.ok(source.includes("preview.an.loop(preview.idleClip||'idle')")&&source.includes("if(preview.idleClip==='kd_select_idle'){preview.obj.scale.y="));
 });
+
+test('anatomical facial landmarks face forward with level eyes rather than following the misaligned head bone',async()=>{
+ const g=await parse(assassin);assert.ok(fix(g));const r=g.scene;
+ const faceFrame=new Function('THREE','SkeletonUtils',read('../src/game_assassin_pose.js').toString()+';return kdAssassinFaceFrame')(THREE,{clone});
+ const box=new THREE.Box3().setFromObject(r,true),s=1.72/(box.max.y-box.min.y);r.scale.multiplyScalar(s);r.position.y=-box.min.y*s;
+ const mixer=new THREE.AnimationMixer(r);
+ for(const name of ['idle','kd_select_idle','walk','run']){
+  const clip=g.animations.find(a=>a.name===name);mixer.stopAllAction();mixer.clipAction(clip).reset().play();
+  for(let k=0;k<5;k++){
+   mixer.setTime(clip.duration*k/5);r.updateMatrixWorld(true);
+   const q=faceFrame(r);assert.ok(q,'real mesh facial landmarks resolved');
+   const gaze=new THREE.Vector3(0,0,1).applyQuaternion(q),eyes=new THREE.Vector3(1,0,0).applyQuaternion(q);
+   assert.ok(gaze.z>.97&&Math.abs(gaze.x)<.13&&Math.abs(gaze.y)<.10,`${name}: face looks forward (${gaze.toArray()})`);
+   assert.ok(Math.abs(eyes.y)<.055,`${name}: eyes are level`);
+  }
+ }
+ const source=read('../src/game_cls.js').toString();
+ assert.ok(source.includes('kd-assassin-soft-skin-v3')&&source.includes('vec3(.78,.68,.62)'),'skin tone is no longer bleached');
+ assert.ok(source.includes("kdPreviewGrade(prevCls==='asn')"),'other class lighting remains separate');
+});
+
+// The release workflow runs this entry point; include the actual mage rig tests.
+import './mage-staff.test.mjs';

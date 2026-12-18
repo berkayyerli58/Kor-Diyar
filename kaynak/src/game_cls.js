@@ -163,7 +163,7 @@ async function clsModel(c){
  return CLSP[c]=(async()=>{
   try{const r=await cachedFetch('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb');if(!r.ok)throw new Error('GLB '+r.status);const ab=await r.arrayBuffer();const g=await new Promise((resolve,reject)=>gltfL.parse(ab,'',resolve,reject));
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(c==='asn'){kdAssassinLocomotion(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(c==='mag')kdMageLocomotion(g);if(c==='asn'){kdAssassinLocomotion(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }
@@ -189,12 +189,20 @@ function kdAssassinFaceMaterial(material){
   #endif
   `;
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vKdFaceMask;')
-   .replace('#include <map_fragment>',eyes+map+'\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.035,1.015,1.005),vKdFaceMask*.8);')
+   .replace('#include <map_fragment>',eyes+map+`
+// Select beige skin texels instead of dark leather, hair or metal.
+ float kdLum=dot(diffuseColor.rgb,vec3(.299,.587,.114));
+ float kdWarm=smoothstep(.012,.055,diffuseColor.r-diffuseColor.b);
+ float kdSkin=smoothstep(.09,.25,kdLum)*kdWarm;
+ // A single color grade for face, neck and visible arms avoids the pale mask.
+ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.78,.68,.62),kdSkin);
+ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.92,.87,.84),vKdFaceMask*.45);
+ `)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,max(roughnessFactor,.72),vKdFaceMask*.85);')
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,metalnessFactor*.15,vKdFaceMask*.88);')
    .replace('#include <normal_fragment_maps>','vec3 kdSkinNormal=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(normal,kdSkinNormal,vKdFaceMask*.68));');
  };
- material.customProgramCacheKey=()=> 'kd-assassin-soft-skin-v2';
+ material.customProgramCacheKey=()=> 'kd-assassin-soft-skin-v3';
  material.defaultAttributeValues={...(material.defaultAttributeValues||{}),kdFaceMask:[0]};
  return material;
 }
@@ -295,8 +303,17 @@ MENU.addEventListener('click',async e=>{const b=e.target.closest('[data-m],[data
  if(m==='enter'&&!enterBusy){try{await enterWorld()}catch(err){console.error(err);showMenu('select');const info=$('#acct .minfo');if(info){const note=document.createElement('p');note.className='amsg';note.textContent=window.__ready?'Karakter açılamadı. Tekrar deneyebilirsin.':'Dünya yüklenemedi. Yeniden denemek için sayfayı yenile.';info.append(note)}}}});
 // Separate character stage: never render the village behind the account screens.
 const previewScene=new THREE.Scene(),previewCamera=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.05,40);
-previewScene.add(new THREE.HemisphereLight(0xe5efff,0x58473c,.75));
-for(const [color,intensity,x,y,z] of [[0xffebda,1.25,-3,4,5],[0xcbdfff,.65,4,2.5,4],[0xffca8a,1.4,1,3,-4]]){const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);previewScene.add(l)}
+const previewHemi=new THREE.HemisphereLight(0xe5efff,0x58473c,.75),previewLights=[];
+previewScene.add(previewHemi);
+for(const [color,intensity,x,y,z] of [[0xffebda,1.25,-3,4,5],[0xcbdfff,.65,4,2.5,4],[0xffca8a,1.4,1,3,-4]]){const l=new THREE.DirectionalLight(color,intensity);l.position.set(x,y,z);previewScene.add(l);previewLights.push(l)}
+function kdPreviewGrade(assassin){
+ // Soft portrait light for the pale skin. Other classes retain their settings.
+ previewHemi.intensity=assassin?.58:.75;
+ const levels=assassin?[.86,.46,.96]:[1.25,.65,1.4];
+ previewLights.forEach((l,i)=>l.intensity=levels[i]);
+ previewScene.environmentIntensity=assassin?.47:.65;
+ renderer.toneMappingExposure=assassin?.88:1;
+}
 let previewEnvTarget=null,previewEnvAttempted=false;
 function ensurePreviewEnvironment(){
  if(previewEnvAttempted)return;previewEnvAttempted=true;
@@ -315,7 +332,7 @@ async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePre
  const C=CLASSES[c],ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m,true));ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:playerModelAnim(ch,g),mats:ch.mats,meshy:!!g.userData?.meshy,height:C.h,nextGesture:.35,gestureIndex:0,idleTime:0};
  preview.idleClip=ch.acts.kd_select_idle?'kd_select_idle':'idle';
  preview.obj.userData.idleBaseY=preview.obj.scale.y;preview.an.loop(preview.idleClip);preview.an.update(0);
- prevCls=c;prevYaw=c==='asn'&&preview.idleClip==='kd_select_idle'?.23:0;prevDist=1;previewDirty=true;
+ prevCls=c;prevYaw=(c==='asn'||c==='mag')&&preview.idleClip==='kd_select_idle'?.085:0;prevDist=1;previewDirty=true;
  if(preview.idleClip==='kd_select_idle')preview.nextGesture=Infinity;
  }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken){prevBusy=false;pendingPreviewClass=null}}}
 function dropPreview(){previewAnimating=false;if(preview){preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
@@ -342,7 +359,7 @@ function menuCam(dt){
  const playing=true;
  if(!previewDirty&&!playing&&!previewAnimating)return;
  previewAnimating=playing;renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
- renderer.toneMappingExposure=prevCls==='asn'?.94:1;
+ kdPreviewGrade(prevCls==='asn');
  preview.an.update(dt);preview.an.loop(preview.idleClip||'idle');
  // The assassin's portrait clip already contains very small breathing and
  // weight shifts. Never stretch the whole body or auto-trigger a combat clip.
@@ -352,7 +369,7 @@ function menuCam(dt){
  const mobile=innerWidth<=820,h=preview.height,span=h/(mobile?.42:.64);
  const dist_=span/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)))*prevDist;
  const centerY=mobile?h*.5-span*.22:h*.5;
- previewCamera.position.set(Math.sin(prevYaw)*dist_,centerY+(prevCls==='asn'?.19:.11),Math.cos(prevYaw)*dist_);previewCamera.lookAt(0,centerY,0);
+ previewCamera.position.set(Math.sin(prevYaw)*dist_,centerY+(prevCls==='asn'?.48:.11),Math.cos(prevYaw)*dist_);previewCamera.lookAt(0,centerY,0);
  renderer.info.reset();renderer.render(previewScene,previewCamera);previewDirty=false;
 }
 window.__previewAudit=()=>({active:previewModeActive,pixelRatio:renderer.getPixelRatio(),worldReady:window.__ready,shadow:renderer.shadowMap.enabled,preview:!!preview,meshy:preview?.meshy,environment:!!previewScene.environment,pbr:!!preview?.mats.some(m=>m.normalMap&&m.roughnessMap&&m.metalnessMap)});
