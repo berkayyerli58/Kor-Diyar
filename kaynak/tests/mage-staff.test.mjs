@@ -69,28 +69,8 @@ test('actual staff shaft sits in the right palm and stays out of the torso while
  detach(actor);assert.equal(a.parent,null);assert.equal(actor.kdMageStaff,null);
 });
 
-test('spirit guard uses a measured palm grip and reversible hand closure, plus four whole-body magic casts',async()=>{
- const g=await parse(read('../../oyun/assets/chars/meshy_spirit.glb'));
- const polish=new Function('THREE','SkeletonUtils',code+';return g=>kdMageLocomotion(g,1.74)&&kdMagicPoseClips(g,1.74)&&kdNaturalGait(g,"spi",1.74)')(THREE,{clone});assert.ok(polish(g));
- const weapon=await staff('spi'),r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=1.74/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;const obj=new THREE.Group();obj.add(r);obj.updateMatrixWorld(true);
- const actor={obj,an:{cur:null}},mix=new THREE.AnimationMixer(r),h=mount(actor,weapon,{plus:0},'spi');assert.ok(h&&h.parent.name==='mixamorigRightHand');
- let mesh;r.traverse(o=>{if(o.userData.kdSpiritGrip)mesh=o});assert.ok(mesh&&mesh.morphTargetInfluences[0]===1);
- for(const name of ['idle','walk','run','kd_magic_bolt','kd_magic_area','kd_magic_guard','kd_magic_channel']){
-  restore(actor);mix.stopAllAction();const c=g.animations.find(a=>a.name===name);assert.ok(c);const a=mix.clipAction(c);a.reset().play();actor.an.cur=a;
-  const left=[];
-  for(const f of [0,.16,.35,.5,.72,.9]){
-   restore(actor);mix.setTime(c.duration*f);obj.updateMatrixWorld(true);pose(actor);obj.updateMatrixWorld(true);
-   const axis=weapon.userData.axis.clone().applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion())),grip=h.getWorldPosition(new THREE.Vector3()),bottom=h.localToWorld(weapon.userData.axis.clone().multiplyScalar(-.779));
-   assert.ok(grip.x-r.getObjectByName('mixamorigHips').getWorldPosition(new THREE.Vector3()).x<-.20&&axis.y>(name==='idle'?.85:['walk','run'].includes(name)?.54:.39)&&bottom.y>.035,'weapon remains at the side and clear of ground '+name+' '+f+' '+grip.toArray()+' axis '+axis.toArray()+' bottom '+bottom.y);assert.ok(grip.distanceTo(h.parent.localToWorld(actor.kdMageStaff.grip.clone()))<1e-6);
-   left.push(r.getObjectByName('mixamorigLeftHand').getWorldPosition(new THREE.Vector3()).y);
-  }
-  if(name.startsWith('kd_magic_'))assert.ok(Math.max(...left)-Math.min(...left)>.15,'free hand joins casting');
- }
- detach(actor);assert.equal(mesh.morphTargetInfluences[0],0);assert.equal(h.parent,null);
-});
-
-test('staff and spear gait uses the original moving shoulder/elbow, with a swinging hand-locked shaft instead of a fixed carry IK target',async()=>{
- for(const [kind,file,height] of [['mag','mage',1.78],['spi','spirit',1.74]]){
+test('staff gait uses the original moving shoulder/elbow, with a swinging hand-locked shaft instead of a fixed carry IK target',async()=>{
+ for(const [kind,file,height] of [['mag','mage',1.78]]){
   const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb'));
   const polish=new Function('THREE','SkeletonUtils',code+';return (g,h,c)=>kdMageLocomotion(g,h)&&kdNaturalGait(g,c,h)')(THREE,{clone});
   assert.ok(polish(g,height,kind));const weapon=await staff(kind),r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=height/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;
@@ -122,7 +102,7 @@ test('staff and spear gait uses the original moving shoulder/elbow, with a swing
 
 test('each spell uses a separately authored full-body clip and weapon path; planted casts raise the staff and then strike the ground',async()=>{
  const moves=new Function('THREE','SkeletonUtils',code+';return {moves:KD_MAGIC_MOVES,build:kdMagicPoseClips}')(THREE,{clone});
- for(const [kind,file,height,names] of [['mag','mage',1.78,['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','nightfire']],['spi','spirit',1.74,['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','goldspirit']]]){
+ for(const [kind,file,height,names] of [['mag','mage',1.78,['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','nightfire']]]){
   const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb'));assert.ok(fix(g));const weapon=await staff(kind),r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=height/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;const obj=new THREE.Group();obj.add(r);obj.updateMatrixWorld(true);
   const actor={obj,an:{cur:null}},mix=new THREE.AnimationMixer(r),holder=mount(actor,weapon,{plus:0},kind),signatures=[];
   for(const name of names){

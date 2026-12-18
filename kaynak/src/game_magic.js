@@ -12,6 +12,7 @@ const KD_MAGIC_COLS=Object.freeze({
 });
 function kdMagicClass(c){return c==='mag'||c==='spi'}
 const KD_MAGIC_TEMPO=1.30;
+function kdMagicTempo(c=P.cls){return c==='spi'?1.68:KD_MAGIC_TEMPO}
 const KD_MAGIC_IDS=new Set(['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt']);
 function kdMagicClipName(s,c=P.cls){
  if(s.t==='weaponAura'&&s.id==='weapon_aura')return 'kd_magic_'+(c==='spi'?'goldspirit':'nightfire');
@@ -20,8 +21,8 @@ function kdMagicClipName(s,c=P.cls){
 }
 function kdMagicRelease(s,fallback,c=P.cls){
  if(!kdMagicClass(c))return fallback*(c==='war'?1.16:1);
- const m=typeof KD_MAGIC_MOVES!=='undefined'?KD_MAGIC_MOVES[kdMagicClipName(s,c).slice(9)]:null;
- return (m?.hit??fallback)*KD_MAGIC_TEMPO;
+ const id=kdMagicClipName(s,c).slice(9),m=c==='spi'&&typeof KD_FAN_MOVES!=='undefined'?KD_FAN_MOVES[id]:typeof KD_MAGIC_MOVES!=='undefined'?KD_MAGIC_MOVES[id]:null;
+ return (m?.hit??fallback)*kdMagicTempo(c);
 }
 function kdMagicProfile(s,c=P.cls){
  let mode=KD_MAGIC_MODES[s.t]||'holy';
@@ -118,7 +119,8 @@ function kdMagicCrown(s,point,r,life=1.0,follow=null,opts={}){
 }
 function kdMagicFocus(actor,holder){
  if(!actor?.obj)return null;
- const w=holder||actor.kdMageStaff?.holder;
+ const w=holder||actor.kdFan?.holder||actor.kdMageStaff?.holder;
+ if(w?.parent&&w.userData.kdFan)return w.localToWorld(new THREE.Vector3(0,.30,0));
  if(w?.parent&&w.userData.bladeAxis&&Number.isFinite(w.userData.bladeEnd)){
   return w.localToWorld(w.userData.bladeAxis.clone().normalize().multiplyScalar(w.userData.bladeEnd*.94));
  }
@@ -133,7 +135,7 @@ function kdMagicAnimate(s,actor){
  let name=kdMagicClipName(s),a=actor?.an?.c?.acts?.[name];
  if(!a){name=kdMagicClipName({...s,id:null});a=actor?.an?.c?.acts?.[name]}
  if(!a)return false;
- const old=actor.an.lock,clip=a.getClip(),authored=Number.isFinite(clip.userData?.hit),duration=(authored?clip.duration:Math.max(.76,Math.min(1.18,old>0?old/.9:clip.duration)))*KD_MAGIC_TEMPO;
+ const old=actor.an.lock,clip=a.getClip(),authored=Number.isFinite(clip.userData?.hit),duration=(authored?clip.duration:Math.max(.76,Math.min(1.18,old>0?old/.9:clip.duration)))*kdMagicTempo();
  actor.an.once(name,clip.duration/duration,.16);
  actor.an.lock=duration*.98;return true;
 }
@@ -147,9 +149,46 @@ function kdCastVoice(s){
  const cat=c==='spi'?'effort_high':'effort_low',rate=c==='war'?.97:1,vol=s.t==='weaponAura'?.30:.38;
  later(delay,()=>{if(dead||P.cls!==c||me!==actor)return;playSnd(cat,undefined,undefined,vol,rate)});
 }
+// Round, translucent fan light: filaments and a spherical rim, not a
+// white solid disk. Each ability has an original colour/filament signature.
+const KD_FAN_LIGHTS=Object.freeze({
+ ilahidarbe:[0xa4b7ff,0xe5efff,0xffffff,0,2.15],
+ ruhmizrak:[0x2d90a5,0x8ef8e0,0xe4fffa,1,2.0],
+ kutsal:[0x7961c4,0xe3a6ff,0xfff1ff,2,2.48],
+ yargi:[0xc38426,0xffd378,0xffffdb,3,2.65],
+ ejderalev:[0x8b331e,0xff8a42,0xffe7b5,4,2.23],
+ ruhpence:[0x8b3755,0xff7a9f,0xffd6de,5,2.12],
+ kadimnefes:[0x465eb7,0x82b8ff,0xe9feff,6,2.38],
+ ejderfirt:[0xad5120,0xffb05b,0xfff2bd,7,2.65],
+ weapon_aura:[0xb68b38,0xffdfa0,0xfff7dd,8,2.35]
+});
+const KD_FAN_LIGHT_FS=`
+ varying vec2 vUv;uniform float uAge,uPower,uStyle;uniform vec3 uBase,uHi,uCore;
+ void main(){
+  vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x),t=uAge;if(r>1.)discard;
+  float fade=smoothstep(0.,.12,t)*(1.-smoothstep(.72,1.,t));
+  float wave=sin(a*(5.+mod(uStyle,4.))+r*16.-t*9.+uStyle)*.5+.5;
+  float wisps=pow(abs(sin(a*(7.+uStyle)-r*13.+t*8.)),8.)*exp(-pow((r-.53)/.34,2.));
+  float shell=exp(-pow((r-.82-.035*sin(a*6.+t*10.))/.075,2.))*(.48+.52*wave);
+  float haze=exp(-r*r*3.5)*.35,heart=exp(-r*r*13.)*.62;
+  float orbit=exp(-pow((r-.58-.11*sin(a*(2.+mod(uStyle,3.))+t*7.))/.055,2.))*.18;
+  float energy=haze+heart+shell*.52+wisps*.28+orbit;
+  vec3 col=mix(uBase,uHi,clamp(haze*1.9+shell+wisps*.65,0.,1.));col=mix(col,uCore,heart*.95);
+  gl_FragColor=vec4(col,min(.88,energy*fade*uPower)*(1.-smoothstep(.94,1.,r)));
+ }`;
+function kdFanCastVfx(s,caster,focus){
+ const p=kdMagicProfile(s),l=KD_FAN_LIGHTS[s.id]||KD_FAN_LIGHTS.ilahidarbe,profile={...p,base:new THREE.Color(l[0]),hi:new THREE.Color(l[1]),core:new THREE.Color(l[2]),shape:l[3]};
+ const point=focus()||new THREE.Vector3(P.x,P.y+1.25,P.z),action=caster?.an.cur,life=Math.min(2.65,Math.max(1.25,caster?.an.lock||1.35)),r=l[4]*(1+p.rank*.065);
+ const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,1.08));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;
+ kdFxAdd(orb,life,false,(o,t)=>{const g=focus();if(g)o.position.copy(g);if(typeof camera!=='undefined')o.quaternion.copy(camera.quaternion);const size=r*(.52+.48*smoothstepMagic(t/.32))*(1+.055*Math.sin(t*19));o.scale.setScalar(size);}, {priority:2});
+ if([2,3,7,8].includes(l[3]))kdMagicCrown(s,point,r*.64,life*.88,focus,{priority:2,power:.8});
+ kdSkillParticles({...s,col:l[1]},point.x,point.y,point.z,22+4*(l[3]%3),.49,Math.min(life,.88),'rise',0,{priority:2,size:1.15});
+ if(typeof later==='function')later(kdMagicRelease(s,.38),()=>{if(dead||caster?.an.cur!==action)return;const g=focus();if(!g)return;kdSkillParticles({...s,col:l[1]},g.x,g.y,g.z,34,.84,.62,'burst',0,{priority:2,size:1.18});lightBurst(g.x,g.y,g.z,l[1],12,.21);kdImpactKick('hit')});
+}
 function kdMagicCast(s){
  const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,focus=()=>kdMagicFocus(caster,holder);
  if(caster)kdMagicAnimate(s,caster);
+ if(P.cls==='spi'){kdFanCastVfx(s,caster,focus);return}
  const night=P.cls==='mag'&&s.t==='weaponAura',x=P.x,z=P.z,y=P.y,point=focus()||new THREE.Vector3(x,y+1.4,z),heavy=['meteor','implode','judge','holy','weaponAura'].includes(s.t)||s.mp>=35,guard=['weaponAura','buff','heal'].includes(s.t),life=night?.95:(heavy?1.28:1.0)*1.15,r=(guard?1.86:1.25)*p.scale;
  // Charge is concentrated at the real weapon and the open left palm. The
  // ground sigil/columns are reserved for rituals and final impacts.

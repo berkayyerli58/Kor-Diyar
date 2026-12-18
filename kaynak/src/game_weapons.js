@@ -1,10 +1,10 @@
 
 /* =================== SINIFA ÖZEL SİLAHLAR (137) ===================
    Savaşçı: kılıç/estok/katana/çekiç/gürz (Poly Haven) · Suikastçı: hançer (Gölge Avcısı) / yay (Keskin Nişancı, modelin kendi yayı)
-   Kara Büyücü: asa · Ruh Muhafızı: mızrak (Sketchfab CC-BY). Silah çıkarılınca eldeki model kalkar; + seviyesine göre parlama. */
+   Kara Büyücü: asa · Ay Işığı: özgün savaş yelpazesi. Silah çıkarılınca eldeki model kalkar; + seviyesine göre parlama. */
 const CW={asn:{id:'wpn_dagger',len:.42,grip:.16,drop:/sheath|strap|^c1|^c2/i,names:['Av Hançeri','Gölge Hançeri','Çift Ağızlı Hançer','Kadim Hançer','Ölüm Hançeri']},
  mag:{id:'wpn_staff',len:1.75,grip:.42,names:['Çırak Asası','Büyülü Asa','Ruh Asası','Kadim Asa','Karanlık Asa']},
- spi:{id:'wpn_spear',len:2.05,grip:.38,names:['Ruh Mızrağı','Kutsal Mızrak','Tılsımlı Mızrak','Kadim Mızrak','Ejder Mızrağı']},
+ spi:{names:['Ay Yelpazesi','İpek Yelpaze','Gümüş Yelpaze','Kadim Yelpaze','Ejder Yelpazesi']},
  war:{names:['Demir Kılıç','Uzun Estok','Kadim Katana','Süslü Savaş Çekici','Kadim Gürz']}};
 const CWM={};
 async function clsWeapon(c){const d=CW[c];if(!d||!d.id)return null;if(CWM[c])return CWM[c];const src=await loadModel(d.id);const m=src.scene.clone(true);
@@ -46,14 +46,15 @@ function kdLoadBow(){
   const item=new THREE.Group(),bow=KD_BOW.clone(),ws=h.getWorldScale(new THREE.Vector3());bow.userData={...bow.userData,len:1};bow.scale.multiplyScalar(KD_BOW_SCALE);item.add(bow);item.scale.setScalar(1/Math.max(ws.x,.00001));const bb=bow.geometry.boundingBox||new THREE.Box3().setFromBufferAttribute(bow.geometry.attributes.position),sz=bb.getSize(new THREE.Vector3()),major=sz.x>sz.y&&sz.x>sz.z?'x':sz.y>sz.z?'y':'z',axis=new THREE.Vector3();axis[major]=1;item.userData.kdAuraBow={axis,neg:Math.max(0,-bb.min[major])*KD_BOW_SCALE,pos:Math.max(0,bb.max[major])*KD_BOW_SCALE};item.userData.kdWeaponScale=KD_BOW_SCALE;h.add(item);wHold=item;return;
  }
  const show=it&&!(P.cls==='asn'&&P.spec==='asn_nisanci');
- const key=P.cls+(show?it.tier+'_'+it.plus+'_'+P.spec:'none');if(key===wKey)return;wKey=key;if(me.kdMageStaff)kdMageDetach(me);if(wHold){wHold.removeFromParent();wHold=null}if(!show)return;
+ const key=P.cls+(show?it.tier+'_'+it.plus+'_'+P.spec:'none');if(key===wKey)return;wKey=key;if(me.kdMageStaff)kdMageDetach(me);if(me.kdFan){if(auraWeapon===wHold)kdClearWeaponAura();kdFanDetach(me);}if(wHold){wHold.removeFromParent();wHold=null}if(!show)return;
+ if(P.cls==='spi'){wHold=kdFanMount(me,it);if(wHold)kdFanPose(me);return}
  const W_=CWM[P.cls];if(!W_){clsWeapon(P.cls).then(()=>{wKey='';updWeapon()});return}
- if((P.cls==='mag'||P.cls==='spi')&&me.meshy){wHold=kdMageMount(me,W_,it,P.cls);if(wHold){kdMageStaffPose(me);return}}
+ if(P.cls==='mag'&&me.meshy){wHold=kdMageMount(me,W_,it,P.cls);if(wHold){kdMageStaffPose(me);return}}
  const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar((1/ws.x)*(1+it.tier*.04));h.quaternion.setFromUnitVectors(inner.userData.axis,FIT.dir);kdScaleHeldWeapon(inner,h);HAND.add(h);wHold=h;
  const p=it.plus;const col=p>=9?0xff7a2a:p>=7?0xffc840:p>=4?0x6ab8ff:0;const kk=p>=9?1.2:p>=7?.7:p>=4?.35:0;h.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material=o.material.clone();o.material.emissive.setHex(kk?col:0);o.material.emissiveIntensity=kk||1}})}}
 for(const c of ['asn','mag','spi'])CLASSES[c].weapon=true;
 // silah adları sınıfa göre
-function applyWeaponNames(){const d=CW[P.cls]||CW.war;TYPES.silah.tiers=d.names.slice();TYPES.silah.n={war:'Kılıç / Balta',asn:'Hançer',mag:'Asa',spi:'Mızrak'}[P.cls]||'Silah'}
+function applyWeaponNames(){const d=CW[P.cls]||CW.war;TYPES.silah.tiers=d.names.slice();TYPES.silah.n={war:'Kılıç / Balta',asn:'Hançer',mag:'Asa',spi:'Yelpaze'}[P.cls]||'Silah'}
 {const _e=enterWorld;enterWorld=async function(){await _e();applyWeaponNames();await clsWeapon(P.cls);wKey='';updWeapon();refreshWins()}}
 {const _s=SPEC_EL;_s.addEventListener('click',()=>later(.1,()=>{wKey='';updWeapon()}))}
 window.__view=(yaw,p,d)=>{window.__cam(yaw,p,d);return 'v'};

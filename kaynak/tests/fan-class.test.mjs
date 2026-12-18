@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as THREE from 'three';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const read=p=>fs.readFileSync(new URL(p,import.meta.url));
+const mage=read('../../oyun/assets/chars/meshy_spirit.glb');
+const metadata=b=>JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));
+function noImages(b){
+ const j=metadata(b),bin=b.subarray(28+b.readUInt32LE(12));
+ // Node has no browser image decoder. Test the real skeleton and geometry,
+ // while separately verifying all the original PBR texture payloads below.
+ for(const m of j.meshes)for(const p of m.primitives)delete p.material;
+ for(const k of ['images','textures','samplers','materials'])delete j[k];
+ let data=Buffer.from(JSON.stringify(j));data=Buffer.concat([data,Buffer.alloc((4-data.length%4)%4,32)]);
+ const h=Buffer.alloc(20),bh=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+data.length+bin.length,8);h.writeUInt32LE(data.length,12);h.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(bin.length,0);bh.writeUInt32LE(0x004e4942,4);return Buffer.concat([h,data,bh,bin]);
+}
+const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
+
+const source=read('../src/game_mage_pose.js').toString()+read('../src/game_fan.js').toString();
+const api=new Function('THREE','SkeletonUtils','mergeGeometries',source+';return {fix:kdMageLocomotion,gait:kdNaturalGait,clips:kdFanClips,mount:kdFanMount,pose:kdFanPose,restore:kdFanRestore,detach:kdFanDetach}')(THREE,{clone},mergeGeometries);
+test('Ay Işığı uses a genuine grasped fan and stable gait with unique three-hit and nine spell animations',async()=>{
+ const g=await parse(mage);assert.ok(api.fix(g,1.74));assert.ok(api.clips(g,1.74));assert.ok(api.gait(g,'spi',1.74));
+ const r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=1.74/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;const obj=new THREE.Group();obj.add(r);obj.updateMatrixWorld(true);
+ const actor={obj,an:{cur:null}},mix=new THREE.AnimationMixer(r),holder=api.mount(actor,{tier:0,plus:0});assert.equal(holder.parent.name,'mixamorigRightHand');assert.equal(holder.userData.kdFan,true);
+ let morph;obj.traverse(o=>{if(o.userData.kdSpiritGrip)morph=o});assert.equal(morph.morphTargetInfluences[0],1);holder.updateWorldMatrix(true,true);const bounds=new THREE.Box3().setFromObject(holder,true);assert.ok(bounds.getSize(new THREE.Vector3()).length()>.65&&bounds.getSize(new THREE.Vector3()).length()<1.2);
+ const names=['idle','walk','run','kd_fan_atk1','kd_fan_atk2','kd_fan_atk3',...['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','goldspirit'].map(n=>'kd_magic_'+n)],signatures=new Set();
+ for(const name of names){
+  api.restore(actor);mix.stopAllAction();const clip=g.animations.find(c=>c.name===name);assert.ok(clip,name);const a=mix.clipAction(clip).reset().play();actor.an.cur=a;const x=[],z=[],y=[],heads=[],axis=[];
+  for(let i=0;i<40;i++){api.restore(actor);mix.setTime(clip.duration*i/40);obj.updateMatrixWorld(true);const old=actor.kdFan.hand.quaternion.clone();api.pose(actor);obj.updateMatrixWorld(true);
+   const grip=holder.getWorldPosition(new THREE.Vector3()),tip=holder.localToWorld(new THREE.Vector3(0,.45,0));assert.ok(grip.distanceTo(actor.kdFan.hand.localToWorld(actor.kdFan.grip.clone()))<1e-6,'locked '+name);assert.ok(tip.distanceTo(grip)>.449&&tip.distanceTo(grip)<.451);
+   assert.ok(new THREE.Box3().setFromObject(holder).min.y>.13,'fan stays above ground '+name);
+   x.push(grip.x);y.push(grip.y);z.push(grip.z);axis.push(...tip.toArray().map(v=>v.toFixed(2)));heads.push(r.getObjectByName('mixamorigHead').getWorldPosition(new THREE.Vector3()).y);
+   api.restore(actor);assert.ok(actor.kdFan.hand.quaternion.equals(old));
+  }
+  const span=a=>Math.max(...a)-Math.min(...a);
+  if(['walk','run'].includes(name)){assert.ok(span(heads)<.012,'no jumping');assert.ok(span(z)>.20,'arm swings while running');}
+  if(name.startsWith('kd_fan_atk')){assert.ok(clip.userData.kdContact>0);assert.ok(span(x)>.22||span(y)>.22);assert.ok(span(z)>.26)}
+  if(name.startsWith('kd_magic_')){assert.ok(clip.userData.kdFanCast&&clip.userData.hit>0);assert.ok(span(y)>.20||span(z)>.26)}
+  assert.ok(!signatures.has(axis.join(',')));signatures.add(axis.join(','));
+ }
+ api.detach(actor);assert.equal(morph.morphTargetInfluences[0],0);assert.equal(holder.parent,null);
+});
+test('Ay Işığı uses real equipment and snap-to-target area spells without a mouse placement step',()=>{
+ const cls=read('../src/game_cls.js').toString(),spec=read('../src/game_spec.js').toString(),weapon=read('../src/game_weapons.js').toString(),pre=read('../base_pre.js').toString();
+ assert.ok(cls.includes("spi:{n:'Ay Işığı'")&&cls.includes("if(c==='spi')kdFanClips"));
+ assert.ok(weapon.includes("wHold=kdFanMount(me,it)")&&weapon.includes("kdFanDetach(me)"));
+ assert.ok(pre.includes("kdFanRestore(me)")&&pre.includes("kdFanPose(me)"));
+ const branch=spec.slice(spec.indexOf("if(s.t==='rain'||s.t==='zone'||s.t==='meteor'||s.t==='implode'||s.t==='judge')"),spec.indexOf("P.mp-=s.mp;cds[i]=s.cd;ATK.on=false"));
+ assert.ok(branch.includes("if(P.cls==='spi')")&&branch.indexOf("castAim(i,tt.x,tt.z,false);return")<branch.indexOf("if(P.ctl.aoeAim"));
+});

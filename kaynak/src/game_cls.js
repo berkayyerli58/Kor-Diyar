@@ -23,12 +23,12 @@ const CLASSES={
    {n:'Yıldırım',t:'multi',mult:2.2,radius:16,n_:4,mp:28,cd:8,lvl:10,col:0xbfe0ff,anim:'atk1'},{n:'Buz Alanı',t:'ground',mult:2.6,radius:10,mp:40,cd:14,lvl:20,style:'ice',col:0x9fe0ff,anim:'atk3'},
    {n:'Gölge Küresi',t:'line',mult:3.8,mp:38,cd:9,range:24,lvl:30,col:0x8a4aff,anim:'atk1'},{n:'Element Fırtınası',t:'ground',mult:6,radius:12,mp:80,cd:45,lvl:40,style:'storm',col:0xffffff,anim:'atk3'}],
   passives:[{n:'Büyü Gücü',d:'Saldırı +%10',st:'atkp',v:10},{n:'Derin Mana',d:'Maks. MP +%15',st:'mpp',v:15},{n:'Odak',d:'Kritik +%4',st:'crit',v:4},{n:'Element Ustası',d:'Mühürlere karşı +%10',st:'vsstone',v:10}]},
- spi:{n:'Ruh Muhafızı',model:'cls_spirit',h:1.74,range:13,col:0x9fe8ff,mods:{hp:1.1,mp:1.35,atk:.95,def:1.15},mat:{metalness:.08,roughness:.65},proj:'spirit',
-  d:'Ruhani zırh. İyileştirme, koruyucu büyüler ve güçlü ruh alanı saldırıları.',
+ spi:{n:'Ay Işığı',model:'cls_spirit',h:1.74,range:0,col:0x9fe8ff,mods:{hp:1.1,mp:1.35,atk:.95,def:1.15},mat:{metalness:.08,roughness:.65},proj:'spirit',
+  d:'Zarif savaş yelpazesi, yakın dövüş komboları ve ışıkla güçlenen ruh büyüleri.',
   skills:[{n:'Ruh Dalgası',t:'nova',mult:1.6,radius:8,mp:16,cd:5,lvl:1,col:0x9fe8ff,anim:'atk3'},{n:'Ruh Zinciri',t:'line',mult:2.3,mp:18,cd:5,range:20,lvl:1,col:0xc0f0ff,anim:'atk1'},
-   {n:'İyileştirme',t:'heal',v:.4,mp:30,cd:12,lvl:1,col:0x7aff9a,anim:'cast'},{n:'Kadim Ruh',t:'ground',mult:3.8,radius:10,mp:50,cd:15,lvl:1,style:'spirit',col:0xc0f0ff,anim:'atk3'},
+   {n:'İyileştirme',t:'heal',v:.4,mp:30,cd:12,lvl:1,col:0x7aff9a,anim:'cast'},{n:'Kadim Ruh',t:'nova',mult:3.8,radius:10,mp:50,cd:15,lvl:1,style:'spirit',col:0xc0f0ff,anim:'atk3'},
    {n:'Koruyucu Aura',t:'buff',fx:'guard',v:40,dur:12,mp:35,cd:24,lvl:10,col:0xfff0a0,anim:'cast'},{n:'Güçlendirme',t:'buff',fx:'atkp',v:25,dur:15,mp:30,cd:30,lvl:20,col:0xffd060,anim:'cast'},
-   {n:'Arındırma',t:'heal',v:.7,mp:50,cd:35,lvl:30,col:0xffffff,anim:'cast'},{n:'Savunma Alanı',t:'ground',mult:2.5,radius:12,mp:60,cd:40,lvl:40,style:'spirit',col:0xfff0a0,anim:'atk3',guard:30}],
+   {n:'Arındırma',t:'heal',v:.7,mp:50,cd:35,lvl:30,col:0xffffff,anim:'cast'},{n:'Savunma Alanı',t:'nova',mult:2.5,radius:12,mp:60,cd:40,lvl:40,style:'spirit',col:0xfff0a0,anim:'atk3',guard:30}],
   passives:[{n:'Ruh Bağı',d:'Maks. HP +%10',st:'hpp',v:10},{n:'Kutsal Zırh',d:'Savunma +%10',st:'defp',v:10},{n:'Berrak Zihin',d:'Maks. MP +%12',st:'mpp',v:12},{n:'Arınmış',d:'Hasar azaltma +%4',st:'reduce',v:4}]}};
 // The assassin is retired from play. Keep its definitions and saves for a possible future redesign.
 const KD_PLAYABLE_CLASSES=Object.freeze(['war','mag','spi']);
@@ -169,7 +169,7 @@ async function clsModel(c){
  return CLSP[c]=(async()=>{
   try{const r=await cachedFetch('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb');if(!r.ok)throw new Error('GLB '+r.status);const ab=await r.arrayBuffer();const g=await new Promise((resolve,reject)=>gltfL.parse(ab,'',resolve,reject));
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(c==='mag'||c==='spi'){kdMageLocomotion(g,CLASSES[c].h);kdMagicPoseClips(g,CLASSES[c].h)}if(kdClassAvailable(c))kdNaturalGait(g,c,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(c==='mag'||c==='spi'){kdMageLocomotion(g,CLASSES[c].h);kdMagicPoseClips(g,CLASSES[c].h)}if(c==='spi')kdFanClips(g,CLASSES[c].h);if(kdClassAvailable(c))kdNaturalGait(g,c,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }
@@ -231,7 +231,7 @@ function playerModelMaterial(c,g,m,preview=false){const n=m.clone();
  return preview?n:reg(n);
 }
 function playerModelAnim(ch,g){const an=new Anim(ch);if(g.userData?.meshy){const once=an.once.bind(an);
- an.once=(n,ts=1,fade=.1)=>{if(!ch.acts[n])n=({dodge:'run',block:'cast',draw:'cast'})[n]||n;const a=ch.acts[n];if(a&&n!=='death')ts=Math.max(ts,a.getClip().duration/(n==='hit'?.45:1.25));return once(n,ts,fade)}
+ an.once=(n,ts=1,fade=.1)=>{if(!ch.acts[n])n=({dodge:'run',block:'cast',draw:'cast'})[n]||n;const a=ch.acts[n];if(a&&n!=='death'&&!a.getClip().userData?.kdFanCast&&!a.getClip().userData?.kdFanStrike)ts=Math.max(ts,a.getClip().duration/(n==='hit'?.45:1.25));return once(n,ts,fade)}
  }return an;}
 let FITM=null;// Paladin kılıcından ölçülen tutuş (metre cinsinden), kılıçsız modellere uygulanır
 function measureFit(){const ch=makeChar(WAR,1.86,m=>m);me={obj:ch.obj,an:new Anim(ch)};ch.obj.updateMatrixWorld(true);const f=weaponFit();if(f){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FITM={dir:f.dir.clone(),grip:f.grip.clone().multiplyScalar(ws.x),len:f.len*ws.x}}me=null;HAND=null;SWORD0=null}
@@ -352,10 +352,11 @@ async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePre
  const C=CLASSES[c],ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m,true));ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:playerModelAnim(ch,g),mats:ch.mats,meshy:!!g.userData?.meshy,height:C.h,nextGesture:.35,gestureIndex:0,idleTime:0};
  preview.idleClip=ch.acts.kd_select_idle?'kd_select_idle':'idle';
  preview.obj.userData.idleBaseY=preview.obj.scale.y;preview.an.loop(preview.idleClip);preview.an.update(0);
+ if(c==='spi'){const it=menuMode==='create'?{tier:0,plus:0}:slotsOf(ACC.user)[selSlot]?.eq?.silah;if(it)kdFanMount(preview,it);kdFanPose(preview)}
  prevCls=c;prevYaw=(c==='asn'||c==='mag')&&preview.idleClip==='kd_select_idle'?.085:0;prevDist=1;previewDirty=true;
  if(preview.idleClip==='kd_select_idle')preview.nextGesture=Infinity;
  }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken){prevBusy=false;pendingPreviewClass=null}}}
-function dropPreview(){previewAnimating=false;if(preview){preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
+function dropPreview(){previewAnimating=false;if(preview){kdFanDetach(preview);preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
 function hidePreview(){previewToken++;prevBusy=false;pendingPreviewClass=null;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
 function previewSkill(i){const C=CLASSES[newCls],s=C.skills[i];if(!s)return;
  if(preview){previewDirty=true;preview.an.once(kdMagicClass(newCls)&&preview.an.c.acts[kdMagicClipName(s,newCls)]?kdMagicClipName(s,newCls):s.anim||'atk1',kdMagicClass(newCls)?.78:1.0);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}
@@ -380,7 +381,7 @@ function menuCam(dt){
  if(!previewDirty&&!playing&&!previewAnimating)return;
  previewAnimating=playing;renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
  kdPreviewGrade(prevCls==='asn');
- preview.an.update(dt);preview.an.loop(preview.idleClip||'idle');
+ kdFanRestore(preview);preview.an.update(dt);preview.an.loop(preview.idleClip||'idle');kdFanPose(preview);
  // The assassin's portrait clip already contains very small breathing and
  // weight shifts. Never stretch the whole body or auto-trigger a combat clip.
  if(preview.idleClip==='kd_select_idle'){preview.obj.scale.y=preview.obj.userData.idleBaseY;preview.obj.rotation.z=0;}
@@ -471,7 +472,10 @@ function kdAttachWeaponAura(holder,col){
  const end=holder.userData.bladeEnd,start=holder.userData.bladeStart??0,axis=holder.userData.bladeAxis;
  if(Number.isFinite(end)&&end>start&&axis){
   const len=end-start,extension=Math.min(.60,Math.max(.16,len*.49)),width=Math.min(.29,Math.max(.105,len*.205));
-  if(P.cls==='mag'){
+  if(holder.userData.kdFan){
+   // Enhance the two outer ribs and central fan leaf, never a sword beam.
+   for(const a of [-.72,0,.72])kdCreateWeaponFlame(holder,new THREE.Color(col).getHex(),new THREE.Vector3(Math.sin(a),Math.cos(a),0),.24,.45,.10,.075);
+  }else if(P.cls==='mag'){
    // Broad violet flame around the crystal, not the entire wooden shaft.
    const from=Math.max(0,end-.29);
    kdCreateWeaponFlame(holder,col,axis,from,end,.32,.19);

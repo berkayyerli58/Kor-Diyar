@@ -35,7 +35,7 @@ jobs:
           npm ci
           python build2.py
           node --check out/game.js
-          node --test tests/iron-sword.test.mjs
+          node --test tests/iron-sword.test.mjs tests/starter-bow.test.mjs tests/free-attack.test.cjs tests/fan-class.test.mjs tests/magic-vfx.test.mjs tests/mage-staff.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: kor-diyar-built-html

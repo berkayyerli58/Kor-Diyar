@@ -41,7 +41,7 @@ test('Night Fire has a compact low-brightness crystal effect and no oversized gr
  const m=make('mag'),sp=make('spi'),skill={t:'weaponAura',id:'weapon_aura',lv:1,mp:18,col:0xa37aff};
  for(const c of [m,sp]){c.kdMagicCast(skill);c.tickKdSkillVfx(.22)}
  assert.equal(m.actor.an.played,'kd_magic_nightfire');assert.equal(sp.actor.an.played,'kd_magic_goldspirit');
- const orb=c=>c.KD_SPELL_FX.find(x=>x.obj.name.startsWith('kd_magic_orb')).obj;
+ const orb=c=>c.KD_SPELL_FX.find(x=>x.obj.name.startsWith(c.P.cls==='spi'?'kd_fan_light':'kd_magic_orb')).obj;
  assert.ok(orb(m).scale.x<orb(sp).scale.x*.70&&orb(m).scale.x<1.4);assert.ok(orb(m).material.uniforms.uPower.value<.8);assert.ok(!m.KD_SPELL_FX.some(x=>x.obj.name.startsWith('kd_magic_columns')));assert.ok(orb(m).position.distanceTo(new THREE.Vector3(...m.kdMagicSource()))<1e-6);
 });
 
@@ -56,4 +56,14 @@ test('short recorded effort sounds are scheduled once per successful cast, class
  v.voice({t:'rage'});v.kill();queue.shift().fn();assert.equal(calls.length,3);
  const idx=JSON.parse(read('../../oyun/assets/sfx/index.json'));
  for(const cat of ['effort_low','effort_high']){assert.ok(idx[cat].length>=1);for(const f of idx[cat])assert.ok(fs.statSync(new URL('../../oyun/assets/sfx/'+f,import.meta.url)).size>1000);}
+});
+
+test('Ay Işığı casts slower, distinct round fan lights follow the actual weapon focus and clean themselves up',()=>{
+ const c=make('spi');c.holder.userData.kdFan=true;const ids=['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','weapon_aura'],styles=new Set();
+ for(const id of ids){const s={id,t:id==='weapon_aura'?'weaponAura':'smite',lv:16,mp:25,col:0xffefa0};c.kdMagicCast(s);
+ const orb=c.KD_SPELL_FX.find(f=>f.obj.name==='kd_fan_light_'+id)?.obj;assert.ok(orb);styles.add(orb.material.uniforms.uStyle.value);
+ assert.ok(c.actor.an.lock>1.75,'deliberate cast duration');c.tickKdSkillVfx(.35);assert.ok(orb.scale.x>1.7);
+ c.hand.position.x+=.17;c.hand.rotation.x+=.19;c.tickKdSkillVfx(.16);assert.ok(orb.position.distanceTo(new THREE.Vector3(...c.kdMagicSource()))<1e-6);
+ c.tickKdSkillVfx(4);assert.equal(c.scene.children.length,0);
+ }assert.equal(styles.size,ids.length);
 });

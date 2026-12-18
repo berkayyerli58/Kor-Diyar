@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
 const combat=fs.readFileSync(__dirname+'/../src/game_combat.js','utf8'),pre=fs.readFileSync(__dirname+'/../base_pre.js','utf8');
 function setup(cls='war'){
- const e={P:{cls,x:0,y:0,z:0},S:{aspd:0},dead:false,dash:null,mount:null,moving:false,atkCd:0,now:0,combo:0,comboT:0,face:0,target:null,ents:[],hits:[],shots:[],sounds:[],clips:[],speeds:[],sizeOf:e=>{assert.ok(e);return 1},moveOk:()=>true,H:()=>0,d2:t=>Math.hypot(t.x-e.P.x,t.z-e.P.z),slashArc(){},flash(){},lightBurst(){},handPos:()=>[0,1.4,0]};
+ const e={P:{cls,x:0,y:0,z:0,eq:{silah:{tier:0}}},S:{aspd:0},dead:false,dash:null,mount:null,moving:false,atkCd:0,now:0,combo:0,comboT:0,face:0,target:null,ents:[],hits:[],shots:[],sounds:[],clips:[],speeds:[],sizeOf:e=>{assert.ok(e);return 1},moveOk:()=>true,H:()=>0,d2:t=>Math.hypot(t.x-e.P.x,t.z-e.P.z),slashArc(){},flash(){},lightBurst(){},handPos:()=>[0,1.4,0]};
  e.me={an:{c:{acts:Object.fromEntries(['atk1','atk2','atk3'].map(n=>[n,{getClip:()=>({duration:1.6})}]))},lock:0,once(name,ts,fade){e.clips.push(name);e.speeds.push([ts,fade]);this.lock=.8}}};e.setTarget=t=>e.target=t;e.faceTo=t=>e.face=Math.atan2(t.x,t.z);e.hurtEnt=(t,m,kind)=>e.hits.push([t,m,kind]);e.playSnd=(...a)=>e.sounds.push(a);e.cls=()=>({proj:cls==='asn'?'arrow':cls==='mag'?'fire':'spirit',col:0xffffff});e.shoot=(...a)=>e.shots.push(a);
  const ctx=vm.createContext(e);
  vm.runInContext('let pReach,basicAttack;'+combat.slice(combat.indexOf('const WPN_ARCH'),combat.indexOf('function tickKnock'))+'\n'+combat.slice(combat.indexOf('function nearestAuto'))+'\nthis.attack=basicAttack;this.tick=tickAtk;this.advanceMotion=tickAttackAdvance;this.interval=atkInterval;this.state=ATK;',ctx);
@@ -13,8 +13,14 @@ test('SPACE has a three-step melee combo without a monster or phantom damage, wi
  assert.deepEqual(ctx.clips,['atk1','atk2','atk3']);assert.equal(ctx.hits.length,0);assert.equal(ctx.sounds.length,3);assert.equal(ctx.target,null);assert.equal(ctx.face,0);assert.ok(Math.abs(ctx.P.z-1.82)<1e-6);assert.equal(ctx.P.x,0);
  assert.ok(pre.includes("if(keys.Space&&!(CMD?.k==='attack'&&moving))basicAttack()"));assert.ok(!pre.includes('keys.Space&&target&&!target.dead'));
 });
-test('ranged classes release forward projectiles without a target',()=>{
- for(const id of ['asn','mag','spi']){const {ctx,advance}=setup(id);ctx.face=Math.PI/2;ctx.attack();advance();assert.equal(ctx.clips.length,1);assert.equal(ctx.shots.length,1);assert.ok(ctx.shots[0][3]>9);assert.ok(Math.abs(ctx.shots[0][5])<1e-6);assert.equal(ctx.shots[0][9],undefined);assert.equal(ctx.hits.length,0)}
+test('non-warriors do not animate, advance, launch or consume cooldown without a real target',()=>{
+ for(const id of ['asn','mag','spi']){const {ctx,advance}=setup(id);ctx.face=Math.PI/2;ctx.attack();advance();assert.equal(ctx.clips.length,0);assert.equal(ctx.shots.length,0);assert.equal(ctx.hits.length,0);assert.equal(ctx.P.z,0);assert.equal(ctx.atkCd,0)}
+});
+test('Ay Işığı performs three physical fan hits, with forward steps and no magical projectile',()=>{
+ const {ctx,advance}=setup('spi'),mob={kind:'mob',x:0,z:2.1,dead:false,obj:{visible:true}};
+ ctx.ents.push(mob);for(let i=0;i<3;i++){ctx.me.an.c.acts['kd_fan_atk'+(i+1)]={getClip:()=>({duration:.9,userData:{kdContact:.4}})};mob.z=ctx.P.z+2.1;ctx.attack();advance()}
+ assert.deepEqual(ctx.clips,['kd_fan_atk1','kd_fan_atk2','kd_fan_atk3']);assert.equal(ctx.hits.length,3);assert.equal(ctx.shots.length,0);assert.ok(ctx.P.z>1.0);assert.equal(ctx.hits[2][2],'finisher');
+ ctx.P.eq.silah=null;ctx.attack();advance();assert.equal(ctx.clips.length,3);
 });
 test('targets in range still receive exactly one hit; far or dead targets do not prevent free swings',()=>{
  const {ctx,advance}=setup();const mob={kind:'mob',x:0,z:2,dead:false,obj:{visible:true}};ctx.ents.push(mob);ctx.attack();advance();ctx.tick(1);assert.equal(ctx.hits.length,1);assert.equal(ctx.target,mob);
@@ -22,14 +28,14 @@ test('targets in range still receive exactly one hit; far or dead targets do not
  ctx.dead=true;ctx.attack();assert.equal(ctx.clips.length,3);
 });
 
-test('normal attack cadence and clip playback are faster in all four classes',()=>{
- for(const [id,prev] of Object.entries({war:1,asn:.85,mag:1.1,spi:1.05})){
-  const {ctx,advance}=setup(id);let interval=ctx.interval();assert.ok(interval<prev*.78, id);ctx.attack();assert.ok(1.6/ctx.speeds[0][0]<=interval*.88+.00001);assert.ok(ctx.me.an.lock>=interval*.95);
+test('fan melee cadence is deliberate, other classes keep their prior attack speeds',()=>{
+ for(const [id,expected] of Object.entries({war:.66,asn:.65,mag:.75,spi:1.0})){
+  const {ctx,advance}=setup(id);const mob={kind:'mob',x:0,z:id==='spi'?2:1.6,obj:{visible:true},dead:false};ctx.ents.push(mob);
+  let interval=ctx.interval();assert.equal(interval,expected,id);ctx.attack();assert.ok(1.6/ctx.speeds[0][0]<=interval*.88+.00001);assert.ok(ctx.me.an.lock>=interval*.95);
   ctx.attack();assert.equal(ctx.clips.length,1);advance();ctx.attack();assert.equal(ctx.clips.length,2);
-  ctx.S.aspd=10000;assert.ok(ctx.interval()>=.32);
+  ctx.S.aspd=10000;assert.ok(ctx.interval()>=(id==='spi'?.64:.32));
  }
 });
-
 test('frontal melee sweeps cap hits, ignore invisible/blocked/rear mobs and do not push bosses',()=>{
  const {ctx,advance}=setup();ctx.P.eq={silah:{tier:0}};const mob=(x,z,kind='mob')=>({x,z,kind,obj:{visible:true},dead:false});
  const first=mob(0,1.2),left=mob(-.7,1.5),right=mob(.7,1.5),farther=mob(0,2.4),rear=mob(0,-1),blocked=mob(1.2,1.5),boss=mob(0,1.8,'boss'),hidden=mob(0,1);hidden.obj.visible=false;
