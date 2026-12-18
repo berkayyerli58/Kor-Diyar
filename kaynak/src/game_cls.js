@@ -61,7 +61,8 @@ function kdAimProjectile(p,d){
   // a huge horizontal billboard when the arrow is travelling straight at us.
   const view=camera.position.clone().sub(p.pos).normalize(),visible=Math.sqrt(Math.max(0,1-d.dot(view)**2));
   p.tail.scale.set(.45+2.30*visible,.22,1);
- }else p.tail.position.set(0,0,0);
+ }else if(p.kdMagic){const m=p.kdMagic,view=camera.position.clone().sub(p.pos).normalize(),v=Math.sqrt(Math.max(0,1-d.dot(view)**2));p.tail.position.copy(d).multiplyScalar(-1.0);p.tail.scale.set((1.1+2.4*v)*m.scale,(m.mode==='frost'?.39:.64)*m.scale,1);}
+ else p.tail.position.set(0,0,0);
 }
 function shoot(fx,fy,fz,tx,ty,tz,kind,col,spd,onHit,target){let p=PJP.pop();if(!p){const m=new THREE.Mesh(pjGeo,poolMat(TX.soft,0xffffff,1));const tail=new THREE.Mesh(pjGeo,poolMat(TX.arc,0xffffff,.8));const g=new THREE.Group();g.add(m,tail);p={g,m,tail}}
  const arrow=kind==='arrow';if(arrow&&!p.arrow){p.arrow=kdMakeArrow();p.g.add(p.arrow)}if(p.arrow)p.arrow.visible=arrow;
@@ -69,7 +70,7 @@ function shoot(fx,fy,fz,tx,ty,tz,kind,col,spd,onHit,target){let p=PJP.pop();if(!
  const tailMap=arrow?TX.soft:TX.arc;if(p.tail.material.map!==tailMap){p.tail.material.map=tailMap;p.tail.material.needsUpdate=true}
  p.tail.material.opacity=arrow?.85:.8;p.m.material.opacity=arrow?.72:1;
  const big=kind==='fire'||kind==='orb';p.m.scale.setScalar(arrow?.46:big?.9:.6);p.tail.scale.set(arrow?2.75:1.8,arrow?.22:.4,1);
- p.pos=new THREE.Vector3(fx,fy,fz);p.to=new THREE.Vector3(tx,ty,tz);p.spd=spd;p.onHit=onHit;p.target=target;p.kind=kind;p.col=col;p.life=3;p.g.position.copy(p.pos);
+ p.pos=new THREE.Vector3(fx,fy,fz);p.to=new THREE.Vector3(tx,ty,tz);p.spd=spd;p.onHit=onHit;p.target=target;p.kind=kind;p.kdMagic=null;p.col=col;p.life=3;p.g.position.copy(p.pos);
  const d=p.to.clone().sub(p.pos);if(d.lengthSq()>1e-8)kdAimProjectile(p,d.normalize());scene.add(p.g);PJ.push(p)
 }
 function tickProj(dt){for(let i=PJ.length-1;i>=0;i--){const p=PJ[i];p.life-=dt;if(p.target&&!p.target.dead)p.to.set(p.target.x,H(p.target.x,p.target.z)+(p.target.kind==='stone'?2:1.2*sizeOf(p.target)),p.target.z);
@@ -77,6 +78,7 @@ function tickProj(dt){for(let i=PJ.length-1;i>=0;i--){const p=PJ[i];p.life-=dt;i
  d.multiplyScalar(1/L);p.pos.addScaledVector(d,st);p.g.position.copy(p.pos);kdAimProjectile(p,d)}}
 const handPos=()=>{
  const bow=kdBowSource();if(bow)return bow;
+ const magic=typeof kdMagicSource==='function'?kdMagicSource():null;if(magic)return magic;
  const b=me?.meshy&&(P.cls==='asn'?(me.leftHand||HAND):HAND);
  if(b){const v=b.getWorldPosition(new THREE.Vector3());if(Number.isFinite(v.x+v.y+v.z)&&Math.hypot(v.x-P.x,v.z-P.z)<4)return[v.x,v.y,v.z]}
  return[P.x+Math.sin(face)*.5,P.y+1.45+(mount&&me?me.obj.position.y-P.y:0),P.z+Math.cos(face)*.5];
@@ -167,7 +169,7 @@ async function clsModel(c){
  return CLSP[c]=(async()=>{
   try{const r=await cachedFetch('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb');if(!r.ok)throw new Error('GLB '+r.status);const ab=await r.arrayBuffer();const g=await new Promise((resolve,reject)=>gltfL.parse(ab,'',resolve,reject));
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(c==='mag')kdMageLocomotion(g);if(kdClassAvailable(c))kdNaturalGait(g,c,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(c==='mag'||c==='spi'){kdMageLocomotion(g,CLASSES[c].h);kdMagicPoseClips(g,CLASSES[c].h)}if(kdClassAvailable(c))kdNaturalGait(g,c,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }
@@ -356,7 +358,7 @@ async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePre
 function dropPreview(){previewAnimating=false;if(preview){preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
 function hidePreview(){previewToken++;prevBusy=false;pendingPreviewClass=null;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
 function previewSkill(i){const C=CLASSES[newCls],s=C.skills[i];if(!s)return;
- if(preview){previewDirty=true;preview.an.once(s.anim||'atk1',1.2);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}
+ if(preview){previewDirty=true;preview.an.once(kdMagicClass(newCls)&&preview.an.c.acts[kdMagicClipName(s)]?kdMagicClipName(s):s.anim||'atk1',1.2);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}
  const el=$('#prevInfo');if(el)el.textContent=`${s.n} · MP ${s.mp} · Bekleme ${s.cd} sn${s.mult?' · Hasar x'+s.mult:''}`}
 // Native-resolution menu with continuous idle and periodic class gestures.
 let previewModeActive=false,previewScale=0,previewWidth=0,previewHeight=0,previewSavedExposure=.82,previewAnimating=false;

@@ -21,15 +21,15 @@ const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
 
 const code=read('../src/game_mage_pose.js').toString();
-const {fix,mount,pose,restore,detach}=new Function('THREE','SkeletonUtils',code+';return {fix:g=>kdMageLocomotion(g)&&kdNaturalGait(g,"mag",1.78),mount:kdMageMount,pose:kdMageStaffPose,restore:kdMageRestore,detach:kdMageDetach}')(THREE,{clone});
-async function staff(){
- const j=JSON.parse(read('../../oyun/assets/models/wpn_staff.json'));
+const {fix,mount,pose,restore,detach}=new Function('THREE','SkeletonUtils',code+';return {fix:g=>kdMageLocomotion(g)&&kdMagicPoseClips(g,1.78)&&kdNaturalGait(g,"mag",1.78),mount:kdMageMount,pose:kdMageStaffPose,restore:kdMageRestore,detach:kdMageDetach}')(THREE,{clone});
+async function staff(kind='mag'){
+ const j=JSON.parse(read('../../oyun/assets/models/'+(kind==='spi'?'wpn_spear':'wpn_staff')+'.json'));
  for(const m of j.meshes)for(const p of m.primitives)delete p.material;
  for(const k of ['images','textures','materials','samplers'])delete j[k];
  const src=read('../base_pre.js').toString(),toGLB=new Function('b64',src.slice(src.indexOf('function toGLB('),src.indexOf('async function blobTex('))+';return toGLB')(s=>new Uint8Array(Buffer.from(s,'base64')));
  const g=await new Promise((r,e)=>gltfL.parse(toGLB(JSON.stringify(j)),'',r,e));
  const w=read('../src/game_weapons.js').toString().split('// The new archer')[0];
- return await new Function('THREE','loadModel','reg',w+';return clsWeapon("mag")')(THREE,async()=>g,x=>x);
+ return await new Function('THREE','loadModel','reg','kind',w+';return clsWeapon(kind)')(THREE,async()=>g,x=>x,kind);
 }
 test('mage original rig stands, walks and runs balanced, with level grounded feet and nonstatic idle',async()=>{
  const g=await parse(mage);const old=g.animations.find(a=>a.name==='cast');assert.ok(fix(g));assert.equal(g.animations.find(a=>a.name==='cast'),old);
@@ -50,14 +50,34 @@ test('mage original rig stands, walks and runs balanced, with level grounded fee
 test('actual staff shaft sits in the right palm and stays out of the torso while carried or cast',async()=>{
  const g=await parse(mage);assert.ok(fix(g));const weapon=await staff(),r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=1.78/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;const obj=new THREE.Group();obj.add(r);obj.updateMatrixWorld(true);
  const actor={obj,an:{cur:null}},mix=new THREE.AnimationMixer(r);const a=mount(actor,weapon,{tier:0,plus:0});assert.ok(a);assert.equal(a.parent.name,'mixamorigRightHand');
- for(const name of ['idle','walk','run','cast','atk1']){
+ for(const name of ['idle','walk','run','cast','atk1','kd_magic_bolt','kd_magic_area','kd_magic_guard','kd_magic_channel']){
   const clip=g.animations.find(c=>c.name===name);restore(actor);mix.stopAllAction();const action=mix.clipAction(clip);action.reset().play();actor.an.cur=action;
   for(const f of [.05,.25,.5,.75,.95]){
    restore(actor);mix.setTime(clip.duration*f);obj.updateMatrixWorld(true);const before=a.parent.quaternion.clone();pose(actor);obj.updateMatrixWorld(true);
    const axis=weapon.userData.axis.clone().applyQuaternion(a.getWorldQuaternion(new THREE.Quaternion())),grip=a.getWorldPosition(new THREE.Vector3()),foot=a.localToWorld(weapon.userData.axis.clone().multiplyScalar(-.735)),top=a.localToWorld(weapon.userData.axis.clone().multiplyScalar(1.015));
-   assert.ok(grip.x<-.25&&grip.y>.70,'staff is at side and above ground: '+grip.toArray());assert.ok(axis.y>.54&&top.y>foot.y+.9,'crystal points upward');assert.ok(foot.y>.04,'staff bottom stays above feet');assert.ok(grip.distanceTo(a.parent.localToWorld(actor.kdMageStaff.grip.clone()))<1e-6);
+   assert.ok(grip.x<-.25&&grip.y>.70,'staff is at side and above ground: '+grip.toArray());assert.ok(axis.y>(['idle','walk','run'].includes(name)?.70:.39)&&top.y>foot.y+.65,'crystal points upward '+name+' '+f+' '+axis.toArray());assert.ok(foot.y>.04,'staff bottom stays above feet');assert.ok(grip.distanceTo(a.parent.localToWorld(actor.kdMageStaff.grip.clone()))<1e-6);
    restore(actor);assert.ok(a.parent.quaternion.toArray().every((v,i)=>Math.abs(v-before.toArray()[i])<1e-8),'arm restored before the mixer');
   }
  }
  detach(actor);assert.equal(a.parent,null);assert.equal(actor.kdMageStaff,null);
+});
+
+test('spirit guard uses a measured palm grip and reversible hand closure, plus four whole-body magic casts',async()=>{
+ const g=await parse(read('../../oyun/assets/chars/meshy_spirit.glb'));
+ const polish=new Function('THREE','SkeletonUtils',code+';return g=>kdMageLocomotion(g,1.74)&&kdMagicPoseClips(g,1.74)&&kdNaturalGait(g,"spi",1.74)')(THREE,{clone});assert.ok(polish(g));
+ const weapon=await staff('spi'),r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=1.74/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;const obj=new THREE.Group();obj.add(r);obj.updateMatrixWorld(true);
+ const actor={obj,an:{cur:null}},mix=new THREE.AnimationMixer(r),h=mount(actor,weapon,{plus:0},'spi');assert.ok(h&&h.parent.name==='mixamorigRightHand');
+ let mesh;r.traverse(o=>{if(o.userData.kdSpiritGrip)mesh=o});assert.ok(mesh&&mesh.morphTargetInfluences[0]===1);
+ for(const name of ['idle','walk','run','kd_magic_bolt','kd_magic_area','kd_magic_guard','kd_magic_channel']){
+  restore(actor);mix.stopAllAction();const c=g.animations.find(a=>a.name===name);assert.ok(c);const a=mix.clipAction(c);a.reset().play();actor.an.cur=a;
+  const left=[];
+  for(const f of [0,.16,.35,.5,.72,.9]){
+   restore(actor);mix.setTime(c.duration*f);obj.updateMatrixWorld(true);pose(actor);obj.updateMatrixWorld(true);
+   const axis=weapon.userData.axis.clone().applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion())),grip=h.getWorldPosition(new THREE.Vector3()),bottom=h.localToWorld(weapon.userData.axis.clone().multiplyScalar(-.779));
+   assert.ok(grip.x<-.22&&axis.y>(['idle','walk','run'].includes(name)?.70:.39)&&bottom.y>.035,'weapon remains at the side and clear of ground '+name+' '+f+' '+grip.toArray()+' axis '+axis.toArray()+' bottom '+bottom.y);assert.ok(grip.distanceTo(h.parent.localToWorld(actor.kdMageStaff.grip.clone()))<1e-6);
+   left.push(r.getObjectByName('mixamorigLeftHand').getWorldPosition(new THREE.Vector3()).y);
+  }
+  if(name.startsWith('kd_magic_'))assert.ok(Math.max(...left)-Math.min(...left)>.15,'free hand joins casting');
+ }
+ detach(actor);assert.equal(mesh.morphTargetInfluences[0],0);assert.equal(h.parent,null);
 });

@@ -1,0 +1,172 @@
+/* KOR DIYAR — original elemental/ritual visual language. Two caster classes
+   share the bounded VFX pool, but every spell has a different silhouette.
+   No VFX routine applies damage, moves enemies, consumes MP or queues attacks. */
+const KD_MAGIC_MODES=Object.freeze({
+ zone:'ember',lance:'frost',chain:'storm',meteor:'ember',drain:'void',orb:'void',implode:'void',
+ smite:'holy',holy:'holy',judge:'holy',breath:'dragon',pierce:'holy',cone:'dragon',weaponAura:'aura',
+ nova:'ember',line:'frost',multi:'storm',ground:'ember',heal:'holy',buff:'aura'
+});
+const KD_MAGIC_COLS=Object.freeze({
+ ember:[0xa42a09,0xffa53e,0xfff1bb],frost:[0x2268af,0x8ce8ff,0xe9fcff],storm:[0x344fc8,0x82d6ff,0xf8ffff],
+ void:[0x5525aa,0xc179ff,0xf5c9ff],holy:[0xb77d24,0xffd577,0xfff6d0],dragon:[0xa72e1b,0xff853d,0xffd583],aura:[0x6243b4,0xb898ff,0xffdec3]
+});
+function kdMagicClass(c){return c==='mag'||c==='spi'}
+function kdMagicClipName(s){
+ return 'kd_magic_'+(['weaponAura','buff','heal'].includes(s.t)?'guard':['zone','meteor','implode','holy','judge','nova','ground','drain'].includes(s.t)?'area':['breath','orb'].includes(s.t)?'channel':'bolt');
+}
+function kdMagicProfile(s,c=P.cls){
+ let mode=KD_MAGIC_MODES[s.t]||'holy';
+ if(s.id==='golgezincir'||s.id==='karakure'||s.style==='void')mode='void';
+ if(s.id==='kadimnefes'||s.id==='ejderfirt'||s.id==='ruhpence'||s.id==='ejderalev')mode='dragon';
+ if(s.style==='ice'||s.id==='buzmizrak')mode='frost';
+ if(s.style==='storm'||s.id==='yildirim')mode='storm';
+ if(c==='spi'&&mode==='ember'&&s.t!=='meteor')mode='holy';
+ if(mode==='aura'&&c==='spi')mode='holy';
+ const lv=Math.max(1,Math.min(26,Number(s.lv)||1)),rank=lv>=26?4:lv>=21?3:lv>=16?2:lv>=11?1:0;
+ const colors=KD_MAGIC_COLS[mode],base=new THREE.Color(colors[0]),hi=new THREE.Color(colors[1]),core=new THREE.Color(colors[2]);
+ // Higher skill ranks visibly add secondary rings, longer tongues, and a
+ // warmer/brighter core without turning every effect into a white flash.
+ if(rank>=3)hi.lerp(core,(rank-2)*.11);
+ return {mode,rank,base,hi,core,scale:1+rank*.105,life:1+rank*.085,shape:['ember','frost','storm','void','holy','dragon','aura'].indexOf(mode)};
+}
+const KD_MAGIC_PLANE_FS=`
+ varying vec2 vUv;uniform float uAge,uStyle,uPower;uniform vec3 uBase,uHi,uCore;
+ void main(){float t=uAge,y=vUv.y,x=vUv.x*2.-1.;
+ float fade=smoothstep(0.,.09,t)*(1.-smoothstep(.64,1.,t));
+ float lift=smoothstep(0.,.18,t);float tip=clamp((1.-y)*1.12,.04,1.0);
+ float warp=sin(y*11.-t*15.+uStyle)*.14+sin(y*23.+t*19.)*.07;
+ float w=tip*(.56+.27*sin(y*8.+t*9.));
+ float f=exp(-pow((x+warp)/max(.045,w),2.)*3.);
+ float tongue=smoothstep(.2,.92,sin(y*15.-t*13.+abs(x)*5.)*.5+.5);
+ if(uStyle>.5&&uStyle<1.5){f=exp(-pow(x/max(.035,tip*.40),2.)*2.6);tongue=.62+.38*step(.5,fract(y*7.));}
+ if(uStyle>1.5&&uStyle<2.5){f=exp(-abs(x+sin(y*24.+t*18.)*.19)*18.);tongue=.8;}
+ if(uStyle>2.5&&uStyle<3.5){f=exp(-pow((abs(x)-tip*.38)/.16,2.));tongue=.5+.5*sin(y*10.+t*18.);}
+ if(uStyle>3.5&&uStyle<4.5){f=exp(-pow(x/max(.02,tip*.30),2.)*2.);tongue=.86;}
+ float body=f*(.34+.56*tongue)*smoothstep(0.,.075,y)*pow(1.-y,.62);
+ float core=exp(-pow(x/.15,2.))*pow(1.-y,2.)*.58;
+ vec3 col=mix(uBase,uHi,clamp(body*.92,0.,1.));col=mix(col,uCore,core*.85);
+ gl_FragColor=vec4(col,min(.86,(body+core)*fade*lift*uPower));}
+`;
+const KD_MAGIC_CROWN_FS=`
+ varying vec2 vUv;uniform float uAge,uPower;uniform vec3 uBase,uHi,uCore;
+ void main(){float t=uAge,edge=pow(max(0.,1.-abs(vUv.y-.5)*2.),1.55);
+ float waves=.48+.52*pow(abs(sin(vUv.x*19.-t*10.)),2.0);
+ float fade=smoothstep(0.,.1,t)*(1.-smoothstep(.55,1.,t));
+ float stripe=exp(-pow((vUv.y-.63)/.10,2.));
+ gl_FragColor=vec4(mix(mix(uBase,uHi,edge),uCore,stripe*.78),(edge*waves*.65+stripe*.28)*fade*uPower);}
+`;
+const KD_MAGIC_ORB_FS=`
+ varying vec2 vUv;uniform float uAge,uPower,uStyle;uniform vec3 uBase,uHi,uCore;
+ void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x),t=uAge;if(r>1.)discard;
+ float fade=smoothstep(0.,.09,t)*(1.-smoothstep(.68,1.,t));
+ float center=exp(-r*r*12.);float halo=exp(-r*r*3.8);
+ float rim=exp(-pow((r-.64)/.07,2.))*(.45+.55*pow(abs(sin(a*5.+t*12.)),4.));
+ float spokes=pow(abs(sin(a*7.-r*9.+t*7.)),15.)*exp(-pow((r-.55)/.24,2.));
+ if(uStyle>2.5&&uStyle<3.5)center*=.28;
+ float strength=center*.8+halo*.23+rim*.38+spokes*.20;
+ gl_FragColor=vec4(mix(mix(uBase,uHi,clamp(halo+rim,0.,1.)),uCore,center*.65),min(.94,strength*fade*uPower));}
+`;
+function kdMagicMat(p,fs,power=1){return kdFxMaterial(p,KD_FX_VS,fs,{uPower:{value:power},uStyle:{value:p.shape},uCore:{value:p.core}})}
+// Three crossed tapered light sheets per column; all columns share one mesh.
+// Each impact anchors to the actual terrain height. No bitmap copy.
+function kdMagicColumns(s,x,z,r,life=1.1,count=4,power=1,opts={}){
+ const p=kdMagicProfile(s),q=VQ(),n=Math.max(1,Math.min(7,Math.ceil(count*q))),positions=[],uv=[],idx=[];
+ const wide=p.mode==='holy'?1.0:p.mode==='frost'?.60:p.mode==='storm'?.55:1.2,scale=p.scale;
+ for(let i=0;i<n;i++){
+  const a=i*2.399963,dist=i===0?0:Math.min(r*.80,1.05+Math.sqrt(i)*r*.28),cx=x+Math.cos(a)*dist,cz=z+Math.sin(a)*dist,y=gY(cx,cz)+.03;
+  const h=(i===0?3.5:2.4+((i*19)%7)*.17)*scale*(p.mode==='holy'?1.23:p.mode==='storm'?1.4:1),w=wide*scale*(i===0?1.12:.72);
+  for(let k=0;k<3;k++){const d=a+k*Math.PI/3,dx=Math.cos(d)*w,dz=Math.sin(d)*w,at=positions.length/3;
+   positions.push(cx-x-dx,y,cz-z-dz,cx-x+dx,y,cz-z+dz,cx-x-dx*.42,y+h,cz-z-dz*.42,cx-x+dx*.42,y+h,cz-z+dz*.42);
+   uv.push(0,0,1,0,0,1,1,1);idx.push(at,at+1,at+2,at+1,at+3,at+2);
+  }
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
+ const m=new THREE.Mesh(geo,kdMagicMat(p,KD_MAGIC_PLANE_FS,power));m.name='kd_magic_columns_'+p.mode;m.position.set(x,0,z);m.renderOrder=6;
+ return kdFxAdd(m,life*p.life,true,null,opts);
+}
+const KD_MAGIC_ORB_GEO=new THREE.PlaneGeometry(1,1);
+function kdMagicOrb(s,point,r,life=1,follow=null,opts={}){
+ const p=kdMagicProfile(s),m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(p,KD_MAGIC_ORB_FS,1.1));m.name='kd_magic_orb_'+p.mode;m.position.copy(point);m.scale.setScalar(r*p.scale);m.renderOrder=7;
+ return kdFxAdd(m,life*p.life,false,(m,t)=>{
+  if(follow){const pt=follow();if(pt)m.position.copy(pt)}
+  if(typeof camera!=='undefined')m.quaternion.copy(camera.quaternion);
+  const grow=.60+.58*smoothstepMagic(t/.30),pulse=1+.10*Math.sin(t*19);m.scale.setScalar(r*p.scale*grow*pulse);
+ },opts);
+}
+function smoothstepMagic(x){x=kdFxClamp(x,0,1);return x*x*(3-2*x)}
+// Thin, broad original ribbons, curling from the crystal / spearhead. High
+// ranks acquire a second helix rather than merely recolouring the same ring.
+function kdMagicCrown(s,point,r,life=1.0,follow=null,opts={}){
+ const p=kdMagicProfile(s),pos=[],uv=[],idx=[],strands=p.rank>=2?3:2,steps=VQ()<.6?24:42;
+ for(let j=0;j<strands;j++)for(let i=0;i<=steps;i++){
+  const t=i/steps,a=t*Math.PI*2.35+j*2*Math.PI/strands,rad=r*p.scale*(.26+.72*Math.sin(Math.PI*t)),h=(t-.48)*r*.70+(j-(strands-1)/2)*.10;
+  for(let k=0;k<2;k++){const rr=rad+(k?1:-1)*(.07+.08*Math.sin(t*Math.PI))*r;pos.push(Math.cos(a)*rr,h+(k?1:-1)*r*.065,Math.sin(a)*rr);uv.push(t,k)}
+  if(i<steps){const n=(j*(steps+1)+i)*2;idx.push(n,n+1,n+2,n+1,n+3,n+2)}
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
+ const m=new THREE.Mesh(geo,kdMagicMat(p,KD_MAGIC_CROWN_FS,1.03));m.name='kd_magic_crown_'+p.mode;m.position.copy(point);m.renderOrder=6;
+ return kdFxAdd(m,life*p.life,true,(m,t)=>{if(follow){const pt=follow();if(pt)m.position.copy(pt)}m.rotation.y=t*Math.PI*1.3;m.rotation.x=(p.mode==='holy'?.20:.36)*Math.sin(t*3.1);m.scale.setScalar(.60+.52*smoothstepMagic(t/.30))},opts);
+}
+function kdMagicFocus(actor,holder){
+ if(!actor?.obj)return null;
+ const w=holder||actor.kdMageStaff?.holder;
+ if(w?.parent&&w.userData.bladeAxis&&Number.isFinite(w.userData.bladeEnd)){
+  return w.localToWorld(w.userData.bladeAxis.clone().normalize().multiplyScalar(w.userData.bladeEnd*.94));
+ }
+ const b=actor.obj.getObjectByName('mixamorigRightHand');return b?b.getWorldPosition(new THREE.Vector3()):actor.obj.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,1.25,0));
+}
+function kdMagicSource(){
+ if(!kdMagicClass(P.cls)||!me)return null;
+ const p=kdMagicFocus(me,typeof wHold!=='undefined'?wHold:null);
+ return p&&[p.x,p.y,p.z].every(Number.isFinite)&&Math.hypot(p.x-P.x,p.z-P.z)<4?p.toArray():null;
+}
+function kdMagicAnimate(s,actor){
+ const name=kdMagicClipName(s),a=actor?.an?.c?.acts?.[name];if(!a)return false;
+ const old=actor.an.lock,duration=Math.max(.66,Math.min(1.18,old>0?old/.9:a.getClip().duration));
+ actor.an.once(name,a.getClip().duration/duration,.075);if(old>0)actor.an.lock=old;return true;
+}
+function kdMagicCast(s){
+ const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,focus=()=>kdMagicFocus(caster,holder);
+ if(caster)kdMagicAnimate(s,caster);
+ const x=P.x,z=P.z,y=P.y,point=focus()||new THREE.Vector3(x,y+1.4,z),heavy=['meteor','implode','judge','holy','weaponAura'].includes(s.t)||s.mp>=35,guard=kdMagicClipName(s)==='kd_magic_guard',life=heavy?1.28:1.0,r=(guard?1.86:1.25)*p.scale;
+ // Charge is concentrated at the real weapon and the open left palm. The
+ // ground sigil/columns are reserved for rituals and final impacts.
+ kdImpactKick(heavy?'castHeavy':'cast');
+ kdMagicOrb(s,point,heavy?1.95:1.42,life,focus,{priority:2});
+ kdMagicCrown(s,point,heavy?1.60:1.12,life,focus,{priority:2});
+ kdSkillParticles(s,point.x,point.y,point.z,heavy?45:29,.65,life,'rise',0,{priority:2,size:1.15});
+ if(guard||heavy||kdMagicClipName(s)==='kd_magic_area'){
+  kdSkillField(s,x,z,r,life*p.life,true,{priority:2,power:.93});
+  kdMagicColumns(s,x,z,r,life,guard?3:2,.93,{delay:.10,priority:2});
+ }
+ lightBurst(point.x,point.y,point.z,p.hi.getHex(),heavy?15:10,.26);
+}
+function kdMagicImpact(s,x,z,r=2.2,power=1){
+ const p=kdMagicProfile(s),rad=kdFxClamp(r,.9,10),heavy=power>=1.2,life=(heavy?1.24:.94)*p.life,y=gY(x,z),high=p.mode==='holy'||p.mode==='storm';
+ kdSkillField(s,x,z,rad,life,false,{priority:1,power:.92});
+ kdMagicColumns(s,x,z,Math.min(rad,5),life,heavy?5+p.rank*.5:3,heavy?1.16:.92,{priority:1});
+ kdSkillParticles(s,x,y+.12,z,heavy?58:36,Math.min(rad,2.8),life,p.mode==='void'?'inward':'burst',0,{priority:1,size:1.25});
+ kdMagicOrb(s,new THREE.Vector3(x,y+(high?1.65:.8),z),(heavy?3.45:2.25)*Math.min(1.45,rad*.70),life*.82,null,{priority:1});
+ if(heavy||p.rank>=2)kdMagicCrown(s,new THREE.Vector3(x,y+.65,z),Math.min(rad*.85,3.4),life,null,{delay:.08,priority:1});
+ lightBurst(x,y+.9,z,p.hi.getHex(),heavy?24:15,.25);
+}
+{const old=kdSkillCastVfx;kdSkillCastVfx=function(s){return kdMagicClass(P.cls)?kdMagicCast(s):old(s)}}
+{const old=kdSkillImpactVfx;kdSkillImpactVfx=function(s,x,z,r,power){return kdMagicClass(P.cls)?kdMagicImpact(s,x,z,r,power):old(s,x,z,r,power)}}
+function kdMagicShoot(s,...args){
+ shoot(...args);if(!kdMagicClass(P.cls))return;
+ const p=PJ[PJ.length-1];if(!p)return;const m=kdMagicProfile(s);p.kdMagic=m;
+ p.m.scale.setScalar((m.mode==='frost'?1.20:1.55)*m.scale);p.m.material.color.copy(m.hi);p.tail.material.color.copy(m.base);p.tail.material.opacity=.88;
+ const d=p.to.clone().sub(p.pos);if(d.lengthSq()>1e-8)kdAimProjectile(p,d.normalize());
+}
+// Give lightning/judgement a visible charged core and two short branches,
+// retaining the existing hit detection and link targets.
+{const old=kdSkillLink;kdSkillLink=function(s,a,b,life=.38,thick=.065){
+ if(!kdMagicClass(P.cls)||!a.every(Number.isFinite)||!b.every(Number.isFinite))return old(s,a,b,life,thick);
+ const p=kdMagicProfile(s),result=old(s,a,b,life,Math.max(thick,p.mode==='holy'?.16:.105)*p.scale);
+ if(p.mode==='storm'||p.mode==='void'||p.mode==='holy'){
+  const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),dist=A.distanceTo(B);
+  if(dist>1.2&&VQ()>.48){const n=p.rank>=2?2:1;for(let i=0;i<n;i++){const f=.35+i*.23,m=A.clone().lerp(B,f),side=new THREE.Vector3(B.z-A.z,0,A.x-B.x).normalize().multiplyScalar((i%2?-1:1)*Math.min(.9,dist*.12));m.add(side);old({...s,col:p.hi.getHex()},A.clone().lerp(B,f-.17).toArray(),m.toArray(),life*.72,thick*.57)}}
+  kdMagicOrb(s,B,1.75*p.scale,.58,null,{priority:1});
+ }
+ return result;
+}}

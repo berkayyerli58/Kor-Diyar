@@ -192,3 +192,5 @@ import './mage-staff.test.mjs';
 import './retired-class.test.mjs';
 
 import './natural-gait.test.mjs';
+
+import './magic-vfx.test.mjs';

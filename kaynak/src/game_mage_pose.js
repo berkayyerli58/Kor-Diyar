@@ -8,8 +8,8 @@ function kdMageMath(root){
  function ik(a,b,c,target,pole){const A=p(a),B=p(b),C=p(c),l1=A.distanceTo(B),l2=B.distanceTo(C),d=target.clone().sub(A),len=THREE.MathUtils.clamp(d.length(),Math.abs(l1-l2)+.003,l1+l2-.004);d.normalize();const u=pole.clone().addScaledVector(d,-pole.dot(d)).normalize(),s=(l1*l1+len*len-l2*l2)/(2*len),K=A.clone().addScaledVector(d,s).addScaledVector(u,Math.sqrt(Math.max(0,l1*l1-s*s)));turn(a,B.sub(A),K.sub(A));const E=p(b);turn(b,p(c).sub(E),A.addScaledVector(d,len).sub(E))}
  return {V,q,p,bone,rot,set,pos,ik};
 }
-function kdMageLocomotion(g){
- const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),scale=1.78/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
+function kdMageLocomotion(g,height=1.78){
+ const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),scale=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
  const {V,q,p,bone,rot,set,pos,ik}=kdMageMath(root),hip=bone('Hips'),spine=bone('Spine'),chest=bone('Spine2'),head=bone('Head'),neck=bone('Neck');
  const legs=['Left','Right'].map((s,i)=>({s,sign:i===0?1:-1,a:bone(s+'UpLeg'),b:bone(s+'Leg'),c:bone(s+'Foot'),toe:bone(s+'ToeBase'),arm:bone(s+'Arm'),elbow:bone(s+'ForeArm'),hand:bone(s+'Hand')}));
  if(!hip||!spine||!chest||!head||!neck||legs.some(l=>!l.a||!l.b||!l.c||!l.toe||!l.arm||!l.elbow||!l.hand))return false;
@@ -42,29 +42,33 @@ function kdMageLocomotion(g){
  }
  return true;
 }
-function kdMageMount(actor,model,it){
+function kdMageMount(actor,model,it,kind='mag'){
  const root=actor.obj,{bone,V,q}=kdMageMath(root),hand=bone('RightHand'),upper=bone('RightArm'),elbow=bone('RightForeArm'),middle=bone('RightHandMiddle1'),thumb=bone('RightHandThumb1');
- if(!hand||!upper||!elbow||!middle||!thumb)return null;
- const along=middle.position.clone().normalize(),across=thumb.position.clone().sub(middle.position);across.addScaledVector(along,-across.dot(along)).normalize();
+ if(!hand||!upper||!elbow)return null;
+ const spirit=kind==='spi'&&!middle&&!thumb;if(!spirit&&(!middle||!thumb))return null;
+ const along=spirit?V(0,1,0):middle.position.clone().normalize(),across=spirit?V(-.73,0,.68):thumb.position.clone().sub(middle.position);across.addScaledVector(along,-across.dot(along)).normalize();
  const normal=across.clone().cross(along).normalize();
  const frame=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,along,normal));
- // Grip sits within the palm, not the old paladin wrist offset.
- const grip=middle.position.clone().multiplyScalar(.58).addScaledVector(normal,.016);
+ // The original spirit has a fingerless rig; its hand is in centimetres.
+ const grip=spirit?V(0,8.9,-.65).addScaledVector(along,1.4).addScaledVector(normal,2.8):middle.position.clone().multiplyScalar(.58).addScaledVector(normal,.016);
+ if(spirit){kdPrepareSpiritGrip(root,hand,across,along,normal);kdSpiritGrip(root,true)}
  const h=new THREE.Group(),inner=model.clone(true);inner.userData={...model.userData};h.add(inner);h.name='kd_staff_equipped';h.position.copy(grip);h.scale.setScalar(1/Math.max(.00001,hand.getWorldScale(V()).x));h.quaternion.setFromUnitVectors(inner.userData.axis,across);h.userData={bladeAxis:inner.userData.axis.clone(),bladeStart:inner.userData.bladeStart,bladeEnd:inner.userData.bladeEnd,kdWeaponScale:1};
  inner.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material=o.material.clone();const plus=it.plus||0;if(plus>=4){o.material.emissive.setHex(plus>=9?0xff7a2a:plus>=7?0xffc840:0x6ab8ff);o.material.emissiveIntensity=plus>=9?.85:plus>=7?.5:.25}}});
- hand.add(h);actor.kdMageStaff={hand,upper,elbow,middle,thumb,along,across,normal,frame,grip,holder:h,inner,saved:new Map()};return h;
+ hand.add(h);actor.kdMageStaff={hand,upper,elbow,middle,thumb,along,across,normal,frame,grip,holder:h,inner,kind,saved:new Map()};return h;
 }
 function kdMageRestore(actor){const r=actor?.kdMageStaff;if(!r)return;for(const [b,q] of r.saved)b.quaternion.copy(q);r.saved.clear()}
-function kdMageDetach(actor){const r=actor?.kdMageStaff;if(!r)return;kdMageRestore(actor);r.holder.removeFromParent();r.inner.traverse(o=>{if(o.isMesh&&o.material?.emissive)o.material.dispose()});actor.kdMageStaff=null}
+function kdMageDetach(actor){const r=actor?.kdMageStaff;if(!r)return;kdMageRestore(actor);if(r.kind==='spi')kdSpiritGrip(actor.obj,false);r.holder.removeFromParent();r.inner.traverse(o=>{if(o.isMesh&&o.material?.emissive)o.material.dispose()});actor.kdMageStaff=null}
 function kdMageStaffPose(actor){
  const r=actor?.kdMageStaff;if(!r)return;const root=actor.obj,a=actor.an.cur,name=a?.getClip()?.name||'idle';
  if(['death','hit','ride'].includes(name))return;
- const {V,p,q,set,ik,bone}=kdMageMath(root),facing=q(root),axis=(x,y,z)=>V(x,y,z).applyQuaternion(facing),moving=name==='run'||name==='walk',cast=/^(atk|cast|power|draw|jumpatk|block|kick)/.test(name),phase=(a?.time||0)/(a?.getClip()?.duration||1);
+ const {V,p,q,set,ik,bone}=kdMageMath(root),facing=q(root),axis=(x,y,z)=>V(x,y,z).applyQuaternion(facing),moving=name==='run'||name==='walk',cast=/^(atk|cast|power|draw|jumpatk|block|kick|kd_magic_)/.test(name),phase=(a?.time||0)/(a?.getClip()?.duration||1);
  const t=cast?Math.sin(Math.PI*THREE.MathUtils.clamp(phase,0,1))**.75:0,wave=moving?Math.sin(phase*2*Math.PI)*.035:Math.sin(phase*2*Math.PI)*.012;
  for(const b of [r.upper,r.elbow,r.hand])r.saved.set(b,b.quaternion.clone());
- const shoulder=p(r.upper),goal=shoulder.clone().add(axis(-.20-.045*t,-.43+.22*t+wave,.20+(moving?.045:0)+.27*t));
+ const area=name==='kd_magic_area'||name==='kd_magic_guard',channel=name==='kd_magic_channel';
+ const shoulder=p(r.upper),goal=shoulder.clone().add(axis(-.20-(area?.08:.045)*t,-.43+(area?.43:channel?.29:.22)*t+wave,.20+(moving?.045:0)+(area?.14:.29)*t));
  ik(r.upper,r.elbow,r.hand,goal,axis(-.55,-.5,-.8));
- const shaft=axis(-.13-.08*t,1-.30*t,(moving?.54:.12)+.72*t).normalize();
+ const sweep=Math.sin(phase*2*Math.PI)*t;
+ const shaft=axis(-.13-(area?.27:.08)*t+(area?.18:0)*sweep,1-(area?.12:channel?.38:.45)*t,(moving?.54:.12)+(area?.32:channel?.95:1.08)*t).normalize();
  // Direct the fingers forward, with the shaft across the palm. As the body
  // turns, the grip and staff rotate together on the real hand bone.
  const reach=axis(-.12,-.13,.98);reach.addScaledVector(shaft,-reach.dot(shaft)).normalize();
@@ -144,4 +148,54 @@ function kdGaitRate(actor,name,speed,fallback=1){
  const clip=actor?.an?.c?.acts?.[name]?.getClip(),stride=clip?.userData?.kdStrideMeters;
  if(!stride||!Number.isFinite(speed))return fallback;
  return THREE.MathUtils.clamp(speed*clip.duration/stride,.35,2.5);
+}
+
+// A separate measured morph for the spirit's fingerless hand. No hand model or
+// vertex positions are permanently overwritten; unequipping opens the palm.
+function kdPrepareSpiritGrip(root,hand,axis,along,normal){
+ if(root.userData.kdSpiritPrepared)return;root.userData.kdSpiritPrepared=true;
+ const origin=new THREE.Vector3(0,8.9,-.65),nrm=normal.clone().negate(),R=2.8,T=1.4;
+ root.traverse(o=>{
+  if(!o.isSkinnedMesh||o.geometry.morphAttributes.position?.length)return;
+  const bi=o.skeleton.bones.indexOf(hand),g=o.geometry,p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;if(bi<0||!p||!si||!sw)return;
+  const to=o.skeleton.boneInverses[bi].clone().multiply(o.bindMatrix),back=to.clone().invert(),d=new Float32Array(p.count*3),v=new THREE.Vector3(),l=new THREE.Vector3();let count=0;
+  for(let i=0;i<p.count;i++){
+   let w=0;for(let k=0;k<4;k++)if(si.getComponent(i,k)===bi)w+=sw.getComponent(i,k);if(w<.55)continue;
+   v.fromBufferAttribute(p,i);l.copy(v).applyMatrix4(to).sub(origin);const a=l.dot(axis),t=l.dot(along),z=l.dot(nrm),ang=THREE.MathUtils.clamp((t-T)/R,0,2.45),f=THREE.MathUtils.clamp((w-.55)/.35,0,1)*THREE.MathUtils.clamp((4.4-a)/1.4,0,1);if(ang<.01||f<.01)continue;
+   const radius=Math.max(.65,R+z),nt=T+radius*Math.sin(ang),nz=-R+radius*Math.cos(ang);
+   l.addScaledVector(along,(nt-t)*f).addScaledVector(nrm,(nz-z)*f).add(origin).applyMatrix4(back).sub(v);d.set(l.toArray(),i*3);count++;
+  }
+  if(count>35){const geo=g.clone();geo.morphTargetsRelative=true;const attr=new THREE.BufferAttribute(d,3);attr.name='kdSpiritGrip';geo.morphAttributes.position=[attr];o.geometry=geo;o.updateMorphTargets();o.userData.kdSpiritGrip=true}
+ });
+}
+function kdSpiritGrip(root,on){root.traverse(o=>{if(o.userData.kdSpiritGrip&&o.morphTargetInfluences)o.morphTargetInfluences[0]=on?1:0})}
+
+/* Four distinct casting poses, animated with the whole body. The right-hand
+   weapon rig follows these clips, while the left hand gathers/directs energy. */
+function kdMagicPoseClips(g,height){
+ const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),s=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(s);root.position.y=-bb.min.y*s;
+ const idle=g.animations.find(c=>c.name==='idle');if(!idle)return false;const mix=new THREE.AnimationMixer(root);mix.clipAction(idle).play();mix.update(0);root.updateMatrixWorld(true);
+ const {V,q,p,rot,bone,set,pos,ik}=kdMageMath(root),H=bone('Hips'),S=bone('Spine'),M=bone('Spine1'),C=bone('Spine2'),N=bone('Neck'),F=bone('Head');
+ const legs=['Left','Right'].map((name,i)=>({sign:i===0?1:-1,a:bone(name+'UpLeg'),b:bone(name+'Leg'),c:bone(name+'Foot'),arm:bone(name+'Arm'),elbow:bone(name+'ForeArm'),hand:bone(name+'Hand')}));
+ if(!H||!S||!M||!C||!N||!F||legs.some(l=>!l.a||!l.b||!l.c||!l.arm||!l.elbow||!l.hand))return false;
+ const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),baseQ=new Map([H,S,M,C,N,F].map(b=>[b,q(b)]));
+ for(const l of legs){l.foot=p(l.c);l.footQ=q(l.c);l.wrist=p(l.hand);l.wristQ=q(l.hand);l.foreQ=q(l.elbow)}
+ for(const [mode,duration] of [['bolt',.86],['area',1.18],['guard',1.18],['channel',1.12]]){
+  const n=Math.ceil(duration*36),times=Array.from({length:n+1},(_,i)=>duration*i/n),data=bones.map(()=>[]),hips=[];
+  for(let i=0;i<=n;i++){
+   for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
+   const t=i/n,w=Math.sin(t*Math.PI)**1.2,release=Math.exp(-(((t-.40)/.18)**2))*w,area=mode==='area',guard=mode==='guard',channel=mode==='channel',push=(area||guard?.04:.14)*release,turn=(area?-.24:guard?-.06:.25)*w;
+   pos(H,base.clone().add(V(-.025*w,-.045*w,push)));set(H,rot(.06*w,turn*.35,-.035*w).multiply(baseQ.get(H)));
+   set(S,rot(.10*release,turn*.6,.02*w).multiply(baseQ.get(S)));set(M,rot(.12*release,turn,.03*w).multiply(baseQ.get(M)));set(C,rot((area||guard?-.08:.17)*w,turn*1.1,.05*w).multiply(baseQ.get(C)));set(N,rot(-.05*w,-turn*.35).multiply(baseQ.get(N)));set(F,rot(area?-.09*w:.03*w,-turn*.30).multiply(baseQ.get(F)));
+   for(const l of legs){
+    const f=l.foot.clone().add(V(l.sign*.045*w,0,l.sign*.09*w));ik(l.a,l.b,l.c,f,V(l.sign*.12,0,1));set(l.c,l.footQ);
+    const shoulder=p(l.arm),wrist=l.wrist.clone().lerp(shoulder.clone().add(V(l.sign*(area?.25:guard?.13:.17),area?.12:guard?.04:channel?-.10:-.15,(area?.36:guard?.30:.43)+release*.10)),w);
+    ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.65,-.65,-.60));
+    set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
+   }
+   hips.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const x=bones[j].quaternion.toArray(),v=data[j],k=v.length;if(k&&x.reduce((a,b,i)=>a+b*v[k-4+i],0)<0)for(let i=0;i<4;i++)x[i]*=-1;v.push(...x)}
+  }
+  const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,data[i]));tracks.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hips));const clip=new THREE.AnimationClip('kd_magic_'+mode,duration,tracks);clip.userData={kdMagicPose:mode};g.animations.push(clip);
+ }
+ mix.stopAllAction();return true;
 }
