@@ -186,9 +186,17 @@ function kdNaturalGait(g,cls,height){
  if(staffAcross&&staffAlong)staffAcross.addScaledVector(staffAlong,-staffAcross.dot(staffAlong)).normalize();
  const staffLocal=staffAcross&&staffAlong?new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(staffAcross,staffAlong,staffAcross.clone().cross(staffAlong))):null;
  function carryWrist(l,fan){
-  const down=p(l.hand).sub(p(l.elbow)).normalize(),wanted=fan?V(-.84,-.18,.43):V(-.13,1,.09),local=fan?palmLocal:staffLocal,localAcross=fan?palmAcross:staffAcross;if(!local||!localAcross)return;
-  const across=wanted.clone().addScaledVector(down,-wanted.dot(down)).normalize();
-  const normal=across.clone().cross(down).normalize(),dest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,down,normal)).multiply(local.clone().invert());
+  const down=p(l.hand).sub(p(l.elbow)).normalize(),local=fan?palmLocal:staffLocal,localAcross=fan?palmAcross:staffAcross;if(!local||!localAcross)return;
+  let across,normal;
+  if(fan){
+   // Palm normal (the grasp side of the hand) points inward toward the
+   // player's own thigh. Match the forearm without bending the wrist.
+   const inward=p(H).sub(p(l.hand));inward.y=0;inward.normalize();
+   normal=inward.addScaledVector(down,-inward.dot(down)).normalize();across=down.clone().cross(normal).normalize();
+  }else{
+   const wanted=V(-.13,1,.09);across=wanted.clone().addScaledVector(down,-wanted.dot(down)).normalize();normal=across.clone().cross(down).normalize();
+  }
+  const dest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,down,normal)).multiply(local.clone().invert());
   const current=q(l.hand),from=localAcross.clone().applyQuaternion(current);from.addScaledVector(down,-from.dot(down)).normalize();
   const angle=Math.atan2(down.dot(from.clone().cross(across)),clamp(from.dot(across),-1,1));
   set(l.elbow,new THREE.Quaternion().setFromAxisAngle(down,angle*.72).multiply(q(l.elbow)));set(l.hand,dest);
@@ -263,7 +271,7 @@ function kdNaturalGait(g,cls,height){
     const swing=moving?counter*(running?(armed?(mage?.43:.32):.48):(armed?(mage?.30:.22):.29)):(armed?.10:.025)+.012*Math.sin(k);
     const upperPitch=swing+(running?.04:.01),bend=moving?(running?(armed?(mage?1.05:.52):.90):(armed?(mage?.92:.18):.26)):(armed?(mage?1.02:spirit?.27:.18):.10);
     const flex=bend+(moving?(running?.12:.055)*(counter+1):.012*Math.sin(k));
-    const outward=armed?(spirit?.54:heavy?.21:.46):.18;
+    const outward=armed?(spirit?.58:heavy?.21:.46):.18;
     const upper=V(l.sign*outward,-Math.cos(upperPitch),Math.sin(upperPitch)).normalize(),lower=V(l.sign*(armed&&spirit?.07:.025),-Math.cos(upperPitch+flex),Math.sin(upperPitch+flex)).normalize();
     const wrist=shoulder.clone().addScaledVector(upper,l.upperLen*.995).addScaledVector(lower,l.foreLen*.995);
     ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.14,0,-1));

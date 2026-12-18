@@ -33,7 +33,7 @@ function kdCastTiming(s){return s.t==='weaponAura'?KD_CAST_TIMING.aura:s.mp>=29?
 function kdFxPalette(s){const style=kdSkillStyle(s),p=KD_FX_PALETTES[style],c=new THREE.Color(s.col||p[1]);return style==='aura'?{style,base:c.clone().multiplyScalar(.64),hi:c.clone().lerp(new THREE.Color(0xffe7bf),.25)}:{style,base:new THREE.Color(p[0]).lerp(c,.45),hi:new THREE.Color(p[1]).lerp(c,.28)}}
 function kdFxRemove(f){scene.remove(f.obj);if(f.own)f.obj.geometry.dispose();f.obj.material.dispose()}
 function kdFxAdd(obj,life,own=true,update=null,opts={}){
- const priority=opts.priority||0,delay=opts.delay||0,entry={obj,life,age:-delay,own,update,priority};
+ const priority=opts.priority||0,delay=opts.delay||0,entry={obj,life,age:-delay,own,update,priority,alive:opts.alive};
  // Sustained/area ticks cannot erase a new cast's long-lived signature aura.
  if(KD_SPELL_FX.length>=KD_FX_CAP){
   let at=0;for(let i=1;i<KD_SPELL_FX.length;i++)if(KD_SPELL_FX[i].priority<KD_SPELL_FX[at].priority)at=i;
@@ -156,7 +156,7 @@ function kdSkillImpactVfx(s,x,z,r=2.2,power=1){
 function kdClearSkillVfx(){while(KD_SPELL_FX.length)kdFxRemove(KD_SPELL_FX.pop())}
 function tickKdSkillVfx(dt){
  for(let i=KD_SPELL_FX.length-1;i>=0;i--){const f=KD_SPELL_FX[i];f.age+=dt;const k=f.age/f.life;
-  if(k>=1){KD_SPELL_FX.splice(i,1);kdFxRemove(f);continue}
+  if(k>=1||(f.alive&&!f.alive())){KD_SPELL_FX.splice(i,1);kdFxRemove(f);continue}
   if(k<0)continue;f.obj.visible=true;
   if(f.obj.material.uniforms?.uAge)f.obj.material.uniforms.uAge.value=k;f.update?.(f.obj,k);
  }

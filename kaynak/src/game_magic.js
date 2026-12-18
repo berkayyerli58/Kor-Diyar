@@ -120,7 +120,12 @@ function kdMagicCrown(s,point,r,life=1.0,follow=null,opts={}){
 function kdMagicFocus(actor,holder){
  if(!actor?.obj)return null;
  const w=holder||actor.kdFan?.holder||actor.kdMageStaff?.holder;
- if(w?.parent&&w.userData.kdFan)return w.localToWorld(new THREE.Vector3(0,.30,0));
+ if(w?.parent&&w.userData.kdFan){
+  // Cast from the free palm, not from the fabric or the outer fan blade.
+  const palm=actor.obj.getObjectByName('mixamorigLeftHand');
+  if(palm){const scale=Math.max(.00001,palm.getWorldScale(new THREE.Vector3()).y);return palm.localToWorld(new THREE.Vector3(0,.054/scale,0))}
+  return w.getWorldPosition(new THREE.Vector3());
+ }
  if(w?.parent&&w.userData.bladeAxis&&Number.isFinite(w.userData.bladeEnd)){
   return w.localToWorld(w.userData.bladeAxis.clone().normalize().multiplyScalar(w.userData.bladeEnd*.94));
  }
@@ -172,20 +177,24 @@ const KD_FAN_LIGHT_FS=`
   float wave=sin(a*(5.+mod(uStyle,4.))+r*16.-t*9.+uStyle)*.5+.5;
   float wisps=pow(abs(sin(a*(7.+uStyle)-r*13.+t*8.)),8.)*exp(-pow((r-.53)/.34,2.));
   float shell=exp(-pow((r-.82-.035*sin(a*6.+t*10.))/.075,2.))*(.48+.52*wave);
-  float haze=exp(-r*r*3.5)*.35,heart=exp(-r*r*13.)*.62;
+  float haze=exp(-r*r*3.5)*.16,heart=exp(-r*r*17.)*.30;
   float orbit=exp(-pow((r-.58-.11*sin(a*(2.+mod(uStyle,3.))+t*7.))/.055,2.))*.18;
-  float energy=haze+heart+shell*.52+wisps*.28+orbit;
+  float energy=haze+heart+shell*.58+wisps*.25+orbit;
   vec3 col=mix(uBase,uHi,clamp(haze*1.9+shell+wisps*.65,0.,1.));col=mix(col,uCore,heart*.95);
-  gl_FragColor=vec4(col,min(.88,energy*fade*uPower)*(1.-smoothstep(.94,1.,r)));
+  gl_FragColor=vec4(col,min(.72,energy*fade*uPower)*(1.-smoothstep(.94,1.,r)));
  }`;
 function kdFanCastVfx(s,caster,focus){
  const p=kdMagicProfile(s),l=KD_FAN_LIGHTS[s.id]||KD_FAN_LIGHTS.ilahidarbe,profile={...p,base:new THREE.Color(l[0]),hi:new THREE.Color(l[1]),core:new THREE.Color(l[2]),shape:l[3]};
- const point=focus()||new THREE.Vector3(P.x,P.y+1.25,P.z),action=caster?.an.cur,life=Math.min(2.65,Math.max(1.25,caster?.an.lock||1.35)),r=l[4]*(1+p.rank*.065);
- const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,1.08));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;
- kdFxAdd(orb,life,false,(o,t)=>{const g=focus();if(g)o.position.copy(g);if(typeof camera!=='undefined')o.quaternion.copy(camera.quaternion);const size=r*(.52+.48*smoothstepMagic(t/.32))*(1+.055*Math.sin(t*19));o.scale.setScalar(size);}, {priority:2});
- if([2,3,7,8,9,10].includes(l[3]))kdMagicCrown(s,point,r*.64,life*.88,focus,{priority:2,power:.8});
- kdSkillParticles({...s,col:l[1]},point.x,point.y,point.z,22+4*(l[3]%3),.49,Math.min(life,.88),'rise',0,{priority:2,size:1.15});
- if(typeof later==='function')later(kdMagicRelease(s,.38),()=>{if(dead||caster?.an.cur!==action)return;const g=focus();if(!g)return;kdSkillParticles({...s,col:l[1]},g.x,g.y,g.z,34,.84,.62,'burst',0,{priority:2,size:1.18});lightBurst(g.x,g.y,g.z,l[1],12,.21);if(s.t!=='blessing')kdImpactKick('hit')});
+ const point=focus()||new THREE.Vector3(P.x,P.y+1.25,P.z),action=caster?.an.cur,holder=caster?.kdFan?.holder,release=kdMagicRelease(s,.38);
+ const life=Math.min(2.35,Math.max(.76,release+.32)),r=Math.min(1.24,l[4]*.43*(1+p.rank*.065));
+ const alive=()=>!dead&&caster===me&&caster?.an.cur===action&&(!holder||holder.parent&&caster.kdFan?.holder===holder);
+ if(typeof kdFanSetCastGlow==='function')kdFanSetCastGlow(caster,l[1]);
+ const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,.94));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;
+ kdFxAdd(orb,life,false,(o,t)=>{const g=focus();if(g)o.position.copy(g);if(typeof camera!=='undefined')o.quaternion.copy(camera.quaternion);const size=r*(.52+.48*smoothstepMagic(t/.32))*(1+.045*Math.sin(t*19));o.scale.setScalar(size);}, {priority:2,alive});
+ // Cropped, thin orbit on rituals and high tiers, always at the same palm.
+ if([2,3,7,8,9,10].includes(l[3])||p.rank>=3)kdMagicCrown(s,point,r*.39,life*.93,focus,{priority:2,power:.55,alive});
+ kdSkillParticles({...s,col:l[1]},point.x,point.y,point.z,10+3*(l[3]%3),.22,Math.min(life,.62),'rise',0,{priority:2,size:.72,alive});
+ if(typeof later==='function')later(release,()=>{if(!alive())return;const g=focus();if(!g)return;kdSkillParticles({...s,col:l[1]},g.x,g.y,g.z,18,.42,.47,'burst',0,{priority:2,size:.82});lightBurst(g.x,g.y,g.z,l[1],7,.16);if(s.t!=='blessing')kdImpactKick('hit')});
 }
 function kdMagicCast(s){
  const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,focus=()=>kdMagicFocus(caster,holder);

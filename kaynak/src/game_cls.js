@@ -455,6 +455,7 @@ function kdAuraFlameGeometry(axis,start,end,extension,width){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.userData={start,end,extension,tip};return g;
 }
 function kdClearWeaponAura(){
+ if(auraWeapon?.userData?.kdFan&&typeof kdFanSetTipAura==='function')kdFanSetTipAura(auraWeapon,0,0);
  for(const a of auraMaterials){if(a.o.material===a.active)a.o.material=a.original;for(const m of Array.isArray(a.active)?a.active:[a.active])m.dispose()}
  for(const f of auraFlames){f.removeFromParent();f.geometry.dispose();f.material.dispose()}
  auraWeapon=null;auraMaterials=[];auraFlames=[];
@@ -467,15 +468,12 @@ function kdCreateWeaponFlame(holder,col,axis,start,end,extension,width){
  const flame=new THREE.Mesh(geo,mat);flame.userData.kdWeaponFlame=true;flame.renderOrder=5;flame.frustumCulled=false;holder.add(flame);auraFlames.push(flame);
 }
 function kdAttachWeaponAura(holder,col){
- auraWeapon=holder;const meshes=[];holder.traverse(o=>{if(o.isMesh&&!o.userData.kdWeaponFlame&&o.material)meshes.push(o)});
+ auraWeapon=holder;if(holder.userData.kdFan)return;const meshes=[];holder.traverse(o=>{if(o.isMesh&&!o.userData.kdWeaponFlame&&o.material)meshes.push(o)});
  for(const o of meshes){const original=o.material,materials=(Array.isArray(original)?original:[original]).map(m=>m.clone()),active=Array.isArray(original)?materials:materials[0];o.material=active;auraMaterials.push({o,original,active,materials})}
  const end=holder.userData.bladeEnd,start=holder.userData.bladeStart??0,axis=holder.userData.bladeAxis;
  if(Number.isFinite(end)&&end>start&&axis){
   const len=end-start,extension=Math.min(.60,Math.max(.16,len*.49)),width=Math.min(.29,Math.max(.105,len*.205));
-  if(holder.userData.kdFan){
-   // Enhance the two outer ribs and central fan leaf, never a sword beam.
-   for(const a of [-.72,0,.72])kdCreateWeaponFlame(holder,new THREE.Color(col).getHex(),new THREE.Vector3(Math.sin(a),Math.cos(a),0),Math.max(start,end*.52),end,.085,.065);
-  }else if(P.cls==='mag'){
+  if(P.cls==='mag'){
    // Broad violet flame around the crystal, not the entire wooden shaft.
    const from=Math.max(0,end-.29);
    kdCreateWeaponFlame(holder,col,axis,from,end,.32,.19);
@@ -492,6 +490,7 @@ function tickWeaponAura(dt){
  if(!active){if(auraWeapon)kdClearWeaponAura();return}
  const col=KD_AURA[P.cls]?.col||0x60c7ff;if(auraWeapon!==wHold){kdClearWeaponAura();kdAttachWeaponAura(wHold,col);auraPhase=0}
  auraPhase+=dt;const fade=Math.min(1,auraPhase/.24,fx.t/.65),pulse=(P.cls==='mag'?(.92+.04*Math.sin(auraPhase*2.6)):(.88+.12*Math.sin(auraPhase*4.5)))*fade;
+ if(wHold.userData.kdFan&&typeof kdFanSetTipAura==='function'){kdFanSetTipAura(wHold,col,.48*pulse);return}
  for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.70+Math.min(.65,(fx.v||0)/50))*pulse*(P.cls==='mag'?.87:1)}}
  for(const f of auraFlames){const u=f.material.uniforms;u.uTime.value=auraPhase;u.uFade.value=pulse;u.uPower.value=(.92+Math.min(.28,(fx.v||0)/100))*(P.cls==='mag'?.87:1)}
 }

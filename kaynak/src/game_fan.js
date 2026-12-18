@@ -1,6 +1,6 @@
 /* Ay Işığı — original folding war fan. Metre-sized geometry, hand-centred
    pivot, real pleated leaf, metal ribs, and individually posed spells. */
-const KD_FAN_REST=[.18,-.43,.06,.115,-.43,.06,-.84,-.18,.43,0,0,0,0];
+const KD_FAN_REST=[.18,-.43,.06,.115,-.43,.06,-.18,-.10,.98,0,0,0,0];
 const KD_FAN_MOVES=Object.freeze({
  // Each clip has one contact. The first two finish in the next guard
  // instead of returning to idle; third is a full-body turning finisher.
@@ -104,19 +104,19 @@ function kdMakeFan(tier=0){
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));if(shade)geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(idx);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.castShadow=true;g.add(mesh);
  };
  leaf(.103,radius-.013,0,silk,true);leaf(radius-.027,radius+.002,.0015,brass,false);leaf(.105,.123,.002,brass,false);
- const rods=[],guards=[];
+ const rods=[],guards=[],tips=[],tipMetal=mat(0xc3afb1,.80,.27);
  function rod(a,b,r1,r2,arr){const d=b.clone().sub(a),geo=new THREE.CylinderGeometry(r2,r1,d.length(),6,1);geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize()));geo.translate(...a.clone().add(b).multiplyScalar(.5).toArray());arr.push(geo)}
  for(let i=0;i<=pleats;i++){
   const a=-angle+2*angle*i/pleats,ext=i===0||i===pleats?.015:0,end=V((radius+ext)*Math.sin(a),(radius+ext)*Math.cos(a),.018);
   rod(V(0,0,.008),end,i===0||i===pleats?.013:.007,i===0||i===pleats?.008:.004,rods);
-  rod(V((radius-.029)*Math.sin(a),(radius-.029)*Math.cos(a),.018),V((radius+.015)*Math.sin(a),(radius+.015)*Math.cos(a),.020),.007,.001,guards);
+  rod(V((radius-.029)*Math.sin(a),(radius-.029)*Math.cos(a),.018),V((radius+.015)*Math.sin(a),(radius+.015)*Math.cos(a),.020),.007,.001,guards);tips.push((radius+.009)*Math.sin(a),(radius+.009)*Math.cos(a),.024);
  }
- for(const [arr,m] of [[rods,steel],[guards,brass]]){const geo=mergeGeometries(arr,false);arr.forEach(x=>x.dispose());const ob=new THREE.Mesh(geo,m);ob.castShadow=true;g.add(ob)}
+ for(const [arr,m] of [[rods,steel],[guards,tipMetal]]){const geo=mergeGeometries(arr,false);arr.forEach(x=>x.dispose());const ob=new THREE.Mesh(geo,m);ob.castShadow=true;if(arr===guards){ob.userData.kdFanMetalTips=true;g.kdFanTipMesh=ob}g.add(ob)}
  const handle=new THREE.Mesh(new THREE.CylinderGeometry(.021,.018,.052,12),wood);handle.position.y=0;handle.castShadow=true;g.add(handle);
  const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.04,16),brass);pivot.rotation.x=Math.PI/2;pivot.position.y=.021;g.add(pivot);
  const cap=new THREE.Mesh(new THREE.SphereGeometry(.019,12,8),brass);cap.position.y=-.030;g.add(cap);
  const ruby=mat(0x7f141f,.45,.25);for(const sign of [-1,1]){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.020,0),ruby);gem.scale.z=.52;gem.position.set(0,.021,sign*.024);g.add(gem)}
- g.userData={axis:V(0,1,0),bladeStart:.11,bladeEnd:radius,len:.42,kdFan:true};return g;
+ g.userData={axis:V(0,1,0),bladeStart:.11,bladeEnd:radius,len:.42,kdFan:true,kdTipPositions:tips};return g;
 }
 function kdFanMount(actor,it){
  const root=actor.obj,{V,bone}=kdMageMath(root),hand=bone('RightHand');if(!hand)return null;
@@ -132,14 +132,47 @@ function kdFanMount(actor,it){
  // The compact pivot grip is grasped diagonally through the palm, so
  // gravity points the open blade toward the ground instead of standing
  // sideways like a shield. The handle centre remains inside the fist.
- holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-1.15));
- holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),.26));
+ holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-1.48));
+ holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),.40));
+ holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),1.24));
  holder.add(inner);holder.userData={kdFan:true,bladeAxis:V(0,1,0),bladeStart:.11,bladeEnd:KD_FAN_RADIUS,kdWeaponScale:1};
- inner.traverse(o=>{if(o.isMesh){o.material.emissive.setHex(it.plus>=9?0xffb64a:it.plus>=7?0xffe095:it.plus>=4?0x8bc7ff:0);o.material.emissiveIntensity=it.plus>=9?.65:it.plus>=7?.42:it.plus>=4?.22:0;}});
+ kdFanConfigureLight(holder,inner,it.plus||0);
  hand.add(holder);actor.kdFan={hand,grip,holder,inner,saved:null,localFrame:holder.quaternion.clone()};return holder;
 }
+// One small light per metal tip. The cloth, hinges, ribs and grip retain
+// their actual PBR materials even when the persistent class aura is active.
+function kdFanConfigureLight(holder,inner,plus=0){
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(inner.userData.kdTipPositions,3));
+ const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,toneMapped:false,
+  uniforms:{uColor:{value:new THREE.Color(0xffd28a)},uStrength:{value:0},uTime:{value:0}},
+  vertexShader:'uniform float uTime; varying float vPulse; void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(45.0/max(1.0,-p.z),2.5,8.0);vPulse=.78+.22*sin(uTime*5.+position.x*36.);}',
+  fragmentShader:'uniform vec3 uColor;uniform float uStrength;varying float vPulse;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float halo=exp(-r*r*4.5),core=exp(-r*r*23.);gl_FragColor=vec4(mix(uColor,vec3(1.,.95,.83),core*.65),(halo*.45+core*.48)*uStrength*vPulse*(1.-smoothstep(.8,1.,r)));}'});
+ const points=new THREE.Points(geo,material);points.name='kd_fan_tip_sparks';points.renderOrder=8;points.frustumCulled=false;points.visible=false;inner.add(points);
+ const base=plus>=9?{col:0xffb64a,power:.40}:plus>=7?{col:0xffe095,power:.28}:plus>=4?{col:0x8bc7ff,power:.16}:null;
+ holder.kdFanLight={tips:inner.kdFanTipMesh.material,points,base,aura:null,cast:null,clock:0};kdFanRefreshTipLight(holder);
+}
+function kdFanRefreshTipLight(holder){
+ const l=holder?.kdFanLight;if(!l)return;
+ const v=l.cast?.power>.015?l.cast:l.aura?.power>.015?l.aura:l.base,col=v?.col??0,power=THREE.MathUtils.clamp(v?.power||0,0,1);
+ l.tips.emissive.setHex(col);l.tips.emissiveIntensity=power*1.15;
+ l.points.material.uniforms.uColor.value.setHex(col);l.points.material.uniforms.uStrength.value=power;l.points.material.uniforms.uTime.value=l.clock;l.points.visible=power>.035;
+}
+function kdFanSetTipAura(holder,col,power){
+ const l=holder?.kdFanLight;if(!l)return;l.aura=power>0?{col,power}:null;kdFanRefreshTipLight(holder);
+}
+function kdFanSetCastGlow(actor,col){
+ const holder=actor?.kdFan?.holder,l=holder?.kdFanLight;if(!l)return;
+ l.cast={action:actor.an.cur,col,power:.18};kdFanRefreshTipLight(holder);
+}
+function kdFanTipTick(actor,dt){
+ const holder=actor?.kdFan?.holder,l=holder?.kdFanLight;if(!l)return;l.clock+=Math.max(0,dt);
+ if(l.cast){const a=actor.an.cur,c=a?.getClip();if(dead||!holder.parent||!a||a!==l.cast.action||!c?.name.startsWith('kd_magic_'))l.cast=null;
+  else{const t=Math.max(0,a.time||0),d=c.duration,hit=c.userData?.hit??d*.43,fade=THREE.MathUtils.smoothstep(t,0,Math.max(.08,hit*.72))*(1-THREE.MathUtils.smoothstep(t,Math.min(d-.04,hit+.095),d));
+   l.cast.power=Math.min(.96,(.23+.73*fade)*Math.min(1,Math.max(0,(d-t)/.065)));if(t>=d)l.cast=null}}
+ kdFanRefreshTipLight(holder);
+}
 function kdFanRestore(actor){const r=actor?.kdFan;if(r?.saved){r.hand.quaternion.copy(r.saved);r.saved=null}}
-function kdFanDetach(actor){const r=actor?.kdFan;if(!r)return;kdFanRestore(actor);kdSpiritGrip(actor.obj,false);r.holder.removeFromParent();r.inner.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});actor.kdFan=null}
+function kdFanDetach(actor){const r=actor?.kdFan;if(!r)return;kdFanRestore(actor);kdSpiritGrip(actor.obj,false);r.holder.removeFromParent();const geo=new Set(),mat=new Set();r.inner.traverse(o=>{if(o.isMesh||o.isPoints){geo.add(o.geometry);mat.add(o.material)}});geo.forEach(g=>g.dispose());mat.forEach(m=>m.dispose());actor.kdFan=null}
 function kdFanPose(actor){
  const r=actor?.kdFan;if(!r)return;const a=actor.an.cur,name=a?.getClip()?.name||'idle';if(['death','hit','ride'].includes(name))return;
  const {V,q,set}=kdMageMath(actor.obj),facing=q(actor.obj),run=name==='run',moving=run||name==='walk',time=a?.time||0,phase=time/(a?.getClip()?.duration||1);
@@ -201,7 +234,7 @@ function kdFanClips(g,height){
      // Set the wrist from forearm anatomy. Pronation is split with the
      // elbow; do not bend the hand sideways to chase a weapon vector.
      const down=p(l.hand).sub(p(l.elbow)).normalize(),axis=V(-.73,0,.68).normalize(),local=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(axis,V(0,1,0),axis.clone().cross(V(0,1,0))));
-     const wanted=V(f[6],f[7],f[8]),across=wanted.clone().addScaledVector(down,-wanted.dot(down));
+     const inward=p(H).sub(p(l.hand)).setY(0).normalize(),carryNormal=inward.clone().addScaledVector(down,-inward.dot(down)).normalize(),carryAcross=down.clone().cross(carryNormal).normalize(),wanted=carryAcross.lerp(V(f[6],f[7],f[8]),Math.min(1,effort*4)),across=wanted.clone().addScaledVector(down,-wanted.dot(down));
      if(across.lengthSq()>.007){across.normalize();const from=axis.clone().applyQuaternion(q(l.hand));from.addScaledVector(down,-from.dot(down)).normalize();const angle=Math.atan2(down.dot(from.clone().cross(across)),THREE.MathUtils.clamp(from.dot(across),-1,1));
       set(l.elbow,new THREE.Quaternion().setFromAxisAngle(down,angle*.70).multiply(q(l.elbow)));
       set(l.hand,new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,down,across.clone().cross(down))).multiply(local.invert()));

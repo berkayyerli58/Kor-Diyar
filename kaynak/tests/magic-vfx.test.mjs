@@ -1,12 +1,12 @@
 import fs from 'node:fs';import test from 'node:test';import assert from 'node:assert/strict';import * as THREE from 'three';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8'),vfx=read('../src/game_skill_vfx.js'),magic=read('../src/game_magic.js');
 function make(cls='mag',quality=1){
- const scene=new THREE.Scene(),P={x:0,y:.15,z:0,cls},actor={obj:new THREE.Group(),an:{lock:.85,c:{acts:{}},once(name,ts){this.played=name;this.lock=.8}}},hand=new THREE.Bone(),holder=new THREE.Group(),camera=new THREE.PerspectiveCamera();
- hand.name='mixamorigRightHand';hand.position.set(-.35,1.0,.15);actor.obj.add(hand);hand.add(holder);holder.userData={bladeAxis:new THREE.Vector3(0,1,0),bladeEnd:.95};actor.kdMageStaff={holder};
+ const scene=new THREE.Scene(),P={x:0,y:.15,z:0,cls},actor={obj:new THREE.Group(),an:{lock:.85,c:{acts:{}},once(name,ts){this.played=name;this.cur=this.c.acts[name];this.lock=.8}}},hand=new THREE.Bone(),holder=new THREE.Group(),camera=new THREE.PerspectiveCamera();
+ const left=new THREE.Bone();left.name='mixamorigLeftHand';left.position.set(.35,1.08,.15);actor.obj.add(left);hand.name='mixamorigRightHand';hand.position.set(-.35,1.0,.15);actor.obj.add(hand);hand.add(holder);holder.userData={bladeAxis:new THREE.Vector3(0,1,0),bladeEnd:.95};actor.kdMageStaff={holder};if(cls==='spi'){holder.userData.kdFan=true;actor.kdFan={holder}}
  for(const n of ['bolt','area','guard','channel'])actor.an.c.acts['kd_magic_'+n]={getClip:()=>({duration:1.05})};
  for(const n of ['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi','nightfire','goldspirit'])actor.an.c.acts['kd_magic_'+n]={getClip:()=>({duration:1.18,userData:{hit:.4}})};
  const api=new Function('THREE','scene','P','VQ','gY','innerHeight','renderer','kdImpactKick','lightBurst','PAUSED','update','KD_WEAPON_LENGTH_SCALE','me','wHold','camera','dead','calc',vfx+'\n'+magic+'\n;return {KD_SPELL_FX,KD_FX_CAP,kdMagicProfile,kdMagicClipName,kdMagicCast,kdMagicImpact,kdMagicSource,kdSkillLink,kdMagicColumns,kdMagicCrown,kdSkillCastVfx,kdSkillImpactVfx,tickKdSkillVfx,scene,kdTickBlessing,kdDragonRoarVfx}')(THREE,scene,P,()=>quality,(x,z)=>.15+x*.04+z*.02,900,{getPixelRatio:()=>1},()=>{},()=>{},false,()=>{},1.18,actor,holder,camera,false,()=>{});
- return {...api,P,actor,hand,holder};
+ return {...api,P,actor,hand,left,holder};
 }
 test('all original mage and spirit specializations have unique visual families, ranks and distinct cast body motions',()=>{
  const c=make(),samples=[['zone','atesfirt','ember'],['lance','buzmizrak','frost'],['chain','yildirim','storm'],['meteor','meteor','ember'],['drain','ruhpatl','void'],['chain','golgezincir','void'],['orb','karakure','void'],['implode','bosluk','void'],['smite','ilahidarbe','holy'],['pierce','ruhmizrak','holy'],['holy','kutsal','holy'],['judge','yargi','holy'],['breath','ejderalev','dragon'],['cone','ruhpence','dragon'],['pierce','kadimnefes','dragon'],['meteor','ejderfirt','dragon']];
@@ -42,7 +42,7 @@ test('Night Fire has a compact low-brightness crystal effect and no oversized gr
  for(const c of [m,sp]){c.kdMagicCast(skill);c.tickKdSkillVfx(.22)}
  assert.equal(m.actor.an.played,'kd_magic_nightfire');assert.equal(sp.actor.an.played,'kd_magic_goldspirit');
  const orb=c=>c.KD_SPELL_FX.find(x=>x.obj.name.startsWith(c.P.cls==='spi'?'kd_fan_light':'kd_magic_orb')).obj;
- assert.ok(orb(m).scale.x<orb(sp).scale.x*.70&&orb(m).scale.x<1.4);assert.ok(orb(m).material.uniforms.uPower.value<.8);assert.ok(!m.KD_SPELL_FX.some(x=>x.obj.name.startsWith('kd_magic_columns')));assert.ok(orb(m).position.distanceTo(new THREE.Vector3(...m.kdMagicSource()))<1e-6);
+ assert.ok(orb(m).scale.x<1.4&&orb(sp).scale.x<1.25);assert.ok(orb(m).material.uniforms.uPower.value<.8);assert.ok(!m.KD_SPELL_FX.some(x=>x.obj.name.startsWith('kd_magic_columns')));assert.ok(orb(m).position.distanceTo(new THREE.Vector3(...m.kdMagicSource()))<1e-6);
 });
 
 test('short recorded effort sounds are scheduled once per successful cast, class-specific, and cancelled on actor change or death',()=>{
@@ -58,13 +58,13 @@ test('short recorded effort sounds are scheduled once per successful cast, class
  for(const cat of ['effort_low','effort_high']){assert.ok(idx[cat].length>=1);for(const f of idx[cat])assert.ok(fs.statSync(new URL('../../oyun/assets/sfx/'+f,import.meta.url)).size>1000);}
 });
 
-test('Ay Işığı casts slower, distinct round fan lights follow the actual weapon focus and clean themselves up',()=>{
+test('Ay Işığı casts slower, distinct round fan lights follow the free palm and clean themselves up',()=>{
  const c=make('spi');c.holder.userData.kdFan=true;const ids=['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi','weapon_aura'],styles=new Set();
  for(const id of ids){const s={id,t:id==='weapon_aura'?'weaponAura':'smite',lv:16,mp:25,col:0xffefa0};c.kdMagicCast(s);
  const orb=c.KD_SPELL_FX.find(f=>f.obj.name==='kd_fan_light_'+id)?.obj;assert.ok(orb);styles.add(orb.material.uniforms.uStyle.value);
- assert.ok(c.actor.an.lock>1.75,'deliberate cast duration');c.tickKdSkillVfx(.35);assert.ok(orb.scale.x>1.7);
- c.hand.position.x+=.17;c.hand.rotation.x+=.19;c.tickKdSkillVfx(.16);assert.ok(orb.position.distanceTo(new THREE.Vector3(...c.kdMagicSource()))<1e-6);
- c.tickKdSkillVfx(4);assert.equal(c.scene.children.length,0);
+ assert.ok(c.actor.an.lock>1.75,'deliberate cast duration');c.tickKdSkillVfx(.35);assert.ok(orb.scale.x>.62&&orb.scale.x<1.28);assert.ok(orb.position.distanceTo(c.left.localToWorld(new THREE.Vector3(0,.054,0)))<1e-6);
+ const before=orb.position.clone();c.hand.position.x+=.17;c.hand.rotation.x+=.19;c.tickKdSkillVfx(.05);assert.ok(orb.position.distanceTo(before)<1e-6,'moving fan does not drag the spell orb');c.left.position.x+=.18;c.left.rotation.x=.32;c.tickKdSkillVfx(.11);assert.ok(orb.position.distanceTo(new THREE.Vector3(...c.kdMagicSource()))<1e-6);
+ c.actor.an.cur=null;c.tickKdSkillVfx(.02);assert.equal(c.scene.children.length,0,'interrupted casts immediately dispose their charge light');
  }assert.equal(styles.size,ids.length);
 });
 

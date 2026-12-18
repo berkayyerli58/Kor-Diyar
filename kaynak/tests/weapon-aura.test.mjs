@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
 const specSrc=read('../src/game_spec.js'),clsSrc=read('../src/game_cls.js'),pre=read('../base_pre.js'),combat=read('../src/game_combat.js');
 test('all eight specialties have five active skills and one timed class aura, with passive points refunded once',()=>{
@@ -41,4 +42,23 @@ test('Night Fire uses a restrained two-layer purple flame on the crystal, and re
  context.tick(.30);const flames=holder.children.filter(x=>x.userData.kdWeaponFlame);assert.equal(flames.length,2);
  flames[0].geometry.computeBoundingBox();const box=flames[0].geometry.boundingBox;assert.ok(box.max.y>1.25&&box.max.y<1.40&&box.max.x<.21&&box.max.x>.12&&box.min.y>.70);
  let disposed=0;for(const f of flames)f.geometry.addEventListener('dispose',()=>disposed++);P.fx.weaponAura.t=0;context.tick(.016);assert.equal(disposed,2);assert.equal(holder.children.length,1);assert.equal(holder.children[0].material,mat);
+});
+
+
+test('fan uses only thirteen metal tip lights for both timed aura and individual casts; cloth and other PBR materials remain untouched',()=>{
+ const P={cls:'spi',fx:{weaponAura:{cls:'spi',t:30,v:12}}},scene=new THREE.Scene(),holder=new THREE.Group();
+ const state={P,THREE,mergeGeometries,dead:false,wHold:holder,KD_AURA:{spi:{col:0xffbc58}},calc(){}},c=vm.createContext(state);
+ const fan=read('../src/game_fan.js');
+ vm.runInContext(fan+'\n'+clsSrc.slice(clsSrc.indexOf('let auraWeapon='),clsSrc.indexOf('{const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)'))+';this.makeFan=kdMakeFan;this.configure=kdFanConfigureLight;this.tick=tickWeaponAura;this.cast=kdFanSetCastGlow;this.tipTick=kdFanTipTick;',c);
+ const inner=c.makeFan(0);holder.add(inner);scene.add(holder);holder.userData={kdFan:true,bladeStart:.11,bladeEnd:.35,bladeAxis:new THREE.Vector3(0,1,0)};c.configure(holder,inner,0);const l=holder.kdFanLight;
+ const other=[];inner.traverse(o=>{if(o.isMesh&&!o.userData.kdFanMetalTips)other.push([o,o.material,o.material.emissive.getHex(),o.material.emissiveIntensity])});
+ const assertCloth=()=>{for(const [o,m,col,power] of other){assert.equal(o.material,m);assert.equal(m.emissive.getHex(),col);assert.equal(m.emissiveIntensity,power)}};
+ assert.equal(l.points.geometry.attributes.position.count,13);assert.equal(l.points.visible,false);assertCloth();
+ c.tick(.35);assert.ok(l.points.visible);assert.ok(l.tips.emissiveIntensity>0&&l.tips.emissive.getHex()===0xffbc58);assertCloth();assert.ok(!holder.children.some(o=>o.userData.kdWeaponFlame));
+ const action={time:.32,getClip:()=>({name:'kd_magic_aykutsama',duration:1.15,userData:{hit:.62}})},actor={an:{cur:action},kdFan:{holder}};
+ c.cast(actor,0x88d7ff);c.tipTick(actor,.06);assert.equal(l.tips.emissive.getHex(),0x88d7ff);assertCloth();
+ actor.an.cur=null;c.tipTick(actor,.06);assert.equal(l.tips.emissive.getHex(),0xffbc58);assertCloth();
+ P.fx.weaponAura.t=0;c.tick(.1);assert.equal(l.points.visible,false);assert.equal(l.tips.emissiveIntensity,0);assertCloth();
+ const stronger=c.makeFan(2),h=new THREE.Group();h.add(stronger);c.configure(h,stronger,9);assert.equal(h.kdFanLight.points.visible,true);assert.equal(h.kdFanLight.tips.emissive.getHex(),0xffb64a);
+ stronger.traverse(o=>{if(o.isMesh&&!o.userData.kdFanMetalTips)assert.equal(o.material.emissive.getHex(),0)});
 });
