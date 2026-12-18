@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.18.51';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.18.52';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -800,11 +800,12 @@ addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
  if(!started||PAUSED||PAUSED_LD||dead)return;keys[k]=true;
  if(k==='Space'||k==='Tab'||MOVE_KEYS.has(k))e.preventDefault();
  if(e.repeat)return;
+ if(k==='Space'&&P.cls==='spi')kdQueueFanAttack();
  ({Digit1:()=>kdQuickUse(0),Digit2:()=>kdQuickUse(1),Digit3:()=>kdQuickUse(2),Digit4:()=>kdQuickUse(3),Digit5:()=>kdQuickUse(4),Digit6:()=>kdQuickUse(5),Digit7:()=>kdQuickUse(6),Digit8:()=>kdQuickUse(7),KeyQ:()=>kdQuickUse(8),KeyE:talkNear,KeyJ:()=>{$('#wSys').hidden&&sysKind==='quest'?openSys('quest'):($('#wSys').hidden?openSys('quest'):$('#wSys').hidden=true)},KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyR:mountSoon,KeyF:mountSoon,
    Tab:tabTarget,KeyO:()=>openSys('opts'),KeyI:()=>toggleWin('wInv'),KeyU:()=>toggleWin('wUp'),KeyK:()=>toggleWin('wEf'),KeyH:()=>{$('#intro').hidden=!$('#intro').hidden}}[k]||(()=>{}))()});
-addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;kdFanQueuedUntil=-Infinity});
 // Text input must not steer the avatar; clicking ordinary panel buttons does not reset keys.
-addEventListener('focusin',e=>{if(typing(e))for(const k in keys)keys[k]=false});
+addEventListener('focusin',e=>{if(typing(e)){for(const k in keys)keys[k]=false;kdFanQueuedUntil=-Infinity}});
 /* fare girdisi game_ctl.js içinde (Girdi Yöneticisi) */
 
 /* ---------- GÜNCELLEME ---------- */
@@ -858,7 +859,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
    const L=Math.hypot(dx,dz);const walk=keys.ShiftLeft||keys.ShiftRight;const spd=CFG.player.walk*(1+S.mspd/100)*(walk?(mount?.38:.26):1);
    const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power|kd_magic_/.test(me.an.cur.getClip().name);
    if(L>0&&!atking){dx/=L;dz/=L;const nx=P.x+dx*spd*dt,nz=P.z+dz*spd*dt;if(moveOk(P.x,P.z,nx,P.z))P.x=nx;if(moveOk(P.x,P.z,P.x,nz))P.z=nz;face=Math.atan2(dx,dz);moving=true}else if(L===0&&runCmd(dt))moving=true;
-   if(CMD?.skillRange==null){if(keys.Space&&!(CMD?.k==='attack'&&moving))basicAttack()}tickAttackAdvance()}
+   if(CMD?.skillRange==null){if(kdFanAttackRequested()&&!(CMD?.k==='attack'&&moving))basicAttack()}tickAttackAdvance()}
   P.y=gY(P.x,P.z)}
  atkCd-=dt;potCd-=dt;shield-=dt;for(let i=0;i<SKN;i++)cds[i]=Math.max(0,cds[i]-dt);
  for(let i=hitQ.length-1;i>=0;i--){const h=hitQ[i];h.t-=dt;if(h.t<=0){hitQ.splice(i,1);h.fn()}}
@@ -867,7 +868,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY,P.z);let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
   if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight,travel=Math.hypot(P.x-hairPX,P.z-hairPZ),pace=travel/Math.max(.001,dt),name=walk&&pace<CFG.player.walk*(1+S.mspd/100)*.5?'walk':'run';if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving&&travel>.00001)me.an.loop(name,kdGaitRate(me,name,pace,name==='walk'?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05)),dt);else me.an.loop('idle')}
   if(!me.secondaryMotion)me.secondaryMotion=new KDSecondaryMotion(me.obj);
-  kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me)}
+  kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdFanTrailUpdate(dt,me)}
  shieldFx.visible=shield>0;if(shield>0){shieldFx.position.set(P.x,P.y+1.2,P.z);shieldFx.material.opacity=.1+.06*Math.sin(now*6)}
  // varlıklar
  for(const e of ents.slice()){

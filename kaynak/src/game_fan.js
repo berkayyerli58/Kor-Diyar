@@ -1,19 +1,23 @@
 /* Ay Işığı — original folding war fan. Metre-sized geometry, hand-centred
    pivot, real pleated leaf, metal ribs, and individually posed spells. */
-const KD_FAN_REST=[.18,-.43,.06,.115,-.43,.06,-.64,-.15,-.76,0,0,0,0];
+const KD_FAN_REST=[.18,-.43,.06,.115,-.43,.06,-.80,-.23,-.57,0,0,0,0];
 const KD_FAN_MOVES=Object.freeze({
- atk1:{d:.86,hit:.39,k:[
-  [.17,.31,-.06,-.28,.18,-.32,.03,-.48,.10,-.87,-.03,-.36,.015,-.04],
-  [.39,-.20,-.12,.47,.28,-.32,-.14,.40,-.04,.91,.12,.49,.035,.04],
-  [.60,-.10,-.24,.34,.20,-.35,.03,.20,-.54,.82,.06,.22,.02,.02]]},
- atk2:{d:.94,hit:.43,k:[
-  [.20,-.22,-.03,.38,.22,-.26,-.12,.65,.12,.75,-.02,.42,.018,.04],
-  [.43,.43,-.10,.30,.29,-.28,.11,-.89,.04,.46,.12,-.49,.04,-.06],
-  [.65,.32,-.25,.20,.22,-.38,.06,-.68,-.50,.49,.055,-.18,.02,-.02]]},
- atk3:{d:1.05,hit:.51,k:[
-  [.24,.19,.37,-.08,.30,-.14,.24,-.13,.94,-.30,-.08,-.26,.02,-.05],
-  [.51,.05,-.19,.51,.33,-.30,-.15,-.14,-.69,.71,.20,.30,.065,.035],
-  [.74,.20,-.27,.25,.22,-.38,.02,-.28,-.79,.54,.08,.12,.025,.01]]},
+ // Each clip has one contact. The first two finish in the next guard
+ // instead of returning to idle; third is a full-body turning finisher.
+ atk1:{d:.70,hit:.31,end:[-.12,-.14,.33,.22,-.32,.02,.56,-.14,.82,.05,.25,.025,.015],k:[
+  [.12,.32,-.07,-.23,.24,-.23,.12,-.70,.20,-.69,-.04,-.38,.025,-.04],
+  [.31,.10,-.10,.49,.34,-.25,-.10,-.38,.02,.92,.13,.28,.045,.04],
+  [.49,-.24,-.13,.36,.28,-.27,-.12,.80,-.06,.59,.10,.50,.035,.04]]},
+ atk2:{d:.71,hit:.32,start:[-.12,-.14,.33,.22,-.32,.02,.56,-.14,.82,.05,.25,.025,.015],end:[.31,-.04,-.22,.23,-.16,.25,-.75,.16,-.64,-.05,-.48,.035,-.035],k:[
+  [.13,-.20,.01,.26,.32,-.16,.15,.78,.24,.58,-.04,.39,.025,.04],
+  [.32,.12,-.07,.46,.29,-.20,.21,-.31,.14,.94,.13,-.24,.045,-.04],
+  [.51,.43,-.12,.12,.31,-.16,.22,-.93,-.12,.35,.065,-.51,.040,-.05]]},
+ atk3:{d:1.02,hit:.72,start:[.31,-.04,-.22,.23,-.16,.25,-.75,.16,-.64,-.05,-.48,.035,-.035],k:[
+  [.13,.27,.06,-.18,.18,-.15,.28,-.63,.25,-.72,-.05,-.30,.04,-.04],
+  [.33,.44,-.03,.08,.38,-.14,.10,-.94,.16,.28,.06,.12,.07,.045],
+  [.55,.44,-.05,.18,.35,-.19,.12,-.92,.07,.39,.10,.20,.065,.04],
+  [.72,.18,-.12,.48,.30,-.25,-.10,-.22,-.08,.97,.20,.32,.075,.04],
+  [.86,-.12,-.20,.32,.24,-.35,.04,.55,-.18,.82,.10,.35,.045,.02]]},
  ilahidarbe:{d:.94,hit:.35,k:[
   [.18,.23,.08,-.12,.12,-.07,.25,-.65,.20,.73,-.05,-.27,.02,-.04],
   [.35,.37,.04,.36,.39,.01,-.16,-.91,.12,.39,.08,.32,.045,.02],
@@ -64,40 +68,27 @@ const KD_FAN_MOVES=Object.freeze({
   [.42,.34,.35,.11,.35,.33,.15,-.60,.79,.12,-.11,-.10,.035,-.025],
   [.74,.31,-.12,.24,.28,-.07,.21,-.66,.05,.75,.04,.05,.02,.01]]}
 });
-// One authored chain: two alternating cuts and a forward finishing cut.
-// The intermediate keyframes are follow-through and wind-up, never idle.
-const KD_FAN_CHAIN={d:2.06,hits:[.34,.98,1.65],swings:[0,.66,1.34],k:[
- [.13,...KD_FAN_MOVES.atk1.k[0].slice(1)],
- [.34,...KD_FAN_MOVES.atk1.k[1].slice(1)],
- [.53,...KD_FAN_MOVES.atk1.k[2].slice(1)],
- [.72,...KD_FAN_MOVES.atk2.k[0].slice(1)],
- [.98,...KD_FAN_MOVES.atk2.k[1].slice(1)],
- [1.17,...KD_FAN_MOVES.atk2.k[2].slice(1)],
- [1.42,...KD_FAN_MOVES.atk3.k[0].slice(1)],
- [1.65,...KD_FAN_MOVES.atk3.k[1].slice(1)],
- [1.86,...KD_FAN_MOVES.atk3.k[2].slice(1)]
-]};
-function kdFanDefinition(name){return name==='atk_chain'?KD_FAN_CHAIN:KD_FAN_MOVES[name]}
+function kdFanDefinition(name){return KD_FAN_MOVES[name]}
 function kdFanMotion(name,time){
  const m=kdFanDefinition(name);if(!m)return KD_FAN_REST;
- const frames=[[0,...KD_FAN_REST],...m.k,[m.d,...KD_FAN_REST]],t=THREE.MathUtils.clamp(time,0,m.d);
+ const frames=[[0,...(m.start||KD_FAN_REST)],...m.k,[m.d,...(m.end||KD_FAN_REST)]],t=THREE.MathUtils.clamp(time,0,m.d);
  let i=1;while(i<frames.length-1&&frames[i][0]<t)i++;
  const a=frames[i-1],b=frames[i],v=(t-a[0])/(b[0]-a[0]),u=v*v*(3-2*v);
- if(name!=='atk_chain')return a.slice(1).map((x,j)=>x+(b[j+1]-x)*u);
- // Bounded Hermite interpolation: the swing keeps its momentum through
- // contact keyframes rather than easing to a stop at every hit.
+ if(!name.startsWith('atk'))return a.slice(1).map((x,j)=>x+(b[j+1]-x)*u);
  const prev=frames[Math.max(0,i-2)],next=frames[Math.min(frames.length-1,i+1)],v2=v*v,v3=v2*v,span=b[0]-a[0];
  const values=a.slice(1).map((x,j)=>{
-  const y=b[j+1],slope=(y-x)/span;
-  const limit=m=>slope===0||m*slope<=0?0:Math.sign(m)*Math.min(Math.abs(m),2.2*Math.abs(slope));
+  const y=b[j+1],slope=(y-x)/span,limit=m=>slope===0||m*slope<=0?0:Math.sign(m)*Math.min(Math.abs(m),2*Math.abs(slope));
   const d0=i===1?0:limit((y-prev[j+1])/(b[0]-prev[0])),d1=i===frames.length-1?0:limit((next[j+1]-x)/(next[0]-a[0]));
   return (2*v3-3*v2+1)*x+(v3-2*v2+v)*span*d0+(-2*v3+3*v2)*y+(v3-v2)*span*d1
  });
  const from=new THREE.Vector3(...a.slice(7,10)).normalize(),to=new THREE.Vector3(...b.slice(7,10)).normalize();
- const direction=from.applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(from,to),v));
- values.splice(6,3,...direction.toArray());return values;
+ const direction=from.applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(from,to),v));values.splice(6,3,...direction.toArray());return values;
 }
-const KD_FAN_RADIUS=.36,KD_FAN_ANGLE=1.06;
+function kdFanSpin(t){
+ // A 360-degree step-turn; accelerated through the cut, ending forward.
+ const f=THREE.MathUtils.smoothstep(t,.10,.73);return -Math.PI*2*f;
+}
+const KD_FAN_RADIUS=.38,KD_FAN_ANGLE=1.10;
 function kdMakeFan(tier=0){
  const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),radius=KD_FAN_RADIUS,angle=KD_FAN_ANGLE,pleats=12;
  const mat=(color,metalness,roughness)=>new THREE.MeshStandardMaterial({color,metalness,roughness,side:THREE.DoubleSide});
@@ -112,19 +103,19 @@ function kdMakeFan(tier=0){
   }
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));if(shade)geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(idx);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.castShadow=true;g.add(mesh);
  };
- leaf(.103,.347,0,silk,true);leaf(.333,.362,.0015,brass,false);leaf(.105,.123,.002,brass,false);
+ leaf(.103,radius-.013,0,silk,true);leaf(radius-.027,radius+.002,.0015,brass,false);leaf(.105,.123,.002,brass,false);
  const rods=[],guards=[];
  function rod(a,b,r1,r2,arr){const d=b.clone().sub(a),geo=new THREE.CylinderGeometry(r2,r1,d.length(),6,1);geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize()));geo.translate(...a.clone().add(b).multiplyScalar(.5).toArray());arr.push(geo)}
  for(let i=0;i<=pleats;i++){
   const a=-angle+2*angle*i/pleats,ext=i===0||i===pleats?.015:0,end=V((radius+ext)*Math.sin(a),(radius+ext)*Math.cos(a),.018);
   rod(V(0,0,.008),end,i===0||i===pleats?.013:.007,i===0||i===pleats?.008:.004,rods);
-  rod(V(.331*Math.sin(a),.331*Math.cos(a),.018),V(.375*Math.sin(a),.375*Math.cos(a),.020),.007,.001,guards);
+  rod(V((radius-.029)*Math.sin(a),(radius-.029)*Math.cos(a),.018),V((radius+.015)*Math.sin(a),(radius+.015)*Math.cos(a),.020),.007,.001,guards);
  }
  for(const [arr,m] of [[rods,steel],[guards,brass]]){const geo=mergeGeometries(arr,false);arr.forEach(x=>x.dispose());const ob=new THREE.Mesh(geo,m);ob.castShadow=true;g.add(ob)}
- const handle=new THREE.Mesh(new THREE.CylinderGeometry(.021,.018,.081,12),wood);handle.position.y=-.014;handle.castShadow=true;g.add(handle);
- const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.04,16),brass);pivot.rotation.x=Math.PI/2;pivot.position.y=.015;g.add(pivot);
+ const handle=new THREE.Mesh(new THREE.CylinderGeometry(.021,.018,.081,12),wood);handle.position.y=0;handle.castShadow=true;g.add(handle);
+ const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.04,16),brass);pivot.rotation.x=Math.PI/2;pivot.position.y=.030;g.add(pivot);
  const cap=new THREE.Mesh(new THREE.SphereGeometry(.019,12,8),brass);cap.position.y=-.053;g.add(cap);
- const ruby=mat(0x7f141f,.45,.25);for(const sign of [-1,1]){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.020,0),ruby);gem.scale.z=.52;gem.position.set(0,.015,sign*.024);g.add(gem)}
+ const ruby=mat(0x7f141f,.45,.25);for(const sign of [-1,1]){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.020,0),ruby);gem.scale.z=.52;gem.position.set(0,.030,sign*.024);g.add(gem)}
  g.userData={axis:V(0,1,0),bladeStart:.11,bladeEnd:radius,len:.42,kdFan:true};return g;
 }
 function kdFanMount(actor,it){
@@ -138,9 +129,9 @@ function kdFanMount(actor,it){
  // Handle axis is across the fingers. Its broad face rests along the palm.
  const binormal=along.clone().cross(across).normalize();
  holder.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along,across,binormal));
- // Hold the fan's face at a sloped, nearly horizontal angle at the hip.
+ // A diagonal carry exposes the open leaf rather than its thin edge.
  // Roll about its handle, not the wrist: the grip point remains locked.
- holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),1.10));
+ holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),.38));
  holder.add(inner);holder.userData={kdFan:true,bladeAxis:V(0,1,0),bladeStart:.11,bladeEnd:KD_FAN_RADIUS,kdWeaponScale:1};
  inner.traverse(o=>{if(o.isMesh){o.material.emissive.setHex(it.plus>=9?0xffb64a:it.plus>=7?0xffe095:it.plus>=4?0x8bc7ff:0);o.material.emissiveIntensity=it.plus>=9?.65:it.plus>=7?.42:it.plus>=4?.22:0;}});
  hand.add(holder);actor.kdFan={hand,grip,holder,inner,saved:null,localFrame:holder.quaternion.clone()};return holder;
@@ -153,12 +144,13 @@ function kdFanPose(actor){
  const mode=name.startsWith('kd_fan_')?name.slice(7):name.startsWith('kd_magic_')?name.slice(9):'',f=kdFanMotion(mode,time);
  // Retain the animated forearm/hand relation while carrying the fan. A
  // full world-space alignment was twisting the wrist sharply backwards.
+ if(name.startsWith('kd_fan_atk')&&a?.getClip()?.userData?.kdFanWrist){r.holder.updateWorldMatrix(true,true);return}
  if(!mode||!kdFanDefinition(mode)){
   // New carry clips already place the palm and forearm anatomically.
   // Never rotate the wrist a second time in idle, walk or run.
   if(a?.getClip()?.userData?.kdGaitVersion===2){r.holder.updateWorldMatrix(true,true);return}
   const wrist=q(r.hand),from=V(0,1,0).applyQuaternion(r.localFrame).applyQuaternion(wrist).normalize();
-  const to=V(-.65,-.32,.69+(moving?.14*Math.cos(phase*2*Math.PI):0)).normalize().applyQuaternion(facing);
+  const to=V(-.80,-.23,-.57+(moving?.14*Math.cos(phase*2*Math.PI):0)).normalize().applyQuaternion(facing);
   const delta=new THREE.Quaternion().setFromUnitVectors(from,to),angle=delta.angleTo(new THREE.Quaternion());
   const limited=new THREE.Quaternion().slerp(delta,Math.min(1,.78/Math.max(.001,angle)));
   if(!r.saved)r.saved=r.hand.quaternion.clone();set(r.hand,limited.multiply(wrist));r.holder.updateWorldMatrix(true,true);return;
@@ -184,29 +176,80 @@ function kdFanClips(g,height){
  if(!H||!S||!M||!C||!N||!F||legs.some(l=>!l.a||!l.b||!l.c||!l.arm||!l.elbow||!l.hand))return false;
  const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),baseQ=new Map([H,S,M,C,N,F].map(b=>[b,q(b)]));
  for(const l of legs){l.foot=p(l.c);l.footQ=q(l.c);l.wrist=p(l.hand);l.wristQ=q(l.hand);l.foreQ=q(l.elbow)}
- for(const [name,m] of [...Object.entries(KD_FAN_MOVES),['atk_chain',KD_FAN_CHAIN]]){
-  const melee=name.startsWith('atk'),chain=name==='atk_chain',n=Math.ceil(m.d*48),times=Array.from({length:n+1},(_,i)=>m.d*i/n),data=bones.map(()=>[]),hips=[];
+ for(const [name,m] of Object.entries(KD_FAN_MOVES)){
+  const melee=name.startsWith('atk'),n=Math.ceil(m.d*48),times=Array.from({length:n+1},(_,i)=>m.d*i/n),data=bones.map(()=>[]),hips=[];
   for(const time of times){
    for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
-   const f=kdFanMotion(name,time),[rx,ry,rz,lx,ly,lz,,,,lean,turn,drop,roll]=f,w=Math.sin(Math.PI*time/m.d),step=melee?Math.sin(Math.PI*time/m.d)**2:0;
-   pos(H,base.clone().add(V(-.022*w,-drop,Math.max(0,lean)*.13)));set(H,rot(lean*.35,turn*.34,roll*.42).multiply(baseQ.get(H)));
+   const f=kdFanMotion(name,time),[rx,ry,rz,lx,ly,lz,,,,lean,turn,drop,roll]=f,w=Math.sin(Math.PI*time/m.d),effort=melee?Math.max(Math.abs(turn),Math.abs(lean)*2,Math.abs(roll)*2):w,step=melee?Math.sin(Math.PI*time/m.d)**2:0;
+   pos(H,base.clone().add(V(-.022*effort,-drop,Math.max(0,lean)*.13)));set(H,rot(lean*.35,turn*.34,roll*.42).multiply(baseQ.get(H)));
    set(S,rot(lean*.6,turn*.48,roll*.3).multiply(baseQ.get(S)));set(M,rot(lean*.82,turn*.76,roll*.65).multiply(baseQ.get(M)));set(C,rot(lean,turn,roll).multiply(baseQ.get(C)));set(N,rot(-lean*.28,-turn*.35,-roll*.23).multiply(baseQ.get(N)));set(F,rot(-lean*.42,-turn*.26,-roll*.35).multiply(baseQ.get(F)));
    for(const l of legs){
     const lead=(name==='atk2'?l.sign<0:l.sign>0);let foot;
-    if(chain){
-     const frames=[[0,0,0,0,0],[.17,.08,-.06,.04,0],[.34,.17,-.10,0,0],[.53,.04,.05,0,.045],[.72,-.08,.14,0,.035],[.98,-.14,.19,0,0],[1.17,.01,.06,.045,0],[1.42,.14,-.08,.035,0],[1.65,.20,-.13,0,0],[1.86,.08,-.07,0,.035],[m.d,0,0,0,0]];
-     let f=1;while(f<frames.length-1&&frames[f][0]<time)f++;const a=frames[f-1],b=frames[f],u=THREE.MathUtils.smoothstep(time,a[0],b[0]),col=l.sign>0?1:2;
-     foot=l.foot.clone().add(V(l.sign*.015*w,THREE.MathUtils.lerp(a[col+2],b[col+2],u),THREE.MathUtils.lerp(a[col],b[col],u)));
-    }else foot=l.foot.clone().add(V(l.sign*.025*w,melee&&lead?.034*Math.sin(Math.PI*time/m.d)**4:0,melee?(lead?.16:-.13)*step:l.sign*.045*w));
+    if(melee){
+     // Alternate the leading foot; boundary offsets derived from shared
+     // guard pose so transitions never insert a neutral standing frame.
+     const spin=name==='atk3',u=time/m.d,shift=THREE.MathUtils.clamp(turn*.32,-.15,.15);
+     const lift=spin?(l.sign<0?.07*Math.sin(Math.PI*THREE.MathUtils.clamp((time-.14)/.30,0,1)):.065*Math.sin(Math.PI*THREE.MathUtils.clamp((time-.42)/.34,0,1))):lead?.032*Math.sin(Math.PI*u)**4:0;
+     foot=l.foot.clone().add(V(l.sign*.025*effort,lift,l.sign*shift+(lead?.12:-.08)*step));
+    }else foot=l.foot.clone().add(V(l.sign*.025*w,0,l.sign*.045*w));
     ik(l.a,l.b,l.c,foot,V(l.sign*.12,0,1));set(l.c,l.footQ);
     const a=l.sign<0?[rx,ry,rz]:[lx,ly,lz],shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*a[0],a[1],a[2]));
-    ik(l.arm,l.elbow,l.hand,l.wrist.clone().lerp(target,Math.min(1,w*4)),V(l.sign*.60,-.42,-.48));set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
+    ik(l.arm,l.elbow,l.hand,l.wrist.clone().lerp(target,melee?Math.min(1,effort*4):Math.min(1,w*4)),V(l.sign*.60,-.42,-.48));set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
+    if(melee&&l.sign<0){
+     // Set the wrist from forearm anatomy. Pronation is split with the
+     // elbow; do not bend the hand sideways to chase a weapon vector.
+     const down=p(l.hand).sub(p(l.elbow)).normalize(),axis=V(-.73,0,.68).normalize(),local=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(axis,V(0,1,0),axis.clone().cross(V(0,1,0))));
+     const wanted=V(f[6],f[7],f[8]),across=wanted.clone().addScaledVector(down,-wanted.dot(down));
+     if(across.lengthSq()>.007){across.normalize();const from=axis.clone().applyQuaternion(q(l.hand));from.addScaledVector(down,-from.dot(down)).normalize();const angle=Math.atan2(down.dot(from.clone().cross(across)),THREE.MathUtils.clamp(from.dot(across),-1,1));
+      set(l.elbow,new THREE.Quaternion().setFromAxisAngle(down,angle*.70).multiply(q(l.elbow)));
+      set(l.hand,new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,down,across.clone().cross(down))).multiply(local.invert()));
+     }
+    }
    }
+   if(name==='atk3'){const yaw=kdFanSpin(time);set(H,rot(0,yaw,0).multiply(q(H)))}
    hips.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const x=bones[j].quaternion.toArray(),v=data[j],k=v.length;if(k&&x.reduce((a,b,i)=>a+b*v[k-4+i],0)<0)for(let i=0;i<4;i++)x[i]*=-1;v.push(...x)}
   }
   const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,data[i]));tracks.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hips));
-  const id=(melee?'kd_fan_':'kd_magic_')+name,clip=new THREE.AnimationClip(id,m.d,tracks);clip.userData=chain?{kdFanStrike:true,kdFanChain:true,kdContacts:m.hits.slice(),kdSwings:m.swings.slice()}:(melee?{kdFanStrike:true,kdContact:m.hit}:{kdMagicPose:name,hit:m.hit,kdFanCast:true});
+  const id=(melee?'kd_fan_':'kd_magic_')+name,clip=new THREE.AnimationClip(id,m.d,tracks);clip.userData=melee?{kdFanStrike:true,kdFanWrist:true,kdContact:m.hit,kdSpin:name==='atk3'}:{kdMagicPose:name,hit:m.hit,kdFanCast:true};
   const at=g.animations.findIndex(a=>a.name===id);if(at<0)g.animations.push(clip);else g.animations[at]=clip;
  }
  mix.stopAllAction();return true;
+}
+
+// A short gold/crimson ribbon sampled from the actual moving fan, not a
+// detached circle. One bounded mesh is reused for all melee attacks.
+let KD_FAN_TRAIL=null;
+function kdFanTrailUpdate(dt,actor){
+ const action=actor?.an?.cur,clip=action?.getClip(),holder=actor?.kdFan?.holder,d=clip?.duration||1,t=action?.time||0;
+ const active=!!holder&&clip?.userData?.kdFanStrike&&!dead&&t>.10&&t<d-.065&&ATK.on&&ATK.actor===actor;
+ if(!active&&!KD_FAN_TRAIL)return;
+ if(!KD_FAN_TRAIL){
+  const geo=new THREE.BufferGeometry(),idx=[],n=18;
+  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*4),2).setUsage(THREE.DynamicDrawUsage));
+  for(let i=0;i<n-1;i++){const j=2*i;idx.push(j,j+1,j+2,j+1,j+3,j+2)}geo.setIndex(idx);geo.setDrawRange(0,0);
+  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{power:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec2 v;uniform float power;void main(){float f=pow(max(0.,1.-v.x),1.7);float edge=exp(-pow((v.y-.83)*12.,2.));vec3 c=mix(vec3(.78,.24,.07),vec3(1.,.86,.57),edge);gl_FragColor=vec4(c,(sin(v.y*3.14159)*.47+edge*.50)*f*power);}'});
+  const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;mesh.renderOrder=8;mesh.visible=false;scene.add(mesh);KD_FAN_TRAIL={mesh,rows:[],age:0,actor:null};
+ }
+ const tr=KD_FAN_TRAIL,rows=tr.rows;tr.age+=dt;const life=.17;
+ if(tr.actor!==actor){rows.length=0;tr.actor=actor}
+ while(rows.length&&tr.age-rows.at(-1).t>life)rows.pop();
+ if(active){
+  const a=holder.localToWorld(new THREE.Vector3(0,.13,0)),b=holder.localToWorld(new THREE.Vector3(0,KD_FAN_RADIUS*1.23,0)),old=rows[0];
+  if(old&&b.distanceToSquared(old.b)>2)rows.length=0;
+  if(!old||b.distanceToSquared(old.b)>.0004){rows.unshift({a,b,t:tr.age});rows.length=Math.min(18,rows.length)}
+ }
+ const geo=tr.mesh.geometry;tr.mesh.visible=rows.length>1;geo.setDrawRange(0,Math.max(0,(rows.length-1)*6));if(!tr.mesh.visible)return;
+ tr.mesh.material.uniforms.power.value=clip?.userData?.kdSpin?1.10:.73;
+ const pos=geo.attributes.position,uv=geo.attributes.uv;
+ for(let i=0;i<rows.length;i++){const r=rows[i],age=Math.min(1,(tr.age-r.t)/life);pos.setXYZ(i*2,r.a.x,r.a.y,r.a.z);pos.setXYZ(i*2+1,r.b.x,r.b.y,r.b.z);uv.setXY(i*2,age,0);uv.setXY(i*2+1,age,1)}
+ pos.needsUpdate=uv.needsUpdate=true;
+}
+function kdFanContactVfx(step,dir,hit){
+ // Real impact already invokes the shared warrior camera pulse. Add a
+ // restrained contact spark at the fan tip; no magic burst in empty air.
+ if(!hit||!me?.kdFan?.holder)return;
+ const p=me.kdFan.holder.localToWorld(new THREE.Vector3(0,KD_FAN_RADIUS,0));
+ flash(p.x,p.y,p.z,0xffce8d,step===2?.65:.34,.12);
+ lightBurst(p.x,p.y,p.z,0xffbd78,step===2?7:3,.14);
 }

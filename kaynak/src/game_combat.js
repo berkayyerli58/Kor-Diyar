@@ -19,19 +19,11 @@ function kdAutoFront(ranged){let t=null,d=Infinity;for(const e of ents){
  if(e.kind==='boss'||e.kind==='stone'||!kdReachable(e,face,Math.PI* .85,ranged))continue;
  const n=d2(e);if(n<d){t=e;d=n}
  }return t}
-// Ay Işığı: a single animation/action owns all three contacts, even if
-// Space is released. No cooldown, idle clip or action reset between strikes.
-function kdBeginFanChain(t,iv){
- const clip='kd_fan_atk_chain',a=me.an.c.acts[clip],c=a?.getClip(),data=c?.userData;
- if(!data?.kdFanChain||data.kdContacts?.length!==3)return false;
- const duration=iv*2.52,ts=c.duration/duration,hits=data.kdContacts.map(x=>x/ts),swings=data.kdSwings.map(x=>x/ts);
- const chain={hits,swings,nextHit:0,nextSwing:1,steps:mount?[0,0,0]:[.34,.42,.56]};
- atkCd=duration+.025;combo=0;comboT=now;
- me.an.once(clip,ts,.065);me.an.lock=duration+.035;
- Object.assign(ATK,{on:true,t,hitAt:now+hits[0],end:now+duration,done:false,heavy:false,ranged:false,step:0,dir:face,weight:1,clip,actor:me,start:now,advance:chain.steps.reduce((a,b)=>a+b,0),advanceUsed:0,advanceEnd:now+duration,chain});
- playSnd('swing',undefined,undefined,.35,1);
- return true;
-}
+// One press requests exactly one strike. A held key (or a buffered tap)
+// requests the next strike only after the preceding contact/recovery.
+let kdFanQueuedUntil=-Infinity;
+function kdFanAttackRequested(){return keys.Space||(P.cls==='spi'&&now<=kdFanQueuedUntil)}
+function kdQueueFanAttack(){kdFanQueuedUntil=now+Math.max(.20,ATK.on?ATK.end-now+.12:.20)}
 basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  if(P.cls!=='war'&&me.an.lock>0&&me.an.cur?.getClip()?.name.startsWith('kd_magic_'))return;
  if(P.cls==='spi'&&!P.eq?.silah)return;
@@ -40,19 +32,21 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  let t=kdAttackable(target)&&d2(target)<=atkRange(target)+.6&&(ranged||moveOk(P.x,P.z,target.x,target.z))?target:null;
  if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
  if(P.cls!=='war'&&P.cls!=='spi'&&!t)return;
- if(t)faceTo(t);const iv=atkInterval();if(P.cls==='spi'&&kdBeginFanChain(t,iv))return;atkCd=iv;if(now-comboT>iv*2.2)combo=0;
+ if(t)faceTo(t);const iv=atkInterval();atkCd=iv;if(now-comboT>iv*2.2)combo=0;
  const step=combo%3,heavy=step===2,weight=kdWeaponWeight();
  const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk3']:['atk1','atk2','atk3'])[step];
  const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const clip=fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip;
  combo++;comboT=now;
- const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=fan?dur/(iv*.92):Math.max(1,dur/(iv*.88));if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,clip.startsWith('kd_')?.085:.055);
- me.an.lock=iv*.98;
+ const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=fan?dur/(iv*(heavy?1.15:.86)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;
+ if(fan){kdFanQueuedUntil=-Infinity;atkCd=activeDur;combo=heavy?0:combo;comboT=now}
+ if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,fan?.075:clip.startsWith('kd_')?.085:.055);
+ me.an.lock=fan?activeDur+.045:iv*.98;
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
  // Az farklı temas anları, üçüncü darbede daha uzun hazırlık; darbe sadece bir kez gerçekleşir.
  const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.50][step]);
  // Yalnız yakın dövüşte, animasyonun temasına bağlı küçük ileri adım. Binekli/menzilli saldırı sabit kalır.
- const advance=ranged||mount?0:[.44,.58,.80][step]/Math.sqrt(weight);
- Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+iv*.92,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance,advanceUsed:0,advanceEnd:now+Math.min(iv*.83,contact+iv*.12),chain:null});
+ const advance=ranged||mount?0:(fan?[.38,.46,.90][step]:[.44,.58,.80][step])/Math.sqrt(weight);
+ Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance,advanceUsed:0,advanceEnd:now+(fan?Math.min(activeDur*.95,contact+iv*.14):Math.min(iv*.83,contact+iv*.12)),chain:null,fan:!!fan});
  if(!bow)playSnd('swing',undefined,undefined,weight>1?.47:.35,weight>1?.85:1)};
 function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){
@@ -65,10 +59,11 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  // Bir darbe: tek görsel yay, seçili hedef + en çok iki ön taraftaki normal yaratık.
  // Boşlukta da silah hareketi görünür; arkadaki, duvar arkasındaki, ölü hedefler hasar almaz.
  // Normal saldırıda beyaz yay ve kayma efekti yok; gerçek silah animasyonu kullanılır.
- const arc=heavy?Math.PI*1.05:Math.PI*.82,hit=[];
+ const arc=heavy?(ATK.fan?Math.PI*1.45:Math.PI*1.05):Math.PI*.82,hit=[];
  if(kdReachable(t,dir,arc,false,.75))hit.push(t);
  const extra=ents.filter(e=>e.kind==='mob'&&!hit.includes(e)&&kdReachable(e,dir,arc,false,.2)).sort((a,b)=>d2(a)-d2(b));
  for(const e of extra){if(hit.length>=3)break;hit.push(e)}
+ if(ATK.fan&&typeof kdFanContactVfx==='function')kdFanContactVfx(step,dir,hit.length>0);
  for(let i=0;i<hit.length;i++)landImpact(hit[i],heavy,true,{dir,step,weight,secondary:i>0});
 }
 function landImpact(t,heavy,melee,opts={}){
@@ -109,47 +104,35 @@ function tickAttackAdvance(){
  const p=Math.max(0,Math.min(1,(now-ATK.start)/Math.max(.03,ATK.advanceEnd-ATK.start)));
  // Ease in/out, FPS bağımsız; engellenmiş mesafe sonraki kareye borç olarak taşınmaz.
  let desired=ATK.advance*p*p*(3-2*p);
- if(ATK.chain){if(!P.eq?.silah)return;const elapsed=now-ATK.start,ch=ATK.chain;
-  desired=ch.steps.reduce((sum,step,i)=>{const begin=ch.swings[i],end=ch.hits[i]+.10,u=Math.max(0,Math.min(1,(elapsed-begin)/Math.max(.04,end-begin)));return sum+step*u*u*(3-2*u)},0);
- }
+ if(ATK.fan&&!P.eq?.silah)return;
  let left=Math.max(0,desired-ATK.advanceUsed);ATK.advanceUsed=desired;
  const dx=Math.sin(ATK.dir),dz=Math.cos(ATK.dir);
  while(left>1e-6){const s=Math.min(.10,left),nx=P.x+dx*s,nz=P.z+dz*s;if(!kdAdvanceClear(P.x,P.z,nx,nz))break;P.x=nx;P.z=nz;left-=s}
 }
 function tickAtk(dt){
  if(!ATK.on)return;
- if(dead||dash||ATK.actor!==me||!me||(me.an.cur&&me.an.cur.getClip().name!==ATK.clip)||(ATK.chain&&(P.cls!=='spi'||!P.eq?.silah))){ATK.on=false;ATK.chain=null;return}
- if(ATK.chain){
-  const ch=ATK.chain,elapsed=now-ATK.start;
-  while(ch.nextSwing<3&&elapsed+1e-8>=ch.swings[ch.nextSwing]){playSnd('swing',undefined,undefined,.35,1);ch.nextSwing++}
-  while(ch.nextHit<3&&elapsed+1e-8>=ch.hits[ch.nextHit]){
-   ATK.step=ch.nextHit;ATK.heavy=ch.nextHit===2;ch.nextHit++;atkLand();
-   if(!ATK.on||dead||ATK.actor!==me){ATK.chain=null;return}
-  }
-  ATK.done=ch.nextHit===3;ATK.hitAt=ATK.done?ATK.end:ATK.start+ch.hits[ch.nextHit];
-  if(now>=ATK.end){ATK.on=false;ATK.chain=null}return
- }
+ if(dead||dash||ATK.actor!==me||!me||(me.an.cur&&me.an.cur.getClip().name!==ATK.clip)||(ATK.fan&&(P.cls!=='spi'||!P.eq?.silah))){ATK.on=false;ATK.chain=null;return}
  if(!ATK.done&&now>=ATK.hitAt){ATK.done=true;atkLand()}if(now>=ATK.end)ATK.on=false
 }
 function tickKnock(dt){for(const e of ents){if(!e.kt)continue;if(e.dead){e.kt=0;continue}const step=Math.min(dt,e.kt),nx=e.x+e.kx*step,nz=e.z+e.kz*step;e.kt=Math.max(0,e.kt-step);if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz}else e.kt=0}}
 // hareket tuşuna basmak saldırıyı iptal eder (oyuncu her zaman hareket edebilir)
 const MOVE_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
-addEventListener('keydown',e=>{if(!started||typing(e))return;if(MOVE_KEYS.has(e.code)&&me&&me.an.cur&&/atk/.test(me.an.cur.getClip().name)){if(ATK.chain)atkCd=Math.min(atkCd,.15);ATK.chain=null;ATK.on=false;me.an.lock=0}},true);
+addEventListener('keydown',e=>{if(!started||typing(e))return;if(MOVE_KEYS.has(e.code))kdFanQueuedUntil=-Infinity;if(MOVE_KEYS.has(e.code)&&me&&me.an.cur&&/atk/.test(me.an.cur.getClip().name)){if(ATK.fan){atkCd=Math.min(atkCd,.15);kdFanQueuedUntil=-Infinity;combo=0}ATK.chain=null;ATK.on=false;me.an.lock=0}},true);
 
 /* ---- hasar alırken: yetenek kesilme ihtimali %3 (elit %8, patron ağır vuruşu %15) ---- */
 let castT=0,lastFlinch=-Infinity;// yetenek animasyonu süresi, geri tepme aralığı
 {const _s=skill;skill=function(i){const before=cds[i];_s(i);if(cds[i]>before&&me)castT=me.an.lock}}
-function hitReact(src){if(!me||dead||(ATK.on&&ATK.chain))return;const p=src==='boss'?.15:src==='elite'?.08:.03;
+function hitReact(src){if(!me||dead||(ATK.on&&ATK.fan))return;const p=src==='boss'?.15:src==='elite'?.08:.03;
  if(castT>0&&me.an.lock>0){if(Math.random()<p){me.an.once('hit',1.4);me.an.lock=.3;castT=0;log('Yeteneğin kesildi!','#ff9a70')}return}
  if(ATK.on||moving||mount||me.an.lock>0||now-lastFlinch<.55)return;const a=me.an.c?.acts?.hit;if(!a)return;lastFlinch=now;const dur=src==='mob'?.18:.22;me.an.once('hit',Math.max(1.5,a.getClip().duration/dur),.045);me.an.lock=Math.min(me.an.lock,dur);}
 
 /* ---- sürekli yürüme bekçisi ---- */
 const STK={x:0,z:0,t:0};
-function clearMoveState(){for(const k in keys)keys[k]=false;cancelCmd();ATK.on=false;if(me){me.an.lock=0;me.an.loop('idle')}moving=false}
+function clearMoveState(){kdFanQueuedUntil=-Infinity;for(const k in keys)keys[k]=false;cancelCmd();ATK.on=false;if(me){me.an.lock=0;me.an.loop('idle')}moving=false}
 function tickStuck(dt){if(!me||dead)return;const mv=Math.hypot(P.x-STK.x,P.z-STK.z);STK.x=P.x;STK.z=P.z;
  if(moving&&mv<1e-3){STK.t+=dt;if(STK.t>.6){if(CMD&&CMD.k!=='attack')cancelCmd();STK.t=0;me.an.lock=0;me.an.loop('idle')}}else STK.t=0;
  if(!moving&&!ATK.on&&me.an.lock<=0&&me.an.cur&&/^(walk|run)$/.test(me.an.cur.getClip().name))me.an.loop('idle')}
-addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in keys)keys[k]=false});
+addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false;kdFanQueuedUntil=-Infinity}});
 // Right-clicking a shortcut or rotating the camera must not cancel held movement.
 // Native focus loss remains covered by blur/visibilitychange.
 

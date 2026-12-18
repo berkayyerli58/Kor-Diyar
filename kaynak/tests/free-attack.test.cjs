@@ -1,45 +1,42 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
 const combat=fs.readFileSync(__dirname+'/../src/game_combat.js','utf8'),pre=fs.readFileSync(__dirname+'/../base_pre.js','utf8');
 function setup(cls='war'){
- const e={P:{cls,x:0,y:0,z:0,eq:{silah:{tier:0}}},S:{aspd:0},dead:false,dash:null,mount:null,moving:false,atkCd:0,now:0,combo:0,comboT:0,face:0,target:null,ents:[],hits:[],shots:[],sounds:[],clips:[],speeds:[],sizeOf:e=>{assert.ok(e);return 1},moveOk:()=>true,H:()=>0,d2:t=>Math.hypot(t.x-e.P.x,t.z-e.P.z),slashArc(){},flash(){},lightBurst(){},handPos:()=>[0,1.4,0]};
+ const e={keys:{Space:false},P:{cls,x:0,y:0,z:0,eq:{silah:{tier:0}}},S:{aspd:0},dead:false,dash:null,mount:null,moving:false,atkCd:0,now:0,combo:0,comboT:0,face:0,target:null,ents:[],hits:[],shots:[],sounds:[],clips:[],speeds:[],sizeOf:e=>{assert.ok(e);return 1},moveOk:()=>true,H:()=>0,d2:t=>Math.hypot(t.x-e.P.x,t.z-e.P.z),slashArc(){},flash(){},lightBurst(){},handPos:()=>[0,1.4,0]};
  e.me={an:{c:{acts:Object.fromEntries(['atk1','atk2','atk3'].map(n=>[n,{getClip:()=>({duration:1.6})}]))},lock:0,once(name,ts,fade){e.clips.push(name);e.speeds.push([ts,fade]);this.lock=.8}}};e.setTarget=t=>e.target=t;e.faceTo=t=>e.face=Math.atan2(t.x,t.z);e.hurtEnt=(t,m,kind)=>e.hits.push([t,m,kind]);e.playSnd=(...a)=>e.sounds.push(a);e.cls=()=>({proj:cls==='asn'?'arrow':cls==='mag'?'fire':'spirit',col:0xffffff});e.shoot=(...a)=>e.shots.push(a);
  const ctx=vm.createContext(e);
- vm.runInContext('let pReach,basicAttack;'+combat.slice(combat.indexOf('const WPN_ARCH'),combat.indexOf('function tickKnock'))+'\n'+combat.slice(combat.indexOf('function nearestAuto'))+'\nthis.attack=basicAttack;this.tick=tickAtk;this.advanceMotion=tickAttackAdvance;this.interval=atkInterval;this.state=ATK;',ctx);
+ vm.runInContext('let pReach,basicAttack;'+combat.slice(combat.indexOf('const WPN_ARCH'),combat.indexOf('function tickKnock'))+'\n'+combat.slice(combat.indexOf('function nearestAuto'))+'\nthis.attack=basicAttack;this.tick=tickAtk;this.advanceMotion=tickAttackAdvance;this.interval=atkInterval;this.state=ATK;this.requested=kdFanAttackRequested;this.queue=kdQueueFanAttack;',ctx);
  const advance=()=>{const dt=ctx.interval()+.01;ctx.now+=dt;ctx.advanceMotion();ctx.tick(dt);ctx.atkCd=0};
  return {ctx,advance};
 }
 test('SPACE has a three-step melee combo without a monster or phantom damage, with short forward steps',()=>{
  const {ctx,advance}=setup();for(let i=0;i<3;i++){ctx.attack();ctx.attack();advance()}
  assert.deepEqual(ctx.clips,['atk1','atk2','atk3']);assert.equal(ctx.hits.length,0);assert.equal(ctx.sounds.length,3);assert.equal(ctx.target,null);assert.equal(ctx.face,0);assert.ok(Math.abs(ctx.P.z-1.82)<1e-6);assert.equal(ctx.P.x,0);
- assert.ok(pre.includes("if(keys.Space&&!(CMD?.k==='attack'&&moving))basicAttack()"));assert.ok(!pre.includes('keys.Space&&target&&!target.dead'));
+ assert.ok(pre.includes("if(kdFanAttackRequested()&&!(CMD?.k==='attack'&&moving))basicAttack()"));assert.ok(!pre.includes('keys.Space&&target&&!target.dead'));
 });
 test('ranged classes do not animate, advance, launch or consume cooldown without a real target',()=>{
  for(const id of ['asn','mag']){const {ctx,advance}=setup(id);ctx.face=Math.PI/2;ctx.attack();advance();assert.equal(ctx.clips.length,0);assert.equal(ctx.shots.length,0);assert.equal(ctx.hits.length,0);assert.equal(ctx.P.z,0);assert.equal(ctx.atkCd,0)}
 });
-function installFanChain(ctx){
- const clip={name:'kd_fan_atk_chain',duration:2.06,userData:{kdFanChain:true,kdContacts:[.34,.98,1.65],kdSwings:[0,.66,1.34]}};
- ctx.me.an.c.acts[clip.name]={getClip:()=>clip};
+function installFanStrikes(ctx){
+ for(const [i,d,hit] of [[1,.70,.31],[2,.71,.32],[3,1.02,.72]]){const clip={name:'kd_fan_atk'+i,duration:d,userData:{kdFanStrike:true,kdFanWrist:true,kdContact:hit,kdSpin:i===3}};ctx.me.an.c.acts[clip.name]={getClip:()=>clip}}
  const old=ctx.me.an.once;ctx.me.an.once=function(...args){old.apply(this,args);this.cur=this.c.acts[args[0]]};
- return (dt)=>{ctx.now+=dt;ctx.advanceMotion();ctx.tick(dt);ctx.atkCd=Math.max(0,ctx.atkCd-dt)};
+ return (dt)=>{if(ctx.requested())ctx.attack();ctx.now+=dt;ctx.advanceMotion();ctx.tick(dt);ctx.atkCd=Math.max(0,ctx.atkCd-dt)};
 }
-test('Ay Işığı swings the entire chain from one input without phantom damage',()=>{
- const {ctx}=setup('spi'),tick=installFanChain(ctx);ctx.attack();
- for(let i=0;i<145;i++)tick(1/60);
- assert.deepEqual(ctx.clips,['kd_fan_atk_chain']);assert.equal(ctx.hits.length,0);assert.equal(ctx.shots.length,0);assert.equal(ctx.sounds.length,3);
- assert.ok(Math.abs(ctx.P.z-1.32)<1e-6);assert.equal(ctx.state.on,false);
+test('a single press gives exactly one fan strike, with no phantom damage',()=>{
+ const {ctx}=setup('spi'),tick=installFanStrikes(ctx);ctx.queue();for(let i=0;i<145;i++)tick(1/60);
+ assert.deepEqual(ctx.clips,['kd_fan_atk1']);assert.equal(ctx.hits.length,0);assert.equal(ctx.shots.length,0);assert.equal(ctx.sounds.length,1);assert.ok(Math.abs(ctx.P.z-.38)<1e-6);assert.equal(ctx.state.on,false);
 });
-test('Ay Işığı lands three continuous physical hits and finishes once',()=>{
- const {ctx}=setup('spi'),tick=installFanChain(ctx),mob={kind:'mob',x:0,z:2.1,dead:false,obj:{visible:true}};ctx.ents.push(mob);
- ctx.attack();const hits=[...ctx.state.chain.hits];let last=0;
- for(let i=0;i<3;i++){tick(hits[i]-last-.001);assert.equal(ctx.hits.length,i);ctx.attack();tick(.002);last=hits[i]+.001;assert.equal(ctx.hits.length,i+1);assert.ok(ctx.state.on)}
- tick(.6);assert.deepEqual(ctx.clips,['kd_fan_atk_chain']);assert.equal(ctx.hits.length,3);assert.equal(ctx.shots.length,0);assert.ok(ctx.P.z>.6);
- assert.deepEqual(ctx.hits.map(h=>h[2]),['normal','normal','finisher']);assert.equal(ctx.sounds.length,3);assert.equal(ctx.state.on,false);
- ctx.attack();assert.equal(ctx.clips.length,2);ctx.P.eq.silah=null;tick(3);assert.equal(ctx.hits.length,3);ctx.attack();assert.equal(ctx.clips.length,2);
+test('holding attack executes right, left, spin as individual contacts and advances',()=>{
+ const {ctx}=setup('spi'),tick=installFanStrikes(ctx),mob={kind:'mob',x:0,z:2.1,dead:false,obj:{visible:true}};ctx.ents.push(mob);ctx.keys.Space=true;
+ for(let i=0;i<180&&ctx.clips.length<3;i++)tick(1/60);
+ assert.deepEqual(ctx.clips,['kd_fan_atk1','kd_fan_atk2','kd_fan_atk3']);assert.equal(ctx.hits.length,2);ctx.keys.Space=false;
+ for(let i=0;i<100;i++)tick(1/60);
+ assert.equal(ctx.hits.length,3);assert.deepEqual(ctx.hits.map(h=>h[2]),['normal','normal','finisher']);assert.equal(ctx.shots.length,0);assert.ok(ctx.P.z>.6);assert.equal(ctx.sounds.length,3);assert.equal(ctx.state.on,false);
 });
-test('fan chain catches up on slow frames and cancels remaining contacts when interrupted',()=>{
- for(const cancel of [null,'unequip','cast']){const {ctx}=setup('spi'),tick=installFanChain(ctx),mob={kind:'mob',x:0,z:2.1,dead:false,obj:{visible:true}};ctx.ents.push(mob);ctx.attack();tick(.5);assert.equal(ctx.hits.length,1);
- if(cancel==='unequip')ctx.P.eq.silah=null;if(cancel==='cast')ctx.me.an.cur={getClip:()=>({name:'cast'})};tick(2.5);tick(1);
- assert.equal(ctx.hits.length,cancel?1:3);assert.equal(ctx.state.on,false);assert.equal(ctx.clips.length,1);}
+test('tapping during recovery queues one follow-up and an unequipped fan cancels',()=>{
+ const {ctx}=setup('spi'),tick=installFanStrikes(ctx),mob={kind:'mob',x:0,z:2.1,dead:false,obj:{visible:true}};ctx.ents.push(mob);ctx.queue();tick(.1);ctx.queue();tick(.1);
+ for(let i=0;i<100;i++)tick(1/60);
+ assert.deepEqual(ctx.clips,['kd_fan_atk1','kd_fan_atk2']);assert.equal(ctx.hits.length,2);
+ ctx.queue();tick(.1);ctx.P.eq.silah=null;tick(2);assert.equal(ctx.hits.length,2);assert.equal(ctx.state.on,false);
 });
 test('targets in range still receive exactly one hit; far or dead targets do not prevent free swings',()=>{
  const {ctx,advance}=setup();const mob={kind:'mob',x:0,z:2,dead:false,obj:{visible:true}};ctx.ents.push(mob);ctx.attack();advance();ctx.tick(1);assert.equal(ctx.hits.length,1);assert.equal(ctx.target,mob);

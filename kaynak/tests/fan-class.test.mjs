@@ -28,23 +28,32 @@ test('Ay Işığı uses a genuine grasped fan and stable gait with unique three-
  const r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=1.74/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;const obj=new THREE.Group();obj.add(r);obj.updateMatrixWorld(true);
  const actor={obj,an:{cur:null}},mix=new THREE.AnimationMixer(r),holder=api.mount(actor,{tier:0,plus:0});assert.equal(holder.parent.name,'mixamorigRightHand');assert.equal(holder.userData.kdFan,true);
  let morph;obj.traverse(o=>{if(o.userData.kdSpiritGrip)morph=o});assert.equal(morph.morphTargetInfluences[0],1);holder.updateWorldMatrix(true,true);const bounds=new THREE.Box3().setFromObject(holder,true);assert.ok(bounds.getSize(new THREE.Vector3()).length()>.65&&bounds.getSize(new THREE.Vector3()).length()<1.2);
- const names=['idle','walk','run','kd_fan_atk1','kd_fan_atk2','kd_fan_atk3','kd_fan_atk_chain',...['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi','goldspirit'].map(n=>'kd_magic_'+n)],signatures=new Set();
+ const names=['idle','walk','run','kd_fan_atk1','kd_fan_atk2','kd_fan_atk3',...['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi','goldspirit'].map(n=>'kd_magic_'+n)],signatures=new Set();
  for(const name of names){
   api.restore(actor);mix.stopAllAction();const clip=g.animations.find(c=>c.name===name);assert.ok(clip,name);const a=mix.clipAction(clip).reset().play();actor.an.cur=a;const x=[],z=[],y=[],heads=[],axis=[];
   for(let i=0;i<40;i++){api.restore(actor);mix.setTime(clip.duration*i/40);obj.updateMatrixWorld(true);const old=actor.kdFan.hand.quaternion.clone();api.pose(actor);obj.updateMatrixWorld(true);
    if(['idle','walk','run'].includes(name))assert.ok(old.equals(actor.kdFan.hand.quaternion),'authored natural wrist is left untouched');
-   const grip=holder.getWorldPosition(new THREE.Vector3()),tip=holder.localToWorld(new THREE.Vector3(0,.36,0));assert.ok(grip.distanceTo(actor.kdFan.hand.localToWorld(actor.kdFan.grip.clone()))<1e-6,'locked '+name);assert.ok(tip.distanceTo(grip)>.359&&tip.distanceTo(grip)<.361);
+   const grip=holder.getWorldPosition(new THREE.Vector3()),tip=holder.localToWorld(new THREE.Vector3(0,.38,0));assert.ok(grip.distanceTo(actor.kdFan.hand.localToWorld(actor.kdFan.grip.clone()))<1e-6,'locked '+name);assert.ok(tip.distanceTo(grip)>.379&&tip.distanceTo(grip)<.381);
    assert.ok(new THREE.Box3().setFromObject(holder).min.y>.13,'fan stays above ground '+name);
-   if(['idle','walk','run'].includes(name)){assert.ok(tip.x<grip.x-.18&&tip.z<grip.z-.07,'fan carries outside and behind the grip');const normal=new THREE.Vector3(0,0,1).applyQuaternion(holder.getWorldQuaternion(new THREE.Quaternion()));assert.ok(Math.abs(normal.y)>.65,'fan rests in a relaxed, sloping plane');const wrist=actor.kdFan.hand.getWorldPosition(new THREE.Vector3()),elbow=r.getObjectByName('mixamorigRightForeArm').getWorldPosition(new THREE.Vector3()),fingers=new THREE.Vector3(0,1,0).applyQuaternion(actor.kdFan.hand.getWorldQuaternion(new THREE.Quaternion()));assert.ok(fingers.dot(wrist.sub(elbow).normalize())>.96,'straight, anatomically aligned wrist')}
+   if(['idle','walk','run'].includes(name)){assert.ok(tip.x<grip.x-.18&&tip.z<grip.z-.07,'fan carries outside and behind the grip');const normal=new THREE.Vector3(0,0,1).applyQuaternion(holder.getWorldQuaternion(new THREE.Quaternion()));assert.ok(Math.abs(normal.y)>.42&&Math.abs(normal.y)<.94,'fan is diagonally open, neither a flat blade nor a vertical shield');if(name==='idle')assert.ok(Math.abs(normal.z)>.30,'the open face is visible from the front');const wrist=actor.kdFan.hand.getWorldPosition(new THREE.Vector3()),elbow=r.getObjectByName('mixamorigRightForeArm').getWorldPosition(new THREE.Vector3()),fingers=new THREE.Vector3(0,1,0).applyQuaternion(actor.kdFan.hand.getWorldQuaternion(new THREE.Quaternion()));assert.ok(fingers.dot(wrist.sub(elbow).normalize())>.96,'straight, anatomically aligned wrist')}
    x.push(grip.x);y.push(grip.y);z.push(grip.z);axis.push(...tip.toArray().map(v=>v.toFixed(2)));heads.push(r.getObjectByName('mixamorigHead').getWorldPosition(new THREE.Vector3()).y);
    api.restore(actor);assert.ok(actor.kdFan.hand.quaternion.equals(old));
   }
   const span=a=>Math.max(...a)-Math.min(...a);
   if(['walk','run'].includes(name)){assert.ok(span(heads)<.073,'no jumping');assert.ok(span(z)>.17,'arm swings while carrying');}
-  if(name.startsWith('kd_fan_atk')){if(name==='kd_fan_atk_chain'){assert.deepEqual(clip.userData.kdContacts,[.34,.98,1.65]);assert.deepEqual(clip.userData.kdSwings,[0,.66,1.34]);assert.ok(clip.duration>2&&clip.duration<2.2);for(const t of [.53,.72,1.17,1.42]){const i=Math.round(t/clip.duration*40);assert.ok(Math.hypot(x[i]-x[0],y[i]-y[0],z[i]-z[0])>.13,'no idle reset between strikes')}}else assert.ok(clip.userData.kdContact>0);assert.ok(span(x)>.22||span(y)>.22);assert.ok(span(z)>.26)}
+  if(name.startsWith('kd_fan_atk')){assert.ok(clip.userData.kdContact>0&&clip.userData.kdFanWrist);assert.ok(span(x)>.22||span(y)>.22);assert.ok(span(z)>.26)}
   if(name.startsWith('kd_magic_')){assert.ok(clip.userData.kdFanCast&&clip.userData.hit>0);assert.ok(span(y)>.20||span(z)>.26)}
   assert.ok(!signatures.has(axis.join(',')));signatures.add(axis.join(','));
  }
+ // No idle insertion between the first two strikes. Track boundary
+ // poses match and the third clip turns the whole skeletal root.
+ const cuts=[1,2,3].map(i=>g.animations.find(c=>c.name==='kd_fan_atk'+i));
+ for(let i=0;i<2;i++){
+  for(const tr of cuts[i].tracks){const next=cuts[i+1].tracks.find(t=>t.name===tr.name);const n=tr.getValueSize(),end=Array.from(tr.values.slice(-n)),start=Array.from(next.values.slice(0,n));if(n===4){const a=new THREE.Quaternion(...end),b=new THREE.Quaternion(...start);assert.ok(a.angleTo(b)<.07,tr.name+' continuous guard')}else assert.ok(Math.hypot(...end.map((v,j)=>v-start[j]))<.01)}
+ }
+ const spin=cuts[2];assert.ok(spin.userData.kdSpin);mix.stopAllAction();const act=mix.clipAction(spin).reset().setLoop(THREE.LoopOnce,1).play();actor.an.cur=act;let previous=null,total=0;
+ for(let i=0;i<=100;i++){mix.setTime(spin.duration*i/101);obj.updateMatrixWorld(true);const q=r.getObjectByName('mixamorigHips').getWorldQuaternion(new THREE.Quaternion()),f=new THREE.Vector3(0,0,1).applyQuaternion(q),angle=Math.atan2(f.x,f.z);if(previous!==null)total+=Math.atan2(Math.sin(angle-previous),Math.cos(angle-previous));previous=angle}
+ assert.ok(Math.abs(total)>5.8&&Math.abs(total)<6.7,'whole body performs one full turn');
  api.detach(actor);assert.equal(morph.morphTargetInfluences[0],0);assert.equal(holder.parent,null);
 });
 test('Ay Işığı uses real equipment and snap-to-target area spells without a mouse placement step',()=>{
