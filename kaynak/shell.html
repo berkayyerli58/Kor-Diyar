@@ -81,6 +81,7 @@ button{cursor:pointer}
 <div id="hud" hidden>
   <div id="menu">
     <button class="mb" data-w="wInv">Envanter (I)</button>
+    <button class="mb" data-w="wChar">Karakter (C)</button>
     <button class="mb" data-w="wUp">Geliştir (U)</button>
     <button class="mb" data-w="wEf">Efsun (K)</button>
     <button class="mb" data-w="wSk">Yetenekler (L)</button>
@@ -164,6 +165,7 @@ button{cursor:pointer}
 #mats b{color:var(--gold)}
 #invAct{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
 </style>
+<div class="win" id="wChar" hidden><h3>Karakter Bilgileri<button class="x" aria-label="Kapat" data-close>✕</button></h3><div id="kdCharBody" class="bd"></div></div>
 <div class="win" id="wInv" hidden>
   <h3>Envanter<button class="x" data-close>✕</button></h3>
   <div class="bd"><div id="eqs"></div><div id="kdBagNav"></div><div id="grid"></div><div id="mats"></div><div id="kdBagMoney"></div>
@@ -257,7 +259,7 @@ button{cursor:pointer}
       <div><b>Q</b>HP iksiri</div>
       <div><b>Shift</b>Yürü (basılıyken)</div>
       <div><b>Tekerlek</b>Kamerayı yaklaştır</div>
-      <div><b>I · U · K</b>Envanter · Geliştir · Efsun</div>
+      <div><b>I · C · K</b>Envanter · Karakter · Efsun</div>
       <div><b>F10 veya P</b>Yönetim paneli</div>
       <div><b>Esc</b>Pencereleri kapat</div>
     </div>

@@ -7,19 +7,22 @@ const ICN={cols:8,size:64,idx:{}};fetch('assets/ui/skills.json').then(r=>r.json(
 function icoPos(k,sz=46){const i=ICN.idx[k];if(i===undefined)return'';const sc=sz/ICN.size;return`background-position:${-(i%ICN.cols)*sz}px ${-Math.floor(i/ICN.cols)*sz}px;background-size:${ICN.cols*sz}px auto`}
 const fmtTR=n=>Math.round(n).toLocaleString('tr-TR');
 const HUD=document.createElement('div');HUD.id='khud';HUD.innerHTML=`
-<div id="kpl" class="k-unit"><div class="k-por"><canvas id="kpor" width="96" height="96"></canvas><i class="k-porf"></i><div class="k-medal"><b id="klv">1</b></div></div>
+<div id="kpl" class="k-unit"><div class="k-por" data-w="wChar" title="Karakter bilgileri (C)"><canvas id="kpor" width="96" height="96"></canvas><i class="k-porf"></i><div class="k-medal"><b id="klv">1</b></div></div>
  <div class="k-bars"><div class="k-name"><span id="kname"></span><small id="kspec"></small></div>
   <div class="k-bar hp"><i id="khp"></i><em id="khpd"></em><span id="khpt"></span></div><div class="k-bar mp"><i id="kmp"></i><span id="kmpt"></span></div>
   <div class="k-fx" id="kfx"></div></div></div>
 <div id="ktf" class="k-tf" hidden><div class="k-tn"><span class="k-tlv" id="ktlv"></span><b id="ktn"></b><small id="kts"></small></div><div class="k-bar t"><i id="ktb"></i><em id="ktd"></em><span id="kth"></span></div><div class="k-tfx" id="ktfx"></div></div>
 <div id="kboss" class="k-boss" hidden><div class="k-bcrest"></div><b id="kbn"></b><div class="k-bar b"><i id="kbb"></i><em id="kbd"></em><span id="kbh"></span></div></div>
-<div id="kbar" class="k-actionbar"><div class="k-slots" id="kslots"></div></div>
-<div id="kxp" class="k-xp"><i id="kxpi"></i><span id="kxpt"></span></div>
+<div id="kbar" class="k-actionbar"><div class="k-slots" id="kslots"></div>
+ <button id="kxp" class="kd-exp-orb" type="button" title="Deneyim · Karakter bilgileri (C)" aria-label="Deneyim · Karakter bilgileri" data-w="wChar">
+  <span class="kd-orb-glass"><span id="kxpi" class="kd-orb-liquid"></span><span class="kd-orb-shine"></span></span>
+  <span class="kd-orb-text"><small>Seviye</small><b id="kxpLevel">1</b><span id="kxpt">%0,0</span></span>
+ </button></div>
 <nav id="kmicro" class="k-micro"></nav>
 <div id="kgold" class="k-gold"></div>`;
 document.body.appendChild(HUD);HUD.hidden=true;
-const MICRO=[['wInv','bag','Envanter','I'],['wEf','rune','Efsun','K'],['wSk','book','Yetenekler','L'],['quest','scroll','Görevler','J'],['guide','map','Rehber','G'],['esc','gear','Menü','Esc']];
-const MIC={bag:'<path d="M6 9h12l-1 11H7z"/><path d="M9 9V7a3 3 0 016 0v2"/>',rune:'<path d="M12 3l7 9-7 9-7-9z"/><path d="M12 7v10"/>',book:'<path d="M5 4h9a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h9"/>',scroll:'<path d="M7 4h11v13a3 3 0 01-3 3H6a2 2 0 01-2-2v-1h11"/><path d="M7 4a2 2 0 00-2 2v1h2M10 8h5M10 11h5"/>',map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'};
+const MICRO=[['wChar','person','Karakter','C'],['wInv','bag','Envanter','I'],['wEf','rune','Efsun','K'],['wSk','book','Yetenekler','L'],['quest','scroll','Görevler','J'],['guide','map','Rehber','G'],['esc','gear','Menü','Esc']];
+const MIC={person:'<circle cx="12" cy="7" r="3"/><path d="M4 20v-2a8 8 0 0116 0v2z"/>',bag:'<path d="M6 9h12l-1 11H7z"/><path d="M9 9V7a3 3 0 016 0v2"/>',rune:'<path d="M12 3l7 9-7 9-7-9z"/><path d="M12 7v10"/>',book:'<path d="M5 4h9a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h9"/>',scroll:'<path d="M7 4h11v13a3 3 0 01-3 3H6a2 2 0 01-2-2v-1h11"/><path d="M7 4a2 2 0 00-2 2v1h2M10 8h5M10 11h5"/>',map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'};
 $('#kmicro').innerHTML=MICRO.map(([w,i,t,k])=>`<button class="k-mic" data-mw="${w}" title="${t} (${k})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${MIC[i]}</svg></button>`).join('');
 $('#kmicro').addEventListener('click',e=>{const b=e.target.closest('[data-mw]');if(!b)return;const w=b.dataset.mw;if(w==='esc')escOpen();else if(w==='quest'||w==='guide')openSys(w);else toggleWin(w)});
 // eski HUD parçalarını gizle (veri kaynakları korunur)
@@ -47,7 +50,7 @@ function tickHud(dt){if(!started||!S)return;const hpF=clamp(P.hp/S.hp,0,1),mpF=c
  $('#khp').style.width=hpF*100+'%';hpShow=hpShow>hpF?Math.max(hpF,hpShow-dt*.45):hpF;$('#khpd').style.width=hpShow*100+'%';
  $('#khpt').textContent=`${fmtTR(P.hp)} / ${fmtTR(S.hp)}`;$('#kmp').style.width=mpF*100+'%';$('#kmpt').textContent=`${fmtTR(P.mp)} / ${fmtTR(S.mp)}`;
  if(P.lvl!==lastLv){lastLv=P.lvl;$('#klv').textContent=P.lvl;$('#kname').textContent=P.name;renderHot()}$('#kspec').textContent=spec()?spec().n:cls().n;
- const n=need(P.lvl),xf=P.exp/n;$('#kxpi').style.width=xf*100+'%';$('#kxpt').textContent=`Seviye ${P.lvl} · %${(xf*100).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})}`;
+ kdTickExperience(dt);kdRenderCharacter();kdTickInventoryMoney();
  $('#kgold').innerHTML=`<b>${fmtTR(P.gold)}</b> akçe`;kdTickQuick();
  // güçlendirmeler ve etkiler
  const fx=[];for(const k in (P.fx||{})){const f=P.fx[k];fx.push(`<i class="k-buff ${k==='weaponAura'?'kd-aura':k==='ayBlessing'?'sh':''}" title="${esc(k==='weaponAura'?(KD_AURA[P.cls]?.n||FXN[k]):((FXN&&FXN[k])||k))}"><span>${Math.ceil(f.t)}</span></i>`)}if(shield>0)fx.push(`<i class="k-buff sh" title="Koruma"><span>${Math.ceil(shield)}</span></i>`);if(protT>0)fx.push(`<i class="k-buff pr" title="Diriliş koruması"><span>${Math.ceil(protT)}</span></i>`);if(RAGE.v>0)fx.push(`<i class="k-buff rg" title="Öfke"><span>${RAGE.v|0}</span></i>`);
@@ -65,7 +68,7 @@ const porCam=new THREE.PerspectiveCamera(22,1,.05,20);let porRT=null;
 function drawPortrait(){if(!me)return;let head=null;me.obj.traverse(o=>{if(!head&&o.isBone&&/Head$/.test(o.name))head=o});if(!head)return;me.obj.updateMatrixWorld(true);
  const hp=head.getWorldPosition(new THREE.Vector3());const f=new THREE.Vector3(Math.sin(me.obj.rotation.y),0,Math.cos(me.obj.rotation.y));porCam.position.copy(hp).addScaledVector(f,.85).add(new THREE.Vector3(0,.06,0));porCam.lookAt(hp.x,hp.y+.02,hp.z);
  if(!porRT)porRT=new THREE.WebGLRenderTarget(96,96);const prev=renderer.getRenderTarget();const nf=scene.fog;scene.fog=null;renderer.setRenderTarget(porRT);renderer.render(scene,porCam);renderer.setRenderTarget(prev);scene.fog=nf;
- const px=new Uint8Array(96*96*4);renderer.readRenderTargetPixels(porRT,0,0,96,96,px);const cv=$('#kpor'),cx=cv.getContext('2d'),im=cx.createImageData(96,96);for(let y=0;y<96;y++)im.data.set(px.subarray((95-y)*384,(96-y)*384),y*384);cx.putImageData(im,0,0);porDone=P.cls+me.obj.uuid}
+ const px=new Uint8Array(96*96*4);renderer.readRenderTargetPixels(porRT,0,0,96,96,px);const cv=$('#kpor'),cx=cv.getContext('2d'),im=cx.createImageData(96,96);for(let y=0;y<96;y++)im.data.set(px.subarray((95-y)*384,(96-y)*384),y*384);cx.putImageData(im,0,0);porDone=P.cls+me.obj.uuid;kdCopyPortraits()}
 
 /* ---- isim plakaları: seviye arması + tür rengi; oyuncunun kendi plakası ---- */
 const MYNP=document.createElement('div');MYNP.className='k-np me';MYNP.innerHTML='<small class="k-title"></small><div class="k-nl"><span class="k-lv2"></span><b></b></div>';$('#hud').appendChild(MYNP);

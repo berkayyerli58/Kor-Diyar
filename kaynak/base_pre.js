@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.18.54';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.18.55';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -802,7 +802,7 @@ addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
  if(e.repeat)return;
  if(k==='Space'&&P.cls==='spi')kdQueueFanAttack();
  ({Digit1:()=>kdQuickUse(0),Digit2:()=>kdQuickUse(1),Digit3:()=>kdQuickUse(2),Digit4:()=>kdQuickUse(3),Digit5:()=>kdQuickUse(4),Digit6:()=>kdQuickUse(5),Digit7:()=>kdQuickUse(6),Digit8:()=>kdQuickUse(7),KeyQ:()=>kdQuickUse(8),KeyE:talkNear,KeyJ:()=>{$('#wSys').hidden&&sysKind==='quest'?openSys('quest'):($('#wSys').hidden?openSys('quest'):$('#wSys').hidden=true)},KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyR:mountSoon,KeyF:mountSoon,
-   Tab:tabTarget,KeyO:()=>openSys('opts'),KeyI:()=>toggleWin('wInv'),KeyU:()=>toggleWin('wUp'),KeyK:()=>toggleWin('wEf'),KeyH:()=>{$('#intro').hidden=!$('#intro').hidden}}[k]||(()=>{}))()});
+   Tab:tabTarget,KeyO:()=>openSys('opts'),KeyI:()=>toggleWin('wInv'),KeyC:()=>toggleWin('wChar'),KeyU:()=>toggleWin('wUp'),KeyK:()=>toggleWin('wEf'),KeyH:()=>{$('#intro').hidden=!$('#intro').hidden}}[k]||(()=>{}))()});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;kdFanQueuedUntil=-Infinity});
 // Text input must not steer the avatar; clicking ordinary panel buttons does not reset keys.
 addEventListener('focusin',e=>{if(typing(e)){for(const k in keys)keys[k]=false;kdFanQueuedUntil=-Infinity}});
@@ -1492,8 +1492,8 @@ function drawMini(){const W=180,sc=W/2/120;mm.clearRect(0,0,W,W);mm.save();mm.be
 /* ---------- PENCERELER ---------- */
 let sel=null;const getSel=()=>!sel?null:sel.src==='eq'?P.eq[sel.slot]||null:P.inv[sel.i]||null;
 function toggleWin(id){if(id==='wSk'){const w=$('#wSk');w.hidden=!w.hidden;if(!w.hidden)renderSk();return}const w=$('#'+id);w.hidden=!w.hidden;if(!w.hidden)renderWin(id);if(id==='wEf'&&w.hidden)stopAuto()}
-function closeAll(){['wInv','wUp','wEf','wAdm','wSk','wChest','wSys'].forEach(i=>$('#'+i).hidden=true);$('#tip').hidden=true;stopAuto()}
-function renderWin(id){if(id==='wInv')renderInv();if(id==='wUp')renderUp();if(id==='wEf')renderEf();if(id==='wAdm')renderAdm()}
+function closeAll(){['wInv','wUp','wEf','wAdm','wSk','wChest','wSys','wChar'].forEach(i=>$('#'+i).hidden=true);$('#tip').hidden=true;stopAuto()}
+function renderWin(id){if(id==='wChar')kdRenderCharacter(true);if(id==='wInv')renderInv();if(id==='wUp')renderUp();if(id==='wEf')renderEf();if(id==='wAdm')renderAdm()}
 function refreshWins(){renderSysBody();if(!$('#wSk').hidden)renderSk();['wInv','wUp','wEf'].forEach(i=>{if(!$('#'+i).hidden)renderWin(i)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){toggleWin(b.dataset.w);return}if(e.target.closest('[data-close]'))e.target.closest('.win').hidden=true,stopAuto(),$('#tip').hidden=true});
 $('#helpB').onclick=()=>{$('#intro').hidden=false};
