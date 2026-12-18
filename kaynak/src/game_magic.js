@@ -11,11 +11,17 @@ const KD_MAGIC_COLS=Object.freeze({
  void:[0x5525aa,0xc179ff,0xf5c9ff],holy:[0xb77d24,0xffd577,0xfff6d0],dragon:[0xa72e1b,0xff853d,0xffd583],aura:[0x6243b4,0xb898ff,0xffdec3]
 });
 function kdMagicClass(c){return c==='mag'||c==='spi'}
+const KD_MAGIC_TEMPO=1.30;
 const KD_MAGIC_IDS=new Set(['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt']);
 function kdMagicClipName(s,c=P.cls){
  if(s.t==='weaponAura'&&s.id==='weapon_aura')return 'kd_magic_'+(c==='spi'?'goldspirit':'nightfire');
  if(KD_MAGIC_IDS.has(s.id))return 'kd_magic_'+s.id;
  return 'kd_magic_'+(['weaponAura','buff','heal'].includes(s.t)?'guard':['zone','meteor','implode','holy','judge','nova','ground','drain'].includes(s.t)?'area':['breath','orb'].includes(s.t)?'channel':'bolt');
+}
+function kdMagicRelease(s,fallback,c=P.cls){
+ if(!kdMagicClass(c))return fallback*(c==='war'?1.16:1);
+ const m=typeof KD_MAGIC_MOVES!=='undefined'?KD_MAGIC_MOVES[kdMagicClipName(s,c).slice(9)]:null;
+ return (m?.hit??fallback)*KD_MAGIC_TEMPO;
 }
 function kdMagicProfile(s,c=P.cls){
  let mode=KD_MAGIC_MODES[s.t]||'holy';
@@ -89,7 +95,7 @@ function kdMagicColumns(s,x,z,r,life=1.1,count=4,power=1,opts={}){
 }
 const KD_MAGIC_ORB_GEO=new THREE.PlaneGeometry(1,1);
 function kdMagicOrb(s,point,r,life=1,follow=null,opts={}){
- const p=kdMagicProfile(s),m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(p,KD_MAGIC_ORB_FS,1.1));m.name='kd_magic_orb_'+p.mode;m.position.copy(point);m.scale.setScalar(r*p.scale);m.renderOrder=7;
+ const p=kdMagicProfile(s),m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(p,KD_MAGIC_ORB_FS,1.1*(opts.power??1)));m.name='kd_magic_orb_'+p.mode;m.position.copy(point);m.scale.setScalar(r*p.scale);m.renderOrder=7;
  return kdFxAdd(m,life*p.life,false,(m,t)=>{
   if(follow){const pt=follow();if(pt)m.position.copy(pt)}
   if(typeof camera!=='undefined')m.quaternion.copy(camera.quaternion);
@@ -107,7 +113,7 @@ function kdMagicCrown(s,point,r,life=1.0,follow=null,opts={}){
   if(i<steps){const n=(j*(steps+1)+i)*2;idx.push(n,n+1,n+2,n+1,n+3,n+2)}
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
- const m=new THREE.Mesh(geo,kdMagicMat(p,KD_MAGIC_CROWN_FS,1.03));m.name='kd_magic_crown_'+p.mode;m.position.copy(point);m.renderOrder=6;
+ const m=new THREE.Mesh(geo,kdMagicMat(p,KD_MAGIC_CROWN_FS,1.03*(opts.power??1)));m.name='kd_magic_crown_'+p.mode;m.position.copy(point);m.renderOrder=6;
  return kdFxAdd(m,life*p.life,true,(m,t)=>{if(follow){const pt=follow();if(pt)m.position.copy(pt)}m.rotation.y=t*Math.PI*1.3;m.rotation.x=(p.mode==='holy'?.20:.36)*Math.sin(t*3.1);m.scale.setScalar(.60+.52*smoothstepMagic(t/.30))},opts);
 }
 function kdMagicFocus(actor,holder){
@@ -127,44 +133,45 @@ function kdMagicAnimate(s,actor){
  let name=kdMagicClipName(s),a=actor?.an?.c?.acts?.[name];
  if(!a){name=kdMagicClipName({...s,id:null});a=actor?.an?.c?.acts?.[name]}
  if(!a)return false;
- const old=actor.an.lock,clip=a.getClip(),authored=Number.isFinite(clip.userData?.hit),duration=authored?clip.duration:Math.max(.66,Math.min(1.18,old>0?old/.9:clip.duration));
- actor.an.once(name,clip.duration/duration,.075);
- if(authored)actor.an.lock=duration*.96;else if(old>0)actor.an.lock=old;return true;
+ const old=actor.an.lock,clip=a.getClip(),authored=Number.isFinite(clip.userData?.hit),duration=(authored?clip.duration:Math.max(.76,Math.min(1.18,old>0?old/.9:clip.duration)))*KD_MAGIC_TEMPO;
+ actor.an.once(name,clip.duration/duration,.16);
+ actor.an.lock=duration*.98;return true;
 }
 // Dry, short CC0 human attack recordings. One grunt per accepted cast,
 // timed to the physical effort instead of playing again on every damage tick.
 function kdCastVoice(s){
  if(!['war','mag','spi'].includes(P.cls)||typeof playSnd!=='function'||typeof later!=='function')return;
- const c=P.cls,actor=me,mode=typeof KD_MAGIC_MOVES!=='undefined'?KD_MAGIC_MOVES[kdMagicClipName(s,c).slice(9)]:null;
- const hit=mode?.hit??(s.t==='weaponAura'?.36:s.t==='execute'?.28:.25),delay=Math.max(.06,Math.min(.37,hit-.16));
- const cat=c==='spi'?'cast_high':'cast_low',rate=c==='war'?.91:c==='mag'?1.10:.94;
- later(delay,()=>{if(dead||P.cls!==c||me!==actor)return;playSnd(cat,undefined,undefined,s.t==='weaponAura'?.70:.78,rate)});
+ const c=P.cls,actor=me;
+ const hit=kdMagicRelease(s,s.t==='weaponAura'?.36:s.t==='execute'?.34:.30,c),delay=Math.max(.08,hit-.14);
+ // Only dry exertion/breath, no shout or cartoonish pitch shifting.
+ const cat=c==='spi'?'effort_high':'effort_low',rate=c==='war'?.97:1,vol=s.t==='weaponAura'?.30:.38;
+ later(delay,()=>{if(dead||P.cls!==c||me!==actor)return;playSnd(cat,undefined,undefined,vol,rate)});
 }
 function kdMagicCast(s){
  const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,focus=()=>kdMagicFocus(caster,holder);
  if(caster)kdMagicAnimate(s,caster);
- const night=P.cls==='mag'&&s.t==='weaponAura',x=P.x,z=P.z,y=P.y,point=focus()||new THREE.Vector3(x,y+1.4,z),heavy=['meteor','implode','judge','holy','weaponAura'].includes(s.t)||s.mp>=35,guard=['weaponAura','buff','heal'].includes(s.t),life=heavy?1.28:1.0,r=(guard?1.86:1.25)*p.scale;
+ const night=P.cls==='mag'&&s.t==='weaponAura',x=P.x,z=P.z,y=P.y,point=focus()||new THREE.Vector3(x,y+1.4,z),heavy=['meteor','implode','judge','holy','weaponAura'].includes(s.t)||s.mp>=35,guard=['weaponAura','buff','heal'].includes(s.t),life=night?.95:(heavy?1.28:1.0)*1.15,r=(guard?1.86:1.25)*p.scale;
  // Charge is concentrated at the real weapon and the open left palm. The
  // ground sigil/columns are reserved for rituals and final impacts.
- kdImpactKick(heavy?'castHeavy':'cast');
- kdMagicOrb(s,point,night?3.15:heavy?1.95:1.42,life,focus,{priority:2});
- kdMagicCrown(s,point,night?2.25:heavy?1.60:1.12,life,focus,{priority:2});
- kdSkillParticles(s,point.x,point.y,point.z,heavy?45:29,.65,life,'rise',0,{priority:2,size:1.15});
- if(guard||heavy||['zone','meteor','implode','holy','judge','nova','ground','drain'].includes(s.t)){
+ if(!night)kdImpactKick(heavy?'cast':'hit');
+ kdMagicOrb(s,point,night?1.12/p.scale:heavy?1.95:1.42,life,focus,{priority:2,power:night?.68:1});
+ kdMagicCrown(s,point,night?.68/p.scale:heavy?1.60:1.12,life,focus,{priority:2,power:night?.66:1});
+ kdSkillParticles(s,point.x,point.y,point.z,night?11:heavy?45:29,night?.27:.65,life,'rise',0,{priority:2,size:night?.65:1.15});
+ if(!night&&(guard||heavy||['zone','meteor','implode','holy','judge','nova','ground','drain'].includes(s.t))){
   kdSkillField(s,x,z,r,life*p.life,true,{priority:2,power:.93});
   kdMagicColumns(s,x,z,r,life,guard?3:2,.93,{delay:.10,priority:2});
  }
- lightBurst(point.x,point.y,point.z,p.hi.getHex(),heavy?15:10,.26);
+ lightBurst(point.x,point.y,point.z,p.hi.getHex(),night?5:heavy?15:10,night?.12:.26);
  const mode=kdMagicClipName(s).slice(9),move=typeof KD_MAGIC_MOVES!=='undefined'?KD_MAGIC_MOVES[mode]:null;
  if(move?.plant&&typeof later==='function'){
   const action=caster?.an?.cur;
-  later(move.hit,()=>{if(!caster||caster.an.cur!==action||dead)return;
+  later(kdMagicRelease(s,move.hit),()=>{if(!caster||caster.an.cur!==action||dead)return;
    const h=caster.kdMageStaff?.holder,rig=caster.kdMageStaff;
    const at=h&&rig?h.localToWorld(rig.inner.userData.axis.clone().normalize().multiplyScalar(-(rig.inner.userData.len-rig.inner.userData.bladeEnd))):new THREE.Vector3(P.x-.3,P.y,P.z+.4);
    const gy=gY(at.x,at.z);
-   kdMagicColumns(s,at.x,at.z,.85,.55,1,.88,{priority:2});
-   kdSkillParticles(s,at.x,gy+.08,at.z,22,.82,.55,'burst',0,{priority:2});
-   kdImpactKick('castHeavy');if(typeof playSnd==='function')playSnd('stonehit',at.x,at.z,.41,1.13);
+   if(!night)kdMagicColumns(s,at.x,at.z,.85,.55,1,.88,{priority:2});
+   kdSkillParticles(s,at.x,gy+.08,at.z,night?8:18,night?.35:.75,.50,'burst',0,{priority:2});
+   kdImpactKick(night?'hit':'cast');if(typeof playSnd==='function')playSnd('stonehit',at.x,at.z,night?.15:.30,1.03);
   });
  }
 }

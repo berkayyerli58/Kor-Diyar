@@ -58,7 +58,7 @@ function kdMageMount(actor,model,it,kind='mag'){
 }
 function kdMageRestore(actor){const r=actor?.kdMageStaff;if(!r)return;for(const [b,q] of r.saved)b.quaternion.copy(q);r.saved.clear()}
 function kdMageDetach(actor){const r=actor?.kdMageStaff;if(!r)return;kdMageRestore(actor);if(r.kind==='spi')kdSpiritGrip(actor.obj,false);r.holder.removeFromParent();r.inner.traverse(o=>{if(o.isMesh&&o.material?.emissive)o.material.dispose()});actor.kdMageStaff=null}
-function kdMageStaffPose(actor){
+function kdMageStaffPose(actor,dt=0){
  const r=actor?.kdMageStaff;if(!r)return;const root=actor.obj,a=actor.an.cur,name=a?.getClip()?.name||'idle';
  if(['death','hit','ride'].includes(name))return;
  const {V,p,q,set,ik,bone}=kdMageMath(root),facing=q(root),axis=(x,y,z)=>V(x,y,z).applyQuaternion(facing),moving=name==='run'||name==='walk',cast=/^(atk|cast|power|draw|jumpatk|block|kick|kd_magic_)/.test(name),phase=(a?.time||0)/(a?.getClip()?.duration||1);
@@ -70,7 +70,9 @@ function kdMageStaffPose(actor){
  if(moving||name==='idle'){
   r.saved.set(r.hand,r.hand.quaternion.clone());
   const running=name==='run',k=phase*2*Math.PI,swing=moving?Math.cos(k-.24):0;
-  let shaft=axis(-.04+.025*Math.sin(k),moving?.88:1,moving?(running?.51:.32)+(running?.77:.66)*swing:.17+.025*Math.sin(k)).normalize();
+  const localShaft=V(-.065+.015*Math.sin(k),moving?.94:1,moving?(running?.36:.25)+(running?.60:.54)*swing:.17+.012*Math.sin(k)).normalize();
+  if(!r.carryAxis||!(dt>0))r.carryAxis=localShaft.clone();else r.carryAxis.lerp(localShaft,1-Math.exp(-Math.min(dt,.1)*17)).normalize();
+  let shaft=r.carryAxis.clone().applyQuaternion(facing);
   const w=q(r.hand),actual=r.across.clone().applyQuaternion(w);
   const align=dir=>set(r.hand,new THREE.Quaternion().setFromUnitVectors(actual,dir).multiply(w));
   align(shaft);r.holder.updateWorldMatrix(true,true);
@@ -86,6 +88,7 @@ function kdMageStaffPose(actor){
   }
   return;
  }
+ r.carryAxis=null;
  const mode=name.startsWith('kd_magic_')?name.slice(9):'',motion=kdMagicMotion(mode,(a?.time||0));
  if(motion){
   r.saved.set(r.hand,r.hand.quaternion.clone());
@@ -93,12 +96,12 @@ function kdMageStaffPose(actor){
   const align=dir=>set(r.hand,new THREE.Quaternion().setFromUnitVectors(actual,dir).multiply(w));
   align(shaft);r.holder.updateWorldMatrix(true,true);
   const lower=Math.max(.05,(r.inner.userData.len||1.75)-(r.inner.userData.bladeEnd||1.015)),grip=p(r.holder),end=grip.clone().addScaledVector(shaft,-lower),floor=typeof gY==='function'?gY(end.x,end.z):p(root).y;
-  const strike=m.plant&&Math.abs((a?.time||0)-m.hit)<.095;
+  const contact=m.plant?Math.max(0,1-Math.abs((a?.time||0)-m.hit)/.15):0,strike=contact>0;
   // On a planting stroke the butt actually meets the ground. Correct only
   // the last few centimetres; the authored lifting and downward swing remain.
   if(strike&&Number.isFinite(floor)&&Math.abs(end.y-floor)<.32){
    for(const b of [r.upper,r.elbow])r.saved.set(b,b.quaternion.clone());
-   ik(r.upper,r.elbow,r.hand,p(r.hand).add(V(0,THREE.MathUtils.clamp(floor+.025-end.y,-.22,.22),0)),axis(-.6,-.4,-.65));
+   ik(r.upper,r.elbow,r.hand,p(r.hand).add(V(0,THREE.MathUtils.clamp(floor+.025-end.y,-.22,.22)*contact*contact*(3-2*contact),0)),axis(-.6,-.4,-.65));
    align(shaft);r.holder.updateWorldMatrix(true,true);
   }
   const g=p(r.holder),tip=g.clone().addScaledVector(shaft,-lower),ground=typeof gY==='function'?gY(tip.x,tip.z):p(root).y;
@@ -142,16 +145,16 @@ function kdNaturalGait(g,cls,height){
    // Pelvis translates toward the supporting foot; each hip advances as its
    // leg lands. Spine progressively counter-rotates rather than rigidly
    // rotating as a block, and shoulders follow the opposite foot.
-   const transfer=(running?.038:.052)*style*weight,drop=running?.070:.022;
-   const air=running&&phase%0.5>stance?Math.sin(Math.PI*((phase%0.5-stance)/(.5-stance)))*.025:0;
-   pos(H,V(base.x+transfer,base.y-drop-(running?.020:.014)*impact+air,base.z+(running?.025:.010)*Math.sin(2*k)));
-   const yaw=-(running?.12:.15)*style*stride,roll=(running?.040:.056)*style*weight;
+   const transfer=(running?.029:.036)*style*weight,drop=running?.070:.022;
+   const air=running&&phase%0.5>stance?Math.sin(Math.PI*((phase%0.5-stance)/(.5-stance)))*.013:0;
+   pos(H,V(base.x+transfer,base.y-drop-(running?.013:.009)*impact+air,base.z+(running?.014:.006)*Math.sin(2*k)));
+   const yaw=-(running?.095:.115)*style*stride,roll=(running?.027:.035)*style*weight;
    set(H,rot(lean*.32,yaw,roll).multiply(baseQ.get(H)));
    set(S,rot(lean*.58,yaw*.30,roll*.24).multiply(baseQ.get(S)));
    set(M,rot(lean*.85,-yaw*.43,-roll*.55).multiply(baseQ.get(M)));
-   set(C,rot(lean+.025*Math.cos(2*k),-yaw*.94,-roll*.85).multiply(baseQ.get(C)));
+   set(C,rot(lean+.010*Math.cos(2*k),-yaw*.94,-roll*.85).multiply(baseQ.get(C)));
    set(N,rot(lean*.29,-yaw*.30,-roll*.28).multiply(baseQ.get(N)));
-   set(F,rot(-.018+.025*Math.sin(2*k),-yaw*.09,-roll*.10).multiply(baseQ.get(F)));
+   set(F,rot(-.018+.008*Math.sin(2*k),-yaw*.09,-roll*.10).multiply(baseQ.get(F)));
    const feet=legs.map(l=>{
     const f=(phase+(l.sign===1?0:.5))%1;let z,y,angle;
     if(f<stance){const u=f/stance;z=front-(front+back)*u;y=0;angle=-.12*(1-smooth(Math.min(1,u/.23)))+.30*smooth(Math.max(0,(u-.70)/.30))}
@@ -167,7 +170,7 @@ function kdNaturalGait(g,cls,height){
     const l=legs[j],f=feet[j];ik(l.a,l.b,l.c,f.pt,V(l.sign*.065,0,1));set(l.c,rot(f.angle,l.sign*.045,0).multiply(l.footQ));
     const shoulder=p(l.arm),counter=-stride*l.sign,armed=l.sign===-1&&heavy;
     // Carried weapons retain a smaller arm swing; free arm leads naturally.
-    const swing=counter*(running?.52:.39)*(armed?.62:1)*style;
+    const swing=counter*(running?.44:.34)*(armed?.62:1)*style;
     const pendulum=swing+(running?.19:.06),radius=l.armLen*(running?.79:.92);
     const wrist=shoulder.clone().add(V(l.sign*(heavy?.10:l.sign<0?(light?.17:.16):.085),-radius*Math.cos(pendulum),radius*Math.sin(pendulum)+(running?.055:.015)));
     ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.45,-.10,-1));

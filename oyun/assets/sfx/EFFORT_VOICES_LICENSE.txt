@@ -1,0 +1,6 @@
+CC0 1.0 human recordings, not extracted from a game.
+Male: "01 - Exhale male - effort.wav" by 14GPanskaMuzatko_Matej, https://freesound.org/people/14GPanskaMuzatko_Matej/sounds/419779/
+Female: "female grunts breaths" by martian, https://freesound.org/people/martian/sounds/218908/
+Retrieved via https://github.com/Wh1teDuke/WilhelmSFX (Samples/); trimmed to short exertions, bandpass filtered, normalized with smooth fade and transcoded into MP3.
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+Prior cast_low and cast_high recordings are no longer loaded or played.

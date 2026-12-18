@@ -16,7 +16,7 @@ test('all original mage and spirit specializations have unique visual families, 
 });
 test('staff light and wide spiral follow the crystal in motion, with the authored animation lock',()=>{
  const c=make(),s={t:'meteor',id:'meteor',col:0xff6a20,mp:45,lv:26};c.kdSkillCastVfx(s);
- assert.equal(c.actor.an.played,'kd_magic_meteor');assert.ok(Math.abs(c.actor.an.lock-1.18*.96)<1e-6);
+ assert.equal(c.actor.an.played,'kd_magic_meteor');assert.ok(Math.abs(c.actor.an.lock-1.18*1.30*.98)<1e-6);
  const orb=c.KD_SPELL_FX.find(f=>f.obj.name==='kd_magic_orb_ember').obj,crown=c.KD_SPELL_FX.find(f=>f.obj.name==='kd_magic_crown_ember').obj;
  assert.ok(orb&&crown);c.tickKdSkillVfx(.1);assert.ok(orb.position.distanceTo(new THREE.Vector3(...c.kdMagicSource()))<1e-6);
  c.hand.position.x+=.32;c.hand.rotation.z=.4;c.tickKdSkillVfx(.1);assert.ok(orb.position.distanceTo(new THREE.Vector3(...c.kdMagicSource()))<1e-6);assert.ok(crown.position.distanceTo(orb.position)<1e-6);
@@ -37,23 +37,23 @@ test('warrior retains the original effect route and does not get caster crowns',
  const c=make('war');c.kdSkillCastVfx({t:'weaponAura',col:0x60c7ff,lv:12,mp:18});assert.equal(c.KD_SPELL_FX.length,4);assert.ok(c.KD_SPELL_FX.every(f=>!f.obj.name.startsWith('kd_magic')));
 });
 
-test('Night Fire has its own large crystal aura during casting, separate from Spirit Guard',()=>{
+test('Night Fire has a compact low-brightness crystal effect and no oversized ground field',()=>{
  const m=make('mag'),sp=make('spi'),skill={t:'weaponAura',id:'weapon_aura',lv:1,mp:18,col:0xa37aff};
  for(const c of [m,sp]){c.kdMagicCast(skill);c.tickKdSkillVfx(.22)}
  assert.equal(m.actor.an.played,'kd_magic_nightfire');assert.equal(sp.actor.an.played,'kd_magic_goldspirit');
  const orb=c=>c.KD_SPELL_FX.find(x=>x.obj.name.startsWith('kd_magic_orb')).obj;
- assert.ok(orb(m).scale.x>orb(sp).scale.x*1.5);assert.ok(orb(m).position.distanceTo(new THREE.Vector3(...m.kdMagicSource()))<1e-6);
+ assert.ok(orb(m).scale.x<orb(sp).scale.x*.70&&orb(m).scale.x<1.4);assert.ok(orb(m).material.uniforms.uPower.value<.8);assert.ok(!m.KD_SPELL_FX.some(x=>x.obj.name.startsWith('kd_magic_columns')));assert.ok(orb(m).position.distanceTo(new THREE.Vector3(...m.kdMagicSource()))<1e-6);
 });
 
 test('short recorded effort sounds are scheduled once per successful cast, class-specific, and cancelled on actor change or death',()=>{
  const P={cls:'mag'},me={},queue=[],calls=[],moves={nightfire:{hit:.46},goldspirit:{hit:.42}};
- const makeVoice=new Function('P','me','later','playSnd','KD_MAGIC_MOVES',magic.slice(magic.indexOf('const KD_MAGIC_IDS='),magic.indexOf('function kdMagicProfile'))+';'+magic.slice(magic.indexOf('function kdCastVoice('),magic.indexOf('function kdMagicCast('))+';let dead=false;return {voice:kdCastVoice,change:()=>me={},kill:()=>dead=true}');
+ const makeVoice=new Function('P','me','later','playSnd','KD_MAGIC_MOVES',magic.slice(magic.indexOf('function kdMagicClass('),magic.indexOf('function kdMagicProfile'))+';'+magic.slice(magic.indexOf('function kdCastVoice('),magic.indexOf('function kdMagicCast('))+';let dead=false;return {voice:kdCastVoice,change:()=>me={},kill:()=>dead=true}');
  const v=makeVoice(P,me,(t,fn)=>queue.push({t,fn}),(...a)=>calls.push(a),moves);
- v.voice({t:'weaponAura',id:'weapon_aura'});assert.equal(queue.length,1);assert.ok(queue[0].t>.15&&queue[0].t<.4);queue.shift().fn();assert.equal(calls[0][0],'cast_low');
- P.cls='spi';v.voice({t:'weaponAura',id:'weapon_aura'});queue.shift().fn();assert.equal(calls[1][0],'cast_high');
- P.cls='war';v.voice({t:'rage'});queue.shift().fn();assert.equal(calls[2][0],'cast_low');assert.ok(calls[2][4]<calls[0][4]);
+ v.voice({t:'weaponAura',id:'weapon_aura'});assert.equal(queue.length,1);assert.ok(queue[0].t>.38&&queue[0].t<.55);queue.shift().fn();assert.equal(calls[0][0],'effort_low');
+ P.cls='spi';v.voice({t:'weaponAura',id:'weapon_aura'});queue.shift().fn();assert.equal(calls[1][0],'effort_high');
+ P.cls='war';v.voice({t:'rage'});queue.shift().fn();assert.equal(calls[2][0],'effort_low');assert.ok(calls[2][4]<=calls[0][4]);assert.ok(calls.every(a=>a[3]<=.4));
  v.voice({t:'rage'});v.change();queue.shift().fn();assert.equal(calls.length,3);
  v.voice({t:'rage'});v.kill();queue.shift().fn();assert.equal(calls.length,3);
  const idx=JSON.parse(read('../../oyun/assets/sfx/index.json'));
- for(const cat of ['cast_low','cast_high']){assert.ok(idx[cat].length>=3);for(const f of idx[cat])assert.ok(fs.statSync(new URL('../../oyun/assets/sfx/'+f,import.meta.url)).size>1000);}
+ for(const cat of ['effort_low','effort_high']){assert.ok(idx[cat].length>=1);for(const f of idx[cat])assert.ok(fs.statSync(new URL('../../oyun/assets/sfx/'+f,import.meta.url)).size>1000);}
 });

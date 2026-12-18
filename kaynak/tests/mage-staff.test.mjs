@@ -106,8 +106,8 @@ test('staff and spear gait uses the original moving shoulder/elbow, with a swing
    }
    const span=a=>Math.max(...a)-Math.min(...a);
    assert.ok(span(z)>.25,'visible natural forward/backwards arm swing');
-   assert.ok(Math.min(...shaftZ)<-.20&&Math.max(...shaftZ)>.65,'shaft visibly tilts backward and forward');
-   assert.ok(span(topZ)>1.0,'crystal/spearhead follows the arm pendulum');
+   assert.ok(Math.min(...shaftZ)<-.15&&Math.max(...shaftZ)>.55,'shaft visibly tilts backward and forward');
+   assert.ok(span(topZ)>.78,'crystal/spearhead follows the arm pendulum');
   }
   detach(actor);
  }

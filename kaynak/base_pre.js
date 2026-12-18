@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.18.39';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.18.40';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -603,8 +603,13 @@ function makeChar(g,h,matFn){const root=SkeletonUtils.clone(g.scene);root.update
  const obj=new THREE.Group();obj.add(root);obj.userData.kdPickBounds=[bb.min.x*s,0,bb.min.z*s,bb.max.x*s,h,bb.max.z*s];const mixer=new THREE.AnimationMixer(root);const acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);return {obj,mixer,acts,mats}}
 class Anim{constructor(c){this.c=c;this.cur=null;this.lock=0}
  _go(a,once,fade,ts){a.reset();a.enabled=true;a.setEffectiveTimeScale(ts);a.setEffectiveWeight(1);a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);a.clampWhenFinished=once;
-  if(this.cur&&this.cur!==a)a.crossFadeFrom(this.cur,fade,true);a.play();this.cur=a}
- loop(n,ts=1){if(this.lock>0)return;const a=this.c.acts[n];if(!a)return;if(this.cur===a){a.setEffectiveTimeScale(ts);return}this._go(a,false,.25,ts)}
+  if(this.cur&&this.cur!==a){
+   // Warp speeds clips by the ratio of their durations: a long idle could
+   // accelerate a short cast several times at its first keyframes.
+   const from=this.cur.getClip().userData,to=a.getClip().userData,authored=from?.kdBodyGait||to?.kdBodyGait||from?.kdMagicPose||to?.kdMagicPose||from?.kdMageBalanced||to?.kdMageBalanced||this.cur.getClip().name.startsWith('kd_')||a.getClip().name.startsWith('kd_');
+   a.crossFadeFrom(this.cur,fade,!authored);
+  }a.play();this.cur=a;this.rate=ts}
+ loop(n,ts=1,dt=1/60){if(this.lock>0)return;const a=this.c.acts[n];if(!a)return;if(this.cur===a){if(a.getClip().userData?.kdBodyGait){this.rate+=(ts-this.rate)*(1-Math.exp(-Math.max(0,Math.min(.1,dt))*11));a.setEffectiveTimeScale(this.rate)}else a.setEffectiveTimeScale(ts);return}this._go(a,false,.25,ts)}
  once(n,ts=1,fade=.1){const a=this.c.acts[n];if(!a)return 0;this._go(a,true,fade,ts);const d=a.getClip().duration/ts;this.lock=d*.9;return d}
  reset(){this.lock=0;this.cur=null;this.c.mixer.stopAllAction()}
  update(dt){this.lock-=dt;this.c.mixer.update(dt)}}
@@ -791,6 +796,13 @@ function updStone(e,dt){const c=cfgOf(e);const u=e.obj.userData;u.cr.rotation.y+
  if(d2(e)<12&&canBeHit()){e.sT-=dt;if(e.sT<=0){e.sT=c.sCd;ringFx(e.x,H(e.x,e.z)+.4,e.z,8,new THREE.Color(c.color).getHex(),.6);pop(e.x,H(e.x,e.z)+5.5,e.z,c.skill,'sk');if(d2(e)<8)hurtMe(c.sDmg,true,e,true)}}}
 
 let saveT=0,mmT=0,hudT=0,frameN=0;
+let kdCamGround=null;
+function kdCameraGround(y,dt,x,z){
+ const prev=kdCamGround;
+ if(!prev||Math.hypot(x-prev.x,z-prev.z)>4||Math.abs(y-prev.y)>1.6){kdCamGround={x,y,z};return y}
+ prev.x=x;prev.z=z;prev.y+= (y-prev.y)*(1-Math.exp(-Math.max(0,Math.min(.1,dt))*13));
+ prev.y=Math.max(y-.20,Math.min(y+.20,prev.y));return prev.y;
+}
 const tv=new THREE.Vector3();
 function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(dead){deadT-=dt;if(deadT<=0){dead=false;$('#dead').hidden=true;P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);P.hp=S.hp;P.mp=S.mp;if(me){me.an.reset();me.an.loop('idle')}log('Köyde dirildin','#9fd0ff')}}
@@ -810,10 +822,10 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  for(let i=hitQ.length-1;i>=0;i--){const h=hitQ[i];h.t-=dt;if(h.t<=0){hitQ.splice(i,1);h.fn()}}
  if(!dead){P.mp=Math.min(S.mp,P.mp+S.mp*.02*dt);if(now-lastHurt>5)P.hp=Math.min(S.hp,P.hp+S.hp*.03*dt)}
  // oyuncu modeli
- if(me){me.obj.position.set(P.x,P.y,P.z);let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
-  if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight,travel=Math.hypot(P.x-hairPX,P.z-hairPZ),pace=travel/Math.max(.001,dt),name=walk&&pace<CFG.player.walk*(1+S.mspd/100)*.5?'walk':'run';if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving&&travel>.00001)me.an.loop(name,kdGaitRate(me,name,pace,name==='walk'?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05)));else me.an.loop('idle')}
+ if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY,P.z);let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
+  if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight,travel=Math.hypot(P.x-hairPX,P.z-hairPZ),pace=travel/Math.max(.001,dt),name=walk&&pace<CFG.player.walk*(1+S.mspd/100)*.5?'walk':'run';if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving&&travel>.00001)me.an.loop(name,kdGaitRate(me,name,pace,name==='walk'?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05)),dt);else me.an.loop('idle')}
   if(!me.secondaryMotion)me.secondaryMotion=new KDSecondaryMotion(me.obj);
-  kdBowRestore(me);kdMageRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount);kdBowPose(me,dt);kdMageStaffPose(me)}
+  kdBowRestore(me);kdMageRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt)}
  shieldFx.visible=shield>0;if(shield>0){shieldFx.position.set(P.x,P.y+1.2,P.z);shieldFx.material.opacity=.1+.06*Math.sin(now*6)}
  // varlıklar
  for(const e of ents.slice()){
@@ -833,7 +845,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
   if(Math.hypot(P.x-t.x,P.z-t.z)<t.r&&canBeHit()&&!inSafe()&&!t.source?.dead)hurtMe(t.dmg,true,t.source,true)}}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;f.upd(f,clamp(f.t/f.life,0,1));if(f.t>=f.life){scene.remove(f.mesh);releaseMats(f.mesh);fx.splice(i,1)}}
  // kamera (yere ve nesnelere gömülmez)
- dist+=(distT-dist)*(1-Math.exp(-dt*9));const tx=P.x,ty=P.y+1.7,tz=P.z;
+ dist+=(distT-dist)*(1-Math.exp(-dt*9));const tx=P.x,ty=kdCameraGround(P.y,dt,P.x,P.z)+1.7,tz=P.z;
  let cx=tx+dist*Math.cos(pitch)*Math.sin(yaw),cz=tz+dist*Math.cos(pitch)*Math.cos(yaw),cy=ty+dist*Math.sin(pitch);cy=Math.max(cy,gY(cx,cz)+1.2);
  camera.position.set(cx,cy,cz);camera.lookAt(tx,ty,tz);
  // yazılar
