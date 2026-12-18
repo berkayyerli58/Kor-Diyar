@@ -8,7 +8,7 @@ function frame(t){const dt=Math.min(Math.max(0,(t-last)/1000),started?.05:.12);l
  if(!started){if(!MENU.hidden)menuCam(dt);requestAnimationFrame(frame);return}if(started){try{update(dt)}catch(err){console.error(err);if(!window.__errShown){window.__errShown=1;log('Beklenmeyen hata yakalandı, oyun devam ediyor: '+err.message,'#ff8a70')}}}
  PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM);
  if(t-lastG>180){lastG=t;LODGROUPS.forEach(g=>g.update(camera.position))}
- if(grass){gUni.uT.value=T;gUni.uC.value.copy(camera.position);GP.set(P.x,P.y,P.z);if(grass.userData.at.distanceTo(GP)>Q.grassR*.4)refillGrass(GP)}
+ if(grass){gUni.uT.value=T;GP.set(P.x,P.y,P.z);gUni.uC.value.copy(GP);if(grass.userData.at.distanceTo(GP)>Q.grassR*.4)refillGrass(GP)}
  tUni.uT.value=T;
  waterMats.forEach(m=>{if(m.uniforms?.uTime)m.uniforms.uTime.value=T%4096});
  if(WF.mist)WF.mist.children.forEach(s=>{s.position.y+=s.userData.v*dt;s.material.opacity=.22*(1-((s.position.y-1)/8));if(s.position.y>9){s.position.y=1}});

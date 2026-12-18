@@ -38,7 +38,9 @@ const HUNT_TYPES=[
  ['kizil_nobetci','Kor Boynuzlu Manda','mnt_buffalo',24,.86],
  ['kadim_yarikan','Yelkor’un Kadim Kaplanı','kd_saber',25,.90]
 ];
-const YELKOR_STARTERS=Object.fromEntries(HUNT_TYPES.map(([id,name,model,lvl,size])=>{
+const KD_WILDLIFE_SCALE=Object.freeze({kd_cat_real:1.12,kd_cat_grey:1.12,kd_cat_goose:1.12,kd_rabbit:1.12,kd_fox:1.15,kd_pig:1.16,kd_ram_curly:1.15,mnt_deer:1.13,mnt_bear:1.15,mnt_buffalo:1.15,kd_saber:1.18});
+const YELKOR_STARTERS=Object.fromEntries(HUNT_TYPES.map(([id,name,model,lvl,baseSize])=>{
+ const size=Math.round(baseSize*(KD_WILDLIFE_SCALE[model]||1)*1000)/1000;
  const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=lvl<=3||model==='mnt_deer',bear=model==='mnt_bear';
  const hp=Math.round(40+18*lvl+3.6*lvl*lvl),atk=Math.round(6+2.5*lvl+.075*lvl*lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
  return [id,{name,model,lvl,band,quad,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:model==='kd_saber'?'Kaplan Sıçrayışı':bear?'Pençe Savuruşu':/ram|buffalo/.test(model)?'Boynuz Darbesi':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
@@ -99,7 +101,7 @@ function starterCombatClips(ch,root,yaw,id){
 }
 {const old=charFor;charFor=function(kind,c,type){
  const g=kind==='mob'&&STARTER_MODELS.get(type);if(!g)return old(kind,c,type);
- const cached=HUNT_POOL.get(type)?.pop();if(cached){cached.obj.visible=true;return cached}
+ const cached=HUNT_POOL.get(type)?.pop();if(cached){cached.obj.scale.setScalar(c.size);cached.obj.visible=true;return cached}
  const ch=makeChar(g,2.4,m=>{if(g.userData?.kdMeshyAnimal){const n=m.clone();n.userData.baseEm=n.emissive?.clone()||new THREE.Color(0);return reg(n)}const n=tintMat(m,c.color,0,.86);n.color.lerp(new THREE.Color(1,1,1),.7);return n});
  if(g.userData?.kdMeshyAnimal){ch.obj.scale.setScalar(c.size);return ch}
  if(!c.quad){ch.obj.scale.setScalar(c.size);return ch}
@@ -166,7 +168,7 @@ syncCounts=function(){
 function starterMove(e,tx,tz,spd,dt){
  const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if(d<.4)return true;
  const s=Math.min(d,spd*dt),nx=e.x+dx/d*s,nz=e.z+dz/d*s;let moved=false;
- if(e.state==='idle'&&ents.some(o=>o!==e&&o.starter&&!o.dead&&Math.hypot(o.x-nx,o.z-nz)<2.1)){e.blocked=(e.blocked||0)+dt;return false}
+ if(e.state==='idle'&&ents.some(o=>o!==e&&o.starter&&!o.dead&&Math.hypot(o.x-nx,o.z-nz)<Math.max(2.1,(sizeOf(e)+sizeOf(o))*1.6))){e.blocked=(e.blocked||0)+dt;return false}
  if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz;moved=true}
  else if(Math.abs(dx)>.05&&moveOk(e.x,e.z,nx,e.z)){e.x=nx;moved=true}
  else if(Math.abs(dz)>.05&&moveOk(e.x,e.z,e.x,nz)){e.z=nz;moved=true}

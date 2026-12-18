@@ -64,12 +64,11 @@ refillGrass=function(cp){if(grass){grass.count=0;grass.visible=false;grass.userD
 function grassCell(ix,iz){const k=ix+','+iz;let c=GC.get(k);if(c)return c;c={k,ix,iz,mesh:null,used:0};GC.set(k,c);gQueue.push(c);return c}
 function buildGrassCell(c){const n0=Q.grass;const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s=new THREE.Vector3();const M=[];
  let seed=(c.ix*73856093^c.iz*19349663)>>>0;const rr=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- for(let t=0;t<n0*3&&M.length<n0;t++){const x=(c.ix+rr())*GCELL,z=(c.iz+rr())*GCELL;
-  if(fbm(x*.045+3,z*.045-9,2)<.5)continue; // doğal öbekler, her yer çimen değil
+ for(let t=0;t<Math.ceil(n0*1.5)&&M.length<n0;t++){const x=(c.ix+rr())*GCELL,z=(c.iz+rr())*GCELL;
   if(typeof inKH==='function'&&(inKH(x,z)||inKT(x,z)))continue;
-  if(yelkorReserved(x,z,2)||Math.abs(x-riverX(z))<9)continue;if(!yelkorRoadClearance(x,z,1.3))continue;if(dVil(x,z)<100)continue;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-6)continue;
-  const y=H(x,z);if(Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>.7||y>50)continue;
-  e.set(0,rr()*6.28,0);q.setFromEuler(e);const sc=.65+rr()*.45;s.set(sc,sc*(.42+rr()*.25),sc);m.compose(v.set(x,y-.04,z),q,s);M.push(m.clone())}
+  const y=H(x,z),grad=Math.hypot(H(x+1,z)-y,H(x,z+1)-y),density=kdGrassDensity(x,z,y,grad);
+  if(rr()>=density)continue;
+  e.set(0,rr()*6.283,0);q.setFromEuler(e);const sc=.68+rr()*.54;s.set(sc,sc*(.72+rr()*.38),sc);m.compose(v.set(x,y-.024,z),q,s);M.push(m.clone())}
  if(!M.length){c.mesh=false;return}
  const im=new THREE.InstancedMesh(grass.geometry,grass.material,M.length);M.forEach((mm,i)=>im.setMatrixAt(i,mm));im.receiveShadow=true;im.castShadow=false;im.matrixAutoUpdate=false;im.computeBoundingSphere();im.frustumCulled=true;scene.add(im);c.mesh=im}
 let gT=0;function tickGrass(dt){if(!grass||!Q.grass)return;gUni.uR.value=Q.grassR;gT-=dt;

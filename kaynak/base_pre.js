@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.18.47';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.18.48';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -72,19 +72,39 @@ const sm=t=>t<0?0:t>1?1:t*t*(3-2*t);const clamp=(v,a,b)=>v<a?a:v>b?b:v;const ler
 /* YELKOR_TERRAIN */
 
 /* ---------------- Arazi ---------------- */
+// World-space cover links the terrain palette and deterministic grass cells.
+function kdMeadowCover(x,z){
+ const broad=fbm(x*.027+13.7,z*.027-7.2,3),fine=fbm(x*.083-4.1,z*.083+16.8,2);
+ return sm((broad-.24)/.31)*.73+sm((fine-.18)/.38)*.27;
+}
+function kdTerrainWeights(x,z,y,slope){
+ const cover=kdMeadowCover(x,z),wood=fbm(x*.018+30,z*.018-11,3);
+ const forest=(.025+.64*sm((wood-.32)/.28))*(.67+.33*(1-cover)),w=[1-forest,forest,0,0,0,0,0];
+ const rd=Math.abs(x-riverX(z)),channel=yelkorChannelScale(z),bank=1-sm((rd/channel-8)/16);w[6]=bank*1.9;
+ const pw=yelkorRoadWeight(x,z);w[2]=pw*5.4;
+ const dv=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);
+ // The village already has actual road/pavement meshes. Preserve its original dirt plaza.
+ const pl=1-sm((dv-82)/12),pt=sm((fbm(x*.07+5,z*.07-2,2)-.53)/.07);w[2]+=pl*.7*(1-pt*.65);w[0]+=pl*pt*1.2;w[1]*=1-pl;
+ const db=Math.hypot(x-BATTLE.x,z-BATTLE.z);w[4]=(1-sm((db-BATTLE.r+10)/18))*(0.7+fbm(x*.07,z*.07,3))*2;
+ w[3]=sm((slope-.10)/.23)*4.4+sm((y-77)/40)*1.8+yelkorCascadeFactor(z)*(1-sm((rd-24)/11))*sm((y-waterY(z)+1)/3)*2.8;
+ const sum=w.reduce((a,b)=>a+b,0)||1;return w.map(v=>v/sum);
+}
+function kdGrassDensity(x,z,y,grad){
+ if((Math.max(Math.abs(x),Math.abs(z))>YELKOR_WALK_LIMIT+8&&Math.hypot(x-V2.x,z-V2.z)>165)||yelkorReserved(x,z,2))return 0;
+ const dv=dVil(x,z),rd=Math.abs(x-riverX(z))/yelkorChannelScale(z),road=yelkorRoadAt(x,z,true);
+ if(dv<100||rd<10||(rd<28&&y<waterY(z)+.5)||grad>.72||y>80||Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-6)return 0;
+ if(road&&road.d<road.w+1.1)return 0;
+ const meadow=kdMeadowCover(x,z),edge=sm((dv-100)/15)*sm((rd-10)/11)*(road?sm((road.d-road.w-1.1)/3.9):1);
+ const slope=1-sm((grad-.30)/.42),alt=1-sm((y-59)/21);
+ return (.14+.73*sm((meadow-.14)/.70))*edge*slope*alt;
+}
 async function buildTerrain(){
  const seg=Q.tex>1?400:320;const g=new THREE.PlaneGeometry(SIZE,SIZE,seg,seg);g.rotateX(-Math.PI/2);
  const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i)));g.computeVertexNormals();
  const n=g.attributes.normal;const w0=new Float32Array(p.count*4),w1=new Float32Array(p.count*4);
- // katmanlar: 0 çim, 1 orman zemini, 2 patika, 3 kaya, 4 yanık toprak, 5 kaldırım, 6 çamurlu kıyı
- for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i),slope=1-n.getY(i);const w=[1,0,0,0,0,0,0];
-  const f=fbm(x*.02+30,z*.02-11,3);w[1]=sm((f-.48)/.14)*1.2;w[0]=1-w[1]*.85;
-  const rd=Math.abs(x-riverX(z));const bank=1-sm((rd-6)/12);w[6]=bank*1.6;
-  const pw=yelkorRoadWeight(x,z);w[2]=pw*3.6;
-  const dv=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);w[5]=(1-sm((dv-24)/10))*2.6;
-  const db=Math.hypot(x-BATTLE.x,z-BATTLE.z);w[4]=(1-sm((db-BATTLE.r+10)/18))*(0.7+fbm(x*.07,z*.07,3))*2;
-  w[3]=sm((slope-.15)/.16)*4.7+sm((y-82)/37)*1.5+yelkorCascadeFactor(z)*(1-sm((rd-24)/11))*sm((y-waterY(z)+1)/3)*2.8;
-  let s=0;for(const v of w)s+=v;for(let k=0;k<7;k++){const v=w[k]/s;if(k<4)w0[i*4+k]=v;else w1[i*4+k-4]=v}}
+ // 0 çim, 1 orman zemini, 2 patika, 3 kaya, 4 yanık toprak, 5 kaldırım, 6 çamur
+ for(let i=0;i<p.count;i++){const w=kdTerrainWeights(p.getX(i),p.getZ(i),p.getY(i),1-n.getY(i));
+  for(let k=0;k<7;k++){if(k<4)w0[i*4+k]=w[k];else w1[i*4+k-4]=w[k]}}
  g.setAttribute('sw0',new THREE.BufferAttribute(w0,4));g.setAttribute('sw1',new THREE.BufferAttribute(w1,4));
  // tek-hücre PBR doku dizileri
  const LAYERS=['aerial_grass_rock','forrest_ground_01','rocky_trail_02','mossy_rock','burned_ground_01','cobblestone_floor_08','brown_mud_leaves_01'];
@@ -100,18 +120,37 @@ async function buildTerrain(){
    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvS0=sw0;vS1=sw1;vWp=(modelMatrix*vec4(transformed,1.)).xyz;vWn=normalize(mat3(modelMatrix)*objectNormal);');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 precision highp sampler2DArray;uniform sampler2DArray tD;uniform sampler2DArray tN;uniform sampler2DArray tA;varying vec4 vS0;varying vec4 vS1;varying vec3 vWp;varying vec3 vWn;
-vec3 tAlb;
-vec3 triW(){vec3 b=pow(abs(normalize(vWn)),vec3(4.));return b/(b.x+b.y+b.z);}
-vec3 tri(sampler2DArray t,float s,float l){vec3 b=triW();return texture(t,vec3(vWp.zy*s,l)).rgb*b.x+texture(t,vec3(vWp.xz*s,l)).rgb*b.y+texture(t,vec3(vWp.xy*s,l)).rgb*b.z;}vec3 tNor;vec3 tArm;
-void terrainSample(){float w[7];w[0]=vS0.x;w[1]=vS0.y;w[2]=vS0.z;w[3]=vS0.w;w[4]=vS1.x;w[5]=vS1.y;w[6]=vS1.z;
- vec2 uv=vWp.xz*.19;vec2 uvR=vWp.zy*.08;float sc[7];sc[0]=.07;sc[1]=.16;sc[2]=.2;sc[3]=.09;sc[4]=.14;sc[5]=.22;sc[6]=.16;
- float hw[7];float tot=0.;vec3 al[7];
- for(int i=0;i<7;i++){hw[i]=0.;if(w[i]<.01)continue;vec2 u=vWp.xz*sc[i];al[i]=i==3?tri(tD,sc[i],3.):texture(tD,vec3(u,float(i))).rgb;float hgt=dot(al[i],vec3(.33));hw[i]=pow(w[i]*(hgt+.35),3.);tot+=hw[i];}
- tAlb=vec3(0);tNor=vec3(0);tArm=vec3(0);
- for(int i=0;i<7;i++){if(hw[i]<=0.)continue;float k=hw[i]/tot;vec2 u=vWp.xz*sc[i];tAlb+=al[i]*k;if(i==3){tNor+=vec3(0.,0.,1.)*k*.6+(tri(tN,sc[i],3.)*2.-1.)*k*.4;tArm+=tri(tA,sc[i],3.)*k;}else{tNor+=(texture(tN,vec3(u,float(i))).xyz*2.-1.)*k;tArm+=texture(tA,vec3(u,float(i))).rgb*k;}}
- float macro=texture(tD,vec3(vWp.xz*.011,0.)).g;tAlb*=mix(.82,1.12,macro);tNor=normalize(tNor);}`)
-   .replace('#include <map_fragment>','terrainSample();diffuseColor.rgb*=tAlb*mix(1.,tArm.r,.85);')
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(tArm.g,.35,1.);')
+vec3 tAlb;vec3 tNor;vec3 tArm;float tVeg;
+float kdH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float kdN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(kdH(i),kdH(i+vec2(1.,0.)),f.x),mix(kdH(i+vec2(0.,1.)),kdH(i+1.),f.x),f.y);}
+vec3 triW(){vec3 b=pow(abs(normalize(vWn)),vec3(4.));return b/max(.0001,b.x+b.y+b.z);}
+vec3 tri(sampler2DArray t,float s,float l){vec3 b=triW();return texture(t,vec3(vWp.zy*s,l)).rgb*b.x+texture(t,vec3(vWp.xz*s,l)).rgb*b.y+texture(t,vec3(vWp.xy*s,l)).rgb*b.z;}
+void terrainSample(){
+ float w[7];w[0]=vS0.x;w[1]=vS0.y;w[2]=vS0.z;w[3]=vS0.w;w[4]=vS1.x;w[5]=vS1.y;w[6]=vS1.z;
+ float sc[7];sc[0]=.118;sc[1]=.185;sc[2]=.24;sc[3]=.09;sc[4]=.17;sc[5]=.22;sc[6]=.19;
+ vec2 world=vWp.xz;float broad=kdN(world*.014+vec2(11.,-3.)),patchV=kdN(world*.049+vec2(-8.,19.));
+ vec2 warp=(vec2(kdN(world*.027+vec2(7.,23.)),kdN(world*.027+vec2(41.,-9.)))-.5)*1.28;
+ float hw[7];float tot=0.;vec3 al[7];vec2 texuv[7];
+ for(int i=0;i<7;i++){hw[i]=0.;if(w[i]<.012)continue;vec2 u=world*sc[i]+(i<3?warp:warp*.23);texuv[i]=u;
+  vec3 c=i==3?tri(tD,sc[i],3.):texture(tD,vec3(u,float(i))).rgb;
+  // Rotated detail samples break repeating meadow and trail patches; other layers remain inexpensive.
+  if(i<3){vec2 u2=mat2(.80,.60,-.60,.80)*u*1.21+vec2(.37,.79);
+   c=mix(c,texture(tD,vec3(u2,float(i))).rgb,.23+.28*patchV);
+   if(i==0)c=c*mix(vec3(.80,1.13,1.25),vec3(.62,1.32,1.13),broad)+vec3(.003,.008,.013);
+   else if(i==1)c=c*mix(vec3(.84,1.03,.93),vec3(.72,1.10,.92),broad);
+  }
+  if(i==2||i==3||i==5||i==6){float l=dot(c,vec3(.299,.587,.114));vec3 target=i==2?vec3(.36,.28,.18):i==3?vec3(.28,.30,.31):i==5?vec3(.25,.24,.23):vec3(.25,.23,.16);c=mix(c,target*(.42+l*1.6),.17);}
+  al[i]=c;float hgt=dot(c,vec3(.2126,.7152,.0722));hw[i]=pow(max(0.,w[i]),1.27)*(.84+.36*hgt);tot+=hw[i];}
+ tAlb=vec3(0.);tNor=vec3(0.);tArm=vec3(0.);tVeg=0.;
+ for(int i=0;i<7;i++){if(hw[i]<=0.)continue;float k=hw[i]/max(.0001,tot);vec2 u=texuv[i];tAlb+=al[i]*k;
+  if(i<2)tVeg+=k;
+  if(i==3){tNor+=vec3(0.,0.,1.)*k*.6+(tri(tN,sc[i],3.)*2.-1.)*k*.4;tArm+=tri(tA,sc[i],3.)*k;}
+  else{vec3 nn=texture(tN,vec3(u,float(i))).xyz*2.-1.;if(i<2)nn.xy*=.56;tNor+=nn*k;tArm+=texture(tA,vec3(u,float(i))).rgb*k;}}
+ tAlb*=mix(1.,.92+.14*broad+.06*(patchV-.5),tVeg);
+ tNor=normalize(tNor+vec3(0.,0.,.08));}`)
+   .replace('#include <map_fragment>','terrainSample();diffuseColor.rgb*=tAlb*mix(1.,tArm.r,mix(.80,.44,tVeg));')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(clamp(tArm.g,.48,1.),max(.84,tArm.g),tVeg);')
    .replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec3 mapN=tNor;');
  };
  const m=new THREE.Mesh(g,reg(mat));m.receiveShadow=true;scene.add(m);return m}
@@ -200,22 +239,22 @@ async function scatter(){say('Kayalar ve bitki örtüsü yerleştiriliyor…');
 /* ---------------- Çimen (örnekli, rüzgârlı) ---------------- */
 let grass=null;const gUni={uT:{value:0},uC:{value:new THREE.Vector3()},uR:{value:40}};
 function buildGrass(){
- const B=3,SEG=4,pos=[],col=[],idx=[];let vi=0;
- for(let b=0;b<B;b++){const a=b/B*Math.PI+RS(-.3,.3),ox=RS(-.18,.18),oz=RS(-.18,.18),h=RS(.45,.85),w=RS(.045,.07),bend=RS(.15,.35);
-  for(let s=0;s<=SEG;s++){const t=s/SEG,ww=w*(1-t*.92),y=h*t,bx=bend*t*t;
-   for(const side of [-1,1]){pos.push(ox+Math.cos(a)*ww*side+Math.sin(a)*bx,y,oz+Math.sin(a)*ww*side-Math.cos(a)*bx*0);col.push(t,t,t)}
+ const B=4,SEG=3,pos=[],col=[],idx=[];let vi=0;
+ for(let b=0;b<B;b++){const a=b/B*Math.PI+RS(-.3,.3),ox=RS(-.12,.12),oz=RS(-.12,.12),h=RS(.32,.61),w=RS(.024,.046),bend=RS(.10,.24);
+  for(let s=0;s<=SEG;s++){const t=s/SEG,ww=w*(1-t*.95),y=h*t,bx=bend*t*t;
+   for(const side of [-1,1]){pos.push(ox+Math.cos(a)*ww*side+Math.sin(a)*bx,y,oz+Math.sin(a)*ww*side-Math.cos(a)*bx);col.push(t,t,t)}
    if(s<SEG){idx.push(vi,vi+1,vi+2,vi+1,vi+3,vi+2)}vi+=2}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
- const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.82,metalness:0,side:THREE.DoubleSide,vertexColors:true});
+ const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,side:THREE.DoubleSide,vertexColors:true});
  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,gUni);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;uniform vec3 uC;uniform float uR;varying float vTip;varying float vFade;varying vec3 vGc;')
   .replace('#include <begin_vertex>',`#include <begin_vertex>
    vec3 ip=vec3(instanceMatrix[3][0],instanceMatrix[3][1],instanceMatrix[3][2]);float tip=color.r;vTip=tip;
-   float wv=sin(uT*1.7+ip.x*.21+ip.z*.17)*.5+sin(uT*3.1+ip.x*.6)*.18;transformed.x+=wv*tip*tip*.28;transformed.z+=wv*tip*tip*.12;
-   float d=distance(ip.xz,uC.xz);vFade=1.-smoothstep(uR*.7,uR,d);transformed*=vFade;
-   float n=fract(sin(dot(ip.xz,vec2(12.9898,78.233)))*43758.5453);vGc=mix(vec3(.16,.2,.07),vec3(.3,.31,.12),n);`);
+   float wv=sin(uT*1.25+ip.x*.16+ip.z*.14)*.55+sin(uT*2.1+ip.z*.42)*.18;transformed.x+=wv*tip*tip*.13;transformed.z+=wv*tip*tip*.08;
+   float d=distance(ip.xz,uC.xz);vFade=1.-smoothstep(uR*.72,uR*1.05,d);transformed*=vFade;
+   float n=fract(sin(dot(ip.xz,vec2(12.9898,78.233)))*43758.5453);float patchV=.5+.5*sin(ip.x*.055+sin(ip.z*.065)*1.7);vGc=mix(vec3(.13,.145,.055),vec3(.18,.225,.083),patchV)*(.92+.17*n);`);
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vTip;varying float vFade;varying vec3 vGc;')
-  .replace('#include <color_fragment>','diffuseColor.rgb=mix(vGc*.45,vGc*1.25+vec3(.04,.04,0.),vTip);');};
+  .replace('#include <color_fragment>','diffuseColor.rgb=vGc*mix(.62,1.05,smoothstep(0.,1.,vTip));');};
  grass=new THREE.InstancedMesh(g,reg(mat),Q.grass);grass.frustumCulled=false;grass.receiveShadow=true;grass.castShadow=false;scene.add(grass);grass.userData.at=new THREE.Vector3(1e9,0,0)}
 function refillGrass(cp){const R2=Q.grassR;gUni.uR.value=R2;const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s=new THREE.Vector3();let n=0;let tries=0;
  while(n<Q.grass&&tries<Q.grass*4){tries++;const a=Math.random()*6.283,r=Math.sqrt(Math.random())*R2,x=cp.x+Math.cos(a)*r,z=cp.z+Math.sin(a)*r;
