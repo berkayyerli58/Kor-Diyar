@@ -30,3 +30,12 @@ test('aura follows each weapon, restores original material and removes animated,
  }
  const last=a.children.find(o=>o.userData.kdWeaponFlame);let disposed=0;last.geometry.addEventListener('dispose',()=>disposed++);p.fx.weaponAura.t=0;context.tick(.016);assert.equal(disposed,1);for(const group of [a,b,c]){assert.equal(group.children[0].material,mat);assert.equal(group.children[0].children.length,0);assert.equal(group.children.length,1)}assert.equal(mat.emissive.getHex(),0x123456);assert.equal(mat.emissiveIntensity,.6);
 });
+
+test('Night Fire visibly extends a wider two-layer purple flame on the crystal, and restores both layers on expiry',()=>{
+ const holder=new THREE.Group(),mat=new THREE.MeshStandardMaterial({emissive:0x000000});holder.add(new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.2),mat));holder.userData={bladeStart:.61,bladeEnd:1.015,bladeAxis:new THREE.Vector3(0,1,0)};
+ const P={cls:'mag',fx:{weaponAura:{cls:'mag',t:30,v:12}}},context=vm.createContext({P,THREE,dead:false,wHold:holder,KD_AURA:{mag:{col:0xa37aff}},calc(){}});
+ vm.runInContext(clsSrc.slice(clsSrc.indexOf('let auraWeapon='),clsSrc.indexOf('{const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)'))+';this.tick=tickWeaponAura;',context);
+ context.tick(.30);const flames=holder.children.filter(x=>x.userData.kdWeaponFlame);assert.equal(flames.length,2);
+ flames[0].geometry.computeBoundingBox();const box=flames[0].geometry.boundingBox;assert.ok(box.max.y>1.8&&box.max.x>.3&&box.min.y>.5);
+ let disposed=0;for(const f of flames)f.geometry.addEventListener('dispose',()=>disposed++);P.fx.weaponAura.t=0;context.tick(.016);assert.equal(disposed,2);assert.equal(holder.children.length,1);assert.equal(holder.children[0].material,mat);
+});

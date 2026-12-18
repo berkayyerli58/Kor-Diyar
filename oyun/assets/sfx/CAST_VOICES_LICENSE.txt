@@ -1,0 +1,4 @@
+The Motion Monkey Free Retro Arcade Sounds Pack v1.0.5 © 2015–2017 The Motion Monkey. Original voice recordings: Vocal/ogg/Attack1, Attack6, Attack7, Attack9, Attack10, Attack11, Attack12, Attack4. License: CC0 1.0. Source: https://www.themotionmonkey.co.uk/free-resources/retro-arcade-sounds/
+Retrieved via https://github.com/Robj1925/free-sfx-library (licenses/lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/README.txt).
+Changes: filtered, compressed, converted to mono MP3; playback rate and volume vary by character.
+https://creativecommons.org/publicdomain/zero/1.0/

@@ -112,3 +112,29 @@ test('staff and spear gait uses the original moving shoulder/elbow, with a swing
   detach(actor);
  }
 });
+
+test('each spell uses a separately authored full-body clip and weapon path; planted casts raise the staff and then strike the ground',async()=>{
+ const moves=new Function('THREE','SkeletonUtils',code+';return {moves:KD_MAGIC_MOVES,build:kdMagicPoseClips}')(THREE,{clone});
+ for(const [kind,file,height,names] of [['mag','mage',1.78,['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','nightfire']],['spi','spirit',1.74,['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','goldspirit']]]){
+  const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb'));assert.ok(fix(g));const weapon=await staff(kind),r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=height/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;const obj=new THREE.Group();obj.add(r);obj.updateMatrixWorld(true);
+  const actor={obj,an:{cur:null}},mix=new THREE.AnimationMixer(r),holder=mount(actor,weapon,{plus:0},kind),signatures=[];
+  for(const name of names){
+   const c=g.animations.find(a=>a.name==='kd_magic_'+name),m=moves.moves[name];assert.ok(c&&m);assert.equal(c.userData.hit,m.hit);
+   restore(actor);mix.stopAllAction();const a=mix.clipAction(c).reset().play();actor.an.cur=a;
+   let maxTop=-Infinity,minBottom=Infinity,hitBottom=null,ys=[],zs=[],left=[],hip=[];
+   for(const time of [...Array.from({length:31},(_,i)=>c.duration*i/32),m.hit]){
+    restore(actor);mix.setTime(time);obj.updateMatrixWorld(true);pose(actor);obj.updateMatrixWorld(true);
+    const grip=holder.getWorldPosition(new THREE.Vector3()),top=holder.localToWorld(weapon.userData.axis.clone().multiplyScalar(weapon.userData.bladeEnd)),bottom=holder.localToWorld(weapon.userData.axis.clone().multiplyScalar(-(weapon.userData.len-weapon.userData.bladeEnd)));
+    assert.ok(grip.distanceTo(actor.kdMageStaff.hand.localToWorld(actor.kdMageStaff.grip.clone()))<1e-6,'palm lock '+name);
+    assert.ok(bottom.y>-.03&&Number.isFinite(top.y),'terrain clearance '+name+' '+time+' '+bottom.y);
+    if(time===m.hit)hitBottom=bottom.y;
+    maxTop=Math.max(maxTop,top.y);minBottom=Math.min(minBottom,bottom.y);ys.push(grip.y);zs.push(grip.z);left.push(r.getObjectByName('mixamorigLeftHand').getWorldPosition(new THREE.Vector3()).y);hip.push(r.getObjectByName('mixamorigHips').getWorldPosition(new THREE.Vector3()).y);
+   }
+   const span=x=>Math.max(...x)-Math.min(...x);
+   assert.ok(span(ys)>.14||span(zs)>.22,'arm motion '+name);assert.ok(span(left)>.12&&span(hip)>.018,'whole body participates '+name);
+   if(m.plant){assert.ok(maxTop>height+.40,'staff lifted over head '+name+' '+maxTop);assert.ok(hitBottom<.16,'staff ground strike '+name+' '+hitBottom)}
+   signatures.push(ys.concat(zs).map(v=>v.toFixed(2)).join(','));
+  }
+  assert.equal(new Set(signatures).size,names.length);detach(actor);
+ }
+});

@@ -86,6 +86,28 @@ function kdMageStaffPose(actor){
   }
   return;
  }
+ const mode=name.startsWith('kd_magic_')?name.slice(9):'',motion=kdMagicMotion(mode,(a?.time||0));
+ if(motion){
+  r.saved.set(r.hand,r.hand.quaternion.clone());
+  const m=KD_MAGIC_MOVES[mode],shaft=axis(motion[6],motion[7],motion[8]).normalize(),w=q(r.hand),actual=r.across.clone().applyQuaternion(w);
+  const align=dir=>set(r.hand,new THREE.Quaternion().setFromUnitVectors(actual,dir).multiply(w));
+  align(shaft);r.holder.updateWorldMatrix(true,true);
+  const lower=Math.max(.05,(r.inner.userData.len||1.75)-(r.inner.userData.bladeEnd||1.015)),grip=p(r.holder),end=grip.clone().addScaledVector(shaft,-lower),floor=typeof gY==='function'?gY(end.x,end.z):p(root).y;
+  const strike=m.plant&&Math.abs((a?.time||0)-m.hit)<.095;
+  // On a planting stroke the butt actually meets the ground. Correct only
+  // the last few centimetres; the authored lifting and downward swing remain.
+  if(strike&&Number.isFinite(floor)&&Math.abs(end.y-floor)<.32){
+   for(const b of [r.upper,r.elbow])r.saved.set(b,b.quaternion.clone());
+   ik(r.upper,r.elbow,r.hand,p(r.hand).add(V(0,THREE.MathUtils.clamp(floor+.025-end.y,-.22,.22),0)),axis(-.6,-.4,-.65));
+   align(shaft);r.holder.updateWorldMatrix(true,true);
+  }
+  const g=p(r.holder),tip=g.clone().addScaledVector(shaft,-lower),ground=typeof gY==='function'?gY(tip.x,tip.z):p(root).y;
+  if(Number.isFinite(ground)&&tip.y<ground+.015){
+   const dir=shaft.clone(),flat=V(dir.x,0,dir.z),maxUp=THREE.MathUtils.clamp((g.y-ground-.025)/lower,.18,.999);
+   if(flat.lengthSq()<.001)flat.copy(axis(-.15,0,.3));flat.normalize().multiplyScalar(Math.sqrt(1-maxUp*maxUp));flat.y=maxUp;align(flat);r.holder.updateWorldMatrix(true,true);
+  }
+  return;
+ }
  for(const b of [r.upper,r.elbow,r.hand])r.saved.set(b,b.quaternion.clone());
  const area=name==='kd_magic_area'||name==='kd_magic_guard',channel=name==='kd_magic_channel';
  const shoulder=p(r.upper),goal=shoulder.clone().add(axis(-.20-(area?.08:.045)*t,-.43+(area?.43:channel?.29:.22)*t+wave,.20+(area?.14:.29)*t));
@@ -194,6 +216,99 @@ function kdPrepareSpiritGrip(root,hand,axis,along,normal){
 }
 function kdSpiritGrip(root,on){root.traverse(o=>{if(o.userData.kdSpiritGrip&&o.morphTargetInfluences)o.morphTargetInfluences[0]=on?1:0})}
 
+// Original per-ability choreography. Keyframes are hand targets relative to
+// each shoulder, shaft direction in character space, and full-body effort.
+// r/l = [outward, up, forward], staff = [side, up, forward],
+// body = [forward lean, turn, knee bend, side lean].
+const KD_MAGIC_REST=[.165,-.43,.10,.13,-.43,.10,-.04,1,.17,0,0,0,0];
+const KD_MAGIC_MOVES=Object.freeze({
+ atesfirt:{d:1.06,hit:.32,plant:true,k:[
+  [.18,.30,.38,.04,.24,.12,.31,-.26,.95,.13,-.13,-.24,.02,-.06],
+  [.32,.30,-.49,.26,.35,-.13,.42,-.04,1,.04,.33,.10,.17,.07],
+  [.55,.31,-.42,.32,.39,.04,.33,-.16,.98,.12,.12,.08,.07,.02]]},
+ buzmizrak:{d:.83,hit:.30,k:[
+  [.15,.18,-.08,-.31,.22,-.10,.26,-.25,.65,-.72,-.08,-.48,.04,-.06],
+  [.30,.20,-.12,.48,.28,-.25,.26,-.10,.42,.93,.23,.30,.08,.04],
+  [.47,.26,-.24,.33,.30,-.31,.12,-.18,.75,.55,.10,.12,.03,.02]]},
+ yildirim:{d:.97,hit:.33,k:[
+  [.17,.33,.28,.03,.13,-.04,.30,-.30,.91,-.13,-.10,-.22,.02,-.06],
+  [.33,.23,.20,.34,.30,.04,.38,-.12,.84,.54,.06,.28,.045,.03],
+  [.53,.34,-.12,.34,.45,-.13,.19,-.43,.66,.61,.13,-.15,.04,.04]]},
+ meteor:{d:1.18,hit:.40,plant:true,k:[
+  [.23,.25,.51,-.06,.16,.35,.23,-.15,.91,-.36,-.22,-.22,.015,-.04],
+  [.40,.32,-.50,.30,.34,-.28,.37,-.08,1,.04,.38,.15,.20,.09],
+  [.67,.32,-.40,.21,.27,-.17,.35,-.10,.98,.20,.16,.07,.08,.04]]},
+ ruhpatl:{d:.94,hit:.35,k:[
+  [.18,.28,-.04,.13,.15,-.04,.24,-.59,.79,.08,-.09,-.30,.055,-.08],
+  [.35,.47,.03,.21,.46,.04,.22,-.72,.69,.08,.07,.06,.08,.03],
+  [.57,.32,-.16,.17,.32,-.21,.28,-.25,.95,.14,.04,-.08,.035,.02]]},
+ golgezincir:{d:1.01,hit:.32,k:[
+  [.16,.27,-.14,-.11,.14,.02,.34,-.57,.78,-.25,-.12,-.40,.04,-.06],
+  [.32,.33,-.11,.37,.39,-.01,.32,-.50,.69,.52,.19,.39,.07,.07],
+  [.49,.27,-.08,.43,.19,-.17,.40,-.14,.62,.78,.13,-.14,.055,-.02],
+  [.68,.32,-.27,.25,.29,-.25,.23,-.24,.94,.21,.04,.09,.02,.01]]},
+ karakure:{d:1.16,hit:.38,k:[
+  [.20,.16,-.06,.27,.12,-.08,.37,-.20,.92,.34,-.08,-.17,.05,-.03],
+  [.38,.33,-.02,.40,.22,.02,.44,-.40,.76,.52,.14,.12,.07,.04],
+  [.72,.26,-.20,.36,.31,-.15,.34,-.16,.88,.44,.10,.08,.02,.02]]},
+ bosluk:{d:1.28,hit:1.05,plant:true,k:[
+  [.24,.28,.37,-.05,.19,.20,.24,-.38,.88,-.13,-.15,-.34,.025,-.07],
+  [.55,.32,.24,.21,.30,.12,.34,-.22,.95,.20,-.06,.20,.07,.035],
+  [.87,.28,.40,.11,.25,.23,.30,-.12,.99,.05,-.11,-.10,.04,-.03],
+  [1.05,.32,-.51,.30,.40,-.29,.27,-.05,1,.04,.42,.13,.19,.09]]},
+ ilahidarbe:{d:.85,hit:.35,k:[
+  [.16,.23,.15,-.13,.14,.20,.28,-.28,.92,-.28,-.10,-.25,.025,-.045],
+  [.35,.25,-.10,.42,.34,.10,.38,-.10,.70,.70,.16,.25,.06,.04],
+  [.54,.32,-.25,.25,.30,-.12,.32,-.16,.94,.20,.05,.08,.025,.01]]},
+ ruhmizrak:{d:.90,hit:.35,k:[
+  [.17,.24,-.02,-.34,.20,-.18,.37,-.12,.53,-.84,-.07,-.44,.06,-.05],
+  [.35,.21,-.15,.52,.24,-.28,.35,-.06,.32,.95,.22,.29,.08,.05],
+  [.55,.31,-.20,.34,.32,-.25,.20,-.20,.82,.55,.09,.10,.03,.02]]},
+ kutsal:{d:1.04,hit:.35,plant:true,k:[
+  [.17,.24,.40,.07,.22,.35,.12,-.22,.94,.23,-.20,-.09,.02,-.02],
+  [.35,.32,-.50,.28,.46,-.02,.25,-.04,1,.02,.30,.05,.17,.045],
+  [.62,.35,-.29,.20,.43,.07,.18,-.21,.96,.16,.09,-.04,.05,-.02]]},
+ yargi:{d:1.39,hit:1.20,k:[
+  [.24,.27,.33,-.10,.18,.32,.20,-.27,.91,-.20,-.20,-.23,.02,-.035],
+  [.59,.32,.50,.12,.24,.47,.18,-.13,.98,.12,-.18,.10,.025,.02],
+  [.94,.28,.28,.28,.28,.31,.35,-.20,.91,.46,-.06,.02,.05,.025],
+  [1.20,.31,-.18,.40,.38,-.19,.33,-.25,.75,.63,.25,.18,.11,.055]]},
+ ejderalev:{d:1.18,hit:.25,k:[
+  [.12,.24,.10,-.19,.20,-.08,.28,-.26,.82,-.51,-.11,-.35,.045,-.04],
+  [.25,.31,-.11,.42,.29,-.20,.39,-.13,.56,.82,.24,.25,.10,.04],
+  [.56,.37,-.08,.30,.35,-.16,.33,-.45,.53,.72,.21,-.16,.11,.055],
+  [.89,.29,-.15,.38,.31,-.23,.28,-.14,.65,.75,.13,.19,.055,.03]]},
+ ruhpence:{d:.92,hit:.25,k:[
+  [.12,.31,.12,-.21,.20,.04,.29,-.65,.60,-.42,-.08,-.40,.045,-.07],
+  [.25,.38,-.09,.35,.34,-.10,.31,-.64,.60,.48,.18,.35,.08,.06],
+  [.41,.24,.12,.37,.37,.04,.28,-.15,.64,.76,.08,-.35,.07,-.04],
+  [.62,.39,-.22,.21,.28,-.25,.24,-.44,.81,.37,.13,.18,.04,.04]]},
+ kadimnefes:{d:1.03,hit:.35,k:[
+  [.20,.34,.21,-.12,.15,.04,.36,-.43,.84,-.33,-.12,-.27,.04,-.035],
+  [.35,.26,-.02,.46,.33,-.12,.37,-.12,.49,.85,.24,.22,.09,.05],
+  [.69,.32,-.11,.38,.28,-.16,.32,-.28,.71,.65,.14,.07,.055,.025]]},
+ ejderfirt:{d:1.20,hit:.40,k:[
+  [.21,.32,.36,-.08,.24,.27,.24,-.41,.85,-.28,-.16,-.37,.025,-.07],
+  [.40,.43,.06,.22,.45,.12,.24,-.75,.62,.19,.09,.37,.10,.07],
+  [.63,.31,.16,.36,.37,.20,.30,-.26,.86,.43,.06,-.24,.06,-.045],
+  [.85,.33,-.24,.30,.32,-.18,.29,-.19,.91,.33,.12,.12,.04,.03]]},
+ nightfire:{d:1.16,hit:.46,plant:true,k:[
+  [.23,.25,.52,-.07,.17,.30,.19,-.20,.94,-.26,-.20,-.19,.015,-.035],
+  [.46,.32,-.51,.28,.32,-.22,.41,-.05,1,.03,.34,.13,.18,.08],
+  [.71,.30,-.20,.27,.28,.01,.32,-.17,.98,.13,.04,.08,.035,.02]]},
+ goldspirit:{d:1.08,hit:.42,k:[
+  [.20,.22,.26,.11,.17,.23,.31,-.13,.99,.08,-.13,-.14,.025,-.02],
+  [.42,.34,.42,.12,.36,.38,.25,-.26,.94,.20,-.18,.16,.04,.025],
+  [.68,.33,-.08,.24,.39,.12,.32,-.31,.93,.16,.06,.05,.025,.02]]}
+});
+function kdMagicMotion(mode,seconds){
+ const m=KD_MAGIC_MOVES[mode];if(!m)return null;
+ const frames=[[0,...KD_MAGIC_REST],...m.k,[m.d,...KD_MAGIC_REST]],t=THREE.MathUtils.clamp(seconds,0,m.d);
+ let k=1;while(k<frames.length-1&&frames[k][0]<t)k++;
+ const a=frames[k-1],b=frames[k],v=THREE.MathUtils.clamp((t-a[0])/(b[0]-a[0]),0,1),u=v*v*(3-2*v);
+ return a.slice(1).map((x,j)=>x+(b[j+1]-x)*u);
+}
+
 /* Four distinct casting poses, animated with the whole body. The right-hand
    weapon rig follows these clips, while the left hand gathers/directs energy. */
 function kdMagicPoseClips(g,height){
@@ -220,6 +335,26 @@ function kdMagicPoseClips(g,height){
    hips.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const x=bones[j].quaternion.toArray(),v=data[j],k=v.length;if(k&&x.reduce((a,b,i)=>a+b*v[k-4+i],0)<0)for(let i=0;i<4;i++)x[i]*=-1;v.push(...x)}
   }
   const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,data[i]));tracks.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hips));const clip=new THREE.AnimationClip('kd_magic_'+mode,duration,tracks);clip.userData={kdMagicPose:mode};g.animations.push(clip);
+ }
+ // Each skill gets its own sampled full-body clip per actual model rig.
+ for(const [name,profile] of Object.entries(KD_MAGIC_MOVES)){
+  const n=Math.ceil(profile.d*36),times=Array.from({length:n+1},(_,i)=>profile.d*i/n),data=bones.map(()=>[]),hips=[];
+  for(const time of times){
+   for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
+   const f=kdMagicMotion(name,time),[rx,ry,rz,lx,ly,lz,,, ,lean,turn,drop,roll]=f,w=Math.sin(Math.PI*time/profile.d);
+   pos(H,base.clone().add(V(-.035*w,-drop,Math.max(0,lean)*.22)));set(H,rot(lean*.35,turn*.34,roll*.45).multiply(baseQ.get(H)));
+   set(S,rot(lean*.62,turn*.48,roll*.30).multiply(baseQ.get(S)));set(M,rot(lean*.84,turn*.76,roll*.67).multiply(baseQ.get(M)));
+   set(C,rot(lean,turn,roll).multiply(baseQ.get(C)));set(N,rot(-lean*.30,-turn*.38,-roll*.28).multiply(baseQ.get(N)));set(F,rot(-lean*.43,-turn*.28,-roll*.35).multiply(baseQ.get(F)));
+   for(const l of legs){
+    const foot=l.foot.clone().add(V(l.sign*.035*w,0,l.sign*.06*w));ik(l.a,l.b,l.c,foot,V(l.sign*.13,0,1));set(l.c,l.footQ);
+    const hand=l.sign<0?[rx,ry,rz]:[lx,ly,lz],shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*hand[0],hand[1],hand[2]));
+    const wrist=l.wrist.clone().lerp(target,Math.min(1,w*3.6));ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.68,-.45,-.38));
+    set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
+   }
+   hips.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const x=bones[j].quaternion.toArray(),v=data[j],k=v.length;if(k&&x.reduce((a,b,i)=>a+b*v[k-4+i],0)<0)for(let i=0;i<4;i++)x[i]*=-1;v.push(...x)}
+  }
+  const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,data[i]));tracks.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hips));
+  const clip=new THREE.AnimationClip('kd_magic_'+name,profile.d,tracks);clip.userData={kdMagicPose:name,hit:profile.hit};g.animations.push(clip);
  }
  mix.stopAllAction();return true;
 }

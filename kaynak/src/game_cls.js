@@ -358,7 +358,7 @@ async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePre
 function dropPreview(){previewAnimating=false;if(preview){preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
 function hidePreview(){previewToken++;prevBusy=false;pendingPreviewClass=null;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
 function previewSkill(i){const C=CLASSES[newCls],s=C.skills[i];if(!s)return;
- if(preview){previewDirty=true;preview.an.once(kdMagicClass(newCls)&&preview.an.c.acts[kdMagicClipName(s)]?kdMagicClipName(s):s.anim||'atk1',1.2);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}
+ if(preview){previewDirty=true;preview.an.once(kdMagicClass(newCls)&&preview.an.c.acts[kdMagicClipName(s,newCls)]?kdMagicClipName(s,newCls):s.anim||'atk1',1.2);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}
  const el=$('#prevInfo');if(el)el.textContent=`${s.n} · MP ${s.mp} · Bekleme ${s.cd} sn${s.mult?' · Hasar x'+s.mult:''}`}
 // Native-resolution menu with continuous idle and periodic class gestures.
 let previewModeActive=false,previewScale=0,previewWidth=0,previewHeight=0,previewSavedExposure=.82,previewAnimating=false;
@@ -471,7 +471,12 @@ function kdAttachWeaponAura(holder,col){
  const end=holder.userData.bladeEnd,start=holder.userData.bladeStart??0,axis=holder.userData.bladeAxis;
  if(Number.isFinite(end)&&end>start&&axis){
   const len=end-start,extension=Math.min(.60,Math.max(.16,len*.49)),width=Math.min(.29,Math.max(.105,len*.205));
-  kdCreateWeaponFlame(holder,col,axis,Math.max(0,start-len*.08),end,extension,width);
+  if(P.cls==='mag'){
+   // Broad violet flame around the crystal, not the entire wooden shaft.
+   const from=Math.max(0,end-.48);
+   kdCreateWeaponFlame(holder,col,axis,from,end,.88,.43);
+   kdCreateWeaponFlame(holder,0xcaa0ff,axis,Math.max(0,end-.34),end,.62,.25);
+  }else kdCreateWeaponFlame(holder,col,axis,Math.max(0,start-len*.08),end,extension,width);
  }else if(holder.userData.kdAuraBow){
   // Bow energy follows both limbs rather than drawing an imaginary blade.
   const b=holder.userData.kdAuraBow;for(const sign of [-1,1]){const len=sign<0?b.neg:b.pos;if(len>.06)kdCreateWeaponFlame(holder,col,b.axis.clone().multiplyScalar(sign),0,len,Math.min(.22,len*.25),Math.min(.13,Math.max(.06,len*.13)))}
@@ -483,8 +488,8 @@ function tickWeaponAura(dt){
  if(!active){if(auraWeapon)kdClearWeaponAura();return}
  const col=KD_AURA[P.cls]?.col||0x60c7ff;if(auraWeapon!==wHold){kdClearWeaponAura();kdAttachWeaponAura(wHold,col);auraPhase=0}
  auraPhase+=dt;const fade=Math.min(1,auraPhase/.24,fx.t/.65),pulse=(.88+.12*Math.sin(auraPhase*4.5))*fade;
- for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.70+Math.min(.65,(fx.v||0)/50))*pulse}}
- for(const f of auraFlames){const u=f.material.uniforms;u.uTime.value=auraPhase;u.uFade.value=pulse;u.uPower.value=.92+Math.min(.28,(fx.v||0)/100)}
+ for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.70+Math.min(.65,(fx.v||0)/50))*pulse*(P.cls==='mag'?1.37:1)}}
+ for(const f of auraFlames){const u=f.material.uniforms;u.uTime.value=auraPhase;u.uFade.value=pulse;u.uPower.value=(.92+Math.min(.28,(fx.v||0)/100))*(P.cls==='mag'?1.32:1)}
 }
 {const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)}}
 
