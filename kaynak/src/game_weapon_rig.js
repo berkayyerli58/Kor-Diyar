@@ -42,7 +42,7 @@ function kdBindWeaponSocket(actor,holder,side,profile){
  sockets.set(side,r);return holder;
 }
 function kdUnbindWeaponSocket(actor,holder){if(!holder)return;kdWeaponRigRestore(actor);for(const [side,r] of actor?.kdSockets||[])if(r.holder===holder)actor.kdSockets.delete(side);holder.removeFromParent()}
-function kdRigClear(actor){if(!actor)return;kdWeaponRigRestore(actor);kdMountedRestore(actor);for(const r of actor.kdSockets?.values()||[])r.holder.removeFromParent();actor.kdSockets?.clear();actor.kdSeat=null}
+function kdRigClear(actor){if(!actor)return;kdWarriorFeetRestore(actor);actor.kdFootState=null;kdWeaponRigRestore(actor);kdMountedRestore(actor);for(const r of actor.kdSockets?.values()||[])r.holder.removeFromParent();actor.kdSockets?.clear();actor.kdSeat=null}
 function kdMountedLowerPose(actor,mounted,dt){
  const clip=actor.an?.c?.acts?.ride?.getClip();if(!clip||!actor.meshy)return;
  let state=actor.kdSeat;
@@ -71,6 +71,35 @@ function kdRigPenetration(r,caps){
   v.subVectors(b,a);const f=THREE.MathUtils.clamp(d.subVectors(p,a).dot(v)/Math.max(1e-8,v.lengthSq()),0,1);d.copy(p).sub(v.multiplyScalar(f).add(a));const dist=d.length(),pen=rad-dist;
   if(pen>max&&dist>1e-5){max=pen;result.copy(d).multiplyScalar(pen/dist)}
  }}return result;
+}
+/* Contact pinning only for the warrior's measured new gait. Keeps the
+   stance foot in world space across actual movement and direction changes;
+   small, reversible corrections leave the authored heel/toe roll intact. */
+function kdWarriorFeetRestore(actor){kdRigUndo(actor?.kdFootLayer)}
+function kdWarriorPlantFeet(actor,dt,travel,terrain){
+ const act=actor?.an?.cur,clip=act?.getClip(),u=clip?.userData;
+ if(!actor?.meshy||actor.kdMounted||!u?.kdWarriorGait||!u.kdBodyGait||!u.kdFootContacts||travel<.00005||act.getEffectiveWeight()<.83){if(actor)actor.kdFootState=null;return}
+ const root=actor.obj,phase=((act.time/clip.duration)%1+1)%1,scale=root.userData.kdGaitScale||1;
+ if(!actor.kdFootState)actor.kdFootState=[{},{}];const layer=kdRigLayer(actor,'kdFootLayer'),rootQ=kdRigQuat(root),clamp=THREE.MathUtils.clamp;
+ const set=(b,q)=>{kdRigSave(layer,b);kdRigSetWorld(b,q)};
+ for(let i=0;i<2;i++){const side=i?'Right':'Left',state=actor.kdFootState[i],f=(phase+i*.5)%1,stance=u.kdStance;
+  const hip=kdRigBone(root,side+'UpLeg'),knee=kdRigBone(root,side+'Leg'),foot=kdRigBone(root,side+'Foot');if(!hip||!knee||!foot)continue;
+  if(f>=stance){state.anchor=null;continue}
+  const q=kdRigQuat(foot),pos=kdRigPoint(foot),local=new THREE.Vector3().fromArray(u.kdFootContacts[i]).multiplyScalar(scale).applyQuaternion(q),contact=pos.clone().add(local);
+  if(!state.anchor||state.phase>f+.05||state.last?.distanceTo(contact)>.45){state.anchor=contact.clone()}
+  state.phase=f;state.last=contact.clone();
+  const error=state.anchor.clone().sub(contact);error.y=0;
+  // Reset after discontinuities; do not drag the ankle across an obstacle.
+  if(error.length()>.18){state.anchor.copy(contact);error.set(0,0,0)}
+  const ramp=THREE.MathUtils.smoothstep(f/stance,0,.17)*(1-THREE.MathUtils.smoothstep(f/stance,.78,1));
+  // The authored foot contact includes toe roll. Add only the difference
+  // in local terrain height, not a second vertical animation.
+  if(typeof terrain==='function'){const rp=kdRigPoint(root),gy=terrain(contact.x,contact.z),base=terrain(rp.x,rp.z);if(Number.isFinite(gy+base))error.y=clamp(gy-base,-.07,.07)}
+  error.clampLength(0,.085*scale).multiplyScalar(ramp);
+  if(error.lengthSq()<1e-8)continue;
+  const pole=new THREE.Vector3(i?-.06:.06,0,1).applyQuaternion(rootQ);
+  kdSolveTwoBone(hip,knee,foot,pos.add(error),pole,set);set(foot,q)
+ }
 }
 function kdWeaponRigAfterPose(actor,dt,mounted=false){
  const sockets=actor.kdSockets;if(!sockets?.size)return;

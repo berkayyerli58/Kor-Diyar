@@ -39,13 +39,13 @@ for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','sp
    const hip=p('Hips'),L=p('LeftFoot'),R=p('RightFoot'),head=p('Head');if(i%2===0)ground.push(minFloor());leftHandZ.push(p('LeftHand').z);rightHandZ.push(p('RightHand').z);
    assert.ok(L.x>0&&R.x<0,'feet do not cross');assert.ok(Math.min(L.y,R.y)>rest-.025,'feet never penetrate the ground');
    assert.ok(Math.abs(head.x-hip.x)<.09,'head remains balanced over the hips');
-   if(cls==='war'){const blade=new THREE.Vector3(-.713,-.06,.699).normalize().applyQuaternion(q('RightHand'));assert.ok(blade.z>.80&&blade.x<0&&blade.y>.15,'sword points forward/outside the body during the stride')}
+   if(cls==='war'){const blade=new THREE.Vector3(-.713,-.06,.699).normalize().applyQuaternion(q('RightHand'));const fore=p('RightHand').sub(p('RightForeArm')).normalize(),long=new THREE.Vector3(0,1,0).applyQuaternion(q('RightHand'));assert.ok(blade.z>.65&&blade.x<-.15&&blade.y>-.30,'sword follows the arm outside the body');assert.ok(fore.angleTo(long)<.40,'wrist stays within 23 degrees of the forearm')}
    const hv=p('LeftUpLeg').sub(p('RightUpLeg')),sv=p('LeftArm').sub(p('RightArm'));
    xs.push(hip.x);ys.push(hip.y);hipYaw.push(hv.z);chestYaw.push(sv.z);footZ.push(L.z);footY.push(L.y);headY.push(head.y);headRoll.push(new THREE.Euler().setFromQuaternion(q('Head'),'YXZ').z);
   }
   const span=a=>Math.max(...a)-Math.min(...a);assert.ok(span(xs)>.025&&span(xs)<.065,'weight shifts laterally');assert.ok(span(ys)>.012&&span(ys)<.065,'body absorbs footfalls');assert.ok(span(hipYaw)>.020&&span(chestYaw)>.020,'pelvis and shoulders rotate visibly');
   const corr=hipYaw.reduce((s,x,i)=>s+x*chestYaw[i],0);assert.ok(corr<0,'pelvis and chest counter-rotate');
-  assert.ok(span(footZ)>(name==='run'?.76:.48)&&span(footY)>(name==='run'?.18:.07)&&span(footY)<.33,'actual foot travels and lifts');assert.ok(span(headY)<.073&&span(headRoll)<.055,'steady head and no excessive body bob');
+  assert.ok(span(footZ)>(name==='run'?.76:.48)&&span(footY)>(name==='run'?(cls==='war'?.145:.18):.07)&&span(footY)<.33,'actual foot travels and lifts');assert.ok(span(headY)<.073&&span(headRoll)<.055,'steady head and no excessive body bob');
   assert.ok(Math.min(...ground)>-.012&&Math.min(...ground)<.015,'actual skinned soles contact ground, not only ankle bones');assert.ok(Math.max(...ground)<(name==='walk'?.018:.09),'walk has ground contact; run has short, controlled suspension');assert.ok(span(leftHandZ)>.16&&span(rightHandZ)>.10,'both arms participate in the gait');
   for(const track of c.tracks){const n=track.getValueSize(),first=track.values.slice(0,n),last=track.values.slice(-n);assert.ok(first.every((v,i)=>Math.abs(v-last[i])<1e-4),'seamless loop')}
   const speed=name==='run'?6:1.56,ts=rate({obj:{userData:{kdGaitScale:1.2}},an:{c:{acts:{[name]:a}}}},name,speed);
