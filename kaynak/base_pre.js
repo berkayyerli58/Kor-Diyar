@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.18.35';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.18.36';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -811,7 +811,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(!dead){P.mp=Math.min(S.mp,P.mp+S.mp*.02*dt);if(now-lastHurt>5)P.hp=Math.min(S.hp,P.hp+S.hp*.03*dt)}
  // oyuncu modeli
  if(me){me.obj.position.set(P.x,P.y,P.z);let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
-  if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight;if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving)me.an.loop(walk?'walk':'run',walk?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05));else me.an.loop('idle')}
+  if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight,travel=Math.hypot(P.x-hairPX,P.z-hairPZ),name=walk?'walk':'run';if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving&&travel>.00001)me.an.loop(name,kdGaitRate(me,name,travel/Math.max(.001,dt),walk?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05)));else me.an.loop('idle')}
   if(!me.secondaryMotion)me.secondaryMotion=new KDSecondaryMotion(me.obj);
   kdBowRestore(me);kdMageRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount);kdBowPose(me,dt);kdMageStaffPose(me)}
  shieldFx.visible=shield>0;if(shield>0){shieldFx.position.set(P.x,P.y+1.2,P.z);shieldFx.material.opacity=.1+.06*Math.sin(now*6)}

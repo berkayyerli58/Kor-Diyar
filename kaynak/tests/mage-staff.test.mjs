@@ -21,7 +21,7 @@ const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
 
 const code=read('../src/game_mage_pose.js').toString();
-const {fix,mount,pose,restore,detach}=new Function('THREE','SkeletonUtils',code+';return {fix:kdMageLocomotion,mount:kdMageMount,pose:kdMageStaffPose,restore:kdMageRestore,detach:kdMageDetach}')(THREE,{clone});
+const {fix,mount,pose,restore,detach}=new Function('THREE','SkeletonUtils',code+';return {fix:g=>kdMageLocomotion(g)&&kdNaturalGait(g,"mag",1.78),mount:kdMageMount,pose:kdMageStaffPose,restore:kdMageRestore,detach:kdMageDetach}')(THREE,{clone});
 async function staff(){
  const j=JSON.parse(read('../../oyun/assets/models/wpn_staff.json'));
  for(const m of j.meshes)for(const p of m.primitives)delete p.material;
@@ -41,7 +41,7 @@ test('mage original rig stands, walks and runs balanced, with level grounded fee
    mix.setTime(c.duration*i/16);r.updateMatrixWorld(true);
    const l=p('LeftFoot'),rr=p('RightFoot'),h=p('Hips'),head=p('Head'),lw=p('LeftHand'),rw=p('RightHand');
    assert.ok(l.x>.10&&rr.x<-.10&&l.y>.10&&rr.y>.10);assert.ok(Math.abs(head.x-h.x)<.04);
-   assert.ok(lw.x>.19&&rw.x<-.19,'hands do not touch the body');if(name==='idle'||name==='kd_select_idle')assert.ok(Math.abs(l.y-rr.y)<.004);
+   assert.ok(lw.x-h.x>.19&&rw.x-h.x<-.19,'hands do not touch the body');if(name==='idle'||name==='kd_select_idle')assert.ok(Math.abs(l.y-rr.y)<.004);
    steps.push(l.z);hips.push(h.y);
   }
   assert.ok(Math.max(...hips)-Math.min(...hips)>.002,'not a static bind pose');if(name==='walk'||name==='run')assert.ok(Math.max(...steps)-Math.min(...steps)>.45);

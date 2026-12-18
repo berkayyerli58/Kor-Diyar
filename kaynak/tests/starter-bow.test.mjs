@@ -190,3 +190,5 @@ test('anatomical facial landmarks face forward with level eyes rather than follo
 import './mage-staff.test.mjs';
 
 import './retired-class.test.mjs';
+
+import './natural-gait.test.mjs';

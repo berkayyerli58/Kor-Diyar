@@ -71,3 +71,77 @@ function kdMageStaffPose(actor){
  const face=shaft.clone().cross(reach).normalize(),dest=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(shaft,reach,face)).multiply(r.frame.clone().invert());
  set(r.hand,dest);r.holder.updateWorldMatrix(true,true);
 }
+
+/* Full-body gait, grounded to each model's own measured anatomy. Unlike the
+   imported clips which keep the hip translation constant, every step moves
+   the center of mass over the planted leg and counter-rotates the torso. */
+function kdNaturalGait(g,cls,height){
+ const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(root,true),scale=height/(box.max.y-box.min.y);root.scale.multiplyScalar(scale);root.position.y=-box.min.y*scale;root.updateMatrixWorld(true);
+ const {V,p,q,rot,bone,pos,set,ik}=kdMageMath(root),H=bone('Hips'),S=bone('Spine'),M=bone('Spine1'),C=bone('Spine2'),N=bone('Neck'),F=bone('Head');
+ const legs=['Left','Right'].map((s,i)=>({sign:i===0?1:-1,a:bone(s+'UpLeg'),b:bone(s+'Leg'),c:bone(s+'Foot'),toe:bone(s+'ToeBase'),arm:bone(s+'Arm'),elbow:bone(s+'ForeArm'),hand:bone(s+'Hand')}));
+ if(!H||!S||!M||!C||!N||!F||legs.some(l=>!l.a||!l.b||!l.c||!l.toe||!l.arm||!l.elbow||!l.hand))return false;
+ const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),baseQ=new Map([H,S,M,C,N,F].map(b=>[b,q(b)]));
+ for(const l of legs){l.ankle=p(l.c);l.toeVector=p(l.toe).sub(l.ankle);l.footQ=q(l.c);l.foreQ=q(l.elbow);l.handQ=q(l.hand);l.len=p(l.a).distanceTo(p(l.b))+p(l.b).distanceTo(p(l.c));l.armLen=p(l.arm).distanceTo(p(l.elbow))+p(l.elbow).distanceTo(p(l.hand))}
+ const heavy=cls==='war',light=cls==='spi',style=heavy?.80:light?.93:1;
+ const smooth=t=>t*t*(3-2*t);
+ for(const mode of ['walk','run']){
+  const running=mode==='run',dur=running?.68:1.05,stance=running?.44:.62,front=(running?.49:.36)*height/1.78,back=(running?.54:.30)*height/1.78,stepLen=(front+back)/stance;
+  const Nframes=Math.ceil(dur*40),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
+  for(let i=0;i<=Nframes;i++){
+   for(const r of rest){r.b.position.copy(r.p);r.b.quaternion.copy(r.q)}root.updateMatrixWorld(true);
+   const phase=(i/Nframes)%1,k=phase*Math.PI*2,weight=Math.sin(k),stride=Math.cos(k),impact=Math.cos(2*k),lean=(running?.19:.045)*(heavy?.92:1);
+   // Pelvis translates toward the supporting foot; each hip advances as its
+   // leg lands. Spine progressively counter-rotates rather than rigidly
+   // rotating as a block, and shoulders follow the opposite foot.
+   const transfer=(running?.038:.052)*style*weight,drop=running?.105:.047;
+   pos(H,V(base.x+transfer,base.y-drop-(running?.020:.014)*impact,base.z+(running?.025:.010)*Math.sin(2*k)));
+   const yaw=-(running?.12:.15)*style*stride,roll=(running?.043:.065)*style*weight;
+   set(H,rot(lean*.32,yaw,roll).multiply(baseQ.get(H)));
+   set(S,rot(lean*.58,yaw*.30,roll*.24).multiply(baseQ.get(S)));
+   set(M,rot(lean*.85,-yaw*.43,-roll*.55).multiply(baseQ.get(M)));
+   set(C,rot(lean+.025*Math.cos(2*k),-yaw*.94,-roll*.85).multiply(baseQ.get(C)));
+   set(N,rot(lean*.29,-yaw*.30,-roll*.28).multiply(baseQ.get(N)));
+   set(F,rot(-.018+.025*Math.sin(2*k),-yaw*.09,-roll*.10).multiply(baseQ.get(F)));
+   const feet=legs.map(l=>{
+    const f=(phase+(l.sign===1?0:.5))%1;let z,y,angle;
+    if(f<stance){const u=f/stance;z=front-(front+back)*u;y=0;angle=-.12*(1-smooth(Math.min(1,u/.23)))+.30*smooth(Math.max(0,(u-.70)/.30))}
+    else{const u=(f-stance)/(1-stance);z=-back+(front+back)*smooth(u);y=(running?.235:.115)*Math.sin(Math.PI*u)**1.6;angle=.30*(1-u)-.12*u-.13*Math.sin(2*Math.PI*u)}
+    // Roll around the contact patch, preserving the toe/heel clearance.
+    const r=rot(angle),toeY=l.toeVector.clone().applyQuaternion(r).y,heel=V(0,-l.ankle.y,-.085),heelY=heel.clone().applyQuaternion(r).y;
+    const clearance=Math.max(0,l.toeVector.y-toeY,heel.y-heelY);
+    const width=Math.max(heavy?.15:.105,Math.min(.17,Math.abs(l.ankle.x-base.x)*.84));
+    return {pt:V(base.x+l.sign*width,l.ankle.y+y+clearance,l.ankle.z+z),angle};
+   });
+   let lower=0;for(let j=0;j<2;j++){const l=legs[j],a=p(l.a),f=feet[j].pt;lower=Math.max(lower,a.y-f.y-Math.sqrt(Math.max(.03,(l.len-.008)**2-(a.x-f.x)**2-(a.z-f.z)**2)))}if(lower>0)pos(H,p(H).add(V(0,-lower,0)));
+   for(let j=0;j<2;j++){
+    const l=legs[j],f=feet[j];ik(l.a,l.b,l.c,f.pt,V(l.sign*.065,0,1));set(l.c,rot(f.angle,l.sign*.045,0).multiply(l.footQ));
+    const shoulder=p(l.arm),counter=-stride*l.sign,armed=l.sign===-1&&cls!=='mag';
+    // Carried weapons retain a smaller arm swing; free arm leads naturally.
+    const swing=counter*(running?.27:.19)*(armed?.50:1)*style;
+    const reachZ=(running?.15:.075)+swing;
+    const wrist=shoulder.clone().add(V(l.sign*(heavy?.10:.085),-l.armLen*(running?.66:.88)+.04*Math.abs(counter),reachZ));
+    ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.45,-.10,-1));
+    set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.handQ));
+    if(heavy&&l.sign===-1){
+     // The calibrated sword stays on the palm axis, outside the body; don't
+     // swing the long blade through the chest when the upper arm counter-turns.
+     const w=q(l.hand),localAxis=V(-.713,-.06,.699).normalize(),actual=localAxis.applyQuaternion(w);
+     const carry=V(-.13,running?.28:.40,.92).normalize();
+     set(l.hand,new THREE.Quaternion().setFromUnitVectors(actual,carry).multiply(w));
+    }
+   }
+   hips.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const a=bones[j].quaternion.toArray(),v=data[j],n=v.length;if(n&&a.reduce((s,x,k)=>s+x*v[n-4+k],0)<0)for(let k=0;k<4;k++)a[k]*=-1;v.push(...a)}
+  }
+  const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,data[i]));tracks.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hips));
+  const clip=new THREE.AnimationClip(mode,dur,tracks);clip.userData={kdBodyGait:true,kdStrideMeters:stepLen,kdMageBalanced:cls==='mag'};
+  const at=g.animations.findIndex(a=>a.name===mode);if(at>=0)g.animations[at]=clip;else g.animations.push(clip);
+ }
+ return true;
+}
+// Match the contact foot's ground travel to world movement in metres/sec.
+// Original fixed playback (.7 at default run speed) caused visible skating.
+function kdGaitRate(actor,name,speed,fallback=1){
+ const clip=actor?.an?.c?.acts?.[name]?.getClip(),stride=clip?.userData?.kdStrideMeters;
+ if(!stride||!Number.isFinite(speed))return fallback;
+ return THREE.MathUtils.clamp(speed*clip.duration/stride,.35,2.5);
+}

@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as THREE from 'three';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const read=p=>fs.readFileSync(new URL(p,import.meta.url));
+
+const metadata=b=>JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));
+function noImages(b){
+ const j=metadata(b),bin=b.subarray(28+b.readUInt32LE(12));
+ // Node has no browser image decoder. Test the real skeleton and geometry,
+ // while separately verifying all the original PBR texture payloads below.
+ for(const m of j.meshes)for(const p of m.primitives)delete p.material;
+ for(const k of ['images','textures','samplers','materials'])delete j[k];
+ let data=Buffer.from(JSON.stringify(j));data=Buffer.concat([data,Buffer.alloc((4-data.length%4)%4,32)]);
+ const h=Buffer.alloc(20),bh=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+data.length+bin.length,8);h.writeUInt32LE(data.length,12);h.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(bin.length,0);bh.writeUInt32LE(0x004e4942,4);return Buffer.concat([h,data,bh,bin]);
+}
+const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
+
+const code=read('../src/game_mage_pose.js').toString();
+const {gait,rate}=new Function('THREE','SkeletonUtils',code+';return {gait:kdNaturalGait,rate:kdGaitRate}')(THREE,{clone});
+for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','spirit',1.74]])test(cls+' natural gait actively transfers weight and counter-rotates the actual torso with grounded, synchronized footfalls',async()=>{
+ const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb')),combat=g.animations.find(a=>a.name==='atk1');assert.ok(gait(g,cls,h));assert.equal(g.animations.find(a=>a.name==='atk1'),combat);
+ const r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=h/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;r.updateMatrixWorld(true);
+ const mix=new THREE.AnimationMixer(r),b=n=>r.getObjectByName('mixamorig'+n),p=n=>b(n).getWorldPosition(new THREE.Vector3()),q=n=>b(n).getWorldQuaternion(new THREE.Quaternion()),rest=p('LeftFoot').y;
+ for(const name of ['walk','run']){
+  const c=g.animations.find(a=>a.name===name);assert.ok(c.userData.kdBodyGait);mix.stopAllAction();const a=mix.clipAction(c);a.reset().play();const xs=[],ys=[],hipYaw=[],chestYaw=[],footZ=[],footY=[];
+  for(let i=0;i<40;i++){mix.setTime(c.duration*i/40);r.updateMatrixWorld(true);
+   const hip=p('Hips'),L=p('LeftFoot'),R=p('RightFoot'),head=p('Head');
+   assert.ok(L.x>0&&R.x<0,'feet do not cross');assert.ok(Math.min(L.y,R.y)>rest-.025,'feet never penetrate the ground');
+   assert.ok(Math.abs(head.x-hip.x)<.09,'head remains balanced over the hips');
+   if(cls==='war'){const blade=new THREE.Vector3(-.713,-.06,.699).normalize().applyQuaternion(q('RightHand'));assert.ok(blade.z>.80&&blade.x<0&&blade.y>.15,'sword points forward/outside the body during the stride')}
+   const hv=p('LeftUpLeg').sub(p('RightUpLeg')),sv=p('LeftArm').sub(p('RightArm'));
+   xs.push(hip.x);ys.push(hip.y);hipYaw.push(hv.z);chestYaw.push(sv.z);footZ.push(L.z);footY.push(L.y);
+  }
+  const span=a=>Math.max(...a)-Math.min(...a);assert.ok(span(xs)>.055,'weight shifts laterally');assert.ok(span(ys)>.025,'body absorbs footfalls');assert.ok(span(hipYaw)>.03&&span(chestYaw)>.03,'pelvis and shoulders rotate visibly');
+  const corr=hipYaw.reduce((s,x,i)=>s+x*chestYaw[i],0);assert.ok(corr<0,'pelvis and chest counter-rotate');
+  assert.ok(span(footZ)>.55&&span(footY)>.10,'actual foot travels and lifts');
+  for(const track of c.tracks){const n=track.getValueSize(),first=track.values.slice(0,n),last=track.values.slice(-n);assert.ok(first.every((v,i)=>Math.abs(v-last[i])<1e-4),'seamless loop')}
+  const speed=name==='run'?6:2.28,ts=rate({an:{c:{acts:{[name]:a}}}},name,speed);
+  assert.ok(Math.abs(c.userData.kdStrideMeters*ts/c.duration-speed)<.02,'measured world speed matches stride rate');
+ }
+});
