@@ -330,7 +330,7 @@ function kdDevCharge(s,t){
 function kdWarWave(dir,r,tilt,sweep,life,spin,skill){
  const rank=kdSkillRank(skill?.lv||1),p={base:new THREE.Color(rank.base),hi:new THREE.Color(rank.hi)};r*=Math.min(1.45,rank.size);life*=rank.life;
  const fs=`
- varying vec2 vUv;uniform float uAge;uniform vec3 uBase,uHi;
+ varying vec2 vUv;uniform float uAge,uPower;uniform vec3 uBase,uHi;
  void main(){
  float x=vUv.x,y=vUv.y,k=uAge;
  float wave=.48+.12*sin(x*21.-k*12.)+.055*sin(x*57.+k*8.);
@@ -341,7 +341,7 @@ function kdWarWave(dir,r,tilt,sweep,life,spin,skill){
  float fade=smoothstep(0.,.055,k)*(1.-smoothstep(.38,1.,k));
  vec3 c=mix(uBase,uHi,smoothstep(.1,.9,y)*.48);
  c=mix(c,uHi,core);
- gl_FragColor=vec4(c,clamp((core*.95+mist*.45+strands*.4)*taper*fade,0.,1.));
+ gl_FragColor=vec4(c,clamp((core*.95+mist*.45+strands*.4)*taper*fade*uPower,0.,1.));
  }`;
  for(let layer=0;layer<(rank.index===3?3:2);layer++){
  const ps=[],uv=[],idx=[],n=32;
@@ -352,7 +352,7 @@ function kdWarWave(dir,r,tilt,sweep,life,spin,skill){
  ps.push(Math.sin(a)*rad,Math.sin(a-dir)*tilt*rad+layer*.28+Math.sin(t*6.28)*.23,Math.cos(a)*rad);uv.push(t,j)}
  if(i<n)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
- const m=new THREE.Mesh(g,kdFxMaterial(p,KD_FX_VS,fs));m.position.set(P.x,P.y+1.1,P.z);m.renderOrder=6;
+ const m=new THREE.Mesh(g,kdFxMaterial(p,KD_FX_VS,fs,{uPower:{value:rank.index===0?.66:1}}));m.position.set(P.x,P.y+1.1,P.z);m.renderOrder=6;
  kdFxAdd(m,life,true,(o,k)=>{o.scale.setScalar(.72+.45*Math.sqrt(k));o.rotation.y=(spin?.85:.22)*k;},{priority:2});
  }
  kdSkillParticles({t:'cone',col:rank.hi,lv:skill?.lv},P.x,P.y+1,P.z,22,1.8,.55,spin?'rise':'forward',dir,{priority:1,size:1.25});

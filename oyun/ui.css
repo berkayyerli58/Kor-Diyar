@@ -503,19 +503,19 @@ body[data-kmenu] :is(#lootL,#rareN,#banner,#hud,#fxbar,#qtrack,#dgq,.win){displa
 #qtrack{font-size:14px;color:#e8d9b9;background:linear-gradient(90deg,transparent,#17120de0 20%)!important}
 #log{bottom:132px!important;color:#e1d6c1}
 #hint{bottom:125px!important;font:600 14px var(--k-t)!important;letter-spacing:0}
-#kbar{--kd-gap:84px;position:absolute;bottom:13px;padding:9px 15px;display:block;background:linear-gradient(180deg,#4b3926 0,#241c14 12%,#15110e 51%,#21180f 87%,#523e28);border:1px solid #b09258;border-radius:11px 11px 7px 7px;box-shadow:0 0 0 2px #17110b,0 0 0 3px #705433,inset 0 1px 0 #f2d29477,inset 0 -2px 0 #000b,0 7px 18px #0009;isolation:isolate}
+#kbar{--kd-gap:78px;--kd-orb-size:64px;width:max-content;position:absolute;bottom:13px;padding:9px 15px;display:block;background:linear-gradient(180deg,#4b3926 0,#241c14 12%,#15110e 51%,#21180f 87%,#523e28);border:1px solid #b09258;border-radius:11px 11px 7px 7px;box-shadow:0 0 0 2px #17110b,0 0 0 3px #705433,inset 0 1px 0 #f2d29477,inset 0 -2px 0 #000b,0 7px 18px #0009;isolation:isolate}
 #kbar:before,#kbar:after{content:"";width:15px;height:15px;position:absolute;top:50%;transform:translateY(-50%) rotate(45deg);border:1px solid #d4b27c;background:linear-gradient(135deg,#d4b07a,#543917 48%,#1b130c 50%,#b99057);box-shadow:0 0 0 2px #332416;z-index:-1}
 #kbar:before{left:-8px}#kbar:after{right:-8px}
-#kbar .k-slots{display:grid;grid-template-columns:repeat(5,50px) var(--kd-gap) repeat(5,50px);gap:3px}
+#kbar .k-slots{display:grid;width:max-content;grid-template-columns:repeat(5,50px) var(--kd-gap) repeat(5,50px);gap:3px}
 #kslots>.k-slot:nth-child(6){grid-column:7}
-#kbar .k-slot{border:1px solid #8e7146;border-radius:5px;background:radial-gradient(ellipse at center,#292017,#100d09 80%);box-shadow:inset 0 0 0 2px #211910,0 2px 3px #000a;overflow:hidden;margin:0}
+#kbar .k-slot{box-sizing:border-box;border:1px solid #8e7146;border-radius:5px;background:radial-gradient(ellipse at center,#292017,#100d09 80%);box-shadow:inset 0 0 0 2px #211910,0 2px 3px #000a;overflow:hidden;margin:0}
 #kbar .k-slot .sk-ic{left:1px;top:1px;border-radius:3px}
 #kbar .k-key{font:700 12px/1 var(--k-t),system-ui,sans-serif;color:#fce7c0;left:3px;top:3px;text-shadow:0 1px 3px #000,1px 0 2px #000,-1px 0 2px #000}
 #kbar .k-slot.basic .k-key{font-size:10px}
 #kbar .k-slot:hover{border-color:#e2bb76;box-shadow:0 0 7px #d1aa6559,inset 0 0 0 1px #e3ba72}
 #kbar .k-cdt,#kbar .k-cnt{font-family:var(--k-t),system-ui,sans-serif}
-.kd-exp-orb{appearance:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:94px;height:94px;z-index:6;border:1px solid #f2d08e;border-radius:50%;padding:6px;cursor:pointer;color:#fff1cd;background:conic-gradient(from 20deg,#5c4328,#dfba75,#332219,#9f7c48,#f5d398,#67482a,#302015,#c99c5c,#5c4328);box-shadow:0 0 0 2px #332519,0 0 0 4px #a1804f,0 0 0 6px #17110c,0 4px 12px #000c,inset 0 0 0 2px #6c4c2b;transition:box-shadow .18s}
-.kd-orb-glass{position:absolute;inset:7px;overflow:hidden;border-radius:50%;background:radial-gradient(ellipse at 45% 20%,#574534 0,#261c13 47%,#100c08 78%);border:1px solid #221408;box-shadow:inset 0 0 12px 4px #000c}
+.kd-exp-orb{appearance:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:var(--kd-orb-size);height:var(--kd-orb-size);z-index:6;border:1px solid #f2d08e;border-radius:50%;padding:4px;cursor:pointer;color:#fff1cd;background:conic-gradient(from 20deg,#5c4328,#dfba75,#332219,#9f7c48,#f5d398,#67482a,#302015,#c99c5c,#5c4328);box-shadow:0 0 0 1px #332519,0 0 0 3px #a1804f,0 0 0 4px #17110c,0 3px 6px #000c,inset 0 0 0 2px #6c4c2b;transition:box-shadow .18s}
+.kd-orb-glass{position:absolute;inset:5px;overflow:hidden;border-radius:50%;background:radial-gradient(ellipse at 45% 20%,#574534 0,#261c13 47%,#100c08 78%);border:1px solid #221408;box-shadow:inset 0 0 12px 4px #000c}
 .kd-orb-liquid{position:absolute;bottom:0;left:0;right:0;height:var(--fill,0%);background:linear-gradient(180deg,#f9dba2 0%,#d5a34e 7%,#a76423 45%,#6e3416 90%);box-shadow:inset 0 0 10px #d89b3855;isolation:isolate}
 .kd-orb-liquid:before,.kd-orb-liquid:after{content:"";position:absolute;top:-2px;left:-12%;width:124%;height:8px;background:#ffdf9a;border-radius:48%;opacity:.78;animation:kdWater 2.6s ease-in-out infinite alternate}
 .kd-orb-liquid:after{background:#b9782c;opacity:.65;top:1px;animation:kdWater 3.7s ease-in-out infinite alternate-reverse}
@@ -523,10 +523,10 @@ body[data-kmenu] :is(#lootL,#rareN,#banner,#hud,#fxbar,#qtrack,#dgq,.win){displa
 .kd-orb-empty .kd-orb-liquid,.kd-orb-full .kd-orb-liquid:before,.kd-orb-full .kd-orb-liquid:after{visibility:hidden}
 .kd-orb-shine{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 28% 17%,#fff2d645 0,transparent 37%),radial-gradient(ellipse at 50% 67%,transparent 50%,#120b06aa 95%);pointer-events:none}
 .kd-orb-text{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;text-shadow:0 1px 3px #000,0 0 5px #000,1px 1px 1px #000;pointer-events:none}
-.kd-orb-text small{font:600 11px/1.1 var(--k-t),system-ui,sans-serif;color:#f9dfaa}
-#kxpLevel{font:700 30px/1 var(--k-t),system-ui,sans-serif;color:#fff2d0;font-variant-numeric:tabular-nums}
-#kxpt{font:700 12px/1.25 var(--k-t),system-ui,sans-serif}
-.kd-level-flash{box-shadow:0 0 0 2px #624224,0 0 0 4px #e1ac58,0 0 21px 5px #ffcc5e9c,inset 0 0 9px #ffd27b}
+.kd-orb-text small{font:600 9px/1.1 var(--k-t),system-ui,sans-serif;color:#f9dfaa}
+#kxpLevel{font:700 22px/1 var(--k-t),system-ui,sans-serif;color:#fff2d0;font-variant-numeric:tabular-nums}
+#kxpt{font:700 10px/1.25 var(--k-t),system-ui,sans-serif}
+.kd-level-flash{box-shadow:0 0 0 2px #624224,0 0 0 4px #e1ac58,0 0 6px 2px #ffcc5e9c,inset 0 0 9px #ffd27b}
 .kd-exp-orb:hover{filter:brightness(1.12)}
 #kmicro{bottom:15px;right:17px;gap:4px;padding:4px;background:#1a140ee0;border:1px solid #7b603b;border-radius:6px;box-shadow:0 3px 10px #0009}
 .k-mic{width:32px;height:32px;padding:7px;color:#d4bb8e;border:1px solid #604a2f;border-radius:4px;background:linear-gradient(#36291b,#17120d)}

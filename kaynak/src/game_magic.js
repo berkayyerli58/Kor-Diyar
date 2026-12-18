@@ -33,9 +33,9 @@ function kdMagicProfile(s,c=P.cls){
  if(s.style==='storm'||s.id==='yildirim')mode='storm';
  if(c==='spi'&&mode==='ember'&&s.t!=='meteor')mode='holy';
  if(mode==='aura'&&c==='spi')mode='holy';
- const tier=kdSkillRank(s.lv||1),rank=tier.index;
+ const tier=kdEffectRank(s),rank=tier.index;
  const colors=KD_MAGIC_COLS[mode],base=new THREE.Color(Number.isFinite(s.lv)?tier.base:colors[0]),hi=new THREE.Color(Number.isFinite(s.lv)?tier.hi:colors[1]),core=new THREE.Color(Number.isFinite(s.lv)?tier.core:colors[2]);
- return {mode,rank,base,hi,core,scale:tier.size,life:tier.life,power:tier.power,shape:['ember','frost','storm','void','holy','dragon','aura'].indexOf(mode)};
+ return {mode,rank,base,hi,core,scale:tier.size,life:tier.life,power:tier.power,basic:kdIsBasicSkillVfx(s),shape:['ember','frost','storm','void','holy','dragon','aura'].indexOf(mode)};
 }
 const KD_MAGIC_PLANE_FS=`
  varying vec2 vUv;uniform float uAge,uStyle,uPower;uniform vec3 uBase,uHi,uCore;
@@ -74,7 +74,7 @@ const KD_MAGIC_ORB_FS=`
  float strength=center*.8+halo*.23+rim*.38+spokes*.20;
  gl_FragColor=vec4(mix(mix(uBase,uHi,clamp(halo+rim,0.,1.)),uCore,center*.65),min(.94,strength*fade*uPower));}
 `;
-function kdMagicMat(p,fs,power=1){return kdFxMaterial(p,KD_FX_VS,fs,{uPower:{value:power},uStyle:{value:p.shape},uCore:{value:p.core}})}
+function kdMagicMat(p,fs,power=1){return kdFxMaterial(p,KD_FX_VS,fs,{uPower:{value:power*(p.basic?.76:1)},uStyle:{value:p.shape},uCore:{value:p.core}})}
 // Three crossed tapered light sheets per column; all columns share one mesh.
 // Each impact anchors to the actual terrain height. No bitmap copy.
 function kdMagicColumns(s,x,z,r,life=1.1,count=4,power=1,opts={}){
@@ -200,7 +200,7 @@ function kdFanCastVfx(s,caster,focus){
  // Cropped, thin orbit on rituals and high tiers, always at the same palm.
  if([2,3,7,8,9,10].includes(l[3])||p.rank>=2)kdMagicCrown(s,point,r*.39,life*.93,focus,{priority:2,power:.55,alive});
  kdSkillParticles({...s,col:glow},point.x,point.y,point.z,10+3*(l[3]%3)+p.rank*8,.22,Math.min(life,.62),'rise',0,{priority:2,size:.72,alive});
- if(typeof later==='function')later(release,()=>{if(!alive())return;const g=focus();if(!g)return;kdSkillParticles({...s,col:glow},g.x,g.y,g.z,18,.42,.47,'burst',0,{priority:2,size:.82});lightBurst(g.x,g.y,g.z,glow,7+4*p.rank,.16);if(s.t!=='blessing')kdImpactKick('hit')});
+ if(typeof later==='function')later(release,()=>{if(!alive())return;const g=focus();if(!g)return;kdSkillParticles({...s,col:glow},g.x,g.y,g.z,18,.42,.47,'burst',0,{priority:2,size:.82});lightBurst(g.x,g.y,g.z,glow,(7+4*p.rank)*(p.basic?.6:1),.16);if(s.t!=='blessing')kdImpactKick('hit')});
 }
 function kdMagicCast(s){
  const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,focus=()=>kdMagicFocus(caster,holder,P.cls==='spi'&&s.t==='weaponAura');
@@ -210,14 +210,14 @@ function kdMagicCast(s){
  // Charge is concentrated at the real weapon and the open left palm. The
  // ground sigil/columns are reserved for rituals and final impacts.
  
- kdMagicOrb(s,point,night?1.12*(.88+.18*p.rank)/p.scale:heavy?1.95:1.42,life,focus,{priority:2,power:night?.68*(1+.22*p.rank):p.power});
- kdMagicCrown(s,point,night?.68/p.scale:heavy?1.60:1.12,life,focus,{priority:2,power:night?.66:1});
+ kdMagicOrb(s,point,night?1.12*(.88+.18*p.rank)*(p.basic?.80:1)/p.scale:heavy?1.95:1.42,life,focus,{priority:2,power:night?.68*(1+.22*p.rank):p.power});
+ kdMagicCrown(s,point,night?.68*(p.basic?.80:1)/p.scale:heavy?1.60:1.12,life,focus,{priority:2,power:night?.66:1});
  kdSkillParticles(s,point.x,point.y,point.z,night?11:heavy?45:29,night?.27:.65,life,'rise',0,{priority:2,size:night?.65:1.15});
  if(!night&&(guard||heavy||['zone','meteor','implode','holy','judge','nova','ground','drain'].includes(s.t))){
   kdSkillField(s,x,z,r,life*p.life,true,{priority:2,power:.93});
   kdMagicColumns(s,x,z,r,life,guard?3:2,.93,{delay:.10,priority:2});
  }
- lightBurst(point.x,point.y,point.z,p.hi.getHex(),night?5:heavy?15:10,night?.12:.26);
+ lightBurst(point.x,point.y,point.z,p.hi.getHex(),(night?5:heavy?15:10)*(p.basic?.6:1),night?.12:.26);
  const mode=kdMagicClipName(s).slice(9),move=typeof KD_MAGIC_MOVES!=='undefined'?KD_MAGIC_MOVES[mode]:null;
  if(move?.plant&&typeof later==='function'){
   const action=caster?.an?.cur;
@@ -238,7 +238,7 @@ function kdMagicImpact(s,x,z,r=2.2,power=1){
  kdSkillParticles(s,x,y+.12,z,heavy?58:36,Math.min(rad,2.8),life,p.mode==='void'?'inward':'burst',0,{priority:1,size:1.25});
  kdMagicOrb(s,new THREE.Vector3(x,y+(high?1.65:.8),z),(heavy?3.45:2.25)*Math.min(1.45,rad*.70),life*.82,null,{priority:1});
  if(heavy||p.rank>=2)kdMagicCrown(s,new THREE.Vector3(x,y+.65,z),Math.min(rad*.85,3.4),life,null,{delay:.08,priority:1});
- lightBurst(x,y+.9,z,p.hi.getHex(),heavy?24:15,.25);
+ lightBurst(x,y+.9,z,p.hi.getHex(),(heavy?24:15)*(p.basic?.6:1),.25);
 }
 {const old=kdSkillCastVfx;kdSkillCastVfx=function(s){return kdMagicClass(P.cls)?kdMagicCast(s):old(s)}}
 {const old=kdSkillImpactVfx;kdSkillImpactVfx=function(s,x,z,r,power){return kdMagicClass(P.cls)?kdMagicImpact(s,x,z,r,power):old(s,x,z,r,power)}}
@@ -304,7 +304,7 @@ function kdTickBlessing(dt){
   return
  }
  if(!kdBlessingAura)kdBlessingAura=kdCreateBlessingAura();
- const g=kdBlessingAura;g.userData.age+=Math.max(0,dt);const t=g.userData.age,fade=Math.min(1,t/.5,b.t/.6);
+ const g=kdBlessingAura;g.userData.age+=Math.max(0,dt);const t=g.userData.age,fade=Math.min(1,t/.5,b.t/.6)*(kdIsBasicSkillVfx(b)?.65:1);
  me.obj.getWorldPosition(g.position);
  for(const o of g.children){if(o.material.uniforms){o.material.uniforms.uTime.value=t;o.material.uniforms.uFade.value=fade;o.material.uniforms.uTint.value.setHex(b.col??0x83caff)}else{o.material.color.setHex(b.col??0x83caff);o.material.opacity=fade*(.29+.10*Math.sin(t*2));o.rotation.z+=dt*.18}}
 }
@@ -315,18 +315,18 @@ function kdDragonRoarVfx(s,x,z,r){
  const p=kdMagicProfile(s),q=VQ(),steps=q<.6?32:64,pos=[],uv=[],idx=[],y=gY(x,z);
  const profile=p;
  function strip(n,point){const start=pos.length/3;for(let i=0;i<=n;i++){const t=i/n;for(const side of [-1,1]){pos.push(...point(t,side));uv.push(t,(side+1)/2)}if(i<n){const a=start+i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}}
- const radius=Math.min(4.0,r*.54);
+ const radius=Math.min(4.0,r*.54)*(p.basic?.72:1);
  strip(steps,(t,side)=>{const a=-Math.PI*.60+t*Math.PI*2.55,rad=radius*(.22+.78*t),w=(.05+.38*Math.sin(Math.PI*t)+.23*Math.pow(t,7));return [Math.cos(a)*(rad+side*w),.20+2.9*t+side*w*.60,Math.sin(a)*(rad+side*w)]});
  // Twin stylized crest ribbons at the rising head, distinct from a
  // generic circle. No borrowed meshes or art.
  for(const sign of [-1,1])strip(14,(t,side)=>{const a=Math.PI*1.95+sign*t*.38,rad=radius*(1+.18*t),w=.19*(1-t);return [Math.cos(a)*(rad+side*w),3.10+t*.79+side*w*.48,Math.sin(a)*(rad+side*w)]});
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
  const m=new THREE.Mesh(geo,kdMagicMat(profile,KD_MAGIC_CROWN_FS,1.18));m.name='kd_dragon_roar_crest';m.position.set(x,y,z);m.renderOrder=6;
- kdFxAdd(m,1.38*p.life,true,(o,t)=>{o.rotation.y=t*1.20;const k=.52+.56*smoothstepMagic(t/.40);o.scale.set(k,.70+.30*smoothstepMagic(t/.32),k)},{priority:2});
+ kdFxAdd(m,1.38*p.life,true,(o,t)=>{o.rotation.y=t*1.20;const k=.52+.56*smoothstepMagic(t/.40);o.scale.set(k,(.70+.30*smoothstepMagic(t/.32))*(p.basic?.74:1),k)},{priority:2});
  const gold={...s,col:p.hi.getHex()},jade={...s,col:p.base.getHex()};
- kdSkillField(gold,x,z,r,1.22,true,{priority:2,power:1.08});
- kdMagicColumns(gold,x,z,r,1.16,5,1.04,{priority:2});
- kdSkillVeil(jade,x,z,r*.75,2.9,1.18,.75,{priority:1});
+ kdSkillField(gold,x,z,r*(p.basic?.72:1),1.22,true,{priority:2,power:1.08});
+ kdMagicColumns(gold,x,z,r*(p.basic?.72:1),1.16,5,1.04,{priority:2});
+ kdSkillVeil(jade,x,z,r*.75*(p.basic?.72:1),2.9*(p.basic?.74:1),1.18,.75,{priority:1});
  kdSkillParticles(jade,x,y+.65,z,56,r*.66,.86,'burst',0,{priority:2,size:1.22});
  kdImpactKick(kdSkillRank(s.lv||1).shake);
 }

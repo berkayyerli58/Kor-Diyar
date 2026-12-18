@@ -487,7 +487,7 @@ function tickWeaponAura(dt){
   const rank=typeof kdSkillRank==='function'?kdSkillRank(fx.lv||1):null;kdFanSetTipAura(wHold,col,Math.min(1,.94*fanPulse*(rank?.power??1)),rank?.size??1);return
  }
  const tier=typeof kdSkillRank==='function'&&fx.lv?kdSkillRank(fx.lv):null;
- for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.70+Math.min(.65,(fx.v||0)/50))*pulse*(P.cls==='mag'?.87:1)}}
+ for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.70+Math.min(.65,(fx.v||0)/50))*pulse*(P.cls==='mag'?.87:1)*(tier?.index===0?.68:1)}}
  for(const f of auraFlames){const u=f.material.uniforms;u.uTime.value=auraPhase;u.uFade.value=pulse;u.uPower.value=(.92+Math.min(.28,(fx.v||0)/100))*(P.cls==='mag'?.87:1)*(tier?.power??1)}
 }
 {const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)}}

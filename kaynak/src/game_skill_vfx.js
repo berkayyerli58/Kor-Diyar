@@ -2,12 +2,16 @@
    veils, GPU particles and curved cuts. Independent of combat damage. */
 // Rank art direction: normal pearl, M ice-blue, G solar gold, P molten gold.
 const KD_SKILL_RANK_ART=Object.freeze([
- {index:0,base:0xb0a7bf,hi:0xfff0ed,core:0xffffff,css:'#fff0ed',size:.82,power:.76,life:.92,shake:'rankNormal'},
+ {index:0,base:0xb0a7bf,hi:0xfff0ed,core:0xffffff,css:'#fff0ed',size:.66,power:.52,life:.84,shake:'rankNormal'},
  {index:1,base:0x586ddb,hi:0xa3caff,core:0xe7faff,css:'#a3caff',size:1.04,power:1.0,life:1.04,shake:'rankMaster'},
  {index:2,base:0xc48422,hi:0xffce58,core:0xfff4bf,css:'#ffce58',size:1.25,power:1.19,life:1.12,shake:'rankGrand'},
  {index:3,base:0xdb4824,hi:0xff976b,core:0xfff4b5,css:'#ff976b',size:1.70,power:1.58,life:1.30,shake:'rankPerfect'}
 ]);
 function kdSkillRank(lv){return KD_SKILL_RANK_ART[lv>=34?3:lv>=25?2:lv>=16?1:0]}
+// Unranked auxiliary VFX (e.g. props and NPCs) retain their existing treatment.
+const KD_UNRANKED_ART=Object.freeze({...KD_SKILL_RANK_ART[0],size:.82,power:.76,life:.92});
+function kdEffectRank(s){return Number.isFinite(s?.lv)?kdSkillRank(s.lv):KD_UNRANKED_ART}
+function kdIsBasicSkillVfx(s){return Number.isFinite(s?.lv)&&kdSkillRank(s.lv).index===0}
 const KD_FX_STYLES=Object.freeze({
  slam:'earth',fissure:'earth',rage:'ember',execute:'steel',cone:'steel',spin:'steel',dashline:'steel',flurry:'steel',
  step:'shadow',poison:'poison',massacre:'shadow',pierce:'arrow',rain:'arrow',blast:'ember',snipe:'shadow',
@@ -72,7 +76,7 @@ function kdSkillField(s,x,z,r,life=.75,persistent=false,opts={}){
  for(let j=0;j<=seg;j++)for(let i=0;i<=seg;i++){const u=i/seg,v=j/seg,px=x+(u*2-1)*r,pz=z+(v*2-1)*r;positions.push(px-x,gY(px,pz)+.085,pz-z);uv.push(u,v)}
  for(let j=0;j<seg;j++)for(let i=0;i<seg;i++){const k=j*(seg+1)+i;idx.push(k,k+seg+1,k+1,k+1,k+seg+1,k+seg+2)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
- const mat=kdFxMaterial(p,KD_FX_VS,KD_FIELD_FS,{uMode:{value:persistent?1:.62},uPower:{value:(persistent?.88:1.0)*(opts.power||1)}});
+ const mat=kdFxMaterial(p,KD_FX_VS,KD_FIELD_FS,{uMode:{value:persistent?1:.62},uPower:{value:(persistent?.88:1.0)*(opts.power||1)*(kdIsBasicSkillVfx(s)?.78:1)}});
  const m=new THREE.Mesh(g,mat);m.position.set(x,0,z);m.renderOrder=4;return kdFxAdd(m,life,true,null,opts);
 }
 const KD_VEIL_FS=`
@@ -89,7 +93,7 @@ const KD_VEIL_FS=`
 `;
 function kdSkillVeil(s,x,z,r,height,life=.72,power=1,opts={}){
  if(![x,z,r,height,life].every(Number.isFinite)||life<=0)return;
- const p=kdFxPalette(s),mat=kdFxMaterial(p,KD_FX_VS,KD_VEIL_FS,{uPower:{value:power}});
+ const p=kdFxPalette(s),mat=kdFxMaterial(p,KD_FX_VS,KD_VEIL_FS,{uPower:{value:power*(kdIsBasicSkillVfx(s)?.78:1)}});
  const m=new THREE.Mesh(KD_VEIL_GEO,mat),y=gY(x,z);m.position.set(x,y+height*.5,z);m.scale.set(r,height,r);m.renderOrder=5;
  return kdFxAdd(m,life,false,(m,k)=>{const open=kdFxClamp(k/.26,0,1),ease=open*open*(3-2*open),grow=.62+.45*ease;m.scale.set(r*grow,height*(.53+.47*ease),r*grow);m.position.y=y+m.scale.y*.5;m.rotation.y=k*.85},opts);
 }
@@ -108,13 +112,13 @@ const KD_PARTICLE_FS=`
 `;
 function kdSkillParticles(s,x,y,z,count=36,r=1,life=.75,mode='burst',dir=0,opts={}){
  if(![x,y,z,count,r,life].every(Number.isFinite)||life<=0)return;
- const q=VQ(),p=kdFxPalette(s),n=Math.max(6,Math.min(85,Math.round(count*q))),ps=[],vs=[],seed=[],size=[];
+ const q=VQ(),p=kdFxPalette(s),n=Math.max(6,Math.min(85,Math.round(count*q*(kdIsBasicSkillVfx(s)?.65:1)))),ps=[],vs=[],seed=[],size=[];
  for(let i=0;i<n;i++){const a=mode==='forward'?dir+(Math.random()-.5)*1.05:Math.random()*Math.PI*2;
   const d=mode==='rise'||mode==='inward'?r*(.45+Math.random()*.55):r*Math.random()*.23;
   ps.push(Math.sin(a)*d,Math.random()*.2,Math.cos(a)*d);
   const speed=(.8+Math.random()*2.6)*(mode==='forward'?1.8:1)*(mode==='inward'?-1:1);
   vs.push(Math.sin(a)*speed,mode==='rise'?2.1+Math.random()*3.6:mode==='forward'?.3+Math.random()*1.3:1+Math.random()*3.4,Math.cos(a)*speed);
-  seed.push(Math.random());size.push((.08+Math.random()*.17)*(mode==='rise'?1.28:1.0)*(opts.size||1));
+  seed.push(Math.random());size.push((.08+Math.random()*.17)*(mode==='rise'?1.28:1.0)*(opts.size||1)*(kdIsBasicSkillVfx(s)?.82:1));
  }
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('aVel',new THREE.Float32BufferAttribute(vs,3));g.setAttribute('aSeed',new THREE.Float32BufferAttribute(seed,1));g.setAttribute('aSize',new THREE.Float32BufferAttribute(size,1));
  const m=kdFxMaterial(p,KD_PARTICLE_VS,KD_PARTICLE_FS,{uLife:{value:life},uPixels:{value:innerHeight*.8*(renderer.getPixelRatio?.()||1)},uGravity:{value:mode==='rise'||mode==='inward'?-.4:5.0},uSwirl:{value:mode==='rise'||mode==='inward'?.95:.24}});
@@ -138,9 +142,9 @@ function kdSkillArc(x,y,z,dir,r,col,life=.34,tilt=0,sweep=2.4){
 }
 function kdSkillLink(s,a,b,life=.38,thick=.065){
  if(!a.every(Number.isFinite)||!b.every(Number.isFinite))return;const p=kdFxPalette(s),start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),d=start.distanceTo(end);if(d<.1)return;
- const pts=[];for(let i=0;i<=8;i++){const k=i/8,v=start.clone().lerp(end,k),j=Math.sin(Math.PI*k)*Math.min(.45,d*.055);v.x+=(Math.random()-.5)*j;v.y+=(Math.random()-.5)*j;v.z+=(Math.random()-.5)*j;pts.push(v)}
- const geom=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,thick,5,false),mat=new THREE.MeshBasicMaterial({color:p.hi,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
- const m=new THREE.Mesh(geom,mat);m.renderOrder=6;return kdFxAdd(m,kdFxClamp(life*1.6,.62,1.22),true,(m,k)=>{m.material.opacity=.88*(1-Math.pow(k,2.1))});
+ const basic=kdIsBasicSkillVfx(s),pts=[];for(let i=0;i<=8;i++){const k=i/8,v=start.clone().lerp(end,k),j=Math.sin(Math.PI*k)*Math.min(.45,d*.055);v.x+=(Math.random()-.5)*j;v.y+=(Math.random()-.5)*j;v.z+=(Math.random()-.5)*j;pts.push(v)}
+ const geom=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,thick*(basic?.76:1),5,false),mat=new THREE.MeshBasicMaterial({color:p.hi,transparent:true,opacity:basic?.58:.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+ const m=new THREE.Mesh(geom,mat);m.renderOrder=6;return kdFxAdd(m,kdFxClamp(life*1.6,.62,1.22),true,(m,k)=>{m.material.opacity=(basic?.58:.88)*(1-Math.pow(k,2.1))});
 }
 function kdRankCastAccent(s,x=P.x,z=P.z){
  const rank=kdSkillRank(s.lv||1);kdImpactKick(rank.shake);
@@ -154,23 +158,23 @@ function kdRankCastAccent(s,x=P.x,z=P.z){
  }
 }
 function kdSkillCastVfx(s){
- const p=kdFxPalette(s),x=P.x,z=P.z,y=P.y,tier=kdSkillRank(s.lv||1),rank=tier.index/3,big=(s.mp>=29||s.t==='weaponAura'),timing=kdCastTiming(s),r=timing.r*tier.size*KD_WEAPON_LENGTH_SCALE,life=timing.life*tier.life;
+ const p=kdFxPalette(s),x=P.x,z=P.z,y=P.y,tier=kdEffectRank(s),rank=tier.index/3,big=(s.mp>=29||s.t==='weaponAura'),timing=kdCastTiming(s),r=timing.r*tier.size*KD_WEAPON_LENGTH_SCALE,life=timing.life*tier.life;
  // Phase 1: energy rises and gathers. Phase 2: a larger radius pulse opens.
  // The delayed echo is purely VFX; no skill, attack, animation or damage event is queued.
  kdRankCastAccent(s,x,z);
  kdSkillField(s,x,z,r,life,true,{priority:2,power:1.12*tier.power});
  kdSkillVeil(s,x,z,r*.79,(timing.h+rank*.45)*tier.size,life,(big?1.15:.94)*tier.power,{priority:2});
  kdSkillParticles(s,x,y+.12,z,Math.round((big?60:40)*(1+rank*.55)),r*.72,life,'rise',0,{priority:2,size:1.23});
- kdSkillField(s,x,z,r*1.42,timing.echoLife,false,{delay:timing.delay,priority:2,power:.82});
- lightBurst(x,y+1.1,z,p.hi.getHex(),big?25:15,life*.52);
+ kdSkillField(s,x,z,r*1.42,timing.echoLife,false,{delay:timing.delay,priority:2,power:.82*(kdIsBasicSkillVfx(s)?.62:1)});
+ lightBurst(x,y+1.1,z,p.hi.getHex(),(big?25:15)*(kdIsBasicSkillVfx(s)?.55:1),life*.52);
 }
 function kdSkillImpactVfx(s,x,z,r=2.2,power=1){
- const p=kdFxPalette(s),y=gY(x,z),tier=kdSkillRank(s.lv||1),rad=kdFxClamp(r*tier.size,.8,10),heavy=power>=1.2,life=(heavy?1.42:1.02)*tier.life;
+ const p=kdFxPalette(s),y=gY(x,z),tier=kdEffectRank(s),rad=kdFxClamp(r*tier.size,.8,10),heavy=power>=1.2,life=(heavy?1.42:1.02)*tier.life;
  kdSkillField(s,x,z,rad,life,false,{priority:1,power:1.10*tier.power});
  kdSkillParticles(s,x,y+.25,z,Math.round((heavy?76:48)*(1+tier.index*.18)),Math.min(rad,3),life,p.style==='void'?'inward':'burst',0,{priority:1,size:1.12});
  if(['earth','ember','void','holy','dragon','frost','storm'].includes(p.style))
-  kdSkillVeil(s,x,z,Math.min(rad*.52,2.9),heavy?6.5:4.1,heavy?1.25:.94,heavy?1.06:.86,{priority:1});
- lightBurst(x,y+1.2,z,p.hi.getHex(),heavy?37:21,heavy?.44:.30);
+  kdSkillVeil(s,x,z,Math.min(rad*.52,2.9),(heavy?6.5:4.1)*(kdIsBasicSkillVfx(s)?.70:1),heavy?1.25:.94,(heavy?1.06:.86)*(kdIsBasicSkillVfx(s)?.70:1),{priority:1});
+ lightBurst(x,y+1.2,z,p.hi.getHex(),(heavy?37:21)*(kdIsBasicSkillVfx(s)?.55:1),heavy?.44:.30);
 }
 function kdClearSkillVfx(){while(KD_SPELL_FX.length)kdFxRemove(KD_SPELL_FX.pop())}
 function tickKdSkillVfx(dt){

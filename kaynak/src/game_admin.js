@@ -8,7 +8,7 @@ const PERMS={
  tl:['panel','tp','spawn','spawnboss','inspect','test','invis','perf','coords','collision','event','drop','exp','gmlog','map','boss','stone'],
  admin:['*']};
 // yönetim paneli sekmesi → gereken yetki
-const TABPERM={gfx:'panel',mon:'spawn',stone:'stone',loot:'drop',boss:'boss',skill:'skills',efsun:'economy',up:'economy',mount:'economy',act:'tp',cfg:'config',roles:'roles',log:'gmlog',perf:'perf',model:'inspect'};
+const TABPERM={gfx:'panel',mon:'spawn',stone:'stone',loot:'drop',boss:'boss',skill:'skills',efsun:'economy',up:'economy',mount:'economy',act:'tp',cfg:'config',roles:'roles',log:'gmlog',perf:'perf',model:'inspect',skilltest:'test'};
 function myRole(){try{const u=ACC.user&&accDB().users[ACC.user];return (u&&ROLES[u.role])?u.role:'player'}catch(_){return 'player'}}
 staffCan=function(perm){const r=myRole();if(r==='player')return false;const l=PERMS[r];return l.includes('*')||l.includes(perm)};
 // sahipsiz kayıtlarda ilk hesap ADMIN olur (tek kişilik yerel oyun). Sonraki hesaplar Oyuncu başlar.
@@ -21,17 +21,35 @@ function applyRoleUI(){const r=myRole();document.body.dataset.role=r;if(r==='pla
 // panel açma denetimi (buton gizlemenin ötesinde)
 {const _tw=toggleWin;toggleWin=function(id){if(id==='wAdm'&&!staffCan('panel')){$('#wAdm').hidden=true;return}return _tw(id)}}
 // sekmeleri role göre süz; yeni sekmeler
-TABS.push(['roles','Hesap ve Yetki'],['log','Yönetici Kayıtları'],['perf','Performans'],['model','3D Model Lab']);
+TABS.push(['roles','Hesap ve Yetki'],['log','Yönetici Kayıtları'],['perf','Performans'],['model','3D Model Lab'],['skilltest','Yetenek Testi']);
 {const _ra=renderAdm;renderAdm=function(){if(!staffCan('panel'))return;if(!staffCan(TABPERM[tab]||'*'))tab='gfx';
   const keep=TABS.slice();TABS.length=0;keep.forEach(t=>{if(staffCan(TABPERM[t[0]]||'*'))TABS.push(t)});
-  try{if(tab==='roles'||tab==='log'||tab==='perf'||tab==='model'){$('#admTabs').innerHTML=TABS.map(([k,l])=>`<button class="mb ${k===tab?'on':''}" data-tab="${k}">${l}</button>`).join('');$('#admBd').innerHTML=admExtra(tab)}else _ra()}finally{TABS.length=0;keep.forEach(t=>TABS.push(t))}}}
+  try{if(tab==='roles'||tab==='log'||tab==='perf'||tab==='model'||tab==='skilltest'){$('#admTabs').innerHTML=TABS.map(([k,l])=>`<button class="mb ${k===tab?'on':''}" data-tab="${k}">${l}</button>`).join('');$('#admBd').innerHTML=admExtra(tab)}else _ra()}finally{TABS.length=0;keep.forEach(t=>TABS.push(t))}}}
 function admExtra(t){const r=myRole();
  if(t==='roles'){const d=accDB();return `<p class="note">Rolün: <b>${ROLES[r].n}</b>. Yetkiler yerel hesap kaydında tutulur; bu çevrimdışı bir yönetim sistemidir, sunucu güvenliği değildir.</p>
   <table class="k-tbl"><tr><th>Hesap</th><th>Rol</th></tr>${Object.keys(d.users).map(u=>`<tr><td>${esc(u)}${u===ACC.user?' (sen)':''}</td><td><select data-role="${esc(u)}" ${staffCan('roles')&&u!==ACC.user?'':'disabled'}>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${(d.users[u].role||'player')===k?'selected':''}>${v.n}</option>`).join('')}</select></td></tr>`).join('')}</table>
   <p class="note">Kendi rolünü düşüremezsin; son ADMIN hesabı korunur.</p>`}
  if(t==='log')return `<table class="k-tbl"><tr><th>Zaman</th><th>Hesap</th><th>Rol</th><th>İşlem</th></tr>${admLogList().slice(0,120).map(x=>`<tr><td>${new Date(x.t).toLocaleString('tr-TR')}</td><td>${esc(x.u||'')}</td><td>${esc(ROLES[x.r]?ROLES[x.r].n:x.r)}</td><td>${esc(x.w)}</td></tr>`).join('')||'<tr><td colspan=4>Kayıt yok</td></tr>'}</table>`;
+ if(t==='skilltest')return `<p class="note">Aktif karaktere test malzemesi ekle. Normal oyuncular bu araçlara erişemez.</p><button class="mb" data-adm2="skill-test-points">+100 beceri puanı</button> <button class="mb" data-adm2="skill-test-books">Her yetenekten +50 beceri kitabı</button> <button class="mb" data-adm2="skill-test-stones">+50 Yüce Ruh Taşı</button><p class="note">Puanlar normal kademede, kitaplar Master, taşlar Grand Master kademesinde kullanılır.</p>`;
  if(t==='model')return '<p>Model, rig, doku ve LOD karşılaştırması.</p><button class="mb" data-adm2="model">3D Model Laboratuvarını aç</button>';
  if(t==='perf')return `<p class="note">Anlık ölçüm paneli (F9). Kamera testi sağ fare sürüklemesini gerçek olay yoluyla 360° taklit eder.</p><button class="mb" data-adm2="perf">Performans panelini aç/kapat</button> <button class="mb" data-adm2="col">Çarpışma görünümü</button> <button class="mb" data-adm2="coord">Koordinatları göster</button>`;return ''}
+// Test grants are role-gated here as well as in the panel.
+function kdGrantSkillTest(kind){
+ if(!staffCan('test'))return false;
+ const canonical=started&&P&&KD_FIXED_SPEC[P.cls];
+ if(!canonical||!SPECS[canonical]){log('Önce geçerli bir karakterle oyuna gir.','#ff8a70');return false}
+ if(!['points','books','stones'].includes(kind))return false;
+ const count=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0;
+ let msg='';
+ if(kind==='points'){P.sp=count(P.sp)+100;msg='100 beceri puanı eklendi.'}
+ else{
+  P.mats=P.mats||{};
+  const ids=kind==='books'?SPECS[canonical].act.map((_,i)=>'book_'+canonical+'_'+i):[KD_GRAND_STONE];
+  for(const id of ids)P.mats[id]=count(P.mats[id])+50;
+  msg=kind==='books'?`${ids.length} yeteneğin her biri için 50 beceri kitabı eklendi.`:'50 Yüce Ruh Taşı eklendi.';
+ }
+ save();refreshWins();renderHot();log(msg,'#f3d36a');admLog('Yetenek testi: '+msg);return true;
+}
 // her yönetici işleminde rol denetimi + kayıt (yakalama aşaması: temel işleyiciden önce çalışır)
 const admGuard=e=>{const w=e.target.closest&&e.target.closest('#wAdm');if(!w)return;
  if(!staffCan('panel')){e.stopImmediatePropagation();e.preventDefault();w.hidden=true;return}
@@ -44,6 +62,7 @@ document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closes
  if(d.users[u].role==='admin'&&nr!=='admin'&&Object.values(d.users).filter(x=>x.role==='admin').length<=1){log('Son ADMIN hesabı düşürülemez.','#ff8a70');renderAdm();return}
  d.users[u].role=nr;accSave(d);log(`${u} hesabının rolü: ${ROLES[nr].n}`,'#9fd0ff');renderAdm()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adm2]');if(!b||!staffCan('panel'))return;const k=b.dataset.adm2;
+ if(k.startsWith('skill-test-')){kdGrantSkillTest(k.slice(11));return}
  if(k==='model'&&staffCan('inspect'))openModelLab();if(k==='perf'&&staffCan('perf'))openPerf();if(k==='col'&&staffCan('collision'))toggleColView();if(k==='coord'&&staffCan('coords'))COORDS=!COORDS});
 
 /* ---- çarpışma görünümü ---- */

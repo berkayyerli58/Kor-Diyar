@@ -12,7 +12,7 @@ test('cast activation creates terrain-following floor aura, wisps and one batche
  for(const [cls,col] of [['war',0x60c7ff],['asn',0x57e5a0],['mag',0xa37aff],['spi',0xffbc58]]){
   const c=make(cls);c.kdSkillCastVfx({t:'weaponAura',col,lv:12,mp:20});assert.equal(c.KD_SPELL_FX.length,4);
   const [field,veil,particles,echo]=c.KD_SPELL_FX.map(f=>f.obj);
-  assert.ok(particles.isPoints);assert.equal(particles.geometry.attributes.position.count,60);assert.equal(echo.visible,false);
+  assert.ok(particles.isPoints);assert.equal(particles.geometry.attributes.position.count,39);assert.equal(echo.visible,false);
   assert.ok(veil.geometry.isBufferGeometry&&veil.material.depthWrite===false);
   const pos=field.geometry.attributes.position;for(let i=0;i<pos.count;i++)assert.ok(Math.abs(pos.getY(i)-(.285+pos.getX(i)*.07+pos.getZ(i)*.04))<1e-6);
   c.tickKdSkillVfx(.22);assert.ok(veil.material.uniforms.uAge.value>0);assert.equal(echo.visible,false);c.tickKdSkillVfx(.15);assert.equal(echo.visible,true);c.tickKdSkillVfx(1.0);assert.ok(c.scene.children.length>=3);c.tickKdSkillVfx(1);assert.equal(c.scene.children.length,0);
@@ -63,4 +63,15 @@ test('Kutsama is a self-only timed defense and Ejderin Yankısı hits reachable 
  const env={P,S:{xrange:0},cds,me,ATK:{on:true},SKILLS:()=>[bless,roar],skOpen:()=>true,skStat:i=>[bless,roar][i],dead:false,PAUSED:false,wHold:{},kdSkillCastVfx:s=>log.push(s.id),calc(){},playSnd(){},log(){},renderHot(){},refreshWins(){},save(){},castT:0,skill:null,SPEC_LV:10,kdWarSequence:false,kdDevRush:false,kdMagicClass:()=>true,kdIsBowClass:()=>false,kdCastVoice(){},kdMagicClipName:()=>'',kdBowEquipped:()=>false,kdHasBow:()=>false,kdAttackable:e=>!!e&&!e.dead&&!e.hidden,target:null,nearestAuto:()=>null,setTarget(){throw Error('Roar must not select a target')},cancelCmd(){},d2:e=>Math.hypot(e.x,e.z),faceTo(){},spec:()=>({}),stageOf:()=>0,skLv:()=>1,VQ:()=>1,pop(){},skSnd:()=> 'magic',fwd:()=>[0,1],later:(t,fn)=>queue.push(fn),kdMagicRelease:()=>1,kdDragonRoarVfx:()=>log.push('roar'),inR:()=>[a,b,wall,hidden],moveOk:(x,z,nx)=>nx<5,skHit:(e,n,o)=>hits.push([e,n,o.stun])};
  const api=new Function(...Object.keys(env),code+';return {skill} ')(...Object.values(env));api.skill(0);assert.equal(P.mp,72);assert.equal(P.fx.ayBlessing.t,35);assert.equal(hits.length,0);api.skill(0);assert.equal(P.mp,72);
  api.skill(1);assert.equal(P.mp,32);assert.equal(queue.length,0);assert.deepEqual(hits,[[a,4,.85],[b,4,.85]]);assert.equal(log.filter(x=>x==='roar').length,1);api.skill(1);assert.equal(P.mp,32);assert.equal(hits.length,2);assert.equal(queue.length,0);
+});
+
+test('normal cast has fewer particles and visibly dimmer, smaller visual layers than Master',()=>{
+ const normal=make(),master=make();
+ for(const [c,lv] of [[normal,15],[master,16]])c.kdSkillCastVfx({t:'weaponAura',lv,mp:20});
+ const [nf,nv,np]=normal.KD_SPELL_FX.map(f=>f.obj),[mf,mv,mp]=master.KD_SPELL_FX.map(f=>f.obj);
+ nf.geometry.computeBoundingBox();mf.geometry.computeBoundingBox();
+ assert.ok(nf.geometry.boundingBox.max.x<mf.geometry.boundingBox.max.x*.70);
+ assert.ok(nf.material.uniforms.uPower.value<mf.material.uniforms.uPower.value*.5);
+ assert.ok(nv.scale.y<mv.scale.y*.70);
+ assert.ok(np.geometry.attributes.position.count<mp.geometry.attributes.position.count*.70);
 });

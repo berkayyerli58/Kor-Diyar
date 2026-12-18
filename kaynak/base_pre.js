@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.19.65';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.19.66';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -726,7 +726,7 @@ function nearest(r){let b=null,bd=r;for(const e of ents){if(e.dead)continue;cons
 
 // Kısa, kamera-yerel darbe tepkileri. Hasar veya hareket durumunu değiştirmez.
 const KD_IMPACT=Object.freeze({
- rankNormal:[.045,.16,false],rankMaster:[.075,.21,false],rankGrand:[.115,.30,false],rankPerfect:[.185,.42,false],wingEquip:[.064,.26,false],hit:[.042,.15,false],finisher:[.072,.20,false],critical:[.085,.21,false],skill:[.078,.21,false],cast:[.068,.18,false],castHeavy:[.110,.24,false],invoke:[.098,.26,false],
+ rankNormal:[.028,.14,false],rankMaster:[.075,.21,false],rankGrand:[.115,.30,false],rankPerfect:[.185,.42,false],wingEquip:[.064,.26,false],hit:[.042,.15,false],finisher:[.072,.20,false],critical:[.085,.21,false],skill:[.078,.21,false],cast:[.068,.18,false],castHeavy:[.110,.24,false],invoke:[.098,.26,false],
  saber:[.083,.20,true],saberHeavy:[.115,.25,true],hurt:[.055,.17,true],elite:[.075,.20,true],boss:[.095,.23,true]
 });
 const KD_PULSE={age:0,amp:0,dur:0,incoming:false,side:1};

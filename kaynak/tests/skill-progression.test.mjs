@@ -51,3 +51,24 @@ test('each rank accent is bounded and P has additional visual-only rings, veil a
 });
 
 test('old specialization-selection event dependencies are gone from the actual bundle sources',()=>{for(const name of ['game_spec.js','game_weapons.js','game_bow.js'])assert.doesNotMatch(read('../src/'+name),/\bSPEC_EL\b|openSpecPick/)})
+
+test('GM test materials grant only to authorized active characters, including the correct class books',()=>{
+ const admin=read('../src/game_admin.js'),grant=admin.slice(admin.indexOf('function kdGrantSkillTest('),admin.indexOf('// her yönetici işleminde rol denetimi'));
+ for(const [cls,canonical] of Object.entries({war:'war_yikim',mag:'mag_element',spi:'spi_ilahi'})){
+  const P={cls,sp:7,mats:{['book_'+canonical+'_0']:3},lvl:10},events=[];
+  const makeGrant=(allow,started)=>new Function('staffCan','started','P','KD_FIXED_SPEC','SPECS','KD_GRAND_STONE','save','refreshWins','renderHot','log','admLog',grant+';return kdGrantSkillTest;')(
+   p=>allow&&p==='test',started,P,{[cls]:canonical},{[canonical]:{act:[1,2,3,4,5]}},'grandstone',()=>events.push('save'),()=>events.push('refresh'),()=>events.push('hot'),()=>{},()=>events.push('audit'));
+  assert.equal(makeGrant(false,true)('points'),false);assert.equal(makeGrant(true,false)('points'),false);assert.equal(P.sp,7);
+  const g=makeGrant(true,true);assert.equal(g('points'),true);assert.equal(P.sp,107);assert.equal(g('books'),true);
+  assert.equal(P.mats['book_'+canonical+'_0'],53);for(let i=1;i<5;i++)assert.equal(P.mats['book_'+canonical+'_'+i],50);
+  assert.equal(g('stones'),true);assert.equal(P.mats.grandstone,50);assert.equal(P.lvl,10);assert.equal(g('arbitrary'),false);assert.equal(events.filter(x=>x==='save').length,3);assert.equal(events.filter(x=>x==='audit').length,3);
+ }
+ assert.match(admin,/skilltest:'test'/);assert.match(admin,/data-adm2="skill-test-books"/);
+});
+test('EXP orb and its outer ring fit inside the reserved middle of the hotbar',()=>{
+ const css=read('../../oyun/ui.css'),gap=+css.match(/--kd-gap:(\d+)px/)[1],orb=+css.match(/--kd-orb-size:(\d+)px/)[1];
+ assert.ok(orb<=66&&gap>=orb+2*4+4);
+ assert.match(css,/grid-template-columns:repeat\(5,50px\) var\(--kd-gap\) repeat\(5,50px\)/);
+ assert.match(css,/#kslots>\.k-slot:nth-child\(6\)\{grid-column:7\}/);
+ assert.match(css,/width:var\(--kd-orb-size\);height:var\(--kd-orb-size\)/);
+});
