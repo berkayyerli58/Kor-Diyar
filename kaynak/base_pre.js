@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.20.87';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.20.88';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1540,7 +1540,7 @@ let stepT=0,kdFootfall=-1;function tickSteps(dt,mv){
  if(!mv||dead){stepT=0;kdFootfall=-1;return}
  const a=me?.an?.cur,c=a?.getClip();
  if(!mount&&c?.userData?.kdBodyGait&&c.userData.kdGaitVersion===2){
-  const beat=Math.floor(((a.time/c.duration)%1)*2);if(beat!==kdFootfall){kdFootfall=beat;playSnd(inSafe()?'step_stone':'step_grass',undefined,undefined,.28)}return;
+  const beat=Math.floor(((a.time/c.duration)%1)*2);if(beat!==kdFootfall){kdFootfall=beat;playSnd(inSafe()?'step_stone':'step_grass',undefined,undefined,P.cls==='spi'?.14:.28)}return;
  }
  kdFootfall=-1;stepT-=dt;if(stepT<=0){const walk=keys.ShiftLeft||keys.ShiftRight;stepT=walk?.55:.34;playSnd(inSafe()?'step_stone':'step_grass',undefined,undefined,.28)}
 }

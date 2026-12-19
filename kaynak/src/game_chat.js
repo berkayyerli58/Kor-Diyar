@@ -148,6 +148,9 @@ const kdSpirits=[
 const kdTitles=['Acemi','Savaşçı','Kahraman','Efsane','İmparator'],kdGoals=[0,25,100,500,1500];
 function kdJournal(p){
  const j=p.korJournal??={kills:0,stats:[0,0,0],spirit:-1,rank:1};
+ if(!Array.isArray(j.stats)||j.stats.length!==3||j.stats.some(n=>!Number.isSafeInteger(n)||n<0)){
+  const old=j.stats;j.stats=[0,1,2].map(i=>{const n=Number(old?.[i]);return Number.isSafeInteger(n)&&n>=0?n:0});
+ }
  return j;
 }
 function kdBank(p,n,put){
@@ -161,7 +164,10 @@ function kdRareSet(p){const a=p.eq?.silah,b=p.eq?.zirh;return a?.r>=3&&b?.r>=3&&
 function kdProgressBonus(p,s){
  const j=p.korJournal;
  if(j){
-  s.atk+=j.stats[0];s.def+=j.stats[1];s.crit+=j.stats[2]*.25;
+  const [attack,defence,critical]=kdJournal(p).stats;
+  s.atk+=attack;s.aspd+=attack*.20;
+  s.def+=defence;s.reduce=Math.min(60,(s.reduce||0)+defence*.10);
+  s.crit+=critical*.25;s.pierce=Math.min(100,(s.pierce||0)+critical*.15);
   const spirit=kdSpirits[j.spirit];if(spirit)s[spirit[1]]+=spirit[2]*j.rank;
  }
  if(kdRareSet(p)){s.atk+=4;s.def+=4}

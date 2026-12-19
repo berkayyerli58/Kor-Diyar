@@ -204,13 +204,13 @@ function kdNaturalGait(g,cls,height){
  const profiles={
   idle:{dur:heavy?8.6:mage?9.4:8.2},select:{dur:heavy?8.0:mage?8.8:7.8},
   walk:{dur:heavy?1.12:1.04,stance:heavy?.64:.62,front:(heavy?.27:.29)*unit,back:(heavy?.32:.30)*unit,lift:(heavy?.077:spirit?.075:.090)*unit},
-  run:{dur:heavy?.78:.74,stance:heavy?.36:.34,front:(heavy?.40:.415)*unit,back:(heavy?.47:.46)*unit,lift:(heavy?.168:spirit?.166:.225)*unit}
+  run:{dur:heavy?.78:.74,stance:heavy?.36:.34,front:(heavy?.40:spirit?.39:.415)*unit,back:(heavy?.47:spirit?.43:.46)*unit,lift:(heavy?.168:spirit?.173:.225)*unit}
  };
  // Distinct armed / empty-hand animations, same measured lower-body stride.
  const variants=['idle','select','walk','run','guard'].map(mode=>({mode,empty:false}));
  if(heavy||spirit||mage)variants.push(...['idle','select','walk','run'].map(mode=>({mode,empty:true})));
  for(const {mode,empty} of variants){
-  const guard=mode==='guard',profile=guard?profiles.idle:profiles[mode],running=mode==='run',moving=running||mode==='walk',select=mode==='select',dur=profile.dur,Nframes=Math.ceil(dur*(moving?60:15)),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
+  const guard=mode==='guard',profile=guard?profiles.idle:profiles[mode],running=mode==='run',moving=running||mode==='walk',select=mode==='select',dur=profile.dur,Nframes=spirit&&moving?120:Math.ceil(dur*(moving?60:15)),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
   const stepLen=moving?(profile.front+profile.back)/profile.stance:0;
   function layout(i,hipY){
    for(const r of rest){r.b.position.copy(r.p);r.b.quaternion.copy(r.q)}root.updateMatrixWorld(true);
@@ -249,7 +249,7 @@ function kdNaturalGait(g,cls,height){
       // before heel strike. The contact section itself is linear in time.
       z=-back+(front+back)*e-stepLen*(1-stance)*u*(1-u)*(1-2*u);
       y=lift*Math.pow(Math.sin(Math.PI*u),spirit?2:running?1.25:1.65)*(1.21-.42*u);
-      angle=push*(1-e)+land*e+(running?(heavy?.13:.19):.09)*Math.sin(2*Math.PI*u);
+      angle=push*(1-e)+land*e+(running?(heavy?.13:spirit?.13:.19):.09)*Math.sin(2*Math.PI*u)*(spirit?Math.sin(Math.PI*u):1);
      }
     }else z=(guard?l.sign*(heavy?.127:.105):select?l.sign*(heavy?.085:mage?.069:.078):l.sign*.042)*unit;
     const r=rot(angle),probe=V();let minY=Infinity;
@@ -265,13 +265,34 @@ function kdNaturalGait(g,cls,height){
   // permanent deep crouch and no exaggerated vertical camera/body bounce.
   const nominal=base.y-(moving?(running?(heavy?.038:.054):.023):guard?.044:.022)*unit,limits=[];
   for(let i=0;i<Nframes;i++){
-   const k=i/Nframes*Math.PI*2,hipY=nominal-(spirit&&moving?.016*unit:0)+(moving?(spirit?.45:1)*(running?.025:.014)*unit*-Math.cos(2*k-(running?.85:.25)):unit*(-.0036*Math.cos(2*k+.16*Math.sin(k))+.0018*Math.sin(k-.65)));
+   const k=i/Nframes*Math.PI*2,hipY=nominal-(spirit&&moving?(running?.012:.018)*unit:0)+(moving?(spirit?.60:1)*(running?.025:.014)*unit*-Math.cos(2*k-(running?.85:.25)):unit*(-.0036*Math.cos(2*k+.16*Math.sin(k))+.0018*Math.sin(k-.65)));
    const {feet}=layout(i,hipY);let drop=0;
    for(let j=0;j<2;j++){const l=legs[j],a=p(l.a),f=feet[j].pt;drop=Math.max(drop,a.y-f.y-Math.sqrt(Math.max(.012,(l.len-.007)**2-(a.x-f.x)**2-(a.z-f.z)**2)))}
    limits.push(hipY-drop-.003);
   }
   const low=Math.min(...limits),range=(moving?(running?(heavy?.039:.054):.035):.009)*unit;
+  // A periodic pelvis curve absorbs the reach constraint across the entire
+  // stride. A single offset keeps both legs within reach without clipping
+  // individual frames to a sharp ceiling at heel strike.
+  let pelvis;
+  if(spirit&&moving){
+   const radius=running?11:7;
+   pelvis=limits.map((_,i)=>{
+    let sum=0,total=0;
+    for(let d=-radius;d<=radius;d++){
+     const w=1+Math.cos(Math.PI*d/(radius+1));
+     sum+=w*limits[(i+d+Nframes)%Nframes];total+=w;
+    }
+    return sum/total;
+   });
+   const min=Math.min(...pelvis),span=Math.max(.0001,Math.max(...pelvis)-min);
+   const amplitude=(running?.030:.016)*unit;
+   pelvis=pelvis.map(v=>(v-min)*amplitude/span);
+   const floor=Math.min(...limits.map((v,i)=>v-pelvis[i]));
+   pelvis=pelvis.map(v=>floor+v);
+  }
   const hipAt=i=>{
+   if(pelvis)return pelvis[i];
    const at=d=>limits[(i+d+Nframes)%Nframes],ceiling=at(0),avg=(at(-2)+2*at(-1)+3*ceiling+2*at(1)+at(2))/9;
    return Math.min(ceiling,avg,low+range);
   };
@@ -316,7 +337,7 @@ function kdNaturalGait(g,cls,height){
   }
   const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,data[i]));tracks.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hips));
   const name=empty?'kd_'+cls+'_unarmed_'+mode:select?'kd_select_idle':guard?'kd_guard_idle':mode,clip=new THREE.AnimationClip(name,dur,tracks);
-  clip.userData={kdBodyGait:moving,kdNaturalIdle:!moving,kdStrideMeters:stepLen,kdContactPhase:0,kdStance:profile.stance||0,kdGaitVersion:2,kdMageBalanced:mage,kdWarriorGait:heavy,kdUnarmed:empty,kdFootContacts:legs.map(l=>l.heel.clone().add(l.tip).multiplyScalar(.5).applyQuaternion(l.footQ.clone().invert()).toArray())};
+  clip.userData={kdBodyGait:moving,kdNaturalIdle:!moving,kdStrideMeters:stepLen,kdContactPhase:0,kdStance:profile.stance||0,kdGaitVersion:2,kdMageBalanced:mage,kdWarriorGait:heavy,kdSpiritGait:spirit,kdUnarmed:empty,kdFootContacts:legs.map(l=>l.heel.clone().add(l.tip).multiplyScalar(.5).applyQuaternion(l.footQ.clone().invert()).toArray())};
   const at=g.animations.findIndex(a=>a.name===name);if(at>=0)g.animations[at]=clip;else g.animations.push(clip);
  }
  return true;

@@ -54,7 +54,7 @@ test('rare set, allocated points and five spirits apply to derived stats',()=>{
  const p={eq:{silah:{r:3,tier:2},zirh:{r:4,tier:2}}},j=ctx.kdJournal(p);j.stats=[1,2,4];j.rank=4;
  for(let i=0;i<5;i++){
   const s={atk:0,def:0,crit:0,aspd:0,leech:0};j.spirit=i;ctx.kdProgressBonus(p,s);
-  assert.deepEqual(Object.values(s),[5+(i===0?8:0),6+(i===1?8:0),1+(i===3?4:0),i===2?4:0,i===4?2:0]);
+  assert.deepEqual(s,{atk:5+(i===0?8:0),def:6+(i===1?8:0),crit:1+(i===3?4:0),aspd:.2+(i===2?4:0),leech:i===4?2:0,reduce:.2,pierce:.6});
  }
 });
 test('five bosses use distinct walkable terrain in their level bands',()=>{

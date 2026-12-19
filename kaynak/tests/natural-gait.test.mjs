@@ -74,3 +74,20 @@ test('authored cast and gait transitions do not warp animation speed, and runnin
  assert.equal(ground(0,1/60,0,0),0);const y=ground(.12,1/60,.1,0);assert.ok(y>0&&y<.05);
  assert.equal(ground(2,1/60,10,0),2,'teleport resets smoothing');
 });
+
+test('Ay Işığı walk and run avoid sharp pelvis and knee reversals with or without the bell',async()=>{
+ const g=await parse(read('../../oyun/assets/chars/meshy_spirit.glb'));assert.ok(gait(g,'spi',1.74));
+ const r=g.scene,box=new THREE.Box3().setFromObject(r,true);r.scale.multiplyScalar(1.74/(box.max.y-box.min.y));
+ const mix=new THREE.AnimationMixer(r),point=n=>r.getObjectByName('mixamorig'+n).getWorldPosition(new THREE.Vector3());
+ for(const name of ['walk','run','kd_spi_unarmed_walk','kd_spi_unarmed_run']){
+  const clip=g.animations.find(a=>a.name===name);mix.stopAllAction();mix.clipAction(clip).reset().play();
+  const y=[],bend=[];
+  for(let i=0;i<120;i++){
+   mix.setTime(clip.duration*i/120);r.updateMatrixWorld(true);y.push(point('Hips').y);
+   const k=point('LeftLeg');bend.push(THREE.MathUtils.radToDeg(point('LeftUpLeg').sub(k).angleTo(point('LeftFoot').sub(k))));
+  }
+  const peak=a=>Math.max(...a.map((v,i)=>Math.abs(a[(i+119)%120]+a[(i+1)%120]-2*v)));
+  assert.ok(peak(y)<.001,name);assert.ok(peak(bend)<1.3,name);
+  assert.ok(Math.max(...bend)-Math.min(...bend)>30,name);
+ }
+});

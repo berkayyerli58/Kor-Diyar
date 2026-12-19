@@ -773,3 +773,9 @@ body:has(.k-tut:not([hidden])) #qtrack{top:405px!important;max-height:18vh;overf
 .kd-mission small,.kd-mission b{color:#dfbe82}
 .kd-mission footer{justify-content:flex-end;margin-top:4px;color:#e3ccaa}
 #wChar .kd-mission .mb{font-size:12px!important;padding:4px 9px!important}
+
+.kd-stat-note{text-align:center;color:#dec69a;font:12px/1.3 Georgia,serif;margin:3px 0}
+#wChar .kd-plus button{width:23px;height:22px;flex:none;touch-action:manipulation}
+#wChar .kd-plus button:not(:disabled):hover{color:white;background:#845224}
+.kd-stat-raised dd{animation:kd-stat-gain .8s ease-out}
+@keyframes kd-stat-gain{from{color:#fff7be;box-shadow:0 0 9px #fec66d;background:#745026}}

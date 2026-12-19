@@ -37,7 +37,7 @@ function kdCopyPortraits(){
 }
 function kdCharacterValues(p,s,required){
  const number=k=>Math.round(Number(s[k])||0);
- const plus=k=>'%'+number(k).toLocaleString('tr-TR');
+ const plus=k=>'%'+(Number(s[k])||0).toLocaleString('tr-TR',{maximumFractionDigits:2});
  const ratio=p.lvl>=100?1:Math.max(0,Math.min(1,p.exp/Math.max(1,required)));
  return {ratio,rows:[
  ['Temel değerler', [['Can',fmtTR(p.hp)+' / '+fmtTR(s.hp)],['Mana',fmtTR(p.mp)+' / '+fmtTR(s.mp)],['Saldırı',fmtTR(number('atk'))],['Savunma',fmtTR(number('def'))],['Beceri puanı',fmtTR(p.sp||0)]]],
@@ -93,11 +93,21 @@ function kdQuestSheets(body){
   return '<article class="kd-mission"><b>Sv. '+q.lvl+' · '+esc(q.name)+'</b><p>'+esc(q.d)+'</p><small>'+fmtTR(q.rw.gold)+' akçe · '+fmtTR(q.rw.exp)+' TP'+Object.entries(q.rw.mats||{}).map(([k,n])=>' · '+esc(MATDEF[k]?.n||k)+' ×'+n).join('')+'</small><footer>'+action+'</footer></article>'
  }).join('')+'<small>Görevleri Muhtar Tolun’a teslim edebilirsin.</small>';
 }
+const kdStatHints=['Saldırı +1 · Atak hızı +%0,20','Savunma +1 · Hasar azaltma +%0,10','Kritik +%0,25 · Delici vuruş +%0,15'];
+function kdStatLeft(p,j){return Math.max(0,p.lvl-1-j.stats.reduce((a,b)=>a+b,0))}
 function kdRenderCharacter(force=false){
  const win=$('#wChar');if(!win||win.hidden||!started)return;
  const j=kdJournal(P),tab=kdCharTab,skill=tab==='skills',body=$('#kdCharBody'),skills=$('#wSk');
- const key=JSON.stringify([tab,P.name,P.lvl,P.spec,P.sp,tab==='quest'?[P.q,kdQuestPage]:skill?[P.ss,P.mats]:tab==='growth'?[j,P.title,P.gold,P.mats.upstone,kdRareSet(P),P.exp,P.hp,P.mp,S]:[P.exp,P.hp,P.mp,j.stats,S]]);
- if(!force&&key===kdCharKey)return;kdCharKey=key;
+ const key=JSON.stringify([tab,P.name,P.lvl,P.spec,P.sp,tab==='quest'?[P.q,kdQuestPage]:skill?[P.ss,P.mats]:tab==='growth'?[j,P.title,P.gold,P.mats.upstone,kdRareSet(P),P.exp,S]:[P.exp,j.stats,S]]);
+ // Regeneration must not replace a pressed button between pointerdown and click.
+ if(!force&&key===kdCharKey){
+  if(!skill&&tab!=='quest')for(const id of ['hp','mp']){
+   const node=body.querySelector?.('[data-vital="'+id+'"]'),current=Math.round(P[id]);
+   if(node&&node.dataset.value!==String(current)){node.dataset.value=current;node.textContent=fmtTR(current)+' / '+fmtTR(S[id])}
+  }
+  return
+ }
+ kdCharKey=key;
  const scroll=skill?skills.scrollTop:body.scrollTop;
  skills.hidden=!skill;body.hidden=skill;
  const nav=$('#kdCharTabs');
@@ -115,22 +125,27 @@ function kdRenderCharacter(force=false){
  body.onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.shift){kdQuestPage+=Number(b.dataset.shift);body.scrollTop=0;kdRenderCharacter(true)}
-  if(b.dataset.stat!==undefined&&P.lvl-1>j.stats.reduce((a,b)=>a+b,0)){
-   j.stats[+b.dataset.stat]++;calc();save();refreshWins();updHud();
+  if(/^[012]$/.test(b.dataset.stat)&&kdStatLeft(P,j)>0){
+   const i=Number(b.dataset.stat);
+   j.stats[i]++;calc();save();kdRenderCharacter();updHud();
+   const line=body.querySelector?.('[data-stat="'+i+'"]')?.parentElement;
+   line?.classList.add('kd-stat-raised');
+   const note=body.querySelector?.('.kd-stat-note');if(note)note.textContent=kdStatHints[i]+(kdStatLeft(P,j)?'':' · Puan bitti');
+
   }
  };
  if(tab==='quest')kdQuestSheets(body);
  else{
   const n=need(P.lvl),v=kdCharacterValues(P,S,n),max=P.lvl>=100;
-  const rows=list=>list.map(([k,val])=>'<div><dt>'+k+'</dt><dd>'+esc(String(val))+'</dd></div>').join('');
+  const rows=list=>list.map(([k,val])=>'<div><dt>'+k+'</dt><dd'+(k==='Can'||k==='Mana'?' data-vital="'+(k==='Can'?'hp':'mp')+'"':'')+'>'+esc(String(val))+'</dd></div>').join('');
   const section=(title,list)=>'<h4>'+title+'</h4><dl>'+rows(list)+'</dl>';
-  const left=Math.max(0,P.lvl-1-j.stats.reduce((a,b)=>a+b,0));
-  const points=['Saldırı','Savunma','Kritik'].map((name,i)=>'<div><dt>'+name+'</dt><dd>'+j.stats[i]+'</dd><button data-stat="'+i+'" title="'+name+(i===2?' +%0,25':' +1')+'" aria-label="'+name+' artır" '+(left?'':'disabled')+'>+</button></div>').join('');
+  const left=kdStatLeft(P,j);
+  const points=['Saldırı','Savunma','Kritik'].map((name,i)=>'<div><dt>'+name+'</dt><dd>'+j.stats[i]+'</dd><button type="button" data-stat="'+i+'" title="'+(left?kdStatHints[i]:'Kullanılabilir puan yok')+'" aria-label="'+name+' artır" '+(left?'':'disabled')+'>+</button></div>').join('');
   body.innerHTML='<div class="kd-sheet"><div class="kd-identity"><canvas id="kdCharPortrait" width="96" height="96"></canvas><b>'+esc(P.name||'Karakter')+'</b><span>'+esc(spec()?.n||cls().n)+'</span></div>'+
   (tab==='detail'?v.rows.map(([title,list])=>section(title,list)).join(''):
   '<div class="kd-xp-table"><span>Sv.</span><span>Deneyim</span><span>Gereken TP</span><b>'+P.lvl+'</b><b>'+fmtTR(P.exp)+'</b><b>'+(max?'Azami':fmtTR(n))+'</b></div><div class="kd-char-track" title="'+(max?'Azami seviye':fmtTR(n-P.exp)+' TP kaldı')+'"><i style="width:'+v.ratio*100+'%"></i></div>'+
-  '<h4>Statü <span>Kalan puan ['+left+']</span></h4><div class="kd-stat-grid"><dl class="kd-plus">'+points+'<div><dt>Beceri</dt><dd>'+fmtTR(P.sp||0)+'</dd></div></dl><dl>'+rows(v.rows[0][1].slice(0,4))+'</dl></div>'+
-  (tab==='growth'?'':'<h4>Nitelikler</h4><div class="kd-stat-grid"><dl>'+rows([['Hareket',v.rows[1][1][3][1]],['Atak hızı',v.rows[1][1][2][1]],['Kritik','%'+Number(S.crit||0).toLocaleString('tr-TR')]])+'</dl><dl>'+rows([v.rows[1][1][1],v.rows[1][1][4],v.rows[1][1][5]])+'</dl></div>'))+'</div>';
+  '<h4>Statü <span>Kalan puan ['+left+']</span></h4><div class="kd-stat-grid"><dl class="kd-plus">'+points+'<div><dt>Beceri</dt><dd>'+fmtTR(P.sp||0)+'</dd></div></dl><dl>'+rows(v.rows[0][1].slice(0,4))+'</dl></div><div role="status" class="kd-stat-note">'+(left?'Artı ile puan ver · Her seviyede 1 puan':max?'Tüm statü puanlarını dağıttın.':'Sonraki statü puanı '+(P.lvl+1)+'. seviyede')+'</div>'+
+  (tab==='growth'?'':'<h4>Nitelikler</h4><div class="kd-stat-grid"><dl>'+rows([['Hareket',v.rows[1][1][3][1]],['Atak hızı',v.rows[1][1][2][1]],['Kritik',v.rows[1][1][0][1]]])+'</dl><dl>'+rows([v.rows[1][1][1],v.rows[1][1][4],v.rows[1][1][5]])+'</dl></div>'))+'</div>';
   if(tab==='growth'){const hub=document.createElement('div');hub.className='kd-growth';body.append(hub);kdCharDevelopment(hub)}
   kdCopyPortraits();
  }

@@ -43,7 +43,13 @@ test('the same movable sheet hosts stats, skills and paged quests',()=>{
  const w=el('#wChar'),body=el('#kdCharBody');
  ctx.kdCharToggle('status');assert.equal(w.hidden,false);assert.match(body.innerHTML,/Kalan puan \[1\]/);
  const click=dataset=>body.onclick({target:{closest:()=>({dataset})}});
+ const vital={dataset:{}},handler=body.onclick;body.querySelector=sel=>sel.includes('hp')?vital:null;
+ P.hp=83.27;P.mp=23.1;ctx.kdRenderCharacter();
+ assert.equal(body.onclick,handler);assert.equal(vital.textContent,'83 / 100');
  click({stat:'1'});click({stat:'1'});assert.equal(j.stats[1],4);
+ assert.match(body.innerHTML,/Kalan puan \[0\]/);
+ assert.match(body.innerHTML,/Savunma<\/dt><dd>4<\/dd>/);
+ assert.match(body.innerHTML,/data-stat="1"[^>]*disabled/);
  w.getBoundingClientRect=()=>({width:342,height:442});
  ctx.kdPlaceWindow(w,900,800);assert.equal(w.style.left,'414px');assert.equal(w.style.top,'152px');
  ctx.kdCharToggle('skills');assert.ok(!w.hidden&&body.hidden&&!el('#wSk').hidden);assert.equal(el('#skBd').innerHTML,'beceri');
@@ -63,4 +69,15 @@ test('title drag captures the pointer, ignores controls and stops on cancel',()=
  listeners.pointermove({...down,clientX:130,clientY:102});assert.equal(win.style.left,'100px');assert.equal(win.style.top,'90px');
  listeners.pointercancel(down);listeners.pointermove(down);assert.equal(win.style.left,'100px');
  listeners.pointerdown({...down,pointerId:9,target:{closest:()=>win}});assert.equal(win.captured,7);
+});
+
+test('one point updates both combat attributes including fractional percentages and survives a save',()=>{
+ const chat=read('src/game_chat.js'),code=chat.slice(chat.indexOf('const kdSpirits='),chat.indexOf('let kdRoomEvent='));
+ const api=Function(code+'return {kdJournal,kdProgressBonus}')();
+ const p={lvl:4},j=api.kdJournal(p);j.stats=[1,1,1];
+ const saved=JSON.parse(JSON.stringify(p)),s={hp:80,mp:40,atk:30,def:5,aspd:0,crit:5,pierce:0,reduce:0};
+ api.kdProgressBonus(saved,s);
+ assert.deepEqual([s.atk,s.def,s.aspd,s.crit,s.pierce,s.reduce],[31,6,.2,5.25,.15,.1]);
+ const values=c.kdCharacterValues(saved,s,200).rows[1][1].map(r=>r[1]);
+ for(const label of ['%0,2','%5,25','%0,15','%0,1'])assert.ok(values.includes(label),label);
 });

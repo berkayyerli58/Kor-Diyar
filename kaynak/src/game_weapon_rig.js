@@ -84,7 +84,7 @@ function kdWarriorPlantFeet(actor,dt,travel,terrain){
  const set=(b,q)=>{kdRigSave(layer,b);kdRigSetWorld(b,q)};
  for(let i=0;i<2;i++){const side=i?'Right':'Left',state=actor.kdFootState[i],f=(phase+i*.5)%1,stance=u.kdStance;
   const hip=kdRigBone(root,side+'UpLeg'),knee=kdRigBone(root,side+'Leg'),foot=kdRigBone(root,side+'Foot');if(!hip||!knee||!foot)continue;
-  if(f>=stance){state.anchor=null;continue}
+  if(f>=stance){state.anchor=null;state.height=0;continue}
   const q=kdRigQuat(foot),pos=kdRigPoint(foot),local=new THREE.Vector3().fromArray(u.kdFootContacts[i]).multiplyScalar(scale).applyQuaternion(q),contact=pos.clone().add(local);
   if(!state.anchor||state.phase>f+.05||state.last?.distanceTo(contact)>.45){state.anchor=contact.clone()}
   state.phase=f;state.last=contact.clone();
@@ -95,9 +95,14 @@ function kdWarriorPlantFeet(actor,dt,travel,terrain){
   // The authored foot contact includes toe roll. Add only the difference
   // in local terrain height, not a second vertical animation.
   if(typeof terrain==='function'){const rp=kdRigPoint(root),gy=terrain(contact.x,contact.z),base=terrain(rp.x,rp.z);if(Number.isFinite(gy+base))error.y=clamp(gy-base,-.07,.07)}
+  if(u.kdSpiritGait){
+   state.height=(state.height||0)+(error.y-(state.height||0))*(1-Math.exp(-dt*25));
+   error.y=state.height;
+   error.multiplyScalar(THREE.MathUtils.smoothstep(act.getEffectiveWeight(),.83,1));
+  }
   error.clampLength(0,.085*scale).multiplyScalar(ramp);
   if(error.lengthSq()<1e-8)continue;
-  const pole=new THREE.Vector3(i?-.06:.06,0,1).applyQuaternion(rootQ);
+  const pole=new THREE.Vector3((i?-1:1)*(u.kdSpiritGait?.035:.06),0,1).applyQuaternion(rootQ);
   kdSolveTwoBone(hip,knee,foot,pos.add(error),pole,set);set(foot,q)
  }
 }
