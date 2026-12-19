@@ -2,7 +2,20 @@
  "updated": "2026-12-19",
  "rule": "Yalnızca lisansı doğrulanmış ücretsiz assetler. Başka oyunlardan çıkarılmış dosya yok. Ücretli asset yok.",
  "sources": {
-  "meshy_village_uploads": {"license": "Kullanıcının sağladığı Meshy modelleri. Ticari lisans bağımsız doğrulanmadı.", "assets": {"yelkor_pagoda.glb": "Meshy_AI_yingxian_pagoda_relief_textured_20260902_image-to-3d-texture.glb", "yelkor_pavilion.glb": "Meshy_AI_Moonlit_Wooden_Pavilion_20261201_texture.glb", "yelkor_lantern.glb": "Meshy_AI_pagoda_lantern_3d_20261014_image-to-3d-texture.glb"}},
+  "meshy_village_uploads": {
+   "license": "Kullanıcının sağladığı Meshy modelleri. Ticari lisans bağımsız doğrulanmadı.",
+   "assets": {
+    "yelkor_pagoda.glb": "Meshy_AI_yingxian_pagoda_relief_textured_20260902_image-to-3d-texture.glb",
+    "yelkor_pavilion.glb": "Meshy_AI_Moonlit_Wooden_Pavilion_20261201_texture.glb",
+    "yelkor_lantern.glb": "Meshy_AI_pagoda_lantern_3d_20261014_image-to-3d-texture.glb",
+    "yelkor_edo.glb": "Meshy_AI_Create_a_3D_model_of_a_building_from_Edo_20260514_texture.glb",
+    "yelkor_moon.glb": "Meshy_AI_Moonlit_Temple_Miniature_20260824_texture.glb",
+    "yelkor_hall.glb": "Meshy_AI_Photorealistic_medieval_East_Asian_20261201_texture.glb",
+    "yelkor_spring.glb": "Meshy_AI_Crowned_Acanthus_Fountain_20260529_texture.glb",
+    "yelkor_jade.glb": "Meshy_AI_Jade_Dragon_Pavilion_20261201_texture.glb",
+    "yelkor_gate.glb": "Meshy_AI_Pagoda_Gateways_20261106_texture.glb"
+   }
+  },
   "polyhaven": {
    "license": "CC0 1.0",
    "url": "https://polyhaven.com/license",
