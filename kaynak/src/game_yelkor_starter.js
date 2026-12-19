@@ -154,16 +154,53 @@ function tickHuntStream(dt,initial=false){
   if(slot.ent&&(d>145||!enabled)){if(!enabled||slot.ent.state!=='chase'||d2(slot.ent)>100)releaseHuntSlot(slot)}
   if(d<=110&&!slot.ent&&slot.readyAt<=now)near.push({slot,d});
  }
- near.sort((a,b)=>a.d-b.d);let active=ents.filter(e=>e.huntSlot).length,budget=initial?12:3;
+ near.sort((a,b)=>a.d-b.d);let active=ents.filter(e=>e.huntSlot&&!e.chief).length,budget=initial?12:3;
  for(const {slot} of near){if(budget<=0||active>=56)break;if(spawnHuntSlot(slot)){budget--;active++}}
 }
 syncCounts=function(){
  for(const e of ents.slice())if(!e.dg&&!e.huntSlot&&!e.korKey&&!e.korGuard)removeEnt(e);
  if(!HUNT_SLOTS.length)buildHuntCamps();
- kdPlaceKor();tickHuntStream(0,true);
+ kdPlaceKor();kdPlaceBosses();tickHuntStream(0,true);
 };
 {const old=update;update=function(dt){tickHuntStream(dt);return old(dt)}}
 // Reuse authored seal geometry and the validated hunting grid.
+const kdBossSites=[
+ ['Boynuz Reisi','iri_manda',5,900],
+ ['Lanetli Ayı','sirt_ayi',10,1800],
+ ['Orman Hükümdarı','derin_ayi',15,2700],
+ ['Hudut Muhafızı','hudut_yaratik',20,3600],
+ ['Kor Kaplanı','kadim_yarikan',25,7200]
+];
+function kdPlaceBosses(){
+ for(const [i,[name,type,lvl,respawn]] of kdBossSites.entries()){
+  const id='chief'+i,c=CFG.monsters[type];
+  if(ents.some(e=>e.huntSlot?.id===id))continue;
+  const slot=HUNT_SLOTS.filter(s=>s.type===type).at(-1);if(!slot)continue;
+  let pos;
+  for(let k=0;k<60;k++){
+   const a=k*2.4,r=14+k*.38,x=slot.pos[0]+Math.cos(a)*r,z=slot.pos[1]+Math.sin(a)*r;
+   if(huntSafe(c.band,x,z)&&HUNT_SLOTS.every(s=>Math.hypot(s.pos[0]-x,s.pos[1]-z)>6)){pos=[x,z];break}
+  }
+  if(!pos)continue;
+  const e=spawnMob(type,false,...pos);if(!e)continue;
+  e.huntSlot={id,pos};e.elite=true;e.passive=false;e.slamAt=now+6;
+  e.chief={...c,name,lvl,respawn,hp:c.hp*4,size:c.size*1.48,exp:c.exp*2,gold:c.gold*4};
+  e.hp=e.maxhp=Math.round(e.chief.hp*2.5);e.obj.scale.setScalar(e.chief.size);
+  if(!YELKOR_ATLAS.some(f=>f.id===id))YELKOR_ATLAS.push({id,name,x:e.x,z:e.z,type:'field',level:'Patron • Sv. '+lvl+' · '+respawn/60+' dk',visit:12});
+ }
+}
+function kdBossSlam(e){
+ if(!e.chief||dead||DGS.on||d2(e)>10||now<e.slamAt)return;
+ e.slamAt=now+9;
+ const x=e.x,z=e.z;
+ ringFx(x,H(x,z)+.15,z,6,0xff6130,1.35);
+ pop(x,H(x,z)+3,z,'Yer Darbesi','sk');
+ later(1.25,()=>{
+  if(e.dead||dead||!ents.includes(e)||!canBeHit()||inSafe()||DGS.on||Math.hypot(P.x-x,P.z-z)>6)return;
+  sparkFx(x,H(x,z)+.3,z,0xffad45,10);hurtMe(e.chief.atk*1.6,false,e,true);
+ });
+}
+
 const kdKorSites=[
  ['kor1',1,5,'Kehribar Kor Taşı','s1','vadi_ayi',900,60,'#ff963d'],
  ['kor2',3,12,'Gece Koru','s3','sirt_ayi',3200,90,'#9c82ff'],
@@ -211,7 +248,7 @@ MATDEF.chest_kor={n:'Kor Sandığı',c:'#ffb45b',d:'Geliştirme taşı, akçe ve
 {const old=kill;kill=function(e){
  if(e.dead)return;
  old(e);
- if(e.korKey)spawnDrop({kind:'mat',id:'chest_kor',q:1},e.x+1,e.z);
+ if(e.korKey||e.chief)spawnDrop({kind:'mat',id:'chest_kor',q:1},e.x+1,e.z);
 }}
 
 function starterMove(e,tx,tz,spd,dt){

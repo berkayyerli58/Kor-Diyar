@@ -1,0 +1,95 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const {makeRoom}=require('../../oyun/sohbet.js');
+const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8');
+function session(){
+ let time=3000;const {handle}=makeRoom(()=>time),pose={x:0,z:0,face:0,cls:'war',lvl:10};
+ function add(name,mod=false){
+  const {id,token}=handle({op:'join',name,pose},mod,mod);
+  return {id,do:(op='poll',to,kind,extra={})=>handle({op,pose,token,to:to?.id,kind,...extra})};
+ }
+ const a=add('Ay',true),b=add('Bora'),c=add('Kor');
+ const tick=(ms=500)=>time+=ms;
+ const accept=kind=>{tick(2500);assert.equal(a.do('invite',b,kind).error,null);assert.equal(b.do().social.invites[0].kind,kind);assert.equal(b.do('answer',a,kind,{accept:true}).error,null)};
+ return {a,b,c,tick,accept};
+}
+test('friendship is bilateral, with no acceptance by another client and no stale identity after leave',()=>{
+ const {a,b,c,tick}=session();a.do('invite',b,'friend');
+ assert.ok(c.do('answer',a,'friend',{accept:true}).error);
+ assert.ok(!a.do().players.some(v=>v.friend));b.do('answer',a,'friend',{accept:true});
+ assert.ok(a.do().players.find(v=>v.id===b.id).friend);assert.ok(b.do().players.find(v=>v.id===a.id).friend);
+ b.do('leave');tick();assert.ok(!a.do().players.some(v=>v.friend));
+});
+test('party bonus requires both to hit, guild remains separate, and solo party disbands',()=>{
+ const {a,b,tick,accept}=session();accept('party');
+ const hit=p=>p.do('poll',null,null,{hits:[{key:'hunt_0_0_0',damage:36,x:0,z:0}]}).world.state[0];
+ assert.ok(!hit(a).credit);assert.ok(hit(b).group);assert.ok(a.do().world.state[0].group);
+ tick();a.do('guild',null,null,{name:'Yelkor'});accept('guild');assert.equal(b.do().social.guild,'Yelkor');
+ tick();b.do('quit',null,'party');assert.ok(!a.do().social.party);assert.equal(a.do().social.guild,'Yelkor');
+});
+test('duel starts with consent, uses independent health, cooldown and a winner',()=>{
+ const {a,b,c,tick,accept}=session();accept('duel');
+ assert.ok(a.do('strike',b).error);tick(3100);assert.ok(c.do('strike',b).error);
+ for(let i=0;i<5;i++){b.do();assert.equal(a.do('strike',b).error,null);tick(1250)}
+ assert.equal(b.do().social.duel.winner,'Ay');tick(5000);assert.equal(b.do().social.duel,null);
+});
+test('room GM moderation rejects ordinary users, mutes expire, events and announcements expire',()=>{
+ const {a,b,c,tick}=session();for(const op of ['announce','kick','silence','event']){assert.ok(b.do(op,c,null,{body:'x',moderator:true}).error);tick()}
+ a.do('announce',null,null,{body:'Deneme'});assert.equal(c.do().social.notice.body,'Deneme');
+ tick();a.do('event');assert.ok(c.do().social.event);tick();a.do('silence',b);
+ const send=()=>b.do('send',{id:''},null,{body:'selam'});assert.ok(send().error);
+ for(let i=0;i<11;i++){tick(55000);a.do();b.do();c.do()}
+ assert.equal(send().error,null);assert.ok(!c.do().social.event);assert.equal(c.do().social.notice,null);
+ a.do('kick',c);assert.ok(c.do().kicked);
+});
+test('boss damage table excludes overkill and broadcasts respawn',()=>{
+ const {a,b,c,tick}=session();
+ const hit=(p,damage)=>p.do('poll',null,null,{hits:[{key:'chief0',x:1,z:1,damage}]});
+ assert.equal(hit(a,1200).world.state[0].hp,1000);assert.ok(hit(b,4000).world.state[0].credit);
+ assert.match(c.do().social.report.body,/1. Ay 1200 · 2. Bora 1000/);
+ for(let i=0;i<18;i++){tick(50000);c.do()}
+ assert.match(c.do().social.report.body,/yeniden doğdu/);
+});
+const src=read('src/game_chat.js'),ctx={};vm.runInNewContext(src.slice(src.indexOf('const kdSpirits='),src.indexOf('let kdRoomEvent=')),ctx);
+test('journal persisted claims, day rollover, week, unlocks and clock rollback',()=>{
+ const p={gold:0,mats:{},lvl:1},day=86400000,t=Date.UTC(2026,11,19,20,59);
+ const claim=(k,at=t)=>ctx.kdClaim(p,k,at);
+ assert.ok(claim('login'));assert.ok(!claim('login'));assert.ok(!claim('lv5'));assert.ok(claim('lv1'));
+ const j=p.korJournal;j.stones=5;j.today=10;j.seconds=1200;
+ for(const k of ['weekly','hunt','time']){assert.ok(claim(k));assert.ok(!claim(k))}
+ assert.ok(claim('login',t+60000));assert.ok(!claim('login',t));assert.equal(j.today,0);assert.equal(j.seconds,0);
+ assert.ok(!claim('lv1',t+day*8));assert.equal(j.stones,0);assert.equal(j.days,2);
+});
+test('rare set, allocated points and five spirits apply to derived stats',()=>{
+ const p={eq:{silah:{r:3,tier:2},zirh:{r:4,tier:2}}},j=ctx.kdJournal(p);j.stats=[1,2,4];j.rank=4;
+ for(let i=0;i<5;i++){
+  const s={atk:0,def:0,crit:0,aspd:0,leech:0};j.spirit=i;ctx.kdProgressBonus(p,s);
+  assert.deepEqual(Object.values(s),[5+(i===0?8:0),6+(i===1?8:0),1+(i===3?4:0),i===2?4:0,i===4?2:0]);
+ }
+});
+test('five bosses use distinct walkable terrain in their level bands',()=>{
+ const s=read('src/game_yelkor_starter.js'),pre=read('base_pre.js'),maps=read('src/game_maps.js');
+ const world=vm.createContext({console,Math});
+ vm.runInContext(pre.slice(pre.indexOf('function hash('),pre.indexOf('/* YELKOR_TERRAIN */'))+'\n'+read('src/yelkor_terrain.js')+`
+ const COL=[],ents=[],SAFE={x:VILLAGE.x,z:VILLAGE.z,r:96};let walkable;
+ function deckY(){return -1e9}
+ const isWater=(x,z,h)=>Math.abs(x-riverX(z))<30&&h<waterY(z)+.25;
+ `+read('src/navigation.js')+'\n'+maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('window.__tele'))+
+ s.slice(s.indexOf('const HUNT_BANDS='),s.indexOf('const STARTER_MODELS='))+s.slice(s.indexOf('function huntBandAt'),s.indexOf('// Root-space combat'))+
+ `const DEF={monsters:{}},CFG={monsters:{}},YELKOR_ATLAS=[],now=0;
+ for(const [id,c] of Object.entries(YELKOR_STARTERS))DEF.monsters[id]=CFG.monsters[id]={...c};
+ function spawnMob(type,guard,x,z){const e={type,x,z,obj:{scale:{setScalar(){}}}};ents.push(e);return e}
+ `+s.slice(s.indexOf('const HUNT_POOL='),s.indexOf('function releaseHuntSlot'))+s.slice(s.indexOf('const kdBossSites='),s.indexOf('function kdBossSlam'))+'\nbuildHuntCamps();kdPlaceBosses();kdPlaceBosses()',world);
+ assert.equal(vm.runInContext('ents.length',world),5);
+ assert.ok(vm.runInContext('ents.every(e=>huntSafe(e.chief.band,e.x,e.z))',world));
+});
+test('GM can hide the model and summon only after the player accepts',()=>{
+ const {a,b,tick}=session();assert.ok(b.do('hide').error);a.do('hide');assert.ok(!b.do().world.peers.some(v=>v.id===a.id));
+ tick();assert.equal(a.do('summon',b).error,null);assert.ok(!b.do().social.travel);
+ assert.deepEqual(b.do('answer',a,'summon',{accept:true}).social.travel,{x:0,z:0});
+ assert.ok(!b.do().social.travel);
+});
+test('character bank preserves total and rejects fractional, negative and excess transfers',()=>{
+ const p={gold:100};assert.ok(ctx.kdBank(p,80,true));
+ for(const n of [-1,0,.5,Infinity,81])assert.ok(!ctx.kdBank(p,n,false));
+ assert.ok(ctx.kdBank(p,10,false));assert.equal(p.gold,30);assert.equal(p.korJournal.bank,70);
+});

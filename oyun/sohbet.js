@@ -5,6 +5,9 @@ function makeRoom(clock=Date.now){
  let seq=0;
  const clean=(v,n)=>typeof v==='string'?v.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/gu,' ').replace(/\s+/gu,' ').trim().slice(0,n):'';
  // Cooperative rooms share a short-lived encounter, never local account data.
+ const chiefs=['Boynuz Reisi','Lanetli Ayı','Orman Hükümdarı','Hudut Muhafızı','Kor Kaplanı'];
+ let report=null;
+ function news(body,t){report={id:crypto.randomUUID(),body,until:t+30000}}
  const fights=new Map(),levels=[1,4,6,9,13,17,21];
  const inWorld=(v,t)=>v.pose&&t-v.poseAt<4000;
  const near=(a,b,d)=>Math.hypot(a.x-b.x,a.z-b.z)<=d;
@@ -13,12 +16,12 @@ function makeRoom(clock=Date.now){
   if(!s||!['war','mag','spi','asn'].includes(s.cls)||![s.x,s.z,s.face].every(Number.isFinite)||Math.max(Math.abs(s.x),Math.abs(s.z))>1800){
    p.pose=null;return null;
   }
-  p.pose={x:s.x,z:s.z,face:s.face,cls:s.cls,gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
+  p.pose={x:s.x,z:s.z,face:s.face,cls:s.cls,title:['Acemi','Savaşçı','Kahraman','Efsane','İmparator'].includes(s.title)?s.title:'',gear:Array.isArray(s.gear)?s.gear.slice(0,5).map(n=>clean(n,48)):[],gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
   p.poseAt=t;
-  const peers=[...players.values()].filter(v=>v!==p&&inWorld(v,t)&&near(v.pose,s,145))
+  const peers=[...players.values()].filter(v=>v!==p&&!v.hidden&&inWorld(v,t)&&near(v.pose,s,145))
    .sort((a,b)=>Math.hypot(a.pose.x-s.x,a.pose.z-s.z)-Math.hypot(b.pose.x-s.x,b.pose.z-s.z)).slice(0,8)
-   .map(v=>({id:v.id,name:v.name,...v.pose}));
-  for(const [key,f] of fights)if(f.until<=t)fights.delete(key);
+   .map(v=>({id:v.id,name:v.name,...v.pose,party:!!p.party&&v.party===p.party,guild:v.guild?.name||''}));
+  for(const [key,f] of fights)if(f.until<=t){if(f.boss&&!f.hp)news(f.boss+' yeniden doğdu!',t);fights.delete(key)}
   if(!s.dead&&Array.isArray(msg.hits)&&msg.hits.length){
    p.budget=Math.min(40,(p.budget??40)+(t-(p.budgetAt??t))*.025);p.budgetAt=t;
    for(const h of msg.hits.slice(0,12)){
@@ -26,22 +29,29 @@ function makeRoom(clock=Date.now){
     if(!h||typeof h.key!=='string'||![h.x,h.z,h.damage].every(Number.isFinite)||!near(h,s,30)||!Number.isSafeInteger(h.damage)||h.damage<1)continue;
     const match=/^hunt_([0-6])_([0-9]{1,2})_([0-7])$/.exec(h.key);
     const stone=/^kor[123]$/.test(h.key)?[[900,60],[3200,90],[7200,120]][Number(h.key[3])-1]:null;
-    if(!match&&!stone)continue;
-    const band=+match?.[1],lo=levels[band],lvl=stone?0:lo+(Number(match[2])+Number(match[3]))%((levels[band+1]||26)-lo);
+    const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1;
+    if(!match&&!stone&&bi<0)continue;
+    const band=+match?.[1],lo=levels[band],lvl=bi>=0?(bi+1)*5:stone?0:lo+(Number(match[2])+Number(match[3]))%((levels[band+1]||26)-lo);
     let f=fights.get(h.key);
     if(!f){
      if(fights.size>=600)continue;
-     f={key:h.key,hp:stone?.[0]??Math.round(40+18*lvl+3.6*lvl*lvl),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
+     f={key:h.key,boss:chiefs[bi],damage:new Map(),hp:stone?.[0]??(bi>=0?10:1)*Math.round(40+18*lvl+3.6*lvl*lvl),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
      fights.set(h.key,f);
     }
     if(!f.hp||!near(f,h,32))continue;
+    if(f.boss)f.damage.set(p.id,{name:p.name,d:(f.damage.get(p.id)?.d||0)+Math.min(h.damage,5000,f.hp)});
     f.hp=Math.max(0,f.hp-Math.min(h.damage,5000));f.contributors.add(p.id);
-    f.until=t+(f.hp?18000:(stone?.[1]??(12+lvl%5))*1000);
+    if(!f.hp){
+     if(f.boss)news(f.boss+' yenildi · '+[...f.damage.values()].sort((a,b)=>b.d-a.d).slice(0,3).map((v,i)=>(i+1)+'. '+v.name+' '+v.d).join(' · '),t);
+     f.bonus=new Set();
+     for(const v of players.values())if(v.party&&f.contributors.has(v.id)&&[...v.party.members].some(id=>id!==v.id&&f.contributors.has(id)))f.bonus.add(v.id);
+    }
+    f.until=t+(f.hp?18000:([900,1800,2700,3600,7200][bi]??stone?.[1]??(12+lvl%5))*1000);
    }
   }
   const state=[];
   for(const f of fights.values()){
-   if(!near(s,f,125))continue;
+   if(!f.boss&&!near(s,f,125))continue;
    if(f.hp){
     const owner=[...players.values()].find(v=>v.id===f.owner);
     if(!owner||!inWorld(owner,t)||owner.pose.dead||!near(owner.pose,f,40))f.owner=p.id;
@@ -49,16 +59,118 @@ function makeRoom(clock=Date.now){
     if(point&&Number.isFinite(point.x)&&Number.isFinite(point.z)&&near(point,s,40)&&near(point,f,6)){f.x=point.x;f.z=point.z}
    }
    const credit=!f.hp&&f.contributors.delete(p.id);
-   state.push({key:f.key,hp:f.hp,x:f.x,z:f.z,lead:f.owner===p.id,remaining:f.until-t,credit});
+   state.push({group:credit&&f.bonus?.has(p.id),key:f.key,hp:f.hp,x:f.x,z:f.z,lead:f.owner===p.id,remaining:f.until-t,credit});
   }
   return {time:t,peers,state};
  }
+ const find=id=>[...players.values()].find(v=>v.id===id);
+ let notice=null,eventUntil=0;
+ function detach(p,k){
+  const group=p[k];if(!group)return;
+  p[k]=null;group.members.delete(p.id);
+  if(group.members.size===1&&k==='party'){
+   const last=find([...group.members][0]);if(last)last[k]=null;
+  }
+ }
+ function remove(p){
+  for(const k of ['party','guild'])detach(p,k);
+  for(const v of players.values()){
+   v.friends.delete(p.id);v.requests.delete(p.id);v.muted.delete(p.id);
+   if(v.duel?.ids.includes(p.id))v.duel=null;
+  }
+  players.delete(p.token);
+ }
+ function social(p,m,o,t){
+  if(!['invite','answer','quit','unfriend','guild','announce','event','silence','kick','strike','hide','goto','summon','revive'].includes(m.op))return null;
+  if(t<p.busyUntil)return 'Biraz bekle.';
+  p.busyUntil=t+300;
+  const fail='Bu işlem artık mümkün değil.';
+  if(['announce','event','silence','kick','hide','goto','summon','revive'].includes(m.op)){
+   if(!p.moderator)return 'Oda sahibine özel.';
+   if(m.op==='hide'){p.hidden=!p.hidden;return null}
+   if(m.op==='revive'){
+    const f=fights.get(m.key);
+    if(!f?.boss||f.hp)return 'Bu patron zaten hayatta.';
+    fights.delete(m.key);news(f.boss+' yeniden doğdu!',t);return null;
+   }
+   if(m.op==='goto'||m.op==='summon'){
+    if(!o||o===p||!inWorld(o,t)||!inWorld(p,t)||p.pose.dead||o.pose.dead||o.muted.has(p.id))return fail;
+    if(m.op==='goto')p.travel={x:o.pose.x,z:o.pose.z};
+    else o.requests.set(p.id,{kind:'summon',end:t+30000});
+    return null;
+   }
+   if(m.op==='event')eventUntil=t+600000;
+   else if(m.op==='announce'){
+    const body=clean(m.body,140);if(!body)return fail;
+    notice={id:crypto.randomUUID(),body,until:t+30000};
+   }else{
+    if(!o||o===p||o.moderator)return fail;
+    if(m.op==='kick'){o.kicked=true;o.pose=null}
+    else o.silent=t+300000;
+   }
+   return null;
+  }
+  const k=m.kind;
+  if(m.op==='guild'){
+   const name=clean(m.name,18);
+   if(!name||p.guild||[...players.values()].some(v=>v.guild?.name===name))return fail;
+   p.guild={name,members:new Set([p.id])};return null;
+  }
+  if(m.op==='quit'){
+   if(k==='party'||k==='guild')detach(p,k);
+   if(k==='duel'&&p.duel)p.duel.end=t;
+   return null;
+  }
+  if(!o||p===o||o.kicked)return fail;
+  if(m.op==='unfriend'){p.friends.delete(o.id);o.friends.delete(p.id);return null}
+  if(m.op==='strike'){
+   const d=p.duel;
+   if(!d||o.duel!==d||d.end<=t||d.start>t||d.winner||!inWorld(p,t)||!inWorld(o,t)||p.pose.dead||o.pose.dead||!near(p.pose,o.pose,6)||t<p.nextStrike)return fail;
+   p.nextStrike=t+1200;d.hp[o.id]-=20;
+   if(d.hp[o.id]<=0){d.winner=p.name;d.end=t+5000}
+   return null;
+  }
+  if((k==='summon'&&m.op!=='answer')||!['friend','party','guild','duel','summon'].includes(k)||o.muted.has(p.id)||p.muted.has(o.id))return fail;
+  if(m.op==='invite'){
+   if(t<p.nextInvite||o.requests.size>=6||o.requests.has(p.id))return 'Davet bekliyor veya çok hızlısın.';
+   if(k==='guild'&&!p.guild)return 'Önce lonca kur.';
+   if(k==='party'&&o.party||k==='guild'&&o.guild||k==='friend'&&p.friends.has(o.id))return fail;
+   o.requests.set(p.id,{kind:k,end:t+30000});p.nextInvite=t+2000;return null;
+  }
+  const req=p.requests.get(o.id);
+  if(!req||req.end<=t||req.kind!==k)return 'Davetin süresi doldu.';
+  p.requests.delete(o.id);if(m.accept!==true)return null;
+  if(k==='summon'){
+   if(!o.moderator||!inWorld(o,t)||o.pose.dead)return fail;
+   p.travel={x:o.pose.x,z:o.pose.z};return null;
+  }
+  if(k==='friend'){p.friends.add(o.id);o.friends.add(p.id)}
+  else if(k==='duel'){
+   if(p.duel||o.duel||!inWorld(p,t)||!inWorld(o,t)||!near(p.pose,o.pose,6)||p.pose.dead||o.pose.dead)return 'Düello için yaklaşın.';
+   p.duel=o.duel={ids:[p.id,o.id],hp:{[p.id]:100,[o.id]:100},start:t+3000,end:t+63000};
+  }else{
+   if(p[k]||k==='guild'&&!o.guild||o[k]?.members.size>=(k==='party'?5:30))return fail;
+   o[k]??={members:new Set([o.id])};p[k]=o[k];p[k].members.add(p.id);
+  }
+  return null;
+ }
+ function details(p,t){
+  const d=p.duel,travel=p.travel;p.travel=null;
+  return {travel,hidden:!!p.hidden,report:report?.until>t?report:null,moderator:p.moderator,guild:p.guild?.name||'',party:!!p.party,
+   notice:notice?.until>t?notice:null,event:eventUntil>t,
+   invites:[...p.requests].map(([id,v])=>({id,kind:v.kind})),
+   duel:d?{id:d.ids.find(id=>id!==p.id),hp:d.hp,winner:d.winner,wait:Math.ceil((d.start-t)/1000),cool:Math.max(0,p.nextStrike-t)}:null};
+ }
  function sweep(){
   const t=clock();
-  for(const [token,p] of players)if(t-p.seen>60000)players.delete(token);
+  for(const p of players.values()){
+   if(t-p.seen>60000){remove(p);continue}
+   for(const [id,r] of p.requests)if(t>=r.end)p.requests.delete(id);
+   if(p.duel?.end<=t)p.duel=null;
+  }
   while(history.length&&(history.length>350||history[0].time<t-1800000))history.shift();
  }
- function handle(msg,canShowGM=false){
+ function handle(msg,canShowGM=false,moderator=false){
   sweep();
   if(!msg||typeof msg!=='object')return {error:'Geçersiz istek.'};
   const t=clock();
@@ -68,21 +180,25 @@ function makeRoom(clock=Date.now){
    if(!name)return {error:'Karakter adı gerekli.'};
    if(players.size>=100)return {error:'Sohbet odası dolu.'};
    const token=crypto.randomUUID();
-   p={canShowGM:canShowGM===true,id:crypto.randomUUID(),name,seen:t,token,last:[],muted:new Set()};
+   p={moderator:moderator===true,requests:new Map(),friends:new Set(),canShowGM:canShowGM===true,id:crypto.randomUUID(),name,seen:t,token,last:[],muted:new Set()};
    players.set(token,p);
   }
   if(!p)return {expired:true};
-  if(msg.op==='leave'){players.delete(p.token);return {left:true}}
+  if(p.kicked){remove(p);return {kicked:true}}
+  if(msg.op==='leave'){remove(p);return {left:true}}
   p.seen=t;
   let error=null;
   const other=msg.to?[...players.values()].find(x=>x.id===msg.to):null;
+  error=social(p,msg,other,t);
   if(msg.op==='mute'&&other){
+   if(msg.mute){p.requests.delete(other.id);other.requests.delete(p.id)}
    if(msg.mute)p.muted.add(other.id);else p.muted.delete(other.id);
   }
   if(msg.op==='send'){
    const text=clean(msg.body,241);
    p.last=p.last.filter(v=>t-v<10000);
-   if(!text||text.length>240)error='Mesaj 1–240 karakter olmalı.';
+   if(t<p.silent)error='Oda sahibi sohbetini geçici olarak kapattı.';
+   else if(!text||text.length>240)error='Mesaj 1–240 karakter olmalı.';
    else if(typeof msg.to!=='string'||msg.to&&(!other||other===p||other.muted.has(p.id)||p.muted.has(other.id)))error='Özel mesaj iletilemedi.';
    else if(p.last.length>=6||t-p.last.at(-1)<550)error='Biraz yavaşla. Mesaj gönderilmedi.';
    else{
@@ -93,7 +209,7 @@ function makeRoom(clock=Date.now){
   }
   const since=Number.isSafeInteger(msg.since)?msg.since:0;
   const messages=history.filter(m=>m.seq>since&&!p.muted.has(m.id)&&(!m.to||m.id===p.id||m.to===p.id)).slice(-100);
-  return {world:world(p,msg,t),id:p.id,token:p.token,cursor:seq,messages,error,players:[...players.values()].map(v=>({id:v.id,name:v.name,muted:p.muted.has(v.id)}))};
+  return {world:world(p,msg,t),social:details(p,t),id:p.id,token:p.token,cursor:seq,messages,error,players:[...players.values()].map(v=>({id:v.id,name:v.name,muted:p.muted.has(v.id),friend:p.friends.has(v.id),party:!!p.party&&v.party===p.party,guild:v.guild?.name||'',lvl:v.pose?.lvl||0}))};
  }
  return {handle,sweep};
 }
@@ -132,7 +248,7 @@ if(typeof module!=='undefined'&&module.exports){
       const ip=req.socket.remoteAddress,count=(attempts.get(ip)||0)+1;
       attempts.set(ip,count);if(count>30)return reply(429,{error:'Giriş sınırı aşıldı.'});
      }
-     reply(200,room.handle(m,gmHost));
+     reply(200,room.handle(m,gmHost,gmHost));
     }catch{reply(400,{error:'İstek okunamadı.'})}
    });
   });
