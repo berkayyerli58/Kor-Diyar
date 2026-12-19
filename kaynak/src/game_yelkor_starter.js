@@ -117,16 +117,17 @@ function starterCombatClips(ch,root,yaw,id){
 // The immutable plan is populated against the real world collision grid after loading.
 // The slot owns location and respawn time even when its rendered model is streamed out.
 const HUNT_POOL=new Map(),HUNT_CAMPS=[],HUNT_SLOTS=[];
-{const old=yelkorLandName;yelkorLandName=function(x,z){const i=huntBandAt(x,z);if(i<0)return old(x,z);const b=HUNT_BANDS[i];return b.name+' · Sv. '+b.min+'–'+b.max}}
-const HUNT_CENTERS=[[[72,78],[-54,168],[-156,174],[-210,42],[-210,-60],[-84,-108],[18,-114],[60,-24]],[[114,168],[-102,258],[-258,162],[-294,-12],[-198,-162],[-36,-198],[24,-180],[132,78]],[[216,6],[-12,312],[-210,264],[-342,108],[-294,-114],[-144,-246],[174,-126],[204,-66]],[[228,144],[96,318],[-102,360],[-402,-18],[-282,-216],[-60,-306],[42,-300],[234,-144]],[[330,90],[42,402],[-198,390],[-444,96],[-420,-120],[-210,-324],[234,-246],[318,-90]],[[300,270],[234,360],[-108,468],[-468,216],[-108,-408],[-6,-408],[324,-192],[372,192],[-526,30],[-518,-92]],[[396,300],[342,384],[-312,468],[-468,336],[-468,-276],[-210,-450],[324,-294],[432,96],[-568,-220],[-570,170],[-562,386],[-416,562],[-150,570],[58,562],[280,548],[500,430],[558,210],[560,-32],[555,-258],[440,-500],[230,-556],[-30,-568],[-290,-555],[-520,-480]]];
+{const old=yelkorLandName;yelkorLandName=function(x,z){const i=huntBandAt(x,z),field=yelkorFieldAt(x,z);if(i>=0&&field&&YELKOR_FIELDS.indexOf(field)<7)return field.name+' · Sv. '+HUNT_BANDS[i].min+'–'+HUNT_BANDS[i].max;if(i<0)return old(x,z);const b=HUNT_BANDS[i];return b.name+' · Sv. '+b.min+'–'+b.max}}
+const HUNT_CENTERS=[[[60,69],[-47,164],[-145,170],[-193,115],[-202,-49],[-86,-111],[13,-132],[72,-23]],[[82,169],[-103,242],[-234,186],[-288,-45],[-214,-123],[-79,-187],[34,-152],[117,40]],[[216,6],[-12,312],[-210,264],[-342,108],[-294,-114],[-144,-246],[174,-126],[204,-66]],[[228,144],[96,318],[-102,360],[-402,-18],[-282,-216],[-60,-306],[42,-300],[234,-144]],[[330,90],[42,402],[-198,390],[-444,96],[-420,-120],[-210,-324],[234,-246],[318,-90]],[[300,270],[234,360],[-108,468],[-468,216],[-108,-408],[-6,-408],[324,-192],[372,192],[-526,30],[-518,-92]],[[396,300],[342,384],[-312,468],[-468,336],[-468,-276],[-210,-450],[324,-294],[432,96],[-568,-220],[-570,170],[-562,386],[-416,562],[-150,570],[58,562],[280,548],[500,430],[558,210],[560,-32],[555,-258],[440,-500],[230,-556],[-30,-568],[-290,-555],[-520,-480]]];
 function buildHuntCamps(){
  HUNT_CAMPS.length=0;HUNT_SLOTS.length=0;
  HUNT_CENTERS.forEach((centers,band)=>centers.forEach(([x,z],ci)=>{
   const camp={id:'hunt_'+band+'_'+ci,band,x,z,slots:[]};
   const types=Object.entries(YELKOR_STARTERS).filter(([,c])=>c.band===band).map(([id])=>id);
   // Seeded rings avoid all creatures standing on the same point.
-  for(let i=0;i<96&&camp.slots.length<8;i++){
+  for(let i=0;i<144&&camp.slots.length<8;i++){
    const a=(i*2.399963+ci*.73+band*.9),r=7+((i*7)%11)*1.15,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
+   if(band<2&&i<96&&pathDist(px,pz)>19)continue;
    if(!huntSafe(band,px,pz)||HUNT_SLOTS.some(q=>Math.hypot(q.pos[0]-px,q.pos[1]-pz)<5.5))continue;
    const type=types[(camp.slots.length+ci)%types.length],slot={id:camp.id+'_'+camp.slots.length,type,band,pos:[px,pz],ent:null,readyAt:0};
    camp.slots.push(slot);HUNT_SLOTS.push(slot);
@@ -134,7 +135,7 @@ function buildHuntCamps(){
   HUNT_CAMPS.push(camp);
  }));
  // Camps are individually selectable in the atlas, but their labels appear only on selection.
- for(const f of YELKOR_ATLAS)if(f.type==='field'&&!f.hunt)f.level='Keşif noktası';
+ for(const f of YELKOR_ATLAS)if(f.type==='field'&&!f.hunt&&!f.valley)f.level='Keşif noktası';
  for(const camp of HUNT_CAMPS){const b=HUNT_BANDS[camp.band],p=camp.slots[0]?.pos||[camp.x,camp.z];YELKOR_ATLAS.push({id:camp.id,name:b.name+' · Av '+(Number(camp.id.split('_').at(-1))+1),x:p[0],z:p[1],type:'field',hunt:true,band:camp.band,level:b.min+'–'+b.max,visit:16})}
  for(const [id,c] of Object.entries(YELKOR_STARTERS)){const slots=HUNT_SLOTS.filter(q=>q.type===id),p=slots[0]?.pos;if(p){Object.assign(DEF.monsters[id],{count:slots.length,zx:p[0],zz:p[1]});Object.assign(CFG.monsters[id],{count:slots.length,zx:p[0],zz:p[1]})}}
 }
@@ -248,7 +249,7 @@ MATDEF.chest_kor={n:'Kor Sandığı',c:'#ffb45b',d:'Geliştirme taşı, akçe ve
 {const old=kill;kill=function(e){
  if(e.dead)return;
  old(e);
- if(e.korKey||e.chief)spawnDrop({kind:'mat',id:'chest_kor',q:1},e.x+1,e.z);
+ if(e.korKey||e.chief&&!e.raid)spawnDrop({kind:'mat',id:'chest_kor',q:1},e.x+1,e.z);
 }}
 
 function starterMove(e,tx,tz,spd,dt){

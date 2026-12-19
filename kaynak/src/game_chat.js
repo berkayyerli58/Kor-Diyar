@@ -34,6 +34,7 @@ let kdNearby=false,kdLastWorld=0,kdServerOffset=0;
 function kdInField(){return started&&me&&!DGS.on&&navRegion(P.x,P.z)==='yelkor'}
 function kdCoopStrike(e,damage){
  const key=e.korKey||e.huntSlot?.id;
+ if(e.raid&&performance.now()-kdLastWorld>2500)return true;
  if(!key||!kdInField()||(!e.chief&&!kdNearby&&!kdFights.has(key))||performance.now()-kdLastWorld>2500)return false;
  const prev=kdStrikes.get(key);
  kdStrikes.set(key,{key,x:e.x,z:e.z,damage:damage+(prev?.damage||0)});
@@ -53,7 +54,47 @@ function kdRemovePeer(id){
  for(const m of a.ch.mats){const i=csmMats.indexOf(m);if(i>=0)csmMats.splice(i,1);m.dispose()}
  a.ch.obj.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()});
 }
+let kdSiege=null;
+const kdRaidPack=[];
+function kdEndSiege(){
+ for(const e of kdRaidPack){releaseHuntSlot(e.huntSlot);kdStrikes.delete(e.huntSlot.id)}
+ kdRaidPack.length=0;kdSiege=null;
+}
+function kdRaidFrame(r){
+ if(!r||!Number.isSafeInteger(r.hour)||!Number.isInteger(r.wave)||r.wave< -1||r.wave>3||!Array.isArray(r.down)){kdEndSiege();return}
+ if(!kdSiege||kdSiege.hour!==r.hour||kdSiege.wave!==r.wave){
+  kdEndSiege();
+  const msg=['Kor İstilası yaklaşıyor · Kuzey Kapısı','Kuzey Kapısı · İlk dalga','Kuzey Kapısı · İkinci dalga','Kor Muhafızı geldi!','Kuzey kapısı savunuldu!'][r.wave+1];
+  banner(msg);log(msg,'#ffb165');
+ }
+ kdSiege=r;
+ if(r.wave===3&&r.reward){
+  const j=kdJournal(P);
+  if(j.lastRaid!==r.hour){j.lastRaid=r.hour;P.mats.chest_kor=(P.mats.chest_kor||0)+1;
+   if(r.hero){j.hero=true;P.title='Yelkor Kahramanı'}
+   log('Kor Sandığı envantere eklendi.'+(r.hero?' Yelkor Kahramanı unvanı açıldı!':''),'#ffdb83');save();refreshWins()}
+ }
+ if(r.wave<0||r.wave>2||kdRaidPack.length||Math.hypot(P.x+86,P.z+111)>110)return;
+ const type=['vadi_tilki','vadi_ayi','sirt_ayi'][r.wave],c=CFG.monsters[type];
+ const anchor=HUNT_CAMPS.find(v=>v.id==='hunt_0_5');
+ if(!anchor||!STARTER_MODELS.has(type))return;
+ for(let i=0;i<[3,4,1][r.wave];i++){
+  const id='raid_'+r.hour+'_'+r.wave+'_'+i;
+  if(r.down.includes(id))continue;
+  const home=anchor.slots[i]?.pos||anchor.slots[0]?.pos;if(!home)continue;
+  let pos=home;
+  for(let j=0;j<12;j++){
+   const a=i*2.4+j*Math.PI/6,x=home[0]+3*Math.cos(a),z=home[1]+3*Math.sin(a);
+   if(walkable(x,z)&&HUNT_SLOTS.every(s=>Math.hypot(x-s.pos[0],z-s.pos[1])>2.3)&&kdRaidPack.every(e=>Math.hypot(x-e.huntSlot.pos[0],z-e.huntSlot.pos[1])>2.3)){pos=[x,z];break}
+  }
+  const e=spawnMob(type,false,...pos);if(!e)continue;
+  e.huntSlot={id,pos,ent:e};e.raid=true;e.passive=false;e.elite=true;e.slamAt=now+5;
+  e.chief={...c,name:['Kor Tilkisi','Kor Domuzu','Kor Muhafızı'][r.wave],aggro:10,respawn:1000,size:c.size*(r.wave===2?1.8:1.22)};
+  e.hp=e.maxhp=[250,450,3800][r.wave];e.obj.scale.setScalar(e.chief.size);kdRaidPack.push(e);
+ }
+}
 function kdStopWorld(){
+ kdEndSiege();
  for(const id of kdPeers.keys())kdRemovePeer(id);
  kdNearby=false;kdStrikes.clear();kdFights.clear();kdServerOffset=0;
 }
@@ -102,7 +143,7 @@ function kdWorldReply(w){
   if(f.hp===0){
    if(!e.dead){
     e.hp=0;
-    if(f.credit&&!dead&&d2(e)<45){e.kdPartyBonus=!!f.group;kill(e);log('Ortak av · '+cfgOf(e).name,'#95eddc')}
+    if(f.credit&&!e.raid&&!dead&&d2(e)<45){e.kdPartyBonus=!!f.group;kill(e);log('Ortak av · '+cfgOf(e).name,'#95eddc')}
     else if(e.korKey){e.dead=true;e.obj.visible=false;if(target===e)setTarget(null)}
     else{e.dead=true;e.an.once('death',1,.15);e.an.lock=99;e.dyingT=2.6;if(target===e)setTarget(null)}
    }
@@ -124,7 +165,7 @@ function kdFollowHunt(e,dt){
 }
 {const tick=update,screen=new THREE.Vector3();update=function(dt){
  tick(dt);
- if(!kdInField()||performance.now()-kdLastWorld>3000){if(kdNearby||kdFights.size)kdStopWorld();return}
+ if(!kdInField()||performance.now()-kdLastWorld>3000){if(kdNearby||kdFights.size||kdSiege)kdStopWorld();return}
  for(const a of kdPeers.values()){
   if(!a.ch)continue;
   const {v,ch,an,label}=a,k=1-Math.exp(-13*dt),p=ch.obj.position;
@@ -283,7 +324,7 @@ function kdStartChat(name){
    const joining=!token;if(joining||status.textContent==='Bağlantı yok')note.textContent='';
    if(joining){lastWinner='';messages=[];unseen.clear();names.clear();to='';known='';drafts.clear()}
    token=r.token;selfId=r.id;players=r.players;cursor=r.cursor;
-   kdWorldReply(r.world);syncHub(r,action);
+   if(kdInField())kdRaidFrame(r.world?.raid);kdWorldReply(r.world);syncHub(r,action);
    if(r.world)delay=document.hidden?1200:kdNearby||[...kdFights.values()].some(f=>f.hp>0)?120:850;
    if(joining&&remote&&!r.world&&kdInField())note.textContent='Bu oda yalnızca sohbet destekliyor. Sunucuyu güncelle.';
    status.textContent=(remote?'Oda':'Yerel')+' · '+players.length+' kişi · #'+selfId.slice(0,5);
@@ -367,6 +408,7 @@ function kdStartChat(name){
    const cost=2*j.rank;button(j.rank===5?'En yüksek kademe':'Geliştir · '+cost+' taş',()=>{if(P.mats.upstone>=cost&&j.rank<5){P.mats.upstone-=cost;j.rank++;commit()}},hub,j.spirit<0||j.rank===5||!(P.mats.upstone>=cost));
    row('Ruh değiştirmek ücretsizdir. Kademe korunur.','small');
    row('Unvan • '+j.kills+' av','h4');
+   if(j.hero)button('Yelkor Kahramanı',()=>{P.title='Yelkor Kahramanı';commit()});
    kdTitles.forEach((n,i)=>button(n+' · '+kdGoals[i],()=>{P.title=P.title===n?'':n;commit()},hub,j.kills<kdGoals[i]).classList.toggle('active',P.title===n));
   }else if(view==='peer'){
    const u=who(selected),v=kdPeers.get(selected)?.v;
@@ -391,6 +433,8 @@ function kdStartChat(name){
    if(v?.gear?.length)SLOTS.forEach((s,i)=>row(TYPES[s].n+' · '+(v.gear[i]||'—')));
    else row('İncelemek için oyuncuya yaklaş.');
   }else{
+   row('Kor İstilası • Kuzey Kapısı','h4');
+   row('Her saat başında iki dalga ve Kor Muhafızı. Savunma süresi 15 dakika.','small');
    if(state.event)row('Etkinlik · Av TP +%50 · Ganimet şansı +%25','h4');
    for(const req of state.invites||[]){
     const d=row((who(req.id)?.name||'Oyuncu')+' · '+kinds[req.kind]);
@@ -412,7 +456,7 @@ function kdStartChat(name){
     button('Duyuru',()=>{const body=prompt('Oda duyurusu');if(body)act({op:'announce',body})});
     button('10 dk av etkinliği',()=>act({op:'event'}));
     button(state.hidden?'Görünür ol':'Karakteri gizle',()=>act({op:'hide'}));
-    for(const e of ents)if(e.chief&&e.dead)button(e.chief.name+' • Canlandır',()=>act({op:'revive',key:e.huntSlot.id}));
+    for(const e of ents)if(e.chief&&!e.raid&&e.dead)button(e.chief.name+' • Canlandır',()=>act({op:'revive',key:e.huntSlot.id}));
     if(staffCan('test'))for(const k of ['silah','zirh'])button('Test • '+TYPES[k].n,()=>{
      if(!staffCan('test')||invFree()<=0){log('Envanteri ve yetkini kontrol et.');return}
      const it=makeItem(k,P.lvl,3,0);P.inv.push(it);kdTagClassGear(P);admLog('Test eşyası '+itemName(it));commit();
@@ -443,7 +487,9 @@ function kdStartChat(name){
   if(state.notice&&lastNotice!==state.notice.id){lastNotice=state.notice.id;banner('GM · '+state.notice.body);log('GM · '+state.notice.body,'#ffcc70')}
   const invites=state.invites||[],sig=JSON.stringify(invites);
   if(invites.length&&sig!==lastInvite)log('Yeni davet · Kor Günlüğü → Oyuncular','#92edd0');
-  lastInvite=sig;journalButton.textContent=invites.length?'Davet ('+invites.length+')':state.duel?'Düello':'Kor Günlüğü';
+  lastInvite=sig;const raidText=kdSiege&&kdSiege.wave<3?'Kor İstilası · '+Math.floor(kdSiege.left/60)+':'+String(kdSiege.left%60).padStart(2,'0'):'Kor Günlüğü';
+  const caption=invites.length?'Davet ('+invites.length+')':state.duel?'Düello':raidText;
+  if(journalButton.textContent!==caption)journalButton.textContent=caption;
   if(state.duel&&!lastWinner)showHub('room');
   lastWinner=state.duel?'active':'';
   if(r.error&&action.op!=='send')log(r.error,'#ffaf88');
