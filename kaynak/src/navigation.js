@@ -5,7 +5,7 @@ let navVersion=-1;
 const gi=(x,z)=>[Math.floor(x/NG),Math.floor(z/NG)];
 const gc=(i,j)=>[(i+.5)*NG,(j+.5)*NG];
 const navKey=(i,j)=>i+','+j;
-function navRegion(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return '';if(Math.abs(x)<=YELKOR_WALK_LIMIT&&Math.abs(z)<=YELKOR_WALK_LIMIT)return 'yelkor';if(Math.abs(x-V2.x)<=142&&Math.abs(z-V2.z)<=142)return 'karatas';return ''}
+function navRegion(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return '';if(Math.abs(x)<=YELKOR_WALK_LIMIT&&Math.abs(z)<=YELKOR_WALK_LIMIT)return 'yelkor';return ''}
 function navReset(){WGRID.clear();navVersion=COL.length}
 function cellOk(i,j){if(navVersion!==COL.length)navReset();const [x,z]=gc(i,j);if(!navRegion(x,z))return false;const key=navKey(i,j);if(!WGRID.has(key))WGRID.set(key,walkable(x,z));return WGRID.get(key)}
 function losOk(ax,az,bx,bz){if(navRegion(ax,az)!==navRegion(bx,bz)||!walkable(bx,bz))return false;const d=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/.5));for(let k=1;k<=n;k++){const t=k/n;if(!walkable(lerp(ax,bx,t),lerp(az,bz,t)))return false}return true}

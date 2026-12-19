@@ -15,7 +15,7 @@ function frame(t){const dt=Math.min(Math.max(0,(t-last)/1000),started?.05:.12);l
  if(WF.mist)WF.mist.children.forEach(s=>{s.position.y+=s.userData.v*dt;s.material.opacity=.22*(1-((s.position.y-1)/8));if(s.position.y>9){s.position.y=1}});
  tickFire(dt);
  if(csm)csm.update();else if(sun&&sun.castShadow){sun.target.position.set(P.x,0,P.z);sun.position.copy(sun.target.position).add(sunOff)}
- if(started)correctWarriorGrip(dt);renderer.info.reset();try{renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);const original=camera.position.clone();try{const [sx,sy,sz]=kdImpactOffset(dt,!PAUSED&&P.ctl?.impactShake!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches);if(sx||sy||sz){camera.translateX(sx);camera.translateY(sy);camera.translateZ(sz);}renderWorldFrame()}finally{camera.position.copy(original);camera.updateMatrixWorld(true)}}catch(err){console.error(err)}
+ if(started)correctWarriorGrip(dt);renderer.info.reset();try{renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);const original=camera.position.clone();try{const [sx,sy,sz]=kdImpactOffset(dt,!PAUSED&&!(P.cls==="spi"&&/^(walk|run)/.test(me?.an?.cur?.getClip()?.name||""))&&P.ctl?.impactShake!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches);if(sx||sy||sz){camera.translateX(sx);camera.translateY(sy);camera.translateZ(sz);}renderWorldFrame()}finally{camera.position.copy(original);camera.updateMatrixWorld(true)}}catch(err){console.error(err)}
  fpsAcc+=dt;fpsN++;if(fpsAcc>.5){fpsV=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;window.__fps=fpsV}
  requestAnimationFrame(frame)}
 addEventListener('error',e=>{if(!window.__ready)say('Hata: '+(e.message||'bilinmeyen'))});
@@ -30,8 +30,7 @@ function ensureWorld(){if(window.__ready)return Promise.resolve();if(worldLoad)r
  const wingsReady=kdWingPreload();
  say('Işık ve gökyüzü yükleniyor…');await buildLighting();
  await buildTerrain();buildWater();await buildVillage();mergeStatic();buildFire();await scatter();await buildTrees();buildGrass();
- say('Savaşçı ve canavarlar yükleniyor…');[WAR,MUT,ROCK]=await Promise.all([loadChar('warrior'),loadChar('mutant'),loadModel('boulder_01_lod0')]);
- for(const id of ['rock_moss_set_01','boulder_01','rock_face_01'])SEALBASE[id]=(await loadModel(id+'_lod0')).scene;
+ say('Savaşçı ve canavarlar yükleniyor…');[WAR,MUT]=await Promise.all([loadChar('warrior'),loadChar('mutant')]);
  for(const id of WIDS)WPN.push(prepWeapon(await loadModel(id+'_lod0'),id));
  await loadIronSword();await wingsReady;
  {const b=(await loadModel('treasure_chest_lod0')).scene.clone(true);b.scale.setScalar(.32);b.traverse(o=>{if(o.isMesh){o.castShadow=true;reg(o.material)}});BAG=b}

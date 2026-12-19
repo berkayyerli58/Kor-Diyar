@@ -23,12 +23,33 @@ function fixMounts(){const own=P.mounts||[];if(own.includes('dragon')){P.gold+=4
 
 // ---- 142: geliştirme yalnızca demircide; envanterden sürükle-bırak; kıvılcım ve çekiç sesi ----
 {const _t=toggleWin;toggleWin=function(id){if(id==='wUp'&&$('#wUp').hidden&&!nearNpc('demirci')){log('Ekipman geliştirme yalnızca Demirci Ozan\'ın yanında yapılır.','#b9a98a');return}_t(id)}}
-document.addEventListener('dragstart',e=>{const s=e.target.closest&&e.target.closest('#wInv [data-i],#wInv [data-eq]');if(!s)return;e.dataTransfer.setData('text/plain',JSON.stringify(s.dataset.i!==undefined?{src:'inv',i:+s.dataset.i}:{src:'eq',slot:s.dataset.eq}));e.dataTransfer.effectAllowed='move'});
-document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('#wUp')){e.preventDefault();const s=$('#upSlot')||$('#upBd');s&&s.classList.add('k-drop')}});
-document.addEventListener('dragleave',e=>{const s=$('#upSlot');s&&s.classList.remove('k-drop')});
-document.addEventListener('drop',e=>{if(!(e.target.closest&&e.target.closest('#wUp')))return;e.preventDefault();try{const d=JSON.parse(e.dataTransfer.getData('text/plain'));sel=d;renderUp();refreshWins()}catch(_){}});
+
+function kdShowForge(d){
+ if(dead||!nearNpc('demirci')||!d?.it)return;
+ const i=P.inv.indexOf(d.it);
+ if(d.slot?P.eq[d.slot]!==d.it:i<0)return;
+ sel=d.slot?{src:'eq',slot:d.slot}:{src:'inv',i};kdSelected=null;
+ $('#wUp').hidden=false;renderUp();renderInv();
+}
+function kdSmithTarget(e){
+ if(!kdGearDrag||dead)return null;
+ const n=NPCS.find(n=>n.id==='demirci');
+ if(!n)return null;
+ if(e.target.closest?.('#wUp')||n.el?.contains(e.target))return n;
+ if(e.target!==renderer.domElement)return null;
+ const hit=hoverAt(e.clientX,e.clientY);
+ return hit?.kind==='npc'&&hit.o===n?n:null
+}
+document.addEventListener('dragover',e=>{if(kdSmithTarget(e)){e.preventDefault();e.dataTransfer.dropEffect='move'}});
+document.addEventListener('drop',e=>{
+ const n=kdSmithTarget(e);if(!n)return;
+ e.preventDefault();const d=kdGearDrag;kdGearDrag=null;
+ if(d.it.type==='kanat'){log('Kanatlar geliştirilemez.');return}
+ if(nearNpc(n.id)){cancelCmd();NPC_OPEN=n;kdShowForge(d)}
+ else{cmdNpc(n);if(CMD?.n===n)CMD.forgeGear=d}
+});
 new MutationObserver(()=>{for(const s of document.querySelectorAll('#wInv [data-i],#wInv [data-eq]'))if(!s.draggable)s.draggable=true}).observe(document.getElementById('wInv')||document.body,{subtree:true,childList:true});
-{const _d=doUp;doUp=function(){const it=getSel(),p0=it?it.plus:0;_d();const n=NPCS.find(x=>x.id==='demirci');if(!n)return;const ok=it&&it.plus>p0;
+{const _d=doUp;doUp=function(){if(dead||!nearNpc('demirci')){log('Demirci Ozan’a yaklaş.');return}const it=getSel(),p0=it?it.plus:0;_d();const n=NPCS.find(x=>x.id==='demirci');if(!n)return;const ok=it&&it.plus>p0;
  if(n.obj&&n.an)n.an.once&&n.an.once('atk1',1.2);playSnd('metal',n.x,n.z,1);later(.25,()=>playSnd('metal',n.x,n.z,.8));
  const ax=n.x+Math.sin(n.f)*1.2,az=n.z+Math.cos(n.f)*1.2;sparkFx(ax,gY(ax,az)+1,az,ok?0xffd060:0xff6a3a,ok?18:8);flash(ax,gY(ax,az)+1,az,ok?0xffe0a0:0xff7040,2.4,.35);if(ok)lightBurst(ax,gY(ax,az)+1.5,az,0xffd060,25,.3)}}
 
@@ -38,8 +59,8 @@ const TUT=[{id:'t_eq',n:'İlk silahını kuşan',d:'Envanteri (I) aç ve bir sil
  {id:'t_pick',n:'Yerdeki eşyayı topla',d:'Düşen bir eşyanın adına tıkla ya da Z ile topla.',ev:'pick',rw:{gold:150,exp:90,pot:5}},
  {id:'t_smith',n:'Demirciyi ziyaret et',d:'Kut Köyü\'ndeki Demirci Ozan\'a tıkla.',ev:'npc_demirci',rw:{gold:250,exp:150}},
  {id:'t_seal',n:'İlk Kadim Mührü yok et',d:'Haritadaki parlayan kristal kümelerden birini parçala.',ev:'seal',rw:{gold:600,exp:500}},
- {id:'t_lv10',n:'10. seviyeye ulaş',d:'Avlan, görevleri tamamla ve güçlen.',chk:()=>P.lvl>=SPEC_LV,rw:{gold:1500,exp:0}},
- {id:'t_spec',n:'Sınıf yeteneklerini aç',d:'Seviye 10\'da sınıf yeteneklerin otomatik açılır.',chk:()=>!!P.spec,rw:{gold:2000,exp:800,mats:{change:3}}}];
+ {id:'t_lv10',n:'5. seviyeye ulaş',d:'Avlan, görevleri tamamla ve güçlen.',chk:()=>P.lvl>=SPEC_LV,rw:{gold:1500,exp:0}},
+ {id:'t_spec',n:'Sınıf yeteneklerini aç',d:'Yetenek Ustası Doruk’tan eğitim al.',chk:()=>!!P.spec,rw:{gold:2000,exp:800,mats:{change:3}}}];
 function tutCur(){P.tut=P.tut||0;return TUT[P.tut]||null}
 function tutDone(){const t=tutCur();if(!t)return;P.tut++;const r=t.rw;P.gold+=r.gold||0;if(r.exp)gainExp(r.exp);if(r.pot)P.pot+=r.pot;if(r.mats)for(const k in r.mats)P.mats[k]=(P.mats[k]||0)+r.mats[k];
  banner('Görev tamamlandı');log(`Görev tamamlandı: ${t.n} · +${fmt(r.gold||0)} akçe${r.exp?' · +'+fmt(r.exp)+' TP':''}`,'#f3d36a');playSnd('coin');renderTut();save()}

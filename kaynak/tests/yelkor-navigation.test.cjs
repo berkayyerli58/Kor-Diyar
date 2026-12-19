@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),asse
 const file=f=>fs.readFileSync(path.join(__dirname,'../'+f),'utf8');
 const pre=file('base_pre.js'),maps=file('src/game_maps.js'),terrain=file('src/yelkor_terrain.js'),nav=file('src/navigation.js');
 const math=pre.slice(pre.indexOf('function hash('),pre.indexOf('/* YELKOR_TERRAIN */'));
-const collisions=maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('window.__tele'));
+const collisions=maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('// ---- Tepegöz ve arenası'));
 const ctx=vm.createContext({console,Math});vm.runInContext(math+'\n'+terrain+'\n'+`
 const COL=[];let walkable;
 function deckY(x,z){let y=-1e9;for(const b of YELKOR_BRIDGES)if(Math.abs(x-b.cx)<=b.half&&Math.abs(z-b.z)<=b.w){const u=(x-b.cx)/b.half;y=Math.max(y,b.y0+b.rise*(1-u*u))}
@@ -11,8 +11,8 @@ const isWater=(x,z,h)=>Math.abs(x-riverX(z))<30&&h<waterY(z)+.25;
 `+nav+'\n'+collisions,ctx);
 const run=s=>vm.runInContext(s,ctx);
 assert.equal(run('walkable(-70,37)'),true);
-assert.equal(run('walkable(V2.x,V2.z)'),true);
-assert.equal(run('findPath(-70,37,V2.x,V2.z)'),null);
+assert.equal(run('walkable(3000,-40)'),false);
+assert.equal(run('findPath(-70,37,3000,-40)'),null);
 const report=run(`(()=>{
 const validate=(x,z,p)=>!!p&&p.every(q=>{const ok=losOk(x,z,...q);[x,z]=q;return ok});
 let a=findPath(-70,37,-70,345),front=validate(-70,37,a);
@@ -34,11 +34,11 @@ assert.equal(run('navRegion(-621,0)'),'');
 assert.equal(run('navRegion(0,-621)'),'');
 assert.equal(run('walkable(650,650)'),false);
 assert.equal(run('walkable(0,-660)'),false);
-assert.equal(run('walkable(V2.x,V2.z)'),true);
+assert.equal(run('walkable(3000,-40)'),false);
 const foothills=run(`[[-565,-210],[-565,180],[-330,560],[50,560],[550,200],[550,-250],[258,-560],[-260,-550]].map(([x,z])=>({x,z,walkable:walkable(x,z),approach:moveOk(x*.91,z*.91,x,z)}))`);
 console.log('Foothill access:',foothills);assert.ok(foothills.every(p=>p.walkable&&p.approach));
 assert.ok(run('navRegion(610,0)==="yelkor"&&navRegion(0,610)==="yelkor"'));
-console.log('PASS: accessible woodland foothills, closed outer ridge and Karataş separation.');
+console.log('PASS: accessible woodland foothills, closed outer ridge and retired map inaccessible.');
 
 const bridgeGuard=run(`YELKOR_BRIDGES.map(b=>{
  let checks=0;const failures=[];

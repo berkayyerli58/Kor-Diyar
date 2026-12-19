@@ -1,5 +1,4 @@
-/* Ay Işığı — original folding war fan. Metre-sized geometry, hand-centred
-   pivot, real pleated leaf, metal ribs, and individually posed spells. */
+/* Ay Işığı • çan. Legacy animation keys preserve saved bindings. */
 const KD_FAN_REST=[.18,-.43,.06,.115,-.43,.06,-.18,-.10,.98,0,0,0,0];
 const KD_FAN_MOVES=Object.freeze({
  // Each clip has one contact. The first two finish in the next guard
@@ -88,35 +87,27 @@ function kdFanSpin(t){
  // A 360-degree step-turn; accelerated through the cut, ending forward.
  const f=THREE.MathUtils.smoothstep(t,.10,.73);return -Math.PI*2*f;
 }
-const KD_FAN_RADIUS=.35,KD_FAN_ANGLE=.87;
+
+const KD_FAN_RADIUS=.35;
 function kdMakeFan(tier=0){
- const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),radius=KD_FAN_RADIUS,angle=KD_FAN_ANGLE,pleats=12;
- const mat=(color,metalness,roughness)=>new THREE.MeshStandardMaterial({color,metalness,roughness,side:THREE.DoubleSide});
- const silk=mat([0x391b24,0x603143,0x343a48,0x722528,0x4b334d][Math.min(4,Math.max(0,tier))]||0x391b24,.13,.72);
- silk.vertexColors=true;const brass=mat(0x656366,.74,.34),steel=mat(0xb7b0b1,.84,.29),wood=mat(0x201b1e,.08,.79);
- const leaf=(lo,hi,zoff,material,shade)=>{
-  const ps=[],colors=[],idx=[];
-  for(let i=0;i<=pleats*4;i++){
-   const a=-angle+2*angle*i/(pleats*4),fold=Math.cos(i*Math.PI/2),scallop=.006*Math.cos(i*Math.PI/2),z=.018*fold;
-   for(const r of [lo,hi+scallop]){ps.push(r*Math.sin(a),r*Math.cos(a),z*(r/radius)+zoff);const c=.83+(fold+1)*.085;colors.push(c,c,c)}
-   if(i<pleats*4){const n=2*i;idx.push(n,n+1,n+2,n+1,n+3,n+2)}
-  }
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));if(shade)geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(idx);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.castShadow=true;g.add(mesh);
- };
- leaf(.103,radius-.013,0,silk,true);leaf(radius-.027,radius+.002,.0015,brass,false);leaf(.105,.123,.002,brass,false);
- const rods=[],guards=[],tips=[],tipMetal=mat(0xc3afb1,.80,.27);
- function rod(a,b,r1,r2,arr){const d=b.clone().sub(a),geo=new THREE.CylinderGeometry(r2,r1,d.length(),6,1);geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize()));geo.translate(...a.clone().add(b).multiplyScalar(.5).toArray());arr.push(geo)}
- for(let i=0;i<=pleats;i++){
-  const a=-angle+2*angle*i/pleats,ext=i===0||i===pleats?.015:0,end=V((radius+ext)*Math.sin(a),(radius+ext)*Math.cos(a),.018);
-  rod(V(0,0,.008),end,i===0||i===pleats?.013:.007,i===0||i===pleats?.008:.004,rods);
-  rod(V((radius-.029)*Math.sin(a),(radius-.029)*Math.cos(a),.018),V((radius+.015)*Math.sin(a),(radius+.015)*Math.cos(a),.020),.007,.001,guards);tips.push((radius+.009)*Math.sin(a),(radius+.009)*Math.cos(a),.024);
+ const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),tips=[];
+ const metal=(color,m=.6)=>new THREE.MeshStandardMaterial({color,metalness:m,roughness:.32,side:THREE.DoubleSide});
+ const gold=metal(0xe8b563),blue=metal([0x344969,0x387475,0x899bba,0x622d59,0x822823][tier]||0x344969,.38),jade=metal(0x88edff,.21);
+ function part(geo,mat,y){const o=new THREE.Mesh(geo,mat);o.position.y=y;g.add(o);return o}
+ part(new THREE.CylinderGeometry(.018,.016,.19,14),blue,.015);
+ for(const y of [-.073,.073,.097])part(new THREE.CylinderGeometry(.025,.025,.014,16),gold,y);
+ part(new THREE.SphereGeometry(.026,12,8),jade,-.091);
+ const outline=[[0,.092],[.047,.103],[.073,.128],[.082,.16],[.087,.212],[.098,.262],[.13,.307],[.134,.32],[.124,.325],[.09,.273],[.075,.218],[.064,.15],[0,.13]];
+ part(new THREE.LatheGeometry(outline.map(p=>new THREE.Vector2(...p)),32),blue,0);
+ for(const [r,y] of [[.074,.132],[.083,.175],[.10,.265],[.122,.3],[.131,.32]])part(new THREE.TorusGeometry(r,.005,7,32),gold,y).rotation.x=Math.PI/2;
+ part(new THREE.CylinderGeometry(.009,.009,.18,8),gold,.224);
+ g.kdFanTipMesh=part(new THREE.SphereGeometry(.034,16,10),gold.clone(),.326);g.kdFanTipMesh.userData.kdFanMetalTips=true;
+ for(let i=0;i<13;i++){
+  const a=i*Math.PI*2/13,x=Math.cos(a),z=Math.sin(a);
+  tips.push(.133*x,.323,.133*z);
+  const star=part(new THREE.OctahedronGeometry(.012),i%2?gold:jade,.22);star.position.set(.089*x,.22,.089*z);star.scale.y=2;
  }
- for(const [arr,m] of [[rods,steel],[guards,tipMetal]]){const geo=mergeGeometries(arr,false);arr.forEach(x=>x.dispose());const ob=new THREE.Mesh(geo,m);ob.castShadow=true;if(arr===guards){ob.userData.kdFanMetalTips=true;g.kdFanTipMesh=ob}g.add(ob)}
- const handle=new THREE.Mesh(new THREE.CylinderGeometry(.021,.018,.052,12),wood);handle.position.y=0;handle.castShadow=true;g.add(handle);
- const pivot=new THREE.Mesh(new THREE.CylinderGeometry(.033,.033,.04,16),brass);pivot.rotation.x=Math.PI/2;pivot.position.y=.021;g.add(pivot);
- const cap=new THREE.Mesh(new THREE.SphereGeometry(.019,12,8),brass);cap.position.y=-.030;g.add(cap);
- const ruby=mat(0x7f141f,.45,.25);for(const sign of [-1,1]){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.020,0),ruby);gem.scale.z=.52;gem.position.set(0,.021,sign*.024);g.add(gem)}
- g.userData={axis:V(0,1,0),bladeStart:.11,bladeEnd:radius,len:.42,kdFan:true,kdTipPositions:tips};return g;
+ g.name='Ay Çanı';g.userData={axis:V(0,1,0),bladeStart:.11,bladeEnd:KD_FAN_RADIUS,len:.47,kdBell:true,kdFan:true,kdTipPositions:tips};return g;
 }
 function kdFanMount(actor,it){
  const root=actor.obj,{V,bone}=kdMageMath(root),hand=bone('RightHand');if(!hand)return null;

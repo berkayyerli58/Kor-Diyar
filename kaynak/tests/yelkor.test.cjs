@@ -27,7 +27,7 @@ assert.ok(result.water.length===0,'All wet road crossings use a bridge');
 assert.ok(result.joints.every(j=>j.delta<.25&&j.outside<.6),'Bridge approaches meet decks');
 assert.ok(data.bridges.every(b=>b.ab+b.ar < b.y0+b.rise-.1),'Bridge arch below deck');
 assert.ok(result.fields.every(f=>f.range.every(Number.isFinite)));
-assert.equal(run('H(V2.x,V2.z)'),8);
+assert.equal(run('H(3000,-40)'),40);
 // Production height lookup uses the exact terrain mesh's bilinear grid.
 const sampled=run(`(()=>{
  const check=[];for(const seg of [500,600]){const S=1400/seg;
@@ -44,7 +44,7 @@ if(process.argv.includes('--heightmap')){
  const grid=run(`(()=>{const W=421,values=[];for(let j=0;j<W;j++)for(let i=0;i<W;i++)values.push(H(-700+1400*i/(W-1),-700+1400*j/(W-1)));return {W,values,v:VILLAGE,roads:YELKOR_ROADS,bridges:YELKOR_BRIDGES,fields:YELKOR_FIELDS,landmarks:YELKOR_LANDMARKS,river:Array.from({length:281},(_,i)=>[riverX(-700+i*5),-700+i*5])}})()`);
  fs.writeFileSync('/tmp/yelkor-height.json',JSON.stringify(grid));
 }
-console.log('PASS: grade, bridge alignment, water crossings, natural basins, Karataş height.');
+console.log('PASS: grade, bridge alignment, water crossings, natural basins, removed second terrain.');
 const rim=run(`(()=>{const out=[];for(let p=-630;p<=630;p+=30){for(const [x,z] of [[p,670],[p,-670],[670,p],[-670,p]])out.push(H(x,z))}return {min:Math.min(...out),max:Math.max(...out),riverNorth:H(riverX(-670),-670),riverSouth:H(riverX(670),670)}})()`);
 assert.ok(rim.min>190,JSON.stringify(rim));assert.ok(rim.riverNorth>190&&rim.riverSouth>190);
 console.log('PASS: tall perimeter and closed river outlets',rim);

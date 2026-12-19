@@ -1,42 +1,15 @@
 
-/* =================== İKİNCİ KÖY, ZİNDAN, EVCİL HAYVAN, BİNEK, MENÜ MÜZİĞİ =================== */
-// V2 ve DG world dosyasında (H düzleştirmesi) tanımlı
-const SAFE2={x:V2.x,z:V2.z,r:40};
-{const _is=inSafe;inSafe=function(){return _is()||Math.hypot(P.x-SAFE2.x,P.z-SAFE2.z)<SAFE2.r}}
-{const _zn=zoneName;zoneName=function(){if(Math.hypot(P.x-V2.x,P.z-V2.z)<SAFE2.r)return'Karataş';if(DGS.on)return'Kadim Mağara';return _zn()}}
-{const _Z=ZONES;ZONES=()=>{const z=_Z();z.splice(1,0,['Karataş (2. köy)',V2.x+6,V2.z+10]);return z}}
-// canavarlar ikinci köye girmez
-{const _zp=zonePoint;zonePoint=function(c){for(let i=0;i<6;i++){const p=_zp(c);if(Math.hypot(p[0]-V2.x,p[1]-V2.z)>SAFE2.r+10&&Math.hypot(p[0]-DG.x,p[1]-DG.z)>DG.r+14)return p}return _zp(c)}}
+{const _zn=zoneName;zoneName=function(){if(DGS.on)return'Kadim Mağara';return _zn()}}
+{const _zp=zonePoint;zonePoint=function(c){for(let i=0;i<6;i++){const p=_zp(c);if(Math.hypot(p[0]-DG.x,p[1]-DG.z)>DG.r+14)return p}return _zp(c)}}
 
-async function buildWorld2(){say('Karataş ve Kadim Mağara kuruluyor…');const V=V2;
- // köy: farklı yerleşim, daha küçük, yayla köyü
- house(V.x-14,V.z-16,.35,12,8,2,true);house(V.x+16,V.z-12,-.5,9,7,1);house(V.x+18,V.z+14,-2.4,10,7,1);house(V.x-18,V.z+12,2.2,8,6,1);
- pagoda(V.x+2,V.z-30,3);gate(V.x-2,V.z+34,Math.PI);
- wallRun([[V.x-30,V.z+30],[V.x-36,V.z],[V.x-26,V.z-26]]);wallRun([[V.x+28,V.z+30],[V.x+36,V.z],[V.x+26,V.z-26]]);
- for(const [x,z,r] of [[V.x-14,V.z-16,7.4],[V.x+16,V.z-12,6],[V.x+18,V.z+14,6.2],[V.x-18,V.z+12,5.2],[V.x+2,V.z-30,5.8]])COL.push({x,z,r});
- const A={};for(const id of ['wooden_barrels_01','wooden_crate_02','wooden_lantern_01','stone_fire_pit','namaqualand_cliff_01','rock_face_01','rock_moss_set_02','dead_tree_trunk'])A[id]=await modelLOD(id,[38,140]);
- const put=(id,x,z,ry=0,s=1,y)=>A[id].add(M4(x,y===undefined?H(x,z):y,z,ry,s));
- put('stone_fire_pit',V.x,V.z,0,1.4);put('wooden_barrels_01',V.x+8,V.z-6,1);put('wooden_crate_02',V.x-8,V.z+4,.3);put('wooden_crate_02',V.x-9,V.z+5.3,1.2,.9);
- for(const [lx,lz] of [[6,-8],[-6,-8],[6,14],[-6,14],[2,30],[-6,30]])put('wooden_lantern_01',V.x+lx,V.z+lz,RS(0,6),1.3);
- // zindan: kayalık halka, doğal sınır
- const n=22;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=DG.r+5+RS(0,3),x=DG.x+Math.cos(a)*r,z=DG.z+Math.sin(a)*r;put(i%2?'namaqualand_cliff_01':'rock_face_01',x,z,-a+Math.PI/2+RS(-.3,.3),RS(3.2,4.4),H(x,z)-1.5)}
- for(let i=0;i<14;i++){const a=RS(0,6.28),r=RS(8,DG.r-4),x=DG.x+Math.cos(a)*r,z=DG.z+Math.sin(a)*r;put(i%3?'rock_moss_set_02':'dead_tree_trunk',x,z,RS(0,6),RS(.9,1.5))}
-
- const lights=[[V.x,V.z,14,16],[V.x+6,V.z-8,6,9],[V.x-6,V.z+14,6,9]];for(const [x,z,i,d] of lights){const l=new THREE.PointLight(0xff9a4a,i,d,2);l.position.set(x,H(x,z)+1.4,z);scene.add(l);FIRES.push(l)}
- for(let i=0;i<5;i++){const a=i/5*6.283,x=DG.x+Math.cos(a)*(DG.r-3),z=DG.z+Math.sin(a)*(DG.r-3);put('stone_fire_pit',x,z,0,1.2);const l=new THREE.PointLight(0xff4a2a,9,16,2);l.position.set(x,H(x,z)+1.3,z);scene.add(l);FIRES.push(l);EMB.push(new THREE.Vector3(x,H(x,z)+1,z))}
- for(const k in A)A[k].finalize();
- }
-
-/* ---- yeni NPC'ler (2. köy) ---- */
-NPCS.push({id:'bekci',n:'Zindan Bekçisi Kaya',r:'Kadim Mağara girişi',x:V2.x+4,z:V2.z+22,f:Math.PI,open:()=>openSys('dungeon')},
- {id:'seyis',n:'Seyis Aras',r:'Binekler',x:V2.x-10,z:V2.z-4,f:Math.PI*.5,open:()=>openSys('stable')},
- {id:'terbiye',n:'Hayvan Terbiyecisi İlay',r:'Evcil hayvanlar',x:V2.x+10,z:V2.z+2,f:-Math.PI*.5,open:()=>openSys('pets')});
-
+// Preserve the trainer and the dungeon entrance on opposite sides of the town square.
+NPCS.push({id:'bekci',n:'Zindan Bekçisi Kaya',r:'Kadim Mağara girişi',x:VILLAGE.x-19,z:VILLAGE.z,f:Math.PI/2,open:()=>openSys('dungeon')},
+ {id:'terbiye',n:'Hayvan Terbiyecisi İlay',r:'Evcil hayvanlar',x:VILLAGE.x+19,z:VILLAGE.z,f:-Math.PI/2,open:()=>openSys('pets')});
 /* ---- evcil hayvanlar ---- */
 // modelin baş kemiğine bakarak yönünü otomatik hizala (baş +Z'ye bakmalı)
 function headYaw(obj){obj.updateMatrixWorld(true);let h=null,t=null;obj.traverse(o=>{if(!o.isBone)return;if(!h&&/head/i.test(o.name)&&!/end|top|nub/i.test(o.name))h=o;if(!t&&/tail/i.test(o.name))t=o});if(!h&&!t)return 0;
  const v=h?obj.worldToLocal(h.getWorldPosition(new THREE.Vector3())):new THREE.Vector3();if(t){const tv=obj.worldToLocal(t.getWorldPosition(new THREE.Vector3()));v.sub(tv)}if(Math.hypot(v.x,v.z)<1e-4)return 0;return -Math.atan2(v.x,v.z)}
-const PETS={fox:{n:'Kızıl Tilki',model:'pet_fox',h:.55,price:5000,lvl:5,bonus:'Altın +%10, otomatik altın toplama',st:'goldp',v:10,autoGold:true},
+const PETS={fox:{n:'Kızıl Tilki',model:'kd_fox',h:.55,price:5000,lvl:5,bonus:'Altın +%10, otomatik altın toplama',st:'goldp',v:10,autoGold:true},
  fowl:{n:'Beç Tavuğu',model:'pet_fowl',h:.45,price:3000,lvl:3,bonus:'Tecrübe +%5',st:'expb',v:5}};
 let pet=null,pSeq=0;
 async function summonPet(id){const my=++pSeq;if(pet){scene.remove(pet.obj);pet=null}if(!id){P.pet=null;calc();return}const D=PETS[id];let g;try{g=await loadChar(D.model)}catch(e){log('Evcil hayvan modeli yüklenemedi.','#ff8a70');return}
@@ -61,7 +34,7 @@ async function rideMount(id){const my=++mSeq;
  if(!id)return;const D=MOUNTS[id];if(!D)return;if(DGS.on){log('Zindanda bineğe binilemez.','#ff8a70');return}let g;try{g=await loadChar(D.model)}catch(e){log('Binek modeli yüklenemedi.','#ff8a70');return}
  if(my!==mSeq||!me||dead||DGS.on)return;if(mount)kdMountDispose(mount);
  const ch=makeChar(g,D.h,m=>reg(m.clone()));mount=kdMountBuild(ch,id,D);scene.add(mount.obj);mount.obj.visible=false;lastPX=P.x;lastPZ=P.z;P.ride=id;calc();log(`${D.n} bineğine bindin. (R: in)`,'#9fd0ff')}
-mountSoon=()=>{if(mount)rideMount(null);else if(P.mnt&&MOUNTS[P.mnt])rideMount(P.mnt);else log("Bineğin yok. Karataş'taki Seyis Aras'tan alabilirsin.",'#b9a98a')};
+mountSoon=()=>{if(mount)rideMount(null);else if(P.mnt&&MOUNTS[P.mnt])rideMount(P.mnt);else log("Bineğin yok. Yelkor'taki Seyis Aras'tan alabilirsin.",'#b9a98a')};
 let lastPX=0,lastPZ=0;
 function tickMount(dt,travel){if(!mount||!me)return;const D=MOUNTS[mount.id],sp=(Number.isFinite(travel)?travel:Math.hypot(P.x-lastPX,P.z-lastPZ))/Math.max(dt,1e-3);
  kdMountTick(mount,dt,P.x,P.y,P.z,me.obj.rotation.y,sp,CFG.player.walk*(1+(S.mspd||0)/100),TIME,D);mount.obj.visible=true}
@@ -73,7 +46,7 @@ const DGS={on:false,wave:0,list:[],t:0,boss:null,cd:0};
 const dgType=()=>{const L=Object.entries(CFG.monsters).sort((a,b)=>a[1].lvl-b[1].lvl);let t=L[0][0];for(const [k,c] of L)if(c.lvl<=P.lvl+3)t=k;return t};
 function dgEnter(){if(P.lvl<8){log('Kadim Mağara için en az Sv. 8 olmalısın.','#ff8a70');return}if(DGS.cd>0){log(`Mağara ${Math.ceil(DGS.cd)} sn sonra yeniden açılır.`,'#b9a98a');return}
  if(mount)rideMount(null);closeAll();cancelCmd();teleFx&&teleFx(P.x,P.z);DGS.ret=[P.x,P.z];P.x=DG.x;P.z=DG.z+DG.r-6;P.y=gY(P.x,P.z);face=Math.PI;DGS.on=true;DGS.wave=0;DGS.t=3;DGS.list=[];banner('Kadim Mağara');log('Üç dalga canavar ve mağaranın hükümdarı seni bekliyor. Çıkmak için zindan bekçisi penceresini kullan.','#f3d36a')}
-function dgLeave(win){DGS.list.forEach(e=>{if(!e.dead)removeEnt(e)});DGS.list=[];if(DGS.boss){removeEnt(DGS.boss);delete CFG.bosses.zindan;DGS.boss=null}DGS.on=false;DGS.cd=win?60:20;const [x,z]=DGS.ret||[V2.x,V2.z+12];P.x=x;P.z=z;P.y=gY(x,z);log(win?'Mağaradan zaferle döndün.':'Mağaradan ayrıldın.','#b9a98a')}
+function dgLeave(win){DGS.list.forEach(e=>{if(!e.dead)removeEnt(e)});DGS.list=[];if(DGS.boss){removeEnt(DGS.boss);delete CFG.bosses.zindan;DGS.boss=null}DGS.on=false;DGS.cd=win?60:20;const [x,z]=DGS.ret||[SPAWN.x,SPAWN.z];P.x=x;P.z=z;P.y=gY(x,z);log(win?'Mağaradan zaferle döndün.':'Mağaradan ayrıldın.','#b9a98a')}
 function dgWave(){DGS.wave++;const t=dgType(),c=CFG.monsters[t];
  if(DGS.wave<=2){const n=DGS.wave===1?6:9;for(let i=0;i<n;i++){const a=R(0,6.28),r=R(4,DG.r-6);const e=spawnMob(t,true,DG.x+Math.cos(a)*r,DG.z+Math.sin(a)*r-4);e.dg=1;if(DGS.wave===2&&i<2)makeElite(e);DGS.list.push(e)}banner(`Dalga ${DGS.wave}/3: ${c.name}`)}
  else{const lv=Math.max(c.lvl+4,P.lvl+2);CFG.bosses.zindan={name:'Mağara Hükümdarı Gürzek',model:'Warrok',lvl:lv,hp:Math.round(c.hp*22),atk:Math.round(c.atk*2.2),def:c.def+6,spd:5.5,exp:c.exp*40,gold:c.gold*60,size:2.4,x:DG.x,z:DG.z-6,respawn:1e9,slamDmg:Math.round(c.atk*3.2),slamR:9,slamCd:7,chargeDmg:Math.round(c.atk*2.6),chargeCd:10,summon:t,sumCount:3,enrage:30,color:'#5a3a2a'};
@@ -93,7 +66,7 @@ function tickDungeon(dt){if(DGS.cd>0)DGS.cd-=dt;if(!DGS.on)return;
  if(sysKind==='stable'){title='Ahır';const L=Object.entries(MOUNTS);h=L.length?`<p class="note">R: bin/in. Binek hareket hızını artırır; zindanda kullanılamaz.</p>`+L.map(([k,m])=>{const own=(P.mounts||[]).includes(k);return`<div class="skr"><div class="skn"><b>${esc(m.n)}</b><small>Sv. ${m.lvl} · ${fmt(m.price)} akçe</small></div><div class="ske">Hız +%${m.spd}</div>${own?`<button class="mb" data-mnt="${k}">${P.mnt===k?'Seçili':'Seç'}</button>`:`<button class="mb" data-mntb="${k}" ${P.lvl<m.lvl||P.gold<m.price?'disabled':''}>Satın al</button>`}</div>`}).join(''):
   `<p class="note">Binek yok.</p>`}
  if(sysKind==='stable')h+=`<p class="note">Modeller (CC BY 4.0): Eşek, Ayı — WildMesh 3D; Afrika Mandası — voltairevillela; Anka — norberto3d; Orman Geyiği — chemchamroeun1988; Kızıl Ejder — Regina Cachoa (Sketchfab).</p>`;
- if(sysKind==='pets')h+=`<p class="note">Modeller: Tilki — PixelMannen (CC0), rig: tomkranis (CC BY 4.0); Beç Tavuğu — mousebear3 (CC BY 4.0, Sketchfab).</p>`;
+ if(sysKind==='pets')h+=`<p class="note">Modeller: Beç Tavuğu — mousebear3 (CC BY 4.0, Sketchfab).</p>`;
  $('#sysT').textContent=title;$('#sysBd').innerHTML=h}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dg],[data-pet],[data-petb],[data-mnt],[data-mntb]');if(!b)return;const d=b.dataset;
  if(d.dg==='in')dgEnter();if(d.dg==='out'){dgLeave(false);closeAll()}
@@ -107,7 +80,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dg],[data-
 {const _b=backToSelect;backToSelect=function(){if(pet){scene.remove(pet.obj);pet=null}++mSeq;if(mount){kdMountDispose(mount);mount=null;kdMountResetRider(me)}if(DGS.on)dgLeave(false);_b()}}
 window.__dg=()=>({on:DGS.on,wave:DGS.wave,alive:DGS.list.filter(e=>!e.dead).length,boss:DGS.boss?[DGS.boss.hp,DGS.boss.dead]:null});
 window.__dgIn=()=>{P.lvl=Math.max(P.lvl,10);dgEnter()};window.__dgKill=()=>{DGS.list.forEach(e=>{if(!e.dead)hurtEnt(e,1e6)});if(DGS.boss&&!DGS.boss.dead)DGS.boss.hp=1};
-window.__mnt=id=>{P.mounts=Object.keys(MOUNTS);P.mnt=id;rideMount(id)};window.__pet=id=>{P.pets=['fox','fowl'];summonPet(id||'fox')};window.__v2=()=>{P.x=V2.x+6;P.z=V2.z+10;P.y=gY(P.x,P.z)};
+window.__mnt=id=>{P.mounts=Object.keys(MOUNTS);P.mnt=id;rideMount(id)};window.__pet=id=>{P.pets=['fox','fowl'];summonPet(id||'fox')};
 
 /* =================== MENÜ MÜZİĞİ: özgün, kodla üretilen (lisans gerekmez) =================== */
 const MUS={on:true,node:null,t:null};try{MUS.on=localStorage.getItem('kut_music')!=='0'}catch(e){}

@@ -1,7 +1,5 @@
 
-/* =================== UZMANLIK SİSTEMİ (Sv. 10) ===================
-   Her sınıf iki uzmanlık; her uzmanlık 5 aktif (saldırı ve destek yetenekleri), kendine özgü mekanik, animasyon, efekt ve beceri kitabı.
-   1-9: yalnızca normal saldırı. 10'da seçim ekranı, 3 başlangıç puanı; sonraki her seviye 1 puan. */
+/* Doruk teaches the five class skills once, starting at level five. */
 // t: slam stun · fissure çizgi · rage öfke · execute infaz · cone yay · spin kanal · dashline atılma · flurry seri · step gölge adımı ·
 //    poison zehir · massacre katliam · pierce delici · rain yağmur · blast patlayıcı · snipe uzun atış · zone alan · lance mızrak(yavaşlat) ·
 //    chain zincir · meteor · drain emici · orb küre · implode çöküş · smite ilahi · holy kutsal · judge yargı · breath nefes
@@ -47,7 +45,7 @@ const SPECS={
    {id:'aykutsama',n:'Kutsama',t:'blessing',v:25,dur:35,mp:28,cd:50,anim:'cast',col:0x83caff,ic:'crystal'},
    {id:'ejderyankisi',n:'Ejderin Yankısı',t:'dragonRoar',mult:4,radius:7.3,stun:.85,mp:40,cd:16,anim:'atk3',col:0xe9b05a,ic:'dragonstorm'}]}};
 SPECS.war_yikim.act[1]={...SPECS.war_kilic.act[1]};
-const SPEC_LV=10,ACT_MAX=34;
+const SPEC_LV=5,ACT_MAX=34;
 const KD_FIXED_SPEC=Object.freeze({war:'war_yikim',mag:'mag_element',spi:'spi_ilahi'});
 const KD_GRAND_STONE='grandstone',KD_GRAND_DROP=.30;
 function kdRankLabel(l){return l<=0?'—':l<=15?String(l):l<=24?'M'+(l-15):l<=33?'G'+(l-24):'P'}
@@ -77,7 +75,7 @@ function kdMigratePassive(p){
 // book-ready level 10 maps to M1; prior maximum maps to P. Book reads are
 // retained as the equivalent advanced ranks. Alternative branches migrate
 // by slot (identical abilities retain their slot) and are archived once.
-function kdEnsureSpec(p){
+function kdEnsureSpec(p,lesson=false){
  const canonical=KD_FIXED_SPEC[p.cls];if(!canonical)return null;
  p.ss=p.ss||{};
  if(p.kdSkillRevision!==2){
@@ -91,9 +89,9 @@ function kdEnsureSpec(p){
   const remap=mats=>{if(!mats)return;for(const [k,v] of Object.entries(mats)){const m=/^book_(.+)_(\d+)$/.exec(k);if(!m||SPECS[m[1]]?.cls!==p.cls||m[1]===canonical)continue;const to='book_'+canonical+'_'+m[2];mats[to]=(mats[to]||0)+v;delete mats[k]}};
   remap(p.mats);remap(p.depotStacks?.mats);p.kdSkillRevision=2;
  }
- if(p.lvl<SPEC_LV&&!p.specInit){p.spec=null;return null}
+ if(!p.specInit&&(!lesson||p.lvl<SPEC_LV)){p.spec=null;return null}
  p.spec=canonical;
- if(!p.specInit){p.specInit=1;p.sp=(p.sp||0)+3}
+ if(!p.specInit){p.specInit=1;p.ss[canonical]={a:[1,1,1,1,1]}}
  p.ss[canonical]??={a:[1,0,0,0,1]};
  return p.ss[canonical]
 }
@@ -157,9 +155,9 @@ function kdSkillPlay(name,speed=1.35,fade=.075){
 let kdPendingSkill=null;
 function kdQueueSkill(i,t){cmdAttack(t);CMD.skillRange=Math.max(.8,kdCastReach(skStat(i),t)-.25);kdPendingSkill={i,t,age:0,cmd:CMD,actor:me}}
 function kdCastReach(s,t){if(kdHasBow()){if(s.t==='blast'||s.t==='snipe')return Math.min(22,(spec()?.range||17)+(S.xrange||0));if(s.t==='pierce')return Math.min(s.len||26,22);if(s.t==='rain')return 20}if(P.cls==='spi')return Math.min(16,s.t==='smite'?12:s.radius?s.radius*.82:s.len?s.len*.75:12);if(s.t==='execute')return 20;if(['slam','flurry','poison'].includes(s.t))return atkRange(t)+.3;if(s.t==='step')return 12;return Math.max(2,Math.min(s.radius? s.radius*.72:s.len?s.len*.8:s.dist?s.dist*.8:(spec().range||6),18));}
-skill=function(i){if(dead||PAUSED||kdWarSequence||kdDevRush)return;if(kdMagicClass(P.cls)&&me?.an?.lock>0&&me.an.cur?.getClip()?.name.startsWith('kd_magic_'))return;const base=SKILLS()[i];if(!base){if(P.lvl<SPEC_LV)log(`Sınıf yetenekleri Sv. ${SPEC_LV}'da otomatik açılır.`,'#b9a98a');return}
+skill=function(i){if(dead||PAUSED||kdWarSequence||kdDevRush)return;if(kdMagicClass(P.cls)&&me?.an?.lock>0&&me.an.cur?.getClip()?.name.startsWith('kd_magic_'))return;const base=SKILLS()[i];if(!base){log('5. seviyede Yetenek Ustası Doruk ile konuş.','#b9a98a');return}
  if(!skOpen(i)){log(`${base.n} henüz öğrenilmedi. Yetenek penceresinden (L) puan ver.`,'#b9a98a');return}
- const s=skStat(i);if(P.cls==='spi'&&!P.eq?.silah){log('Önce yelpazeni kuşan.','#b9a98a');return}if(kdIsBowClass()&&!P.eq?.silah&&['pierce','blast','snipe','rain'].includes(s.t)){log('Önce yayını kuşan.','#b9a98a');return}if(cds[i]>0)return;if(P.mp<s.mp){log('Yeterli MP yok','#9fd0ff');return}
+ const s=skStat(i);if(P.cls==='spi'&&!P.eq?.silah){log('Önce çanını kuşan.','#b9a98a');return}if(kdIsBowClass()&&!P.eq?.silah&&['pierce','blast','snipe','rain'].includes(s.t)){log('Önce yayını kuşan.','#b9a98a');return}if(cds[i]>0)return;if(P.mp<s.mp){log('Yeterli MP yok','#9fd0ff');return}
  if(s.t==='blessing'){
   if(P.fx?.ayBlessing?.t>0)return;
   P.mp-=s.mp;cds[i]=s.cd;P.fx=P.fx||{};P.fx.ayBlessing={v:s.v,t:s.dur,cls:P.cls,lv:s.lv,col:s.col};calc();
@@ -229,7 +227,7 @@ castAim=function(i,x,z,direct){const s=skStat(i);if(!direct){if(cds[i]>0||P.mp<s
  if(s.t==='judge'){kdSkillVeil(s,x,z,s.radius*.65,5,kdMagicRelease(s,s.delay),.75);later(kdMagicRelease(s,s.delay),()=>{kdSkillLink(s,[x,gY(x,z)+18,z],[x,gY(x,z)+.45,z],.65,.18);kdSkillImpactVfx(s,x,z,s.radius,1.6);inR(x,z,s.radius).forEach(e=>skHit(e,s.mult,{stun:.8}))})}};
 
 /* ---- Tek uzmanlık; kademe ilerlemesi ---- */
-{const _g=gainExp;gainExp=function(x){const l0=P.lvl,old=P.spec;_g(x);if(P.lvl!==l0){kdEnsureSpec(P);if(!old&&P.spec){if(me){wKey='';updWeapon();applyWeaponNames()}banner(SPECS[P.spec].n);qEvent('spec','*');log(SPECS[P.spec].n+' yetenekleri açıldı.','#f3d36a')}renderHot();refreshWins();save()}}}
+{const _g=gainExp;gainExp=function(x){const l0=P.lvl,old=P.spec;_g(x);if(P.lvl!==l0){kdEnsureSpec(P);if(l0<SPEC_LV&&P.lvl>=SPEC_LV&&!P.spec)banner('Yetenek Ustası Doruk seni bekliyor');if(!old&&P.spec){if(me){wKey='';updWeapon();applyWeaponNames()}banner(SPECS[P.spec].n);qEvent('spec','*');log(SPECS[P.spec].n+' yetenekleri açıldı.','#f3d36a')}renderHot();refreshWins();save()}}}
 skillUp=function(i,source){const st=specState();if(!st||!SKILLS()[i])return false;const l=st.a[i]||0,mode=kdRankUpgrade(l);
  if(mode==='max'){log('Bu yetenek Perfect Master kademesinde.','#b9a98a');return false}
  if(source===true)source='book';if(source&&source!==mode){log('Bu kademede '+(mode==='point'?'beceri puanı':mode==='book'?'beceri kitabı':'Yüce Ruh Taşı')+' gerekir.','#ff8a70');return false}
@@ -252,7 +250,36 @@ function kdUseGrandStone(){
 {const _rt=rollTable;rollTable=function(...a){const out=_rt(...a);if(!out)return out;for(const o of out)if(o.kind==='mat'&&/^book\d$/.test(o.id)){if(!P.spec){o.id='mat_odun';o.kind='gold';o.q=Math.max(5,(o.q||1)*25)}else o.id=bookId(RI(0,SKN-1))}
  if(typeof a[3]==='string'&&a[3].startsWith('s_')&&Math.random()<KD_GRAND_DROP)out.push({kind:'mat',id:KD_GRAND_STONE,q:1});return out}}
 NPCS.push({id:'ustasi',n:'Yetenek Ustası Doruk',r:'Beceri Eğitimi',x:SPAWN.x+14,z:SPAWN.z-6,f:-Math.PI/2,open:()=>openSys('master')});
-{const _r=renderSysBody;renderSysBody=function(){if(sysKind!=='master')return _r();if($('#wSys').hidden)return;const sp=spec();$('#sysT').textContent='Yetenek Ustası';$('#sysBd').innerHTML=sp?`<p class="k-note"><b>${esc(sp.n)}</b> · 1–15 beceri puanı, bir sonraki puanla M1; M1–M9 beceri kitabı, G1–G9 Yüce Ruh Taşı. G9 sonrası Perfect Master.</p><button class="k-btn k-gold" data-kd-open-skills>Yetenekler</button>`:`<p class="k-note">Sınıf yetenekleri Sv. ${SPEC_LV}'da otomatik açılır.</p>`}}
+
+function kdLesson(p,near){
+ if(!near||p.lvl<SPEC_LV||kdEnsureSpec(p))return false;
+ return !!kdEnsureSpec(p,true);
+}
+{const prev=renderSysBody;renderSysBody=function(){
+ if(!['master','headman'].includes(sysKind))return prev();
+ if($('#wSys').hidden)return;
+ const body=$('#sysBd'),head=sysKind==='headman';
+ $('#sysT').textContent=head?'Köy Muhtarı Tolun':'Yetenek Ustası Doruk';
+ if(head){
+  body.innerHTML='<div class="kd-choices"><button class="mb" data-kd-village="guild">1. Lonca kur</button><button class="mb" data-kd-village="quest">2. Görevler</button></div>';return
+ }
+ const tree=SPECS[KD_FIXED_SPEC[P.cls]],learned=spec();
+ const skills=tree.act.map(a=>'<li>'+esc(a.n)+'</li>').join('');
+ const words={war:'Kılıcını savur, rakibine yaklaş ve kombonu güçlü bir darbeyle bitir.',mag:'Büyülerini uzaktan kullan ve düşmanın yaklaşmadan alanı kontrol et.',spi:'Çanının sesiyle ışığı yönlendir. Kutsama ile savunmanı güçlendir.'};
+ body.innerHTML=P.lvl<SPEC_LV&&!learned?'<p>Henüz hazır değilsin. 5. seviyeye ulaştığında yanıma dön.</p>':
+ '<p class="k-note">'+(learned?'Bu yetenekleri kazandın, '+esc(P.name)+'!':'Eğitime hazırsın. Sana şu beş yeteneği öğreteceğim.')+'</p><ul>'+skills+'</ul><p>'+words[P.cls]+'</p>'+(learned?'<p>L ile yeteneklerini aç ve beceri çubuğuna sürükle. M1’den sonra beceri kitabı, G1’den sonra Yüce Ruh Taşı kullan.</p><button class="mb" data-kd-open-skills>Yeteneklerim</button>':'<button class="mb" data-kd-village="learn">Yeteneklerimi öğren</button>');
+}}
+document.addEventListener('click',e=>{
+ const op=e.target.closest('[data-kd-village]')?.dataset.kdVillage;
+ if(!op||dead||$('#wSys').hidden)return;
+ if(sysKind==='headman'&&nearNpc('muhtar')){
+  if(op==='quest')openSys('quest');
+  if(op==='guild')document.dispatchEvent(new CustomEvent('kd-create-guild'));
+ }else if(op==='learn'&&sysKind==='master'&&kdLesson(P,nearNpc('ustasi'))){
+  refreshBooks();calc();renderHot();qEvent('spec','*');refreshWins();save();
+  banner('Beş yetenek kazandın');log('Öğrendiğin yetenekler · '+spec().act.map(a=>a.n).join(' · '),'#ffd78a');
+ }
+});
 document.addEventListener('click',e=>{if(e.target.closest('[data-kd-open-skills]')){closeAll();toggleWin('wSk')}});
 {const _e=enterWorld;enterWorld=async function(){await _e();kdEnsureSpec(P);cds.fill(0);renderHot();save()}}
 window.__spec=k=>{P.lvl=Math.max(P.lvl,10);kdEnsureSpec(P);const st=specState();if(!st)return 'unavailable';if(k&&k!==P.spec)return 'fixed';st.a=[1,1,1,1,1];calc();renderHot();return 'ok'};

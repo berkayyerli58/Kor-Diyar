@@ -2,13 +2,13 @@
    every spawned instance has its own skeleton and bounded animation mixer. */
 const KD_MESHY_ANIMALS=Object.freeze({
  cat_real:{yaw:0},
- rabbit:{yaw:0,sit:true},pig:{yaw:0},fox:{yaw:0},ram_curly:{yaw:0},saber:{yaw:0,profile:'saber'}
+ rabbit:{yaw:0,sit:true},pig:{yaw:0},fox:{yaw:0},forest_bobcat:{yaw:0},forest_ox:{yaw:0},forest_bison:{yaw:0},forest_bear:{yaw:0},forest_tiger:{yaw:0},ram_curly:{yaw:0},saber:{yaw:0,profile:'saber'}
 });
 const KD_MESHY_ASSETS=new Map(),KD_MESHY_RIGS=new Map();
 async function kdLoadMeshy(id){
  if(!/^[a-z_]+$/.test(id))throw Error('Invalid model name');
  if(!KD_MESHY_ASSETS.has(id)){
-  const promise=(async()=>{if(typeof kdLoadAsset==='function')return kdLoadAsset('assets/meshy/'+id+'.glb',{profile:KD_MESHY_ANIMALS[id]?'quadruped':'native'});const r=await cachedFetch('assets/meshy/'+id+'.glb');if(!r.ok)throw Error('Model '+id+': '+r.status);const b=await r.arrayBuffer();return await new Promise((ok,fail)=>gltfL.parse(b,'',ok,fail))})();
+  const promise=(async()=>{if(typeof kdLoadAsset==='function')return kdLoadAsset('assets/meshy/'+(id==='fox'?'red_fox':id)+'.glb',{profile:KD_MESHY_ANIMALS[id]?'quadruped':'native'});const r=await cachedFetch('assets/meshy/'+(id==='fox'?'red_fox':id)+'.glb');if(!r.ok)throw Error('Model '+id+': '+r.status);const b=await r.arrayBuffer();return await new Promise((ok,fail)=>gltfL.parse(b,'',ok,fail))})();
   KD_MESHY_ASSETS.set(id,promise);promise.catch(()=>KD_MESHY_ASSETS.delete(id));
  }
  return KD_MESHY_ASSETS.get(id)

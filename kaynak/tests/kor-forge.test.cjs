@@ -64,7 +64,7 @@ test('fifteen separate Kor sites use walkable ground off roads and fixed respawn
  const COL=[],ents=[];let walkable;
  function deckY(x,z){for(const b of YELKOR_BRIDGES)if(Math.abs(x-b.cx)<=b.half&&Math.abs(z-b.z)<=b.w)return b.y0+b.rise*(1-((x-b.cx)/b.half)**2);return -1e9}
  const isWater=(x,z,h)=>Math.abs(x-riverX(z))<30&&h<waterY(z)+.25;
- `+src('src/navigation.js')+part(maps,'let COLG=null','window.__tele')+part(starter,'const HUNT_BANDS=','const STARTER_MODELS=')+part(starter,'function huntBandAt','// Root-space combat')+
+ `+src('src/navigation.js')+part(maps,'let COLG=null','// ---- Tepegöz ve arenası')+part(starter,'const HUNT_BANDS=','const STARTER_MODELS=')+part(starter,'function huntBandAt','// Root-space combat')+
  `const DEF={monsters:{}},CFG={monsters:{},stones:{}},YELKOR_ATLAS=[],SEALDEF={s1:{shape:'cluster'},s2:{shape:'obelisk'},s3:{shape:'float'},s4:{shape:'spires'}},gY=H;
  const ZT=['claw','hide','bone','shade','frost'],MATDEF=Object.fromEntries(ZT.map(n=>[n,{n}]));
  for(const [id,d] of Object.entries(YELKOR_STARTERS))DEF.monsters[id]=CFG.monsters[id]={...d};

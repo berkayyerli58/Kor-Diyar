@@ -52,18 +52,18 @@ Arkadaşlarına Oyuncu davetleri altındaki yerel ağ adresini gönder.
 açıkken armayı yakınındaki oyuncular da görür. Aynı tarayıcının yerel
 sekme odasında ayrıca davet gerekmez. Arma yönetim yetkisi vermez.
 
-79 · Kor Günlüğü
+84 · Oyuncular
 Oyunu ve odayı açan bilgisayarı güncelle. Sohbet-Baslat.cmd sunucusunu
 yeniden çalıştır. Oda davetini paylaşırken GM bağlantısını gizli tut.
-Sohbet yanındaki Kor Günlüğü düğmesini kullan veya yakındaki bir oyuncuya
+Sohbet yanındaki Oyuncular düğmesini kullan veya yakındaki bir oyuncuya
 sağ tıkla. Sağ tuşu sürüklemek kamerayı döndürmeye devam eder.
 Oyuncular bölümünde arkadaşlık, 5 kişilik grup, 30 kişilik lonca ve
 antrenman düellosu davetlerini yönet. Davetler 30 saniye geçerlidir.
 Düelloda rakibinin yakınında kal ve Vur düğmesini kullan. Bu ayrı bir
 antrenmandır, karakterlerin canı ve eşyaları etkilenmez.
 Bağlantı sona erdiğinde oda ilişkileri silinir. Görünen seviye ve ekipman
-istemci beyanıdır. Karakter gelişimi, akçe kasası ve ödüller cihazda tutulur.
-Ödüller Türkiye saatine göre günlük, haftalık görev pazartesi yenilenir.
+istemci beyanıdır. Karakter gelişimi ve akçe kasası cihazda tutulur.
+Lonca kurmak için Yelkor’da Muhtar Tolun’a git ve Lonca kur seçeneğine bas.
 GM davetiyle giren oda sahibi duyuru, gizlenme, çağrı, oyuncuya gitme,
 patron canlandırma, 5 dakika susturma ve 10 dakika av etkinliği açabilir.
 Odadan çıkarma bir oturumu kapatır, kalıcı yasak değildir.

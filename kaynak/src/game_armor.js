@@ -178,7 +178,7 @@ async function kdSyncArmor(actor,cls,it,isPreview=false){
  }
 }
 function kdSyncPreviewArmor(actor,cls){
- const it=menuMode==='create'?{type:'zirh',tier:0}:slotsOf(ACC.user)[selSlot]?.eq?.zirh;
+ const it=menuMode==='create'?null:slotsOf(ACC.user)[selSlot]?.eq?.zirh;
  const want=kdGearDefinition(it,cls)?.model||null;
  if(actor?.kdArmorRequest==='failed:'+want)return;
  return kdSyncArmor(actor,cls,it,true);

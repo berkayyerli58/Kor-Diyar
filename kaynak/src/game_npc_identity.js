@@ -10,8 +10,7 @@ const NPC_ROLES={
  zirhci:{model:'armorer',h:1.72,width:1.04,cloth:'#625e4b',pouch:true},
  ustasi:{model:'master',h:1.78,width:.98,cloth:'#555a61'},
  seyis0:{model:'woman',h:1.70,width:1.04,cloth:'#766041',trim:'#584d37',apron:true,pouch:true},
- isinlayici1:{model:'woman',h:1.73,width:.99,cloth:'#61577e',trim:'#ac9f78',cape:true},
- isinlayici2:{model:'master',h:1.78,width:1.02,cloth:'#575768'},
+ terbiye:{model:'woman',h:1.71,width:.99,cloth:'#65584d',trim:'#9d7546',pouch:true},
  bekci:{model:'knight',h:1.84,width:1.05,cloth:'#6f5a43',sword:true},
  ocak_ciragi:{model:'man',h:1.59,width:.94,cloth:'#7a6850',trim:'#563d26',hair:'#40352c',apron:true},
  guard:{model:'guard',h:1.86,width:1.02,cloth:'#74443a',uniform:true},
@@ -95,8 +94,12 @@ function npcVisibleBounds(root){const b=new THREE.Box3();root.updateMatrixWorld(
    A minimal stand-in-place breathing rig keeps feet fixed, face rigid, and
    hands/accessories in their authored pose. No humanoid gait retargeting. */
 const KD_NPC_MODELS=Object.freeze({
- muhtar:'npc_chronicler',seyis0:'npc_peasant',ustasi:'npc_wanderer',
- silahci:'npc_darksteel',simyaci:'npc_green'
+ muhtar:'npc_chronicler',seyis0:'npc_peasant',ustasi:'npc_grey',
+ depocu:'npc_wayfarer',demirci:'npc_wastelands',tuccar:'npc_slavic',
+ silahci:'npc_darksteel',zirhci:'npc_ironclad',simyaci:'npc_winged',
+ terbiye:'npc_desert',bekci:'npc_crimson',ocak_ciragi:'npc_embersteel',
+ muhafiz0:'npc_armour_knight',muhafiz1:'npc_nomadic',muhafiz2:'npc_armour_knight',muhafiz3:'npc_nomadic',
+ devriye0:'npc_dark_knight',devriye1:'npc_dark_knight'
 });
 const KD_NPC_READY=new Map();
 function kdVillageNpcRig(g,id){
@@ -109,6 +112,18 @@ function kdVillageNpcRig(g,id){
  // Original +Z-facing stance and proportions. Normalize ground, not width.
  geo.translate(-(b.min.x+b.max.x)*.5,-b.min.y,-(b.min.z+b.max.z)*.5);
  geo.scale(1/h,1/h,1/h);geo.computeBoundingBox();geo.computeBoundingSphere();
+ // Relax the arms on source A/T poses, leaving the face and clothing below the waist untouched.
+ const pose={npc_wayfarer:[.117,.775,.52],npc_slavic:[.126,.78,.39],npc_embersteel:[.12,.80,1.24]}[id];
+ if(pose){
+  const p=geo.attributes.position,[sx,sy,tilt]=pose;
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),dx=Math.abs(x)-sx,dy=p.getY(i)-sy;
+   const a=tilt*THREE.MathUtils.smoothstep(dx,-.027,.039)*THREE.MathUtils.smoothstep(dy,-.38,-.26);
+   if(!a)continue;
+   p.setXY(i,Math.sign(x)*(sx+dx*Math.cos(a)+dy*Math.sin(a)),sy+dy*Math.cos(a)-dx*Math.sin(a));
+  }
+  geo.computeVertexNormals();geo.computeBoundingBox();geo.computeBoundingSphere();
+ }
  const pos=geo.attributes.position,si=new Uint16Array(pos.count*4),sw=new Float32Array(pos.count*4);
  for(let i=0;i<pos.count;i++){
    let u=THREE.MathUtils.clamp((pos.getY(i)-.45)/.31,0,1);u=u*u*(3-2*u);
@@ -117,7 +132,34 @@ function kdVillageNpcRig(g,id){
  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
  const base=new THREE.Bone();base.name='KD_NPC_Base';
  const chest=new THREE.Bone();chest.name='KD_NPC_Chest';chest.position.set(0,.54,0);base.add(chest);
- const mesh=new THREE.SkinnedMesh(geo,source.material);mesh.name=id;mesh.add(base);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton([base,chest]));mesh.frustumCulled=false;
+ const bones=[base,chest],walk=[];
+ if(id==='npc_dark_knight'){
+  const times=Array.from({length:33},(_,i)=>i*.8/32);
+  for(const side of [-1,1]){
+   const hip=new THREE.Bone(),knee=new THREE.Bone();
+   hip.name='PatrolHip'+bones.length;knee.name='PatrolKnee'+bones.length;
+   hip.position.set(.08*side,.49,0);knee.position.y=-.245;base.add(hip);hip.add(knee);
+   const index=bones.length;bones.push(hip,knee);
+   for(let i=0;i<pos.count;i++){
+    const y=pos.getY(i),x=pos.getX(i);
+    if(side*x<0||y>.54)continue;
+    const w=(1-THREE.MathUtils.smoothstep(y,.35,.54))*(1-THREE.MathUtils.smoothstep(Math.abs(x),.15,.21));
+    const bend=1-THREE.MathUtils.smoothstep(y,.19,.30);
+    si.set([0,index,index+1,1],4*i);sw.set([1-w,w*(1-bend),w*bend,0],4*i)
+   }
+   for(const bone of [hip,knee]){
+    const values=times.flatMap(t=>{
+     const cycle=t/.8*Math.PI*2,flex=.49*Math.max(0,-side*Math.sin(cycle))**2;
+     const angle=bone===hip?-.36*side*Math.cos(cycle)-flex*.56:flex;
+     return new THREE.Quaternion().setFromEuler(new THREE.Euler(angle,0,0)).toArray()
+    });
+    walk.push(new THREE.QuaternionKeyframeTrack(bone.name+'.quaternion',times,values))
+   }
+  }
+  geo.attributes.skinIndex.array.set(si);geo.attributes.skinWeight.array.set(sw);
+  walk.push(new THREE.VectorKeyframeTrack('KD_NPC_Base.position',times,times.flatMap(t=>[0,-.030*Math.cos(t/.8*Math.PI*2)**2,0])))
+ }
+ const mesh=new THREE.SkinnedMesh(geo,source.material);mesh.name=id;mesh.add(base);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.frustumCulled=false;
  const scene=new THREE.Group();scene.add(mesh);
  const times=[0,1.1,2.2,3.3,4.4],quats=[];
  for(const angle of [0,-.007,0,.007,0])quats.push(...new THREE.Quaternion().setFromEuler(new THREE.Euler(angle,0,0)).toArray());
@@ -125,16 +167,16 @@ function kdVillageNpcRig(g,id){
    new THREE.VectorKeyframeTrack('KD_NPC_Chest.position',times,[0,.54,0,0,.5425,0,0,.54,0,0,.5385,0,0,.54,0]),
    new THREE.QuaternionKeyframeTrack('KD_NPC_Chest.quaternion',times,quats)
  ]);
- return {scene,animations:[idle]};
+ return {scene,animations:walk.length?[idle,new THREE.AnimationClip('walk',.8,walk)]:[idle]};
 }
 async function kdLoadVillageNpcs(){
- await Promise.all(Object.values(KD_NPC_MODELS).map(async id=>{
+ await Promise.all([...new Set(Object.values(KD_NPC_MODELS))].map(async id=>{
    try{const g=kdVillageNpcRig(await kdLoadMeshy(id),id);if(typeof buildCharLOD==='function')await buildCharLOD(g.scene);KD_NPC_READY.set(id,g)}
    catch(e){console.warn('Yelkor villager fallback',id,e)}
  }));
 }
 function kdNpcAuthenticAppearance(n,role){
- const id=KD_NPC_MODELS[n.id],g=!n.patrol&&KD_NPC_READY.get(id);if(!g)return null;
+ const id=KD_NPC_MODELS[n.id],g=KD_NPC_READY.get(id);if(!g)return null;
  const ch=makeChar(g,role.h,m=>{const k=m.clone();k.roughness=Math.max(.55,k.roughness||0);k.envMapIntensity=.65;return reg(k)});
  n.lookHeight=role.h*KCH_S+.18;n.identity=id;n.idleRate=.85+hash(n.id.length,n.id.charCodeAt(0))*.24;
  return ch;

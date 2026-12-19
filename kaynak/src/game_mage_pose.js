@@ -203,8 +203,8 @@ function kdNaturalGait(g,cls,height){
  }
  const profiles={
   idle:{dur:heavy?8.6:mage?9.4:8.2},select:{dur:heavy?8.0:mage?8.8:7.8},
-  walk:{dur:heavy?1.12:1.04,stance:heavy?.64:.62,front:(heavy?.27:.29)*unit,back:(heavy?.32:.30)*unit,lift:(heavy?.077:.090)*unit},
-  run:{dur:heavy?.78:.74,stance:heavy?.36:.34,front:(heavy?.40:.415)*unit,back:(heavy?.47:.46)*unit,lift:(heavy?.168:spirit?.205:.225)*unit}
+  walk:{dur:heavy?1.12:1.04,stance:heavy?.64:.62,front:(heavy?.27:.29)*unit,back:(heavy?.32:.30)*unit,lift:(heavy?.077:spirit?.075:.090)*unit},
+  run:{dur:heavy?.78:.74,stance:heavy?.36:.34,front:(heavy?.40:.415)*unit,back:(heavy?.47:.46)*unit,lift:(heavy?.168:spirit?.166:.225)*unit}
  };
  // Distinct armed / empty-hand animations, same measured lower-body stride.
  const variants=['idle','select','walk','run','guard'].map(mode=>({mode,empty:false}));
@@ -241,14 +241,14 @@ function kdNaturalGait(g,cls,height){
    const feet=legs.map(l=>{
     const f=(phase+(l.sign===1?0:.5))%1;let z=0,y=0,angle=0;
     if(moving){
-     const {stance,front,back,lift}=profile,land=running?-.075:-.17,push=running?(heavy?.35:.48):.39;
+     const {stance,front,back,lift}=profile,land=spirit?-.07:running?-.075:-.17,push=spirit?.29:running?(heavy?.35:.48):.39;
      if(f<stance){const u=f/stance;z=front-(front+back)*u;angle=land*(1-smooth(u/.22))+push*smooth((u-.64)/.36)}
      else{
       const u=(f-stance)/(1-stance),e=smooth(u);
       // Continue a little backwards at toe-off, sweep ahead, then brake
       // before heel strike. The contact section itself is linear in time.
       z=-back+(front+back)*e-stepLen*(1-stance)*u*(1-u)*(1-2*u);
-      y=lift*Math.pow(Math.sin(Math.PI*u),running?1.25:1.65)*(1.21-.42*u);
+      y=lift*Math.pow(Math.sin(Math.PI*u),spirit?2:running?1.25:1.65)*(1.21-.42*u);
       angle=push*(1-e)+land*e+(running?(heavy?.13:.19):.09)*Math.sin(2*Math.PI*u);
      }
     }else z=(guard?l.sign*(heavy?.127:.105):select?l.sign*(heavy?.085:mage?.069:.078):l.sign*.042)*unit;
@@ -265,7 +265,7 @@ function kdNaturalGait(g,cls,height){
   // permanent deep crouch and no exaggerated vertical camera/body bounce.
   const nominal=base.y-(moving?(running?(heavy?.038:.054):.023):guard?.044:.022)*unit,limits=[];
   for(let i=0;i<Nframes;i++){
-   const k=i/Nframes*Math.PI*2,hipY=nominal+(moving?(running?.025:.014)*unit*-Math.cos(2*k-(running?.85:.25)):unit*(-.0036*Math.cos(2*k+.16*Math.sin(k))+.0018*Math.sin(k-.65)));
+   const k=i/Nframes*Math.PI*2,hipY=nominal-(spirit&&moving?.016*unit:0)+(moving?(spirit?.45:1)*(running?.025:.014)*unit*-Math.cos(2*k-(running?.85:.25)):unit*(-.0036*Math.cos(2*k+.16*Math.sin(k))+.0018*Math.sin(k-.65)));
    const {feet}=layout(i,hipY);let drop=0;
    for(let j=0;j<2;j++){const l=legs[j],a=p(l.a),f=feet[j].pt;drop=Math.max(drop,a.y-f.y-Math.sqrt(Math.max(.012,(l.len-.007)**2-(a.x-f.x)**2-(a.z-f.z)**2)))}
    limits.push(hipY-drop-.003);

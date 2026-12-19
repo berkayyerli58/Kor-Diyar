@@ -4,12 +4,6 @@ const YELKOR_FLAGS=[],YELKOR_CACHES=[{id:'hisar',x:-70,z:-363,name:'Hisar Sandı
 {const old=InstLOD.prototype.finalize;InstLOD.prototype.finalize=function(){old.call(this);if(!this.kid||!/rock|cliff|boulder/.test(this.kid)||!this.size||this._yelkorCollision)return;this._yelkorCollision=true;const v=new THREE.Vector3();for(let i=0;i<this.items.length;i++){v.setFromMatrixScale(this.items[i]);const p=this.pos[i],r=Math.min(10,Math.min(this.size.x,this.size.z)*v.x*.36);if(r>.65&&yelkorRoadClearance(p.x,p.z,r+1)&&!yelkorReserved(p.x,p.z,r))COL.push({x:p.x,z:p.z,r})}}}
 const dock=YELKOR_DOCK;
 {const old=deckY;deckY=function(x,z){const a=old(x,z);return Math.abs(z-dock.z)<=dock.w&&x>=dock.cx+dock.inner&&x<=dock.cx+dock.outer?Math.max(a,dock.y):a}}
-/* Terrain outside the main mesh: the existing second settlement was on an
-   invisible surface. Extend actual rendered ground without altering its buildings. */
-{const old=buildTerrain;buildTerrain=async function(){const r=await old();const g=new THREE.PlaneGeometry(340,340,136,136);g.rotateX(-Math.PI/2);const p=g.attributes.position;
- for(let i=0;i<p.count;i++){const x=p.getX(i)+V2.x,z=p.getZ(i)+V2.z;p.setXYZ(i,x,H(x,z),z)}g.computeVertexNormals();const n=g.attributes.normal,w0=new Float32Array(p.count*4),w1=new Float32Array(p.count*4);
- for(let i=0;i<p.count;i++){const s=sm((1-n.getY(i)-.12)/.35);w0[i*4]=1-s;w0[i*4+3]=s}
- g.setAttribute('sw0',new THREE.BufferAttribute(w0,4));g.setAttribute('sw1',new THREE.BufferAttribute(w1,4));const m=new THREE.Mesh(g,r.material);m.receiveShadow=true;scene.add(m);return r}}
 function yelkorWall(x,z,w,d,h,ry=0){const M=aMats(),y=H(x,z);mesh(uvBox(w,h,d,2.3),M.stoneDark,x,y+h/2-.25,z,ry);mesh(uvBox(w+.15,.22,d+.17,1),M.stone,x,y+h-.15,z,ry);COL.push({x,z,hw:w/2+.12,hd:d/2+.12,ry})}
 function yelkorFlag(x,z,ry,scale=1){const M=aMats(),y=H(x,z);
  mesh(uvBox(.23,6.5*scale,.23,1),M.dark,x,y+3.1*scale,z,ry);mesh(new THREE.CylinderGeometry(.48,.65,.45,10),M.stoneDark,x,y+.18,z,ry);COL.push({x,z,r:.62});
@@ -56,7 +50,6 @@ let yelkorLightT=0,yelkorLightBases=null;
  for(const [o,intensity,base] of yelkorLightBases){o.intensity=intensity*(o.isHemisphereLight?.48+.52*day:.23+.77*day);o.color.copy(cool).lerp(warm,dusk).lerp(base,day)}
  scene.backgroundIntensity=.26+.66*day;scene.environmentIntensity=.32+.31*day;
  if(scene.fog){scene.fog.color.copy(fogNight).lerp(fogDusk,dusk).lerp(fogDay,day);scene.fog.density=Q.fog*(.42+.11*(1-day)+(kdRainLines?.visible?kdRainLines.material.opacity*.8:0))}
- if(kdSiege&&kdSiege.wave<3&&scene.fog){scene.fog.color.lerp(new THREE.Color(0xb65c47),.36);for(const [o] of yelkorLightBases)o.color.lerp(new THREE.Color(0xff9761),.23)}
  renderer.toneMappingExposure=.86+.02*day;
 }}
 {const old=renderSysBody;renderSysBody=function(){old();if(sysKind!=='guide'||$('#wSys').hidden)return;const el=$('#sysBd');el.insertAdjacentHTML('beforeend','<h4>Keşif rotaları</h4>'+YELKOR_LANDMARKS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Planlanan seviye '+f.lvl+(f.id==='magara'?' · şimdilik kapalı giriş':'')+'</small></div>').join('')+'<h4>Planlanan avlanma seviyeleri</h4>'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · '+f.lvl+'</small></div>').join(''))}}
@@ -75,7 +68,7 @@ async function kdVillageBegin(){
  const loaded=new Map();
  for(const [id,x,z,r,h] of animals){
   try{
-   if(!loaded.has(id))loaded.set(id,id==='cat'?STARTER_MODELS.get('vadi_geyik'):await loadChar(id));
+   if(!loaded.has(id))loaded.set(id,await loadChar(id==='cat'?'kd_cat_real':id));
    const g=loaded.get(id);if(!g)continue;
    let home=null;
    for(let i=0;i<32;i++){const a=i*2.4,d=i*.15,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(walkable(px,pz)){home=[px,pz];break}}

@@ -43,7 +43,7 @@ test('build Yelkor with real uploaded meshes and check paths, counter signs and 
   part(layout,'function groundStrip','const gmat=')+layout.match(/const gmat=.*/)[0],
   part(yard,'const YELKOR_STABLE','// All merchants'),
   part(animal,'function kdMeshyGeometry','// Kılıç dişli kaplan'),part(city,'function roofShell','function balcony'),part(city,'function base3','function shop3'),
-  part(city,'const KD_YELKOR_DECOR','function stall3'),part(city,'{const _bv=buildVillage','// ---------------- KARATAŞ'),
+  part(city,'const KD_YELKOR_DECOR','function stall3'),city.slice(city.indexOf('{const _bv=buildVillage')),
   'return {buildVillage,GATES,ANG,CITY}'
  ].join('\n');
  const {buildVillage,GATES,ANG,CITY}=new Function(...Object.keys(mock),source)(...Object.values(mock));

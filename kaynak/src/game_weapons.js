@@ -1,10 +1,10 @@
 
 /* =================== SINIFA ÖZEL SİLAHLAR (137) ===================
    Savaşçı: kılıç/estok/katana/çekiç/gürz (Poly Haven) · Suikastçı: hançer (Gölge Avcısı) / yay (Keskin Nişancı, modelin kendi yayı)
-   Kara Büyücü: asa · Ay Işığı: özgün savaş yelpazesi. Silah çıkarılınca eldeki model kalkar; + seviyesine göre parlama. */
+   Kara Büyücü: asa · Ay Işığı: özgün savaş çanı. Silah çıkarılınca eldeki model kalkar; + seviyesine göre parlama. */
 const CW={asn:{id:'wpn_dagger',len:.42,grip:.16,drop:/sheath|strap|^c1|^c2/i,names:['Av Hançeri','Gölge Hançeri','Çift Ağızlı Hançer','Kadim Hançer','Ölüm Hançeri']},
  mag:{id:'wpn_staff',len:1.75,grip:.42,names:['Çırak Asası','Büyülü Asa','Ruh Asası','Kadim Asa','Karanlık Asa']},
- spi:{names:['Ay Yelpazesi','İpek Yelpaze','Gümüş Yelpaze','Kadim Yelpaze','Ejder Yelpazesi']},
+ spi:{names:['Ay Çanı','İpek Çan','Gümüş Çan','Kadim Çan','Ejder Çanı']},
  war:{names:['Demir Kılıç','Uzun Estok','Kadim Katana','Süslü Savaş Çekici','Kadim Gürz']}};
 const CWM={};
 async function clsWeapon(c){const d=CW[c];if(!d||!d.id)return null;if(CWM[c])return CWM[c];const src=await loadModel(d.id);const m=src.scene.clone(true);
@@ -55,6 +55,6 @@ function kdLoadBow(){
  const p=it.plus;const col=p>=9?0xff7a2a:p>=7?0xffc840:p>=4?0x6ab8ff:0;const kk=p>=9?1.2:p>=7?.7:p>=4?.35:0;h.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material=o.material.clone();o.material.emissive.setHex(kk?col:0);o.material.emissiveIntensity=kk||1}})}}
 for(const c of ['asn','mag','spi'])CLASSES[c].weapon=true;
 // silah adları sınıfa göre
-function applyWeaponNames(){const d=CW[P.cls]||CW.war;TYPES.silah.tiers=d.names.slice();TYPES.silah.n={war:'Kılıç / Balta',asn:'Hançer',mag:'Asa',spi:'Yelpaze'}[P.cls]||'Silah'}
+function applyWeaponNames(){const d=CW[P.cls]||CW.war;TYPES.silah.tiers=d.names.slice();TYPES.silah.n={war:'Kılıç / Balta',asn:'Hançer',mag:'Asa',spi:'Çan'}[P.cls]||'Silah'}
 {const _e=enterWorld;enterWorld=async function(){await _e();applyWeaponNames();await clsWeapon(P.cls);wKey='';updWeapon();refreshWins()}}
 window.__view=(yaw,p,d)=>{window.__cam(yaw,p,d);return 'v'};

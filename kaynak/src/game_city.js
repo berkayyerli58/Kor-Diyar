@@ -140,7 +140,7 @@ bridge=function(){const z=31,cx=riverX(z),span=34,w=7;const shape=new THREE.Shap
 {const prev=tickNpcs;tickNpcs=function(dt){for(const n of NPCS){if(!n.patrol||!n.an||!n.o3)continue;const [tx,tz]=n.patrol[n.pi];const dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);
  if(d<.35){n.pi=(n.pi+1)%n.patrol.length;n.wait=R(1.2,3);n.an.loop('idle')}
  else if((n.wait||0)>0){n.wait-=dt;n.an.loop('idle')}
- else{const step=Math.min(d,1.45*dt),x=n.x+dx/d*step,z=n.z+dz/d*step;if(walkable(x,z)){n.x=x;n.z=z;n.f=Math.atan2(dx,dz);n.an.loop('walk',.8)}else{n.pi=(n.pi+1)%n.patrol.length;n.wait=1.4;n.an.loop('idle')}}
+ else{const step=Math.min(d,1.45*dt),x=n.x+dx/d*step,z=n.z+dz/d*step;if(walkable(x,z)){n.x=x;n.z=z;n.f=Math.atan2(dx,dz);n.an.loop('walk',n.identity==='npc_dark_knight'?1:.8)}else{n.pi=(n.pi+1)%n.patrol.length;n.wait=1.4;n.an.loop('idle')}}
  n.o3.position.set(n.x,gY(n.x,n.z),n.z);n.o3.rotation.y=n.f}
  prev(dt);if(CITY.water)CITY.water.position.y=.82+Math.sin(now*2)*.015}}
 {const _b=buildNpcs;buildNpcs=function(){_b();scene.traverse(o=>{});for(const n of NPCS){if(!n.an)continue;let root=null;n.an.c.mixer&&(root=n.an.c.mixer.getRoot());n.o3=root&&root.parent&&root.parent.type==='Group'?root.parent:root;if(n.guard&&root){const pp=partsByShape(root);if(pp.sword)pp.sword.visible=true;if(pp.shield)pp.shield.visible=true}}}}

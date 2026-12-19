@@ -18,21 +18,23 @@ function geometryOnly(b){
  const h=Buffer.alloc(20),bh=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+d.length+bin.length,8);h.writeUInt32LE(d.length,12);h.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(bin.length,0);bh.writeUInt32LE(0x004e4942,4);
  const all=Buffer.concat([h,d,bh,bin]);return all.buffer.slice(all.byteOffset,all.byteOffset+all.byteLength);
 }
-test('five selected original NPCs have compact valid geometry, planted feet, rigid faces and separate idle rigs',async()=>{
- assert.equal(Object.keys(ctx.api.ids).length,5);
- for(const id of Object.values(ctx.api.ids)){
-  const buf=fs.readFileSync(new URL('../../oyun/assets/meshy/'+id+'.glb',import.meta.url));assert.ok(buf.length<500000,id);
+test('town services and all gate and patrol NPCs have compact valid geometry, planted feet, rigid faces and separate idle rigs',async()=>{
+ assert.equal(Object.keys(ctx.api.ids).length,18);
+ for(const id of new Set(Object.values(ctx.api.ids))){
+  const buf=fs.readFileSync(new URL('../../oyun/assets/meshy/'+id+'.glb',import.meta.url));assert.ok(buf.length<1500000,id);
   const g=await loader.parseAsync(geometryOnly(buf),'');
   const a=ctx.api.rig(g,id),s=clone(a.scene),m=s.children[0],p=m.geometry.attributes.position;
-  assert.ok(m.isSkinnedMesh&&p.count>3000&&m.geometry.index.count/3<=12000,id);assert.notEqual(m.skeleton,a.scene.children[0].skeleton,id);
+  assert.ok(m.isSkinnedMesh&&p.count>3000&&m.geometry.index.count/3<=20000,id);assert.notEqual(m.skeleton,a.scene.children[0].skeleton,id);
   assert.ok(Math.abs(m.geometry.boundingBox.min.y)<1e-5&&Math.abs(m.geometry.boundingBox.max.y-1)<1e-5,id);
   const mix=new THREE.AnimationMixer(s),clip=a.animations[0];assert.equal(clip.name,'idle');
   const foot=[],head=[];
   for(let i=0;i<p.count;i++){if(p.getY(i)<.05&&foot.length<15)foot.push(i);if(p.getY(i)>.86&&head.length<15)head.push(i)}
   assert.ok(foot.length&&head.length,id);
   const point=i=>m.getVertexPosition(i,new THREE.Vector3());
+  if(id==='npc_dark_knight'){assert.equal(a.animations[1].name,'walk');mix.clipAction(a.animations[1]).play();mix.setTime(.2);s.updateMatrixWorld(true);const mid=foot.map(point);mix.setTime(.4);s.updateMatrixWorld(true);assert.ok(foot.some((i,k)=>point(i).distanceTo(mid[k])>.05));mix.stopAllAction();s.updateMatrixWorld(true)}
   const beforeFoot=foot.map(point),beforeHead=head.map(point);mix.clipAction(clip).play();
   for(let j=0;j<=12;j++){mix.setTime(clip.duration*j/12);s.updateMatrixWorld(true);for(let i=0;i<foot.length;i++)assert.ok(point(foot[i]).distanceTo(beforeFoot[i])<1e-5,id+' foot shift');for(let i=0;i<head.length;i++){assert.ok(point(head[i]).distanceTo(beforeHead[i])<.012,id+' facial motion');assert.ok(Math.abs(point(head[i]).distanceTo(point(head[0]))-beforeHead[i].distanceTo(beforeHead[0]))<1e-5,id+' face deformation')}}
  }
- assert.match(src,/!n\.patrol&&KD_NPC_READY\.get\(id\)/);
+ assert.equal(ctx.api.ids.devriye0,'npc_dark_knight');
+ assert.equal(ctx.api.ids.demirci,'npc_wastelands');assert.equal(ctx.api.ids.depocu,'npc_wayfarer');assert.equal(ctx.api.ids.tuccar,'npc_slavic');
 });

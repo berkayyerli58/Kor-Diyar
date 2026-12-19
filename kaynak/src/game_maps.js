@@ -27,21 +27,6 @@ die=(_d=>function(){_d();let n=6;const tick=()=>{const bs=[...DEAD.querySelector
   n--;let cd=DEAD.querySelector('.k-cd');if(!cd){cd=document.createElement('p');cd.className='k-cd k-note k-center';const l=DEAD.querySelector('.k-list');l&&l.before(cd)}
   bs.forEach(b=>{if(b.dataset.pre===undefined)b.dataset.pre=b.disabled?'1':'0';b.disabled=n>0||b.dataset.pre==='1'});cd.textContent=n>0?`Yeniden doğmak için ${n} saniye…`:'Hazır';if(n>0)setTimeout(tick,1000)};setTimeout(tick,1500)})(die);
 
-// ---- ışınlayıcılar: Yelkor ↔ Karataş (ayrı vadi bölgesi) ----
-const PORTALS=[];
-function portal3(x,z,ry,dest){const M=aMats();const g=base3(x,z,ry);mesh(uvBox(6,.5,3,2),M.stone,0,.1,0,0,g);
- for(const s of [-1,1]){mesh(uvBox(1,5.6,1,2),M.granite,s*2.4,2.9,0,0,g);mesh(uvBox(1.3,.4,1.3,1),M.stoneDark,s*2.4,5.8,0,0,g)}
- mesh(uvBox(6.2,.7,1.2,2),M.stoneDark,0,6,0,0,g);const r=new THREE.Group();r.position.y=6.4;g.add(r);roof3(r,5.6,1,0,1,.9,.7,M.tileD,true,true);
- const glow=canvasT(128,256,(c,w,h)=>{const gr=c.createRadialGradient(w/2,h/2,4,w/2,h/2,h/2);gr.addColorStop(0,'rgba(220,250,255,1)');gr.addColorStop(.4,'rgba(90,190,255,.8)');gr.addColorStop(1,'rgba(30,60,160,0)');c.fillStyle=gr;c.fillRect(0,0,w,h)});
- const pm=new THREE.MeshBasicMaterial({map:glow,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
- const p=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5.2),pm);p.position.y=2.9;g.add(p);PORTALS.push({g,p,x,z,dest});COL.push({x:x+Math.cos(ry)*2.4,z:z-Math.sin(ry)*2.4,r:.8},{x:x-Math.cos(ry)*2.4,z:z+Math.sin(ry)*2.4,r:.8});return g}
-const DEST={karatas:{n:'Karataş',sub:'Dağ vadisi · 2. köy',x:()=>V2.x,z:()=>V2.z+18},yelkor:{n:'Yelkor',sub:'Kut Diyarı · 1. köy',x:()=>VILLAGE.x+18,z:()=>VILLAGE.z-14}};
-let tpBusy=false;async function teleportTo(k){if(tpBusy||dead)return;const d=DEST[k];tpBusy=true;cancelCmd();if(mount)rideMount(null);
- await loadingScreen(d.n,d.sub,2600);P.x=d.x();P.z=d.z();P.y=gY(P.x,P.z);if(me){me.obj.position.set(P.x,P.y,P.z)}tpBusy=false;log(`${d.n} bölgesine ışınlandın.`,'#9fd0ff')}
-{const _u=update;let pt=0;update=function(dt){_u(dt);pt+=dt;for(const q of PORTALS){q.p.material.opacity=.75+Math.sin(pt*2.2)*.2;q.p.rotation.y=Math.sin(pt*.7)*.15}}}
-NPCS.push({id:'isinlayici1',n:'Işınlayıcı Ece',r:'Karataş\'a ışınlan',x:VILLAGE.x+Math.sin(5.95)*24+1.8,z:VILLAGE.z+Math.cos(5.95)*24,f:5.95+Math.PI,open:()=>teleportTo('karatas')},
- {id:'isinlayici2',n:'Işınlayıcı Tarkan',r:'Yelkor\'a ışınlan',x:V2.x+3.5,z:V2.z+24,f:Math.PI,open:()=>teleportTo('yelkor')});
-{const _bv=buildVillage;buildVillage=async function(){await _bv();const t=5.95;const [x,z]=ANG(24,t);portal3(x-1.6,z,t+Math.PI,'karatas')}}
 
 // ---- büyük kayalar: çarpışma (içinden geçilmesin) ----
 {const _ml=modelLOD;modelLOD=async function(id,d,c){const g=await _ml(id,d,c);g.kid=id;return g}}
@@ -54,7 +39,6 @@ walkable=function(x,z){if(!navRegion(x,z)||yelkorBridgeRailBlocked(x,z))return f
  if(deckY(x,z)<-1e8){const h=H(x,z);if(isWater(x,z,h))return false;if(Math.abs(H(x+1,z)-H(x-1,z))+Math.abs(H(x,z+1)-H(x,z-1))>3.4)return false}
  const L=colGrid().get(Math.floor(x/16)*4096+Math.floor(z/16));if(!L)return true;
  for(const c of L){const dx=x-c.x,dz=z-c.z;if(c.hw!=null){const co=Math.cos(c.ry||0),si=Math.sin(c.ry||0);const lx=co*dx-si*dz,lz=si*dx+co*dz;if(Math.abs(lx)<c.hw&&Math.abs(lz)<c.hd)return false;continue}if(dx*dx+dz*dz<c.r*c.r)return false}return true};
-window.__tele=k=>{teleportTo(k||'karatas');return 'ok'};
 
 // ---- Tepegöz ve arenası kaldırıldı (ileride başka bölgeye eklenecek) ----
 try{delete DEF.bosses.tepegoz}catch(_){}try{delete CFG.bosses.tepegoz}catch(_){}

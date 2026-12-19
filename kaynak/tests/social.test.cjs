@@ -23,7 +23,7 @@ test('party bonus requires both to hit, guild remains separate, and solo party d
  const {a,b,tick,accept}=session();accept('party');
  const hit=p=>p.do('poll',null,null,{hits:[{key:'hunt_0_0_0',damage:36,x:0,z:0}]}).world.state[0];
  assert.ok(!hit(a).credit);assert.ok(hit(b).group);assert.ok(a.do().world.state[0].group);
- tick();a.do('guild',null,null,{name:'Yelkor'});accept('guild');assert.equal(b.do().social.guild,'Yelkor');
+ tick();assert.match(a.do('guild',null,null,{name:'Yelkor'}).error,/Muhtar/);tick();assert.equal(a.do('guild',null,null,{name:'Yelkor',pose:{x:-82,z:37,face:0,cls:'war'}}).error,null);accept('guild');assert.equal(b.do().social.guild,'Yelkor');
  tick();b.do('quit',null,'party');assert.ok(!a.do().social.party);assert.equal(a.do().social.guild,'Yelkor');
 });
 test('duel starts with consent, uses independent health, cooldown and a winner',()=>{
@@ -50,15 +50,6 @@ test('boss damage table excludes overkill and broadcasts respawn',()=>{
  assert.match(c.do().social.report.body,/yeniden doğdu/);
 });
 const src=read('src/game_chat.js'),ctx={};vm.runInNewContext(src.slice(src.indexOf('const kdSpirits='),src.indexOf('let kdRoomEvent=')),ctx);
-test('journal persisted claims, day rollover, week, unlocks and clock rollback',()=>{
- const p={gold:0,mats:{},lvl:1},day=86400000,t=Date.UTC(2026,11,19,20,59);
- const claim=(k,at=t)=>ctx.kdClaim(p,k,at);
- assert.ok(claim('login'));assert.ok(!claim('login'));assert.ok(!claim('lv5'));assert.ok(claim('lv1'));
- const j=p.korJournal;j.stones=5;j.today=10;j.seconds=1200;
- for(const k of ['weekly','hunt','time']){assert.ok(claim(k));assert.ok(!claim(k))}
- assert.ok(claim('login',t+60000));assert.ok(!claim('login',t));assert.equal(j.today,0);assert.equal(j.seconds,0);
- assert.ok(!claim('lv1',t+day*8));assert.equal(j.stones,0);assert.equal(j.days,2);
-});
 test('rare set, allocated points and five spirits apply to derived stats',()=>{
  const p={eq:{silah:{r:3,tier:2},zirh:{r:4,tier:2}}},j=ctx.kdJournal(p);j.stats=[1,2,4];j.rank=4;
  for(let i=0;i<5;i++){
@@ -73,7 +64,7 @@ test('five bosses use distinct walkable terrain in their level bands',()=>{
  const COL=[],ents=[],SAFE={x:VILLAGE.x,z:VILLAGE.z,r:96};let walkable;
  function deckY(){return -1e9}
  const isWater=(x,z,h)=>Math.abs(x-riverX(z))<30&&h<waterY(z)+.25;
- `+read('src/navigation.js')+'\n'+maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('window.__tele'))+
+ `+read('src/navigation.js')+'\n'+maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('// ---- Tepegöz ve arenası'))+
  s.slice(s.indexOf('const HUNT_BANDS='),s.indexOf('const STARTER_MODELS='))+s.slice(s.indexOf('function huntBandAt'),s.indexOf('// Root-space combat'))+
  `const DEF={monsters:{}},CFG={monsters:{}},YELKOR_ATLAS=[],now=0;
  for(const [id,c] of Object.entries(YELKOR_STARTERS))DEF.monsters[id]=CFG.monsters[id]={...c};

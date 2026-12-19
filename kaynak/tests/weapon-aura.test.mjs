@@ -45,7 +45,7 @@ test('Night Fire uses a restrained two-layer purple flame on the crystal, and re
 });
 
 
-test('fan uses thirteen metal tip lights and the persistent right-hand halo; cloth and other PBR materials remain untouched',()=>{
+test('bell uses thirteen rim lights and the persistent right-hand halo; cloth and other PBR materials remain untouched',()=>{
  const P={cls:'spi',fx:{weaponAura:{cls:'spi',t:30,v:12}}},scene=new THREE.Scene(),holder=new THREE.Group();
  const state={P,THREE,mergeGeometries,dead:false,wHold:holder,KD_AURA:{spi:{col:0xffbc58}},calc(){}},c=vm.createContext(state);
  const fan=read('../src/game_fan.js');

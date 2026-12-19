@@ -1,23 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import * as THREE from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const part=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const b=read('base_pre.js'),s=read('src/game_yelkor_starter.js');
 const defs=part(s,'const HUNT_BANDS=','const STARTER_MODELS=');
-const kin=Function(defs+'return Object.entries(YELKOR_STARTERS).filter(([,c])=>c.crystal)')();
-test('7 crystal breeds with torso attachments and shared combat stats for extra slots',()=>{
- const crest=Function('THREE','mergeGeometries',part(s,'const kdCrests=','{const old=charFor;')+'return kdWildCrest')(THREE,mergeGeometries);
+const wildlife=Function(defs+'return YELKOR_STARTERS')();
+const kin=Object.entries(wildlife).filter(([,c])=>c.coat);
+test('only woodland species in every hunting band, rare coats and shared stats',()=>{
+ const allowed=['kd_rabbit','kd_fox','kd_pig','mnt_deer','kd_forest_bear','kd_forest_ox','kd_forest_tiger','kd_forest_bobcat','kd_forest_bison'];
+ assert.equal(Object.keys(wildlife).length,32);
+ assert.ok(Object.values(wildlife).every(c=>allowed.includes(c.model)&&!c.crystal));
+ assert.ok(s.includes('if(c.coat)kdLuminousRidge(ch.obj,c)'));
  assert.equal(kin.length,7);
  for(const [id,c] of kin){
-  const actor=new THREE.Group(),joint=new THREE.Bone();
-  joint.name=c.model==='kd_saber'?'KDSaber_Chest':'KDAnimalBody';actor.add(joint);crest(actor,c);
-  const mesh=actor.getObjectByName('Yelkor_Kristal');assert.equal(mesh.parent,joint);
-  assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
+  assert.ok(Number.isInteger(c.coat));
   assert.equal(c.exp,Math.round(Math.round(10+5*c.lvl+.55*c.lvl*c.lvl)*1.2));
   const {handle}=require('../../oyun/sohbet.js').makeRoom(()=>1500000),pose={x:90,z:180,face:0,cls:'war'};
   const {token}=handle({op:'join',name:'Ada',pose});
@@ -60,4 +59,36 @@ test('G guide picks closest living stone at the nearest level, handles empty fie
  render();$('#kdNearestKor').onclick();return atlasWay?.id;`);
  assert.equal(mark($,ents),'kor2b');assert.ok($('#wSys').hidden);
  $('#wSys').hidden=false;assert.equal(mark($,[]),undefined);
+});
+const behaviour=part(s,'function kdForestStep','{const old=updMob;');
+function forest(ents,options={}){
+ const {target=null,clear=true,safe=false}=options;
+ return Function('target','clear','safe','ents',`
+ const now=50,P={x:0,z:0},dead=false,inSafe=()=>safe,starterSafe=()=>clear,moveOk=()=>clear,starterMove=()=>false,cfgOf=o=>o,d2=o=>Math.hypot(o.x,o.z);
+ `+behaviour+';return {step:kdForestStep,defend:kdBoarDefence}')(target,clear,safe,ents);
+}
+const actor=(i,x,model='kd_pig',camp=4)=>({model,state:'idle',x,z:0,an:{lock:0,once(){}},huntSlot:{id:'hunt_4_'+camp+'_'+i,band:4}});
+test('deer and rabbits retreat briefly, keep blocked paths and quest targets playable',()=>{
+ for(const model of ['mnt_deer','kd_rabbit']){
+  const e=actor(1,2,model);
+  assert.equal(forest([e],{clear:false}).step(e,e,2,.1),false);
+  e.fleeAfter=0;
+  assert.equal(forest([e],{target:e}).step(e,e,2,.1),false);
+  const {step}=forest([e]);assert.equal(step(e,e,2,.1),true);assert.ok(e.wp[0]>2);
+  step(e,e,2,2);assert.equal(e.state,'idle');assert.equal(step(e,e,2,.1),false);
+ }
+});
+test('boars call one nearby ally from the same camp, never through obstacles or in the village',()=>{
+ const a=actor(0,2),b=actor(1,5),c=actor(2,6),other=actor(3,3,'kd_pig',5);
+ const group=[a,b,c,other];a.state='chase';
+ for(const opt of [{safe:true},{clear:false}]){forest(group,opt).defend(a);assert.equal(b.state,'idle')}
+ forest(group).defend(a);forest(group).defend(b);
+ assert.deepEqual(group.map(v=>v.state),['chase','chase','idle','idle']);
+});
+test('existing first hunt accepts both rabbits and retains saved progress',()=>{
+ const q={id:'ys1',t:'vadi_manda',also:['vadi_geyik'],n:4,ev:'kill'};
+ const P={q:{act:{ys1:1}}};
+ const hit=Function('P','qDef','const renderQT=()=>{},refreshWins=()=>{};'+part(b,'function kdQuestMatch','function qAccept')+';return qEvent')(P,()=>q);
+ for(const id of ['vadi_manda','vadi_geyik','vadi_tilki'])hit('kill',id);
+ assert.equal(P.q.act.ys1,3);assert.match(s,/t:'vadi_manda',also:\['vadi_geyik'\]/);
 });

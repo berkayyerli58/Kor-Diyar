@@ -8,7 +8,6 @@ def rp(a,b,cnt=1):
     global s
     assert a in s,('EKSİK',a[:90]);s=s.replace(a,b,cnt)
 rp("const inSafe=()=>","let inSafe=()=>");rp("const mountSoon=","let mountSoon=");rp("const ZONES=","let ZONES=")
-rp("await buildVillage();mergeStatic();","await buildVillage();await buildWorld2();mergeStatic();")
 n=s.count("Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<");s=s.replace("Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<","dVil(x,z)<");print('dVil',n)
 rp("const M_=(kind==='boss'?BOSSMODEL[type]:MOBMODEL[type])==='wrok'&&WROK?WROK:MUT;","const mk_=kind==='boss'?BOSSMODEL[type]:MOBMODEL[type];const M_=mk_==='wrok'&&WROK?WROK:mk_==='zomb'&&ZOMB?ZOMB:MUT;")
 rp("measureFit();WROK=await loadChar('warrok');","measureFit();WROK=await loadChar('warrok');try{ZOMB=await loadChar('zombie')}catch(e){console.warn('zombie',e)}")

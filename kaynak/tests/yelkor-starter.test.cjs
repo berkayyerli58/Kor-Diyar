@@ -5,7 +5,7 @@ const math=pre.slice(pre.indexOf('function hash('),pre.indexOf('/* YELKOR_TERRAI
 const definitions=s.slice(s.indexOf('const HUNT_BANDS='),s.indexOf('const STARTER_MODELS='));
 const points=s.slice(s.indexOf('function huntBandAt'),s.indexOf('// Root-space combat'));
 const camps=s.slice(s.indexOf('const HUNT_POOL='),s.indexOf('function releaseHuntSlot'));
-const collisions=maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('window.__tele'));
+const collisions=maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('// ---- Tepegöz ve arenası'));
 const ctx=vm.createContext({console,Math});
 vm.runInContext(math+'\n'+read('src/yelkor_terrain.js')+'\n'+`
 const COL=[],ents=[],SAFE={x:VILLAGE.x,z:VILLAGE.z,r:96};let walkable;
@@ -16,10 +16,10 @@ const result=vm.runInContext(`({bands:HUNT_BANDS.map((b,i)=>({min:b.min,max:b.ma
 console.log(result);assert.equal(result.camps.length,74);assert.ok(result.camps.every(n=>n>=6));assert.ok(result.total>=550&&result.valid&&result.spaced);assert.deepEqual(Array.from(result.levels),Array.from({length:25},(_,i)=>i+1));
 const defs=vm.runInContext('YELKOR_STARTERS',ctx);
 for(const [id,d] of Object.entries(defs)){
- if(d.model.startsWith('kd_')){const model=fs.readFileSync(path.join(__dirname,'../../oyun/assets/meshy/'+d.model.slice(3)+'.glb'));assert.equal(model.subarray(0,4).toString(),'glTF');assert.ok(model.length<510000,id)}else{const model=JSON.parse(fs.readFileSync(path.join(__dirname,'../../oyun/assets/chars/'+d.model+'.json'),'utf8'));assert.ok(model.skins.length>0&&['idle','walk','run'].every(n=>model.animations.some(a=>a.name===n)),id);assert.ok(read('../ASSET_LICENSES.json').includes(d.model+'.json'),id)}
+ if(d.model.startsWith('kd_')){const model=fs.readFileSync(path.join(__dirname,'../../oyun/assets/meshy/'+(d.model==='kd_fox'?'red_fox':d.model.slice(3))+'.glb'));assert.equal(model.subarray(0,4).toString(),'glTF');assert.ok(model.length<(d.model==='kd_fox'?3300000:d.model.startsWith('kd_forest_')?2100000:510000),id)}else{const model=JSON.parse(fs.readFileSync(path.join(__dirname,'../../oyun/assets/chars/'+d.model+'.json'),'utf8'));assert.ok(model.skins.length>0&&['idle','walk','run'].every(n=>model.animations.some(a=>a.name===n)),id);assert.ok(read('../ASSET_LICENSES.json').includes(d.model+'.json'),id)}
  if(d.lvl<=3)assert.equal(d.passive,true);
 }
-assert.equal(Object.values(defs).filter(d=>d.lvl===1).length,1);assert.ok(Object.values(defs).filter(d=>d.lvl===1).every(d=>d.model.startsWith('kd_cat_')));assert.ok(Object.values(defs).every(d=>!['mutant','zombie','warrok','kd_cat_ginger','kd_cat_grey','kd_cat_goose','kd_horse_ivory','kd_horse_war','kd_lynxwolf','kd_wolf','kd_ram_regal','kd_ember'].includes(d.model)));
+assert.equal(Object.values(defs).filter(d=>d.lvl===1).length,1);assert.ok(Object.values(defs).filter(d=>d.lvl===1).every(d=>d.model==='kd_rabbit'));assert.ok(Object.values(defs).every(d=>!['mutant','zombie','warrok','kd_cat_ginger','kd_cat_grey','kd_cat_goose','kd_horse_ivory','kd_horse_war','kd_lynxwolf','kd_wolf','kd_ram_regal','kd_ember'].includes(d.model)));
 for(const id of ['kedi_sari','kedi_gri','kedi_kizil'])assert.equal(defs[id],undefined);
 const questSrc=s.slice(s.indexOf('const STARTER_QUESTS='),s.indexOf('const starterMarker='));
 vm.runInContext(questSrc,ctx);

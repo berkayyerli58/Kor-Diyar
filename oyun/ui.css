@@ -720,3 +720,13 @@ body:has(.k-tut:not([hidden])) #qtrack{top:405px!important;max-height:18vh;overf
 #kd-chat .kd-journal div{display:flex;align-items:center;justify-content:space-between;gap:3px;padding-top:4px}
 #kd-chat .kd-journal small{display:block;font-size:12px;color:#bfb497;padding:3px 0 7px;border-bottom:1px solid #ffffff12}
 #kd-chat .kc-pill+.kc-pill{margin-left:6px}
+
+#kdCharTabs{display:flex;flex-shrink:0;border-top:1px solid #81613c;padding:3px;background:#17120f}
+#kdCharTabs button{flex:1;color:#cab992;background:linear-gradient(#392c21,#17110d);border:1px solid #574332;padding:7px 2px;font:600 12px Georgia,serif;cursor:pointer}
+#kdCharTabs button:hover,#kdCharTabs button[aria-pressed=true]{border-color:#b38a4e;color:#ffe6ac;background:linear-gradient(#65462b,#352215)}
+.kd-growth{display:flex;flex-wrap:wrap;gap:4px;padding:5px}
+.kd-growth h4,.kd-growth small{width:100%;margin:3px 0;line-height:1.4;color:#cabb9b}
+.kd-growth h4{color:#ebc17d;border-bottom:1px solid #624932;padding:4px}
+.kd-growth .mb{font-size:12px;padding:6px;flex:1 0 auto}
+.kd-growth .active{color:#ffde89;border-color:#b5833f}
+.kd-choices{display:grid;gap:8px;padding:12px}

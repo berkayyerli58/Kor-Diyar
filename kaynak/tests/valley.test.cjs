@@ -5,7 +5,7 @@ const sample=new Function(pre.slice(pre.indexOf('function hash('),pre.indexOf('/
 const COL=[],ents=[];let walkable;
 function deckY(x,z){for(const b of YELKOR_BRIDGES)if(Math.abs(x-b.cx)<=b.half&&Math.abs(z-b.z)<=b.w)return b.y0+b.rise*(1-((x-b.cx)/b.half)**2);return -1e9}
 const isWater=(x,z,h)=>Math.abs(x-riverX(z))<30&&h<waterY(z)+.25;
-`+read('src/navigation.js')+'\n'+maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('window.__tele'))+
+`+read('src/navigation.js')+'\n'+maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('// ---- Tepegöz ve arenası'))+
 s.slice(s.indexOf('const HUNT_BANDS='),s.indexOf('const STARTER_MODELS='))+s.slice(s.indexOf('function huntBandAt'),s.indexOf('// Root-space combat'))+
 `const DEF={monsters:{}},CFG={monsters:{}},YELKOR_ATLAS=[];
 for(const [id,d] of Object.entries(YELKOR_STARTERS))DEF.monsters[id]=CFG.monsters[id]={...d};
@@ -36,17 +36,14 @@ test('seven valley floors accessible, young creatures beside trails and clear of
  assert.ok(early.length>=120&&close.length>=early.length*.85);
  assert.ok(early.every(v=>pathDist(...v.pos)>7));
 });
-test('invasion warning, two shared waves, captain and contribution reward, expiry',()=>{
- let t=3300000;
- const {handle}=require('../../oyun/sohbet.js').makeRoom(()=>t);
- const pose={x:-86,z:-111,cls:'war',face:0};
- const join=name=>handle({op:'join',name,pose});
- assert.equal(join('early').world.raid.wave,-1);t=3600000;
- const a=join('Ada'),b=join('Bora'),c=join('Cem');
- const hit=(p,w,i,d=5000)=>handle({op:'poll',token:p.token,pose,hits:[{x:-86,z:-111,key:'raid_3600000_'+w+'_'+i,damage:d}]}).world.raid;
- assert.equal(hit(a,2,0).wave,0);hit(b,0,0);hit(a,0,1);assert.equal(hit(b,0,2).wave,1);
- for(let i=0;i<4;i++)hit(a,1,i);
- const win=hit(a,2,0);assert.equal(win.wave,3);assert.ok(win.hero&&win.reward);
- assert.ok(hit(b,2,0).reward);assert.ok(!hit(c,0,0).reward);
- t=4500000;assert.equal(join('after').world.raid,null);
+
+test('no timed raid or raid rewards remain in the room',()=>{
+ for(const time of [3300000,3600000,4500000]){
+  const {handle}=require('../../oyun/sohbet.js').makeRoom(()=>time);
+  const pose={x:-86,z:-111,cls:'war',face:0};
+  const a=handle({op:'join',name:'Ada',pose});
+  assert.equal(a.world.raid,undefined);
+  const r=handle({op:'poll',token:a.token,pose,hits:[{x:-86,z:-111,key:'raid_3600000_0_0',damage:5000}]});
+  assert.equal(r.world.raid,undefined);assert.ok(!JSON.stringify(r.world).includes('raid_'));
+ }
 });

@@ -416,7 +416,7 @@ function signPost(g,txt,x,z,col){const M=aMats(),sg=new THREE.Group();sg.positio
  g.updateMatrixWorld(true);
  COL.push(...[-1,1].map(side=>{const v=new THREE.Vector3(x+side*2.46,0,z).applyMatrix4(g.matrixWorld);return{x:v.x,z:v.z,r:.3}}))}
  
-/* =================== BÜYÜK YELKOR: dış halka, yel değirmeni, köprüler; KARATAŞ (2. köy) =================== */
+/* =================== BÜYÜK YELKOR: dış halka, yel değirmeni, köprüler =================== */
 // köprüler: yürünebilir güverte listesi (gY bunları kullanır)
 const BRS=YELKOR_BRIDGES;
 deckY=function(x,z){let y=-1e9;for(const b of BRS){const al=b.rot?z-b.z:x-b.cx,ac=b.rot?x-b.cx:z-b.z;if(Math.abs(ac)>b.w||Math.abs(al)>b.half)continue;const u=al/b.half;y=Math.max(y,(b.y0??5.1)+(b.rise??2.75)*(1-u*u))}return y};
@@ -473,29 +473,3 @@ function villageTreeSpots(){const out=[];let s=91;const rr=()=>{s=(s*16807)%2147
    i++}
   for(const [r,t] of GATES)for(const s of [-1,1]){const [x,z]=ANG(r-14,t+s*.16);if(!kdYelkorLot('pavilion',{x,z,ry:t+Math.PI},7.6,8.7,11.6))tower3({x,z})}
   bridge()}}
-
-// ---------------- KARATAŞ: dağ kasabası (taş zemin kat, beyaz sıva üst kat, mavi kiremit, taş kale) ----------------
-function keep3(x,z,ry){const M=aMats();const g=base3(x,z,ry);const w=16,d=12;mesh(uvBox(w,9,d,3),M.granite,0,4.1,0,0,g);mesh(uvBox(w+.8,.5,d+.8,2),M.stoneDark,0,8.8,0,0,g);
- for(let i=0;i<9;i++)for(const zz of [d/2+.1,-d/2-.1])if(i%2===0)mesh(uvBox(1,1,.8,1),M.granite,-w/2+.5+i*(w-1)/8,9.5,zz,0,g);
- for(const sx of [-1,1])for(const sz of [-1,1]){mesh(new THREE.CylinderGeometry(2.4,2.7,12,14),M.granite,sx*w/2,5.6,sz*d/2,0,g);const r=new THREE.Group();r.position.set(sx*w/2,11.7,sz*d/2);g.add(r);mesh(new THREE.ConeGeometry(3,3.6,14),M.tileB,0,1.7,0,0,r)}
- const y=storey(g,10,7,9,3.2,M,{door:1,wallM:M.plasterW});roof3(g,10,7,y-.05,3,1.8,1.1,M.tileB,true,true);
- const sh=new THREE.Shape();sh.moveTo(-2,0);sh.lineTo(2,0);sh.lineTo(2,3);sh.absarc(0,3,2,0,Math.PI,false);sh.lineTo(-2,0);const dg=new THREE.ShapeGeometry(sh);mesh(dg,M.plank,0,-.3,d/2+.03,0,g);
- signPost(g,'KALE',6,d/2+3,'#1c2a3e');COL.push({x,z,hw:w/2+2.6,hd:d/2+2.6,ry});return g}
-function mhouse3(x,z,ry,w,d,i){const M=aMats();const g=base3(x,z,ry);plinth(g,w+1,d+1,.8,M);
- mesh(uvBox(w,3.2,d,2.4),M.granite,0,2.1,0,0,g);mesh(uvBox(w+.3,.3,d+.3,1.5),M.dark,0,3.8,0,0,g);
- const y=storey(g,w,d,3.7,2.8,M,{wallM:M.plasterW,pm:M.dark});roof3(g,w,d,y-.05,w*.32,1.4,.6,M.tileB,i%2===0,true);
- mesh(new THREE.PlaneGeometry(1.6,2.4),M.plank,0,1.6,d/2+.02,0,g);mesh(uvBox(2.1,.25,.3,1),M.dark,0,2.9,d/2+.1,0,g);
- COL.push({x,z,hw:(w+1)/2,hd:(d+1)/2,ry});return g}
-buildWorld2=async function(){say('Karataş kasabası ve Kadim Mağara kuruluyor…');const V=V2,M=aMats();
- groundDisc(V.x,V.z,13,gmat('cobblestone_floor_08','#9a9aa0'),2.4,.06,56,9);
- keep3(V.x+2,V.z-32,0);
- const ring=[[-26,-14,.9],[-30,6,1.6],[-24,24,2.4],[26,-16,-.9],[30,6,-1.6],[24,22,-2.3],[-12,-28,.35],[14,-27,-.4]];
- ring.forEach(([dx,dz,ry],i)=>{const x=V.x+dx,z=V.z+dz;const a=Math.atan2(-dx,-dz);if(i%4===1)shop3({x,z,ry:a,w:9,d:7},{floors:2,w:9,d:7,tile:M.tileB,wallM:M.plasterW,pm:M.dark,sign:['DEMİRCİ','HAN','TÜCCAR'][i%3]});else mhouse3(x,z,a,8+i%3,6.5,i)});
- const KR=56,KG=[0,Math.PI];for(const t of KG){const g=gate3(V.x+Math.sin(t)*KR,V.z+Math.cos(t)*KR,t);g.traverse(o=>{if(o.material===M.tileG)o.material=M.tileB})}
- for(let i=0;i<2;i++){const a0=KG[i]+6.4/KR;let a1=KG[(i+1)%2]-6.4/KR;if(a1<a0)a1+=Math.PI*2;const pts=[];for(let k=0;k<=14;k++){const a=a0+(a1-a0)*k/14;pts.push([V.x+Math.sin(a)*KR,V.z+Math.cos(a)*KR])}wall3(pts)}
- windmill3(V.x+Math.sin(4.3)*42,V.z+Math.cos(4.3)*42,4.3+Math.PI);for(let i=0;i<6;i++){const a=i/6*6.28;const g=base3(V.x+Math.sin(a)*16,V.z+Math.cos(a)*16,0);mesh(uvBox(.6,1.4,.6,1),M.stone,0,.7,0,0,g);mesh(uvBox(.9,.7,.9,1),M.stoneDark,0,1.75,0,0,g);const r=new THREE.Group();r.position.y=2.15;g.add(r);roof3(r,.6,.6,0,.45,.35,.25,M.tileB,true,false)}
- // Remove the artificial boulder ring and its props. Dungeon portals, encounters,
- // and the gameplay radius remain in game_menus.js; natural terrain is untouched.
-};
- 
-// Water is built once by base_pre.js; old two-column geometry conversion removed.

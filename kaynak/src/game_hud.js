@@ -21,7 +21,7 @@ const HUD=document.createElement('div');HUD.id='khud';HUD.innerHTML=`
 <nav id="kmicro" class="k-micro"></nav>
 <div id="kgold" class="k-gold"></div>`;
 document.body.appendChild(HUD);HUD.hidden=true;
-const MICRO=[['wChar','person','Karakter','C'],['wInv','bag','Envanter','I'],['wEf','rune','Efsun','K'],['wSk','book','Yetenekler','L'],['quest','scroll','Görevler','J'],['guide','map','Rehber','G'],['esc','gear','Menü','Esc']];
+const MICRO=[['wChar','person','Karakter','C'],['wInv','bag','Envanter','I'],['wSk','book','Yetenekler','L'],['quest','scroll','Görevler','J'],['guide','map','Rehber','G'],['esc','gear','Menü','Esc']];
 const MIC={person:'<circle cx="12" cy="7" r="3"/><path d="M4 20v-2a8 8 0 0116 0v2z"/>',bag:'<path d="M6 9h12l-1 11H7z"/><path d="M9 9V7a3 3 0 016 0v2"/>',rune:'<path d="M12 3l7 9-7 9-7-9z"/><path d="M12 7v10"/>',book:'<path d="M5 4h9a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h9"/>',scroll:'<path d="M7 4h11v13a3 3 0 01-3 3H6a2 2 0 01-2-2v-1h11"/><path d="M7 4a2 2 0 00-2 2v1h2M10 8h5M10 11h5"/>',map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'};
 $('#kmicro').innerHTML=MICRO.map(([w,i,t,k])=>`<button class="k-mic" data-mw="${w}" title="${t} (${k})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${MIC[i]}</svg></button>`).join('');
 $('#kmicro').addEventListener('click',e=>{const b=e.target.closest('[data-mw]');if(!b)return;const w=b.dataset.mw;if(w==='esc')escOpen();else if(w==='quest'||w==='guide')openSys(w);else toggleWin(w)});
@@ -36,7 +36,7 @@ addEventListener('keydown',e=>{if(!started||typing(e))return;if(e.code==='KeyU')
 
 /* ---- yetenek penceresi (L) ---- */
 renderSk=function(){const B=$('#skBd');const sp=spec();
- if(!sp){B.innerHTML=`<div class="k-empty"><h3>Sınıf yetenekleri kilitli</h3><p>Seviye ${SPEC_LV}'a ulaştığında sınıf yeteneklerin otomatik açılacak.</p><p class="k-note">Şu anki seviye: ${P.lvl} / ${SPEC_LV}</p></div>`;return}
+ if(!sp){B.innerHTML=`<div class="k-empty"><h3>Sınıf yetenekleri kilitli</h3><p>5. seviyeden itibaren Yelkor’da Yetenek Ustası Doruk ile konuş.</p><p class="k-note">Şu anki seviye: ${P.lvl} / ${SPEC_LV}</p></div>`;return}
  B.innerHTML=`<div class="k-skh"><div><h3>${esc(sp.n)}</h3><p>${esc(sp.d)}</p></div><div class="k-sp">Beceri puanı<b>${P.sp}</b></div></div><div class="k-div"></div><h4 class="k-sub">Aktif yetenekler</h4>`+
  sp.act.map((b,i)=>{const l=skLv(i),s=skStat(i),stg=STAGES[stageOf(Math.max(1,l))],bk=P.mats[bookId(i)]||0,stone=P.mats[KD_GRAND_STONE]||0,mode=kdRankUpgrade(l);
   const eff=[s.mult?`Hasar ×${s.mult.toFixed(2)}`:'',s.t==='blessing'?`Hasar azaltma +%${s.v.toFixed(1)} · Süre ${s.dur} sn`:s.t==='weaponAura'?`Saldırı +%${s.v.toFixed(1)} · Süre ${s.dur} sn`:'',s.radius?`Alan ${s.radius.toFixed(1)} m`:'',s.stun?`Sersemletme ${s.stun} sn`:'',s.burn?'Yakar':'',s.dot?'Zehirler':'',s.slow?'Yavaşlatır':'',s.root?'Köklendirir':'',s.leech?`Can emme %${s.leech*100}`:'',s.heal?`İyileştirme %${Math.round(s.heal*100)}`:'',`MP ${s.mp}`,`Bekleme ${s.cd.toFixed(1)} sn`].filter(Boolean).join(' · ');

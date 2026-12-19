@@ -41,16 +41,16 @@ test('Kor warning hugs sloped terrain, precedes damage and fades outside radius'
   const obj=new THREE.Group(),u=obj.userData,e={x:16,z:19,obj,hp:100,maxhp:100,sT:6},cfg={lvl,color:'#ff963d'};
   obj.position.set(e.x,H(e.x,e.z),e.z);u.rune=new THREE.Mesh();u.mat={};
   const tick=d=>c.kdKorVisual(e,cfg,.1,d);
-  tick(70);assert.equal(u.korOrbit,undefined);tick(10);
-  assert.equal(u.korOrbit.count,2+lvl/5);assert.equal(u.korWarning.visible,false);
-  const a=u.korWarning.geometry.attributes.position;
+  tick(70);assert.equal(u.korMist,undefined);tick(10);
+  assert.equal(u.korMist.count,8+lvl/5);assert.equal(u.korWarning.visible,false);
+  assert.equal(u.korMist.material.uniforms.tint.value.getHex(),0xff963d);assert.equal(u.korMist.geometry.type,'PlaneGeometry');assert.ok(u.korMist.instanceMatrix.array.every(Number.isFinite));const a=u.korWarning.geometry.attributes.position;
   for(let i=0;i<a.count;i++){
    assert.ok(Math.abs(a.getY(i)+obj.position.y-H(e.x+a.getX(i),e.z+a.getZ(i))-.13)<.001);
    assert.ok(Math.hypot(a.getX(i),a.getZ(i))<=8.001);
   }
   const clock=u.korClock;e.hp=12;e.sT=.5;tick(9);
   assert.ok(u.korClock-clock>clock);assert.ok(u.korWarning.visible);
-  tick(13);assert.ok(!u.korWarning.visible);tick(80);assert.ok(!u.korOrbit.visible);
+  tick(13);assert.ok(!u.korWarning.visible);tick(80);assert.ok(!u.korMist.visible);
   e.sT=6;e.hp=100;tick(5);assert.equal(obj.children.length,2);assert.ok(!u.korWarning.visible);
  }
 });

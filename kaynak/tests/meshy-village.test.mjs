@@ -5,12 +5,12 @@ const animalCode=animal.slice(0,animal.indexOf('// Retired horses')),wingCode=wi
 const api=new Function('THREE','TYPES','SLOTS','SkeletonUtils',animalCode+wingCode+';return {animals:KD_MESHY_ANIMALS,rig:kdRigAnimal,wingRig:kdWingRig,wingFrame:kdWingFrame,wingPose:kdWingPose,wingDetach:kdWingDetach,wingTypes:KD_WING_TYPES}')(THREE,{},[],{clone});
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function stripTextures(b){const l=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+l)),bin=b.subarray(28+l);for(const m of j.meshes)for(const p of m.primitives)delete p.material;for(const k of ['materials','textures','images','samplers'])delete j[k];let data=Buffer.from(JSON.stringify(j));data=Buffer.concat([data,Buffer.alloc((4-data.length%4)%4,32)]);const h=Buffer.alloc(20),bh=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+data.length+bin.length,8);h.writeUInt32LE(data.length,12);h.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(bin.length,0);bh.writeUInt32LE(0x004e4942,4);return Buffer.concat([h,data,bh,bin])}
-async function model(id){const raw=read('../../oyun/assets/meshy/'+id+'.glb'),b=stripTextures(raw);assert.ok(raw.length<510000,id);return await new Promise((r,j)=>loader.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'',r,j))}
-test('all six retained creature models are real optimized models with valid locomotion and separate cloned skeletons',async()=>{
- assert.equal(Object.keys(api.animals).length,6);
+async function model(id){const raw=read('../../oyun/assets/meshy/'+(id==='fox'?'red_fox':id)+'.glb'),b=stripTextures(raw);assert.ok(raw.length<(id==='fox'?3300000:id.startsWith('forest_')?2100000:510000),id);return await new Promise((r,j)=>loader.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'',r,j))}
+test('all eleven creature models are real optimized models with valid locomotion and separate cloned skeletons',async()=>{
+ assert.equal(Object.keys(api.animals).length,11);
  for(const id of ['cat_ginger','horse_ivory','horse_war','lynxwolf','wolf','ram_regal','ember'])assert.ok(!api.animals[id],id);
  for(const [id,o] of Object.entries(api.animals)){
-  const g=await model(id),a=api.rig(g,o),m=a.scene.children[0],p=m.geometry.attributes.position,w=m.geometry.attributes.skinWeight;assert.ok(p.count>100,id);assert.ok(a.animations.length===9,id+' animations '+a.animations.length);assert.ok(m.geometry.index.count/3<13000,id);assert.equal(m.skeleton.bones.length,id==='saber'?20:12,id);
+  const g=await model(id),a=api.rig(g,o),m=a.scene.children[0],p=m.geometry.attributes.position,w=m.geometry.attributes.skinWeight;assert.ok(p.count>100,id);assert.ok(a.animations.length===9,id+' animations '+a.animations.length);assert.ok(m.geometry.index.count/3<(id==='fox'?27000:id.startsWith('forest_')?31000:13000),id);assert.equal(m.skeleton.bones.length,id==='saber'?20:12,id);
   for(let i=0;i<w.count;i++){assert.ok(Math.abs(w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i)-1)<1e-5,id)}
   const b=clone(a.scene),m2=b.children[0];assert.notEqual(m2.skeleton,m.skeleton);const mix=new THREE.AnimationMixer(b);const run=a.animations.find(c=>c.name==='run');mix.clipAction(run).play();mix.setTime(run.duration*.25);b.updateMatrixWorld(true);
   assert.ok(m2.skeleton.bones.some(b=>Math.abs(b.rotation.x)>.08),id+' moving bones');assert.ok(m2.skeleton.bones.every(b=>b.quaternion.toArray().every(Number.isFinite)),id);
@@ -87,4 +87,21 @@ test('creature attack effects follow baked paw paths, render three bands and res
  const heavy=attack('atk3');f.visual(e,c,heavy,'prepare');f.visual(e,c,heavy,'release');f.visual(e,c,heavy,'land');assert.equal(kicks.length,1);f.visual(e,c,heavy,'impact');assert.equal(kicks.at(-1),'saberHeavy');assert.ok(created.every(x=>x.own&&x.life<=.85));
  const before=created.length;f.visual({x:90,z:0},c,claw,'release');assert.equal(created.length,before);
  for(const x of created){x.o.geometry.dispose();x.o.material.dispose()}
+});
+
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+test('rare fox, bear and boar have animated luminous tips on the torso without changing the base material',async()=>{
+ const s=read('../src/game_yelkor_starter.js').toString();
+ const api2=Function('THREE','mergeGeometries',s.slice(s.indexOf('const kdRidgeKits'),s.indexOf('{const old=charFor;'))+'return {add:kdLuminousRidge,tick:kdPulseRidges}')(THREE,mergeGeometries);
+ for(const id of ['fox','forest_bear','pig']){
+  const g=api.rig(await model(id),api.animals[id]),root=clone(g.scene),o=new THREE.Group();
+  o.add(root);root.scale.setScalar(2.4);
+  const c={starterId:id,band:2,coat:0,model:'kd_'+id},mat=root.children[0].material;
+  api2.add(o,c);assert.ok(!o.getObjectByName('Yelkor_Kristal'));
+  c.coat=1;api2.add(o,c);
+  const gem=o.getObjectByName('Yelkor_Kristal');assert.equal(gem.parent.name,'KDAnimalBody');assert.equal(root.children[0].material,mat);
+  const mix=new THREE.AnimationMixer(root);mix.clipAction(g.animations.find(a=>a.name==='run')).play();
+  const frame=t=>{mix.setTime(t);o.updateMatrixWorld(true);api2.tick(t);return [gem.matrixWorld.toArray(),gem.children[0].material.uniforms.pulse.value]};
+  const a=frame(.01),b=frame(.21);assert.ok(b[0].every(Number.isFinite));assert.notDeepEqual(a[0],b[0]);assert.notEqual(a[1],b[1]);
+ }
 });

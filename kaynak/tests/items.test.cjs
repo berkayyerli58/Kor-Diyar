@@ -21,12 +21,13 @@ assert.match(run("kdMatIcon('pot_mp_s')"),/--kx:60%;--ky:0%/);
 assert.deepEqual(Array.from(run('kdShopTabs().map(t=>t[0])')),['wings','sell']);
 run("kdShopTab='pot';kdShopQty=10;kdBuy('pot:mp_s');kdBuy('hp')");assert.equal(P.mats.pot_mp_s,2);assert.equal(P.pot,20);assert.equal(P.gold,3000);
 run("kdShopTab='gear';kdBuy('gear:zirh:0')");assert.equal(P.inv.length,0);assert.equal(P.gold,3000);
-state.SHOPF='w';
+state.SHOPF='a';
+assert.deepEqual(Array.from(new Set(run('kdCatalog().gear.map(r=>r.type)'))),SLOTS.slice(1));
 run("kdShopTab='gear';kdBuy('gear:zirh:0')");assert.equal(P.inv[0].type,'zirh');assert.equal(P.gold,2760);
-run("kdBuy('gear:zirh:1')");assert.equal(P.gold,1560);
+run("kdBuy('gear:zirh:1')");assert.equal(P.gold,1560);run("kdBuy('gear:silah:1')");assert.equal(P.gold,1560);state.SHOPF='w';
 run("kdBuy('gear:silah:1')");assert.equal(P.gold,60);
 run("kdBuy('gear:silah:1')");assert.equal(P.gold,60);
-assert.deepEqual(Array.from(new Set(run('kdCatalog().gear.map(r=>r.type)'))),SLOTS);
+assert.deepEqual(Array.from(new Set(run('kdCatalog().gear.map(r=>r.type)'))),['silah']);
 assert.equal(run('kdCatalog().wings.length'),0);
 state.nearNpc=()=>false;run("kdShopTab='gear';kdBuy('gear:ayak:0')");assert.equal(P.gold,60);state.nearNpc=()=>true;
 run("kdBagTab='loot';renderInv()");assert.match(els['#grid'].innerHTML,/Alkarısı Sandığı/);assert.match(els['#grid'].innerHTML,/Beceri Kitabı/);assert.match(els['#grid'].innerHTML,/Buz Kristali/);assert.ok(!els['#grid'].innerHTML.includes('Can İksiri'));
@@ -38,7 +39,7 @@ console.log('PASS: icon routing, inventory categories and counts, chest action, 
 assert.match(run('kdSprite(51)'),/items-atlas2\.webp/);
 assert.doesNotMatch(run('kdSprite(0)'),/<img/);
 assert.match(run('kdSprite(0)'),/background-size:600% 600%/);
-state.SHOPF='a';run("kdShopTab='wings';kdShopQty=50;kdBuy('wing:2')");assert.equal(P.inv.at(-1).type,'kanat');assert.equal(P.inv.at(-1).tier,2);assert.equal(P.gold,160);assert.match(run("kdItemIcon(P.inv.at(-1))"),/wing_icon_2/);
+state.SHOPF='';run("kdShopTab='wings';kdShopQty=50;kdBuy('wing:2')");assert.equal(P.inv.at(-1).type,'kanat');assert.equal(P.inv.at(-1).tier,2);assert.equal(P.gold,160);assert.match(run("kdItemIcon(P.inv.at(-1))"),/wing_icon_2/);
 state.sysKind='depot';state.nearNpc=()=>true;
 const held=P.inv[0];P.depot=[{type:'silah',tier:1,plus:4,u:987}];const stored=P.depot[0];
 assert.equal(run("kdDepotTransfer('bag','0','gear','all')"),true);
@@ -110,10 +111,12 @@ assert.equal(run("kdEquipDrop({type:'silah'},'silah')"),false);
 console.log('PASS: anatomical equipment positions, portrait/action removal, correct-slot drag swaps and wrong-slot rejection.');
 // Released class armor and weapon definitions automatically populate the equipment merchant.
 state.SHOPF='w';state.sysKind='shop';state.nearNpc=()=>true;state.kdIsBowClass=()=>false;P.lvl=1;
-for(const [cls,armor,weapon] of [['war','Bronz Muhafız Zırhı','Demir Kılıç'],['mag','Kara Çırak Zırhı','Çırak Asası'],['spi','Ay Işığı Zırhı','Ay Yelpazesi']]){
- P.cls=cls;P.gold=1000;P.inv=[];run("kdShopTab='gear';kdShopQty=1;kdRenderShop()");
- assert.match(els['#sysBd'].innerHTML,new RegExp(armor));assert.match(els['#sysBd'].innerHTML,new RegExp(weapon));assert.match(els['#sysBd'].innerHTML,new RegExp(cls+'_armor_lv01.png'));
- run("kdBuy('gear:zirh:0');kdBuy('gear:silah:0')");
+for(const [cls,armor,weapon] of [['war','Bronz Muhafız Zırhı','Demir Kılıç'],['mag','Kara Çırak Zırhı','Çırak Asası'],['spi','Ay Işığı Zırhı','Ay Çanı']]){
+ state.SHOPF='a';P.cls=cls;P.gold=1000;P.inv=[];run("kdShopTab='gear';kdShopQty=1;kdRenderShop()");
+ assert.match(els['#sysBd'].innerHTML,new RegExp(armor));assert.doesNotMatch(els['#sysBd'].innerHTML,new RegExp(weapon));assert.match(els['#sysBd'].innerHTML,new RegExp(cls+'_armor_lv01.png'));
+ run("kdBuy('gear:zirh:0')");state.SHOPF='w';run("kdRenderShop()");
+ assert.match(els['#sysBd'].innerHTML,new RegExp(weapon));assert.doesNotMatch(els['#sysBd'].innerHTML,new RegExp(armor));
+ run("kdBuy('gear:silah:0')");
  assert.deepEqual(P.inv.map(it=>it.gearClass),[cls,cls]);assert.equal(P.gold,460);
  assert.ok(run('kdGearAllowed(P.inv[0])'));assert.ok(!run("kdGearAllowed({type:'zirh',tier:0,gearClass:'asn'})"));
 }

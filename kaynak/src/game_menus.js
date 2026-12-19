@@ -28,7 +28,7 @@ function renderEsc(){let h='';const back=`<button class="k-btn k-back" data-esc=
  if(escView==='gfx')h=`<h2 class="k-h">Grafik Ayarları</h2><div class="k-div"></div><div class="k-form"><p class="k-note">Kalite ön ayarı. Seçim kaydedilir, oyun kaydedilip yeniden yüklenir.</p><div class="k-seg">${Object.entries(PRESETS).map(([k,p])=>`<button class="k-btn ${k===qk?'on':''}" data-gq="${k}">${esc(p.name)}</button>`).join('')}</div>
   <p class="k-note">Kare sınırı (oyun hızı kareden bağımsızdır)</p><div class="k-seg">${[30,60,120].map(f=>`<button class="k-btn ${FPSCAP===f?'on':''}" data-fps="${f}">${f} FPS</button>`).join('')}</div><p class="k-note">Şu an: ${esc(PRESETS[qk].name)} · Ekran ${innerWidth}×${innerHeight}</p></div>${back}`;
  if(escView==='snd')h=`<h2 class="k-h">Ses Ayarları</h2><div class="k-div"></div><div class="k-form">${[['master','Ana ses'],['music','Müzik'],['sfx','Efektler']].map(([k,l])=>`<label class="k-rng"><span>${l}</span><input type="range" min="0" max="1" step=".05" value="${VOL[k]}" data-vol="${k}"><b>${Math.round(VOL[k]*100)}</b></label>`).join('')}</div>${back}`;
- if(escView==='ctl')h=`<h2 class="k-h">Kontrol Ayarları</h2><div class="k-div"></div><div class="k-form"><table class="k-keys">${[['W A S D','Hareket'],['Sol tık','Yürü · saldır · konuş · topla'],['Sağ tık + sürükle','Kamerayı döndür'],['Tekerlek','Yakınlaştır'],['Boşluk','Normal saldırı'],['1 – 8','Yetenekler'],['Q','İksir'],['R','Bineğe bin / in'],['Z','Yerdekini topla'],['E','Konuş'],['Tab','Hedef değiştir'],['I · K · L · J · G','Envanter · Efsun · Yetenekler · Görevler · Rehber'],['Esc','Pencereyi kapat / menü']].map(([a,b])=>`<tr><td><kbd>${a}</kbd></td><td>${b}</td></tr>`).join('')}</table>
+ if(escView==='ctl')h=`<h2 class="k-h">Kontrol Ayarları</h2><div class="k-div"></div><div class="k-form"><table class="k-keys">${[['W A S D','Hareket'],['Sol tık','Yürü · saldır · konuş · topla'],['Sağ tık + sürükle','Kamerayı döndür'],['Tekerlek','Yakınlaştır'],['Boşluk','Normal saldırı'],['1 – 8','Yetenekler'],['Q','İksir'],['R','Bineğe bin / in'],['Z','Yerdekini topla'],['E','Konuş'],['Tab','Hedef değiştir'],['I · L · J · G','Envanter · Yetenekler · Görevler · Rehber'],['Esc','Pencereyi kapat / menü']].map(([a,b])=>`<tr><td><kbd>${a}</kbd></td><td>${b}</td></tr>`).join('')}</table>
   <label class="chk"><input type="checkbox" data-opt="ctl.clickMove" ${P.ctl.clickMove?'checked':''}> Tıklayarak hareket</label><label class="chk"><input type="checkbox" data-opt="ctl.autoAtk" ${P.ctl.autoAtk?'checked':''}> Hedefe tıklayınca otomatik saldırı</label>${staffCan('panel')?`<label class="chk"><input type="checkbox" data-opt="ctl.staffFx" ${P.ctl.staffFx!==false?'checked':''}> Yönetici arması ve efekti</label>`:''}<label class="chk">Fare hassasiyeti <input type="range" min=".3" max="2.5" step=".1" value="${P.ctl.sens}" data-opt="ctl.sens"> <b>${P.ctl.sens}</b></label></div>${back}`;
  if(escView==='confirm')h=`<h2 class="k-h">${esc(ESCC.t)}</h2><div class="k-div"></div><p class="k-note k-center">${ESCC.d}</p><div class="k-row"><button class="k-btn" data-esc="back">Vazgeç</button><button class="k-btn k-danger" data-esc="ok">${esc(ESCC.ok)}</button></div>`;
  ESC.innerHTML=`<div class="k-panel k-esc">${h}</div>`}
@@ -64,7 +64,7 @@ die=(_d=>function(){_d();deadT=1e9;$('#dead').hidden=true;cancelCmd();setTarget(
  setTimeout(()=>{DEAD.hidden=false},1400);save()})(die);
 function revive(mode){const fee=Math.max(100,Math.round(P.gold*.05));
  if(mode==='here'){P.gold-=fee;P.hp=Math.round(S.hp*.5);P.mp=Math.round(S.mp*.5)}
- else{if(DGS.on){P.x=DG.x;P.z=DG.z+DG.r-6}else{const v2=Math.hypot(P.x-V2.x,P.z-V2.z)<Math.hypot(P.x-SPAWN.x,P.z-SPAWN.z);P.x=v2?V2.x+4:SPAWN.x;P.z=v2?V2.z+10:SPAWN.z}P.hp=S.hp;P.mp=S.mp}
+ else{if(DGS.on){P.x=DG.x;P.z=DG.z+DG.r-6}else{P.x=SPAWN.x;P.z=SPAWN.z}P.hp=S.hp;P.mp=S.mp}
  P.y=gY(P.x,P.z);dead=false;DEAD.hidden=true;protT=5;clearMoveState();if(me){me.an.reset();me.an.loop('idle')}for(const e of ents)if(e.state==='chase')e.state='return';
  ringFx(P.x,P.y+.3,P.z,3,0xfff0c0,.8);pillarFx&&pillarFx(P.x,P.z,0xfff0c0);log('Yeniden doğdun. 5 saniye korunuyorsun.','#9fe8b0');save()}
 DEAD.addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b||b.disabled)return;const m=b.dataset.rv;if(m==='char'){P.hp=S.hp;dead=false;DEAD.hidden=true;backToSelect();return}revive(m)});
@@ -80,12 +80,12 @@ function portal(x,z,col){const g=new THREE.Group();const ring=new THREE.Mesh(new
  g.add(ring,disc,base);g.position.set(x,gY(x,z),z);g.userData.disc=disc;scene.add(g);return g}
 let pIn=null,pOut=null;
 dgEnter=function(){if(P.lvl<8){log('Kadim Mağara için en az Sv. 8 olmalısın.','#ff8a70');return}if(DGS.cd>0){log(`Mağara ${Math.ceil(DGS.cd)} sn sonra yeniden açılır.`,'#b9a98a');return}
- if(mount)rideMount(null);closeAll();clearMoveState();DGS.ret=[V2.x+4,V2.z+22];P.x=DG.x;P.z=DG.z+DG.r-6;P.y=gY(P.x,P.z);face=Math.PI;
+ if(mount)rideMount(null);closeAll();clearMoveState();DGS.ret=[SPAWN.x,SPAWN.z];P.x=DG.x;P.z=DG.z+DG.r-6;P.y=gY(P.x,P.z);face=Math.PI;
  Object.assign(DGS,{on:true,stage:0,cnt:0,list:[],t:2.5,boss:null,done:false,won:false,mini:null,seal:null});
  if(!pIn){pIn=portal(DG.x,DG.z+DG.r-2.5,0x7fc0ff)}pIn.visible=true;if(pOut)pOut.visible=false;banner('Kadim Mağara');renderDGQ();DGQ.hidden=false;
  log('Giriş portalına girerek ya da Esc menüsünden istediğin an ayrılabilirsin.','#f3d36a')};
 dgLeave=function(win){DGS.list.forEach(e=>{if(!e.dead)removeEnt(e)});DGS.list=[];for(const k of ['boss','mini','seal'])if(DGS[k]&&!DGS[k].dead)removeEnt(DGS[k]);if(DGS.boss)delete CFG.bosses.zindan;DGS.boss=DGS.mini=DGS.seal=null;
- DGS.on=false;DGS.cd=win?60:0;clearMoveState();const [x,z]=DGS.ret||[V2.x+4,V2.z+22];P.x=x;P.z=z;P.y=gY(x,z);DGQ.hidden=true;if(pIn)pIn.visible=false;if(pOut)pOut.visible=false;
+ DGS.on=false;DGS.cd=win?60:0;clearMoveState();const [x,z]=DGS.ret||[SPAWN.x,SPAWN.z];P.x=x;P.z=z;P.y=gY(x,z);DGQ.hidden=true;if(pIn)pIn.visible=false;if(pOut)pOut.visible=false;
  log(win?'Mağaradan zaferle döndün.':'Mağaradan ayrıldın. İlerleme sıfırlandı.','#b9a98a');save()};
 function dgSpawnStage(){const t=dgType(),c=CFG.monsters[t];const st=STAGES_DG[DGS.stage];DGS.cnt=0;
  if(st.k==='guard'){for(let i=0;i<st.n;i++){const a=i/st.n*6.28,r=R(8,DG.r-7);const e=spawnMob(t,true,DG.x+Math.cos(a)*r,DG.z+Math.sin(a)*r-3);e.dg=1;e.grp='dg';DGS.list.push(e)}}

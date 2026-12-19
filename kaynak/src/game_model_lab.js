@@ -123,7 +123,7 @@ function kdLabMaterialSettings(l){
 }
 function kdLabStatus(l,message,error=false){l.$('status').textContent=message;l.$('status').classList.toggle('kd-lab-error',error)}
 function kdLabClipLabel(name){
- const known={idle:'Bekleme',walk:'Yürüme',run:'Koşma',ride:'Binek',death:'Ölüm',hit:'Darbe tepkisi',cast:'Büyü',atk1:'Saldırı 1',atk2:'Saldırı 2',atk3:'Saldırı 3',kd_atk1:'Normal kombo 1',kd_atk2:'Normal kombo 2',kd_atk3:'Normal kombo 3',kd_fan_atk1:'Yelpaze kombo 1',kd_fan_atk2:'Yelpaze kombo 2',kd_fan_atk3:'Yelpaze dönüş vuruşu',kd_select_idle:'Seçim ekranı',kd_war_unarmed_idle:'Silahsız bekleme',kd_war_unarmed_walk:'Silahsız yürüme',kd_war_unarmed_run:'Silahsız koşma'};
+ const known={idle:'Bekleme',walk:'Yürüme',run:'Koşma',ride:'Binek',death:'Ölüm',hit:'Darbe tepkisi',cast:'Büyü',atk1:'Saldırı 1',atk2:'Saldırı 2',atk3:'Saldırı 3',kd_atk1:'Normal kombo 1',kd_atk2:'Normal kombo 2',kd_atk3:'Normal kombo 3',kd_fan_atk1:'Çan kombo 1',kd_fan_atk2:'Çan kombo 2',kd_fan_atk3:'Çan dönüş vuruşu',kd_select_idle:'Seçim ekranı',kd_war_unarmed_idle:'Silahsız bekleme',kd_war_unarmed_walk:'Silahsız yürüme',kd_war_unarmed_run:'Silahsız koşma'};
  return known[name]||(name.startsWith('kd_magic_')?'Yetenek · '+name.slice(9).replaceAll('_',' '):name)
 }
 function kdLabBoneLabel(n){const k=n.replace(/^.*[:|]/,'').replace(/^mixamorig\d*/i,''),side=k.startsWith('Left')?'Sol ':k.startsWith('Right')?'Sağ ':'',key=k.replace(/^(Left|Right)/,'');const tr={Hips:'Kalça',Spine:'Bel',Spine1:'Omurga',Spine2:'Göğüs',Neck:'Boyun',Head:'Kafa',Shoulder:'Omuz',Arm:'Üst kol',ForeArm:'Dirsek / ön kol',Hand:'El / bilek',UpLeg:'Üst bacak',Leg:'Diz',Foot:'Ayak',ToeBase:'Ayak ucu'};return side+(tr[key]||key)}
@@ -163,7 +163,7 @@ async function kdLabGameAsset(id){
  if(id.startsWith('wings_'))return kdLoadMeshy(id);
  return kdLabRawAsset(id);
 }
-async function kdLabRawAsset(id){const cls=MESHY_MODELS[id],url=cls?'assets/chars/meshy_'+cls+'.glb':'assets/meshy/'+id+'.glb',r=await cachedFetch(url);if(!r.ok)throw Error('GLB '+r.status+' · '+url);return kdParseAsset(await r.arrayBuffer(),cls?'humanoid':'native',url.slice(0,url.lastIndexOf('/')+1),{configure:false})}
+async function kdLabRawAsset(id){const cls=MESHY_MODELS[id],url=cls?'assets/chars/meshy_'+cls+'.glb':'assets/meshy/'+(id==='fox'?'red_fox':id)+'.glb',r=await cachedFetch(url);if(!r.ok)throw Error('GLB '+r.status+' · '+url);return kdParseAsset(await r.arrayBuffer(),cls?'humanoid':'native',url.slice(0,url.lastIndexOf('/')+1),{configure:false})}
 async function kdLabEnsureRaw(l){
  if(l.raw||l.rawLoading||!l.id||l.id.startsWith('yerel:'))return;const token=l.token,id=l.id;l.rawLoading=true;
  try{const g=await kdLabRawAsset(id);if(KD_LAB!==l||token!==l.token)return;l.raw=kdLabMake(g,l.scenes[0],id,false);kdLabSetClip(l.raw,l.$('clip').value===''?'':l.raw.acts[l.$('clip').value]?l.$('clip').value:(l.raw.acts.idle?'idle':''),+l.$('time').value);kdLabMaterialSettings(l);l.$('report').textContent=JSON.stringify({oyun:l.live.g.userData?.kdModelReport||kdInspectModel(l.live.g),dosya:g.userData?.kdModelReport||kdInspectModel(g)},null,2);kdLabStatus(l,'GLB ve oyun modeli hazır.')}

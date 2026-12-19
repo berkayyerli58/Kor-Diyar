@@ -21,7 +21,6 @@ for(let i=0;i<YELKOR_SERVICES.length;i++){
 }
 {
  const n=NPCS.find(n=>n.id==='seyis0');if(n){const [x,z]=yelkorStablePoint(-8,-7);n.x=x;n.z=z;n.f=Math.atan2(VILLAGE.x-x,VILLAGE.z-z);n.n='Seyis Gül';n.r='Binekler · Ahır ve eğitim alanı'}
- const portal=NPCS.find(n=>n.id==='isinlayici1');if(portal)portal.f=Math.atan2(VILLAGE.x-portal.x,VILLAGE.z-portal.z);
 }
 // The map is a clean construction stage. Do not mutate configuration or save data:
  // old definitions remain available for future content and internal dungeon waves.
@@ -37,7 +36,9 @@ const yelkorQuestPaused=q=>YELKOR_EMPTY&&!q.yelkorStarter&&['kill','seal','boss'
    $('#sysT').textContent='Yelkor · Av rehberi';
    const el=$('#sysBd');
    el.innerHTML='<p class="note">Seviye farkı 5 veya daha az olan yaratıkları avla. Seriyi sürdürmek için 18 saniye içinde bir av daha tamamla. Her 5 avda +%5 TP kazanırsın. En yüksek bonus %15. Koruyucular ve bölge patronları seriye sayılmaz.</p>'+
-    '<h4>Kristalli yaratıklar · +%20 temel TP</h4>'+
+    '<p class="note">Tavşanlar ve geyikler yaklaşınca ürker. Ormanın derinliklerinde yaban domuzları birbirini savunabilir.</p><details><summary>Av rehberi · Seviye 1–25</summary>'+
+    HUNT_TYPES.map(([id,name,,lvl])=>'<div class="gr"><b>Sv. '+lvl+' · '+esc(name)+'</b><small>'+esc(HUNT_BANDS[YELKOR_STARTERS[id].band].name)+'</small></div>').join('')+
+    '</details><h4>Nadir orman hayvanları · +%20 temel TP</h4>'+
     KD_WILD_KIN.map(([id,name,,lvl],i)=>'<div class="gr"><b>'+esc(name)+'</b><small> · Sv. '+lvl+' · '+esc(HUNT_BANDS[i].name)+'</small></div>').join('')+
     '<h4>Kor Taşları</h4><p class="note">5, 10, 15, 20 ve 25. seviyelerde üçer taş var. İkiz ve Taçlı taşlar %15 daha fazla TP verir. M ile haritayı aç, Z ile ganimeti topla.</p>'+
     '<button class="mb" id="kdNearestKor">Seviyeme uygun taşı işaretle</button>'+

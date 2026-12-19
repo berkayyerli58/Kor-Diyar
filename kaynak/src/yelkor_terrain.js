@@ -8,7 +8,7 @@ function yelkorRim(x,z){
  const d=Math.max(Math.abs(x),Math.abs(z)),foot=sm((d-YELKOR_FOOTHILL_START)/(YELKOR_WALK_LIMIT-YELKOR_FOOTHILL_START)),wall=sm((d-YELKOR_WALL_START)/(HALF-YELKOR_WALL_START));
  const ridges=0.6+0.4*fbm(x*.017+17,z*.017-8,4);return 26*foot+wall*(185+66*ridges+34*Math.pow(Math.abs(Math.sin(x*.019+z*.015)),1.8))
 }
-const V2={x:3000,z:-40,r:62,h:8},DG={x:40,z:262,r:30};
+const DG={x:40,z:262,r:30};
 const VILLAGE={x:-70,z:30,r:100,h:42},BATTLE={x:310,z:-290,r:44},GATE={x:236,z:42};
 const FALL_Z=-168,FALL_START=FALL_Z-32,FALL_END=FALL_Z+28;
 const YELKOR_CASCADES=[[-197,-188,6.5],[-181,-172,6.0],[-163,-151,5.3]];
@@ -19,7 +19,7 @@ function yelkorChannelScale(z){const f=yelkorCascadeFactor(z);return lerp(1,.62+
 const riverX=z=>155+28*Math.sin(z*.008)+12*Math.sin(z*.021+.4);
 function waterY(z){let y=19.2;for(const [a,b,drop] of YELKOR_CASCADES)y-=drop*sm((z-a)/(b-a));return y}
 function riverBed(z){return waterY(z)-3.4}
-const dVil=(x,z)=>Math.min(Math.hypot(x-VILLAGE.x,z-VILLAGE.z),Math.hypot(x-V2.x,z-V2.z)*1.4,Math.hypot(x-DG.x,z-DG.z)*1.6);
+const dVil=(x,z)=>Math.min(Math.hypot(x-VILLAGE.x,z-VILLAGE.z),Math.hypot(x-DG.x,z-DG.z)*1.6);
 const YELKOR_BRIDGES=[{z:31,half:25,w:4.2,y0:5.1,rise:2.8,ab:-4.5,ar:10.5},{z:-100,half:24,w:3.5,y0:5.1,rise:2.7,ab:-4.5,ar:10.5},{z:340,half:25,w:3.1,y0:5.1,rise:2.8,ab:-4.5,ar:10.5},{z:190,half:26,w:3.4,y0:5.1,rise:2.35,ab:-4.5,ar:10.5}].map(b=>({...b,cx:riverX(b.z)}));
 // Shared physical rail dimensions: bridge and approach use one continuous collision band.
 const YELKOR_RAIL_END=6,YELKOR_RAIL_IN=.68,YELKOR_RAIL_OUT=.9;
@@ -137,7 +137,7 @@ const YELKOR_FIELDS=[
 function yelkorFieldAt(x,z){for(const f of YELKOR_FIELDS){if(((x-f.x)/f.rx)**2+((z-f.z)/f.rz)**2<1)return f}return null}
 function H(x,z){
  // Preserve separately loaded second village and its highland area; no changes to its art.
- if(Math.abs(x)>HALF+10||Math.abs(z)>HALF+10){const d=Math.hypot(x-V2.x,z-V2.z);if(d<340){const h=8+fbm(x*.018,z*.018,3)*10;return lerp(V2.h,h+sm((d-V2.r-38)/30)*(1-sm((d-V2.r-170)/80))*90,sm((d-V2.r)/30))}return 40}
+ if(Math.abs(x)>HALF+10||Math.abs(z)>HALF+10)return 40;
  let h=yelkorMacro(x,z)+(fbm(x*.011+3,z*.011-7,4)-.46)*11+(fbm(x*.035,z*.035,3)-.44)*3.5;
  for(const [a,b,w,hi] of YELKOR_RIDGES){const t=1-sm(segDist(x,z,a,b)/w);if(t>0)h+=t*hi*(.78+.4*fbm(x*.024,z*.024,3))}
  // Broad, walkable basins rather than flat land with isolated hills.
