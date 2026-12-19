@@ -7,8 +7,6 @@ function yelkorStablePoint(u,v){const a=YELKOR_STABLE.angle,[cx,cz]=YELKOR_STABL
 function yelkorStableYard(){
  const M=aMats(),a=YELKOR_STABLE.angle,W=YELKOR_STABLE.halfW,D=YELKOR_STABLE.halfD;
  // spacious resting/training paddock with unobstructed 9m opening toward the plaza.
- groundStrip([yelkorStablePoint(0,-D),yelkorStablePoint(0,D)],W*2,gmat('brown_mud_leaves_01','#b0a18a'),3,.055);
- groundStrip([yelkorStablePoint(0,-D-5),yelkorStablePoint(0,2)],7,gmat('rocky_trail_02','#bba78b'),3,.075);
  const fence=(p1,p2)=>{const L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),steps=Math.ceil(L/3);const ang=Math.atan2(p2[0]-p1[0],p2[1]-p1[1]);for(let i=0;i<=steps;i++){const t=i/steps,x=lerp(p1[0],p2[0],t),z=lerp(p1[1],p2[1],t),y=H(x,z);mesh(uvBox(.18,1.55,.18,1),M.wood,x,y+.7,z,0);COL.push({x,z,r:.22});if(i<steps){const t2=(i+.5)/steps,x2=lerp(p1[0],p2[0],t2),z2=lerp(p1[1],p2[1],t2),y2=H(x2,z2);for(const h of [.55,1.08])mesh(uvBox(.12,.16,L/steps+.05,1),M.wood,x2,y2+h,z2,ang);COL.push({x:x2,z:z2,hw:.3,hd:L/steps/2+.04,ry:ang})}}};
  // Back side left open to stable door; front side has a generous opening.
  for(const s of [-1,1]){fence(yelkorStablePoint(s*W,-D),yelkorStablePoint(s*W,D-7));fence(yelkorStablePoint(s*W,-D),yelkorStablePoint(s*4.5,-D))}
@@ -24,11 +22,6 @@ for(let i=0;i<YELKOR_SERVICES.length;i++){
 {
  const n=NPCS.find(n=>n.id==='seyis0');if(n){const [x,z]=yelkorStablePoint(-8,-7);n.x=x;n.z=z;n.f=Math.atan2(VILLAGE.x-x,VILLAGE.z-z);n.n='Seyis Gül';n.r='Binekler · Ahır ve eğitim alanı'}
  const portal=NPCS.find(n=>n.id==='isinlayici1');if(portal)portal.f=Math.atan2(VILLAGE.x-portal.x,VILLAGE.z-portal.z);
-}
-// Site paths continue through the gate and pass into the authored terrain. Existing
-// village path shader and raised stone plaza remain unchanged.
-{
- const old=buildVillage;buildVillage=async function(){await old();const dirt=gmat('rocky_trail_02','#bba78e');for(const r of YELKOR_ROADS.slice(0,1).concat(YELKOR_ROADS.slice(2,5))){const first=r.points.slice(0,2).map(([x,z])=>[x,z]);const p=first[0],q=first[1],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d>18){const start=[lerp(p[0],q[0],18/d),lerp(p[1],q[1],18/d)];groundStrip([start,q],Math.min(r.width*1.5,6.5),dirt,3.4,.08)}}}
 }
 // The map is a clean construction stage. Do not mutate configuration or save data:
  // old definitions remain available for future content and internal dungeon waves.

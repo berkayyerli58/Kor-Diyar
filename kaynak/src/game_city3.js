@@ -167,7 +167,7 @@ function house3(b,i){const M=aMats();const g=base3(b.x,b.z,b.ry);const w=b.w,d=b
 
 const KD_YELKOR_DECOR={};
 async function kdLoadYelkorDecor(){
- await Promise.all(['pagoda','pavilion','lantern','edo','moon','hall','jade','gate','spring'].map(async id=>{
+ await Promise.all(['pavilion','lantern','moon','hall','jade','gate','spring'].map(async id=>{
   if(KD_YELKOR_DECOR[id])return;
   try{
    const {geo,mat,box}=kdMeshyGeometry(await kdLoadMeshy('yelkor_'+id));
@@ -177,16 +177,25 @@ async function kdLoadYelkorDecor(){
   }catch(err){console.warn('Yelkor '+id,err)}
  }));
 }
-function kdYelkorBuilding(id,b){
- const asset=KD_YELKOR_DECOR[id];if(!asset)return false;
- const {geo,material,size}=asset,tower=id==='pagoda';
- const s=tower?9/Math.max(size.x,size.z):Math.min((b.w+1)/size.x,(b.d+1)/size.z);
- const model=new THREE.Mesh(geo,material);model.scale.setScalar(s);model.rotation.y=b.ry;
- model.position.set(b.x,H(b.x,b.z)-.08,b.z);model.receiveShadow=true;model.castShadow=true;
- scene.add(model);
- if(tower)COL.push({x:b.x,z:b.z,r:4.3});
- else COL.push({x:b.x,z:b.z,hw:size.x*s*.48,hd:size.z*s*.48,ry:b.ry});
+// Opaque walls and separate beams keep plaster, wood and roof UVs independent.
+function kdYelkorTimber(b,w,d,warehouse){
+ const M=aMats(),g=base3(b.x,b.z,b.ry),width=warehouse?13.6:Math.min(9.8,w-1),depth=d-2;
+ g.name=warehouse?'Yelkor_storehouse':'Yelkor_timber';
+ plinth(g,width+.7,depth+.8,.74,M);
+ const y=storey(g,width,depth,.22,warehouse?3.86:3.04,M,{door:1,wallM:M.plasterW,pm:M.dark});
+ roof3(g,width,depth,y-.05,warehouse?3.15:2.52,1.16,.72,M.tileD,false,true);
+ COL.push({x:b.x,z:b.z,hw:(width+.8)/2,hd:(depth+.9)/2,ry:b.ry});
  return true;
+}
+function kdYelkorWatchtower(b){
+ const g=base3(b.x,b.z,b.ry),M=aMats();g.name='Yelkor_watchtower';
+ plinth(g,7.3,7.3,.8,M);
+ for(let i=0;i<5;i++){
+  const w=6.25-i*.65,y=.3+i*3.06;
+  const top=storey(g,w,w,y,2.2,M,{door:i===0,wallM:M.plasterW,pm:M.dark});
+  roof3(g,w,w,top-.1,i===4?2.65:1.48,1.34,.73,M.tileD,true,i===4);
+ }
+ COL.push({x:b.x,z:b.z,r:4.3});
 }
 function kdYelkorLanterns(){
  const asset=KD_YELKOR_DECOR.lantern;if(!asset)return;
@@ -211,6 +220,7 @@ function kdYelkorModel(id,b,w,d,h,offset=-.07){
  return m;
 }
 function kdYelkorLot(id,b,w,d,h){
+ if(id==='timber'||id==='storehouse')return kdYelkorTimber(b,w,d,id==='storehouse');
  const model=kdYelkorModel(id,b,w,d,h);if(!model)return false;
  COL.push({x:b.x,z:b.z,hw:w*.45,hd:d*.45,ry:b.ry});return true;
 }
@@ -219,7 +229,7 @@ const KD_YELKOR_SHOPS={
  silah:['jade',12,10,8.7,'SİLAHÇI','#712113'],
  zirh:['pavilion',10,10,11,'ZIRHÇI','#20384c'],
  iksir:['moon',10,9,8.2,'İKSİRCİ','#195045'],
- depo:['edo',15,10,8.6,'DEPO','#483124'],
+ depo:['storehouse',15,10,8.6,'DEPO','#483124'],
  ahir:['hall',19,10,8.3,'AHIR','#483124']
 };
 function kdYelkorShop(key,b){
@@ -289,30 +299,60 @@ function kdYelkorMarketLights(){
   }
  }
 }
-function kdYelkorPlaza(V){
- const paving=gmat('cobblestone_floor_08','#b5afa2'),border=gmat('japanese_stone_wall','#817972');
- // The original strip helper emits down-facing triangles. Orient these new paths upwards.
- function road(a,b,w,mat,lift){
-  const geo=groundStrip([a,b],w,mat,2.8,lift).geometry,ix=geo.index.array;
-  if(geo.attributes.normal.getY(0)<0){for(let i=0;i<ix.length;i+=3)[ix[i],ix[i+1]]=[ix[i+1],ix[i]];geo.computeVertexNormals()}
- }
- for(const [r,t] of GATES){
-  road(ANG(16,t),ANG(r+3,t),4.5,paving,.092);
-  for(const s of [-1,1]){
-   const side=r=>{const [x,z]=ANG(r,t);return [x+s*2.42*Math.cos(t),z-s*2.42*Math.sin(t)]};
-   road(side(16),side(r-4),.34,border,.095);
+// One continuous sheet of paving, with a common stone scale at every junction.
+// Rasterize only the nearby cells at load time. No per-frame path queries.
+function kdYelkorPaving(V){
+ const step=.25,stride=801,mid=400,mask=new Uint8Array(stride*stride);
+ const smooth=THREE.MathUtils.smoothstep;
+ function stamp(angle,start,end,radius,feather,fade,opacity){
+  const s=Math.sin(angle),c=Math.cos(angle),pad=radius+feather+1;
+  const x0=Math.floor((Math.min(start*s,end*s)-pad)/step),x1=Math.ceil((Math.max(start*s,end*s)+pad)/step);
+  const z0=Math.floor((Math.min(start*c,end*c)-pad)/step),z1=Math.ceil((Math.max(start*c,end*c)+pad)/step);
+  for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){
+   const x=i*step,z=j*step,u=x*c-z*s,v=x*s+z*c;
+   const d=Math.hypot(u,Math.max(start-v,0,v-end));if(d>pad)continue;
+   const grain=.19*Math.sin(x*1.4+z*.73)+.11*Math.sin(z*2.9-x*2.2)+.075*Math.sin(x*9.1+z*6.3);
+   const edge=1-smooth(d+grain,radius-feather,radius+feather);
+   const cap=fade?smooth(v+grain,start-1,start+2)*(1-smooth(v+grain,end-fade,end+.9)):1;
+   const k=(mid+j)*stride+mid+i;
+   mask[k]=Math.max(mask[k],Math.round(255*opacity*edge*cap));
   }
  }
- for(const k of Object.keys(KD_YELKOR_SHOPS)){
-  const b=CITY.b[k],t=b.ry-Math.PI;
-  road(ANG(16,t),k==='ahir'?ANG(46,t):ANG(Math.hypot(b.x-V.x,b.z-V.z)-b.d/2,t),3,border,.069);
+ stamp(0,0,0,16.6,1.35,0,.94);
+ for(const [r,t] of GATES)stamp(t,11,r+4,2.28,1.04,6,.9);
+ for(const key of Object.keys(KD_YELKOR_SHOPS)){
+  const b=CITY.b[key],a=b.ry-Math.PI,end=Math.hypot(b.x-V.x,b.z-V.z)-b.d/2;
+  stamp(a,11,end,1.49,.84,key==='ahir'?5:3.5,key==='ahir'?.56:.76);
  }
+ const vertices=[],uv=[],colors=[],indices=[],ids=new Int32Array(mask.length);
+ function point(k){
+  if(ids[k])return ids[k]-1;
+  const x=(k%stride-mid)*step,z=(Math.floor(k/stride)-mid)*step;
+  vertices.push(V.x+x,H(V.x+x,V.z+z),V.z+z);uv.push(x/2.6,-z/2.6);
+  colors.push(255,255,255,mask[k]);ids[k]=vertices.length/3;return ids[k]-1;
+ }
+ for(let k=0;k<mask.length-stride-1;k++){
+  if(!(mask[k]|mask[k+1]|mask[k+stride]|mask[k+stride+1]))continue;
+  const a=point(k),b=point(k+1),c=point(k+stride),d=point(k+stride+1);
+  indices.push(a,c,b,b,c,d);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ geo.setAttribute('color',new THREE.Uint8BufferAttribute(colors,4,true));
+ geo.setIndex(indices);geo.computeVertexNormals();
+ const mat=gmat('cobblestone_floor_08','#b9b4a9');
+ Object.assign(mat,{vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ const paving=new THREE.Mesh(geo,mat);paving.name='Yelkor_paving';paving.receiveShadow=true;paving.renderOrder=-2;scene.add(paving);
+}
+function kdYelkorPlaza(V){
+ kdYelkorPaving(V);
  const M=aMats();
- for(const [r,width,mat] of [[16.7,.26,M.stoneDark],[12.1,.14,M.bronze],[4.1,.14,M.bronze],[3.7,.25,M.stoneDark]]){
+ for(const [r,width,mat] of [[12.1,.10,M.bronze],[4.1,.14,M.bronze],[3.7,.25,M.stoneDark]]){
   const ring=new THREE.RingGeometry(r-width,r,96);ring.rotateX(-Math.PI/2);
-  mesh(ring,mat,V.x,H(V.x,V.z)+.105,V.z);
+  mesh(ring,mat,V.x,H(V.x,V.z)+.003,V.z);
  }
- const fountain=kdYelkorModel('spring',{x:V.x,z:V.z,ry:0},5.6,5.93,3.22,.065);
+ const fountain=kdYelkorModel('spring',{x:V.x,z:V.z,ry:0},5.6,5.93,3.22,0);
  if(!fountain)return;
  COL.push({x:V.x,z:V.z,r:3.02});
  // Eight gravity-driven cascades. Shared clock and one draw call, no new lights.
@@ -335,8 +375,6 @@ buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;awa
  MAT={stone:pbr('japanese_stone_wall'),bstone:pbr('mossy_rock'),wood:pbr('medieval_wood'),plaster:pbr('clay_plaster'),roof:pbr('grey_roof_tiles',1,{mat:{roughness:1}}),door:pbr('hinoki_planks'),
   dark:new THREE.MeshStandardMaterial({color:0x1d1611,roughness:.9}),ridge:new THREE.MeshStandardMaterial({color:0x26282a,roughness:.55,metalness:.2}),lacq:pbr('medieval_wood')};
  const M=aMats();const V=VILLAGE,B=CITY.b;
- // geniş taş meydan (iç halka düzgün taş, dış halka geçişli)
- groundDisc(V.x,V.z,17,gmat('cobblestone_floor_08','#a8a8aa'),2.4,.06,64,10);
  kdYelkorPlaza(V);
  kdYelkorMarketLights();
  const [tx,tz]=ANG(44,5.1);
@@ -348,7 +386,7 @@ buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;awa
  if(!kdYelkorShop('depo',B.depo))shop3(B.depo,{floors:1,sign:'DEPO',w:13,d:8,wallM:M.stone,tile:M.tileD,hip:false});
  if(!kdYelkorShop('ahir',B.ahir))shop3(B.ahir,{floors:1,sign:'AHIR',w:18,d:9,wallM:M.plank,tile:M.tileD,hip:false,h1:3,rise:2.2});
  yelkorStableYard();
- if(!kdYelkorBuilding('pagoda',B.kule))tower3(B.kule);
+ kdYelkorWatchtower(B.kule);
  kdYelkorLanterns();
  for(const [r,t] of GATES){const [x,z]=ANG(r,t);if(!kdYelkorGate(x,z,t))gate3(x,z,t)}
  const gateEdge=KD_YELKOR_DECOR.gate?12.9:6.4;
@@ -429,8 +467,8 @@ function villageTreeSpots(){const out=[];let s=91;const rr=()=>{s=(s*16807)%2147
   let i=0;for(let k=0;k<22;k++){const t=k/22*Math.PI*2+.07;if(nearGate(t)||(t>4.8&&t<6.25))continue;const r=k%2?77:82;const [x,z]=ANG(r,t);if(yelkorStableReserved(x,z,10))continue;
    if(Math.abs(t-.8)<.14){windmill3(x,z,t+Math.PI);continue}
    const w=7+(k%3)*1.5,d=6+(k%2);const b={x,z,ry:t+Math.PI,w,d};if(k%5===3)continue;
-   const kind=(k===7||k===14)?'pavilion':k%2?'edo':'moon';
-   const wide=kind==='edo'?w+2:w+1;
+   const kind=(k===7||k===14)?'pavilion':k%2?'timber':'moon';
+   const wide=kind==='timber'?w+2:w+1;
    if(!kdYelkorLot(kind,b,wide,d+1,kind==='pavilion'?9.8:kind==='moon'?7:6.3))house3(b,i);
    i++}
   for(const [r,t] of GATES)for(const s of [-1,1]){const [x,z]=ANG(r-14,t+s*.16);if(!kdYelkorLot('pavilion',{x,z,ry:t+Math.PI},7.6,8.7,11.6))tower3({x,z})}
