@@ -1,5 +1,20 @@
 // Kor Diyar • one in-memory chat room. Runs as a SharedWorker or standalone Node 20+ relay.
 'use strict';
+const KD_HERDS=[
+ [[1,2],[1,2],[3],[3],[1,2],[1,2],[3],[1,2]],
+ [[4],[5],[5],[4],[4],[5],[5],[4]],
+ [[7],[6,8],[6,8],[7],[7],[6,8],[6,8],[7]],
+ [[10],[11],[9],[10],[10],[9],[11],[10]],
+ [[12,13,14,15],[16],['14g'],[12,13,14,15],[12,13,14,15],['14g'],[16],[12,13,14,15]],
+ [[17],[20],[18],[17],[18],[19],[20],[17],[17],[19]],
+ [[21],[23],[22],[21],[25],[22],[23],[21],[25],[21],[21],[22],[22],[23],[23],[24],[25],[25],[25],[24],[23],[22],[24],[25]]
+];
+function kdHerdLevel(band,camp,slot){
+ const pack=KD_HERDS[band]?.[camp];if(!pack)return null;
+ const rare=[3,4,6,10,16,18,25][band];
+ if(slot>=8&&pack.includes(rare))return -[3,5,8,10,15,19,24][band];
+ return pack[Math.floor(slot*pack.length/(pack.includes(rare)?8:11))];
+}
 function makeRoom(clock=Date.now){
  const players=new Map(),history=[];
  let seq=0;
@@ -8,7 +23,7 @@ function makeRoom(clock=Date.now){
  const chiefs=['Vadi Geyiği','Koca Bozayı','Orman Bozayısı','Hudut Domuzu','Yelkor’un Koca Ayısı'];
  let report=null;
  function news(body,t){report={id:crypto.randomUUID(),body,until:t+30000}}
- const fights=new Map(),levels=[1,4,6,9,13,17,21];
+ const fights=new Map();
  const inWorld=(v,t)=>v.pose&&t-v.poseAt<4000;
  const near=(a,b,d)=>Math.hypot(a.x-b.x,a.z-b.z)<=d;
  function world(p,msg,t){
@@ -31,7 +46,9 @@ function makeRoom(clock=Date.now){
     const stone=/^kor[1-5][ab]?$/.test(h.key)?[[900,60],[3200,90],[7200,120],[5000,105],[11000,120]][Number(h.key[3])-1]:null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1;
     if(!match&&!stone&&bi<0)continue;
-    const band=+match?.[1],lo=levels[band],lvl=bi>=0?(bi+1)*5:stone?0:Number(match[3])>=8?[3,5,8,12,15,19,24][band]:lo+(Number(match[2])+Number(match[3]))%((levels[band+1]||26)-lo);
+    const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
+    if(match&&herd==null)continue;
+    const lvl=bi>=0?(bi+1)*5:stone?0:Math.abs(parseInt(herd,10));
     let f=fights.get(h.key);
     if(!f){
      if(fights.size>=600)continue;

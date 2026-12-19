@@ -50,9 +50,6 @@ function kdCharDevelopment(hub){
  const j=kdJournal(P),commit=()=>{calc();save();refreshWins();updHud();kdRenderCharacter(true)};
  function row(txt,tag='div'){const d=document.createElement(tag);d.textContent=txt;hub.append(d);return d}
  function button(txt,fn,parent=hub,disabled=false){const b=document.createElement('button');b.type='button';b.className='mb';b.textContent=txt;b.disabled=disabled;b.onclick=fn;parent.append(b);return b}
-   const left=P.lvl-1-j.stats.reduce((a,b)=>a+b,0);
-   row('Statü • '+left+' puan','h4');
-   ['Saldırı +1','Savunma +1','Kritik +%0,25'].forEach((n,i)=>button(n+' ('+j.stats[i]+')',()=>{if(left>0){j.stats[i]++;commit()}},hub,left<=0));
    row('Aynı kademeden iki nadir parça (silah ve zırh) • +4 saldırı ve savunma '+(kdRareSet(P)?'✓':''),'small');
    row('Kor Ruhu • Kademe '+j.rank+'/5','h4');
    for(const [i,r] of kdSpirits.entries())button((j.spirit===i?'◆ ':'')+r[0]+' · '+r[3]+' +'+r[2]*j.rank,()=>{j.spirit=i;commit()});
@@ -69,32 +66,116 @@ function kdCharDevelopment(hub){
    });
 
 }
-function kdCharSwitch(tab){
- if(tab==='quest'){openSys('quest');return}
- if(tab==='skills'){if($('#wSk').hidden)toggleWin('wSk');return}
- kdCharTab=tab;$('#kdCharBody').scrollTop=0;kdRenderCharacter(true)
+const KD_PAGES=[['status','Karakter','person','C'],['skills','Yetenekler','book','L'],['quest','Görevler','scroll','J'],['growth','Gelişim','rune',''],['detail','Nitelikler','info','']];
+let kdQuestPage=0;
+function kdCharToggle(tab){
+ const w=$('#wChar');
+ if(!w.hidden&&kdCharTab===tab){w.hidden=true;$('#wSk').hidden=true;return}
+ kdCharSwitch(tab)
 }
-
+function kdCharSwitch(tab){
+ const win=$('#wChar');win.hidden=false;
+ if(tab==='quest')kdQuestPage=0;
+ kdCharTab=tab;$('#kdCharBody').scrollTop=$('#wSk').scrollTop=0;
+ kdRenderCharacter(true);kdRaiseWindow(win)
+}
+function kdQuestSheets(body){
+ const next=starterNext(),active=q=>P.q.act[q.id]!==undefined;
+ const score=q=>P.q.done.includes(q.id)?5:active(q)?0:q===next?1:yelkorQuestPaused(q)?4:P.lvl<q.lvl?3:2;
+ const quests=QUEST_DEF.slice().sort((a,b)=>score(a)-score(b)||a.lvl-b.lvl);
+ const pages=Math.max(1,Math.ceil(quests.length/3));
+ kdQuestPage=Math.min(pages-1,Math.max(0,kdQuestPage));
+ body.innerHTML='<div class="kd-pager"><button data-shift="-1" aria-label="Önceki sayfa" '+(!kdQuestPage?'disabled':'')+'>‹</button><b>Görevler · '+(kdQuestPage+1)+' / '+pages+'</b><button data-shift="1" aria-label="Sonraki sayfa" '+(kdQuestPage===pages-1?'disabled':'')+'>›</button></div>'+
+ quests.slice(kdQuestPage*3,kdQuestPage*3+3).map(q=>{
+  const a=P.q.act[q.id],done=P.q.done.includes(q.id);
+  const lock=yelkorQuestPaused(q)?'Beklemede':P.lvl<q.lvl?'Seviye '+q.lvl+' gerekli':((q.yelkorStarter&&!starterPrereq(P,q.id))||(q.ev==='visit'&&!atlasPrerequisite(P,q.id)))?'Önceki görev gerekli':'';
+  const action=done?'Tamamlandı':active(q)?a>=q.n?'<button class="mb" data-qt="'+q.id+'">Teslim et</button>':a+' / '+q.n:lock||'<button class="mb" data-qa="'+q.id+'">Görevi al</button>';
+  return '<article class="kd-mission"><b>Sv. '+q.lvl+' · '+esc(q.name)+'</b><p>'+esc(q.d)+'</p><small>'+fmtTR(q.rw.gold)+' akçe · '+fmtTR(q.rw.exp)+' TP'+Object.entries(q.rw.mats||{}).map(([k,n])=>' · '+esc(MATDEF[k]?.n||k)+' ×'+n).join('')+'</small><footer>'+action+'</footer></article>'
+ }).join('')+'<small>Görevleri Muhtar Tolun’a teslim edebilirsin.</small>';
+}
 function kdRenderCharacter(force=false){
  const win=$('#wChar');if(!win||win.hidden||!started)return;
- const n=need(P.lvl),v=kdCharacterValues(P,S,n),className=cls().n,expert=spec()?.n||className,max=P.lvl>=100;
- const key=JSON.stringify([kdCharTab,P.korJournal?.stats,P.korJournal?.kills,P.title,P.mats?.upstone,P.name,P.lvl,P.exp,P.gold,className,expert,v]);if(!force&&key===kdCharKey)return;kdCharKey=key;
- const body=$('#kdCharBody'),scroll=body.scrollTop;
- body.innerHTML=`<div class="kd-char-profile"><canvas id="kdCharPortrait" width="96" height="96"></canvas><div><b>${esc(P.name||'Karakter')}</b><span>${esc(className)}${expert!==className?' · '+esc(expert):''}</span><strong>Seviye ${P.lvl}</strong></div></div>
- <section class="kd-char-exp"><header><b>Deneyim</b><strong>${max?'Azami':(v.ratio*100).toLocaleString('tr-TR',{maximumFractionDigits:1})+'%'}</strong></header><div class="kd-char-track"><i style="width:${v.ratio*100}%"></i></div><div class="kd-char-exp-label"><span>${max?'Azami seviye':fmtTR(P.exp)+' / '+fmtTR(n)+' TP'}</span><span>${max?'':fmtTR(Math.max(0,n-P.exp))+' TP kaldı'}</span></div></section>
- ${v.rows.map(([title,rows])=>'<section class="kd-char-section"><h4>'+title+'</h4><dl>'+rows.map(([k,val])=>'<div><dt>'+k+'</dt><dd>'+esc(val)+'</dd></div>').join('')+'</dl></section>').join('')}
- `;
- if(kdCharTab==='growth'){
-  body.querySelectorAll('section').forEach(el=>el.remove());
-  const div=document.createElement('div');div.className='kd-growth';body.append(div);kdCharDevelopment(div)
- }
+ const j=kdJournal(P),tab=kdCharTab,skill=tab==='skills',body=$('#kdCharBody'),skills=$('#wSk');
+ const key=JSON.stringify([tab,P.name,P.lvl,P.spec,P.sp,tab==='quest'?[P.q,kdQuestPage]:skill?[P.ss,P.mats]:tab==='growth'?[j,P.title,P.gold,P.mats.upstone,kdRareSet(P),P.exp,P.hp,P.mp,S]:[P.exp,P.hp,P.mp,j.stats,S]]);
+ if(!force&&key===kdCharKey)return;kdCharKey=key;
+ const scroll=skill?skills.scrollTop:body.scrollTop;
+ skills.hidden=!skill;body.hidden=skill;
  const nav=$('#kdCharTabs');
- nav.innerHTML=[['status','Durum'],['growth','Gelişim'],['skills','Yetenekler'],['quest','Görevler']].map(([tab,title])=>'<button type="button" data-panel="'+tab+'" aria-pressed="'+(tab===kdCharTab)+'">'+title+'</button>').join('');
- nav.onclick=e=>{if(e.target.dataset.panel)kdCharSwitch(e.target.dataset.panel)};
- body.scrollTop=scroll;kdCopyPortraits();
+ if(nav.dataset.current!==tab){
+  nav.dataset.current=tab;
+  nav.innerHTML=KD_PAGES.map(([id,title,icon,k])=>{
+   const label=title+(k?' ('+k+')':'');
+   return '<button type="button" data-panel="'+id+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(id===tab)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">'+(MIC[icon]||'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 6v2"/>')+'</svg></button>'
+  }).join('');
+  nav.onclick=e=>{const b=e.target.closest('[data-panel]');if(b)kdCharSwitch(b.dataset.panel)};
+  $('#kdCharTitle').textContent=KD_PAGES.find(p=>p[0]===tab)[1];
+ }
+ body.onclick=null;
+ if(skill){renderSk();skills.scrollTop=scroll;return}
+ body.onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.shift){kdQuestPage+=Number(b.dataset.shift);body.scrollTop=0;kdRenderCharacter(true)}
+  if(b.dataset.stat!==undefined&&P.lvl-1>j.stats.reduce((a,b)=>a+b,0)){
+   j.stats[+b.dataset.stat]++;calc();save();refreshWins();updHud();
+  }
+ };
+ if(tab==='quest')kdQuestSheets(body);
+ else{
+  const n=need(P.lvl),v=kdCharacterValues(P,S,n),max=P.lvl>=100;
+  const rows=list=>list.map(([k,val])=>'<div><dt>'+k+'</dt><dd>'+esc(String(val))+'</dd></div>').join('');
+  const section=(title,list)=>'<h4>'+title+'</h4><dl>'+rows(list)+'</dl>';
+  const left=Math.max(0,P.lvl-1-j.stats.reduce((a,b)=>a+b,0));
+  const points=['Saldırı','Savunma','Kritik'].map((name,i)=>'<div><dt>'+name+'</dt><dd>'+j.stats[i]+'</dd><button data-stat="'+i+'" title="'+name+(i===2?' +%0,25':' +1')+'" aria-label="'+name+' artır" '+(left?'':'disabled')+'>+</button></div>').join('');
+  body.innerHTML='<div class="kd-sheet"><div class="kd-identity"><canvas id="kdCharPortrait" width="96" height="96"></canvas><b>'+esc(P.name||'Karakter')+'</b><span>'+esc(spec()?.n||cls().n)+'</span></div>'+
+  (tab==='detail'?v.rows.map(([title,list])=>section(title,list)).join(''):
+  '<div class="kd-xp-table"><span>Sv.</span><span>Deneyim</span><span>Gereken TP</span><b>'+P.lvl+'</b><b>'+fmtTR(P.exp)+'</b><b>'+(max?'Azami':fmtTR(n))+'</b></div><div class="kd-char-track" title="'+(max?'Azami seviye':fmtTR(n-P.exp)+' TP kaldı')+'"><i style="width:'+v.ratio*100+'%"></i></div>'+
+  '<h4>Statü <span>Kalan puan ['+left+']</span></h4><div class="kd-stat-grid"><dl class="kd-plus">'+points+'<div><dt>Beceri</dt><dd>'+fmtTR(P.sp||0)+'</dd></div></dl><dl>'+rows(v.rows[0][1].slice(0,4))+'</dl></div>'+
+  (tab==='growth'?'':'<h4>Nitelikler</h4><div class="kd-stat-grid"><dl>'+rows([['Hareket',v.rows[1][1][3][1]],['Atak hızı',v.rows[1][1][2][1]],['Kritik','%'+Number(S.crit||0).toLocaleString('tr-TR')]])+'</dl><dl>'+rows([v.rows[1][1][1],v.rows[1][1][4],v.rows[1][1][5]])+'</dl></div>'))+'</div>';
+  if(tab==='growth'){const hub=document.createElement('div');hub.className='kd-growth';body.append(hub);kdCharDevelopment(hub)}
+  kdCopyPortraits();
+ }
+ body.scrollTop=scroll;
 }
 // Gold changes update immediately even if the character only earns currency.
 function kdTickInventoryMoney(){
  const money=$('#kdBagMoney');if(!money||$('#wInv').hidden)return;
  const label=money.querySelector('b');const value=fmtTR(P.gold);if(label&&label.textContent!==value)label.textContent=value;
 }
+
+// Coordinates are viewport pixels, even for panels originally centred with translate().
+const kdWindows='.win,#kperf,#kd-chat,.kd-journal';
+function kdRaiseWindow(win){
+ if(!win||win.dataset.kdFront!==undefined)return;
+ document.querySelectorAll('[data-kd-front]').forEach(o=>o.removeAttribute('data-kd-front'));
+ win.setAttribute('data-kd-front','')
+}
+function kdPlaceWindow(w,x,y){
+ const r=w.getBoundingClientRect(),edge=w.id==='wChar'?44:5;
+ const left=Math.max(5,Math.min(x,innerWidth-r.width-edge)),top=Math.max(5,Math.min(y,innerHeight-r.height-6));
+ w.dataset.kdMoved='1';
+ for(const [k,v] of Object.entries({position:'fixed',transform:'none',right:'auto',bottom:'auto',left:left+'px',top:top+'px'}))w.style.setProperty(k,v,'important')
+}
+function kdBindWindows(){
+ let drag=null;
+ const fit=w=>{if(!w.hidden&&w.dataset.kdMoved){const r=w.getBoundingClientRect();if(r.width)kdPlaceWindow(w,r.left,r.top)}};
+ // Newly opened windows must be reachable above previously dragged panels.
+ const opened=new MutationObserver(changes=>{for(const {target} of changes)if(!target.hidden)kdRaiseWindow(target)});
+ document.querySelectorAll('.win').forEach(w=>opened.observe(w,{attributes:true,attributeFilter:['hidden']}));
+ const observer=new ResizeObserver(entries=>{for(const e of entries)fit(e.target)});
+ document.addEventListener('pointerdown',e=>{
+  const w=e.target.closest(kdWindows);if(!w||drag||e.button!==0)return;
+  kdRaiseWindow(w);
+  if(e.target.closest('button,input,select,textarea,a,[draggable=true]')||!e.target.closest('.win>h3,.k-perf-h,.kc-panel>header,.kd-journal>header'))return;
+  const r=w.getBoundingClientRect();
+  drag={w,id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
+  w.setPointerCapture(e.pointerId);observer.observe(w);e.preventDefault()
+ },true);
+ document.addEventListener('pointermove',e=>{
+  if(drag?.id===e.pointerId)kdPlaceWindow(drag.w,e.clientX-drag.x,e.clientY-drag.y)
+ },true);
+ const release=e=>{if(drag&&(!e||drag.id===e.pointerId))drag=null};
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,release,true);
+ window.addEventListener('blur',()=>release());
+ window.addEventListener('resize',()=>document.querySelectorAll(kdWindows).forEach(fit));
+}
+if(typeof document!=='undefined'&&typeof ResizeObserver!=='undefined')kdBindWindows();

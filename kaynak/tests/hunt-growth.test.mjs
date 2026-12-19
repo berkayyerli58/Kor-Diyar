@@ -11,7 +11,7 @@ const wildlife=Function(defs+'return YELKOR_STARTERS')();
 const kin=Object.entries(wildlife).filter(([,c])=>c.coat);
 test('only woodland species in every hunting band, rare coats and shared stats',()=>{
  const allowed=['kd_rabbit','kd_fox','kd_pig','mnt_deer','kd_forest_bear','kd_forest_ox','kd_forest_tiger','kd_forest_bison'];
- assert.equal(Object.keys(wildlife).length,32);
+ assert.equal(Object.keys(wildlife).length,33);
  assert.ok(Object.values(wildlife).every(c=>allowed.includes(c.model)&&!c.crystal));
  assert.ok(s.includes('if(c.coat)kdLuminousRidge(ch.obj,c)'));
  assert.equal(kin.length,7);
@@ -21,7 +21,7 @@ test('only woodland species in every hunting band, rare coats and shared stats',
   const {handle}=require('../../oyun/sohbet.js').makeRoom(()=>1500000),pose={x:90,z:180,face:0,cls:'war'};
   const {token}=handle({op:'join',name:'Ada',pose});
   for(const k of [8,9,10]){
-   const key='hunt_'+c.band+'_0_'+k;
+   const key='hunt_'+c.band+'_'+[2,0,1,0,1,2,4][c.band]+'_'+k;
    const hit={key,x:90,z:180,damage:1};
    const w=handle({op:'poll',token,pose,hits:[hit]}).world;
    assert.equal(w.state.find(f=>f.key===key).hp,c.hp-1,id);

@@ -3,8 +3,8 @@ const HUNT_BANDS=[
  {name:'Hisar Etekleri',min:1,max:3,lo:124,hi:185},
  {name:'Vadi Çayırları',min:4,max:5,lo:185,hi:245},
  {name:'Yaban Patikaları',min:6,max:8,lo:245,hi:305},
- {name:'Çam Sırtları',min:9,max:12,lo:305,hi:365},
- {name:'Karanlık Orman',min:13,max:16,lo:365,hi:425},
+ {name:'Çam Sırtları',min:9,max:11,lo:305,hi:365},
+ {name:'Karanlık Orman',min:12,max:16,lo:365,hi:425},
  {name:'Gümüş Hududu',min:17,max:20,lo:425,hi:485},
  {name:'Kadim Hudut',min:21,max:25,lo:485,hi:1000}
 ];
@@ -23,6 +23,7 @@ const HUNT_TYPES=[
  ['cakil_manda','Çam Sırtı Domuzu','kd_pig',11,0.49],
  ['lanetli_gezgin','Boz Ayı','kd_forest_bear',12,0.66],
  ['kayip_nobetci','Kara Orman Ayısı','kd_forest_bear',13,0.65],
+ ['cam_ayisi','Çam Ayısı','kd_forest_bear',14,0.68],
  ['orman_yaratik','Alageyik','mnt_deer',14,0.64],
  ['derin_ayi','Derin Orman Ayısı','kd_forest_bear',15,0.7],
  ['curumus_avci','Kara Yaban Domuzu','kd_pig',16,0.56],
@@ -40,7 +41,7 @@ const KD_WILD_KIN=[
  ['cig_tilkisi','İzci Tilki','kd_fox',3,0.36,0xada395],
  ['kehribar_dis','Kızıl Postlu Domuz','kd_pig',5,0.43,0xdc9e70],
  ['tas_yele','Ak Geyik','mnt_deer',8,0.61,0xfff6e8],
- ['gece_pencesi','Bal Rengi Ayı','kd_forest_bear',12,0.67,0xffcc86],
+ ['gece_pencesi','Bal Rengi Ayı','kd_forest_bear',10,0.63,0xffcc86],
  ['orman_koru','Kırçıl Domuz','kd_pig',15,0.58,0xb2ada8],
  ['lav_boynuz','Kestane Geyiği','mnt_deer',19,0.71,0xcd8055],
  ['ayaz_dis','Koyu Bozayı','kd_forest_bear',24,0.84,0x85766b]
@@ -77,7 +78,7 @@ function huntSafe(band,x,z){
 function starterSafe(c,x,z,ignore=null){
  return huntSafe(c.band,x,z)&&(!ignore||Math.hypot(x-ignore.hx,z-ignore.hz)<=12)&&!ents.some(e=>e!==ignore&&!e.dead&&e.starter&&Math.hypot(e.x-x,e.z-z)<3.4);
 }
-function starterPoint(c){return HUNT_CAMPS.find(v=>v.band===c.band)?.slots.find(v=>v.type===c.starterId&&!v.ent)?.pos||null}
+function starterPoint(c){return HUNT_SLOTS.find(v=>v.type===c.starterId&&!v.ent)?.pos||null}
 // Root-space combat curves, combined with the model's original skeletal idle.
 function starterCombatClips(ch,root,yaw,id){
  const base=root.position.clone(),q0=root.quaternion.clone(),dir=new THREE.Vector3(Math.sin(-yaw),0,Math.cos(-yaw)),right=new THREE.Vector3(dir.z,0,-dir.x),bear=YELKOR_STARTERS[id].model==='kd_forest_bear';
@@ -185,35 +186,63 @@ function kdPulseRidges(t){
 const HUNT_POOL=new Map(),HUNT_CAMPS=[],HUNT_SLOTS=[];
 {const old=yelkorLandName;yelkorLandName=function(x,z){const i=huntBandAt(x,z),field=yelkorFieldAt(x,z);if(i>=0&&field&&YELKOR_FIELDS.indexOf(field)<7)return field.name+' · Sv. '+HUNT_BANDS[i].min+'–'+HUNT_BANDS[i].max;if(i<0)return old(x,z);const b=HUNT_BANDS[i];return b.name+' · Sv. '+b.min+'–'+b.max}}
 const HUNT_CENTERS=[[[60,69],[-47,164],[-145,170],[-193,115],[-202,-49],[-86,-111],[13,-132],[72,-23]],[[82,169],[-103,242],[-234,186],[-288,-45],[-214,-123],[-79,-187],[34,-152],[117,40]],[[216,6],[-12,312],[-210,264],[-342,108],[-294,-114],[-144,-246],[174,-126],[204,-66]],[[228,144],[96,318],[-102,360],[-402,-18],[-282,-216],[-60,-306],[42,-300],[234,-144]],[[330,90],[42,402],[-198,390],[-444,96],[-420,-120],[-210,-324],[234,-246],[318,-90]],[[300,270],[234,360],[-108,468],[-468,216],[-108,-408],[-6,-408],[324,-192],[372,192],[-526,30],[-518,-92]],[[396,300],[342,384],[-312,468],[-468,336],[-468,-276],[-210,-450],[324,-294],[432,96],[-568,-220],[-570,170],[-562,386],[-416,562],[-150,570],[58,562],[280,548],[500,430],[558,210],[560,-32],[555,-258],[440,-500],[230,-556],[-30,-568],[-290,-555],[-520,-480]]];
+const KD_HERDS=[
+ [[1,2],[1,2],[3],[3],[1,2],[1,2],[3],[1,2]],
+ [[4],[5],[5],[4],[4],[5],[5],[4]],
+ [[7],[6,8],[6,8],[7],[7],[6,8],[6,8],[7]],
+ [[10],[11],[9],[10],[10],[9],[11],[10]],
+ [[12,13,14,15],[16],['14g'],[12,13,14,15],[12,13,14,15],['14g'],[16],[12,13,14,15]],
+ [[17],[20],[18],[17],[18],[19],[20],[17],[17],[19]],
+ [[21],[23],[22],[21],[25],[22],[23],[21],[25],[21],[21],[22],[22],[23],[23],[24],[25],[25],[25],[24],[23],[22],[24],[25]]
+];
+function kdHerdLevel(band,camp,slot){
+ const pack=KD_HERDS[band]?.[camp];if(!pack)return null;
+ const rare=[3,4,6,10,16,18,25][band];
+ if(slot>=8&&pack.includes(rare))return -[3,5,8,10,15,19,24][band];
+ return pack[Math.floor(slot*pack.length/(pack.includes(rare)?8:11))];
+}
 function buildHuntCamps(){
+ const byLevel=new Map([...HUNT_TYPES,...KD_WILD_KIN].map(([id,,,lvl,,coat])=>[coat?-lvl:id==='orman_yaratik'?'14g':lvl,id]));
+ const pick=(b,c,i)=>byLevel.get(kdHerdLevel(b,c,i));
  HUNT_CAMPS.length=0;HUNT_SLOTS.length=0;
  HUNT_CENTERS.forEach((centers,band)=>centers.forEach(([x,z],ci)=>{
   const camp={id:'hunt_'+band+'_'+ci,band,x,z,slots:[]};
-  const types=Object.entries(YELKOR_STARTERS).filter(([,c])=>c.band===band&&!c.coat).map(([id])=>id);
+  camp.index=ci;
   // Seeded rings avoid all creatures standing on the same point.
   for(let i=0;i<144&&camp.slots.length<8;i++){
-   const a=(i*2.399963+ci*.73+band*.9),r=7+((i*7)%11)*1.15,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
+   const a=(i*2.399963+ci*.73+band*.9),r=i<88?2.8+((i*7)%11)*1.05:7+((i*7)%11)*1.15,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
    if(band<2&&i<96&&pathDist(px,pz)>19)continue;
    if(!huntSafe(band,px,pz)||HUNT_SLOTS.some(q=>Math.hypot(q.pos[0]-px,q.pos[1]-pz)<5.5))continue;
-   const type=types[(camp.slots.length+ci)%types.length],slot={id:camp.id+'_'+camp.slots.length,type,band,pos:[px,pz],ent:null,readyAt:0};
+   const type=pick(band,ci,camp.slots.length),slot={id:camp.id+'_'+camp.slots.length,type,band,pos:[px,pz],ent:null,readyAt:0};
    camp.slots.push(slot);HUNT_SLOTS.push(slot);
   }
   HUNT_CAMPS.push(camp);
  }));
  // A second pass preserves the original spawn layout for quest targets.
  for(const camp of HUNT_CAMPS){
-  const {x,z,band}=camp,type=KD_WILD_KIN[band][0];
+  const {x,z,band}=camp;
   for(let i=0,n=0;i<180&&n<3;i++){
-   const a=i*2.399963+band,r=10+(i*7%17)*.92,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
+   const a=i*2.399963+band,r=i<90?4+(i*7%17)*.68:10+(i*7%17)*.92,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
    if(band<2&&pathDist(px,pz)>19.9)continue;
    if(!huntSafe(band,px,pz)||HUNT_SLOTS.some(s=>Math.hypot(s.pos[0]-px,s.pos[1]-pz)<5.5))continue;
-   const slot={id:camp.id+'_'+(8+n++),type,band,pos:[px,pz],ent:null,readyAt:0};
+   const index=8+n++,slot={id:camp.id+'_'+index,type:pick(band,camp.index,index),band,pos:[px,pz],ent:null,readyAt:0};
    camp.slots.push(slot);HUNT_SLOTS.push(slot);
   }
  }
  // Camps are individually selectable in the atlas, but their labels appear only on selection.
  for(const f of YELKOR_ATLAS)if(f.type==='field'&&!f.hunt&&!f.valley)f.level='Keşif noktası';
- for(const camp of HUNT_CAMPS){const b=HUNT_BANDS[camp.band],p=camp.slots[0]?.pos||[camp.x,camp.z];YELKOR_ATLAS.push({id:camp.id,name:b.name+' · Av '+(Number(camp.id.split('_').at(-1))+1),x:p[0],z:p[1],type:'field',hunt:true,band:camp.band,level:b.min+'–'+b.max,visit:16})}
+ const names={kd_rabbit:'Tavşan Çayırı',kd_fox:'Tilki İni',kd_pig:'Domuz Korusu',mnt_deer:'Geyik Ovası',kd_forest_bear:'Ayı Sırtı',kd_forest_ox:'Öküz Yaylası',kd_forest_bison:'Bizon Vadisi',kd_forest_tiger:'Kaplan Geçidi'};
+ for(const camp of HUNT_CAMPS){
+  if(!camp.slots.length)continue;
+  // Retain the collision-checked points and stable multiplayer keys.
+  const radius=([x,z])=>Math.hypot(x-VILLAGE.x,z-VILLAGE.z);
+  const points=camp.slots.map(s=>s.pos).sort((a,b)=>radius(a)-radius(b));
+  const level=s=>YELKOR_STARTERS[s.type].lvl;
+  const ordered=camp.slots.slice().sort((a,b)=>level(a)-level(b));
+  ordered.forEach((s,i)=>s.pos=points[i]);
+  const first=ordered[0],lo=level(first),hi=level(ordered.at(-1)),name=names[YELKOR_STARTERS[first.type].model];
+  YELKOR_ATLAS.push({id:camp.id,name:name+' · '+HUNT_BANDS[camp.band].name,x:first.pos[0],z:first.pos[1],type:'field',hunt:true,band:camp.band,level:lo===hi?String(lo):lo+'–'+hi,visit:16});
+ }
  for(const [id,c] of Object.entries(YELKOR_STARTERS)){const slots=HUNT_SLOTS.filter(q=>q.type===id),p=slots[0]?.pos;if(p){Object.assign(DEF.monsters[id],{count:slots.length,zx:p[0],zz:p[1]});Object.assign(CFG.monsters[id],{count:slots.length,zx:p[0],zz:p[1]})}}
 }
 function releaseHuntSlot(slot){
@@ -550,7 +579,7 @@ function kdBoarDefence(e){
  if(e.state==='idle'){
   if(!e.passive&&d<c.aggro&&canBeHit()&&!inSafe()){e.state='chase';e.wp=null;e.an.once('roar',1.25);playSnd('roar',e.x,e.z,.45,.85);return}
   e.wait-=dt;if(e.wait>0)return;
-  if(!e.wp){const a=R(0,6.28),r=R(2,8),x=e.hx+Math.cos(a)*r,z=e.hz+Math.sin(a)*r;e.wp=starterSafe(c,x,z,e)?[x,z]:[e.hx,e.hz];e.blocked=0}
+  if(!e.wp){const a=R(0,6.28),r=R(1.5,4.5),x=e.hx+Math.cos(a)*r,z=e.hz+Math.sin(a)*r;e.wp=starterSafe(c,x,z,e)?[x,z]:[e.hx,e.hz];e.blocked=0}
   if(starterMove(e,...e.wp,c.spd*.34,dt)||e.blocked>.8){e.wp=null;e.wait=R(2,6)}return;
  }
  if(e.state==='chase'){

@@ -76,7 +76,7 @@ test('fifteen separate Kor sites use walkable ground off roads and fixed respawn
  assert.ok(ents.every(e=>ents.every(q=>e===q||Math.hypot(q.x-e.x,q.z-e.z)>=65)));
  assert.equal(new Set(ents.map(e=>e.korKey)).size,15);
  assert.ok(HUNT_SLOTS.length>=800);
- for(const s of HUNT_SLOTS.filter(s=>+s.id.split('_')[3]>=8))assert.equal(CFG.monsters[s.type].lvl,[3,5,8,12,15,19,24][s.band]);
+ for(const s of HUNT_SLOTS.filter(s=>CFG.monsters[s.type].coat))assert.equal(CFG.monsters[s.type].lvl,[3,5,8,10,15,19,24][s.band]);
  for(const [key,band] of sites){
   const e=ents.find(e=>e.korKey===key),c=CFG.stones[key];
   assert.ok(huntSafe(band,e.x,e.z));assert.equal(e.x,c.zx);assert.equal(e.z,c.zz);

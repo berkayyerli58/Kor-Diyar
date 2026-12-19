@@ -33,3 +33,34 @@ test('existing shortcut order and drag/drop stay unchanged; character panel clos
  assert.match(shell,/id="wChar" hidden/);assert.match(pre,/KeyC:\(\)=>toggleWin\('wChar'\)/);assert.match(pre,/function closeAll\(\).*'wChar'/);
  assert.match(pre,/function renderWin\(id\)\{if\(id==='wChar'\)kdRenderCharacter\(true\)/);
 });
+
+test('the same movable sheet hosts stats, skills and paged quests',()=>{
+ const els={};
+ const el=key=>els[key]??={id:key.slice(1),dataset:{},style:{setProperty(k,v){this[k]=v}},setAttribute(){},hidden:true,scrollTop:0};
+ const P={lvl:12,name:'Ada',exp:0,hp:100,mp:20,q:{act:{},done:[]},sp:3,ss:{},mats:{}},j={stats:[5,3,2]};
+ const ctx=vm.createContext({P,S:{atk:25,def:10,hp:100,mp:30},started:true,$:k=>k==='#kpor'?null:el(k),kdJournal:()=>j,need:()=>200,fmtTR:String,esc:String,spec:()=>({n:'Ay Işığı'}),MIC:{},document:{querySelectorAll:()=>[]},renderSk:()=>el('#skBd').innerHTML='beceri',QUEST_DEF:Array.from({length:8},(_,id)=>({id,name:'Av '+id,d:'Yelkor',lvl:1,rw:{exp:15,gold:5}})),starterNext:()=>null,yelkorQuestPaused:()=>false,innerWidth:800,innerHeight:600,calc(){},save(){},refreshWins(){},updHud(){}});
+ vm.runInContext(mod,ctx);
+ const w=el('#wChar'),body=el('#kdCharBody');
+ ctx.kdCharToggle('status');assert.equal(w.hidden,false);assert.match(body.innerHTML,/Kalan puan \[1\]/);
+ const click=dataset=>body.onclick({target:{closest:()=>({dataset})}});
+ click({stat:'1'});click({stat:'1'});assert.equal(j.stats[1],4);
+ w.getBoundingClientRect=()=>({width:342,height:442});
+ ctx.kdPlaceWindow(w,900,800);assert.equal(w.style.left,'414px');assert.equal(w.style.top,'152px');
+ ctx.kdCharToggle('skills');assert.ok(!w.hidden&&body.hidden&&!el('#wSk').hidden);assert.equal(el('#skBd').innerHTML,'beceri');
+ ctx.kdCharToggle('quest');assert.ok(!body.hidden&&el('#wSk').hidden);assert.match(body.innerHTML,/Av 0/);
+ click({shift:'1'});assert.match(body.innerHTML,/Av 3/);assert.doesNotMatch(body.innerHTML,/Av 0/);
+ click({shift:'1'});click({shift:'1'});assert.match(body.innerHTML,/3 \/ 3/);assert.equal(w.style.left,'414px');
+ ctx.kdCharToggle('quest');assert.ok(w.hidden);
+});
+
+test('title drag captures the pointer, ignores controls and stops on cancel',()=>{
+ const listeners={},win={id:'wInv',dataset:{},getBoundingClientRect:()=>({left:70,top:30,width:310,height:420}),style:{setProperty(k,v){this[k]=v}},setAttribute(){},setPointerCapture(id){this.captured=id}};
+ const doc={querySelectorAll:()=>[],addEventListener:(n,fn)=>listeners[n]=fn};
+ const ctx=vm.createContext({document:doc,window:{addEventListener(){}},ResizeObserver:class{observe(){}},MutationObserver:class{observe(){}},innerWidth:1200,innerHeight:800});
+ vm.runInContext(mod,ctx);
+ const down={pointerId:7,clientX:100,clientY:42,button:0,preventDefault(){},target:{closest:s=>s.includes('button')?null:win}};
+ listeners.pointerdown(down);assert.equal(win.captured,7);
+ listeners.pointermove({...down,clientX:130,clientY:102});assert.equal(win.style.left,'100px');assert.equal(win.style.top,'90px');
+ listeners.pointercancel(down);listeners.pointermove(down);assert.equal(win.style.left,'100px');
+ listeners.pointerdown({...down,pointerId:9,target:{closest:()=>win}});assert.equal(win.captured,7);
+});

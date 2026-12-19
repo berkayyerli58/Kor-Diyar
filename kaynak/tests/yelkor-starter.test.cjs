@@ -39,3 +39,20 @@ assert.ok(vm.runInContext('ents.length>0&&ents.length<=56',ctx));
 vm.runInContext('P.x=3000;P.z=0;tickHuntStream(.3)',ctx);
 assert.equal(vm.runInContext('ents.length',ctx),0);
 console.log('PASS: 74 separated camps, every level 1–25, safe slots and spacing, 13 quests, licensed models, stream cap and unload.');
+const herds=vm.runInContext('HUNT_CAMPS',ctx);
+const room=read('../oyun/sohbet.js');
+const shared=Function(room.slice(room.indexOf('const KD_HERDS='),room.indexOf('function makeRoom('))+'return kdHerdLevel')();
+const village=vm.runInContext('VILLAGE',ctx);
+for(const camp of herds){
+ const byRadius=camp.slots.map(slot=>{
+  const [,band,ci,k]=slot.id.split('_').map(Number),c=defs[slot.type];
+  const level=shared(band,ci,k);
+  assert.equal(c.lvl,Math.abs(parseInt(level,10)),slot.id);
+  assert.equal(Boolean(c.coat),level<0,slot.id);
+  return {kind:c.model,lvl:c.lvl,r:Math.hypot(slot.pos[0]-village.x,slot.pos[1]-village.z)};
+ }).sort((a,b)=>a.r-b.r);
+ assert.equal(new Set(byRadius.map(v=>v.kind)).size,1,camp.id);
+ assert.ok(byRadius.every((v,i)=>!i||v.lvl>=byRadius[i-1].lvl),camp.id);
+}
+assert.ok(herds.some(camp=>[12,13,14,15].every(l=>camp.slots.some(s=>defs[s.type].model==='kd_forest_bear'&&defs[s.type].lvl===l))));
+assert.equal(new Set(herds.flatMap(c=>c.slots.map(s=>s.type))).size,Object.keys(defs).length);

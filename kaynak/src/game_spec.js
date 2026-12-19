@@ -244,7 +244,7 @@ function kdUseGrandStone(){
  if(eligible.length===1)return skillUp(eligible[0],'stone');
  // There may be several G skills: open the skill window and let the
  // player choose the intended one. Never spend a stone on an arbitrary skill.
- if($('#wSk').hidden)toggleWin('wSk');renderSk();log('Yüce Ruh Taşı: geliştirmek istediğin G yeteneğini seç.','#ffce58');return false
+ kdCharSwitch('skills');log('Yüce Ruh Taşı: geliştirmek istediğin G yeteneğini seç.','#ffce58');return false
 }
 {const _um=useMat;useMat=function(id){const m=MATDEF[id];if(m?.grand)return kdUseGrandStone();if(m&&m.spec){if(!(P.mats[id]>0))return false;if(KD_FIXED_SPEC[P.cls]!==P.spec||SPECS[m.spec]?.cls!==P.cls){log('Bu kitap senin sınıfına ait değil.','#ff8a70');return}if(kdRankUpgrade(skLv(m.book))!=='book'){log('Bu kitap yalnızca Master kademesinde okunur.','#ff8a70');return}const k=bookId(m.book);if(id!==k&&P.mats[id]>0){P.mats[id]--;P.mats[k]=(P.mats[k]||0)+1}return skillUp(m.book,'book')}_um(id)}}
 {const _rt=rollTable;rollTable=function(...a){const out=_rt(...a);if(!out)return out;for(const o of out)if(o.kind==='mat'&&/^book\d$/.test(o.id)){if(!P.spec){o.id='mat_odun';o.kind='gold';o.q=Math.max(5,(o.q||1)*25)}else o.id=bookId(RI(0,SKN-1))}

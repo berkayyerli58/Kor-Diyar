@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.20.86';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.20.87';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -810,7 +810,7 @@ addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
  if(k==='Space'||k==='Tab'||MOVE_KEYS.has(k))e.preventDefault();
  if(e.repeat)return;
  if(k==='Space')kdQueueFanAttack();
- ({Digit1:()=>kdQuickUse(0),Digit2:()=>kdQuickUse(1),Digit3:()=>kdQuickUse(2),Digit4:()=>kdQuickUse(3),Digit5:()=>kdQuickUse(4),Digit6:()=>kdQuickUse(5),Digit7:()=>kdQuickUse(6),Digit8:()=>kdQuickUse(7),KeyQ:()=>kdQuickUse(8),KeyE:talkNear,KeyJ:()=>{$('#wSys').hidden&&sysKind==='quest'?openSys('quest'):($('#wSys').hidden?openSys('quest'):$('#wSys').hidden=true)},KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyR:mountSoon,KeyF:mountSoon,
+ ({Digit1:()=>kdQuickUse(0),Digit2:()=>kdQuickUse(1),Digit3:()=>kdQuickUse(2),Digit4:()=>kdQuickUse(3),Digit5:()=>kdQuickUse(4),Digit6:()=>kdQuickUse(5),Digit7:()=>kdQuickUse(6),Digit8:()=>kdQuickUse(7),KeyQ:()=>kdQuickUse(8),KeyE:talkNear,KeyJ:()=>kdCharToggle('quest'),KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyR:mountSoon,KeyF:mountSoon,
    Tab:tabTarget,KeyO:()=>openSys('opts'),KeyI:()=>toggleWin('wInv'),KeyC:()=>toggleWin('wChar'),KeyU:()=>toggleWin('wUp'),KeyH:()=>{$('#intro').hidden=!$('#intro').hidden}}[k]||(()=>{}))()});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;kdFanQueuedUntil=-Infinity});
 // Text input must not steer the avatar; clicking ordinary panel buttons does not reset keys.
@@ -1268,7 +1268,7 @@ function talkNear(){const n=NPCS.slice().sort((a,b)=>Math.hypot(P.x-a.x,P.z-a.z)
 
 /* =================== ÇOK AMAÇLI PENCERE: TÜCCAR, SİMYA, ÜRETİM, GÖREV, REHBER =================== */
 let sysKind='shop',alchTab='cry';
-function openSys(k){sysKind=k;$('#wSys').hidden=false;renderSysBody()}
+function openSys(k){if(k==='quest'){$('#wSys').hidden=true;kdCharSwitch('quest');return}sysKind=k;$('#wSys').hidden=false;renderSysBody()}
 const SHOPW=[0,1,2,3,4].map(t=>({t,price:[300,1500,6000,20000,60000][t]}));
 const RECIPES=[
  {id:'r1',n:'Büyük HP İksiri x2',need:{claw:3},gold:100,out:{mats:{pot_hp_l:2}}},
@@ -1568,11 +1568,11 @@ function drawMini(){const W=180,sc=W/2/120;mm.clearRect(0,0,W,W);mm.save();mm.be
 
 /* ---------- PENCERELER ---------- */
 let sel=null;const getSel=()=>!sel?null:sel.src==='eq'?P.eq[sel.slot]||null:P.inv[sel.i]||null;
-function toggleWin(id){if(id==='wSk'){const w=$('#wSk');w.hidden=!w.hidden;if(!w.hidden)renderSk();return}const w=$('#'+id);w.hidden=!w.hidden;if(!w.hidden)renderWin(id);}
+function toggleWin(id){if(id==='wSk'||id==='wChar'){kdCharToggle(id==='wSk'?'skills':'status');return}const w=$('#'+id);w.hidden=!w.hidden;if(!w.hidden)renderWin(id);}
 function closeAll(){['wInv','wUp','wAdm','wSk','wChest','wSys','wChar'].forEach(i=>$('#'+i).hidden=true);$('#tip').hidden=true}
 function renderWin(id){if(id==='wChar')kdRenderCharacter(true);if(id==='wInv')renderInv();if(id==='wUp')renderUp();if(id==='wAdm')renderAdm()}
-function refreshWins(){renderSysBody();if(!$('#wSk').hidden)renderSk();['wInv','wUp'].forEach(i=>{if(!$('#'+i).hidden)renderWin(i)})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){toggleWin(b.dataset.w);return}if(e.target.closest('[data-close]'))e.target.closest('.win').hidden=true,$('#tip').hidden=true});
+function refreshWins(){renderSysBody();if(!$('#wChar').hidden)kdRenderCharacter(true);['wInv','wUp'].forEach(i=>{if(!$('#'+i).hidden)renderWin(i)})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){toggleWin(b.dataset.w);return}if(e.target.closest('[data-close]')){const win=e.target.closest('.win');win.hidden=true;if(win.id==='wChar')$('#wSk').hidden=true;$('#tip').hidden=true}});
 $('#helpB').onclick=()=>{$('#intro').hidden=false};
 const isSel=(src,k)=>sel&&sel.src===src&&(src==='eq'?sel.slot===k:sel.i===k);
 const slotHTML=it=>it?icon(it)+(it.plus?`<span class="pl">+${it.plus}</span>`:''):'';

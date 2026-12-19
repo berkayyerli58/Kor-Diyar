@@ -32,5 +32,5 @@ test('removed screens, raid and second village have no entry points',()=>{
  assert.doesNotMatch(shell+pre+read('src/game_hud.js'),/wEf|Efsun Masası/);
  assert.doesNotMatch(chat,/kdRaidFrame|kdSiege|kdRewards|kdClaim|Ödüller|Gelişim/);
  assert.doesNotMatch(read('src/game_world2.js')+read('src/game_maps.js')+read('src/game_city3.js'),/Karataş|buildWorld2|V2\./);
- assert.ok(read('src/game_interface.js').includes("['growth','Gelişim']"));
+ assert.ok(read('src/game_interface.js').includes("['growth','Gelişim','rune'"));
 });
