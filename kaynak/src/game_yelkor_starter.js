@@ -20,7 +20,7 @@ const HUNT_TYPES=[
  ['kara_manda','Çatal Boynuzlu Geyik','mnt_deer',8,0.64],
  ['golge_tilki','Kara Orman Tilkisi','kd_fox',9,0.42],
  ['sirt_ayi','Sırt Ayısı','kd_forest_bear',10,0.62],
- ['cakil_manda','Kızıl Vaşak','kd_forest_bobcat',11,0.46],
+ ['cakil_manda','Çam Sırtı Domuzu','kd_pig',11,0.49],
  ['lanetli_gezgin','Boz Ayı','kd_forest_bear',12,0.66],
  ['kayip_nobetci','Kara Orman Ayısı','kd_forest_bear',13,0.65],
  ['orman_yaratik','Alageyik','mnt_deer',14,0.64],
@@ -45,7 +45,7 @@ const KD_WILD_KIN=[
  ['lav_boynuz','Kestane Geyiği','mnt_deer',19,0.71,0xcd8055],
  ['ayaz_dis','Koyu Bozayı','kd_forest_bear',24,0.84,0x85766b]
 ];
-const KD_WILDLIFE_SCALE=Object.freeze({kd_rabbit:1.12,kd_fox:1.15,kd_pig:1.16,mnt_deer:1.13,kd_forest_bear:1.15,kd_forest_ox:1.15,kd_forest_tiger:1.15,kd_forest_bobcat:1.15,kd_forest_bison:1.15});
+const KD_WILDLIFE_SCALE=Object.freeze({kd_rabbit:1.12,kd_fox:1.15,kd_pig:1.16,mnt_deer:1.13,kd_forest_bear:1.15,kd_forest_ox:1.15,kd_forest_tiger:1.15,kd_forest_bison:1.15});
 const YELKOR_STARTERS=Object.fromEntries([...HUNT_TYPES,...KD_WILD_KIN].map(([id,name,model,lvl,baseSize,coat])=>{
  const size=Math.round(baseSize*(KD_WILDLIFE_SCALE[model]||1)*1000)/1000;
  const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=lvl<=3||model==='mnt_deer'||model==='kd_forest_ox',bear=model==='kd_forest_bear';

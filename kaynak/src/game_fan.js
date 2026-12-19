@@ -88,26 +88,37 @@ function kdFanSpin(t){
  const f=THREE.MathUtils.smoothstep(t,.10,.73);return -Math.PI*2*f;
 }
 
-const KD_FAN_RADIUS=.35;
+const KD_FAN_RADIUS=.535;
 function kdMakeFan(tier=0){
  const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),tips=[];
  const metal=(color,m=.6)=>new THREE.MeshStandardMaterial({color,metalness:m,roughness:.32,side:THREE.DoubleSide});
- const gold=metal(0xe8b563),blue=metal([0x344969,0x387475,0x899bba,0x622d59,0x822823][tier]||0x344969,.38),jade=metal(0x88edff,.21);
- function part(geo,mat,y){const o=new THREE.Mesh(geo,mat);o.position.y=y;g.add(o);return o}
- part(new THREE.CylinderGeometry(.018,.016,.19,14),blue,.015);
- for(const y of [-.073,.073,.097])part(new THREE.CylinderGeometry(.025,.025,.014,16),gold,y);
- part(new THREE.SphereGeometry(.026,12,8),jade,-.091);
- const outline=[[0,.092],[.047,.103],[.073,.128],[.082,.16],[.087,.212],[.098,.262],[.13,.307],[.134,.32],[.124,.325],[.09,.273],[.075,.218],[.064,.15],[0,.13]];
- part(new THREE.LatheGeometry(outline.map(p=>new THREE.Vector2(...p)),32),blue,0);
- for(const [r,y] of [[.074,.132],[.083,.175],[.10,.265],[.122,.3],[.131,.32]])part(new THREE.TorusGeometry(r,.005,7,32),gold,y).rotation.x=Math.PI/2;
- part(new THREE.CylinderGeometry(.009,.009,.18,8),gold,.224);
- g.kdFanTipMesh=part(new THREE.SphereGeometry(.034,16,10),gold.clone(),.326);g.kdFanTipMesh.userData.kdFanMetalTips=true;
- for(let i=0;i<13;i++){
-  const a=i*Math.PI*2/13,x=Math.cos(a),z=Math.sin(a);
-  tips.push(.133*x,.323,.133*z);
-  const star=part(new THREE.OctahedronGeometry(.012),i%2?gold:jade,.22);star.position.set(.089*x,.22,.089*z);star.scale.y=2;
+ const gold=metal(0xe8b563),blue=metal([0x344969,0x387475,0x899bba,0x622d59,0x822823][tier]||0x344969,.38),jade=metal(0x88edff,.21),steel=metal(0xc9e4f8,.52);
+ function part(geo,mat,y=0){const o=new THREE.Mesh(geo,mat);o.position.y=y;g.add(o);return o}
+ function lathe(path,mat){return part(new THREE.LatheGeometry(path.map(p=>new THREE.Vector2(...p)),24),mat)}
+ lathe([[0,-.147],[.021,-.126],[.021,-.10],[.016,-.085],[.017,.119],[.025,.135],[.018,.15],[.022,.238],[0,.26]],blue);
+ lathe([[0,-.146],[.024,-.13],[.031,-.107],[.023,-.091],[.018,-.09],[.017,-.084],[.016,-.084]],gold);
+ for(const y of [.095,.126,.209])part(new THREE.CylinderGeometry(.029,.026,.013,16),gold,y);
+ part(new THREE.OctahedronGeometry(.024),jade,-.144);
+ lathe([[0,.208],[.051,.24],[.082,.278],[.096,.38],[.114,.427],[.139,.46],[.132,.475],[.102,.445],[.076,.382],[.062,.285],[0,.259]],blue);
+ for(const [r,y] of [[.079,.275],[.09,.323],[.114,.428],[.135,.466]])part(new THREE.TorusGeometry(r,.006,6,28),gold,y).rotation.x=Math.PI/2;
+ part(new THREE.CylinderGeometry(.009,.009,.22,8),gold,.36);
+ g.kdFanTipMesh=part(new THREE.OctahedronGeometry(.043),jade.clone(),.472);g.kdFanTipMesh.scale.y=1.46;g.kdFanTipMesh.userData.kdFanMetalTips=true;
+ // Four forged crescent flanges with a silver bevel and a gold inner ridge.
+ const crescent=new THREE.Shape();crescent.moveTo(.036,.234);crescent.quadraticCurveTo(.11,.267,.163,.216);
+ crescent.quadraticCurveTo(.121,.322,.193,.518);crescent.lineTo(.101,.426);crescent.lineTo(.064,.296);crescent.closePath();
+ const wing=new THREE.ExtrudeGeometry(crescent,{depth:.013,bevelThickness:.005,bevelSize:.005,bevelSegments:1,curveSegments:9}).translate(0,0,-.0065);
+ const colors=new Float32Array(wing.attributes.position.count*3);
+ for(const group of wing.groups)for(let i=group.start;i<group.start+group.count;i++)(group.materialIndex?steel:gold).color.toArray(colors,3*i);
+ wing.setAttribute('color',new THREE.BufferAttribute(colors,3));wing.clearGroups();steel.vertexColors=true;steel.color.setHex(0xffffff);
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2,x=Math.cos(a),z=Math.sin(a);
+  part(wing,steel).rotation.y=-a;
+  const gem=part(new THREE.OctahedronGeometry(.022),jade,.362);
+  gem.position.set(.092*Math.cos(a+.7854),.362,.092*Math.sin(a+.7854));gem.scale.y=1.9;
+  tips.push(.193*x,.518,.193*z,.135*Math.cos(a+.52),.466,.135*Math.sin(a+.52),.135*Math.cos(a+1.05),.466,.135*Math.sin(a+1.05));
  }
- g.name='Ay Çanı';g.userData={axis:V(0,1,0),bladeStart:.11,bladeEnd:KD_FAN_RADIUS,len:.47,kdBell:true,kdFan:true,kdTipPositions:tips};return g;
+ tips.push(0,.53,0);
+ g.name='Ay Çanı';g.userData={axis:V(0,1,0),bladeStart:.225,bladeEnd:KD_FAN_RADIUS,len:.703,kdBell:true,kdFan:true,kdTipPositions:tips};return g;
 }
 function kdFanMount(actor,it){
  const root=actor.obj,{V,bone}=kdMageMath(root),hand=bone('RightHand');if(!hand)return null;
@@ -126,7 +137,7 @@ function kdFanMount(actor,it){
  holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-1.48));
  holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),.40));
  holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),.55));
- holder.add(inner);holder.userData={kdFan:true,bladeAxis:V(0,1,0),bladeStart:.11,bladeEnd:KD_FAN_RADIUS,kdWeaponScale:1};
+ holder.add(inner);holder.userData={kdFan:true,bladeAxis:V(0,1,0),bladeStart:.225,bladeEnd:KD_FAN_RADIUS,kdWeaponScale:1};
  kdFanConfigureLight(holder,inner,it.plus||0);
  kdBindWeaponSocket(actor,holder,'Right','fan');actor.kdFan={hand,grip,holder,inner,saved:null,localFrame:holder.quaternion.clone()};return holder;
 }
@@ -188,7 +199,7 @@ function kdFanTipTick(actor,dt){
  kdFanRefreshTipLight(holder);
 }
 function kdFanRestore(actor){const r=actor?.kdFan;if(r?.saved){r.hand.quaternion.copy(r.saved);r.saved=null}}
-function kdFanDetach(actor){const r=actor?.kdFan;if(!r)return;kdWeaponRigRestore(actor);kdFanRestore(actor);kdSpiritGrip(actor.obj,false);kdUnbindWeaponSocket(actor,r.holder);const geo=new Set(),mat=new Set();r.inner.traverse(o=>{if(o.isMesh||o.isPoints){geo.add(o.geometry);mat.add(o.material)}});geo.forEach(g=>g.dispose());mat.forEach(m=>m.dispose());actor.kdFan=null}
+function kdFanDetach(actor){const r=actor?.kdFan;if(!r)return;kdWeaponRigRestore(actor);kdFanRestore(actor);kdSpiritGrip(actor.obj,false);kdUnbindWeaponSocket(actor,r.holder);const geo=new Set(),mat=new Set();r.inner.traverse(o=>{if(o.isMesh||o.isPoints){geo.add(o.geometry);for(const m of [].concat(o.material))mat.add(m)}});geo.forEach(g=>g.dispose());mat.forEach(m=>m.dispose());actor.kdFan=null}
 function kdFanPose(actor){
  const r=actor?.kdFan;if(!r)return;const a=actor.an.cur,name=a?.getClip()?.name||'idle';if(['death','hit','ride'].includes(name))return;
  const {V,q,set}=kdMageMath(actor.obj),facing=q(actor.obj),run=name==='run',moving=run||name==='walk',time=a?.time||0,phase=time/(a?.getClip()?.duration||1);
@@ -286,7 +297,7 @@ function kdFanTrailUpdate(dt,actor){
  if(tr.actor!==actor){rows.length=0;tr.actor=actor}
  while(rows.length&&tr.age-rows.at(-1).t>life)rows.pop();
  if(active){
-  const a=holder.localToWorld(new THREE.Vector3(0,.13,0)),b=holder.localToWorld(new THREE.Vector3(0,KD_FAN_RADIUS*1.23,0)),old=rows[0];
+  const a=holder.localToWorld(new THREE.Vector3(0,.225,0)),b=holder.localToWorld(new THREE.Vector3(0,KD_FAN_RADIUS,0)),old=rows[0];
   if(old&&b.distanceToSquared(old.b)>2)rows.length=0;
   if(!old||b.distanceToSquared(old.b)>.0004){rows.unshift({a,b,t:tr.age});rows.length=Math.min(18,rows.length)}
  }

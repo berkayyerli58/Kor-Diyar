@@ -6,9 +6,9 @@ const api=new Function('THREE','TYPES','SLOTS','SkeletonUtils',animalCode+wingCo
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function stripTextures(b){const l=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+l)),bin=b.subarray(28+l);for(const m of j.meshes)for(const p of m.primitives)delete p.material;for(const k of ['materials','textures','images','samplers'])delete j[k];let data=Buffer.from(JSON.stringify(j));data=Buffer.concat([data,Buffer.alloc((4-data.length%4)%4,32)]);const h=Buffer.alloc(20),bh=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+data.length+bin.length,8);h.writeUInt32LE(data.length,12);h.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(bin.length,0);bh.writeUInt32LE(0x004e4942,4);return Buffer.concat([h,data,bh,bin])}
 async function model(id){const raw=read('../../oyun/assets/meshy/'+(id==='fox'?'red_fox':id)+'.glb'),b=stripTextures(raw);assert.ok(raw.length<(id==='fox'?3300000:id.startsWith('forest_')?2100000:510000),id);return await new Promise((r,j)=>loader.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'',r,j))}
-test('all eleven creature models are real optimized models with valid locomotion and separate cloned skeletons',async()=>{
- assert.equal(Object.keys(api.animals).length,11);
- for(const id of ['cat_ginger','horse_ivory','horse_war','lynxwolf','wolf','ram_regal','ember'])assert.ok(!api.animals[id],id);
+test('all ten creature models are real optimized models with valid locomotion and separate cloned skeletons',async()=>{
+ assert.equal(Object.keys(api.animals).length,10);
+ for(const id of ['forest_bobcat','cat_ginger','horse_ivory','horse_war','lynxwolf','wolf','ram_regal','ember'])assert.ok(!api.animals[id],id);
  for(const [id,o] of Object.entries(api.animals)){
   const g=await model(id),a=api.rig(g,o),m=a.scene.children[0],p=m.geometry.attributes.position,w=m.geometry.attributes.skinWeight;assert.ok(p.count>100,id);assert.ok(a.animations.length===9,id+' animations '+a.animations.length);assert.ok(m.geometry.index.count/3<(id==='fox'?27000:id.startsWith('forest_')?31000:13000),id);assert.equal(m.skeleton.bones.length,id==='saber'?20:12,id);
   for(let i=0;i<w.count;i++){assert.ok(Math.abs(w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i)-1)<1e-5,id)}
@@ -103,5 +103,25 @@ test('rare fox, bear and boar have animated luminous tips on the torso without c
   const mix=new THREE.AnimationMixer(root);mix.clipAction(g.animations.find(a=>a.name==='run')).play();
   const frame=t=>{mix.setTime(t);o.updateMatrixWorld(true);api2.tick(t);return [gem.matrixWorld.toArray(),gem.children[0].material.uniforms.pulse.value]};
   const a=frame(.01),b=frame(.21);assert.ok(b[0].every(Number.isFinite));assert.notDeepEqual(a[0],b[0]);assert.notEqual(a[1],b[1]);
+ }
+});
+
+for(const id of ['forest_bear','forest_bison'])test(id+' muzzle stays rigid in all nine clips',async()=>{
+ const a=api.rig(await model(id),api.animals[id]),mesh=a.scene.children[0],p=mesh.geometry.attributes.position;
+ const face=[],v=new THREE.Vector3(),ref=new THREE.Vector3();
+ for(let i=0;i<p.count;i++)if(p.getZ(i)>.47&&p.getY(i)>.34)face.push(i);
+ assert.ok(face.length>150);
+ const nose=face.reduce((a,b)=>p.getZ(a)>p.getZ(b)?a:b);
+ ref.fromBufferAttribute(p,nose);
+ const distances=face.map(i=>ref.distanceTo(v.fromBufferAttribute(p,i)));
+ const mix=new THREE.AnimationMixer(a.scene);
+ for(const clip of a.animations){
+  mix.clipAction(clip).reset().play();
+  for(const f of [.18,.39,.65,.87]){
+   mix.setTime(clip.duration*f);a.scene.updateMatrixWorld(true);mesh.skeleton.update();
+   mesh.getVertexPosition(nose,ref);
+   for(let k=0;k<face.length;k+=7)assert.ok(Math.abs(mesh.getVertexPosition(face[k],v).distanceTo(ref)-distances[k])<1e-5,clip.name);
+  }
+  mix.stopAllAction();
  }
 });

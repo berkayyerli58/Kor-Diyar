@@ -2,7 +2,7 @@
    every spawned instance has its own skeleton and bounded animation mixer. */
 const KD_MESHY_ANIMALS=Object.freeze({
  cat_real:{yaw:0},
- rabbit:{yaw:0,sit:true},pig:{yaw:0},fox:{yaw:0},forest_bobcat:{yaw:0},forest_ox:{yaw:0},forest_bison:{yaw:0},forest_bear:{yaw:0},forest_tiger:{yaw:0},ram_curly:{yaw:0},saber:{yaw:0,profile:'saber'}
+ rabbit:{yaw:0,sit:true},pig:{yaw:0},fox:{yaw:0},forest_ox:{yaw:0},forest_bison:{yaw:0,skull:[.29,.425,.57]},forest_bear:{yaw:0,skull:[.32,.46,.70]},forest_tiger:{yaw:0},ram_curly:{yaw:0},saber:{yaw:0,profile:'saber'}
 });
 const KD_MESHY_ASSETS=new Map(),KD_MESHY_RIGS=new Map();
 async function kdLoadMeshy(id){
@@ -145,7 +145,7 @@ function kdRigAnimal(g,opts={}){
  const {geo,mat,box}=kdMeshyGeometry(g,opts.yaw||0),P=geo.attributes.position,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp;
  const halfX=Math.max(.06,box.max.x),halfZ=Math.max(.10,box.max.z),bones=[];
  function bone(name,parent,point){const b=new THREE.Bone();b.name=name;b.position.copy(point);if(parent)parent.add(b);bones.push(b);return b}
- const root=bone('KDAnimalRoot',null,V(0,.42,0)),body=bone('KDAnimalBody',root,V(0,.17,0)),head=bone('KDAnimalHead',body,V(0,.13,halfZ*.42)),tail=bone('KDAnimalTail',body,V(0,-.03,-halfZ*.64));
+ const root=bone('KDAnimalRoot',null,V(0,.42,0)),body=bone('KDAnimalBody',root,V(0,.17,0)),head=bone('KDAnimalHead',body,opts.skull?V(0,opts.skull[2]-.59,opts.skull[0]):V(0,.13,halfZ*.42)),tail=bone('KDAnimalTail',body,V(0,-.03,-halfZ*.64));
  const legs=[];
  for(let zsign of [1,-1])for(let xsign of [1,-1]){
   // Average actual low vertices in each quadrant. Use model proportions
@@ -161,7 +161,9 @@ function kdRigAnimal(g,opts={}){
   const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let leg=legs[0],dist=Infinity;
   for(const l of legs){const d=((x-l.x)/Math.max(.065,halfX))**2+((z-l.z)/Math.max(.12,halfZ))**2;if(d<dist){dist=d;leg=l}}
   let limb=(1-smooth(leg.hy-.13,leg.hy+.10,y))*(1-smooth(.35,2.8,dist)),knee=1-smooth(leg.ky-.10,leg.ky+.14,y);
-  const h=smooth(halfZ*.26,halfZ*.82,z)*smooth(.40,.77,y),t=(1-smooth(-halfZ*.98,-halfZ*.63,z))*smooth(.22,.58,y);
+  // Full skull including the low bison jaw follows one bone. Blend only at the neck.
+  const h=opts.skull?smooth(opts.skull[0],opts.skull[1],z)*smooth(.22,.33,y):smooth(halfZ*.26,halfZ*.82,z)*smooth(.40,.77,y),t=(1-smooth(-halfZ*.98,-halfZ*.63,z))*smooth(.22,.58,y);
+  if(opts.skull)limb*=1-smooth(.34,.53,y);
   limb*=1-Math.max(h,t);const tip=Math.max(h,t)*(1-limb),off=4*i;ids.set([1,leg.ix,leg.il,h>t?2:3],off);weights.set([Math.max(0,1-limb-tip),limb*(1-knee),limb*knee,tip],off)
  }
  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(ids,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));

@@ -10,7 +10,7 @@ const defs=part(s,'const HUNT_BANDS=','const STARTER_MODELS=');
 const wildlife=Function(defs+'return YELKOR_STARTERS')();
 const kin=Object.entries(wildlife).filter(([,c])=>c.coat);
 test('only woodland species in every hunting band, rare coats and shared stats',()=>{
- const allowed=['kd_rabbit','kd_fox','kd_pig','mnt_deer','kd_forest_bear','kd_forest_ox','kd_forest_tiger','kd_forest_bobcat','kd_forest_bison'];
+ const allowed=['kd_rabbit','kd_fox','kd_pig','mnt_deer','kd_forest_bear','kd_forest_ox','kd_forest_tiger','kd_forest_bison'];
  assert.equal(Object.keys(wildlife).length,32);
  assert.ok(Object.values(wildlife).every(c=>allowed.includes(c.model)&&!c.crystal));
  assert.ok(s.includes('if(c.coat)kdLuminousRidge(ch.obj,c)'));
