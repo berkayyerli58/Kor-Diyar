@@ -145,7 +145,7 @@ const MESHY_MODELS={war:'warrior',asn:'assassin',mag:'mage',spi:'spirit'};
 const CLSG={},CLSP={};
 // Meshy savaşçısının uzun çoklu saldırı dizilerinden ölçülmüş tek darbe klipleri.
 // Orijinal atk1/2/3 yeteneklerde kalır; normal komboda doğal tempoda tek kılıç geçişi oynar.
-const KD_WAR_STRIKES={atk1:[.58,1.35,.95],atk2:[.68,1.46,1.08],atk3:[1.88,2.64,2.28]};
+const KD_WAR_STRIKES={atk1:[.58,1.35,.95],atk2:[.68,1.46,1.05],atk3:[1.88,2.64,2.25]};
 function kdWarriorStrikeClips(g){
  for(const [name,[start,end,contact]] of Object.entries(KD_WAR_STRIKES)){
   const src=g.animations.find(a=>a.name===name),id='kd_'+name;

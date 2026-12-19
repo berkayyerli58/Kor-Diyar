@@ -26,12 +26,13 @@ for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','sp
  const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb')),combat=g.animations.find(a=>a.name==='atk1');assert.ok(gait(g,cls,h));assert.equal(g.animations.find(a=>a.name==='atk1'),combat);
  const r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=h/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;r.updateMatrixWorld(true);
  const mix=new THREE.AnimationMixer(r),skin=[];r.traverse(o=>{if(o.isSkinnedMesh)skin.push(o)});const sole=new THREE.Vector3(),minFloor=()=>{let y=Infinity;for(const m of skin){for(let j=0;j<m.geometry.attributes.position.count;j++){m.getVertexPosition(j,sole);m.localToWorld(sole);y=Math.min(y,sole.y)}}return y};const b=n=>r.getObjectByName('mixamorig'+n),p=n=>b(n).getWorldPosition(new THREE.Vector3()),q=n=>b(n).getWorldQuaternion(new THREE.Quaternion()),rest=p('LeftFoot').y;
- for(const name of ['idle','kd_select_idle']){
+ for(const name of ['idle','kd_select_idle','kd_guard_idle']){
   const clip=g.animations.find(c=>c.name===name);assert.ok(clip.userData.kdNaturalIdle);
   mix.stopAllAction();mix.clipAction(clip).reset().play();const positions=[],chest=[],clavicle=[],gaze=[];
   for(let i=0;i<16;i++){mix.setTime(clip.duration*i/16);r.updateMatrixWorld(true);positions.push([p('LeftFoot'),p('RightFoot')]);chest.push(p('Spine2').y);clavicle.push(p('LeftArm').y-p('Spine2').y);gaze.push(new THREE.Vector3(0,0,1).applyQuaternion(q('Head')).x);assert.ok(Math.abs(minFloor())<.015)}
   assert.ok(Math.max(...clavicle)-Math.min(...clavicle)>.002,'shoulder breath independent of the pelvis');
   assert.ok(Math.max(...gaze)-Math.min(...gaze)>.025,'subtle gaze changes');
+  if(name==='kd_guard_idle'){assert.notDeepEqual(clip.tracks.find(t=>t.name==='mixamorigRightForeArm.quaternion').values,g.animations.find(c=>c.name==='idle').tracks.find(t=>t.name==='mixamorigRightForeArm.quaternion').values);continue}
   const relaxed=g.animations.find(c=>c.name==='kd_'+cls+'_unarmed_'+(name==='idle'?'idle':'select'));
   assert.ok(relaxed?.userData.kdUnarmed);
   const values=(c,n)=>c.tracks.find(t=>t.name==='mixamorig'+n+'.quaternion').values;

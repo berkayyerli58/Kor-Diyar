@@ -23,9 +23,32 @@ function kdAutoFront(ranged){let t=null,d=Infinity;for(const e of ents){
  }return t}
 // One press requests exactly one strike. A held key (or a buffered tap)
 // requests the next strike only after the preceding contact/recovery.
-let kdFanQueuedUntil=-Infinity;
-function kdFanAttackRequested(){return keys.Space||(P.cls==='spi'&&now<=kdFanQueuedUntil)}
-function kdQueueFanAttack(){kdFanQueuedUntil=now+Math.max(.20,ATK.on?ATK.end-now+.12:.20)}
+let kdFanQueuedUntil=-Infinity,kdQueuedActor=null;
+function kdCombatIdle(actor){
+ return actor?.kdGuardUntil>now&&actor.an.c.acts.kd_guard_idle&&P.eq?.silah?'kd_guard_idle':'idle';
+}
+// Only the attacking action pauses. Cooldowns, input, AI and other actors
+// keep real time. The recovery repays that time before the next strike.
+function kdContactTime(an,dt){
+ const p=an.kdContactPause;
+ if(!p)return dt;
+ if(p.action!==an.cur||!ATK.on||an.cur?.getClip()?.name!==ATK.clip){an.kdContactPause=null;return dt}
+ const hold=Math.min(dt,p.hold);p.hold-=hold;
+ const extra=Math.min(p.debt,(dt-hold)*p.rate);p.debt-=extra;
+ if(p.debt<1e-7)an.kdContactPause=null;
+ return dt-hold+extra;
+}
+function kdMarkContact(actor,heavy,critical){
+ if(!actor?.an?.cur||actor.an.cur.getClip()?.name!==ATK.clip||P.ctl?.impactShake===false)return;
+ const room=Math.max(0,ATK.end-now),hold=Math.min(room*.22,heavy?.048:critical?.034:.019);
+ if(hold>.005)actor.an.kdContactPause={action:actor.an.cur,hold,debt:hold,rate:hold/(room*.82-hold)};
+}
+function kdFanAttackRequested(){return keys.Space||(kdQueuedActor===me&&now<=kdFanQueuedUntil)}
+function kdQueueFanAttack(){
+ kdQueuedActor=me;
+ const recovery=ATK.on?Math.max(ATK.end-now,atkCd):Math.max(0,atkCd);
+ kdFanQueuedUntil=now+Math.max(.20,Math.min(.95,recovery)+.12);
+}
 basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  if(P.cls!=='war'&&me.an.lock>0&&me.an.cur?.getClip()?.name.startsWith('kd_magic_'))return;
  if(P.cls==='spi'&&!P.eq?.silah)return;
@@ -37,10 +60,12 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  if(t)faceTo(t);const iv=atkInterval();atkCd=iv;if(now-comboT>iv*2.2)combo=0;
  const step=combo%3,heavy=step===2,weight=kdWeaponWeight();
  const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk3']:['atk1','atk2','atk3'])[step];
- const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const clip=fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip;
- combo++;comboT=now;
- const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=fan?dur/(iv*(heavy?1.15:.86)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;
- if(fan){kdFanQueuedUntil=-Infinity;atkCd=activeDur;combo=heavy?0:combo;comboT=now}
+ const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah?'kd_magic_volley'+(step+1):null;
+ const clip=volley&&me.an.c.acts[volley]?volley:fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip;
+ combo++;comboT=now;kdFanQueuedUntil=-Infinity;kdQueuedActor=null;
+ me.an.kdContactPause=null;me.kdGuardUntil=now+iv+2.15;
+ const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=fan?dur/(iv*(heavy?1.15:.86)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;
+ if(fan){atkCd=activeDur;combo=heavy?0:combo;comboT=now}
  if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,fan?.075:clip.startsWith('kd_')?.085:.055);
  me.an.lock=fan?activeDur+.045:iv*.98;
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
@@ -53,7 +78,7 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  // can open space for the final part of the step instead of stopping cold.
  const advanceFor=Math.min(activeDur*.96,Math.max(activeDur*.88,contact+iv*.22));
  Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance,advanceUsed:0,advanceEnd:now+advanceFor,chain:null,fan:!!fan});
- if(!bow)playSnd('swing',undefined,undefined,weight>1?.47:.35,weight>1?.85:1)};
+ if(!bow)playSnd('swing',undefined,undefined,heavy?.46:weight>1?.42:.32,(fan?1.14:weight>1?.85:1)*[1.04,.96,.82][step])};
 function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){
   const C=cls(),[x,y,z]=handPos(),r=atkRange(null);if(me?.kdBow&&kdBowEquipped())playSnd('swing',undefined,undefined,.35,1.3);
@@ -72,21 +97,41 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ATK.fan&&typeof kdFanContactVfx==='function')kdFanContactVfx(step,dir,hit.length>0);
  for(let i=0;i<hit.length;i++)landImpact(hit[i],heavy,true,{dir,step,weight,secondary:i>0});
 }
+// A short spray from the near surface, with a different cutting direction
+// on the return stroke. Absolute time avoids frame-rate dependent travel.
+function kdStrikeSparks(t,y,s,heavy,step){
+ if(typeof addFx!=='function'||typeof THREE==='undefined')return;
+ const yaw=Math.atan2(t.x-P.x,t.z-P.z),dx=Math.sin(yaw),dz=Math.cos(yaw);
+ const x=t.x-dx*.32*s,z=t.z-dz*.32*s,side=step===1?-1:1;
+ const color=t.kdCritical?0xffe294:P.cls==='spi'?0xbceaff:0xffbc70;
+ const count=heavy?6:3;
+ for(let i=0;i<count;i++){
+  const v=(i+1)/count,across=side*(.16+.37*v),out=.06+.06*(i%3);
+  const vx=dz*across+dx*out,vz=-dx*across+dz*out,vy=(heavy?.48:.29)*Math.sin(2.4*i+.7)+.16;
+  const m=new THREE.Mesh(G.b,fxMat(color,.9));
+  m.position.set(x,y,z);m.lookAt(x+vx,y+vy,z+vz);
+  addFx(m,.13+.06*v,(_,k)=>{
+   const d=k*(2-k);m.position.set(x+vx*d,y+vy*d-.14*k*k,z+vz*d);
+   m.scale.set(.018,.018,(.09+.09*v)*(1-k));m.material.opacity=.9*(1-k);
+  });
+ }
+}
 function landImpact(t,heavy,melee,opts={}){
  if(!kdAttackable(t))return false;
  const scale=opts.secondary?.55:1;
  hurtEnt(t,(heavy?1.3:1)*scale,opts.secondary?'secondary':heavy?'finisher':'normal');const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
- if(heavy&&!opts.secondary){flash(t.x,y,t.z,0xcfa16c,.72,.11);lightBurst(t.x,y,t.z,0xd3a16b,4,.11)}
+ if(!opts.secondary&&melee){kdMarkContact(me,heavy,t.kdCritical);kdStrikeSparks(t,y,s,heavy,opts.step)}
+ if(heavy&&!opts.secondary){const col=P.cls==='spi'?0xadeaff:P.cls==='mag'?0xb787ff:0xe6ac6e;flash(t.x,y,t.z,col,.72,.11);lightBurst(t.x,y,t.z,col,4,.11)}
  if(t.dead||!t.obj||t.kind==='stone')return true;
  // Var olan hit klibi yalnızca müsait yaratıkta oynatılır; saldırısı kesilmez, boss sersemletilmez.
  if(t.kind==='mob'&&t.an?.lock<=0&&t.ch?.acts?.hit){
   t.an.once('hit',Math.max(1.4,(t.ch.acts.hit.getClip?.()?.duration||.4)/.32),.045);
   t.an.lock=Math.min(t.an.lock,heavy?.30:.20);
  }
- if(melee&&t.kind==='mob'){
-  const d=Math.max(.1,d2(t)),dir=opts.dir??face,v=(heavy?4.7:1.4)*(opts.weight||1)*(t.elite?.45:1)*(opts.secondary?.72:1);
+ if((melee||heavy&&P.cls==='mag')&&t.kind==='mob'&&!t.kdSaberAtk){
+  const d=Math.max(.1,d2(t)),dir=opts.dir??face,v=(heavy?4.7:1.4)*(opts.weight||1)*(t.elite?.45:1)*(opts.secondary?.72:1)*(melee?1:.46);
   const dx=t.x-P.x,dz=t.z-P.z;
-  t.kx=d2(t)<.1?Math.sin(dir)*v:dx/d*v;t.kz=d2(t)<.1?Math.cos(dir)*v:dz/d*v;t.kt=heavy?.22:.14;
+  t.kx=d2(t)<.1?Math.sin(dir)*v:dx/d*v;t.kz=d2(t)<.1?Math.cos(dir)*v:dz/d*v;t.kt=heavy?.22:.14;t.kdRecoilDuration=t.kt;
  }
  return true
 }
@@ -117,13 +162,29 @@ function tickAttackAdvance(){
 }
 function tickAtk(dt){
  if(!ATK.on)return;
- if(dead||dash||ATK.actor!==me||!me||(me.an.cur&&me.an.cur.getClip().name!==ATK.clip)||(ATK.fan&&(P.cls!=='spi'||!P.eq?.silah))){ATK.on=false;ATK.chain=null;return}
+ if(dead||dash||ATK.actor!==me||!me||(me.an.cur&&me.an.cur.getClip().name!==ATK.clip)||(ATK.fan&&(P.cls!=='spi'||!P.eq?.silah))){ATK.on=false;kdFanQueuedUntil=-Infinity;ATK.chain=null;return}
  if(!ATK.done&&now>=ATK.hitAt){ATK.done=true;atkLand()}if(now>=ATK.end)ATK.on=false
 }
-function tickKnock(dt){for(const e of ents){if(!e.kt)continue;if(e.dead){e.kt=0;continue}const step=Math.min(dt,e.kt),nx=e.x+e.kx*step,nz=e.z+e.kz*step;e.kt=Math.max(0,e.kt-step);if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz}else e.kt=0}}
+function tickKnock(dt){
+ for(const e of ents){
+  if(!e.kt)continue;
+  if(e.dead){e.kt=0;e.kdRecoilDuration=0;continue}
+  const step=Math.min(dt,e.kt),duration=e.kdRecoilDuration;
+  // Integral of linearly falling velocity, keeping the same total distance.
+  const travel=duration?step*(2*e.kt-step)/duration:step;
+  e.kt=Math.max(0,e.kt-step);
+  const n=Math.max(1,Math.ceil(Math.hypot(e.kx,e.kz)*travel/.10));
+  for(let i=0;i<n;i++){
+   const nx=e.x+e.kx*travel/n,nz=e.z+e.kz*travel/n;
+   if(!moveOk(e.x,e.z,nx,nz)){e.kt=0;break}
+   e.x=nx;e.z=nz;
+  }
+  if(!e.kt)e.kdRecoilDuration=0;
+ }
+}
 // hareket tuşuna basmak saldırıyı iptal eder (oyuncu her zaman hareket edebilir)
 const MOVE_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
-addEventListener('keydown',e=>{if(!started||typing(e))return;if(MOVE_KEYS.has(e.code))kdFanQueuedUntil=-Infinity;if(MOVE_KEYS.has(e.code)&&me&&me.an.cur&&/atk/.test(me.an.cur.getClip().name)){if(ATK.fan){atkCd=Math.min(atkCd,.15);kdFanQueuedUntil=-Infinity;combo=0}ATK.chain=null;ATK.on=false;me.an.lock=0}},true);
+addEventListener('keydown',e=>{if(!started||typing(e))return;if(MOVE_KEYS.has(e.code))kdFanQueuedUntil=-Infinity;if(MOVE_KEYS.has(e.code)&&me&&me.an.cur&&/atk|^kd_magic_volley/.test(me.an.cur.getClip().name)){if(ATK.fan){atkCd=Math.min(atkCd,.15);kdFanQueuedUntil=-Infinity;combo=0}ATK.chain=null;ATK.on=false;me.an.lock=0}},true);
 
 /* ---- hasar alırken: yetenek kesilme ihtimali %3 (elit %8, patron ağır vuruşu %15) ---- */
 let castT=0,lastFlinch=-Infinity;// yetenek animasyonu süresi, geri tepme aralığı
@@ -134,7 +195,7 @@ function hitReact(src){if(!me||dead||(ATK.on&&ATK.fan))return;const p=src==='bos
 
 /* ---- sürekli yürüme bekçisi ---- */
 const STK={x:0,z:0,t:0};
-function clearMoveState(){kdFanQueuedUntil=-Infinity;for(const k in keys)keys[k]=false;cancelCmd();ATK.on=false;if(me){me.an.lock=0;me.an.loop('idle')}moving=false}
+function clearMoveState(){kdFanQueuedUntil=-Infinity;for(const k in keys)keys[k]=false;cancelCmd();ATK.on=false;if(me){me.kdGuardUntil=0;me.an.kdContactPause=null;me.an.lock=0;me.an.loop('idle')}moving=false}
 function tickStuck(dt){if(!me||dead)return;const mv=Math.hypot(P.x-STK.x,P.z-STK.z);STK.x=P.x;STK.z=P.z;
  if(moving&&mv<1e-3){STK.t+=dt;if(STK.t>.6){if(CMD&&CMD.k!=='attack')cancelCmd();STK.t=0;me.an.lock=0;me.an.loop('idle')}}else STK.t=0;
  if(!moving&&!ATK.on&&me.an.lock<=0&&me.an.cur&&/^(walk|run)$/.test(me.an.cur.getClip().name))me.an.loop('idle')}

@@ -3,7 +3,11 @@
 const sndT={};const throttle=(k,s)=>{if((sndT[k]||0)>now)return false;sndT[k]=now+s;return true};
 // isabet: silah türüne göre
 {const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(!hit||!melee||opts.secondary)return hit;
- if(P.spec==='war_yikim'||heavy)playSnd('stonehit',t.x,t.z,.7,.85);playSnd('blade',t.x,t.z,.75);playSnd('hit',t.x,t.z,.45);return hit}}
+ const fan=P.cls==='spi',pitch=heavy?.83:opts.step===1?.97:1.07;
+ if(heavy||P.spec==='war_yikim')playSnd('stonehit',t.x,t.z,fan?.33:.55,pitch);
+ playSnd('blade',t.x,t.z,fan?.38:.55,pitch*(fan?1.22:1));
+ if(t.kdCritical)playSnd('shatter',t.x,t.z,.29,1.34);
+ return hit}}
 // ok ve büyü bırakma
 {const _s=shoot;shoot=function(fx,fy,fz,tx,ty,tz,kind,...r){if(throttle('sh'+kind,.06))playSnd(kind==='arrow'?'swing':kind==='fire'?'fire':'spell',fx,fz,kind==='arrow'?.45:.55,kind==='arrow'?1.5:1);return _s(fx,fy,fz,tx,ty,tz,kind,...r)}}
 // canavar hasarı ve ölümü, patron kükremesi

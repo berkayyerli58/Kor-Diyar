@@ -74,7 +74,7 @@ test('Meshy warrior normal attack segments preserve every track and sampled impa
  const originals=g.animations.slice();apply(g);apply(g);
  assert.equal(g.animations.length,originals.length+3);
  const mixer=new THREE.AnimationMixer(g.scene),hand=g.scene.getObjectByName('mixamorigRightHand');
- for(const [name,start,contact] of [['atk1',.58,.95],['atk2',.68,1.08],['atk3',1.88,2.28]]){
+ for(const [name,start,contact] of [['atk1',.58,.95],['atk2',.68,1.05],['atk3',1.88,2.25]]){
   const src=g.animations.find(a=>a.name===name),cut=g.animations.find(a=>a.name==='kd_'+name);
   assert.ok(cut.duration>.70&&cut.duration<.82);assert.equal(cut.tracks.length,src.tracks.length);
   assert.ok(cut.validate());assert.ok(Math.abs(cut.userData.kdContact-(contact-start))<1e-6);

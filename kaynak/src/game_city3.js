@@ -165,7 +165,44 @@ function house3(b,i){const M=aMats();const g=base3(b.x,b.z,b.ry);const w=b.w,d=b
  const y=storey(g,w,d,.4,3.2,M,{door:1,wallM:i%2?M.plasterW:M.plaster});roof3(g,w,d,y-.05,w*.3,1.6,.95,i%3===1?M.tileB:M.tileG,i%2===0,true);
  COL.push({x:b.x,z:b.z,hw:(w+1)/2,hd:(d+1)/2,ry:b.ry});return g}
 
-buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;
+const KD_YELKOR_DECOR={};
+async function kdLoadYelkorDecor(){
+ await Promise.all(['pagoda','pavilion','lantern'].map(async id=>{
+  if(KD_YELKOR_DECOR[id])return;
+  try{
+   const {geo,mat,box}=kdMeshyGeometry(await kdLoadMeshy('yelkor_'+id));
+   const material=mat.clone();
+   if(id==='lantern'){material.emissiveMap=material.map;material.emissive.setHex(0xffac53);material.emissiveIntensity=.48}
+   KD_YELKOR_DECOR[id]={geo,material,size:box.getSize(new THREE.Vector3())};
+  }catch(err){console.warn('Yelkor '+id,err)}
+ }));
+}
+function kdYelkorBuilding(id,b){
+ const asset=KD_YELKOR_DECOR[id];if(!asset)return false;
+ const {geo,material,size}=asset,tower=id==='pagoda';
+ const s=tower?9/Math.max(size.x,size.z):Math.min((b.w+1)/size.x,(b.d+1)/size.z);
+ const model=new THREE.Mesh(geo,material);model.scale.setScalar(s);model.rotation.y=b.ry;
+ model.position.set(b.x,H(b.x,b.z)-.08,b.z);model.receiveShadow=true;model.castShadow=true;
+ scene.add(model);
+ if(tower)COL.push({x:b.x,z:b.z,r:4.3});
+ else COL.push({x:b.x,z:b.z,hw:size.x*s*.48,hd:size.z*s*.48,ry:b.ry});
+ return true;
+}
+function kdYelkorLanterns(){
+ const asset=KD_YELKOR_DECOR.lantern;if(!asset)return;
+ const spots=[ANG(19.5,.39),ANG(19.5,3.53)];
+ for(const [r,t] of GATES){
+  const [x,z]=ANG(r-4.6,t);
+  for(const d of [-4.75,4.75])spots.push([x+d*Math.cos(t),z-d*Math.sin(t),t]);
+ }
+ const batch=new THREE.InstancedMesh(asset.geo,asset.material,spots.length);
+ spots.forEach(([x,z,t=0],i)=>{
+  const m=new THREE.Matrix4().makeRotationY(t).scale(new THREE.Vector3(2.85,2.85,2.85));
+  batch.setMatrixAt(i,m.setPosition(x,H(x,z)-.04,z));COL.push({x,z,r:.46});
+ });
+ batch.computeBoundingSphere();scene.add(batch);
+}
+buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;await kdLoadYelkorDecor();
  MAT={stone:pbr('japanese_stone_wall'),bstone:pbr('mossy_rock'),wood:pbr('medieval_wood'),plaster:pbr('clay_plaster'),roof:pbr('grey_roof_tiles',1,{mat:{roughness:1}}),door:pbr('hinoki_planks'),
   dark:new THREE.MeshStandardMaterial({color:0x1d1611,roughness:.9}),ridge:new THREE.MeshStandardMaterial({color:0x26282a,roughness:.55,metalness:.2}),lacq:pbr('medieval_wood')};
  const M=aMats();const V=VILLAGE,B=CITY.b;
@@ -176,7 +213,8 @@ buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;
  shop3(B.silah,{floors:2,sign:'SİLAHÇI',w:10,d:8});shop3(B.zirh,{floors:2,sign:'ZIRHÇI',w:10,d:8,tile:M.tileB});
  shop3(B.iksir,{floors:2,sign:'İKSİRCİ',w:9,d:8,signCol:'#14301e'});
  shop3(B.depo,{floors:1,sign:'DEPO',w:13,d:8,wallM:M.stone,tile:M.tileD,hip:false});shop3(B.ahir,{floors:1,sign:'AHIR',w:18,d:9,wallM:M.plank,tile:M.tileD,hip:false,h1:3,rise:2.2});yelkorStableYard();
- tower3(B.kule);
+ if(!kdYelkorBuilding('pagoda',B.kule))tower3(B.kule);
+ kdYelkorLanterns();
  for(const [r,t] of GATES){const [x,z]=ANG(r,t);gate3(x,z,t)}
  for(let i=0;i<4;i++){const t0=GATES[i][1]+6.4/GATES[i][0],t1=GATES[(i+1)%4][1]-6.4/GATES[(i+1)%4][0];let a=t0,b=t1;if(b<a)b+=Math.PI*2;const pts=[];for(let k=0;k<=12;k++){const t=a+(b-a)*k/12;pts.push(ANG(GATES[i][0]+(GATES[(i+1)%4][0]-GATES[i][0])*k/12,t))}wall3(pts)}
  const PR={};for(const id of ['wooden_barrels_01','wooden_crate_02','wooden_bucket_01'])PR[id]=await modelLOD(id,[38,110]);
@@ -254,7 +292,7 @@ function villageTreeSpots(){const out=[];let s=91;const rr=()=>{s=(s*16807)%2147
   const gateA=GATES.map(g=>g[1]);const nearGate=t=>gateA.some(g=>{let d=Math.abs(((t-g)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);return d<.24});
   let i=0;for(let k=0;k<22;k++){const t=k/22*Math.PI*2+.07;if(nearGate(t)||(t>4.8&&t<6.25))continue;const r=k%2?77:82;const [x,z]=ANG(r,t);if(yelkorStableReserved(x,z,10))continue;
    if(Math.abs(t-.8)<.14){windmill3(x,z,t+Math.PI);continue}
-   const w=7+(k%3)*1.5,d=6+(k%2);const b={x,z,ry:t+Math.PI,w,d};if(k%5!==3)house3(b,i++)}
+   const w=7+(k%3)*1.5,d=6+(k%2);const b={x,z,ry:t+Math.PI,w,d};if((k===7||k===14)&&kdYelkorBuilding('pavilion',b)){i++;continue}if(k%5!==3)house3(b,i++)}
   for(const [r,t] of GATES)for(const s of [-1,1]){const [x,z]=ANG(r-14,t+s*.16);tower3({x,z})}
   bridge()}}
 
