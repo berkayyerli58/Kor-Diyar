@@ -101,7 +101,7 @@ async function kdSyncArmor(actor,cls,it,isPreview=false){
  const d=it?.type==='zirh'&&kdGearAllowed(it,cls,Infinity)?kdGearDefinition(it,cls):null;
  const wanted=d?.model||null;
  if((actor.kdArmor?.model||null)===wanted){actor.kdArmorRequest=null;return true;}
- if(actor.kdArmorRequest===wanted||actor.kdArmorRequest==='failed:'+wanted)return false;
+ if(wanted&&(actor.kdArmorRequest===wanted||actor.kdArmorRequest==='failed:'+wanted))return false;
  if(actor.kdArmor)kdArmorDetach(actor);
  if(!wanted)return true;
  actor.kdArmorRequest=wanted;
@@ -124,5 +124,5 @@ function kdSyncPreviewArmor(actor,cls){
 }
 {const old=setPlayerClass;setPlayerClass=async function(c){kdArmorDetach(me);await old(c);await kdSyncArmor(me,c,P.eq.zirh)}}
 {const old=equipSel;equipSel=function(){const prev=P.eq.zirh;const result=old();if(prev!==P.eq.zirh&&me){me.kdArmorRequest=null;kdSyncArmor(me,P.cls,P.eq.zirh)}return result}}
-{const old=update;update=function(dt){old(dt);if(!me?.meshy)return;const wanted=kdGearDefinition(P.eq.zirh,P.cls)?.model||null;if((me.kdArmor?.model||null)!==wanted&&me.kdArmorRequest!==wanted&&me.kdArmorRequest!=='failed:'+wanted)kdSyncArmor(me,P.cls,P.eq.zirh)}}
+{const old=update;update=function(dt){old(dt);if(!me?.meshy)return;const wanted=kdGearDefinition(P.eq.zirh,P.cls)?.model||null;if((me.kdArmor?.model||null)!==wanted&&(!wanted||me.kdArmorRequest!==wanted&&me.kdArmorRequest!=='failed:'+wanted))kdSyncArmor(me,P.cls,P.eq.zirh)}}
 {const old=backToSelect;backToSelect=function(){kdArmorDetach(me);return old()}}
