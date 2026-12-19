@@ -31,7 +31,7 @@ function kdChatLink(invite){
 // Only the public pose and nearby hunt slots are replicated. Never serialize P.
 const kdPeers=new Map(),kdStrikes=new Map(),kdFights=new Map();
 let kdNearby=false,kdLastWorld=0,kdServerOffset=0;
-function kdInField(){return started&&me&&!DGS.on&&navRegion(P.x,P.z)==='yelkor'}
+function kdInField(){return started&&me&&!DGS.on&&!!navRegion(P.x,P.z)}
 function kdCoopStrike(e,damage){
  const key=e.korKey||e.huntSlot?.id;
  if(!key||!kdInField()||(!e.chief&&!kdNearby&&!kdFights.has(key))||performance.now()-kdLastWorld>2500)return false;
@@ -385,7 +385,7 @@ function kdStartChat(name){
   state=r.social||{};kdRoomEvent=!!state.event;
   if(state.travel&&kdInField()&&!dead&&(action.op==='goto'&&state.moderator||action.op==='answer'&&action.kind==='summon'&&action.accept)){
    const {x,z}=state.travel;
-   if(Number.isFinite(x)&&Number.isFinite(z)&&navRegion(x,z)==='yelkor'){
+   if(Number.isFinite(x)&&Number.isFinite(z)&&navRegion(x,z)){
     for(let i=0;i<16;i++){
      const tx=x+2*Math.cos(i*.4),tz=z+2*Math.sin(i*.4);
      if(!walkable(tx,tz))continue;

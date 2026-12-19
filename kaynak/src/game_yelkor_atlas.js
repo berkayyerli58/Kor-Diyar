@@ -104,7 +104,7 @@ drawMini=function(){const region=navRegion(P.x,P.z);if(region!=='yelkor'||DGS.on
  atlasArrow(mm,R,R,face);mm.fillStyle='#f3e2c0';mm.font='bold 11px Georgia';mm.textAlign='center';mm.fillText('K',R,12);mm.restore();
 };
 const mini=$('#mmc');mini.title='Yelkor dünya haritası (M)';mini.tabIndex=0;mini.setAttribute('role','button');mini.setAttribute('aria-label','Dünya haritasını aç');
-function atlasOpen(){if(!started||dead)return;if(navRegion(P.x,P.z)!=='yelkor'||DGS.on){log('Bu bölge için ayrı dünya haritası henüz hazırlanmadı.','#cdbd9e');return}NPC_OPEN=null;atlasZoom=1;atlasCenter=[0,0];if(!$('#wSys').hidden&&sysKind==='atlas'){$('#wSys').hidden=true;return}openSys('atlas')}
+function atlasOpen(){if(!started||dead)return;if(navRegion(P.x,P.z)==='sakura')return sakuraMenu();if(navRegion(P.x,P.z)!=='yelkor'||DGS.on){log('Bu bölge için ayrı dünya haritası henüz hazırlanmadı.','#cdbd9e');return}NPC_OPEN=null;atlasZoom=1;atlasCenter=[0,0];if(!$('#wSys').hidden&&sysKind==='atlas'){$('#wSys').hidden=true;return}openSys('atlas')}
 mini.addEventListener('click',atlasOpen);mini.addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();atlasOpen()}});
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&started&&!typing(e)&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();atlasOpen()}},true);
 function atlasSelect(id){const f=atlasPoint(id);if(!f)return;atlasSelected=id;atlasRenderSelection()}

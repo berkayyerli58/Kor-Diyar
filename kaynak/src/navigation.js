@@ -5,10 +5,10 @@ let navVersion=-1;
 const gi=(x,z)=>[Math.floor(x/NG),Math.floor(z/NG)];
 const gc=(i,j)=>[(i+.5)*NG,(j+.5)*NG];
 const navKey=(i,j)=>i+','+j;
-function navRegion(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return '';if(Math.abs(x)<=YELKOR_WALK_LIMIT&&Math.abs(z)<=YELKOR_WALK_LIMIT)return 'yelkor';return ''}
+function navRegion(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return '';if(Math.abs(x)<=YELKOR_WALK_LIMIT&&Math.abs(z)<=YELKOR_WALK_LIMIT)return 'yelkor';if(Math.hypot(x-1300,z)<=118)return 'sakura';return ''}
 function navReset(){WGRID.clear();navVersion=COL.length}
 function cellOk(i,j){if(navVersion!==COL.length)navReset();const [x,z]=gc(i,j);if(!navRegion(x,z))return false;const key=navKey(i,j);if(!WGRID.has(key))WGRID.set(key,walkable(x,z));return WGRID.get(key)}
-function losOk(ax,az,bx,bz){if(navRegion(ax,az)!==navRegion(bx,bz)||!walkable(bx,bz))return false;const d=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/.5));for(let k=1;k<=n;k++){const t=k/n;if(!walkable(lerp(ax,bx,t),lerp(az,bz,t)))return false}return true}
+function losOk(ax,az,bx,bz){if(navRegion(ax,az)!==navRegion(bx,bz)||!walkable(bx,bz))return false;const d=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/(navRegion(ax,az)==="sakura" ? .35 : .5)));for(let k=1;k<=n;k++){const t=k/n;if(!walkable(lerp(ax,bx,t),lerp(az,bz,t)))return false}return true}
 // Sweep movement rather than checking only the endpoint, including fast mounts/dashes.
 function moveOk(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/.35));for(let k=1;k<=n;k++){const t=k/n;if(!walkable(lerp(ax,bx,t),lerp(az,bz,t)))return false}return true}
 class NavHeap{
