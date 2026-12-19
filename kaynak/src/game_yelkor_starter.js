@@ -358,22 +358,111 @@ const STARTER_QUESTS=[
 ].map(q=>({...q,yelkorStarter:true}));
 QUEST_DEF.push(...STARTER_QUESTS);QUEST_DEF.sort((a,b)=>a.lvl-b.lvl);
 const starterPrereq=(p,id)=>{const i=STARTER_QUESTS.findIndex(q=>q.id===id);return i<=0||p.q.done.includes(STARTER_QUESTS[i-1].id)};
-const starterMarker=q=>{
- const type=q?.ev==='kill'?q.t:'vadi_manda';
- const camps=HUNT_CAMPS.filter(c=>c.slots.some(s=>s.type===type)).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));
- return camps.length?atlasPoint(camps[0].id):null;
+const starterMarker=(q,training=false)=>{
+ let best=null,score=Infinity;
+ for(const slot of HUNT_SLOTS){
+  const type=slot.type,c=YELKOR_STARTERS[type];
+  if(!c||!STARTER_MODELS.has(type))continue;
+  if(training?c.lvl>P.lvl||c.lvl<P.lvl-2:q.ev==='kill'?type!==q.t:ZMAT[type]!==q.t||c.lvl>P.lvl)continue;
+  const e=slot.ent,alive=e&&!e.dead;
+  const [x,z]=alive?[e.x,e.z]:slot.pos;
+  const waiting=e?.dead||(!e&&slot.readyAt>now);
+  const cost=Math.hypot(P.x-x,P.z-z)+(waiting?3000:alive?0:10)+(training?(P.lvl-c.lvl)*24:0);
+  if(cost<score){score=cost;best={id:slot.id,name:c.name,x,z,waiting:!!waiting,type}}
+ }
+ return best;
 };
+function starterGuide(q){
+ const npc=NPCS.find(n=>n.id==='muhtar'),active=P.q.act[q.id]!==undefined;
+ const progress=active?(q.ev==='collect'?Math.min(q.n,P.mats[q.t]||0):P.q.act[q.id]):0;
+ const ready=active&&progress>=q.n,training=!active&&P.lvl<q.lvl;
+ const visit=ready||(!active&&!training);
+ const point=visit?(npc&&{id:'muhtar',name:'Muhtar Tolun',x:npc.x,z:npc.z}):starterMarker(q,training);
+ let hint=ready?'Ödülünü Muhtar Tolun’dan al.':visit?'Görevi Muhtar Tolun’dan al.':
+  training?'Sv. '+(P.lvl+1)+' için '+fmt(Math.max(0,need(P.lvl)-P.exp))+' TP kaldı.':
+  q.ev==='collect'?'Yaban Derisi topla. Düşen deriyi yerden al.':YELKOR_STARTERS[q.t].name+' avla.';
+ if(training&&point)hint+=' '+point.name+' avlayabilirsin.';
+ if(!point)hint='Hedef şu an bulunamadı.';
+ else if(point.waiting)hint='Avın yeniden ortaya çıkmasını bekle.';
+ return {q,npc,progress,active,training,ready,visit,point,hint};
+}
+function starterNext(){return STARTER_QUESTS.find(q=>!P.q.done.includes(q.id))}
+function starterTarget(q,e){
+ if(!q||!e.starter||e.dead||P.q.act[q.id]===undefined)return false;
+ if(q.ev==='collect')return (P.mats[q.t]||0)<q.n&&ZMAT[e.type]===q.t;
+ return P.q.act[q.id]<q.n&&e.type===q.t;
+}
+function starterVisible(){return started&&!DGS.on&&navRegion(P.x,P.z)==='yelkor'}
+let starterPin=null,starterSession=null,starterQuestId='';
+function starterTrack(state){
+ // Respect a custom atlas destination or a deliberately cleared pin.
+ const id=state?.active?state.q.id:'';
+ if(starterSession!==P){starterSession=P;starterQuestId='';starterPin=null}
+ if(starterPin&&atlasWay!==starterPin)starterPin=null;
+ if(starterPin||id&&id!==starterQuestId&&!atlasWay){
+  const delivered=starterQuestId!==''&&!id;
+  starterPin=delivered?null:state?.point||null;
+  atlasWay=starterPin;
+ }
+ starterQuestId=id;
+}
+function starterWalk(){
+ if(!starterVisible()||dead||PAUSED||PAUSED_LD||dash)return;
+ const q=starterNext();if(!q)return;
+ const s=starterGuide(q),p=s.point;if(!p)return;
+ atlasWay=starterPin=p;starterQuestId=s.active?q.id:'';
+ if(!$('#wSys').hidden&&sysKind==='quest')$('#wSys').hidden=true;
+ setTarget(null);cancelCmd();
+ if(s.visit){cmdNpc(s.npc);return}
+ // Walk to viewing distance, leaving the attack entirely to the player.
+ const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<=4){log(p.name+' yakınında.','#f1cf91');return}
+ const path=findPath(P.x,P.z,p.x,p.z);
+ if(!path){log('Yol bulunamadı. Hedef haritada işaretlendi.','#f1cf91');return}
+ let left=3.5;
+ while(path.length){
+  const end=path.at(-1),prev=path.at(-2)||[P.x,P.z],dx=prev[0]-end[0],dz=prev[1]-end[1],len=Math.hypot(dx,dz);
+  if(len>left){path[path.length-1]=[end[0]+dx*left/len,end[1]+dz*left/len];break}
+  left-=len;path.pop();
+ }
+ if(path.length)CMD={k:'move',path,i:0};
+}
+TUTEL.addEventListener('click',e=>{if(e.target.closest('[data-hunt-walk]'))starterWalk()});
 {const old=qAccept;qAccept=function(id){const q=qDef(id);if(!q?.yelkorStarter)return old(id);
  if(!nearNpc('muhtar')){log('Av görevini Muhtar Tolun’dan al.','#d4bb92');return}
- if(!starterPrereq(P,id)){log('Önce önceki av görevini tamamla.','#d4bb92');return}
- if(!STARTER_MODELS.size||(q.ev==='kill'&&!STARTER_MODELS.has(q.t))){log('Av bölgesi modeli yüklenemedi; görev geçici olarak kapalı.','#d4bb92');return}
- old(id);if(P.q.act[id]!==undefined)atlasWay=starterMarker(q);
+ if(!starterPrereq(P,id)){log('Önceki av görevini tamamla.','#d4bb92');return}
+ if(!STARTER_MODELS.size||(q.ev==='kill'&&!STARTER_MODELS.has(q.t))){log('Av bölgesi modeli yüklenemedi.','#d4bb92');return}
+ old(id);renderTut();
 }}
-{const old=qTurn;qTurn=function(id){old(id);if(STARTER_QUESTS.some(q=>q.id===id)&&P.q.done.includes(id))atlasWay=null}}
-{const old=renderSysBody;renderSysBody=function(){old();if(sysKind!=='quest'||$('#wSys').hidden)return;for(const b of $('#sysBd').querySelectorAll('[data-qa]')){const q=qDef(b.dataset.qa);if(q?.yelkorStarter&&!starterPrereq(P,q.id)){b.disabled=true;b.textContent='Önceki görev gerekli'}}}}
-{const old=renderTut;let markup='';renderTut=function(){if(!started||DGS.on||navRegion(P.x,P.z)!=='yelkor')return old();const q=STARTER_QUESTS.find(q=>!P.q.done.includes(q.id));if(!q)return old();
- const n=P.q.act[q.id],active=n!==undefined,how=active?(n>=q.n?'Muhtar Tolun’a dön ve görevi teslim et.':q.d):P.lvl<q.lvl?'Bu görev için '+q.lvl+'. seviyeye ulaş.':'Muhtar Tolun’dan av görevini al.';
- TUTEL.hidden=false;const h='<div class="k-tt">Yelkor Avı · '+STARTER_QUESTS.filter(q=>P.q.done.includes(q.id)).length+'/'+STARTER_QUESTS.length+'</div><div class="k-st cur"><b>'+esc(q.name)+(active?' · '+n+'/'+q.n:'')+'</b><span>'+esc(how)+'</span></div>';if(h!==markup||TUTEL.innerHTML!==h){TUTEL.innerHTML=h;markup=h}
+{const old=qTurn;qTurn=function(id){old(id);if(qDef(id)?.yelkorStarter)renderTut()}}
+{const old=renderSysBody;renderSysBody=function(){
+ old();if(sysKind!=='quest'||$('#wSys').hidden)return;
+ const list=$('#sysBd'),next=starterNext();
+ for(const b of list.querySelectorAll('[data-qa]')){
+  const q=qDef(b.dataset.qa);if(q?.yelkorStarter&&!starterPrereq(P,q.id)){b.disabled=true;b.textContent='Önceki görev gerekli'}
+ }
+ if(!next)return;
+ const row=list.querySelector('[data-qa="'+next.id+'"],[data-qt="'+next.id+'"]')?.closest('.qr');
+ if(row){row.classList.add('kd-hunt-next');list.prepend(row)}
+}}
+{const old=renderTut;let markup='';renderTut=function(){
+ const q=starterVisible()&&starterNext();
+ if(!q){if(starterVisible())starterTrack(null);TUTEL.classList.remove('kd-hunt');markup='';return old()}
+ const s=starterGuide(q),p=s.point;
+ if(s.active&&q.ev==='collect'&&P.q.act[q.id]!==s.progress){
+  P.q.act[q.id]=s.progress;renderQT();if(sysKind==='quest')renderSysBody();
+ }
+ starterTrack(s);
+ const value=s.training?P.exp:s.progress,max=s.training?need(P.lvl):q.n;
+ const pct=Math.min(100,Math.max(0,Math.round(value/max*100)));
+ const button=s.visit?(s.ready?'Muhtar’a dön':'Muhtar’a git'):s.training?'Antrenman avına git':'Ava git';
+ const h='<div class="k-tt">Yelkor Avı · '+(STARTER_QUESTS.indexOf(q)+1)+' / '+STARTER_QUESTS.length+'</div>'+
+  '<div class="k-st cur"><b>'+esc(q.name)+(s.active?' · '+s.progress+'/'+q.n:' · Sv. '+q.lvl)+'</b><span>'+esc(s.hint)+'</span></div>'+
+  (s.active||s.training?'<div class="kd-hunt-meter"><i style="width:'+pct+'%"></i></div>':'')+
+  '<div class="kd-hunt-pay">'+fmt(q.rw.gold)+' akçe · '+fmt(q.rw.exp)+' TP</div>'+
+  (p?'<button type="button" data-hunt-walk>'+button+' <span></span></button>':'');
+ TUTEL.hidden=false;TUTEL.classList.add('kd-hunt');
+ if(h!==markup||p&&!TUTEL.querySelector('[data-hunt-walk]')){TUTEL.innerHTML=h;markup=h}
+ if(p)TUTEL.querySelector('button span').textContent='· '+Math.round(Math.hypot(p.x-P.x,p.z-P.z))+' m';
 }}
 window.__huntAudit=()=>({bands:HUNT_BANDS.map((b,i)=>({...b,camps:HUNT_CAMPS.filter(c=>c.band===i).length,slots:HUNT_SLOTS.filter(s=>s.band===i).length})),total:HUNT_SLOTS.length,active:HUNT_SLOTS.filter(s=>s.ent).length,camps:HUNT_CAMPS.map(c=>({id:c.id,x:c.x,z:c.z,count:c.slots.length,band:c.band})),models:[...new Set(Object.entries(YELKOR_STARTERS).filter(([id])=>STARTER_MODELS.has(id)).map(([,c])=>c.model))]});
 window.__starterAudit=()=>({models:[...STARTER_MODELS.keys()],animals:ents.filter(e=>e.starter).map(e=>({type:e.type,x:e.x,z:e.z,hp:e.hp,passive:e.passive,clips:Object.keys(e.ch.acts)})),quests:STARTER_QUESTS.map(q=>q.id)});

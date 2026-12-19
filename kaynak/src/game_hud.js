@@ -72,10 +72,10 @@ function drawPortrait(){if(!me)return;let head=null;me.obj.traverse(o=>{if(!head
 
 /* ---- isim plakaları: seviye arması + tür rengi; oyuncunun kendi plakası ---- */
 const MYNP=document.createElement('div');MYNP.className='k-np me';MYNP.innerHTML='<small class="k-title"></small><div class="k-nl"><span class="k-lv2"></span><b></b></div>';$('#hud').appendChild(MYNP);
-tickNames=function(){const w=innerWidth,h=innerHeight;let k=0;
+tickNames=function(){const w=innerWidth,h=innerHeight,hunt=starterVisible()?starterNext():null;let k=0;
  if(P.ctl.names){const l=ents.filter(e=>!e.dead&&e.obj.visible&&d2(e)<(e.kind==='boss'?60:32));if(target&&!target.dead&&!l.includes(target))l.push(target);l.sort((a,b)=>d2(a)-d2(b));
   for(const e of l){if(k>=NP.length)break;const c=cfgOf(e);const s=sizeOf(e),hy=e.kind==='stone'?5.6:e.kind==='boss'?2.75*s:2.65*s;tv.set(e.x,H(e.x,e.z)+hy,e.z).project(camera);if(tv.z>1)continue;
-   const p=NP[k++];const typ=e.kind==='boss'?'boss':e.kind==='stone'?'seal':e.elite?'elite':e.passive&&e.state!=='chase'?'pas':'aggr';const cls_='np k-np '+typ+(e===target?' sel':'');if(p.el.className!==cls_)p.el.className=cls_;
+   const p=NP[k++];const typ=e.kind==='boss'?'boss':e.kind==='stone'?'seal':e.elite?'elite':e.passive&&e.state!=='chase'?'pas':'aggr';const cls_='np k-np '+typ+(e===target?' sel':'')+(starterTarget(hunt,e)?' kd-hunt-target':'');if(p.el.className!==cls_)p.el.className=cls_;
    const txt=`${c.lvl}|${e.elite&&e.kind!=='boss'?'Elit ':''}${c.name}`;if(p.txt!==txt){p.n.innerHTML=`<span class="k-lvb">${c.lvl}</span>${esc(txt.split('|')[1])}`;p.txt=txt}const f=e.hp/e.maxhp;p.i.style.display=(f<1||e===target)?'':'none';p.b.style.width=(f*100).toFixed(1)+'%';
    p.el.style.display='';npSz(p.el);p.el.style.transform=`translate(${pxr((tv.x*.5+.5)*w-p.el._w/2)}px,${pxr((-tv.y*.5+.5)*h-p.el._h)}px)`}}
  for(;k<NP.length;k++)if(NP[k].el.style.display!=='none')NP[k].el.style.display='none';

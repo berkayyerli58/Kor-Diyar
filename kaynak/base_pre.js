@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.19.73';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.19.74';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1174,7 +1174,7 @@ function qTurn(id){const q=qDef(id);if(!q||!(P.q.act[id]>=q.n))return;if(!nearNp
  if(q.ev==='collect'){if((P.mats[q.t]||0)<q.n){log('Malzemeler eksik.','#ff8a70');return}P.mats[q.t]-=q.n}
  delete P.q.act[id];P.q.done.push(id);P.gold+=q.rw.gold;gainExp(q.rw.exp);for(const [k,v] of Object.entries(q.rw.mats||{}))P.mats[k]=(P.mats[k]||0)+v;
  log(`Ödül: ${fmt(q.rw.gold)} akçe, ${fmt(q.rw.exp)} TP${Object.entries(q.rw.mats||{}).map(([k,v])=>', '+MATDEF[k].n+' x'+v).join('')}`,'#f3d36a');sfx.up();renderQT();renderSysBody();save()}
-function renderQT(){const el=$('#qtrack');const h=Object.entries(P.q.act).map(([id,c])=>{const q=qDef(id);return q?`<div class="${c>=q.n?'ok':''}"><b>${esc(q.name)}</b> ${c}/${q.n}</div>`:''}).join('');el.innerHTML=h;el.hidden=!h}
+function renderQT(){const el=$('#qtrack');const h=Object.entries(P.q.act).map(([id,c])=>{const q=qDef(id);return q&&!q.yelkorStarter?`<div class="${c>=q.n?'ok':''}"><b>${esc(q.name)}</b> ${c}/${q.n}</div>`:''}).join('');el.innerHTML=h;el.hidden=!h}
 
 /* =================== KÖY NPC'LERİ =================== */
 const NPCS=[{id:'demirci',n:'Demirci Ozan',r:'Silah ve zırh geliştirme',x:VILLAGE.x+9,z:VILLAGE.z-16,f:Math.PI*.9,open:()=>{if($('#wUp').hidden)toggleWin('wUp');if($('#wInv').hidden)toggleWin('wInv')}},
