@@ -13,7 +13,7 @@ function makeRoom(clock=Date.now){
   if(!s||!['war','mag','spi','asn'].includes(s.cls)||![s.x,s.z,s.face].every(Number.isFinite)||Math.max(Math.abs(s.x),Math.abs(s.z))>1800){
    p.pose=null;return null;
   }
-  p.pose={x:s.x,z:s.z,face:s.face,cls:s.cls,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
+  p.pose={x:s.x,z:s.z,face:s.face,cls:s.cls,gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
   p.poseAt=t;
   const peers=[...players.values()].filter(v=>v!==p&&inWorld(v,t)&&near(v.pose,s,145))
    .sort((a,b)=>Math.hypot(a.pose.x-s.x,a.pose.z-s.z)-Math.hypot(b.pose.x-s.x,b.pose.z-s.z)).slice(0,8)
@@ -58,7 +58,7 @@ function makeRoom(clock=Date.now){
   for(const [token,p] of players)if(t-p.seen>60000)players.delete(token);
   while(history.length&&(history.length>350||history[0].time<t-1800000))history.shift();
  }
- function handle(msg){
+ function handle(msg,canShowGM=false){
   sweep();
   if(!msg||typeof msg!=='object')return {error:'Geçersiz istek.'};
   const t=clock();
@@ -68,7 +68,7 @@ function makeRoom(clock=Date.now){
    if(!name)return {error:'Karakter adı gerekli.'};
    if(players.size>=100)return {error:'Sohbet odası dolu.'};
    const token=crypto.randomUUID();
-   p={id:crypto.randomUUID(),name,seen:t,token,last:[],muted:new Set()};
+   p={canShowGM:canShowGM===true,id:crypto.randomUUID(),name,seen:t,token,last:[],muted:new Set()};
    players.set(token,p);
   }
   if(!p)return {expired:true};
@@ -101,6 +101,7 @@ if(typeof module!=='undefined'&&module.exports){
  module.exports={makeRoom};
  if(require.main===module){
   const http=require('node:http'),{randomBytes}=require('node:crypto'),os=require('node:os');
+  const gmKey=randomBytes(24).toString('hex');
   const key=process.env.KD_CHAT_KEY||randomBytes(20).toString('hex');
   const room=makeRoom(),port=Number(process.env.PORT||8766);
   const attempts=new Map();
@@ -118,7 +119,9 @@ if(typeof module!=='undefined'&&module.exports){
    const reply=(status,obj)=>{res.writeHead(status);res.end(JSON.stringify(obj))};
    if(req.method==='OPTIONS')return reply(204,{});
    if(req.method!=='POST'||req.url!=='/chat')return reply(404,{});
-   if(req.headers.authorization!=='Bearer '+key)return reply(403,{error:'Oda kodu geçersiz.'});
+   // Never grant a badge from a claimed role, name, forwarded address or ordinary invitation.
+   const gmHost=req.socket.remoteAddress==='127.0.0.1'&&req.headers.authorization==='Bearer '+gmKey;
+   if(!gmHost&&req.headers.authorization!=='Bearer '+key)return reply(403,{error:'Oda kodu geçersiz.'});
    let raw='';req.setEncoding('utf8');
    req.on('data',s=>{if(raw.length<=4096)raw+=s});
    req.on('end',()=>{
@@ -129,12 +132,14 @@ if(typeof module!=='undefined'&&module.exports){
       const ip=req.socket.remoteAddress,count=(attempts.get(ip)||0)+1;
       attempts.set(ip,count);if(count>30)return reply(429,{error:'Giriş sınırı aşıldı.'});
      }
-     reply(200,room.handle(m));
+     reply(200,room.handle(m,gmHost));
     }catch{reply(400,{error:'İstek okunamadı.'})}
    });
   });
   server.listen(port,process.env.HOST||'0.0.0.0',()=>{
    console.log('Kor Diyar sohbeti açık. Daveti yalnızca güvendiğin oyuncularla paylaş.');
+   console.log('GM · Yalnızca bu bilgisayarda kullan, paylaşma: http://127.0.0.1:'+server.address().port+'/#'+gmKey);
+   console.log('Oyuncu davetleri:');
    const addresses=new Set(['127.0.0.1']);
    if(process.env.HOST!=='127.0.0.1')try{
     for(const list of Object.values(os.networkInterfaces()))for(const v of list)if(v.family==='IPv4'&&!v.internal)addresses.add(v.address);
@@ -148,7 +153,7 @@ if(typeof module!=='undefined'&&module.exports){
  self.onconnect=e=>{
   const port=e.ports[0];let token='';
   port.onmessage=ev=>{
-   const res=room.handle({...ev.data,token});if(res.token)token=res.token;
+   const res=room.handle({...ev.data,token},true);if(res.token)token=res.token;
    port.postMessage(res);
   };port.start();
  };

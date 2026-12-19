@@ -42,3 +42,12 @@ oyuncular kendi görev ilerlemelerini ve kişisel ganimetlerini alır.
 En yakın 8 oyuncunun sınıf modeli ve hareketi görünür. Binek, silah ve özel
 zırh diğer ekranda gösterilmez. Zindanlar kişiseldir. Konum ve saldırı verileri
 istemci kaynaklıdır. Güvendiğin kişilerle dene. Bu sunucu kalıcı hesap tutmaz.
+
+78 · GM arması
+Odayı açan bilgisayarda güncel Sohbet-Baslat.cmd ile sunucuyu başlat.
+GM veya ADMIN karakterinle Enter > Oda > Katıl bölümünde yalnızca sana
+ayrılan GM davetini (127.0.0.1) kullan. Bu bağlantıyı paylaşma.
+Arkadaşlarına Oyuncu davetleri altındaki yerel ağ adresini gönder.
+İki tarafın da 78 veya üstü sürüm kullanması gerekir. Yönetici efekti
+açıkken armayı yakınındaki oyuncular da görür. Aynı tarayıcının yerel
+sekme odasında ayrıca davet gerekmez. Arma yönetim yetkisi vermez.

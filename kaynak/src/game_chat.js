@@ -44,7 +44,7 @@ function kdPublicFrame(){
  const hits=[...kdStrikes.values()].slice(0,12);for(const h of hits)kdStrikes.delete(h.key);
  const units=[];
  for(const e of ents)if(!e.dead&&e.huntSlot&&kdFights.get(e.huntSlot.id)?.lead&&units.length<10)units.push({key:e.huntSlot.id,x:e.x,z:e.z});
- return {pose:{x:P.x,z:P.z,face,cls:P.cls,dead,clip:me.an.cur?.getClip()?.name||'idle'},hits,units};
+ return {pose:{x:P.x,z:P.z,face,cls:P.cls,lvl:P.lvl,showGM:typeof MYNP!=='undefined'&&!!MYNP.querySelector('.kd-gm'),dead,clip:me.an.cur?.getClip()?.name||'idle'},hits,units};
 }
 function kdRemovePeer(id){
  const a=kdPeers.get(id);kdPeers.delete(id);
@@ -57,6 +57,19 @@ function kdStopWorld(){
  for(const id of kdPeers.keys())kdRemovePeer(id);
  kdNearby=false;kdStrikes.clear();kdFights.clear();kdServerOffset=0;
 }
+function kdPeerName(label,v){
+ const gm=v.gm===true;
+ const level=Number.isInteger(v.lvl)&&v.lvl>0&&v.lvl<=100?'Lv. '+v.lvl:'';
+ const key=JSON.stringify([gm,level,v.name]);
+ if(label.dataset.tag===key)return;
+ label.dataset.tag=key;
+ label.className='k-np me kd-peer';
+ label.innerHTML=(gm?'<div class="k-staff kd-gm"><i aria-hidden="true"></i><span>GM</span><i aria-hidden="true"></i></div>':'')+
+  '<div class="k-nl"><span class="k-lv2"></span><b></b></div>';
+ label.querySelector('.k-lv2').textContent=level;
+ const name=label.querySelector('b');name.textContent=v.name;
+ if(!gm)name.style.color='#95eddc';
+}
 async function kdAddPeer(v){
  const a={v};kdPeers.set(v.id,a);
  try{
@@ -64,8 +77,8 @@ async function kdAddPeer(v){
   const ch=makeChar(g,CLASSES[v.cls].h,m=>playerModelMaterial(v.cls,g,m));
   a.ch=ch;a.an=playerModelAnim(ch,g);ch.obj.userData.kdGaitScale=KCH_S;
   ch.obj.position.set(v.x,gY(v.x,v.z),v.z);scene.add(ch.obj);
-  a.label=document.createElement('span');a.label.textContent='◆ '+v.name+' · '+v.id.slice(0,5);
-  a.label.style.cssText='position:fixed;pointer-events:none;color:#95eddc;font:bold 12px Georgia;text-shadow:0 1px 3px black,0 0 4px black;white-space:nowrap;transform:translate(-50%,-100%);left:0;top:0';
+  a.label=document.createElement('div');kdPeerName(a.label,a.v);
+  a.label.style.cssText='position:fixed;pointer-events:none;transform:translate(-50%,-100%);left:0;top:0;display:none';
   $('#hud').appendChild(a.label);
  }catch(err){if(kdPeers.get(v.id)===a)kdRemovePeer(v.id);console.warn('Oyuncu modeli',err)}
 }
@@ -76,7 +89,7 @@ function kdWorldReply(w){
  const peers=w.peers.slice(0,8).filter(v=>v&&typeof v.id==='string'&&typeof v.name==='string'&&kdClassAvailable(v.cls)&&[v.x,v.z,v.face].every(Number.isFinite)&&Math.hypot(P.x-v.x,P.z-v.z)<160);
  kdNearby=!!peers.length;
  for(const id of kdPeers.keys())if(!peers.some(v=>v.id===id))kdRemovePeer(id);
- for(const v of peers){const a=kdPeers.get(v.id);if(a)a.v=v;else kdAddPeer(v)}
+ for(const v of peers){const a=kdPeers.get(v.id);if(a){a.v=v;if(a.label)kdPeerName(a.label,v)}else kdAddPeer(v)}
  const previous=new Set(kdFights.keys());kdFights.clear();
  for(const f of w.state)if(f&&[f.x,f.z,f.hp,f.remaining].every(Number.isFinite))kdFights.set(f.key,f);
  for(const e of ents.slice()){
@@ -119,8 +132,9 @@ function kdFollowHunt(e,dt){
   if(!v.dead){if(a.dead)an.reset();an.loop(Object.hasOwn(ch.acts,v.clip)&&v.clip!=='ride'?v.clip:'idle')}
   a.dead=v.dead;an.update(dt);
   screen.copy(p);screen.y+=CLASSES[v.cls].h*KCH_S+.22;screen.project(camera);
-  label.hidden=screen.z>1||screen.z< -1||Math.hypot(p.x-P.x,p.z-P.z)>50;
-  if(!label.hidden){label.style.left=(screen.x+1)*innerWidth/2+'px';label.style.top=(1-screen.y)*innerHeight/2+'px'}
+  const hidden=v.dead||screen.z>1||screen.z< -1||Math.hypot(p.x-P.x,p.z-P.z)>50;
+  label.style.display=hidden?'none':'';
+  if(!hidden){label.style.left=(screen.x+1)*innerWidth/2+'px';label.style.top=(1-screen.y)*innerHeight/2+'px'}
  }
 }}
 
