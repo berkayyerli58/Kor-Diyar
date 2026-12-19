@@ -4,14 +4,14 @@ const read=p=>fs.readFileSync(new URL(p,import.meta.url)),animal=read('../src/ga
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function stripTextures(b){const l=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+l)),bin=b.subarray(28+l);for(const m of j.meshes)for(const p of m.primitives)delete p.material;for(const k of ['materials','textures','images','samplers'])delete j[k];let data=Buffer.from(JSON.stringify(j));data=Buffer.concat([data,Buffer.alloc((4-data.length%4)%4,32)]);const h=Buffer.alloc(20),bh=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+data.length+bin.length,8);h.writeUInt32LE(data.length,12);h.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(bin.length,0);bh.writeUInt32LE(0x004e4942,4);return Buffer.concat([h,data,bh,bin])}
 async function model(id){const raw=read('../../oyun/assets/meshy/'+id+'.glb'),b=stripTextures(raw);assert.ok(raw.length<950000,id);return await new Promise((r,j)=>loader.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'',r,j))}
-test('Yelkor loads three compact buildings/props and keeps all four gate approaches clear',async()=>{
+test('Yelkor loads compact buildings and props and keeps all four gate approaches clear',async()=>{
  const scene=new THREE.Scene(),COL=[],city=read('../src/game_city3.js').toString(),layout=read('../src/game_city.js').toString();
  const gates=new Function(layout.match(/const GATES=.*?;/)[0]+'return GATES')();
  const code=animal.slice(animal.indexOf('function kdMeshyGeometry'),animal.indexOf('// Kılıç dişli kaplan'))+city.slice(city.indexOf('const KD_YELKOR_DECOR'),city.indexOf('buildVillage=async',city.indexOf('const KD_YELKOR_DECOR')));
  const api=new Function('THREE','COL','scene','GATES','ANG','H','kdLoadMeshy',code+';return {load:kdLoadYelkorDecor,build:kdYelkorBuilding,lights:kdYelkorLanterns,assets:KD_YELKOR_DECOR}')(THREE,COL,scene,gates,(r,t)=>[r*Math.sin(t),r*Math.cos(t)],()=>0,model);
  assert.equal(api.build('pagoda',{}),false);api.lights();assert.equal(COL.length,0);
  await api.load();
- for(const [id,max] of Object.entries({pagoda:23000,pavilion:12000,lantern:2700})){
+ for(const [id,max] of Object.entries({pagoda:23000,pavilion:12000,lantern:2700,gate:15000,edo:20000,hall:9000,spring:11000,jade:13500,moon:8000})){
   const {geo,size}=api.assets[id];assert.ok(Math.abs(size.y-1)<.001);
   assert.ok(geo.index.count/3<=max&&geo.index.count>3000);
   assert.ok(geo.index.array.every(i=>i<geo.attributes.position.count));
@@ -24,4 +24,49 @@ test('Yelkor loads three compact buildings/props and keeps all four gate approac
  }
  for(const id of ['pagoda','pavilion','pavilion'])assert.ok(api.build(id,{x:30,z:20,ry:1,w:8,d:7}));
  assert.equal(COL.length,13);assert.equal(scene.children[2].geometry,scene.children[3].geometry);
+});
+
+test('build Yelkor with real uploaded meshes and check paths, counter signs and arch clearances',async()=>{
+ const city=read('../src/game_city3.js').toString(),layout=read('../src/game_city.js').toString(),yard=read('../src/game_yelkor.js').toString();
+ const part=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert.ok(i>=0&&j>i,a);return s.slice(i,j)};
+ const scene=new THREE.Scene(),COL=[],labels=[],VILLAGE={x:-70,z:30},material=new THREE.MeshStandardMaterial();
+ const mock={
+  THREE,scene,COL,VILLAGE,kdLoadMeshy:model,H:()=>42,FIRES:[],EMB:[],tUni:{uT:{value:0}},
+  pbr:()=>material.clone(),reg:m=>m,aMats:()=>new Proxy({},{get:()=>material}),
+  uvBox:(w,h,d)=>new THREE.BoxGeometry(w,h,d),
+  mesh:(geo,m,x,y,z,ry=0,g=scene)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o},
+  sign3:(g,label)=>{labels.push(label);return new THREE.Group()},
+  lerp:(a,b,t)=>a+(b-a)*t,modelLOD:async()=>({add(){},finalize(){}}),M4:()=>{},say(){},wall3(){},windmill3(){},bridge(){}
+ };
+ const source=[
+  'let MAT,buildVillage;',part(layout,'const CITY=','// NPC'),layout.match(/const GATES=.*?;/)[0],
+  part(layout,'function groundStrip','const gmat=')+layout.match(/const gmat=.*/)[0],
+  part(yard,'const YELKOR_STABLE','// All merchants'),
+  part(animal,'function kdMeshyGeometry','// Kılıç dişli kaplan'),part(city,'function base3','function shop3'),
+  part(city,'const KD_YELKOR_DECOR','function stall3'),part(city,'{const _bv=buildVillage','// ---------------- KARATAŞ'),
+  'return {buildVillage,GATES,ANG,CITY}'
+ ].join('\n');
+ const {buildVillage,GATES,ANG,CITY}=new Function(...Object.keys(mock),source)(...Object.values(mock));
+ await buildVillage();scene.updateMatrixWorld(true);
+ const count=id=>scene.children.filter(o=>o.name==='Yelkor_'+id).length;
+ assert.equal(count('gate'),4);assert.equal(count('spring'),1);assert.equal(count('jade'),2);
+ assert.ok(count('pavilion')>=10&&count('moon')>=2&&count('edo')>=2);
+ assert.deepEqual(labels.slice(0,6),['DEMİRCİ','SİLAHÇI','ZIRHÇI','İKSİRCİ','DEPO','AHIR']);
+ const clear=(x,z)=>COL.every(c=>{
+  const dx=x-c.x,dz=z-c.z,s=Math.sin(c.ry||0),co=Math.cos(c.ry||0);
+  return c.hw==null?Math.hypot(dx,dz)>c.r+.25:Math.abs(dx*co-dz*s)>c.hw+.25||Math.abs(dx*s+dz*co)>c.hd+.25;
+ });
+ assert.ok(clear(VILLAGE.x,VILLAGE.z+7));assert.ok(!clear(VILLAGE.x,VILLAGE.z));
+ for(const k of ['demirci','silah','zirh','iksir','depo','ahir'])assert.ok(clear(...CITY.b[k].door),k);
+ for(const i of [0,1,2,3,4,5,7,8])assert.ok(clear(...ANG(14,.36+i*Math.PI*2/9)));
+ for(const [r,t] of GATES){
+  for(let d=4;d<=r+10;d+=.5)assert.ok(clear(...ANG(d,t)),[d,t].join());
+  const [x,z]=ANG(r,t),gate=scene.children.find(o=>o.name==='Yelkor_gate'&&Math.hypot(o.position.x-x,o.position.z-z)<.1);
+  gate.material.side=THREE.DoubleSide;
+  for(const dx of [-1.5,0,1.5])for(const h of [.4,1.8,2.8]){
+   const from=new THREE.Vector3(x+dx*Math.cos(t)-6*Math.sin(t),42+h,z-dx*Math.sin(t)-6*Math.cos(t));
+   const ray=new THREE.Raycaster(from,new THREE.Vector3(Math.sin(t),0,Math.cos(t)),0,12);
+   assert.equal(ray.intersectObject(gate).length,0);
+  }
+ }
 });
