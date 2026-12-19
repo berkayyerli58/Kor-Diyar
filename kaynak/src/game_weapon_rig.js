@@ -111,6 +111,36 @@ function kdWeaponRigAfterPose(actor,dt,mounted=false){
   if(!r.holder.parent||!r.upper||!r.elbow)continue;
   if(r.profile==='bow'&&actor.kdBow?.shot){r.shift.set(0,0,0);continue}
   const side=r.side==='Right'?-1:1,carry=mounted&&name==='ride'&&r.profile!=='bow';
+  // On the measured single-cut clips bring the shoulder-side hand forward
+  // near contact. Preserve the socket and original follow-through on either side.
+  if(!mounted&&r.profile==='sword'&&r.holder.userData.bladeAxis&&/^kd_atk[123]$/.test(name)){
+   const action=actor.an.cur,marker=action.getClip().userData?.kdContact;
+   const distance=Math.abs(action.time-marker);
+   if(distance<.145){
+    const u=(1-THREE.MathUtils.smoothstep(distance,0,.145))*action.getEffectiveWeight();
+    const wrist=kdRigPoint(r.hand),old=kdRigQuat(r.hand),upper=kdRigPoint(r.upper);
+    const length=upper.distanceTo(kdRigPoint(r.elbow))+wrist.distanceTo(kdRigPoint(r.elbow));
+    const high=name==='kd_atk3',low=name==='kd_atk1';
+    const reach=V(low?-.15:-.36,low?-.73:high?.12:-.36,1).normalize().multiplyScalar(length*.82);
+    const target=wrist.clone().lerp(upper.add(reach),u);
+    const blade=r.holder.userData.bladeAxis.clone().applyQuaternion(r.rot).applyQuaternion(old).normalize();
+    const aim=V(low?.15:high?.25:.19,low?.16:high?-.14:-.09,1).normalize();
+    const delta=new THREE.Quaternion().setFromUnitVectors(blade,aim);
+    kdSolveTwoBone(r.upper,r.elbow,r.hand,target,V(.78,low?.54:high?-.73:.38,.42),set);
+    const desired=delta.multiply(old);
+    const arm=kdRigPoint(r.hand).sub(kdRigPoint(r.elbow)).normalize();
+    const long=new THREE.Vector3(0,1,0).applyQuaternion(desired);
+    // Match the hand's longitudinal direction to the forearm while retaining
+    // a limited wrist hinge. Roll the palm about the blade before bending.
+    const lateral=arm.clone().addScaledVector(aim,-arm.dot(aim)).normalize();
+    const roll=Math.atan2(aim.dot(long.clone().cross(lateral)),long.dot(lateral));
+    desired.premultiply(new THREE.Quaternion().setFromAxisAngle(aim,roll));
+    long.set(0,1,0).applyQuaternion(desired);
+    const bend=new THREE.Quaternion().setFromUnitVectors(long,arm);
+    desired.premultiply(new THREE.Quaternion().slerp(bend,Math.max(0,1-.43/Math.max(.001,long.angleTo(arm)))));
+    set(r.hand,old.slerp(desired,u));
+   }
+  }
   if(carry){
    const aim=kdRigPoint(r.upper).add(V(side*.19,-.37,.18)),old=kdRigQuat(r.hand);
    kdSolveTwoBone(r.upper,r.elbow,r.hand,aim,V(side*.6,-.35,-.8),set);

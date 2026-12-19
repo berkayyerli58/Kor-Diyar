@@ -4,7 +4,7 @@ function setup(cls='war'){
  const e={keys:{Space:false},P:{cls,x:0,y:0,z:0,eq:{silah:{tier:0}}},S:{aspd:0},dead:false,dash:null,mount:null,moving:false,atkCd:0,now:0,combo:0,comboT:0,face:0,target:null,ents:[],hits:[],shots:[],sounds:[],clips:[],speeds:[],sizeOf:e=>{assert.ok(e);return 1},moveOk:()=>true,H:()=>0,d2:t=>Math.hypot(t.x-e.P.x,t.z-e.P.z),slashArc(){},flash(){},lightBurst(){},handPos:()=>[0,1.4,0]};
  e.me={an:{c:{acts:Object.fromEntries(['atk1','atk2','atk3'].map(n=>[n,{getClip:()=>({duration:1.6})}]))},lock:0,once(name,ts,fade){e.clips.push(name);e.speeds.push([ts,fade]);this.lock=.8}}};e.setTarget=t=>e.target=t;e.faceTo=t=>e.face=Math.atan2(t.x-e.P.x,t.z-e.P.z);e.hurtEnt=(t,m,kind)=>e.hits.push([t,m,kind]);e.playSnd=(...a)=>e.sounds.push(a);e.cls=()=>({proj:cls==='asn'?'arrow':cls==='mag'?'fire':'spirit',col:0xffffff});e.shoot=(...a)=>e.shots.push(a);
  const ctx=vm.createContext(e);
- vm.runInContext('let pReach,basicAttack;'+combat.slice(combat.indexOf('const WPN_ARCH'),combat.indexOf('// hareket tuşuna basmak'))+'\n'+combat.slice(combat.indexOf('function nearestAuto'))+'\nthis.attack=basicAttack;this.tick=tickAtk;this.knock=tickKnock;this.advanceMotion=tickAttackAdvance;this.interval=atkInterval;this.state=ATK;this.requested=kdFanAttackRequested;this.queue=kdQueueFanAttack;',ctx);
+ vm.runInContext('let pReach,basicAttack;'+combat.slice(combat.indexOf('const WPN_ARCH'),combat.indexOf('// hareket tuşuna basmak'))+'\n'+combat.slice(combat.indexOf('function nearestAuto'))+'\nthis.attack=basicAttack;this.tick=tickAtk;this.knock=tickKnock;this.advanceMotion=tickAttackAdvance;this.interval=atkInterval;this.state=ATK;this.requested=kdFanAttackRequested;this.queue=kdQueueFanAttack;this.contactTime=kdContactTime;this.guard=kdCombatIdle;',ctx);
  const advance=()=>{const dt=ctx.interval()+.01;ctx.now+=dt;ctx.advanceMotion();ctx.tick(dt);ctx.atkCd=0};
  return {ctx,advance};
 }
@@ -112,5 +112,44 @@ test('both melee classes follow a real target recoil during the same strike with
   ctx.attack();const end=ctx.state.end;let atHit=0;
   while(ctx.now<end+.01){ctx.now+=1/60;ctx.advanceMotion();ctx.tick(1/60);if(ctx.hits.length===0)atHit=ctx.P.z;ctx.knock(1/60);assert.ok(mob.z-ctx.P.z>=1.24-1e-6)}
   assert.equal(ctx.hits.length,1);assert.ok(ctx.P.z>atHit+.05,id+' follows the target after impact');
+ }
+});
+test('short taps carry exactly one follow-up through recovery on sword and staff',()=>{
+ for(const cls of ['war','mag']){
+  const {ctx}=setup(cls);ctx.ents.push({kind:'mob',x:0,z:1.9,obj:{visible:true}});
+  ctx.queue();ctx.attack();assert.equal(ctx.requested(),false);
+  ctx.now=.16;ctx.queue();ctx.queue();ctx.now=ctx.interval()+.01;ctx.tick(.5);ctx.atkCd=0;
+  assert.equal(ctx.requested(),true);ctx.attack();assert.equal(ctx.requested(),false);assert.equal(ctx.clips.length,2);
+  ctx.queue();ctx.me={};assert.equal(ctx.requested(),false,'no queued command transfers to a new player');
+ }
+});
+test('staff trio launches at three authored release markers, single delayed impact per shot',()=>{
+ const {ctx}=setup('mag'),mob={kind:'mob',x:0,z:6,obj:{visible:true}};ctx.ents.push(mob);
+ for(const [i,d,hit] of [[1,.72,.30],[2,.74,.34],[3,.89,.51]]){
+  const name='kd_magic_volley'+i;ctx.me.an.c.acts[name]={getClip:()=>({name,duration:d,userData:{kdContact:hit}})};
+  ctx.attack();assert.equal(ctx.clips.at(-1),name);assert.ok(Math.abs(ctx.state.hitAt-ctx.now-hit/ctx.speeds.at(-1)[0])<1e-6);
+  ctx.now=ctx.state.hitAt-.001;ctx.tick(.01);assert.equal(ctx.shots.length,i-1);
+  ctx.now+=.002;ctx.tick(.01);ctx.tick(.01);assert.equal(ctx.shots.length,i);assert.equal(ctx.hits.length,i-1);
+  ctx.shots.at(-1)[9]();ctx.now=ctx.state.end+.2;ctx.atkCd=0;ctx.tick(.5);
+ }
+ assert.deepEqual(ctx.hits.map(h=>h[2]),['normal','normal','finisher']);assert.ok(mob.kz>0);
+});
+test('contact hold affects the striking action only, repays time and releases guard',()=>{
+ for(const fps of [30,60,120]){
+  const {ctx}=setup();ctx.ents.push({kind:'mob',x:0,z:1.6,obj:{visible:true}});
+  ctx.me.an.c.acts.kd_guard_idle={};ctx.me.an.cur={getClip:()=>({name:'atk1'})};ctx.attack();
+  ctx.now=ctx.state.hitAt;ctx.tick(.01);const dt=1/fps;let elapsed=0,played=0;
+  for(let i=0;i<Math.floor((ctx.state.end-ctx.now)*fps);i++){const step=ctx.contactTime(ctx.me.an,dt);if(!i)assert.ok(step<dt);elapsed+=dt;played+=step}
+  assert.ok(Math.abs(elapsed-played)<1e-6);assert.equal(ctx.guard(ctx.me),'kd_guard_idle');ctx.now+=4;assert.equal(ctx.guard(ctx.me),'idle');
+ }
+ const {ctx}=setup();ctx.me.an.cur={getClip:()=>({name:'atk1'})};ctx.attack();ctx.now=ctx.state.hitAt;ctx.tick(.01);assert.equal(ctx.contactTime(ctx.me.an,.02),.02);
+});
+test('decelerating knockback is frame independent, respects blockers and committed leaps',()=>{
+ for(const fps of [20,60,144]){
+  const {ctx,advance}=setup(),m={kind:'mob',x:0,z:1.55,obj:{visible:true}};ctx.ents.push(m);advance();ctx.attack();advance();
+  const start=m.z,span=m.kt*m.kz;ctx.knock(.07);assert.ok(m.z-start>span*.65);
+  for(let i=0;i<fps;i++)ctx.knock(1/fps);assert.ok(Math.abs(m.z-start-span)<1e-6);
+  m.kdSaberAtk=true;ctx.attack();advance();assert.equal(m.kt,0);
+  m.kdSaberAtk=false;ctx.attack();advance();const wall=m.z+.21;ctx.moveOk=(x,z,nx,nz)=>nz<wall;ctx.knock(.3);assert.ok(m.z<wall);assert.equal(m.kt,0);
  }
 });

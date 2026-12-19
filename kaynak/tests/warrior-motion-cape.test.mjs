@@ -70,3 +70,21 @@ test('retired capes are removed from equipment/inventory/depot once, and only ex
  const sword={type:'silah',tier:1,plus:2},wing={type:'kanat',tier:1,plus:0},cape={type:'pelerin',tier:2,plus:1},p={gold:100,eq:{pelerin:cape,kanat:wing},inv:[sword,cape],depot:[cape,sword]};
  assert.equal(retire(p),1080);assert.equal(p.gold,1180);assert.deepEqual(p.eq,{kanat:wing});assert.deepEqual(p.inv,[sword]);assert.deepEqual(p.depot,[sword]);assert.equal(retire(p),0);assert.equal(p.gold,1180);assert.ok(!read('../build2.py').toString().includes('game_cape.js'));
 });
+
+test('warrior combo reaches the target on every contact marker without folding the wrist',async()=>{
+ const a=await make('warrior','war',1.84,1.2),{obj,b,an,g}=a,hand=b('RightHand');
+ const cls=read('../src/game_cls.js').toString();
+ new Function('THREE',cls.slice(cls.indexOf('const KD_WAR_STRIKES='),cls.indexOf('async function clsModel'))+';return kdWarriorStrikeClips')(THREE)(g);
+ api.prepare(obj,hand);api.grip(obj,true);const holder=new THREE.Group(),inner=new THREE.Group();holder.add(inner);inner.userData={axis:V(0,1,0),len:1.05,bladeStart:.17,bladeEnd:.883};holder.scale.setScalar(1/hand.getWorldScale(V()).x);api.scale(inner,holder);api.fit(holder,V(0,1,0));api.bind(a,holder,'Right','sword');
+ for(let i=1;i<=3;i++){
+  const clip=g.animations.find(c=>c.name==='kd_atk'+i);
+  an.c.mixer.stopAllAction();an.cur=an.c.mixer.clipAction(clip).reset().play();
+  an.c.mixer.setTime(clip.userData.kdContact);obj.updateMatrixWorld(true);
+  const before=hand.quaternion.clone();api.after(a,.01);obj.updateMatrixWorld(true);
+  const tip=holder.localToWorld(holder.userData.bladeAxis.clone().multiplyScalar(holder.userData.bladeEnd));
+  assert.ok(tip.z>1.23&&Math.abs(tip.x)<.32,i+' '+tip.toArray());
+  const fore=hand.getWorldPosition(V()).sub(b('RightForeArm').getWorldPosition(V()));
+  assert.ok(V(0,1,0).applyQuaternion(hand.getWorldQuaternion(new THREE.Quaternion())).angleTo(fore)<.46);
+  api.restore(a);assert.ok(hand.quaternion.angleTo(before)<.001);
+ }
+});

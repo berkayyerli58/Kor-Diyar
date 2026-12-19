@@ -1,7 +1,8 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-19",
  "rule": "Yalnızca lisansı doğrulanmış ücretsiz assetler. Başka oyunlardan çıkarılmış dosya yok. Ücretli asset yok.",
  "sources": {
+  "meshy_village_uploads": {"license": "Kullanıcının sağladığı Meshy modelleri. Ticari lisans bağımsız doğrulanmadı.", "assets": {"yelkor_pagoda.glb": "Meshy_AI_yingxian_pagoda_relief_textured_20260902_image-to-3d-texture.glb", "yelkor_pavilion.glb": "Meshy_AI_Moonlit_Wooden_Pavilion_20261201_texture.glb", "yelkor_lantern.glb": "Meshy_AI_pagoda_lantern_3d_20261014_image-to-3d-texture.glb"}},
   "polyhaven": {
    "license": "CC0 1.0",
    "url": "https://polyhaven.com/license",
