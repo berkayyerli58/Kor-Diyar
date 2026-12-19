@@ -336,17 +336,65 @@ function ensurePreviewEnvironment(){
 const previewShadow=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,2,64,64,62);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(.45,'rgba(0,0,0,.27)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.83),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=-.008;previewScene.add(m);return m})();
 let pendingPreviewClass=null,prevCls=null,prevBusy=false,previewToken=0,previewDirty=true,prevFX=null,enterBusy=false;
 function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='create')return kdClassAvailable(newCls)?newCls:null;if(menuMode==='select'){const c=slotsOf(ACC.user)[selSlot];return c?(c.cls||'war'):null}return null}
-async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview){kdSyncPreviewArmor(preview,c);return}if(prevBusy&&pendingPreviewClass===c)return;
+// The portrait uses the same palm, shaft and finger frames as the world.
+// Keep the portrait independent of the active player's global weapon slot.
+function kdClearPortraitWeapon(actor){
+ actor.kdPortraitKey=null;
+ kdWeaponRigRestore(actor);kdMageDetach(actor);kdFanDetach(actor);
+ if(actor.kdPortraitSword){
+  kdUnbindWeaponSocket(actor,actor.kdPortraitSword);actor.kdPortraitSword=null;
+  kdSetWarriorGrip(actor.obj,false);
+ }
+}
+const kdPortraitSwords=new Map();
+async function kdPortraitSword(tier){
+ const index=Math.max(0,tier-1);
+ if(tier===0&&KD_IRON_SWORD)return KD_IRON_SWORD;
+ if(tier>0&&WPN[index])return WPN[index];
+ if(!kdPortraitSwords.has(tier)){
+  const id=WIDS[index];if(tier>0&&!id)return null;
+  const task=tier===0?loadIronSword():loadModel(id+'_lod0').then(g=>prepWeapon(g,id));
+  kdPortraitSwords.set(tier,task);
+  task.then(w=>{if(!w)kdPortraitSwords.delete(tier)},()=>kdPortraitSwords.delete(tier));
+ }
+ return kdPortraitSwords.get(tier);
+}
+async function kdSyncPortraitWeapon(actor,c){
+ if(!actor.meshy||!['war','mag','spi'].includes(c))return;
+ const it=menuMode==='create'?{tier:0,plus:0}:slotsOf(ACC.user)[selSlot]?.eq?.silah;
+ const key=it?[c,it.tier,it.plus||0].join('/'):'empty';
+ if(actor.kdPortraitKey===key)return;
+ kdClearPortraitWeapon(actor);actor.kdPortraitKey=key;
+ const relaxed='kd_'+c+'_unarmed_select';
+ actor.idleClip=actor.an.c.acts[relaxed]?relaxed:'kd_select_idle';
+ actor.an.loop(actor.idleClip);
+ if(!it)return;
+ try{
+  const model=c==='war'?await kdPortraitSword(it.tier):c==='mag'?await clsWeapon(c):null;
+  if(actor!==preview||key!==actor.kdPortraitKey)return;
+  const hand=kdRigBone(actor.obj,'RightHand');if(!hand)return;
+  if(c==='war'&&model){
+   const holder=new THREE.Group(),inner=model.clone(true);inner.userData={...model.userData};
+   holder.add(inner);holder.scale.setScalar(1/Math.max(.00001,hand.getWorldScale(new THREE.Vector3()).x));
+   kdScaleHeldWeapon(inner,holder);kdPrepareWarriorGrip(actor.obj,hand);
+   kdFitWarriorWeapon(holder,holder.userData.bladeAxis);kdSetWarriorGrip(actor.obj,true);
+   actor.kdPortraitSword=kdBindWeaponSocket(actor,holder,'Right','sword');
+  }else if(c==='mag'&&model)kdMageMount(actor,model,it);
+  else if(c==='spi')kdFanMount(actor,it);
+  if(actor.kdSockets?.size){actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip);previewDirty=true}
+ }catch(e){console.warn('Silah önizlemesi',c,e)}
+}
+async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePreview();return}if(prevCls===c&&preview){kdSyncPortraitWeapon(preview,c);kdSyncPreviewArmor(preview,c);return}if(prevBusy&&pendingPreviewClass===c)return;
  const token=++previewToken;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}prevBusy=true;pendingPreviewClass=c;
  try{const g=await clsModel(c);if(token!==previewToken||wantedPreview()!==c)return;
- const C=CLASSES[c],ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m,true));ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={obj:ch.obj,an:playerModelAnim(ch,g),mats:ch.mats,meshy:!!g.userData?.meshy,height:C.h,nextGesture:.35,gestureIndex:0,idleTime:0};
+ const C=CLASSES[c],ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m,true));ch.obj.position.set(0,0,0);ch.obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});previewScene.add(ch.obj);preview={kdPortrait:true,obj:ch.obj,an:playerModelAnim(ch,g),mats:ch.mats,meshy:!!g.userData?.meshy,height:C.h,nextGesture:.35,gestureIndex:0,idleTime:0};
  preview.idleClip=ch.acts.kd_select_idle?'kd_select_idle':'idle';
  preview.obj.userData.idleBaseY=preview.obj.scale.y;preview.an.loop(preview.idleClip);preview.an.update(0);
- if(c==='spi'){const it=menuMode==='create'?{tier:0,plus:0}:slotsOf(ACC.user)[selSlot]?.eq?.silah;if(it)kdFanMount(preview,it);kdFanPose(preview)}
- kdSyncPreviewArmor(preview,c);prevCls=c;prevYaw=(c==='asn'||c==='mag')&&preview.idleClip==='kd_select_idle'?.085:0;prevDist=1;previewDirty=true;
- if(preview.idleClip==='kd_select_idle')preview.nextGesture=Infinity;
+ kdSyncPortraitWeapon(preview,c);
+ kdSyncPreviewArmor(preview,c);prevCls=c;prevYaw=({war:.25,mag:.12,spi:.16,asn:.085})[c]||0;prevDist=1;previewDirty=true;
+ if(ch.acts.kd_select_idle)preview.nextGesture=Infinity;
  }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken){prevBusy=false;pendingPreviewClass=null}}}
-function dropPreview(){previewAnimating=false;if(preview){kdArmorDetach(preview);kdFanDetach(preview);preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
+function dropPreview(){previewAnimating=false;if(preview){kdClearPortraitWeapon(preview);kdArmorDetach(preview);preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
 function hidePreview(){previewToken++;prevBusy=false;pendingPreviewClass=null;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
 function previewSkill(i){const C=CLASSES[newCls],s=C.skills[i];if(!s)return;
  if(preview){previewDirty=true;preview.an.once(kdMagicClass(newCls)&&preview.an.c.acts[kdMagicClipName(s,newCls)]?kdMagicClipName(s,newCls):s.anim||'atk1',kdMagicClass(newCls)?.78:1.0);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}
@@ -371,10 +419,11 @@ function menuCam(dt){
  if(!previewDirty&&!playing&&!previewAnimating)return;
  previewAnimating=playing;renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
  kdPreviewGrade(prevCls==='asn');
- kdWeaponRigRestore(preview);kdFanRestore(preview);preview.an.update(dt);preview.an.loop(preview.idleClip||'idle');kdFanPose(preview);kdWeaponRigAfterPose(preview,dt);
+ kdWeaponRigRestore(preview);kdMageRestore(preview);kdFanRestore(preview);preview.an.update(dt);preview.an.loop(preview.idleClip||'idle');kdMageStaffPose(preview,dt);kdFanPose(preview);kdWeaponRigAfterPose(preview,dt);
  // The assassin's portrait clip already contains very small breathing and
  // weight shifts. Never stretch the whole body or auto-trigger a combat clip.
  if(preview.idleClip==='kd_select_idle'){preview.obj.scale.y=preview.obj.userData.idleBaseY;preview.obj.rotation.z=0;}
+ else if(preview.an.cur?.getClip()?.userData?.kdNaturalIdle){preview.obj.scale.y=preview.obj.userData.idleBaseY;preview.obj.rotation.z=0;}
  else if(!prevFX&&preview.an.lock<=0){preview.idleTime+=dt;const b=Math.sin(preview.idleTime*2.1);preview.obj.scale.y=preview.obj.userData.idleBaseY*(1+b*.006);preview.obj.rotation.z=Math.sin(preview.idleTime*1.1)*.006;preview.nextGesture-=dt;if(preview.nextGesture<=0){const move=({war:'atk1',asn:'atk1',mag:'cast',spi:'cast'})[prevCls]||'atk1';preview.an.once(move,1,.25);preview.nextGesture=Infinity;}}else{preview.obj.scale.y=preview.obj.userData.idleBaseY;preview.obj.rotation.z=0;}
  if(prevFX){prevFX.t+=dt;const k=prevFX.t/.8;prevFX.mesh.scale.setScalar(1+k*5);prevFX.mesh.material.opacity=.8*Math.max(0,1-k);if(k>=1){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
  const mobile=innerWidth<=820,h=preview.height,span=h/(mobile?.42:.64);

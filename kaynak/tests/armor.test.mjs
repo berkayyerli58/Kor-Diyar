@@ -28,7 +28,7 @@ for(const [cls,name,height] of [['war','warrior',1.84],['mag','mage',1.78],['spi
  root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),scale=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
  if(cls==='spi')anim.mount(actor,{tier:0,plus:0});
  let me=actor,body=getskin(root);const original=body.geometry,count=original.index.count;
- const api=new Function('THREE','me','P','Q','kdPbrMaterial','reg','HAND','kdPrepareSpiritGrip','kdSpiritGrip',gear+'\n'+source+'\nreturn {kdGearDefinition,kdGearAllowed,kdArmorAttach,kdArmorDetach}')(THREE,me,P,{shadow:'high'},()=>{},()=>{},null,anim.prepare,anim.grip);
+ const api=new Function('THREE','me','P','Q','kdPbrMaterial','reg','HAND','kdPrepareSpiritGrip','kdSpiritGrip',gear+'\n'+source+'\nreturn {kdGearDefinition,kdGearAllowed,kdArmorAttach,kdArmorDetach,kdSyncArmor}')(THREE,me,P,{shadow:'high'},()=>{},()=>{},null,anim.prepare,anim.grip);
  const d=api.kdGearDefinition(P.eq.zirh);
  assert.ok(d.model.endsWith(cls+'_armor_lv01.glb'));assert.ok(!api.kdGearAllowed({...P.eq.zirh,gearClass:cls==='war'?'mag':'war'}));
  api.kdArmorAttach(actor,getskin(fitted.scene),d,false);
@@ -57,6 +57,6 @@ for(const [cls,name,height] of [['war','warrior',1.84],['mag','mage',1.78],['spi
    assert.ok(size.every(Number.isFinite));assert.ok(size.every(a=>a<3.5),n+' '+size);boxes.push(box.min.toArray().map(v=>v.toFixed(3)).join(','));}
  }
  assert.ok(new Set(boxes).size>10,'armor actually deforms with animations');
- api.kdArmorDetach(actor);assert.equal(body.geometry,original);assert.equal(body.geometry.index.count,count);assert.equal(skin.parent,null);assert.equal(gloves.parent,null);assert.equal(actor.kdArmor,null);
+ actor.kdArmorRequest=null;assert.equal(await api.kdSyncArmor(actor,cls,null),true);assert.equal(body.geometry,original);assert.equal(body.geometry.index.count,count);assert.equal(skin.parent,null);assert.equal(gloves.parent,null);assert.equal(actor.kdArmor,null);
  assert.ok(fs.existsSync(new URL('../../oyun/assets/ui/'+d.icon,import.meta.url)));
 });

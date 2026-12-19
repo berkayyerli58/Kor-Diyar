@@ -1,7 +1,7 @@
 /* Kor Diyar — class-bound equipment definitions. Registration is the single
  source for the model, name, icon and automatic merchant stock. */
 const KD_GEAR_MODELS=Object.freeze([
- {cls:'war',type:'zirh',tier:0,name:'Bronz Muhafız Zırhı',icon:'war_armor_lv01.png',model:'assets/armor/war_armor_lv01.glb',price:240,headMin:1.365,headMax:1.615},
+ {cls:'war',type:'zirh',tier:0,name:'Bronz Muhafız Zırhı',icon:'war_armor_lv01.png',model:'assets/armor/war_armor_lv01.glb',price:240,headMin:1.365},
  {cls:'mag',type:'zirh',tier:0,name:'Kara Çırak Zırhı',icon:'mag_armor_lv01.png',model:'assets/armor/mag_armor_lv01.glb',price:240,headMin:1.61},
  {cls:'spi',type:'zirh',tier:0,name:'Ay Işığı Zırhı',icon:'spi_armor_lv01.png',model:'assets/armor/spi_armor_lv01.glb',price:240,headMin:1.39},
  {cls:'war',type:'silah',tier:0,name:'Demir Kılıç',icon:'war_sword_lv01.png',model:'assets/models/war_sword_lv01.glb',price:300},

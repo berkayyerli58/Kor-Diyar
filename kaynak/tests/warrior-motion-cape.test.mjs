@@ -47,8 +47,8 @@ test('actual warrior and starter sword: independently moving blade, natural wris
   const unarmed=an.c.acts['kd_war_unarmed_'+n].getClip();assert.ok(unarmed.userData.kdUnarmed);assert.notDeepEqual(unarmed.tracks.find(t=>t.name==='mixamorigRightHand.quaternion').values,clip.tracks.find(t=>t.name==='mixamorigRightHand.quaternion').values);
  }
 });
-test('warrior stance foot pinning is reversible and reduces world contact sliding at real movement speed',async()=>{
- const a=await make('warrior','war',1.84,1.2),{obj,b,an}=a,dt=1/60;
+for(const [file,cls,h] of [['warrior','war',1.84],['mage','mag',1.78],['spirit','spi',1.74]])test(cls+' foot pinning is reversible and reduces sliding at world scale',async()=>{
+ const a=await make(file,cls,h,1.2),{obj,b,an}=a,dt=1/60;
  for(const [name,speed] of [['walk',1.56],['run',6]]){
   const drift=use=>{
    api.feetRestore(a);a.kdFootState=null;obj.position.set(0,0,0);an.c.mixer.stopAllAction();const act=an.cur=an.c.acts[name].reset().play(),clip=act.getClip(),u=clip.userData;

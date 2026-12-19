@@ -72,15 +72,15 @@ function kdRigPenetration(r,caps){
   if(pen>max&&dist>1e-5){max=pen;result.copy(d).multiplyScalar(pen/dist)}
  }}return result;
 }
-/* Contact pinning only for the warrior's measured new gait. Keeps the
+/* Contact pinning for every measured humanoid gait. Keeps the
    stance foot in world space across actual movement and direction changes;
    small, reversible corrections leave the authored heel/toe roll intact. */
 function kdWarriorFeetRestore(actor){kdRigUndo(actor?.kdFootLayer)}
 function kdWarriorPlantFeet(actor,dt,travel,terrain){
  const act=actor?.an?.cur,clip=act?.getClip(),u=clip?.userData;
- if(!actor?.meshy||actor.kdMounted||!u?.kdWarriorGait||!u.kdBodyGait||!u.kdFootContacts||travel<.00005||act.getEffectiveWeight()<.83){if(actor)actor.kdFootState=null;return}
+ if(!actor?.meshy||actor.kdMounted||!u?.kdBodyGait||!u.kdFootContacts||travel<.00005||act.getEffectiveWeight()<.83){if(actor)actor.kdFootState=null;return}
  const root=actor.obj,phase=((act.time/clip.duration)%1+1)%1,scale=root.userData.kdGaitScale||1;
- if(!actor.kdFootState)actor.kdFootState=[{},{}];const layer=kdRigLayer(actor,'kdFootLayer'),rootQ=kdRigQuat(root),clamp=THREE.MathUtils.clamp;
+ if(actor.kdFootState?.clip!==clip){actor.kdFootState=[{},{}];actor.kdFootState.clip=clip}const layer=kdRigLayer(actor,'kdFootLayer'),rootQ=kdRigQuat(root),clamp=THREE.MathUtils.clamp;
  const set=(b,q)=>{kdRigSave(layer,b);kdRigSetWorld(b,q)};
  for(let i=0;i<2;i++){const side=i?'Right':'Left',state=actor.kdFootState[i],f=(phase+i*.5)%1,stance=u.kdStance;
   const hip=kdRigBone(root,side+'UpLeg'),knee=kdRigBone(root,side+'Leg'),foot=kdRigBone(root,side+'Foot');if(!hip||!knee||!foot)continue;

@@ -87,12 +87,12 @@ function kdMageStaffPose(actor,dt=0){
  // The gait already animates the shoulder, elbow and wrist through a natural
  // pendulum. Only adjust the real palm's grip orientation; the shaft travels
  // with the arm, including the backwards half of each swing.
- if(moving||name==='idle'){
+ if(moving||name==='idle'||name==='kd_select_idle'){
   if(a?.getClip()?.userData?.kdGaitVersion===2){
    r.holder.updateWorldMatrix(true,true);
    const lower=Math.max(.05,(r.inner.userData.len||1.75)-(r.inner.userData.bladeEnd||1.015));
    const end=r.holder.localToWorld(r.inner.userData.axis.clone().normalize().multiplyScalar(-lower));
-   const floor=typeof gY==='function'?gY(end.x,end.z):p(root).y;
+   const floor=!actor.kdPortrait&&typeof gY==='function'?gY(end.x,end.z):p(root).y;
    if(end.y>=floor+.05){r.carryAxis=null;return} // terrain fallback only
   }
   r.saved.set(r.hand,r.hand.quaternion.clone());
@@ -107,7 +107,7 @@ function kdMageStaffPose(actor,dt=0){
   // floor. Tilt it a little farther along the swing rather than pinning the arm.
   const lower=Math.max(.05,(r.inner.userData.len||1.75)-(r.inner.userData.bladeEnd||1.015));
   const end=r.holder.localToWorld(r.inner.userData.axis.clone().normalize().multiplyScalar(-lower));
-  const floor=typeof gY==='function'?gY(end.x,end.z):p(root).y;
+  const floor=!actor.kdPortrait&&typeof gY==='function'?gY(end.x,end.z):p(root).y;
   const gap=end.y-floor;
   if(Number.isFinite(gap)&&gap<.07){
    const grip=p(r.holder),maxUp=THREE.MathUtils.clamp((grip.y-floor-.075)/lower,.35,.98),local=shaft.clone().applyQuaternion(facing.clone().invert());
@@ -122,7 +122,7 @@ function kdMageStaffPose(actor,dt=0){
   const m=KD_MAGIC_MOVES[mode],shaft=axis(motion[6],motion[7],motion[8]).normalize(),w=q(r.hand),actual=r.across.clone().applyQuaternion(w);
   const align=dir=>set(r.hand,new THREE.Quaternion().setFromUnitVectors(actual,dir).multiply(w));
   align(shaft);r.holder.updateWorldMatrix(true,true);
-  const lower=Math.max(.05,(r.inner.userData.len||1.75)-(r.inner.userData.bladeEnd||1.015)),grip=p(r.holder),end=grip.clone().addScaledVector(shaft,-lower),floor=typeof gY==='function'?gY(end.x,end.z):p(root).y;
+  const lower=Math.max(.05,(r.inner.userData.len||1.75)-(r.inner.userData.bladeEnd||1.015)),grip=p(r.holder),end=grip.clone().addScaledVector(shaft,-lower),floor=!actor.kdPortrait&&typeof gY==='function'?gY(end.x,end.z):p(root).y;
   const contact=m.plant?Math.max(0,1-Math.abs((a?.time||0)-m.hit)/.15):0,strike=contact>0;
   // On a planting stroke the butt actually meets the ground. Correct only
   // the last few centimetres; the authored lifting and downward swing remain.
@@ -131,7 +131,7 @@ function kdMageStaffPose(actor,dt=0){
    ik(r.upper,r.elbow,r.hand,p(r.hand).add(V(0,THREE.MathUtils.clamp(floor+.025-end.y,-.22,.22)*contact*contact*(3-2*contact),0)),axis(-.6,-.4,-.65));
    align(shaft);r.holder.updateWorldMatrix(true,true);
   }
-  const g=p(r.holder),tip=g.clone().addScaledVector(shaft,-lower),ground=typeof gY==='function'?gY(tip.x,tip.z):p(root).y;
+  const g=p(r.holder),tip=g.clone().addScaledVector(shaft,-lower),ground=!actor.kdPortrait&&typeof gY==='function'?gY(tip.x,tip.z):p(root).y;
   if(Number.isFinite(ground)&&tip.y<ground+.015){
    const dir=shaft.clone(),flat=V(dir.x,0,dir.z),maxUp=THREE.MathUtils.clamp((g.y-ground-.025)/lower,.18,.999);
    if(flat.lengthSq()<.001)flat.copy(axis(-.15,0,.3));flat.normalize().multiplyScalar(Math.sqrt(1-maxUp*maxUp));flat.y=maxUp;align(flat);r.holder.updateWorldMatrix(true,true);
@@ -159,7 +159,7 @@ function kdNaturalGait(g,cls,height){
  if(!Number.isFinite(scale)||scale<=0)return false;
  root.scale.multiplyScalar(scale);root.position.y=-box.min.y*scale;root.updateMatrixWorld(true);
  const {V,p,q,rot,bone,pos,set,ik}=kdMageMath(root),H=bone('Hips'),S=bone('Spine'),M=bone('Spine1'),C=bone('Spine2'),N=bone('Neck'),F=bone('Head');
- const legs=['Left','Right'].map((s,i)=>({sign:i===0?1:-1,a:bone(s+'UpLeg'),b:bone(s+'Leg'),c:bone(s+'Foot'),toe:bone(s+'ToeBase'),arm:bone(s+'Arm'),elbow:bone(s+'ForeArm'),hand:bone(s+'Hand')}));
+ const legs=['Left','Right'].map((s,i)=>({sign:i===0?1:-1,a:bone(s+'UpLeg'),b:bone(s+'Leg'),c:bone(s+'Foot'),toe:bone(s+'ToeBase'),clavicle:bone(s+'Shoulder'),arm:bone(s+'Arm'),elbow:bone(s+'ForeArm'),hand:bone(s+'Hand')}));
  if(!H||!S||!M||!C||!N||!F||legs.some(l=>!l.a||!l.b||!l.c||!l.toe||!l.arm||!l.elbow||!l.hand))return false;
  const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),baseQ=new Map([H,S,M,C,N,F].map(b=>[b,q(b)])),unit=height/1.78;
  const heavy=cls==='war',spirit=cls==='spi',mage=cls==='mag',clamp=THREE.MathUtils.clamp,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -202,30 +202,42 @@ function kdNaturalGait(g,cls,height){
   set(l.elbow,new THREE.Quaternion().setFromAxisAngle(down,angle*.72).multiply(q(l.elbow)));set(l.hand,dest);
  }
  const profiles={
-  idle:{dur:4.8},select:{dur:5.2},
+  idle:{dur:heavy?8.6:mage?9.4:8.2},select:{dur:heavy?8.0:mage?8.8:7.8},
   walk:{dur:heavy?1.12:1.04,stance:heavy?.64:.62,front:(heavy?.27:.29)*unit,back:(heavy?.32:.30)*unit,lift:(heavy?.077:.090)*unit},
   run:{dur:heavy?.78:.74,stance:heavy?.36:.34,front:(heavy?.40:.415)*unit,back:(heavy?.47:.46)*unit,lift:(heavy?.168:spirit?.205:.225)*unit}
  };
  // Distinct armed / empty-hand animations, same measured lower-body stride.
  const variants=['idle','select','walk','run'].map(mode=>({mode,empty:false}));
- if(heavy)variants.push(...['idle','walk','run'].map(mode=>({mode,empty:true})));
+ if(heavy||spirit||mage)variants.push(...['idle','select','walk','run'].map(mode=>({mode,empty:true})));
  for(const {mode,empty} of variants){
-  const profile=profiles[mode],running=mode==='run',moving=running||mode==='walk',select=mode==='select',dur=profile.dur,Nframes=Math.ceil(dur*48),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
+  const profile=profiles[mode],running=mode==='run',moving=running||mode==='walk',select=mode==='select',dur=profile.dur,Nframes=Math.ceil(dur*(moving?60:15)),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
   const stepLen=moving?(profile.front+profile.back)/profile.stance:0;
   function layout(i,hipY){
    for(const r of rest){r.b.position.copy(r.p);r.b.quaternion.copy(r.q)}root.updateMatrixWorld(true);
-   const phase=(i/Nframes)%1,k=phase*Math.PI*2,weight=Math.sin(k-.12),forward=Math.cos(k),breath=Math.sin(k),idleShift=(select?.021:.012)*unit;
-   const yaw=moving?-(running?.13:.10)*forward*(heavy?.88:1):(select?-.105:-.045)+.008*breath;
-   const roll=moving?(running?.020:.029)*weight:(select?-.027:-.018)+.003*breath;
-   const lean=moving?(running?(heavy?.13:.19):.040):.012;
-   const side=moving?(running?.019:.024)*unit*weight:idleShift+.003*breath;
-   pos(H,V(base.x+side,hipY,base.z+(moving?(running?.015:.008)*Math.sin(2*k):.008)));
+   const phase=(i/Nframes)%1,k=phase*Math.PI*2,forward=Math.cos(k);
+   // Two breaths per idle loop. Inhale is shorter than exhale. The slower
+   // balance cycle supports the feet independently of the rib cage.
+   const cycle=2*k+.16*Math.sin(k),breath=moving?0:-Math.cos(cycle+.24*(1-Math.cos(cycle)))*(.91+.09*Math.sin(k));
+   const settle=Math.sin(k-.65),weight=Math.sin(k-(running?-.32:.34));
+   const yaw=moving?-(running?.135:.109)*Math.cos(k-.08)*(heavy?.91:1):
+    (select?(heavy?-.148:mage?-.11:-.137):-.065)+.019*settle;
+   const roll=moving?(running?.021:.032)*weight:(select?-.022:-.012)+.009*settle;
+   const lean=moving?(running?(heavy?.126:.16):.037)+.009*Math.sin(2*k-.4):(heavy?.017:.007);
+   const side=moving?(running?.017:.028)*unit*weight:unit*((select?(heavy?.022:.028):.013)+.009*settle);
+   pos(H,V(base.x+side,hipY,base.z+(moving?(running?.008:.004)*Math.sin(2*k):.006+.003*Math.sin(k+.38))));
    set(H,rot(lean*.28,yaw,roll).multiply(baseQ.get(H)));
-   set(S,rot(lean*.49,yaw*.30,roll*.40).multiply(baseQ.get(S)));
-   set(M,rot(lean*.77,-yaw*.43,-roll*.30).multiply(baseQ.get(M)));
-   set(C,rot(lean+.005*breath,-yaw*.84,-roll*.72).multiply(baseQ.get(C)));
-   set(N,rot(lean*.22,-yaw*.17,-roll*.26).multiply(baseQ.get(N)));
-   set(F,rot(-.022+(running?.009:.004)*Math.sin(2*k),select?.035:0,-roll*.10).multiply(baseQ.get(F)));
+   set(S,rot(lean*.50-.005*breath,yaw*.30,roll*.36).multiply(baseQ.get(S)));
+   set(M,rot(lean*.77-.013*breath,-yaw*.43,-roll*.30).multiply(baseQ.get(M)));
+   const turn=moving?(running?.12:.09)*Math.cos(k-.23):-yaw*.81+.009*breath;
+   set(C,rot(lean-.022*breath,turn,-roll*.68).multiply(baseQ.get(C)));
+   const glance=moving?.012*Math.sin(k-.3):(select?.042:.022)*Math.sin(k+.55)+.01*Math.sin(2*k-.45);
+   set(N,rot(lean*.24-.008*breath,turn*.32+glance*.52,-roll*.26).multiply(baseQ.get(N)));
+   set(F,rot((heavy?-.012:-.02)+(moving?(running?.009:.004)*Math.sin(2*k):.009*Math.sin(cycle-.7)),(select?.026:0)+glance,-roll*.13).multiply(baseQ.get(F)));
+   for(const l of legs)if(l.clavicle){
+    const lift=moving?.023*Math.sin(2*k-.58):.030*breath+.005*l.sign*settle;
+    const reach=moving?l.sign*.032*Math.cos(k-.35):.009*breath;
+    set(l.clavicle,rot(0,reach,l.sign*lift).multiply(q(l.clavicle)));
+   }
    const feet=legs.map(l=>{
     const f=(phase+(l.sign===1?0:.5))%1;let z=0,y=0,angle=0;
     if(moving){
@@ -235,25 +247,25 @@ function kdNaturalGait(g,cls,height){
       const u=(f-stance)/(1-stance),e=smooth(u);
       // Continue a little backwards at toe-off, sweep ahead, then brake
       // before heel strike. The contact section itself is linear in time.
-      z=-back+(front+back)*e-stepLen*(1-stance)*u*(1-u)*(1-2*u)*.65;
-      y=lift*Math.pow(Math.sin(Math.PI*u),running?1.25:1.65)*(1.14-.28*u);
+      z=-back+(front+back)*e-stepLen*(1-stance)*u*(1-u)*(1-2*u);
+      y=lift*Math.pow(Math.sin(Math.PI*u),running?1.25:1.65)*(1.21-.42*u);
       angle=push*(1-e)+land*e+(running?(heavy?.13:.19):.09)*Math.sin(2*Math.PI*u);
      }
-    }else z=(select?l.sign*.060:l.sign*.035)*unit;
+    }else z=(select?l.sign*(heavy?.085:mage?.069:.078):l.sign*.042)*unit;
     const r=rot(angle),probe=V();let minY=Infinity;
     for(const sample of l.sole)minY=Math.min(minY,probe.copy(sample).applyQuaternion(r).y);
     const clearance=Math.max(-.012*unit,-minY-l.ankle.y)+.004*unit;
     const pivot=angle<0?l.heel:l.tip;z+=pivot.z-probe.copy(pivot).applyQuaternion(r).z;
-    const width=moving?clamp(Math.abs(l.ankle.x-base.x)*.78,.095*unit,.155*unit):clamp(Math.abs(l.ankle.x-base.x)*1.04,.112*unit,.175*unit);
+    const width=moving?clamp(Math.abs(l.ankle.x-base.x)*(heavy?.80:.72),.092*unit,.145*unit):clamp(Math.abs(l.ankle.x-base.x)*(heavy?1.1:1),.111*unit,(heavy?.18:.16)*unit);
     return {pt:V(base.x+l.sign*width,l.ankle.y+y+clearance,l.ankle.z+z),angle};
    });
-   return {feet,k,forward};
+   return {feet,k,forward,breath,settle};
   }
   // Support-leg reach sets a smooth ceiling for pelvis height. No
   // permanent deep crouch and no exaggerated vertical camera/body bounce.
   const nominal=base.y-(moving?(running?(heavy?.038:.054):.023):.022)*unit,limits=[];
   for(let i=0;i<Nframes;i++){
-   const k=i/Nframes*Math.PI*2,hipY=nominal+(moving?(running?.025:.014)*unit*-Math.cos(2*k-(running?.85:.25)):.0032*unit*Math.sin(k));
+   const k=i/Nframes*Math.PI*2,hipY=nominal+(moving?(running?.025:.014)*unit*-Math.cos(2*k-(running?.85:.25)):unit*(-.0036*Math.cos(2*k+.16*Math.sin(k))+.0018*Math.sin(k-.65)));
    const {feet}=layout(i,hipY);let drop=0;
    for(let j=0;j<2;j++){const l=legs[j],a=p(l.a),f=feet[j].pt;drop=Math.max(drop,a.y-f.y-Math.sqrt(Math.max(.012,(l.len-.007)**2-(a.x-f.x)**2-(a.z-f.z)**2)))}
    limits.push(hipY-drop-.003);
@@ -264,23 +276,23 @@ function kdNaturalGait(g,cls,height){
    return Math.min(ceiling,avg,low+range);
   };
   for(let i=0;i<=Nframes;i++){
-   const {feet,k,forward}=layout(i,hipAt(i%Nframes));
+   const {feet,k,forward,breath,settle}=layout(i,hipAt(i%Nframes));
    for(let j=0;j<2;j++){
     const l=legs[j],f=feet[j];
     ik(l.a,l.b,l.c,f.pt,V(l.sign*.035,0,1));set(l.c,rot(f.angle,l.sign*(moving?.028:.07),0).multiply(l.footQ));
     // Arms swing from the shoulders with opposite-foot timing. Hands carry
     // through the whole arc; elbows retain a soft bend and fold on the way up.
-    const shoulder=p(l.arm),counter=-forward*l.sign,armed=l.sign===-1;
-    const sword=heavy&&armed&&!empty,free=heavy&&empty;
-    const swing=moving?counter*(running?(sword?.27:free?.43:armed?(mage?.43:.32):.48):(sword?.25:free?.33:armed?(mage?.30:.22):.29)):(armed&&!empty?.10:.025)+.012*Math.sin(k);
-    const upperPitch=swing+(running?.04:.01),bend=moving?(running?(sword?.36:free?.68:armed?(mage?1.05:.52):.90):(sword?.15:free?.21:armed?(mage?.92:.18):.26)):(armed&&!empty?(mage?1.02:spirit?.27:.18):.10);
-    const flex=bend+(moving?(running?(sword?.065:.12):.055)*(counter+1):.012*Math.sin(k));
-    const outward=armed&&!empty?(spirit?.58:heavy?.24:.46):.18;
-    const upper=V(l.sign*outward,-Math.cos(upperPitch),Math.sin(upperPitch)).normalize(),lower=V(l.sign*(armed&&spirit?.07:.025),-Math.cos(upperPitch+flex),Math.sin(upperPitch+flex)).normalize();
+    const shoulder=p(l.arm),counter=-Math.cos(k-.19)*l.sign,armed=l.sign===-1;
+    const sword=heavy&&armed&&!empty,free=empty;
+    const swing=moving?counter*(running?(sword?.27:free?.43:armed?(mage?.43:.32):.48):(sword?.25:free?.33:armed?(mage?.30:.22):.29)):(armed&&!empty?(mage?.113:spirit?.07:-.258):-.069)+.018*breath+.021*l.sign*settle;
+    const upperPitch=swing+(running?.035:.005)+(moving?.027*l.sign*Math.sin(2*k-.35):0),bend=moving?(running?(sword?.36:free?.68:armed?(mage?1.05:.52):.90):(sword?.15:free?.21:armed?(mage?.92:.18):.26)):(armed&&!empty?(mage?1.055:spirit?.275:.205):.235);
+    const flex=bend+(moving?(running?(sword?.065:.12):.055)*(1-l.sign*Math.cos(k-.48)):.021*Math.sin(2*k-.62)+.009*settle);
+    const outward=armed&&!empty?(spirit?.535:heavy?.255:.41):heavy?.24:.17;
+    const upper=V(l.sign*outward,-Math.cos(upperPitch),Math.sin(upperPitch)).normalize(),lower=V(l.sign*(armed&&spirit&&!empty?.07:.025),-Math.cos(upperPitch+flex),Math.sin(upperPitch+flex)).normalize();
     const wrist=shoulder.clone().addScaledVector(upper,l.upperLen*.995).addScaledVector(lower,l.foreLen*.995);
     ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.14,0,-1));
     set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.handQ));
-    if(armed&&(spirit||mage))carryWrist(l,spirit);
+    if(armed&&!empty&&(spirit||mage))carryWrist(l,spirit);
     if(sword){
      // Build a palm frame from the actual forearm, rather than forcing a
      // constant world blade vector (which bent the wrist up to 48 degrees).
@@ -288,9 +300,9 @@ function kdNaturalGait(g,cls,height){
      const fore=p(l.hand).sub(p(l.elbow)).normalize();
      const shaftLocal=V(-.713,-.06,.699).normalize(),longLocal=V(0,1,0).addScaledVector(shaftLocal,-shaftLocal.y).normalize();
      const localFrame=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(shaftLocal,longLocal,shaftLocal.clone().cross(longLocal)));
-     const wanted=V(-.37,-.06,.93),across=wanted.clone().addScaledVector(fore,-wanted.dot(fore)).normalize();
+     const wanted=V(moving?-.37:-.49,-.06,.93),across=wanted.clone().addScaledVector(fore,-wanted.dot(fore)).normalize();
      // A relaxed 12–16 degree wrist bend lets the blade swing with the arm.
-     const angle=(moving?(running?.20:.23):.24)+.045*counter,shaft=across.clone().multiplyScalar(Math.cos(angle)).addScaledVector(fore,Math.sin(angle)).normalize();
+     const angle=(moving?(running?.20:.23):.301)+(moving?.045*counter:.012*breath),shaft=across.clone().multiplyScalar(Math.cos(angle)).addScaledVector(fore,Math.sin(angle)).normalize();
      const long=fore.clone().multiplyScalar(Math.cos(angle)).addScaledVector(across,-Math.sin(angle)).normalize(),normal=shaft.clone().cross(long).normalize();
      const neutral=shaftLocal.clone().applyQuaternion(q(l.hand));neutral.addScaledVector(fore,-neutral.dot(fore)).normalize();
      const twist=Math.atan2(fore.dot(neutral.clone().cross(across)),clamp(neutral.dot(across),-1,1));
@@ -302,8 +314,8 @@ function kdNaturalGait(g,cls,height){
    hips.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const a=bones[j].quaternion.toArray(),v=data[j],n=v.length;if(n&&a.reduce((s,x,k)=>s+x*v[n-4+k],0)<0)for(let k=0;k<4;k++)a[k]*=-1;v.push(...a)}
   }
   const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,data[i]));tracks.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hips));
-  const name=empty?'kd_war_unarmed_'+mode:select?'kd_select_idle':mode,clip=new THREE.AnimationClip(name,dur,tracks);
-  clip.userData={kdBodyGait:moving,kdNaturalIdle:!moving,kdStrideMeters:stepLen,kdContactPhase:0,kdStance:profile.stance||0,kdGaitVersion:2,kdMageBalanced:mage,kdWarriorGait:heavy,kdUnarmed:empty,kdFootContacts:heavy?legs.map(l=>l.heel.clone().add(l.tip).multiplyScalar(.5).applyQuaternion(l.footQ.clone().invert()).toArray()):null};
+  const name=empty?'kd_'+cls+'_unarmed_'+mode:select?'kd_select_idle':mode,clip=new THREE.AnimationClip(name,dur,tracks);
+  clip.userData={kdBodyGait:moving,kdNaturalIdle:!moving,kdStrideMeters:stepLen,kdContactPhase:0,kdStance:profile.stance||0,kdGaitVersion:2,kdMageBalanced:mage,kdWarriorGait:heavy,kdUnarmed:empty,kdFootContacts:legs.map(l=>l.heel.clone().add(l.tip).multiplyScalar(.5).applyQuaternion(l.footQ.clone().invert()).toArray())};
   const at=g.animations.findIndex(a=>a.name===name);if(at>=0)g.animations[at]=clip;else g.animations.push(clip);
  }
  return true;
