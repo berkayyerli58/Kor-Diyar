@@ -158,11 +158,62 @@ function tickHuntStream(dt,initial=false){
  for(const {slot} of near){if(budget<=0||active>=56)break;if(spawnHuntSlot(slot)){budget--;active++}}
 }
 syncCounts=function(){
- for(const e of ents.slice())if(!e.dg&&!e.huntSlot)removeEnt(e);
+ for(const e of ents.slice())if(!e.dg&&!e.huntSlot&&!e.korKey&&!e.korGuard)removeEnt(e);
  if(!HUNT_SLOTS.length)buildHuntCamps();
- tickHuntStream(0,true);
+ kdPlaceKor();tickHuntStream(0,true);
 };
 {const old=update;update=function(dt){tickHuntStream(dt);return old(dt)}}
+// Reuse authored seal geometry and the validated hunting grid.
+const kdKorSites=[
+ ['kor1',1,5,'Kehribar Kor Taşı','s1','vadi_ayi',900,60,'#ff963d'],
+ ['kor2',3,12,'Gece Koru','s3','sirt_ayi',3200,90,'#9c82ff'],
+ ['kor3',5,20,'Hudut Koru','s4','karanlik_avci',7200,120,'#fa4931']
+];
+function kdPlaceKor(){
+ for(const [type,band,lvl,name,shape,guard,hp,respawn,color] of kdKorSites){
+  const camp=HUNT_CAMPS.find(c=>c.band===band&&c.slots.length);
+  if(!camp)continue;
+  const pos=camp.slots[0].pos;
+  let x=pos[0],z=pos[1];
+  for(let i=0;i<24;i++){
+   const tx=x+Math.cos(i*.75)*6,tz=z+Math.sin(i*.75)*6;
+   if(huntSafe(band,tx,tz)&&HUNT_SLOTS.every(s=>Math.hypot(s.pos[0]-tx,s.pos[1]-tz)>4)){x=tx;z=tz;break}
+  }
+  SEALDEF[type]={...SEALDEF[shape],name,lvl};
+  const c={...CFG.stones[shape],name,lvl,hp,guard,color,respawn,count:1,gCount:2,waves:2,zx:x,zz:z,zr:0,skill:'Kor Dalgası',sDmg:lvl*3,def:lvl,exp:lvl*48,gold:lvl*18};
+  CFG.stones[type]=c;
+  if(!YELKOR_ATLAS.some(f=>f.id===type))YELKOR_ATLAS.push({id:type,name,x,z,type:'field',level:'Sv. '+lvl+' · Kor Sandığı',visit:12});
+  if(ents.some(e=>e.korKey===type))continue;
+  const e=spawnStone(type);e.korKey=type;e.x=x;e.z=z;e.obj.position.set(x,gY(x,z),z);
+ }
+}
+function kdKorWaves(e){
+ const c=cfgOf(e),count=Math.min(c.waves,Math.floor((1-e.hp/e.maxhp)*(c.waves+1)));
+ while(e.waveDone<count){
+  e.waveDone++;
+  for(let i=0;i<c.gCount;i++){
+   const a=i*Math.PI+e.waveDone,x=e.x+Math.cos(a)*5,z=e.z+Math.sin(a)*5;
+   const m=spawnMob(c.guard,true,walkable(x,z)?x:e.x,walkable(x,z)?z:e.z);
+   if(m){m.korGuard=e;m.state='chase';m.an.once('roar',1.3)}
+  }
+  ringFx(e.x,H(e.x,e.z)+.3,e.z,10,new THREE.Color(c.color).getHex(),.7);
+  log(c.name+' · Koruyucular '+e.waveDone+'/'+c.waves,'#fbd18a');
+ }
+}
+MATDEF.chest_kor={n:'Kor Sandığı',c:'#ffb45b',d:'Geliştirme taşı, akçe ve efsun değiştirme malzemesi.',chest:'kor'};
+{const old=openChest;openChest=function(id){
+ if(id!=='kor')return old(id);
+ if(!(P.mats.chest_kor>0))return;
+ P.mats.chest_kor--;P.gold+=200;
+ P.mats.upstone=(P.mats.upstone||0)+2;P.mats.change=(P.mats.change||0)+1;
+ log('Kor Sandığı · 200 akçe, 2 geliştirme taşı ve 1 efsun değiştirme.','#ffb45b');playSnd('chest');refreshWins();save();
+}}
+{const old=kill;kill=function(e){
+ if(e.dead)return;
+ old(e);
+ if(e.korKey)spawnDrop({kind:'mat',id:'chest_kor',q:1},e.x+1,e.z);
+}}
+
 function starterMove(e,tx,tz,spd,dt){
  const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if(d<.4)return true;
  const s=Math.min(d,spd*dt),nx=e.x+dx/d*s,nz=e.z+dz/d*s;let moved=false;
@@ -318,7 +369,8 @@ function kdSaberTick(e,c,dt){
  return true;
 }
 {const old=updMob;updMob=function(e,dt){
- if(!e.starter)return old(e,dt);const c=cfgOf(e),d=d2(e),hd=Math.hypot(e.x-e.hx,e.z-e.hz),saber=c.model==='kd_saber';e.moving=false;
+ if(!e.starter)return old(e,dt);
+ if(e.korGuard&&(e.korGuard.waveDone===0||Math.hypot(P.x-e.hx,P.z-e.hz)>85)){removeEnt(e);e.dead=true;return}const c=cfgOf(e),d=d2(e),hd=Math.hypot(e.x-e.hx,e.z-e.hz),saber=c.model==='kd_saber';e.moving=false;
  if(saber&&kdSaberTick(e,c,dt))return;
  if(e.state==='idle'){
   if(!e.passive&&d<c.aggro&&canBeHit()&&!inSafe()){e.state='chase';e.wp=null;e.an.once('roar',1.25);playSnd('roar',e.x,e.z,.45,.85);return}
