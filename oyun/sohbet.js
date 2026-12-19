@@ -56,13 +56,13 @@ function makeRoom(clock=Date.now){
    for(const h of msg.hits.slice(0,12)){
     if(p.budget<1)break;p.budget--;
     if(!h||typeof h.key!=='string'||![h.x,h.z,h.damage].every(Number.isFinite)||!near(h,s,30)||!Number.isSafeInteger(h.damage)||h.damage<1)continue;
-    const match=/^hunt_([0-6])_([0-9]{1,2})_([0-7])$/.exec(h.key);
-    const stone=/^kor[123]$/.test(h.key)?[[900,60],[3200,90],[7200,120]][Number(h.key[3])-1]:null;
+    const match=/^hunt_([0-6])_([0-9]{1,2})_([0-9]|10)$/.exec(h.key);
+    const stone=/^kor[1-5][ab]?$/.test(h.key)?[[900,60],[3200,90],[7200,120],[5000,105],[11000,120]][Number(h.key[3])-1]:null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1;
     const raider=raid&&t>=raid.hour&&raid.wave<3&&near(h,{x:-86,z:-111},51)&&
      h.key==='raid_'+raid.hour+'_'+raid.wave+'_'+h.key.slice(-1)&&/^[0-3]$/.test(h.key.slice(-1))&&Number(h.key.slice(-1))<[3,4,1][raid.wave];
     if(!match&&!stone&&bi<0&&!raider)continue;
-    const band=+match?.[1],lo=levels[band],lvl=raider?0:bi>=0?(bi+1)*5:stone?0:lo+(Number(match[2])+Number(match[3]))%((levels[band+1]||26)-lo);
+    const band=+match?.[1],lo=levels[band],lvl=raider?0:bi>=0?(bi+1)*5:stone?0:Number(match[3])>=8?[3,5,8,12,15,19,24][band]:lo+(Number(match[2])+Number(match[3]))%((levels[band+1]||26)-lo);
     let f=fights.get(h.key);
     if(!f){
      if(fights.size>=600)continue;

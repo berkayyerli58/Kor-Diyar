@@ -33,7 +33,25 @@ const yelkorQuestPaused=q=>YELKOR_EMPTY&&!q.yelkorStarter&&['kill','seal','boss'
 {
  const old=qAccept;qAccept=function(id){const q=qDef(id);if(q&&yelkorQuestPaused(q)){log('Yelkor savaş görevleri yeni yaratıklar eklenene kadar beklemede.','#d9b47c');return}return old(id)};
  const render=renderSysBody;renderSysBody=function(){
-  if(sysKind==='guide'&&!$('#wSys').hidden){$('#sysT').textContent='Yelkor · Bölge rehberi';$('#sysBd').innerHTML='<p class="note">Yelkor: şehirden uzaklaştıkça 1–25. seviye av kampları. Dünya haritasında seviyene uygun kampı seç. Mühür ve dünya bossları henüz kapalı.</p><img class="yelkor-map" src="assets/ui/yelkor-harita.webp" alt="Yelkor’un arazi planı: yüksek köy, vadiler ve üç köprü">'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Keşif alanı</small></div>').join('')+'<div class="gr"><b>Hisar Yokuşu</b><small> · Güney kapısından vadiye</small></div><div class="gr"><b>Gümüş Irmak</b><small> · Üç taş köprü</small></div>';return}
+  if(sysKind==='guide'&&!$('#wSys').hidden){
+   $('#sysT').textContent='Yelkor · Av rehberi';
+   const el=$('#sysBd');
+   el.innerHTML='<p class="note">Seviye farkı 5 veya daha az olan yaratıkları avla. Seriyi sürdürmek için 18 saniye içinde bir av daha tamamla. Her 5 avda +%5 TP kazanırsın. En yüksek bonus %15. Koruyucular ve bölge patronları seriye sayılmaz.</p>'+
+    '<h4>Kristalli yaratıklar · +%20 temel TP</h4>'+
+    KD_WILD_KIN.map(([id,name,,lvl],i)=>'<div class="gr"><b>'+esc(name)+'</b><small> · Sv. '+lvl+' · '+esc(HUNT_BANDS[i].name)+'</small></div>').join('')+
+    '<h4>Kor Taşları</h4><p class="note">5, 10, 15, 20 ve 25. seviyelerde üçer taş var. İkiz ve Taçlı taşlar %15 daha fazla TP verir. M ile haritayı aç, Z ile ganimeti topla.</p>'+
+    '<button class="mb" id="kdNearestKor">Seviyeme uygun taşı işaretle</button>'+
+    '<h4>Keşif alanları</h4>'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Sv. '+esc(f.lvl||'1–25')+'</small></div>').join('');
+   $('#kdNearestKor').onclick=()=>{
+    const score=e=>Math.abs(cfgOf(e).lvl-P.lvl)*3000+d2(e);
+    const stone=ents.filter(e=>e.korKey&&!e.dead).sort((a,b)=>score(a)-score(b))[0];
+    if(!stone||DGS.on||navRegion(P.x,P.z)!=='yelkor'){log('Yelkor’da ulaşılabilir Kor Taşı bulunamadı.','#dfb985');return}
+    atlasWay=atlasPoint(stone.korKey);atlasSelected=stone.korKey;
+    log(cfgOf(stone).name+' işaretlendi · '+Math.round(d2(stone))+' m','#ffd285');
+    $('#wSys').hidden=true;
+   };
+   return
+  }
   render();
   if(sysKind==='quest'&&!$('#wSys').hidden){for(const e of $('#sysBd').querySelectorAll('[data-qa]')){const q=qDef(e.dataset.qa);if(q&&yelkorQuestPaused(q)){e.disabled=true;e.textContent='Beklemede'}}const note=document.createElement('p');note.className='note';note.textContent='Yelkor 1–25 av görevleri açık; eski savaş görevleri beklemede.';$('#sysBd').prepend(note)}
  };

@@ -36,21 +36,33 @@ const HUNT_TYPES=[
  ['kizil_nobetci','Kor Boynuzlu Manda','mnt_buffalo',24,.86],
  ['kadim_yarikan','Yelkor’un Kadim Kaplanı','kd_saber',25,.90]
 ];
+// Additional slots use their own species. Keep the original quest slots and IDs stable.
+const KD_WILD_KIN=[
+ ['cig_tilkisi','Çiy Tilkisi','kd_fox',3,.38,0x7be8dc],
+ ['kehribar_dis','Kehribar Diş','kd_pig',5,.46,0xffad46],
+ ['tas_yele','Taş Yeleli Koç','kd_ram_curly',8,.55,0xafd276],
+ ['gece_pencesi','Gece Pençesi','kd_saber',12,.62,0xaf8bff],
+ ['orman_koru','Diken Sırtlı Domuz','kd_pig',15,.64,0x35d688],
+ ['lav_boynuz','Lav Boynuzlu Koç','kd_ram_curly',19,.73,0xff6242],
+ ['ayaz_dis','Ayaz Dişli Kaplan','kd_saber',24,.89,0x83cdff]
+];
 const KD_WILDLIFE_SCALE=Object.freeze({kd_cat_real:1.12,kd_rabbit:1.12,kd_fox:1.15,kd_pig:1.16,kd_ram_curly:1.15,mnt_deer:1.13,mnt_bear:1.15,mnt_buffalo:1.15,kd_saber:1.18});
-const YELKOR_STARTERS=Object.fromEntries(HUNT_TYPES.map(([id,name,model,lvl,baseSize])=>{
+const YELKOR_STARTERS=Object.fromEntries([...HUNT_TYPES,...KD_WILD_KIN].map(([id,name,model,lvl,baseSize,crystal])=>{
  const size=Math.round(baseSize*(KD_WILDLIFE_SCALE[model]||1)*1000)/1000;
  const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=lvl<=3||model==='mnt_deer',bear=model==='mnt_bear';
  const hp=Math.round(40+18*lvl+3.6*lvl*lvl),atk=Math.round(6+2.5*lvl+.075*lvl*lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
- return [id,{name,model,lvl,band,quad,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:model==='kd_saber'?'Kaplan Sıçrayışı':bear?'Pençe Savuruşu':/ram|buffalo/.test(model)?'Boynuz Darbesi':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
+ return [id,{name,model,lvl,band,quad,crystal,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp:crystal?Math.round(exp*1.20):exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:model==='kd_saber'?'Kaplan Sıçrayışı':bear?'Pençe Savuruşu':/ram|buffalo/.test(model)?'Boynuz Darbesi':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
 }));
 const STARTER_MODELS=new Map();
 // Retire the unique removed cat ID from both saved/admin and default spawn tables.
 for(const id of ['kedi_sari','kedi_gri','kedi_kizil']){delete CFG.monsters[id];delete DEF.monsters[id];delete ZMAT[id]}
 for(const [id,d] of Object.entries(YELKOR_STARTERS)){
  const c={...d,starterId:id};DEF.monsters[id]=c;CFG.monsters[id]={...CFG.monsters[id],...c,starterId:id,model:d.model,zx:d.zx,zz:d.zz,zr:d.zr};
- ZMAT[id]=d.quad?'hide':d.model==='zombie'?'bone':d.model==='warrok'?'shade':'claw';
+ ZMAT[id]=id==='vadi_ayi'?'hide':['claw','hide','bone','shade','frost'][Math.floor((d.lvl-1)/5)];
 }
-MATDEF.hide.n='Yaban Derisi';MATDEF.hide.d='Yaban hayvanlarından elde edilen geliştirme malzemesi.';
+MATDEF.hide.n='Yaban Derisi';
+for(const [i,key] of ZT.entries())MATDEF[key].d='Yelkor · Sv. '+(5*i+1)+'–'+(5*i+5)+' avlarından veya Sv. '+(5*i+5)+' Kor Taşı’ndan elde edilir.';
+MATDEF.hide.d='Yaban Domuzu (Sv. 4), Sv. 6–10 avları veya Gece Kor Taşı.';
 async function loadStarterModels(){
  const models=new Map();
  await Promise.all(Object.entries(YELKOR_STARTERS).map(async([id,d])=>{
@@ -97,10 +109,31 @@ function starterCombatClips(ch,root,yaw,id){
  add('roar',[0,.25,.65,1],[0,0,0,0],[0,.08,.1,0],[0,-.14,-.18,0],[],{head:[0,-.18,-.20,0]});
  add('death',[0,.25,.75,1.35],[0,-.1,-.16,-.16],[0,.06,.16,.12],[0,0,.04,.04],[0,.16,1.2,1.4]);
 }
+// Crystal ridges stay attached to the moving torso. Geometry and material are shared per breed.
+const kdCrests=new Map();
+function kdWildCrest(obj,c){
+ const torso=obj.getObjectByName(c.model==='kd_saber'?'KDSaber_Chest':'KDAnimalBody');
+ if(!torso)return;
+ let kit=kdCrests.get(c.crystal);
+ if(!kit){
+  const parts=[],count=3+c.band;
+  for(let i=0;i<count;i++){
+   const t=i/(count-1),h=.14+.13*Math.sin(t*Math.PI);
+   const shard=new THREE.OctahedronGeometry(1);
+   shard.scale(.065,h,.08);shard.rotateX(-.42);shard.rotateZ(i%2?.30:-.30);
+   shard.translate((i%2?-.055:.055),c.model==='kd_ram_curly'?.19:.22,(c.model==='kd_saber'?.08:.24)-t*.55);
+   parts.push(shard);
+  }
+  kit=[mergeGeometries(parts),new THREE.MeshStandardMaterial({color:c.crystal,emissive:c.crystal,emissiveIntensity:.42,roughness:.22,metalness:.32})];
+  kdCrests.set(c.crystal,kit);
+ }
+ const crest=new THREE.Mesh(...kit);crest.name='Yelkor_Kristal';torso.add(crest);
+}
 {const old=charFor;charFor=function(kind,c,type){
  const g=kind==='mob'&&STARTER_MODELS.get(type);if(!g)return old(kind,c,type);
  const cached=HUNT_POOL.get(type)?.pop();if(cached){cached.obj.scale.setScalar(c.size);cached.obj.visible=true;return cached}
  const ch=makeChar(g,2.4,m=>{if(g.userData?.kdMeshyAnimal){const n=m.clone();n.userData.baseEm=n.emissive?.clone()||new THREE.Color(0);return reg(n)}const n=tintMat(m,c.color,0,.86);n.color.lerp(new THREE.Color(1,1,1),.7);return n});
+ if(c.crystal){kdWildCrest(ch.obj,c);for(const m of ch.mats)m.color.multiply(new THREE.Color(c.crystal).lerp(new THREE.Color(0xffffff),.55))}
  if(g.userData?.kdMeshyAnimal){ch.obj.scale.setScalar(c.size);return ch}
  if(!c.quad){ch.obj.scale.setScalar(c.size);return ch}
  const root=ch.obj.children[0],yaw=headYaw(ch.obj),pivot=new THREE.Group();ch.obj.remove(root);pivot.add(root);pivot.rotation.y=yaw;ch.obj.add(pivot);
@@ -123,7 +156,7 @@ function buildHuntCamps(){
  HUNT_CAMPS.length=0;HUNT_SLOTS.length=0;
  HUNT_CENTERS.forEach((centers,band)=>centers.forEach(([x,z],ci)=>{
   const camp={id:'hunt_'+band+'_'+ci,band,x,z,slots:[]};
-  const types=Object.entries(YELKOR_STARTERS).filter(([,c])=>c.band===band).map(([id])=>id);
+  const types=Object.entries(YELKOR_STARTERS).filter(([,c])=>c.band===band&&!c.crystal).map(([id])=>id);
   // Seeded rings avoid all creatures standing on the same point.
   for(let i=0;i<144&&camp.slots.length<8;i++){
    const a=(i*2.399963+ci*.73+band*.9),r=7+((i*7)%11)*1.15,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
@@ -134,6 +167,17 @@ function buildHuntCamps(){
   }
   HUNT_CAMPS.push(camp);
  }));
+ // A second pass preserves the original spawn layout for quest targets.
+ for(const camp of HUNT_CAMPS){
+  const {x,z,band}=camp,type=KD_WILD_KIN[band][0];
+  for(let i=0,n=0;i<180&&n<3;i++){
+   const a=i*2.399963+band,r=10+(i*7%17)*.92,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
+   if(band<2&&pathDist(px,pz)>19.9)continue;
+   if(!huntSafe(band,px,pz)||HUNT_SLOTS.some(s=>Math.hypot(s.pos[0]-px,s.pos[1]-pz)<5.5))continue;
+   const slot={id:camp.id+'_'+(8+n++),type,band,pos:[px,pz],ent:null,readyAt:0};
+   camp.slots.push(slot);HUNT_SLOTS.push(slot);
+  }
+ }
  // Camps are individually selectable in the atlas, but their labels appear only on selection.
  for(const f of YELKOR_ATLAS)if(f.type==='field'&&!f.hunt&&!f.valley)f.level='Keşif noktası';
  for(const camp of HUNT_CAMPS){const b=HUNT_BANDS[camp.band],p=camp.slots[0]?.pos||[camp.x,camp.z];YELKOR_ATLAS.push({id:camp.id,name:b.name+' · Av '+(Number(camp.id.split('_').at(-1))+1),x:p[0],z:p[1],type:'field',hunt:true,band:camp.band,level:b.min+'–'+b.max,visit:16})}
@@ -156,7 +200,13 @@ function tickHuntStream(dt,initial=false){
   if(d<=110&&!slot.ent&&slot.readyAt<=now)near.push({slot,d});
  }
  near.sort((a,b)=>a.d-b.d);let active=ents.filter(e=>e.huntSlot&&!e.chief).length,budget=initial?12:3;
- for(const {slot} of near){if(budget<=0||active>=56)break;if(spawnHuntSlot(slot)){budget--;active++}}
+ // Reclaim distant idle models when entering a denser clearing.
+ const spare=active>=56?HUNT_SLOTS.filter(v=>v.ent?.state==='idle'&&!v.ent.dead&&(typeof target==='undefined'||v.ent!==target)&&d2(v.ent)>85).sort((a,b)=>d2(a.ent)-d2(b.ent)):[];
+ for(const {slot,d} of near){
+  if(budget<=0)break;
+  if(active>=56){if(d>60||!spare.length)break;releaseHuntSlot(spare.shift());active--}
+  if(spawnHuntSlot(slot)){budget--;active++}
+ }
 }
 syncCounts=function(){
  for(const e of ents.slice())if(!e.dg&&!e.huntSlot&&!e.korKey&&!e.korGuard)removeEnt(e);
@@ -204,24 +254,34 @@ function kdBossSlam(e){
 
 const kdKorSites=[
  ['kor1',1,5,'Kehribar Kor Taşı','s1','vadi_ayi',900,60,'#ff963d'],
- ['kor2',3,12,'Gece Koru','s3','sirt_ayi',3200,90,'#9c82ff'],
- ['kor3',5,20,'Hudut Koru','s4','karanlik_avci',7200,120,'#fa4931']
+ ['kor2',3,10,'Gece Kor Taşı','s2','sirt_ayi',3200,90,'#9c82ff'],
+ ['kor4',4,15,'Orman Kor Taşı','s3','derin_ayi',5000,105,'#69f792'],
+ ['kor3',5,20,'Hudut Kor Taşı','s4','karanlik_avci',7200,120,'#fa4931'],
+ ['kor5',6,25,'Ayaz Kor Taşı','s1','kadim_yarikan',11000,120,'#77ddff']
 ];
+const kdKorOutposts=kdKorSites.flatMap(site=>[site,...['a','b'].map((suffix,i)=>{
+ const row=site.slice();row[0]+=suffix;row[3]=['İkiz ','Taçlı '][i]+site[3];row[9]=i+1;return row;
+})]);
 function kdPlaceKor(){
- for(const [type,band,lvl,name,shape,guard,hp,respawn,color] of kdKorSites){
-  const camp=HUNT_CAMPS.find(c=>c.band===band&&c.slots.length);
-  if(!camp)continue;
-  const pos=camp.slots[0].pos;
-  let x=pos[0],z=pos[1];
-  for(let i=0;i<24;i++){
-   const tx=x+Math.cos(i*.75)*6,tz=z+Math.sin(i*.75)*6;
-   if(huntSafe(band,tx,tz)&&HUNT_SLOTS.every(s=>Math.hypot(s.pos[0]-tx,s.pos[1]-tz)>4)){x=tx;z=tz;break}
-  }
-  SEALDEF[type]={...SEALDEF[shape],name,lvl};
-  const c={...CFG.stones[shape],name,lvl,hp,guard,color,respawn,count:1,gCount:2,waves:2,zx:x,zz:z,zr:0,skill:'Kor Dalgası',sDmg:lvl*3,def:lvl,exp:lvl*48,gold:lvl*18};
-  CFG.stones[type]=c;
-  if(!YELKOR_ATLAS.some(f=>f.id===type))YELKOR_ATLAS.push({id:type,name,x,z,type:'field',level:'Sv. '+lvl+' · Kor Sandığı',visit:12});
+ for(const [type,band,lvl,name,shape,guard,hp,respawn,color,route=0] of kdKorOutposts){
   if(ents.some(e=>e.korKey===type))continue;
+  const camps=HUNT_CAMPS.filter(c=>c.band===band&&c.slots.length);
+  let x,z;
+  for(let ix=0;ix<camps.length&&x===undefined;ix++){
+   const camp=camps[(Math.floor(camps.length*route/3)+ix)%camps.length];
+   const [sx,sz]=camp.slots[0].pos;
+   for(let i=0;i<120;i++){
+    const r=6+Math.floor(i/12)*1.6,tx=sx+Math.cos(i*2.4)*r,tz=sz+Math.sin(i*2.4)*r;
+    if(huntSafe(band,tx,tz)&&HUNT_SLOTS.every(s=>Math.hypot(s.pos[0]-tx,s.pos[1]-tz)>4)&&
+       !ents.some(e=>e.korKey&&Math.hypot(e.x-tx,e.z-tz)<65)){x=tx;z=tz;break}
+   }
+  }
+  if(x===undefined)continue;
+  SEALDEF[type]={...SEALDEF[shape],name,lvl,shape:route?['','twin','crown'][route]:SEALDEF[shape].shape};
+  const c={...CFG.stones[shape],name,lvl,hp,guard,color,respawn,count:1,gCount:2,waves:lvl>=15?3:2,zx:x,zz:z,zr:0,skill:'Kor Dalgası',sDmg:lvl*3,def:lvl,exp:lvl*48,gold:lvl*18};
+  if(route){c.guard=['','kehribar_dis','gece_pencesi','orman_koru','lav_boynuz','ayaz_dis'][lvl/5];c.exp=Math.round(c.exp*1.15)}
+  CFG.stones[type]=c;
+  if(!YELKOR_ATLAS.some(f=>f.id===type))YELKOR_ATLAS.push({id:type,name,x,z,type:'field',kor:color,level:'Sv. '+lvl+' · '+MATDEF[ZT[lvl/5-1]].n+' + Kor Sandığı',visit:12});
   const e=spawnStone(type);e.korKey=type;e.x=x;e.z=z;e.obj.position.set(x,gY(x,z),z);
  }
 }
@@ -232,7 +292,12 @@ function kdKorWaves(e){
   for(let i=0;i<c.gCount;i++){
    const a=i*Math.PI+e.waveDone,x=e.x+Math.cos(a)*5,z=e.z+Math.sin(a)*5;
    const m=spawnMob(c.guard,true,walkable(x,z)?x:e.x,walkable(x,z)?z:e.z);
-   if(m){m.korGuard=e;m.state='chase';m.an.once('roar',1.3)}
+   if(m){
+    m.korGuard=e;
+    if(c.lvl>=15&&e.waveDone===c.waves&&i===0){
+     m.elite=true;m.hp=m.maxhp=Math.round(m.maxhp*1.6);m.obj.scale.multiplyScalar(1.15);
+    }
+    m.state='chase';m.an.once('roar',1.3)}
   }
   ringFx(e.x,H(e.x,e.z)+.3,e.z,10,new THREE.Color(c.color).getHex(),.7);
   log(c.name+' · Koruyucular '+e.waveDone+'/'+c.waves,'#fbd18a');
@@ -244,11 +309,15 @@ MATDEF.chest_kor={n:'Kor Sandığı',c:'#ffb45b',d:'Geliştirme taşı, akçe ve
  if(!(P.mats.chest_kor>0))return;
  P.mats.chest_kor--;P.gold+=200;
  P.mats.upstone=(P.mats.upstone||0)+2;P.mats.change=(P.mats.change||0)+1;
- log('Kor Sandığı · 200 akçe, 2 geliştirme taşı ve 1 efsun değiştirme.','#ffb45b');playSnd('chest');refreshWins();save();
+ log('Kor Sandığı · 200 akçe, 2 Demirci Taşı ve 1 efsun değiştirme.','#ffb45b');playSnd('chest');refreshWins();save();
 }}
 {const old=kill;kill=function(e){
  if(e.dead)return;
  old(e);
+ if(e.korKey){
+  const rank=cfgOf(e).lvl/5;
+  spawnDrop({kind:'mat',id:ZT[rank-1],q:rank>=4?4:2},e.x-1,e.z);
+ }
  if(e.korKey||e.chief&&!e.raid)spawnDrop({kind:'mat',id:'chest_kor',q:1},e.x+1,e.z);
 }}
 
