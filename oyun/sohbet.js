@@ -11,12 +11,41 @@ function makeRoom(clock=Date.now){
  const fights=new Map(),levels=[1,4,6,9,13,17,21];
  const inWorld=(v,t)=>v.pose&&t-v.poseAt<4000;
  const near=(a,b,d)=>Math.hypot(a.x-b.x,a.z-b.z)<=d;
+ // The last five minutes of each hour are the muster. Clear two packs
+ // before the captain appears. All participants use the room clock.
+ let siege=null;
+ function raidClock(t){
+  const hour=Math.floor((t+300000)/3600000)*3600000;
+  if(siege?.hour!==hour){
+   for(const k of fights.keys())if(k.startsWith('raid_'))fights.delete(k);
+   siege={hour,wave:0,down:new Set(),scores:new Map(),end:hour+900000};
+  }
+  if(t>=siege.end)return null;
+  return siege;
+ }
+ function raidView(p,t){
+  const r=raidClock(t);if(!r)return null;
+  const best=r.wave===3?[...r.scores].sort((a,b)=>b[1]-a[1])[0]?.[0]:null;
+  return {hour:r.hour,wave:t<r.hour?-1:r.wave,left:Math.ceil(((t<r.hour?r.hour:r.end)-t)/1000),down:[...r.down],
+   reward:r.wave===3&&r.scores.has(p.id),hero:best===p.id};
+ }
+ function raidDamage(p,f,h,t){
+  const r=siege;
+  r.scores.set(p.id,(r.scores.get(p.id)||0)+Math.min(h.damage,5000,f.hp));
+  if(h.damage<f.hp||f.hp>5000)return;
+  r.down.add(h.key);
+  if(r.down.size===[3,4,1][r.wave]){
+   r.wave++;r.down.clear();
+   if(r.wave===3)news('Kuzey kapısı savunuldu! Kor İstilası sona erdi.',t);
+  }
+ }
  function world(p,msg,t){
+  const raid=raidClock(t);
   const s=msg.pose;
   if(!s||!['war','mag','spi','asn'].includes(s.cls)||![s.x,s.z,s.face].every(Number.isFinite)||Math.max(Math.abs(s.x),Math.abs(s.z))>1800){
    p.pose=null;return null;
   }
-  p.pose={x:s.x,z:s.z,face:s.face,cls:s.cls,title:['Acemi','Savaşçı','Kahraman','Efsane','İmparator'].includes(s.title)?s.title:'',gear:Array.isArray(s.gear)?s.gear.slice(0,5).map(n=>clean(n,48)):[],gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
+  p.pose={x:s.x,z:s.z,face:s.face,cls:s.cls,title:['Acemi','Savaşçı','Kahraman','Efsane','İmparator','Yelkor Kahramanı'].includes(s.title)?s.title:'',gear:Array.isArray(s.gear)?s.gear.slice(0,5).map(n=>clean(n,48)):[],gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
   p.poseAt=t;
   const peers=[...players.values()].filter(v=>v!==p&&!v.hidden&&inWorld(v,t)&&near(v.pose,s,145))
    .sort((a,b)=>Math.hypot(a.pose.x-s.x,a.pose.z-s.z)-Math.hypot(b.pose.x-s.x,b.pose.z-s.z)).slice(0,8)
@@ -30,15 +59,18 @@ function makeRoom(clock=Date.now){
     const match=/^hunt_([0-6])_([0-9]{1,2})_([0-7])$/.exec(h.key);
     const stone=/^kor[123]$/.test(h.key)?[[900,60],[3200,90],[7200,120]][Number(h.key[3])-1]:null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1;
-    if(!match&&!stone&&bi<0)continue;
-    const band=+match?.[1],lo=levels[band],lvl=bi>=0?(bi+1)*5:stone?0:lo+(Number(match[2])+Number(match[3]))%((levels[band+1]||26)-lo);
+    const raider=raid&&t>=raid.hour&&raid.wave<3&&near(h,{x:-86,z:-111},51)&&
+     h.key==='raid_'+raid.hour+'_'+raid.wave+'_'+h.key.slice(-1)&&/^[0-3]$/.test(h.key.slice(-1))&&Number(h.key.slice(-1))<[3,4,1][raid.wave];
+    if(!match&&!stone&&bi<0&&!raider)continue;
+    const band=+match?.[1],lo=levels[band],lvl=raider?0:bi>=0?(bi+1)*5:stone?0:lo+(Number(match[2])+Number(match[3]))%((levels[band+1]||26)-lo);
     let f=fights.get(h.key);
     if(!f){
      if(fights.size>=600)continue;
-     f={key:h.key,boss:chiefs[bi],damage:new Map(),hp:stone?.[0]??(bi>=0?10:1)*Math.round(40+18*lvl+3.6*lvl*lvl),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
+     f={key:h.key,boss:chiefs[bi],damage:new Map(),hp:raider?[250,450,3800][raid.wave]:stone?.[0]??(bi>=0?10:1)*Math.round(40+18*lvl+3.6*lvl*lvl),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
      fights.set(h.key,f);
     }
     if(!f.hp||!near(f,h,32))continue;
+    if(raider)raidDamage(p,f,h,t);
     if(f.boss)f.damage.set(p.id,{name:p.name,d:(f.damage.get(p.id)?.d||0)+Math.min(h.damage,5000,f.hp)});
     f.hp=Math.max(0,f.hp-Math.min(h.damage,5000));f.contributors.add(p.id);
     if(!f.hp){
@@ -46,7 +78,7 @@ function makeRoom(clock=Date.now){
      f.bonus=new Set();
      for(const v of players.values())if(v.party&&f.contributors.has(v.id)&&[...v.party.members].some(id=>id!==v.id&&f.contributors.has(id)))f.bonus.add(v.id);
     }
-    f.until=t+(f.hp?18000:([900,1800,2700,3600,7200][bi]??stone?.[1]??(12+lvl%5))*1000);
+    f.until=raider?raid.end:t+(f.hp?18000:([900,1800,2700,3600,7200][bi]??stone?.[1]??(12+lvl%5))*1000);
    }
   }
   const state=[];
@@ -61,7 +93,7 @@ function makeRoom(clock=Date.now){
    const credit=!f.hp&&f.contributors.delete(p.id);
    state.push({group:credit&&f.bonus?.has(p.id),key:f.key,hp:f.hp,x:f.x,z:f.z,lead:f.owner===p.id,remaining:f.until-t,credit});
   }
-  return {time:t,peers,state};
+  return {time:t,peers,state,raid:raidView(p,t)};
  }
  const find=id=>[...players.values()].find(v=>v.id===id);
  let notice=null,eventUntil=0;

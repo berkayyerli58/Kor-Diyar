@@ -55,7 +55,8 @@ let yelkorLightT=0,yelkorLightBases=null;
  const warm=new THREE.Color(0xf4ab76),cool=new THREE.Color(0x92a9ce),fogDay=new THREE.Color(0xa6b7c1),fogNight=new THREE.Color(0x41546b),fogDusk=new THREE.Color(0xa68c82);
  for(const [o,intensity,base] of yelkorLightBases){o.intensity=intensity*(o.isHemisphereLight?.48+.52*day:.23+.77*day);o.color.copy(cool).lerp(warm,dusk).lerp(base,day)}
  scene.backgroundIntensity=.26+.66*day;scene.environmentIntensity=.32+.31*day;
- if(scene.fog){scene.fog.color.copy(fogNight).lerp(fogDusk,dusk).lerp(fogDay,day);scene.fog.density=Q.fog*(.42+.11*(1-day))}
+ if(scene.fog){scene.fog.color.copy(fogNight).lerp(fogDusk,dusk).lerp(fogDay,day);scene.fog.density=Q.fog*(.42+.11*(1-day)+(kdRainLines?.visible?kdRainLines.material.opacity*.8:0))}
+ if(kdSiege&&kdSiege.wave<3&&scene.fog){scene.fog.color.lerp(new THREE.Color(0xb65c47),.36);for(const [o] of yelkorLightBases)o.color.lerp(new THREE.Color(0xff9761),.23)}
  renderer.toneMappingExposure=.86+.02*day;
 }}
 {const old=renderSysBody;renderSysBody=function(){old();if(sysKind!=='guide'||$('#wSys').hidden)return;const el=$('#sysBd');el.insertAdjacentHTML('beforeend','<h4>Keşif rotaları</h4>'+YELKOR_LANDMARKS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Planlanan seviye '+f.lvl+(f.id==='magara'?' · şimdilik kapalı giriş':'')+'</small></div>').join('')+'<h4>Planlanan avlanma seviyeleri</h4>'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · '+f.lvl+'</small></div>').join(''))}}
@@ -64,3 +65,101 @@ MATDEF.chest_explore={n:'Keşif Sandığı',c:'#d9b77b',d:'Yelkor keşif ödül�
 {const old=renderSysBody;renderSysBody=function(){old();if(sysKind!=='guide'||$('#wSys').hidden)return;$('#sysBd').insertAdjacentHTML('beforeend','<h4>Gizli sandıklar</h4>'+YELKOR_CACHES.map(c=>'<div class="gr"><b>'+esc(c.name)+'</b> <button class="mb" data-ycache="'+c.id+'" '+(P.yelkorClaimed?.[c.id]?'disabled':'')+'>'+ (P.yelkorClaimed?.[c.id]?'Alındı':'Yakındayken al')+'</button></div>').join(''))}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ycache]');if(!b||!started||dead||DGS.on)return;const c=YELKOR_CACHES.find(c=>c.id===b.dataset.ycache);if(!c)return;if(Math.hypot(P.x-c.x,P.z-c.z)>4.2){log('Sandığın yanına yaklaş.','#b9a98a');return}P.yelkorClaimed=P.yelkorClaimed||{};if(P.yelkorClaimed[c.id])return;P.yelkorClaimed[c.id]=true;P.mats.chest_explore=(P.mats.chest_explore||0)+1;log('Keşif Sandığı envanterine eklendi.','#e2c78e');refreshWins();save();renderSysBody()});
 window.__yelkorAudit=()=>{if(!window.__ready)return {ready:false};return {ready:true,spawn:walkable(SPAWN.x,SPAWN.z),gates:GATES.map(([r,a])=>({a,clear:losOk(...ANG(r-12,a),...ANG(r+12,a))})),bridges:BRS.map(b=>({z:b.z,clear:losOk(b.cx-b.half,b.z,b.cx+b.half,b.z)})),landmarks:YELKOR_LANDMARKS.map(f=>({name:f.name,accessible:walkable(...f.approach),route:!!findPath(SPAWN.x,SPAWN.z,...f.approach)})),services:NPCS.filter(n=>YELKOR_SERVICES.includes(n.id)||n.id==='seyis0').map(n=>({id:n.id,route:!!navNpcPath(SPAWN.x,SPAWN.z,n)})),openWorld:ents.filter(e=>!e.dg).length}};
+
+// Non-combat village neighbours. Their paths never add colliders or hunt slots.
+const kdVillageAnimals=[];
+let kdVillageLoaded=false,kdRainLines,kdAutumn,kdForgeAt=0;
+async function kdVillageBegin(){
+ if(kdVillageLoaded)return;kdVillageLoaded=true;
+ const animals=[['cat',-86,17,6,.31],['cat',-49,49,7,.32],['pet_fowl',-95,46,5,.37],['pet_fowl',-91,49,5,.32],['mnt_donkey',...yelkorStablePoint(7,-6),3,1.54]];
+ const loaded=new Map();
+ for(const [id,x,z,r,h] of animals){
+  try{
+   if(!loaded.has(id))loaded.set(id,id==='cat'?STARTER_MODELS.get('vadi_geyik'):await loadChar(id));
+   const g=loaded.get(id);if(!g)continue;
+   let home=null;
+   for(let i=0;i<32;i++){const a=i*2.4,d=i*.15,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(walkable(px,pz)){home=[px,pz];break}}
+   if(!home)continue;
+   const ch=makeChar(g,h,m=>reg(m.clone())),an=new Anim(ch);
+   const yaw=id==='cat'?0:id==='mnt_donkey'?Math.PI/2:headYaw(ch.obj);
+   ch.obj.position.set(home[0],gY(...home),home[1]);scene.add(ch.obj);an.loop('idle');
+   kdVillageAnimals.push({ch,an,home,r,yaw,speed:h>1?1.25:.85,wait:R(0,3)});
+  }catch(err){console.warn('Köy hayvanı',id,err)}
+ }
+}
+function kdVillageMotion(dt){
+ for(const a of kdVillageAnimals){
+  const obj=a.ch.obj,p=obj.position;
+  obj.visible=Math.hypot(P.x-p.x,P.z-p.z)<65;if(!obj.visible)continue;
+  a.wait-=dt;
+  if(!a.goal&&a.wait<=0){
+   a.wait=1;
+   const theta=R(0,6.283),r=R(1,a.r),x=a.home[0]+Math.cos(theta)*r,z=a.home[1]+Math.sin(theta)*r;
+   if(Math.hypot(x-p.x,z-p.z)>1.2&&losOk(p.x,p.z,x,z))a.goal=[x,z];
+  }
+  if(a.goal){
+   const dx=a.goal[0]-p.x,dz=a.goal[1]-p.z,d=Math.hypot(dx,dz),step=Math.min(a.speed*dt,d);
+   if(d<.1){a.goal=null;a.wait=R(1.5,5);a.an.loop('idle')}
+   else{
+    const angle=Math.atan2(dx,dz)+a.yaw-obj.rotation.y;
+    obj.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*8);
+    p.x+=dx/d*step;p.z+=dz/d*step;p.y=gY(p.x,p.z);a.an.loop('walk',.82);
+   }
+  }
+  a.an.update(dt);
+ }
+ for(const n of NPCS){
+  if(!n.an||n.patrol||n.guard)continue;
+  const close=Math.hypot(P.x-n.x,P.z-n.z)<4;
+  if(close&&!n.kdNear&&now>(n.nextGreeting||0)){
+   n.nextGreeting=now+12;n.nodStart=now;
+   n.nodBone=n.an.c.obj.getObjectByName('KD_NPC_Chest');
+  }
+  n.kdNear=close;
+  if(n.nodBone&&now-n.nodStart<1.3)n.nodBone.rotation.x+=.13*Math.sin((now-n.nodStart)*Math.PI/1.3);
+ }
+ const b=CITY.b.demirci;
+ if(b&&now>kdForgeAt&&Math.hypot(P.x-b.x,P.z-b.z)<36){
+  kdForgeAt=now+R(1.5,3.7);
+  const x=b.x-3.9*Math.cos(b.ry)+3.87*Math.sin(b.ry),z=b.z+3.9*Math.sin(b.ry)+3.87*Math.cos(b.ry);
+  sparkFx(x,gY(x,z)+1.32,z,0xffad42,5);
+ }
+}
+function kdValleyWeather(dt){
+ const local=navRegion(P.x,P.z)==='yelkor'&&!DGS.on;
+ const t=((Date.now()+kdServerOffset)/1000)%600;
+ const rain=local?sm((t-452)/20)*(1-sm((t-555)/26)):0;
+ if(!kdRainLines){
+  const geo=new THREE.BufferGeometry(),n=qk==='low'?72:210;
+  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3).setUsage(THREE.DynamicDrawUsage));
+  kdRainLines=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xc2dbee,transparent:true,depthWrite:false}));
+  kdRainLines.frustumCulled=false;scene.add(kdRainLines);
+  kdAutumn=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.08),new THREE.MeshBasicMaterial({color:0xd09b41}),qk==='low'?10:28);
+  kdAutumn.frustumCulled=false;kdAutumn.userData.dummy=new THREE.Object3D();scene.add(kdAutumn);
+ }
+ kdRainLines.visible=rain>0;
+ if(rain>0){
+  kdRainLines.material.opacity=.36*rain;
+  const pos=kdRainLines.geometry.attributes.position;
+  for(let i=0;i<pos.count;i+=2){
+   const x=Math.floor((P.x+16-i*11.318)/32)*32+i*11.318,z=Math.floor((P.z+16-i*7.741)/32)*32+i*7.741;
+   const y=P.y+14-((now*14+i*3.243)%18);pos.setXYZ(i,x,y,z);pos.setXYZ(i+1,x+.06,y-.46,z+.025);
+  }
+  pos.needsUpdate=true;
+ }
+ kdAutumn.visible=local&&rain<.2&&dVil(P.x,P.z)<360;
+ if(kdAutumn.visible){
+  const o=kdAutumn.userData.dummy;
+  for(let i=0;i<kdAutumn.count;i++){
+   const a=now+i*3.41,x=Math.floor((P.x+17-i*13.93)/34)*34+i*13.93,z=Math.floor((P.z+17-i*8.33)/34)*34+i*8.33;
+   o.position.set(x+Math.sin(a)*1.1,P.y+8-(a*.95%10),z+Math.sin(a*.6)*1.2);
+   o.rotation.set(a*1.4,a,a*.72);o.scale.set(.63,.12,1.42);o.updateMatrix();kdAutumn.setMatrixAt(i,o.matrix);
+  }
+  kdAutumn.instanceMatrix.needsUpdate=true;
+ }
+}
+{const tick=update;update=function(dt){
+ tick(dt);if(!started||!window.__ready)return;
+ if(!kdVillageLoaded)kdVillageBegin();
+ kdVillageMotion(dt);kdValleyWeather(dt);
+}}

@@ -8,6 +8,8 @@ const YELKOR_ATLAS=[
  {id:'cam',name:'Çam Geçidi',x:-270,z:-117,type:'field',level:'10–15',visit:26},
  {id:'sogut',name:'Söğüt Ovası',x:320,z:290,type:'field',level:'15–20',visit:32},
  {id:'gumus',name:'Gümüş Kıyı',x:263,z:62,type:'field',level:'15–20',visit:30},
+ ...YELKOR_FIELDS.slice(0,7).map((f,i)=>({id:'vale'+i,name:f.name,x:f.x,z:f.z,type:'field',valley:true,level:f.lvl,visit:19})),
+ {id:'sazkopru',name:'Sazlık Köprüsü',x:YELKOR_BRIDGES[3].cx+32,z:190,type:'road',level:'Gümüş Irmak',visit:14},
  ...YELKOR_LANDMARKS.map(f=>({id:f.id,name:f.name,x:f.approach[0],z:f.approach[1],type:'landmark',level:f.lvl,visit:16}))
 ];
 const atlasPoint=id=>YELKOR_ATLAS.find(f=>f.id===id);
@@ -53,6 +55,9 @@ let atlasWay=null,atlasSelected='koy',atlasZoom=1,atlasCenter=[0,0],atlasT=0,atl
 const YELKOR_SIGN_POINTS=[];
 const yelkorScenicReserved=(x,z,m=0)=>YELKOR_SIGN_POINTS.some(p=>Math.hypot(p[0]-x,p[1]-z)<4.5+m);
 const YELKOR_WAYMARKS=[
+ {road:'orchard',i:1,label:'ELMA ÇAYIRI'},{road:'willow',i:2,label:'SAZLIK KÖPRÜSÜ'},
+ {road:'mill',i:1,label:'DEĞİRMEN'},{road:'hazel',i:1,label:'FINDIK DÜZÜ'},
+ {road:'quarry',i:1,label:'TAŞÇI DÜZÜ'},{road:'birch',i:1,label:'HUŞ ÇAYIRI'},
  {road:'front',i:3,label:'KIZIL VADİ'},{road:'west',i:4,label:'BATI ÇAYIRI'},
  {road:'forest',i:2,label:'ÇAM GEÇİDİ'},{road:'east',i:7,label:'GÜMÜŞ KIYI'},
  {road:'meadow',i:9,label:'SÖĞÜT OVASI'},{road:'north',i:4,label:'KUZEY SIRTLARI'}
@@ -77,6 +82,14 @@ function atlasTerrain(ctx,centerX,centerZ,span,w){
   const i=ATLAS_IMAGE.naturalWidth,sc=i/SIZE,sx=(minX+HALF)*sc,sy=(minZ+HALF)*sc,sw=span*sc;
   const x0=Math.max(0,sx),y0=Math.max(0,sy),x1=Math.min(i,sx+sw),y1=Math.min(i,sy+sw);
   if(x1>x0&&y1>y0)ctx.drawImage(ATLAS_IMAGE,x0,y0,x1-x0,y1-y0,(x0-sx)*w/sw,(y0-sy)*w/sw,(x1-x0)*w/sw,(y1-y0)*w/sw);
+  // The baked atlas predates the valley trails.
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  for(const r of YELKOR_ROADS.slice(10)){
+   ctx.beginPath();r.points.forEach(([x,z],i)=>{const p=project(x,z);i?ctx.lineTo(...p):ctx.moveTo(...p)});
+   ctx.strokeStyle='#654e37';ctx.lineWidth=Math.max(2,2*r.width*w/span+.9);ctx.stroke();
+   ctx.strokeStyle='#dfc699';ctx.lineWidth=Math.max(1,1.7*r.width*w/span);ctx.stroke();
+  }
+  ctx.restore();
  }else atlasRoads(ctx,project,w/span);
  atlasDrawBuildings(ctx,project,w/span);return project
 }
