@@ -666,3 +666,30 @@ body[data-kmenu] .k-tut{display:none!important}
 body:has(.k-tut:not([hidden])) #qtrack{top:405px!important;max-height:18vh;overflow:hidden}
 @media(max-height:600px){.k-tut.kd-hunt{top:170px;padding:5px 8px}.kd-hunt-pay{display:none}body:has(.k-tut:not([hidden])) #qtrack{top:325px!important}}
 .np.k-np.kd-hunt-target::after{content:'◆';position:absolute;left:-14px;top:0;color:#ffcf63;font-size:13px;text-shadow:0 0 4px #482100,0 1px 2px black}
+
+/* Chat occupies the left edge above the skill bar. */
+#kd-chat{position:absolute;left:14px;bottom:88px;width:min(390px,calc(100vw - 28px));font:14px/1.4 var(--k-t);color:#eee4d1;pointer-events:none;z-index:13;text-shadow:none}
+#kd-chat [hidden]{display:none!important}
+#kd-chat :is(button,input,select){font:inherit;min-width:0;background:#151414;color:#f4e2bd;border:1px solid #715637;border-radius:3px;padding:5px 8px;pointer-events:auto}
+#kd-chat :is(button,select){cursor:pointer;font-weight:600}
+#kd-chat button:hover:not(:disabled),#kd-chat button.active{background:#49331c;border-color:#cb9a5c}
+#kd-chat :focus-visible{outline:1px solid #e9ba72;outline-offset:1px}
+#kd-chat button:disabled{opacity:.65;cursor:default}
+#kd-chat .kc-pill{background:#120f0be0;border-color:#997344;padding:6px 14px;color:#eac489}
+#kd-chat .kc-panel{pointer-events:auto;background:linear-gradient(145deg,#211c16f5,#0f1115f7);border:1px solid #967044;box-shadow:0 6px 25px #0007;border-radius:5px;padding:9px;max-height:calc(100dvh - 175px);overflow:auto;overscroll-behavior:contain}
+#kd-chat :is(header,form,.kc-tabs){display:flex;gap:6px;align-items:center}
+#kd-chat header strong{color:#fbd491;font:600 15px var(--k-h)}
+#kd-chat .kc-status{flex:1;color:#c3b99f;font-size:12px}
+#kd-chat .kc-connect{flex-wrap:wrap;padding:8px 0;color:#ddd0b8}
+#kd-chat .kc-connect small{width:100%}
+#kd-chat .kc-tabs{margin:8px 0}
+#kd-chat :is(input,select){flex:1}
+#kd-chat .kc-feed{height:clamp(85px,20dvh,195px);overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;background:#07080985;color:#e5dfd4;padding:8px;border-block:1px solid #70563480;user-select:text;cursor:text;scrollbar-color:#967044 transparent}
+#kd-chat .kc-feed button{padding:1px 2px;background:none;border:0;color:#e7b473;opacity:1}
+#kd-chat .kc-feed time{color:#aeab9d;font-size:11px}
+#kd-chat .kc-notice{color:#ffb18c;font-size:12px;margin:6px 0}
+#kd-chat .kc-write button{color:#ffdb93;background:#422e19}
+#hud:has(.kc-panel:not([hidden])) #log{visibility:hidden}
+@media(max-width:1390px){#kd-chat{bottom:128px}}
+@media(max-width:760px){#kd-chat{left:8px;bottom:110px;width:min(365px,calc(100vw - 16px));font-size:13px}#kd-chat input{font-size:16px}}
+@media(max-height:490px){#kd-chat{bottom:8px}#kd-chat .kc-panel{max-height:calc(100dvh - 36px)}}
