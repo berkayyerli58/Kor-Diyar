@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.19.78';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.19.79';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -666,7 +666,7 @@ function buildStone(c){const g=new THREE.Group();
 
 /* ---------- VARLIKLAR ---------- */
 const ents=[];
-const cfgOf=e=>e.kind==='mob'?CFG.monsters[e.type]:e.kind==='stone'?CFG.stones[e.type]:CFG.bosses[e.type];
+const cfgOf=e=>e.chief?e.chief:e.kind==='mob'?CFG.monsters[e.type]:e.kind==='stone'?CFG.stones[e.type]:CFG.bosses[e.type];
 const sizeOf=e=>e.kind==='stone'?2.2:(cfgOf(e).size||1);
 function zonePoint(c){for(let t=0;t<80;t++){const a=R(0,6.283),r=Math.sqrt(Math.random())*c.zr,x=c.zx+Math.cos(a)*r,z=c.zz+Math.sin(a)*r;if(walkable(x,z)&&Math.hypot(x-SAFE.x,z-SAFE.z)>SAFE.r+8)return[x,z]}return[c.zx,c.zz]}
 function charFor(kind,c,type){const M_=(kind==='boss'?BOSSMODEL[type]:MOBMODEL[type])==='wrok'&&WROK?WROK:MUT;const ch=makeChar(M_,2.4,m=>tintMat(m,c.color,kind==='boss'?0x200404:0));ch.obj.scale.setScalar(c.size||1);return ch}
@@ -870,7 +870,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
    e.rT-=dt;if(e.rT<=0){const c=cfgOf(e);e.dead=false;e.obj.visible=true;e.hp=e.maxhp=Math.round(c.hp*(e.elite?2.5:1));e.flash=0;if(e.an){e.an.reset();e.an.loop('idle')}
     if(e.kind==='mob'){[e.x,e.z]=e.huntSlot?e.huntSlot.pos:zonePoint(c);e.hx=e.x;e.hz=e.z;e.state='idle';e.wp=null;e.wait=R(1,3);e.blocked=0;e.kt=0;e.kdRecoilDuration=0;e.atkT=0}else if(e.kind==='stone'){[e.x,e.z]=e.korKey?[c.zx,c.zz]:zonePoint(c);e.waveDone=0;e.sT=c.sCd;e.obj.userData.crack=0}else{e.x=e.hx=c.x;e.z=e.hz=c.z;e.state='idle';e.sum1=e.sum2=e.enr=false;resetEm(e)}}continue}
   const d=d2(e);const far=d>230;e.obj.visible=!far;if(far&&e.state!=='chase')continue;
-  if(e.kind==='mob'){if(!kdFollowHunt(e,dt))updMob(e,dt)}else if(e.kind==='boss')updBoss(e,dt);else updStone(e,dt);
+  if(e.kind==='mob'){if(e.chief)kdBossSlam(e);if(!kdFollowHunt(e,dt))updMob(e,dt)}else if(e.kind==='boss')updBoss(e,dt);else updStone(e,dt);
   if(e.dead)continue;
   e.obj.position.set(e.x,H(e.x,e.z),e.z);
   if(e.kind!=='stone'){let r=e.face-e.obj.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));e.obj.rotation.y+=r*Math.min(1,dt*8);
@@ -1324,7 +1324,7 @@ cv.addEventListener('pointerdown',e=>{if(drag)return;drag={x:e.clientX,y:e.clien
 cv.addEventListener('pointermove',e=>{lastMove=e;if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
  if(drag.moved>5&&drag.b===2){yaw-=dx*.006*P.ctl.sens;pitch=clamp(pitch+dy*.005*P.ctl.sens,.05,1.3)}}});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;try{cv.releasePointerCapture(e.pointerId)}catch(_){}if(!d||d.moved>5||!started)return;
- if(d.b===2){if(AIM){AIM=null;aoe.visible=false}return}
+ if(d.b===2){if(AIM){AIM=null;aoe.visible=false}else if(!dead&&!PAUSED)kdSocialPick?.(e.clientX,e.clientY);return}
  if(d.b===0)worldClick(e.clientX,e.clientY)});
 cv.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?800:1);distT=clamp(distT*Math.exp(clamp(delta/100,-3,3)*.12*P.ctl.zoom),6,24)},{passive:false});
 function worldClick(cx,cy){if(dead)return;

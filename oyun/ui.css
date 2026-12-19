@@ -711,3 +711,12 @@ body:has(.k-tut:not([hidden])) #qtrack{top:405px!important;max-height:18vh;overf
 @media(max-width:1390px){#kd-chat{bottom:128px}}
 @media(max-width:760px){#kd-chat{left:8px;bottom:110px;width:min(365px,calc(100vw - 16px));font-size:13px}#kd-chat input{font-size:16px}}
 @media(max-height:490px){#kd-chat{bottom:8px}#kd-chat .kc-panel{max-height:calc(100dvh - 36px)}}
+
+/* Kor Günlüğü */
+#kd-chat .kd-journal{position:fixed;pointer-events:auto;width:min(352px,calc(100vw - 16px));max-height:min(464px,calc(100dvh - 20px));box-sizing:border-box;overflow:auto;overscroll-behavior:contain;scrollbar-color:#946937 #17130f;padding:13px;background:linear-gradient(145deg,#30251afb,#111319fa 58%);color:#f5e7cb;border:1px solid #b38c55;border-radius:7px;box-shadow:0 9px 30px #000a,inset 0 0 0 3px #110d0c;font:14px/1.45 KSans,sans-serif;overflow-wrap:anywhere}
+#kd-chat .kd-journal header{justify-content:space-between;font:700 18px KCinzel,serif;color:#ffde91;border-bottom:1px solid #795e39;margin-bottom:9px;padding-bottom:7px}
+#kd-chat .kd-journal h4{color:#ffcf7b;font-size:15px;margin:13px 2px 5px}
+#kd-chat .kd-journal button{margin:3px 2px;font-size:13px}
+#kd-chat .kd-journal div{display:flex;align-items:center;justify-content:space-between;gap:3px;padding-top:4px}
+#kd-chat .kd-journal small{display:block;font-size:12px;color:#bfb497;padding:3px 0 7px;border-bottom:1px solid #ffffff12}
+#kd-chat .kc-pill+.kc-pill{margin-left:6px}
