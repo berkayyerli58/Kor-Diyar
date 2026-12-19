@@ -1,0 +1,34 @@
+KOR DİYAR  |  SOHBET
+
+Enter ile aç, yaz ve Enter ile gönder. Esc sohbeti küçültür.
+Genel mesajlar aynı odadaki oyunculara gider. Özel konuşma için oyuncunun adına
+tıkla veya listeden seç. Aynı adı kullananları ayırmak için adın yanındaki kısa
+oturum kodunu kontrol et. Susturma o bağlantı boyunca geçerlidir.
+
+Yerel mod
+Aynı tarayıcı profili ve oyun adresindeki farklı sekmeler, SharedWorker desteğiyle
+aynı odaya bağlanır. Farklı cihazlar için aşağıdaki odayı kullan.
+
+Aynı ağda iki bilgisayar
+1. Tek bilgisayarda Node.js 22 veya daha yeni bir sürümle Sohbet-Baslat.cmd dosyasını
+   aç. macOS ve Linux'ta oyun klasöründe node sohbet.js komutunu çalıştır.
+2. Penceredeki yerel ağ davetini yalnızca arkadaşına gönder. 127.0.0.1 sadece
+   sunucuyu çalıştıran bilgisayarda geçerlidir. Pencere açık kalmalı.
+3. İki oyuncu da kendi bilgisayarında oyunu başlatsın. Enter tuşuna basıp Oda
+   bölümüne aynı yerel ağ davetini yapıştırsın ve Katıl düğmesine bassın.
+4. Güvenlik duvarı sorarsa sadece güvendiğin özel ağda erişime izin ver.
+   Tarayıcı yerel ağ erişimi isteyebilir. Ayrılmak için Oda içinden Yerel'i seç.
+
+Yerel ağ trafiği HTTP kullanır. Sunucuyu doğrudan internete açma. Farklı
+ağlardan erişim için HTTPS üzerinden çalışan ayrı bir sunucu gerekir.
+Yönetici, sunucuyu HOST=127.0.0.1 ile bir HTTPS ters vekil arkasında çalıştırabilir.
+POST /chat isteğini yönlendir. KD_CHAT_KEY için en az 20 karakterlik rastgele,
+URL uyumlu bir oda anahtarı kullan. Davet biçimi https://alanadi/#ODA_ANAHTARI
+Yerel başlatıcı dışında web üzerinden bağlanılacaksa KD_CHAT_ORIGIN değişkenini
+oyun sayfasının tam kökenine ayarla.
+
+Bu sistem canlı sohbet içindir. Oyun dünyası ve karakterler cihazda kalır.
+Oyuncu adları yerel, doğrulanmamış adlardır. Özel mesajları sunucu yalnızca
+katılımcılara iletir. Uçtan uca şifreleme yoktur. Şifre veya kişisel bilgi yazma.
+Son 350 mesaj en fazla 30 dakika sunucu belleğinde kalır. Odaya yeni katılanlar
+önceki genel mesajları görebilir. Çıkışta özel görüşme oturumu sona erer.
