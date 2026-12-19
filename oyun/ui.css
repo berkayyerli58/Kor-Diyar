@@ -651,3 +651,18 @@ body[data-kmenu] :is(#lootL,#rareN,#banner,#hud,#fxbar,#qtrack,#dgq,.win){displa
 .kd-skill-rank-icon.kd-rank-m,.kd-skill-rank-icon.kd-rank-g,.kd-skill-rank-icon.kd-rank-p,#kbar .k-slot.kd-rank-m,#kbar .k-slot.kd-rank-g,#kbar .k-slot.kd-rank-p{outline:1px solid var(--kd-rank);box-shadow:0 0 7px color-mix(in srgb,var(--kd-rank) 48%,transparent);border-radius:4px}
 .kd-skill-rank-icon[class*="kd-rank-"] .sk-ic,#kbar .k-slot[class*="kd-rank-"] .sk-ic{background-color:var(--kd-rank-bg);background-blend-mode:screen}
 #kbar .k-slot.kd-rank-p,.kd-skill-rank-icon.kd-rank-p{box-shadow:0 0 10px #ff976baa,inset 0 0 6px #ffce58}
+
+/* Yelkor hunt tracker and other active quests share one HUD column. */
+body[data-kmenu] .k-tut{display:none!important}
+.k-tut.kd-hunt{width:min(248px,46vw);box-sizing:border-box;text-align:right;background:linear-gradient(100deg,#140f09c9,#171009ed);border:1px solid #91693688;border-right:2px solid #cc9f56;border-radius:4px;padding:10px 12px;pointer-events:none}
+.kd-hunt .k-st.cur b{font-size:12px;letter-spacing:.05em;margin-bottom:4px}
+.kd-hunt .k-tt{font-size:11px;color:#e6ba72}
+.kd-hunt-meter{height:4px;margin:6px 0;border-radius:3px;background:#050403;overflow:hidden}
+.kd-hunt-meter i{display:block;height:100%;background:linear-gradient(90deg,#a47732,#ffdb84)}
+.kd-hunt-pay{font-size:12px;color:#e4c48d;margin:4px 0}
+.kd-hunt button{pointer-events:auto;width:100%;font:600 13px var(--k-t);background:linear-gradient(#49331e,#271b11);color:#ffe7b4;border:1px solid #916636;border-radius:3px;cursor:pointer;padding:6px 3px}
+.kd-hunt button:hover,.kd-hunt button:focus-visible{border-color:#f5cb7f;background:#523a20}
+.kd-hunt-next{border-left:2px solid #d0a460;background:#b585291c;padding-left:8px}
+body:has(.k-tut:not([hidden])) #qtrack{top:405px!important;max-height:18vh;overflow:hidden}
+@media(max-height:600px){.k-tut.kd-hunt{top:170px;padding:5px 8px}.kd-hunt-pay{display:none}body:has(.k-tut:not([hidden])) #qtrack{top:325px!important}}
+.np.k-np.kd-hunt-target::after{content:'◆';position:absolute;left:-14px;top:0;color:#ffcf63;font-size:13px;text-shadow:0 0 4px #482100,0 1px 2px black}
