@@ -24,7 +24,10 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const source=['game_weapon_rig','game_mage_pose','game_iron_sword'].map(n=>read('../src/'+n+'.js').toString().split('{const old=update;')[0]).join('\n');
 const api=new Function('THREE','SkeletonUtils',source+';return {gait:kdNaturalGait,rate:kdGaitRate,prepare:kdPrepareWarriorGrip,fit:kdFitWarriorWeapon,scale:kdScaleHeldWeapon,grip:kdSetWarriorGrip,bind:kdBindWeaponSocket,after:kdWeaponRigAfterPose,restore:kdWeaponRigRestore,plant:kdWarriorPlantFeet,feetRestore:kdWarriorFeetRestore}')(THREE,{clone});
 async function make(file,cls,h=1.84,factor=1){
- const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb'));api.gait(g,cls,h);
+ const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb'));
+ const fit=read('../src/game_armor.js').toString().split('const KD_ARMOR_CACHE')[0];
+ new Function('THREE',fit+';return kdFitPhysique')(THREE)(g,cls);
+ api.gait(g,cls,h);
  const r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=h*factor/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;
  const obj=new THREE.Group();obj.add(r);obj.userData.kdPickBounds=[-.5,0,-.25,.5,h*factor,.25];obj.userData.kdGaitScale=factor;obj.updateMatrixWorld(true);
  const mixer=new THREE.AnimationMixer(r),acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);return {obj,r,meshy:true,an:{cur:null,c:{mixer,acts}},g,b:n=>r.getObjectByName('mixamorig'+n)};
