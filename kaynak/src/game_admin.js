@@ -75,10 +75,18 @@ let COORDS=false;
 
 /* ---- yönetici arması (isim satırının üstünde) ---- */
 function updStaffBadge(){if(typeof MYNP==='undefined')return;let b=MYNP.querySelector('.k-staff');const r=myRole();const on=r!=='player'&&P&&P.ctl&&P.ctl.staffFx!==false;
- if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');MYNP.prepend(b)}b.className='k-staff k-staff-'+r;
+ if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');MYNP.prepend(b)}
+ if(b.dataset.role===r)return;
+ b.dataset.role=r;
+ if(r==='admin'||r==='gm'){
+  b.className='k-staff kd-gm';
+  b.innerHTML='<i aria-hidden="true"></i><span>GM</span><i aria-hidden="true"></i>';
+  return;
+ }
+ b.className='k-staff k-staff-'+r;
  b.innerHTML=`<i class="k-crest-ico"></i><span>${ROLES[r].n}</span>`}
 
-{const _ew=enterWorld;enterWorld=function(){const r=_ew.apply(this,arguments);try{ensureOwner();applyRoleUI();if(myRole()!=='player')log(`Yetki: ${ROLES[myRole()].n} · Yönetim paneli P/F10, performans F9`,'#f3d36a')}catch(e){console.warn(e)}return r}}
+{const _ew=enterWorld;enterWorld=async function(){const r=await _ew.apply(this,arguments);if(!started)return r;try{ensureOwner();applyRoleUI();if(myRole()!=='player')log(`Yetki: ${ROLES[myRole()].n} · Yönetim paneli P/F10, performans F9`,'#f3d36a')}catch(e){console.warn(e)}return r}}
 try{ensureOwner()}catch(_){}document.body.dataset.role='player';
 // koordinat göstergesi (GM+)
 {const el=document.createElement('div');el.id='kcoord';el.hidden=true;document.body.appendChild(el);let t=0;const _u=update;update=function(dt){_u(dt);t-=dt;if(t>0)return;t=.2;const on=COORDS&&staffCan('coords');el.hidden=!on;if(on)el.textContent=`X ${P.x.toFixed(1)}  Z ${P.z.toFixed(1)}  Y ${P.y.toFixed(1)}  · yön ${(((face%6.283)+6.283)%6.283*57.3).toFixed(0)}°`}}

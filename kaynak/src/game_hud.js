@@ -79,8 +79,8 @@ tickNames=function(){const w=innerWidth,h=innerHeight,hunt=starterVisible()?star
    const txt=`${c.lvl}|${e.elite&&e.kind!=='boss'?'Elit ':''}${c.name}`;if(p.txt!==txt){p.n.innerHTML=`<span class="k-lvb">${c.lvl}</span>${esc(txt.split('|')[1])}`;p.txt=txt}const f=e.hp/e.maxhp;p.i.style.display=(f<1||e===target)?'':'none';p.b.style.width=(f*100).toFixed(1)+'%';
    p.el.style.display='';npSz(p.el);p.el.style.transform=`translate(${pxr((tv.x*.5+.5)*w-p.el._w/2)}px,${pxr((-tv.y*.5+.5)*h-p.el._h)}px)`}}
  for(;k<NP.length;k++)if(NP[k].el.style.display!=='none')NP[k].el.style.display='none';
- if(me&&started&&!dead){const y=me.obj.position.y+(mount?1.9:2.05);tv.set(P.x,y,P.z).project(camera);MYNP.style.display=tv.z>1?'none':'';npSz(MYNP);MYNP.style.transform=`translate(${pxr((tv.x*.5+.5)*w-MYNP._w/2)}px,${pxr((-tv.y*.5+.5)*h-MYNP._h)}px)`;
-  const t=`${P.lvl}|${P.name}|${P.title||''}`;if(MYNP.dataset.t!==t){MYNP.dataset.t=t;MYNP.querySelector('.k-lv2').textContent=P.lvl+'. Seviye';MYNP.querySelector('b').textContent=P.name;MYNP.querySelector('.k-title').textContent=P.title||''}}else MYNP.style.display='none'};
+ if(me&&started&&!dead){const y=me.obj.position.y+(mount?1.9:(me.obj.userData.kdPickBounds?.[4]??2.05)+.13);tv.set(P.x,y,P.z).project(camera);MYNP.style.display=tv.z>1?'none':'';npSz(MYNP);MYNP.style.transform=`translate(${pxr((tv.x*.5+.5)*w-MYNP._w/2)}px,${pxr((-tv.y*.5+.5)*h-MYNP._h-4)}px)`;
+  const t=`${P.lvl}|${P.name}|${P.title||''}`;if(MYNP.dataset.t!==t){MYNP.dataset.t=t;MYNP.querySelector('.k-lv2').textContent='Lv. '+P.lvl;MYNP.querySelector('b').textContent=P.name;MYNP.querySelector('.k-title').textContent=P.title||''}}else MYNP.style.display='none'};
 // hedef çerçevesi eski yerine yeni
 setTarget=(_s=>function(e){_s(e);$('#tf').hidden=true})(setTarget);
 // isim etiketleri: projeksiyondan önce kamera matrisi bu karenin konumuna güncellenir (yoksa bir kare geriden gelip kayıyordu)
