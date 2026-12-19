@@ -4,6 +4,55 @@ function makeRoom(clock=Date.now){
  const players=new Map(),history=[];
  let seq=0;
  const clean=(v,n)=>typeof v==='string'?v.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/gu,' ').replace(/\s+/gu,' ').trim().slice(0,n):'';
+ // Cooperative rooms share a short-lived encounter, never local account data.
+ const fights=new Map(),levels=[1,4,6,9,13,17,21];
+ const inWorld=(v,t)=>v.pose&&t-v.poseAt<4000;
+ const near=(a,b,d)=>Math.hypot(a.x-b.x,a.z-b.z)<=d;
+ function world(p,msg,t){
+  const s=msg.pose;
+  if(!s||!['war','mag','spi','asn'].includes(s.cls)||![s.x,s.z,s.face].every(Number.isFinite)||Math.max(Math.abs(s.x),Math.abs(s.z))>1800){
+   p.pose=null;return null;
+  }
+  p.pose={x:s.x,z:s.z,face:s.face,cls:s.cls,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
+  p.poseAt=t;
+  const peers=[...players.values()].filter(v=>v!==p&&inWorld(v,t)&&near(v.pose,s,145))
+   .sort((a,b)=>Math.hypot(a.pose.x-s.x,a.pose.z-s.z)-Math.hypot(b.pose.x-s.x,b.pose.z-s.z)).slice(0,8)
+   .map(v=>({id:v.id,name:v.name,...v.pose}));
+  for(const [key,f] of fights)if(f.until<=t)fights.delete(key);
+  if(!s.dead&&Array.isArray(msg.hits)&&msg.hits.length){
+   p.budget=Math.min(40,(p.budget??40)+(t-(p.budgetAt??t))*.025);p.budgetAt=t;
+   for(const h of msg.hits.slice(0,12)){
+    if(p.budget<1)break;p.budget--;
+    if(!h||typeof h.key!=='string'||![h.x,h.z,h.damage].every(Number.isFinite)||!near(h,s,30)||!Number.isSafeInteger(h.damage)||h.damage<1)continue;
+    const match=/^hunt_([0-6])_([0-9]{1,2})_([0-7])$/.exec(h.key);
+    const stone=/^kor[123]$/.test(h.key)?[[900,60],[3200,90],[7200,120]][Number(h.key[3])-1]:null;
+    if(!match&&!stone)continue;
+    const band=+match?.[1],lo=levels[band],lvl=stone?0:lo+(Number(match[2])+Number(match[3]))%((levels[band+1]||26)-lo);
+    let f=fights.get(h.key);
+    if(!f){
+     if(fights.size>=600)continue;
+     f={key:h.key,hp:stone?.[0]??Math.round(40+18*lvl+3.6*lvl*lvl),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
+     fights.set(h.key,f);
+    }
+    if(!f.hp||!near(f,h,32))continue;
+    f.hp=Math.max(0,f.hp-Math.min(h.damage,5000));f.contributors.add(p.id);
+    f.until=t+(f.hp?18000:(stone?.[1]??(12+lvl%5))*1000);
+   }
+  }
+  const state=[];
+  for(const f of fights.values()){
+   if(!near(s,f,125))continue;
+   if(f.hp){
+    const owner=[...players.values()].find(v=>v.id===f.owner);
+    if(!owner||!inWorld(owner,t)||owner.pose.dead||!near(owner.pose,f,40))f.owner=p.id;
+    const point=f.owner===p.id&&Array.isArray(msg.units)&&msg.units.find(u=>u?.key===f.key);
+    if(point&&Number.isFinite(point.x)&&Number.isFinite(point.z)&&near(point,s,40)&&near(point,f,6)){f.x=point.x;f.z=point.z}
+   }
+   const credit=!f.hp&&f.contributors.delete(p.id);
+   state.push({key:f.key,hp:f.hp,x:f.x,z:f.z,lead:f.owner===p.id,remaining:f.until-t,credit});
+  }
+  return {time:t,peers,state};
+ }
  function sweep(){
   const t=clock();
   for(const [token,p] of players)if(t-p.seen>60000)players.delete(token);
@@ -44,7 +93,7 @@ function makeRoom(clock=Date.now){
   }
   const since=Number.isSafeInteger(msg.since)?msg.since:0;
   const messages=history.filter(m=>m.seq>since&&!p.muted.has(m.id)&&(!m.to||m.id===p.id||m.to===p.id)).slice(-100);
-  return {id:p.id,token:p.token,cursor:seq,messages,error,players:[...players.values()].map(v=>({id:v.id,name:v.name,muted:p.muted.has(v.id)}))};
+  return {world:world(p,msg,t),id:p.id,token:p.token,cursor:seq,messages,error,players:[...players.values()].map(v=>({id:v.id,name:v.name,muted:p.muted.has(v.id)}))};
  }
  return {handle,sweep};
 }

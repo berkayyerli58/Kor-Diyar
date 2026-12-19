@@ -27,8 +27,18 @@ URL uyumlu bir oda anahtarı kullan. Davet biçimi https://alanadi/#ODA_ANAHTARI
 Yerel başlatıcı dışında web üzerinden bağlanılacaksa KD_CHAT_ORIGIN değişkenini
 oyun sayfasının tam kökenine ayarla.
 
-Bu sistem canlı sohbet içindir. Oyun dünyası ve karakterler cihazda kalır.
+Sohbet ve Yelkor avları odaya bağlıdır. Hesap ve envanter cihazda kalır.
 Oyuncu adları yerel, doğrulanmamış adlardır. Özel mesajları sunucu yalnızca
 katılımcılara iletir. Uçtan uca şifreleme yoktur. Şifre veya kişisel bilgi yazma.
 Son 350 mesaj en fazla 30 dakika sunucu belleğinde kalır. Odaya yeni katılanlar
 önceki genel mesajları görebilir. Çıkışta özel görüşme oturumu sona erer.
+
+76 · Yelkor ortak av denemesi
+Tüm oyuncular ve odayı açan bilgisayar 76 sürümüne güncellenmeli. Eski sunucuyu
+kapatıp Sohbet-Baslat.cmd ile yeniden aç. Farklı karakterlerle aynı odaya katıl.
+Yelkor'da birbirinize yaklaşın. Turkuaz isimli oyuncular aynı odadadır.
+Aynı av noktasındaki hayvana birlikte vurun. Katkıda bulunup yakında kalan
+oyuncular kendi görev ilerlemelerini ve kişisel ganimetlerini alır.
+En yakın 8 oyuncunun sınıf modeli ve hareketi görünür. Binek, silah ve özel
+zırh diğer ekranda gösterilmez. Zindanlar kişiseldir. Konum ve saldırı verileri
+istemci kaynaklıdır. Güvendiğin kişilerle dene. Bu sunucu kalıcı hesap tutmaz.
