@@ -1,3 +1,63 @@
+// Shape the bind mesh once, before gait generation. Limb offsets move the sockets
+// with the hands; the skeleton's inverse bind matrices stay compatible with gear.
+const KD_PHYSIQUE={
+ war:{chest:.18,waist:.11,arm:.14,leg:.115,depth:.12},
+ mag:{chest:.27,waist:.21,arm:.22,leg:.19,depth:.16},
+ spi:{chest:.155,waist:.15,arm:.13,leg:.115,depth:.105}
+};
+function kdFitPhysique(g,cls){
+ const fit=KD_PHYSIQUE[cls];if(!fit||g.userData?.kdPhysique)return;
+ let body;g.scene.traverse(o=>{if(o.isSkinnedMesh&&!body)body=o});if(!body)return;
+ const {bones,boneInverses}=body.skeleton;
+ const bind=body.bindMatrix.clone().invert();
+ const joints=bones.map((b,i)=>new THREE.Vector3().setFromMatrixPosition(bind.clone().multiply(boneInverses[i].clone().invert())));
+ const index=n=>bones.findIndex(b=>b.name.endsWith(n)),joint=n=>joints[index(n)];
+ const hip=joint('Hips'),neck=joint('Neck'),head=joint('Head');
+ if(!hip||!neck||!head||['Left','Right'].some(s=>['Shoulder','Arm','ForeArm','Hand','UpLeg','Leg','Foot'].some(k=>!joint(s+k))))return;
+ const offsets=[];
+ for(const side of ['Left','Right']){
+  for(const [part,tip,k] of [['Shoulder','Arm',fit.chest],['UpLeg','UpLeg',fit.waist*.88]]){
+   const bone=bones[index(side+part)],parent=bones.indexOf(bone.parent);
+   if(parent<0)return;
+   const dx=(joint(side+tip).x-hip.x)*k;
+   const local=boneInverses[parent].clone().multiply(body.bindMatrix);
+   offsets.push([bone,new THREE.Vector3(dx,0,0).applyMatrix3(new THREE.Matrix3().setFromMatrix4(local))]);
+  }
+ }
+ const axes=bones.map(b=>{
+  const side=b.name.includes('Left')?'Left':b.name.includes('Right')?'Right':null;
+  if(!side)return null;
+  if(/Hand|Toe/.test(b.name))return {fixed:true};
+  const part=b.name.split(side).pop();
+  const end={Arm:'ForeArm',ForeArm:'Hand',UpLeg:'Leg',Leg:'Foot',Foot:'Foot'}[part];
+  if(!end)return null;
+  const a=joint(side+part),b2=joint(side+end);
+  return {a,b:b2,part,k:part.endsWith('Arm')?fit.arm:fit.leg};
+ });
+ const geo=body.geometry.clone(),{position:p,skinIndex:si,skinWeight:sw}=geo.attributes;
+ const smooth=THREE.MathUtils.smoothstep;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  const upper=smooth(y,hip.y,neck.y),fade=1-smooth(y,neck.y-.025,head.y);
+  let dx=0,dz=0;
+  for(let j=0;j<4;j++){
+   const w=sw.getComponent(i,j);if(!w)continue;
+   const axis=axes[si.getComponent(i,j)];if(axis?.fixed)continue;
+   if(axis){
+    const {a,b,part,k}=axis,t=THREE.MathUtils.clamp((y-a.y)/(b.y-a.y||1),0,1);
+    const gain=w*k*(part==='ForeArm'?1-smooth(t,.48,.95):part==='Foot'?.45:1);
+    dx+=gain*(x-a.x-(b.x-a.x)*t);dz+=gain*(z-a.z-(b.z-a.z)*t);
+   }else{
+    dx+=w*fade*(x-hip.x)*(fit.waist+(fit.chest-fit.waist)*upper);
+    dz+=w*fade*(z-hip.z)*fit.depth;
+   }
+  }
+  p.setXYZ(i,x+dx,y,z+dz);
+ }
+ geo.computeBoundingBox();geo.computeBoundingSphere();body.geometry=geo;
+ for(const [b,delta] of offsets)b.position.add(delta);
+ g.scene.updateMatrixWorld(true);g.userData={...g.userData,kdPhysique:cls};
+}
 /* Rigged armor on the live actor. The original body mesh and its morphs are
  retained; only body triangles are hidden while a fitted garment is present.
  The new mesh is driven by the same skeleton, not a second animator. */
@@ -5,6 +65,7 @@ const KD_ARMOR_CACHE=new Map();
 function kdArmorAsset(d){
  if(!KD_ARMOR_CACHE.has(d.model)){
   const task=kdLoadAsset(d.model,{profile:'humanoid'}).then(g=>{
+   kdFitPhysique(g,d.cls);
    let skin=null;g.scene.traverse(o=>{if(o.isSkinnedMesh)skin=o});
    if(!skin)throw Error('Zırh iskeleti bulunamadı');
    return skin;

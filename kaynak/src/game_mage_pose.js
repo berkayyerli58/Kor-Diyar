@@ -256,7 +256,7 @@ function kdNaturalGait(g,cls,height){
     for(const sample of l.sole)minY=Math.min(minY,probe.copy(sample).applyQuaternion(r).y);
     const clearance=Math.max(-.012*unit,-minY-l.ankle.y)+.004*unit;
     const pivot=angle<0?l.heel:l.tip;z+=pivot.z-probe.copy(pivot).applyQuaternion(r).z;
-    const width=moving?clamp(Math.abs(l.ankle.x-base.x)*(heavy?.80:.72),.092*unit,.145*unit):clamp(Math.abs(l.ankle.x-base.x)*(heavy?1.1:1),.111*unit,(heavy?.18:.16)*unit);
+    const width=moving?clamp(Math.abs(l.ankle.x-base.x)*(heavy?.80:.72),.092*unit,.145*unit):clamp(Math.abs(l.ankle.x-base.x)*(heavy?1.1:1), (heavy?.166:mage?.153:.132)*unit,(heavy?.203:mage?.183:.17)*unit);
     return {pt:V(base.x+l.sign*width,l.ankle.y+y+clearance,l.ankle.z+z),angle};
    });
    return {feet,k,forward,breath,settle};

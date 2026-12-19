@@ -169,7 +169,7 @@ async function clsModel(c){
  return CLSP[c]=(async()=>{
   try{const g=await kdLoadAsset('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb',{profile:'humanoid',fresh:true});
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};if(c==='war')kdWarriorStrikeClips(g);if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='spi')kdFanClips(g,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);kdDualDaggerClips(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};kdFitPhysique(g,c);if(c==='war')kdWarriorStrikeClips(g);if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='spi')kdFanClips(g,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);kdDualDaggerClips(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }

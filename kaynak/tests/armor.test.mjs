@@ -17,14 +17,21 @@ function geometryOnly(raw){
 const parse=b=>new Promise((r,j)=>new GLTFLoader().parse(geometryOnly(b),'',r,j));
 const gear=read('../src/game_items.js').toString().split('/* Kor Diyar — özgün')[0];
 const source=read('../src/game_armor.js').toString().split('{const old=setPlayerClass;')[0];
+const fit=new Function('THREE',source+';return kdFitPhysique')(THREE);
 const motion=read('../src/game_weapon_rig.js').toString()+read('../src/game_mage_pose.js').toString()+read('../src/game_fan.js').toString();
 const anim=new Function('THREE','SkeletonUtils','mergeGeometries',motion+';return {gait:kdNaturalGait,magic:kdMagicPoseClips,fan:kdFanClips,mount:kdFanMount,pose:kdFanPose,restore:kdFanRestore,prepare:kdPrepareSpiritGrip,grip:kdSpiritGrip}')(THREE,{clone},mergeGeometries);
 for(const [cls,name,height] of [['war','warrior',1.84],['mag','mage',1.78],['spi','spirit',1.74]])test(cls+' starter armor, original body mask, rig weights, idle/walk/run/attack/skill and restore',async()=>{
  const g=await parse(read('../../oyun/assets/chars/meshy_'+name+'.glb'));
+ const joint=n=>g.scene.getObjectByName('mixamorig'+n).getWorldPosition(new THREE.Vector3());
+ const shoulders=()=>joint('LeftArm').distanceTo(joint('RightArm'));
+ const before=shoulders(),face=joint('Head').clone();
+ fit(g,cls);const after=shoulders();fit(g,cls);
+ assert.ok(after>before*1.1&&after<before*1.35,cls+' '+after/before);
+ assert.ok(face.distanceTo(joint('Head'))<1e-6);assert.equal(shoulders(),after);
  anim.gait(g,cls,height);if(cls!=='war')anim.magic(g,height);if(cls==='spi')anim.fan(g,height);
  const raw=read('../../oyun/assets/armor/'+cls+'_armor_lv01.glb'),meta=JSON.parse(raw.subarray(20,20+raw.readUInt32LE(12)));
  assert.equal(meta.images.length,3);assert.ok(raw.length<2e6);assert.ok(meta.accessors[meta.meshes[0].primitives[0].indices].count/3<=18000);
- const fitted=await parse(raw),root=clone(g.scene),actor={obj:root,meshy:true,an:{cur:null}},P={cls,eq:{zirh:{type:'zirh',tier:0,gearClass:cls}}},getskin=r=>{let m;r.traverse(o=>{if(o.isSkinnedMesh&&!m)m=o});return m};
+ const fitted=await parse(raw);fit(fitted,cls);const root=clone(g.scene),actor={obj:root,meshy:true,an:{cur:null}},P={cls,eq:{zirh:{type:'zirh',tier:0,gearClass:cls}}},getskin=r=>{let m;r.traverse(o=>{if(o.isSkinnedMesh&&!m)m=o});return m};
  root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),scale=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
  if(cls==='spi')anim.mount(actor,{tier:0,plus:0});
  let me=actor,body=getskin(root);const original=body.geometry,count=original.index.count;
