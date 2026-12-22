@@ -42,7 +42,7 @@ test('ten canopy presets, clear camp cores, no trees in fields and wider paths',
  const sample=Function(part(b,'function hash(','/* YELKOR_TERRAIN */')+read('src/yelkor_terrain.js')+
  part(s,'const HUNT_CENTERS=','function buildHuntCamps')+part(b,'const rnd=','/* ---------------- Ağaçlar')+
  part(b,'const kinds=[[\'Oak Medium\'','for(const [preset,hgt]')+
- 'const Q={treeMul:1},COL=[],M4=(...args)=>args,yelkorScenicReserved=()=>false;for(const k of kinds)groups.push([]);'+
+ 'const Q={treeMul:1},COL=[],M4=(...args)=>args,yelkorScenicReserved=()=>false,kdKeep=()=>false;for(const k of kinds)groups.push([]);'+
  part(b,'const mixTree=','// savaş alanında kuru').replaceAll('.add(M4(','.push(M4(')+
  'return {groups,kinds,placed,clear:COL.every(({x,z})=>!yelkorFieldAt(x,z)&&yelkorRoadClearance(x,z,8)&&HUNT_CENTERS.flat().every(([a,b])=>Math.hypot(a-x,b-z)>=14)),old:1320+YELKOR_GROVES.reduce((v,g)=>v+g.n,0)}')();
  console.log('trees',sample.placed,'old target',sample.old);

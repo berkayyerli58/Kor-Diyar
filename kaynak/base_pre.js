@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.22.100';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.22.101';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -182,7 +182,7 @@ const M4=(x,y,z,ry=0,s=1,rx=0,rz=0)=>new THREE.Matrix4().compose(new THREE.Vecto
 const rnd=(()=>{let s=1337;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();const RS=(a,b)=>a+rnd()*(b-a);
 
 /* ---------------- Ağaçlar (EZ-Tree, MIT) ---------------- */
-async function buildTrees(){say('Ağaçlar üretiliyor…');
+async function buildTrees(){say('Ağaçlar üretiliyor…');const kdKeep=kdHuntLayout();
  const kinds=[['Oak Medium',13],['Ash Medium',15],['Pine Medium',17],['Aspen Medium',14],['Oak Large',18],['Pine Large',22],['Ash Small',8],['Oak Small',9],['Pine Small',10],['Aspen Small',9]];const groups=[];
  for(const [preset,hgt] of kinds){const lv=[],seed=Math.floor(RS(1,99999));for(const detail of [1,.45]){const t=new Tree();t.loadPreset(preset);t.options.seed=seed;
    if(detail<1){for(const k in t.options.branch.sections)t.options.branch.sections[k]=Math.max(2,Math.round(t.options.branch.sections[k]*detail));for(const k in t.options.branch.segments)t.options.branch.segments[k]=Math.max(3,Math.round(t.options.branch.segments[k]*detail));t.options.leaves.count=Math.round(t.options.leaves.count*.55);t.options.leaves.size*=1.35}
@@ -196,7 +196,7 @@ async function buildTrees(){say('Ağaçlar üretiliyor…');
  const treeLocations=new Map();
  const treeKey=(x,z)=>Math.floor(x/8)+','+Math.floor(z/8);
  const spaced=(x,z)=>{const i=Math.floor(x/8),j=Math.floor(z/8);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const q=treeLocations.get((i+a)+','+(j+b));if(q&&Math.hypot(x-q[0],z-q[1])<7.6)return false}return !treeLocations.has(treeKey(x,z))};
- const free=(x,z)=>{if(!spaced(x,z)||yelkorScenicReserved(x,z,2)||yelkorReserved(x,z,10))return false;const y=H(x,z);if(Math.abs(x)>HALF-20||Math.abs(z)>HALF-20)return false;if(Math.abs(x-riverX(z))<16)return false;if(!yelkorRoadClearance(x,z,8))return false;if(yelkorFieldAt(x,z)||HUNT_CENTERS.some(row=>row.some(([cx,cz])=>(x-cx)**2+(z-cz)**2<14**2)))return false;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r+4)return false;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-4)return false;const edge=Math.max(Math.abs(x),Math.abs(z)),foothill=edge>=YELKOR_FOOTHILL_START&&edge<YELKOR_WALK_LIMIT-8;if(y>(foothill?135:70))return false;if(foothill&&Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>1.2)return false;return true};
+ const free=(x,z)=>{if(!spaced(x,z)||kdKeep(x,z)||yelkorScenicReserved(x,z,2)||yelkorReserved(x,z,10))return false;const y=H(x,z);if(Math.abs(x)>HALF-20||Math.abs(z)>HALF-20)return false;if(Math.abs(x-riverX(z))<16)return false;if(!yelkorRoadClearance(x,z,8))return false;if(yelkorFieldAt(x,z)||HUNT_CENTERS.some(row=>row.some(([cx,cz])=>(x-cx)**2+(z-cz)**2<14**2)))return false;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r+4)return false;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-4)return false;const edge=Math.max(Math.abs(x),Math.abs(z)),foothill=edge>=YELKOR_FOOTHILL_START&&edge<YELKOR_WALK_LIMIT-8;if(y>(foothill?135:70))return false;if(foothill&&Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>1.2)return false;return true};
  const N=Math.round(930*Q.treeMul);let placed=0,tries=0;
  while(placed<N&&tries<N*40){tries++;const x=RS(-HALF,HALF),z=RS(-HALF,HALF);const f=fbm(x*.02+30,z*.02-11,3);if(f<.43&&rnd()>.12)continue;if(!free(x,z))continue;
   const y=H(x,z);const pine=y>24||z<-140;const g=groups[mixTree(pine,x,z)];const sc=RS(.8,1.25);g.add(M4(x,y-.3,z,RS(0,6.28),sc));COL.push({x,z,r:.48*sc});treeLocations.set(treeKey(x,z),[x,z]);placed++}
@@ -725,7 +725,7 @@ let yaw=Math.PI*.15,pitch=.66,dist=12,distT=12;
 let me=null;
 function setTarget(e){target=e;$('#tf').hidden=!e;updTF()}
 function updTF(){if(!target)return;const c=cfgOf(target);if(!c){setTarget(null);return}
- $('#tfn').textContent=(target.elite?'Elit ':'')+c.name;$('#tfl').textContent=`Sv. ${c.lvl}`+(target.kind==='boss'?' · PATRON':target.kind==='stone'?' · Kadim Mühür · '+((SEALDEF[target.type]||{}).el||''):'');
+ $('#tfn').textContent=(target.elite?'Elit ':'')+c.name;$('#tfl').textContent=`Sv. ${c.lvl}`+(target.kind==='boss'?' · PATRON':target.korKey?' · Kor Taşı':target.kind==='stone'?' · Kadim Mühür · '+((SEALDEF[target.type]||{}).el||''):'');
  $('#tfb').style.width=clamp(target.hp/target.maxhp*100,0,100)+'%';$('#tfh').textContent=`${fmt(Math.max(0,target.hp))} / ${fmt(target.maxhp)}`;
  $('#tfs').textContent=target.kind==='stone'?`Koruyucu dalgası: ${target.waveDone}/${c.waves} · Yetenek: ${c.skill}`:target.kind==='boss'?(target.enr?'ÖFKELİ! Saldırılar hızlandı':`Yetenekler: Yer Darbesi, Hücum, Çağırma`):`Yetenek: ${c.skill}`}
 const canBeHit=()=>!dead;
@@ -779,7 +779,7 @@ function kill(e){const c=cfgOf(e);e.dead=true;if(e.an){e.an.once('death',1,.15);
  qEvent(e.kind==='mob'?'kill':e.kind==='stone'?'seal':'boss',e.type);const lf=lvlMult(c.lvl);const ex=Math.round(c.exp*(1+(S.expb+kdHuntBonus(e,c))/100)*lf*(e.elite?2.5:1)*(e.kdShare??1));e.kdShare=undefined;gainExp(ex);P.gold+=c.gold;pop(e.x,H(e.x,e.z)+3,e.z,`+${fmt(ex)} TP`,'xp');
  dropLoot(e);
  if(e.kind==='boss'){banner(`${c.name} yenildi!`);log(`${c.name} yenildi! `,'#f3d36a');ringFx(e.x,H(e.x,e.z)+.5,e.z,25,0xffd24a,1.2)}
- if(e.kind==='stone'){log(`${c.name} yok edildi!`,'#d8a8ff');ringFx(e.x,H(e.x,e.z)+.5,e.z,14,new THREE.Color(c.color).getHex(),.9);for(let i=0;i<5;i++)pillarFx(e.x+R(-3,3),e.z+R(-3,3),new THREE.Color(c.color).getHex());e.obj.visible=false;sealShatter(e)}
+ if(e.kind==='stone'){log(`${c.name} yok edildi!`,'#d8a8ff');if(!e.korKey)ringFx(e.x,H(e.x,e.z)+.5,e.z,14,new THREE.Color(c.color).getHex(),.9);if(!e.korKey)for(let i=0;i<5;i++)pillarFx(e.x+R(-3,3),e.z+R(-3,3),new THREE.Color(c.color).getHex());e.obj.visible=false;sealShatter(e)}
  if(e.guard){e.rT=1e9;e.removeAfter=true}else e.rT=e.kind==='mob'?(e.huntSlot?c.respawn:14):c.respawn;
  if(target===e)setTarget(null);refreshWins()}
 function gainExp(x){P.exp+=x;while(P.lvl<100&&P.exp>=need(P.lvl)){P.exp-=need(P.lvl);P.lvl++;P.sp=(P.sp||0)+1;calc();P.hp=S.hp;P.mp=S.mp;banner(`Seviye ${P.lvl}!`);sfx.lvl();log(`Seviye atladın: ${P.lvl}`,'#f3d36a');ringFx(P.x,P.y+.3,P.z,6,0xffd24a,1);pillarFx(P.x,P.z,0xffd24a)}}
@@ -1437,7 +1437,7 @@ let tabI=0;function tabTarget(){const l=ents.filter(e=>!e.dead&&e.obj.visible&&d
 const NP=[];for(let i=0;i<22;i++){const el=document.createElement('div');el.className='np';el.innerHTML='<span></span><i><b></b></i>';$('#lootL').appendChild(el);NP.push({el,n:el.firstChild,b:el.querySelector('b'),i:el.querySelector('i'),e:null,txt:''})}
 function tickNames(){if(frameN%2)return;const w=innerWidth,h=innerHeight;let k=0;
  if(P.ctl.names){const l=ents.filter(e=>!e.dead&&e.obj.visible&&d2(e)<38);if(target&&!target.dead&&!l.includes(target))l.push(target);l.sort((a,b)=>d2(a)-d2(b));
-  for(const e of l){if(k>=NP.length)break;const c=cfgOf(e);const s=sizeOf(e),hy=e.kind==='stone'?5.6:e.kind==='boss'?2.75*s:2.65*s;tv.set(e.x,H(e.x,e.z)+hy,e.z).project(camera);if(tv.z>1)continue;
+  for(const e of l){if(k>=NP.length)break;const c=cfgOf(e);const s=sizeOf(e),hy=e.obj.userData.h?e.obj.userData.h+.9:e.kind==='stone'?5.6:e.kind==='boss'?2.75*s:2.65*s;tv.set(e.x,H(e.x,e.z)+hy,e.z).project(camera);if(tv.z>1)continue;
    const p=NP[k++];const cls='np '+(e.kind==='boss'?'boss':e.kind==='stone'?'seal':e.elite?'elite':e.state==='chase'?'aggr':'')+(e===target?' sel':'');if(p.el.className!==cls)p.el.className=cls;
    const txt=`Sv.${c.lvl} ${e.elite?'Elit ':''}${c.name}`;if(p.txt!==txt){p.n.textContent=txt;p.txt=txt}const f=e.hp/e.maxhp;p.i.style.display=(f<1||e===target)?'':'none';p.b.style.width=(f*100).toFixed(1)+'%';
    p.el.style.display='';p.el.style.transform=`translate(${((tv.x*.5+.5)*w)|0}px,${((-tv.y*.5+.5)*h)|0}px) translate(-50%,-100%)`}}

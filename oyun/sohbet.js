@@ -44,10 +44,10 @@ function makeRoom(clock=Date.now){
     if(p.budget<1)break;p.budget--;
     if(!h||typeof h.key!=='string'||![h.x,h.z,h.damage].every(Number.isFinite)||!near(h,s,30)||!Number.isSafeInteger(h.damage)||h.damage<1)continue;
     const match=/^hunt_([0-6])_([0-9]{1,2})_([0-9]|1[0-5])$/.exec(h.key);
-    const stone=/^kor([1-5][ab]?|[67])$/.test(h.key)?[[900,60],[3200,90],[7200,120],[5000,105],[11000,120],[13000,150],[16000,150]][Number(h.key[3])-1]:null;
+    const stone=/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?)$/.test(h.key)?[[900,60],[3200,90],[7200,120],[5000,105],[11000,120],[13000,150],[16000,150],[520,45],[2100,75],[4200,95],[6300,115]][parseInt(h.key.slice(3),10)-1]:null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1;
     const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])_[0-9]{1,3}$/.exec(h.key);
-    const kin=/^kg_kor([1-5][ab]?|[67])_[1-3]_[0-2]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,30000):0;
+    const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?)_[1-3]_[0-2]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,30000):0;
     if(!match&&!stone&&!sakura&&!kin&&bi<0)continue;
     const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
     if(match&&herd==null)continue;

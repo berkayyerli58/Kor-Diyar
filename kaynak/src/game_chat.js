@@ -109,8 +109,8 @@ function kdWorldReply(w){
     if(f.credit&&!dead&&d2(e)<45){e.kdPartyBonus=!!f.group;e.kdShare=f.share;kill(e);if(f.share===undefined)log('Ortak av · '+cfgOf(e).name,'#95eddc')}
     else if(f.share!==undefined&&!dead){ // vurmadım ama grubum avladı: yalnız TP payı
      const c=cfgOf(e),ex=Math.max(1,Math.round(c.exp*(1+(S.expb||0)/100)*lvlMult(c.lvl)*f.share));gainExp(ex);pop(P.x,P.y+3,P.z,'+'+fmt(ex)+' TP','xp');refreshWins();
-     e.dead=true;e.an?.once('death',1,.15);if(e.an)e.an.lock=99;e.dyingT=2.6;if(e.korKey)e.obj.visible=false;if(e.kdKey)e.removeAfter=true;if(target===e)setTarget(null)}
-    else if(e.korKey){e.dead=true;e.obj.visible=false;if(target===e)setTarget(null)}
+     e.dead=true;e.an?.once('death',1,.15);if(e.an)e.an.lock=99;e.dyingT=2.6;if(e.korKey){e.obj.visible=false;if(d2(e)<70)sealShatter(e)}if(e.kdKey)e.removeAfter=true;if(target===e)setTarget(null)}
+    else if(e.korKey){e.dead=true;e.obj.visible=false;if(d2(e)<70)sealShatter(e);if(target===e)setTarget(null)}
     else{e.dead=true;e.an.once('death',1,.15);e.an.lock=99;e.dyingT=2.6;if(e.kdKey)e.removeAfter=true;if(target===e)setTarget(null)}
    }
    e.rT=clamp(f.remaining/1000,.01,e.chief?7200:e.korKey?120:20);

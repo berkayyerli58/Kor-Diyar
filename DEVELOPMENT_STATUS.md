@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 101 — Kor Taşları yeniden (22.12.2026)
+- `src/game_kor.js`: gövde kodla yontulur (`kdKorRock`), yazıt/çatlak tek üretilmiş dokudan okunur (`kdKorTile`), çatlak `kDmg` ile açılır. Zemin krateri, ışık sütunu, kırılma ve yerden yükselme aynı dosyada. Dış varlık yok; kaya dokusu mevcut `cliff_side`.
+- 27 taş (3, 5, 8, 10, 13, 15, 18, 20, 25. seviyelerde üçer). Yeni anahtarlar kor8–kor11 ve a/b; can ve süre tablosu `oyun/sohbet.js` ile birlikte değişir.
+- Av noktası, taş ve patron yerleri artık ağaçlardan ÖNCE hesaplanır (`kdHuntLayout`); ağaçlar bu yerlerden uzak durur. Önceden ağaç sayısı grafik ayarına bağlı olduğu için iki oyuncuda yerler farklı çıkabiliyordu. Düşük ve Yüksek ayarda 1176 av noktası + 27 taş aynı çıktı.
+- Doğrulandı: iki oyuncu aynı taşı kırdı, ikisinde de kırılma ve aynı süre. Ölçülmedi: gerçek ekran kartında FPS.
+
 ## 22.12.2026 · Sürüm 100
 - Sol tık `pointerdown` anında işler; `kdClickFree` süren normal vuruşu bırakır. Yol bulma sayısal anahtar ve kenar önbelleği (`WEDGE`) kullanır.
 

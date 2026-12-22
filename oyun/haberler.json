@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.22.100",
+ "surum": "2026.12.22.101",
  "haberler": [
+  {
+   "tarih": "22 Aralık",
+   "baslik": "Yeni Kor Taşları",
+   "maddeler": [
+    "Taşlar baştan yapıldı: dev kayalar, parlayan yazıtlar, dönen parçalar",
+    "Vurdukça çatlaklar açılır, kırılınca parçalanır",
+    "Yelkor'da taş sayısı 15'ten 27'ye çıktı; 3, 8, 13 ve 18. seviyeler eklendi",
+    "Grafik ayarı farklı oyuncularda canavar ve taş yerleri artık aynı"
+   ]
+  },
   {
    "tarih": "22 Aralık",
    "baslik": "Tıklama beklemesiz",

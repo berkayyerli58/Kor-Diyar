@@ -3,8 +3,8 @@ const src=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const base=src('base_pre.js'),starter=src('src/game_yelkor_starter.js');
 const part=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const sites=Function(part(starter,'const kdKorSites','function kdPlaceKor')+'return kdKorOutposts')();
-test('all fifteen stones replicate damage, credit only once per contributor and respect cooldown',()=>{
- assert.deepEqual([...new Set(sites.map(s=>s[2]))],[5,10,15,20,25]);
+test('all twenty-seven stones replicate damage, credit only once per contributor and respect cooldown',()=>{
+ assert.deepEqual([...new Set(sites.map(s=>s[2]))].sort((a,b)=>a-b),[3,5,8,10,13,15,18,20,25]);
  for(const [key,,,name,,,hp,cd] of sites){
   const {handle}=require('../../oyun/sohbet.js').makeRoom(()=>1500000);
   const pose={x:80,z:168,cls:'war',face:0};
@@ -22,7 +22,7 @@ test('stone loot includes exactly one chest and enough material for a forge atte
  const kill=Function('kill','spawnDrop','cfgOf','ZT',part(starter,'{const old=kill;kill=function(e)','function starterMove')+'return kill')(e=>e.dead=true,d=>spawn.push(d),e=>e,ZT);
  for(const [korKey,,lvl] of sites){
   const e={korKey,lvl,x:0,z:0};kill(e);kill(e);
-  assert.deepEqual(spawn.splice(0),[{kind:'mat',id:ZT[lvl/5-1],q:lvl>=20?4:2},{kind:'mat',id:'chest_kor',q:1}]);
+  assert.deepEqual(spawn.splice(0),[{kind:'mat',id:ZT[Math.ceil(lvl/5)-1],q:lvl>15?4:2},{kind:'mat',id:'chest_kor',q:1}]);
  }
 });
 test('last wave of higher tier stones has one elite, repeat ticks do not spawn more',()=>{
@@ -58,7 +58,7 @@ test('protect consumes one charm on failed risky upgrade and keeps item',()=>{
  const {it,P,$}=forge(5,.99);$('#upProt').checked=true;$('#upGo').onclick();
  assert.equal(it.plus,5);assert.equal(P.mats.protect,0);assert.equal(P.mats.luck,1);
 });
-test('fifteen separate Kor sites use walkable ground off roads and fixed respawn locations',()=>{
+test('twenty-seven separate Kor sites use walkable ground off roads and fixed respawn locations',()=>{
  const maps=src('src/game_maps.js');
  const create=Function(part(base,'function hash(','/* YELKOR_TERRAIN */')+src('src/yelkor_terrain.js')+`
  const COL=[],ents=[];let walkable;
@@ -72,9 +72,9 @@ test('fifteen separate Kor sites use walkable ground off roads and fixed respawn
  `+part(starter,'const HUNT_POOL=','function releaseHuntSlot')+part(starter,'const kdKorSites=','function kdKorWaves')+
  `buildHuntCamps();kdPlaceKor();kdPlaceKor();return {ents,CFG,huntSafe,HUNT_SLOTS,YELKOR_ATLAS}`);
  const {ents,CFG,huntSafe,HUNT_SLOTS,YELKOR_ATLAS}=create();
- assert.equal(ents.length,15);assert.equal(YELKOR_ATLAS.filter(f=>f.kor).length,15);
+ assert.equal(ents.length,27);assert.equal(YELKOR_ATLAS.filter(f=>f.kor).length,27);
  assert.ok(ents.every(e=>ents.every(q=>e===q||Math.hypot(q.x-e.x,q.z-e.z)>=65)));
- assert.equal(new Set(ents.map(e=>e.korKey)).size,15);
+ assert.equal(new Set(ents.map(e=>e.korKey)).size,27);
  assert.ok(HUNT_SLOTS.length>=800);
  for(const s of HUNT_SLOTS.filter(s=>CFG.monsters[s.type].coat))assert.equal(CFG.monsters[s.type].lvl,[3,5,8,10,15,19,24][s.band]);
  for(const [key,band] of sites){

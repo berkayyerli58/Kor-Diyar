@@ -276,16 +276,35 @@ const kdBossSites=[
  ['Hudut Domuzu','hudut_yaratik',20,3600],
  ['Yelkor’un Koca Ayısı','kadim_yarikan',25,7200]
 ];
+const KD_BOSS_POS=new Map();
+function kdBossPos(id,slot,band){
+ if(!KD_BOSS_POS.has(id)){
+  let pos=null;
+  for(let k=0;k<60&&!pos;k++){
+   const a=k*2.4,r=14+k*.38,x=slot.pos[0]+Math.cos(a)*r,z=slot.pos[1]+Math.sin(a)*r;
+   if(huntSafe(band,x,z)&&HUNT_SLOTS.every(s=>Math.hypot(s.pos[0]-x,s.pos[1]-z)>6))pos=[x,z];
+  }
+  KD_BOSS_POS.set(id,pos);
+ }
+ return KD_BOSS_POS.get(id);
+}
+// Av noktaları, taşlar ve patron yerleri ağaçlardan önce sabitlenir; ağaçlar bu yerlerden uzak durur.
+let kdHuntKeep=null;
+function kdHuntLayout(){
+ if(kdHuntKeep)return kdHuntKeep;
+ if(!HUNT_SLOTS.length)buildHuntCamps();
+ const keep=[...kdPlanKor().values()].map(p=>[...p,8.5]);
+ for(const [i,[,type]] of kdBossSites.entries()){const slot=HUNT_SLOTS.filter(s=>s.type===type).at(-1),p=slot&&kdBossPos('chief'+i,slot,DEF.monsters[type].band);if(p)keep.push([...p,5])}
+ for(const s of HUNT_SLOTS)keep.push([...s.pos,3.4]);
+ const grid=new Map();for(const q of keep){const k=Math.floor(q[0]/16)+','+Math.floor(q[1]/16);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(q)}
+ return kdHuntKeep=(x,z)=>{const i=Math.floor(x/16),j=Math.floor(z/16);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of grid.get((i+a)+','+(j+b))||[])if(Math.hypot(q[0]-x,q[1]-z)<q[2])return true;return false};
+}
 function kdPlaceBosses(){
  for(const [i,[name,type,lvl,respawn]] of kdBossSites.entries()){
   const id='chief'+i,c=CFG.monsters[type];
   if(ents.some(e=>e.huntSlot?.id===id))continue;
   const slot=HUNT_SLOTS.filter(s=>s.type===type).at(-1);if(!slot)continue;
-  let pos;
-  for(let k=0;k<60;k++){
-   const a=k*2.4,r=14+k*.38,x=slot.pos[0]+Math.cos(a)*r,z=slot.pos[1]+Math.sin(a)*r;
-   if(huntSafe(c.band,x,z)&&HUNT_SLOTS.every(s=>Math.hypot(s.pos[0]-x,s.pos[1]-z)>6)){pos=[x,z];break}
-  }
+  const pos=kdBossPos(id,slot,c.band);
   if(!pos)continue;
   const e=spawnMob(type,false,...pos);if(!e)continue;
   e.huntSlot={id,pos};e.elite=true;e.passive=false;e.slamAt=now+6;
@@ -311,31 +330,47 @@ const kdKorSites=[
  ['kor2',3,10,'Gece Kor Taşı','s2','sirt_ayi',3200,90,'#9c82ff'],
  ['kor4',4,15,'Orman Kor Taşı','s3','derin_ayi',5000,105,'#69f792'],
  ['kor3',5,20,'Hudut Kor Taşı','s4','karanlik_avci',7200,120,'#fa4931'],
- ['kor5',6,25,'Ayaz Kor Taşı','s1','kadim_yarikan',11000,120,'#77ddff']
+ ['kor5',6,25,'Ayaz Kor Taşı','s1','kadim_yarikan',11000,120,'#77ddff'],
+ // Ara seviyeler: 1–20 kasılma yolunda her iki üç seviyede bir taş bulunur.
+ ['kor8',0,3,'Yosun Kor Taşı','s1','vadi_tilki',520,45,'#a6e35a'],
+ ['kor9',2,8,'Tunç Kor Taşı','s2','kara_manda',2100,75,'#ffc94a'],
+ ['kor10',4,13,'Gölge Kor Taşı','s3','kayip_nobetci',4200,95,'#c65cff'],
+ ['kor11',5,18,'Kan Kor Taşı','s4','golge_nobetci',6300,115,'#ff3d63']
 ];
 const kdKorOutposts=kdKorSites.flatMap(site=>[site,...['a','b'].map((suffix,i)=>{
  const row=site.slice();row[0]+=suffix;row[3]=['İkiz ','Taçlı '][i]+site[3];row[9]=i+1;return row;
 })]);
-function kdPlaceKor(){
- for(const [type,band,lvl,name,shape,guard,hp,respawn,color,route=0] of kdKorOutposts){
-  if(ents.some(e=>e.korKey===type))continue;
-  const camps=HUNT_CAMPS.filter(c=>c.band===band&&c.slots.length);
-  let x,z;
-  for(let ix=0;ix<camps.length&&x===undefined;ix++){
+// Yerler ağaçlardan önce hesaplanır: ağaç sayısı grafik ayarına bağlıdır, taşın yeri ise herkeste aynı olmalıdır.
+const KD_KOR_PLAN=new Map();
+const kdKorFlat=(x,z)=>{const h=[0,1,2,3,4,5].map(i=>gY(x+2.8*Math.cos(i*1.047),z+2.8*Math.sin(i*1.047)));return Math.max(...h)-Math.min(...h)<2.1};
+function kdPlanKor(){
+ if(KD_KOR_PLAN.size)return KD_KOR_PLAN;
+ for(const [type,band,,,,,,,,route=0] of kdKorOutposts){
+  const camps=HUNT_CAMPS.filter(c=>c.band===band&&c.slots.length);let pos;
+  for(let ix=0;ix<camps.length&&!pos;ix++){
    const camp=camps[(Math.floor(camps.length*route/3)+ix)%camps.length];
    const [sx,sz]=camp.slots[0].pos;
-   for(let i=0;i<120;i++){
+   for(let i=0;i<160;i++){
     const r=6+Math.floor(i/12)*1.6,tx=sx+Math.cos(i*2.4)*r,tz=sz+Math.sin(i*2.4)*r;
-    if(huntSafe(band,tx,tz)&&HUNT_SLOTS.every(s=>Math.hypot(s.pos[0]-tx,s.pos[1]-tz)>4)&&
-       !ents.some(e=>e.korKey&&Math.hypot(e.x-tx,e.z-tz)<65)){x=tx;z=tz;break}
+    if(huntSafe(band,tx,tz)&&kdKorFlat(tx,tz)&&HUNT_SLOTS.every(s=>Math.hypot(s.pos[0]-tx,s.pos[1]-tz)>4)&&
+       ![...KD_KOR_PLAN.values()].some(p=>Math.hypot(p[0]-tx,p[1]-tz)<65)){pos=[tx,tz];break}
    }
   }
-  if(x===undefined)continue;
+  if(pos)KD_KOR_PLAN.set(type,pos);
+ }
+ return KD_KOR_PLAN;
+}
+function kdPlaceKor(){
+ const plan=kdPlanKor();
+ for(const [type,band,lvl,name,shape,guard,hp,respawn,color,route=0] of kdKorOutposts){
+  if(ents.some(e=>e.korKey===type))continue;
+  if(!plan.has(type))continue;
+  const [x,z]=plan.get(type);
   SEALDEF[type]={...SEALDEF[shape],name,lvl,shape:route?['','twin','crown'][route]:SEALDEF[shape].shape};
   const c={...CFG.stones[shape],name,lvl,hp,guard,color,respawn,count:1,gCount:2,waves:lvl>=15?3:2,zx:x,zz:z,zr:0,skill:'Kor Dalgası',sDmg:lvl*3,def:lvl,exp:lvl*48,gold:lvl*18};
-  if(route){c.guard=['','kehribar_dis','gece_pencesi','orman_koru','lav_boynuz','ayaz_dis'][lvl/5];c.exp=Math.round(c.exp*1.15)}
+  if(route){c.guard=['cig_tilkisi','kehribar_dis','tas_yele','gece_pencesi','orman_koru','lav_boynuz','ayaz_dis'][band];c.exp=Math.round(c.exp*1.15)}
   CFG.stones[type]=c;
-  if(!YELKOR_ATLAS.some(f=>f.id===type))YELKOR_ATLAS.push({id:type,name,x,z,type:'field',kor:color,level:'Sv. '+lvl+' · '+MATDEF[ZT[lvl/5-1]].n+' + Kor Sandığı',visit:12});
+  if(!YELKOR_ATLAS.some(f=>f.id===type))YELKOR_ATLAS.push({id:type,name,x,z,type:'field',kor:color,level:'Sv. '+lvl+' · '+MATDEF[ZT[Math.ceil(lvl/5)-1]].n+' + Kor Sandığı',visit:12});
   const e=spawnStone(type);e.korKey=type;e.x=x;e.z=z;e.obj.position.set(x,gY(x,z),z);
  }
 }
@@ -369,7 +404,7 @@ MATDEF.chest_kor={n:'Kor Sandığı',c:'#ffb45b',d:'Geliştirme taşı, akçe ve
  if(e.dead)return;
  old(e);
  if(e.korKey){
-  const rank=cfgOf(e).lvl/5;
+  const rank=Math.ceil(cfgOf(e).lvl/5);
   spawnDrop({kind:'mat',id:ZT[Math.min(ZT.length,rank)-1],q:rank>=4?4:2},e.x-1,e.z);
  }
  if(e.korKey||e.chief)spawnDrop({kind:'mat',id:'chest_kor',q:1},e.x+1,e.z);

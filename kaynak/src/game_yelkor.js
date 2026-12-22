@@ -40,7 +40,7 @@ const yelkorQuestPaused=q=>YELKOR_EMPTY&&!q.yelkorStarter&&['kill','seal','boss'
     HUNT_TYPES.map(([id,name,,lvl])=>'<div class="gr"><b>Sv. '+lvl+' · '+esc(name)+'</b><small>'+esc(HUNT_BANDS[YELKOR_STARTERS[id].band].name)+'</small></div>').join('')+
     '</details><h4>Nadir orman hayvanları · +%20 temel TP</h4>'+
     KD_WILD_KIN.map(([id,name,,lvl],i)=>'<div class="gr"><b>'+esc(name)+'</b><small> · Sv. '+lvl+' · '+esc(HUNT_BANDS[i].name)+'</small></div>').join('')+
-    '<h4>Kor Taşları</h4><p class="note">5, 10, 15, 20 ve 25. seviyelerde üçer taş var. İkiz ve Taçlı taşlar %15 daha fazla TP verir. M ile haritayı aç, Z ile ganimeti topla.</p>'+
+    '<h4>Kor Taşları</h4><p class="note">3, 5, 8, 10, 13, 15, 18, 20 ve 25. seviyelerde üçer taş var. Vurdukça çatlakları açılır, koruyucuları çıkar. İkiz ve Taçlı taşlar %15 daha fazla TP verir. M ile haritayı aç, Z ile ganimeti topla.</p>'+
     '<button class="mb" id="kdNearestKor">Seviyeme uygun taşı işaretle</button>'+
     '<h4>Keşif alanları</h4>'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Sv. '+esc(f.lvl||'1–25')+'</small></div>').join('');
    $('#kdNearestKor').onclick=()=>{
