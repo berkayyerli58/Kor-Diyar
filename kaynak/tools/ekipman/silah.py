@@ -102,11 +102,13 @@ def mag3(s):
     for g in (-1,1): t=np.linspace(0,1,18); L=np.stack([g*(.020+.150*np.sin(t*1.75)),.74+.02*t+.20*t**2.2,0*t],1); s.tube(L,.013*(1-t)**.55+.0014,gd,9,flat=.7); L2=L*[.78,1,1]-[0,.030,0]; s.tube(L2,.009*(1-t)**.55+.0012,rd,8,flat=.7)
     s.gemc((c[0],c[1],0),.052,cr,1.35,8)
     for h in (0,np.pi/2,np.pi,1.5*np.pi): s.gemc((np.cos(h)*.080,.905+np.sin(h)*.080,0),.010,cr,1.7,6)
-def bellbase(s,body,ring,gem,hand,ribs=0):
+LOTUS=[(.018,.15),(.022,.20),(.024,.238),(.051,.244),(.080,.278),(.094,.34),(.100,.38),(.116,.427),(.141,.46),(.136,.474),(.104,.446),(.080,.384),(.064,.29),(0,.262)]
+ring_=lambda r,y,n=41:np.stack([np.cos(q:=np.linspace(0,2*np.pi,n)[:-1])*r,0*q+y,np.sin(q)*r],1)
+def bellbase(s,body,ring,gem,hand,ribs=0,prof=LOTUS,rings=((.081,.275),(.0945,.323),(.117,.428),(.139,.466)),handrings=(.095,.126,.209)):
     s.lathe([(0,-.147),(.021,-.126),(.021,-.10),(.016,-.085),(.0165,.0),(.017,.119),(.025,.135),(.018,.15)],hand,16)
-    for y in (.095,.126,.209): s.lathe([(.017,y-.010),(.027,y-.006),(.029,y),(.027,y+.006),(.017,y+.010)],ring,16)
-    s.lathe([(.018,.15),(.022,.20),(.024,.238),(.051,.244),(.080,.278),(.094,.34),(.100,.38),(.116,.427),(.141,.46),(.136,.474),(.104,.446),(.080,.384),(.064,.29),(0,.262)],body,40,twist=(lambda a,y:.045*np.cos(a*ribs)*(y>.27)) if ribs else None)
-    for r,y in ((.081,.275),(.0945,.323),(.117,.428),(.139,.466)): s.tube(np.stack([np.cos(q:=np.linspace(0,2*np.pi,41)[:-1])*r,0*q+y,np.sin(q)*r],1),.0055,ring,6,True)
+    for y in handrings: s.lathe([(.017,y-.010),(.027,y-.006),(.029,y),(.027,y+.006),(.017,y+.010)],ring,16)
+    s.lathe(prof,body,40,twist=(lambda a,y:.045*np.cos(a*ribs)*(y>.27)) if ribs else None)
+    for r,y in rings: s.tube(ring_(r,y),.0055,ring,6,True)
     s.lathe([(.009,.25),(.009,.44)],ring,8); s.gemc((0,-.150,0),.020,gem,1.3,8)
 def petal(s,h,y0,l,r0,out,w,paint,edge,curl=.6,n=12):
     t=np.linspace(0,1,n)[:,None];q=np.linspace(-1,1,7)[None]; wd=w*np.sin(np.pi*np.clip(t*.86+.14,0,1))**.8; R=r0+out*t+curl*out*t**3; d=np.array([np.cos(h),0,np.sin(h)]);x=np.array([-np.sin(h),0,np.cos(h)]); P=d*(R-.010*q**2)[...,None]+x*(q*wd)[...,None]+np.array([0,1.,0])*(y0+l*t+0*q)[...,None]; s.plate(P,s.A(n*7),paint,edge,.0032,out=np.broadcast_to(d,P.shape),edges='lr')
@@ -115,21 +117,30 @@ def spi1(s):
     for i in range(8): petal(s,i*np.pi/4,.245,.215 if i%2 else .26,.088,.055 if i%2 else .080,.036,ja if i%2 else m('cfe3da',.28,.6,None),sv)
     for i in range(4): h=i*np.pi/2+.39; s.gemc((np.cos(h)*.105,.30,np.sin(h)*.105),.012,g,1.7,6)
 def spi2(s):
-    vi,sv,g=m('5a479e',.28,.7,'scroll',True,None,.05,'e6e0f8'),m('d2d4e6',.22,.6,None,False),crystal('a56bff','f6eeff'); bellbase(s,vi,sv,g,wrap('2a2445','cfd0e6'),0)
-    for i in range(4):
-        h=i*np.pi/2; R=np.array([[np.cos(h),0,np.sin(h)],[0,1,0],[-np.sin(h),0,np.cos(h)]]).T; t=np.linspace(0,1,30); a=-1.25+t*2.75; cen=np.array([.088,.355]); o=np.stack([cen[0]+np.cos(a)*.105,cen[1]+np.sin(a)*.155],1); inn=np.stack([cen[0]-.022+np.cos(a)*.088*(1-.0*t),cen[1]+.004+np.sin(a)*.150],1); k0=len(s.parts); s.slab((inn,o),.0065,sv)
-        for p in s.parts[k0:]: p['P']=p['P']@R.T;p['N']=p['N']@R.T
-        s.gemc((np.cos(h+.785)*.108,.35,np.sin(h+.785)*.108),.016,g,1.8,6)
-    for i in range(8): h=i*np.pi/4+.39; s.spike(np.array([np.cos(h)*.136,.462,np.sin(h)*.136]),[np.cos(h)*.7,1,np.sin(h)*.7],s.A(1),sv,.007,.046)
+    """Uzun tapınak çanı; onu saran tek büyük hilal."""
+    vi,sv,g=m('5a479e',.28,.7,'scroll',True,None,.05,'e6e0f8'),m('d2d4e6',.22,.6,None,False),crystal('a56bff','f6eeff')
+    bellbase(s,vi,sv,g,wrap('2a2445','cfd0e6'),0,[(.018,.15),(.022,.20),(.026,.225),(.058,.231),(.071,.250),(.075,.30),(.077,.40),(.084,.450),(.090,.470),(.082,.476),(.068,.44),(.062,.28),(0,.26)],((.060,.234),(.0765,.292),(.0785,.392),(.0885,.470)),(.095,.126))
+    for r in range(3): # çan göbekleri
+        for i in range(10): h=(i+.5*(r%2))*np.pi/5; d=np.array([np.cos(h),0,np.sin(h)]); s.stud(d*.0755+[0,.315+.027*r,0],d,s.A(1),sv,.0088,1.1,8)
+    t=np.linspace(0,1,44); a=np.pi*.80+t*np.pi*1.40; o=np.stack([np.cos(a)*.172,.350+np.sin(a)*.172],1); inn=np.stack([np.cos(a)*.148,.386+np.sin(a)*.150],1); f=np.sin(np.pi*np.clip(t*.98+.01,0,1))[:,None]**.35; inn=o+(inn-o)*f; s.slab((inn,o),.0085,sv); mid=(o*.62+inn*.38)[5:-5]; 
+    for z in (.0088,-.0088): s.tube(np.concatenate([mid,np.full((len(mid),1),z)],1),.0026,vi,5)
+    for q in (-1,1):
+        s.gemc((q*.119,.352,0),.019,g,1.9,6); s.lathe([(.004,.232),(.004,.318)],sv,6,c=(q*.119,0,0)); e=o[0] if q<0 else o[-1]; s.gemc((e[0],e[1]+.014,0),.012,g,2.0,6)
+        for k in range(3): s.gemc((q*(.030+.036*k),.196-.012+.020*k-.018,0),.0075,g,1.7,6)
 def spi3(s):
-    wh,gd,rd,g,fe=m('efe7d6',.28,.5,'scroll',True,'b08a3e',.05,'dca540'),m('e2ad46',.22,.6,None,False),m('9c2430',.28,.6,'scroll',True,None,.05,'edc062'),crystal('ff5a3c','ffeab8'),B.feather('dca23e','fff6e0',met=.4); bellbase(s,wh,gd,g,wrap('8a1f2c','e6b552'),12)
-    for i in range(6): petal(s,i*np.pi/3,.245,.20,.090,.050,.044,rd,gd)
-    for i in range(6):
-        h=i*np.pi/3+np.pi/6; d=np.array([np.cos(h),0,np.sin(h)]);x=np.array([-np.sin(h),0,np.cos(h)])
-        for j in range(3):
-            t=np.linspace(0,1,10)[:,None];q=np.linspace(-1,1,5)[None];l=.25-.05*j; wd=(.021-.003*j)*np.sin(np.pi*np.clip(t*.85+.13,0,1))**.75; P=d*(.090+.012*j+(.085+.030*j)*t**1.3-.006*q**2)[...,None]+x*(q*wd)[...,None]+np.array([0,1.,0])*(.262+l*t*(1-.10*t))[...,None]; s.grid(P,np.stack([(q+1)*.021*np.ones_like(t),t*l*np.ones_like(q)],-1),s.A(50),fe,out=np.broadcast_to(d,P.shape))
-        s.gemc(tuple(d*.104+[0,.30,0]),.014,g,1.8,6)
-    s.tube(np.stack([np.cos(q:=np.linspace(0,2*np.pi,49)[:-1])*.150,0*q+.405,np.sin(q)*.150],1),.0055,gd,6,True)
+    """İki katlı güneş çanı; iki yana açılan altın kanatlar."""
+    wh,gd,rd,g,fe=m('efe7d6',.28,.5,'scroll',True,'b08a3e',.05,'dca540'),m('e2ad46',.22,.6,None,False),m('9c2430',.28,.6,'scroll',True,None,.05,'edc062'),crystal('ff5a3c','ffeab8'),B.feather('d9a03a','fff3d6',met=.45)
+    bellbase(s,wh,gd,g,wrap('8a1f2c','e6b552'),0,[(.018,.15),(.022,.188),(.046,.194),(.064,.214),(.071,.250),(.088,.262),(.084,.270),(.054,.276),(.060,.290),(.092,.312),(.104,.350),(.110,.400),(.128,.444),(.136,.466),(.128,.474),(.098,.436),(.080,.36),(0,.30)],((.048,.195),(.087,.264),(.094,.313),(.1115,.402),(.1345,.468)),(.095,.126))
+    for i in range(8): h=i*np.pi/4+np.pi/8; d=np.array([np.cos(h),0,np.sin(h)]); s.stud(d*.070+[0,.236,0],d,s.A(1),rd,.010,.9,8); s.gemc(tuple(d*.108+[0,.375,0]),.0125,g,1.8,6)
+    for i in range(16):
+        h=i*np.pi/8; d=np.array([np.cos(h),0,np.sin(h)]); s.spike(d*.134+[0,.464,0],d*.75+[0,1,0],s.A(1),gd,.0075,.052 if i%2 else .030,flat=.6)
+    for q in (-1,1): # kanatlar: iki sıra tüy
+        for layer,(n_,L0,w0,z) in enumerate(((7,.215,.0215,0.),(5,.135,.0185,.0105),(5,.135,.0185,-.0105))):
+            for k in range(n_):
+                u=k/(n_-1); an=np.radians(78-88*u); l=L0*(1-.42*u); b=np.array([q*(.104+.004*u),.345-.050*u,z]); d=np.array([q*np.cos(an),np.sin(an),0]); x=np.array([-d[1],d[0],0])*q; t=np.linspace(0,1,10)[:,None]; w=np.linspace(-1,1,5)[None]; wd=w0*np.sin(np.pi*np.clip(t*.84+.14,0,1))**.7
+                P=b+d*(t*l)[...,None]+x*(w*wd)[...,None]+np.array([q*.0,1.,0])*(.020*t**2)[...,None]+np.array([0,0,1.])*((z*1.2)*t-(.004*w**2)*(1 if z>=0 else -1)+.0022*(k-n_/2)*(1 if z>=0 else -1))[...,None]; P[...,1]=np.minimum(P[...,1],.545)
+                s.grid(P,np.stack([(w+1)*w0*np.ones_like(t),t*l*np.ones_like(w)],-1),s.A(50),fe,out=np.broadcast_to(np.array([0,0,1. if z>=0 else -1.]),P.shape))
+        s.tube(np.array([[q*.098,.268,0],[q*.112,.300,0],[q*.116,.345,0],[q*.110,.392,0],[q*.118,.430,0]]),.0085,gd,8); s.gemc((q*.118,.335,0),.016,g,1.6,8)
 if __name__=='__main__':
     for c in ('war','mag','spi'):
         for t in (1,2,3):
@@ -137,4 +148,4 @@ if __name__=='__main__':
             if sys.argv[2:] and k not in sys.argv[2:]: continue
             s=W(); globals()[k](s)
             for p in s.parts: p['A']=None
-            print(k,write(f'{O}/{c}_weapon_t{t}.glb',s.parts,B.bake(s.parts,1024,t),f'KDSilah_{c}_{t}',q=(88,86,86)),flush=True)
+            print(k,write(f'{O}/{c}_weapon_t{t}.glb',s.parts,B.bake(s.parts,2048,t,.05),f'KDSilah_{c}_{t}',q=(84,80,80)),flush=True)

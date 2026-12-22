@@ -76,6 +76,7 @@ function kdPlayersTab(){
  row('Unvan','<input type="text" maxlength="28" placeholder="İsminin üstünde görünür" value="'+esc(D.title)+'" data-pd="title"><button class="k-btn" data-pg-do="title">Ver</button><button class="k-btn" data-pg-do="notitle">Kaldır</button>')+
  row('Yazı gönder','<input type="text" maxlength="160" placeholder="Ekranının ortasında görünür" value="'+esc(D.say)+'" data-pd="say"><button class="k-btn" data-pg-do="say">Gönder</button>')+
  row('Diğer','<button class="k-btn" data-pg-do="heal">Can ve manayı doldur</button>'+(kdPick==='ben'?'':'<button class="k-btn" data-pg-do="go">Yanına git</button>'))+
+ row('Duyuru','<input type="text" maxlength="160" placeholder="Herkesin ekranında görünür" value="'+esc(D.duyuru||'')+'" data-pd="duyuru"><button class="k-btn" data-pg-do="duyuru">Duyur</button>')+
  (kdPick==='ben'||!kdAuth.key?'':row('Yetki',[['player','Oyuncu'],['gm','GM'],['tl','TL']].map(([k,n])=>'<button class="k-btn '+(cur[4]===n?'on':'')+'" data-pg-role="'+k+'">'+n+'</button>').join('')))+'</div></div>'}
 function kdSkyTab(){const b=(a,list,on)=>'<div class="k-seg">'+[['','Doğal'],...Object.entries(list).map(([k,v])=>[k,v[0]])].map(([k,n])=>'<button class="k-btn '+(k===on?'on':'')+'" data-sky="'+a+'" data-v="'+k+'">'+n+'</button>').join('')+'</div>';
  return '<h4>Hava</h4>'+b('w',KD_WEATHER,kdSky.w)+'<h4>Saat</h4>'+b('h',KD_HOURS,kdSky.h)+'<p class="note">Seçim odadaki herkeste birkaç saniyede değişir. Doğal seçeneği kendi döngüsüne döner.</p>'}
@@ -89,7 +90,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('#admBd [data-p
  if(d.pp){kdPick=d.pp;renderAdm();return}
  if(d.sky){kdAdminDo('*','sky',{w:kdSky.w,h:kdSky.h,[d.sky]:d.v}).then(()=>renderAdm());return}
  const name=kdOnline().find(x=>x[0]===kdPick)?.[1]||'Oyuncu',D=kdDraft;if(d.pgRole){kdAdminDo(kdPick,'role',d.pgRole,name);return}
- const k=d.pgDo;if(k==='go'){kdGoPeer(kdPick);return}
+ const k=d.pgDo;if(k==='duyuru'){kdDuyur(D.duyuru);return}if(k==='go'){kdGoPeer(kdPick);return}
  kdAdminDo(kdPick,k==='notitle'?'title':k,k==='item'?{type:D.type,tier:D.tier,plus:D.plus,r:D.r}:k==='mat'?{id:D.mat,n:D.matn}:k==='notitle'?'':k==='heal'?0:D[k],name);
 });
 let kdListKey='';setInterval(()=>{if(tab!=='players'||$('#wAdm').hidden||!started)return;const k=JSON.stringify(kdOnline());if(k!==kdListKey&&!document.activeElement?.closest?.('#admBd')){kdListKey=k;renderAdm()}},1500);

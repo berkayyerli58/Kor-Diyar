@@ -1,5 +1,5 @@
-"""Doku: her parça kendi alanına boyanır (renk, pürüz, metal, yükseklik)."""
-import numpy as np, cv2
+"""Doku: her parça kendi alanına boyanır (renk, pürüz, metal, yükseklik); gölgeler modelin kendisinden hesaplanır."""
+import numpy as np, cv2, ctypes, os, subprocess, tempfile
 def noise(h,w,cell,rng,oct=4,wrap=False):
     o=np.zeros((h,w),np.float32);a=1.;t=0
     for _ in range(oct):
@@ -18,26 +18,37 @@ def scroll(c,scale=.05,turn=2.6):
         gx=(x/scale+ox)%1-.5; gy=(y/scale+ox)%1-.5; rr=np.hypot(gx,gy)+1e-4; a=np.arctan2(gy*flip,gx)
         s=np.abs(((a/(2*np.pi)+np.log(rr*6)*turn/3)%1)-.5)*rr*2; k=np.maximum(k,ss(.055,.02,s)*ss(.5,.42,rr)*ss(.03,.09,rr))
     return k
-def metal(base,rough=.34,worn=.5,engrave=None,line=True,dark=None,scale=.05,inlay=None,hammer=.35):
+def metal(base,rough=.34,worn=.5,engrave=None,line=True,dark=None,scale=.05,inlay=None,hammer=.35,rivet=True):
     base=C(base); dark=base*.28 if dark is None else C(dark); inl=None if inlay is None else C(inlay)
     def f(c):
         n=noise(c.h,c.w,c.ppm*.05,c.rng);g=noise(c.h,c.w,c.ppm*.008,c.rng,3); sc=noise(c.h,c.w,3,c.rng,2); st=cv2.GaussianBlur(sc,(1,0) if False else (0,0),sigmaX=6,sigmaY=.6)
-        H=(noise(c.h,c.w,c.ppm*.018,c.rng,2)-.5)*hammer; col=flat(c.h,c.w,base)*(.78+.44*n)[...,None]; R=rough+.22*(g-.5)+.18*(st-.5)*2; M=np.ones_like(n)
+        H=(noise(c.h,c.w,c.ppm*.018,c.rng,2)-.5)*hammer; fine=noise(c.h,c.w,c.ppm*.0035,c.rng,2); brush=cv2.GaussianBlur(sc,(0,0),sigmaX=9,sigmaY=.5)
+        col=flat(c.h,c.w,base)*(.90+.12*n+.16*(fine-.5)+.5*(brush-.5))[...,None]; R=rough+.12*(g-.5)+.10*(fine-.5)+.45*(brush-.5); M=np.ones_like(n); H=H+(brush-.5)*.8
+        big=min(c.W,c.H)>.075 and line
+        if big: H=H+2.2*ss(.017,.0205,c.e)-1.1*ss(.0205,.030,c.e)  # iç pano kenarı kabarık
         L=np.zeros_like(n)
         if line:
             L=np.maximum(ss(.0022,.0008,np.abs(c.e-.011)),ss(.0015,.0006,np.abs(c.e-.0155)))
-        if engrave=='scroll': L=np.maximum(L,scroll(c,scale*.62)*ss(.017,.022,c.e)*.8)
+        if engrave=='scroll':
+            q=scroll(c,scale*.62)*ss(.017,.022,c.e)*.8
+            if c.H>c.W*.95 and line and c.H>.12: # uzun plakada desen orta kuşakta toplanır, iki yanda ince çizgi kalır
+                hw=c.W*.20; ax=np.abs(c.x); q=np.maximum(q*ss(hw,hw-.004,ax),ss(.0018,.0007,np.abs(ax-hw-.003))*ss(.02,.026,c.e)); q=np.maximum(q,ss(.0012,.0005,np.abs(ax-hw-.0075))*ss(.02,.026,c.e))
+            L=np.maximum(L,q)
         if engrave=='ridge': L=np.maximum(L,ss(.0016,.0006,np.abs(((c.v/scale)%1-.5)*scale)))
         if engrave=='rays': L=np.maximum(L,ss(.0014,.0005,np.abs((np.arctan2(c.x,c.v+.05)*9%1-.5)*.02))*ss(.02,.03,c.e))
         if engrave=='runes':
             gx=(np.abs(c.x)/.028)%1;gy=(c.v/.036)%1;ix=np.floor(np.abs(c.x)/.028);iy=np.floor(c.v/.036);q=((ix*7+iy*13)%5)/5; d=np.minimum(np.abs(gx-.5)*.028,np.minimum(np.abs((gy-.3-q*.3)-(gx-.5)*(1 if True else 1))*.03,np.abs((gy-.75)+(gx-.5)*.8)*.03)); L=np.maximum(L,ss(.0016,.0007,d)*ss(.16,.2,gx)*ss(.84,.8,gx)*ss(.08,.12,gy)*ss(.95,.9,gy)*ss(.018,.024,c.e))
         if inl is not None: col=mixc(col,inl*(.62+.4*n)[...,None],L*.82); R=R*(1-L)+.28*L; H=H+L*.8
         else: col=mixc(col,dark,L*.85); R=R+L*.3; H=H-L*.9
-        ed=ss(.006,.0,c.e)*worn; col=mixc(col,np.clip(base*1.5+.08,0,1),ed*(.5+.5*g)); grime=ss(.48,.68,n)*.42; col=mixc(col,dark,grime); R=R+grime*.35
-        return col,np.clip(R,.16,.95),M*(1-grime*.25),H
+        ed=ss(.007,.0,c.e)*worn; col=mixc(col,np.clip(base*1.45+.08,0,1),ed*(.45+.55*g))
+        if big and rivet:
+            sp=.034; nu=max(2,round(c.W/sp)); nv=max(2,round(c.H/sp)); du=np.abs(((c.u/c.W*nu)%1)-.5)*c.W/nu; dv=np.abs(((c.v/c.H*nv)%1)-.5)*c.H/nv; eu=np.minimum(c.u,c.W-c.u); ev=np.minimum(c.v,c.H-c.v)
+            d=np.where(ev<eu,np.hypot(du,ev-.0085),np.hypot(dv,eu-.0085)); rv=ss(.0036,.0028,d); H=H+3.4*np.sqrt(np.clip(1-(d/.0036)**2,0,1)); hue=base if inl is None else inl; col=mixc(col,np.clip(hue*1.35+.05,0,1),rv*.9); ring=ss(.0056,.0040,d)*(1-rv); col=mixc(col,dark,ring*.75); R=R+ring*.3-rv*.05
+        sct=ss(.70,.80,noise(c.h,c.w,c.ppm*.0025,c.rng,1))*ss(.45,.65,n); col=mixc(col,np.clip(base*1.5+.05,0,1),sct*.18*worn); grime=ss(.55,.80,n)*.14; col=mixc(col,dark,grime); R=R+grime*.3
+        return col,np.clip(R,.14,.95),M*(1-grime*.2),H
     return f
 def lacquer(base,trimc=None,engrave=None,scale=.05):
-    m=metal(base,.30,.7,engrave,True,None,scale,trimc,.12)
+    m=metal(base,.30,.7,engrave,True,None,scale,trimc or 'b98544',.10)
     def f(c):
         col,R,M,H=m(c); g=noise(c.h,c.w,c.ppm*.02,c.rng); return col,np.clip(R*.9+.05*g,.18,.9),M*.0+.25+.6*ss(.6,.0,c.e/.006)*.0,H
     return f
@@ -53,7 +64,7 @@ def cloth(base,pat=None,patc='c9a55a',scale=.07,rough=.86,shade=.0,band=None):
     base=C(base);pc=C(patc)
     def f(c):
         n=noise(c.h,c.w,c.ppm*.12,c.rng);w=(np.sin(c.u*2*np.pi/.0016)*np.sin(c.v*2*np.pi/.0016)) if c.ppm>1200 else c.rng.random((c.h,c.w))-.5
-        fold=noise(4,c.w,c.ppm*.05,c.rng,2)[:1]*np.ones((c.h,1)); col=flat(c.h,c.w,base)*(.62+.42*n+.10*w+.22*(fold-.5)*2)[...,None]; R=np.full_like(n,rough)+.06*w; M=np.zeros_like(n); H=w*.22+(fold-.5)*1.4
+        fold=noise(4,c.w,c.ppm*.05,c.rng,2)[:1]*np.ones((c.h,1)); col=flat(c.h,c.w,base)*(.74+.20*n+.10*w+.34*(fold-.5)*2)[...,None]; R=np.full_like(n,rough)+.06*w; M=np.zeros_like(n); H=w*.22+(cv2.GaussianBlur(fold.astype(np.float32),(0,0),max(1,c.ppm*.006))-.5)*14
         L=np.zeros_like(n)
         if pat=='brocade':
             scale_=scale*.72;gx=(c.x/scale_+.5*(np.floor(c.v/scale_)%2))%1-.5;gy=(c.v/scale_)%1-.5;r=np.hypot(gx,gy);a=np.arctan2(gy,gx); pet=.30+.10*np.cos(a*6)
@@ -118,13 +129,27 @@ def pack(parts,size,cap=2200):
             else: lo=m
         hi=lo
     return hi,go(hi)
-def bake(parts,size=2048,seed=1):
+def bake(parts,size=2048,seed=1,far=.15):
     for p in parts: p['UV']=p['UV']-p['UV'].min(0)
     ppm,pos=pack(parts,size); col=np.zeros((size,size,3),np.float32);rm=np.zeros((size,size,3),np.float32);nor=np.zeros((size,size,3),np.float32);nor[...]=(.5,.5,1); rng=np.random.default_rng(seed)
     for i,p in enumerate(parts):
-        x,y,w,h=pos[i]; c=Ctx(h-2,w-2,ppm,rng); a,R,M,H=p['paint'](c); H=cv2.GaussianBlur(H.astype(np.float32),(0,0),.7); gx=cv2.Sobel(H,cv2.CV_32F,1,0,ksize=3)*.22;gy=cv2.Sobel(H,cv2.CV_32F,0,1,ksize=3)*.22; n=np.dstack([-gx,gy,np.ones_like(gx)]);n/=np.linalg.norm(n,axis=2,keepdims=True)
+        x,y,w,h=pos[i]; c=Ctx(h-2,w-2,ppm,rng); a,R,M,H=p['paint'](c); H=cv2.GaussianBlur(H.astype(np.float32),(0,0),.7); gx=cv2.Sobel(H,cv2.CV_32F,1,0,ksize=3)*.26;gy=cv2.Sobel(H,cv2.CV_32F,0,1,ksize=3)*.26; n=np.dstack([-gx,gy,np.ones_like(gx)]);n/=np.linalg.norm(n,axis=2,keepdims=True)
         bl=cv2.GaussianBlur(H,(0,0),5); ao=np.clip(1-(bl-H)*.35,.45,1)*(.72+.28*ss(0,.012,c.e))
         s=np.s_[y+1:y+h-1,x+1:x+w-1]; col[s]=np.clip(a,0,1)*(.55+.45*ao)[...,None]; rm[s]=np.dstack([ao,R,M]); nor[s]=n*.5+.5
         for A in (col,rm,nor): A[y,x:x+w]=A[y+1,x:x+w];A[y+h-1,x:x+w]=A[y+h-2,x:x+w];A[y:y+h,x]=A[y:y+h,x+1];A[y:y+h,x+w-1]=A[y:y+h,x+w-2]
         p['T']=(p['UV']*ppm+[x+3,y+3])/size
+    ao,up=shade(parts,size,rmax=far); col=np.clip(col*(.30+.70*ao**1.15)[...,None]*(.93+.09*up)[...,None],0,1); rm[...,0]=np.minimum(rm[...,0],1)*(.25+.75*ao); rm[...,1]=np.clip(rm[...,1]+(1-ao)*.28,0,1)
     return ppm,col,rm,nor
+def shade(parts,size,res=1024,n=40,rmax=.15):
+    """Plakaların altına ve katların arasına düşen gerçek gölge."""
+    so=os.path.join(tempfile.gettempdir(),'kd_ao.so'); src=os.path.join(os.path.dirname(os.path.abspath(__file__)),'ao.c')
+    if not os.path.exists(so) or os.path.getmtime(so)<os.path.getmtime(src): subprocess.check_call(['gcc','-O3','-march=native','-ffast-math','-shared','-fPIC','-o',so,src,'-lm','-lpthread'])
+    f=ctypes.CDLL(so).bake; o=0;P=[];N=[];T=[];I=[]
+    for p in parts: P.append(p['P']);N.append(p['N']);T.append(p['T']*res);I.append(p['I']+o);o+=len(p['P'])
+    P,N,T=[np.ascontiguousarray(np.concatenate(a),np.float32) for a in (P,N,T)];I=np.ascontiguousarray(np.concatenate(I),np.int32); out=np.full((res,res),-1,np.float32); q=lambda a,t=ctypes.c_float:a.ctypes.data_as(ctypes.POINTER(t))
+    f(q(P),q(N),q(T),q(I,ctypes.c_int),len(I),res,n,ctypes.c_float(rmax),q(out))
+    m=(out>=0).astype(np.float32); a=np.maximum(out,0); w=cv2.GaussianBlur(m,(0,0),.8);a_=cv2.GaussianBlur(a*m,(0,0),.8)/np.maximum(w,1e-4); w2=cv2.GaussianBlur(m,(0,0),3);b_=cv2.GaussianBlur(a*m,(0,0),3)/np.maximum(w2,1e-4); a=np.where(w>.05,a_,np.where(w2>.02,b_,1))
+    up=np.full((res,res),.5,np.float32); 
+    for p in parts:
+        t=p['T']*res; x0,y0=np.floor(t.min(0)).astype(int);x1,y1=np.ceil(t.max(0)).astype(int); up[y0:y1+1,x0:x1+1]=np.clip(p['N'][:,1].mean()*.5+.5,0,1)
+    return cv2.resize(np.clip(a*1.12,0,1),(size,size),interpolation=cv2.INTER_LINEAR),cv2.resize(up,(size,size))

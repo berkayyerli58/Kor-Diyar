@@ -21,7 +21,7 @@ function kdWith(a,fn){
   [P,me,HAND,SWORD0,wHold,wKey,FIT,mount,mSeq,auraWeapon,auraMaterials,auraFlames,auraPhase,kdForgeBatch,kdWingSeq,kdWingWanted,kdBlessingAura,KD_FAN_TRAIL,dead,moving,face,S,castT,pet,pSeq]=s}}
 const kdNewCtx=p=>[p,null,null,null,null,'',null,null,0,null,[],[],0,null,0,null,null,null,false,false,0,{mspd:0,hp:1,mp:1},0,null,0];
 const kdItem=(k,it)=>it&&typeof it==='object'&&Number.isInteger(it.tier)&&it.tier>=0&&it.tier<12?{type:k,tier:it.tier,plus:clamp(it.plus|0,0,9),r:clamp(it.r|0,0,6),b:[],...(typeof it.gearClass==='string'?{gearClass:it.gearClass.slice(0,8)}:{}),...Object.fromEntries(Object.entries(it).filter(([q,v])=>!['type','tier','plus','r','b','gearClass'].includes(q)&&['string','number','boolean'].includes(typeof v)).slice(0,8))}:null;
-function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='string'?l.spec.slice(0,24):null;p.eq={};for(const k of SLOTS){const it=kdItem(k,l.eq?.[k]);if(it)p.eq[k]=it}p.ride=MOUNTS[l.ride]?l.ride:null;p.pet=PETS[l.pet]?l.pet:null;p.fx={};for(const k of ['weaponAura','ayBlessing']){const f=l.fx?.[k];if(f&&f.t>0)p.fx[k]={v:+f.v||0,t:Math.min(3600,+f.t),cls:p.cls,lv:f.lv,col:f.col}}}
+function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='string'?l.spec.slice(0,24):null;p.eq={};for(const k of SLOTS){const it=kdItem(k,l.eq?.[k]);if(it)p.eq[k]=it}p.ride=MOUNTS[l.ride]?l.ride:null;p.pet=PETS[l.pet]?l.pet:null;p.fx={};for(const k of ['weaponAura','ayBlessing']){const f=l.fx?.[k];if(f&&f.t>0)p.fx[k]={v:+f.v||0,t:Math.min(3600,+f.t),cls:k==='ayBlessing'?'spi':p.cls,lv:f.lv,col:f.col}}}
 {const base=kdAddPeer;kdAddPeer=async function(v){
  if(!kdNet.live)return base(v);
  const a={v,net:true};kdPeers.set(v.id,a);

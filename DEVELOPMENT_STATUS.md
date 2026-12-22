@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 22.12.2026 · Sürüm 94
+- Zırh/silah dokuları yeniden: `tools/ekipman/ao.c` ile modelden hesaplanan gölge, perçin, kabartmalı kenar, sabaton, webp doku (EXT_texture_webp). Üç çan ayrı gövde.
+- `src/game_say.js`: GM/TL/ADMIN duyurusu (sohbette "Duyuru" ya da `!yazı`; GM için yöneticinin imzaladığı yetki belgesi doğrulanır), baş üstü sohbet yazısı, kutsamayı seçili oyuncuya verme (16 m).
+- Kutsama halesi yeniden çizildi (`game_magic.js`).
+- Yetenek ikonları: `tools/ikon/yetenek.py`, kaynak Painterly Spell Icons (CC-BY 3.0). Dört aşama.
+- İki oyuncuyla denendi: duyuru, GM yetkisi, sıradan oyuncunun duyuramaması, kutsamanın geçmesi, baş üstü yazı. Gerçek ekran kartında FPS ölçülmedi.
+
 ## 22 Aralık 2026 — Sürüm 93: 9 zırh, 9 silah, kendi oyun penceresi
 - `tools/ekipman`: karakter gövdesi ölçülür, iç giysi ve plakalar o yüzeye giydirilir, dokular parça parça boyanır. Üretim: `python3 tasarim.py ÇIKTI KAYNAK`, `python3 silah.py ÇIKTI`, `node sikistir.mjs`. Zırhlar 19–29 bin üçgen, tek malzeme.
 - Kademe 1/2/3 = Sv. 8/15/22; `KD_GEAR_MODELS` üzerinden dükkân, simge ve görünüm. Silahlar `kdTierWeapon` ile yüklenir; yüklenene kadar eski model görünür.

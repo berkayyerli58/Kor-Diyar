@@ -37,12 +37,12 @@ const SPECS={
  spi_ilahi:{cls:'spi',n:'İlahi Ruh',d:'Işıkla vurur, iyileştirir ve mavi Kutsama ile korunur. Ejderin Yankısı çevredeki düşmanları sarsar.',col:'#ffe9a0',
   act:[{id:'ilahidarbe',n:'İlahi Darbe',t:'smite',mult:2.6,heal:.06,mp:16,cd:5,anim:'atk1',col:0xfff0b0,ic:'sun'},
    {id:'ruhmizrak',n:'Ay Yeli',t:'pierce',mult:2.3,len:22,mp:18,cd:7,anim:'atk1',col:0xc0f0ff,ic:'holy'},
-   {id:'aykutsama',n:'Kutsama',t:'blessing',v:25,dur:35,mp:28,cd:50,anim:'cast',col:0x83caff,ic:'crystal'},
+   {id:'aykutsama',n:'Kutsama',t:'blessing',v:25,dur:35,mp:28,cd:50,anim:'cast',col:0x83caff,ic:'kutsama'},
    {id:'ejderyankisi',n:'Ejderin Yankısı',t:'dragonRoar',mult:4,radius:7.3,stun:.85,mp:40,cd:16,anim:'atk3',col:0xe9b05a,ic:'dragonstorm'}]},
  spi_ejder:{cls:'spi',n:'Ejder Ruhu',d:'Kadim ejderin ruhunu çağırır: alev nefesi, pençe, Kutsama ve Ejderin Yankısı.',col:'#ff6a3a',
   act:[{id:'ejderalev',n:'Ejder Alevi',t:'breath',mult:.5,radius:9,arc:1.1,dur:1.8,tick:.2,burn:.3,mp:22,cd:8,anim:'atk3',col:0xff7a2a,ic:'dragonflame'},
    {id:'ruhpence',n:'Ruh Pençesi',t:'cone',mult:2.2,radius:5,arc:1.7,hits:2,bleed:.25,mp:16,cd:6,anim:'atk1',col:0xff9a5a,ic:'claw'},
-   {id:'aykutsama',n:'Kutsama',t:'blessing',v:25,dur:35,mp:28,cd:50,anim:'cast',col:0x83caff,ic:'crystal'},
+   {id:'aykutsama',n:'Kutsama',t:'blessing',v:25,dur:35,mp:28,cd:50,anim:'cast',col:0x83caff,ic:'kutsama'},
    {id:'ejderyankisi',n:'Ejderin Yankısı',t:'dragonRoar',mult:4,radius:7.3,stun:.85,mp:40,cd:16,anim:'atk3',col:0xe9b05a,ic:'dragonstorm'}]}};
 SPECS.war_yikim.act[1]={...SPECS.war_kilic.act[1]};
 const SPEC_LV=5,ACT_MAX=34;
@@ -57,7 +57,7 @@ const KD_AURA={
  war:{n:'Çeliğin Ruhu',col:0x60c7ff,ic:'sword'},
  asn:{n:'Zümrüt Keskinliği',col:0x57e5a0,ic:'target'},
  mag:{n:'Gece Ateşi',col:0xa37aff,ic:'elements'},
- spi:{n:'Ay Halesi',col:0xffbc58,ic:'sun'}
+ spi:{n:'Ay Halesi',col:0xffbc58,ic:'ayhalesi'}
 };
 for(const sp of Object.values(SPECS)){const a=KD_AURA[sp.cls];sp.act.push({id:'weapon_aura',n:sp.cls==='war'?'Hava Kılıcı':a.n,t:'weaponAura',mp:18,cd:42,dur:30,anim:'cast',col:a.col,ic:a.ic})}
 for(const [c,k] of Object.entries(KD_FIXED_SPEC))CLASSES[c].skills=SPECS[k].act.map(s=>({...s,lvl:1}));
@@ -110,7 +110,7 @@ SKN=5;cds.length=SKN;cds.fill(0);
 FXN.weaponAura='Silah Güçlendirme';FXN.ayBlessing='Kutsama';
 {const _c=calc;calc=function(){_c();if(!S||!P.cls)return;
  const a=P.fx?.weaponAura;if(a?.t>0&&a.cls===P.cls)S.atk=Math.round(S.atk*(1+Math.max(0,Math.min(kdAuraStats(ACT_MAX).v,a.v||0))/100));
- const b=P.fx?.ayBlessing;if(b?.t>0&&P.cls==='spi'&&b.cls===P.cls)S.reduce=Math.min(75,(S.reduce||0)+Math.max(0,Math.min(kdBlessingStats(ACT_MAX).v,b.v||0)));
+ const b=P.fx?.ayBlessing;if(b?.t>0&&b.cls==='spi')S.reduce=Math.min(75,(S.reduce||0)+Math.max(0,Math.min(kdBlessingStats(ACT_MAX).v,b.v||0)));
  P.hp=Math.min(P.hp,S.hp);P.mp=Math.min(P.mp,S.mp)}}
 // menzil: uzmanlık ve pasif
 {const _r=atkRange;atkRange=e=>{const sp=spec();if(sp&&sp.range!==undefined){const base=sp.range?sp.range+(S.xrange||0):1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)}return _r(e)};pReach=atkRange}
@@ -159,9 +159,10 @@ skill=function(i){if(dead||PAUSED||kdWarSequence||kdDevRush)return;if(kdMagicCla
  if(!skOpen(i)){log(`${base.n} henüz öğrenilmedi. Yetenek penceresinden (L) puan ver.`,'#b9a98a');return}
  const s=skStat(i);if(P.cls==='spi'&&!P.eq?.silah){log('Önce çanını kuşan.','#b9a98a');return}if(kdIsBowClass()&&!P.eq?.silah&&['pierce','blast','snipe','rain'].includes(s.t)){log('Önce yayını kuşan.','#b9a98a');return}if(cds[i]>0)return;if(P.mp<s.mp){log('Yeterli MP yok','#9fd0ff');return}
  if(s.t==='blessing'){
-  if(P.fx?.ayBlessing?.t>0)return;
+  const mate=typeof kdBlessTarget==='function'?kdBlessTarget():null;if(P.fx?.ayBlessing?.t>0&&!mate)return;
   P.mp-=s.mp;cds[i]=s.cd;P.fx=P.fx||{};P.fx.ayBlessing={v:s.v,t:s.dur,cls:P.cls,lv:s.lv,col:s.col};calc();
   ATK.on=false;kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);playSnd('magic',undefined,undefined,.38);
+  if(mate){faceTo(mate);kdBlessSend(mate,s)}
   log(s.n+': alınan hasar -%'+s.v.toFixed(1)+' · '+s.dur+' sn','#9fd0ff');renderHot();refreshWins();save();return
  }
  if(s.t==='weaponAura'){

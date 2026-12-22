@@ -261,52 +261,69 @@ function kdMagicShoot(s,...args){
  return result;
 }}
 
-// An original lunar ward: narrow animated blue rays, two fine curved
-// bands and a soft ground glow. Persistent, follows the actor, never
-// respawns particles every frame or covers the character in an opaque shell.
+// Kutsama halesi: yerden dışa doğru yükselen ışık mızrakları, altın ışık sütunu,
+// dönen kuyruklu yer halkası ve süzülen kıvılcımlar. Dört çizim, oyuncuyu izler.
+const KD_BLESS_RAY_VS='attribute float aSeed;varying vec2 vUv;varying float vS;uniform float uTime;void main(){vUv=uv;vS=aSeed;vec3 p=position;float g=.80+.20*sin(uTime*2.3+aSeed*37.);p.y=.35+(p.y-.35)*mix(1.,g,uv.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}';
+const KD_BLESS_RAY_FS=`
+ varying vec2 vUv;varying float vS;uniform float uTime,uFade;uniform vec3 uTint;
+ void main(){float x=abs(vUv.x*2.-1.),y=vUv.y;float w=mix(.95,.08,y);
+ float body=1.-smoothstep(w*.25,w,x),core=1.-smoothstep(0.,w*.34,x);
+ float ends=smoothstep(0.,.16,y)*(1.-smoothstep(.55,1.,y));
+ float tw=.55+.45*sin(uTime*(2.1+vS*1.7)+vS*41.);float run=exp(-pow((y-fract(uTime*.55+vS*3.))/.16,2.));
+ vec3 deep=uTint*vec3(.42,.58,1.15);
+ vec3 c=mix(deep,mix(uTint,vec3(1.),.62),core*(.55+.45*run));
+ gl_FragColor=vec4(c,(body*.55+core*.45)*ends*(.45+.55*tw+.35*run)*uFade*.92);}
+`;
 const KD_BLESSING_FS=`
  varying vec2 vUv;uniform float uTime,uFade;uniform vec3 uTint;
  void main(){float a=vUv.x*6.28318,y=vUv.y;
- float lean=.27*sin(y*3.14159)+uTime*.27;
- float stripe=pow(max(0.,cos(a*9.+lean*3.)),23.);
- float fine=pow(max(0.,cos(a*15.-y*5.-uTime*.7)),27.);
- float envelope=sin(y*3.14159)*(.62+.38*sin(y*16.-uTime*3.+a*2.));
- float halo=sin(y*3.14159)*.025;
- float alpha=(stripe*.54+fine*.19)*envelope+halo;
- vec3 c=mix(uTint*.54,mix(uTint,vec3(1.),.35),stripe);
- gl_FragColor=vec4(c,alpha*uFade);}
+ float v=.5+.5*sin(a*5.+y*4.-uTime*1.1);float w=.5+.5*sin(a*11.-y*7.+uTime*1.7);
+ float mist=pow(1.-y,1.7)*smoothstep(0.,.05,y)*(.45+.35*v+.20*w);
+ vec3 gold=vec3(1.,.90,.46),green=vec3(.72,.95,.50);
+ gl_FragColor=vec4(mix(gold,green,y*.8+.2*v),mist*uFade*.30);}
 `;
 const KD_BLESS_FLOOR_FS=`
  varying vec2 vUv;uniform float uFade,uTime;uniform vec3 uTint;
- void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;
- float a=atan(p.y,p.x);float rim=exp(-pow((r-.70)/.035,2.));
- float rays=pow(max(0.,cos(a*9.+uTime*.55)),16.)*exp(-pow((r-.75)/.23,2.));
- float glow=exp(-pow((r-.66)/.21,2.))*.15;
- gl_FragColor=vec4(mix(uTint*.5,mix(uTint,vec3(1.),.3),rim),min(.56,(rim*.47+rays*.19+glow)*uFade));}
+ void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;float a=atan(p.y,p.x);
+ float s=0.;for(int i=0;i<2;i++){float k=fract((a+uTime*(i==0?1.5:-.9))/6.28318+float(i)*.5);float rr=(i==0?.80:.62)+.05*(1.-k);float tail=pow(k,2.2);s+=exp(-pow((r-rr)/(.012+.040*tail),2.))*tail;}
+ float rim=exp(-pow((r-.72)/.012,2.))*.35;
+ float rays=pow(max(0.,cos(a*9.)),10.)*exp(-pow((r-.86)/.13,2.))*.5;
+ float glow=exp(-r*r*3.2)*.34;
+ vec3 gold=vec3(1.,.86,.44);vec3 c=mix(gold,uTint,rays/(rays+s+glow+.01)*.9);
+ gl_FragColor=vec4(mix(c,vec3(1.),clamp(s*.5,0.,.6)),min(.85,(s*.85+rim+rays+glow)*uFade));}
 `;
+const KD_BLESS_DOT_VS='attribute vec3 aP;varying float vA;uniform float uTime;void main(){float k=fract(uTime*aP.z+aP.x);float a=aP.x*51.+uTime*(aP.y-.5)*1.6,r=.55+.62*aP.y+.10*sin(uTime*1.7+aP.x*30.);vA=smoothstep(0.,.15,k)*(1.-smoothstep(.6,1.,k));vec4 m=modelViewMatrix*vec4(cos(a)*r,.12+k*2.55,sin(a)*r,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((26.+34.*aP.y)/max(1.,-m.z)*2.6,2.,26.);}';
+const KD_BLESS_DOT_FS='varying float vA;uniform float uFade;uniform vec3 uTint;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);float s=exp(-r*r*7.)+.75*exp(-abs(p.x)*13.-abs(p.y)*3.2)+.75*exp(-abs(p.y)*13.-abs(p.x)*3.2);if(r>1.)discard;gl_FragColor=vec4(mix(uTint,vec3(1.),exp(-r*r*12.)),s*vA*uFade);}';
 let kdBlessingAura=null;
+function kdBlessRays(n=18){
+ const pos=[],uv=[],seed=[],idx=[];
+ for(let i=0;i<n;i++){const s=(Math.sin(i*78.233)*43758.5453)%1,q=Math.abs(s),a=i/n*Math.PI*2+q*.10,dx=Math.cos(a),dz=Math.sin(a),r0=.90,out=.46+.16*q,h=(i%2?1.55:2.15)+.30*q,w=(i%2?.060:.085)+.02*q;
+  for(const cross of [0,1]){const sx=cross?dx:-dz,sz=cross?dz:dx,b=pos.length/3;
+   for(let j=0;j<=6;j++){const y=j/6,r=r0+out*y*(.55+.45*y);for(const e of [-1,1]){pos.push(dx*r+sx*w*e,.35+h*y,dz*r+sz*w*e);uv.push((e+1)/2,y);seed.push(q)}if(j<6){const k=b+j*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('aSeed',new THREE.Float32BufferAttribute(seed,1));g.setIndex(idx);return g}
 function kdCreateBlessingAura(){
  const group=new THREE.Group();group.name='kd_lunar_blessing';group.userData.age=0;
- const mat=fs=>new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uFade:{value:0},uTint:{value:new THREE.Color(0x83caff)}},vertexShader:KD_FX_VS,fragmentShader:fs,side:THREE.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending});
- const shell=new THREE.Mesh(new THREE.CylinderGeometry(.99,.99,2.32,48,1,true),mat(KD_BLESSING_FS));shell.position.y=1.16;shell.renderOrder=5;group.add(shell);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(2.85,2.85),mat(KD_BLESS_FLOOR_FS));ground.rotation.x=-Math.PI/2;ground.position.y=.09;ground.renderOrder=4;group.add(ground);
- for(let i=0;i<2;i++){
-  const m=new THREE.Mesh(new THREE.TorusGeometry(1.02-i*.10,.009,5,64),new THREE.MeshBasicMaterial({color:i?0x70b6ff:0x4399ff,transparent:true,opacity:.0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
-  m.position.y=i?.39:.13;m.rotation.x=Math.PI/2+(i?.18:-.07);m.renderOrder=5;group.add(m);
- }
+ const mat=(fs,vs=KD_FX_VS)=>new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uFade:{value:0},uTint:{value:new THREE.Color(0x83caff)}},vertexShader:vs,fragmentShader:fs,side:THREE.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending});
+ const rays=new THREE.Mesh(kdBlessRays(),mat(KD_BLESS_RAY_FS,KD_BLESS_RAY_VS));rays.renderOrder=6;
+ const shell=new THREE.Mesh(new THREE.CylinderGeometry(1.06,.86,1.9,40,1,true),mat(KD_BLESSING_FS));shell.position.y=.97;shell.renderOrder=5;
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(3.3,3.3),mat(KD_BLESS_FLOOR_FS));ground.rotation.x=-Math.PI/2;ground.position.y=.09;ground.renderOrder=4;
+ const g=new THREE.BufferGeometry(),n=26,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(i*.61803)%1;p[i*3+1]=(i*.41421)%1;p[i*3+2]=.16+.17*((i*.73205)%1)}
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('aP',new THREE.BufferAttribute(p,3));
+ const dots=new THREE.Points(g,mat(KD_BLESS_DOT_FS,KD_BLESS_DOT_VS));dots.renderOrder=7;
+ for(const o of [rays,shell,ground,dots]){o.frustumCulled=false;group.add(o)}
  scene.add(group);return group;
 }
 function kdTickBlessing(dt){
- const b=P.fx?.ayBlessing,valid=b?.t>0&&b.cls==='spi'&&P.cls==='spi'&&!dead;
+ const b=P.fx?.ayBlessing,valid=b?.t>0&&b.cls==='spi'&&!dead;
  if(!valid||!me?.obj){
-  if(kdBlessingAura){scene.remove(kdBlessingAura);kdBlessingAura.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});kdBlessingAura=null}
-  if(b&&(dead||P.cls!=='spi'||b.cls!=='spi')){delete P.fx.ayBlessing;calc()}
+  if(kdBlessingAura){scene.remove(kdBlessingAura);for(const o of kdBlessingAura.children){o.geometry.dispose();o.material.dispose()}kdBlessingAura=null}
+  if(b&&(dead||b.cls!=='spi')){delete P.fx.ayBlessing;calc()}
   return
  }
  if(!kdBlessingAura)kdBlessingAura=kdCreateBlessingAura();
- const g=kdBlessingAura;g.userData.age+=Math.max(0,dt);const t=g.userData.age,fade=Math.min(1,t/.5,b.t/.6)*(kdIsBasicSkillVfx(b)?.65:1);
+ const g=kdBlessingAura;g.userData.age+=Math.max(0,dt);const t=g.userData.age,fade=Math.min(1,t/.5,b.t/.6)*(kdIsBasicSkillVfx(b)?.78:1);
  me.obj.getWorldPosition(g.position);
- for(const o of g.children){if(o.material.uniforms){o.material.uniforms.uTime.value=t;o.material.uniforms.uFade.value=fade;o.material.uniforms.uTint.value.setHex(b.col??0x83caff)}else{o.material.color.setHex(b.col??0x83caff);o.material.opacity=fade*(.29+.10*Math.sin(t*2));o.rotation.z+=dt*.18}}
+ for(const o of g.children){const u=o.material.uniforms;u.uTime.value=t;u.uFade.value=fade;u.uTint.value.setHex(b.col??0x83caff)}
 }
 
 // A gold-and-jade spectral dragon motif rises in an expanding spiral.

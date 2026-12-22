@@ -44,7 +44,9 @@ class Suit(Model):
         return s.plate(P,A,paint,edge,er,out=s.outv(t,T,TH),edges=edges),P
     def limb_plate(s,S,k,t0,t1,th0,th1,off,paint,edge,w,n=12,m=18,shape=None,er=.004,edges='tblr',cut=None):
         l=s.L[S];tb=l[k];TH=np.linspace(th0,th1,m)[None]*np.ones((n,1));f=np.linspace(0,1,n)[:,None];q=(TH-(th0+th1)/2)/((th1-th0)/2); a=t0+(cut[0](q) if cut else 0);b=t1+(cut[1](q) if cut else 0);T=a+(b-a)*f; o=off+(shape(q,f*np.ones_like(TH)) if shape else 0)
-        P,R=s.onto(tb,T,TH,o); W=w(P,f*np.ones_like(TH)) if callable(w) else s.bone(P,**{S+k2:v for k2,v in w.items()}); return s.plate(P,W,paint,edge,er,out=s.outv(tb,T,TH),edges=edges),P
+        P,R=s.onto(tb,T,TH,o)
+        if k=='leg': R=np.maximum(gaussian_filter1d(gaussian_filter1d(R,2.6,axis=0,mode='nearest'),2.6,axis=1,mode='nearest'),R-.004)+.002; P=tb.pos(T,TH,R)
+        W=w(P,f*np.ones_like(TH)) if callable(w) else s.bone(P,**{S+k2:v for k2,v in w.items()}); return s.plate(P,W,paint,edge,er,out=s.outv(tb,T,TH),edges=edges),P
     def dome(s,S,layers,paint,edge,pole=(.62,.78,0),size=1.,psi=150,off=.014,shift=(0,0,0),n=7,m=30,er=.0045,taper=.0,crest=None):
         """Omuzluk: gövde ve kol ölçülerek etrafına kurulan katmanlı kubbe."""
         l=s.L[S];b=s.b;sg=l['sg'];C=l['A']+np.array([shift[0]*sg,shift[1],shift[2]]); p=unit(np.array([pole[0]*sg,pole[1],pole[2]],float)); f=unit(np.array([0,0,1.])-p*p[2]); x=np.cross(p,f); x*=np.sign(x[0]*sg) # x: dışa-aşağı
@@ -89,3 +91,16 @@ class Suit(Model):
         tb=s.L[S]['arm']; return s.limb_plate(S,'arm',tb.elbow+t0,tb.len-t1,-span*D,span*D,off,paint,edge,{'ForeArm':1.},10,24,shape=lambda q,f:ridge*np.exp(-((q-.5)/.16)**2)+flare*(1-f)**2,cut=cut)
     def cuisse(s,S,paint,edge,off=.011,span=100,t0=.10,t1=.09):
         tb=s.L[S]['leg']; return s.limb_plate(S,'leg',t0,tb.knee-t1,(20-span)*D,(20+span)*D,off,paint,edge,{'UpLeg':1.},12,20,shape=lambda q,f:.006*np.exp(-(q/.3)**2),cut=(lambda q:.02*q,lambda q:-.03*np.abs(q)))
+    def sabaton(s,S,paint,edge,off=.016,lames=5,span=84,er=.0032):
+        """Ayak üstünü örten, üst üste binen levhalar."""
+        l=s.L[S];b=s.b;m=b.group(S+'Foot',S+'Toe');T=b.tris(m);Q=b.P[m];z0=l['Ft'][2]+.012;z1=np.percentile(Q[:,2],99.5)+.002;x=lambda z:np.interp(z,[z0,z1],[l['Ft'][0],np.median(Q[Q[:,2]>z1-.05][:,0])]);toe=b.at[S+'ToeBase'][2] if S+'ToeBase' in b.at else z1-.06
+        ZZ=np.linspace(z0,z1-.004,22);th=np.linspace(-span,span,19)*D;c=np.array([[x(z),.018,z] for z in ZZ]);d=np.stack([np.sin(th),np.cos(th),0*th],1)
+        R=rays(np.repeat(c,19,0),np.tile(d,(22,1)),T,.2).reshape(22,19)
+        for i in range(22):
+            n=np.isnan(R[i]); R[i]=np.interp(th,th[~n],R[i][~n]) if (~n).any() else R[i-1]
+        R=gaussian_filter1d(gaussian_filter1d(R,2.2,axis=1,mode='nearest'),2,axis=0,mode='nearest'); h=(z1-z0)/lames
+        for k in range(lames):
+            a,e=z0+h*k-.004,min(z1+.004,z0+h*(k+1)+.010); f=np.linspace(0,1,7)[:,None]; Z=a+(e-a)*f+.010*(1-(th[None]/(span*D))**2)*(1 if k<lames-1 else .6)*f; r=np.stack([np.interp(Z[:,j],ZZ,R[:,j]) for j in range(19)],1)+off+.0022*(lames-1-k)+.004*f*(k<lames-1)
+            if k==lames-1: r=r*np.interp(f,[0,.6,1],[1,.93,.66])
+            P=np.stack([np.interp(Z,ZZ,c[:,0])+np.sin(th)[None]*r,.018+np.cos(th)[None]*r,Z],-1); P[...,1]=np.maximum(P[...,1],.004); w=ss(toe-.02,toe+.03,Z).reshape(-1); s.plate(P,s.bone(P,**{S+'Foot':1-w+1e-4,S+'ToeBase':w}),paint,edge,er,out=np.broadcast_to(np.stack([np.sin(th),np.cos(th),0*th],1)[None],P.shape),edges='b')
+    def neck(s,paint,edge,h=.040,off=.0075): s.collar(s.hm-h,s.hm+.004,0,off,off-.001,paint,edge,5,34)

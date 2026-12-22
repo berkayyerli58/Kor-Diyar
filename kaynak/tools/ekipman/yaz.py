@@ -2,11 +2,12 @@ import json,struct,numpy as np,cv2
 def read(f):
     b=open(f,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); return j,b[28+n:]
 def jpg(a,q): return cv2.imencode('.jpg',(np.clip(a[...,::-1],0,1)*255+.5).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,q])[1].tobytes()
+def webp(a,q): return cv2.imencode('.webp',(np.clip(a[...,::-1],0,1)*255+.5).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,q])[1].tobytes()
 def merge(parts):
     P,N,T,A,I=[],[],[],[],[];o=0
     for p in parts: P.append(p['P']);N.append(p['N']);T.append(p['T']);A.append(p.get('A'));I.append(p['I']+o);o+=len(p['P'])
     return np.concatenate(P),np.concatenate(N),np.concatenate(T),(np.concatenate(A) if A[0] is not None else None),np.concatenate(I)
-def write(out,parts,maps,name,src=None,q=(80,82,80),emis=None):
+def write(out,parts,maps,name,src=None,q=(82,78,78),emis=None):
     ppm,col,rm,nor=maps; P,N,T,A,I=merge(parts); G=0.5*(P[I[:,0]]+P[I[:,1]]); ok=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1)>1e-10; I=I[ok]
     views=[];acc=[];buf=b''
     def add(d,t=None):
@@ -30,8 +31,8 @@ def write(out,parts,maps,name,src=None,q=(80,82,80),emis=None):
         sk=dict(sk);d=dict(bufferView=add(ibm.tobytes()),componentType=5126,count=len(ibm),type='MAT4');acc.append(d);sk['inverseBindMatrices']=len(acc)-1;j['skins']=[sk]
     idx=ac(I.reshape(-1).astype('<u4' if len(P)>65535 else '<u2'),5125 if len(P)>65535 else 5123,'SCALAR',34963)
     h=lambda a,n:cv2.resize(a,(n,n),interpolation=cv2.INTER_AREA); S=col.shape[0]
-    im=[jpg(col,q[0]),jpg(h(rm,S//2),q[1]),jpg(h(nor,S//2),q[2])]
-    j.update(images=[dict(bufferView=add(x),mimeType='image/jpeg') for x in im],samplers=[dict(magFilter=9729,minFilter=9987,wrapS=33071,wrapT=33071)],textures=[dict(source=i,sampler=0) for i in range(3)],
+    im=[webp(col,q[0]),webp(h(rm,S//2),q[1]),webp(nor,q[2])]
+    j.update(images=[dict(bufferView=add(x),mimeType='image/webp') for x in im],samplers=[dict(magFilter=9729,minFilter=9987,wrapS=33071,wrapT=33071)],extensionsUsed=['EXT_texture_webp'],extensionsRequired=['EXT_texture_webp'],textures=[dict(sampler=0,extensions=dict(EXT_texture_webp=dict(source=i))) for i in range(3)],
      materials=[dict(name=name,doubleSided=True,pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicRoughnessTexture=dict(index=1),metallicFactor=1,roughnessFactor=1),normalTexture=dict(index=2,scale=1),occlusionTexture=dict(index=1))],
      meshes=[dict(name=name,primitives=[dict(attributes=at,indices=idx,material=0)])],accessors=acc,bufferViews=views)
     while len(buf)%4: buf+=b'\0'

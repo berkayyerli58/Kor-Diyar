@@ -197,7 +197,8 @@ let kdRoomEvent=false,kdSocialPick=null;
 }}
 
 // Oyun bildirimleri sohbetin Sistem sekmesinde de görünür.
-let kdChatSys=null;
+let kdChatSys=null,kdSpeech=null,kdBlessTarget=()=>null,kdBlessSend=null;const kdPicked={id:'',at:0};
+const kdCanSay=()=>typeof kdStaffSay==='function'&&kdStaffSay();
 if(typeof log==='function'){const old=log;log=function(t,c){old(t,c);kdChatSys?.(t,c)}}
 function kdStartChat(name){
  const box=document.createElement('section');box.id='kd-chat';
@@ -218,12 +219,12 @@ function kdStartChat(name){
  function refresh(){
   const n=[...unseen].reduce((a,[k,v])=>a+(k?v:0),0);
   const priv=el('[data-kc=ozel]'),cap='Özel'+(n?' ('+n+')':'');if(priv.textContent!==cap)priv.textContent=cap;priv.classList.toggle('kc-new',n>0);
-  const signature=JSON.stringify([players,to,[...unseen]]);
+  const signature=JSON.stringify([players,to,[...unseen],kdCanSay()]);
   if(signature!==known){
-   known=signature;select.replaceChildren(new Option('Normal',''));
+   known=signature;select.replaceChildren(new Option('Normal',''));if(kdCanSay())select.add(new Option('Duyuru','!duyuru'));
    for(const p of players)if(p.id!==selfId)names.set(p.id,p.name);
    const ids=new Set([...players.filter(p=>p.id!==selfId).map(p=>p.id),...messages.map(thread).filter(Boolean)]);
-   if(to)ids.add(to);
+   if(to&&to!=='!duyuru')ids.add(to);
    for(const id of ids){
     const p=players.find(p=>p.id===id);
     select.add(new Option(label(id,names.get(id)||'Oyuncu')+(p?.muted?' · sessiz':p?'':' · ayrıldı')+(unseen.get(id)?' ('+unseen.get(id)+')':''),id));
@@ -231,8 +232,8 @@ function kdStartChat(name){
    select.value=to;
   }
   mute.hidden=!peer();mute.textContent=peer()?.muted?'Sesi aç':'Sustur';
-  input.placeholder=to?'Özel · '+(names.get(to)||'Oyuncu'):'Yazmak için Enter';
-  write.querySelector('.kc-send').disabled=!token||pending||!!to&&(!peer()||peer().muted);
+  input.placeholder=to==='!duyuru'?'Duyuru · herkesin ekranında görünür':to?'Özel · '+(names.get(to)||'Oyuncu'):'Yazmak için Enter';
+  write.querySelector('.kc-send').disabled=!token||pending||!!to&&to!=='!duyuru'&&(!peer()||peer().muted);
  }
  const inTab=m=>tabKey==='all'||(m.sys?tabKey==='sis':m.to?tabKey==='ozel':tabKey==='gen');
  function line(m){
@@ -283,7 +284,7 @@ function kdStartChat(name){
    for(const m of r.messages){
     if(typeof m.body!=='string'||typeof m.id!=='string'||typeof m.to!=='string'||m.to&&m.id!==selfId&&m.to!==selfId)continue;
     names.set(m.id,m.name);if(m.to)names.set(m.to,m.recipient);
-    messages.push(m);const id=thread(m);if(!joining){add(m)}
+    messages.push(m);const id=thread(m);if(!joining){add(m);if(!m.to)kdSpeech?.(m.id===selfId?'ben':m.id,m.body)}
     if(!joining&&m.to&&m.id!==selfId&&!(active&&id===to))unseen.set(id,(unseen.get(id)||0)+1);
    }
    if(messages.length>250)messages=messages.slice(-250);
@@ -332,6 +333,7 @@ function kdStartChat(name){
    row(label(u.id,u.name)+' · '+(v?CLASSES[v.cls].n+' · Lv. '+u.lvl:'Odada'),'h4');
    if(u.guild)row('Lonca · '+u.guild,'small');
    if(kdNet.live)button('Yanına ışınlan',()=>{hideHub();kdGoPeer(u.id)});
+   if(P.cls==='spi'){const i=SKILLS().findIndex(s=>s?.t==='blessing');if(i>=0)button('Kutsa',()=>{kdPicked.id=u.id;kdPicked.at=performance.now();if(!kdBlessTarget())log('Kutsamak için oyuncuya yaklaş.','#ffbd84');else skill(i)})}
    button('Özel mesaj',()=>{hideHub();open();choose(u.id)});
    for(const [kind,title] of Object.entries(kinds)){
     if(kind==='summon')continue;
@@ -425,7 +427,7 @@ function kdStartChat(name){
    if(!a.ch||a.v.dead||Math.hypot(a.v.x-P.x,a.v.z-P.z)>50)continue;
    const n=kdPickScore(kdPickRect({obj:a.ch.obj}),x,y);if(n<score){id=key;score=n}
   }
-  if(id)showHub('peer',id,x,y);else hideHub();
+  if(id){kdPicked.id=id;kdPicked.at=performance.now();showHub('peer',id,x,y)}else hideHub();
  };
 
  el('.kc-close').onclick=minimize;el('.kc-room').onclick=()=>{if(!active)open();connect.hidden=!connect.hidden;if(!connect.hidden)inviteBox.focus()};
@@ -435,7 +437,9 @@ function kdStartChat(name){
  connect.onsubmit=e=>{e.preventDefault();try{start(kdChatInvite(inviteBox.value))}catch(err){note.textContent=err.message}};
  select.onchange=()=>choose(select.value);
  mute.onclick=()=>{if(peer())submit({op:'mute',to,mute:!peer().muted})};
- write.onsubmit=e=>{e.preventDefault();if(!input.value.trim()){minimize();return}if(!to||peer()&&!peer().muted)submit({op:'send',to,body:input.value});input.focus()};
+ write.onsubmit=e=>{e.preventDefault();if(!input.value.trim()){minimize();return}
+  if(kdCanSay()&&(to==='!duyuru'||/^!\s*\S/.test(input.value))){const v=input.value.replace(/^!\s*/,'');kdDuyur(v).then(ok=>{if(ok){input.value='';minimize()}});return}
+  if(!to||peer()&&!peer().muted)submit({op:'send',to,body:input.value});input.focus()};
  function key(e){
   if(!started||PAUSED||PAUSED_LD)return;
   if(e.isComposing&&box.contains(e.target)){e.stopImmediatePropagation();return}
