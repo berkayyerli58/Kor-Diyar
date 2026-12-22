@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.22.99';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.22.100';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1408,19 +1408,22 @@ const CUR=k=>`url(assets/ui/cur_${k}.png) 3 3, ${k==='no'?'not-allowed':k==='mov
 let curK='';function setCur(k){if(k!==curK){curK=k;cv.style.cursor=CUR(k)}}
 let drag=null,hovT=0,hov=null,lastMove=null;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{if(drag)return;drag={x:e.clientX,y:e.clientY,moved:0,b:e.button,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointerdown',e=>{if(drag)return;drag={x:e.clientX,y:e.clientY,moved:0,b:e.button,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ // Sol tık basıldığı anda işler; bırakmayı beklemez, fare kaysa da kaybolmaz.
+ if(e.button===0&&started&&!PAUSED)worldClick(e.clientX,e.clientY)});
 cv.addEventListener('pointermove',e=>{lastMove=e;if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
  if(drag.moved>5&&drag.b===2){yaw-=dx*.006*P.ctl.sens;pitch=clamp(pitch+dy*.005*P.ctl.sens,.05,1.3)}}});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;try{cv.releasePointerCapture(e.pointerId)}catch(_){}if(!d||d.moved>5||!started)return;
- if(d.b===2){if(AIM){AIM=null;aoe.visible=false}else if(!dead&&!PAUSED)kdSocialPick?.(e.clientX,e.clientY);return}
- if(d.b===0)worldClick(e.clientX,e.clientY)});
+ if(d.b===2){if(AIM){AIM=null;aoe.visible=false}else if(!dead&&!PAUSED)kdSocialPick?.(e.clientX,e.clientY);return}});
 cv.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?800:1);distT=clamp(distT*Math.exp(clamp(delta/100,-3,3)*.12*P.ctl.zoom),6,24)},{passive:false});
 function worldClick(cx,cy){if(dead)return;
  if(AIM){const g=groundAt(cx,cy);if(g){castAim(AIM.i,g[0],g[1])}return}
  const h=hoverAt(cx,cy);
  if(!h&&kdSocialPick?.(cx,cy))return; // oyuncuya sol tık da menüyü açar
  if(h){if(h.kind==='npc'){talk(h.o);return}if(h.kind==='drop'){cmdPick(h.o);return}cmdAttack(h.o);return}
- if(!P.ctl.clickMove)return;const g=groundAt(cx,cy);if(!g)return;if(goTo(g[0],g[1]))showMark(g[0],g[1]);setTarget(null)}
+ if(!P.ctl.clickMove)return;const g=groundAt(cx,cy);if(!g)return;kdClickFree();if(goTo(g[0],g[1]))showMark(g[0],g[1]);setTarget(null)}
+// Yere tıklamak, tuşla yürümek gibi süren normal vuruşu hemen bırakır.
+function kdClickFree(){const an=me?.an;if(!an||an.kdDown||kdWarSequence||kdDevRush||!/atk|volley/.test(kdFlowClip()))return;ATK.on=false;ATK.chain=null;an.lock=0;atkCd=Math.min(atkCd,.15);kdFanQueuedUntil=-Infinity}
 function tickHover(dt){hovT-=dt;if(hovT>0||!lastMove||drag)return;hovT=.07;
  if(AIM){const g=groundAt(lastMove.clientX,lastMove.clientY);if(g){AIM.x=g[0];AIM.z=g[1];const s=skStat(AIM.i);aoe.visible=true;aoe.position.set(g[0],gY(g[0],g[1])+.1,g[1]);aoe.scale.setScalar(s.radius);const far=Math.hypot(g[0]-P.x,g[1]-P.z)>AIM_RANGE;aoe.children[0].material.color.set(far?0xffb060:0x9fd0ff)}setCur('aim');return}
  hov=hoverAt(lastMove.clientX,lastMove.clientY);if(!hov){setCur('move');return}

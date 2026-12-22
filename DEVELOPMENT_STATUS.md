@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 22.12.2026 · Sürüm 100
+- Sol tık `pointerdown` anında işler; `kdClickFree` süren normal vuruşu bırakır. Yol bulma sayısal anahtar ve kenar önbelleği (`WEDGE`) kullanır.
+
 ## 22.12.2026 · Sürüm 99
 - Kök sebep: karşı oyuncunun mermisi tekrar oynatılırken hedefte tür bilgisi yoktu, `sizeOf` her karede hata verip `update` zincirini kesiyordu (donma, kaybolan oyuncu, işlemeyen vuruş). `kdWrap` ayrıca merminin isabet işlevini gönderirken çalıştırıyordu (çift hasar).
 - `game_steady.js`: `kdRecover` hatada geçici nesneleri temizler; `kdKeepPeer` ile oyuncu oda yanıtına değil kendi akışına bağlı; `kdAnchors` + `kdPinPrograms` gölgelendiricileri bellekte tutar, `kdWarmEffects` girişte derler. Yeni ShaderMaterial eklenirse ısınma listesine de eklenmeli.

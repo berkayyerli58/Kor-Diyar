@@ -1,6 +1,14 @@
 {
- "surum": "2026.12.22.99",
+ "surum": "2026.12.22.100",
  "haberler": [
+  {
+   "tarih": "22 Aralık",
+   "baslik": "Tıklama beklemesiz",
+   "maddeler": [
+    "Fareye bastığın anda karakter harekete geçer",
+    "Vururken yere tıklayınca hemen yürür"
+   ]
+  },
   {
    "tarih": "22 Aralık",
    "baslik": "Donma düzeltildi",

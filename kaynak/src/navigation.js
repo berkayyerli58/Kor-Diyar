@@ -4,9 +4,9 @@ const NG=2,NN=Math.ceil(SIZE/NG),WGRID=new Map();
 let navVersion=-1;
 const gi=(x,z)=>[Math.floor(x/NG),Math.floor(z/NG)];
 const gc=(i,j)=>[(i+.5)*NG,(j+.5)*NG];
-const navKey=(i,j)=>i+','+j;
+const navKey=(i,j)=>(i+4096)*8192+j+4096,navOf=k=>[Math.floor(k/8192)-4096,k%8192-4096],WEDGE=new Map();
 function navRegion(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return '';if(Math.abs(x)<=YELKOR_WALK_LIMIT&&Math.abs(z)<=YELKOR_WALK_LIMIT)return 'yelkor';if(Math.max(Math.abs(x-2000),Math.abs(z))<=738)return 'sakura';return ''}
-function navReset(){WGRID.clear();navVersion=COL.length}
+function navReset(){WGRID.clear();WEDGE.clear();navVersion=COL.length}
 function cellOk(i,j){if(navVersion!==COL.length)navReset();const [x,z]=gc(i,j);if(!navRegion(x,z))return false;const key=navKey(i,j);if(!WGRID.has(key))WGRID.set(key,walkable(x,z));return WGRID.get(key)}
 function losOk(ax,az,bx,bz){if(navRegion(ax,az)!==navRegion(bx,bz)||!walkable(bx,bz))return false;const d=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/(navRegion(ax,az)==="sakura" ? .35 : .5)));for(let k=1;k<=n;k++){const t=k/n;if(!walkable(lerp(ax,bx,t),lerp(az,bz,t)))return false}return true}
 // Sweep movement rather than checking only the endpoint, including fast mounts/dashes.
@@ -29,11 +29,11 @@ function findPath(sx,sz,tx,tz){
  const heuristic=(i,j)=>Math.hypot(i-ti,j-tj);open.push([heuristic(si,sj),si,sj,0]);let count=0;
  while(open.length&&count<28000){
   const [,ci,cj,cg]=open.pop(),ck=navKey(ci,cj);if(closed.has(ck)||cg!==g.get(ck))continue;closed.add(ck);count++;
-  if(ck===tk){const raw=[[tx,tz]];let k=tk;while(k){const [i,j]=k.split(',').map(Number);raw.push(gc(i,j));if(k===sk)break;k=from.get(k)}raw.reverse();
+  if(ck===tk){const raw=[[tx,tz]];let k=tk;while(k){const [i,j]=navOf(k);raw.push(gc(i,j));if(k===sk)break;k=from.get(k)}raw.reverse();
    const out=[];let ax=sx,az=sz,i=0;while(i<raw.length){let b=Math.min(raw.length-1,i+36);while(b>=i&&!losOk(ax,az,...raw[b]))b--;if(b<i)return null;const p=raw[b];if(Math.hypot(p[0]-ax,p[1]-az)>.05)out.push(p);[ax,az]=p;i=b+1}return out.length?out:[[tx,tz]]}
   const [cx,cz]=gc(ci,cj);
   for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;const ni=ci+di,nj=cj+dj,nk=navKey(ni,nj);if(closed.has(nk)||!cellOk(ni,nj))continue;
-   if(di&&dj&&(!cellOk(ci+di,cj)||!cellOk(ci,cj+dj)))continue;const [nx,nz]=gc(ni,nj);if(!losOk(cx,cz,nx,nz))continue;
+   if(di&&dj&&(!cellOk(ci+di,cj)||!cellOk(ci,cj+dj)))continue;const [nx,nz]=gc(ni,nj),ek=ck*9+(di+1)*3+dj+1;let ok=WEDGE.get(ek);if(ok===undefined){ok=losOk(cx,cz,nx,nz);if(WEDGE.size>400000)WEDGE.clear();WEDGE.set(ek,ok)}if(!ok)continue;
    const ng=cg+(di&&dj?Math.SQRT2:1);if(ng<(g.get(nk)??Infinity)){g.set(nk,ng);from.set(nk,ck);open.push([ng+heuristic(ni,nj),ni,nj,ng])}
   }
  }return null;

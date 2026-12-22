@@ -57,3 +57,8 @@ function kdWarmEffects(){
   while(kdGlows.length)kdGlowEnd(kdGlows.pop());kdClearSkillVfx();kdDepth--;playSnd=ps;later=lt}
 }
 {const old=enterWorld;enterWorld=async function(...a){const r=await old.apply(this,a);if(started)try{kdWarmEffects()}catch(e){console.warn(e)}return r}}
+// Ekran kartı bağlantısı koparsa siyah ekranda kalma: kayıt alınır, oyun aynı yerden açılır.
+{let gone=0;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(gone++)return;console.warn('Ekran kartı bağlantısı koptu');
+ let last=0;try{last=+sessionStorage.getItem('kd_kopus')||0;sessionStorage.setItem('kd_kopus',Date.now())}catch(_){}
+ if(Date.now()-last<20000){try{log('Ekran kartı yanıt vermiyor. Ayarlardan grafik kalitesini düşür.','#ff8a70')}catch(_){}return}
+ setTimeout(kdReloadHere,900)})}
