@@ -100,7 +100,7 @@ function makeRoom(clock=Date.now){
   players.delete(p.token);
  }
  function social(p,m,o,t){
-  if(!['invite','answer','quit','unfriend','guild','announce','event','silence','kick','strike','hide','goto','summon','revive'].includes(m.op))return null;
+  if(!['invite','answer','quit','unfriend','guild','announce','event','silence','kick','strike','lose','hide','goto','summon','revive'].includes(m.op))return null;
   if(t<p.busyUntil)return 'Biraz bekle.';
   p.busyUntil=t+300;
   const fail='Bu işlem artık mümkün değil.';
@@ -143,6 +143,7 @@ function makeRoom(clock=Date.now){
    if(k==='duel'&&p.duel)p.duel.end=t;
    return null;
   }
+  if(m.op==='lose'){const d=p.duel;if(!d||d.winner||d.start>t)return null;const w=find(d.ids.find(id=>id!==p.id));d.winner=w?.name||'Rakip';d.hp[p.id]=0;d.end=t+4000;return null}
   if(!o||p===o||o.kicked)return fail;
   if(m.op==='unfriend'){p.friends.delete(o.id);o.friends.delete(p.id);return null}
   if(m.op==='strike'){
@@ -169,7 +170,7 @@ function makeRoom(clock=Date.now){
   if(k==='friend'){p.friends.add(o.id);o.friends.add(p.id)}
   else if(k==='duel'){
    if(p.duel||o.duel||!inWorld(p,t)||!inWorld(o,t)||!near(p.pose,o.pose,6)||p.pose.dead||o.pose.dead)return 'Düello için yaklaşın.';
-   p.duel=o.duel={ids:[p.id,o.id],hp:{[p.id]:100,[o.id]:100},start:t+3000,end:t+63000};
+   p.duel=o.duel={ids:[p.id,o.id],hp:{[p.id]:100,[o.id]:100},start:t+3000,end:t+183000};
   }else{
    if(p[k]||k==='guild'&&!o.guild||o[k]?.members.size>=(k==='party'?5:30))return fail;
    o[k]??={members:new Set([o.id])};p[k]=o[k];p[k].members.add(p.id);

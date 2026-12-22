@@ -290,8 +290,8 @@
  "assets": [
   {
    "file": "assets/ui/yetenekler.webp",
-   "source": "Painterly Spell Icons 1-4 — J. W. Bjerk (eleazzaar), www.jwbjerk.com/art, http://opengameart.org",
-   "license": "CC-BY 3.0 (ad belirtilir; resimler birleştirildi, renk ve çerçeve düzenlendi)",
+   "source": "Kodla üretildi (kaynak/tools/ikon/yetenek.py), özgün semboller",
+   "license": "Projeye özgü",
    "added": "2026-12-22"
   },
   {

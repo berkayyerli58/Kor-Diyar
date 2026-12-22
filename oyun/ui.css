@@ -666,8 +666,6 @@ body[data-kmenu] :is(#lootL,#rareN,#banner,#hud,#fxbar,#qtrack,#dgq,.win){displa
 .kd-rank-g{--kd-rank:#ffce58;--kd-rank-bg:#825813}
 .kd-rank-p{--kd-rank:#ff976b;--kd-rank-bg:#8c3419}
 .kd-rank-mark{position:absolute;right:2px;bottom:2px;z-index:5;color:var(--kd-rank,#fff);background:#100c0be8;border:1px solid var(--kd-rank,#c7a265);font:800 11px/1.05 Arial,sans-serif;padding:2px;border-radius:3px;text-shadow:0 1px 2px #000;pointer-events:none}
-.kd-skill-rank-icon.kd-rank-m,.kd-skill-rank-icon.kd-rank-g,.kd-skill-rank-icon.kd-rank-p,#kbar .k-slot.kd-rank-m,#kbar .k-slot.kd-rank-g,#kbar .k-slot.kd-rank-p{outline:1px solid var(--kd-rank);box-shadow:0 0 7px color-mix(in srgb,var(--kd-rank) 48%,transparent);border-radius:4px}
-#kbar .k-slot.kd-rank-p,.kd-skill-rank-icon.kd-rank-p{box-shadow:0 0 10px #ff976baa,inset 0 0 6px #ffce58}
 
 /* Yelkor hunt tracker and other active quests share one HUD column. */
 body[data-kmenu] .k-tut{display:none!important}
@@ -879,3 +877,8 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-say.git{opacity:0;transition:opacity .4s}
 @keyframes kdSay{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(prefers-reduced-motion:reduce){#kd-duyuru,#kd-duyuru::before,#kd-duyuru::after,.kd-say{animation:none}}
+#kd-davet{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:8900;display:grid;gap:8px}
+#kd-davet>div{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(145deg,#211c16f7,#0f1115f7);border:1px solid #967044;border-radius:5px;box-shadow:0 8px 26px #000a;animation:kdSay2 .25s ease-out both}
+#kd-davet p{margin:0;font:600 15px KSans,sans-serif;color:#f1e6cf;white-space:nowrap}#kd-davet b{color:#f3d36a}
+#kd-davet .k-btn{min-width:74px}
+@keyframes kdSay2{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

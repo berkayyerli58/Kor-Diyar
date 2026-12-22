@@ -256,7 +256,7 @@ function kdStartChat(name){
  }
  function open(){active=true;box.classList.add('kc-on');unseen.delete(to);refresh();feed.scrollTop=feed.scrollHeight;input.focus()}
  function minimize(){active=false;box.classList.remove('kc-on');connect.hidden=true;document.activeElement?.blur();refresh();feed.scrollTop=feed.scrollHeight}
- function disconnect(){hideHub();state={};kdRoomEvent=false;kdStopWorld();clearTimeout(timer);link?.close(token);link=null;token=''}
+ function disconnect(){hideHub();state={};kdDuelState?.(null);document.getElementById('kd-davet')?.remove();kdRoomEvent=false;kdStopWorld();clearTimeout(timer);link?.close(token);link=null;token=''}
  async function run(action={op:'poll'}){
   if(!link||busy)return;
   clearTimeout(timer);busy=true;
@@ -360,10 +360,9 @@ function kdStartChat(name){
    const d=state.duel;
    if(d){
     row('Düello · '+(who(d.id)?.name||'Rakip'),'h4');
-    row('Sen '+d.hp[selfId]+'  /  Rakip '+d.hp[d.id]);
-    button(d.winner?'Kazandı · '+d.winner:d.wait>0?'Başlıyor · '+d.wait:d.cool?'Hazırlanıyor':'Vur',()=>act({op:'strike',to:d.id}),hub,!!d.winner||d.wait>0||!!d.cool);
+     row(d.winner?'Kazanan · '+d.winner:d.wait>0?'Başlıyor · '+d.wait:'Dövüş sürüyor','small');
     button('Bitir',()=>act({op:'quit',kind:'duel'}));
-    row('6 adım içinde kal. Düello canı ayrıdır.','small');
+    row('Normal vuruş ve bütün yetenekler geçerli. Süre 3 dakika, kimse ölmez.','small');
    }
    row('Oda • '+players.length+' kişi','h4');
    if(state.party)button('Gruptan ayrıl',()=>act({op:'quit',kind:'party'}));
@@ -387,6 +386,12 @@ function kdStartChat(name){
   }
   hub.scrollTop=scroll;
  }
+ // Davet kartı: ekranda Kabul ve Ret düğmeleriyle durur.
+ function inviteCards(list){
+  document.getElementById('kd-davet')?.remove();if(!list.length)return;const w=document.createElement('div');w.id='kd-davet';
+  for(const q of list.slice(0,3)){const c=document.createElement('div'),t=document.createElement('p'),n=document.createElement('b');n.textContent=who(q.id)?.name||'Oyuncu';t.append(n,document.createTextNode(({duel:' seni düelloya çağırıyor',party:' seni gruba çağırıyor',guild:' seni loncaya çağırıyor',friend:' arkadaş olmak istiyor',summon:' seni yanına çağırıyor'})[q.kind]||' davet gönderdi'));c.append(t);
+   for(const [cap,accept] of [['Kabul',true],['Ret',false]]){const b=document.createElement('button');b.type='button';b.className='k-btn';b.textContent=cap;b.onclick=()=>{if(pending||!token)return;submit({op:'answer',kind:q.kind,to:q.id,accept});c.remove();if(!w.childElementCount)w.remove()};c.append(b)}w.append(c)}
+  document.body.append(w);try{playSnd('ui',undefined,undefined,.4)}catch(_){}}
  function syncHub(r,action){
   state=r.social||{};kdRoomEvent=!!state.event;
   if(state.travel&&kdInField()&&!dead&&(action.op==='goto'&&state.moderator||action.op==='answer'&&action.kind==='summon'&&action.accept)){
@@ -402,11 +407,12 @@ function kdStartChat(name){
   if(state.report&&state.report.id!==lastReport){lastReport=state.report.id;banner(state.report.body);log(state.report.body,'#ffdc80')}
   if(state.notice&&lastNotice!==state.notice.id){lastNotice=state.notice.id;banner('GM · '+state.notice.body);log('GM · '+state.notice.body,'#ffcc70')}
   const invites=state.invites||[],sig=JSON.stringify(invites);
-  if(invites.length&&sig!==lastInvite)log('Yeni davet · Oyuncular → Oyuncular','#92edd0');
+  if(sig!==lastInvite)inviteCards(invites);
   lastInvite=sig;
   const caption=invites.length?'Davet ('+invites.length+')':state.duel?'Düello':'Oyuncular';
   if(journalButton.title!==caption)journalButton.title=caption;journalButton.classList.toggle('kc-new',!!invites.length||!!state.duel);
-  if(state.duel&&!lastWinner)showHub('room');
+  kdRoomAct=a=>{if(!pending&&token)submit(a)};kdDuelState?.(state.duel,state.duel&&who(state.duel.id)?.name);
+  if(state.duel&&!lastWinner)hideHub();
   lastWinner=state.duel?'active':'';
   if(r.error&&action.op!=='send')log(r.error,'#ffaf88');
   else if(action.op==='invite'||action.op==='summon')log('Davet gönderildi.','#95eddc');

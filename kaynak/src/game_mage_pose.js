@@ -217,13 +217,13 @@ function kdNaturalGait(g,cls,height){
    const phase=(i/Nframes)%1,k=phase*Math.PI*2,forward=Math.cos(k);
    // Two breaths per idle loop. Inhale is shorter than exhale. The slower
    // balance cycle supports the feet independently of the rib cage.
-   const cycle=2*k+.16*Math.sin(k),breath=moving?0:-Math.cos(cycle+.24*(1-Math.cos(cycle)))*(.91+.09*Math.sin(k));
+   const cycle=2*k+.16*Math.sin(k),breath=moving?0:-Math.cos(cycle+.24*(1-Math.cos(cycle)))*(.91+.09*Math.sin(k))*1.75; // nefes uzaktan da seçilir
    const settle=Math.sin(k-.65),weight=Math.sin(k-(running?-.32:.34));
-   const yaw=moving?-(running?.135:.109)*Math.cos(k-.08)*(heavy?.91:1):
+   const yaw=moving?-(running?.150:.140)*Math.cos(k-.08)*(heavy?.91:1):
     (guard?(heavy?-.25:mage?-.19:-.22):select?(heavy?-.148:mage?-.11:-.137):-.065)+.019*settle;
-   const roll=moving?(running?.021:.032)*weight:(select?-.022:-.012)+.009*settle;
+   const roll=moving?(running?.024:.038)*weight:(select?-.022:-.012)+.009*settle;
    const lean=moving?(running?(heavy?.126:.16):.037)+.009*Math.sin(2*k-.4):(guard?(heavy?.092:.056):heavy?.017:.007);
-   const side=moving?(running?.017:.028)*unit*weight:unit*((select?(heavy?.022:.028):.013)+.009*settle);
+   const side=moving?(running?.018:.029)*unit*weight:unit*((select?(heavy?.022:.028):.013)+.009*settle);
    pos(H,V(base.x+side,hipY,base.z+(moving?(running?.008:.004)*Math.sin(2*k):.006+.003*Math.sin(k+.38))));
    set(H,rot(lean*.28,yaw,roll).multiply(baseQ.get(H)));
    set(S,rot(lean*.50-.005*breath,yaw*.30,roll*.36).multiply(baseQ.get(S)));
@@ -305,7 +305,7 @@ function kdNaturalGait(g,cls,height){
     // through the whole arc; elbows retain a soft bend and fold on the way up.
     const shoulder=p(l.arm),counter=-Math.cos(k-.19)*l.sign,armed=l.sign===-1;
     const sword=heavy&&armed&&!empty,free=empty;
-    const swing=moving?counter*(running?(sword?.27:free?.43:armed?(mage?.43:.32):.48):(sword?.25:free?.33:armed?(mage?.30:.22):.29)):(armed&&!empty?(mage?.113:spirit?.07:-.258):-.069)+.018*breath+.021*l.sign*settle;
+    const swing=moving?counter*(running?(sword?.33:free?.47:armed?(mage?.43:.32):.48):(sword?.31:free?.40:armed?(mage?.33:.22):.36)):(armed&&!empty?(mage?.113:spirit?.07:-.258):-.069)+.018*breath+.021*l.sign*settle;
     const guardPitch=guard?(armed?(heavy?.25:mage?.07:.12):.13):0;
     const upperPitch=swing+guardPitch+(running?.035:.005)+(moving?.027*l.sign*Math.sin(2*k-.35):0),bend=moving?(running?(sword?.36:free?.68:armed?(mage?1.05:.52):.90):(sword?.15:free?.21:armed?(mage?.92:.18):.26)):(armed&&!empty?(mage?1.055:spirit?.275:.205):.235);
     const flex=bend+(guard?(armed?(heavy?.39:mage?.21:.22):.43):0)+(moving?(running?(sword?.065:.12):.055)*(1-l.sign*Math.cos(k-.48)):.021*Math.sin(2*k-.62)+.009*settle);

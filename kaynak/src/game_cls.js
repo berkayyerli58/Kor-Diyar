@@ -577,7 +577,7 @@ function kdAttachWeaponAura(holder,col){
 function tickWeaponAura(dt){
  let fx=P.fx?.weaponAura;if(dead&&fx){delete P.fx.weaponAura;calc()}
  const plus=Math.min(9,P.eq?.silah?.plus||0);
- if(!dead&&plus>=7&&!(fx?.t>0))fx={cls:P.cls,t:1,col:KD_FORGE_TINT[plus-7],forge:[.32,.51,.73][plus-7]};
+ if(!dead&&plus>=7&&!(fx?.t>0))fx={cls:P.cls,t:1,col:KD_FORGE_TINT[plus-7],forge:[.42,.60,.80][plus-7]};
  const active=!dead&&fx?.t>0&&fx.cls===P.cls&&!!wHold;
  if(!active){if(auraWeapon)kdClearWeaponAura();return}
  const col=fx.col??KD_AURA[P.cls]?.col??0x60c7ff;if(auraWeapon!==wHold||wHold.userData.kdAuraColor!==col){kdClearWeaponAura();kdAttachWeaponAura(wHold,col);wHold.userData.kdAuraColor=col;auraPhase=0}
@@ -589,7 +589,7 @@ function tickWeaponAura(dt){
   const rank=typeof kdSkillRank==='function'?kdSkillRank(fx.lv||1):null;kdFanSetTipAura(wHold,col,Math.min(1,.94*fanPulse*(rank?.power??1)),rank?.size??1);return
  }
  const tier=typeof kdSkillRank==='function'&&fx.lv?kdSkillRank(fx.lv):null;
- for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(.70+Math.min(.65,(fx.v||0)/50))*pulse*(P.cls==='mag'?.87:1)*(tier?.index===0?.68:1)}}
+ for(const a of auraMaterials)for(const m of a.materials){if(m.emissive){m.emissive.setHex(col);m.emissiveIntensity=(fx.forge?.24:1)*(.70+Math.min(.65,(fx.v||0)/50))*pulse*(P.cls==='mag'?.87:1)*(tier?.index===0?.68:1)}}
  for(const f of auraFlames){const u=f.material.uniforms;u.uTime.value=auraPhase;u.uFade.value=pulse;u.uPower.value=(.92+Math.min(.28,(fx.v||0)/100))*(P.cls==='mag'?.87:1)*(tier?.power??1)}
 }
 {const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)}}

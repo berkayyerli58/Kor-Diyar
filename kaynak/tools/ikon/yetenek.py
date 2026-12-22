@@ -1,31 +1,158 @@
-"""Yetenek ikonları: J. W. Bjerk'in "Painterly Spell Icons" resimlerinden (CC-BY 3.0) dört aşamalı tablo.
-Sütunlar: öğrenilen, Master, Grand Master, Perfect Master. python3 yetenek.py ../../../oyun/assets/ui"""
-import sys,os,json,numpy as np
-from PIL import Image,ImageFilter,ImageEnhance
-K=os.path.join(os.path.dirname(os.path.abspath(__file__)),'kaynak'); O=sys.argv[1]; S=128
-M=dict(hammer='rock-orange',crack='rock-plain',rage='slice-orange',giant='explosion-red',crescent='slice-sky',storm='wind-red',soulcut='slice-spirit',dance='wind-sky',sword='enchant-blue',
- shadowstep='haste-royal',poison='fog-acid',claw='wild-orange',moon='horror-eerie',arrow='needles-acid',arrows='fire-arrows-jade',bomb='explosion-orange',eye='evil-eye-eerie',target='enchant-jade',
- flame='fireball-red',crystal='ice-blue',bolt='lightning-blue',meteor='fire-arrows',elements='enchant-magenta',soulburst='explosion-magenta',chainic='lightning-magenta',darkorb='light-magenta',void='wind-magenta',
- sun='beam-orange',holy='air-burst-sky',kutsama='protect-blue',dragonstorm='haste-fire',dragonflame='beam-red',ayhalesi='enchant-royal',basic='slice-spirit')
-def a(f): return np.asarray(Image.open(os.path.join(K,f)).convert('RGB').resize((S,S),Image.LANCZOS),np.float32)/255
-def frame(n,lo,hi):
-    f=np.asarray(Image.open(os.path.join(K,n)).convert('RGBA').resize((S,S),Image.LANCZOS),np.float32)/255; l=np.clip(f[...,:3].mean(-1)*1.55,0,1)[...,None]; return np.array(lo)*(1-l)+np.array(hi)*l,f[...,3:]
-FR=[frame('frame-0-grey.png',(.10,.07,.04),(.62,.44,.24)),frame('frame-1-grey.png',(.12,.14,.18),(.93,.97,1.)),frame('frame-5-grey.png',(.22,.11,.01),(1.,.84,.38)),frame('frame-9-grey.png',(.24,.02,.02),(1.,.62,.24))]
-y,x=np.mgrid[0:S,0:S]/(S-1)*2-1; r=np.hypot(x,y); an=np.arctan2(y,x)
-sat=lambda q,v:np.clip(q.mean(-1,keepdims=True)*(1-v)+q*v,0,1); scr=lambda p,q:1-(1-p)*(1-np.clip(q,0,1))
-out=Image.new('RGB',(S*4,S*len(M)))
-for i,(k,n) in enumerate(M.items()):
-    p=a(f'{n}-3.png').reshape(-1,3); w=(p.max(1)-p.min(1))**2*p.max(1)+1e-5; hue=(p*w[:,None]).sum(0)/w.sum(); hue=np.clip(hue/hue.max(),0,1) # büyünün kendi rengi
-    for g in range(4):
-        q=a(f'{n}-{min(g+1,3)}.png')
-        if k=='basic': q=sat(q,.25)
-        if g==0: q=sat(q,.82)*.90
-        if g==2: q=np.clip(q*1.06,0,1)
-        if g==3: # en üst aşama: aynı resmin üstünde ışıyan mühür, ışın tacı ve kıvılcım
-            seal=np.clip(a('runes-orange-3.png').max(-1,keepdims=True)**1.6*hue,0,1); m=np.clip((r-.42)/.35,0,1)[...,None]; q=scr(q,seal*.62*m); ray=np.clip(np.cos(an*8),0,1)**22*np.exp(-((r-.62)/.36)**2)*.55; q=scr(q,ray[...,None]*(q.reshape(-1,3).max(0)*.6+.4))
-            b=np.asarray(Image.fromarray((q*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)),np.float32)/255; q=scr(q,np.clip(b-.45,0,1)*.75); q=np.clip((sat(q,1.12)-.03)*1.05,0,1)
-        q=q*(1-.38*np.clip(r-.72,0,1)[...,None]); c,al=FR[g]; q=q*(1-al)+c*al
-        out.paste(Image.fromarray((np.clip(q,0,1)*255+.5).astype(np.uint8)),(g*S,i*S))
-out.save(os.path.join(O,'yetenekler.webp'),quality=84,method=6); json.dump(dict(size=S,idx={k:i for i,k in enumerate(M)}),open(os.path.join(O,'yetenekler.json'),'w'))
-used=sorted({f'{n}-{g}.png' for n in M.values() for g in (1,2,3)}|{'runes-orange-3.png'}|{f'frame-{j}-grey.png' for j in (0,1,5,9)})
-print(out.size,os.path.getsize(os.path.join(O,'yetenekler.webp'))//1024,'KB',' '.join(used) if '-l' in sys.argv else '')
+"""Yetenek ikonları: oymalı metal plaka üstünde özgün semboller. Her sembol dört aşamada gelişir.
+Sütunlar: öğrenilen (pirinç), Master (bronz), Grand Master (koyu kırmızı), Perfect Master (kırmızı, altın kenar).
+python3 yetenek.py ../../../oyun/assets/ui"""
+import sys,os,json,math,numpy as np,cairocffi as cr
+from PIL import Image
+from scipy.ndimage import distance_transform_edt as edt,gaussian_filter as gf
+O=sys.argv[1]; S=128; Z=384; rng=np.random.default_rng(4)
+class G:
+    """-1..1 düzleminde dolu şekiller."""
+    def __init__(s):
+        s.f=cr.ImageSurface(cr.FORMAT_A8,Z,Z); c=s.c=cr.Context(s.f); c.translate(Z/2,Z/2); c.scale(Z*.355,Z*.355); c.set_line_cap(cr.LINE_CAP_ROUND); c.set_line_join(cr.LINE_JOIN_ROUND)
+    def poly(s,p,cut=False):
+        c=s.c; c.set_operator(cr.OPERATOR_CLEAR if cut else cr.OPERATOR_OVER); c.move_to(*p[0]); [c.line_to(*q) for q in p[1:]]; c.close_path(); c.fill(); c.set_operator(cr.OPERATOR_OVER)
+    def taper(s,pts,w0,w1=0,mid=None,cut=False):
+        """Uçları incelen çizgi."""
+        P=np.array(pts,float); T=np.gradient(P,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]+1e-9; N=np.stack([-T[:,1],T[:,0]],1); t=np.linspace(0,1,len(P)); w=(w0+(w1-w0)*t) if mid is None else mid*np.sin(np.pi*np.clip(t*.94+.03,0,1))**.8
+        s.poly(np.concatenate([P+N*w[:,None],(P-N*w[:,None])[::-1]]),cut)
+    def line(s,a,b,w0,w1=0,mid=None): s.taper([np.array(a)+(np.array(b)-np.array(a))*t for t in np.linspace(0,1,12)],w0,w1,mid)
+    def arc(s,x,y,r,a0,a1,w0,w1=0,mid=None,k=0): t=np.linspace(0,1,40); a=np.radians(a0+(a1-a0)*t); R=r*(1+k*t); s.taper(np.stack([x+np.cos(a)*R,y+np.sin(a)*R],1),w0,w1,mid)
+    def ring(s,x,y,r,w,cut=False): c=s.c; c.set_operator(cr.OPERATOR_CLEAR if cut else cr.OPERATOR_OVER); c.set_line_width(w); c.new_path(); c.arc(x,y,r,0,7); c.stroke(); c.set_operator(cr.OPERATOR_OVER)
+    def dot(s,x,y,r,cut=False): c=s.c; c.set_operator(cr.OPERATOR_CLEAR if cut else cr.OPERATOR_OVER); c.new_path(); c.arc(x,y,r,0,7); c.fill(); c.set_operator(cr.OPERATOR_OVER)
+    def sword(s,x,y,a,l,w=.085):
+        """Kabzadan uca kılıç; a: uç yönü (derece)."""
+        d=np.array([math.cos(math.radians(a)),math.sin(math.radians(a))]);n=np.array([-d[1],d[0]]);o=np.array([x,y]); g=o+d*l*.24
+        s.poly([g+n*w,o+d*l*.86+n*w*.8,o+d*l,o+d*l*.86-n*w*.8,g-n*w]); s.line(g+n*w*3,g-n*w*3,w*.55,w*.55); s.line(o,g,w*.55,w*.55); s.dot(*(o-d*.01),w*.95); s.line(g+d*.06,o+d*l*.80,.0,0,None)
+    def flame(s,x,y,h,w,lean=0):
+        t=np.linspace(0,1,30); q=np.sin(np.pi*t**.62)**1.0*(1-t)**.18; cx=x+lean*t**1.6+.10*w*np.sin(t*7); L=np.stack([cx-w*q,y-h*t],1);R=np.stack([cx+w*q*(1-.25*t),y-h*t],1); s.poly(np.concatenate([L,R[::-1]]))
+    def shard(s,x,y,a,l,w):
+        d=np.array([math.cos(math.radians(a)),math.sin(math.radians(a))]);n=np.array([-d[1],d[0]]);o=np.array([x,y]); s.poly([o,o+d*l*.68+n*w,o+d*l,o+d*l*.68-n*w]); 
+    def bolt(s,p,w):
+        for i in range(len(p)-1): s.line(p[i],p[i+1],w*(1-i/len(p)*.75),w*(1-(i+1)/len(p)*.8))
+    def a(s): s.f.flush(); return np.frombuffer(s.f.get_data(),np.uint8).reshape(Z,s.f.get_stride())[:,:Z].astype(np.float32)/255
+def basic(g,k): g.sword(-.62,.62,-45,1.75,.10)
+def hammer(g,k): # gökten inen kılıç, çatlayan yer
+    g.sword(0,-.98,90,1.52,.115)
+    for i in range(k+1):
+        for q in (-1,1): g.bolt([(q*.10,.60),(q*(.34+.05*i),.62-.20*i+.14),(q*(.52+.08*i),.44-.24*i+.20),(q*(.86-.05*i),.60-.34*i)],.075-.008*i)
+    if k>1: [g.sword(q*.58,-.72,90+q*8,.86,.065) for q in (-1,1)]
+    g.line((-.72,.86),(.72,.86),0,0,.055)
+def storm(g,k): # dönen kılıçlar
+    n=(3,4,6,8)[k]
+    for i in range(n): a=i*360/n-90; h=math.radians(a); g.arc(math.cos(h)*.42,math.sin(h)*.42,.46,a-150,a+18,0,0,.13-.008*n); 
+    g.ring(0,0,.13,.07)
+    if k>1: [g.arc(0,0,.93,i*360/n-110,i*360/n-110+30,0,0,.035) for i in range(n)]
+def rage(g,k): # üç yönlü kesik
+    for i in (-1,0,1): g.arc(-1.5+i*.02,1.35+i*.42,2.05,-68,-22,0,0,.105)
+    if k: [g.arc(1.5,1.35+i*.46,2.05,-112,-158,0,0,.05) for i in ((0,) if k==1 else (-.5,.5))]
+    if k>2: g.ring(0,0,.96,.045); 
+    if k>1: [g.shard(math.cos(h)*.74,math.sin(h)*.74,math.degrees(h),.26,.055) for h in (0.0,math.pi)]
+def giant(g,k): # çift ağızlı balta
+    g.line((0,.98),(0,-.92),.066,.066); g.dot(0,.94,.10)
+    def head(cy,z):
+        for q in (-1,1):
+            t=np.linspace(-1,1,24); o=np.stack([q*z*(.88-.24*t**2),cy+t*.56*z],1); i=np.stack([q*z*(.10+.16*t[::-1]**2),cy+t[::-1]*.24*z],1); g.poly(np.concatenate([o,i]))
+    head(-.36,1.0)
+    if k: g.shard(0,-.70,-90,.36,.10)
+    if k>1: head(.42,.52)
+    if k>2: [g.shard(q*.60,.16+.0*j,90-q*(14+40*j),.46-.08*j,.055) for q in (-1,1) for j in (0,1)]
+def sword(g,k): # alev saran kılıç
+    for i in range(k+1):
+        for q in (-1,1): g.flame(q*(.30+.20*i),.62-.10*i,1.05-.18*i,.115,q*.10)
+    g.sword(0,.98,-90,1.94,.10)
+def flame(g,k): # ateş fırtınası
+    for i in reversed(range(k)):
+        for q in (-1,1): g.flame(q*(.48+.17*i),.84-.03*i,1.16-.34*i,.18-.02*i,q*.14)
+    g.flame(0,.90,1.86,.42,.12); t=np.linspace(0,1,24); q=np.sin(np.pi*t**.7); f=.10*np.sin(t*4)
+    g.poly(np.concatenate([np.stack([f-.17*q,.74-.86*t],1),np.stack([f+.17*q,.74-.86*t],1)[::-1]]),True); g.flame(.02,.72,.46,.075,.02)
+def crystal(g,k): # buz mızrağı: yüzeyli kristaller
+    def cry(x,y,l,w):
+        g.shard(x,y,-47,l,w); d=np.array([math.cos(math.radians(-47)),math.sin(math.radians(-47))]); a=np.array([x,y]); g.taper([a+d*l*t for t in np.linspace(.10,.88,10)],0,0,.020,True)
+    cry(-.68,.72,1.94,.18)
+    for i in range(k+1): cry(-.70+.20*i,.16-.24*i,(.78,.72,.56,.40)[i],.095-.012*i); cry(-.10+.22*i,.72-.20*i,(.78,.72,.56,.40)[i],.095-.012*i)
+def bolt(g,k): # yıldırım zinciri
+    def zig(P,w):
+        P=np.array(P,float); t=np.linspace(0,1,len(P)); T=np.gradient(P,axis=0); N=np.stack([-T[:,1],T[:,0]],1)/(np.linalg.norm(T,axis=1)[:,None]); W=(w*(1-t)**.8+.004)[:,None]; g.poly(np.concatenate([P+N*W,(P-N*W)[::-1]]))
+    B=[[(.10,-.30),(.42,-.20),(.40,.04),(.70,.14),(.90,.44)],[(-.06,-.10),(-.40,-.06),(-.42,.22),(-.72,.30),(-.88,.60)],[(.06,.20),(.32,.38),(.30,.60),(.56,.86)],[(-.04,.30),(-.26,.52),(-.24,.72),(-.46,.94)],[(.14,-.70),(.44,-.66),(.54,-.44),(.90,-.36)],[(.04,-.62),(-.30,-.64),(-.40,-.42),(-.82,-.36)]]
+    for b in B[:2*k]: zig(b,.085)
+    g.poly([(.20,-1.0),(-.34,.06),(-.03,.04),(-.24,.98),(.36,-.16),(.06,-.14),(.46,-1.0)])
+def meteor(g,k): # düşen taş
+    x,y=-.34,.38; r=np.array([.40,.44,.37,.43,.39,.45,.38,.42,.40]); a=np.linspace(0,2*np.pi,9,endpoint=False)+.3; V=np.stack([x+np.cos(a)*r,y+np.sin(a)*r],1); g.poly(V)
+    for i,j in ((0,4),(2,6),(7,4)): g.taper([V[i]*(1-t)*.92+V[j]*t*.92+np.array([x,y])*.08 for t in np.linspace(.0,1,8)],0,0,.022,True)
+    n=3+k
+    for i in range(n):
+        o=(i-(n-1)/2)/((n-1)/2); a=math.radians(-45+o*24); d=np.array([math.cos(a),math.sin(a)]); b=np.array([x,y])+d*.50; L=1.22-.34*abs(o); p=np.array([-d[1],d[0]]); g.taper([b+d*L*t+p*.05*math.sin(t*5)*(1 if i%2 else -1) for t in np.linspace(0,1,16)],.095,.0)
+    for i in range(k): u,v=[(.62,.66),(-.82,-.42),(.28,.92)][i]; g.dot(u,v,.10); g.line((u+.05,v-.05),(u+.34,v-.34),.075)
+def elements(g,k): # asa ve taş
+    g.line((-.70,.94),(.22,-.10),.062,.062); g.shard(.10,.02,-48,.92,.17); g.arc(.40,-.36,.50,60,212,0,0,.10); g.arc(.40,-.36,.50,60,-88,0,0,.10) if k else None
+    for i in range(k): g.flame(-.10-.26*i,.10-.34*i if i<2 else -.10,.56,.10,-.05); g.flame(.44-.02*i,.92-.06*i,.52,.09,.06) if i==0 else g.shard(.62,.30+.2*i,-20,.34,.06)
+def sun(g,k): # ilahi darbe
+    n=(8,12,16,16)[k]; g.ring(0,0,.26,.10)
+    for i in range(n): a=i*360/n-90; h=math.radians(a); l=.62 if i%2==0 else .40; g.shard(math.cos(h)*.36,math.sin(h)*.36,a,l,.072 if k<2 else .058)
+    if k: g.dot(0,0,.12)
+    if k>2: [g.arc(0,0,.90,i*90-45-20,i*90-45+20,0,0,.05) for i in range(4)]
+def holy(g,k): # ay yeli: hilal ve rüzgâr
+    g.arc(-.20,-.22,.62,62,298,0,0,.22)
+    for i in range(k+1):
+        y=.30+.24*i-(.10*k); z=.10*i; t=np.linspace(0,1,40); X=-.80+z+1.30*t; Y=y+.10*np.sin(t*5.2); a=np.linspace(math.pi/2,-math.pi*.85,24); ex,ey=X[-1],Y[-1]-.17; g.taper(np.concatenate([np.stack([X,Y],1),np.stack([ex+np.cos(a)*.17*(1-.35*np.linspace(0,1,24)),ey+np.sin(a)*.17*(1-.35*np.linspace(0,1,24))],1)]),0,0,.058)
+    if k: g.shard(.42,-.52,-90,.30,.06); g.shard(.42,-.52,90,.30,.06); g.shard(.42,-.52,0,.22,.05); g.shard(.42,-.52,180,.22,.05)
+    if k>2: [g.dot(*q,.05) for q in ((.80,-.30),(.72,-.80),(.10,-.86))]
+def kutsama(g,k): # geniş yapraklı lotus ve ışık
+    y=.60
+    def petal(a,L,w):
+        a=math.radians(a); t=np.linspace(0,1,26); d=np.array([math.sin(a),-math.cos(a)]); n=np.array([-d[1],d[0]]); m=np.array([0,y])+d*(t*L)[:,None]; q=np.sin(np.pi*t**.82)**.75
+        for W,cut in ((w+.045,True),(w,False)): v=(W*q)[:,None]; g.poly(np.concatenate([m+n*v,(m-n*v)[::-1]]),cut)
+    if k: petal(-84,.92,.15);petal(84,.92,.15)
+    petal(-54,1.0,.20);petal(54,1.0,.20);petal(-26,1.04,.21);petal(26,1.04,.21);petal(0,1.06,.23)
+    g.arc(0,.34,.62,28,152,0,0,.065)
+    if k: g.dot(0,-.74,.10)
+    if k>1: [g.shard(math.cos(h)*.22,-.74+math.sin(h)*.22,math.degrees(h),.24,.05) for h in np.radians([-90,-30,-150])]; [g.shard(q*.30,-.66,90-q*82,.34,.05) for q in (-1,1)]
+    if k>2: g.arc(0,.02,.95,-206,-124,0,0,.055); g.arc(0,.02,.95,-56,26,0,0,.055)
+def dragonstorm(g,k): # ejder boynuzu ve yankı
+    for q in (-1,1): g.taper([(q*(.10+.62*math.sin(t*1.9)),.30-1.16*t+.10*math.sin(t*3)) for t in np.linspace(0,1,24)],.15,.0); g.line((q*.12,.18),(q*.34,.40),.11,.05); g.shard(q*.10,-.02,-90+q*24,.42,.07)
+    g.poly([(-.26,.02),(.26,.02),(.17,.46),(0,.86),(-.17,.46)]); [g.poly([(q*.05,.24),(q*.20,.14),(q*.16,.28)],True) for q in (-1,1)]
+    for i in range(k): [g.arc(0,.30,.66+.17*i,q0-20-4*i,q0+20+4*i,0,0,.052) for q0 in (22,158)]
+    if k>2: [g.shard(q*.30,.72,90-q*24,.30,.05) for q in (-1,1)]
+def ayhalesi(g,k): # çan ve hilal
+    t=np.linspace(0,1,24); r=.13+.13*t+.30*t**4; g.poly(np.concatenate([np.stack([-r,-.52+1.0*t],1),np.stack([r,-.52+1.0*t],1)[::-1]])); g.dot(0,.62,.10); g.line((0,-.52),(0,-.76),.07,.07); g.taper([(-.30+.6*q,.22) for q in np.linspace(0,1,10)],0,0,.026,True)
+    g.arc(0,-.02,.86,122,418 if k>1 else 58+0 if False else (122+(150,200,260,296)[k]),0,0,.11)
+    for i in range(k): [g.shard(q*(.42+.07*i),.40-.34*i,90-q*70,.24,.045) for q in (-1,1)]
+def bowed(g,k): g.arc(-.52,.52,1.15,-88,-2,0,0,.09); [g.line((-.70,.70+.18*i),(.72+.0*i,-.72+.18*i),.03,.05) for i in range(-(k>1),1+(k>0))]; g.shard(.40,-.40,-45,.72,.12); g.line((-.50,-.62),(.62,.50),.018,.018)
+def eye(g,k): t=np.linspace(-1,1,30); q=.44*(1-t**2); g.poly(np.concatenate([np.stack([t*.92,-q],1),np.stack([t*.92,q],1)[::-1]])); g.dot(0,0,.30,True); g.dot(0,0,.18); [g.shard(math.cos(h)*.52,math.sin(h)*.52,math.degrees(h),.40,.05) for h in np.radians([-90,-60,-120,90,60,120][:2*k])]
+def claw(g,k): [g.arc(-1.3+i*.36,1.0,1.9,-66,-20,0,0,.10) for i in range(-1,2+(k>1))]
+def drop(g,k): g.flame(0,.78,1.6,.44); [g.dot(q*.66,.50-.3*k,.12) for q in (-1,1)] if k else None
+def moon(g,k): g.arc(.08,0,.72,60,300,0,0,.26); [g.shard(.42,-.40+.4*i,-90,.26,.06) for i in range(k)]
+def orb(g,k): g.dot(0,0,.40); g.dot(-.12,-.12,.12,True); [g.arc(0,0,.62+.15*i,i*70,i*70+230,0,0,.06) for i in range(k+1)]
+def chain(g,k): [g.ring(-.56+.38*i,.56-.38*i,.24,.11) for i in range(4)]; [g.shard(q*.5,q*.5,45 if q>0 else 225,.4,.07) for q in ((1,-1) if k else ())]
+M=dict(hammer=hammer,storm=storm,rage=rage,giant=giant,sword=sword,flame=flame,crystal=crystal,bolt=bolt,meteor=meteor,elements=elements,sun=sun,holy=holy,kutsama=kutsama,dragonstorm=dragonstorm,ayhalesi=ayhalesi,basic=basic,
+ crack=hammer,crescent=moon,soulcut=rage,dance=storm,shadowstep=moon,poison=drop,claw=claw,moon=moon,arrow=bowed,arrows=bowed,bomb=meteor,eye=eye,target=bowed,soulburst=sun,chainic=chain,darkorb=orb,void=storm,dragonflame=flame)
+C=lambda h:np.array([int(h[i:i+2],16)/255 for i in (0,2,4)],np.float32)**2.2
+# plaka, plaka gölgesi, kenar, sembol
+PAL=[('7a6236','2c2011','a98a50','eadcb4'),('8a4e1f','33190a','c08445','f1d5a4'),('5e1512','220706','9a5a33','efc9a2'),('701a12','260605','e0ad4e','ffe9b4')]
+y,x=np.mgrid[0:Z,0:Z]/(Z-1)*2-1; octo=np.maximum(np.maximum(np.abs(x),np.abs(y)),(np.abs(x)+np.abs(y))/1.52)
+def noise(c): n=rng.random((c,c)).astype(np.float32); return np.asarray(Image.fromarray(n).resize((Z,Z),Image.BICUBIC))
+def light(H,k): gx=np.gradient(H,axis=1)*k;gy=np.gradient(H,axis=0)*k; n=np.sqrt(gx*gx+gy*gy+1); L=np.array([-.45,-.68,.58]);L/=np.linalg.norm(L); d=(-gx*L[0]-gy*L[1]+L[2])/n; h=np.array([-.24,-.37,.9]);h/=np.linalg.norm(h); s=np.clip((-gx*h[0]-gy*h[1]+h[2])/n,0,1); return np.clip(d,0,1),s
+def icon(f,k):
+    g=G(); f(g,k); m=np.clip(g.a(),0,1); d=edt(m>.5); bev=9.; hg=np.minimum(d,bev)/bev; hg=np.sqrt(1-(1-hg)**2)*9; hg=gf(hg,1.3)
+    grain=.6*noise(28)+.4*noise(90); fine=gf(rng.random((Z,Z)).astype(np.float32),.8); brush=gf(rng.random((Z,Z)).astype(np.float32),(.7,14)); brush=(brush-brush.mean())/brush.std()*.16+.5
+    e=.965-octo; rim=np.clip(e/.045,0,1); inner=np.clip((e-.105)/.03,0,1); H=np.sqrt(1-(1-rim)**2)*10-inner*8+grain*2.2+(fine-.5)*.7+(brush-.5)*.9
+    H=gf(H,1.0); H=H*(1-m)+(H.mean()*0+6+hg*1.5)*m if False else H+hg*1.5; pl,ps,ri,gl=[C(c) for c in PAL[k]]
+    D,sp=light(H,.55); t=(.45+.75*grain)[...,None]; vig=np.clip(1.08-.55*(x**2+y**2),.35,1)[...,None]
+    base=(ps*(1-t)+pl*t)*vig; frame=ri*(.65+.5*grain[...,None]); w=(1-inner)[...,None]; col=base*(1-w)+frame*w
+    sh=np.roll(np.roll(gf(m,6),7,0),6,1)*(1-m); col=col*(1-.72*sh[...,None]) # sembolün plakaya düşen gölgesi
+    groove=np.clip(gf(m,2.2)*2,0,1)*(1-m); col=col*(1-.55*groove[...,None])
+    gc=gl*(.80+.28*grain[...,None]); mm=gf(m,.7)[...,None]; col=col*(1-mm)+gc*mm
+    out=col*(.22+1.18*D[...,None])+(.05*(1-mm)+.34*mm+(.34*w+.10*(1-w)*(1-mm)))*(sp**18)[...,None]*np.array([1,.93,.78])
+    if k==3: out+=C('ff8a2a')*(gf(m,9)*(1-m))[...,None]*.55
+    if k==2: out+=C('c23a1c')*(gf(m,8)*(1-m))[...,None]*.20
+    A=np.clip((.985-octo)/.012,0,1)[...,None]; out=np.clip(out,0,1)**(1/2.2); out=out*A+np.array([.055,.045,.04])*(1-A)
+    return Image.fromarray((np.clip(out,0,1)*255+.5).astype(np.uint8)).resize((S,S),Image.LANCZOS)
+if __name__=='__main__':
+    done={}; rows=list(M.items()); uniq=[]; idx={}
+    for n,f in rows:
+        if f not in uniq: uniq.append(f)
+        idx[n]=uniq.index(f)
+    sheet=Image.new('RGB',(S*4,S*len(uniq)))
+    for i,f in enumerate(uniq):
+        for k in range(4): sheet.paste(icon(f,k),(k*S,i*S))
+    sheet.save(os.path.join(O,'yetenekler.webp'),quality=90,method=6); json.dump(dict(size=S,idx=idx),open(os.path.join(O,'yetenekler.json'),'w')); print(sheet.size,os.path.getsize(os.path.join(O,'yetenekler.webp'))//1024,'KB')

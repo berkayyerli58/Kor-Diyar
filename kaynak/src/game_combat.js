@@ -3,16 +3,16 @@
    Normal saldırı: tek durum makinesi. Animasyon hızı saldırı aralığına göre ayarlanır,
    hasar isabet anında ve yalnızca bir kez uygulanır. Yakın/uzak, binekli/bineksiz aynı yol. */
 const WPN_ARCH={// sınıf + silah türü → saldırı aralığı (sn), menzil, isabet anı (aralığa oran)
- war:{iv:.66,hit:.40,range:0},asn:{iv:.65,hit:.64,range:12},mag:{iv:.75,hit:.48,range:11},spi:{iv:.86,hit:.48,range:0}};
-// Shared three-strike root-motion budget, independent of weapon/class.
-const KD_NORMAL_STRIDE=Object.freeze([.44,.58,.80]);
+ war:{iv:.62,hit:.40,range:0,dmg:1},asn:{iv:.65,hit:.64,range:12,dmg:.92},mag:{iv:.68,hit:.48,range:11,dmg:.96},spi:{iv:.62,hit:.48,range:0,dmg:1.16}};// dmg: sınıfların saniyelik gücünü eşitler
+// Shared 1-2-3 + finisher root-motion budget, independent of weapon/class.
+const KD_NORMAL_STRIDE=Object.freeze([.44,.58,.50,.80]);
 const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false,step:0,dir:0,weight:1,advance:0,advanceUsed:0,start:0,advanceEnd:0,chain:null};
 let isRanged=()=>!!(WPN_ARCH[P.cls]||WPN_ARCH.war).range;
 let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.range:P.cls==='spi'?1.45+(e?sizeOf(e):1)*.75:1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)};
 pReach=atkRange;
 // Üst iki mevcut silah modeli (çekiç/gürz) daha ağır hissettirir; eski animasyon kütüphanesi korunur.
 function kdWeaponWeight(){return P.cls==='war'&&Number(P.eq?.silah?.tier)>=3?1.12:1}
-function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return Math.max(P.cls==='spi'?.64:.32,A.iv*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
+function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return Math.max(.32,A.iv*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
 function kdAttackable(e){return !!(e&&!e.dead&&e.obj?.visible!==false&&ents.includes(e))}
 function kdFront(e,dir,arc){const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);return d<.12||(dx*Math.sin(dir)+dz*Math.cos(dir))/d>=Math.cos(arc/2)}
 function kdReachable(e,dir,arc,ranged,margin=.6){
@@ -58,19 +58,19 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
  if(P.cls!=='war'&&P.cls!=='spi'&&!t)return;
  if(t)faceTo(t);const iv=atkInterval();atkCd=iv;if(now-comboT>iv*2.2)combo=0;
- const step=combo%3,heavy=step===2,weight=kdWeaponWeight();
- const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk3']:['atk1','atk2','atk3'])[step];
- const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah?'kd_magic_volley'+(step+1):null;
+ const step=combo%4,heavy=step===3,weight=kdWeaponWeight();
+ const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk2','atk3']:P.cls==='spi'&&me.an.c.acts.kd_fan_atk4?['atk1','atk2','atk4','atk3']:['atk1','atk2','atk1','atk3'])[step];
+ const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah?'kd_magic_volley'+[1,2,1,3][step]:null;
  const clip=volley&&me.an.c.acts[volley]?volley:fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip;
  combo++;comboT=now;kdFanQueuedUntil=-Infinity;kdQueuedActor=null;
  me.an.kdContactPause=null;me.kdGuardUntil=now+iv+2.15;
- const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=fan?dur/(iv*(heavy?1.15:.86)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;
+ const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=fan?dur/(iv*(heavy?1.22:.94)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;
  if(fan){atkCd=activeDur;combo=heavy?0:combo;comboT=now}
  if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,fan?.075:clip.startsWith('kd_')?.085:.055);
  me.an.lock=fan?activeDur+.045:iv*.98;
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
  // Az farklı temas anları, üçüncü darbede daha uzun hazırlık; darbe sadece bir kez gerçekleşir.
- const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.50][step]);
+ const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.37,.50][step]);
  // Bütün normal saldırılar aynı ileri adımı kullanır. Hedef zorunluluğu
  // menzilli sınıflarda korunur; binekler ve yetenekler ayrı çalışır.
  const advance=mount?0:KD_NORMAL_STRIDE[step];
@@ -78,7 +78,7 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  // can open space for the final part of the step instead of stopping cold.
  const advanceFor=Math.min(activeDur*.96,Math.max(activeDur*.88,contact+iv*.22));
  Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance,advanceUsed:0,advanceEnd:now+advanceFor,chain:null,fan:!!fan});
- if(!bow)playSnd('swing',undefined,undefined,heavy?.46:weight>1?.42:.32,(fan?1.14:weight>1?.85:1)*[1.04,.96,.82][step])};
+ if(!bow)playSnd('swing',undefined,undefined,heavy?.46:weight>1?.42:.32,(fan?1.14:weight>1?.85:1)*[1.04,.96,1.08,.82][step])};
 function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){
   const C=cls(),[x,y,z]=handPos(),r=atkRange(null);if(me?.kdBow&&kdBowEquipped())playSnd('swing',undefined,undefined,.35,1.3);
@@ -94,7 +94,7 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(kdReachable(t,dir,arc,false,.75))hit.push(t);
  const extra=ents.filter(e=>e.kind==='mob'&&!hit.includes(e)&&kdReachable(e,dir,arc,false,.2)).sort((a,b)=>d2(a)-d2(b));
  for(const e of extra){if(hit.length>=3)break;hit.push(e)}
- if(ATK.fan&&typeof kdFanContactVfx==='function')kdFanContactVfx(step,dir,hit.length>0);
+ if(ATK.fan&&typeof kdFanContactVfx==='function')kdFanContactVfx([0,1,0,2][step],dir,hit.length>0);
  for(let i=0;i<hit.length;i++)landImpact(hit[i],heavy,true,{dir,step,weight,secondary:i>0});
 }
 // A short spray from the near surface, with a different cutting direction
@@ -119,7 +119,7 @@ function kdStrikeSparks(t,y,s,heavy,step){
 function landImpact(t,heavy,melee,opts={}){
  if(!kdAttackable(t))return false;
  const scale=opts.secondary?.55:1;
- hurtEnt(t,(heavy?1.3:1)*scale,opts.secondary?'secondary':heavy?'finisher':'normal');const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
+ hurtEnt(t,(heavy?1.6:1)*scale*(WPN_ARCH[P.cls]?.dmg||1),opts.secondary?'secondary':heavy?'finisher':'normal');const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
  if(!opts.secondary&&melee){kdMarkContact(me,heavy,t.kdCritical);kdStrikeSparks(t,y,s,heavy,opts.step)}
  if(heavy&&!opts.secondary){const col=P.cls==='spi'?0xadeaff:P.cls==='mag'?0xb787ff:0xe6ac6e;flash(t.x,y,t.z,col,.72,.11);lightBurst(t.x,y,t.z,col,4,.11)}
  if(t.dead||!t.obj||t.kind==='stone')return true;
@@ -128,10 +128,12 @@ function landImpact(t,heavy,melee,opts={}){
   t.an.once('hit',Math.max(1.4,(t.ch.acts.hit.getClip?.()?.duration||.4)/.32),.045);
   t.an.lock=Math.min(t.an.lock,heavy?.30:.20);
  }
- if((melee||heavy&&P.cls==='mag')&&t.kind==='mob'&&!t.kdSaberAtk){
-  const d=Math.max(.1,d2(t)),dir=opts.dir??face,v=(heavy?4.7:1.4)*(opts.weight||1)*(t.elite?.45:1)*(opts.secondary?.72:1)*(melee?1:.46);
+ if((melee||heavy)&&t.kind==='mob'&&(heavy||!t.kdSaberAtk)){
+  const d=Math.max(.1,d2(t)),dir=opts.dir??face,v=(heavy?9:1.4)*(opts.weight||1)*(t.elite?.45:1)*(opts.secondary?.72:1)*(melee?1:.6);
   const dx=t.x-P.x,dz=t.z-P.z;
-  t.kx=d2(t)<.1?Math.sin(dir)*v:dx/d*v;t.kz=d2(t)<.1?Math.cos(dir)*v:dz/d*v;t.kt=heavy?.22:.14;t.kdRecoilDuration=t.kt;
+  t.kx=d2(t)<.1?Math.sin(dir)*v:dx/d*v;t.kz=d2(t)<.1?Math.cos(dir)*v:dz/d*v;t.kt=heavy?.30:.14;t.kdRecoilDuration=t.kt;
+  // Dördüncü, ağır darbe: hedef geriye savrulur ve yere düşer.
+  if(heavy&&typeof kdKnockDown==='function')kdKnockDown(t,dir);
  }
  return true
 }

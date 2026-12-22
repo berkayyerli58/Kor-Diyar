@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 22.12.2026 · Sürüm 95
+- `src/game_duel.js`: yere düşürme (ölüm klibi ileri + geri), itilme, sersemletme; gerçek düello (15 m çember, `dh/dr/ds/da` iletileri, hasarı vurulan hesaplar). `sohbet.js`: `lose` işlemi, 3 dk süre.
+- `game_combat.js`: 4 vuruşluk zincir, sınıf başına `dmg` dengesi. `game_fan.js`: `atk4` klibi.
+- `src/game_forge_glow.js` (+7/+8/+9), `src/game_rank_glow.js` (yetenek aşaması ışığı), `tools/ikon/yetenek.py` artık özgün oymalı semboller üretir.
+- İki oyunculu düello baştan sona denendi. Yaratığın yere düşmesi ve yetenek ışığı ekranda ayrıca görüntülenmedi.
+
 ## 22.12.2026 · Sürüm 94
 - Zırh/silah dokuları yeniden: `tools/ekipman/ao.c` ile modelden hesaplanan gölge, perçin, kabartmalı kenar, sabaton, webp doku (EXT_texture_webp). Üç çan ayrı gövde.
 - `src/game_say.js`: GM/TL/ADMIN duyurusu (sohbette "Duyuru" ya da `!yazı`; GM için yöneticinin imzaladığı yetki belgesi doğrulanır), baş üstü sohbet yazısı, kutsamayı seçili oyuncuya verme (16 m).
