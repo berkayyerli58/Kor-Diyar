@@ -5,8 +5,8 @@ const math=pre.slice(pre.indexOf('function hash('),pre.indexOf('/* YELKOR_TERRAI
 const ctx=vm.createContext({console,Math});vm.runInContext(math+'\n'+src,ctx);
 const run=s=>vm.runInContext(s,ctx);
 const data=run(`({village:VILLAGE,roads:YELKOR_ROADS,bridges:YELKOR_BRIDGES,fields:YELKOR_FIELDS,
- heights:[H(-70,30), H(-70,124), H(-83,164), H(-112,188), H(-137,219), H(-144,250), H(-80,345)]})`);
-assert.equal(data.heights[0],42);
+ heights:[H(-70,30), ...YELKOR_ROADS[0].points.slice(1).map(p=>H(p[0],p[1]))]})`);
+assert.equal(data.heights[0],data.village.h);
 assert.ok(data.heights[0]-data.heights.at(-1)>30);
 for(let i=1;i<data.heights.length;i++)assert.ok(data.heights[i]<=data.heights[i-1]+.02,'Front descends: '+data.heights);
 const result=run(`(()=>{

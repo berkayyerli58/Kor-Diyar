@@ -27,7 +27,7 @@ function followPath(c,spd,dt,stopAt=.3){if(!c.path||c.i>=c.path.length)return tr
  const last=c.i===c.path.length-1;if(d<(last?stopAt:.6)){c.i++;return c.i>=c.path.length}
  const s=Math.min(d,spd*dt);const nx=P.x+dx/d*s,nz=P.z+dz/d*s;let moved=false;if(walkable(nx,nz)){P.x=nx;P.z=nz;moved=true}else{if(walkable(nx,P.z)){P.x=nx;moved=true}if(walkable(P.x,nz)){P.z=nz;moved=true}}
  face=Math.atan2(dx,dz);c.stuck=moved?0:(c.stuck||0)+dt;if(c.stuck>.8){c.path=findPath(P.x,P.z,c.path[c.path.length-1][0],c.path[c.path.length-1][1]);c.i=0;c.stuck=0;if(!c.path)return true}return false}
-function runCmd(dt){if(!CMD||dead||dash)return false;const spd=CFG.player.walk*(1+S.mspd/100);const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power|cast/.test(me.an.cur.getClip().name);
+function runCmd(dt){if(!CMD||dead||dash)return false;const spd=CFG.player.walk*(1+S.mspd/100);const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power|cast|kd_magic_|kd_wsk_/.test(me.an.cur.getClip().name)&&!kdFlowFree();
  if(CMD.k==='move'){if(atking)return false;const done=followPath(CMD,spd,dt);if(done){const t=CMD.then;cancelCmd();if(t)t()}return !done}
  if(CMD.k==='attack'){const e=CMD.e;if(!e||e.dead){cancelCmd();return false}const d=d2(e),r=reach(e);if(d>P.ctl.follow+20){cancelCmd();log('Hedef çok uzaklaştı.','#b9a98a');return false}
   if(d>r+.2){if(atking)return false;CMD.rp-=dt;if(!CMD.path||CMD.rp<=0||Math.hypot(e.x-CMD.lx,e.z-CMD.lz)>2.5){CMD.path=findPath(P.x,P.z,e.x,e.z)||[[e.x,e.z]];CMD.i=0;CMD.rp=.7;CMD.lx=e.x;CMD.lz=e.z}followPath(CMD,spd,dt,r*.6);return true}

@@ -389,7 +389,7 @@ buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;awa
  kdYelkorWatchtower(B.kule);
  kdYelkorLanterns();
  for(const [r,t] of GATES){const [x,z]=ANG(r,t);if(!kdYelkorGate(x,z,t))gate3(x,z,t)}
- const gateEdge=KD_YELKOR_DECOR.gate?12.9:6.4;
+ const gateEdge=(KD_YELKOR_DECOR.gate?12.9:6.4)/KD_TOWN_SCALE;
  for(let i=0;i<4;i++){const t0=GATES[i][1]+gateEdge/GATES[i][0],t1=GATES[(i+1)%4][1]-gateEdge/GATES[(i+1)%4][0];let a=t0,b=t1;if(b<a)b+=Math.PI*2;const pts=[];for(let k=0;k<=12;k++){const t=a+(b-a)*k/12;pts.push(ANG(GATES[i][0]+(GATES[(i+1)%4][0]-GATES[i][0])*k/12,t))}wall3(pts)}
  const PR={};for(const id of ['wooden_barrels_01','wooden_crate_02','wooden_bucket_01'])PR[id]=await modelLOD(id,[38,110]);
  const put=(id,x,z,ry=0,s=1)=>PR[id].add(M4(x,H(x,z),z,ry,s));

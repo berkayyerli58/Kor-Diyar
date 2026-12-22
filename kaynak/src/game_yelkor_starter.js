@@ -1,8 +1,8 @@
 /* Yelkor hunting progression: independent camps, persistent spawn slots, local model streaming. */
 const HUNT_BANDS=[
- {name:'Hisar Etekleri',min:1,max:3,lo:124,hi:185},
- {name:'Vadi Çayırları',min:4,max:5,lo:185,hi:245},
- {name:'Yaban Patikaları',min:6,max:8,lo:245,hi:305},
+ {name:'Hisar Etekleri',min:1,max:3,lo:136,hi:192},
+ {name:'Vadi Çayırları',min:4,max:5,lo:192,hi:248},
+ {name:'Yaban Patikaları',min:6,max:8,lo:248,hi:305},
  {name:'Çam Sırtları',min:9,max:11,lo:305,hi:365},
  {name:'Karanlık Orman',min:12,max:16,lo:365,hi:425},
  {name:'Gümüş Hududu',min:17,max:20,lo:425,hi:485},
@@ -50,7 +50,7 @@ const KD_WILDLIFE_SCALE=Object.freeze({kd_rabbit:1.12,kd_fox:1.15,kd_pig:1.16,mn
 const YELKOR_STARTERS=Object.fromEntries([...HUNT_TYPES,...KD_WILD_KIN].map(([id,name,model,lvl,baseSize,coat])=>{
  const size=Math.round(baseSize*(KD_WILDLIFE_SCALE[model]||1)*1000)/1000;
  const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=lvl<=3||model==='mnt_deer'||model==='kd_forest_ox',bear=model==='kd_forest_bear';
- const hp=Math.round(40+18*lvl+3.6*lvl*lvl),atk=Math.round(6+2.5*lvl+.075*lvl*lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
+ const hp=Math.round(40+18*lvl+3.6*lvl*lvl),atk=Math.round(6+2.8*lvl+.10*lvl*lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
  return [id,{name,model,lvl,band,quad,coat,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp:coat?Math.round(exp*1.20):exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:bear?'Pençe Savuruşu':['mnt_deer','kd_forest_bison','kd_forest_ox'].includes(model)?'Boynuz Darbesi':model==='kd_pig'?'Diş Darbesi':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
 }));
 const STARTER_MODELS=new Map();
@@ -183,7 +183,7 @@ function kdPulseRidges(t){
 }}
 // The immutable plan is populated against the real world collision grid after loading.
 // The slot owns location and respawn time even when its rendered model is streamed out.
-const HUNT_POOL=new Map(),HUNT_CAMPS=[],HUNT_SLOTS=[];
+const HUNT_POOL=new Map(),HUNT_CAMPS=[],HUNT_SLOTS=[],HUNT_PACKS=[];
 {const old=yelkorLandName;yelkorLandName=function(x,z){const i=huntBandAt(x,z),field=yelkorFieldAt(x,z);if(i>=0&&field&&YELKOR_FIELDS.indexOf(field)<7)return field.name+' · Sv. '+HUNT_BANDS[i].min+'–'+HUNT_BANDS[i].max;if(i<0)return old(x,z);const b=HUNT_BANDS[i];return b.name+' · Sv. '+b.min+'–'+b.max}}
 const HUNT_CENTERS=[[[60,69],[-47,164],[-145,170],[-193,115],[-202,-49],[-86,-111],[13,-132],[72,-23]],[[82,169],[-103,242],[-234,186],[-288,-45],[-214,-123],[-79,-187],[34,-152],[117,40]],[[216,6],[-12,312],[-210,264],[-342,108],[-294,-114],[-144,-246],[174,-126],[204,-66]],[[228,144],[96,318],[-102,360],[-402,-18],[-282,-216],[-60,-306],[42,-300],[234,-144]],[[330,90],[42,402],[-198,390],[-444,96],[-420,-120],[-210,-324],[234,-246],[318,-90]],[[300,270],[234,360],[-108,468],[-468,216],[-108,-408],[-6,-408],[324,-192],[372,192],[-526,30],[-518,-92]],[[396,300],[342,384],[-312,468],[-468,336],[-468,-276],[-210,-450],[324,-294],[432,96],[-568,-220],[-570,170],[-562,386],[-416,562],[-150,570],[58,562],[280,548],[500,430],[558,210],[560,-32],[555,-258],[440,-500],[230,-556],[-30,-568],[-290,-555],[-520,-480]]];
 const KD_HERDS=[
@@ -197,49 +197,41 @@ const KD_HERDS=[
 ];
 function kdHerdLevel(band,camp,slot){
  const pack=KD_HERDS[band]?.[camp];if(!pack)return null;
- const rare=[3,4,6,10,16,18,25][band];
- if(slot>=8&&pack.includes(rare))return -[3,5,8,10,15,19,24][band];
- return pack[Math.floor(slot*pack.length/(pack.includes(rare)?8:11))];
+ // Her küme en çok dört hayvandır; bir kamp dört ayrı kümeden oluşur.
+ const rare=[3,4,6,10,16,18,25][band],g=slot>>2;
+ if(slot%8===7&&pack.includes(rare))return -[3,5,8,10,15,19,24][band];
+ return pack[Math.min(pack.length-1,Math.floor(g*pack.length/4))];
 }
 function buildHuntCamps(){
  const byLevel=new Map([...HUNT_TYPES,...KD_WILD_KIN].map(([id,,,lvl,,coat])=>[coat?-lvl:id==='orman_yaratik'?'14g':lvl,id]));
  const pick=(b,c,i)=>byLevel.get(kdHerdLevel(b,c,i));
- HUNT_CAMPS.length=0;HUNT_SLOTS.length=0;
- HUNT_CENTERS.forEach((centers,band)=>centers.forEach(([x,z],ci)=>{
+ HUNT_CAMPS.length=0;HUNT_SLOTS.length=0;HUNT_PACKS.length=0;
+ HUNT_CENTERS.forEach((centers,band)=>centers.forEach((c0,ci)=>{
+  const [x,z]=yelkorOut(...c0);
   const camp={id:'hunt_'+band+'_'+ci,band,x,z,slots:[]};
   camp.index=ci;
-  // Seeded rings avoid all creatures standing on the same point.
-  for(let i=0;i<144&&camp.slots.length<8;i++){
-   const a=(i*2.399963+ci*.73+band*.9),r=i<88?2.8+((i*7)%11)*1.05:7+((i*7)%11)*1.15,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
-   if(band<2&&i<96&&pathDist(px,pz)>19)continue;
-   if(!huntSafe(band,px,pz)||HUNT_SLOTS.some(q=>Math.hypot(q.pos[0]-px,q.pos[1]-pz)<5.5))continue;
-   const type=pick(band,ci,camp.slots.length),slot={id:camp.id+'_'+camp.slots.length,type,band,pos:[px,pz],ent:null,readyAt:0};
-   camp.slots.push(slot);HUNT_SLOTS.push(slot);
+  // Küme merkezleri birbirinden en az 17 m uzakta; üyeler dar bir halkada durur.
+  const spots=[];
+  for(let i=0;i<420&&spots.length<4;i++){
+   const a=i*2.399963+ci*.73+band*.9,r=i?3+Math.sqrt(i)*2.5:0,cx=x+Math.cos(a)*r,cz=z+Math.sin(a)*r;
+   if(band<2&&pathDist(cx,cz)>(i<300?16:26))continue;
+   if(HUNT_PACKS.some(q=>Math.hypot(q[0]-cx,q[1]-cz)<17))continue;
+   const ring=[0,1,2,3].map(k=>{const t=a+k*Math.PI/2+(k%2)*.35,q=2.9+((i+k*5)%4)*.28;return [cx+Math.cos(t)*q,cz+Math.sin(t)*q]});
+   if(!ring.every(p=>huntSafe(band,...p)))continue;
+   spots.push(ring);HUNT_PACKS.push([cx,cz]);
   }
+  // Köye yakın küme kampın düşük seviyelisidir.
+  spots.sort((p,q)=>Math.hypot(p[0][0]-VILLAGE.x,p[0][1]-VILLAGE.z)-Math.hypot(q[0][0]-VILLAGE.x,q[0][1]-VILLAGE.z));
+  spots.forEach((ring,g)=>ring.forEach((pos,k)=>{const n=g*4+k,slot={id:camp.id+'_'+n,type:pick(band,ci,n),band,pos,ent:null,readyAt:0};camp.slots.push(slot);HUNT_SLOTS.push(slot)}));
   HUNT_CAMPS.push(camp);
  }));
- // A second pass preserves the original spawn layout for quest targets.
- for(const camp of HUNT_CAMPS){
-  const {x,z,band}=camp;
-  for(let i=0,n=0;i<180&&n<3;i++){
-   const a=i*2.399963+band,r=i<90?4+(i*7%17)*.68:10+(i*7%17)*.92,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
-   if(band<2&&pathDist(px,pz)>19.9)continue;
-   if(!huntSafe(band,px,pz)||HUNT_SLOTS.some(s=>Math.hypot(s.pos[0]-px,s.pos[1]-pz)<5.5))continue;
-   const index=8+n++,slot={id:camp.id+'_'+index,type:pick(band,camp.index,index),band,pos:[px,pz],ent:null,readyAt:0};
-   camp.slots.push(slot);HUNT_SLOTS.push(slot);
-  }
- }
  // Camps are individually selectable in the atlas, but their labels appear only on selection.
  for(const f of YELKOR_ATLAS)if(f.type==='field'&&!f.hunt&&!f.valley)f.level='Keşif noktası';
  const names={kd_rabbit:'Tavşan Çayırı',kd_fox:'Tilki İni',kd_pig:'Domuz Korusu',mnt_deer:'Geyik Ovası',kd_forest_bear:'Ayı Sırtı',kd_forest_ox:'Öküz Yaylası',kd_forest_bison:'Bizon Vadisi',kd_forest_tiger:'Kaplan Geçidi'};
  for(const camp of HUNT_CAMPS){
   if(!camp.slots.length)continue;
-  // Retain the collision-checked points and stable multiplayer keys.
-  const radius=([x,z])=>Math.hypot(x-VILLAGE.x,z-VILLAGE.z);
-  const points=camp.slots.map(s=>s.pos).sort((a,b)=>radius(a)-radius(b));
   const level=s=>YELKOR_STARTERS[s.type].lvl;
   const ordered=camp.slots.slice().sort((a,b)=>level(a)-level(b));
-  ordered.forEach((s,i)=>s.pos=points[i]);
   const first=ordered[0],lo=level(first),hi=level(ordered.at(-1)),name=names[YELKOR_STARTERS[first.type].model];
   YELKOR_ATLAS.push({id:camp.id,name:name+' · '+HUNT_BANDS[camp.band].name,x:first.pos[0],z:first.pos[1],type:'field',hunt:true,band:camp.band,level:lo===hi?String(lo):lo+'–'+hi,visit:16});
  }
@@ -263,10 +255,10 @@ function tickHuntStream(dt,initial=false){
  }
  near.sort((a,b)=>a.d-b.d);let active=ents.filter(e=>e.huntSlot&&!e.chief).length,budget=initial?12:3;
  // Reclaim distant idle models when entering a denser clearing.
- const spare=active>=56?HUNT_SLOTS.filter(v=>v.ent?.state==='idle'&&!v.ent.dead&&(typeof target==='undefined'||v.ent!==target)&&d2(v.ent)>85).sort((a,b)=>d2(a.ent)-d2(b.ent)):[];
+ const spare=active>=60?HUNT_SLOTS.filter(v=>v.ent?.state==='idle'&&!v.ent.dead&&(typeof target==='undefined'||v.ent!==target)&&d2(v.ent)>85).sort((a,b)=>d2(a.ent)-d2(b.ent)):[];
  for(const {slot,d} of near){
   if(budget<=0)break;
-  if(active>=56){if(d>60||!spare.length)break;releaseHuntSlot(spare.shift());active--}
+  if(active>=60){if(d>60||!spare.length)break;releaseHuntSlot(spare.shift());active--}
   if(spawnHuntSlot(slot)){budget--;active++}
  }
 }
@@ -612,7 +604,7 @@ const STARTER_QUESTS=[
  [7,12,'lanetli_gezgin','Bozayının İzi',12],[8,14,'orman_yaratik','Alageyik İzleri',12],[9,16,'curumus_avci','Ormanın Derinliği',14],
  [10,18,'golge_nobetci','Gümüş Hudut',14],[11,20,'hudut_yaratik','Domuz Sürüsü',16],[12,23,'tas_yarikan','Kadim Av',16],[13,25,'kadim_yarikan','Yelkor Ustası',20]
  ].map(([n,lvl,t,name,count])=>({id:'ys'+n,name,lvl,ev:'kill',t,n:count,d:YELKOR_STARTERS[t].name+' ('+count+') yen; Muhtar Tolun’a dön.',rw:{gold:Math.round(85*lvl*count/4),exp:Math.round(60*lvl+lvl*lvl*4),mats:{pot_hp_m:Math.min(15,3+Math.floor(lvl/2)),upstone:Math.min(6,1+Math.floor(lvl/5))}}}))
-].map(q=>({...q,yelkorStarter:true}));
+].map(q=>({...q,yelkorStarter:true,rw:{...q.rw,exp:Math.max(q.rw.exp,typeof need==='function'?Math.round(need(q.lvl)*.16):0)}}));
 QUEST_DEF.push(...STARTER_QUESTS);QUEST_DEF.sort((a,b)=>a.lvl-b.lvl);
 const starterPrereq=(p,id)=>{const i=STARTER_QUESTS.findIndex(q=>q.id===id);return i<=0||p.q.done.includes(STARTER_QUESTS[i-1].id)};
 const starterMarker=(q,training=false)=>{

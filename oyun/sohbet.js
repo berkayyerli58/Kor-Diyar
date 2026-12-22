@@ -11,9 +11,10 @@ const KD_HERDS=[
 ];
 function kdHerdLevel(band,camp,slot){
  const pack=KD_HERDS[band]?.[camp];if(!pack)return null;
- const rare=[3,4,6,10,16,18,25][band];
- if(slot>=8&&pack.includes(rare))return -[3,5,8,10,15,19,24][band];
- return pack[Math.floor(slot*pack.length/(pack.includes(rare)?8:11))];
+ // Her küme en çok dört hayvandır; bir kamp dört ayrı kümeden oluşur.
+ const rare=[3,4,6,10,16,18,25][band],g=slot>>2;
+ if(slot%8===7&&pack.includes(rare))return -[3,5,8,10,15,19,24][band];
+ return pack[Math.min(pack.length-1,Math.floor(g*pack.length/4))];
 }
 function makeRoom(clock=Date.now){
  const players=new Map(),history=[];
@@ -42,7 +43,7 @@ function makeRoom(clock=Date.now){
    for(const h of msg.hits.slice(0,12)){
     if(p.budget<1)break;p.budget--;
     if(!h||typeof h.key!=='string'||![h.x,h.z,h.damage].every(Number.isFinite)||!near(h,s,30)||!Number.isSafeInteger(h.damage)||h.damage<1)continue;
-    const match=/^hunt_([0-6])_([0-9]{1,2})_([0-9]|10)$/.exec(h.key);
+    const match=/^hunt_([0-6])_([0-9]{1,2})_([0-9]|1[0-5])$/.exec(h.key);
     const stone=/^kor([1-5][ab]?|[67])$/.test(h.key)?[[900,60],[3200,90],[7200,120],[5000,105],[11000,120],[13000,150],[16000,150]][Number(h.key[3])-1]:null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1;
     const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])_[0-9]{1,3}$/.exec(h.key);

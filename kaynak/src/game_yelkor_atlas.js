@@ -2,7 +2,7 @@
    system as the terrain. No teleport, simulated kill or invented monster reward. */
 const YELKOR_ATLAS=[
  {id:'koy',name:'Kızıl Hisar',x:VILLAGE.x,z:VILLAGE.z+7,type:'town',level:'Güvenli bölge',visit:25},
- {id:'guney',name:'Hisar Yokuşu',x:-83,z:164,type:'road',level:'Köy çıkışı',visit:18},
+ {id:'guney',name:'Hisar Yokuşu',x:yelkorOut(-83,164)[0],z:yelkorOut(-83,164)[1],type:'road',level:'Köy çıkışı',visit:18},
  {id:'vadi',name:'Kızıl Vadi',x:-135,z:288,type:'field',level:'1–5',visit:32},
  {id:'bati',name:'Batı Çayırı',x:-355,z:133,type:'field',level:'5–10',visit:32},
  {id:'cam',name:'Çam Geçidi',x:-270,z:-117,type:'field',level:'10–15',visit:26},

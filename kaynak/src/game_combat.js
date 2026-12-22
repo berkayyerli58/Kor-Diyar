@@ -50,7 +50,7 @@ function kdQueueFanAttack(){
  kdFanQueuedUntil=now+Math.max(.20,Math.min(.95,recovery)+.12);
 }
 basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
- if(P.cls!=='war'&&me.an.lock>0&&me.an.cur?.getClip()?.name.startsWith('kd_magic_'))return;
+ if(me.an.lock>0&&!kdFlowFree()&&/^kd_(magic|wsk)_/.test(kdFlowClip()))return;
  if(P.cls==='spi'&&!P.eq?.silah)return;
  const ranged=isRanged();
  // Seçilmiş hedefe dön; hedef yoksa sadece karakterin önündeki ulaşılabilir sıradan yaratığı seç.

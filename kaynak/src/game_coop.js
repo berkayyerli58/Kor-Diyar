@@ -86,7 +86,7 @@ function kdWrap(name,fn,filter){kdFX[name]=fn;return function(...args){
  if(kdReplay)return fn.apply(this,args);
  if(kdSharing()&&(!filter||filter(args)))kdEmit(['v',name,args.map(v=>kdEnc(v))]);
  kdDepth++;try{return fn.apply(this,args)}finally{kdDepth--}}}
-kdSkillCastVfx=kdWrap('cast',kdSkillCastVfx);kdRankCastAccent=kdWrap('accent',kdRankCastAccent);kdSkillImpactVfx=kdWrap('impact',kdSkillImpactVfx);kdDragonRoarVfx=kdWrap('roar',kdDragonRoarVfx);kdWarWave=kdWrap('wave',kdWarWave);kdFanContactVfx=kdWrap('fan',kdFanContactVfx);kdStrikeSparks=kdWrap('strike',kdStrikeSparks);
+kdSkillCastVfx=kdWrap('cast',kdSkillCastVfx);kdRankCastAccent=kdWrap('accent',kdRankCastAccent);kdSkillImpactVfx=kdWrap('impact',kdSkillImpactVfx);kdDragonRoarVfx=kdWrap('roar',kdDragonRoarVfx);kdWarWave=kdWrap('wave',kdWarWave);kdFanContactVfx=kdWrap('fan',kdFanContactVfx);kdStrikeSparks=kdWrap('strike',kdStrikeSparks);kdHitFx=kdWrap('hitfx',kdHitFx);
 kdSkillField=kdWrap('field',kdSkillField);kdSkillVeil=kdWrap('veil',kdSkillVeil);kdSkillParticles=kdWrap('parts',kdSkillParticles);kdSkillArc=kdWrap('arc',kdSkillArc);kdSkillLink=kdWrap('link',kdSkillLink);
 kdMagicColumns=kdWrap('cols',kdMagicColumns);kdMagicOrb=kdWrap('orb',kdMagicOrb);kdMagicCrown=kdWrap('crown',kdMagicCrown);kdMagicShoot=kdWrap('mshoot',kdMagicShoot);shoot=kdWrap('shoot',shoot);
 decal=kdWrap('decal',decal);flash=kdWrap('flash',flash);lightBurst=kdWrap('light',lightBurst);ringFx=kdWrap('ring',ringFx);pillarFx=kdWrap('pillar',pillarFx);sparkFx=kdWrap('spark',sparkFx);
@@ -150,7 +150,7 @@ kdNet.on.f=(m,p)=>{if(!kdNum(m.ts,m.x,m.z,m.f))return;const f=kdFlowOf(m,p);if(!
 kdNet.on.e=(m,p)=>{if(!kdNum(m.ts)||!Array.isArray(m.e))return;const f=kdFlowOf(m,p);if(!f)return;if(f.off===null)f.clock(m.ts);for(const e of m.e.slice(0,90))if(Array.isArray(e))f.ev.push({ts:m.ts,e});if(f.ev.length>400)f.ev.splice(0,f.ev.length-400)};
 kdNet.on.l=(m,p)=>{const f=kdFlowOf(m,p);if(!f)return;f.look=m;const a=kdPeers.get(m.r);if(a?.p&&a.p.cls===m.cls)kdSetLook(a.p,m);else if(a?.ctx)kdRemovePeer(m.r)};
 kdNet.on.n=m=>{if(!Array.isArray(m.l))return;for(const [id,x,z,pi,w] of m.l){const n=NPCS.find(q=>q.id===id);if(!n?.patrol||!kdNum(x,z)||!n.patrol[pi])continue;if(Math.hypot(n.x-x,n.z-z)>1.2){n.x=x;n.z=z}n.pi=pi;n.wait=w}};
-kdNet.on.join=p=>{kdLookKey='';kdLookT=0;if(started){log(p.name+' oyuna girdi.','#95eddc');banner(p.name+' oyuna girdi')}if(p.build!==GAME_BUILD)kdCheckBuild(true)};
+kdNet.on.join=p=>{kdLookKey='';kdLookT=0;if(started){log(p.name+' oyuna girdi.','#95eddc')}if(p.build!==GAME_BUILD)kdCheckBuild(true)};
 kdNet.on.leave=p=>{for(const [k,f] of kdFast)if(f.netId===p.id){kdFast.delete(k);kdRemovePeer(k)}if(started)log(p.name+' oyundan ayrıldı.','#b9a98a')};
 kdNet.on.path=()=>{kdLookKey=''};
 const kdNetState=()=>!kdNet.live?'Yerel':!kdNet.peers.size?(kdNet.relays?'Oda açık':'Bağlanıyor'):[...kdNet.peers.values()].every(p=>p.direct)?'Doğrudan':'Aktarma';

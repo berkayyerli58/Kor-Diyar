@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 22.12.2026 · Sürüm 98
+- `game_flow.js`: darbe çıktıktan .13 sn sonra karakter serbest (`kdFlowFree`), erken tuş sıraya girer (`kdFlowReady`). Savaşçı yetenek klipleri `kd_wsk_*`. `game_hit_fx.js`: yetenek başına darbe izi (`KD_HIT_FX`), `skHit.call(s,…)` ile çağrılır.
+- `game_gear.js`: ekipman yalnız silah, zırh, kanat. `kdPruneGear` eski türleri kayıttan siler, bedelini öder. Görünüm `kdGearTone(plus)`.
+- Yelkor: `KD_TOWN_SCALE` 1.18, köy çevresi `yelkorOut` ile kayar. Kamp = 4 küme × 4 hayvan; `kdHerdLevel` ve anahtar deseni `oyun/sohbet.js` ile aynı kalmalı. Deneyim: `kdNeedKills`.
+- Sakura: iç sırtlar alçaltıldı, arazi yeniden üretildi, kümeler en çok 4.
+- Kutsama kademeleri `kdBlessLook`; ahır binekleri `kdStableBegin`; hoş geldin `kdWelcome`.
+- Yürüyüş ve duruş baştan yapılmadı; yalnızca ilk adım yumuşatıldı. Gerçek kartta FPS ölçülmedi. Bilinen: Tanyeli yayla patikası (-93,-120) çevresinde ~10 m kapalı.
+
 ## 22.12.2026 · Sürüm 97
 - Şehir adı Tanyeli (`gulcan` kimliği kodda kaldı). `terrain.mjs`: köprü başından saraya tek rampa (eğim .29), şehir yolları .21 sınır; `skSteps` artık yalnız bordür çizer.
 - Ağaç: yeni gövde/dal oranları, küçük yaprak kümeleri, 11,5 m aralık, 2690 → 1584 (Orta). Sis yoğunluğu artırıldı, ağaç çizim mesafesi kısaldı.

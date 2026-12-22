@@ -39,7 +39,7 @@ test('build Yelkor with real uploaded meshes and check paths, counter signs and 
   lerp:(a,b,t)=>a+(b-a)*t,modelLOD:async()=>({add(){},finalize(){}}),M4:()=>{},say(){},wall3(){},windmill3(){},bridge(){}
  };
  const source=[
-  'let MAT,buildVillage;',part(layout,'const CITY=','// NPC'),layout.match(/const GATES=.*?;/)[0],
+  'const KD_TOWN_SCALE=1.18;let MAT,buildVillage;',part(layout,'const CITY=','// NPC'),layout.match(/const GATES=.*?;/)[0],
   part(layout,'function groundStrip','const gmat=')+layout.match(/const gmat=.*/)[0],
   part(yard,'const YELKOR_STABLE','// All merchants'),
   part(animal,'function kdMeshyGeometry','// Kılıç dişli kaplan'),part(city,'function roofShell','function balcony'),part(city,'function base3','function shop3'),

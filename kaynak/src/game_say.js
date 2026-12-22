@@ -49,3 +49,21 @@ kdNet.on.kt=(m,p)=>{
  P.fx.ayBlessing={v:Math.max(b.v,was?.t>0?was.v:0),t:Math.max(b.dur,was?.t>0?was.t:0),cls:'spi',lv,col:Number.isInteger(m.col)?m.col&0xffffff:0x83caff};calc();updHud();
  log(p.name+' seni kutsadı: alınan hasar -%'+b.v.toFixed(1)+' · '+b.dur+' sn','#9fd0ff');playSnd('magic',undefined,undefined,.38)};
 window.__say={duyur:kdDuyur,show:kdDuyShow,speech:kdSpeech,bless:()=>kdBlessTarget(),pick:id=>{kdPicked.id=id;kdPicked.at=performance.now()}};
+/* Hoş geldin yazısı: oyuna giren herkes, kendi ekranı dahil bütün oyuncularda birkaç saniye görünür. */
+const kdWelQ=[];let kdWelOn=false,kdWelIn=0,kdWelMe='';
+function kdWelcome(name){
+ name=String(name||'').slice(0,24);if(!name||typeof document==='undefined')return;
+ if(kdWelQ.length<5&&!kdWelQ.includes(name))kdWelQ.push(name);if(!kdWelOn)kdWelNext();
+}
+function kdWelNext(){
+ const name=kdWelQ.shift();if(!name){kdWelOn=false;return}kdWelOn=true;
+ let el=document.getElementById('kd-hosgeldin');if(!el){el=document.createElement('div');el.id='kd-hosgeldin';el.setAttribute('role','status');el.innerHTML='<i></i><p><b></b><span> oyuna katıldı</span></p><small>Hoş geldin!</small><i></i>';document.body.appendChild(el)}
+ el.querySelector('b').textContent=name;el.className='';void el.offsetWidth;el.className='on';
+ setTimeout(()=>{el.className='off';setTimeout(kdWelNext,500)},4200);
+}
+{const old=update;update=function(dt){old(dt);
+ if(kdReplay)return;
+ if(started&&window.__ready&&P?.name&&kdWelMe!==P.name){kdWelMe=P.name;kdWelIn=Date.now();kdWelcome(P.name)}}}
+{const old=backToSelect;backToSelect=function(){kdWelMe='';return old()}}
+// Ben girerken zaten içeride olanlar için yazı çıkmaz; yalnızca sonradan gelen karşılanır.
+{const old=kdNet.on.join;kdNet.on.join=p=>{old(p);if(started&&kdWelIn&&Date.now()-kdWelIn>7000)kdWelcome(p.name)}}

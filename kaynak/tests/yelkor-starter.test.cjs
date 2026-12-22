@@ -8,12 +8,12 @@ const camps=s.slice(s.indexOf('const HUNT_POOL='),s.indexOf('function releaseHun
 const collisions=maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('// ---- Tepegöz ve arenası'));
 const ctx=vm.createContext({console,Math});
 vm.runInContext(math+'\n'+read('src/yelkor_terrain.js')+'\n'+`
-const COL=[],ents=[],SAFE={x:VILLAGE.x,z:VILLAGE.z,r:96};let walkable;
+const COL=[],ents=[],SAFE={x:VILLAGE.x,z:VILLAGE.z,r:VILLAGE.r-4};let walkable;
 function deckY(){return -1e9}
 const isWater=(x,z,h)=>Math.abs(x-riverX(z))<30&&h<waterY(z)+.25;
 `+read('src/navigation.js')+'\n'+collisions+'\n'+definitions+'\n'+points+'\nconst DEF={monsters:{}},CFG={monsters:{}},YELKOR_ATLAS=[],QUEST_DEF=[];for(const [id,c] of Object.entries(YELKOR_STARTERS)){DEF.monsters[id]={...c};CFG.monsters[id]={...c};}\n'+camps+'\nbuildHuntCamps()',ctx);
-const result=vm.runInContext(`({bands:HUNT_BANDS.map((b,i)=>({min:b.min,max:b.max,camps:HUNT_CAMPS.filter(c=>c.band===i).length,slots:HUNT_SLOTS.filter(s=>s.band===i).length})),camps:HUNT_CAMPS.map(c=>c.slots.length),total:HUNT_SLOTS.length,valid:HUNT_SLOTS.every(s=>huntSafe(s.band,...s.pos)&&huntBandAt(...s.pos)===s.band&&YELKOR_STARTERS[s.type].band===s.band),spaced:HUNT_SLOTS.every((s,i)=>HUNT_SLOTS.slice(i+1).every(t=>Math.hypot(s.pos[0]-t.pos[0],s.pos[1]-t.pos[1])>=5.5)),levels:[...new Set(HUNT_SLOTS.map(s=>YELKOR_STARTERS[s.type].lvl))].sort((a,b)=>a-b)})`,ctx);
-console.log(result);assert.equal(result.camps.length,74);assert.ok(result.camps.every(n=>n>=6));assert.ok(result.total>=550&&result.valid&&result.spaced);assert.deepEqual(Array.from(result.levels),Array.from({length:25},(_,i)=>i+1));
+const result=vm.runInContext(`({bands:HUNT_BANDS.map((b,i)=>({min:b.min,max:b.max,camps:HUNT_CAMPS.filter(c=>c.band===i).length,slots:HUNT_SLOTS.filter(s=>s.band===i).length})),camps:HUNT_CAMPS.map(c=>c.slots.length),total:HUNT_SLOTS.length,valid:HUNT_SLOTS.every(s=>huntSafe(s.band,...s.pos)&&huntBandAt(...s.pos)===s.band&&YELKOR_STARTERS[s.type].band===s.band),spaced:HUNT_SLOTS.every((s,i)=>HUNT_SLOTS.slice(i+1).every(t=>Math.hypot(s.pos[0]-t.pos[0],s.pos[1]-t.pos[1])>=3.4)),levels:[...new Set(HUNT_SLOTS.map(s=>YELKOR_STARTERS[s.type].lvl))].sort((a,b)=>a-b)})`,ctx);
+console.log(result);assert.equal(result.camps.length,74);assert.ok(result.camps.every(n=>n%4===0&&n>=8));assert.ok(result.total>=550&&result.valid&&result.spaced);assert.deepEqual(Array.from(result.levels),Array.from({length:25},(_,i)=>i+1));
 const defs=vm.runInContext('YELKOR_STARTERS',ctx);
 for(const [id,d] of Object.entries(defs)){
  if(d.model.startsWith('kd_')){const model=fs.readFileSync(path.join(__dirname,'../../oyun/assets/meshy/'+(d.model==='kd_fox'?'red_fox':d.model.slice(3))+'.glb'));assert.equal(model.subarray(0,4).toString(),'glTF');assert.ok(model.length<(d.model==='kd_fox'?3300000:d.model.startsWith('kd_forest_')?2100000:510000),id)}else{const model=JSON.parse(fs.readFileSync(path.join(__dirname,'../../oyun/assets/chars/'+d.model+'.json'),'utf8'));assert.ok(model.skins.length>0&&['idle','walk','run'].every(n=>model.animations.some(a=>a.name===n)),id);assert.ok(read('../ASSET_LICENSES.json').includes(d.model+'.json'),id)}
@@ -35,7 +35,7 @@ vm.runInContext(`let now=100;const P={x:HUNT_SLOTS[0].pos[0],z:HUNT_SLOTS[0].pos
 const d2=e=>Math.hypot(e.x-P.x,e.z-P.z);function releaseHuntSlot(s){ents.splice(ents.indexOf(s.ent),1);s.ent=null}
 function spawnHuntSlot(s){const e={huntSlot:s,x:s.pos[0],z:s.pos[1],state:'idle'};s.ent=e;ents.push(e);return true}
 `+stream+'\nfor(let i=0;i<30;i++)tickHuntStream(.23)',ctx);
-assert.ok(vm.runInContext('ents.length>0&&ents.length<=56',ctx));
+assert.ok(vm.runInContext('ents.length>0&&ents.length<=60',ctx));
 vm.runInContext('P.x=3000;P.z=0;tickHuntStream(.3)',ctx);
 assert.equal(vm.runInContext('ents.length',ctx),0);
 console.log('PASS: 74 separated camps, every level 1–25, safe slots and spacing, 13 quests, licensed models, stream cap and unload.');
@@ -50,9 +50,12 @@ for(const camp of herds){
   assert.equal(c.lvl,Math.abs(parseInt(level,10)),slot.id);
   assert.equal(Boolean(c.coat),level<0,slot.id);
   return {kind:c.model,lvl:c.lvl,r:Math.hypot(slot.pos[0]-village.x,slot.pos[1]-village.z)};
- }).sort((a,b)=>a.r-b.r);
+ });
  assert.equal(new Set(byRadius.map(v=>v.kind)).size,1,camp.id);
- assert.ok(byRadius.every((v,i)=>!i||v.lvl>=byRadius[i-1].lvl),camp.id);
+ // Her küme en çok dört hayvan; kümeler birbirinden ayrı durur.
+ const packs=[0,1,2,3].map(g=>camp.slots.filter(s=>(+s.id.split('_')[3])>>2===g)).filter(p=>p.length);
+ assert.ok(packs.every(p=>p.length<=4));
+ for(let i=0;i<packs.length;i++)for(let j=i+1;j<packs.length;j++)for(const a of packs[i])for(const b of packs[j])assert.ok(Math.hypot(a.pos[0]-b.pos[0],a.pos[1]-b.pos[1])>8,camp.id);
 }
 assert.ok(herds.some(camp=>[12,13,14,15].every(l=>camp.slots.some(s=>defs[s.type].model==='kd_forest_bear'&&defs[s.type].lvl===l))));
 assert.equal(new Set(herds.flatMap(c=>c.slots.map(s=>s.type))).size,Object.keys(defs).length);

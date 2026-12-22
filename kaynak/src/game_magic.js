@@ -11,8 +11,9 @@ const KD_MAGIC_COLS=Object.freeze({
  void:[0x5525aa,0xc179ff,0xf5c9ff],holy:[0xb77d24,0xffd577,0xfff6d0],dragon:[0xa72e1b,0xff853d,0xffd583],aura:[0x6243b4,0xb898ff,0xffdec3]
 });
 function kdMagicClass(c){return c==='mag'||c==='spi'}
-const KD_MAGIC_TEMPO=1.30;
-function kdMagicTempo(c=P.cls){return c==='spi'?1.68:KD_MAGIC_TEMPO}
+// Hazırlık süresi kliplerin kendi temposunda: darbe .25-.45 sn içinde gelir.
+const KD_MAGIC_TEMPO=.96;
+function kdMagicTempo(c=P.cls){return c==='spi'?1:KD_MAGIC_TEMPO}
 const KD_MAGIC_IDS=new Set(['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi']);
 function kdMagicClipName(s,c=P.cls){
  if(s.t==='weaponAura'&&s.id==='weapon_aura')return 'kd_magic_'+(c==='spi'?'goldspirit':'nightfire');
@@ -21,7 +22,7 @@ function kdMagicClipName(s,c=P.cls){
 }
 function kdMagicRelease(s,fallback,c=P.cls){
  if(s.t==='dragonRoar')return 0;
- if(!kdMagicClass(c))return fallback*(c==='war'?1.16:1);
+ if(!kdMagicClass(c))return fallback*(c==='war'?KD_WAR_SKILL_TEMPO:1);
  const id=kdMagicClipName(s,c).slice(9),m=c==='spi'&&typeof KD_FAN_MOVES!=='undefined'?KD_FAN_MOVES[id]:typeof KD_MAGIC_MOVES!=='undefined'?KD_MAGIC_MOVES[id]:null;
  return (m?.hit??fallback)*kdMagicTempo(c);
 }
@@ -140,7 +141,7 @@ function kdMagicAnimate(s,actor){
  if(!a){name=kdMagicClipName({...s,id:null});a=actor?.an?.c?.acts?.[name]}
  if(!a)return false;
  const old=actor.an.lock,clip=a.getClip(),authored=Number.isFinite(clip.userData?.hit),duration=(authored?clip.duration:Math.max(.76,Math.min(1.18,old>0?old/.9:clip.duration)))*kdMagicTempo();
- actor.an.once(name,clip.duration/duration,.16);
+ actor.an.once(name,clip.duration/duration,.10);
  actor.an.lock=duration*.98;return true;
 }
 // Dry, short CC0 human attack recordings. One grunt per accepted cast,
@@ -195,11 +196,12 @@ function kdFanCastVfx(s,caster,focus){
   return
  }
  if(typeof kdFanSetCastGlow==='function')kdFanSetCastGlow(caster,glow);
- const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,.94*p.power));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;
+ const faint=s.t==='blessing'&&p.basic;
+ const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,.94*p.power*(faint?.45:1)));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;
  kdFxAdd(orb,life,false,(o,t)=>{const g=focus();if(g)o.position.copy(g);if(typeof camera!=='undefined')o.quaternion.copy(camera.quaternion);const size=r*(.52+.48*smoothstepMagic(t/.32))*(1+.045*Math.sin(t*19));o.scale.setScalar(size);}, {priority:2,alive});
  // Cropped, thin orbit on rituals and high tiers, always at the same palm.
- if([2,3,7,8,9,10].includes(l[3])||p.rank>=2)kdMagicCrown(s,point,r*.39,life*.93,focus,{priority:2,power:.55,alive});
- kdSkillParticles({...s,col:glow},point.x,point.y,point.z,10+3*(l[3]%3)+p.rank*8,.22,Math.min(life,.62),'rise',0,{priority:2,size:.72,alive});
+ if(!faint&&([2,3,7,8,9,10].includes(l[3])||p.rank>=2))kdMagicCrown(s,point,r*.39,life*.93,focus,{priority:2,power:.55,alive});
+ kdSkillParticles({...s,col:glow},point.x,point.y,point.z,faint?5:10+3*(l[3]%3)+p.rank*8,.22,Math.min(life,.62),'rise',0,{priority:2,size:.72,alive});
  if(typeof later==='function')later(release,()=>{if(!alive())return;const g=focus();if(!g)return;kdSkillParticles({...s,col:glow},g.x,g.y,g.z,18,.42,.47,'burst',0,{priority:2,size:.82});lightBurst(g.x,g.y,g.z,glow,(7+4*p.rank)*(p.basic?.6:1),.16);if(s.t!=='blessing')kdImpactKick('hit')});
 }
 function kdMagicCast(s){
@@ -295,6 +297,14 @@ const KD_BLESS_FLOOR_FS=`
 const KD_BLESS_DOT_VS='attribute vec3 aP;varying float vA;uniform float uTime;void main(){float k=fract(uTime*aP.z+aP.x);float a=aP.x*51.+uTime*(aP.y-.5)*1.6,r=.55+.62*aP.y+.10*sin(uTime*1.7+aP.x*30.);vA=smoothstep(0.,.15,k)*(1.-smoothstep(.6,1.,k));vec4 m=modelViewMatrix*vec4(cos(a)*r,.12+k*2.55,sin(a)*r,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((26.+34.*aP.y)/max(1.,-m.z)*2.6,2.,26.);}';
 const KD_BLESS_DOT_FS='varying float vA;uniform float uFade;uniform vec3 uTint;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);float s=exp(-r*r*7.)+.75*exp(-abs(p.x)*13.-abs(p.y)*3.2)+.75*exp(-abs(p.y)*13.-abs(p.x)*3.2);if(r>1.)discard;gl_FragColor=vec4(mix(uTint,vec3(1.),exp(-r*r*12.)),s*vA*uFade);}';
 let kdBlessingAura=null;
+// Kutsama kademe kademe açılır: [ışık mızrakları, sis, yer halkası, kıvılcım]. 1. seviyede yalnızca hafif bir halka görünür.
+function kdBlessLook(lv){
+ const l=Math.max(1,Math.min(34,Number(lv)||1));
+ if(l<16){const u=(l-1)/14;return [0,.05+.13*u,.10+.16*u,.10+.22*u]}
+ if(l<25){const u=(l-16)/8;return [.26+.14*u,.40+.12*u,.46+.10*u,.55+.10*u]}
+ if(l<34){const u=(l-25)/8;return [.58+.14*u,.68+.08*u,.72+.08*u,.80+.08*u]}
+ return [1,1,1,1];
+}
 function kdBlessRays(n=18){
  const pos=[],uv=[],seed=[],idx=[];
  for(let i=0;i<n;i++){const s=(Math.sin(i*78.233)*43758.5453)%1,q=Math.abs(s),a=i/n*Math.PI*2+q*.10,dx=Math.cos(a),dz=Math.sin(a),r0=.90,out=.46+.16*q,h=(i%2?1.55:2.15)+.30*q,w=(i%2?.060:.085)+.02*q;
@@ -306,7 +316,7 @@ function kdCreateBlessingAura(){
  const mat=(fs,vs=KD_FX_VS)=>new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uFade:{value:0},uTint:{value:new THREE.Color(0x83caff)}},vertexShader:vs,fragmentShader:fs,side:THREE.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending});
  const rays=new THREE.Mesh(kdBlessRays(),mat(KD_BLESS_RAY_FS,KD_BLESS_RAY_VS));rays.renderOrder=6;
  const shell=new THREE.Mesh(new THREE.CylinderGeometry(1.06,.86,1.9,40,1,true),mat(KD_BLESSING_FS));shell.position.y=.97;shell.renderOrder=5;
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(3.3,3.3),mat(KD_BLESS_FLOOR_FS));ground.rotation.x=-Math.PI/2;ground.position.y=.09;ground.renderOrder=4;
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(3.3,3.3),mat(KD_BLESS_FLOOR_FS));ground.rotation.x=-Math.PI/2;ground.position.y=.12;ground.renderOrder=4;
  const g=new THREE.BufferGeometry(),n=26,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(i*.61803)%1;p[i*3+1]=(i*.41421)%1;p[i*3+2]=.16+.17*((i*.73205)%1)}
  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('aP',new THREE.BufferAttribute(p,3));
  const dots=new THREE.Points(g,mat(KD_BLESS_DOT_FS,KD_BLESS_DOT_VS));dots.renderOrder=7;
@@ -321,9 +331,9 @@ function kdTickBlessing(dt){
   return
  }
  if(!kdBlessingAura)kdBlessingAura=kdCreateBlessingAura();
- const g=kdBlessingAura;g.userData.age+=Math.max(0,dt);const t=g.userData.age,fade=Math.min(1,t/.5,b.t/.6)*(kdIsBasicSkillVfx(b)?.78:1);
- me.obj.getWorldPosition(g.position);
- for(const o of g.children){const u=o.material.uniforms;u.uTime.value=t;u.uFade.value=fade;u.uTint.value.setHex(b.col??0x83caff)}
+ const g=kdBlessingAura;g.userData.age+=Math.max(0,dt);const t=g.userData.age,fade=Math.min(1,t/.5,b.t/.6),look=kdBlessLook(b.lv);
+ me.obj.getWorldPosition(g.position);if(typeof kdGroundTilt==='function')kdGroundTilt(g.children[2],g.position.x,g.position.z);
+ for(const o of g.children){const u=o.material.uniforms;u.uTime.value=t;u.uFade.value=fade*look[g.children.indexOf(o)];u.uTint.value.setHex(b.col??0x83caff);o.visible=look[g.children.indexOf(o)]>.01}
 }
 
 // A gold-and-jade spectral dragon motif rises in an expanding spiral.

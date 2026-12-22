@@ -9,7 +9,7 @@ function yelkorRim(x,z){
  const ridges=0.6+0.4*fbm(x*.017+17,z*.017-8,4);return 26*foot+wall*(185+66*ridges+34*Math.pow(Math.abs(Math.sin(x*.019+z*.015)),1.8))
 }
 const DG={x:40,z:262,r:30};
-const VILLAGE={x:-70,z:30,r:100,h:42},BATTLE={x:310,z:-290,r:44},GATE={x:236,z:42};
+const VILLAGE={x:-70,z:30,r:118,h:39},BATTLE={x:310,z:-290,r:44},GATE={x:236,z:42};
 const FALL_Z=-168,FALL_START=FALL_Z-32,FALL_END=FALL_Z+28;
 const YELKOR_CASCADES=[[-197,-188,6.5],[-181,-172,6.0],[-163,-151,5.3]];
 // The river is a continuous sequence of three rocky cascades, never a vertical dam.
@@ -20,6 +20,10 @@ const riverX=z=>155+28*Math.sin(z*.008)+12*Math.sin(z*.021+.4);
 function waterY(z){let y=19.2;for(const [a,b,drop] of YELKOR_CASCADES)y-=drop*sm((z-a)/(b-a));return y}
 function riverBed(z){return waterY(z)-3.4}
 const dVil=(x,z)=>Math.min(Math.hypot(x-VILLAGE.x,z-VILLAGE.z),Math.hypot(x-DG.x,z-DG.z)*1.6);
+// Köy büyüyünce çevresi de dışarı kayar: eski sur çizgisi 94 m'den 111 m'ye çıkar,
+// köyden 215 m sonrası (nehir, köprüler, uzak bölgeler) yerinde kalır.
+const KD_TOWN_SCALE=1.18;
+function yelkorOut(x,z){const dx=x-VILLAGE.x,dz=z-VILLAGE.z,d=Math.hypot(dx,dz);if(d<1||d>=215)return [x,z];const k=(d<=94?d*KD_TOWN_SCALE:lerp(94*KD_TOWN_SCALE,215,(d-94)/121))/d;return [VILLAGE.x+dx*k,VILLAGE.z+dz*k]}
 const YELKOR_BRIDGES=[{z:31,half:25,w:4.2,y0:5.1,rise:2.8,ab:-4.5,ar:10.5},{z:-100,half:24,w:3.5,y0:5.1,rise:2.7,ab:-4.5,ar:10.5},{z:340,half:25,w:3.1,y0:5.1,rise:2.8,ab:-4.5,ar:10.5},{z:190,half:26,w:3.4,y0:5.1,rise:2.35,ab:-4.5,ar:10.5}].map(b=>({...b,cx:riverX(b.z)}));
 // Shared physical rail dimensions: bridge and approach use one continuous collision band.
 const YELKOR_RAIL_END=6,YELKOR_RAIL_IN=.68,YELKOR_RAIL_OUT=.9;
@@ -65,6 +69,7 @@ const YELKOR_ROADS=[
  {id:'chestnut',width:2.7,blend:11,points:[[-270,-117,26],[-237,-131,30],[-209,-138,33],[-179,-171,35]]},
  {id:'southfold',width:2.8,blend:10,points:[[-137,219,16],[-101,247,13],[-63,261,11],[-40,292,9],[-23,340,8]]}
 ];
+for(const r of YELKOR_ROADS)r.points=r.points.map(p=>{const [x,z]=yelkorOut(p[0],p[1]);return [x,z,p[2]>=42?VILLAGE.h:Math.min(p[2],Math.hypot(p[0]-VILLAGE.x,p[1]-VILLAGE.z)<135?VILLAGE.h-1:p[2])]});
 const PATHS=YELKOR_ROADS.map(r=>r.points.map(([x,z])=>[x,z]));
 const YELKOR_SEGMENTS=YELKOR_ROADS.flatMap(r=>r.points.slice(1).map((b,i)=>{const a=r.points[i],dx=b[0]-a[0],dz=b[1]-a[1];return {a,b,dx,dz,l2:dx*dx+dz*dz,w:r.width,blend:r.blend,id:r.id,minX:Math.min(a[0],b[0])-r.blend-r.width,maxX:Math.max(a[0],b[0])+r.blend+r.width,minZ:Math.min(a[1],b[1])-r.blend-r.width,maxZ:Math.max(a[1],b[1])+r.blend+r.width}}));
 // A bounded lookup for the many terrain and vegetation samples per frame.
@@ -101,6 +106,7 @@ const YELKOR_GROVES=[
  {x:548,z:220,rx:36,rz:65,n:16,pine:true},{x:550,z:-230,rx:35,rz:62,n:15,pine:true},
  {x:258,z:-548,rx:65,rz:34,n:15,pine:true},{x:-263,z:-550,rx:66,rz:35,n:16,pine:true}
 ];
+for(const g of YELKOR_GROVES)[g.x,g.z]=yelkorOut(g.x,g.z);
 function yelkorBankWidth(cx,z,y,side){const f=yelkorCascadeFactor(z);for(let r=lerp(13,9.4,f);r<=34;r+=.35){if(H(cx+side*r,z)>=y+.10)return r+.5}return 34}
 const YELKOR_LEVELS=[
  [106,100,77,66,57,82,106,126],
@@ -134,6 +140,7 @@ const YELKOR_FIELDS=[
  {name:'Çam Geçidi',lvl:'10–15',x:-287,z:-142,rx:55,rz:78,h:29},
  {name:'Gümüş Kıyı',lvl:'15–20',x:230,z:100,rx:63,rz:80,h:10}
 ];
+for(const f of YELKOR_FIELDS)[f.x,f.z]=yelkorOut(f.x,f.z);
 function yelkorFieldAt(x,z){for(const f of YELKOR_FIELDS){if(((x-f.x)/f.rx)**2+((z-f.z)/f.rz)**2<1)return f}return null}
 function H(x,z){
  // Preserve separately loaded second village and its highland area; no changes to its art.
@@ -144,22 +151,23 @@ function H(x,z){
  for(const f of YELKOR_FIELDS){const d=Math.sqrt(((x-f.x)/f.rx)**2+((z-f.z)/f.rz)**2);if(d<1.25)h=lerp(f.h+(fbm(x*.028,z*.028,3)-.3)*5,h,sm((d-.55)/.7))}
  for(const f of YELKOR_LANDMARKS){if(!f.r)continue;const d=Math.hypot(x-f.x,z-f.z);if(d<f.r+15)h=lerp(f.h,h,sm((d-f.r)/15))}
  const dv=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);
- if(dv<203){
+ const edge=VILLAGE.r+3;
+ if(dv<edge+100){
   const a=yelkorFieldAt(x,z);
   const pocket=a&&YELKOR_FIELDS.indexOf(a)<7?1-sm((Math.hypot((x-a.x)/a.rx,(z-a.z)/a.rz)-.48)/.52):0;
-  h=lerp(VILLAGE.h,h,lerp(sm((dv-103)/100),sm((dv-103)/39),pocket));
+  h=lerp(VILLAGE.h,h,lerp(sm((dv-edge)/100),sm((dv-edge)/39),pocket));
  }
  const dDG=Math.hypot(x-DG.x,z-DG.z);if(dDG<DG.r+20)h=lerp(4,h,sm((dDG-DG.r-2)/18));
  // Low wooded spurs separate adjacent hunting pockets. The lane cut below
  // keeps saddles open and puts grass and feet on the same height surface.
- if(dv>110&&dv<365){
-  const lip=(a,b,c,d,w,n)=>n*(1-sm(segDist(x,z,[a,b],[c,d])/w));
+ if(dv>edge+7&&dv<365){
+  const lip=(a,b,c,d,w,n)=>n*(1-sm(segDist(x,z,yelkorOut(a,b),yelkorOut(c,d))/w));
   let relief=0;
   if(x<0&&z>0)relief=lip(-246,76,-262,151,31,9)+lip(-80,209,-22,229,29,10)+lip(-184,202,-150,226,22,7);
   if(x<0&&z<0)relief=lip(-143,-147,-72,-157,23,11)+lip(-210,-103,-208,-146,19,8);
   if(x>=0&&x<120)relief=lip(68,104,88,149,25,10)+lip(23,-67,49,-96,22,9);
   if(x>240)relief=lip(285,178,316,197,26,9);
-  h+=relief*sm((dv-110)/30);
+  h+=relief*sm((dv-edge-7)/30);
  }
  // Wide valley around the river. Upstream water drops at the waterfall;
  // dry approaches flatten at the bridge decks without damming the channel.
@@ -187,4 +195,4 @@ function H(x,z){
  // Close even the river outlets behind the mountain ridge at the map ends.
  const rim=yelkorRim(x,z);return Math.max(h+rim*.52,rim);
 }
-function yelkorLandName(x,z){if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<=101)return 'Yelkor · Kızıl Hisar';const l=YELKOR_LANDMARKS.find(f=>Math.hypot(x-f.x,z-f.z)<Math.max(12,f.r));if(l)return l.name;const f=yelkorFieldAt(x,z);if(f)return f.name;if(Math.abs(x-riverX(z))<38)return 'Gümüş Irmak';if(z>125&&z<255&&x<-60&&x>-220)return 'Hisar Yokuşu';if(x<-190&&z<25)return 'Çam Geçidi';return z<30?'Kuzey Sırtları':'Yelkor Vadisi'}
+function yelkorLandName(x,z){if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<=VILLAGE.r+1)return 'Yelkor · Kızıl Hisar';const l=YELKOR_LANDMARKS.find(f=>Math.hypot(x-f.x,z-f.z)<Math.max(12,f.r));if(l)return l.name;const f=yelkorFieldAt(x,z);if(f)return f.name;if(Math.abs(x-riverX(z))<38)return 'Gümüş Irmak';if(z>125&&z<255&&x<-60&&x>-220)return 'Hisar Yokuşu';if(x<-190&&z<25)return 'Çam Geçidi';return z<30?'Kuzey Sırtları':'Yelkor Vadisi'}

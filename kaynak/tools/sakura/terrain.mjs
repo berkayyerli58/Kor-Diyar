@@ -18,7 +18,7 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
  const x=X(i),z=X(j),wx=x+(fbm(x*.008+5,z*.008,4)-.5)*62,wz=z+(fbm(x*.008-9,z*.008+31,4)-.5)*62;
  let s=0,w=0;for(const [a,b,r,h] of base){const d=Math.hypot(wx-a,wz-b)/r,q=1/(1e-3+Math.pow(d,3.4));s+=h*q;w+=q}
  let h=s/w;
- h+=(fbm(x*.011+3,z*.011+8,4)-.5)*30+(fbm(x*.034,z*.034+4,3)-.5)*5.5;           // tepecikler, bayırlar
+ h+=(fbm(x*.011+3,z*.011+8,4)-.5)*15+(fbm(x*.034,z*.034+4,3)-.5)*3;           // tepecikler, bayırlar
  let R=0;for(const [W,A,p] of L.SK_RIDGES){let d=1e9;for(let k=1;k<p.length;k++)d=Math.min(d,seg(wx,wz,p[k-1],p[k]));const f=Math.max(0,1-d/(W*1.05));if(f>0){const q=ridged(x*.0125+1.7,z*.0125,5),kk=S((f+(q-.42)*.55-.16)/.36);R=Math.max(R,A*(.30*f+kk*(.42+.40*fbm(x*.021+4,z*.021,4)+.12*q)))}}
  const e=Math.pow(Math.pow(Math.abs(x),5)+Math.pow(Math.abs(z),5),.2)+(fbm(x*.0068+60,z*.0068,4)-.5)*250,rim=Math.max(S((e-690)/125),S((Math.max(Math.abs(x),Math.abs(z))-742)/46));
  {const q=ridged(x*.0088+30,z*.0088+11,5),kk=S((q+(fbm(x*.02,z*.02+9,3)-.5)*.35-.22)/.26);R=Math.max(R,rim*(72+kk*(62+70*fbm(x*.011+40,z*.011,4))+18*q))}
@@ -50,7 +50,7 @@ console.timeEnd('erozyon');
 const smp=(A,x,z)=>{const u=Math.max(0,Math.min(N-1.001,(x+HF)/C)),v=Math.max(0,Math.min(N-1.001,(z+HF)/C)),i=u|0,j=v|0,f=u-i,g=v-j,k=at(i,j);return A[k]*(1-f)*(1-g)+A[k+1]*f*(1-g)+A[k+N]*(1-f)*g+A[k+N+1]*f*g};
 const blur=(A,r,p)=>{let B=A;for(let q=0;q<p;q++){const T=new Float32Array(A.length),U=new Float32Array(A.length);for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0,n=0;for(let k=-r;k<=r;k++){const a=i+k;if(a<0||a>=N)continue;s+=B[at(a,j)];n++}T[at(i,j)]=s/n}for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0,n=0;for(let k=-r;k<=r;k++){const a=j+k;if(a<0||a>=N)continue;s+=T[at(i,a)];n++}U[at(i,j)]=s/n}B=U}return B};
 // Oynanabilir bölge tabanlarını yumuşat (kasılma açıklıkları)
-{const B=blur(H,5,2);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=X(i),z=X(j);let m=0;for(const q of L.SK_ZONES)m=Math.max(m,1-S((Math.hypot(x-q.x,z-q.z)/q.r-.62)/.5));const k=at(i,j);H[k]+=(B[k]-H[k])*m*.8}}
+{const B=blur(H,9,3);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=X(i),z=X(j);let m=0;for(const q of L.SK_ZONES)m=Math.max(m,1-S((Math.hypot(x-q.x,z-q.z)/q.r-.86)/.42));const k=at(i,j);H[k]+=(B[k]-H[k])*m*.94}}
 // teraslar
 const flat=(x,z,r,b,y)=>{y=y??smp(H,x,z);for(let j=Math.max(0,((z-r-b+HF)/C)|0);j<=Math.min(N-1,(z+r+b+HF)/C+1);j++)for(let i=Math.max(0,((x-r-b+HF)/C)|0);i<=Math.min(N-1,(x+r+b+HF)/C+1);i++){const d=Math.hypot(X(i)-x,X(j)-z)+(vn(X(i)*.09,X(j)*.09)-.5)*4,k=at(i,j);H[k]+=(y-H[k])*(1-S((d-r)/b))}};
 for(const [x,z,r,b,y] of L.SK_PADS)flat(x,z,r,b,y);
@@ -109,7 +109,7 @@ for(let j=0;j<M;j++)for(let i=0;i<M;i++){const x=-HF+(i+.5),z=-HF+(j+.5),n=(fbm(
  const q=L.skRoadNear(x,z);let r=0,g=0,b=0;
  if(q){const e=q.d-q.w+n*2.6,m=1-S((e+.5)/2.1),pat=.55+.45*S((fbm(x*.09+9,z*.09,3)-.32)/.2);if(q.r.t==='tas')g=1-S((e-.1)/1.1);else if(q.r.t==='tas_yol'){g=m*S((vn(x*.33,z*.33)-.22)/.2);r=m}else r=m*pat;
   const rut=Math.exp(-Math.pow((Math.abs(q.d)-.95)/.28,2));if(q.r.t==='toprak')b=Math.max(b,rut*.35*m)}
- const pl=Math.hypot(x,z-336),pa=Math.hypot(x-62,(z-96)*1.1);g=Math.max(g,1-S((pl-17.5+n*2)/1.8),1-S((pa-31+n*2)/2));
+ const pl=Math.hypot(x,z-336),pa=Math.hypot(x-62,(z-96)*1.1);g=Math.max(g,1-S((pl-24+n*2)/1.8),1-S((pa-31+n*2)/2));
  for(const [cx,cz,cr] of [[-112,150,17],[130,136,18],[150,324,17],[270,-440,30],[-45,-575,14],[-610,-612,44]]){const e=Math.hypot(x-cx,z-cz)-cr+n*7;const v=1-S(e/3);g=Math.max(g,v*(cz<0?S((vn(x*.25,z*.25)-.3)/.18):1))}
  const w=L.skRiverNear(x,z);if(w)b=Math.max(b,1-S((w.d-w.w-1.2+n*3)/5));const l=L.skLakeAt(x,z);if(l)b=Math.max(b,1-S(((l.q-1)*Math.min(l.l.rx,l.l.rz)-1+n*6)/6));
  for(const [fx,fz,fw,fd,fr] of L.SK_FARMS){const c=Math.cos(fr),s=Math.sin(fr),dx=x-fx,dz=z-fz;const e=Math.max(Math.abs(dx*c-dz*s)-fw,Math.abs(dx*s+dz*c)-fd);if(e<2)b=Math.max(b,.8*(1-S(e/2)))}

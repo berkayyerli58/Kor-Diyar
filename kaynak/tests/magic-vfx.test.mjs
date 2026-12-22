@@ -16,7 +16,7 @@ test('all original mage and spirit specializations have unique visual families, 
 });
 test('staff light and wide spiral follow the crystal in motion, with the authored animation lock',()=>{
  const c=make(),s={t:'meteor',id:'meteor',col:0xff6a20,mp:45,lv:26};c.kdSkillCastVfx(s);
- assert.equal(c.actor.an.played,'kd_magic_meteor');assert.ok(Math.abs(c.actor.an.lock-1.18*1.30*.98)<1e-6);
+ assert.equal(c.actor.an.played,'kd_magic_meteor');assert.ok(Math.abs(c.actor.an.lock-1.18*.96*.98)<1e-6);
  const orb=c.KD_SPELL_FX.find(f=>f.obj.name==='kd_magic_orb_ember').obj,crown=c.KD_SPELL_FX.find(f=>f.obj.name==='kd_magic_crown_ember').obj;
  assert.ok(orb&&crown);c.tickKdSkillVfx(.1);assert.ok(orb.position.distanceTo(new THREE.Vector3(...c.kdMagicSource()))<1e-6);
  c.hand.position.x+=.32;c.hand.rotation.z=.4;c.tickKdSkillVfx(.1);assert.ok(orb.position.distanceTo(new THREE.Vector3(...c.kdMagicSource()))<1e-6);assert.ok(crown.position.distanceTo(orb.position)<1e-6);
@@ -47,9 +47,9 @@ test('Night Fire has a compact low-brightness crystal effect and no oversized gr
 
 test('short recorded effort sounds are scheduled once per successful cast, class-specific, and cancelled on actor change or death',()=>{
  const P={cls:'mag'},me={},queue=[],calls=[],moves={nightfire:{hit:.46},goldspirit:{hit:.42}};
- const makeVoice=new Function('P','me','later','playSnd','KD_MAGIC_MOVES',magic.slice(magic.indexOf('function kdMagicClass('),magic.indexOf('function kdMagicProfile'))+';'+magic.slice(magic.indexOf('function kdCastVoice('),magic.indexOf('function kdMagicCast('))+';let dead=false;return {voice:kdCastVoice,change:()=>me={},kill:()=>dead=true}');
+ const makeVoice=new Function('P','me','later','playSnd','KD_MAGIC_MOVES','const KD_WAR_SKILL_TEMPO=.86;'+magic.slice(magic.indexOf('function kdMagicClass('),magic.indexOf('function kdMagicProfile'))+';'+magic.slice(magic.indexOf('function kdCastVoice('),magic.indexOf('function kdMagicCast('))+';let dead=false;return {voice:kdCastVoice,change:()=>me={},kill:()=>dead=true}');
  const v=makeVoice(P,me,(t,fn)=>queue.push({t,fn}),(...a)=>calls.push(a),moves);
- v.voice({t:'weaponAura',id:'weapon_aura'});assert.equal(queue.length,1);assert.ok(queue[0].t>.38&&queue[0].t<.55);queue.shift().fn();assert.equal(calls[0][0],'effort_low');
+ v.voice({t:'weaponAura',id:'weapon_aura'});assert.equal(queue.length,1);assert.ok(queue[0].t>.25&&queue[0].t<.40);queue.shift().fn();assert.equal(calls[0][0],'effort_low');
  P.cls='spi';v.voice({t:'weaponAura',id:'weapon_aura'});queue.shift().fn();assert.equal(calls[1][0],'effort_high');
  P.cls='war';v.voice({t:'rage'});queue.shift().fn();assert.equal(calls[2][0],'effort_low');assert.ok(calls[2][4]<=calls[0][4]);assert.ok(calls.every(a=>a[3]<=.4));
  v.voice({t:'rage'});v.change();queue.shift().fn();assert.equal(calls.length,3);
@@ -62,17 +62,21 @@ test('Ay Işığı casts retain distinct round lights, Ay Halesi uses the right 
  const c=make('spi');c.holder.userData.kdFan=true;const ids=['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi','weapon_aura'],styles=new Set();
  for(const id of ids){const s={id,t:id==='weapon_aura'?'weaponAura':'smite',lv:16,mp:25,col:0xffefa0};c.kdMagicCast(s);
  const orb=c.KD_SPELL_FX.find(f=>f.obj.name==='kd_fan_light_'+id)?.obj;assert.ok(orb);styles.add(orb.material.uniforms.uStyle.value);
- assert.ok(c.actor.an.lock>1.75,'deliberate cast duration');c.tickKdSkillVfx(.35);assert.ok(orb.scale.x>.62&&orb.scale.x<1.28);const right=id==='weapon_aura';const focus=()=>right?c.holder.getWorldPosition(new THREE.Vector3()):c.left.localToWorld(new THREE.Vector3(0,.054,0));assert.ok(orb.position.distanceTo(focus())<1e-6);
+ assert.ok(c.actor.an.lock>.8&&c.actor.an.lock<1.5,'quick, readable cast duration');c.tickKdSkillVfx(.35);assert.ok(orb.scale.x>.62&&orb.scale.x<1.28);const right=id==='weapon_aura';const focus=()=>right?c.holder.getWorldPosition(new THREE.Vector3()):c.left.localToWorld(new THREE.Vector3(0,.054,0));assert.ok(orb.position.distanceTo(focus())<1e-6);
  const before=orb.position.clone();c.hand.position.x+=.17;c.hand.rotation.x+=.19;c.tickKdSkillVfx(.05);assert.ok(right?orb.position.distanceTo(before)>.1:orb.position.distanceTo(before)<1e-6,'only Ay Halesi follows the fan hand');c.left.position.x+=.18;c.left.rotation.x=.32;c.tickKdSkillVfx(.11);assert.ok(orb.position.distanceTo(focus())<1e-6);
  c.actor.an.cur=null;c.tickKdSkillVfx(.02);assert.equal(c.scene.children.length,0,'interrupted casts immediately dispose their charge light');
  }assert.equal(styles.size,ids.length);
 });
 
 test('lunar blessing follows the player while active and its four meshes dispose on expiry',()=>{
- const c=make('spi');c.P.fx={ayBlessing:{cls:'spi',v:25,t:35}};c.kdTickBlessing(.6);
+ const c=make('spi');c.P.fx={ayBlessing:{cls:'spi',v:25,t:35,lv:34}};c.kdTickBlessing(.6);
  const g=c.scene.getObjectByName('kd_lunar_blessing');assert.ok(g);assert.equal(g.children.length,4);
  c.actor.obj.position.set(4,.5,-3);c.kdTickBlessing(.25);assert.deepEqual(g.position.toArray(),[4,.5,-3]);
- assert.ok(g.children[0].material.uniforms.uFade.value>.9);let disposed=0;g.children.forEach(o=>o.geometry.addEventListener('dispose',()=>disposed++));
+ assert.ok(g.children[0].material.uniforms.uFade.value>.9);
+ // 1. seviyede ışık mızrakları kapalı, halka çok hafif; Master'da belirginleşir.
+ c.P.fx.ayBlessing.lv=1;c.kdTickBlessing(.05);assert.equal(g.children[0].visible,false);const low=g.children[2].material.uniforms.uFade.value;assert.ok(low<.15);
+ c.P.fx.ayBlessing.lv=16;c.kdTickBlessing(.05);assert.equal(g.children[0].visible,true);assert.ok(g.children[2].material.uniforms.uFade.value>low*3);
+ let disposed=0;g.children.forEach(o=>o.geometry.addEventListener('dispose',()=>disposed++));
  delete c.P.fx.ayBlessing;c.kdTickBlessing(.1);assert.equal(c.scene.children.length,0);assert.equal(disposed,4);
 });
 test('dragon roar produces a unique rising crest, terrain field and bounded finite effects',()=>{

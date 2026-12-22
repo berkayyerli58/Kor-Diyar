@@ -34,6 +34,8 @@ const SK_RIDGES=[
  [56,40,[[-330,640],[-270,600],[-245,560]]],
  [48,30,[[590,330],[640,300],[700,310]]]
 ];
+// Kasılma bölgeleri ferah olsun: şehir arkasındaki iki sırt korunur, diğerleri alçak tepelere iner.
+SK_RIDGES.forEach((r,i)=>{if(i===0||i===1)r[1]*=.82;else{r[0]*=.80;r[1]*=.34}});
 // Akarsular: [x,z,su seviyesi,yarı genişlik]; sıra kaynaktan ağza. Dik düşüşler şelaledir.
 const SK_RIVERS=[
  {id:'ana',name:'Gülçay',depth:2.7,pts:[[150,-150,76,16],[160,-92,76,9],[166,-62,75.6,12],[168,-52,74,14],[169,-43,42,15],[170,-30,39.6,15],[180,0,39,12],[212,48,33,8],[244,102,25,8],[242,158,18.5,8.5],[205,212,14.2,9.5],[140,250,12.6,11],[70,265,12,12],[0,266,11.6,12],[-78,264,11.1,12],[-158,280,10,12],[-232,302,8.6,12],[-296,312,7.2,12.5],[-372,340,5.6,13],[-442,388,5.1,15],[-505,428,5,22]]},
@@ -69,7 +71,7 @@ const SK_ROADS=[
  {id:'sahil',t:'patika',w:2,pts:[[-288,344],[-318,356],[-326,376],[-292,398]]}
 ];
 // Elle tasarlanmış düzlükler (teras/meydan): x,z,yarıçap,geçiş,yükseklik(boşsa arazi)
-const SK_PADS=[[0,336,19,16,20.4],[-62,92,46,24,52],[112,148,20,20,38],[-130,134,21,20,41],[-610,138,24,30],[-270,-440,40,30,68],[45,-575,44,34,80],[610,-612,52,34,118],[425,-350,38,30],[-560,-235,34,30],[588,168,28,26],[-520,360,20,18,8.4],[140,4,8,10,41.5],[640,-430,18,16,122],[-640,-300,16,16],[330,-430,16,16]];
+const SK_PADS=[[0,336,26,18,20.4],[-62,92,46,24,52],[112,148,20,20,38],[-130,134,21,20,41],[-610,138,24,30],[-270,-440,40,30,68],[45,-575,44,34,80],[610,-612,52,34,118],[425,-350,38,30],[-560,-235,34,30],[588,168,28,26],[-520,360,20,18,8.4],[140,4,8,10,41.5],[640,-430,18,16,122],[-640,-300,16,16],[330,-430,16,16]];
 const SK_FARMS=[[-168,470,34,22,.18],[-205,528,34,20,.1],[-128,560,28,20,-.12],[20,566,34,24,.06],[-32,512,28,18,.2]]; // pirinç tarlaları x,z,hw,hd,dönüş
 // Referans kompozisyonu: şelale solda, saray sağ yamaçta. Plan doğu-batı aynalanır.
 for(const z of SK_ZONES)z.x=-z.x;for(const l of SK_LAKES)l.x=-l.x;for(const a of [SK_BASE,SK_PADS])for(const p of a)p[0]=-p[0];for(const f of SK_FARMS){f[0]=-f[0];f[4]=-f[4]}
@@ -155,10 +157,18 @@ for(const b of SK_BLD){b[1]=-b[1];b[3]=-b[3]}
 const SK_FP={machiyaA:[8.9,8.1],machiyaB:[10.3,8.5],machiyaC:[7.5,9.1],minkaA:[8.5,8],minkaB:[11,7.6],sazev:[11.4,8.6],demirci:[10.8,8.8],kura:[7.4,9],ahir:[14.4,7],han:[15.6,10.6],cayevi:[7.4,7.6],tapinak:[27,23],pagoda:[13,13],saray:[72,42],can:[6.6,7],degirmen:[8.6,7.2],kule:[5.4,5.4],harabeA:[8.5,8],harabeB:[11.4,8.6],harabeC:[8.9,8.1],lanetli:[27,23],kale:[25,22],burc:[13,13]};
 function skFoot(x,z,m=0,list=SK_BLD){for(const b of list){const f=SK_FP[b[0]],dx=x-b[1],dz=z-b[2],R=f[0]+f[1];if(Math.abs(dx)>R||Math.abs(dz)>R)continue;const c=Math.cos(b[3]),s=Math.sin(b[3]),u=dx*c-dz*s,v=dx*s+dz*c;if(Math.abs(u)<f[0]/2+m&&Math.abs(v)<f[1]/2+m)return b}return null}
 
+// Ferah şehir: meydandaki yapılar geriye, sokak evleri yoldan biraz içeri çekilir.
+for(const b of SK_BLD){
+ const x=b[1],z=b[2],f=SK_FP[b[0]],d=Math.hypot(x,z-336);if(z<205||z>385||Math.abs(x)>235||b[0]==='degirmen')continue;
+ let nx,nz,k;if(d<48){nx=x/d;nz=(z-336)/d;k=8}else{const g=skRoadNear(x,z);if(!g||g.d>24)continue;const a=g.r.line[g.i],q=g.r.line[g.i+1],px=a[0]+(q[0]-a[0])*g.t,pz=a[1]+(q[1]-a[1])*g.t;nx=(x-px)/(g.d||1);nz=(z-pz)/(g.d||1);k=3.2}
+ for(;k>1;k-=1){const X=x+nx*k,Z=z+nz*k,R=Math.hypot(f[0],f[1])/2,w=skRiverNear(X,Z);if(w&&w.d<w.w+R+3)continue;
+  if(SK_BLD.some(o=>o!==b&&Math.hypot(o[1]-X,o[2]-Z)<(Math.hypot(...SK_FP[o[0]])+R*2)/2-1.5&&Math.hypot(o[1]-X,o[2]-Z)<Math.hypot(o[1]-x,o[2]-z)))continue;
+  const g=skRoadNear(X,Z);if(g&&g.d<g.w+Math.min(f[0],f[1])/2+1)continue;b[1]=X;b[2]=Z;break}
+}
 // Şehir dolgusu: çarşı ve mahalle yolları boyunca sokağa bakan ek evler; çakışma, su ve manzara denetlenir.
 {const T=['machiyaA','machiyaC','machiyaB','minkaA','machiyaA','kura'],want={dogu_mah:1,carsi:1,ust:1,bati_mah:1};let k=0,n=0;
- for(const r of SK_ROAD_LINES){if(!want[r.id])continue;for(let i=6;i<r.line.length-6&&n<17;i+=2)for(const s of [1,-1]){const a=r.line[i-1],b=r.line[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L*s,nz=(b[0]-a[0])/L*s,t=T[k%T.length],f=SK_FP[t],o=r.w+f[1]/2+2.4,x=r.line[i][0]+nx*o,z=r.line[i][1]+nz*o,ry=Math.atan2(-nx,-nz);
-  if(Math.hypot(x,z-336)<34||Math.hypot(x+25,z-322)<18||(Math.abs(x)<18&&z<320)||Math.hypot(x-62,z-92)<62||Math.hypot(x-131,z-124)<34||Math.hypot(x+113,z-143)<26||n>=17)continue;let ok=true;const c=Math.cos(ry),q=Math.sin(ry);
-  for(const u of [-.5,0,.5])for(const v of [-.5,0,.5]){const px=x+u*f[0]*c+v*f[1]*q,pz=z-u*f[0]*q+v*f[1]*c,g=skRoadNear(px,pz),w=skRiverNear(px,pz);if((g&&g.d<g.w+1.6)||(w&&w.d<w.w+7)||skFoot(px,pz,2.6)){ok=false}}
+ for(const r of SK_ROAD_LINES){if(!want[r.id])continue;for(let i=6;i<r.line.length-6&&n<8;i+=3)for(const s of [1,-1]){const a=r.line[i-1],b=r.line[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L*s,nz=(b[0]-a[0])/L*s,t=T[k%T.length],f=SK_FP[t],o=r.w+f[1]/2+5.2,x=r.line[i][0]+nx*o,z=r.line[i][1]+nz*o,ry=Math.atan2(-nx,-nz);
+  if(Math.hypot(x,z-336)<46||Math.hypot(x+25,z-322)<18||(Math.abs(x)<18&&z<320)||Math.hypot(x-62,z-92)<62||Math.hypot(x-131,z-124)<34||Math.hypot(x+113,z-143)<26||n>=8)continue;let ok=true;const c=Math.cos(ry),q=Math.sin(ry);
+  for(const u of [-.5,0,.5])for(const v of [-.5,0,.5]){const px=x+u*f[0]*c+v*f[1]*q,pz=z-u*f[0]*q+v*f[1]*c,g=skRoadNear(px,pz),w=skRiverNear(px,pz);if((g&&g.d<g.w+1.6)||(w&&w.d<w.w+7)||skFoot(px,pz,6)){ok=false}}
   if(!ok)continue;SK_BLD.push([t,x,z,ry,.92+.14*((k*7)%5)/5]);k++;n++}}
 }

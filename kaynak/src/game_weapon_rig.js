@@ -146,6 +146,7 @@ function kdWeaponRigAfterPose(actor,dt,mounted=false){
     set(r.hand,old.slerp(desired,u));
    }
   }
+  if(!mounted&&r.profile==='sword'&&r.side==='Right'&&name.startsWith('kd_wsk_'))kdWskBlade(actor,r,name,set,q);
   if(carry){
    const aim=kdRigPoint(r.upper).add(V(side*.19,-.37,.18)),old=kdRigQuat(r.hand);
    kdSolveTwoBone(r.upper,r.elbow,r.hand,aim,V(side*.6,-.35,-.8),set);

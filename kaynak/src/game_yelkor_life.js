@@ -75,7 +75,7 @@ const kdVillageAnimals=[];
 let kdVillageLoaded=false,kdRainLines,kdAutumn,kdForgeAt=0;
 async function kdVillageBegin(){
  if(kdVillageLoaded)return;kdVillageLoaded=true;
- const animals=[['cat',-86,17,6,.31],['cat',-49,49,7,.32],['pet_fowl',-95,46,5,.37],['pet_fowl',-91,49,5,.32],['mnt_donkey',...yelkorStablePoint(7,-6),3,1.54]];
+ const animals=[['cat',-86,17,6,.31],['cat',-49,49,7,.32],['pet_fowl',-95,46,5,.37],['pet_fowl',-91,49,5,.32]];
  const loaded=new Map();
  for(const [id,x,z,r,h] of animals){
   try{
@@ -85,13 +85,29 @@ async function kdVillageBegin(){
    for(let i=0;i<32;i++){const a=i*2.4,d=i*.15,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(walkable(px,pz)){home=[px,pz];break}}
    if(!home)continue;
    const ch=makeChar(g,h,m=>reg(m.clone())),an=new Anim(ch);
-   const yaw=id==='cat'?0:id==='mnt_donkey'?Math.PI/2:headYaw(ch.obj);
+   const yaw=id==='cat'?0:headYaw(ch.obj);
    ch.obj.position.set(home[0],gY(...home),home[1]);scene.add(ch.obj);an.loop('idle');
    kdVillageAnimals.push({ch,an,home,r,yaw,speed:h>1?1.25:.85,wait:R(0,3)});
   }catch(err){console.warn('Köy hayvanı',id,err)}
  }
 }
+// Ahırda bütün binekler dolaşır. Yön, binişte kullanılan ölçümle bulunur; hayvan her zaman başının baktığı yere yürür.
+const KD_STABLE_SPOTS={donkey:[8,-10],deer:[1,-10],phoenix:[-6,-1],bear:[8,1],buffalo:[1,-1],dragon:[0,8]};
+let kdStableLoaded=false;
+async function kdStableBegin(){
+ if(kdStableLoaded)return;kdStableLoaded=true;
+ for(const [id,D] of Object.entries(MOUNTS)){
+  try{
+   const g=await loadChar(D.model),[u,v]=KD_STABLE_SPOTS[id]||[R(-6,6),R(-8,6)],home=yelkorStablePoint(u,v);
+   const ch=makeChar(g,D.h,m=>reg(m.clone())),an=new Anim(ch),obj=new THREE.Group();an.kdBlend=true;an.loop(ch.acts.idle?'idle':Object.keys(ch.acts)[0]);an.update(0);
+   obj.add(ch.obj);ch.obj.rotation.y=headYaw(ch.obj);obj.updateMatrixWorld(true);ch.obj.position.y-=new THREE.Box3().setFromObject(ch.obj,true).min.y;
+   obj.name='kd_ahir_'+id;obj.position.set(home[0],gY(...home),home[1]);obj.rotation.y=R(0,6.28);scene.add(obj);
+   kdVillageAnimals.push({ch:{obj,acts:ch.acts},an,home,r:4.2,yaw:0,speed:id==='dragon'?1.0:1.35,wait:R(0,2),stable:id,lift:D.fly?.35:0});
+  }catch(err){console.warn('Ahır bineği',id,err)}
+ }
+}
 function kdVillageMotion(dt){
+ {const [sx,sz]=YELKOR_STABLE.center;if(!kdStableLoaded&&Math.hypot(P.x-sx,P.z-sz)<85)kdStableBegin()}
  for(const a of kdVillageAnimals){
   const obj=a.ch.obj,p=obj.position;
   obj.visible=Math.hypot(P.x-p.x,P.z-p.z)<65;if(!obj.visible)continue;
@@ -99,7 +115,7 @@ function kdVillageMotion(dt){
   if(!a.goal&&a.wait<=0){
    a.wait=1;
    const theta=R(0,6.283),r=R(1,a.r),x=a.home[0]+Math.cos(theta)*r,z=a.home[1]+Math.sin(theta)*r;
-   if(Math.hypot(x-p.x,z-p.z)>1.2&&losOk(p.x,p.z,x,z))a.goal=[x,z];
+   if(Math.hypot(x-p.x,z-p.z)>1.2&&losOk(p.x,p.z,x,z)&&(!a.stable||kdVillageAnimals.every(b=>b===a||!b.stable||Math.hypot((b.goal||[b.ch.obj.position.x])[0]-x,(b.goal?b.goal[1]:b.ch.obj.position.z)-z)>3.4)))a.goal=[x,z];
   }
   if(a.goal){
    const dx=a.goal[0]-p.x,dz=a.goal[1]-p.z,d=Math.hypot(dx,dz),step=Math.min(a.speed*dt,d);
@@ -107,7 +123,7 @@ function kdVillageMotion(dt){
    else{
     const angle=Math.atan2(dx,dz)+a.yaw-obj.rotation.y;
     obj.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*8);
-    p.x+=dx/d*step;p.z+=dz/d*step;p.y=gY(p.x,p.z);a.an.loop('walk',.82);
+    p.x+=dx/d*step;p.z+=dz/d*step;p.y=gY(p.x,p.z)+(a.lift||0);a.an.loop(a.an.c.acts.walk?'walk':a.an.c.acts.run?'run':'idle',a.stable?.75:.82);
    }
   }
   a.an.update(dt);

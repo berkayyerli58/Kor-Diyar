@@ -2,7 +2,7 @@
 /* =================== KUT KASABASI (baştan) =================== */
 // Planlı orta çağ kasabası: merkez meydan + çeşme, 4 cadde ve kapı, meydana bakan dükkânlar, pazar, ahır, eğitim alanı, muhafız kulesi.
 const CITY={b:{}};// yapı adı → {x,z,ry,w,d,door:[x,z]}
-const ANG=(r,t)=>[VILLAGE.x+Math.sin(t)*r,VILLAGE.z+Math.cos(t)*r];
+const ANG=(r,t)=>{r*=KD_TOWN_SCALE;return[VILLAGE.x+Math.sin(t)*r,VILLAGE.z+Math.cos(t)*r]};
 function place(name,r,t,w,d){const [x,z]=ANG(r,t);const ry=t+Math.PI;const dx=Math.sin(ry),dz=Math.cos(ry);const b={x,z,ry,w,d,door:[x+dx*(d/2+2.6),z+dz*(d/2+2.6)],face:ry};CITY.b[name]=b;return b}
 // yerleşim (çağrıldığı anda NPC'ler doğru yere alınsın diye önce hesaplanır)
 const LAYOUT=[['demirci',37,1.12,11,8],['silah',35,2.0,9,8],['zirh',35,2.62,9,8],['iksir',37,3.72,9,8],['depo',38,4.22,13,8],['ahir',78,.60,18,9],['egitim',44,5.62,0,0],['kule',57,1.36,6,6]];

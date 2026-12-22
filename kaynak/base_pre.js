@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.22.97';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.22.98';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -584,7 +584,7 @@ const bText=b=>{const p=pool(b.k);if(!p)return '?';return p.p?`${p.n} %${b.v}`:`
 const poolFor=t=>CFG.efsun.pool.filter(p=>p.t.split(/\s+/).includes(t));
 function rollBonus(type,ex){const l=poolFor(type).filter(p=>!ex.includes(p.k));if(!l.length)return null;const p=l[RI(0,l.length-1)];return{k:p.k,v:Math.max(p.min,Math.round(p.min+(p.max-p.min)*Math.random()**2))}}
 let uid=Date.now();
-function newItem(type,lvl,nb){const tier=clamp(Math.floor(lvl/7),0,4);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k));if(b)it.b.push(b)}return it}
+function newItem(type,lvl,nb){const tier=clamp(Math.floor(lvl/7),0,3);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k));if(b)it.b.push(b)}return it}
 const itemStat=it=>Math.round(TYPES[it.type].base[it.tier]*rarOf(it).m*(1+it.plus*CFG.upgrade.statPer/100));
 const itemName=(it,c=P.cls)=>kdGearName(it,c)+(it.plus?` +${it.plus}`:'');
 function tipHTML(it){if(it.type==='kanat')return '<div class="tn">'+esc(itemName(it))+'</div><div class="tl">Sv. 1 · Kozmetik · Sırtta takılır</div><div class="tl">Savaş bonusu vermez.</div>';const T=TYPES[it.type];const max=CFG.efsun.max;let h=`<div class="tn" style="color:${rarOf(it).c}">${esc(itemName(it))}</div><div class="tl" style="color:${rarOf(it).c}">${rarOf(it).n}</div><div class="tl">${T.n} · Seviye ${it.tier*7+1}+</div><div class="tl" style="color:#f3e9d2">${T.sl} +${itemStat(it)}</div><div style="height:6px"></div>`;
@@ -600,10 +600,12 @@ let P=ls('kut_save_v1')||newPlayer();
 P.mats=Object.assign({change:0,add:0,protect:0},P.mats||{});P.eq=P.eq||{};P.inv=P.inv||[];
 let S={};
 function calc(){const c=CFG.player,L=P.lvl;const s={hp:c.baseHp+c.hpLvl*(L-1),mp:c.baseMp+c.mpLvl*(L-1),atk:c.baseAtk+c.atkLvl*(L-1),def:c.baseDef+c.defLvl*(L-1),crit:5,pierce:0,vsmon:0,vsstone:0,vsboss:0,aspd:0,mspd:0,leech:0,expb:0,reduce:0};
- for(const sl of SLOTS){const it=P.eq[sl];if(!it)continue;s[TYPES[it.type].stat]+=itemStat(it);for(const b of it.b){const k=b.k==='atkv'?'atk':b.k==='defv'?'def':b.k;s[k]=(s[k]||0)+b.v}}
+ for(const sl of SLOTS){const it=P.eq[sl];if(!it)continue;s[TYPES[it.type].stat]+=itemStat(it);if(sl==='zirh'&&typeof kdArmorHp==='function')s.hp+=kdArmorHp(it);for(const b of it.b){const k=b.k==='atkv'?'atk':b.k==='defv'?'def':b.k;s[k]=(s[k]||0)+b.v}}
  s.crit=Math.min(s.crit,80);s.reduce=Math.min(s.reduce,60);s.aspd=Math.min(s.aspd,100);S=s;P.hp=Math.min(P.hp,S.hp);P.mp=Math.min(P.mp,S.mp)}
 calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}
-const need=l=>Math.round(60*l**1.55+40);
+// Seviye atlamak için kendi seviyende gereken av sayısı: Sv.1 10, Sv.5 35, Sv.10 86, Sv.15 154, Sv.20 237.
+const kdNeedKills=l=>8+2.2*Math.min(l,30)**1.55+Math.max(0,l-30)*7;
+const need=l=>Math.round((10+5*l+.55*l*l)*kdNeedKills(l));
 let save=()=>{ls('kut_save_v1',P);idbSave()};
 
 /* ---------- UI yardımcıları ---------- */
@@ -911,6 +913,7 @@ function kdCameraGround(y,dt,x,z){
  prev.y=Math.max(y-.20,Math.min(y+.20,prev.y));return prev.y;
 }
 const tv=new THREE.Vector3();
+let kdStartEase=.42;
 function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(dead){deadT-=dt;if(deadT<=0){dead=false;$('#dead').hidden=true;P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);P.hp=S.hp;P.mp=S.mp;if(me){me.an.reset();me.an.loop('idle')}log('Köyde dirildin','#9fd0ff')}}
  let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
@@ -921,15 +924,20 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
   else{const fx_=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx_;let dx=fx_*iz+rx*ix,dz=fz*iz+rz*ix;
    // SPACE yalnız saldırı animasyonundaki kontrollü adımı üretir; normal koşu başlatmaz.
    const L=Math.hypot(dx,dz);const walk=keys.ShiftLeft||keys.ShiftRight;const spd=CFG.player.walk*(1+S.mspd/100)*kdSlowK*(walk?(mount?.38:.26):1);
-   const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power|kd_magic_/.test(me.an.cur.getClip().name);
-   if(L>0&&!atking){dx/=L;dz/=L;const nx=P.x+dx*spd*dt,nz=P.z+dz*spd*dt;if(moveOk(P.x,P.z,nx,P.z))P.x=nx;if(moveOk(P.x,P.z,P.x,nz))P.z=nz;face=Math.atan2(dx,dz);moving=true}else if(L===0&&runCmd(dt))moving=true;
+   const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power|kd_magic_|kd_wsk_/.test(me.an.cur.getClip().name)&&!(L>0&&kdFlowFree());
+   if(L>0&&!atking&&me&&me.an.lock>0&&kdFlowFree())me.an.lock=0;
+   if(L>0&&!atking){dx/=L;dz/=L;const go=spd*kdStartEase*dt,nx=P.x+dx*go,nz=P.z+dz*go;if(moveOk(P.x,P.z,nx,P.z))P.x=nx;if(moveOk(P.x,P.z,P.x,nz))P.z=nz;face=Math.atan2(dx,dz);moving=true}else if(L===0&&runCmd(dt))moving=true;
    if(CMD?.skillRange==null){if(kdFanAttackRequested()&&!(CMD?.k==='attack'&&moving))basicAttack()}tickAttackAdvance()}
   P.y=gY(P.x,P.z)}
+ // İlk adım yumuşak başlar; karakter bir anda tam hıza sıçramaz.
+ kdStartEase=moving?Math.min(1,kdStartEase+dt*4.6):Math.max(.42,kdStartEase-dt*7);
  atkCd-=dt;potCd-=dt;shield-=dt;for(let i=0;i<SKN;i++)cds[i]=Math.max(0,cds[i]-dt);
  for(let i=hitQ.length-1;i>=0;i--){const h=hitQ[i];h.t-=dt;if(h.t<=0){hitQ.splice(i,1);h.fn()}}
  if(!dead){P.mp=Math.min(S.mp,P.mp+S.mp*.02*dt);if(now-lastHurt>5)P.hp=Math.min(S.hp,P.hp+S.hp*.03*dt)}
  // oyuncu modeli
  if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=!mount&&moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY,P.z);if(me.kdRideYaw!==undefined)me.obj.rotation.set(0,me.kdRideYaw,0,'YXZ');let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
+  // Koşarken dönüşün içine hafifçe yatar.
+  if(!mount){const lean=moving?-Math.max(-.085,Math.min(.085,df*.20)):0;me.obj.rotation.z+=(lean-me.obj.rotation.z)*Math.min(1,dt*9)}
   if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight,travel=Math.hypot(P.x-hairPX,P.z-hairPZ),pace=travel/Math.max(.001,dt),mode=walk&&pace<CFG.player.walk*(1+S.mspd/100)*.5?'walk':'run',prefix='kd_'+P.cls+'_unarmed_',unarmed=!P.eq.silah&&!!me.an.c.acts[prefix+'idle'],name=unarmed?prefix+mode:mode;if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving&&travel>.00001)me.an.loop(name,kdGaitRate(me,name,pace,mode==='walk'?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05)),dt);else me.an.loop(unarmed?prefix+'idle':kdCombatIdle(me))}
   if(!me.secondaryMotion)me.secondaryMotion=new KDSecondaryMotion(me.obj);
   kdWarriorFeetRestore(me);kdWeaponRigRestore(me);kdRigEditRestore(me);kdDualDaggerRestore(me);kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);kdMountedRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.kdMounted=!!mount;tickMount(dt,Math.hypot(P.x-hairPX,P.z-hairPZ));kdMountedLowerPose(me,!!mount,dt,mount?.phase);if(mount)kdMountApplyRider(me,mount,dt);if(!dead)kdWarriorPlantFeet(me,dt,Math.hypot(P.x-hairPX,P.z-hairPZ),gY);else me.kdFootState=null;me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdDualDaggerPose(me);if(!dead)kdRigEditApply(me);if(!dead)kdWeaponRigAfterPose(me,dt,!!mount);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me)}
@@ -1013,7 +1021,7 @@ function rollTable(tab,src,mult,pk){const out=[];
   if(Math.random()*100>=ch){if(r.pity&&pk)P.pity[pk]=(P.pity[pk]||0)+1;continue}
   if(r.pity&&pk)P.pity[pk]=0;
   const q=RI(r.min||1,r.max||1);
-  if(r.cat==='equip'){let rar=wpick(r.rar);if(src.lvl<12)rar=Math.min(rar,3);out.push({kind:'item',it:makeItem(SLOTS[RI(0,4)],src.lvl,rar,wpick(r.plus||[100]))})}
+  if(r.cat==='equip'){let rar=wpick(r.rar);if(src.lvl<12)rar=Math.min(rar,3);out.push({kind:'item',it:makeItem(SLOTS[RI(0,1)],src.lvl,rar,0)})}
   else if(r.cat==='potion'){if(Math.random()<.28)out.push({kind:'mat',id:src.lvl>=20?'pot_mp_l':'pot_mp_s',q});else out.push({kind:'pot',q})}
   else if(r.cat==='zmat')out.push({kind:'mat',id:src.zmat||'claw',q});
   else if(r.cat==='mat')out.push({kind:'mat',id:r.id,q});
@@ -1280,8 +1288,8 @@ const RECIPES=[
  {id:'r4',n:'Köye Dönüş Parşömeni x3',need:{hide:2},gold:50,out:{mats:{pot_town:3}}},
  {id:'r5',n:'Ham Ruh Kristali',need:{shade:5},gold:500,out:{cry:'soul_2'}},
  {id:'r6',n:'Ham Toprak Kristali',need:{hide:5},gold:500,out:{cry:'earth_2'}},
- {id:'r7',n:'Akıncı Kılıcı (Nadir)',need:{bone:6,hide:4,upstone:2},gold:3000,out:{item:['silah',14,1]}},
- {id:'r8',n:'Akıncı Kalkanı (Nadir)',need:{bone:5,hide:5,upstone:2},gold:2600,out:{item:['kalkan',14,1]}}];
+ {id:'r7',n:'Alp Silahı (Nadir)',need:{bone:6,hide:4,upstone:2},gold:3000,out:{item:['silah',14,1]}},
+ {id:'r8',n:'Alp Zırhı (Nadir)',need:{bone:5,hide:5,upstone:2},gold:2600,out:{item:['zirh',14,1]}}];
 function canCraft(r){return P.gold>=r.gold&&Object.entries(r.need).every(([k,v])=>(P.mats[k]||0)>=v)}
 function craft(id){const r=RECIPES.find(x=>x.id===id);if(!r||!canCraft(r))return;if(r.out.item&&invFree()<1){log('Envanter dolu.','#ff8a70');return}
  P.gold-=r.gold;for(const [k,v] of Object.entries(r.need))P.mats[k]-=v;
@@ -1683,7 +1691,7 @@ $('#admBd').addEventListener('click',e=>{const b=e.target.closest('[data-act],[d
  if(b.dataset.tp){const t=JSON.parse($('#admBd').dataset.tp)[+b.dataset.tp];let x=t[1],z=t[2];if(!walkable(x,z)){const p=[x,z];for(let i=0;i<40&&!walkable(p[0],p[1]);i++){p[0]+=R(-8,8);p[1]+=R(-8,8)}x=p[0];z=p[1]}P.x=x;P.z=z;P.y=gY(x,z);log(`Işınlandın: ${t[0]}`,'#9fd0ff');return}
  const a=b.dataset.act;
  const A={lv1:()=>gainExp(need(P.lvl)-P.exp),lv10:()=>{for(let i=0;i<10;i++)gainExp(need(P.lvl)-P.exp)},gold:()=>P.gold+=100000,mch:()=>P.mats.change+=50,madd:()=>P.mats.add+=20,mpr:()=>P.mats.protect+=10,pot:()=>P.pot+=50,
-  item:()=>{for(let i=0;i<5&&P.inv.length<40;i++)P.inv.push(newItem(SLOTS[i],P.lvl))},heal:()=>{P.hp=S.hp;P.mp=S.mp},god:()=>{god=!god;renderAdm()},
+  item:()=>{for(let i=0;i<4&&P.inv.length<INV_N;i++)P.inv.push(newItem(SLOTS[i%2],P.lvl))},heal:()=>{P.hp=S.hp;P.mp=S.mp},god:()=>{god=!god;renderAdm()},
   respawn:()=>{for(const e of ents){if(e.dead)e.rT=0}},killguard:()=>{ents.filter(e=>e.guard).forEach(removeEnt)},
   reset:()=>{if(b.dataset.sure){P=newPlayer();P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);calc();P.hp=S.hp;P.mp=S.mp;sel=null;save();log('Karakter sıfırlandı','#9fd0ff');renderAdm()}else{b.dataset.sure=1;b.textContent='Emin misin? Tekrar bas'}}};
  if(A[a]){A[a]();if(a!=='reset'&&a!=='god')log('Panel: '+b.textContent,'#9fd0ff');calc();refreshWins();save()}});
