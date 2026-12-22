@@ -3,12 +3,12 @@
    Normal saldırı: tek durum makinesi. Animasyon hızı saldırı aralığına göre ayarlanır,
    hasar isabet anında ve yalnızca bir kez uygulanır. Yakın/uzak, binekli/bineksiz aynı yol. */
 const WPN_ARCH={// sınıf + silah türü → saldırı aralığı (sn), menzil, isabet anı (aralığa oran)
- war:{iv:.62,hit:.40,range:0,dmg:1},asn:{iv:.65,hit:.64,range:12,dmg:.92},mag:{iv:.68,hit:.48,range:11,dmg:.96},spi:{iv:.62,hit:.48,range:0,dmg:1.16}};// dmg: sınıfların saniyelik gücünü eşitler
+ war:{iv:.62,hit:.40,range:0,dmg:1},asn:{iv:.65,hit:.64,range:12,dmg:.92},mag:{iv:.68,hit:.48,range:11,dmg:.96},spi:{iv:.62,hit:.48,range:0,dmg:1.12}};// dmg: sınıfların saniyelik gücünü eşitler
 // Shared 1-2-3 + finisher root-motion budget, independent of weapon/class.
 const KD_NORMAL_STRIDE=Object.freeze([.44,.58,.50,.80]);
 const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false,step:0,dir:0,weight:1,advance:0,advanceUsed:0,start:0,advanceEnd:0,chain:null};
 let isRanged=()=>!!(WPN_ARCH[P.cls]||WPN_ARCH.war).range;
-let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.range:P.cls==='spi'?1.45+(e?sizeOf(e):1)*.75:1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)};
+let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.range:P.cls==='spi'?1.8+(e?sizeOf(e):1)*.9:1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)};
 pReach=atkRange;
 // Üst iki mevcut silah modeli (çekiç/gürz) daha ağır hissettirir; eski animasyon kütüphanesi korunur.
 function kdWeaponWeight(){return P.cls==='war'&&Number(P.eq?.silah?.tier)>=3?1.12:1}
@@ -64,10 +64,10 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  const clip=volley&&me.an.c.acts[volley]?volley:fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip;
  combo++;comboT=now;kdFanQueuedUntil=-Infinity;kdQueuedActor=null;
  me.an.kdContactPause=null;me.kdGuardUntil=now+iv+2.15;
- const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=fan?dur/(iv*(heavy?1.22:.94)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;
+ const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=fan?dur/(iv*(heavy?1.04:.92)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;
  if(fan){atkCd=activeDur;combo=heavy?0:combo;comboT=now}
- if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,fan?.075:clip.startsWith('kd_')?.085:.055);
- me.an.lock=fan?activeDur+.045:iv*.98;
+ if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,fan?.045:clip.startsWith('kd_')?.085:.055);
+ me.an.lock=fan?activeDur:iv*.98;
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
  // Az farklı temas anları, üçüncü darbede daha uzun hazırlık; darbe sadece bir kez gerçekleşir.
  const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.37,.50][step]);

@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.108 · Ay Işığı düz vuruş temposu
+
+- `KD_FAN_MOVES` atk1/2/4/3: hazırlık kısaldı. Oyunda ölçülen isabet 0,19/0,19/0,19/0,33 sn (önce hesapla 0,26/0,26/0,26/0,53), vuruş arası 0,59-0,67 sn (savaşçı 0,62). Menzil 1,45+0,75b → 1,8+0,9b. Vuruş hasar katsayısı 1,16 → 1,12. Ölçüm: `window.__ritim()`.
+
 ## 2026.12.23.107 · Hayvan saldırı temposu
 
 - `KD_MOB_TEMPO` (`base_pre.js`): iki vuruş arası 1,45-1,8 sn (önce yaklaşık 3 sn), vuruş başına hasar x0,66. Kurt ve ayıda oyun içinde ölçüldü (`window.__vurus`).

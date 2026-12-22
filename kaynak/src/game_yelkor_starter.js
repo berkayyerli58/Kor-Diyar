@@ -784,5 +784,6 @@ TUTEL.addEventListener('click',e=>{if(e.target.closest('[data-hunt-walk]'))start
 window.__huntAudit=()=>({bands:HUNT_BANDS.map((b,i)=>({...b,camps:HUNT_CAMPS.filter(c=>c.band===i).length,slots:HUNT_SLOTS.filter(s=>s.band===i).length})),total:HUNT_SLOTS.length,active:HUNT_SLOTS.filter(s=>s.ent).length,camps:HUNT_CAMPS.map(c=>({id:c.id,x:c.x,z:c.z,count:c.slots.length,band:c.band})),models:[...new Set(Object.entries(YELKOR_STARTERS).filter(([id])=>STARTER_MODELS.has(id)).map(([,c])=>c.model))]});
 window.__tur=t=>{const s=HUNT_SLOTS.find(s=>s.type===t);if(!s)return 'yok';P.x=s.pos[0]+4;P.z=s.pos[1]+3;P.y=gY(P.x,P.z);yaw=Math.atan2(-4,-3)+Math.PI;return t};
 window.__vurus=()=>{const L=window.__vl=[],o=mobAttack;mobAttack=function(e,c,m){L.push([kdEntId(e),+now.toFixed(2),m]);return o(e,c,m)}};let kdEntN=0;const kdEntId=e=>e.kdN??=++kdEntN;
+window.__ritim=()=>({on:ATK.on,s:+ATK.start.toFixed(3),h:+(ATK.hitAt-ATK.start).toFixed(3),e:+(ATK.end-ATK.start).toFixed(3),c:ATK.clip});
 window.__turlar=()=>Object.entries(YELKOR_STARTERS).map(([id,c])=>[id,c.name,c.model,c.lvl,HUNT_SLOTS.filter(s=>s.type===id).length]);
 window.__starterAudit=()=>({models:[...STARTER_MODELS.keys()],animals:ents.filter(e=>e.starter).map(e=>({type:e.type,x:e.x,z:e.z,hp:e.hp,passive:e.passive,clips:Object.keys(e.ch.acts)})),quests:STARTER_QUESTS.map(q=>q.id)});
