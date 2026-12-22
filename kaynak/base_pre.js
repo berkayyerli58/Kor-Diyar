@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.22.95';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.22.96';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -671,7 +671,7 @@ function buildStone(c){const g=new THREE.Group();
 
 /* ---------- VARLIKLAR ---------- */
 const ents=[];
-let kdHold=0,kdSlowT=0,kdSlowK=1,kdDuelState=null,kdRoomAct=null;
+let kdHold=0,kdSlowT=0,kdSlowK=1,kdDuelState=null,kdRoomAct=null,kdPartyState=null,kdPlayerMenu=null,kdRoomUI=null;
 const cfgOf=e=>e.kdCfg?e.kdCfg:e.chief?e.chief:e.kind==='mob'?CFG.monsters[e.type]:e.kind==='stone'?CFG.stones[e.type]:CFG.bosses[e.type];
 const sizeOf=e=>e.kind==='stone'?2.2:(cfgOf(e).size||1);
 function zonePoint(c){for(let t=0;t<80;t++){const a=R(0,6.283),r=Math.sqrt(Math.random())*c.zr,x=c.zx+Math.cos(a)*r,z=c.zz+Math.sin(a)*r;if(walkable(x,z)&&Math.hypot(x-SAFE.x,z-SAFE.z)>SAFE.r+8)return[x,z]}return[c.zx,c.zz]}
@@ -774,7 +774,7 @@ function kdHuntBonus(e,c){
  return pct;
 }
 function kill(e){const c=cfgOf(e);e.dead=true;if(e.an){e.an.once('death',1,.15);e.an.lock=99;e.dyingT=2.6}else e.obj.visible=false;
- qEvent(e.kind==='mob'?'kill':e.kind==='stone'?'seal':'boss',e.type);const lf=lvlMult(c.lvl);const ex=Math.round(c.exp*(1+(S.expb+kdHuntBonus(e,c))/100)*lf*(e.elite?2.5:1));gainExp(ex);P.gold+=c.gold;pop(e.x,H(e.x,e.z)+3,e.z,`+${fmt(ex)} TP`,'xp');
+ qEvent(e.kind==='mob'?'kill':e.kind==='stone'?'seal':'boss',e.type);const lf=lvlMult(c.lvl);const ex=Math.round(c.exp*(1+(S.expb+kdHuntBonus(e,c))/100)*lf*(e.elite?2.5:1)*(e.kdShare??1));e.kdShare=undefined;gainExp(ex);P.gold+=c.gold;pop(e.x,H(e.x,e.z)+3,e.z,`+${fmt(ex)} TP`,'xp');
  dropLoot(e);
  if(e.kind==='boss'){banner(`${c.name} yenildi!`);log(`${c.name} yenildi! `,'#f3d36a');ringFx(e.x,H(e.x,e.z)+.5,e.z,25,0xffd24a,1.2)}
  if(e.kind==='stone'){log(`${c.name} yok edildi!`,'#d8a8ff');ringFx(e.x,H(e.x,e.z)+.5,e.z,14,new THREE.Color(c.color).getHex(),.9);for(let i=0;i<5;i++)pillarFx(e.x+R(-3,3),e.z+R(-3,3),new THREE.Color(c.color).getHex());e.obj.visible=false;sealShatter(e)}
@@ -1410,6 +1410,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY*(e.delta
 function worldClick(cx,cy){if(dead)return;
  if(AIM){const g=groundAt(cx,cy);if(g){castAim(AIM.i,g[0],g[1])}return}
  const h=hoverAt(cx,cy);
+ if(!h&&kdSocialPick?.(cx,cy))return; // oyuncuya sol tık da menüyü açar
  if(h){if(h.kind==='npc'){talk(h.o);return}if(h.kind==='drop'){cmdPick(h.o);return}cmdAttack(h.o);return}
  if(!P.ctl.clickMove)return;const g=groundAt(cx,cy);if(!g)return;if(goTo(g[0],g[1]))showMark(g[0],g[1]);setTarget(null)}
 function tickHover(dt){hovT-=dt;if(hovT>0||!lastMove||drag)return;hovT=.07;

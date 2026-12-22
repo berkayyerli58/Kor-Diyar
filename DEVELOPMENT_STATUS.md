@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 22.12.2026 · Sürüm 96
+- `src/game_social.js`: oyuncu menüsü (sağ ya da sol tık), grup paneli, toplu kutsama (20 m), ticaret (`tq/ta/to/tr/tc/td/tx`, tek numara ile bir kez uygulanır).
+- `sohbet.js`: grup lideri, `pshare` (lvl/eq), `pkick`, 8 kişi, 60 m içindeki üyelere TP payı (toplam .35+.75×kişi). Ganimet yalnız vuranlara.
+- İki oyuncuyla denendi: davet kartı, grup, paylaşım, kutsama, ticaret. TP payı oda testinde doğrulandı, oyun içinde avla ayrıca denenmedi.
+
 ## 22.12.2026 · Sürüm 95
 - `src/game_duel.js`: yere düşürme (ölüm klibi ileri + geri), itilme, sersemletme; gerçek düello (15 m çember, `dh/dr/ds/da` iletileri, hasarı vurulan hesaplar). `sohbet.js`: `lose` işlemi, 3 dk süre.
 - `game_combat.js`: 4 vuruşluk zincir, sınıf başına `dmg` dengesi. `game_fan.js`: `atk4` klibi.

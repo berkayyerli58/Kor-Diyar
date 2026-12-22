@@ -31,7 +31,7 @@ function makeRoom(clock=Date.now){
   if(!s||!['war','mag','spi','asn'].includes(s.cls)||![s.x,s.z,s.face].every(Number.isFinite)||Math.max(Math.abs(s.x),Math.abs(s.z))>2800){
    p.pose=null;return null;
   }
-  p.pose={x:s.x,z:s.z,face:s.face,cls:s.cls,title:clean(s.title,28),gear:Array.isArray(s.gear)?s.gear.slice(0,5).map(n=>clean(n,48)):[],gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
+  p.pose={hp:Number.isFinite(s.hp)?Math.min(1,Math.max(0,s.hp)):1,x:s.x,z:s.z,face:s.face,cls:s.cls,title:clean(s.title,28),gear:Array.isArray(s.gear)?s.gear.slice(0,5).map(n=>clean(n,48)):[],gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
   p.poseAt=t;
   const peers=[...players.values()].filter(v=>v!==p&&!v.hidden&&inWorld(v,t)&&near(v.pose,s,145))
    .sort((a,b)=>Math.hypot(a.pose.x-s.x,a.pose.z-s.z)-Math.hypot(b.pose.x-s.x,b.pose.z-s.z)).slice(0,8)
@@ -62,7 +62,14 @@ function makeRoom(clock=Date.now){
     f.hp=Math.max(0,f.hp-Math.min(h.damage,5000));f.contributors.add(p.id);
     if(!f.hp){
      if(f.boss)news(f.boss+' yenildi · '+[...f.damage.values()].sort((a,b)=>b.d-a.d).slice(0,3).map((v,i)=>(i+1)+'. '+v.name+' '+v.d).join(' · '),t);
-     f.bonus=new Set();
+     f.bonus=new Set();f.shares=new Map();
+     for(const g of new Set([...players.values()].map(v=>v.party).filter(Boolean))){
+      if(![...g.members].some(id=>f.contributors.has(id)))continue;
+      const list=[...g.members].map(find).filter(v=>v&&inWorld(v,t)&&!v.pose.dead&&near(v.pose,f,60));if(list.length<2)continue;
+      // Kişi sayısı arttıkça toplam TP büyür; kişi başı pay hafifçe azalır.
+      const pool=.35+.75*list.length,sum=list.reduce((a,v)=>a+(v.pose.lvl||1),0);
+      for(const v of list)f.shares.set(v.id,{s:Math.round(1000*pool*(g.share==='eq'?1/list.length:(v.pose.lvl||1)/sum))/1000,own:f.contributors.has(v.id)});
+     }
      for(const v of players.values())if(v.party&&f.contributors.has(v.id)&&[...v.party.members].some(id=>id!==v.id&&f.contributors.has(id)))f.bonus.add(v.id);
     }
     f.until=t+(f.hp?18000:([900,1800,2700,3600,7200][bi]??stone?.[1]??(kin?20:12+lvl%5))*1000);
@@ -77,8 +84,8 @@ function makeRoom(clock=Date.now){
     const point=f.owner===p.id&&Array.isArray(msg.units)&&msg.units.find(u=>u?.key===f.key);
     if(point&&Number.isFinite(point.x)&&Number.isFinite(point.z)&&near(point,s,40)&&near(point,f,6)){f.x=point.x;f.z=point.z}
    }
-   const credit=!f.hp&&f.contributors.delete(p.id);
-   state.push({group:credit&&f.bonus?.has(p.id),key:f.key,hp:f.hp,x:f.x,z:f.z,lead:f.owner===p.id,remaining:f.until-t,credit});
+   const credit=!f.hp&&f.contributors.delete(p.id),part=!f.hp&&f.shares?.get(p.id);if(part)f.shares.delete(p.id);
+   state.push({...(part?{share:part.s,own:part.own}:{}),group:credit&&f.bonus?.has(p.id),key:f.key,hp:f.hp,x:f.x,z:f.z,lead:f.owner===p.id,remaining:f.until-t,credit});
   }
   return {time:t,peers,state};
  }
@@ -87,6 +94,7 @@ function makeRoom(clock=Date.now){
  function detach(p,k){
   const group=p[k];if(!group)return;
   p[k]=null;group.members.delete(p.id);
+  if(k==='party'&&group.leader===p.id)group.leader=[...group.members][0];
   if(group.members.size===1&&k==='party'){
    const last=find([...group.members][0]);if(last)last[k]=null;
   }
@@ -100,7 +108,7 @@ function makeRoom(clock=Date.now){
   players.delete(p.token);
  }
  function social(p,m,o,t){
-  if(!['invite','answer','quit','unfriend','guild','announce','event','silence','kick','strike','lose','hide','goto','summon','revive'].includes(m.op))return null;
+  if(!['invite','answer','quit','unfriend','guild','announce','event','silence','kick','strike','lose','pshare','pkick','hide','goto','summon','revive'].includes(m.op))return null;
   if(t<p.busyUntil)return 'Biraz bekle.';
   p.busyUntil=t+300;
   const fail='Bu işlem artık mümkün değil.';
@@ -143,6 +151,8 @@ function makeRoom(clock=Date.now){
    if(k==='duel'&&p.duel)p.duel.end=t;
    return null;
   }
+  if(m.op==='pshare'){if(!p.party||p.party.leader!==p.id)return 'Paylaşımı yalnızca lider değiştirir.';p.party.share=m.v==='eq'?'eq':'lvl';return null}
+  if(m.op==='pkick'){if(!o||o===p||!p.party||o.party!==p.party||p.party.leader!==p.id)return 'Gruptan yalnızca lider çıkarır.';detach(o,'party');return null}
   if(m.op==='lose'){const d=p.duel;if(!d||d.winner||d.start>t)return null;const w=find(d.ids.find(id=>id!==p.id));d.winner=w?.name||'Rakip';d.hp[p.id]=0;d.end=t+4000;return null}
   if(!o||p===o||o.kicked)return fail;
   if(m.op==='unfriend'){p.friends.delete(o.id);o.friends.delete(p.id);return null}
@@ -157,6 +167,7 @@ function makeRoom(clock=Date.now){
   if(m.op==='invite'){
    if(t<p.nextInvite||o.requests.size>=6||o.requests.has(p.id))return 'Davet bekliyor veya çok hızlısın.';
    if(k==='guild'&&!p.guild)return 'Önce lonca kur.';
+   if(k==='party'&&p.party&&p.party.leader!==p.id)return 'Gruba yalnızca lider oyuncu alır.';
    if(k==='party'&&o.party||k==='guild'&&o.guild||k==='friend'&&p.friends.has(o.id))return fail;
    o.requests.set(p.id,{kind:k,end:t+30000});p.nextInvite=t+2000;return null;
   }
@@ -172,14 +183,15 @@ function makeRoom(clock=Date.now){
    if(p.duel||o.duel||!inWorld(p,t)||!inWorld(o,t)||!near(p.pose,o.pose,6)||p.pose.dead||o.pose.dead)return 'Düello için yaklaşın.';
    p.duel=o.duel={ids:[p.id,o.id],hp:{[p.id]:100,[o.id]:100},start:t+3000,end:t+183000};
   }else{
-   if(p[k]||k==='guild'&&!o.guild||o[k]?.members.size>=(k==='party'?5:30))return fail;
-   o[k]??={members:new Set([o.id])};p[k]=o[k];p[k].members.add(p.id);
+   if(p[k]||k==='guild'&&!o.guild||o[k]?.members.size>=(k==='party'?8:30))return fail;
+   if(k==='party'&&o.party&&o.party.leader!==o.id)return fail;
+   o[k]??={members:new Set([o.id]),leader:o.id,share:'lvl'};p[k]=o[k];p[k].members.add(p.id);
   }
   return null;
  }
  function details(p,t){
   const d=p.duel,travel=p.travel;p.travel=null;
-  return {travel,hidden:!!p.hidden,report:report?.until>t?report:null,moderator:p.moderator,guild:p.guild?.name||'',party:!!p.party,
+  return {travel,hidden:!!p.hidden,report:report?.until>t?report:null,moderator:p.moderator,guild:p.guild?.name||'',party:p.party?{leader:p.party.leader,share:p.party.share,members:[...p.party.members].map(find).filter(Boolean).map(v=>({id:v.id,name:v.name,cls:v.pose?.cls||'war',lvl:v.pose?.lvl||0,hp:v.pose?.hp??0,dead:!!v.pose?.dead,near:!!(p.pose&&v.pose&&inWorld(v,t)&&near(p.pose,v.pose,60))}))}:null,
    notice:notice?.until>t?notice:null,event:eventUntil>t,
    invites:[...p.requests].map(([id,v])=>({id,kind:v.kind})),
    duel:d?{id:d.ids.find(id=>id!==p.id),hp:d.hp,winner:d.winner,wait:Math.ceil((d.start-t)/1000),cool:Math.max(0,p.nextStrike-t)}:null};

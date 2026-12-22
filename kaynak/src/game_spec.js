@@ -162,7 +162,7 @@ skill=function(i){if(dead||PAUSED||kdWarSequence||kdDevRush)return;if(kdMagicCla
   const mate=typeof kdBlessTarget==='function'?kdBlessTarget():null;if(P.fx?.ayBlessing?.t>0&&!mate)return;
   P.mp-=s.mp;cds[i]=s.cd;P.fx=P.fx||{};P.fx.ayBlessing={v:s.v,t:s.dur,cls:P.cls,lv:s.lv,col:s.col};calc();
   ATK.on=false;kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);playSnd('magic',undefined,undefined,.38);
-  if(mate){faceTo(mate);kdBlessSend(mate,s)}
+  if(mate){faceTo(mate);kdBlessSend(mate,s);kdPicked.id=''}else if(typeof kdBlessParty==='function')kdBlessParty(s);
   log(s.n+': alınan hasar -%'+s.v.toFixed(1)+' · '+s.dur+' sn','#9fd0ff');renderHot();refreshWins();save();return
  }
  if(s.t==='weaponAura'){

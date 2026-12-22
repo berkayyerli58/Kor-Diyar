@@ -84,3 +84,15 @@ test('retired bank returns its balance once and clears self-claimed titles',()=>
  assert.equal(ctx.kdRetireOld(p),70);assert.equal(p.gold,170);assert.equal(p.title,'');assert.equal(ctx.kdRetireOld(p),0);assert.equal(p.gold,170);
  const q={gold:1,title:'Bey',titleBy:'Bey'};ctx.kdRetireOld(q);assert.equal(q.title,'Bey');
 });
+test('only the founder leads a party, chooses the share and members gain experience without hitting',()=>{
+ const {a,b,c,tick,accept}=session();accept('party');tick(2500);
+ let p=b.do().social.party;assert.equal(p.leader,a.id);assert.equal(p.members.length,2);assert.equal(p.share,'lvl');
+ assert.match(b.do('invite',c,'party').error,/lider/);tick(2500);assert.match(b.do('pshare',null,null,{v:'eq'}).error,/lider/);tick();
+ assert.equal(a.do('invite',c,'party').error,null);tick();assert.equal(c.do('answer',a,'party',{accept:true}).error,null);tick();
+ assert.equal(a.do('pshare',null,null,{v:'eq'}).error,null);tick();b.do();c.do();
+ const s=a.do('poll',null,null,{hits:[{key:'hunt_0_0_0',damage:500,x:0,z:0}]}).world.state[0];
+ assert.ok(s.credit&&s.own);assert.ok(Math.abs(s.share-(.35+2.25)/3)<.002);
+ const q=b.do().world.state[0];assert.ok(!q.credit&&!q.own);assert.equal(q.share,s.share);assert.equal(b.do().world.state[0].share,undefined,'one payment');
+ tick();assert.ok(b.do('pkick',c).error);tick();assert.equal(a.do('pkick',c).error,null);assert.equal(c.do().social.party,null);
+ tick();a.do('quit',null,'party');assert.equal(b.do().social.party,null);
+});

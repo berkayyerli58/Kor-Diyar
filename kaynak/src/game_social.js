@@ -1,0 +1,105 @@
+/* Oyuncu menüsü, grup paneli, toplu kutsama ve ticaret. */
+const kdEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const kdPing=()=>{try{playSnd('ui',undefined,undefined,.4)}catch(_){}};
+const KD_CLS_IC={war:'sword',mag:'elements',spi:'ayhalesi',asn:'target'};
+let kdParty=null;
+/* ---- oyuncu menüsü ---- */
+kdPlayerMenu=function(id){
+ document.getElementById('kd-oyuncu')?.remove();if(!id)return;const u=kdRoomUI?.info(id),v=kdPeers.get(id)?.v;if(!u)return;
+ const w=kdEl('div');w.id='kd-oyuncu';w.dataset.id=id;const h=kdEl('header'),b=kdEl('b','',u.name);h.append(kdEl('span','lv','Lv. '+(u.lvl||v?.lvl||1)),b,kdEl('small','',(v?CLASSES[v.cls]?.n||'':'')+(u.guild?' · '+u.guild:'')));
+ const x=kdEl('button','kd-x','×');x.setAttribute('aria-label','Kapat');x.onclick=()=>w.remove();h.append(x);const row=kdEl('div','kd-row');
+ const add=(cap,fn,off,why)=>{const q=kdEl('button','k-btn',cap);q.type='button';if(off){q.disabled=true;q.title=why||''}q.onclick=()=>{kdPing();if(fn()!==true)w.remove()};row.append(q)};
+ const inv=kind=>kdRoomUI.act({op:'invite',kind,to:id}),lead=!kdParty||kdParty.leader===kdRoomUI.me();
+ add('Sohbet et',()=>kdRoomUI.say(id));add('Ticaret',()=>kdTradeAsk(id));add('Düello',()=>inv('duel'),!!kdDuel.id,'Zaten bir düellodasın');
+ if(u.party){if(lead)add('Gruptan çıkar',()=>kdRoomUI.act({op:'pkick',to:id}))}else add('Gruba davet',()=>inv('party'),!lead,'Gruba yalnızca lider oyuncu alır');
+ if(P.cls==='spi'){const i=SKILLS().findIndex(s=>s?.t==='blessing');if(i>=0)add('Kutsa',()=>{kdPicked.id=id;kdPicked.at=performance.now();if(!kdBlessTarget()){log('Kutsamak için oyuncuya yaklaş.','#ffbd84');return}skill(i)})}
+ if(u.friend)add('Arkadaşlıktan çıkar',()=>kdRoomUI.act({op:'unfriend',to:id}));else add('Arkadaş ekle',()=>inv('friend'));
+ if(kdRoomUI.state().guild&&!u.guild)add('Loncaya davet',()=>inv('guild'));
+ add('Ekipmanına bak',()=>kdRoomUI.look(id,innerWidth/2-180,90));if(staffCan('players')&&kdNet.live)add('Yanına git',()=>{kdGoPeer(id)});
+ w.append(h,row);document.body.append(w);kdPing()};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;const m=document.getElementById('kd-oyuncu');if(m){m.remove();e.preventDefault();e.stopImmediatePropagation()}},true);
+
+/* ---- grup paneli ---- */
+const kdPartyBox=kdEl('section');kdPartyBox.id='kd-grup';kdPartyBox.hidden=true;$('#hud').append(kdPartyBox);let kdPartyKey='';
+kdPartyState=function(p,me,state){
+ const was=kdParty;kdParty=p||null;if(!p){if(was)log('Gruptan ayrıldın.','#ffd27a');kdPartyBox.hidden=true;kdPartyKey='';return}
+ if(!was)log('Gruba katıldın. TP paylaşımı: '+(p.share==='eq'?'Eşit':'Seviyeye göre')+'.','#9ff797');
+ else for(const m of p.members)if(!was.members.some(q=>q.id===m.id))log(m.name+' gruba katıldı.','#9ff797');
+ const key=JSON.stringify(p);kdPartyBox.hidden=false;if(key===kdPartyKey)return;kdPartyKey=key;const lead=p.leader===me;kdPartyBox.replaceChildren();
+ for(const m of [...p.members].sort((a,b)=>(b.id===p.leader)-(a.id===p.leader))){
+  const mine=m.id===me,r=kdEl('div','kd-uye'+(m.near||mine?'':' uzak')+(m.dead?' olu':'')),ic=kdEl('i','kd-uic'),n=kdEl('div','kd-uad'),bar=kdEl('div','kd-ucan'),fill=kdEl('b');ic.style.cssText=icoPos(KD_CLS_IC[m.cls]||'sword',30);
+  n.append(kdEl('span','lv',String(m.lvl||'')),document.createTextNode(' '+m.name));if(m.id===p.leader)n.append(kdEl('em','','Lider'));fill.style.width=Math.round((m.hp||0)*100)+'%';bar.append(fill);r.append(ic,n,bar);
+  if(!mine){r.onclick=()=>{kdPicked.id=m.id;kdPicked.at=performance.now();kdPlayerMenu(m.id)};r.title='Oyuncu menüsü'}kdPartyBox.append(r)}
+ const f=kdEl('footer'),s=kdEl('button','',p.share==='eq'?'TP: Eşit':'TP: Seviyeye göre');s.type='button';s.disabled=!lead;s.title=lead?'Paylaşımı değiştir':'Paylaşımı lider belirler';s.onclick=()=>kdRoomUI.act({op:'pshare',v:p.share==='eq'?'lvl':'eq'});
+ const q=kdEl('button','','Ayrıl');q.type='button';q.onclick=()=>kdRoomUI.act({op:'quit',kind:'party'});f.append(s,q);kdPartyBox.append(f)};
+
+/* ---- toplu kutsama: grup varken yakındaki bütün üyeler ---- */
+kdBlessParty=function(s){
+ if(P.cls!=='spi'||!kdParty)return;let n=0;for(const m of kdParty.members){if(m.id===kdRoomUI.me())continue;const f=kdFast.get(m.id),l=f?.last;if(!l||m.dead||Math.hypot(l.x-P.x,l.z-P.z)>20)continue;kdNet.send(f.netId,{t:'kt',lv:s.lv,col:s.col});n++}
+ if(n)log('Grubun kutsandı: '+n+' kişi','#9fd0ff')};
+
+/* ---- ticaret ----
+   İki taraf da aynı teklifi onaylamadan eşya el değiştirmez. Değişim tek numarayla yapılır, iki kez uygulanamaz. */
+const KD_TR_MAX=12;let kdTrade=null;const kdTrAsk=new Map();
+const kdNetOf=id=>kdFast.get(id)?.netId,kdIdOf=p=>[...kdFast].find(([,f])=>f.netId===p.id)?.[0]||'';
+const kdTrNear=id=>{const l=kdFast.get(id)?.last;return !!l&&Math.hypot(l.x-P.x,l.z-P.z)<=9};
+const kdTrDone=()=>{try{return JSON.parse(localStorage.getItem('kd_ticaret')||'[]')}catch(_){return[]}};
+function kdTradeAsk(id){
+ if(kdTrade)return log('Önce açık ticareti bitir.','#ffbd84');if(dead||kdDuel.id)return log('Şu an ticaret yapılamaz.','#ffbd84');if(!kdNetOf(id)||!kdTrNear(id))return log('Ticaret için oyuncuya yaklaş.','#ffbd84');
+ const n=crypto.randomUUID();kdTrAsk.set(id,{n,at:performance.now()});kdNet.send(kdNetOf(id),{t:'tq',n});log('Ticaret isteği gönderildi.','#95eddc')}
+kdNet.on.tq=(m,p)=>{const id=kdIdOf(p);if(!started||!id||typeof m.n!=='string'||kdTrade||dead||!kdTrNear(id)||kdRoomUI?.info(id)?.muted)return;
+ document.getElementById('kd-tcr')?.remove();const w=kdEl('div','kd-kart');w.id='kd-tcr';const c=kdEl('div'),t=kdEl('p'),b=kdEl('b','',p.name);t.append(b,document.createTextNode(' ticaret yapmak istiyor'));c.append(t);
+ for(const [cap,ok] of [['Kabul',1],['Ret',0]]){const q=kdEl('button','k-btn',cap);q.type='button';q.onclick=()=>{w.remove();kdNet.send(p.id,{t:'ta',n:m.n,ok});if(ok)kdTradeOpen(id,m.n,p.name)};c.append(q)}w.append(c);document.body.append(w);setTimeout(()=>w.remove(),25000);kdPing()};
+kdNet.on.ta=(m,p)=>{const id=kdIdOf(p),a=kdTrAsk.get(id);if(!a||a.n!==m.n||performance.now()-a.at>30000)return;kdTrAsk.delete(id);if(!m.ok){log(p.name+' ticareti kabul etmedi.','#ffbd84');return}if(!kdTrade)kdTradeOpen(id,m.n,p.name)};
+function kdTradeOpen(id,n,name){
+ clearMoveState();document.getElementById('kd-oyuncu')?.remove();const w=kdEl('section','k-panel');w.id='kd-ticaret';document.body.append(w);
+ kdTrade={id,n,name,w,rev:1,my:{gold:0,it:[],mt:{}},his:{rev:0,gold:0,it:[],mt:{}},ok:0,hisOk:0,tab:'gear',busy:false};kdTradeSend();kdTradeDraw()}
+function kdTradeClose(msg,tell=true){const t=kdTrade;if(!t)return;kdTrade=null;clearInterval(t.iv);t.w.remove();if(tell)kdNet.send(kdNetOf(t.id),{t:'tx',n:t.n});if(msg)log(msg,'#ffd27a')}
+const kdTrPack=o=>({gold:o.gold,it:o.it.map(i=>JSON.parse(JSON.stringify(i))),mt:o.mt});
+function kdTradeSend(){const t=kdTrade;t.ok=0;t.hisOk=0;kdNet.send(kdNetOf(t.id),{t:'to',n:t.n,r:t.rev,o:kdTrPack(t.my)})}
+function kdTradeEdit(fn){const t=kdTrade;if(!t||t.busy)return;fn(t.my);t.rev++;kdTradeSend();kdTradeDraw()}
+// Gelen eşya yalnız oyunun tanıdığı alanlarla kabul edilir.
+function kdTrItem(i){if(!i||typeof i!=='object'||!TYPES[i.type]?.tiers?.[i.tier]||!Number.isInteger(i.tier))return null;const o={u:uid++,type:i.type,tier:i.tier,plus:kdInt(i.plus,0,10),r:kdInt(i.r,0,6),b:[]};
+ for(const b of (Array.isArray(i.b)?i.b:[]).slice(0,7))if(b&&typeof b.k==='string'&&b.k.length<16&&Number.isFinite(b.v))o.b.push({...Object.fromEntries(Object.entries(b).filter(([,v])=>['string','number','boolean'].includes(typeof v)).slice(0,6)),v:clamp(b.v,0,999)});
+ for(const [k,v] of Object.entries(i).slice(0,20))if(!(k in o)&&['string','number','boolean'].includes(typeof v)&&String(v).length<40)o[k]=v;return o}
+const kdTrMats=m=>{const o={};if(m&&typeof m==='object')for(const [k,v] of Object.entries(m).slice(0,30))if((k==='hp'||Object.hasOwn(MATDEF,k))&&Number.isSafeInteger(v)&&v>0)o[k]=Math.min(v,99999);return o};
+const kdTrFor=(m,p)=>kdTrade&&kdTrade.n===m.n&&kdNetOf(kdTrade.id)===p.id?kdTrade:null;
+kdNet.on.to=(m,p)=>{const t=kdTrFor(m,p);if(!t||t.busy||!m.o||!Number.isInteger(m.r)||m.r<=t.his.rev)return;t.his={rev:m.r,gold:kdInt(m.o.gold||0,0,1e10),it:(Array.isArray(m.o.it)?m.o.it:[]).slice(0,KD_TR_MAX).map(kdTrItem).filter(Boolean),mt:kdTrMats(m.o.mt)};t.ok=0;t.hisOk=0;kdTradeDraw()};
+kdNet.on.tr=(m,p)=>{const t=kdTrFor(m,p);if(!t||t.busy)return;t.hisOk=m.a===t.his.rev&&m.b===t.rev?1:0;kdTradeDraw();kdTradeTry()};
+kdNet.on.tx=(m,p)=>{const t=kdTrFor(m,p);if(t&&!t.busy)kdTradeClose(p.name+' ticareti kapattı.',false)};
+const kdTrHave=o=>P.gold>=o.gold&&o.it.every(i=>P.inv.includes(i))&&Object.entries(o.mt).every(([k,v])=>(k==='hp'?P.pot:P.mats[k]||0)>=v);
+const kdTrFit=t=>P.inv.length-t.my.it.length+t.his.it.length<=INV_N;
+function kdTradeReady(){const t=kdTrade;if(!t||t.busy)return;if(!kdTrHave(t.my)){log('Teklifindeki eşya artık sende yok.','#ff8a70');return}if(!kdTrFit(t)){log('Çantanda gelecek eşyalar için yer yok.','#ff8a70');return}
+ t.ok=t.ok?0:1;kdNet.send(kdNetOf(t.id),{t:'tr',n:t.n,a:t.ok?t.rev:-1,b:t.his.rev});kdTradeDraw();kdTradeTry()}
+function kdTradeApply(t){
+ const done=kdTrDone();if(done.includes(t.n))return true;if(!kdTrHave(t.my)||!kdTrFit(t))return false;P.mats??={};
+ P.gold+=t.his.gold-t.my.gold;P.inv=P.inv.filter(i=>!t.my.it.includes(i));P.inv.push(...t.his.it);
+ for(const [o,s] of [[t.my.mt,-1],[t.his.mt,1]])for(const [k,v] of Object.entries(o)){if(k==='hp')P.pot=(P.pot||0)+s*v;else P.mats[k]=(P.mats[k]||0)+s*v}
+ try{localStorage.setItem('kd_ticaret',JSON.stringify([t.n,...done].slice(0,80)))}catch(_){}
+ if(typeof sel!=='undefined')sel=null;kdSelected=null;kdTagClassGear(P);calc();refreshWins();renderHot();updHud();save();return true}
+// Kimliği küçük olan taraf değişimi başlatır; diğeri uygulayıp yanıtlar, sonra ilki uygular.
+function kdTradeTry(){const t=kdTrade;if(!t||t.busy||!t.ok||!t.hisOk||kdNet.id>kdNetOf(t.id))return;t.busy=true;kdTradeDraw();let n=0;
+ const go=()=>{if(kdTrade!==t)return;if(++n>25){clearInterval(t.iv);kdTradeClose('Karşı taraf yanıt vermedi. Senin eşyaların sende kaldı.',true);return}kdNet.send(kdNetOf(t.id),{t:'tc',n:t.n,a:t.rev,b:t.his.rev})};go();t.iv=setInterval(go,800)}
+kdNet.on.tc=(m,p)=>{if(kdTrDone().includes(m.n)){kdNet.send(p.id,{t:'td',n:m.n,ok:1});return}const t=kdTrFor(m,p);if(!t)return;
+ const ok=t.ok&&m.a===t.his.rev&&m.b===t.rev&&kdTradeApply(t);kdNet.send(p.id,{t:'td',n:m.n,ok:ok?1:0});if(ok)kdTradeClose('Ticaret tamamlandı.',false);else{t.ok=0;t.hisOk=0;kdTradeDraw()}};
+kdNet.on.td=(m,p)=>{const t=kdTrFor(m,p);if(!t||!t.busy)return;clearInterval(t.iv);if(m.ok){t.busy=false;const ok=kdTradeApply(t);kdTradeClose(ok?'Ticaret tamamlandı.':'Ticaret tamamlanamadı.',false)}else{t.busy=false;t.ok=0;t.hisOk=0;log('Ticaret onaylanmadı, teklifi yeniden kontrol edin.','#ffbd84');kdTradeDraw()}};
+function kdTrCell(icon,name,count,fn){const c=kdEl(fn?'button':'div','kd-tcell');if(fn){c.type='button';c.onclick=fn}c.title=name;c.innerHTML=icon;if(count)c.append(kdEl('span','kd-count',String(count)));return c}
+function kdTradeDraw(){
+ const t=kdTrade;if(!t)return;const w=t.w;w.replaceChildren();const h=kdEl('header');h.append(kdEl('b','','Ticaret · '+t.name));const x=kdEl('button','kd-x','×');x.setAttribute('aria-label','Ticareti kapat');x.onclick=()=>{if(!t.busy)kdTradeClose('Ticaret iptal edildi.')};h.append(x);w.append(h);
+ const cols=kdEl('div','kd-tcols');
+ for(const [me,o,ok,cap] of [[1,t.my,t.ok,'Senin teklifin'],[0,t.his,t.hisOk,t.name]]){
+  const s=kdEl('div','kd-tyan'+(ok?' onay':''));s.append(kdEl('h4','',cap+(ok?' · Onayladı':'')));const g=kdEl('div','kd-tgrid');
+  for(const i of o.it){const c=kdTrCell(kdItemIcon(i),itemName(i),i.plus?'+'+i.plus:'',me?()=>kdTradeEdit(q=>q.it=q.it.filter(z=>z!==i)):null);c.kdItem=i;g.append(c)}
+  for(const [k,v] of Object.entries(o.mt))g.append(kdTrCell(k==='hp'?kdSprite(0):kdMatIcon(k),k==='hp'?kdHp.name:MATDEF[k].n,v,me?()=>kdTradeEdit(q=>{delete q.mt[k]}):null));
+  while(g.childElementCount<KD_TR_MAX)g.append(kdEl('div','kd-tcell bos'));s.append(g);const l=kdEl('label','kd-tgold');l.append(kdEl('span','','Akçe'));
+  if(me){const q=kdEl('input');q.type='number';q.min=0;q.max=P.gold;q.value=o.gold;q.onchange=()=>kdTradeEdit(z=>z.gold=clamp(Math.floor(+q.value)||0,0,P.gold));l.append(q)}else l.append(kdEl('b','',fmt(o.gold)));s.append(l);cols.append(s)}
+ w.append(cols);const bag=kdEl('div','kd-tbag'),tb=kdEl('div','kd-ttab');for(const [k,n] of [['gear','Ekipman'],['mat','İksir ve malzeme']]){const q=kdEl('button','k-btn'+(t.tab===k?' on':''),n);q.type='button';q.onclick=()=>{t.tab=k;kdTradeDraw()};tb.append(q)}bag.append(tb);
+ const g=kdEl('div','kd-tgrid canta'),used=t.my.it.length+Object.keys(t.my.mt).length;
+ if(t.tab==='gear')for(const i of P.inv){if(t.my.it.includes(i))continue;const c=kdTrCell(kdItemIcon(i),itemName(i),i.plus?'+'+i.plus:'',()=>{if(used<KD_TR_MAX)kdTradeEdit(q=>q.it.push(i))});c.kdItem=i;g.append(c)}
+ else for(const [k,have] of [['hp',P.pot||0],...Object.entries(P.mats||{}).filter(([k,v])=>v>0&&MATDEF[k])]){const left=have-(t.my.mt[k]||0);if(left<1)continue;g.append(kdTrCell(k==='hp'?kdSprite(0):kdMatIcon(k),(k==='hp'?kdHp.name:MATDEF[k].n)+' · her tıklamada 1, Shift ile hepsi',left,e=>{if(!t.my.mt[k]&&used>=KD_TR_MAX)return;const all=event?.shiftKey;kdTradeEdit(q=>q.mt[k]=(q.mt[k]||0)+(all?left:1))}))}
+ if(!g.childElementCount)g.append(kdEl('p','note','Burada verilecek bir şey yok.'));bag.append(g);w.append(bag);
+ const f=kdEl('footer'),r=kdEl('button','k-btn kd-onay',t.busy?'Tamamlanıyor':t.ok?'Onayı geri al':'Onayla');r.type='button';r.disabled=t.busy;r.onclick=kdTradeReady;f.append(kdEl('small','','İki taraf da onaylayınca eşyalar değişir. Teklif değişirse onay düşer.'),r);w.append(f)}
+document.addEventListener('pointerover',e=>{const c=e.target.closest?.('#kd-ticaret .kd-tcell');if(c?.kdItem)tipOn(c.kdItem,e)});
+{const old=update;update=function(dt){old(dt);const t=kdTrade;if(t&&!t.busy&&(dead||kdDuel.id||!kdNetOf(t.id)||!kdTrNear(t.id)&&(t.far=(t.far||0)+dt)>2))kdTradeClose('Ticaret kapandı: oyuncu uzaklaştı.');else if(t&&kdTrNear(t.id))t.far=0}}
+{const old=backToSelect;backToSelect=function(...a){kdTradeClose('');document.getElementById('kd-oyuncu')?.remove();return old.apply(this,a)}}
+window.__soc={party:()=>kdParty,menu:kdPlayerMenu,ask:kdTradeAsk,trade:()=>kdTrade,edit:kdTradeEdit,ready:kdTradeReady,ui:()=>kdRoomUI};
