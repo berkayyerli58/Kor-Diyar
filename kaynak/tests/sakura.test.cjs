@@ -1,40 +1,27 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),THREE=require('three');
-const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
-const pre=read('base_pre.js'),s=read('src/game_sakura.js');
-const run=new Function('THREE','assert',pre.slice(pre.indexOf('function hash('),pre.indexOf('/* YELKOR_TERRAIN */'))+
- read('src/yelkor_terrain.js')+'\n'+read('src/navigation.js')+'\n'+`
-const COL=[],scene=new THREE.Scene(),sakuraSoil=new THREE.MeshStandardMaterial(),reg=m=>m,tex=()=>null,
- document={createElement:()=>({getContext:()=>({beginPath(){},arc(){},fill(){}})}),addEventListener(){}},
- P={x:-70,z:37},started=true,dead=false,DGS={on:false},PAUSED_LD=false,me={obj:new THREE.Object3D()},
- cancelCmd=()=>{},setTarget=()=>{},closeAll=()=>{},ringFx=()=>{},log=()=>{},gY=(x,z)=>H(x,z);
-let buildNpcs,zoneName,drawMini,update,dash,NPC_OPEN,yaw,pitch,dist,distT,face;
-function walkable(x,z){return navRegion(x,z)==='sakura'?sakuraWalk(x-1300,z):navRegion(x,z)==='yelkor'}
-`+s+`
-const assertFinite=m=>assert.ok(m.every(Number.isFinite));
-const root=buildSakura();skRoot=root;
-root.userData.wind(.02,1);root.updateMatrixWorld();
-for(const o of root.children){
- assertFinite(o.geometry.attributes.position.array);
- if(o.isInstancedMesh)assertFinite(o.instanceMatrix.array)
-}
-assert.equal(navRegion(1300,24),'sakura');
-assert.equal(navRegion(1000,24),'');
-assert.equal(findPath(1300,24,0,0),null);
-assert.ok(walkable(1300,24));assert.equal(skHeight(0,24),2);
-for(const x of SK_BR){
- const z=skRiver(x);
- assert.ok(moveOk(1300+x,z-10,1300+x,z+10));
- assert.ok(!walkable(1300+x+2.5,z));
- for(let i=-9;i<=9;i+=.25)assert.ok(Math.abs(skHeight(x,z+i)-skDeck(i))<.001);
- for(const b of [-10,10])assert.ok(findPath(1300,24,1300+x,z+b))
-}
-assert.ok(!walkable(1300-12,skRiver(-12)));
-for(const [x,z] of skHouses)assert.ok(!walkable(1300+x,z));
-for(const [x,z] of [[-6,-44],[-65,66],[69,58],[-16,-83]]){
- const route=findPath(1300,24,1300+x,z);assert.ok(route,String([x,z]));
- let start=[1300,24];for(const p of route){assert.ok(moveOk(...start,...p));start=p}
-}
-assert.ok(sakuraTravel(1300,24,'Sakura'));assert.ok(skHere());assert.equal(P.y,2);assert.equal(yaw,0);
-assert.ok(sakuraTravel(-70,37,'Yelkor'));assert.ok(!skHere());assert.ok(!root.visible);
-`);
-run(THREE,assert);
+// Sakura İmparatorluğu: yerleşim planı, yükseklik haritası, bağlantılar ve sunucu anahtarları.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),test=require('node:test');
+const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const L=new Function(read('src/sakura_layout.js')+';return {SKW,SK_ZONES,SK_RIVER_LINES,SK_LAKES,SK_ROAD_LINES,SK_BRIDGES,SK_BLD,SK_FP,skFoot,skRiverNear,skRoadNear}')();
+const navRegion=new Function('const YELKOR_WALK_LIMIT=620;'+read('src/navigation.js').match(/function navRegion[\s\S]*?\n}/)[0]+';return navRegion')();
+test('harita boyutu ve bölge ayrımı',()=>{
+ assert.equal(L.SKW.half*2,1600);assert.equal(L.SK_ZONES.length,10);
+ assert.equal(navRegion(L.SKW.ox,345),'sakura');assert.equal(navRegion(0,0),'yelkor');assert.equal(navRegion(1000,24),'');
+});
+test('her bölge en az bir yola bağlı ve seviyeler 25-45 aralığını kaplıyor',()=>{
+ for(const z of L.SK_ZONES)assert.ok(L.SK_ROAD_LINES.some(r=>r.line.some(p=>Math.hypot(p[0]-z.x,p[1]-z.z)<z.r)),z.name);
+ const c=L.SK_ZONES.filter(z=>z.min);assert.equal(Math.min(...c.map(z=>z.min)),25);assert.equal(Math.max(...c.map(z=>z.max)),45);
+});
+test('şehirde 25+ yapı var; hiçbir yapı başka yapının içinde değil',()=>{
+ assert.ok(L.SK_BLD.filter(b=>Math.hypot(b[1],b[2]-240)<215).length>=25);
+ for(const b of L.SK_BLD){assert.ok(L.SK_FP[b[0]],b[0]);const o=L.skFoot(b[1],b[2],0,L.SK_BLD.filter(q=>q!==b));assert.equal(o,null,b[0]+' '+b[1]+','+b[2])}
+});
+test('yol-nehir kesişimlerinde köprü var',()=>{
+ assert.ok(L.SK_BRIDGES.length>=8);
+ for(const r of L.SK_ROAD_LINES)for(const p of r.line){const w=L.skRiverNear(p[0],p[1]);if(w&&w.d<w.w*.6)assert.ok(L.SK_BRIDGES.some(b=>Math.hypot(b.x-p[0],b.z-p[1])<=b.half+3),r.id+' '+p.slice(0,2))}
+});
+test('üretilmiş varlıklar depoda',()=>{
+ for(const f of ['maps/sakura_h','maps/sakura_m1','maps/sakura_m2','maps/sakura_map','sakura/blossom','sakura/maple','sakura/pine','sakura/bamboo','sakura/meadow','sakura/kawara_d','sakura/kawara_n','sakura/thatch_d','sakura/thatch_n'])assert.ok(fs.statSync(path.join(root,'../oyun/assets',f+'.webp')).size>2000,f);
+});
+test('sunucu Sakura konumlarını ve av anahtarlarını kabul ediyor',()=>{
+ const s=read('../oyun/sohbet.js');assert.ok(s.includes('>2800'));assert.match(s,/\^sk\(2\[5-9\]/);
+});

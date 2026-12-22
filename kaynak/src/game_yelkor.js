@@ -45,7 +45,7 @@ const yelkorQuestPaused=q=>YELKOR_EMPTY&&!q.yelkorStarter&&['kill','seal','boss'
     '<h4>Keşif alanları</h4>'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Sv. '+esc(f.lvl||'1–25')+'</small></div>').join('');
    $('#kdNearestKor').onclick=()=>{
     const score=e=>Math.abs(cfgOf(e).lvl-P.lvl)*3000+d2(e);
-    const stone=ents.filter(e=>e.korKey&&!e.dead).sort((a,b)=>score(a)-score(b))[0];
+    const stone=ents.filter(e=>e.korKey&&!e.dead&&!(e.x>1150)).sort((a,b)=>score(a)-score(b))[0];
     if(!stone||DGS.on||navRegion(P.x,P.z)!=='yelkor'){log('Yelkor’da ulaşılabilir Kor Taşı bulunamadı.','#dfb985');return}
     atlasWay=atlasPoint(stone.korKey);atlasSelected=stone.korKey;
     log(cfgOf(stone).name+' işaretlendi · '+Math.round(d2(stone))+' m','#ffd285');

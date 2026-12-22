@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.20.89';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.22.90';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -91,7 +91,7 @@ function kdGrassDensity(x,z,y,grad){
  const slope=1-sm((grad-.30)/.42),alt=1-sm((y-59)/21);
  return (.14+.73*sm((meadow-.14)/.70))*edge*slope*alt;
 }
-let sakuraSoil;
+let kdTerrainArr=null;
 async function buildTerrain(){
  const seg=Q.tex>1?400:320;const g=new THREE.PlaneGeometry(SIZE,SIZE,seg,seg);g.rotateX(-Math.PI/2);
  const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i)));g.computeVertexNormals();
@@ -106,7 +106,7 @@ async function buildTerrain(){
  async function arr(kind){const data=new Uint8Array(S*S*4*LAYERS.length);const oc=new OffscreenCanvas(S,S);const cx=oc.getContext('2d',{willReadFrequently:true});
   for(let l=0;l<LAYERS.length;l++){const r=await cachedFetch(`assets/tex/${LAYERS[l]}_${kind}_${S/1024}k.webp`);const bm=await _cib(await r.blob());cx.clearRect(0,0,S,S);cx.drawImage(bm,0,0,S,S);data.set(cx.getImageData(0,0,S,S).data,l*S*S*4)}
   const t=new THREE.DataArrayTexture(data,S,S,LAYERS.length);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=ANISO;if(kind==='diff')t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t}
- say('Arazi dokuları hazırlanıyor…');const [TD,TN,TA]=await Promise.all([arr('diff'),arr('nor'),arr('arm')]);
+ say('Arazi dokuları hazırlanıyor…');const [TD,TN,TA]=await Promise.all([arr('diff'),arr('nor'),arr('arm')]);kdTerrainArr=[TD,TN,TA];
  const dummyN=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1);dummyN.needsUpdate=true;
  const mat=new THREE.MeshStandardMaterial({roughness:1,metalness:0,normalMap:dummyN});
  mat.onBeforeCompile=sh=>{sh.uniforms.tD={value:TD};sh.uniforms.tN={value:TN};sh.uniforms.tA={value:TA};
@@ -147,7 +147,7 @@ void terrainSample(){
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(clamp(tArm.g,.48,1.),max(.84,tArm.g),tVeg);')
    .replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec3 mapN=tNor;');
  };
- sakuraSoil=reg(mat);const m=new THREE.Mesh(g,sakuraSoil);m.receiveShadow=true;scene.add(m);return m}
+ const m=new THREE.Mesh(g,reg(mat));m.receiveShadow=true;scene.add(m);return m}
 
 /* ---------------- Gökyüzü, ışık, sis ---------------- */
 let sun,csm=null,K_REAL_SKY=null;
@@ -1288,7 +1288,7 @@ function craft(id){const r=RECIPES.find(x=>x.id===id);if(!r||!canCraft(r))return
 function cryCombine(k){const [t,q]=k.split('_');if(+q>=5||(P.cry[k]||0)<3)return;const cost=(+q)*400;if(P.gold<cost){log('Akçe yetmiyor.','#ff8a70');return}P.gold-=cost;P.cry[k]-=3;const nk=t+'_'+(+q+1);P.cry[nk]=(P.cry[nk]||0)+1;log(`Birleştirildi: ${cryName(nk)}`,CRY[t].c);sfx.ef();renderSysBody();save()}
 function cryEquip(k){const i=P.cs.indexOf(null);if(i<0){log('Kristal yuvaların dolu. Önce birini çıkar.','#ff8a70');return}if(!(P.cry[k]>0))return;P.cry[k]--;P.cs[i]=k;calc();renderSysBody();save()}
 function cryRemove(i){const k=P.cs[i];if(!k)return;P.cry[k]=(P.cry[k]||0)+1;P.cs[i]=null;calc();renderSysBody();save()}
-const ZONES=()=>[['Yelkor · Kızıl Hisar',SPAWN.x,SPAWN.z],["Sakura · Gülçan Meydanı",1300,24],...YELKOR_FIELDS.map(f=>[f.name,f.x,f.z])];
+const ZONES=()=>[['Yelkor · Kızıl Hisar',SPAWN.x,SPAWN.z],["Sakura · Gülçan Meydanı",2000,345],...YELKOR_FIELDS.map(f=>[f.name,f.x,f.z])];
 function dropSummary(tabKey,zm){return loot().tables[tabKey].rolls.map(r=>{const nm={cry:'Simya kristali',equip:'Ekipman',potion:'HP İksiri',zmat:MATDEF[zm]?MATDEF[zm].n:'Bölge malzemesi',mat:r.id?MATDEF[r.id].n:'',book:'Beceri kitabı',chest:'Patron sandığı'}[r.cat];return`<span>${esc(nm)} <b>%${r.ch}</b></span>`}).join('')}
 function renderSysBody(){if($('#wSys').hidden)return;const B=$('#sysBd');let h='',title='';
  if(sysKind==='shop'){title='Tüccar Ayaz';h=`<p class="note">Akçe: <b>${fmt(P.gold)}</b>. Satmak için envanterde eşyayı seçip "Sat" düğmesine bas.</p><h4>İksir ve parşömenler</h4><div class="shg">`+Object.entries(POT_DEF).map(([k,p])=>`<div class="shi"><b style="color:${p.c}">${esc(p.n)}</b><small>${esc(MATDEF['pot_'+k].d)}</small><button class="mb sm" data-buy="pot:${k}" ${P.gold<p.price?'disabled':''}>${fmt(p.price)} akçe</button></div>`).join('')+`<div class="shi"><b style="color:#ff9a8a">HP İksiri (küçük)</b><small>Canın %35'ini yeniler (Q).</small><button class="mb sm" data-buy="hp:1" ${P.gold<40?'disabled':''}>40 akçe</button></div></div><h4>Silahlar (Normal, +0)</h4><div class="shg">`+SHOPW.map(w=>`<div class="shi"><b>${esc(TYPES.silah.tiers[w.t])}</b><small>Seviye ${w.t*7+1}+ · Saldırı ${TYPES.silah.base[w.t]}</small><button class="mb sm" data-buy="w:${w.t}" ${P.gold<w.price?'disabled':''}>${fmt(w.price)} akçe</button></div>`).join('')+`</div>`}
@@ -1312,7 +1312,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-buy],[data
   if(k==='w'){const w=SHOPW[+v];if(P.gold<w.price)return;if(invFree()<1){log('Envanter dolu.','#ff8a70');return}P.gold-=w.price;P.inv.push(makeItem('silah',w.t*7,0,0))}
   tone(990,.06,'sine',.03);renderSysBody();refreshWins();save()}
  if(d.at){alchTab=d.at;renderSysBody()}if(d.cf)craft(d.cf);if(d.cc)cryCombine(d.cc);if(d.ce)cryEquip(d.ce);if(d.cr!==undefined)cryRemove(+d.cr);if(d.qa)qAccept(d.qa);if(d.qt)qTurn(d.qt);
- if(d.tz!==undefined){if(!(P.mats.pot_tele>0))return;const z=ZONES()[+d.tz];if(!z||DGS.on||dead)return;if(z[1]===1300||navRegion(P.x,P.z)==='sakura'){if(sakuraTravel(z[1],z[2],z[0])){P.mats.pot_tele--;save()}return}P.mats.pot_tele--;P.x=z[1];P.z=z[2];if(!walkable(P.x,P.z)){for(let r=2;r<40;r+=2){const a=R(0,6.28);if(walkable(z[1]+Math.cos(a)*r,z[2]+Math.sin(a)*r)){P.x=z[1]+Math.cos(a)*r;P.z=z[2]+Math.sin(a)*r;break}}}P.y=gY(P.x,P.z);$('#wSys').hidden=true;ringFx(P.x,P.y+.3,P.z,4,0x9fd0ff,.6);log(`Işınlandın: ${z[0]}`,'#9fd0ff');save()}});
+ if(d.tz!==undefined){if(!(P.mats.pot_tele>0))return;const z=ZONES()[+d.tz];if(!z||DGS.on||dead)return;if(z[1]===2000||navRegion(P.x,P.z)==='sakura'){if(sakuraTravel(z[1],z[2],z[0])){P.mats.pot_tele--;save()}return}P.mats.pot_tele--;P.x=z[1];P.z=z[2];if(!walkable(P.x,P.z)){for(let r=2;r<40;r+=2){const a=R(0,6.28);if(walkable(z[1]+Math.cos(a)*r,z[2]+Math.sin(a)*r)){P.x=z[1]+Math.cos(a)*r;P.z=z[2]+Math.sin(a)*r;break}}}P.y=gY(P.x,P.z);$('#wSys').hidden=true;ringFx(P.x,P.y+.3,P.z,4,0x9fd0ff,.6);log(`Işınlandın: ${z[0]}`,'#9fd0ff');save()}});
 
 /* =================== ELİT YARATIKLAR =================== */
 LOOT_DEF.tables.elite={gold:2.5,rolls:[{cat:'equip',ch:30,rar:[35,45,16,4,0,0,0],plus:[60,30,10]},{cat:'zmat',ch:60,min:2,max:4},{cat:'mat',id:'upstone',ch:20},{cat:'mat',id:'change',ch:12},{cat:'book',ch:3,pity:true},{cat:'cry',ch:15},{cat:'potion',ch:30,min:1,max:3}]};

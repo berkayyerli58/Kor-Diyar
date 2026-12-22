@@ -1,3 +1,12 @@
+# 2026.12.22.90 · Sakura İmparatorluğu (Gülçan) sıfırdan
+
+- 1600×1600 m ikinci harita, dünya ofseti x=2000. İlk girişte yüklenir; Yelkor'a dokunulmadı. Eski harita: `kaynak/src_cool/game_sakura_v89.js`.
+- Kaynak: `src/sakura_layout.js` (plan) → `tools/sakura/terrain.mjs` (arazi) ve `tools/sakura/foliage.py` (yaprak dokuları) → `sakura_kit/build/gfx/world/town.js` → `game_sakura.js`. Plan değişirse arazi yeniden üretilmeli.
+- Doğrulandı (tarayıcı testi): 1,56 km² yürünebilir alan, 10 bölge ve 45 av alanı yaya ulaşılır, 267 canavar yeri, gidiş-dönüş, konum kaydı, Gülçan'da yeniden doğma, 9 hizmet NPC'si, harita ve işaret.
+- Açık canavarlar: Kızıl Tilki 26, Bambu Domuzu 28; Kor Taşı 25 ve 30. Diğer 19 canavar, 3 Kor Taşı ve 6 patron model bekliyor: `MESHY_SAKURA.md`.
+- Ölçülmedi: gerçek ekran kartında FPS. Dinlenerek denenmedi: bölge sesleri.
+- Bilinen: Yüksek kalitede `glDrawArrays ... same sampler location` uyarısı Yelkor'da da var, bu sürümden önce de geliyordu.
+
 # Geliştirme Durumu
 
 ## 16 Aralık 2026 — Yelkor özgün arazi revizyonu (geliştirme dalı)

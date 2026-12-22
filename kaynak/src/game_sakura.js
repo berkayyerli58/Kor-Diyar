@@ -1,305 +1,173 @@
-// Gülçan: local east/north relief, road network and crossings.
-const SK_BR=[-39,3,51];
-const skRiver=x=>5*Math.sin(x*.061)+2*Math.sin(.123*x);
-const skHouses=[ // x,z,width,depth,heading,storeys
- [-16,18,8,6,.52,2],[16,16,9,6,-.62,1],[23,29,7,6,-1.35,2],[-22,34,10,6,2.5,1],
- [-41,29,8,6,.9,1],[39,18,8,6,-.8,1],[-25,-21,9,6,.5,2],[25,-15,8,6,-.8,1],
- [35,-32,10,6,-.45,2],[-54,-28,8,6,1,1],[-6,-51,12,10,.12,4],[64,-18,7,6,-.5,1],
- [-66,26,7,5,1,1],[8,55,9,6,2.8,1]
-];
-const skRoutes=[
- [[0,24],[3,12],[3,-11],[6,-22],[-4,-33],[-6,-44]],
- [[0,24],[-14,26],[-31,20],[-39,10],[-39,-16],[-33,-31],[-17,-37],[-4,-33]],
- [[0,24],[13,23],[30,29],[48,19],[51,11],[51,-12],[46,-26],[27,-23],[6,-22]],
- [[-39,10],[-58,16],[-80,38],[-65,66],[-33,78],[-9,55],[0,24]],
- [[30,29],[39,49],[69,58],[84,30],[72,12],[51,11]],
- [[-33,-31],[-55,-48],[-50,-69],[-16,-83],[20,-70],[46,-49],[46,-26]]
-];
-const skRoad=(x,z)=>{
- let d=100;
- for(const r of skRoutes)for(let i=1;i<r.length;i++)d=Math.min(d,segDist(x,z,r[i-1],r[i]));
- return d
-};
-function skHill(x,z){
- const r=Math.hypot(x,z),n=fbm(x*.031+9,z*.033,4);
- return 2+sm((Math.abs(z)-9)/61)*(z<0?15:7)+(n-.45)*sm((r-10)/75)*22+
- sm((r-90)/78)*(33+72*fbm(x*.026,z*.026,4)+14*Math.sin(8*Math.atan2(z,x)))+
- 3.7*Math.sin(x*.087+z*.036)*sm((r-16)/50)
-}
-function skBase(x,z){
- const bank=Math.abs(z-skRiver(x));
- let h=lerp(-1.7,skHill(x,z),sm((bank-2.6)/5.7));
- for(const [a,b,w,d] of skHouses){
-  if(Math.abs(x-a)>13||Math.abs(z-b)>13)continue;
-  const t=Math.hypot(x-a,z-b)-Math.hypot(w,d)*.5;
-  if(t<4)h=lerp(skHill(a,b),h,sm(t/4))
- }
- h=lerp(2,h,sm((Math.hypot(x,z-24)-9)/6));
- for(const a of SK_BR){
-  const u=Math.abs(z-skRiver(a));
-  if(u<16)h=lerp(h,lerp(-1.7,2,sm((u-3)/5)),(1-sm((Math.abs(x-a)-3)/4))*(1-sm((u-9)/7)))
- }
- return h
-}
-const skDeck=u=>2+1.65*(1-u*u/81);
-let skGrid=null;
-function skGround(x,z){
- // Same diagonal as PlaneGeometry. Match feet to the actual triangles.
- if(skGrid&&Math.max(Math.abs(x),Math.abs(z))<175){
-  const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,p=(j+176)*353+i+176;
-  const a=skGrid[p],b=skGrid[p+1],c=skGrid[p+353],d=skGrid[p+354];
-  return u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v)
- }
- return skBase(x,z)
-}
-function skHeight(x,z){
- for(const a of SK_BR)if(Math.abs(x-a)<2.55&&Math.abs(z-skRiver(a))<=9)return skDeck(z-skRiver(a));
- return skGround(x,z)
-}
-const skTrunks=[],skCells=new Map();
-function skPlant(x,z,r){
- const tree=[x,z,r];skTrunks.push(tree);
- for(let i=Math.floor((x-r)/8);i<=Math.floor((x+r)/8);i++)for(let j=Math.floor((z-r)/8);j<=Math.floor((z+r)/8);j++){
-  const id=i*100+j;if(!skCells.has(id))skCells.set(id,[]);skCells.get(id).push(tree)
- }
-}
-const skGates=[[4,-14],[-4,-33],[-6,-41]];
+/* Sakura İmparatorluğu — Gülçan. İkinci harita: yükleme, geçiş, yürüme, atmosfer, arayüz, NPC ve av akışı.
+   Dünya ilk ziyarette yüklenir; Yelkor'dayken çizilmez. */
+const SK_MIN_LEVEL=0; // ileride 25 yapılabilir
+const SK_START={x:0,z:345};
+let skRoot=null,skLoading=null,skWay=null,skMapImg=null,skSky=null,skHidden=null,skTick=0,skSlowT=0,skBellT=20,skYaw=9;
+const skHere=()=>navRegion(P.x,P.z)==='sakura',skL=()=>[P.x-SKO,P.z];
+const skInCity=(x,z)=>Math.hypot(x*.96,(z-238)*1.02)<214;
 function sakuraWalk(x,z){
- if(Math.hypot(x,z)>118)return false;
- for(const a of SK_BR)if(Math.abs(x-a)<2.95&&Math.abs(z-skRiver(a))<=9)return Math.abs(x-a)<2.12;
- if(Math.abs(z-skRiver(x))<6.2||skGround(x,z)<.55)return false;
- for(const [a,b,w,d,t] of skHouses){
-  const u=x-a,v=z-b,c=Math.cos(t),s=Math.sin(t);
-  if(Math.abs(u*c-v*s)<w/2+.7&&Math.abs(u*s+v*c)<d/2+.7)return false
- }
- for(const [a,b] of skGates)if(Math.hypot(Math.abs(x-a)-3,z-b)<.55)return false;
- for(const [a,b,r] of skCells.get(Math.floor(x/8)*100+Math.floor(z/8))||[])if((x-a)**2+(z-b)**2<r*r)return false;
- return Math.hypot(skGround(x+1,z)-skGround(x-1,z),skGround(x,z+1)-skGround(x,z-1))<2.65
+ if(!skHgt||Math.max(Math.abs(x),Math.abs(z))>SKW.walk)return false;
+ for(const b of SK_BRIDGES){const dx=x-b.x,dz=z-b.z;if(Math.abs(dx)>24||Math.abs(dz)>24)continue;const u=Math.abs(dx*b.dx+dz*b.dz),v=Math.abs(dx*b.dz-dz*b.dx);if(u<=b.half&&v<=b.w+.55)return v<b.w-.32}
+ if(skDeck(x,z)>-1e8)return Math.abs(x-SK_PIER.x)<SK_PIER.w-.15;
+ const y=skGround(x,z);if(y<skWaterAt(x,z)-.22||skSlope(x,z)>1.12)return false;
+ const l=SK_COLT.get(Math.floor(x/8)*1024+Math.floor(z/8));if(l)for(let i=0;i<l.length;i+=3){const a=x-l[i],b=z-l[i+1],r=l[i+2]+.18;if(a*a+b*b<r*r)return false}
+ const L=colGrid().get(Math.floor((x+SKO)/16)*4096+Math.floor(z/16));if(L)for(const c of L){const dx=x+SKO-c.x,dz=z-c.z;if(c.hw!=null){const co=Math.cos(c.ry||0),si=Math.sin(c.ry||0);if(Math.abs(co*dx-si*dz)<c.hw+.22&&Math.abs(si*dx+co*dz)<c.hd+.22)return false}else if(dx*dx+dz*dz<c.r*c.r)return false}
+ return true}
+{const _H=H;H=function(x,z){return x>1150?skHeight(x-SKO,z):_H(x,z)}}
+{const _s=inSafe;inSafe=function(){if(!skHere())return _s();const [x,z]=skL();return skInCity(x,z)}}
+{const _z=zoneName;zoneName=function(){if(!skHere())return _z();const [x,z]=skL(),q=skZoneAt(x,z);return 'Sakura · '+(q?q.name+(q.min?' (Sv. '+q.lvl+')':''):Math.hypot(x+150,z+152)<90?'Turna Gölü':z>400?'Güney Ovaları':'Yüksek Yaylalar')}}
+/* ---------------- yükleme ---------------- */
+const skWait=()=>new Promise(r=>setTimeout(r,0));
+async function skBuild(step){
+ const root=new THREE.Group();root.position.x=SKO;root.userData.sakura=true;
+ step(.04,'Gülçan vadisi açılıyor');await skLoadData();
+ step(.12,'Taş, ahşap ve kiremit hazırlanıyor');await skBuildMaterial();await skWait();
+ step(.20,'Dağlar ve geçitler yükseliyor');skTerrain(root);await skWait();
+ step(.27,'Gülçay akıtılıyor');skAnim.falls=await skWater(root);await skWait();
+ step(.33,'Saray ve mahalleler kuruluyor');skBuildings();await skWait();skTownProps();await skWait();skBridgesBuild(root);skSteps(root);skPlaza(root);skWheel(root);await skWait();
+ step(.45,'Av bölgeleri belirleniyor');skCamps();await skWait();let k=0;
+ step(.50,'Kiraz ormanları büyüyor');await skFlora(root,async()=>{step(.50+.02*++k);await skWait()});await skWait();
+ step(.80,'Kayalar ve orman tabanı');await skRocks();await skWait();
+ for(const f of SK_FIELDS)if(f.cells&&f.n)f.done(root);
+ step(.88,'Rüzgâr ve sis');skParticles(root);for(const l of SK_LAMPS)LSRC.push(l);await skWait();
+ step(.92,'Gökyüzü');await skSkyLoad();skMapImg=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='assets/maps/sakura_map.webp'});
+ step(.95,'Köylüler uyanıyor');await skMobs();skStones();skNpcs();navReset();scene.add(root);root.updateMatrixWorld(true);root.traverse(o=>{if(!o.matrixAutoUpdate)o.matrixWorldNeedsUpdate=true});
+ return root}
+async function skLoad(){
+ if(skRoot)return skRoot;if(skLoading)return skLoading;
+ return skLoading=(async()=>{PAUSED_LD=true;KLD.hidden=false;KLD.classList.remove('out');KLD.innerHTML='<div class="kl-in"><div class="kl-crest">KOR DİYAR</div><h2>Sakura İmparatorluğu</h2><p class="skl-t"></p><div class="kl-bar"><i></i></div><small>Harita M · Yelkor’a dönüş T</small></div>';
+  const bar=KLD.querySelector('.kl-bar i'),tx=KLD.querySelector('.skl-t');const t0=performance.now();
+  try{skRoot=await skBuild((v,t)=>{bar.style.width=v*100+'%';if(t)tx.textContent=t});skRoot.visible=false;skData.loadMs=Math.round(performance.now()-t0);return skRoot}
+  catch(e){console.error(e);skLoading=null;for(const f of SK_FIELDS)f.list=null;throw e}
+  finally{PAUSED_LD=false;setTimeout(()=>{KLD.classList.add('out');setTimeout(()=>KLD.hidden=true,420)},300)}})()}
+// Gün batımı gökyüzü; parlak nokta oyun güneşiyle hizalanır.
+const SK_SUN=new THREE.Vector3(-.80,.44,.36).normalize();
+async function skSkyLoad(){
+ const r=await cachedFetch('assets/hdri/evening_road_01_puresky_2k.json'),j=await r.json(),b=Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)),h=new RGBELoader().parse(b.buffer),W=h.width,Ht=h.height,D=h.data,F=THREE.DataUtils.fromHalfFloat;let best=-1,bx=0;
+ for(let y=0;y<Ht/2;y+=2)for(let x=0;x<W;x+=2){const p=(y*W+x)*4,v=D[p]+D[p+1];if(v>best){best=v;bx=x}}
+ const want=Math.floor((Math.atan2(SK_SUN.z,SK_SUN.x)*.15915494+.5)*W),sh=((want-bx)%W+W)%W,O=new D.constructor(D.length);for(let y=0;y<Ht;y++){const src=y*W*4,dst=(Ht-1-y)*W*4;O.set(D.subarray(src,src+(W-sh)*4),dst+sh*4);O.set(D.subarray(src+(W-sh)*4,src+W*4),dst)}
+ skGrade(O,W,Ht);const t=new THREE.DataTexture(O,W,Ht,THREE.RGBAFormat,h.type);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.LinearSRGBColorSpace;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=THREE.RepeatWrapping;t.needsUpdate=true;const pm=new THREE.PMREMGenerator(renderer);skSky={bg:t,env:pm.fromEquirectangular(t).texture};pm.dispose();
+ skRootWater(t)}
+// Gün batımı renk düzeni: altın ufuk → pembe → eflatun tepe; kuzeyde pusun içinde alçak güneş.
+function skGrade(O,W,Hh){const F=THREE.DataUtils.fromHalfFloat,T=THREE.DataUtils.toHalfFloat,S=new THREE.Vector3(.15,.30,-1).normalize();for(let y=0;y<Hh;y++){const el=((y+.5)/Hh-.5)*Math.PI,sy=Math.sin(el),cy=Math.cos(el),a=sm(el/.42),b=sm((el-.35)/.8),u=[(1.55*(1-a)+1.18*a)*(1-b)+.56*b,(.80*(1-a)+.62*a)*(1-b)+.60*b,(.62*(1-a)+.80*a)*(1-b)+1.02*b];
+ for(let x=0;x<W;x++){const p=(y*W+x)*4,q=((x+.5)/W-.5)*6.283185,r=F(O[p]),g=F(O[p+1]),bl=F(O[p+2]),l=Math.min(6,(.25*r+.6*g+.15*bl)),c=Math.max(0,cy*Math.cos(q)*S.x+sy*S.y+cy*Math.sin(q)*S.z),gl=Math.pow(c,14)*.30+Math.pow(c,120)*.55,k=sm((c-.99885)/.00016)*(.75+.25*Math.min(1,l));const L=.10+Math.pow(l,1.25)*.66;O[p]=T(L*u[0]*.86+r*.10+gl*1.25+k*2.2);O[p+1]=T(L*u[1]*.86+g*.10+gl*.56+k*1.0);O[p+2]=T(L*u[2]*.86+bl*.10+gl*.34+k*.42)}}}
+function skRootWater(t){skData.skyTex=t}
+/* ---------------- geçiş ---------------- */
+const skBase={};
+function skEnter(){
+ if(skBase.on||!skRoot)return;skBase.on=true;skRoot.visible=true;Object.assign(skBase,{bg:scene.background,env:scene.environment,off:sunOff.clone(),dir:csm?csm.lightDirection.clone():null,far:camera.far});
+ skRoot.traverse(o=>{if(o.material?.uniforms?.sky)o.material.uniforms.sky.value=skSky.bg});scene.background=skSky.bg;scene.environment=skSky.env;sunOff.copy(SK_SUN).multiplyScalar(200);if(csm)csm.lightDirection.copy(SK_SUN).negate();skU.uSun.value.copy(SK_SUN);
+ camera.far=Math.max(Q.far,qk==='low'?700:1300);camera.updateProjectionMatrix();if(csm)csm.updateFrustums();
+ // Yelkor'un büyük durağan nesneleri bu haritada GPU'ya gönderilmez.
+ const B=new THREE.Box3(),s=new THREE.Vector3();skHidden=[];for(const o of scene.children){if(o===skRoot||o.isLight||!o.visible||o===me?.obj||o.userData.ent||o.userData.cell||o===grass||NPCS.some(n=>n.an?.c.obj===o))continue;if(o.isMesh||o.isGroup){B.setFromObject(o);if(B.isEmpty())continue;B.getSize(s);if(Math.max(s.x,s.z)>9&&B.max.x<1100&&B.max.x>-1e6){o.visible=false;skHidden.push(o)}}}
 }
-function skTerrain(){
- const g=new THREE.PlaneGeometry(352,352,352,352).rotateX(-Math.PI/2),p=g.attributes.position;
- skGrid=new Float32Array(p.count);
- const wa=new Float32Array(p.count*4),wb=new Float32Array(p.count*4);
- for(let i=0;i<p.count;i++){
-  const x=p.getX(i),z=p.getZ(i),y=skBase(x,z);
-  p.setY(i,y);skGrid[i]=y;
-  const n=vnoise(x*.31,z*.31),r=Math.hypot(x,z),bank=Math.abs(z-skRiver(x)),
-   street=r<104?1-sm((skRoad(x,z)+n*.95-1.42)/1.8):0,
-   plaza=1-sm((Math.hypot(x,z-24)-7+n)/2),
-   stone=sm((r-93)/42),mud=1-sm((bank-4)/4);
-  wa.set([.83*(1-stone),.5*vnoise(x*.08,z*.08),street*4,stone*5],i*4);
-  wb.set([0,plaza*12+street*sm((55-r)/30)*3,mud*3,0],i*4)
- }
- g.computeVertexNormals();
- g.setAttribute('sw0',new THREE.BufferAttribute(wa,4));g.setAttribute('sw1',new THREE.BufferAttribute(wb,4));
- return g
-}
-// Batch repeated objects by geometry and finish. Keep the settlement dormant until first travel.
-function buildSakura(){
- const root=new THREE.Group();root.position.x=1300;
- let seed=72103;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- const mesh=(g,m)=>{const obj=new THREE.Mesh(g,m);root.add(obj);obj.receiveShadow=true;return obj};
- mesh(skTerrain(),sakuraSoil);
- const batches=new Map(),tmp=new THREE.Object3D(),cube=new THREE.BoxGeometry(),pole=new THREE.CylinderGeometry(.78,1,1,8),rock=new THREE.DodecahedronGeometry(1,0);
- function put(g,m,x,y,z,w,h,d,ry=0,rx=0,rz=0,color=null){
-  const key=g.uuid+m.uuid;if(!batches.has(key))batches.set(key,{g,m,matrices:[],colors:[]});
-  tmp.position.set(x,y,z);tmp.scale.set(w,h,d);tmp.rotation.set(rx,ry,rz,'YXZ');tmp.updateMatrix();
-  const b=batches.get(key);b.matrices.push(tmp.matrix.clone());if(color)b.colors.push(color)
- }
- const solid=(color,opt={})=>reg(new THREE.MeshStandardMaterial({color,...opt}));
- const wood=solid(0x825143,{map:tex('medieval_wood','diff',1,true)}),red=solid(0x992f21),gold=solid(0xe6ad55,{metalness:.56,roughness:.34}),
- tile=solid(0x688484,{map:tex('grey_roof_tiles','diff',1,true),side:THREE.DoubleSide}),
- ivory=solid(0xffe6c5,{map:tex('clay_plaster','diff',1,true)}),stone=solid(0xbab8af,{map:tex('japanese_stone_wall','diff',1,true)}),
- lamp=solid(0xffbb68,{emissive:0xff721d,emissiveIntensity:1.55}),paper=solid(0xf9d8aa,{emissive:0xd98642,emissiveIntensity:.32});
- const lantern=(x,y,z)=>{
-  put(pole,lamp,x,y,z,.24,.63,.24);
-  for(const a of [-.34,.34])put(cube,wood,x,y+a,z,.51,.08,.51)
- };
- const roof=new THREE.PlaneGeometry(2,2,20,20).rotateX(-Math.PI/2);
- for(let i=0;i<roof.attributes.position.count;i++){
-  const p=roof.attributes.position,x=Math.abs(p.getX(i)),z=Math.abs(p.getZ(i));
-  p.setY(i,(1-Math.max(z,x*.85))**2+.32*(x*z)**3);
-  roof.attributes.uv.setXY(i,p.getX(i)*2,p.getZ(i)*2)
- }
- roof.computeVertexNormals();
- for(const [x,z,width,depth,t,levels] of skHouses){
-  const y=skGround(x,z),C=Math.cos(t),S=Math.sin(t);
-  const box=(mat,u,v,b,w,h,d)=>put(cube,mat,x+u*C+b*S,y+v,z-u*S+b*C,w,h,d,t);
-  box(stone,0,-.47,0,width+.65,1.8,depth+.65);
-  COL.push({x:1300+x,z,hw:width/2+.4,hd:depth/2+.4,ry:t,ch:levels*3.6+2});
-  for(let j=0;j<levels;j++){
-   const w=width-j*1.35,d=depth-j*1.25,b=.4+j*3.55,m=levels>2?red:wood;
-   box(ivory,0,b+1.49,0,w,3,d);
-   for(const a of [-1,1]){
-    box(m,0,b+.14,a*d/2,w+.4,.25,.26);
-    box(m,0,b+2.78,a*d/2,w+.5,.28,.32);
-    box(m,a*w/2,b+2.78,0,.27,.28,d);
-    for(let k=-2;k<=2;k++)box(m,w*k/4,b+1.5,a*d/2,.21,3,.27);
-    box(paper,a*w*.32,b+1.52,d/2+.05,w*.25,1.48,.09);
-    for(let k=-3;k<=3;k++)box(wood,a*w*.32+k*w*.04,b+1.52,d/2+.12,.055,1.6,.06);
-    for(const h of [.77,1.5,2.26])box(wood,a*w*.32,b+h,d/2+.13,w*.27,.07,.08);
-    const u=a*w*.39,v=d/2+.53;
-    lantern(x+C*u+S*v,y+b+2.31,z-S*u+C*v)
-   }
-   box(wood,0,b+1.2,d/2+.05,1.5,2.4,.18);
-   box(gold,.39,b+1.22,d/2+.16,.12,.12,.1);
-   put(roof,tile,x,y+b+2.95,z,w/2+1.33,2.15,d/2+1.33,t);
-   box(m,0,b+2.92,0,w+.9,.18,d+.9)
-  }
-  if(levels>2)put(pole,gold,x,y+levels*3.55+3,z,.19,4,.19)
- }
- for(const [x,z] of skGates){
-  const y=skGround(x,z);
-  for(const s of [-1,1]){
-   put(pole,red,x+s*3,y+2,z,.28,6,.28);
-   put(pole,stone,x+s*3,skGround(x+s*3,z),z,.39,1.3,.39);
-   lantern(x+s*2.45,y+3.22,z)
-  }
-  put(cube,red,x,y+3.87,z,7.4,.28,.3);put(cube,red,x,y+4.85,z,8,.34,.45);
-  put(cube,wood,x,y+5.1,z,9,.22,.67);put(cube,gold,x,y+4.4,z,.61,.96,.5)
- }
- for(const x of SK_BR){
-  const z=skRiver(x);
-  for(let i=-18;i<18;i++){
-   const u=(i+.5)*.5,h=skDeck(u),t=Math.atan(3.3*u/81);
-   put(cube,wood,x,h-.145,z+u,5.2,.29,.54,0,t);
-   for(const s of [-1,1]){
-    for(const a of [-.31,.5,1])put(cube,red,x+s*2.46,h+a,z+u,.18,a<0?.5:.12,.56,0,t);
-    if(i%3===0){put(cube,red,x+s*2.46,h+.38,z+u,.21,1.63,.21);put(pole,gold,x+s*2.46,h+1.22,z+u,.16,.13,.16)}
-   }
-  }
- }
- const ring=new THREE.TorusGeometry(1,.025,6,64);
- for(const r of [2.25,6.6])put(ring,gold,0,2.013,24,r,r,.55,0,Math.PI/2);
- for(let i=0;i<5;i++){const a=i*Math.PI*.4;put(ring,gold,Math.sin(a),2.02,24+Math.cos(a),.51,1,.6,a,Math.PI/2)}
- // Broken sprays of blossom on crooked branches. One cutout texture for the grove.
- const cv=document.createElement('canvas');cv.width=cv.height=256;
- const ctx=cv.getContext('2d');
- for(let i=0;i<95;i++){
-  const t=rnd()*6.28,r=Math.sqrt(rnd())*101,x=128+Math.cos(t)*r,y=128+Math.sin(t)*r;
-  for(let j=0;j<35;j++){
-   const v=135+Math.floor(rnd()*120);
-   ctx.fillStyle='rgb('+v+','+v+','+v+')';
-   ctx.beginPath();ctx.arc(x+35*rnd()-17,y+33*rnd()-16,1+5*rnd(),0,Math.PI*2);ctx.fill()
-  }
- }
- const leaves=solid(0xffffff,{map:new THREE.CanvasTexture(cv),alphaTest:.43,side:THREE.DoubleSide,roughness:1});
- const spray=new THREE.PlaneGeometry(1,1),moss=solid(0xa19986,{map:tex('mossy_rock','diff',1,true)});
- function tree(x,z,k,pink){
-  const y=skGround(x,z),s=rnd()>.5?1:-1;
-  skPlant(x,z,.38*k+.21);
-  put(pole,wood,x+s*.21*k,y+1.49*k,z,.39*k,3.82*k,.37*k,0,0,-s*.14);
-  const tint=new THREE.Color(pink?(rnd()<.5?0xffaec2:0xffd3dc):(rnd()<.5?0x769655:0x3b634c));
-  for(let j=0;j<6;j++){
-   const a=j*2.4+x,r=(1+rnd())*k,h=y+(3.85+j*.39)*k,dx=Math.sin(a)*r,dz=Math.cos(a)*r;
-   const rise=h-y-2.84*k;
-   put(pole,wood,x+s*.42*k+dx*.5,h-rise*.5,z+dz*.5,.12*k,Math.hypot(r,rise)+.2,.13*k,a,Math.atan2(r,rise));
-   for(let m=0;m<4;m++)put(spray,leaves,x+s*.42*k+dx+(rnd()-.5)*k,h+rnd()*.5*k,z+dz+(rnd()-.5)*k,3.35*k,2.15*k,1,a+m*1.79,(rnd()-.5)*2,.8*rnd()-.4,tint.clone().multiplyScalar(.6+.6*rnd()))
-  }
- }
- tree(-8,20,1.68,true);tree(10,30,1.17,true);
- for(let i=0;i<650;i++){
-  const x=(rnd()-.5)*276,z=(rnd()-.5)*276,r=Math.hypot(x,z);
-  if(r>145||Math.hypot(x,z-24)<13||Math.abs(z-skRiver(x))<8||skRoad(x,z)<4||
-     skHouses.some(([a,b,w])=>Math.hypot(a-x,b-z)<w*.8+2)||skTrunks.some(([a,b])=>Math.hypot(a-x,b-z)<5))continue;
-  tree(x,z,.63+rnd()*.91,r<64?rnd()<.83:rnd()<.23)
- }
- for(let i=0;i<270;i++){
-  const x=(rnd()-.5)*235,z=skRiver(x)+(rnd()<.5?-1:1)*(2+rnd()*3.3),r=.33+rnd()*.86;
-  if(SK_BR.every(a=>Math.abs(x-a)>4))put(rock,moss,x,Math.max(-.5,skGround(x,z)),z,r,r*rnd()+.35,r*.79,x,.32)
- }
- for(const {g,m,matrices,colors} of batches.values()){
-  const obj=new THREE.InstancedMesh(g,m,matrices.length);
-  matrices.forEach((mat,i)=>{obj.setMatrixAt(i,mat);if(colors[i])obj.setColorAt(i,colors[i])});
-  obj.receiveShadow=true;obj.castShadow=m!==lamp;root.add(obj)
- }
- const flow=new THREE.PlaneGeometry(304,15,304,10).rotateX(-Math.PI/2),p=flow.attributes.position;
- for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+skRiver(p.getX(i)));
- mesh(flow,solid(0x3b9f9e,{transparent:true,opacity:.83,roughness:.21,metalness:.25}));
- const petals=new THREE.BufferGeometry(),pos=new Float32Array(720*3);
- for(let i=0;i<pos.length;i+=3){pos[i]=(rnd()-.5)*110;pos[i+2]=(rnd()-.5)*100;pos[i+1]=skGround(pos[i],pos[i+2])+rnd()*10}
- petals.setAttribute('position',new THREE.BufferAttribute(pos,3));
- root.add(new THREE.Points(petals,new THREE.PointsMaterial({size:.078,color:0xffc1d5})));
- root.userData.wind=(dt,t)=>{
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,.04*Math.sin(x*1.6-t*2+z)+.036*Math.sin(z*3+t+x))}
-  p.needsUpdate=true;flow.computeVertexNormals();
-  for(let i=0;i<pos.length;i+=3){
-   pos[i]+=dt*(.42+.66*Math.sin(t+i));pos[i+1]-=dt*(.58+.2*Math.cos(i+t));
-   if(pos[i+1]<skGround(pos[i],pos[i+2])){pos[i]=((pos[i]+54)%110+110)%110-55;pos[i+1]=skGround(pos[i],pos[i+2])+8}
-  }
-  petals.attributes.position.needsUpdate=true
- };
- scene.add(root);navReset();return root
-}
-// Travel and regional UI
-let skRoot=null;
-const skHere=()=>navRegion(P.x,P.z)==='sakura';
-function sakuraMenu(){
- if(!started||dead||DGS.on||PAUSED_LD)return;
- NPC_OPEN=null;openSys('sakura');
- const canvas=$('#sysBd canvas[data-sk-map]');if(canvas)skMap(canvas.getContext('2d'),canvas.width)
-}
-function sakuraPanel(){
- return skHere()?'<h4>Sakura · Gülçan</h4><canvas width="340" height="340" data-sk-map style="width:100%;max-width:340px;display:block;margin:auto"></canvas><p class="note">Kuzeyde Çan Tapınağı, güneyde Gülçan Meydanı. Üç köprü iki yakayı birbirine bağlar.</p><button class="mb" data-sk-trip>Yelkor’a dön</button>':
- '<h4>Sakura İmparatorluğu</h4><p>Gülçan Meydanı’na ışınlan. Kırmızı köprüleri geç, çiçekli yamaçlardan Çan Tapınağı’na çık.</p><p class="note">Güvenli köyden ücretsiz geçiş · Dönüş için T</p><button class="mb" data-sk-trip>Gülçan’a ışınlan</button>'
-}
+function skLeave(){if(!skBase.on)return;skBase.on=false;if(skRoot)skRoot.visible=false;scene.background=skBase.bg;scene.environment=skBase.env;sunOff.copy(skBase.off);if(csm)csm.lightDirection.copy(skBase.dir);camera.far=skBase.far;camera.updateProjectionMatrix();if(csm)csm.updateFrustums();for(const o of skHidden||[])o.visible=true;skHidden=null;yelkorLightT=9;for(const s of SK_SLOTS)if(s.ent)releaseHuntSlot(s);for(const n of NPCS)if(n.sk)n.an.c.obj.visible=false}
+function skArrive(x,z,name){cancelCmd();setTarget(null);dash=null;NPC_OPEN=null;closeAll();P.x=x;P.z=z;P.y=gY(x,z);me.obj.position.set(x,P.y,z);SAFEP.ok=false;if(typeof cambT!=='undefined')cambT=0;
+ if(skHere()){skEnter();yaw=0;face=Math.PI;me.obj.rotation.y=face;pitch=.16;if(typeof camPT!=='undefined')camPT=null;skTerrainLOD(x-SKO,z);skYaw=9}else skLeave();
+ ringFx(x,P.y+.2,z,4,0xffb4ca,.9);log(name+(skHere()?' · Harita M · dönüş T':''),'#ffd7aa')}
 function sakuraTravel(x,z,name){
- if(!started||dead||DGS.on||PAUSED_LD||!walkable(x,z))return false;
- if(x===1300&&!skRoot)skRoot=buildSakura();
- cancelCmd();setTarget(null);dash=null;NPC_OPEN=null;closeAll();
- P.x=x;P.z=z;P.y=gY(x,z);me.obj.position.set(x,P.y,z);
- if(skHere()){yaw=0;face=Math.PI;pitch=.36;dist=distT=15}
- if(skRoot)skRoot.visible=skHere();
- ringFx(x,P.y+.2,z,4,0xffb4ca,.9);log(name+(skHere()?' · T ile Yelkor’a dön':'') ,'#ffd7aa');
- return true
-}
+ if(!started||dead||DGS.on||PAUSED_LD)return false;const to=navRegion(x,z)==='sakura';if(to&&P.lvl<SK_MIN_LEVEL){log('Sakura için en az Sv. '+SK_MIN_LEVEL+' gerekir.','#ffbd84');return false}
+ if(!to&&!walkable(x,z))return false;if(to&&!skRoot){cancelCmd();skLoad().then(()=>{skArrive(x,z,name);save()}).catch(()=>log('Sakura yüklenemedi. Bağlantını kontrol edip tekrar dene.','#ff8a70'));return true}
+ skArrive(x,z,name);return true}
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-sakura-menu]'))return sakuraMenu();
- if(!e.target.closest('[data-sk-trip]')||sysKind!=='sakura')return;
- if(!inSafe()){log('Ücretsiz geçiş için Yelkor köyüne dön.','#ffbd84');return}
- if(sakuraTravel(...(skHere()?[SPAWN.x,SPAWN.z,'Yelkor · Kızıl Hisar']:[1300,24,'Sakura · Gülçan'])))save()
-});
-function skMap(c,w){
- const mini=w===180,s=mini?1.28:w/252,x0=mini?P.x-1300:0,z0=mini?P.z:0;
- c.save();c.clearRect(0,0,w,w);c.translate(w/2,w/2);
- if(mini){c.beginPath();c.arc(0,0,90,0,7);c.clip()}
- c.fillStyle='#443e36';c.fillRect(-w/2,-w/2,w,w);c.scale(s,s);c.translate(-x0,-z0);
- for(let i=118;i>0;i-=25){c.fillStyle=['#88805c','#94835c','#806f4c','#686349','#575540'][Math.floor(i/25)];c.beginPath();c.arc(0,0,i,0,7);c.fill()}
- const line=(pts,color,d)=>{c.beginPath();for(const [x,z] of pts)c.lineTo(x,z);c.lineWidth=d;c.strokeStyle=color;c.stroke()};
- for(const r of skRoutes)line(r,'#ddc396',3);
- line(Array.from({length:125},(_,i)=>[i*2-124,skRiver(i*2-124)]),'#529da5',10);
- for(const x of SK_BR)line([[x,skRiver(x)-9],[x,skRiver(x)+9]],'#a93f2a',5);
- for(const [x,z,a,b,t] of skHouses){c.save();c.translate(x,z);c.rotate(-t);c.fillStyle='#442b23';c.fillRect(-a/2,-b/2,a,b);c.restore()}
- if(!mini){c.fillStyle='#fff1cf';c.textAlign='center';c.font='bold 11px Georgia';c.fillText('Çan Tapınağı',-6,-61);c.fillText('Gülçan',0,40)}
- c.restore();atlasArrow(c,w/2+(P.x-1300-x0)*s,w/2+(P.z-z0)*s,face)
-}
-{
- const oldH=H,oldZone=zoneName,oldMini=drawMini,oldUpdate=update;
- H=function(x,z){return Math.abs(x-1300)<175&&Math.abs(z)<175?skHeight(x-1300,z):oldH(x,z)};
- zoneName=function(){return skHere()?'Sakura · '+(P.z<-32?'Çan Tapınağı':P.z<9?'Üç Köprü':'Gülçan'):oldZone()};
- drawMini=function(){if(skHere())skMap(mm,180);else oldMini()};
- update=function(dt){
-  oldUpdate(dt);
-  if(started&&skHere()){
-   if(!skRoot)skRoot=buildSakura();
-   skRoot.visible=true;skRoot.userData.wind(dt,now)
-  }else if(skRoot)skRoot.visible=false
- }
-}
-// Residents use the village animation and interaction pipeline.
-{
- const previous=buildNpcs;
- buildNpcs=function(){
-  if(!NPCS.some(n=>n.id==='sk_mina')){
-   NPC_ROLES.sk_mina={...NPC_ROLES.seyis0,cloth:'#993e54',trim:'#ead0a8'};
-   NPC_ROLES.sk_ren={...NPC_ROLES.muhtar,cloth:'#31405a',trim:'#b69047'};
-   NPC_ROLES.sk_aki={...NPC_ROLES.terbiye,cloth:'#47786f'};
-   NPCS.push(
-    {id:'sk_mina',n:'Kayıkçı Mina',r:'Yelkor’a dönüş',x:1304,z:22,f:-1.2,open:sakuraMenu},
-    {id:'sk_ren',n:'Çan Bekçisi Ren',r:'Tapınak',x:1296,z:-43,f:.1,open:()=>log('Ren · Batı patikasını izle. Sırtı aştığında üç köprüyü de göreceksin.','#ffd1b2')},
-    {id:'sk_aki',n:'Çaycı Aki',r:'Doğu yamacı',x:1335,z:21,f:-1,open:()=>log('Aki · Kirazlar dökülürken doğu köprüsünden geç. Dere seni tapınak yoluna çıkarır.','#ffd1b2')}
-   )
-  }
-  previous()
- }
-}
+ if(e.target.closest('[data-sakura-menu]'))return sakuraMenu();const w=e.target.closest('[data-sk-zone]');
+ if(w&&sysKind==='sakura'){const q=SK_ZONES.find(v=>v.id===w.dataset.skZone);skWay={x:q.x,z:q.z,n:q.name};log(q.name+' haritada işaretlendi.','#ffd7aa');skDrawBig();return}
+ if(e.target.closest('[data-sk-clear]')){skWay=null;skDrawBig();return}
+ if(!e.target.closest('[data-sk-trip]')||sysKind!=='sakura')return;if(!inSafe()){log(skHere()?'Ücretsiz dönüş için Gülçan şehrine gel.':'Ücretsiz geçiş için Yelkor köyüne dön.','#ffbd84');return}
+ if(sakuraTravel(...(skHere()?[SPAWN.x,SPAWN.z,'Yelkor · Kızıl Hisar']:[SKO+SK_START.x,SK_START.z,'Sakura · Gülçan Meydanı'])))save()});
+/* ---------------- harita ---------------- */
+const skZc=q=>q.min?`hsl(${Math.max(0,52-(q.min-25)*3)} 82% 66%)`:'#bfe8a4';
+function skMapDraw(c,w,cx,cz,span,big){
+ const s=w/span,pr=(x,z)=>[w/2+(x-cx)*s,w/2+(z-cz)*s];c.fillStyle='#2b2f2a';c.fillRect(0,0,w,w);if(skMapImg){const k=skMapImg.width/1600;c.imageSmoothingQuality='high';c.drawImage(skMapImg,(cx-span/2+800)*k,(cz-span/2+800)*k,span*k,span*k,0,0,w,w)}
+ const dot=(x,z,r,f,st)=>{const [a,b]=pr(x,z);if(a<-9||b<-9||a>w+9||b>w+9)return;c.beginPath();c.arc(a,b,r,0,7);c.fillStyle=f;c.fill();if(st){c.strokeStyle=st;c.lineWidth=1;c.stroke()}};
+ c.fillStyle='rgba(58,30,24,.9)';for(const b of SK_BLD){const f=SK_FP[b[0]],[a,d]=pr(b[1],b[2]);if(a<-20||d<-20||a>w+20||d>w+20)continue;c.save();c.translate(a,d);c.rotate(-b[3]);c.fillRect(-f[0]*s/2,-f[1]*s/2,f[0]*s,f[1]*s);c.restore()}
+ c.strokeStyle='#c4412c';for(const b of SK_BRIDGES){const a=pr(b.x-b.dx*b.half,b.z-b.dz*b.half),d=pr(b.x+b.dx*b.half,b.z+b.dz*b.half);c.lineWidth=Math.max(2,b.w*2*s);c.beginPath();c.moveTo(...a);c.lineTo(...d);c.stroke()}
+ for(const k of SK_CAMPS)dot(k.x,k.z,big?3.2:2.6,k.mob[3]?'#f07a5c':'rgba(240,190,120,.75)','rgba(30,16,10,.7)');for(const s of SK_STONES)if(s.pos){dot(s.pos[0],s.pos[1],big?5:4,s.on?s[3]:'rgba(90,80,80,.8)','#1c1210')}for(const n of NPCS)if(n.sk&&!n.walk)dot(n.x-SKO,n.z,big?2.4:2.2,n.guard?'#9fc0dd':'#e2f2b8');if(!big)for(const e of ents)if(!e.dead&&e.x>1150)dot(e.x-SKO,e.z,1.8,'#e5533d');
+ if(typeof kdPeers!=='undefined')for(const a of kdPeers.values())if(a.v?.x>1150)dot(a.v.x-SKO,a.v.z,big?3:2.6,'#7fe0ff');
+ if(big){c.textAlign='center';const T=(t,x,y,f,o)=>{c.font=f;c.lineWidth=5;c.strokeStyle='rgba(24,16,14,.85)';c.strokeText(t,x,y);c.fillStyle=o;c.fillText(t,x,y)};for(const q of SK_ZONES){const [a,b]=pr(q.x,q.z);T(q.name,a,b-5,'bold 23px Georgia','#fff1d6');T(q.min?'Sv. '+q.lvl:q.lvl,a,b+17,'19px Georgia',skZc(q))}for(const q of SK_ARENAS){const [a,b]=pr(q[3],q[4]);T('✦',a,b+38,'20px Georgia','#ff9a72')}for(const l of SK_LAKES.slice(0,3)){const [a,b]=pr(l.x,l.z);T(l.name,a,b+3,'italic 17px Georgia','#cdeef0')}}
+ if(skWay){let [a,b]=pr(skWay.x,skWay.z);const d=Math.hypot(a-w/2,b-w/2),R=w/2-10;if(!big&&d>R){a=w/2+(a-w/2)*R/d;b=w/2+(b-w/2)*R/d}c.strokeStyle='#ffd071';c.lineWidth=2.4;c.beginPath();c.arc(a,b,big?10:5,0,7);c.stroke()}
+ if(skHere()){const [a,b]=pr(...skL());atlasArrow(c,a,b,face,big?1.35:1)}}
+function skDrawBig(){const c=$('#sysBd canvas[data-sk-map]');if(c)skMapDraw(c.getContext('2d'),c.width,0,0,1600,true)}
+function sakuraPanel(){
+ if(!skHere())return '<h4>Sakura İmparatorluğu · Sv. 25–45</h4><p>Kiraz çiçekleriyle örtülü dağların arasındaki Gülçan’a ışınlan. Nehrin iki yakasına kurulu şehir, on bölge ve gizli geçitler seni bekliyor.</p><p class="note">Güvenli köyden ücretsiz geçiş. İlk giriş haritayı yükler. Dönüş için T.</p><button class="mb" data-sk-trip>Gülçan’a ışınlan</button>';
+ return '<div class="ka-layout"><div class="ka-mapwrap"><canvas width="860" height="860" data-sk-map style="width:100%;display:block;cursor:crosshair"></canvas></div><div class="ka-list"><button class="mb" data-sk-trip>Yelkor’a dön</button> <button class="mb sm" data-sk-clear>İşareti kaldır</button><p class="note">Haritaya tıkla: hedef işaretle. ● av noktası · büyük renkli nokta Kor Taşı (gri olanlar hazırlanıyor) · ✦ patron alanı (hazırlanıyor)</p><div class="ka-place-list">'+SK_ZONES.map(q=>'<button class="mb sm" data-sk-zone="'+q.id+'">'+esc(q.name)+' <small>'+(q.min?'Sv. ':'')+q.lvl+'</small></button>').join('')+'</div></div></div>'}
+function sakuraMenu(){if(!started||dead||DGS.on||PAUSED_LD)return;if(!$('#wSys').hidden&&sysKind==='sakura'){$('#wSys').hidden=true;return}NPC_OPEN=null;openSys('sakura');skDrawBig();
+ const c=$('#sysBd canvas[data-sk-map]');if(c)c.onclick=e=>{const r=c.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)*1600,z=((e.clientY-r.top)/r.height-.5)*1600,q=skZoneAt(x,z);skWay={x,z,n:q?q.name:'İşaret'};skDrawBig()}}
+{const _m=drawMini;drawMini=function(){if(!skHere()||!skRoot)return _m();const c=mm;c.clearRect(0,0,180,180);c.save();c.beginPath();c.arc(90,90,90,0,7);c.clip();const [x,z]=skL();skMapDraw(c,180,x,z,230,false);c.fillStyle='#fff1d6';c.font='bold 11px Georgia';c.textAlign='center';c.fillText('K',90,12);c.restore()}}
+{const _h=updHud;updHud=function(){_h();if(skWay&&skHere()){const [x,z]=skL();$('#pos').textContent+=' · '+skWay.n+' '+Math.round(Math.hypot(skWay.x-x,skWay.z-z))+' m'}}}
+/* ---------------- NPC'ler ---------------- */
+const SK_NPC=()=>{const F=(id,k,u,v)=>{const b=SK_BLD.filter(q=>q[0]===id)[k],[x,z]=skOff(b,u,v);return{x:x+SKO,z,f:b[3]}},say=(n,t)=>()=>log(n+' · '+t,'#ffd1b2');return[
+ {id:'sk_mina',n:'Işınlayıcı Mina',r:'Yelkor’a dönüş',x:SKO+9,z:329,f:-2.2,like:'seyis0',cloth:'#993e54',open:sakuraMenu},
+ {id:'sk_demirci',svc:'demirci',n:'Demirci Kagen',r:'Silah ve zırh geliştirme',...F('demirci',0,-.4,6)},
+ {id:'sk_tuccar',svc:'tuccar',n:'Tüccar Hanae',r:'İksir ve parşömen',x:SKO+58,z:328,f:.2,cloth:'#7c3d5a'},
+ {id:'sk_silahci',svc:'silahci',n:'Silahçı Tetsu',r:'Silah satıcısı',...F('machiyaA',1,0,5.6)},
+ {id:'sk_zirhci',svc:'zirhci',n:'Zırhçı Yori',r:'Zırh satıcısı',...F('machiyaB',0,0,5.6)},
+ {id:'sk_depocu',svc:'depocu',n:'Depocu Goro',r:'Eşya deposu',...F('kura',0,0,6.2)},
+ {id:'sk_seyis',svc:'seyis0',n:'Seyis Emi',r:'Ahır ve binekler',...F('ahir',0,-2,5)},
+ {id:'sk_simya',svc:'simyaci',n:'Simyacı Suzu',r:'Kristal ve üretim',...F('machiyaC',2,0,6)},
+ {id:'sk_usta',svc:'ustasi',n:'Yetenek Ustası Jin',r:'Beceri eğitimi',x:SKO-11,z:330,f:1.6},
+ {id:'sk_vekil',svc:'muhtar',n:'Saray Vekili Ren',r:'Görevler ve lonca',x:SKO+66,z:112,f:0,cloth:'#31405a'},
+ {id:'sk_aki',n:'Çaycı Aki',r:'Çay bahçesi',...F('cayevi',0,0,5.6),like:'terbiye',cloth:'#47786f',open:say('Aki','Işınlanma meydanından kuzeye bak: şelalenin sol yanından çıkan patika Turna Gölü’ne varır.')},
+ {id:'sk_kesis',n:'Başrahip Doan',r:'Çan Tapınağı',x:SKO+131,z:142,f:0,like:'muhtar',cloth:'#8a5a2c',open:say('Doan','Kuzeyde çanlar artık susmuyor. Sisli Vadi’nin ötesindeki tapınağa hazırlıksız gitme.')},
+ {id:'sk_balik',n:'Balıkçı Haru',r:'Ay Gölü',x:SKO+528,z:384,f:0,like:'depocu',cloth:'#4b6a78',open:say('Haru','Gün batımında göl kızıla döner. Kappalar da o saatte kıyıya çıkar.')},
+ {id:'sk_g1',n:'Köprü Muhafızı',r:'Nöbetçi',x:SKO-4.6,z:292,f:0,guard:1,open:say('Muhafız','Köprünün ötesi üst mahalle ve saraya çıkar.')},{id:'sk_g2',n:'Köprü Muhafızı',r:'Nöbetçi',x:SKO+4.6,z:292,f:0,guard:1,open:say('Muhafız','Şehrin dışında Sv. 25 altındaysan dikkatli ol.')},
+ {id:'sk_g3',n:'Saray Muhafızı',r:'İmparatorluk',x:SKO+48.7,z:139,f:-.464,guard:1,open:say('Muhafız','Saraya hoş geldin.')},{id:'sk_g4',n:'Saray Muhafızı',r:'İmparatorluk',x:SKO+55.6,z:142,f:-.464,guard:1,open:say('Muhafız','Vekil Ren içeride.')},
+ {id:'sk_d1',n:'Devriye Muhafızı',r:'Devriye',guard:1,walk:['carsi',0,.95],open:say('Muhafız','Devriyedeyim.')},{id:'sk_d2',n:'Devriye Muhafızı',r:'Devriye',guard:1,walk:['ust',.1,.9],open:say('Muhafız','Yamaç sakin.')},
+ ...[['Köylü Sora','woman','#7a4a5c','carsi',.2,.7],['Oduncu Taro','man','#5b4d3a','dogu_mah',.05,.42],['Dokumacı Yui','woman','#4e6a86','carsi',.5,.98],['Hamal Kenta','man','#6d5638','ust',.35,.75],['Gezgin Rin','woman','#8a6a3c','meydan',0,.2],['Bahçıvan Koji','man','#4d6b48','bati_mah',.55,.95]].map(([n,m,c,r,a,b],i)=>({id:'sk_k'+i,n,r:'Gülçan halkı',like:m==='woman'?'terbiye':'depocu',cloth:c,walk:[r,a,b],open:say(n,['Kirazlar bu yıl erken açtı.','Doğudaki akçaağaçlar kızarınca kış yakındır.','Bambu Ormanı’nda rüzgâr konuşur derler.','Saray merdiveni benim dizlerimi bitirdi.','Şelalenin ardını gören oldu mu acaba?','Çay tarlası batıda, nehrin güney yakasında.'][i])}))]};
+function skNpcs(){
+ if(NPCS.some(n=>n.sk))return;
+ for(const n of SK_NPC()){n.sk=true;const o=n.svc&&NPCS.find(q=>q.id===n.svc);
+  if(n.walk){const L=SK_ROAD_LINES.find(r=>r.id===n.walk[0]).line,a=Math.floor(n.walk[1]*(L.length-1)),b=Math.floor(n.walk[2]*(L.length-1)),pts=[],k=n.id.charCodeAt(4)%2?1.3:-1.3;for(let i=a;i<=b;i+=4){const p=L[i],q=L[Math.min(L.length-1,i+1)],l=Math.hypot(q[0]-p[0],q[1]-p[1])||1;pts.push([p[0]+SKO-(q[1]-p[1])/l*k,p[1]+(q[0]-p[0])/l*k])}const ok=pts.filter(p=>walkable(...p));if(ok.length<2)continue;n.patrol=[...ok,...ok.slice(1,-1).reverse()];n.pi=1;[n.x,n.z]=ok[0];n.f=0}
+  else if(!walkable(n.x,n.z)){const p=navNearest(n.x,n.z,9);if(p)[n.x,n.z]=p;else{console.warn('NPC yeri',n.id);continue}}
+  if(o){n.role=n.r;n.open=()=>{NPC_OPEN={...n,id:n.svc};o.open()}}
+  const base=n.svc||n.like||(n.guard?'guard':'fallback');NPC_ROLES[n.id]={...(NPC_ROLES[base]||NPC_ROLES.fallback),...(n.cloth?{cloth:n.cloth}:{})};
+  const ch=npcAppearance({...n,id:n.guard?n.id:n.svc||n.like||n.id});ch.obj.position.set(n.x,gY(n.x,n.z),n.z);ch.obj.rotation.y=n.f;scene.add(ch.obj);n.an=new Anim(ch);n.an.loop('idle',n.idleRate||1);n.an.c.mixer.update(Math.random()*3);n.o3=ch.obj;n.identity=ch.identity;
+  const el=document.createElement('div');el.className='lt npc';el.innerHTML='<b>'+esc(n.n)+'</b><small>'+esc(n.r)+'</small>';el.onclick=e=>{e.stopPropagation();talk(n)};$('#lootL').appendChild(el);n.el=el;if(!n.patrol)COL.push({x:n.x,z:n.z,r:.8,npc:n.id});NPCS.push(n)}}
+{const _n=nearNpc;nearNpc=function(id){return _n(id)||NPCS.some(n=>n.svc===id&&Math.hypot(P.x-n.x,P.z-n.z)<6)}}
+if(typeof kdVendorNear==='function'){const _v=kdVendorNear;kdVendorNear=function(){return _v()||skHere()&&NPCS.some(n=>/tuccar|silahci|zirhci/.test(n.svc||'')&&Math.hypot(P.x-n.x,P.z-n.z)<9)}}
+/* ---------------- av akışı ---------------- */
+async function skMobs(){for(const [lvl,name,,model] of SK_MOBS){if(!model)continue;const id='sk_'+lvl,bear=false,hp=Math.round(40+18*lvl+3.6*lvl*lvl),d={name,model,lvl,band:6,quad:true,hp,atk:Math.round(6+2.5*lvl+.075*lvl*lvl),def:Math.round(lvl*.85),spd:5.5,exp:Math.round(10+5*lvl+.55*lvl*lvl),gold:Math.round(3+lvl*3.1),size:model==='kd_fox'?.62:.80,aggro:9,count:0,zx:SKO,zz:SK_START.z,zr:20,skill:model==='kd_pig'?'Diş Darbesi':'Atılma',sMult:1.6,sCd:8,respawn:14,color:'#b0a494',passive:false};
+  try{const g=await loadChar(model);YELKOR_STARTERS[id]=d;DEF.monsters[id]={...d,starterId:id};CFG.monsters[id]={...d,starterId:id};ZMAT[id]='frost';STARTER_MODELS.set(id,g)}catch(e){console.warn('Sakura yaratığı',name,e)}}}
+{const _h=huntSafe;huntSafe=function(b,x,z){return x>1150?walkable(x,z)&&!skInCity(x-SKO,z):_h(b,x,z)}}
+// Kor Taşları: koruyucusunun gerçek modeli olan taşlar açılır (25 ve 30). Diğer üç alan haritada hazır, taş konmaz.
+function skStones(){const shapes=['s1','s3','s2','s2','s4'],hp=[13000,16000],guard=['sk_26','sk_28'];SK_STONES.forEach(([lvl,name,zone,color],i)=>{const cs=SK_CAMPS.filter(c=>c.zone===zone),c=cs[Math.floor(cs.length/2)];if(!c)return;let p=null;for(let k=0;k<160&&!p;k++){const a=k*2.4,r=12+Math.floor(k/12)*1.7,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;if(skClearAt(x,z,1)&&SK_SLOTS.every(s=>Math.hypot(s.pos[0]-SKO-x,s.pos[1]-z)>4))p=[x,z]}if(!p)return;SK_STONES[i].pos=p;if(!guard[i]||!STARTER_MODELS.has(guard[i]))return;
+  const type='kor'+(6+i),sh=shapes[i];if(ents.some(e=>e.korKey===type))return;SEALDEF[type]={...SEALDEF[sh],name,lvl};CFG.stones[type]={...CFG.stones[sh],name,lvl,hp:hp[i],guard:guard[i],color,respawn:150,count:1,gCount:3,waves:3,zx:p[0]+SKO,zz:p[1],zr:0,skill:'Kor Dalgası',sDmg:lvl*3,def:lvl,exp:lvl*52,gold:lvl*20};const e=spawnStone(type);e.korKey=type;e.x=p[0]+SKO;e.z=p[1];e.obj.position.set(e.x,gY(e.x,e.z),e.z);SK_STONES[i].on=true})}
+let skHuntT=0;function skHunt(dt){skHuntT-=dt;if(skHuntT>0)return;skHuntT=.25;let n=0,act=0;for(const s of SK_SLOTS)if(s.ent)act++;for(const s of SK_SLOTS){const d=Math.hypot(s.pos[0]-P.x,s.pos[1]-P.z);if(s.ent&&d>150&&(s.ent.state!=='chase'||d2(s.ent)>100))releaseHuntSlot(s);else if(!s.ent&&d<115&&n<2&&act+n<48&&STARTER_MODELS.has(s.type)&&s.readyAt<=now&&spawnHuntSlot(s))n++}}
+/* ---------------- çimen ---------------- */
+let skTuft=null;function skTuftGeo(){const p=[],c=[],n=[],ix=[];let s=77;const r=(a,b)=>{s=s*16807%2147483647;return a+s/2147483647*(b-a)};for(let k=0;k<10;k++){const a=r(0,6.28),R=Math.sqrt(r(0,1))*.46,ox=Math.cos(a)*R,oz=Math.sin(a)*R,h=r(.24,.62)*(1.1-R*.5),w=r(.012,.021),b=r(0,6.28),be=r(.06,.26),v=p.length/3;for(let j=0;j<=2;j++){const t=j/2,q=w*(1-t*.96);for(const e of [-1,1]){p.push(ox+Math.cos(b)*q*e+Math.sin(b)*be*t*t,h*t,oz+Math.sin(b)*q*e-Math.cos(b)*be*t*t);n.push(Math.sin(b)*.25,.95,-Math.cos(b)*.25);c.push(t,t,t)}if(j<2)ix.push(v+j*2,v+j*2+1,v+j*2+2,v+j*2+1,v+j*2+3,v+j*2+2)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('kt',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix);
+ const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,side:THREE.DoubleSide,envMapIntensity:.8});m.customProgramCacheKey=()=>'skTuft';m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uT:gUni.uT,uC:gUni.uC,uR:gUni.uR,uSun:skU.uSun,uDay:skU.uDay});sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 kt;uniform float uT,uR;uniform vec3 uC;varying float vT;varying vec3 vWl;').replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 ip=instanceMatrix[3].xyz;float t=kt.x;vT=t;float g=.6+.4*sin(uT*.35+ip.x*.03+ip.z*.02);transformed.x+=(sin(uT*1.5+ip.x*.22+ip.z*.17)*.11+sin(uT*3.3+ip.z*.9)*.025)*t*t*g;transformed.z+=sin(uT*1.2+ip.z*.25)*.07*t*t*g;float d=distance(ip.xz,uC.xz);transformed*=1.-smoothstep(uR*.70,uR*1.04,d);}').replace('#include <project_vertex>','#include <project_vertex>\nvWl=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vT;varying vec3 vWl;uniform vec3 uSun;uniform float uDay;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n normal*=faceDirection;').replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=mix(.40,1.22,vT);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vT*(.10+.55*pow(max(0.,dot(normalize(vWl-cameraPosition),uSun)),3.))*uDay;')};return{g,m:reg(m)}}
+{const _b=buildGrassCell;buildGrassCell=function(c){if(c.ix*GCELL<1150)return _b(c);if(!skHgt){c.mesh=false;return}skTuft=skTuft||skTuftGeo();const N=Math.round(Q.grass*3.4),M=[],C=[],m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s=new THREE.Vector3();let sd=(c.ix*73856093^c.iz*19349663)>>>0;const r=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};
+  for(let t=0;t<N*1.35&&M.length<N;t++){const x=(c.ix+r())*GCELL-SKO,z=(c.iz+r())*GCELL,a=skM(1,x,z),b=skM(2,x,z);if(a[0]>.34||a[1]>.22||a[2]>.42)continue;const y=skGround(x,z),sl=skSlope(x,z);if(sl>.7||y>135||y<skWaterAt(x,z)+.1||skFoot(x,z,.1))continue;const n=fbm(x*.05+13,z*.05-7,2),d=(1-b[0]*.55)*(1-b[1]*.72)*(.45+.9*sm((n-.25)/.4));if(r()>d)continue;e.set((r()-.5)*.2,r()*6.283,(r()-.5)*.2);q.setFromEuler(e);const k=(1.05+r()*.75)*(1-.25*b[1]);m.compose(v.set(x+SKO,y-.03,z),q,s.set(k,k*(.7+n*.8),k));M.push(m.clone());const w=.85+r()*.35,h=fbm(x*.02+3,z*.02,2);C.push(b[1]>.45?[.26*w,.20*w,.10*w]:[(.13+.11*h)*w,(.215+.05*h)*w,(.055+.015*h)*w])}
+  if(!M.length){c.mesh=false;return}const im=new THREE.InstancedMesh(skTuft.g,skTuft.m,M.length),col=new THREE.Color();M.forEach((mm,i)=>{im.setMatrixAt(i,mm);im.setColorAt(i,col.setRGB(...C[i]))});im.receiveShadow=true;im.matrixAutoUpdate=false;im.computeBoundingSphere();scene.add(im);c.mesh=im}}
+/* ---------------- atmosfer ve kare güncellemesi ---------------- */
+const skC=[0,1,2,3,4].map(()=>new THREE.Color()),skFogC=new THREE.Color(0xb7a5b1);let skFogD=.0013;
+function skDay(){if(skData.day!=null)return skData.day;const p=((Date.now()+kdServerOffset)/1080000+.25)%1;return sm((Math.sin(p*Math.PI*2)+.18)/1.05)}
+function skAtmos(dt){const day=skDay(),[x,z]=skL(),w=id=>skZW(id,x,z),A=skC[0].setRGB(.055,.07,.13),B=skC[1].setRGB(.60,.45,.53),t=skC[2].copy(A).lerp(B,day);const s=w('sis'),l=Math.max(w('tapinak'),w('mezar')*.6),k=w('kale'),bm=w('bambu');
+ t.lerp(skC[3].setRGB(.62,.57,.63).multiplyScalar(.15+.85*day),s*.8).lerp(skC[3].setRGB(.27,.21,.36).multiplyScalar(.25+.75*day),l*.75).lerp(skC[3].setRGB(.36,.13,.12).multiplyScalar(.35+.65*day),k*.8).lerp(skC[3].setRGB(.44,.52,.40).multiplyScalar(.15+.85*day),bm*.5);
+ const f=Math.min(1,dt*1.6);skFogC.lerp(t,skBase.fresh?1:f);const D=(qk==='low'?.0021:.00108)*(1+s*9+l*3+k*1.6+bm*1.6);skFogD+=(D-skFogD)*(skBase.fresh?1:f);skBase.fresh=false;scene.fog.color.copy(skFogC);scene.fog.density=skFogD;
+ const I=2.12*1.95*(.24+.76*day)*(1-.35*l-.35*k-.25*s),sc=skC[4].setRGB(1,.755,.53).lerp(skC[3].setRGB(.52,.62,1),1-day);for(const L of csm?csm.lights:[sun]){L.intensity=I;L.color.copy(sc)}skU.uSunC.value.copy(sc);
+ scene.backgroundIntensity=(.20+.80*day)*(1-.3*l);scene.environmentIntensity=(.44+.36*day)*(1-.2*l);renderer.toneMappingExposure=.98;skU.uDay.value=day*.94+.06;skU.uNight.value=.42+1.75*(1-day);
+ if(skAnim.petal){const u=skAnim.petal.uniforms,pc=u.uCol.value,kz=w('kizil');pc.setRGB(1,.70,.78).lerp(skC[3].setRGB(.80,.22,.07),kz).lerp(skC[3].setRGB(1,.34,.08),k).lerp(skC[3].setRGB(.62,.72,.24),bm);u.uA.value+=(Math.max(.16,w('gulcan')*.75,w('cayir'),kz*.65,k*.5,bm*.35)-u.uA.value)*f}}
+function skSounds(dt){if(!AC)return;const [x,z]=skL();skBellT-=dt;if(skBellT<=0){skBellT=48+Math.random()*25;const b=SK_BLD.find(q=>q[0]==='can'),d=Math.hypot(x-b[1],z-b[2]),v=.16*VOL.sfx*VOL.master*clamp(1-d/520,0,1);if(v>.002)try{const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+7);g.connect(AC.destination);for(const [f,a] of [[98,1],[196.8,.55],[271,.34],[392,.2],[533,.12]]){const o=AC.createOscillator(),q=AC.createGain();o.frequency.value=f;q.gain.value=a*.4;o.connect(q);q.connect(g);o.start(t);o.stop(t+7.2)}}catch(_){}}
+ if(skAnim.forge){skAnim.ht=(skAnim.ht||2)-dt;const [a,b]=skAnim.anvil,d=Math.hypot(a-x,b-z);if(skAnim.ht<=0&&d<48){skAnim.ht=R(1.6,3);playSnd('metal',a+SKO,b,.7,R(.9,1.05));sparkFx(a+SKO,skGround(a,b)+1.05,b,0xffb050,6)}}}
+{const _t=tickAmb;tickAmb=function(dt){if(!skHere()||!AMB.on||!AC)return _t(dt);const [x,z]=skL(),c=skInCity(x,z),r=skRiverNear(x,z),l=skLakeAt(x,z);let w=r?clamp(1-Math.max(0,r.d-r.w)/30,0,1)*.42:0;if(l)w=Math.max(w,.22);for(const F of skAnim.falls||[])w=Math.max(w,clamp(1-Math.hypot(F.x-x,F.z-z)/(F.y0-F.y1>10?150:45),0,1)*(F.y0-F.y1>10?.95:.6));const t={town:c?.30:.10,forest:c?.08:.32,water:w,music:c?.13*VOL.music/.7:0};for(const k in AMB.g){const g=AMB.g[k].gain;g.value+=(t[k]*VOL.master*(k==='music'?1:VOL.sfx)-g.value)*Math.min(1,dt*.8)}}}
+{const _p=playSnd;playSnd=function(cat,x,z,v,r){if(/^step_/.test(cat)&&started&&skHere()&&skData.m1){const [a,b]=skL();if(skDeck(a,b)>-1e8)return _p('wood',x,z,(v||1)*.55,1.15);const m=skM(1,a,b);cat=m[1]>.45?'step_stone':'step_grass'}return _p(cat,x,z,v,r)}}
+{const _u=update;update=function(dt){_u(dt);if(!started)return;const here=skHere();if(!here){if(skBase.on)skLeave();return}if(!skRoot)return;if(!skBase.on){skEnter();skBase.fresh=true}
+  skU.uT.value=now;skU.uCam.value.copy(camera.position);skU.uP.value.set(P.x,P.y+1.3,P.z);skAtmos(dt);skHunt(dt);skSounds(dt);if(skAnim.wheel)skAnim.wheel.rotateX(dt*.42);
+  if(skAnim.birds){const o=skTick0;for(let i=0;i<26;i++){const g=i%3,a=now*(.055+.012*g)+i*.23+g*2.1,R=[150,210,120][g]+i*3;o.position.set([0,-150,300][g]+Math.cos(a)*R,[88,130,75][g]+Math.sin(now*.3+i)*4,[230,-60,420][g]+Math.sin(a)*R);o.rotation.set(0,-a,-.25);o.updateMatrix();skAnim.birds.setMatrixAt(i,o.matrix)}skAnim.birds.instanceMatrix.needsUpdate=true}
+  for(const l of SK_LAMPS)l.intensity=l.userData.b*(.05+.8*(skU.uNight.value-.42));
+  skTick-=dt;const cx=camera.position.x-SKO,cz=camera.position.z,m=Math.hypot(cx-(skAnim.cx??1e9),cz-(skAnim.cz??1e9)),dy=Math.abs(Math.atan2(Math.sin(yaw-skYaw),Math.cos(yaw-skYaw)))+Math.abs(pitch-(skAnim.pt??9))*.7;
+  if(skTick<=0||m>5||dy>.10){skTick=.5;skAnim.cx=cx;skAnim.cz=cz;skYaw=yaw;skAnim.pt=pitch;skCull(cx,cz)}
+  skSlowT-=dt;if(skSlowT<=0){skSlowT=1;P.skLast=[Math.round(P.x*10)/10,Math.round(P.z*10)/10];for(const n of NPCS)if(n.sk)n.an.c.obj.visible=d2(n)<140;if(sysKind==='sakura'&&!$('#wSys').hidden)skDrawBig()}}}
+const skTick0=new THREE.Object3D(),skFr=new THREE.Frustum(),skCamT=new THREE.PerspectiveCamera(),skPm=new THREE.Matrix4();
+function skCull(cx,cz){camera.updateMatrixWorld();skCamT.copy(camera);skCamT.fov=Math.min(110,camera.fov+20);skCamT.updateProjectionMatrix();skPm.multiplyMatrices(skCamT.projectionMatrix,camera.matrixWorldInverse).multiply(skRoot.matrixWorld);skFr.setFromProjectionMatrix(skPm);for(const f of SK_FIELDS)f.update(cx,0,cz,skFr);skTerrainLOD(cx,cz)}
+// Konum kaydı ve yeniden doğma
+{const _e=enterWorld;enterWorld=async function(...a){skWay=null;const r=await _e.apply(this,a);try{const p=P.skLast;if(started&&Array.isArray(p)&&p.every(Number.isFinite)&&navRegion(...p)==='sakura'){await skLoad();const q=walkable(...p)?p:[SKO+SK_START.x,SK_START.z];skArrive(...q,'Sakura · kaldığın yer')}}catch(e){console.warn('Sakura konumu',e)}return r}}
+{const _u=update;update=function(dt){_u(dt);if(started&&P.skLast&&navRegion(P.x,P.z)==='yelkor'&&!PAUSED_LD&&!skLoading0())delete P.skLast}}
+const skLoading0=()=>skLoading&&!skRoot;
+{const _r=revive;revive=function(mode){const s=skHere();const o=_r.apply(this,arguments);if(s&&mode==='town')skArrive(SKO+SK_START.x,SK_START.z,'Gülçan Meydanı');return o}}
+window.__gul={go:async(x,z)=>{skBase.fresh=true;if(!skRoot)await skLoad();skArrive(SKO+x,z,'test');return skHeight(x,z)},day:v=>{skData.day=v},stat:()=>({trees:skData.trees,camps:SK_CAMPS.length,slots:SK_SLOTS.length,load:skData.loadMs,fields:SK_FIELDS.length}),info:()=>JSON.stringify([renderer.info.render,renderer.info.memory]),cam:(x,y,z,tx,ty,tz)=>{camera.position.set(x+SKO,y,z);camera.lookAt(tx+SKO,ty,tz);camera.updateMatrixWorld();skU.uCam.value.copy(camera.position);skCull(x,z);if(csm){csm.update()}renderWorldFrame();renderWorldFrame();return cv.toDataURL('image/jpeg',.88)},h:(x,z)=>skHeight(x,z),npc:()=>NPCS.filter(n=>n.sk).map(n=>n.id+':'+Math.round(n.x-SKO)+','+Math.round(n.z)),reenter:async()=>{save();backToSelect();await enterWorld();return JSON.stringify([Math.round(P.x-SKO),Math.round(P.z),skBase.on,started])},test:()=>{const o={},at=(x,z)=>{P.x=x+SKO;P.z=z};o.sehirGuvenli=inSafe();o.bolge=zoneName();at(-255,545);o.cayirGuvenli=inSafe();o.cayir=zoneName();
+ for(const n of NPCS)if(n.sk&&n.svc){P.x=n.x+1;P.z=n.z;o[n.svc]=nearNpc(n.svc);try{closeAll();n.open();o[n.svc]+=' '+($('#wSys').hidden?'kapalı':$('#sysBd').innerText.trim().slice(0,28).replace(/\n/g,' '))}catch(e){o[n.svc]='HATA '+e.message}}closeAll();
+ at(-255,545);dead=true;P.gold=5000;revive('town');o.dogus=[Math.round(P.x-SKO),Math.round(P.z),navRegion(P.x,P.z)];const q=findPath(SKO,345,SKO+62,120);o.rota=q&&q.length;
+ const hid=skHidden&&skHidden.length;o.gidis=sakuraTravel(SPAWN.x,SPAWN.z,'Yelkor');o.yelkor=[navRegion(P.x,P.z),skRoot.visible,skBase.on,skHidden,hid];o.donus=sakuraTravel(SKO,345,'Sakura');o.sakura=[navRegion(P.x,P.z),skRoot.visible];return JSON.stringify(o)},camps:()=>SK_CAMPS,stones:()=>SK_STONES.map(s=>[s[1],s.pos,!!s.on]),ents:()=>ents.filter(e=>e.x>1150).map(e=>[e.type,Math.round(e.x-SKO),Math.round(e.z),e.hp]),walk:(x,z)=>sakuraWalk(x,z)};

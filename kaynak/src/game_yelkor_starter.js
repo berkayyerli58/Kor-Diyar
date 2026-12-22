@@ -378,7 +378,7 @@ MATDEF.chest_kor={n:'Kor Sandığı',c:'#ffb45b',d:'Geliştirme taşı, akçe ve
  old(e);
  if(e.korKey){
   const rank=cfgOf(e).lvl/5;
-  spawnDrop({kind:'mat',id:ZT[rank-1],q:rank>=4?4:2},e.x-1,e.z);
+  spawnDrop({kind:'mat',id:ZT[Math.min(ZT.length,rank)-1],q:rank>=4?4:2},e.x-1,e.z);
  }
  if(e.korKey||e.chief)spawnDrop({kind:'mat',id:'chest_kor',q:1},e.x+1,e.z);
 }}
