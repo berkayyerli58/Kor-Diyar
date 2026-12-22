@@ -79,8 +79,8 @@ test('GM can hide the model and summon only after the player accepts',()=>{
  assert.deepEqual(b.do('answer',a,'summon',{accept:true}).social.travel,{x:0,z:0});
  assert.ok(!b.do().social.travel);
 });
-test('character bank preserves total and rejects fractional, negative and excess transfers',()=>{
- const p={gold:100};assert.ok(ctx.kdBank(p,80,true));
- for(const n of [-1,0,.5,Infinity,81])assert.ok(!ctx.kdBank(p,n,false));
- assert.ok(ctx.kdBank(p,10,false));assert.equal(p.gold,30);assert.equal(p.korJournal.bank,70);
+test('retired bank returns its balance once and clears self-claimed titles',()=>{
+ const p={gold:100,title:'Efsane',korJournal:{kills:900,stats:[0,0,0],spirit:-1,rank:1,bank:70}};
+ assert.equal(ctx.kdRetireOld(p),70);assert.equal(p.gold,170);assert.equal(p.title,'');assert.equal(ctx.kdRetireOld(p),0);assert.equal(p.gold,170);
+ const q={gold:1,title:'Bey',titleBy:'Bey'};ctx.kdRetireOld(q);assert.equal(q.title,'Bey');
 });

@@ -1,0 +1,104 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kor Diyar</title>
+<style>
+@font-face{font-family:KCinzel;src:url(assets/fonts/cinzel.woff2) format('woff2');font-weight:400 900}
+@font-face{font-family:KSans;src:url(assets/fonts/alegreya-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:KSans;src:url(assets/fonts/alegreya-700.woff2) format('woff2');font-weight:700}
+:root{--ink:#eadfc8;--dim:#a99b82;--gold:#d8b06a;--gold2:#f6d998;--edge:#5b4429;--ember:#e0762c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#0a0807;color:var(--ink);font:16px/1.45 KSans,"Segoe UI",sans-serif;display:grid;place-items:center;overflow:hidden;user-select:none}
+#sky{position:fixed;inset:-24px;background:center/cover;filter:blur(14px) brightness(.34) saturate(.9)}
+main{position:relative;width:min(1120px,calc(100vw - 24px));height:min(740px,calc(100vh - 20px));display:grid;grid-template-rows:minmax(0,1fr) auto;border:26px solid transparent;border-image:url(assets/ui/frame.png) 30 stretch;background:#0d0b09;box-shadow:0 30px 90px #000d}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0;overflow:hidden;margin:0}
+.art{position:relative;overflow:hidden;background:#17110d}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s;transform:scale(1.02)}
+.art img.on{opacity:1}
+.art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0705a8 0,#0a070500 34%,#0a070500 62%,#0d0b09f2 100%),linear-gradient(90deg,#0a070500 82%,#0d0b09)}
+.brand{position:absolute;z-index:1;left:30px;top:22px}
+h1{margin:0;font:800 clamp(34px,4.6vw,54px)/1 KCinzel,Georgia,serif;letter-spacing:.055em;color:var(--gold2);text-shadow:0 2px 0 #3a1d0c,0 0 30px #000,0 4px 22px #000}
+.brand p{margin:9px 0 0;color:#f0e2c6;text-shadow:0 1px 6px #000,0 0 2px #000}
+.cap{position:absolute;z-index:1;left:30px;bottom:16px;color:#d9ccb0;font-size:14px;text-shadow:0 1px 4px #000}
+aside{padding:20px 22px 12px;background:linear-gradient(#15100cee,#0d0b09);overflow:hidden}
+h2{font:700 18px/1.2 KCinzel,Georgia,serif;letter-spacing:.03em;color:var(--gold2);margin:0 0 4px}
+aside article{padding:0 0 15px;margin-bottom:15px;border-bottom:1px solid #3a2c1d}aside article:last-child{border:0}
+aside time{color:var(--dim);font-size:14px}aside ul{margin:8px 0 0;padding:0 0 0 17px}aside li{margin:4px 0}aside li::marker{color:var(--ember)}
+footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 26px;align-items:end;padding:14px 20px 10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-size:15px}.bar+.bar{margin-top:9px}
+.bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d8caad}.bar b{color:var(--gold2);font-variant-numeric:tabular-nums}
+.bar i{grid-column:1/3;height:12px;border:1px solid #6d5130;background:#070504;box-shadow:inset 0 1px 4px #000;overflow:hidden}
+.bar i:before{content:"";display:block;height:100%;width:var(--p,0%);background:linear-gradient(#f3ae58,#b85d1f 60%,#8c3f14);box-shadow:0 0 12px #f08a3a88;transition:width .35s}
+.bar.file i{height:6px}
+.act{display:grid;gap:9px;width:236px}
+button{font:700 15px/1 KCinzel,Georgia,serif;letter-spacing:.03em;color:var(--ink);cursor:pointer;border:1px solid var(--edge);background:linear-gradient(#33271b,#18110c);padding:12px 16px}
+button:hover:not(:disabled){color:var(--gold2);border-color:var(--gold)}button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+#play{font-size:26px;padding:17px;color:#241004;border-color:#f6d998;background:linear-gradient(#f7c878,#d98a37 52%,#a9571d);text-shadow:0 1px 0 #ffe7b377;box-shadow:0 0 0 1px #2c1407,0 0 26px #e0762c55}
+#play:hover:not(:disabled){color:#1a0a02;filter:brightness(1.09)}
+#play:disabled{color:#8b7b63;border-color:#4a3924;background:linear-gradient(#2b2219,#16100c);box-shadow:none;text-shadow:none;cursor:default}
+#msg{grid-column:1/3;min-height:1.4em;color:var(--dim);font-size:14px;display:flex;justify-content:space-between;gap:16px}
+#set{position:absolute;inset:0;z-index:3;background:#0f0c0a;padding:10px 24px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:9px}
+#set header{display:flex;justify-content:space-between;align-items:center}
+.pre{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.pre button{text-align:left;padding:9px 13px;display:grid;gap:5px;align-content:start}.pre small{font:400 14px/1.3 KSans,sans-serif;letter-spacing:0;color:var(--dim)}
+button.on{color:var(--gold2);border-color:var(--gold);background:linear-gradient(#5c4022,#2b1c10)}
+.cols{display:grid;grid-template-columns:1.45fr 1fr;gap:0 34px;overflow:hidden}
+.row{display:grid;grid-template-columns:148px 1fr;align-items:center;padding:4px 0;border-bottom:1px solid #2e2318}
+.row div{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.row button{font:700 14px/1 KSans,sans-serif;letter-spacing:0;padding:7px 10px}
+.row input{width:100%;accent-color:var(--gold)}.row label{display:contents}
+.tip{color:var(--dim);font-size:14px;margin:10px 0 0}
+@media(max-width:860px){.stage{grid-template-columns:1fr}aside{display:none}.cols{grid-template-columns:1fr;overflow:auto}.pre{grid-template-columns:1fr 1fr}footer{grid-template-columns:1fr}.act{width:auto}#msg{grid-column:1}}
+@media(max-height:740px){.row{padding:3px 0}.pre small{display:none}#set{padding:10px 22px;gap:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="sky"></div>
+<main>
+ <section class="stage">
+  <div class="art"><div class="brand"><h1>KOR DİYAR</h1><p id="ver">Sürüm kontrol ediliyor</p></div><div class="cap">Oyun içi görüntü</div></div>
+  <aside id="news"></aside>
+  <div id="set" hidden><header><h2>Ayarlar</h2><button id="setx" type="button">Kapat</button></header><div class="pre" id="pre"></div><div class="cols"><div id="gfx"></div><div id="oth"></div></div></div>
+ </section>
+ <footer>
+  <div><div class="bar file"><span id="fn">Dosya</span><b id="fp"></b><i id="fb"></i></div><div class="bar"><span id="tn">Toplam</span><b id="tp">%0</b><i id="tb"></i></div></div>
+  <div class="act"><button id="play" type="button" disabled>OYNA</button><button id="setb" type="button">Ayarlar</button></div>
+  <div id="msg"><span id="ms" role="status"></span><span id="sp"></span></div>
+ </footer>
+</main>
+<script src="grafik.js"></script>
+<script>
+const $=s=>document.querySelector(s),ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+// görseller: gerçek oyun içi kareler
+const shots=['assets/ui/baslatici-1.webp','assets/ui/baslatici-2.webp','assets/ui/baslatici-3.webp'],art=$('.art');let si=0;
+const imgs=shots.map(s=>{const i=new Image();i.alt='';i.src=s;art.prepend(i);return i});imgs[0].classList.add('on');$('#sky').style.backgroundImage='url('+shots[0]+')';
+setInterval(()=>{imgs[si].classList.remove('on');si=(si+1)%imgs.length;imgs[si].classList.add('on')},8000);
+fetch('haberler.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{$('#news').replaceChildren(...d.haberler.slice(0,3).map(h=>{const a=document.createElement('article'),t=document.createElement('time'),b=document.createElement('h2'),u=document.createElement('ul');t.textContent=h.tarih;b.textContent=h.baslik;u.append(...h.maddeler.map(m=>{const l=document.createElement('li');l.textContent=m;return l}));a.append(b,t,u);return a}));trim()}).catch(()=>{});
+const trim=()=>{const n=$('#news'),A=[...n.children];A.forEach(a=>a.hidden=false);for(let i=A.length-1;i>0&&n.scrollHeight>n.clientHeight+1;i--)A[i].hidden=true};addEventListener('resize',trim);
+// durum
+const mb=n=>(n/1048576).toLocaleString('tr-TR',{maximumFractionDigits:n<1e7?1:0});let last=null,speed=0,embedded=null;
+function bar(el,p){el.style.setProperty('--p',Math.max(0,Math.min(100,p)).toFixed(1)+'%')}
+function show(s){
+ const busy=s.total>0&&s.done<s.total&&s.phase!=='hazir',t=performance.now();
+ if(last&&busy&&s.done>=last.done){const v=(s.done-last.done)/Math.max(.05,(t-last.t)/1000);speed=speed?speed*.75+v*.25:v}else if(!busy)speed=0;last={done:s.done,t};
+ const pct=busy?Math.floor(s.done/s.total*100):s.ready&&s.checked?100:0;
+ $('#ver').textContent=s.version?'Sürüm '+s.version+(s.admin?' · Yönetici':''):'İlk kurulum';
+ bar($('#tb'),pct);$('#tp').textContent='%'+pct;$('#tn').textContent=busy?'Toplam · '+mb(s.done)+' / '+mb(s.total)+' MB':'Toplam';
+ bar($('#fb'),busy&&s.fileCount?s.files/s.fileCount*100:pct);$('#fn').textContent=busy?s.file||'Dosyalar hazırlanıyor':'Dosyalar';$('#fp').textContent=busy?s.files+' / '+s.fileCount:'';
+ $('#sp').textContent=busy&&speed?'İndirme hızı '+mb(speed)+' MB/sn'+(speed>1e4?' · yaklaşık '+left((s.total-s.done)/speed):''):'';
+ const ok=s.ready&&s.checked&&!busy;$('#play').disabled=!ok;
+ $('#ms').textContent=busy?(s.ready?'Güncelleme indiriliyor':'Oyun indiriliyor. İlk indirme bir kez yapılır.'):s.error&&!s.ready?'İndirme tamamlanamadı. İnternet bağlantını kontrol et, yeniden denenecek.':s.error?'Sunucuya ulaşılamadı. Kayıtlı sürümle oynayabilirsin.':ok?'Oyun güncel ve hazır.':'Sürüm kontrol ediliyor';
+}
+const left=s=>s<60?Math.ceil(s)+' sn':Math.ceil(s/60)+' dk';
+async function loop(){try{const s=await(await fetch('/__kor_status__',{cache:'no-store'})).json();show(s)}catch(_){$('#play').disabled=true;$('#ms').textContent='Başlatıcı kapandı. KorDiyar dosyasını yeniden aç.'}setTimeout(loop,500)}loop();
+$('#play').onclick=()=>{$('#play').disabled=true;location.href='/'};
+// ayarlar: oyunla aynı kayıt
+let g=kdGfxRead();const seg=(list,on,fn)=>{const d=document.createElement('div');for(const [v,n] of list){const b=document.createElement('button');b.type='button';b.textContent=n;b.classList.toggle('on',v===on);b.setAttribute('aria-pressed',v===on);b.onclick=()=>fn(v);d.append(b)}return d};
+const row=(n,el)=>{const r=document.createElement('div'),s=document.createElement('span');r.className='row';s.textContent=n;r.append(s,el);return r};
+function settings(){
+ $('#pre').replaceChildren(...Object.entries(KD_GFX_PRESETS).map(([k,[n,d]])=>{const b=document.createElement('button'),s=document.createElement('small');b.type='button';b.textContent=n;s.textContent=d;b.append(s);b.classList.toggle('on',g.preset===k);b.onclick=()=>{g={preset:k,values:{...KD_GFX_BASE[k]}};kdGfxWrite(g.preset,g.values);settings()};return b}));
+ $('#gfx').replaceChildren(...KD_GFX_OPTIONS.map(([k,n,list])=>row(n,seg(list,g.values[k],v=>{g.values[k]=v;kdGfxWrite(g.preset,g.values);settings()}))));
+ const vol={master:1,music:.7,sfx:1,...ls('kut_vol',{})},cam={v:2,k:'normal',free:true,...ls('kut_cam',{})},fps=+ls('kut_fps',60);
+ const rng=(k,n)=>{const i=document.createElement('input');i.type='range';i.min=0;i.max=1;i.step=.05;i.value=vol[k];i.setAttribute('aria-label',n);i.oninput=()=>{vol[k]=+i.value;put('kut_vol',vol)};return row(n,i)};
+ const tip=document.createElement('p');tip.className='tip';tip.textContent='Takılma olursa önce Gölge ve Çimen ayarını düşür. Otomatik akıcılık açıkken oyun, kare hızı düştüğünde görüntüyü kendisi hafifletir.';
+ $('#oth').replaceChildren(row('Kare sınırı',seg([[30,'30'],[60,'60'],[120,'120']],fps,v=>{put('kut_fps',v);settings()})),row('Kamera',seg([['yakin','Yakın'],['normal','Normal'],['uzak','Uzak']],cam.k,v=>{cam.k=v;put('kut_cam',cam);settings()})),rng('master','Ana ses'),rng('music','Müzik'),rng('sfx','Efektler'),tip);
+}
+$('#setb').onclick=()=>{$('#set').hidden=!$('#set').hidden;settings()};$('#setx').onclick=()=>{$('#set').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#set').hidden=true});
+</script></body></html>

@@ -44,12 +44,18 @@ InstLOD.prototype.update=function(cp){if(!this.cells)return;const m=Q.lod;
 /* ---------- 3) Grafik ön ayarları (gerçek yük farkı) ---------- */
 for(const k in PRESETS)delete PRESETS[k];
 Object.assign(PRESETS,{
- low:{name:'Düşük',pr:.75,maxPixels:1280*720,tex:1,shadow:'single',smap:1024,shR:45,grass:110,grassR:26,treeMul:.55,fog:.0068,lod:.65,far:520,lights:1,direct:true,fx:.6,shEvery:3},
- medium:{name:'Orta',pr:1,maxPixels:1920*1080,tex:1,shadow:'single',smap:1536,shR:70,grass:180,grassR:36,treeMul:.8,fog:.0054,lod:.85,far:850,lights:3,direct:true,fx:.85,shEvery:2},
- high:{name:'Yüksek',pr:1,maxPixels:1920*1080,tex:1,shadow:'csm',smap:2048,shR:90,grass:260,grassR:46,treeMul:1,fog:.0046,lod:1,far:1400,lights:4,direct:true,fx:1,shEvery:1},
- ultra:{name:'Ultra',pr:2,maxPixels:2560*1440,tex:2,shadow:'csm',smap:3072,shR:110,grass:320,grassR:56,treeMul:1,fog:.0042,lod:1.35,far:1600,lights:4,direct:true,fx:1,shEvery:1}});
-if(qk==='potato')qk='low';if(!PRESETS[qk])qk='medium';Q=PRESETS[qk];
-try{renderer.setPixelRatio(kdWorldPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.type=qk==='high'||qk==='ultra'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap}catch(_){}
+ low:{name:'Düşük',maxPixels:1920*1080,tex:1,lights:1,direct:true,fx:.6},
+ medium:{name:'Orta',maxPixels:1920*1080,tex:1,lights:3,direct:true,fx:.85},
+ high:{name:'Yüksek',maxPixels:2560*1440,tex:1,lights:4,direct:true,fx:1},
+ ultra:{name:'Ultra',maxPixels:2560*1440,tex:2,lights:4,direct:true,fx:1}});
+// Tek tek seçenekler hazır ayarın üstüne yazılır.
+function kdGfxApply(base,v){
+ const sh=[{shadow:'none',shEvery:1,smap:512,shR:40},{shadow:'single',smap:1024,shR:45,shEvery:3},{shadow:'single',smap:1536,shR:70,shEvery:2},{shadow:'csm',smap:2048,shR:90,casc:2,shFar:190},{shadow:'csm',smap:2048,near:4096,shR:110,casc:3,shFar:250}][v.shadow];
+ const vw=[{fog:.0068,lod:.65,far:520,vis:125},{fog:.0054,lod:.85,far:850,vis:165},{fog:.0046,lod:1,far:1400,vis:210},{fog:.0040,lod:1.2,far:1600,vis:240}][v.view];
+ const gr=[{grass:0,grassR:20},{grass:110,grassR:26},{grass:240,grassR:44},{grass:400,grassR:58}][v.grass];
+ return {...base,...sh,...vw,...gr,treeMul:[.55,.8,1][v.tree],pr:v.res,fxq:v.fxq,auto:v.auto}}
+if(qk==='potato')qk='low';if(!PRESETS[qk])qk='medium';Q=kdGfxApply(PRESETS[qk],kdGfxRead().values);
+try{renderer.setPixelRatio(kdWorldPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.type=Q.shadow==='csm'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap}catch(_){}
 
 {const _bl=buildLighting;buildLighting=async function(){const r=await _bl.apply(this,arguments);
   if(sun&&sun.castShadow){sun.shadow.mapSize.set(Q.smap,Q.smap);Object.assign(sun.shadow.camera,{left:-Q.shR,right:Q.shR,top:Q.shR,bottom:-Q.shR});sun.shadow.camera.updateProjectionMatrix()}
@@ -178,9 +184,9 @@ function tickCharLOD(dt){sklT-=dt;lodT-=dt;
  if(L){const old=m.userData.kdLODLevel||0,k=hero?0:kdLODLevel(d,Q.lod,old);m.userData.kdLODLevel=k;if(m.geometry!==L[k])m.geometry=L[k]}
  if(!hero&&d>32&&!m.userData.bsDone)try{m.computeBoundingSphere();m.boundingSphere.radius*=2.5;m.userData.bsDone=1}catch(_){}
  m.frustumCulled=!hero&&d>32&&!!m.userData.bsDone;
- const cs=Q.shadow!=='none'&&(hero||d<(qk==='ultra'?60:qk==='high'?45:28));if(m.castShadow!==cs)m.castShadow=cs}}
+ const cs=Q.shadow!=='none'&&(hero||d<(Q.casc>2?60:Q.casc?45:28));if(m.castShadow!==cs)m.castShadow=cs}}
 {const _u2=update;update=function(dt){_u2(dt);try{tickCharLOD(dt)}catch(e){console.warn(e)}}}
-VISD=({low:125,medium:165,high:210,ultra:260})[qk]||165;
+VISD=Q.vis;
 /* ---------- kamera–bina çarpışması: kamera bina kutularının içine girmez ---------- */
 let CAMB=[],cambT=0,camK=1;
 function camFit(tx,ty,tz,cx,cy,cz){cambT-=1/60;if(cambT<=0){cambT=.5;CAMB=COL.filter(c=>c.hw!=null&&Math.hypot(c.x-tx,c.z-tz)<45)}

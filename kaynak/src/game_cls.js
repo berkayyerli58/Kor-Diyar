@@ -304,7 +304,7 @@ async function accSubmit(){const u=($('#aU').value||'').trim(),pw=$('#aP').value
  db.last=u;db.remember=$('#aR').checked?u:null;accSave(db);ACC.user=u;selSlot=Math.max(0,slotsOf(u).findIndex(x=>x));showMenu('select')}
 MENU.addEventListener('click',async e=>{const b=e.target.closest('[data-m],[data-slot],[data-cls],[data-gq],[data-prev]');if(!b)return;const d=b.dataset;
  if(d.slot!==undefined){selSlot=+d.slot;if(preview)preview.nextGesture=.35;renderMenu();return}if(d.cls){if(!kdClassAvailable(d.cls))return;if(preview)preview.nextGesture=.35;newCls=d.cls;const n=$('#cN')?$('#cN').value:'';renderMenu();if($('#cN'))$('#cN').value=n;return}
- if(d.gq){try{localStorage.setItem('kut_gfx',d.gq)}catch(_){}location.reload();return}
+ if(d.gq){kdGfxWrite(d.gq,KD_GFX_BASE[d.gq]);location.reload();return}
  if(d.prev!==undefined){previewSkill(+d.prev);return}
  const m=d.m;if(m==='login'||m==='register'||m==='gfx'||m==='quit'||m==='select'||m==='create'||m==='del'){if(m==='quit')save();showMenu(m);return}
  if(m==='logout'){const db=accDB();db.remember=null;accSave(db);ACC.user=null;hidePreview();showMenu('login');return}

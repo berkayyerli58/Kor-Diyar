@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.22.91';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.22.92';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -20,9 +20,10 @@ const PRESETS={
 };
 let qk=(()=>{try{return localStorage.getItem('kut_gfx')||'high'}catch(e){return 'high'}})();if(!PRESETS[qk])qk='high';let Q=PRESETS[qk];
 
+/* GFX_OPTIONS */
 /* ---------------- Renderer ---------------- */
 const cv=$('#cv');
-const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:qk!=='low'&&qk!=='potato',powerPreference:'high-performance',stencil:false});
+const renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:!!kdGfxRead().values.aa,powerPreference:'high-performance',stencil:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,Q.pr));renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -162,7 +163,7 @@ async function buildLighting(){
   csm.lights.forEach(l=>{l.color.set(0xfff0d8);l.shadow.normalBias=.04})}
  else{sun=new THREE.DirectionalLight(0xfff0d8,2.4);sun.position.copy(dir).multiplyScalar(-200);scene.add(sun,sun.target);
   if(Q.shadow==='single'){sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:500});sun.shadow.bias=-.0004;sun.shadow.normalBias=.05}}}
-const csmMats=[];function reg(m){if(csm&&!csmMats.includes(m)){const prev=m.onBeforeCompile;csm.setupMaterial(m);const mine=m.onBeforeCompile;if(prev&&prev!==mine){m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);mine.call(m,sh,r)}}csmMats.push(m)}return m}
+const csmMats=[];function reg(m){if(csm&&!csmMats.includes(m)){const prev=m.onBeforeCompile;csm.setupMaterial(m);const mine=m.onBeforeCompile;if(prev&&prev!==mine){m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);mine.call(m,sh,r)};if(!Object.hasOwn(m,'customProgramCacheKey')){const key='csm:'+prev.toString();m.customProgramCacheKey=()=>key}}csmMats.push(m)}return m}
 
 /* ---------------- Örnekli LOD sistemi (GPU instancing + mesafeye göre seviye) ---------------- */
 const LODGROUPS=[];
@@ -253,7 +254,7 @@ function buildGrass(){
    float n=fract(sin(dot(ip.xz,vec2(12.9898,78.233)))*43758.5453);float patchV=.5+.5*sin(ip.x*.055+sin(ip.z*.065)*1.7);vGc=mix(vec3(.13,.145,.055),vec3(.18,.225,.083),patchV)*(.92+.17*n);`);
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vTip;varying float vFade;varying vec3 vGc;')
   .replace('#include <color_fragment>','diffuseColor.rgb=vGc*mix(.62,1.05,smoothstep(0.,1.,vTip));');};
- grass=new THREE.InstancedMesh(g,reg(mat),Q.grass);grass.frustumCulled=false;grass.receiveShadow=true;grass.castShadow=false;scene.add(grass);grass.userData.at=new THREE.Vector3(1e9,0,0)}
+ grass=new THREE.InstancedMesh(g,reg(mat),Math.max(1,Q.grass));grass.frustumCulled=false;grass.receiveShadow=true;grass.castShadow=false;scene.add(grass);grass.userData.at=new THREE.Vector3(1e9,0,0)}
 function refillGrass(cp){const R2=Q.grassR;gUni.uR.value=R2;const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s=new THREE.Vector3();let n=0;let tries=0;
  while(n<Q.grass&&tries<Q.grass*4){tries++;const a=Math.random()*6.283,r=Math.sqrt(Math.random())*R2,x=cp.x+Math.cos(a)*r,z=cp.z+Math.sin(a)*r;
   if(Math.abs(x-riverX(z))<8.5)continue;if(pathDist(x,z)<2.4)continue;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<34)continue;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-10)continue;
@@ -476,9 +477,9 @@ function tickFire(dt){if(!fireSys)return;const p=fireSys.geometry.attributes.pos
 
 /* ---------------- Son işleme: SMAA/MSAA, minimum bloom, kontrollü keskinlik, ACES ---------------- */
 let worldFrameIndex=0;
-function kdWorldPixelRatio(){return Math.min(devicePixelRatio,Q.pr,Q.maxPixels?Math.sqrt(Q.maxPixels/Math.max(1,innerWidth*innerHeight)):Infinity)}
+let kdAutoScale=1;function kdWorldPixelRatio(){const px=Math.max(1,innerWidth*innerHeight),base=Math.min(devicePixelRatio,1.5);return Math.min(base*Q.pr,Math.sqrt(Q.maxPixels*Math.max(1,Q.pr*Q.pr)/px))*kdAutoScale}
 function resetWorldFramebuffer(){renderer.resetState();renderer.setRenderTarget(null);renderer.setPixelRatio(kdWorldPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissor(0,0,innerWidth,innerHeight);renderer.setScissorTest(false);renderer.autoClear=true;renderer.setClearColor(0x000000,1);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;worldFrameIndex=0;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(csm)csm.updateFrustums()}
-function renderWorldFrame(){renderer.setRenderTarget(null);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissorTest(false);renderer.autoClear=true;worldFrameIndex++;renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled&&(worldFrameIndex===1||worldFrameIndex%Math.max(1,Q.shEvery||1)===0);const t=typeof performance!=='undefined'?performance.now():0;renderer.render(scene,camera);if(typeof PF!=='undefined')PF.rnd=performance.now()-t}
+function renderWorldFrame(){renderer.setRenderTarget(null);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissorTest(false);renderer.autoClear=true;worldFrameIndex++;renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled&&kdShadowPlan(worldFrameIndex);const t=typeof performance!=='undefined'?performance.now():0;renderer.render(scene,camera);kdPost();if(typeof PF!=='undefined')PF.rnd=performance.now()-t}
 window.__renderAudit=()=>({frame:worldFrameIndex,ratio:renderer.getPixelRatio(),shadow:renderer.shadowMap.enabled,draw:renderer.info.render.calls});
 function buildPost(){resetWorldFramebuffer()}
 addEventListener('resize',()=>{if(!started&&!enterBusy&&previewModeActive){setupPreviewRender(true);return}resetWorldFramebuffer()});

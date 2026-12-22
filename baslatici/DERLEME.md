@@ -8,3 +8,6 @@ node simge.mjs ham.exe KorDiyar.exe      # npm i resedit pe-library
 ```
 
 Oda anahtarı en az 16 karakter olmalı ve **bu depoya yazılmamalı** (depo herkese açık). Aynı anahtarla derlenen exe'ler aynı özel odada buluşur.
+
+## 5.0
+Derlemeden önce `sh hazirla.sh` çalıştır (ilk kurulum sayfasını kopyalar). Yönetici sürümü ayrıca `-X main.adminKey=<özel anahtar>` ile derlenir; bu dosya yalnız oyunun sahibinde kalır, anahtar depoya yazılmaz.

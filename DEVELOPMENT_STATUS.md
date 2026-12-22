@@ -17,6 +17,18 @@
 
 # Geliştirme Durumu
 
+## 22 Aralık 2026 — Sürüm 92: başlatıcı 5.0, yetki, hava, arayüz, grafik
+- **Köprüler:** Gülçan'daki 9 köprünün iki ucundaki yürünmez şerit kaldırıldı (`sakuraWalk`); `__gul.bridges()` hepsinde kapalı nokta bulmuyor.
+- **Takılı yürüme:** `game_guard.js` kaybolan tuş bırakma olayını (sürükleme, iletişim kutusu, kesilen tuş tekrarı) yakalar; ilerlemeyen otomatik yürüyüş bir kez yol yeniler, sonra durur.
+- **Arayüz:** Karakter penceresi tek sayfada bütün özellikler; Nitelikler sekmesi ve akçe kasası kaldırıldı (bakiye keseye döner). Pencereler ekrana sığar (`kdFitWindow`), uzun listeler sayfalanır, sürükleme yalnız GPU katmanı kaydırır. Sohbet yeniden yazıldı (Tümü/Genel/Özel/Sistem).
+- **Yetki:** `game_rights.js`. ADMIN yalnız yönetici exe'sindeki ECDSA anahtarıyla açılır, işlemler imzalıdır, alıcı imzayı doğrular. Oyunculara seviye, akçe, puan, kitap, taş, ekipman, malzeme, unvan, yazı ve GM/TL yetkisi verilir. Unvanı yalnız yetkili verir. Özel anahtar depoya konmaz.
+- **Hava:** Güneşli, bulutlu, yağmurlu, fırtınalı, sisli ve dört saat; odadaki herkese imzalı gider. Yağmur ve gök gürültüsü sesi üretilmiştir. Görünüm ekran görüntüsüyle onaylanmadı.
+- **Grafik:** `gfx_options.js` (kopyası `oyun/grafik.js`) 8 ayrı seçenek. Uzak gölge kademeleri seyrek yenilenir; Ultra'ya huzme, parlama, keskinlik, sık çimen eklendi. Gülçan meydanı kare başına üçgen: Ultra 3,49 mn → 2,00 mn, Yüksek 2,45 mn → 1,93 mn (`renderer.info`, FPS ölçümü değildir). Otomatik akıcılık kare hızı düşünce çözünürlük ve ayrıntıyı azaltır.
+- **Hata:** `reg()` ile sarılan malzemeler aynı program anahtarını paylaşıyordu; Yelkor'da bazı yüzeyler Yüksek/Ultra'da çizilmiyordu, düzeltildi.
+- **Ağaçlar:** Gülçan ağaç yoğunluğu yaklaşık yarıya indirildi, yol kenarları açıldı.
+- **Başlatıcı 5.0:** `oyun/baslatici.html` oyunla birlikte güncellenir; dosya/toplam oranı, hız, ayarlar, Oyna. İlk kurulum sayfası exe içine gömülüdür (`baslatici/hazirla.sh`).
+- Doğrulanmadı: gerçek Windows'ta exe, gerçek FPS, sesler.
+
 ## 16 Aralık 2026 — Yelkor özgün arazi revizyonu (geliştirme dalı)
 - İlk köyün 1.400 × 1.400 m arazi tabanı baştan tasarlandı: 42 m hisar platosu, 7 m vadiye inen kademeli güney yolu, kuzey/batı dar geçitleri, üç köprü ve beş geniş doğal bölge. Gerçek arazi verisinden harita rehberi ve mini harita yolları.
 - Mevcut Yelkor bina ve şehir mimarisi korunuyor. 9 hizmet NPC’si meydana bakacak şekilde yerleşti; seyis geniş, çitli 30 × 34 m ahır/eğitim bölgesine taşındı.

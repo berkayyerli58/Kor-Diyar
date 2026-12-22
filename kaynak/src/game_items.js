@@ -133,21 +133,24 @@ function kdCatalog(){
 function kdShopTabs(){return SHOPF?[['gear',SHOPF==='w'?'Silahlar':'Zırhlar'],['sell','Satış']]:[['wings','Kanatlar'],['sell','Satış']]}
 function kdVendorNear(){const id=NPC_OPEN_ID()|| (SHOPF==='w'?'silahci':SHOPF==='a'?'zirhci':'tuccar');if(typeof NPCS!=='undefined'){const n=NPCS.find(n=>n.id===id);return !!(n&&['tuccar','silahci','zirhci'].includes(id)&&Math.hypot(P.x-n.x,P.z-n.z)<7)}return nearNpc(id)}
 function kdSell(i){if(sysKind!=='shop'||$('#wSys').hidden||dead||!kdVendorNear()||!Number.isInteger(i)||!P.inv[i])return false;const it=P.inv[i],price=sellPrice(it);if(!Number.isFinite(price)||price<0)return false;P.inv.splice(i,1);P.gold+=price;if(typeof sel!=='undefined')sel=null;log(esc(itemName(it))+' satıldı: '+fmt(price)+' akçe','#f3d36a');save();refreshWins();return true}
+let kdShopPage=0;const KD_SHOP_PER=10;
+function kdShopPager(n){const m=Math.max(1,Math.ceil(n/KD_SHOP_PER));kdShopPage=Math.min(m-1,Math.max(0,kdShopPage));return m<2?'':'<div class="kd-pager kd-shop-pager"><button data-kd-shopp="-1" aria-label="Önceki sayfa" '+(kdShopPage?'':'disabled')+'>‹</button><b>'+(kdShopPage+1)+' / '+m+'</b><button data-kd-shopp="1" aria-label="Sonraki sayfa" '+(kdShopPage<m-1?'':'disabled')+'>›</button></div>'}
 function kdRenderShop(){
  if(!kdShopTabs().some(t=>t[0]===kdShopTab))kdShopTab=kdShopTabs()[0][0];
  const catalog=kdCatalog(),gear=kdShopTab==='gear'||kdShopTab==='wings',rows=catalog[kdShopTab]||[];
  const q=gear?1:kdShopQty,who=SHOPF==='w'?'Silahçı Kerem':SHOPF==='a'?'Zırhçı Melike':'Tüccar Ayaz';
  $('#sysT').textContent=who+' · Market';
  const B=$('#sysBd'),old=B.scrollTop;
- if(kdShopTab==='sell'){B.innerHTML='<div class="kd-market-head"><b>'+fmt(P.gold)+' akçe</b><span>Çanta '+P.inv.length+'/'+INV_N+'</span></div>'+kdTabs(kdShopTabs(),kdShopTab,'shop')+'<div class="kd-shop-grid">'+(P.inv.map((it,i)=>'<div class="kd-shop-card"><div class="kd-tile">'+kdItemIcon(it)+'</div><div class="kd-shop-name"><b>'+esc(itemName(it))+'</b><small>'+esc(rarOf(it).n)+' · '+esc(TYPES[it.type].n)+'</small></div><button class="mb sm kd-price" data-kd-sell="'+i+'">Sat · '+fmt(sellPrice(it))+' akçe</button></div>').join('')||'<p class="kd-empty">Satılabilir ekipman yok.</p>')+'</div>';B.scrollTop=old;return}
+ const pager=kdShopPager(kdShopTab==='sell'?P.inv.length:rows.length);
+ if(kdShopTab==='sell'){B.innerHTML='<div class="kd-market-head"><b>'+fmt(P.gold)+' akçe</b><span>Çanta '+P.inv.length+'/'+INV_N+'</span></div>'+kdTabs(kdShopTabs(),kdShopTab,'shop')+'<div class="kd-shop-grid">'+(P.inv.map((it,i)=>i<kdShopPage*KD_SHOP_PER||i>=(kdShopPage+1)*KD_SHOP_PER?'':'<div class="kd-shop-card"><div class="kd-tile">'+kdItemIcon(it)+'</div><div class="kd-shop-name"><b>'+esc(itemName(it))+'</b><small>'+esc(rarOf(it).n)+' · '+esc(TYPES[it.type].n)+'</small></div><button class="mb sm kd-price" data-kd-sell="'+i+'">Sat · '+fmt(sellPrice(it))+' akçe</button></div>').join('')||'<p class="kd-empty">Satılabilir ekipman yok.</p>')+'</div>'+pager;B.scrollTop=old;return}
  B.innerHTML='<div class="kd-market-head"><div><b>'+fmt(P.gold)+'</b><small> akçe</small></div><span>Çanta '+P.inv.length+'/'+INV_N+'</span></div>'+kdTabs(kdShopTabs(),kdShopTab,'shop')+
  (!gear?'<div class="kd-qty"><span>Satın alma adedi</span>'+[1,10,50].map(n=>'<button class="kd-tab '+(q===n?'on':'')+'" data-kd-qty="'+n+'" aria-pressed="'+(q===n)+'">×'+n+'</button>').join('')+'</div>':'')+
- '<div class="kd-shop-grid">'+rows.map(r=>'<div class="kd-shop-card"><div class="kd-tile">'+r.art()+'</div><div class="kd-shop-name"><b style="color:'+r.color+'">'+esc(r.name)+'</b><small>'+esc(r.desc)+'</small>'+(!gear?'<small>Çantada: '+fmt(r.sku==='hp'?P.pot:r.count||0)+'</small>':'')+'</div><button class="mb sm kd-price" data-kd-buy="'+r.sku+'" '+(P.gold<r.price*q||gear&&invFree()<1?'disabled':'')+'>'+fmt(r.price*q)+' akçe</button></div>').join('')+'</div><p class="kd-empty">Ekipman satmak için markette Satış sekmesini kullan.</p>';
+ '<div class="kd-shop-grid">'+rows.slice(kdShopPage*KD_SHOP_PER,(kdShopPage+1)*KD_SHOP_PER).map(r=>'<div class="kd-shop-card"><div class="kd-tile">'+r.art()+'</div><div class="kd-shop-name"><b style="color:'+r.color+'">'+esc(r.name)+'</b><small>'+esc(r.desc)+'</small>'+(!gear?'<small>Çantada: '+fmt(r.sku==='hp'?P.pot:r.count||0)+'</small>':'')+'</div><button class="mb sm kd-price" data-kd-buy="'+r.sku+'" '+(P.gold<r.price*q||gear&&invFree()<1?'disabled':'')+'>'+fmt(r.price*q)+' akçe</button></div>').join('')+'</div>'+pager+'<p class="kd-empty">Ekipman satmak için markette Satış sekmesini kullan.</p>';
  B.scrollTop=old;
 }
 {
  const prev=renderSysBody;renderSysBody=function(){if(sysKind!=='shop')return prev();if(!$('#wSys').hidden)kdRenderShop()};
- const open=openSys;openSys=function(k){if(k==='shop'){kdShopTab=/silahci|zirhci/.test(NPC_OPEN_ID())?'gear':'wings';kdShopQty=1}open(k)};
+ const open=openSys;openSys=function(k){if(k==='shop'){kdShopTab=/silahci|zirhci/.test(NPC_OPEN_ID())?'gear':'wings';kdShopQty=1;kdShopPage=0}open(k)};
 }
 function kdBuy(sku){if(sysKind!=='shop'||$('#wSys').hidden||dead)return;if(!kdVendorNear()){log('Alışveriş için ilgili tüccarın yanına git.','#ff8a70');return}if(!kdShopTabs().some(t=>t[0]===kdShopTab)||kdShopTab==='sell')return;const row=(kdCatalog()[kdShopTab]||[]).find(r=>r.sku===sku);if(!row)return;
  const gear=!!row.type,q=gear?1:kdShopQty,total=row.price*q;if(![1,10,50].includes(q)||!Number.isFinite(total)||total<0)return;if(P.gold<total||gear&&invFree()<1)return;
@@ -155,12 +158,13 @@ function kdBuy(sku){if(sysKind!=='shop'||$('#wSys').hidden||dead)return;if(!kdVe
  P.gold-=total;log('Satın alındı: '+row.name+(q>1?' ×'+q:''),'#f3d36a');tone(990,.06,'sine',.03);refreshWins();save();
 }
 document.addEventListener('click',e=>{
- const el=e.target.closest('[data-kd-bag],[data-kd-page],[data-kd-stack],[data-kd-hp-use],[data-kd-shop],[data-kd-qty],[data-kd-buy],[data-kd-sell]');if(!el)return;const d=el.dataset;
+ const el=e.target.closest('[data-kd-bag],[data-kd-page],[data-kd-stack],[data-kd-hp-use],[data-kd-shop],[data-kd-qty],[data-kd-buy],[data-kd-sell],[data-kd-shopp]');if(!el)return;const d=el.dataset;
+ if(d.kdShopp){kdShopPage+=+d.kdShopp;kdRenderShop()}
  if(d.kdBag&&['all','gear','pot','loot'].includes(d.kdBag)){kdBagTab=d.kdBag;kdBagPage=0;kdSelected=null;if(typeof sel!=='undefined')sel=null;renderInv()}
  if(d.kdPage!==undefined){kdBagPage=Math.max(0,+d.kdPage||0);renderInv()}
  if(d.kdStack){kdSelected=d.kdStack;if(typeof sel!=='undefined')sel=null;kdSelectVisual()}
  if(d.kdHpUse!==undefined)potion()
- if(d.kdShop&&kdShopTabs().some(t=>t[0]===d.kdShop)){kdShopTab=d.kdShop;kdShopQty=1;kdRenderShop();$('#sysBd').scrollTop=0}
+ if(d.kdShop&&kdShopTabs().some(t=>t[0]===d.kdShop)){kdShopTab=d.kdShop;kdShopQty=1;kdShopPage=0;kdRenderShop();$('#sysBd').scrollTop=0}
  if(d.kdQty&&[1,10,50].includes(+d.kdQty)){kdShopQty=+d.kdQty;kdRenderShop()}
  if(d.kdBuy)kdBuy(d.kdBuy);if(d.kdSell!==undefined)kdSell(+d.kdSell);
 });

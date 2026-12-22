@@ -40,16 +40,27 @@ function yelkorLandmarks(){
  for(let j=0;j<16;j++){const p=points[(start+j)%16],q=points[(start+j+1)%16],r=points[(start+j+2)%16];if(walkable(...p)&&losOk(...p,...q)&&losOk(...q,...r)&&losOk(...r,...p)){chosen=[p,q,r];break}}
  if(chosen){[n.x,n.z]=chosen[0];n.patrol=chosen;n.pi=1}else{const p=points.find(p=>walkable(...p));if(p)[n.x,n.z]=p;n.patrol=null}}
  const b=CITY.b.demirci;if(b){const pts=[-2,2,-4,4].map(off=>[b.door[0]+Math.cos(b.ry)*off,b.door[1]-Math.sin(b.ry)*off]);const p=pts.find(p=>walkable(...p));if(p)NPCS.push({id:'ocak_ciragi',n:'Demirci Çırağı',r:'Atölye',x:p[0],z:p[1],f:b.ry,open:()=>log('Çırak: Demirci meydanda, ustam orada hizmet veriyor.','#c8b48a')})}old();navReset()}}
+/* Gökyüzü: doğal döngü ya da yöneticinin seçtiği hava ve saat. */
+const KD_WEATHER={acik:['Güneşli',{c:0,f:0,r:0,s:0}],bulut:['Bulutlu',{c:.75,f:.1,r:0,s:0}],yagmur:['Yağmurlu',{c:.85,f:.16,r:.9,s:0}],firtina:['Fırtınalı',{c:1,f:.24,r:1.5,s:1}],sis:['Sisli',{c:.5,f:1,r:0,s:0}]};
+const KD_HOURS={sabah:['Sabah',.06],ogle:['Öğle',.25],aksam:['Akşam',.52],gece:['Gece',.75]};
+const kdSky={w:'',h:'',now:{c:0,f:0,r:0,s:0},grey:new THREE.Color(),bolt:0,next:9};
+function kdDayPhase(){return KD_HOURS[kdSky.h]?.[1]??((Date.now()+kdServerOffset)/1080000+.25)%1}
+function kdSetSky(w,h){kdSky.w=KD_WEATHER[w]?w:'';kdSky.h=KD_HOURS[h]?h:''}
+function kdTickSky(dt){
+ const to=KD_WEATHER[kdSky.w]?.[1],k=Math.min(1,dt*.55);for(const q in kdSky.now)kdSky.now[q]+=((to?.[q]||0)-kdSky.now[q])*k;
+ if(kdSky.now.s>.5&&(kdSky.next-=dt)<=0){kdSky.next=R(7,19);kdSky.bolt=.34;later(R(.7,2.2),()=>kdThunder())}
+ if(kdSky.bolt>0){kdSky.bolt-=dt;const f=kdSky.bolt>.22||kdSky.bolt<.13&&kdSky.bolt>0?1:0;if(f){scene.environmentIntensity=1.5;scene.backgroundIntensity=1.5}else yelkorLightT=1}
+}
 /* A slow ambient daylight cycle, no extra lights or shader recompiles. */
 let yelkorLightT=0,yelkorLightBases=null;
 {const old=update;update=function(dt){old(dt);if(!started||!window.__ready)return;yelkorLightT+=dt;if(yelkorLightT<.3)return;yelkorLightT=0;
  for(const f of YELKOR_FLAGS){for(let i=0;i<f.b.count;i++){const x=f.b.getX(i),y=f.b.getY(i);f.b.setZ(i,Math.sin(now*1.45+f.phase+x*2.5+y*.8)*.13*f.scale*Math.min(1,Math.abs(y)/2)*Math.min(1,x))}f.b.needsUpdate=true}
  if(!yelkorLightBases){yelkorLightBases=[];scene.traverse(o=>{if(o.isDirectionalLight||o.isHemisphereLight)yelkorLightBases.push([o,o.intensity,o.color.clone()])})}
- const phase=((Date.now()+kdServerOffset)/1080000+.25)%1,s=Math.sin(phase*Math.PI*2),day=sm((s+.18)/1.05),dusk=(1-day)*sm((s+.72)/.62);
+ const s=Math.sin(kdDayPhase()*Math.PI*2),day=sm((s+.18)/1.05),dusk=(1-day)*sm((s+.72)/.62),W=kdSky.now;
  const warm=new THREE.Color(0xf4ab76),cool=new THREE.Color(0x92a9ce),fogDay=new THREE.Color(0xa6b7c1),fogNight=new THREE.Color(0x41546b),fogDusk=new THREE.Color(0xa68c82);
- for(const [o,intensity,base] of yelkorLightBases){o.intensity=intensity*(o.isHemisphereLight?.48+.52*day:.23+.77*day);o.color.copy(cool).lerp(warm,dusk).lerp(base,day)}
- scene.backgroundIntensity=.26+.66*day;scene.environmentIntensity=.32+.31*day;
- if(scene.fog){scene.fog.color.copy(fogNight).lerp(fogDusk,dusk).lerp(fogDay,day);scene.fog.density=Q.fog*(.42+.11*(1-day)+(kdRainLines?.visible?kdRainLines.material.opacity*.8:0))}
+ for(const [o,intensity,base] of yelkorLightBases){o.intensity=intensity*(o.isHemisphereLight?.48+.52*day:(.23+.77*day)*(1-.72*W.c));o.color.copy(cool).lerp(warm,dusk).lerp(base,day)}
+ scene.backgroundIntensity=(.26+.66*day)*(1-.42*W.c);scene.environmentIntensity=(.32+.31*day)*(1-.16*W.c);
+ if(scene.fog){scene.fog.color.copy(fogNight).lerp(fogDusk,dusk).lerp(fogDay,day);scene.fog.density=Q.fog*(.42+.11*(1-day)+(kdRainLines?.visible?kdRainLines.material.opacity*.8:0))+.0135*W.f+.0016*W.c;scene.fog.color.lerp(kdSky.grey.setRGB(.50,.54,.58).multiplyScalar(.22+.78*day),Math.min(.85,W.c*.6+W.f*.7))}
  renderer.toneMappingExposure=.86+.02*day;
 }}
 {const old=renderSysBody;renderSysBody=function(){old();if(sysKind!=='guide'||$('#wSys').hidden)return;const el=$('#sysBd');el.insertAdjacentHTML('beforeend','<h4>Keşif rotaları</h4>'+YELKOR_LANDMARKS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Planlanan seviye '+f.lvl+(f.id==='magara'?' · şimdilik kapalı giriş':'')+'</small></div>').join('')+'<h4>Planlanan avlanma seviyeleri</h4>'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · '+f.lvl+'</small></div>').join(''))}}
@@ -121,9 +132,9 @@ function kdVillageMotion(dt){
 function kdValleyWeather(dt){
  const local=navRegion(P.x,P.z)==='yelkor'&&!DGS.on;
  const t=((Date.now()+kdServerOffset)/1000)%600;
- const rain=local?sm((t-452)/20)*(1-sm((t-555)/26)):0;
+ const rain=kdSky.w?kdSky.now.r:local?sm((t-452)/20)*(1-sm((t-555)/26)):0;
  if(!kdRainLines){
-  const geo=new THREE.BufferGeometry(),n=qk==='low'?72:210;
+  const geo=new THREE.BufferGeometry(),n=qk==='low'?160:qk==='medium'?420:760;
   geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3).setUsage(THREE.DynamicDrawUsage));
   kdRainLines=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xc2dbee,transparent:true,depthWrite:false}));
   kdRainLines.frustumCulled=false;scene.add(kdRainLines);
@@ -132,7 +143,7 @@ function kdValleyWeather(dt){
  }
  kdRainLines.visible=rain>0;
  if(rain>0){
-  kdRainLines.material.opacity=.36*rain;
+  kdRainLines.material.opacity=.36*Math.min(1,rain);kdRainLines.geometry.setDrawRange(0,Math.min(1,.28+.72*Math.max(0,rain-.4))*kdRainLines.geometry.attributes.position.count&~1);
   const pos=kdRainLines.geometry.attributes.position;
   for(let i=0;i<pos.count;i+=2){
    const x=Math.floor((P.x+16-i*11.318)/32)*32+i*11.318,z=Math.floor((P.z+16-i*7.741)/32)*32+i*7.741;

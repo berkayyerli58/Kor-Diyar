@@ -25,7 +25,7 @@ import (
 
 const (
 	repo    = "berkayyerli58/Kor-Diyar"
-	updater = "4.0"
+	updater = "5.0"
 	addr    = "127.0.0.1:8000"
 	home    = "http://localhost:8000/"
 	maxSize = int64(2) << 30
@@ -33,6 +33,9 @@ const (
 
 // Derleme sırasında -ldflags ile verilir; depoya yazılmaz.
 var roomKey = ""
+
+// Yalnız yönetici sürümünde dolu gelir.
+var adminKey = ""
 
 var (
 	hexRe   = regexp.MustCompile(`^[0-9a-f]{40}$`)
@@ -54,16 +57,18 @@ type state struct {
 }
 
 var (
-	st          state
-	done, total atomic.Int64
-	lastPing    atomic.Int64
-	checking    sync.Mutex
-	lastCheck   atomic.Int64
-	base        string
-	seenSha     string       // en son incelenen işlem
-	waitTill    atomic.Int64 // hata sonrası bekleme
-	checked     atomic.Bool  // açılıştaki ilk kontrol bitti
-	logMu       sync.Mutex
+	st            state
+	done, total   atomic.Int64
+	doneN, totalN atomic.Int64
+	curFile       atomic.Value
+	lastPing      atomic.Int64
+	checking      sync.Mutex
+	lastCheck     atomic.Int64
+	base          string
+	seenSha       string       // en son incelenen işlem
+	waitTill      atomic.Int64 // hata sonrası bekleme
+	checked       atomic.Bool  // açılıştaki ilk kontrol bitti
+	logMu         sync.Mutex
 )
 
 func logf(f string, a ...any) {
@@ -217,6 +222,7 @@ func pull(commit string, f entry, p string) error {
 	if e = os.MkdirAll(filepath.Dir(p), 0o755); e != nil {
 		return e
 	}
+	curFile.Store(f.Name)
 	w, e := os.CreateTemp(filepath.Dir(p), "in-*")
 	if e != nil {
 		return e
@@ -224,7 +230,8 @@ func pull(commit string, f entry, p string) error {
 	tmp := w.Name()
 	h := sha1.New()
 	fmt.Fprintf(h, "blob %d\x00", f.Size)
-	n, e := io.Copy(io.MultiWriter(w, h), io.LimitReader(res.Body, f.Size+1))
+	var live counter
+	n, e := io.Copy(io.MultiWriter(w, h, &live), io.LimitReader(res.Body, f.Size+1))
 	if c := w.Close(); e == nil {
 		e = c
 	}
@@ -236,10 +243,20 @@ func pull(commit string, f entry, p string) error {
 	}
 	if e != nil {
 		os.Remove(tmp)
+		done.Add(-int64(live))
 		return e
 	}
-	done.Add(f.Size)
+	doneN.Add(1)
 	return nil
+}
+
+// İnen baytı anında sayar; yarım kalan dosya geri düşülür.
+type counter int64
+
+func (c *counter) Write(b []byte) (int, error) {
+	*c += counter(len(b))
+	done.Add(int64(len(b)))
+	return len(b), nil
 }
 
 type release struct {
@@ -354,9 +371,13 @@ func update() error {
 	sort.Slice(need, func(a, b int) bool { return need[a].Size > need[b].Size })
 	done.Store(0)
 	total.Store(sum)
+	doneN.Store(0)
+	totalN.Store(int64(len(need)))
 	logf("Yeni sürüm %s: %d dosya, %.1f MB", sha[:10], len(need), float64(sum)/1e6)
 	if cur == nil {
 		set("indiriliyor", fmt.Sprintf("%d dosya", len(need)))
+	} else {
+		set("guncelleniyor", "")
 	}
 	ch := make(chan entry)
 	var wg sync.WaitGroup
@@ -456,9 +477,10 @@ func reply(w http.ResponseWriter, v any) {
 	json.NewEncoder(w).Encode(v)
 }
 func status() map[string]any {
+	file, _ := curFile.Load().(string)
 	st.RLock()
 	defer st.RUnlock()
-	return map[string]any{"updater": updater, "version": st.Version, "commit": st.Commit, "ready": st.Ready, "phase": st.Phase, "detail": st.Detail, "error": st.Err, "checked": checked.Load(), "done": done.Load(), "total": total.Load()}
+	return map[string]any{"updater": updater, "version": st.Version, "commit": st.Commit, "ready": st.Ready, "phase": st.Phase, "detail": st.Detail, "error": st.Err, "checked": checked.Load(), "done": done.Load(), "total": total.Load(), "files": doneN.Load(), "fileCount": totalN.Load(), "file": file, "admin": adminKey != ""}
 }
 func serve(w http.ResponseWriter, r *http.Request) {
 	host, _, e := net.SplitHostPort(r.Host)
@@ -492,22 +514,51 @@ func serve(w http.ResponseWriter, r *http.Request) {
 			http.NotFound(w, r)
 			return
 		}
-		reply(w, map[string]any{"key": roomKey})
+		m := map[string]any{"key": roomKey}
+		if adminKey != "" {
+			m["admin"] = adminKey
+		}
+		reply(w, m)
+		return
+	case "/__kor_kapat__":
+		// Tarayıcıdaki sayfalar değil, yalnız yeni açılan başlatıcı çağırabilir.
+		if r.Header.Get("Sec-Fetch-Site") != "" || r.Header.Get("X-Kor") != "devral" {
+			http.NotFound(w, r)
+			return
+		}
+		reply(w, map[string]any{"ok": true})
+		go func() { time.Sleep(200 * time.Millisecond); os.Exit(0) }()
 		return
 	case "/__kor_ac__":
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-store")
-		io.WriteString(w, loading)
+		http.Redirect(w, r, "/baslatici.html", http.StatusFound)
 		return
 	}
 	rel := current.Load()
-	if rel == nil {
-		http.Redirect(w, r, "/__kor_ac__", http.StatusFound)
-		return
-	}
 	n := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
 	if n == "" || n == "." {
 		n = "index.html"
+	}
+	if rel != nil {
+		if _, ok := rel.index[n]; !ok {
+			if _, e := arayuz.ReadFile("arayuz/" + n); e == nil {
+				rel = nil // eski oyun sürümünde olmayan başlatıcı dosyası gömülüden gelir
+			}
+		}
+	}
+	if rel == nil {
+		b, e := arayuz.ReadFile("arayuz/" + n)
+		if e != nil {
+			if n == "index.html" {
+				http.Redirect(w, r, "/baslatici.html", http.StatusFound)
+				return
+			}
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", mimes[strings.ToLower(path.Ext(n))])
+		w.Header().Set("Cache-Control", "no-store")
+		w.Write(b)
+		return
 	}
 	f, en, e := rel.open(n)
 	if e != nil {
@@ -527,6 +578,12 @@ func serve(w http.ResponseWriter, r *http.Request) {
 
 func tick() { // hata olursa yeniden denenir
 	e := update()
+	if st.RLock(); st.Ready && st.Phase == "guncelleniyor" {
+		st.RUnlock()
+		set("hazir", "")
+	} else {
+		st.RUnlock()
+	}
 	checked.Store(true)
 	if e != nil {
 		waitTill.Store(time.Now().Add(75 * time.Second).UnixMilli())
@@ -543,19 +600,37 @@ func tick() { // hata olursa yeniden denenir
 func run(open bool) int {
 	ln, e := net.Listen("tcp", addr)
 	if e != nil {
-		// Zaten açıksa yalnız oyunu göster.
 		c := &http.Client{Timeout: 3 * time.Second}
 		if res, x := c.Get(home + "__kor_status__"); x == nil {
-			var s struct{ Updater string }
+			var s struct {
+				Updater string
+				Admin   bool
+			}
 			json.NewDecoder(res.Body).Decode(&s)
 			res.Body.Close()
-			if strings.HasPrefix(s.Updater, "4") {
-				browse(home)
+			if s.Updater == updater && s.Admin == (adminKey != "") {
+				browse(home + "baslatici.html") // zaten açık
 				return 0
 			}
+			if s.Updater != "" { // eski ya da farklı başlatıcı: yerini devral
+				q, _ := http.NewRequest("GET", home+"__kor_kapat__", nil)
+				q.Header.Set("X-Kor", "devral")
+				if r2, y := c.Do(q); y == nil {
+					r2.Body.Close()
+				}
+				if strings.HasPrefix(s.Updater, "4") {
+					closeOld()
+				}
+				for i := 0; i < 20 && e != nil; i++ {
+					time.Sleep(300 * time.Millisecond)
+					ln, e = net.Listen("tcp", addr)
+				}
+			}
 		}
-		message("Eski Kor Diyar başlatıcısı veya başka bir program 8000 numaralı bağlantı noktasını kullanıyor.\n\nSiyah başlatıcı penceresini kapatıp KorDiyar.exe dosyasını yeniden aç.")
-		return 1
+		if e != nil {
+			message("Kor Diyar başka bir pencerede açık ya da başka bir program 8000 numaralı bağlantı noktasını kullanıyor.\n\nAçık oyun pencerelerini kapatıp yeniden dene. Olmazsa bilgisayarı yeniden başlat.")
+			return 1
+		}
 	}
 	set("kontrol", "")
 	if r := load(); r != nil {
@@ -564,7 +639,7 @@ func run(open bool) int {
 	lastPing.Store(time.Now().UnixMilli())
 	go http.Serve(ln, http.HandlerFunc(serve))
 	if open {
-		browse(home + "__kor_ac__")
+		browse(home + "baslatici.html")
 	}
 	tick()
 	for i := 0; ; i++ {

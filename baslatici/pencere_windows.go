@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"unsafe"
@@ -15,6 +16,13 @@ var (
 )
 
 func w16(s string) uintptr { p, _ := syscall.UTF16PtrFromString(s); return uintptr(unsafe.Pointer(p)) }
+
+// 4.x başlatıcısının kapanma adresi yoktu; kendi adındaki eski süreç kapatılır.
+func closeOld() {
+	c := exec.Command("taskkill", "/F", "/FI", "IMAGENAME eq KorDiyar*", "/FI", "PID ne "+strconv.Itoa(os.Getpid()))
+	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	c.Run()
+}
 func message(s string) {
 	user32.NewProc("MessageBoxW").Call(0, w16(s), w16("Kor Diyar"), 0x30)
 }

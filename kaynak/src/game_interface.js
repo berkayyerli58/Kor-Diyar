@@ -41,8 +41,8 @@ function kdCharacterValues(p,s,required){
  const ratio=p.lvl>=100?1:Math.max(0,Math.min(1,p.exp/Math.max(1,required)));
  return {ratio,rows:[
  ['Temel değerler', [['Can',fmtTR(p.hp)+' / '+fmtTR(s.hp)],['Mana',fmtTR(p.mp)+' / '+fmtTR(s.mp)],['Saldırı',fmtTR(number('atk'))],['Savunma',fmtTR(number('def'))],['Beceri puanı',fmtTR(p.sp||0)]]],
- ['Savaş özellikleri', [['Kritik vuruş',plus('crit')],['Delici vuruş',plus('pierce')],['Saldırı hızı bonusu',plus('aspd')],['Hareket hızı bonusu',plus('mspd')],['Hasar azaltma',plus('reduce')],['Can emme',plus('leech')]]],
- ['Av ve gelişim', [['Canavarlara karşı',plus('vsmon')],['Mühürlere karşı',plus('vsstone')],['Patronlara karşı',plus('vsboss')],['Deneyim bonusu',plus('expb')]]]
+ ['Savaş özellikleri', [['Kritik vuruş',plus('crit')],['Delici vuruş',plus('pierce')],['Saldırı hızı',plus('aspd')],['Hareket hızı',plus('mspd')],['Hasar azaltma',plus('reduce')],['Can emme',plus('leech')]]],
+ ['Av ve gelişim', [['Canavara karşı',plus('vsmon')],['Mühre karşı',plus('vsstone')],['Patrona karşı',plus('vsboss')],['Deneyim',plus('expb')]]]
  ]};
 }
 let kdCharKey='',kdCharTab='status';
@@ -55,18 +55,10 @@ function kdCharDevelopment(hub){
    for(const [i,r] of kdSpirits.entries())button((j.spirit===i?'◆ ':'')+r[0]+' · '+r[3]+' +'+r[2]*j.rank,()=>{j.spirit=i;commit()});
    const cost=2*j.rank;button(j.rank===5?'En yüksek kademe':'Geliştir · '+cost+' taş',()=>{if(P.mats.upstone>=cost&&j.rank<5){P.mats.upstone-=cost;j.rank++;commit()}},hub,j.spirit<0||j.rank===5||!(P.mats.upstone>=cost));
    row('Ruh değiştirmek ücretsizdir. Kademe korunur.','small');
-   row('Unvan • '+j.kills+' av','h4');
-   if(j.hero)button('Yelkor Kahramanı',()=>{P.title='Yelkor Kahramanı';commit()});
-   kdTitles.forEach((n,i)=>button(n+' · '+kdGoals[i],()=>{P.title=P.title===n?'':n;commit()},hub,j.kills<kdGoals[i]).classList.toggle('active',P.title===n));
-   row('Akçe kasası • '+(j.bank||0)+' akçe','h4');
-   for(const put of [true,false])button(put?'Yatır':'Çek',()=>{
-    const n=Number(prompt('Akçe miktarı'));
-    if(!kdBank(P,n,put)){log('Geçersiz tutar veya yetersiz bakiye.');return}
-    commit();
-   });
+   row('Unvan • '+(P.title||'Yok'),'h4');row('Unvanı yalnızca yetkililer verebilir.','small');
 
 }
-const KD_PAGES=[['status','Karakter','person','C'],['skills','Yetenekler','book','L'],['quest','Görevler','scroll','J'],['growth','Gelişim','rune',''],['detail','Nitelikler','info','']];
+const KD_PAGES=[['status','Karakter','person','C'],['skills','Yetenekler','book','L'],['quest','Görevler','scroll','J'],['growth','Gelişim','rune','']];
 let kdQuestPage=0;
 function kdCharToggle(tab){
  const w=$('#wChar');
@@ -140,12 +132,16 @@ function kdRenderCharacter(force=false){
   const rows=list=>list.map(([k,val])=>'<div><dt>'+k+'</dt><dd'+(k==='Can'||k==='Mana'?' data-vital="'+(k==='Can'?'hp':'mp')+'"':'')+'>'+esc(String(val))+'</dd></div>').join('');
   const section=(title,list)=>'<h4>'+title+'</h4><dl>'+rows(list)+'</dl>';
   const left=kdStatLeft(P,j);
-  const points=['Saldırı','Savunma','Kritik'].map((name,i)=>'<div><dt>'+name+'</dt><dd>'+j.stats[i]+'</dd><button type="button" data-stat="'+i+'" title="'+(left?kdStatHints[i]:'Kullanılabilir puan yok')+'" aria-label="'+name+' artır" '+(left?'':'disabled')+'>+</button></div>').join('');
-  body.innerHTML='<div class="kd-sheet"><div class="kd-identity"><canvas id="kdCharPortrait" width="96" height="96"></canvas><b>'+esc(P.name||'Karakter')+'</b><span>'+esc(spec()?.n||cls().n)+'</span></div>'+
-  (tab==='detail'?v.rows.map(([title,list])=>section(title,list)).join(''):
-  '<div class="kd-xp-table"><span>Sv.</span><span>Deneyim</span><span>Gereken TP</span><b>'+P.lvl+'</b><b>'+fmtTR(P.exp)+'</b><b>'+(max?'Azami':fmtTR(n))+'</b></div><div class="kd-char-track" title="'+(max?'Azami seviye':fmtTR(n-P.exp)+' TP kaldı')+'"><i style="width:'+v.ratio*100+'%"></i></div>'+
-  '<h4>Statü <span>Kalan puan ['+left+']</span></h4><div class="kd-stat-grid"><dl class="kd-plus">'+points+'<div><dt>Beceri</dt><dd>'+fmtTR(P.sp||0)+'</dd></div></dl><dl>'+rows(v.rows[0][1].slice(0,4))+'</dl></div><div role="status" class="kd-stat-note">'+(left?'Artı ile puan ver · Her seviyede 1 puan':max?'Tüm statü puanlarını dağıttın.':'Sonraki statü puanı '+(P.lvl+1)+'. seviyede')+'</div>'+
-  (tab==='growth'?'':'<h4>Nitelikler</h4><div class="kd-stat-grid"><dl>'+rows([['Hareket',v.rows[1][1][3][1]],['Atak hızı',v.rows[1][1][2][1]],['Kritik',v.rows[1][1][0][1]]])+'</dl><dl>'+rows([v.rows[1][1][1],v.rows[1][1][4],v.rows[1][1][5]])+'</dl></div>'))+'</div>';
+  const head='<div class="kd-identity"><canvas id="kdCharPortrait" width="96" height="96"></canvas><div><b>'+esc(P.name||'Karakter')+'</b><span>'+esc(spec()?.n||cls().n)+(P.title?' · '+esc(P.title):'')+'</span></div><i>Sv. '+P.lvl+'</i></div>'+
+  '<div class="kd-char-track" title="'+(max?'Azami seviye':fmtTR(n-P.exp)+' TP kaldı')+'"><i style="width:'+v.ratio*100+'%"></i><span>'+(max?'Azami seviye':fmtTR(P.exp)+' / '+fmtTR(n)+' TP')+'</span></div>';
+  if(tab==='growth')body.innerHTML='<div class="kd-sheet">'+head+'</div>';
+  else{
+   const points=['Saldırı','Savunma','Kritik'].map((name,i)=>'<div><dt>'+name+'</dt><dd>'+j.stats[i]+'</dd><button type="button" data-stat="'+i+'" title="'+(left?kdStatHints[i]:'Kullanılabilir puan yok')+'" aria-label="'+name+' artır" '+(left?'':'disabled')+'>+</button></div>').join('');
+   const [base,war,hunt]=v.rows.map(r=>r[1]);
+   body.innerHTML='<div class="kd-sheet">'+head+
+   '<h4>Statü puanı <span>Kalan '+left+'</span></h4><dl class="kd-plus">'+points+'</dl><div role="status" class="kd-stat-note">'+(left?'Artı ile puan ver':max?'Tüm puanlar dağıtıldı':'Sonraki puan '+(P.lvl+1)+'. seviyede')+'</div>'+
+   '<h4>Özellikler</h4><dl class="kd-all">'+rows([...base,...war,...hunt])+'</dl></div>';
+  }
   if(tab==='growth'){const hub=document.createElement('div');hub.className='kd-growth';body.append(hub);kdCharDevelopment(hub)}
   kdCopyPortraits();
  }
@@ -164,15 +160,36 @@ function kdRaiseWindow(win){
  document.querySelectorAll('[data-kd-front]').forEach(o=>o.removeAttribute('data-kd-front'));
  win.setAttribute('data-kd-front','')
 }
+const kdZoom=w=>Number(w.style.zoom)||1;
 function kdPlaceWindow(w,x,y){
- const r=w.getBoundingClientRect(),edge=w.id==='wChar'?44:5;
+ const r=w.getBoundingClientRect(),edge=w.id==='wChar'?44:5,z=kdZoom(w);
  const left=Math.max(5,Math.min(x,innerWidth-r.width-edge)),top=Math.max(5,Math.min(y,innerHeight-r.height-6));
  w.dataset.kdMoved='1';
- for(const [k,v] of Object.entries({position:'fixed',transform:'none',right:'auto',bottom:'auto',left:left+'px',top:top+'px'}))w.style.setProperty(k,v,'important')
+ for(const [k,v] of Object.entries({position:'fixed',transform:'none',right:'auto',bottom:'auto',left:left/z+'px',top:top/z+'px'}))w.style.setProperty(k,v,'important')
 }
+// Pencere içeriği kaydırma çubuğu olmadan ekrana sığar: önce doğal boy, yetmezse küçültme.
+const kdFitSel='.win,.k-esc,.k-specp,.kd-journal';
+function kdFitWindow(w){
+ if(w.hidden||!w.offsetWidth)return;
+ const z=kdZoom(w),r=w.getBoundingClientRect(),h=r.height/z,wd=r.width/z;if(!h)return;
+ const next=Math.max(.55,Math.min(1,(innerHeight-(w.id==='wInv'?92:14))/h,(innerWidth-12)/wd));
+ if(Math.abs(next-z)>.008)w.style.zoom=next>.995?'':next.toFixed(3);
+ if(w.matches('.win,.kd-journal')){const q=w.getBoundingClientRect();if(q.bottom>innerHeight-3||q.top<2||q.left<2||q.right>innerWidth-2)kdPlaceWindow(w,q.left,q.top)}
+}
+// Uzun listeler kaydırma yerine sayfalanır.
+function kdAutoPage(el){
+ const items=[...el.children].filter(c=>!c.classList.contains('kd-auto-pager'));let bar=el.querySelector(':scope>.kd-auto-pager');
+ if(!bar&&el.scrollHeight<=el.clientHeight+3)return;
+ const key=items.length+'|'+el.clientHeight;if(bar&&el.dataset.pkey===key)return;
+ if(!bar){bar=document.createElement('div');bar.className='kd-pager kd-auto-pager';bar.innerHTML='<button data-pg="-1" aria-label="Önceki sayfa">‹</button><b></b><button data-pg="1" aria-label="Sonraki sayfa">›</button>';bar.onclick=e=>{const b=e.target.closest('[data-pg]');if(!b)return;e.stopPropagation();el.dataset.page=Number(el.dataset.page||0)+Number(b.dataset.pg);show()}}
+ items.forEach(c=>c.style.display='');const h=Math.max(...items.map(c=>c.offsetHeight))+5,per=Math.max(1,Math.floor((el.clientHeight-44)/h)),pages=Math.ceil(items.length/per);el.dataset.pkey=key;
+ const show=()=>{const n=Math.max(0,Math.min(pages-1,Number(el.dataset.page||0)));el.dataset.page=n;items.forEach((c,i)=>c.style.display=i>=n*per&&i<(n+1)*per?'':'none');bar.querySelector('b').textContent=(n+1)+' / '+pages;bar.children[0].disabled=!n;bar.children[2].disabled=n===pages-1;el.scrollTop=0};
+ el.append(bar);show();
+}
+let kdFitT=0;function kdTickFit(dt){if((kdFitT-=dt)>0)return;kdFitT=.2;for(const e of document.querySelectorAll('.win:not([hidden]) .ka-place-list'))kdAutoPage(e);for(const w of document.querySelectorAll(kdFitSel))kdFitWindow(w)}
 function kdBindWindows(){
  let drag=null;
- const fit=w=>{if(!w.hidden&&w.dataset.kdMoved){const r=w.getBoundingClientRect();if(r.width)kdPlaceWindow(w,r.left,r.top)}};
+ const fit=w=>{if(!w.hidden&&w.dataset.kdMoved&&drag?.w!==w){const r=w.getBoundingClientRect();if(r.width)kdPlaceWindow(w,r.left,r.top)}};
  // Newly opened windows must be reachable above previously dragged panels.
  const opened=new MutationObserver(changes=>{for(const {target} of changes)if(!target.hidden)kdRaiseWindow(target)});
  document.querySelectorAll('.win').forEach(w=>opened.observe(w,{attributes:true,attributeFilter:['hidden']}));
@@ -181,14 +198,19 @@ function kdBindWindows(){
   const w=e.target.closest(kdWindows);if(!w||drag||e.button!==0)return;
   kdRaiseWindow(w);
   if(e.target.closest('button,input,select,textarea,a,[draggable=true]')||!e.target.closest('.win>h3,.k-perf-h,.kc-panel>header,.kd-journal>header'))return;
-  const r=w.getBoundingClientRect();
-  drag={w,id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
-  w.setPointerCapture(e.pointerId);observer.observe(w);e.preventDefault()
+  const r=w.getBoundingClientRect(),edge=w.id==='wChar'?44:5;
+  kdPlaceWindow(w,r.left,r.top);const q=w.getBoundingClientRect();
+  // Sürüklerken yalnız ekran kartı katmanı kayar; yerleşim ve boyama yeniden hesaplanmaz.
+  drag={w,id:e.pointerId,sx:e.clientX,sy:e.clientY,x:q.left,y:q.top,dx:0,dy:0,z:kdZoom(w),lim:[5-q.left,innerWidth-q.width-edge-q.left,5-q.top,innerHeight-q.height-6-q.top],raf:0};
+  w.style.willChange='transform';w.setPointerCapture(e.pointerId);observer.observe(w);e.preventDefault()
  },true);
+ const paint=()=>{if(!drag)return;drag.raf=0;drag.w.style.setProperty('transform','translate3d('+drag.dx/drag.z+'px,'+drag.dy/drag.z+'px,0)','important')};
  document.addEventListener('pointermove',e=>{
-  if(drag?.id===e.pointerId)kdPlaceWindow(drag.w,e.clientX-drag.x,e.clientY-drag.y)
+  if(drag?.id!==e.pointerId)return;
+  const [a,b,c,d]=drag.lim;drag.dx=Math.max(a,Math.min(b,e.clientX-drag.sx));drag.dy=Math.max(c,Math.min(d,e.clientY-drag.sy));
+  if(!drag.raf)drag.raf=requestAnimationFrame(paint);e.stopPropagation()
  },true);
- const release=e=>{if(drag&&(!e||drag.id===e.pointerId))drag=null};
+ const release=e=>{if(!drag||e&&drag.id!==e.pointerId)return;const d=drag;drag=null;if(d.raf)cancelAnimationFrame(d.raf);d.w.style.willChange='';kdPlaceWindow(d.w,d.x+d.dx,d.y+d.dy)};
  for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,release,true);
  window.addEventListener('blur',()=>release());
  window.addEventListener('resize',()=>document.querySelectorAll(kdWindows).forEach(fit));
