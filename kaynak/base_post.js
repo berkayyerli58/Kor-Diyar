@@ -6,7 +6,7 @@ let TIME=0,fpsAcc=0,fpsN=0,fpsV=0,lastG=0,last=performance.now();
 const GP=new THREE.Vector3();const sunOff=new THREE.Vector3(110,124,-112);
 function frame(t){const dt=Math.min(Math.max(0,(t-last)/1000),started?.05:.12);last=t;const T=TIME=t/1000;
  if(KD_LAB){requestAnimationFrame(frame);return}
- if(!started){if(!MENU.hidden)menuCam(dt);requestAnimationFrame(frame);return}if(started){try{update(dt)}catch(err){console.error(err);if(!window.__errShown){window.__errShown=1;log('Beklenmeyen hata yakalandı, oyun devam ediyor: '+err.message,'#ff8a70')}}}
+ if(!started){if(!MENU.hidden)menuCam(dt);requestAnimationFrame(frame);return}if(started){try{update(dt)}catch(err){console.error(err);try{kdRecover(err)}catch(_){}if(!window.__errShown){window.__errShown=1;log('Beklenmeyen hata yakalandı, oyun devam ediyor: '+err.message,'#ff8a70')}}}
  PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM);
  if(t-lastG>180){lastG=t;LODGROUPS.forEach(g=>g.update(camera.position))}
  if(grass){gUni.uT.value=T;GP.set(P.x,P.y,P.z);gUni.uC.value.copy(GP);if(grass.userData.at.distanceTo(GP)>Q.grassR*.4)refillGrass(GP)}

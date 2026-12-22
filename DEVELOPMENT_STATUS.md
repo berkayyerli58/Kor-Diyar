@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 22.12.2026 · Sürüm 99
+- Kök sebep: karşı oyuncunun mermisi tekrar oynatılırken hedefte tür bilgisi yoktu, `sizeOf` her karede hata verip `update` zincirini kesiyordu (donma, kaybolan oyuncu, işlemeyen vuruş). `kdWrap` ayrıca merminin isabet işlevini gönderirken çalıştırıyordu (çift hasar).
+- `game_steady.js`: `kdRecover` hatada geçici nesneleri temizler; `kdKeepPeer` ile oyuncu oda yanıtına değil kendi akışına bağlı; `kdAnchors` + `kdPinPrograms` gölgelendiricileri bellekte tutar, `kdWarmEffects` girişte derler. Yeni ShaderMaterial eklenirse ısınma listesine de eklenmeli.
+- Test: iki tarayıcı, doğrudan ve aktarma yolu, savaşçı+büyücü ortak av, düello, 9 sn sunucu sessizliği. Gerçek kartta ölçülmedi.
+
 ## 22.12.2026 · Sürüm 98
 - `game_flow.js`: darbe çıktıktan .13 sn sonra karakter serbest (`kdFlowFree`), erken tuş sıraya girer (`kdFlowReady`). Savaşçı yetenek klipleri `kd_wsk_*`. `game_hit_fx.js`: yetenek başına darbe izi (`KD_HIT_FX`), `skHit.call(s,…)` ile çağrılır.
 - `game_gear.js`: ekipman yalnız silah, zırh, kanat. `kdPruneGear` eski türleri kayıttan siler, bedelini öder. Görünüm `kdGearTone(plus)`.

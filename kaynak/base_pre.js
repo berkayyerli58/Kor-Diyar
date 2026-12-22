@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.22.98';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.22.99';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -675,7 +675,7 @@ function buildStone(c){const g=new THREE.Group();
 const ents=[];
 let kdHold=0,kdSlowT=0,kdSlowK=1,kdDuelState=null,kdRoomAct=null,kdPartyState=null,kdPlayerMenu=null,kdRoomUI=null;
 const cfgOf=e=>e.kdCfg?e.kdCfg:e.chief?e.chief:e.kind==='mob'?CFG.monsters[e.type]:e.kind==='stone'?CFG.stones[e.type]:CFG.bosses[e.type];
-const sizeOf=e=>e.kind==='stone'?2.2:(cfgOf(e).size||1);
+const sizeOf=e=>e.kind==='stone'?2.2:(cfgOf(e)?.size||1);
 function zonePoint(c){for(let t=0;t<80;t++){const a=R(0,6.283),r=Math.sqrt(Math.random())*c.zr,x=c.zx+Math.cos(a)*r,z=c.zz+Math.sin(a)*r;if(walkable(x,z)&&Math.hypot(x-SAFE.x,z-SAFE.z)>SAFE.r+8)return[x,z]}return[c.zx,c.zz]}
 function charFor(kind,c,type){const M_=(kind==='boss'?BOSSMODEL[type]:MOBMODEL[type])==='wrok'&&WROK?WROK:MUT;const ch=makeChar(M_,2.4,m=>tintMat(m,c.color,kind==='boss'?0x200404:0));ch.obj.scale.setScalar(c.size||1);return ch}
 function addEnt(e){e.obj.userData.ent=e;scene.add(e.obj);ents.push(e);return e}

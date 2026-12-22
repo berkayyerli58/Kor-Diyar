@@ -32,6 +32,8 @@ function kdChatLink(invite){
 const kdPeers=new Map(),kdStrikes=new Map(),kdFights=new Map();
 let kdNearby=false,kdLastWorld=0,kdServerOffset=0;
 // Birlikte oynama modülü akıcı konum ve gerçek görünümle değiştirir.
+// Akışı taze olan oyuncu, oda yanıtı gecikse de sahnede kalır.
+let kdKeepPeer=()=>false;
 let kdPeerMove=()=>false,kdResume=()=>false;
 function kdInField(){return started&&me&&!DGS.on&&!!navRegion(P.x,P.z)}
 function kdCoopStrike(e,damage){
@@ -46,7 +48,7 @@ function kdPublicFrame(){
  const hits=[...kdStrikes.values()].slice(0,12);for(const h of hits)kdStrikes.delete(h.key);
  const units=[];
  for(const e of ents)if(!e.dead&&e.huntSlot&&kdFights.get(e.huntSlot.id)?.lead&&units.length<10)units.push({key:e.huntSlot.id,x:e.x,z:e.z});
- return {pose:{hp:Math.round(100*P.hp/Math.max(1,S.hp))/100,x:P.x,z:P.z,face,cls:P.cls,title:P.title,gear:P.eq?SLOTS.slice(0,5).map(k=>P.eq[k]?itemName(P.eq[k]):null):[],lvl:P.lvl,showGM:typeof MYNP!=='undefined'&&!!MYNP.querySelector('.kd-gm'),dead,clip:me.an.cur?.getClip()?.name||'idle'},hits,units};
+ return {pose:{hp:Math.round(100*P.hp/Math.max(1,S.hp))/100,x:P.x,z:P.z,face,cls:P.cls,title:P.title,gear:P.eq?SLOTS.slice(0,5).map(k=>P.eq[k]?itemName(P.eq[k]):null):[],lvl:P.lvl,showGM:typeof MYNP!=='undefined'&&!!MYNP.querySelector('.kd-gm'),dead,clip:typeof document!=='undefined'&&document.hidden?'idle':me.an.cur?.getClip()?.name||'idle'},hits,units};
 }
 function kdRemovePeer(id){
  const a=kdPeers.get(id);kdPeers.delete(id);
@@ -56,7 +58,7 @@ function kdRemovePeer(id){
  a.ch.obj.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()});
 }
 function kdStopWorld(){
- for(const id of kdPeers.keys())kdRemovePeer(id);
+ for(const id of [...kdPeers.keys()])if(!kdKeepPeer(id))kdRemovePeer(id);
  kdNearby=false;kdStrikes.clear();kdFights.clear();kdServerOffset=0;
 }
 function kdPeerName(label,v){
@@ -91,8 +93,8 @@ function kdWorldReply(w){
  if(Number.isFinite(w.time))kdServerOffset=w.time-Date.now();
  const peers=w.peers.slice(0,8).filter(v=>v&&typeof v.id==='string'&&typeof v.name==='string'&&kdClassAvailable(v.cls)&&[v.x,v.z,v.face].every(Number.isFinite)&&Math.hypot(P.x-v.x,P.z-v.z)<160);
  kdNearby=!!peers.length;
- for(const id of kdPeers.keys())if(!peers.some(v=>v.id===id))kdRemovePeer(id);
- for(const v of peers){const a=kdPeers.get(v.id);if(a){a.v=v;if(a.label)kdPeerName(a.label,v)}else kdAddPeer(v)}
+ for(const id of [...kdPeers.keys()])if(!peers.some(v=>v.id===id)&&!kdKeepPeer(id))kdRemovePeer(id);
+ for(const v of peers){const a=kdPeers.get(v.id);if(a){a.v=v;a.polled=performance.now();if(a.label)kdPeerName(a.label,v)}else kdAddPeer(v)}
  const previous=new Set(kdFights.keys());kdFights.clear();
  for(const f of w.state)if(f&&[f.x,f.z,f.hp,f.remaining].every(Number.isFinite))kdFights.set(f.key,f);
  for(const e of ents.slice()){
@@ -129,7 +131,7 @@ function kdFollowHunt(e,dt){
 }
 {const tick=update,screen=new THREE.Vector3();update=function(dt){
  tick(dt);
- if(!kdInField()||performance.now()-kdLastWorld>3000){if(kdNearby||kdFights.size)kdStopWorld();return}
+ if(!kdInField()||performance.now()-kdLastWorld>3000){if(kdNearby||kdFights.size||!kdInField())kdStopWorld();if(!kdPeers.size)return}
  for(const a of kdPeers.values()){
   if(!a.ch)continue;
   const {v,ch,an,label}=a,k=1-Math.exp(-13*dt),p=ch.obj.position;
@@ -263,9 +265,9 @@ function kdStartChat(name){
  async function run(action={op:'poll'}){
   if(!link||busy)return;
   clearTimeout(timer);busy=true;
-  const current=link,destination=to;let delay=remote?1400:650;
+  const current=link,destination=to,frame=kdPublicFrame();let delay=remote?1400:650;
   try{
-   const r=await current.request({...kdPublicFrame(),...(token?{...action,token,since:cursor}:{op:'join',name})});
+   const r=await current.request({...frame,...(token?{...action,token,since:cursor}:{op:'join',name})});
    if(link!==current)return;
    if(r.kicked){disconnect();status.textContent='Odadan çıkarıldın';log('Oda sahibi bağlantını sonlandırdı.');busy=pending=false;refresh();return}
    if(r.expired){hideHub();state={};kdRoomEvent=false;kdStopWorld();token='';queued=null;input.value='';drafts.clear();messages=[];draw();status.textContent='Yeniden bağlanıyor';if(action.op==='send')note.textContent='Oturum bitti. Tekrar gönder.';return}
@@ -294,7 +296,9 @@ function kdStartChat(name){
    if(redraw)draw();
   }catch(err){
    if(link!==current)return;
-   kdRoomEvent=false;kdStopWorld();status.textContent='Bağlantı yok';note.textContent=action.op==='send'?'Teslim doğrulanamadı.':err.message;delay=5000;
+   kdRoomEvent=false;kdStopWorld();status.textContent='Bağlantı yok';note.textContent=action.op==='send'?'Teslim doğrulanamadı.':err.message;delay=current.net?700:5000;
+   // Yanıtı gelmeyen vuruşlar kaybolmaz, sonraki istekle yeniden gider.
+   if(current.net)for(const h of frame.hits||[]){const q=kdStrikes.get(h.key);kdStrikes.set(h.key,{...h,damage:h.damage+(q?.damage||0)})}
   }finally{
    if(link===current){
     busy=false;

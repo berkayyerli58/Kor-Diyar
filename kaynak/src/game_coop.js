@@ -1,7 +1,7 @@
 /* Birlikte oynama: karşı oyuncunun gerçek karakteri, silahı, zırhı, kanadı, bineği, saldırı ve
    yetenek efektleri ile yaratıkların konumu her ekranda aynı görünür. Kayıt, altın ve eşya gönderilmez. */
 const KD_SEND=.05,KD_MOBSEND=.1,kdFast=new Map(),kdMobs=new Map(),kdOut=[];
-let kdReplay=0,kdDepth=0,kdCur=null,kdSendT=0,kdMobT=0,kdLookT=0,kdLookKey='',kdNpcT=0,kdRoomId='',kdFollowSeq=0;
+let kdReplay=0,kdDepth=0,kdCur=null,kdSendT=0,kdMobT=0,kdLookT=0,kdLookKey='',kdNpcT=0,kdLookN=0,kdRoomId='',kdFollowSeq=0;
 const kdTracks=new Map(),kdR=(n,k=1000)=>Math.round(n*k)/k,kdMs=()=>performance.now();
 const kdTogether=()=>kdNet.live&&kdNet.peers.size>0;
 /* ---- akış: gönderenin saatine göre tampon ---- */
@@ -78,13 +78,13 @@ function kdEnc(v,d=0){
 function kdDec(v,a){
  if(v==null||typeof v!=='object')return v??undefined;if(Array.isArray(v))return v.map(q=>kdDec(q,a));if(v.$v)return new THREE.Vector3(...v.$v);if(v.$c!==undefined)return new THREE.Color(v.$c);if(v.$t)return TX[v.$t];
  if(v.$f){const f=kdFast.get(a.v.id),q=new THREE.Vector3(...v.p);f.tr.set(v.$f,q);if(f.tr.size>40)f.tr.delete(f.tr.keys().next().value);return()=>q}
- if(v.$e)return{x:v.x,z:v.z,kdCritical:v.k,kind:'mob'};const o={};for(const k in v)o[k]=kdDec(v[k],a);return o}
+ if(v.$e)return{x:v.x,z:v.z,kdCritical:v.k,kind:'mob',kdCfg:{size:1}};const o={};for(const k in v)o[k]=kdDec(v[k],a);return o}
 const kdFX={};
 function kdEmit(e){if(kdOut.length<90)kdOut.push(e)}
 const kdSharing=()=>started&&!kdReplay&&!kdDepth&&kdTogether()&&kdPeers.size>0;
 function kdWrap(name,fn,filter){kdFX[name]=fn;return function(...args){
  if(kdReplay)return fn.apply(this,args);
- if(kdSharing()&&(!filter||filter(args)))kdEmit(['v',name,args.map(v=>kdEnc(v))]);
+ if(kdSharing()&&(!filter||filter(args)))kdEmit(['v',name,args.map(v=>typeof v==='function'&&/shoot$/.test(name)?null:kdEnc(v))]); // merminin isabet işlevi asla gönderim sırasında çalıştırılmaz
  kdDepth++;try{return fn.apply(this,args)}finally{kdDepth--}}}
 kdSkillCastVfx=kdWrap('cast',kdSkillCastVfx);kdRankCastAccent=kdWrap('accent',kdRankCastAccent);kdSkillImpactVfx=kdWrap('impact',kdSkillImpactVfx);kdDragonRoarVfx=kdWrap('roar',kdDragonRoarVfx);kdWarWave=kdWrap('wave',kdWarWave);kdFanContactVfx=kdWrap('fan',kdFanContactVfx);kdStrikeSparks=kdWrap('strike',kdStrikeSparks);kdHitFx=kdWrap('hitfx',kdHitFx);
 kdSkillField=kdWrap('field',kdSkillField);kdSkillVeil=kdWrap('veil',kdSkillVeil);kdSkillParticles=kdWrap('parts',kdSkillParticles);kdSkillArc=kdWrap('arc',kdSkillArc);kdSkillLink=kdWrap('link',kdSkillLink);
@@ -129,7 +129,7 @@ function kdLook(){const f=k=>{const x=P.fx?.[k];return x?.t>0?{v:x.v,t:kdR(x.t,1
 function kdShare(dt){
  if(!kdRoomId||!started||!me||!kdInField()){kdOut.length=0;return}
  kdHome.x=P.x;kdHome.z=P.z;kdSendT-=dt;kdMobT-=dt;kdLookT-=dt;
- if(kdLookT<=0){kdLookT=.35;const l=kdLook(),k=JSON.stringify([l,l.fx.weaponAura&&1,l.fx.ayBlessing&&1],(q,v)=>q==='t'&&typeof v==='number'?undefined:v);if(k!==kdLookKey){kdLookKey=k;kdNet.send(null,l)}}
+ if(kdLookT<=0){kdLookT=.35;if((kdLookN=(kdLookN+1)%17)===0)kdLookKey='';const l=kdLook(),k=JSON.stringify([l,l.fx.weaponAura&&1,l.fx.ayBlessing&&1],(q,v)=>q==='t'&&typeof v==='number'?undefined:v);if(k!==kdLookKey){kdLookKey=k;kdNet.send(null,l)}}
  const said=me.an.kdSaid;if(said){said[4]=kdR(Math.max(0,me.an.lock));me.an.kdSaid=null}
  const ts=kdR(kdMs(),10);
  if(kdOut.length){const ev=kdOut.splice(0);for(const e of ev)if(e[0]==='m'){const m=ents.find(q=>kdEntKey(q)===e[1]);e[5]=kdR(Math.max(0,m?.an?.lock||0))}kdNet.send(null,{t:'e',r:kdRoomId,ts,e:ev})}
@@ -142,7 +142,10 @@ function kdShare(dt){
 {const old=update;update=function(dt){old(dt);while(kdAfter.length)kdAfter.shift()();if(kdTogether())kdShare(dt);else{kdOut.length=0;kdTracks.clear()}}}
 /* ---- alım ---- */
 const kdNum=(...n)=>n.every(v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<1e7);
-function kdFlowOf(m,p){if(typeof m.r!=='string'||!m.r)return null;let f=kdFast.get(m.r);if(!f){for(const [k,q] of kdFast)if(q.netId===p.id)kdFast.delete(k);f=new KDFlow();f.tr=new Map();kdFast.set(m.r,f)}f.netId=p.id;f.peer=p;return f}
+function kdFlowOf(m,p){if(typeof m.r!=='string'||!m.r)return null;let f=kdFast.get(m.r);if(!f){let look=null;
+ // Oda el değiştirince oyuncunun kimliği yenilenir; modeli silinmez, yeni kimliğe taşınır.
+ for(const [k,q] of kdFast)if(q.netId===p.id){look=q.look;kdFast.delete(k);const a=kdPeers.get(k);if(a?.ch&&!kdPeers.has(m.r)){kdPeers.delete(k);a.v={...a.v,id:m.r};kdPeers.set(m.r,a)}else if(a)kdRemovePeer(k)}
+ f=new KDFlow();f.tr=new Map();if(look)f.look={...look,r:m.r};kdFast.set(m.r,f)}f.netId=p.id;f.peer=p;return f}
 kdNet.on.f=(m,p)=>{if(!kdNum(m.ts,m.x,m.z,m.f))return;const f=kdFlowOf(m,p);if(!f)return;f.clock(m.ts);f.last={x:m.x,z:m.z,name:p.name};f.push({ts:m.ts,x:m.x,z:m.z,f:m.f,c:String(m.c||'idle').slice(0,60),r:clamp(+m.v||1,.05,6),m:m.m,l:m.l,d:m.d});
  if(Array.isArray(m.k))for(const [id,x,y,z] of m.k)if(kdNum(x,y,z))f.tr.get(id)?.set(x,y,z);
  if(Array.isArray(m.b))for(const [k,x,z,fc,st,mv,cl] of m.b.slice(0,60)){if(typeof k!=='string'||!kdNum(x,z,fc))continue;let r=kdMobs.get(k);if(r&&r.id!==p.id&&kdMs()-r.at<900&&r.claim&&!cl)continue;if(!r||r.id!==p.id){r={id:p.id,flow:new KDFlow()};kdMobs.set(k,r)}r.room=m.r;r.at=kdMs();r.claim=!!cl;r.st=st;r.flow.push({ts:m.ts,x,z,f:fc,st,m:mv})}
