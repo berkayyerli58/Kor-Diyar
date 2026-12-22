@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.107 · Hayvan saldırı temposu
+
+- `KD_MOB_TEMPO` (`base_pre.js`): iki vuruş arası 1,45-1,8 sn (önce yaklaşık 3 sn), vuruş başına hasar x0,66. Kurt ve ayıda oyun içinde ölçüldü (`window.__vurus`).
+
 ## 2026.12.23.106 · Türe özel saldırılar
 
 - `game_beast_moves.js`: `KD_MOVES` (anahtar duruşlu hareketler) ve `KD_STYLES` (tür → 3-5 hareket; sonuncusu güçlü vuruş `atk3`). Yeni stil eklemek için yalnızca bu iki tablo değişir. `kdHit` hasar anıdır, `mobAttack` onu kullanır; `kdPickAttack` aynı hareketi üst üste seçmez.

@@ -38,7 +38,7 @@ test('animal attack only has feedback at a contact marker and not through water,
  const ctx=vm.createContext({P:{x:0,y:0,z:0},later:(t,f)=>pending.push([t,f]),H:()=>0,sizeOf:()=>1,pop(){},ringFx(){},cfgOf:()=>({quad:true}),R:()=>1,canBeHit:()=>true,inSafe:()=>false,d2:()=>1,reach:()=>2,moveOk:()=>true,hurtMe:(...a)=>hits.push(a)});
  vm.runInContext(slice(pre,'function kdPickAttack(','function updMob(')+';this.attack=mobAttack;',ctx);
  const attack=()=>{ctx.attack(e,{atk:10,skill:'test'},1);const [t,f]=pending.shift();assert.ok(t>.25&&t<.35);return f};
- const contact=attack();assert.equal(hits.length,0);contact();assert.equal(hits[0][0],10);assert.equal(hits[0][2],e);
+ const contact=attack();assert.equal(hits.length,0);contact();assert.ok(Math.abs(hits[0][0]-6.6)<1e-9);assert.equal(hits[0][2],e);
  ctx.moveOk=()=>false;attack()();ctx.moveOk=()=>true;ctx.inSafe=()=>true;attack()();ctx.inSafe=()=>false;ctx.d2=()=>15;attack()();ctx.d2=()=>1;e.dead=true;attack()();assert.equal(hits.length,1);
 });
 test('idle player flinch is short and rate limited; never interrupts movement, mount or normal combo',()=>{
