@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.22.96';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.22.97';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1290,7 +1290,7 @@ function craft(id){const r=RECIPES.find(x=>x.id===id);if(!r||!canCraft(r))return
 function cryCombine(k){const [t,q]=k.split('_');if(+q>=5||(P.cry[k]||0)<3)return;const cost=(+q)*400;if(P.gold<cost){log('Akçe yetmiyor.','#ff8a70');return}P.gold-=cost;P.cry[k]-=3;const nk=t+'_'+(+q+1);P.cry[nk]=(P.cry[nk]||0)+1;log(`Birleştirildi: ${cryName(nk)}`,CRY[t].c);sfx.ef();renderSysBody();save()}
 function cryEquip(k){const i=P.cs.indexOf(null);if(i<0){log('Kristal yuvaların dolu. Önce birini çıkar.','#ff8a70');return}if(!(P.cry[k]>0))return;P.cry[k]--;P.cs[i]=k;calc();renderSysBody();save()}
 function cryRemove(i){const k=P.cs[i];if(!k)return;P.cry[k]=(P.cry[k]||0)+1;P.cs[i]=null;calc();renderSysBody();save()}
-const ZONES=()=>[['Yelkor · Kızıl Hisar',SPAWN.x,SPAWN.z],["Sakura · Gülçan Meydanı",2000,345],...YELKOR_FIELDS.map(f=>[f.name,f.x,f.z])];
+const ZONES=()=>[['Yelkor · Kızıl Hisar',SPAWN.x,SPAWN.z],["Sakura · Tanyeli Meydanı",2000,345],...YELKOR_FIELDS.map(f=>[f.name,f.x,f.z])];
 function dropSummary(tabKey,zm){return loot().tables[tabKey].rolls.map(r=>{const nm={cry:'Simya kristali',equip:'Ekipman',potion:'HP İksiri',zmat:MATDEF[zm]?MATDEF[zm].n:'Bölge malzemesi',mat:r.id?MATDEF[r.id].n:'',book:'Beceri kitabı',chest:'Patron sandığı'}[r.cat];return`<span>${esc(nm)} <b>%${r.ch}</b></span>`}).join('')}
 function renderSysBody(){if($('#wSys').hidden)return;const B=$('#sysBd');let h='',title='';
  if(sysKind==='shop'){title='Tüccar Ayaz';h=`<p class="note">Akçe: <b>${fmt(P.gold)}</b>. Satmak için envanterde eşyayı seçip "Sat" düğmesine bas.</p><h4>İksir ve parşömenler</h4><div class="shg">`+Object.entries(POT_DEF).map(([k,p])=>`<div class="shi"><b style="color:${p.c}">${esc(p.n)}</b><small>${esc(MATDEF['pot_'+k].d)}</small><button class="mb sm" data-buy="pot:${k}" ${P.gold<p.price?'disabled':''}>${fmt(p.price)} akçe</button></div>`).join('')+`<div class="shi"><b style="color:#ff9a8a">HP İksiri (küçük)</b><small>Canın %35'ini yeniler (Q).</small><button class="mb sm" data-buy="hp:1" ${P.gold<40?'disabled':''}>40 akçe</button></div></div><h4>Silahlar (Normal, +0)</h4><div class="shg">`+SHOPW.map(w=>`<div class="shi"><b>${esc(TYPES.silah.tiers[w.t])}</b><small>Seviye ${w.t*7+1}+ · Saldırı ${TYPES.silah.base[w.t]}</small><button class="mb sm" data-buy="w:${w.t}" ${P.gold<w.price?'disabled':''}>${fmt(w.price)} akçe</button></div>`).join('')+`</div>`}

@@ -74,8 +74,12 @@ for(const r of L.SK_ROAD_LINES){
  for(const [px,pz,pr,,py] of L.SK_PADS)if(py!==undefined)for(let i=0;i<n;i++)if(Math.hypot(P[i][0]-px,P[i][1]-pz)<pr-1){y[i]=py;fix[i]=true}
  roads.push({r,P,y,fix,n})
 }
+// Şehirden saraya basamaksız tek rampa: köprü başından saray terasına kadar eşit eğim
+{const M=roads.find(o=>o.r.id==='meydan'),Y=roads.find(o=>o.r.id==='saray');let e=0;for(let i=0;i<M.n;i++)if(M.fix[i])e=i;let t=Y.fix.indexOf(true);const Q=[];for(let i=e;i<M.n;i++)Q.push([M,i]);for(let i=1;i<=t;i++)Q.push([Y,i]);
+ const D=[0];for(let i=1;i<Q.length;i++){const a=Q[i-1][0].P[Q[i-1][1]],b=Q[i][0].P[Q[i][1]];D.push(D[i-1]+Math.hypot(a[0]-b[0],a[1]-b[1]))}const y0=M.y[e],y1=Y.y[t],T=D[D.length-1];
+ Q.forEach(([o,i],k)=>{const u=D[k]/T,v=u<.08?u*u/.16:u>.92?1-(1-u)*(1-u)/.16*1:null;o.y[i]=y0+(y1-y0)*(v===null?.04+(u-.08)*(.92/.84):v===undefined?u:u<.08?v:.96+.04*(1-((1-u)/.08)**2));o.fix[i]=true});Y.y[0]=M.y[M.n-1];Y.fix[0]=true;console.log('saray rampası',y0.toFixed(1),y1.toFixed(1),T.toFixed(0)+' m, eğim',((y1-y0)/T).toFixed(2))}
 // ortak kavşaklar: uç noktaları birbirine eşitle
-const G=r=>r.r.t==='patika'?.44:['saray','bati_mah','dogu_mah','ust','meydan'].includes(r.r.id)?.46:.27;
+const G=r=>r.r.t==='patika'?.44:['saray','bati_mah','dogu_mah','ust','meydan'].includes(r.r.id)?.21:.27;
 for(let pass=0;pass<260;pass++){
  for(const o of roads){const {P,y,fix,n}=o,g=G(o);
   const z=y.slice();for(let i=1;i<n-1;i++)if(!fix[i])z[i]=y[i]*.34+(y[i-1]+y[i+1])*.33;for(let i=0;i<n;i++)y[i]=z[i];

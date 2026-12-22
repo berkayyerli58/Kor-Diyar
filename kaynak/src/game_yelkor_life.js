@@ -60,7 +60,7 @@ let yelkorLightT=0,yelkorLightBases=null;
  const warm=new THREE.Color(0xf4ab76),cool=new THREE.Color(0x92a9ce),fogDay=new THREE.Color(0xa6b7c1),fogNight=new THREE.Color(0x41546b),fogDusk=new THREE.Color(0xa68c82);
  for(const [o,intensity,base] of yelkorLightBases){o.intensity=intensity*(o.isHemisphereLight?.48+.52*day:(.23+.77*day)*(1-.72*W.c));o.color.copy(cool).lerp(warm,dusk).lerp(base,day)}
  scene.backgroundIntensity=(.26+.66*day)*(1-.42*W.c);scene.environmentIntensity=(.32+.31*day)*(1-.16*W.c);
- if(scene.fog){scene.fog.color.copy(fogNight).lerp(fogDusk,dusk).lerp(fogDay,day);scene.fog.density=Q.fog*(.42+.11*(1-day)+(kdRainLines?.visible?kdRainLines.material.opacity*.8:0))+.0135*W.f+.0016*W.c;scene.fog.color.lerp(kdSky.grey.setRGB(.50,.54,.58).multiplyScalar(.22+.78*day),Math.min(.85,W.c*.6+W.f*.7))}
+ if(scene.fog){scene.fog.color.copy(fogNight).lerp(fogDusk,dusk).lerp(fogDay,day);scene.fog.density=Q.fog*(.66+.13*(1-day)+(kdRainLines?.visible?kdRainLines.material.opacity*.8:0))+.0135*W.f+.0016*W.c;scene.fog.color.lerp(kdSky.grey.setRGB(.50,.54,.58).multiplyScalar(.22+.78*day),Math.min(.85,W.c*.6+W.f*.7))}
  renderer.toneMappingExposure=.86+.02*day;
 }}
 {const old=renderSysBody;renderSysBody=function(){old();if(sysKind!=='guide'||$('#wSys').hidden)return;const el=$('#sysBd');el.insertAdjacentHTML('beforeend','<h4>Keşif rotaları</h4>'+YELKOR_LANDMARKS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Planlanan seviye '+f.lvl+(f.id==='magara'?' · şimdilik kapalı giriş':'')+'</small></div>').join('')+'<h4>Planlanan avlanma seviyeleri</h4>'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · '+f.lvl+'</small></div>').join(''))}}

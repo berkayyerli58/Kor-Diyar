@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 22.12.2026 · Sürüm 97
+- Şehir adı Tanyeli (`gulcan` kimliği kodda kaldı). `terrain.mjs`: köprü başından saraya tek rampa (eğim .29), şehir yolları .21 sınır; `skSteps` artık yalnız bordür çizer.
+- Ağaç: yeni gövde/dal oranları, küçük yaprak kümeleri, 11,5 m aralık, 2690 → 1584 (Orta). Sis yoğunluğu artırıldı, ağaç çizim mesafesi kısaldı.
+- `__gul.roads()` yolların yürünebilirliğini listeler. Kalan: yayla patikasında (-93,-120) 12 m kapalı kesim.
+- FPS gerçek ekran kartında ölçülmedi.
+
 ## 22.12.2026 · Sürüm 96
 - `src/game_social.js`: oyuncu menüsü (sağ ya da sol tık), grup paneli, toplu kutsama (20 m), ticaret (`tq/ta/to/tr/tc/td/tx`, tek numara ile bir kez uygulanır).
 - `sohbet.js`: grup lideri, `pshare` (lvl/eq), `pkick`, 8 kişi, 60 m içindeki üyelere TP payı (toplam .35+.75×kişi). Ganimet yalnız vuranlara.

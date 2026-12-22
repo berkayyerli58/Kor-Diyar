@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.22.96",
+ "surum": "2026.12.22.97",
  "haberler": [
+  {
+   "tarih": "22 Aralık",
+   "baslik": "Tanyeli Şehri yenilendi",
+   "maddeler": [
+    "Gülçan’ın yeni adı Tanyeli",
+    "Saraya basamaksız, düz taş yol",
+    "Daha az, daha doğal ve birbirine girmeyen ağaçlar",
+    "Uzaklar yürüdükçe belirir",
+    "Üç kapalı patika açıldı"
+   ]
+  },
   {
    "tarih": "22 Aralık",
    "baslik": "Grup, ticaret ve oyuncu menüsü",
@@ -48,7 +59,7 @@
    "baslik": "Yeni başlatıcı ve yönetim",
    "maddeler": [
     "Oyna, indirme oranı ve grafik ayarları tek pencerede",
-    "Gülçan köprüleri açıldı, ağaçlar seyrekleştirildi",
+    "Tanyeli köprüleri açıldı, ağaçlar seyrekleştirildi",
     "Karakter ekranı yenilendi, pencereler ekrana sığıyor",
     "Sohbet yenilendi: Tümü, Genel, Özel, Sistem",
     "Ultra hafifletildi: güneş huzmesi, parlama, sık çimen",
