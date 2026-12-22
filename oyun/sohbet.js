@@ -28,7 +28,7 @@ function makeRoom(clock=Date.now){
  const near=(a,b,d)=>Math.hypot(a.x-b.x,a.z-b.z)<=d;
  function world(p,msg,t){
   const s=msg.pose;
-  if(!s||!['war','mag','spi','asn'].includes(s.cls)||![s.x,s.z,s.face].every(Number.isFinite)||Math.max(Math.abs(s.x),Math.abs(s.z))>1800){
+  if(!s||!['war','mag','spi','asn'].includes(s.cls)||![s.x,s.z,s.face].every(Number.isFinite)||Math.max(Math.abs(s.x),Math.abs(s.z))>2800){
    p.pose=null;return null;
   }
   p.pose={x:s.x,z:s.z,face:s.face,cls:s.cls,title:['Acemi','Savaşçı','Kahraman','Efsane','İmparator','Yelkor Kahramanı'].includes(s.title)?s.title:'',gear:Array.isArray(s.gear)?s.gear.slice(0,5).map(n=>clean(n,48)):[],gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
@@ -43,12 +43,13 @@ function makeRoom(clock=Date.now){
     if(p.budget<1)break;p.budget--;
     if(!h||typeof h.key!=='string'||![h.x,h.z,h.damage].every(Number.isFinite)||!near(h,s,30)||!Number.isSafeInteger(h.damage)||h.damage<1)continue;
     const match=/^hunt_([0-6])_([0-9]{1,2})_([0-9]|10)$/.exec(h.key);
-    const stone=/^kor[1-5][ab]?$/.test(h.key)?[[900,60],[3200,90],[7200,120],[5000,105],[11000,120]][Number(h.key[3])-1]:null;
+    const stone=/^kor([1-5][ab]?|[67])$/.test(h.key)?[[900,60],[3200,90],[7200,120],[5000,105],[11000,120],[13000,150],[16000,150]][Number(h.key[3])-1]:null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1;
-    if(!match&&!stone&&bi<0)continue;
+    const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])_[0-9]{1,3}$/.exec(h.key);
+    if(!match&&!stone&&!sakura&&bi<0)continue;
     const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
     if(match&&herd==null)continue;
-    const lvl=bi>=0?(bi+1)*5:stone?0:Math.abs(parseInt(herd,10));
+    const lvl=bi>=0?(bi+1)*5:stone?0:sakura?+sakura[1]:Math.abs(parseInt(herd,10));
     let f=fights.get(h.key);
     if(!f){
      if(fights.size>=600)continue;

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-22",
  "rule": "Yalnızca lisansı doğrulanmış ücretsiz assetler. Başka oyunlardan çıkarılmış dosya yok. Ücretli asset yok.",
  "sources": {
   "meshy_village_uploads": {
@@ -262,12 +262,27 @@
    "license": "Kullanıcı tarafından sağlanan özgün Meshy Pro çıktıları",
    "origin": "Berkay Yerli tarafından yüklenen karakter ve ekipman GLB dosyaları",
    "notes": "Kullanıcıya ait proje varlıkları; Meshy hesap lisansının ticari kullanım şartları kullanıcı tarafından doğrulanmalıdır."
+  },
+  "sakura_original": {
+   "license": "Projeye ait özgün üretim. Dış kaynak dosyası içermez.",
+   "assets": {
+    "oyun/assets/maps/sakura_*.webp": "kaynak/tools/sakura/terrain.mjs",
+    "oyun/assets/sakura/*.webp": "kaynak/tools/sakura/foliage.py",
+    "Sakura yapıları, ağaçları ve eşyaları": "kaynak/src/sakura_kit.js, sakura_build.js, sakura_gfx.js, sakura_town.js (kodla üretilir; yüzeylerde depodaki CC0 Poly Haven dokuları kullanılır)"
+   }
   }
  },
  "assets": [
   {
    "source": "meshy_user_exports",
-   "files": ["assets/armor/war_armor_lv01.glb", "assets/armor/mag_armor_lv01.glb", "assets/armor/spi_armor_lv01.glb", "assets/ui/war_armor_lv01.png", "assets/ui/mag_armor_lv01.png", "assets/ui/spi_armor_lv01.png"],
+   "files": [
+    "assets/armor/war_armor_lv01.glb",
+    "assets/armor/mag_armor_lv01.glb",
+    "assets/armor/spi_armor_lv01.glb",
+    "assets/ui/war_armor_lv01.png",
+    "assets/ui/mag_armor_lv01.png",
+    "assets/ui/spi_armor_lv01.png"
+   ],
    "notes": "Kullanıcı tarafından sağlanan Bronze Sentinel, Voidweaver Sentinel, Moonlit Astral Regalia. Mevcut karakter iskeletlerine uyarlanmış ve optimize edilmiş; ikonlar bu modellerden türetilmiştir.",
    "added": "2026-12-19"
   },
