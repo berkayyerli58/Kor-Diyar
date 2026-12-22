@@ -9,13 +9,13 @@ const KD_GFX_OPTIONS=[
  ['tree','Ağaç yoğunluğu',[[0,'Az'],[1,'Orta'],[2,'Tam']],1],
  ['fxq','Işık efektleri',[[0,'Kapalı'],[1,'Parlama'],[2,'Parlama ve huzme']],0],
  ['aa','Kenar yumuşatma',[[0,'Kapalı'],[1,'Açık']],1],
- ['auto','Otomatik akıcılık',[[0,'Kapalı'],[1,'Açık']],0]
+ ['auto','Kasınca kaliteyi düşür',[[0,'Kapalı'],[1,'Açık']],0]
 ];
 const KD_GFX_BASE={
  low:{res:.75,shadow:1,view:0,grass:1,tree:0,fxq:0,aa:0,auto:1},
- medium:{res:1,shadow:2,view:1,grass:2,tree:1,fxq:0,aa:1,auto:1},
- high:{res:1,shadow:3,view:2,grass:2,tree:2,fxq:1,aa:1,auto:1},
- ultra:{res:1,shadow:4,view:3,grass:3,tree:2,fxq:2,aa:1,auto:1}
+ medium:{res:1,shadow:2,view:1,grass:2,tree:1,fxq:0,aa:1,auto:0},
+ high:{res:1,shadow:3,view:2,grass:2,tree:2,fxq:1,aa:1,auto:0},
+ ultra:{res:1,shadow:4,view:3,grass:3,tree:2,fxq:2,aa:1,auto:0}
 };
 const kdGfxRead=()=>{let q='medium',o={};try{q=localStorage.getItem('kut_gfx')||q;o=JSON.parse(localStorage.getItem('kut_gx')||'{}')||{}}catch(_){}
  if(!KD_GFX_BASE[q])q='medium';const v={...KD_GFX_BASE[q]};for(const [k,,list] of KD_GFX_OPTIONS)if(list.some(x=>x[0]===o[k]))v[k]=o[k];return {preset:q,values:v}};

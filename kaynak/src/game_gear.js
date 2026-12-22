@@ -33,29 +33,36 @@ kdPruneGear(P);
 
 const kdGearClock={value:0};
 const KD_GEAR_RIM=[0,0,0,.05,.10,.16,.24,.42,.60,.85],KD_GEAR_COL=[0xdfe8ff,0xdfe8ff,0xdfe8ff,0xe8f0ff,0xd6e8ff,0xc8e2ff,0xb4dcff,0x6cc0ff,0xb07cff,0xffb84a];
-function kdGearTone(plus){const p=Math.max(0,Math.min(9,plus|0)),u=p/9;return {sat:.42+.98*Math.pow(u,.85),gain:.78+.52*u,rough:1.22-.55*u,env:.55+1.25*u*u,rim:KD_GEAR_RIM[p],flow:p>=7?[.30,.45,.75][p-7]:0,col:KD_GEAR_COL[p]}}
+function kdGearTone(plus){const p=Math.max(0,Math.min(9,plus|0)),u=p/9;return {sat:.24+1.16*Math.pow(u,.9),gain:.72+.58*u,rough:1.36-.69*u,env:.55+1.25*u*u,rim:KD_GEAR_RIM[p],flow:p>=7?[.30,.45,.75][p-7]:0,col:KD_GEAR_COL[p]}}
 function kdGearMaterial(m){
- if(m.userData.kdGear)return m.userData.kdGear;
- const u=m.userData.kdGear={kdSat:{value:1},kdGain:{value:1},kdRough:{value:1},kdRim:{value:0},kdFlow:{value:0},kdRimC:{value:new THREE.Color(1,1,1)},kdT:kdGearClock},prev=m.onBeforeCompile,key=m.customProgramCacheKey?.call(m)||'';
- m.userData.kdEnv=m.envMapIntensity??1;
+ // Kopyalanan malzemede userData düz veri olarak gelir; o zaman yeniden kurulur.
+ if(m.userData.kdGear?.kdRimC?.value?.isColor)return m.userData.kdGear;
+ const u=m.userData.kdGear={kdSat:{value:1},kdGain:{value:1},kdRough:{value:1},kdRim:{value:0},kdFlow:{value:0},kdRimC:{value:new THREE.Color(1,1,1)},kdMetal:{value:0},kdT:kdGearClock},prev=m.onBeforeCompile,key=m.customProgramCacheKey?.call(m)||'';
+ m.userData.kdEnv??=m.envMapIntensity??1;
  m.onBeforeCompile=function(sh,r){prev?.call(this,sh,r);Object.assign(sh.uniforms,u);
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float kdSat,kdGain,kdRough,kdRim,kdFlow,kdT;uniform vec3 kdRimC;')
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float kdMetal,kdSat,kdGain,kdRough,kdRim,kdFlow,kdT;uniform vec3 kdRimC;')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*kdRough,.10,1.);')
+   .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+ float kdPlate=kdMetal*smoothstep(.035,.20,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
+ metalnessFactor=mix(metalnessFactor,max(metalnessFactor,.88),kdPlate);roughnessFactor=mix(roughnessFactor,clamp(roughnessFactor*.62,.16,.42),kdPlate);`)
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  {float kdL=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=max(vec3(0.),mix(vec3(kdL),diffuseColor.rgb,kdSat))*kdGain;
+ // Zırh: ışık rengi eklenmez; levhanın kendi rengi derinleşir, kenarı ve üzerinden geçen yansıma metal gibi parlar.
+ float kdC=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb*=mix(1.,clamp(.62+kdC*2.1,.55,1.55),kdMetal);
  float kdF=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),2.8);
  float kdS=fract(vViewPosition.y*.42+vViewPosition.x*.10+kdT*.34);kdS=exp(-pow((kdS-.5)/.055,2.));
  totalEmissiveRadiance*=.35+.65*kdGain;
- totalEmissiveRadiance+=kdRimC*(kdF*kdRim+kdS*kdFlow*(.22+kdF*1.3)*(.25+kdL*2.2));}`)};
- m.customProgramCacheKey=()=>key+'|kd-gear-1';m.needsUpdate=true;return u;
+ totalEmissiveRadiance+=kdRimC*(kdF*kdRim+kdS*kdFlow*(.22+kdF*1.3)*(.25+kdL*2.2));
+ totalEmissiveRadiance+=mix(diffuseColor.rgb,vec3(kdC),.18)*kdPlate*(.10+kdF*.75+kdS*(.55+kdF*.9));}`)};
+ m.customProgramCacheKey=()=>key+'|kd-gear-2';m.needsUpdate=true;return u;
 }
-function kdGearLook(root,plus){
+function kdGearLook(root,plus,armor=false){
  if(!root)return;const t=kdGearTone(plus);
  root.traverse(o=>{
   if(!o.isMesh||o.userData.kdWeaponFlame||o.name==='KDFanTips')return;
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.isMeshStandardMaterial||m.transparent&&m.blending===THREE.AdditiveBlending)continue;
-   const u=kdGearMaterial(m);u.kdSat.value=t.sat;u.kdGain.value=t.gain;u.kdRough.value=t.rough;u.kdRim.value=t.rim;u.kdFlow.value=t.flow;u.kdRimC.value.setHex(t.col);m.envMapIntensity=m.userData.kdEnv*t.env;
+   const u=kdGearMaterial(m);u.kdSat.value=t.sat;u.kdGain.value=t.gain;u.kdRough.value=t.rough;u.kdRim.value=armor?0:t.rim;u.kdFlow.value=armor?0:t.flow;u.kdMetal.value=armor?[0,0,0,.08,.16,.26,.38,.62,.82,1][Math.min(9,plus|0)]:0;u.kdRimC.value.setHex(t.col);m.envMapIntensity=m.userData.kdEnv*t.env;
    // Düz renkli eski parlama yerine yalnızca rün ve taş dokusu ışır.
    if(m.emissive&&!m.emissiveMap&&/^(ff7a2a|ffc840|6ab8ff)$/.test(m.emissive.getHexString()))m.emissive.setHex(0);
    else if(m.emissiveMap){m.emissive.setHex(0xffffff);m.emissiveIntensity=.35+1.5*Math.pow(plus/9,1.4)}
@@ -65,9 +72,9 @@ function kdGearLook(root,plus){
 function kdGearOwn(holder){holder.traverse(o=>{if(o.isMesh&&o.material?.isMeshStandardMaterial&&!o.userData.kdOwnGear){o.material=o.material.clone();delete o.material.userData.kdGear;o.userData.kdOwnGear=1;reg(o.material)}})}
 {const old=tickWeaponAura;tickWeaponAura=function(dt){old(dt);
  const w=wHold,p=Math.min(9,P.eq?.silah?.plus||0);if(w?.userData&&w.userData.kdLook!==p){w.userData.kdLook=p;kdGearOwn(w);kdGearLook(w,p)}
- const a=me?.kdArmor,q=Math.min(9,P.eq?.zirh?.plus||0);if(a&&a.look!==q){a.look=q;kdGearLook(a.skin,q)}}}
-{const old=kdSyncPreviewArmor;kdSyncPreviewArmor=function(actor,cls){const r=old(actor,cls),it=menuMode==='create'?null:slotsOf(ACC.user)[selSlot]?.eq?.zirh,q=Math.min(9,it?.plus||0),a=actor?.kdArmor;if(a&&a.look!==q){a.look=q;kdGearLook(a.skin,q);previewDirty=true}return r}}
+ const a=me?.kdArmor,q=Math.min(9,P.eq?.zirh?.plus||0);if(a&&a.look!==q){a.look=q;kdGearLook(a.skin,q,true)}}}
+{const old=kdSyncPreviewArmor;kdSyncPreviewArmor=function(actor,cls){const r=old(actor,cls),it=menuMode==='create'?null:slotsOf(ACC.user)[selSlot]?.eq?.zirh,q=Math.min(9,it?.plus||0),a=actor?.kdArmor;if(a&&a.look!==q){a.look=q;kdGearLook(a.skin,q,true);previewDirty=true}return r}}
 {const old=update;update=function(dt){kdGearClock.value+=dt;old(dt)}}
 // Çanta simgesi de aynı dili konuşur: solukten parlağa.
 {const old=kdItemIcon;kdItemIcon=function(it){const h=old(it);if(!it||!['silah','zirh'].includes(it.type))return h;const p=Math.min(9,it.plus||0),t=kdGearTone(p),c='#'+new THREE.Color(t.col).getHexString();
- return h.replace('style="','style="filter:saturate('+t.sat.toFixed(2)+') brightness('+(.80+.42*p/9).toFixed(2)+')'+(p>=7?' drop-shadow(0 0 '+(p-4)+'px '+c+')':'')+';')}}
+ return h.replace('style="','style="filter:saturate('+t.sat.toFixed(2)+') brightness('+(.72+.50*p/9).toFixed(2)+')'+(p>=7&&it.type==='silah'?' drop-shadow(0 0 '+(p-4)+'px '+c+')':'')+';')}}

@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.23.102';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.103';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -497,7 +497,7 @@ function merge(d,s){if(s===undefined||s===null)return clone(d);if(typeof s!=='ob
 
 /* ---------- AYARLAR (yönetim panelinden değişir) ---------- */
 const DEF={
- player:{baseHp:260,hpLvl:46,baseMp:120,mpLvl:12,baseAtk:24,atkLvl:7,baseDef:4,defLvl:2,walk:6,atkSpeed:.55},
+ player:{baseHp:260,hpLvl:46,baseMp:120,mpLvl:12,baseAtk:14,atkLvl:3.2,baseDef:4,defLvl:2,walk:6,atkSpeed:.55},
  mounts:{horse:{name:'Bozkır Atı',speed:21},dragon:{name:'Gök Ejderi',speed:46,climb:20,maxAlt:230}},
  skills:[
   {name:'Kılıç Fırtınası',mult:1.6,radius:7,mp:15,cd:4},
@@ -555,6 +555,8 @@ Object.assign(DEF.stones.s3,{name:'Gölge Kuyusu Mührü',lvl:20,waves:3,skill:'
 Object.assign(DEF.bosses.alkarisi,{size:1.9,x:40,z:-158});Object.assign(DEF.bosses.tepegoz,{size:2.6,x:210,z:40});
 let CFG=merge(DEF,ls('kut_cfg_v5'));
 const saveCfg=()=>ls('kut_cfg_v5',CFG);
+// Denge 103: eski kayıtlı saldırı değerleri bir kez yenilenir.
+if(!ls('kut_denge103')){for(const k of ['baseAtk','atkLvl'])CFG.player[k]=DEF.player[k];if(ls('kut_cfg_v5'))saveCfg();ls('kut_denge103',true)}
 // Eski varsayılan 9'u bir defaya mahsus yeni 6'ya taşı; özel panel ayarları korunur.
 if(!ls('kut_walk6_v1')){if(CFG.player.walk===9){CFG.player.walk=6;saveCfg()}ls('kut_walk6_v1',true)}
 
@@ -563,7 +565,7 @@ const RAR=[{n:'Normal',c:'#ece7dc',m:1,b:[0,1]},{n:'Nadir',c:'#6fd46a',m:1.08,b:
 const rarOf=it=>RAR[it&&it.r||0];
 const SLOTS=['silah','zirh','kask','ayak','kolye'];
 const TYPES={
- silah:{n:'Silah',stat:'atk',sl:'Saldırı Değeri',base:[14,28,46,68,96],tiers:['Demir Kılıç','Uzun Estok','Kadim Katana','Süslü Savaş Çekici','Kadim Gürz']},
+ silah:{n:'Silah',stat:'atk',sl:'Saldırı Değeri',base:[16,46,88,140,190],tiers:['Demir Kılıç','Uzun Estok','Kadim Katana','Süslü Savaş Çekici','Kadim Gürz']},
  zirh:{n:'Zırh',stat:'def',sl:'Savunma',base:[8,16,26,38,55],tiers:['Deri Zırh','Pullu Zırh','Akıncı Zırhı','Gök Zırhı','Ejder Pulu Zırh']},
  kask:{n:'Kask',stat:'def',sl:'Savunma',base:[4,9,15,22,32],tiers:['Deri Börk','Demir Miğfer','Alp Miğferi','Gök Miğferi','Ejder Tacı']},
  ayak:{n:'Ayakkabı',stat:'def',sl:'Savunma',base:[3,7,12,18,26],tiers:['Çarık','Deri Çizme','Akıncı Çizmesi','Rüzgâr Çizmesi','Ejder Çizmesi']},
@@ -603,8 +605,11 @@ function calc(){const c=CFG.player,L=P.lvl;const s={hp:c.baseHp+c.hpLvl*(L-1)+90
  for(const sl of SLOTS){const it=P.eq[sl];if(!it)continue;s[TYPES[it.type].stat]+=itemStat(it);if(it.s)kdSocketAdd(it,s);for(const b of it.b){const k=b.k==='atkv'?'atk':b.k==='defv'?'def':b.k;s[k]=(s[k]||0)+b.v}}
  s.crit=Math.min(s.crit,80);s.reduce=Math.min(s.reduce,60);s.aspd=Math.min(s.aspd,100);S=s;P.hp=Math.min(P.hp,S.hp);P.mp=Math.min(P.mp,S.mp)}
 calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}
-// Seviye atlamak için kendi seviyende gereken av sayısı: Sv.1 10, Sv.5 35, Sv.10 86, Sv.15 154, Sv.20 237.
-const kdNeedKills=l=>8+2.2*Math.min(l,30)**1.55+Math.max(0,l-30)*7;
+// Seviye atlamak için kendi seviyende gereken av sayısı: Sv.1 23, Sv.5 89, Sv.10 235, Sv.15 436, Sv.20 685.
+const kdNeedKills=l=>18+5.2*Math.min(l,30)**1.62+Math.max(0,l-30)*34;
+// Tek kaynaktan gelen tecrübe, seviyenin belli bir payını aşamaz: bir canavar seviye atlatmaz.
+const KD_XP_CAP={mob:.05,stone:.12,boss:.15,quest:.30};
+const kdXpLimit=(x,from,lvl=P.lvl,ev=S.expb||0)=>Math.min(x,Math.max(1,Math.round(need(lvl)*(KD_XP_CAP[from]||.3)*(1+Math.min(500,ev)/100))));
 const need=l=>Math.round((10+5*l+.55*l*l)*kdNeedKills(l));
 let save=()=>{ls('kut_save_v1',P);idbSave()};
 
@@ -776,14 +781,14 @@ function kdHuntBonus(e,c){
  return pct;
 }
 function kill(e){const c=cfgOf(e);e.dead=true;if(e.an){e.an.once('death',1,.15);e.an.lock=99;e.dyingT=2.6}else e.obj.visible=false;
- qEvent(e.kind==='mob'?'kill':e.kind==='stone'?'seal':'boss',e.type);const lf=lvlMult(c.lvl);const ex=Math.round(c.exp*(1+(S.expb+kdHuntBonus(e,c))/100)*lf*(e.elite?2.5:1)*(e.kdShare??1));e.kdShare=undefined;gainExp(ex);P.gold+=c.gold;pop(e.x,H(e.x,e.z)+3,e.z,`+${fmt(ex)} TP`,'xp');
+ qEvent(e.kind==='mob'?'kill':e.kind==='stone'?'seal':'boss',e.type);const lf=lvlMult(c.lvl);let ex=Math.round(c.exp*(1+(S.expb+kdHuntBonus(e,c))/100)*lf*(e.elite?2.5:1)*(e.kdShare??1));e.kdShare=undefined;{const f=e.kind==='stone'?'stone':e.kind==='boss'||e.chief?'boss':'mob';ex=kdXpLimit(ex,f);gainExp(ex)}P.gold+=Math.round(c.gold*(1+(S.goldb||0)/100));pop(e.x,H(e.x,e.z)+3,e.z,`+${fmt(ex)} TP`,'xp');
  dropLoot(e);
  if(e.kind==='boss'){banner(`${c.name} yenildi!`);log(`${c.name} yenildi! `,'#f3d36a');ringFx(e.x,H(e.x,e.z)+.5,e.z,25,0xffd24a,1.2)}
  if(e.kind==='stone'){log(`${c.name} yok edildi!`,'#d8a8ff');if(!e.korKey)ringFx(e.x,H(e.x,e.z)+.5,e.z,14,new THREE.Color(c.color).getHex(),.9);if(!e.korKey)for(let i=0;i<5;i++)pillarFx(e.x+R(-3,3),e.z+R(-3,3),new THREE.Color(c.color).getHex());e.obj.visible=false;sealShatter(e)}
  if(e.guard){e.rT=1e9;e.removeAfter=true}else e.rT=e.kind==='mob'?(e.huntSlot?c.respawn:14):c.respawn;
  if(target===e)setTarget(null);refreshWins()}
 function gainExp(x){P.exp+=x;while(P.lvl<100&&P.exp>=need(P.lvl)){P.exp-=need(P.lvl);P.lvl++;P.sp=(P.sp||0)+1;calc();P.hp=S.hp;P.mp=S.mp;banner(`Seviye ${P.lvl}!`);sfx.lvl();log(`Seviye atladın: ${P.lvl}`,'#f3d36a');ringFx(P.x,P.y+.3,P.z,6,0xffd24a,1);pillarFx(P.x,P.z,0xffd24a)}}
-function hurtMe(d,raw,source,heavy=false){if(god||dead||!Number.isFinite(d)||d<=0)return 0;if(raw)d*=1-(S.eres||0)/100;if(!raw)d=Math.max(1,d-S.def*.6);d*=1-S.reduce/100;if(shield>0)d*=1-SHIELD_R/100;d=Math.min(P.hp,Math.max(0,Math.round(d)));
+function hurtMe(d,raw,source,heavy=false){if(god||dead||!Number.isFinite(d)||d<=0)return 0;if(raw)d*=1-(S.eres||0)/100;if(!raw)d=Math.max(1,d*.15,d-S.def*.6);d*=1-S.reduce/100;if(shield>0)d*=1-SHIELD_R/100;d=Math.min(P.hp,Math.max(0,Math.round(d)));
  if(!d||!Number.isFinite(d))return 0;
  const kind=source?.kind==='boss'?(heavy?'boss':'elite'):source?.elite||heavy||source?.kind==='stone'?'elite':'hurt';
  P.hp-=d;lastHurt=now;kdImpactKick(kind);pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
@@ -809,7 +814,7 @@ const mountSoon=()=>log('Binekler yeni grafik sistemine taşınıyor; bir sonrak
 /* ---------- GİRDİ ---------- */
 const typing=e=>e.target&&e.target.matches&&e.target.matches('input,textarea,select');
 addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
- if(k==='F10'){e.preventDefault();toggleWin('wAdm');return}
+ if(k==='F9'){e.preventDefault();toggleWin('wAdm');return}
  if(k==='Escape'){closeAll();return}
  if(!started||PAUSED||PAUSED_LD||dead)return;keys[k]=true;
  if(k==='Space'||k==='Tab'||MOVE_KEYS.has(k))e.preventDefault();
@@ -1017,7 +1022,7 @@ function makeItem(type,lvl,rar,plus){const it=newItem(type,lvl,0);it.r=rar;it.pl
 // bir kaynağın ödüllerini üretir (gerçek envantere dokunmaz)
 function rollTable(tab,src,mult,pk){const out=[];
  for(const r of tab.rolls){const n=r.n||1;for(let k=0;k<n;k++){let ch=r.ch;
-  if(r.cat==='equip'||r.cat==='potion'||r.cat==='zmat')ch*=mult*(1+(S.dropb||0)/100);
+  if(r.cat==='equip'||r.cat==='potion'||r.cat==='zmat')ch*=mult;ch*=1+(S.dropb||0)/100;
   if(r.pity&&loot().pity.on&&pk){ch+=Math.min(loot().pity.maxPct,(P.pity[pk]||0)*loot().pity.stepPct)}
   if(Math.random()*100>=ch){if(r.pity&&pk)P.pity[pk]=(P.pity[pk]||0)+1;continue}
   if(r.pity&&pk)P.pity[pk]=0;
@@ -1260,7 +1265,7 @@ function qAccept(id){const q=qDef(id);if(!q||P.q.act[id]!==undefined||P.q.done.i
  if(q.ev==='collect')P.q.act[id]=Math.min(q.n,P.mats[q.t]||0);log(`Görev alındı: ${q.name}`,'#f3d36a');renderQT();renderSysBody();save()}
 function qTurn(id){const q=qDef(id);if(!q||!(P.q.act[id]>=q.n))return;if(!nearNpc('muhtar')){log('Görevi teslim etmek için Köy Muhtarı\'nın yanına git.','#ff8a70');return}
  if(q.ev==='collect'){if((P.mats[q.t]||0)<q.n){log('Malzemeler eksik.','#ff8a70');return}P.mats[q.t]-=q.n}
- delete P.q.act[id];P.q.done.push(id);P.gold+=q.rw.gold;gainExp(q.rw.exp);for(const [k,v] of Object.entries(q.rw.mats||{}))P.mats[k]=(P.mats[k]||0)+v;
+ delete P.q.act[id];P.q.done.push(id);P.gold+=q.rw.gold;gainExp(kdXpLimit(q.rw.exp,'quest'));for(const [k,v] of Object.entries(q.rw.mats||{}))P.mats[k]=(P.mats[k]||0)+v;
  log(`Ödül: ${fmt(q.rw.gold)} akçe, ${fmt(q.rw.exp)} TP${Object.entries(q.rw.mats||{}).map(([k,v])=>', '+MATDEF[k].n+' x'+v).join('')}`,'#f3d36a');sfx.up();renderQT();renderSysBody();save()}
 function renderQT(){const el=$('#qtrack');const h=Object.entries(P.q.act).map(([id,c])=>{const q=qDef(id);return q&&!q.yelkorStarter?`<div class="${c>=q.n?'ok':''}"><b>${esc(q.name)}</b> ${c}/${q.n}</div>`:''}).join('');el.innerHTML=h;el.hidden=!h}
 

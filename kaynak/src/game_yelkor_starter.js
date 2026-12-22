@@ -46,12 +46,26 @@ const KD_WILD_KIN=[
  ['lav_boynuz','Kestane Geyiği','mnt_deer',19,0.71,0xcd8055],
  ['ayaz_dis','Koyu Bozayı','kd_forest_bear',24,0.84,0x85766b]
 ];
+/* Yeni yırtıcı türler. Modeli assets/meshy/<ad>.glb olarak gelen tür KD_BEAST_READY listesine yazılır;
+   o anda aynı seviyedeki eski hayvanın yerini alır. Kimlik, seviye ve sürü yeri değişmediği için
+   oyun odası (oyun/sohbet.js) ve kayıtlar etkilenmez. Modeli olmayan tür oyunda görünmez. */
+const KD_BEAST_SLOTS={
+ cig_tilkisi:['Vahşi Köpek','kd_wild_dog',.42],kehribar_dis:['Bozkır Çakalı','kd_jackal',.42],
+ sirt_geyik:['Boz Kurt','kd_wolf_grey',.52],tas_yele:['Kaya Vaşağı','kd_lynx',.46],
+ kara_manda:['Dağ Tekesi','kd_mountain_goat',.60],cakil_manda:['Benekli Sırtlan','kd_hyena',.54],
+ orman_yaratik:['Kara Kurt','kd_wolf_black',.60],golge_nobetci:['Kara Panter','kd_panther',.62],
+ lav_boynuz:['Savaş Mastifi','kd_mastiff',.62],kara_lanetli:['Alfa Kurt','kd_wolf_alpha',.76]
+};
+const KD_BEAST_READY=[];
+for(const list of [HUNT_TYPES,KD_WILD_KIN])for(const t of list){const b=KD_BEAST_SLOTS[t[0]];if(b&&KD_BEAST_READY.includes(b[1])){t[1]=b[0];t[2]=b[1];t[4]=b[2];t.length=5}}
 const KD_WILDLIFE_SCALE=Object.freeze({kd_rabbit:1.12,kd_fox:1.15,kd_pig:1.16,mnt_deer:1.13,kd_forest_bear:1.15,kd_forest_ox:1.15,kd_forest_tiger:1.15,kd_forest_bison:1.15});
+// Aynı sayı oyun odasında da kullanılır (oyun/sohbet.js); ikisi birlikte değişir.
+const kdMobHp=l=>Math.round(70+26*l+4.2*l*l);
 const YELKOR_STARTERS=Object.fromEntries([...HUNT_TYPES,...KD_WILD_KIN].map(([id,name,model,lvl,baseSize,coat])=>{
  const size=Math.round(baseSize*(KD_WILDLIFE_SCALE[model]||1)*1000)/1000;
- const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=lvl<=3||model==='mnt_deer'||model==='kd_forest_ox',bear=model==='kd_forest_bear';
- const hp=Math.round(40+18*lvl+3.6*lvl*lvl),atk=Math.round(6+2.8*lvl+.10*lvl*lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
- return [id,{name,model,lvl,band,quad,coat,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp:coat?Math.round(exp*1.20):exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:bear?'Pençe Savuruşu':['mnt_deer','kd_forest_bison','kd_forest_ox'].includes(model)?'Boynuz Darbesi':model==='kd_pig'?'Diş Darbesi':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
+ const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=(lvl<=3&&model!=='kd_wild_dog')||model==='kd_mountain_goat'||model==='mnt_deer'||model==='kd_forest_ox',bear=model==='kd_forest_bear';
+ const hp=kdMobHp(lvl),atk=Math.round(10+5*lvl+.22*lvl*lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
+ return [id,{name,model,lvl,band,quad,coat,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp:coat?Math.round(exp*1.20):exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:bear?'Pençe Savuruşu':['mnt_deer','kd_forest_bison','kd_forest_ox','kd_mountain_goat'].includes(model)?'Boynuz Darbesi':model==='kd_pig'?'Diş Darbesi':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
 }));
 const STARTER_MODELS=new Map();
 // Retire the unique removed cat ID from both saved/admin and default spawn tables.
@@ -326,16 +340,16 @@ function kdBossSlam(e){
 }
 
 const kdKorSites=[
- ['kor1',1,5,'Kehribar Kor Taşı','s1','vadi_ayi',900,60,'#ff963d'],
- ['kor2',3,10,'Gece Kor Taşı','s2','sirt_ayi',3200,90,'#9c82ff'],
- ['kor4',4,15,'Orman Kor Taşı','s3','derin_ayi',5000,105,'#69f792'],
- ['kor3',5,20,'Hudut Kor Taşı','s4','karanlik_avci',7200,120,'#fa4931'],
- ['kor5',6,25,'Ayaz Kor Taşı','s1','kadim_yarikan',11000,120,'#77ddff'],
+ ['kor1',1,5,'Kehribar Kor Taşı','s1','vadi_ayi',1440,60,'#ff963d'],
+ ['kor2',3,10,'Gece Kor Taşı','s2','sirt_ayi',5120,90,'#9c82ff'],
+ ['kor4',4,15,'Orman Kor Taşı','s3','derin_ayi',8000,105,'#69f792'],
+ ['kor3',5,20,'Hudut Kor Taşı','s4','karanlik_avci',11520,120,'#fa4931'],
+ ['kor5',6,25,'Ayaz Kor Taşı','s1','kadim_yarikan',17600,120,'#77ddff'],
  // Ara seviyeler: 1–20 kasılma yolunda her iki üç seviyede bir taş bulunur.
- ['kor8',0,3,'Yosun Kor Taşı','s1','vadi_tilki',520,45,'#a6e35a'],
- ['kor9',2,8,'Tunç Kor Taşı','s2','kara_manda',2100,75,'#ffc94a'],
- ['kor10',4,13,'Gölge Kor Taşı','s3','kayip_nobetci',4200,95,'#c65cff'],
- ['kor11',5,18,'Kan Kor Taşı','s4','golge_nobetci',6300,115,'#ff3d63']
+ ['kor8',0,3,'Yosun Kor Taşı','s1','vadi_tilki',832,45,'#a6e35a'],
+ ['kor9',2,8,'Tunç Kor Taşı','s2','kara_manda',3360,75,'#ffc94a'],
+ ['kor10',4,13,'Gölge Kor Taşı','s3','kayip_nobetci',6720,95,'#c65cff'],
+ ['kor11',5,18,'Kan Kor Taşı','s4','golge_nobetci',10080,115,'#ff3d63']
 ];
 const kdKorOutposts=kdKorSites.flatMap(site=>[site,...['a','b'].map((suffix,i)=>{
  const row=site.slice();row[0]+=suffix;row[3]=['İkiz ','Taçlı '][i]+site[3];row[9]=i+1;return row;
@@ -575,7 +589,7 @@ function kdForestStep(e,c,d,dt){
   return true;
  }
  if(e.state!=='idle'||e.an.lock>0||dead||inSafe()||now<(e.fleeAfter||0))return false;
- const deer=['mnt_deer','kd_forest_bison','kd_forest_ox'].includes(c.model);
+ const deer=['mnt_deer','kd_forest_bison','kd_forest_ox','kd_mountain_goat'].includes(c.model);
  if((!deer&&c.model!=='kd_rabbit')||d>(deer?5:3)||target===e)return false;
  const angle=Math.atan2(e.z-P.z,e.x-P.x),stride=deer?4.2:2;
  for(const turn of [0,.65,-.65,1.1,-1.1]){

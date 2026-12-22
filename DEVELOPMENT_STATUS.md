@@ -17,6 +17,16 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.103 · Denge, etkinlik, +7/+8/+9 zırh, Ultra düzeltmesi
+
+- Ultra'nın düşme sebebi: `auto` (kasınca kaliteyi düşür) her ön ayarda açıktı; 52 FPS altında çözünürlüğü %64'e kadar indiriyordu. Artık yalnız Düşük'te açık, ayarlardan elle açılabilir.
+- Zırh +7/+8/+9: renkli kenar ışığı yok. `game_gear.js` `kdMetal` levhayı metalleştirir; `game_gear_stars.js` yüzeyde yerinde çakan yıldızları çizer. Çanta simgesinde CSS yıldızları.
+- Denge: `kdNeedKills` Sv.1 23, Sv.10 235, Sv.20 685 av. `KD_XP_CAP` tek kaynaktan en çok %5 (canavar), %12 (taş), %15 (patron), %30 (görev); etkinlik yüzdesi tavanı da büyütür. Oyuncu taban saldırısı 14+3,2/sv., silah tabanı 16/46/88/140. Yetenek çarpanı `KD_SKILL_DMG` .66, yetenek seviyesi başına %4,2. Canavar canı `kdMobHp` = `sohbet.js` içindeki formül, birlikte değişir.
+- Etkinlik: `game_event.js`, imzalı `op:'event'`; odaya sonradan girene tekrar gönderilir, süre dolunca kapanır.
+- Yeni tür yuvaları: `KD_BEAST_SLOTS` / `KD_BEAST_READY` (`game_yelkor_starter.js`). Model `assets/meshy/<ad>.glb` gelince adı READY listesine yazılır. Henüz hiçbiri açık değil, 10 model bekleniyor.
+- Yönetim paneli F9, ölçüm paneli F10.
+- Ölçülmedi: gerçek ekran kartında FPS. Denge hesapla ve testle kuruldu, uzun oyunla doğrulanmadı.
+
 ## 102 — Pet, ruh taşı, eşya bilgisi, statüler (23.12.2026)
 - `src/game_pet.js` + `tools/petler.py`: 5 özgün pet (`oyun/assets/pets/*.pet`, SDF yontusu, pişirilmiş gölge, kemik ağırlığı). Seviye `P.petb[id]`, sahiplik `P.mats.pet_<id>`; petin tecrübesi oyuncunun yarısı, ihtiyacı 1,5 katı, seviyesi oyuncuyu geçemez. Efsunlar yalnız pet yanındayken `kdPetBonus` ile eklenir. Karşı oyuncu adı ve seviyesiyle görür. P = pet, yönetim paneli yalnız F10.
 - `src/game_rpg.js`: ruh taşları (`KD_GEM`, 10 tür x 5 kademe, `it.s` en çok 3), bilgi penceresi (`tipHTML`), çantada sağ tık, binek mühürleri (`mnt_<id>`, `P.mounts` girişte dönüştürülür), can/SP çubuğu düzeltmesi (`calc` sonunda tek kırpma).

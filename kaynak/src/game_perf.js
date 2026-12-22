@@ -47,7 +47,7 @@ Object.assign(PRESETS,{
  low:{name:'Düşük',maxPixels:1920*1080,tex:1,lights:1,direct:true,fx:.6},
  medium:{name:'Orta',maxPixels:1920*1080,tex:1,lights:3,direct:true,fx:.85},
  high:{name:'Yüksek',maxPixels:2560*1440,tex:1,lights:4,direct:true,fx:1},
- ultra:{name:'Ultra',maxPixels:2560*1440,tex:2,lights:4,direct:true,fx:1}});
+ ultra:{name:'Ultra',maxPixels:3840*2160,tex:2,lights:4,direct:true,fx:1}});
 // Tek tek seçenekler hazır ayarın üstüne yazılır.
 function kdGfxApply(base,v){
  const sh=[{shadow:'none',shEvery:1,smap:512,shR:40},{shadow:'single',smap:1024,shR:45,shEvery:3},{shadow:'single',smap:1536,shR:70,shEvery:2},{shadow:'csm',smap:2048,shR:90,casc:2,shFar:190},{shadow:'csm',smap:2048,near:4096,shR:110,casc:3,shFar:250}][v.shadow];
@@ -150,7 +150,7 @@ function benchCam(sec=30,dxPerFrame=14){return new Promise(res=>{const r=cv.getB
   if(now<end)requestAnimationFrame(step);else{cv.dispatchEvent(new PointerEvent('pointerup',opt()));const a=fr.slice(3);const avg=a.reduce((s,v)=>s+v,0)/a.length;const so=[...a].sort((p,q)=>q-p);const lo=so.slice(0,Math.max(1,Math.floor(a.length*.01)));
    res({avg:Math.round(1000/avg),low1:Math.round(1000/(lo.reduce((s,v)=>s+v,0)/lo.length)),worst:+so[0].toFixed(1),n:a.length,ms:+avg.toFixed(2)})}};requestAnimationFrame(step)})}
 window.__benchCam=(s,d)=>benchCam(s||10,d||14).then(r=>JSON.stringify(r));
-addEventListener('keydown',e=>{if(e.code==='F9'&&started){e.preventDefault();openPerf()}});
+addEventListener('keydown',e=>{if(e.code==='F10'&&started){e.preventDefault();openPerf()}});
 // FPS sınırı seçimi (ESC > Grafik)
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fps]');if(!b)return;FPSCAP=+b.dataset.fps;try{localStorage.setItem('kut_fps',FPSCAP)}catch(_){}if(typeof renderEsc==='function')renderEsc()});
 // yetki denetimi (rol sistemi game_admin.js içinde genişletilir)

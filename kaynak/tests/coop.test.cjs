@@ -13,8 +13,8 @@ function game(){
 const hit=(damage,key='hunt_0_0_0',x=1)=>({key,damage,x,z:0});
 test('three independent players: shared health, one credit per contributor, none for spectator and timed respawn',()=>{
  const {join,advance}=game(),a=join('Ay'),b=join('Kor'),c=join('Seyirci');
- assert.equal(a([hit(22)]).state[0].hp,40);
- assert.equal(b([hit(45)]).state[0].credit,true);
+ assert.equal(a([hit(22)]).state[0].hp,78);
+ assert.equal(b([hit(80)]).state[0].credit,true);
  assert.equal(c().state[0].credit,false);
  assert.equal(a([hit(50)]).state[0].credit,true);
  assert.equal(a().state[0].credit,false);
@@ -30,7 +30,7 @@ test('nearby poses only, no credentials, reject invalid attacks, transfer contro
  advance(4100);assert.ok(b().state[0].lead);
 });
 test('each Kor stone uses its own health pool, personal credit and cooldown',()=>{
- for(const [id,hp,cd] of [[1,900,60],[2,3200,90],[3,7200,120]]){
+ for(const [id,hp,cd] of [[1,1440,60],[2,5120,90],[8,832,45]]){
   const {join}=game(),a=join('A'),b=join('B'),key='kor'+id;
   assert.equal(a([hit(hp/2,key)]).state[0].hp,hp/2);
   assert.equal(b([hit(hp/2,key)]).state[0].remaining,cd*1000);
@@ -47,15 +47,15 @@ test('two actual client frame handlers queue damage and grant one kill each',()=
  const src=fs.readFileSync(path.join(__dirname,'../src/game_chat.js'),'utf8');
  const {handle}=makeRoom();
  function client(name){
-  const e={huntSlot:{id:'hunt_0_0_0'},x:1,z:0,hx:1,hz:0,hp:62,maxhp:62};
+  const e={huntSlot:{id:'hunt_0_0_0'},x:1,z:0,hx:1,hz:0,hp:100,maxhp:100};
   let kills=0;
   const ctx={S:{hp:100},me:{an:{}},P:{cls:'war',x:0,z:0,hp:100},face:0,dead:false,started:true,DGS:{on:false},navRegion:()=> 'yelkor',performance,ents:[e],d2:()=>1,target:null,clamp:Math.min,log(){},cfgOf:()=>({name:'Tekir'}),kill(o){kills++;o.dead=true},kdClassAvailable:c=>c==='war',clsModel:()=>new Promise(()=>{})};
   vm.runInNewContext(src.slice(src.indexOf('const kdPeers='),src.indexOf('{const tick=update')),ctx);
   const {token}=handle({op:'join',name,...ctx.kdPublicFrame()});
-  return {e,kills:()=>kills,hit:()=>assert.ok(ctx.kdCoopStrike(e,35)),poll:()=>ctx.kdWorldReply(handle({op:'poll',token,...ctx.kdPublicFrame()}).world)};
+  return {e,kills:()=>kills,hit:()=>assert.ok(ctx.kdCoopStrike(e,60)),poll:()=>ctx.kdWorldReply(handle({op:'poll',token,...ctx.kdPublicFrame()}).world)};
  }
  const a=client('Ada'),b=client('Ali');a.poll();b.poll();a.hit();a.poll();b.poll();
- assert.equal(b.e.hp,27);b.hit();b.poll();a.poll();a.poll();b.poll();assert.equal(a.kills(),1);assert.equal(b.kills(),1);
+ assert.equal(b.e.hp,40);b.hit();b.poll();a.poll();a.poll();b.poll();assert.equal(a.kills(),1);assert.equal(b.kills(),1);
 });
 test('all three crystal geometries are finite Three.js meshes',async()=>{
  const THREE=await import('three'),{mergeGeometries}=await import('three/addons/utils/BufferGeometryUtils.js');

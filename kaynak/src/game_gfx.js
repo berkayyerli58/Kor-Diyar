@@ -62,7 +62,7 @@ function kdGfxForm(){const {preset,values}=kdGfxRead(),pend=JSON.stringify(value
  return '<div class="k-seg">'+kdSeg('data-gq',Object.entries(KD_GFX_PRESETS).map(([k,v])=>[k,v[0]]),preset)+'</div><p class="k-note k-center">'+KD_GFX_PRESETS[preset][1]+'</p>'+
  kdWinRows()+KD_GFX_OPTIONS.map(([k,n,list])=>'<div class="kd-gx"><span>'+n+'</span><div>'+kdSeg('data-gx="'+k+'" data-v',list,values[k])+'</div></div>').join('')+
  '<div class="kd-gx"><span>Kare sınırı</span><div>'+[30,60,120].map(f=>'<button class="k-btn '+(FPSCAP===f?'on':'')+'" data-fps="'+f+'">'+f+'</button>').join('')+'</div></div>'+
- '<p class="k-note k-center">'+(window.__fps||0)+' FPS · '+kdFxDim()+(kdAuto.s.lv?' · otomatik akıcılık devrede':'')+'</p>'+(pend?'<div class="k-row"><button class="k-btn k-gold" data-gxapply>Uygula</button></div>':'')}
+ '<p class="k-note k-center">'+(window.__fps||0)+' FPS · '+kdFxDim()+(kdAuto.s.lv?' · kalite geçici olarak düşürüldü':'')+'</p>'+(pend?'<div class="k-row"><button class="k-btn k-gold" data-gxapply>Uygula</button></div>':'')}
 /* ---- kendi oyun penceresi (başlatıcı 6) ---- */
 let kdWinCfg=null;const kdWin=(op,a='')=>window.korPencere?window.korPencere(op,a).then(r=>kdWinCfg=JSON.parse(r)).catch(()=>null):Promise.resolve(null);
 if(typeof window!=='undefined'&&window.korPencere)kdWin('oku');

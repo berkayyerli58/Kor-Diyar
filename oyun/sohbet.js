@@ -44,7 +44,7 @@ function makeRoom(clock=Date.now){
     if(p.budget<1)break;p.budget--;
     if(!h||typeof h.key!=='string'||![h.x,h.z,h.damage].every(Number.isFinite)||!near(h,s,30)||!Number.isSafeInteger(h.damage)||h.damage<1)continue;
     const match=/^hunt_([0-6])_([0-9]{1,2})_([0-9]|1[0-5])$/.exec(h.key);
-    const stone=/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?)$/.test(h.key)?[[900,60],[3200,90],[7200,120],[5000,105],[11000,120],[13000,150],[16000,150],[520,45],[2100,75],[4200,95],[6300,115]][parseInt(h.key.slice(3),10)-1]:null;
+    const stone=/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?)$/.test(h.key)?[[1440,60],[5120,90],[11520,120],[8000,105],[17600,120],[20800,150],[25600,150],[832,45],[3360,75],[6720,95],[10080,115]][parseInt(h.key.slice(3),10)-1]:null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1;
     const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])_[0-9]{1,3}$/.exec(h.key);
     const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?)_[1-3]_[0-2]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,30000):0;
@@ -55,7 +55,7 @@ function makeRoom(clock=Date.now){
     let f=fights.get(h.key);
     if(!f){
      if(fights.size>=600)continue;
-     f={key:h.key,boss:chiefs[bi],damage:new Map(),hp:kin||(stone?.[0]??(bi>=0?10:1)*Math.round(40+18*lvl+3.6*lvl*lvl)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
+     f={key:h.key,boss:chiefs[bi],damage:new Map(),hp:kin||(stone?.[0]??(bi>=0?10:1)*Math.round(70+26*lvl+4.2*lvl*lvl)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
      fights.set(h.key,f);
     }
     if(!f.hp||!near(f,h,32))continue;

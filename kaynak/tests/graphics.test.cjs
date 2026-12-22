@@ -5,7 +5,8 @@ function api(store={}){const c=vm.createContext({localStorage:{getItem:k=>store[
 test('launcher and game share the same graphics options',()=>assert.equal(read('../oyun/grafik.js'),opt));
 test('presets are valid, rise in load and invalid storage falls back',()=>{
  const a=api({kut_gfx:'yok',kut_gx:'{"res":9,"fxq":2}'}),r=a.kdGfxRead();assert.equal(r.preset,'medium');assert.equal(r.values.res,1);assert.equal(r.values.fxq,2);
- for(const [k,,list] of a.KD_GFX_OPTIONS){const v=['low','medium','high','ultra'].map(p=>a.KD_GFX_BASE[p][k]);v.forEach(x=>assert.ok(list.some(l=>l[0]===x),k));for(let i=1;i<4;i++)assert.ok(v[i]>=v[i-1],k)}
+ for(const p of ['medium','high','ultra'])assert.equal(a.KD_GFX_BASE[p].auto,0,'seçilen kalite kendiliğinden düşmez');
+ for(const [k,,list] of a.KD_GFX_OPTIONS){if(k==='auto')continue;const v=['low','medium','high','ultra'].map(p=>a.KD_GFX_BASE[p][k]);v.forEach(x=>assert.ok(list.some(l=>l[0]===x),k));for(let i=1;i<4;i++)assert.ok(v[i]>=v[i-1],k)}
  assert.equal(api({kut_gfx:'high',kut_gx:'bozuk'}).kdGfxRead().values.shadow,3);
 });
 test('only differences from the preset are stored',()=>{const a=api();a.kdGfxWrite('ultra',{...a.KD_GFX_BASE.ultra,grass:0});assert.equal(a.store.kut_gx,'{"grass":0}');assert.equal(a.kdGfxRead().values.grass,0)});

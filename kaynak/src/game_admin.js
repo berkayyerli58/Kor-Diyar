@@ -32,7 +32,7 @@ function admExtra(t){const r=myRole();
  if(t==='log')return `<table class="k-tbl"><tr><th>Zaman</th><th>Hesap</th><th>Rol</th><th>İşlem</th></tr>${admLogList().slice(0,120).map(x=>`<tr><td>${new Date(x.t).toLocaleString('tr-TR')}</td><td>${esc(x.u||'')}</td><td>${esc(ROLES[x.r]?ROLES[x.r].n:x.r)}</td><td>${esc(x.w)}</td></tr>`).join('')||'<tr><td colspan=4>Kayıt yok</td></tr>'}</table>`;
  if(t==='skilltest')return `<p class="note">Aktif karaktere test malzemesi ekle. Normal oyuncular bu araçlara erişemez.</p><button class="mb" data-adm2="skill-test-points">+100 beceri puanı</button> <button class="mb" data-adm2="skill-test-books">Her yetenekten +50 beceri kitabı</button> <button class="mb" data-adm2="skill-test-stones">+50 Yüce Ruh Taşı</button><p class="note">Puanlar normal kademede, kitaplar Master, taşlar Grand Master kademesinde kullanılır.</p>`;
  if(t==='model')return '<p>Model, rig, doku ve LOD karşılaştırması.</p><button class="mb" data-adm2="model">3D Model Laboratuvarını aç</button>';
- if(t==='perf')return `<p class="note">Anlık ölçüm paneli (F9). Kamera testi sağ fare sürüklemesini gerçek olay yoluyla 360° taklit eder.</p><button class="mb" data-adm2="perf">Performans panelini aç/kapat</button> <button class="mb" data-adm2="col">Çarpışma görünümü</button> <button class="mb" data-adm2="coord">Koordinatları göster</button>`;return ''}
+ if(t==='perf')return `<p class="note">Anlık ölçüm paneli (F10). Kamera testi sağ fare sürüklemesini gerçek olay yoluyla 360° taklit eder.</p><button class="mb" data-adm2="perf">Performans panelini aç/kapat</button> <button class="mb" data-adm2="col">Çarpışma görünümü</button> <button class="mb" data-adm2="coord">Koordinatları göster</button>`;return ''}
 // Test grants are role-gated here as well as in the panel.
 function kdGrantSkillTest(kind){
  if(!staffCan('test'))return false;
@@ -86,7 +86,7 @@ function updStaffBadge(){if(typeof MYNP==='undefined')return;let b=MYNP.querySel
  b.className='k-staff k-staff-'+r;
  b.innerHTML=`<i class="k-crest-ico"></i><span>${ROLES[r].n}</span>`}
 
-{const _ew=enterWorld;enterWorld=async function(){const r=await _ew.apply(this,arguments);if(!started)return r;try{ensureOwner();applyRoleUI();if(myRole()!=='player')log(`Yetki: ${ROLES[myRole()].n} · Yönetim paneli F10, performans F9`,'#f3d36a')}catch(e){console.warn(e)}return r}}
+{const _ew=enterWorld;enterWorld=async function(){const r=await _ew.apply(this,arguments);if(!started)return r;try{ensureOwner();applyRoleUI();if(myRole()!=='player')log(`Yetki: ${ROLES[myRole()].n} · Yönetim paneli F9, performans F10`,'#f3d36a')}catch(e){console.warn(e)}return r}}
 try{ensureOwner()}catch(_){}document.body.dataset.role='player';
 // koordinat göstergesi (GM+)
 {const el=document.createElement('div');el.id='kcoord';el.hidden=true;document.body.appendChild(el);let t=0;const _u=update;update=function(dt){_u(dt);t-=dt;if(t>0)return;t=.2;const on=COORDS&&staffCan('coords');el.hidden=!on;if(on)el.textContent=`X ${P.x.toFixed(1)}  Z ${P.z.toFixed(1)}  Y ${P.y.toFixed(1)}  · yön ${(((face%6.283)+6.283)%6.283*57.3).toFixed(0)}°`}}

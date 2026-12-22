@@ -1,6 +1,19 @@
 {
- "surum": "2026.12.23.102",
+ "surum": "2026.12.23.103",
  "haberler": [
+  {
+   "tarih": "23 Aralık",
+   "baslik": "Zor kasılma ve etkinlik sistemi",
+   "maddeler": [
+    "Ultra, Yüksek ve Orta artık kaliteyi kendiliğinden düşürmez",
+    "+7, +8 ve +9 zırhlar metal gibi canlanır, üzerlerinde parıltı yıldızları çakar. Çantadaki simgede de görünür",
+    "+0 eşya soluk ve donuk başlar, her artıda rengi açılır",
+    "Kasılma zorlaştı: tek canavar, taş ya da patron artık seviye atlatmaz",
+    "Eşyasız hasar düştü, silah ve zırh önem kazandı. Yetenekler daha ölçülü vurur",
+    "Etkinlikler geldi: tecrübe, eşya ve akçe oranı artınca sohbette ve ekranın üstünde yazar",
+    "Yönetim paneli artık F9 tuşunda"
+   ]
+  },
   {
    "tarih": "23 Aralık",
    "baslik": "Pet, taş ve eşya sistemi",

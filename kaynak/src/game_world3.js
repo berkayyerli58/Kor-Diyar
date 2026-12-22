@@ -62,7 +62,7 @@ const TUT=[{id:'t_eq',n:'İlk silahını kuşan',d:'Envanteri (I) aç ve bir sil
  {id:'t_lv10',n:'5. seviyeye ulaş',d:'Avlan, görevleri tamamla ve güçlen.',chk:()=>P.lvl>=SPEC_LV,rw:{gold:1500,exp:0}},
  {id:'t_spec',n:'Sınıf yeteneklerini aç',d:'Yetenek Ustası Doruk’tan eğitim al.',chk:()=>!!P.spec,rw:{gold:2000,exp:800,mats:{change:3}}}];
 function tutCur(){P.tut=P.tut||0;return TUT[P.tut]||null}
-function tutDone(){const t=tutCur();if(!t)return;P.tut++;const r=t.rw;P.gold+=r.gold||0;if(r.exp)gainExp(r.exp);if(r.pot)P.pot+=r.pot;if(r.mats)for(const k in r.mats)P.mats[k]=(P.mats[k]||0)+r.mats[k];
+function tutDone(){const t=tutCur();if(!t)return;P.tut++;const r=t.rw;P.gold+=r.gold||0;if(r.exp)gainExp(kdXpLimit(r.exp,'quest'));if(r.pot)P.pot+=r.pot;if(r.mats)for(const k in r.mats)P.mats[k]=(P.mats[k]||0)+r.mats[k];
  banner('Görev tamamlandı');log(`Görev tamamlandı: ${t.n} · +${fmt(r.gold||0)} akçe${r.exp?' · +'+fmt(r.exp)+' TP':''}`,'#f3d36a');playSnd('coin');renderTut();save()}
 function tutEv(ev){const t=tutCur();if(t&&t.ev===ev)tutDone()}
 const TUTEL=document.createElement('div');TUTEL.className='k-track k-tut';document.body.appendChild(TUTEL);

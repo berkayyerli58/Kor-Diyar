@@ -108,7 +108,7 @@ function kdWorldReply(w){
     e.hp=0;
     if(f.credit&&!dead&&d2(e)<45){e.kdPartyBonus=!!f.group;e.kdShare=f.share;kill(e);if(f.share===undefined)log('Ortak av · '+cfgOf(e).name,'#95eddc')}
     else if(f.share!==undefined&&!dead){ // vurmadım ama grubum avladı: yalnız TP payı
-     const c=cfgOf(e),ex=Math.max(1,Math.round(c.exp*(1+(S.expb||0)/100)*lvlMult(c.lvl)*f.share));gainExp(ex);pop(P.x,P.y+3,P.z,'+'+fmt(ex)+' TP','xp');refreshWins();
+     const c=cfgOf(e),ex=Math.max(1,Math.round(c.exp*(1+(S.expb||0)/100)*lvlMult(c.lvl)*f.share));gainExp(kdXpLimit(ex,e.kind==='stone'?'stone':e.chief?'boss':'mob'));pop(P.x,P.y+3,P.z,'+'+fmt(ex)+' TP','xp');refreshWins();
      e.dead=true;e.an?.once('death',1,.15);if(e.an)e.an.lock=99;e.dyingT=2.6;if(e.korKey){e.obj.visible=false;if(d2(e)<70)sealShatter(e)}if(e.kdKey)e.removeAfter=true;if(target===e)setTarget(null)}
     else if(e.korKey){e.dead=true;e.obj.visible=false;if(d2(e)<70)sealShatter(e);if(target===e)setTarget(null)}
     else{e.dead=true;e.an.once('death',1,.15);e.an.lock=99;e.dyingT=2.6;if(e.kdKey)e.removeAfter=true;if(target===e)setTarget(null)}
@@ -204,7 +204,7 @@ let kdRoomEvent=false,kdSocialPick=null;
 }}
 
 // Oyun bildirimleri sohbetin Sistem sekmesinde de görünür.
-let kdChatSys=null,kdSpeech=null,kdBlessTarget=()=>null,kdBlessSend=null,kdBlessParty=null;const kdPicked={id:'',at:0};
+let kdChatCard=null,kdChatSys=null,kdSpeech=null,kdBlessTarget=()=>null,kdBlessSend=null,kdBlessParty=null;const kdPicked={id:'',at:0};
 const kdCanSay=()=>typeof kdStaffSay==='function'&&kdStaffSay();
 if(typeof log==='function'){const old=log;log=function(t,c){old(t,c);kdChatSys?.(t,c)}}
 function kdStartChat(name){
@@ -245,7 +245,7 @@ function kdStartChat(name){
  const inTab=m=>tabKey==='all'||(m.sys?tabKey==='sis':m.to?tabKey==='ozel':tabKey==='gen');
  function line(m){
   const row=document.createElement('div');row.className='kc-line'+(m.sys?' kc-sys':m.to?' kc-pm':'');
-  if(m.sys){if(m.color)row.style.color=m.color;row.textContent=m.body;return row}
+  if(m.card){row.append(m.card());return row}if(m.sys){if(m.color)row.style.color=m.color;row.textContent=m.body;return row}
   const author=document.createElement('button');author.type='button';
   author.textContent=(m.to?(m.id===selfId?'→ '+(m.recipient||names.get(m.to)||'Oyuncu'):m.name+' (özel)'):m.id===selfId?name:m.name);
   author.title=new Date(m.time).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' · Özel mesaj yaz';author.disabled=m.id===selfId&&!m.to;
@@ -257,6 +257,7 @@ function kdStartChat(name){
   feed.replaceChildren(...rows);feed.scrollTop=feed.scrollHeight;
  }
  function add(m){if(!inTab(m))return;feed.querySelector('.kc-empty')?.remove();const stick=feed.scrollHeight-feed.scrollTop-feed.clientHeight<40;feed.append(line(m));while(feed.childElementCount>110)feed.firstChild.remove();if(stick||!active)feed.scrollTop=feed.scrollHeight}
+ kdChatCard=card=>{const m={sys:1,card,body:'',time:Date.now()};sys.push(m);add(m)};
  kdChatSys=(body,color)=>{const m={sys:1,body:String(body),color,time:Date.now()};sys.push(m);if(sys.length>140)sys.splice(0,40);add(m)};
  function choose(id){
   drafts.set(to,input.value);to=id;input.value=drafts.get(to)||'';unseen.delete(to);note.textContent='';known='';refresh();input.focus();
@@ -378,7 +379,6 @@ function kdStartChat(name){
    if(state.guild)button(state.guild+' · Ayrıl',()=>act({op:'quit',kind:'guild'}));
    if(state.moderator){
     button('Duyuru',()=>{const body=prompt('Oda duyurusu');if(body)act({op:'announce',body})});
-    button('10 dk av etkinliği',()=>act({op:'event'}));
     button(state.hidden?'Görünür ol':'Karakteri gizle',()=>act({op:'hide'}));
     for(const e of ents)if(e.chief&&e.dead)button(e.chief.name+' • Canlandır',()=>act({op:'revive',key:e.huntSlot.id}));
     if(staffCan('test'))for(const k of ['silah','zirh'])button('Test • '+TYPES[k].n,()=>{
@@ -471,7 +471,7 @@ function kdStartChat(name){
  const resume=()=>{if(!link)start(null)};
  addEventListener('pagehide',hide);addEventListener('pageshow',resume);
  start(null);
- return ()=>{document.removeEventListener('kd-create-guild',createGuild);kdSocialPick=null;kdChatSys=null;disconnect();removeEventListener('keydown',key,true);removeEventListener('pagehide',hide);removeEventListener('pageshow',resume);box.remove()};
+ return ()=>{document.removeEventListener('kd-create-guild',createGuild);kdSocialPick=null;kdChatSys=null;kdChatCard=null;disconnect();removeEventListener('keydown',key,true);removeEventListener('pagehide',hide);removeEventListener('pageshow',resume);box.remove()};
 }
 {
  let stop=null;

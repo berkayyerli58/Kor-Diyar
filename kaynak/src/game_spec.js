@@ -104,7 +104,7 @@ function kdBlessingStats(rank){const l=Math.min(ACT_MAX,Math.max(1,Math.floor(ra
 skStat=function(i){const b=SKILLS()[i];if(!b)return{cd:1,mp:0,mult:0,radius:0,n:'',name:'',t:''};const l=Math.max(1,skLv(i))-1,rank=kdSkillRank(l+1),visual={col:(typeof kdCasterTone==='function'?kdCasterTone({id:b.id,lv:l+1}):null)?.hex??rank.hi,lv:l+1,rank:rank.index};
  if(b.t==='blessing')return{...b,...kdBlessingStats(l+1),mp:Math.round(b.mp*(1+.02*l)),name:b.n,...visual};
  if(b.t==='weaponAura')return{...b,...kdAuraStats(l+1),mp:Math.round(b.mp*(1+.02*l)),name:b.n,...visual};
- return{...b,name:b.n,mult:(b.mult||0)*(1+.07*l),radius:b.radius?b.radius*(1+.012*l):0,cd:b.cd*Math.max(.62,1-.012*l),mp:Math.round(b.mp*(1+.03*l)),dur:b.dur?b.dur*(1+.01*l):0,...visual}};
+ return{...b,name:b.n,mult:(b.mult||0)*(1+.042*l),radius:b.radius?b.radius*(1+.012*l):0,cd:b.cd*Math.max(.62,1-.012*l),mp:Math.round(b.mp*(1+.03*l)),dur:b.dur?b.dur*(1+.01*l):0,...visual}};
 for(const c in CLASSES)CLASSES[c].passives=[];
 SKN=5;cds.length=SKN;cds.fill(0);
 FXN.weaponAura='Silah Güçlendirme';FXN.ayBlessing='Kutsama';
@@ -123,12 +123,12 @@ function tickStatus(dt){for(const e of ents){if(e.dead)continue;if(e.stun>0)e.st
 {const _m=updMob;updMob=function(e,dt){if(e.stun>0||e.root>0){e.moving=false;if(e.stun>0)return}_m(e,(e.slow?dt*(1-e.slow):dt))}}
 {const _b=updBoss;updBoss=function(e,dt){if(e.stun>0){e.moving=false;e.stun-=dt*.5;return}_b(e,e.slow?dt*(1-e.slow*.5):dt)}}
 // yetenek hasarı: bonuslar, nüfuz, kritik, can emme
-let SKHIT=false;
-function skHit(e,mult,o={}){if(!e||e.dead)return;if(this?.id&&typeof kdHitFx==='function')kdHitFx(this.id,this.lv||1,e.x,gY(e.x,e.z)+(e.kind==='stone'?1.7:1.05*sizeOf(e)),e.z,face,e.kind==='boss'?1.5:1);SKHIT=true;let m=mult*(1+(S.skillp||0)/100);if(S.pen&&e.kind!=='stone')m*=1+S.pen/220;if(o.execute&&e.hp/e.maxhp<o.execute)m*=2.4;if(o.exec2&&e.kind==='boss')m*=1.5;
+let SKHIT=false;const KD_SKILL_DMG=.66;// yetenekler normal vuruşu ezmez
+function skHit(e,mult,o={}){if(!e||e.dead)return;if(this?.id&&typeof kdHitFx==='function')kdHitFx(this.id,this.lv||1,e.x,gY(e.x,e.z)+(e.kind==='stone'?1.7:1.05*sizeOf(e)),e.z,face,e.kind==='boss'?1.5:1);SKHIT=true;let m=mult*KD_SKILL_DMG*(1+(S.skillp||0)/100);if(S.pen&&e.kind!=='stone')m*=1+S.pen/220;if(o.execute&&e.hp/e.maxhp<o.execute)m*=2.4;if(o.exec2&&e.kind==='boss')m*=1.5;
  if(S.spellCrit&&Math.random()*100<S.spellCrit)m*=1.6+(S.critDmg||0)/100;if(S.rageDmg&&RAGE.v>=100)m*=1+S.rageDmg/100;const h0=e.hp;hurtEnt(e,m,'skill');SKHIT=false;
  const dealt=Math.max(0,h0-e.hp);if(o.leech||S.leech){const h=dealt*((o.leech||0)+(S.leech||0)/100);if(h>=1){P.hp=Math.min(S.hp,P.hp+h)}}
  if(o.stun)e.stun=Math.max(e.stun||0,e.kind==='boss'?o.stun*.35:o.stun);if(o.slow){e.slow=o.slow;e.slowT=o.slowT||3}if(o.root)e.root=e.kind==='boss'?o.root*.3:o.root;
- if(o.burn)addDot(e,o.burn*(1+(S.burnM||0)/100),4*(1+(S.burnM||0)/100),0xff7a2a);if(o.poison)addDot(e,o.poison*(1+(S.poisonM||0)/100),o.poisonT||6,0x7aff5a);if(o.bleed)addDot(e,o.bleed,4,0xff3040)}
+ if(o.burn)addDot(e,KD_SKILL_DMG*o.burn*(1+(S.burnM||0)/100),4*(1+(S.burnM||0)/100),0xff7a2a);if(o.poison)addDot(e,KD_SKILL_DMG*o.poison*(1+(S.poisonM||0)/100),o.poisonT||6,0x7aff5a);if(o.bleed)addDot(e,KD_SKILL_DMG*o.bleed,4,0xff3040)}
 // Öfke yalnızca Yıkım Ustası'nın aktif Öfke Patlaması için bir kaynak.
 {const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(hit&&!opts.secondary)RAGE.add(6);return hit}}
 {const _h=hurtMe;hurtMe=function(d,raw){if(god||dead)return 0;if(S.dodge&&Math.random()*100<S.dodge){pop(P.x,P.y+2.6,P.z,'Kaçındı','hl');return 0}const damage=_h.apply(this,arguments);if(damage>0)RAGE.add(4);return damage}}

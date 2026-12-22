@@ -108,7 +108,7 @@ tickDungeon=function(dt){if(DGS.cd>0)DGS.cd-=dt;if(!DGS.on)return;
  const st=STAGES_DG[DGS.stage];let clear=false;
  if(st.k==='guard'){const c=DGS.list.filter(e=>e.dead).length;if(c!==DGS.cnt){DGS.cnt=c;renderDGQ()}clear=c>=st.n}
  if(st.k==='seal')clear=DGS.seal&&DGS.seal.dead;if(st.k==='mini')clear=DGS.mini&&DGS.mini.dead;if(st.k==='boss')clear=DGS.boss&&DGS.boss.dead;
- if(clear){if(st.k==='boss'){DGS.done=true;banner('Kadim Mağara fethedildi!');P.mats.chest_alkarisi=(P.mats.chest_alkarisi||0)+1;gainExp&&gainExp(Math.round((CFG.monsters[dgType()].exp||50)*30));
+ if(clear){if(st.k==='boss'){DGS.done=true;banner('Kadim Mağara fethedildi!');P.mats.chest_alkarisi=(P.mats.chest_alkarisi||0)+1;gainExp&&gainExp(kdXpLimit(Math.round((CFG.monsters[dgType()].exp||50)*30),'quest'));
    if(!pOut)pOut=portal(DG.x,DG.z-14,0xffc860);pOut.visible=true;renderDGQ();log('Çıkış portalı açıldı (mağaranın kuzeyinde). Ödül: Alkarısı Sandığı.','#f3d36a');save()}
   else{DGS.stage++;DGS.t=3;renderDGQ();log(`${st.t} tamamlandı.`,'#9fe8b0')}}};
 window.__dgStage=()=>JSON.stringify({on:DGS.on,stage:DGS.stage,cnt:DGS.cnt,done:DGS.done,pOut:!!(pOut&&pOut.visible)});

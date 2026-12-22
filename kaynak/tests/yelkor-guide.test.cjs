@@ -9,7 +9,7 @@ function game(){
   ZMAT:{vadi_manda:'hide'},STARTER_MODELS:new Map([['vadi_manda',{}],['fox',{}]]),QUEST_DEF:[],
   MATDEF:{pot_hp_m:{n:'İksir'},upstone:{n:'Taş'}},atlasWay:null,started:true,DGS:{on:false},dead:false,PAUSED:false,PAUSED_LD:false,dash:null,
   navRegion:()=>'yelkor',nearNpc:()=>ctx.near,need:()=>220,log:noop,sfx:{up:noop,lvl:noop},save:noop,banner:noop,
-  gainExp:x=>P.exp+=x,refreshWins:noop,fmt:String,esc:String,renderTut:noop,renderSysBody:noop,renderQT:noop,
+  gainExp:x=>P.exp+=x,kdXpLimit:x=>x,refreshWins:noop,fmt:String,esc:String,renderTut:noop,renderSysBody:noop,renderQT:noop,
   TUTEL:{classList:{add:noop,remove:noop},querySelector:()=>span,addEventListener:(k,f)=>ctx.click=f},sysKind:'', $:()=>({hidden:true}),
   setTarget:noop,cancelCmd:()=>ctx.CMD=null,cmdNpc:n=>ctx.CMD={k:'npc',n},findPath:(x,z,a,b)=>[[a,b]]};
  for(const [id,name,lvl] of vm.runInNewContext(src.slice(src.indexOf('const HUNT_TYPES='),src.indexOf('const KD_WILDLIFE_SCALE'))+';HUNT_TYPES.map(([id,n,m,l])=>[id,n,l])'))ctx.YELKOR_STARTERS[id]={name,lvl};

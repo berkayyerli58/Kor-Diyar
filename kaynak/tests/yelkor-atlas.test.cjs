@@ -22,7 +22,7 @@ console.log('PASS: atlas projection, safe marker positions, one-time visits, que
 const questFns=pre.slice(pre.indexOf('const qDef=id=>'),pre.indexOf('function renderQT()'));
 const atlasQuest=src.slice(src.indexOf('for(const q of YELKOR_EXPLORATION)'),src.indexOf('const ATLAS_IMAGE='));
 const sc=vm.createContext({console,Math,near:true,sysKind:'quest',shown:0,saves:0,logs:[],P:{x:-70,z:37,lvl:1,gold:3000,exp:0,mats:{},q:{act:{},done:[]}},QUEST_DEF:[],
- nearNpc:()=>sc.near,log:m=>sc.logs.push(m),banner(){},sfx:{lvl(){},up(){}},fmt:String,renderQT(){},renderSysBody(){},renderTut(){},refreshWins(){},save(){sc.saves++},gainExp:n=>sc.P.exp+=n,MATDEF:{},$:()=>({hidden:true}),YELKOR_EMPTY:true});
+ nearNpc:()=>sc.near,log:m=>sc.logs.push(m),banner(){},sfx:{lvl(){},up(){}},fmt:String,renderQT(){},renderSysBody(){},renderTut(){},refreshWins(){},save(){sc.saves++},kdXpLimit:x=>x,gainExp:n=>sc.P.exp+=n,MATDEF:{},$:()=>({hidden:true}),YELKOR_EMPTY:true});
 vm.runInContext(math+'\n'+terrain+'\n'+pure+'\n'+questFns+'\nlet atlasWay=null,atlasSelected="koy";\n'+atlasQuest,sc);
 const qrun=s=>vm.runInContext(s,sc);
 qrun("qAccept('ye2')");assert.equal(sc.P.q.act.ye2,undefined,'sequence requirement');
