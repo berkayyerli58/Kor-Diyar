@@ -168,8 +168,8 @@ async function kdSyncArmor(actor,cls,it,isPreview=false){
  actor.kdArmorRequest=wanted;
  try{
   const src=await kdArmorAsset(d);
-  if(actor.kdArmorRequest!==wanted||(isPreview?preview!==actor:me!==actor))return false;
-  kdArmorAttach(actor,src,d,isPreview);actor.kdArmorRequest=null;
+  if(actor.kdArmorRequest!==wanted||(isPreview?preview!==actor:me!==actor&&!actor.kdPeer))return false;
+  if(actor.kdPeer)actor.kdPeer(()=>kdArmorAttach(actor,src,d,isPreview));else kdArmorAttach(actor,src,d,isPreview);actor.kdArmorRequest=null;
   if(isPreview)previewDirty=true;
   return true;
  }catch(e){

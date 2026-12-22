@@ -44,7 +44,7 @@ function ensureWorld(){if(window.__ready)return Promise.resolve();if(worldLoad)r
  // The legacy intro button follows the same loading gate.
  $('#startB').onclick=()=>{if(ACC.user)enterWorld().catch(console.error);else showMenu('login')};
 addEventListener('beforeunload',()=>save());
-{const db=accDB();if(db.remember&&db.users[db.remember]){ACC.user=db.remember;selSlot=Math.max(0,slotsOf(ACC.user).findIndex(x=>x));showMenu('select')}else showMenu('login');$('#load').hidden=true;$('#menuProgress').hidden=true;requestAnimationFrame(frame)}
+{const db=accDB();if(kdResume()){}else if(db.remember&&db.users[db.remember]){ACC.user=db.remember;selSlot=Math.max(0,slotsOf(ACC.user).findIndex(x=>x));showMenu('select')}else showMenu('login');$('#load').hidden=true;$('#menuProgress').hidden=true;requestAnimationFrame(frame)}
 window.__dbg=()=>({ready:window.__ready,ents:ents.length,alive:ents.filter(e=>!e.dead).length,calls:renderer.info.render.calls,tris:renderer.info.render.triangles,P:[Math.round(P.x),Math.round(P.z)],hp:Math.round(P.hp)});
 window.__start=()=>$('#startB').click();
 window.__keys=keys;window.__cam=(y,p,d)=>{yaw=y;pitch=p;distT=dist=d};

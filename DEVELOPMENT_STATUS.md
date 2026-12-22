@@ -1,3 +1,11 @@
+# 2026.12.22.91 · Birlikte oynama ve KorDiyar.exe
+
+- `src/game_net.js`: şifreli buluşma kanalı (herkese açık MQTT aktarıcıları) + WebRTC doğrudan bağlantı; doğrudan yol açılmazsa aktarma. En eski katılan oyuncu `sohbet.js` odasını barındırır, ayrılınca devredilir.
+- `src/game_coop.js`: karşı oyuncu kendi silahı, zırhı, kanadı, bineği ve duruşuyla çizilir. Yeni görsel efekt eklenirse çağrısı `kdWrap` listesine eklenmeli, yoksa karşı ekranda görünmez.
+- Yaratığı tek oyuncu yönetir, diğerleri aynı kareyi oynatır. Can ve ödül odada ortaktır. Yerdeki eşya, altın ve kayıt kişiseldir.
+- Test edildi: iki ayrı tarayıcı, doğrudan ve aktarma yolu, savaşçı/büyücü/Ay Işığı, eşek bineği, ortak av, yanına ışınlanma, ayrılıp dönme. Test edilmedi: iki ayrı ev interneti, zindan (kişisel).
+- `baslatici/`: Windows başlatıcısı. Oda anahtarı depoya yazılmaz.
+
 # 2026.12.22.90 · Sakura İmparatorluğu (Gülçan) sıfırdan
 
 - 1600×1600 m ikinci harita, dünya ofseti x=2000. İlk girişte yüklenir; Yelkor'a dokunulmadı. Eski harita: `kaynak/src_cool/game_sakura_v89.js`.

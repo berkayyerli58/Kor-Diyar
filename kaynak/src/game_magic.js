@@ -186,7 +186,7 @@ function kdFanCastVfx(s,caster,focus){
  const p=kdMagicProfile(s),l=KD_FAN_LIGHTS[s.id]||KD_FAN_LIGHTS.ilahidarbe,profile={...p,shape:l[3]},glow=p.hi.getHex();
  const point=focus()||new THREE.Vector3(P.x,P.y+1.25,P.z),action=caster?.an.cur,holder=caster?.kdFan?.holder,release=kdMagicRelease(s,.38);
  const life=Math.min(2.35,Math.max(.76,release+.32)),r=Math.min(2.15,l[4]*.43*p.scale);
- const alive=()=>!dead&&caster===me&&caster?.an.cur===action&&(!holder||holder.parent&&caster.kdFan?.holder===holder);
+ const alive=()=>(caster?.kdPeer||!dead&&caster===me)&&caster?.an.cur===action&&(!holder||holder.parent&&caster.kdFan?.holder===holder);
  // Ay Halesi is a timed weapon buff. Its actual socket halo takes
  // over immediately, rather than drawing a second large cast orb.
  if(s.t==='weaponAura'&&holder?.kdFanLight&&typeof tickWeaponAura==='function'){

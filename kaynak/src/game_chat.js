@@ -31,12 +31,14 @@ function kdChatLink(invite){
 // Only the public pose and nearby hunt slots are replicated. Never serialize P.
 const kdPeers=new Map(),kdStrikes=new Map(),kdFights=new Map();
 let kdNearby=false,kdLastWorld=0,kdServerOffset=0;
+// Birlikte oynama modülü akıcı konum ve gerçek görünümle değiştirir.
+let kdPeerMove=()=>false,kdResume=()=>false;
 function kdInField(){return started&&me&&!DGS.on&&!!navRegion(P.x,P.z)}
 function kdCoopStrike(e,damage){
- const key=e.korKey||e.huntSlot?.id;
+ const key=e.korKey||e.huntSlot?.id||e.kdKey;
  if(!key||!kdInField()||(!e.chief&&!kdNearby&&!kdFights.has(key))||performance.now()-kdLastWorld>2500)return false;
  const prev=kdStrikes.get(key);
- kdStrikes.set(key,{key,x:e.x,z:e.z,damage:damage+(prev?.damage||0)});
+ kdStrikes.set(key,{key,x:e.x,z:e.z,damage:damage+(prev?.damage||0),...(e.kdKey?{hp:e.maxhp}:{})});
  return true;
 }
 function kdPublicFrame(){
@@ -94,8 +96,8 @@ function kdWorldReply(w){
  const previous=new Set(kdFights.keys());kdFights.clear();
  for(const f of w.state)if(f&&[f.x,f.z,f.hp,f.remaining].every(Number.isFinite))kdFights.set(f.key,f);
  for(const e of ents.slice()){
-  if(!e.huntSlot&&!e.korKey)continue;
-  const key=e.korKey||e.huntSlot.id,f=kdFights.get(key);
+  if(!e.huntSlot&&!e.korKey&&!e.kdKey)continue;
+  const key=e.korKey||e.huntSlot?.id||e.kdKey,f=kdFights.get(key);
   if(!f&&previous.has(key)&&e.chief&&e.dead)e.rT=0;
   if(!f&&previous.has(key)&&!e.dead){e.hp=e.maxhp;if(e.korKey){e.waveDone=0;e.obj.userData.crack=0}}
   if(!f||Math.hypot(f.x-(e.hx??e.x),f.z-(e.hz??e.z))>34)continue;
@@ -104,7 +106,7 @@ function kdWorldReply(w){
     e.hp=0;
     if(f.credit&&!dead&&d2(e)<45){e.kdPartyBonus=!!f.group;kill(e);log('Ortak av · '+cfgOf(e).name,'#95eddc')}
     else if(e.korKey){e.dead=true;e.obj.visible=false;if(target===e)setTarget(null)}
-    else{e.dead=true;e.an.once('death',1,.15);e.an.lock=99;e.dyingT=2.6;if(target===e)setTarget(null)}
+    else{e.dead=true;e.an.once('death',1,.15);e.an.lock=99;e.dyingT=2.6;if(e.kdKey)e.removeAfter=true;if(target===e)setTarget(null)}
    }
    e.rT=clamp(f.remaining/1000,.01,e.chief?7200:e.korKey?120:20);
   }else if(!e.dead&&f.hp>0&&f.hp<=e.maxhp){
@@ -128,11 +130,13 @@ function kdFollowHunt(e,dt){
  for(const a of kdPeers.values()){
   if(!a.ch)continue;
   const {v,ch,an,label}=a,k=1-Math.exp(-13*dt),p=ch.obj.position;
+  if(!kdPeerMove(a,dt)){
   p.x+=(v.x-p.x)*k;p.z+=(v.z-p.z)*k;p.y=gY(p.x,p.z);
   const delta=v.face-ch.obj.rotation.y;ch.obj.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*k;
   if(v.dead&&!a.dead){an.once('death');an.lock=99}
   if(!v.dead){if(a.dead)an.reset();an.loop(Object.hasOwn(ch.acts,v.clip)&&v.clip!=='ride'?v.clip:'idle')}
   a.dead=v.dead;an.update(dt);
+  }
   screen.copy(p);screen.y+=CLASSES[v.cls].h*KCH_S+.22;screen.project(camera);
   const hidden=v.dead||screen.z>1||screen.z< -1||Math.hypot(p.x-P.x,p.z-P.z)>50;
   label.style.display=hidden?'none':'';
@@ -264,11 +268,11 @@ function kdStartChat(name){
    if(!r.token||!Array.isArray(r.players)||!Array.isArray(r.messages))throw Error(r.error||'Oda yanıtı geçersiz.');
    const joining=!token;if(joining||status.textContent==='Bağlantı yok')note.textContent='';
    if(joining){lastWinner='';messages=[];unseen.clear();names.clear();to='';known='';drafts.clear()}
-   token=r.token;selfId=r.id;players=r.players;cursor=r.cursor;
+   token=r.token;selfId=r.id;if(typeof kdRoomId!=='undefined')kdRoomId=current.net&&kdNet.live?r.id:'';players=r.players;cursor=r.cursor;
    kdWorldReply(r.world);syncHub(r,action);
-   if(r.world)delay=document.hidden?1200:kdNearby||[...kdFights.values()].some(f=>f.hp>0)?120:850;
+   if(r.world)delay=document.hidden?1200:kdNearby||[...kdFights.values()].some(f=>f.hp>0)?(kdNearby?100:120):850;
    if(joining&&remote&&!r.world&&kdInField())note.textContent='Bu oda yalnızca sohbet destekliyor. Sunucuyu güncelle.';
-   status.textContent=(remote?'Oda':'Yerel')+' · '+players.length+' kişi · #'+selfId.slice(0,5);
+   status.textContent=(remote?'Oda':typeof kdNetState==='function'?kdNetState():'Yerel')+' · '+players.length+' kişi · #'+selfId.slice(0,5);
    if(r.error)note.textContent=r.error;
    else if(action.op==='send'){
     if(to===destination&&input.value===action.body)input.value='';
@@ -328,6 +332,7 @@ function kdStartChat(name){
    if(!u){row('Oyuncu ayrıldı.');return}
    row(label(u.id,u.name)+' · '+(v?CLASSES[v.cls].n+' · Lv. '+u.lvl:'Odada'),'h4');
    if(u.guild)row('Lonca · '+u.guild,'small');
+   if(kdNet.live)button('Yanına ışınlan',()=>{hideHub();kdGoPeer(u.id)});
    button('Özel mesaj',()=>{hideHub();open();choose(u.id)});
    for(const [kind,title] of Object.entries(kinds)){
     if(kind==='summon')continue;

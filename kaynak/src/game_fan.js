@@ -283,7 +283,7 @@ function kdFanClips(g,height){
 let KD_FAN_TRAIL=null;
 function kdFanTrailUpdate(dt,actor){
  const action=actor?.an?.cur,clip=action?.getClip(),holder=actor?.kdFan?.holder,d=clip?.duration||1,t=action?.time||0;
- const active=!!holder&&clip?.userData?.kdFanStrike&&!dead&&t>.10&&t<d-.065&&ATK.on&&ATK.actor===actor;
+ const active=!!holder&&clip?.userData?.kdFanStrike&&!dead&&t>.10&&t<d-.065&&(actor.kdPeer||ATK.on&&ATK.actor===actor);
  if(!active&&!KD_FAN_TRAIL)return;
  if(!KD_FAN_TRAIL){
   const geo=new THREE.BufferGeometry(),idx=[],n=18;
