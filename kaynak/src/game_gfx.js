@@ -60,9 +60,18 @@ function kdAutoApply(lv){const [r,d]=KD_AUTO[lv],b=kdAuto.base??={lod:Q.lod,gras
 const kdSeg=(attr,list,on)=>list.map(([k,l])=>'<button class="k-btn '+(k===on?'on':'')+'" '+attr+'="'+k+'">'+l+'</button>').join('');
 function kdGfxForm(){const {preset,values}=kdGfxRead(),pend=JSON.stringify(values)!==JSON.stringify(kdGfxLive)||preset!==qk;
  return '<div class="k-seg">'+kdSeg('data-gq',Object.entries(KD_GFX_PRESETS).map(([k,v])=>[k,v[0]]),preset)+'</div><p class="k-note k-center">'+KD_GFX_PRESETS[preset][1]+'</p>'+
- KD_GFX_OPTIONS.map(([k,n,list])=>'<div class="kd-gx"><span>'+n+'</span><div>'+kdSeg('data-gx="'+k+'" data-v',list,values[k])+'</div></div>').join('')+
+ kdWinRows()+KD_GFX_OPTIONS.map(([k,n,list])=>'<div class="kd-gx"><span>'+n+'</span><div>'+kdSeg('data-gx="'+k+'" data-v',list,values[k])+'</div></div>').join('')+
  '<div class="kd-gx"><span>Kare sınırı</span><div>'+[30,60,120].map(f=>'<button class="k-btn '+(FPSCAP===f?'on':'')+'" data-fps="'+f+'">'+f+'</button>').join('')+'</div></div>'+
  '<p class="k-note k-center">'+(window.__fps||0)+' FPS · '+kdFxDim()+(kdAuto.s.lv?' · otomatik akıcılık devrede':'')+'</p>'+(pend?'<div class="k-row"><button class="k-btn k-gold" data-gxapply>Uygula</button></div>':'')}
+/* ---- kendi oyun penceresi (başlatıcı 6) ---- */
+let kdWinCfg=null;const kdWin=(op,a='')=>window.korPencere?window.korPencere(op,a).then(r=>kdWinCfg=JSON.parse(r)).catch(()=>null):Promise.resolve(null);
+if(typeof window!=='undefined'&&window.korPencere)kdWin('oku');
+function kdWinRows(){if(!kdWinCfg)return '';const c=kdWinCfg.cfg,[w,h]=kdWinCfg.ekran,S=[[1920,1080],[1600,900],[1366,768],[1280,720]].filter(s=>s[0]<=w&&s[1]<=h);
+ return '<div class="kd-gx"><span>Ekran</span><div>'+kdSeg('data-win="mode" data-v',[['tam','Tam ekran'],['cerceve','Pencere']],c.mode)+'</div></div>'+(c.mode==='cerceve'?'<div class="kd-gx"><span>Pencere boyu</span><div>'+kdSeg('data-win="boy" data-v',S.map(([a,b])=>[a+'x'+b,a+'×'+b]),c.w+'x'+c.h)+'</div></div>':'')}
+ESC.addEventListener('click',e=>{const b=e.target.closest('[data-win]');if(!b)return;const [w,h]=b.dataset.v.split('x').map(Number);kdWin('yaz',JSON.stringify(b.dataset.win==='mode'?{mode:b.dataset.v}:{w,h})).then(()=>renderEsc())});
+// Kayıt yedeği: tarayıcı verisi silinse de karakterler başlatıcı klasöründe durur.
+async function kdBackup(){try{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(kut_|kd_)/.test(k))o[k]=localStorage.getItem(k)}if(o.kut_accounts)await fetch('/__kor_kayit__',{method:'POST',body:JSON.stringify(o)})}catch(_){}}
+if(typeof setInterval==='function')setInterval(()=>{if(started&&kdAuth.managed)kdBackup()},60000);
 const kdFxDim=()=>{const v=renderer.getDrawingBufferSize(new THREE.Vector2());return v.x+'×'+v.y};
 let kdGfxLive=kdGfxRead().values;
 function kdGfxSet(preset,values){

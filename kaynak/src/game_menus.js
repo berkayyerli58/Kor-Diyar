@@ -40,7 +40,7 @@ ESC.addEventListener('click',e=>{const b=e.target.closest('[data-esc],[data-gq]'
  if(k==='char')return escConfirm('Karakter Değiştir','İlerlemen kaydedilecek ve karakter seçimine döneceksin.','Devam',()=>backToSelect());
  if(k==='main')return escConfirm('Ana Menüye Dön','İlerlemen kaydedilecek. Hesabın açık kalır.','Devam',()=>{backToSelect();showMenu('select')});
  if(k==='logout')return escConfirm('Hesaptan Çıkış','İlerlemen kaydedilecek ve giriş ekranına döneceksin.','Çıkış yap',()=>{backToSelect();const db=accDB();db.remember=null;accSave(db);ACC.user=null;hidePreview();showMenu('login')});
- if(k==='quit')return escConfirm('Oyundan Çık','İlerlemen kaydedilecek.','Çık',()=>{backToSelect();showMenu('quit')})});
+ if(k==='quit')return escConfirm('Oyundan Çık','İlerlemen kaydedilecek.','Çık',()=>{backToSelect();if(window.korPencere)kdBackup().finally(()=>kdWin('kapat'));else showMenu('quit')})});
 ESC.addEventListener('input',e=>{const k=e.target.dataset.vol;if(!k)return;VOL[k]=+e.target.value;e.target.parentNode.querySelector('b').textContent=Math.round(VOL[k]*100);saveVol();if(MUS.node)MUS.node.out.gain.value=.32*VOL.music*VOL.master});
 // ESC önceliği: hedef seçimi > açık pencere > menü
 function anyWinOpen(){return [...document.querySelectorAll('.win')].some(w=>!w.hidden)}

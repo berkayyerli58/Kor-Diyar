@@ -22,3 +22,7 @@ function kdProgress(g,x,z,dt){
 {const old=update;update=function(dt){
  if(kdLastKey&&keys[kdLastKey.code]&&kdKeyGuard(kdLastKey,performance.now()))kdFreeKeys();
  old(dt);kdTickFit(dt)}}
+// Sınama yardımcıları: kademe kuşan, klip ve açı seç.
+window.__eq=t=>{P.lvl=Math.max(P.lvl,40);P.eq.silah=makeItem('silah',t*7,0,0);P.eq.zirh=makeItem('zirh',t*7,0,0);P.eq.silah.tier=P.eq.zirh.tier=t;P.eq.silah.gearClass=P.eq.zirh.gearClass=P.cls;calc();updWeapon();return t};
+window.__pose=(clip,a,t)=>{face=0;me.obj.rotation.y=0;if(clip!=='idle'){me.an.reset();me.an.once(clip,1)}const n=Math.max(1,Math.round((t||.3)*30));yaw=a;pitch=.18;distT=dist=3.4;__step(n);yaw=a;pitch=.18;distT=dist=3.4;__step(1)};
+window.__wear=()=>JSON.stringify([me.kdArmor?.model||null,!!wHold,me.an.cur?.getClip().name,kdTierKey(P.cls,P.eq.silah)]);

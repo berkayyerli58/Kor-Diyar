@@ -25,7 +25,7 @@ import (
 
 const (
 	repo    = "berkayyerli58/Kor-Diyar"
-	updater = "5.0"
+	updater = "6.0"
 	addr    = "127.0.0.1:8000"
 	home    = "http://localhost:8000/"
 	maxSize = int64(2) << 30
@@ -69,6 +69,8 @@ var (
 	waitTill      atomic.Int64 // hata sonrası bekleme
 	checked       atomic.Bool  // açılıştaki ilk kontrol bitti
 	logMu         sync.Mutex
+	pageSeen      atomic.Bool // kendi sayfamız çalıştı
+	saveMu        sync.Mutex
 )
 
 func logf(f string, a ...any) {
@@ -492,6 +494,10 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "", 403)
 		return
 	}
+	if r.Method == "POST" && r.URL.Path == "/__kor_kayit__" {
+		saveBackup(w, r)
+		return
+	}
 	if r.Method != "GET" && r.Method != "HEAD" {
 		http.Error(w, "", 405)
 		return
@@ -501,6 +507,9 @@ func serve(w http.ResponseWriter, r *http.Request) {
 	lastPing.Store(time.Now().UnixMilli())
 	switch p := r.URL.Path; p {
 	case "/__kor_status__":
+		if r.Header.Get("Sec-Fetch-Site") == "same-origin" {
+			pageSeen.Store(true)
+		}
 		reply(w, status())
 		return
 	case "/__kor_kontrol__":
@@ -519,6 +528,22 @@ func serve(w http.ResponseWriter, r *http.Request) {
 			m["admin"] = adminKey
 		}
 		reply(w, m)
+		return
+	case "/__kor_kayit__":
+		b, e := os.ReadFile(filepath.Join(base, "kayit.json"))
+		if e != nil || r.Header.Get("Sec-Fetch-Site") != "same-origin" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Write(b)
+		return
+	case "/__kor_one__":
+		if r.Header.Get("X-Kor") == "devral" {
+			focusWindow()
+		}
+		reply(w, map[string]any{"ok": true})
 		return
 	case "/__kor_kapat__":
 		// Tarayıcıdaki sayfalar değil, yalnız yeni açılan başlatıcı çağırabilir.
@@ -576,6 +601,36 @@ func serve(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, "", time.Time{}, f)
 }
 
+// Kayıtların yedeği: yalnız kendi sayfamız yazabilir.
+func saveBackup(w http.ResponseWriter, r *http.Request) {
+	if r.Header.Get("Sec-Fetch-Site") != "same-origin" {
+		http.Error(w, "", 403)
+		return
+	}
+	b, e := io.ReadAll(io.LimitReader(r.Body, 24<<20))
+	m := map[string]string{}
+	if e != nil || json.Unmarshal(b, &m) != nil {
+		http.Error(w, "", 400)
+		return
+	}
+	saveMu.Lock()
+	defer saveMu.Unlock()
+	p := filepath.Join(base, "kayit.json")
+	if m["kut_accounts"] == "" { // boş kayıt eskisinin üstüne yazılmaz
+		if _, e := os.Stat(p); e == nil {
+			reply(w, map[string]any{"ok": false})
+			return
+		}
+	}
+	e = os.WriteFile(p+".yeni", b, 0o600)
+	if e == nil {
+		os.Remove(p + ".eski")
+		os.Rename(p, p+".eski")
+		e = os.Rename(p+".yeni", p)
+	}
+	reply(w, map[string]any{"ok": e == nil})
+}
+
 func tick() { // hata olursa yeniden denenir
 	e := update()
 	if st.RLock(); st.Ready && st.Phase == "guncelleniyor" {
@@ -609,7 +664,11 @@ func run(open bool) int {
 			json.NewDecoder(res.Body).Decode(&s)
 			res.Body.Close()
 			if s.Updater == updater && s.Admin == (adminKey != "") {
-				browse(home + "baslatici.html") // zaten açık
+				q, _ := http.NewRequest("GET", home+"__kor_one__", nil) // zaten açık: öne getir
+				q.Header.Set("X-Kor", "devral")
+				if r2, y := c.Do(q); y == nil {
+					r2.Body.Close()
+				}
 				return 0
 			}
 			if s.Updater != "" { // eski ya da farklı başlatıcı: yerini devral
@@ -639,8 +698,17 @@ func run(open bool) int {
 	lastPing.Store(time.Now().UnixMilli())
 	go http.Serve(ln, http.HandlerFunc(serve))
 	if open {
+		go loop(true)
+		if ownWindow() {
+			return 0
+		}
 		browse(home + "baslatici.html")
+		select {}
 	}
+	loop(false)
+	return 0
+}
+func loop(open bool) {
 	tick()
 	for i := 0; ; i++ {
 		time.Sleep(time.Second)
@@ -650,7 +718,7 @@ func run(open bool) int {
 		}
 		// Oyun sekmesi kapandıktan sonra arkada kalmaz.
 		if open && time.Now().UnixMilli()-lastPing.Load() > 10*60*1000 {
-			return 0
+			os.Exit(0)
 		}
 	}
 }

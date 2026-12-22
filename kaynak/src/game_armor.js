@@ -146,7 +146,7 @@ function kdArmorAttach(actor,src,d,isPreview){
  const skin=kdArmorCloneSkin(body,src.geometry,material,isPreview);skin.name='KDArmor_'+d.cls;
  // The wrist joins a thin glove made from the real hand, not a distorted,
  // independently modelled hand. This preserves the native weapon contact.
- const gloveMaterial=new THREE.MeshStandardMaterial({color:({war:0x4c382a,mag:0x24222b,spi:0xaaa8b7})[d.cls]||0x444444,roughness:.72,metalness:.10,side:THREE.DoubleSide});
+ const gloveMaterial=new THREE.MeshStandardMaterial({color:(d.glove??({war:0x4c382a,mag:0x24222b,spi:0xaaa8b7})[d.cls])||0x444444,roughness:.72,metalness:.10,side:THREE.DoubleSide});
  gloveMaterial.envMapIntensity=isPreview?.65:1;if(!isPreview)reg(gloveMaterial);
  const gloves=kdArmorCloneSkin(body,hands,gloveMaterial,isPreview);gloves.name='KDArmorNativeGloves_'+d.cls;
  for(const k of ['kdIronGrip','kdSpiritGrip'])if(body.userData[k])gloves.userData[k]=true;

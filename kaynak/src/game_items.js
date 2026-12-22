@@ -6,7 +6,25 @@ const KD_GEAR_MODELS=Object.freeze([
  {cls:'spi',type:'zirh',tier:0,name:'Ay Işığı Zırhı',icon:'spi_armor_lv01.png',model:'assets/armor/spi_armor_lv01.glb',price:240,headMin:1.39},
  {cls:'war',type:'silah',tier:0,name:'Demir Kılıç',icon:'war_sword_lv01.png',model:'assets/models/war_sword_lv01.glb',price:300},
  {cls:'mag',type:'silah',tier:0,name:'Çırak Asası',icon:'mag_staff_lv01.png',model:'assets/models/wpn_staff.json',price:300},
- {cls:'spi',type:'silah',tier:0,name:'Ay Çanı',icon:'spi_bell.svg',price:300}
+ {cls:'spi',type:'silah',tier:0,name:'Ay Çanı',icon:'spi_bell.svg',price:300},
+ {cls:'war',type:'zirh',tier:1,name:'Çelik Akıncı Zırhı',icon:'war_zirh_t1.webp',model:'assets/armor/war_armor_t1.glb',price:1400,headMin:1.365,glove:0x3a2a1e},
+ {cls:'war',type:'zirh',tier:2,name:'Kızıl Alp Zırhı',icon:'war_zirh_t2.webp',model:'assets/armor/war_armor_t2.glb',price:5200,headMin:1.365,glove:0x231a18},
+ {cls:'war',type:'zirh',tier:3,name:'Ejder Muhafız Zırhı',icon:'war_zirh_t3.webp',model:'assets/armor/war_armor_t3.glb',price:17000,headMin:1.365,glove:0x1c1c20},
+ {cls:'war',type:'silah',tier:1,name:'Akıncı Kılıcı',icon:'war_silah_t1.webp',model:'assets/silah/war_t1.glb',price:1500},
+ {cls:'war',type:'silah',tier:2,name:'Kızıl Alp Palası',icon:'war_silah_t2.webp',model:'assets/silah/war_t2.glb',price:6000},
+ {cls:'war',type:'silah',tier:3,name:'Ejder Rün Kılıcı',icon:'war_silah_t3.webp',model:'assets/silah/war_t3.glb',price:20000},
+ {cls:'mag',type:'zirh',tier:1,name:'Gece Rünü Cübbesi',icon:'mag_zirh_t1.webp',model:'assets/armor/mag_armor_t1.glb',price:1400,headMin:1.61,glove:0x24222e},
+ {cls:'mag',type:'zirh',tier:2,name:'Zümrüt Kuzgun Cübbesi',icon:'mag_zirh_t2.webp',model:'assets/armor/mag_armor_t2.glb',price:5200,headMin:1.61,glove:0x17201b},
+ {cls:'mag',type:'zirh',tier:3,name:'Kor Güneşi Cübbesi',icon:'mag_zirh_t3.webp',model:'assets/armor/mag_armor_t3.glb',price:17000,headMin:1.61,glove:0x1f1112},
+ {cls:'mag',type:'silah',tier:1,name:'Hilal Kristal Asa',icon:'mag_silah_t1.webp',model:'assets/silah/mag_t1.glb',price:1500},
+ {cls:'mag',type:'silah',tier:2,name:'Zümrüt Pençe Asası',icon:'mag_silah_t2.webp',model:'assets/silah/mag_t2.glb',price:6000},
+ {cls:'mag',type:'silah',tier:3,name:'Kor Güneşi Asası',icon:'mag_silah_t3.webp',model:'assets/silah/mag_t3.glb',price:20000},
+ {cls:'spi',type:'zirh',tier:1,name:'Yeşim Lotus Zırhı',icon:'spi_zirh_t1.webp',model:'assets/armor/spi_armor_t1.glb',price:1400,headMin:1.39,glove:0xc9c4b4},
+ {cls:'spi',type:'zirh',tier:2,name:'Mor Hilal Zırhı',icon:'spi_zirh_t2.webp',model:'assets/armor/spi_armor_t2.glb',price:5200,headMin:1.39,glove:0x37325a},
+ {cls:'spi',type:'zirh',tier:3,name:'Altın Kanat Zırhı',icon:'spi_zirh_t3.webp',model:'assets/armor/spi_armor_t3.glb',price:17000,headMin:1.39,glove:0xcfc19f},
+ {cls:'spi',type:'silah',tier:1,name:'Yeşim Lotus Çanı',icon:'spi_silah_t1.webp',model:'assets/silah/spi_t1.glb',price:1500},
+ {cls:'spi',type:'silah',tier:2,name:'Mor Hilal Çanı',icon:'spi_silah_t2.webp',model:'assets/silah/spi_t2.glb',price:6000},
+ {cls:'spi',type:'silah',tier:3,name:'Altın Kanat Çanı',icon:'spi_silah_t3.webp',model:'assets/silah/spi_t3.glb',price:20000}
 ]);
 function kdGearDefinition(it,c=P.cls){if(!it)return null;return KD_GEAR_MODELS.find(d=>d.cls===(it.gearClass||c)&&d.type===it.type&&d.tier===it.tier)||null}
 function kdGearName(it,c=P.cls){return kdGearDefinition(it,c)?.name||TYPES[it.type].tiers[it.tier]}
@@ -18,7 +36,7 @@ const kdPotIcons={hp_m:1,hp_l:2,mp_s:3,mp_l:4,swift:5,fury:6,iron:7,wis:8,luckg:
 const kdMatIcons={change:31,add:31,protect:32,luck:32,upstone:33,claw:34,hide:35,bone:34,shade:30,frost:30};
 const kdGearIcons={silah:[18,36,19,37,38],zirh:[39,40,24,41,41],kask:[42,25,43,43,43],ayak:[44,45,26,26,26],kolye:[46,46,27,47,47],kalkan:[29,29,29,29,29],yuzuk:[28,28,28,28,28]};
 function kdSprite(n){n=Number.isInteger(n)&&n>=0&&n<52?n:30;const second=n>=36,m=second?4:6,i=second?n-36:n,c=i%m,r=Math.floor(i/m);return '<span class="kd-icon'+(second?' kd-icon2':'')+'" aria-hidden="true" style="--kx:'+c*100/(m-1)+'%;--ky:'+r*100/(m-1)+'%;display:block;background-image:url(assets/ui/items-atlas'+(second?'2':'')+'.webp);background-size:'+m*100+'% '+m*100+'%;background-position:var(--kx) var(--ky);background-repeat:no-repeat"></span>'}
-function kdItemIcon(it){if(it.type==='silah'&&(it.gearClass||P.cls)==='spi')return kdGearArt('spi_bell.svg');const model=kdGearDefinition(it);if(model?.icon)return kdGearArt(model.icon);if(it.type==='kanat')return '<img src="assets/meshy/wing_icon_'+it.tier+'.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';if(it.type==='silah'&&P.cls==='spi')return '<img src="assets/ui/spi_bell.svg" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';if(it.type==='silah'&&kdIsBowClass()&&it.tier===0)return '<img src="assets/ui/asn_bow_lv01.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';const icons=kdGearIcons[it.type];if(icons)return kdSprite(icons[it.tier]??icons[0]);return '<span class="kd-type-mark">'+esc(({eldiven:'EL',kupe:'KÜ',kemer:'KE',pelerin:'PE'})[it.type]||'EŞ')+'</span>'}
+function kdItemIcon(it){const model=kdGearDefinition(it);if(model?.icon)return kdGearArt(model.icon);if(it.type==='silah'&&(it.gearClass||P.cls)==='spi')return kdGearArt('spi_bell.svg');if(it.type==='kanat')return '<img src="assets/meshy/wing_icon_'+it.tier+'.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';if(it.type==='silah'&&P.cls==='spi')return '<img src="assets/ui/spi_bell.svg" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';if(it.type==='silah'&&kdIsBowClass()&&it.tier===0)return '<img src="assets/ui/asn_bow_lv01.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';const icons=kdGearIcons[it.type];if(icons)return kdSprite(icons[it.tier]??icons[0]);return '<span class="kd-type-mark">'+esc(({eldiven:'EL',kupe:'KÜ',kemer:'KE',pelerin:'PE'})[it.type]||'EŞ')+'</span>'}
 function kdMatIcon(id){const m=MATDEF[id]||{};return kdSprite(m.pot?kdPotIcons[m.pot]??0:m.chest?17:m.grand?33:m.book!==undefined?14:m.scroll?13:kdMatIcons[id]??30)}
 function kdCryIcon(id){return kdSprite(({fire:48,ice:49,bolt:50,earth:51,soul:31,shadow:30})[id.split('_')[0]]??30)}
 function kdRewardIcon(d){return d.kind==='item'?kdItemIcon(d.it):d.kind==='pot'?kdSprite(0):d.kind==='cry'?kdCryIcon(d.id):kdMatIcon(d.id)}

@@ -20,7 +20,7 @@ const source=read('../src/game_armor.js').toString().split('{const old=setPlayer
 const fit=new Function('THREE',source+';return kdFitPhysique')(THREE);
 const motion=read('../src/game_weapon_rig.js').toString()+read('../src/game_mage_pose.js').toString()+read('../src/game_fan.js').toString();
 const anim=new Function('THREE','SkeletonUtils','mergeGeometries',motion+';return {gait:kdNaturalGait,magic:kdMagicPoseClips,fan:kdFanClips,mount:kdFanMount,pose:kdFanPose,restore:kdFanRestore,prepare:kdPrepareSpiritGrip,grip:kdSpiritGrip}')(THREE,{clone},mergeGeometries);
-for(const [cls,name,height] of [['war','warrior',1.84],['mag','mage',1.78],['spi','spirit',1.74]])test(cls+' starter armor, original body mask, rig weights, idle/walk/run/attack/skill and restore',async()=>{
+for(const [cls,name,height] of [['war','warrior',1.84],['mag','mage',1.78],['spi','spirit',1.74]])for(const tier of [0,1,2,3])test(cls+' tier '+tier+' armor, original body mask, rig weights, idle/walk/run/attack/skill and restore',async()=>{
  const g=await parse(read('../../oyun/assets/chars/meshy_'+name+'.glb'));
  const joint=n=>g.scene.getObjectByName('mixamorig'+n).getWorldPosition(new THREE.Vector3());
  const shoulders=()=>joint('LeftArm').distanceTo(joint('RightArm'));
@@ -29,15 +29,15 @@ for(const [cls,name,height] of [['war','warrior',1.84],['mag','mage',1.78],['spi
  assert.ok(after>before*1.1&&after<before*1.35,cls+' '+after/before);
  assert.ok(face.distanceTo(joint('Head'))<1e-6);assert.equal(shoulders(),after);
  anim.gait(g,cls,height);if(cls!=='war')anim.magic(g,height);if(cls==='spi')anim.fan(g,height);
- const raw=read('../../oyun/assets/armor/'+cls+'_armor_lv01.glb'),meta=JSON.parse(raw.subarray(20,20+raw.readUInt32LE(12)));
- assert.equal(meta.images.length,3);assert.ok(raw.length<2e6);assert.ok(meta.accessors[meta.meshes[0].primitives[0].indices].count/3<=18000);
- const fitted=await parse(raw);fit(fitted,cls);const root=clone(g.scene),actor={obj:root,meshy:true,an:{cur:null}},P={cls,eq:{zirh:{type:'zirh',tier:0,gearClass:cls}}},getskin=r=>{let m;r.traverse(o=>{if(o.isSkinnedMesh&&!m)m=o});return m};
+ const raw=read('../../oyun/assets/armor/'+cls+(tier?'_armor_t'+tier:'_armor_lv01')+'.glb'),meta=JSON.parse(raw.subarray(20,20+raw.readUInt32LE(12)));
+ assert.equal(meta.images.length,3);assert.ok(raw.length<2e6);assert.ok(meta.accessors[meta.meshes[0].primitives[0].indices].count/3<=(tier?30000:18000));
+ const fitted=await parse(raw);fit(fitted,cls);const root=clone(g.scene),actor={obj:root,meshy:true,an:{cur:null}},P={cls,eq:{zirh:{type:'zirh',tier,gearClass:cls}}},getskin=r=>{let m;r.traverse(o=>{if(o.isSkinnedMesh&&!m)m=o});return m};
  root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),scale=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
  if(cls==='spi')anim.mount(actor,{tier:0,plus:0});
  let me=actor,body=getskin(root);const original=body.geometry,count=original.index.count;
  const api=new Function('THREE','me','P','Q','kdPbrMaterial','reg','HAND','kdPrepareSpiritGrip','kdSpiritGrip',gear+'\n'+source+'\nreturn {kdGearDefinition,kdGearAllowed,kdArmorAttach,kdArmorDetach,kdSyncArmor}')(THREE,me,P,{shadow:'high'},()=>{},()=>{},null,anim.prepare,anim.grip);
  const d=api.kdGearDefinition(P.eq.zirh);
- assert.ok(d.model.endsWith(cls+'_armor_lv01.glb'));assert.ok(!api.kdGearAllowed({...P.eq.zirh,gearClass:cls==='war'?'mag':'war'}));
+ assert.ok(d.model.endsWith(cls+(tier?'_armor_t'+tier:'_armor_lv01')+'.glb'));assert.ok(!api.kdGearAllowed({...P.eq.zirh,gearClass:cls==='war'?'mag':'war'}));
  api.kdArmorAttach(actor,getskin(fitted.scene),d,false);
  assert.ok(actor.kdArmor);assert.equal(actor.kdArmor.skin.skeleton,body.skeleton);assert.ok(body.geometry.index.count<count*.35);assert.ok(body.geometry.index.count>150);
  const {skin,gloves}=actor.kdArmor,w=skin.geometry.attributes.skinWeight;
@@ -54,7 +54,7 @@ for(const [cls,name,height] of [['war','warrior',1.84],['mag','mage',1.78],['spi
  function checkStretch(name){
   for(let i=0;i<posed.length/3;i++){skin.getVertexPosition(i,v);skin.localToWorld(v);v.toArray(posed,i*3)}
   let worst=0;for(const [a,b,r] of edges)worst=Math.max(worst,Math.hypot(posed[a]-posed[b],posed[a+1]-posed[b+1],posed[a+2]-posed[b+2])-r);
-  assert.ok(worst<(name==='kd_select_idle'?.045:.14),name+' garment edge stretched '+worst.toFixed(3)+' m');
+  assert.ok(worst<(name==='kd_select_idle'?(tier?.09:.045):tier?.22:.14),name+' garment edge stretched '+worst.toFixed(3)+' m');
  }
  for(let i=0;i<w.count;i++)assert.ok(Math.abs(w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i)-1)<.002,'normalized weights');
  const mixer=new THREE.AnimationMixer(root);const boxes=[];

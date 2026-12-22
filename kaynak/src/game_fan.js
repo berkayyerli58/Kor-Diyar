@@ -93,8 +93,12 @@ function kdMakeFan(tier=0){
  const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),tips=[];
  const metal=(color,m=.6)=>new THREE.MeshStandardMaterial({color,metalness:m,roughness:.32,side:THREE.DoubleSide});
  const gold=metal(0xe8b563),blue=metal([0x344969,0x387475,0x899bba,0x622d59,0x822823][tier]||0x344969,.38),jade=metal(0x88edff,.21),steel=metal(0xc9e4f8,.52);
+ const fine=typeof kdTierWeapon==='function'?kdTierWeapon('spi',tier):null;
  function part(geo,mat,y=0){const o=new THREE.Mesh(geo,mat);o.position.y=y;g.add(o);return o}
  function lathe(path,mat){return part(new THREE.LatheGeometry(path.map(p=>new THREE.Vector2(...p)),24),mat)}
+ if(fine){fine.traverse(o=>{if(!o.isMesh)return;const c=new THREE.Mesh(o.geometry.clone(),o.material.clone());c.material.customProgramCacheKey=o.material.customProgramCacheKey;c.castShadow=true;g.add(c)});
+  g.kdFanTipMesh=part(new THREE.OctahedronGeometry(.036),new THREE.MeshStandardMaterial({color:[0,0x88ffd8,0xb48cff,0xff8a5a][tier],metalness:.2,roughness:.2}),.455);g.kdFanTipMesh.scale.y=1.4;g.kdFanTipMesh.userData.kdFanMetalTips=true;
+ }else{
  lathe([[0,-.147],[.021,-.126],[.021,-.10],[.016,-.085],[.017,.119],[.025,.135],[.018,.15],[.022,.238],[0,.26]],blue);
  lathe([[0,-.146],[.024,-.13],[.031,-.107],[.023,-.091],[.018,-.09],[.017,-.084],[.016,-.084]],gold);
  for(const y of [.095,.126,.209])part(new THREE.CylinderGeometry(.029,.026,.013,16),gold,y);
@@ -111,10 +115,12 @@ function kdMakeFan(tier=0){
  for(const group of wing.groups)for(let i=group.start;i<group.start+group.count;i++)(group.materialIndex?steel:gold).color.toArray(colors,3*i);
  wing.setAttribute('color',new THREE.BufferAttribute(colors,3));wing.clearGroups();steel.vertexColors=true;steel.color.setHex(0xffffff);
  for(let i=0;i<4;i++){
-  const a=i*Math.PI/2,x=Math.cos(a),z=Math.sin(a);
+  const a=i*Math.PI/2;
   part(wing,steel).rotation.y=-a;
   const gem=part(new THREE.OctahedronGeometry(.022),jade,.362);
   gem.position.set(.092*Math.cos(a+.7854),.362,.092*Math.sin(a+.7854));gem.scale.y=1.9;
+ }}
+ for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.cos(a),z=Math.sin(a);
   tips.push(.193*x,.518,.193*z,.135*Math.cos(a+.52),.466,.135*Math.sin(a+.52),.135*Math.cos(a+1.05),.466,.135*Math.sin(a+1.05));
  }
  tips.push(0,.53,0);

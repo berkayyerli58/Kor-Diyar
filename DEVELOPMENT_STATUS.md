@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 22 Aralık 2026 — Sürüm 93: 9 zırh, 9 silah, kendi oyun penceresi
+- `tools/ekipman`: karakter gövdesi ölçülür, iç giysi ve plakalar o yüzeye giydirilir, dokular parça parça boyanır. Üretim: `python3 tasarim.py ÇIKTI KAYNAK`, `python3 silah.py ÇIKTI`, `node sikistir.mjs`. Zırhlar 19–29 bin üçgen, tek malzeme.
+- Kademe 1/2/3 = Sv. 8/15/22; `KD_GEAR_MODELS` üzerinden dükkân, simge ve görünüm. Silahlar `kdTierWeapon` ile yüklenir; yüklenene kadar eski model görünür.
+- 9 zırh gerçek hareket klipleriyle test edildi (`armor.test.mjs`), oyunda arkadan görüntüyle kontrol edildi.
+- Başlatıcı 6.0: WebView2 ile çerçevesiz pencere, tam ekran veya pencere boyu; açılamazsa tarayıcı penceresine düşer. İlk açılışta `aktar.html` eski tarayıcıdaki kayıtları `kayit.json` dosyasına taşır. Windows'ta denenmedi, yalnız derlendi.
+
 ## 22 Aralık 2026 — Sürüm 92: başlatıcı 5.0, yetki, hava, arayüz, grafik
 - **Köprüler:** Gülçan'daki 9 köprünün iki ucundaki yürünmez şerit kaldırıldı (`sakuraWalk`); `__gul.bridges()` hepsinde kapalı nokta bulmuyor.
 - **Takılı yürüme:** `game_guard.js` kaybolan tuş bırakma olayını (sürükleme, iletişim kutusu, kesilen tuş tekrarı) yakalar; ilerlemeyen otomatik yürüyüş bir kez yol yeniler, sonra durur.

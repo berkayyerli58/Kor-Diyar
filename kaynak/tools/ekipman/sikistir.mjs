@@ -1,0 +1,6 @@
+// Üçgen sayısını düşürür ve öznitelikleri sıkıştırır (konum tam hassas kalır). node sikistir.mjs girdi çıktı oran
+import {NodeIO,VertexLayout} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {weld,simplify,quantize,prune,dedup} from '@gltf-transform/functions';import {MeshoptSimplifier} from 'meshoptimizer';
+const [,,a,b,r]=process.argv;await MeshoptSimplifier.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).setVertexLayout(VertexLayout.SEPARATE),d=await io.read(a);
+if(+r<1)await d.transform(weld({}),simplify({simplifier:MeshoptSimplifier,ratio:+r,error:.0012,lockBorder:false}));
+for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives()){const w=p.getAttribute('WEIGHTS_0');if(w){const x=w.getArray(),o=new Uint8Array(x.length);for(let i=0;i<x.length;i+=4){let s=0,k=0;for(let j=0;j<4;j++){o[i+j]=Math.round(x[i+j]*255);s+=o[i+j];if(o[i+j]>o[i+k])k=j}o[i+k]+=255-s}w.setArray(o).setNormalized(true)}}
+await d.transform(quantize({pattern:/^(NORMAL|TEXCOORD_0)$/,quantizeNormal:10,quantizeTexcoord:14}));await io.write(b,d);let v=0,t=0;for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives()){v+=p.getAttribute('POSITION').getCount();t+=p.getIndices().getCount()/3}console.log(b.split('/').pop(),v,t);

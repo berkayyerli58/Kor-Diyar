@@ -270,6 +270,21 @@
     "oyun/assets/sakura/*.webp": "kaynak/tools/sakura/foliage.py",
     "Sakura yapıları, ağaçları ve eşyaları": "kaynak/src/sakura_kit.js, sakura_build.js, sakura_gfx.js, sakura_town.js (kodla üretilir; yüzeylerde depodaki CC0 Poly Haven dokuları kullanılır)"
    }
+  },
+  "kor_diyar_ekipman_92": {
+   "license": "Özgün üretim. kaynak/tools/ekipman betikleriyle oluşturuldu; dış model veya doku kullanılmadı.",
+   "assets": [
+    "assets/armor/*_armor_t1..t3.glb",
+    "assets/silah/*.glb",
+    "assets/ui/*_zirh_t*.webp",
+    "assets/ui/*_silah_t*.webp"
+   ]
+  },
+  "go_webview2": {
+   "license": "MIT (jchv/go-webview2), BSD-3 (golang.org/x/sys), WebView2Loader Microsoft BSD biçimli lisans",
+   "assets": [
+    "baslatici/disari/"
+   ]
   }
  },
  "assets": [

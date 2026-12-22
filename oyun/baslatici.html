@@ -14,6 +14,7 @@ main{position:relative;width:min(1120px,calc(100vw - 24px));height:min(740px,cal
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s;transform:scale(1.02)}
 .art img.on{opacity:1}
 .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0705a8 0,#0a070500 34%,#0a070500 62%,#0d0b09f2 100%),linear-gradient(90deg,#0a070500 82%,#0d0b09)}
+#wb{position:absolute;right:-14px;top:-14px;z-index:9;display:flex;gap:4px}#wb button{width:34px;height:28px;padding:0;font:700 16px/1 KSans,sans-serif}body.kendi{background:#0d0b09}body.kendi #sky{display:none}body.kendi #set{padding-top:26px}body.kendi main{width:100vw;height:100vh;box-shadow:none}
 .brand{position:absolute;z-index:1;left:30px;top:22px}
 h1{margin:0;font:800 clamp(34px,4.6vw,54px)/1 KCinzel,Georgia,serif;letter-spacing:.055em;color:var(--gold2);text-shadow:0 2px 0 #3a1d0c,0 0 30px #000,0 4px 22px #000}
 .brand p{margin:9px 0 0;color:#f0e2c6;text-shadow:0 1px 6px #000,0 0 2px #000}
@@ -51,10 +52,11 @@ button.on{color:var(--gold2);border-color:var(--gold);background:linear-gradient
 </style></head><body>
 <div id="sky"></div>
 <main>
+ <div id="wb" hidden><button type="button" id="wmin" aria-label="Küçült">–</button><button type="button" id="wx" aria-label="Kapat">×</button></div>
  <section class="stage">
   <div class="art"><div class="brand"><h1>KOR DİYAR</h1><p id="ver">Sürüm kontrol ediliyor</p></div><div class="cap">Oyun içi görüntü</div></div>
   <aside id="news"></aside>
-  <div id="set" hidden><header><h2>Ayarlar</h2><button id="setx" type="button">Kapat</button></header><div class="pre" id="pre"></div><div class="cols"><div id="gfx"></div><div id="oth"></div></div></div>
+  <div id="set" hidden><header><h2>Ayarlar</h2><button id="setx" type="button">Geri</button></header><div class="pre" id="pre"></div><div class="cols"><div id="gfx"></div><div id="oth"></div></div></div>
  </section>
  <footer>
   <div><div class="bar file"><span id="fn">Dosya</span><b id="fp"></b><i id="fb"></i></div><div class="bar"><span id="tn">Toplam</span><b id="tp">%0</b><i id="tb"></i></div></div>
@@ -87,7 +89,7 @@ function show(s){
 }
 const left=s=>s<60?Math.ceil(s)+' sn':Math.ceil(s/60)+' dk';
 async function loop(){try{const s=await(await fetch('/__kor_status__',{cache:'no-store'})).json();show(s)}catch(_){$('#play').disabled=true;$('#ms').textContent='Başlatıcı kapandı. KorDiyar dosyasını yeniden aç.'}setTimeout(loop,500)}loop();
-$('#play').onclick=()=>{$('#play').disabled=true;location.href='/'};
+
 // ayarlar: oyunla aynı kayıt
 let g=kdGfxRead();const seg=(list,on,fn)=>{const d=document.createElement('div');for(const [v,n] of list){const b=document.createElement('button');b.type='button';b.textContent=n;b.classList.toggle('on',v===on);b.setAttribute('aria-pressed',v===on);b.onclick=()=>fn(v);d.append(b)}return d};
 const row=(n,el)=>{const r=document.createElement('div'),s=document.createElement('span');r.className='row';s.textContent=n;r.append(s,el);return r};
@@ -97,8 +99,16 @@ function settings(){
  const vol={master:1,music:.7,sfx:1,...ls('kut_vol',{})},cam={v:2,k:'normal',free:true,...ls('kut_cam',{})},fps=+ls('kut_fps',60);
  const rng=(k,n)=>{const i=document.createElement('input');i.type='range';i.min=0;i.max=1;i.step=.05;i.value=vol[k];i.setAttribute('aria-label',n);i.oninput=()=>{vol[k]=+i.value;put('kut_vol',vol)};return row(n,i)};
  const tip=document.createElement('p');tip.className='tip';tip.textContent='Takılma olursa önce Gölge ve Çimen ayarını düşür. Otomatik akıcılık açıkken oyun, kare hızı düştüğünde görüntüyü kendisi hafifletir.';
- $('#oth').replaceChildren(row('Kare sınırı',seg([[30,'30'],[60,'60'],[120,'120']],fps,v=>{put('kut_fps',v);settings()})),row('Kamera',seg([['yakin','Yakın'],['normal','Normal'],['uzak','Uzak']],cam.k,v=>{cam.k=v;put('kut_cam',cam);settings()})),rng('master','Ana ses'),rng('music','Müzik'),rng('sfx','Efektler'),tip);
+ const scr=()=>{if(!wc)return[];const c=wc.cfg,[mw,mh]=wc.ekran,set=o=>win('yaz',JSON.stringify(o)).then(r=>{wc=r;settings()}),S=[[1920,1080],[1600,900],[1366,768],[1280,720]].filter(([w,h])=>w<=mw&&h<=mh);return[row('Ekran',seg([['tam','Tam ekran'],['cerceve','Pencere']],c.mode,v=>set({mode:v}))),...(c.mode==='cerceve'?[row('Pencere boyu',seg(S.map(([w,h])=>[w+'x'+h,w+'×'+h]),c.w+'x'+c.h,v=>{const [w,h]=v.split('x').map(Number);set({w,h})}))]:[])]};
+ $('#oth').replaceChildren(...scr(),row('Kare sınırı',seg([[30,'30'],[60,'60'],[120,'120']],fps,v=>{put('kut_fps',v);settings()})),row('Kamera',seg([['yakin','Yakın'],['normal','Normal'],['uzak','Uzak']],cam.k,v=>{cam.k=v;put('kut_cam',cam);settings()})),rng('master','Ana ses'),rng('music','Müzik'),rng('sfx','Efektler'),tip);
 }
+// Kendi oyun penceresi: küçült, kapat, taşı ve ekran boyu
+const win=window.korPencere?(op,a='')=>window.korPencere(op,a).then(JSON.parse):null;let wc=null;
+if(win){document.body.classList.add('kendi');$('#wb').hidden=false;$('#wmin').onclick=()=>win('kucult');$('#wx').onclick=()=>win('kapat');win('baslatici').then(r=>{wc=r});
+ addEventListener('mousedown',e=>{if(e.button===0&&!e.target.closest('button,input,a,#set,#news'))win('tasi')});addEventListener('contextmenu',e=>e.preventDefault())}
+// Eski tarayıcı kayıtları: bu pencerede hesap yoksa bir kez içeri alınır.
+const saves=(async()=>{try{if(localStorage.getItem('kut_accounts'))return;const r=await fetch('/__kor_kayit__',{cache:'no-store'});if(!r.ok)return;const o=await r.json();for(const k in o)if(/^(kut_|kd_)/.test(k))localStorage.setItem(k,o[k]);g=kdGfxRead()}catch(_){}})();
+$('#play').onclick=async()=>{$('#play').disabled=true;await saves;if(win)await win('oyna');location.href='/'};
 $('#setb').onclick=()=>{$('#set').hidden=!$('#set').hidden;settings()};$('#setx').onclick=()=>{$('#set').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#set').hidden=true});
 </script></body></html>

@@ -1,4 +1,35 @@
-{"surum":"2026.12.22.92","haberler":[
-{"tarih":"22 Aralık","baslik":"Yeni başlatıcı ve yönetim","maddeler":["Oyna, indirme oranı ve grafik ayarları tek pencerede","Gülçan köprüleri açıldı, ağaçlar seyrekleştirildi","Karakter ekranı yenilendi, pencereler ekrana sığıyor","Sohbet yenilendi: Tümü, Genel, Özel, Sistem","Ultra hafifletildi: güneş huzmesi, parlama, sık çimen","Hava ve saat yönetici panelinden değişiyor"]},
-{"tarih":"22 Aralık","baslik":"Birlikte oynama","maddeler":["Aynı başlatıcıyı açan oyuncular aynı dünyada buluşur","Yetenekler, binekler ve yaratıklar iki ekranda aynı görünür"]}
-]}
+{
+ "surum": "2026.12.22.93",
+ "haberler": [
+  {
+   "tarih": "22 Aralık",
+   "baslik": "Zırhlar ve silahlar",
+   "maddeler": [
+    "Her sınıfa 3 yeni zırh ve 3 yeni silah: Sv. 8, 15 ve 22",
+    "Zırhçı ve Silahçı’da satışta, giyince üzerinde görünür",
+    "Oyun kendi penceresinde: Tam ekran veya seçtiğin boy",
+    "Karakterlerin yedeği başlatıcı klasöründe tutulur"
+   ]
+  },
+  {
+   "tarih": "22 Aralık",
+   "baslik": "Yeni başlatıcı ve yönetim",
+   "maddeler": [
+    "Oyna, indirme oranı ve grafik ayarları tek pencerede",
+    "Gülçan köprüleri açıldı, ağaçlar seyrekleştirildi",
+    "Karakter ekranı yenilendi, pencereler ekrana sığıyor",
+    "Sohbet yenilendi: Tümü, Genel, Özel, Sistem",
+    "Ultra hafifletildi: güneş huzmesi, parlama, sık çimen",
+    "Hava ve saat yönetici panelinden değişiyor"
+   ]
+  },
+  {
+   "tarih": "22 Aralık",
+   "baslik": "Birlikte oynama",
+   "maddeler": [
+    "Aynı başlatıcıyı açan oyuncular aynı dünyada buluşur",
+    "Yetenekler, binekler ve yaratıklar iki ekranda aynı görünür"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>Kor Diyar</title><style>html,body{height:100%;margin:0;background:#0d0a08;color:#e9dcc3;font:18px/1.5 Georgia,serif}body{display:grid;place-items:center;text-align:center}</style><p>Karakterlerin yeni oyun penceresine taşınıyor…</p><script>
+(async()=>{const p=document.querySelector('p'),o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(kut_|kd_)/.test(k))o[k]=localStorage.getItem(k)}
+try{const r=await fetch('/__kor_kayit__',{method:'POST',body:JSON.stringify(o)});if(!r.ok)throw 0;p.textContent='Tamam. Oyun kendi penceresinde açılıyor, bu pencereyi kapatabilirsin.'}catch(_){p.textContent='Aktarım yapılamadı. Başlatıcıyı yeniden aç.'}setTimeout(()=>window.close(),900)})();
+</script></html>
