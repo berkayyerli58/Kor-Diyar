@@ -16,11 +16,11 @@ function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return Math.max(.32
 function kdAttackable(e){return !!(e&&!e.dead&&e.obj?.visible!==false&&ents.includes(e))}
 function kdFront(e,dir,arc){const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);return d<.12||(dx*Math.sin(dir)+dz*Math.cos(dir))/d>=Math.cos(arc/2)}
 function kdReachable(e,dir,arc,ranged,margin=.6){
- return kdAttackable(e)&&d2(e)<=atkRange(e)+margin&&kdFront(e,dir,arc)&&(ranged||moveOk(P.x,P.z,e.x,e.z))}
-function kdAutoFront(ranged){let t=null,d=Infinity;for(const e of ents){
- if(e.kind==='boss'||e.kind==='stone'||!kdReachable(e,face,Math.PI* .85,ranged))continue;
+ return kdAttackable(e)&&d2(e)<=atkRange(e)+margin&&kdFront(e,dir,e.korKey?Math.max(arc,Math.PI*1.2):arc)&&(ranged||e.korKey||moveOk(P.x,P.z,e.x,e.z))}
+function kdAutoFront(ranged,stone=false){let t=null,d=Infinity;for(const e of ents){
+ if(e.kind==='boss'||(stone?!e.korKey:e.kind==='stone')||!kdReachable(e,face,Math.PI* .85,ranged))continue;
  const n=d2(e);if(n<d){t=e;d=n}
- }return t}
+ }return t||stone?t:kdAutoFront(ranged,true)}
 // One press requests exactly one strike. A held key (or a buffered tap)
 // requests the next strike only after the preceding contact/recovery.
 let kdFanQueuedUntil=-Infinity,kdQueuedActor=null;

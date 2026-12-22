@@ -131,3 +131,10 @@ window.__kor=(k=0)=>{const l=ents.filter(e=>e.korKey&&!(e.x>1150)).sort((a,b)=>c
 window.__korCan=(k,f)=>{const e=ents.filter(e=>e.korKey&&d2(e)<14)[0];if(!e)return 'yok';if(f<=0){sealShatter(e);return 'kirildi'}e.hp=Math.round(e.maxhp*f);return e.hp};
 window.__korSt=()=>{const e=ents.filter(e=>e.korKey).sort((a,b)=>d2(a)-d2(b))[0];return e&&[e.korKey,e.hp,e.dead,Math.atan2(e.x-P.x,e.z-P.z),Math.round(d2(e)*10)/10,!!e.obj.userData.wasDead,Math.round(e.rT)]};
 window.__korSec=()=>{const e=ents.filter(e=>e.korKey&&!e.dead).sort((a,b)=>d2(a)-d2(b))[0];if(e)setTarget(e);return !!e};
+/* ---- taş gövdesi katıdır: oyuncu ve binek içinden geçemez, yanından kayar ---- */
+const kdKorSolid=e=>e.obj.userData.r*1.12+(mount?.95:.45);
+function kdKorPush(){
+ for(const e of ents){if(!e.korKey||e.dead||!e.obj.userData.body||Math.abs(e.x-P.x)>5||Math.abs(e.z-P.z)>5)continue;
+  const r=kdKorSolid(e);if(CMD?.path&&CMD.k!=='attack'){const w=CMD.path[CMD.i];if(w&&Math.hypot(w[0]-e.x,w[1]-e.z)<r+.25){if(CMD.i<CMD.path.length-1)CMD.i++;else if(Math.hypot(P.x-e.x,P.z-e.z)<r+.4){cancelCmd()}}}
+  let dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz);if(d>=r)continue;if(d<.05){dx=-Math.sin(face);dz=-Math.cos(face);d=1}
+  dx/=d;dz/=d;const s=moving?(Math.sin(face)*dz-Math.cos(face)*dx>=0?1:-1)*.05:0,x=e.x+dx*r+dz*s,z=e.z+dz*r-dx*s;if(walkable(x,z)){P.x=x;P.z=z}}}

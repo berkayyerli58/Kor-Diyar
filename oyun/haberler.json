@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.22.101",
+ "surum": "2026.12.23.102",
  "haberler": [
+  {
+   "tarih": "23 Aralık",
+   "baslik": "Pet, taş ve eşya sistemi",
+   "maddeler": [
+    "P tuşu: 5 farklı pet. Seninle kasılır, büyür, efsun verir. Sağ tıkla çağır, sağ tıkla gönder",
+    "Kor Taşlarından +0 ile +4 arası ruh taşı düşer; silaha ve zırha takılır",
+    "Kask, kalkan, kolye, bilezik ve ayakkabı geri geldi. Eşyanın üstüne gelince bütün bilgisi yazar",
+    "C penceresinde 6 statü var, seviye başına 3 puan verir",
+    "Binek artık çağırma mührüyle gelir; Tüccarda ve Ahırda satılır",
+    "Çanta büyüdü. Büyücü ile Ay Işığı yetenekleri ayrıldı. Taşların içinden geçilmez"
+   ]
+  },
   {
    "tarih": "22 Aralık",
    "baslik": "Yeni Kor Taşları",

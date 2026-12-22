@@ -36,6 +36,7 @@ function kdMagicProfile(s,c=P.cls){
  if(mode==='aura'&&c==='spi')mode='holy';
  const tier=kdEffectRank(s),rank=tier.index;
  const colors=KD_MAGIC_COLS[mode],base=new THREE.Color(Number.isFinite(s.lv)?tier.base:colors[0]),hi=new THREE.Color(Number.isFinite(s.lv)?tier.hi:colors[1]),core=new THREE.Color(Number.isFinite(s.lv)?tier.core:colors[2]);
+ const kdTone=kdCasterTone(s,c);if(kdTone){base.copy(kdTone.base);hi.copy(kdTone.hi);core.copy(kdTone.core)}
  return {mode,rank,base,hi,core,scale:tier.size,life:tier.life,power:tier.power,basic:kdIsBasicSkillVfx(s),shape:['ember','frost','storm','void','holy','dragon','aura'].indexOf(mode)};
 }
 const KD_MAGIC_PLANE_FS=`
@@ -105,7 +106,15 @@ function kdMagicOrb(s,point,r,life=1,follow=null,opts={}){
 function smoothstepMagic(x){x=kdFxClamp(x,0,1);return x*x*(3-2*x)}
 // Thin, broad original ribbons, curling from the crystal / spearhead. High
 // ranks acquire a second helix rather than merely recolouring the same ring.
+// Ay Işığı kurdele yerine arkasında açılan hilal ve dönen yapraklar taşır.
+const KD_MOON_FS=`varying vec2 vUv;uniform float uAge,uPower;uniform vec3 uBase,uHi,uCore;
+void main(){vec2 p=vUv*2.-1.;float t=uAge,o=smoothstep(0.,.28,t),f=smoothstep(0.,.10,t)*(1.-smoothstep(.62,1.,t));float g=-.55+.5*t;p=vec2(cos(g)*p.x+sin(g)*p.y,-sin(g)*p.x+cos(g)*p.y);float r=length(p);
+ float A=.62*o,d1=r-A,d2=length(p-vec2(.27*o,.10*o))-A*.86;float m=(1.-smoothstep(-.02,.02,d1))*smoothstep(-.03,.03,d2);float e=exp(-pow(d1/.02,2.))*smoothstep(-.02,.05,d2);float v=m*(.42+.5*smoothstep(-.5,.5,-p.x))+e*.9+exp(-pow(d1/.13,2.))*.22;
+ float k=0.;for(int i=0;i<7;i++){float a=float(i)*.8976+t*2.6;vec2 c=vec2(cos(a),sin(a))*(.80+.06*sin(a*3.));vec2 q=p-c;float b=a+1.2;q=vec2(cos(b)*q.x+sin(b)*q.y,-sin(b)*q.x+cos(b)*q.y);k+=(1.-smoothstep(.55,1.,length(q/vec2(.095,.042))))*.8;}
+ gl_FragColor=vec4(mix(mix(uBase,uHi,clamp(v+k,0.,1.)),uCore,clamp(e+m*.35,0.,1.)*.8),min(.9,(v+k*o)*f*uPower*.85));}`;
+function kdMoonCrown(s,point,r,life,follow,opts){const p=kdMagicProfile(s),m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(p,KD_MOON_FS,opts.power??1));m.name='kd_magic_crown_moon';m.position.copy(point);m.renderOrder=6;const z=Math.max(1.5,r*1.9)*p.scale;m.scale.setScalar(z);return kdFxAdd(m,life*p.life,false,(m,t)=>{if(follow){const q=follow();if(q)m.position.copy(q)}m.quaternion.copy(camera.quaternion);m.scale.setScalar(z*(.8+.2*smoothstepMagic(t/.3)))},opts)}
 function kdMagicCrown(s,point,r,life=1.0,follow=null,opts={}){
+ if(kdCasterForm()===2&&typeof camera!=='undefined')return kdMoonCrown(s,point,r,life,follow,opts);
  const p=kdMagicProfile(s),pos=[],uv=[],idx=[],strands=p.rank>=2?3:2,steps=VQ()<.6?24:42;
  for(let j=0;j<strands;j++)for(let i=0;i<=steps;i++){
   const t=i/steps,a=t*Math.PI*2.35+j*2*Math.PI/strands,rad=r*p.scale*(.26+.72*Math.sin(Math.PI*t)),h=(t-.48)*r*.70+(j-(strands-1)/2)*.10;

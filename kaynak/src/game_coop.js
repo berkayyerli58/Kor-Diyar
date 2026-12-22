@@ -21,7 +21,7 @@ function kdWith(a,fn){
   [P,me,HAND,SWORD0,wHold,wKey,FIT,mount,mSeq,auraWeapon,auraMaterials,auraFlames,auraPhase,kdForgeBatch,kdWingSeq,kdWingWanted,kdBlessingAura,KD_FAN_TRAIL,dead,moving,face,S,castT,pet,pSeq]=s}}
 const kdNewCtx=p=>[p,null,null,null,null,'',null,null,0,null,[],[],0,null,0,null,null,null,false,false,0,{mspd:0,hp:1,mp:1},0,null,0];
 const kdItem=(k,it)=>it&&typeof it==='object'&&Number.isInteger(it.tier)&&it.tier>=0&&it.tier<12?{type:k,tier:it.tier,plus:clamp(it.plus|0,0,9),r:clamp(it.r|0,0,6),b:[],...(typeof it.gearClass==='string'?{gearClass:it.gearClass.slice(0,8)}:{}),...Object.fromEntries(Object.entries(it).filter(([q,v])=>!['type','tier','plus','r','b','gearClass'].includes(q)&&['string','number','boolean'].includes(typeof v)).slice(0,8))}:null;
-function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='string'?l.spec.slice(0,24):null;p.eq={};for(const k of SLOTS){const it=kdItem(k,l.eq?.[k]);if(it)p.eq[k]=it}p.ride=MOUNTS[l.ride]?l.ride:null;p.pet=PETS[l.pet]?l.pet:null;p.fx={};for(const k of ['weaponAura','ayBlessing']){const f=l.fx?.[k];if(f&&f.t>0)p.fx[k]={v:+f.v||0,t:Math.min(3600,+f.t),cls:k==='ayBlessing'?'spi':p.cls,lv:f.lv,col:f.col}}}
+function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='string'?l.spec.slice(0,24):null;p.eq={};for(const k of SLOTS){const it=kdItem(k,l.eq?.[k]);if(it)p.eq[k]=it}p.ride=MOUNTS[l.ride]?l.ride:null;p.pet=PETS[l.pet]?l.pet:null;p.petLv=clamp(l.petLv|0,1,100);p.petAd=p.pet?String(l.petAd||PETS[p.pet].n).replace(/[<>]/g,'').slice(0,16):'';p.fx={};for(const k of ['weaponAura','ayBlessing']){const f=l.fx?.[k];if(f&&f.t>0)p.fx[k]={v:+f.v||0,t:Math.min(3600,+f.t),cls:k==='ayBlessing'?'spi':p.cls,lv:f.lv,col:f.col}}}
 {const base=kdAddPeer;kdAddPeer=async function(v){
  if(!kdNet.live)return base(v);
  const a={v,net:true};kdPeers.set(v.id,a);
@@ -35,7 +35,7 @@ function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='strin
   a.label=document.createElement('div');kdPeerName(a.label,a.v);a.label.style.cssText='position:fixed;pointer-events:none;transform:translate(-50%,-100%);left:0;top:0;display:none';$('#hud').appendChild(a.label);
  }catch(err){if(kdPeers.get(v.id)===a)kdRemovePeer(v.id);console.warn('Oyuncu modeli',err)}}}
 {const base=kdRemovePeer;kdRemovePeer=function(id){const a=kdPeers.get(id);
- if(a?.ctx)try{kdWith(a,()=>{P.fx={};if(auraWeapon)kdClearWeaponAura();kdDropGlints();dead=true;kdTickBlessing(0);kdWingDetach(me);kdArmorDetach(me);if(mount){kdMountDispose(mount);mount=null}if(pet){scene.remove(pet.obj);pet=null}if(KD_FAN_TRAIL){KD_FAN_TRAIL.mesh.removeFromParent();KD_FAN_TRAIL.mesh.geometry.dispose();KD_FAN_TRAIL.mesh.material.dispose();KD_FAN_TRAIL=null}kdReleasePlayerWeapons(me)})}catch(e){console.warn('Oyuncu temizliği',e)}
+ if(a?.ctx)try{kdWith(a,()=>{P.fx={};if(auraWeapon)kdClearWeaponAura();kdDropGlints();dead=true;kdTickBlessing(0);kdWingDetach(me);kdArmorDetach(me);if(mount){kdMountDispose(mount);mount=null}if(pet)kdPetDrop(false);if(KD_FAN_TRAIL){KD_FAN_TRAIL.mesh.removeFromParent();KD_FAN_TRAIL.mesh.geometry.dispose();KD_FAN_TRAIL.mesh.material.dispose();KD_FAN_TRAIL=null}kdReleasePlayerWeapons(me)})}catch(e){console.warn('Oyuncu temizliği',e)}
  return base(id)}}
 function kdDress(a,dt){
  a.dress-=dt;if(a.dress>0)return;a.dress=.4;
@@ -45,8 +45,9 @@ function kdDress(a,dt){
   if(P.eq.kanat&&!me.kdWings){kdWingWanted=null;const t=P.eq.kanat.tier;if(!KD_WING_READY.get(t))kdWingAsset(t)?.catch?.(()=>{})}
   if((mount?.id||null)!==P.ride&&a.riding!==P.ride){const id=a.riding=P.ride;if(mount){kdMountDispose(mount);mount=null;kdMountResetRider(me);me.an.lock=0}
    if(id)loadChar(MOUNTS[id].model).then(g=>{if(kdPeers.get(a.v.id)!==a||a.riding!==id)return;const c=makeChar(g,MOUNTS[id].h,m=>reg(m.clone()));kdWith(a,()=>{if(mount)kdMountDispose(mount);mount=kdMountBuild(c,id,MOUNTS[id]);scene.add(mount.obj)})}).catch(()=>{a.riding=undefined})}
-  if((pet?.id||null)!==P.pet&&a.petting!==P.pet){const id=a.petting=P.pet;if(pet){scene.remove(pet.obj);pet=null}
-   if(id)loadChar(PETS[id].model).then(g=>{if(kdPeers.get(a.v.id)!==a||a.petting!==id)return;const c=makeChar(g,PETS[id].h,m=>reg(m.clone())),ry=headYaw(c.obj);scene.add(c.obj);kdWith(a,()=>{pet={ry,id,obj:c.obj,an:new Anim(c),x:P.x-1.5,z:P.z-1.5,face:0,gT:1e9};pet.an.loop('idle')})}).catch(()=>{a.petting=undefined})}})}
+  if((pet?.id||null)!==P.pet&&a.petting!==P.pet){const id=a.petting=P.pet;kdPetDrop();
+   if(id)kdPetMake(id,P.petLv||1).then(q=>{if(kdPeers.get(a.v.id)!==a||a.petting!==id){q.free();return}kdWith(a,()=>{kdPetDrop(false);kdPetPlace(q)})}).catch(()=>{a.petting=undefined})}
+  else if(pet&&pet.lvl!==P.petLv){pet.level(P.petLv||1);pet.an.once('joy')}})}
 /* ---- karşı oyuncunun her karesi ---- */
 kdPeerMove=function(a,dt){
  const f=kdFast.get(a.v.id);if(!a.ctx||!f||f.off===null||kdMs()-f.at>3500)return false;
@@ -125,7 +126,7 @@ function kdDrives(e){
 let kdWave=null;{const old=kdKorWaves;kdKorWaves=function(e){kdWave={e,n:{}};try{return old(e)}finally{kdWave=null}}}
 {const old=spawnMob;spawnMob=function(...a){const m=old(...a);if(m&&kdWave){const w=kdWave.e.waveDone,i=kdWave.n[w]=(kdWave.n[w]??-1)+1;m.kdKey='kg_'+kdWave.e.korKey+'_'+w+'_'+i}return m}}
 /* ---- gönderim ---- */
-function kdLook(){const f=k=>{const x=P.fx?.[k];return x?.t>0?{v:x.v,t:kdR(x.t,10),lv:x.lv,col:x.col}:undefined},eq={};for(const k of SLOTS)if(P.eq?.[k])eq[k]=kdItem(k,P.eq[k]);return{t:'l',r:kdRoomId,pid:kdMyId(),role:myRole(),title:P.title||'',cls:P.cls,name:P.name,lvl:P.lvl,spec:P.spec,eq,ride:mount?P.ride:null,pet:pet?P.pet:null,fx:{weaponAura:f('weaponAura'),ayBlessing:f('ayBlessing')}}}
+function kdLook(){const f=k=>{const x=P.fx?.[k];return x?.t>0?{v:x.v,t:kdR(x.t,10),lv:x.lv,col:x.col}:undefined},eq={};for(const k of SLOTS)if(P.eq?.[k])eq[k]=kdItem(k,P.eq[k]);return{t:'l',r:kdRoomId,pid:kdMyId(),role:myRole(),title:P.title||'',cls:P.cls,name:P.name,lvl:P.lvl,spec:P.spec,eq,ride:mount?P.ride:null,pet:pet?P.pet:null,petLv:pet?.lvl||1,petAd:pet?kdPetName(P.pet):'',fx:{weaponAura:f('weaponAura'),ayBlessing:f('ayBlessing')}}}
 function kdShare(dt){
  if(!kdRoomId||!started||!me||!kdInField()){kdOut.length=0;return}
  kdHome.x=P.x;kdHome.z=P.z;kdSendT-=dt;kdMobT-=dt;kdLookT-=dt;

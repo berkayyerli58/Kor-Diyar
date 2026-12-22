@@ -88,7 +88,7 @@ button{cursor:pointer}
     <button class="mb" onclick="window.__open&&window.__open('guide')">Rehber (G)</button>
     <button class="mb" onclick="window.__open&&window.__open('opts')">Ayarlar (O)</button>
     <button class="mb" onclick="window.__back&&window.__back()">Karakter seçimi</button>
-    <button class="mb" data-w="wAdm">Panel (F10 / P)</button>
+    <button class="mb" data-w="wAdm">Panel (F10)</button>
     <button class="mb" id="helpB">Yardım (H)</button>
   </div>
   <div id="tf" hidden><b id="tfn"></b> <small id="tfl"></small><div class="bar"><i id="tfb"></i><span id="tfh"></span></div><small id="tfs"></small></div>
@@ -165,6 +165,7 @@ button{cursor:pointer}
 #invAct{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
 </style>
 <div class="win" id="wChar" hidden><h3><span id="kdCharTitle">Karakter</span><button class="x" aria-label="Kapat" data-close>✕</button></h3><div id="kdCharBody" class="bd"></div><div id="wSk" hidden><div id="skBd"></div></div><nav id="kdCharTabs" aria-label="Karakter sayfaları"></nav><i class="kd-orn tl"></i><i class="kd-orn tr"></i><i class="kd-orn bl"></i><i class="kd-orn br"></i></div>
+<div class="win" id="wPet" hidden><h3>Pet<button class="x" aria-label="Kapat" data-close>✕</button></h3><div class="bd" id="petBd"></div></div>
 <div class="win" id="wInv" hidden>
   <h3>Envanter<button class="x" data-close>✕</button></h3>
   <div class="bd"><div id="eqs"></div><div id="kdBagNav"></div><div id="grid"></div><div id="mats"></div><div id="kdBagMoney"></div>
@@ -247,14 +248,15 @@ button{cursor:pointer}
       <div><b>Sağ / sol sürükle</b>Kamerayı çevir</div>
       <div><b>Tekerlek</b>Yakınlaş / uzaklaş</div>
       <div><b>Boşluk</b>Saldır (basılı tut)</div>
-      <div><b>Sol tık</b>Hedef seç</div>
+      <div><b>Sol tık</b>Hedef seç · <b>Sağ tık</b>Eşyayı kullan</div>
       <div><b>Z</b>Yakındaki eşyaları topla</div><div><b>E</b>Yakındaki kişiyle konuş</div><div><b>J · G</b>Görevler · Avlanma rehberi</div><div><b>L</b>Yetenekler</div><div><b>Tab</b>En yakın hedef</div>
       <div><b>1 2 3 4</b>Yetenekler</div>
       <div><b>Q</b>HP iksiri</div>
       <div><b>Shift</b>Yürü (basılıyken)</div>
       <div><b>Tekerlek</b>Kamerayı yaklaştır</div>
       <div><b>I · C</b>Envanter · Karakter</div>
-      <div><b>F10 veya P</b>Yönetim paneli</div>
+      <div><b>P</b>Pet</div>
+      <div><b>F10</b>Yönetim paneli</div>
       <div><b>Esc</b>Pencereleri kapat</div>
     </div>
     <button class="mb" id="startB">Oyuna Başla</button>

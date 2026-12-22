@@ -40,9 +40,9 @@ function kdCharacterValues(p,s,required){
  const plus=k=>'%'+(Number(s[k])||0).toLocaleString('tr-TR',{maximumFractionDigits:2});
  const ratio=p.lvl>=100?1:Math.max(0,Math.min(1,p.exp/Math.max(1,required)));
  return {ratio,rows:[
- ['Temel değerler', [['Can',fmtTR(p.hp)+' / '+fmtTR(s.hp)],['Mana',fmtTR(p.mp)+' / '+fmtTR(s.mp)],['Saldırı',fmtTR(number('atk'))],['Savunma',fmtTR(number('def'))],['Beceri puanı',fmtTR(p.sp||0)]]],
- ['Savaş özellikleri', [['Kritik vuruş',plus('crit')],['Delici vuruş',plus('pierce')],['Saldırı hızı',plus('aspd')],['Hareket hızı',plus('mspd')],['Hasar azaltma',plus('reduce')],['Can emme',plus('leech')]]],
- ['Av ve gelişim', [['Canavara karşı',plus('vsmon')],['Mühre karşı',plus('vsstone')],['Patrona karşı',plus('vsboss')],['Deneyim',plus('expb')]]]
+ ['Temel değerler', [['Can',fmtTR(p.hp)+' / '+fmtTR(s.hp)],['SP',fmtTR(p.mp)+' / '+fmtTR(s.mp)],['Saldırı',fmtTR(number('atk'))],['Savunma',fmtTR(number('def'))],['Beceri puanı',fmtTR(p.sp||0)]]],
+ ['Savaş özellikleri', [['Kritik vuruş',plus('crit')],['Delici vuruş',plus('pierce')],['Saldırı hızı',plus('aspd')],['Hareket hızı',plus('mspd')],['Hasar azaltma',plus('reduce')],['Can emme',plus('leech')],['Yetenek hasarı',plus('skillp')],['Kaçınma',plus('dodge')]]],
+ ['Av ve gelişim', [['Canavara karşı',plus('vsmon')],['Kor Taşına karşı',plus('vsstone')],['Patrona karşı',plus('vsboss')],['Deneyim',plus('expb')]]]
  ]};
 }
 let kdCharKey='',kdCharTab='status';
@@ -85,8 +85,11 @@ function kdQuestSheets(body){
   return '<article class="kd-mission"><b>Sv. '+q.lvl+' · '+esc(q.name)+'</b><p>'+esc(q.d)+'</p><small>'+fmtTR(q.rw.gold)+' akçe · '+fmtTR(q.rw.exp)+' TP'+Object.entries(q.rw.mats||{}).map(([k,n])=>' · '+esc(MATDEF[k]?.n||k)+' ×'+n).join('')+'</small><footer>'+action+'</footer></article>'
  }).join('')+'<small>Görevleri Muhtar Tolun’a teslim edebilirsin.</small>';
 }
-const kdStatHints=['Saldırı +1 · Atak hızı +%0,20','Savunma +1 · Hasar azaltma +%0,10','Kritik +%0,25 · Delici vuruş +%0,15'];
-function kdStatLeft(p,j){return Math.max(0,p.lvl-1-j.stats.reduce((a,b)=>a+b,0))}
+// Sıra kayıtta sabittir: ilk üçü eski kayıtlardaki puanların yeridir. Görünüm sırası ayrıdır.
+const kdStatNames=['Güç','Dayanıklılık','Şans','Can','Ruh','Çeviklik'],kdStatShort=['STR','VIT','LUK','HP','SP','DEX'],kdStatOrder=[3,4,0,5,1,2];
+const kdStatHints=['Saldırı +1 · Delici vuruş +%0,03','Savunma +1 · Hasar azaltma +%0,05','Kritik +%0,15 · Eşya düşürme +%0,10','Maks. HP +14','Maks. SP +7 · Yetenek hasarı +%0,20','Saldırı hızı +%0,20 · Kaçınma +%0,10'];
+const KD_STAT_PER=3,KD_STAT_MAX=90;
+function kdStatLeft(p,j){return Math.max(0,(p.lvl-1)*KD_STAT_PER-j.stats.reduce((a,b)=>a+b,0))}
 function kdRenderCharacter(force=false){
  const win=$('#wChar');if(!win||win.hidden||!started)return;
  const j=kdJournal(P),tab=kdCharTab,skill=tab==='skills',body=$('#kdCharBody'),skills=$('#wSk');
@@ -117,9 +120,9 @@ function kdRenderCharacter(force=false){
  body.onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.shift){kdQuestPage+=Number(b.dataset.shift);body.scrollTop=0;kdRenderCharacter(true)}
-  if(/^[012]$/.test(b.dataset.stat)&&kdStatLeft(P,j)>0){
+  if(/^[0-5]$/.test(b.dataset.stat)&&kdStatLeft(P,j)>0&&j.stats[b.dataset.stat]<KD_STAT_MAX){
    const i=Number(b.dataset.stat);
-   j.stats[i]++;calc();save();kdRenderCharacter();updHud();
+   j.stats[i]+=e.shiftKey?Math.min(10,kdStatLeft(P,j),KD_STAT_MAX-j.stats[i]):1;calc();save();kdRenderCharacter();updHud();
    const line=body.querySelector?.('[data-stat="'+i+'"]')?.parentElement;
    line?.classList.add('kd-stat-raised');
    const note=body.querySelector?.('.kd-stat-note');if(note)note.textContent=kdStatHints[i]+(kdStatLeft(P,j)?'':' · Puan bitti');
@@ -129,17 +132,17 @@ function kdRenderCharacter(force=false){
  if(tab==='quest')kdQuestSheets(body);
  else{
   const n=need(P.lvl),v=kdCharacterValues(P,S,n),max=P.lvl>=100;
-  const rows=list=>list.map(([k,val])=>'<div><dt>'+k+'</dt><dd'+(k==='Can'||k==='Mana'?' data-vital="'+(k==='Can'?'hp':'mp')+'"':'')+'>'+esc(String(val))+'</dd></div>').join('');
+  const rows=list=>list.map(([k,val])=>'<div><dt>'+k+'</dt><dd'+(k==='Can'||k==='SP'?' data-vital="'+(k==='Can'?'hp':'mp')+'"':'')+'>'+esc(String(val))+'</dd></div>').join('');
   const section=(title,list)=>'<h4>'+title+'</h4><dl>'+rows(list)+'</dl>';
   const left=kdStatLeft(P,j);
   const head='<div class="kd-identity"><canvas id="kdCharPortrait" width="96" height="96"></canvas><div><b>'+esc(P.name||'Karakter')+'</b><span>'+esc(spec()?.n||cls().n)+(P.title?' · '+esc(P.title):'')+'</span></div><i>Sv. '+P.lvl+'</i></div>'+
   '<div class="kd-char-track" title="'+(max?'Azami seviye':fmtTR(n-P.exp)+' TP kaldı')+'"><i style="width:'+v.ratio*100+'%"></i><span>'+(max?'Azami seviye':fmtTR(P.exp)+' / '+fmtTR(n)+' TP')+'</span></div>';
   if(tab==='growth')body.innerHTML='<div class="kd-sheet">'+head+'</div>';
   else{
-   const points=['Saldırı','Savunma','Kritik'].map((name,i)=>'<div><dt>'+name+'</dt><dd>'+j.stats[i]+'</dd><button type="button" data-stat="'+i+'" title="'+(left?kdStatHints[i]:'Kullanılabilir puan yok')+'" aria-label="'+name+' artır" '+(left?'':'disabled')+'>+</button></div>').join('');
+   const points=kdStatOrder.map(i=>{const name=kdStatNames[i];return '<div title="'+kdStatHints[i]+'"><dt>'+name+' <em>'+kdStatShort[i]+'</em></dt><dd>'+j.stats[i]+'</dd><button type="button" data-stat="'+i+'" title="'+(left?kdStatHints[i]:'Kullanılabilir puan yok')+'" aria-label="'+name+' artır" '+(left&&j.stats[i]<KD_STAT_MAX?'':'disabled')+'>+</button></div>'}).join('');
    const [base,war,hunt]=v.rows.map(r=>r[1]);
    body.innerHTML='<div class="kd-sheet">'+head+
-   '<h4>Statü puanı <span>Kalan '+left+'</span></h4><dl class="kd-plus">'+points+'</dl><div role="status" class="kd-stat-note">'+(left?'Artı ile puan ver':max?'Tüm puanlar dağıtıldı':'Sonraki puan '+(P.lvl+1)+'. seviyede')+'</div>'+
+   '<h4>Statü puanı <span>Kalan '+left+'<button type="button" class="kd-stat-sil" data-stat-reset title="Bütün puanları geri al">Sıfırla</button></span></h4><dl class="kd-plus">'+points+'</dl><div role="status" class="kd-stat-note">'+(left?'Artı: 1 puan · Shift ile 10 puan':max?'Tüm puanlar dağıtıldı':'Sonraki puan '+(P.lvl+1)+'. seviyede')+'</div>'+
    '<h4>Özellikler</h4><dl class="kd-all">'+rows([...base,...war,...hunt])+'</dl></div>';
   }
   if(tab==='growth'){const hub=document.createElement('div');hub.className='kd-growth';body.append(hub);kdCharDevelopment(hub)}

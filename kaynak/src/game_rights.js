@@ -22,7 +22,7 @@ TABPERM.players='players';TABPERM.sky='players';TABS.unshift(['players','Oyuncul
 const kdInt=(v,a,b)=>{v=Math.floor(Number(v));return Number.isFinite(v)?Math.min(b,Math.max(a,v)):a};
 const KD_GIVE={
  gold:v=>{P.gold+=v=kdInt(v,1,1e9);return fmtTR(v)+' akçe'},
- lvl:v=>{v=kdInt(v,1,100);P.lvl=v;P.exp=0;calc();P.hp=S.hp;P.mp=S.mp;const j=kdJournal(P);if(j.stats.reduce((a,b)=>a+b,0)>v-1)j.stats=[0,0,0];return 'Seviye '+v},
+ lvl:v=>{v=kdInt(v,1,100);P.lvl=v;P.exp=0;calc();P.hp=S.hp;P.mp=S.mp;const j=kdJournal(P);if(j.stats.reduce((a,b)=>a+b,0)>(v-1)*KD_STAT_PER)j.stats=[0,0,0,0,0,0];return 'Seviye '+v},
  sp:v=>{P.sp=(P.sp||0)+(v=kdInt(v,1,1000));return v+' beceri puanı'},
  books:v=>{const s=KD_FIXED_SPEC[P.cls];v=kdInt(v,1,1000);SPECS[s].act.forEach((_,i)=>{const id='book_'+s+'_'+i;P.mats[id]=(P.mats[id]||0)+v});return 'Her yetenekten '+v+' beceri kitabı'},
  stones:v=>{P.mats[KD_GRAND_STONE]=(P.mats[KD_GRAND_STONE]||0)+(v=kdInt(v,1,1000));return v+' Yüce Ruh Taşı'},

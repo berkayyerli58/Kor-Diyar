@@ -630,5 +630,15 @@
    "license": "Projeye özgü",
    "added": "2026-12-14"
   }
- ]
+ ],
+ "petler_ve_ekipman_simgeleri": {
+  "source": "Kor Diyar özgün üretim: kaynak/tools/petler.py, kaynak/tools/taki_simge.py",
+  "license": "Projeye ait",
+  "files": [
+   "assets/pets/*.pet",
+   "assets/ui/ic_*.webp",
+   "assets/ui/siluet_*.webp"
+  ],
+  "attribution": "Binek simgeleri, oyundaki CC BY 4.0 modellerin görüntüsüdür; model atıfları kendi kayıtlarındadır."
+ }
 }

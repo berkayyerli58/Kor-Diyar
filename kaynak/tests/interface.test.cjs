@@ -29,7 +29,7 @@ test('existing shortcut order and drag/drop stay unchanged; character panel clos
  assert.match(css,/repeat\(5,50px\) var\(--kd-gap\) repeat\(5,50px\)/);
  assert.match(css,/#kslots>.k-slot:nth-child\(6\)\{grid-column:7\}/);
  assert.match(items,/const KD_KEYS=\['1','2','3','4','5','6','7','8','Q'\]/);
- assert.match(items,/const el=els\[i\+1\]/);assert.match(items,/KD_PAGE_SIZE=30/);
+ assert.match(items,/const el=els\[i\+1\]/);assert.match(items,/KD_PAGE_SIZE=48/);
  assert.match(shell,/id="wChar" hidden/);assert.match(pre,/KeyC:\(\)=>toggleWin\('wChar'\)/);assert.match(pre,/function closeAll\(\).*'wChar'/);
  assert.match(pre,/function renderWin\(id\)\{if\(id==='wChar'\)kdRenderCharacter\(true\)/);
 });
@@ -37,7 +37,7 @@ test('existing shortcut order and drag/drop stay unchanged; character panel clos
 test('the same movable sheet hosts stats, skills and paged quests',()=>{
  const els={};
  const el=key=>els[key]??={id:key.slice(1),dataset:{},style:{setProperty(k,v){this[k]=v}},setAttribute(){},hidden:true,scrollTop:0};
- const P={lvl:12,name:'Ada',exp:0,hp:100,mp:20,q:{act:{},done:[]},sp:3,ss:{},mats:{}},j={stats:[5,3,2]};
+ const P={lvl:12,name:'Ada',exp:0,hp:100,mp:20,q:{act:{},done:[]},sp:3,ss:{},mats:{}},j={stats:[5,3,2,10,11,1]};
  const ctx=vm.createContext({P,S:{atk:25,def:10,hp:100,mp:30},started:true,$:k=>k==='#kpor'?null:el(k),kdJournal:()=>j,need:()=>200,fmtTR:String,esc:String,spec:()=>({n:'Ay Işığı'}),MIC:{},document:{querySelectorAll:()=>[]},renderSk:()=>el('#skBd').innerHTML='beceri',QUEST_DEF:Array.from({length:8},(_,id)=>({id,name:'Av '+id,d:'Yelkor',lvl:1,rw:{exp:15,gold:5}})),starterNext:()=>null,yelkorQuestPaused:()=>false,innerWidth:800,innerHeight:600,calc(){},save(){},refreshWins(){},updHud(){}});
  vm.runInContext(mod,ctx);
  const w=el('#wChar'),body=el('#kdCharBody');
@@ -48,7 +48,7 @@ test('the same movable sheet hosts stats, skills and paged quests',()=>{
  assert.equal(body.onclick,handler);assert.equal(vital.textContent,'83 / 100');
  click({stat:'1'});click({stat:'1'});assert.equal(j.stats[1],4);
  assert.match(body.innerHTML,/Kalan 0</);
- assert.match(body.innerHTML,/Savunma<\/dt><dd>4<\/dd>/);
+ assert.match(body.innerHTML,/Dayanıklılık <em>VIT<\/em><\/dt><dd>4<\/dd>/);
  assert.match(body.innerHTML,/data-stat="1"[^>]*disabled/);
  w.getBoundingClientRect=()=>({width:342,height:442});
  ctx.kdPlaceWindow(w,900,800);assert.equal(w.style.left,'414px');assert.equal(w.style.top,'152px');
@@ -75,10 +75,10 @@ test('title drag captures the pointer, ignores controls and stops on cancel',()=
 test('one point updates both combat attributes including fractional percentages and survives a save',()=>{
  const chat=read('src/game_chat.js'),code=chat.slice(chat.indexOf('const kdSpirits='),chat.indexOf('let kdRoomEvent='));
  const api=Function(code+'return {kdJournal,kdProgressBonus}')();
- const p={lvl:4},j=api.kdJournal(p);j.stats=[1,1,1];
+ const p={lvl:4},j=api.kdJournal(p);j.stats=[1,1,1,1,1,1];
  const saved=JSON.parse(JSON.stringify(p)),s={hp:80,mp:40,atk:30,def:5,aspd:0,crit:5,pierce:0,reduce:0};
  api.kdProgressBonus(saved,s);
- assert.deepEqual([s.atk,s.def,s.aspd,s.crit,s.pierce,s.reduce],[31,6,.2,5.25,.15,.1]);
+ assert.deepEqual([s.atk,s.def,s.aspd,s.crit,s.pierce,s.reduce,s.hp,s.mp,s.skillp,s.dodge],[31,6,.2,5.15,.03,.05,94,47,.2,.1]);
  const values=c.kdCharacterValues(saved,s,200).rows[1][1].map(r=>r[1]);
- for(const label of ['%0,2','%5,25','%0,15','%0,1'])assert.ok(values.includes(label),label);
+ for(const label of ['%0,2','%5,15','%0,03','%0,05','%0,1'])assert.ok(values.includes(label),label);
 });

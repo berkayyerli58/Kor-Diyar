@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.22.101';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.102';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -532,7 +532,7 @@ const DEF={
   {k:'crit',n:'Kritik Vuruş Şansı',min:1,max:10,p:1,t:'silah kolye ayak'},
   {k:'pierce',n:'Delici Vuruş Şansı',min:1,max:10,p:1,t:'silah kask'},
   {k:'vsmon',n:'Canavarlara Karşı Güç',min:2,max:20,p:1,t:'silah kolye kask'},
-  {k:'vsstone',n:'Mühürlere Karşı Güç',min:2,max:20,p:1,t:'silah zirh'},
+  {k:'vsstone',n:'Kor Taşlarına Karşı Güç',min:2,max:20,p:1,t:'silah zirh'},
   {k:'vsboss',n:'Patronlara Karşı Güç',min:2,max:15,p:1,t:'silah kolye'},
   {k:'aspd',n:'Saldırı Hızı',min:2,max:15,p:1,t:'silah ayak kask'},
   {k:'mspd',n:'Hareket Hızı',min:2,max:15,p:1,t:'ayak'},
@@ -599,8 +599,8 @@ function newPlayer(){const p={lvl:1,exp:0,gold:3000,x:0,y:1,z:8,hp:1,mp:1,inv:[]
 let P=ls('kut_save_v1')||newPlayer();
 P.mats=Object.assign({change:0,add:0,protect:0},P.mats||{});P.eq=P.eq||{};P.inv=P.inv||[];
 let S={};
-function calc(){const c=CFG.player,L=P.lvl;const s={hp:c.baseHp+c.hpLvl*(L-1),mp:c.baseMp+c.mpLvl*(L-1),atk:c.baseAtk+c.atkLvl*(L-1),def:c.baseDef+c.defLvl*(L-1),crit:5,pierce:0,vsmon:0,vsstone:0,vsboss:0,aspd:0,mspd:0,leech:0,expb:0,reduce:0};
- for(const sl of SLOTS){const it=P.eq[sl];if(!it)continue;s[TYPES[it.type].stat]+=itemStat(it);if(sl==='zirh'&&typeof kdArmorHp==='function')s.hp+=kdArmorHp(it);for(const b of it.b){const k=b.k==='atkv'?'atk':b.k==='defv'?'def':b.k;s[k]=(s[k]||0)+b.v}}
+function calc(){const c=CFG.player,L=P.lvl;const s={hp:c.baseHp+c.hpLvl*(L-1)+90+Math.min(29,L-1)*30,mp:c.baseMp+c.mpLvl*(L-1),atk:c.baseAtk+c.atkLvl*(L-1),def:c.baseDef+c.defLvl*(L-1),crit:5,pierce:0,vsmon:0,vsstone:0,vsboss:0,aspd:0,mspd:0,leech:0,expb:0,reduce:0};
+ for(const sl of SLOTS){const it=P.eq[sl];if(!it)continue;s[TYPES[it.type].stat]+=itemStat(it);if(it.s)kdSocketAdd(it,s);for(const b of it.b){const k=b.k==='atkv'?'atk':b.k==='defv'?'def':b.k;s[k]=(s[k]||0)+b.v}}
  s.crit=Math.min(s.crit,80);s.reduce=Math.min(s.reduce,60);s.aspd=Math.min(s.aspd,100);S=s;P.hp=Math.min(P.hp,S.hp);P.mp=Math.min(P.mp,S.mp)}
 calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}
 // Seviye atlamak için kendi seviyende gereken av sayısı: Sv.1 10, Sv.5 35, Sv.10 86, Sv.15 154, Sv.20 237.
@@ -809,13 +809,13 @@ const mountSoon=()=>log('Binekler yeni grafik sistemine taşınıyor; bir sonrak
 /* ---------- GİRDİ ---------- */
 const typing=e=>e.target&&e.target.matches&&e.target.matches('input,textarea,select');
 addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
- if(k==='F10'||k==='KeyP'){e.preventDefault();toggleWin('wAdm');return}
+ if(k==='F10'){e.preventDefault();toggleWin('wAdm');return}
  if(k==='Escape'){closeAll();return}
  if(!started||PAUSED||PAUSED_LD||dead)return;keys[k]=true;
  if(k==='Space'||k==='Tab'||MOVE_KEYS.has(k))e.preventDefault();
  if(e.repeat)return;
  if(k==='Space')kdQueueFanAttack();
- ({Digit1:()=>kdQuickUse(0),Digit2:()=>kdQuickUse(1),Digit3:()=>kdQuickUse(2),Digit4:()=>kdQuickUse(3),Digit5:()=>kdQuickUse(4),Digit6:()=>kdQuickUse(5),Digit7:()=>kdQuickUse(6),Digit8:()=>kdQuickUse(7),KeyQ:()=>kdQuickUse(8),KeyE:talkNear,KeyT:()=>sakuraMenu(),KeyJ:()=>kdCharToggle('quest'),KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyR:mountSoon,KeyF:mountSoon,
+ ({Digit1:()=>kdQuickUse(0),Digit2:()=>kdQuickUse(1),Digit3:()=>kdQuickUse(2),Digit4:()=>kdQuickUse(3),Digit5:()=>kdQuickUse(4),Digit6:()=>kdQuickUse(5),Digit7:()=>kdQuickUse(6),Digit8:()=>kdQuickUse(7),KeyQ:()=>kdQuickUse(8),KeyE:talkNear,KeyT:()=>sakuraMenu(),KeyJ:()=>kdCharToggle('quest'),KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyP:()=>toggleWin('wPet'),
    Tab:tabTarget,KeyO:()=>openSys('opts'),KeyI:()=>toggleWin('wInv'),KeyC:()=>toggleWin('wChar'),KeyU:()=>toggleWin('wUp'),KeyH:()=>{$('#intro').hidden=!$('#intro').hidden}}[k]||(()=>{}))()});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;kdFanQueuedUntil=-Infinity});
 // Text input must not steer the avatar; clicking ordinary panel buttons does not reset keys.
@@ -934,6 +934,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  atkCd-=dt;potCd-=dt;shield-=dt;for(let i=0;i<SKN;i++)cds[i]=Math.max(0,cds[i]-dt);
  for(let i=hitQ.length-1;i>=0;i--){const h=hitQ[i];h.t-=dt;if(h.t<=0){hitQ.splice(i,1);h.fn()}}
  if(!dead){P.mp=Math.min(S.mp,P.mp+S.mp*.02*dt);if(now-lastHurt>5)P.hp=Math.min(S.hp,P.hp+S.hp*.03*dt)}
+ if(typeof kdKorPush==='function')kdKorPush();
  // oyuncu modeli
  if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=!mount&&moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY,P.z);if(me.kdRideYaw!==undefined)me.obj.rotation.set(0,me.kdRideYaw,0,'YXZ');let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
   // Koşarken dönüşün içine hafifçe yatar.
@@ -1021,7 +1022,7 @@ function rollTable(tab,src,mult,pk){const out=[];
   if(Math.random()*100>=ch){if(r.pity&&pk)P.pity[pk]=(P.pity[pk]||0)+1;continue}
   if(r.pity&&pk)P.pity[pk]=0;
   const q=RI(r.min||1,r.max||1);
-  if(r.cat==='equip'){let rar=wpick(r.rar);if(src.lvl<12)rar=Math.min(rar,3);out.push({kind:'item',it:makeItem(SLOTS[RI(0,1)],src.lvl,rar,0)})}
+  if(r.cat==='equip'){let rar=wpick(r.rar);if(src.lvl<12)rar=Math.min(rar,3);out.push({kind:'item',it:makeItem(SLOTS[Math.random()<.4?RI(0,1):RI(2,6)],src.lvl,rar,0)})}
   else if(r.cat==='potion'){if(Math.random()<.28)out.push({kind:'mat',id:src.lvl>=20?'pot_mp_l':'pot_mp_s',q});else out.push({kind:'pot',q})}
   else if(r.cat==='zmat')out.push({kind:'mat',id:src.zmat||'claw',q});
   else if(r.cat==='mat')out.push({kind:'mat',id:r.id,q});
@@ -1195,7 +1196,7 @@ function kdRetireCapes(p){
  if(refund)p.gold=(Number(p.gold)||0)+refund;return refund;
 }
 kdRetireCapes(P);
-const INV_N=64;
+const INV_N=180;
 
 /* =================== İKSİRLER, PARŞÖMENLER, AKTİF ETKİLER =================== */
 const POT_DEF={
@@ -1401,7 +1402,7 @@ function kdPickScore(rect,cx,cy){if(!rect)return Infinity;const dx=Math.abs(cx-r
  return outside*2+Math.hypot(dx/rect.hw,dy/rect.hh)*12+rect.z*.6;
 }
 function hoverAt(cx,cy){let best=null,bd=Infinity,kind='';camera.updateMatrixWorld(true);const scr=(x,y,z)=>{pv.set(x,y,z).project(camera);if(pv.z<-1||pv.z>1)return Infinity;return Math.hypot((pv.x*.5+.5)*innerWidth-cx,(-pv.y*.5+.5)*innerHeight-cy)};
- for(const e of ents){if(e.dead||!e.obj.visible||d2(e)>90)continue;const d=kdPickScore(kdPickRect(e),cx,cy);if(d<bd){bd=d;best=e;kind=e.kind}}
+ for(const e of ents){if(e.dead||!e.obj.visible||d2(e)>90)continue;const q=kdPickRect(e);if(q&&e.korKey){q.hw=Math.max(q.hw*1.35,26);q.hh=Math.max(q.hh*1.08,34)}const d=kdPickScore(q,cx,cy)-(e.korKey?2.5:0);if(d<bd){bd=d;best=e;kind=e.kind}}
  for(const n of NPCS){const d=Math.min(scr(n.x,gY(n.x,n.z)+1.2,n.z),scr(n.x,gY(n.x,n.z)+.5,n.z));if(d<36&&d*.5<bd){bd=d*.5;best=n;kind='npc'}}
  for(const o of DROPS){if(!o.d)continue;const d=scr(o.x,gY(o.x,o.z)+.2,o.z);if(d<28&&d*.65+3<bd){bd=d*.65+3;best=o;kind='drop'}}return best?{o:best,kind}:null}
 const CUR=k=>`url(assets/ui/cur_${k}.png) 3 3, ${k==='no'?'not-allowed':k==='move'?'default':'pointer'}`;
@@ -1414,7 +1415,7 @@ cv.addEventListener('pointerdown',e=>{if(drag)return;drag={x:e.clientX,y:e.clien
 cv.addEventListener('pointermove',e=>{lastMove=e;if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
  if(drag.moved>5&&drag.b===2){yaw-=dx*.006*P.ctl.sens;pitch=clamp(pitch+dy*.005*P.ctl.sens,.05,1.3)}}});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;try{cv.releasePointerCapture(e.pointerId)}catch(_){}if(!d||d.moved>5||!started)return;
- if(d.b===2){if(AIM){AIM=null;aoe.visible=false}else if(!dead&&!PAUSED)kdSocialPick?.(e.clientX,e.clientY);return}});
+ if(d.b===2){if(AIM){AIM=null;aoe.visible=false}else if(!dead&&!PAUSED&&!kdPetPick(e.clientX,e.clientY))kdSocialPick?.(e.clientX,e.clientY);return}});
 cv.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?800:1);distT=clamp(distT*Math.exp(clamp(delta/100,-3,3)*.12*P.ctl.zoom),6,24)},{passive:false});
 function worldClick(cx,cy){if(dead)return;
  if(AIM){const g=groundAt(cx,cy);if(g){castAim(AIM.i,g[0],g[1])}return}
@@ -1603,8 +1604,7 @@ W.addEventListener('dblclick',e=>{if(e.button!==0)return;const s=e.target.closes
 let tipMarkup='',tipW=0,tipH=0,tipVW=0,tipVH=0;
 function tipOn(it,e){if(!it){if(!tip.hidden)tip.hidden=true;return}const markup=tipHTML(it),changed=markup!==tipMarkup;if(changed){tip.innerHTML=markup;tipMarkup=markup}if(tip.hidden){tip.hidden=false;tipW=0}if(changed||!tipW||tipVW!==innerWidth||tipVH!==innerHeight){const r=tip.getBoundingClientRect();tipW=r.width;tipH=r.height;tipVW=innerWidth;tipVH=innerHeight}tipMove(e)}
 function tipMove(e){tip.style.left=Math.max(0,Math.min(innerWidth-tipW-8,e.clientX+16))+'px';tip.style.top=Math.max(0,Math.min(innerHeight-tipH-8,e.clientY+12))+'px'}
-document.addEventListener('pointermove',e=>{const s=e.target.closest&&e.target.closest('[data-eq],[data-i],[data-tipsel]');if(!s){if(!tip.hidden)tip.hidden=true;return}
- const it=s.dataset.tipsel!==undefined?getSel():s.dataset.eq?P.eq[s.dataset.eq]:P.inv[+s.dataset.i];tipOn(it,e)});
+document.addEventListener('pointermove',e=>{if(!started||e.target.closest?.('#kd-ticaret'))return;tipOn(kdTipTarget(e.target),e)});
 $('#bEq').onclick=equipSel;
 
 // geliştirme

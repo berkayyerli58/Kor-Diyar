@@ -8,7 +8,7 @@ const MATDEF={book0:{n:'Beceri Parşömeni',scroll:1},book_test_0:{n:'Beceri Kit
 for(const [k,v] of Object.entries(p))MATDEF['pot_'+k]={n:v.n,c:'#fff',d:'İksir',pot:k};
 const SLOTS=['silah','zirh','kask','ayak','kolye'];const TYPES=Object.fromEntries(SLOTS.map(s=>[s,{tiers:['Bir','İki','Üç','Dört'],base:[5,10,15,20],sl:'Güç'}]));
 TYPES.kanat={tiers:['Kızıl','Şimşek','Göksel'],base:[0,0,0],sl:'Kozmetik'};
-const state={KD_WING_TYPES:[{id:'wings_crimson',name:'Kızıl',col:'#fff'},{id:'wings_lightning',name:'Şimşek',col:'#fff'},{id:'wings_feather',name:'Göksel',col:'#fff'}],P,POT_DEF:p,MATDEF,SLOTS,TYPES,SHOPW:[{t:0,price:300},{t:1,price:1500}],INV_N:64,SHOPF:'',sysKind:'shop',dead:false,CRY:{ice:{c:'#fff'}},QUEST_DEF:[2,4,7,8].map(n=>({id:'q'+n,lvl:n})), $,document:{createElement:()=>({}),addEventListener(){}},fmt:String,esc:String,
+const state={KD_WING_TYPES:[{id:'wings_crimson',name:'Kızıl',col:'#fff'},{id:'wings_lightning',name:'Şimşek',col:'#fff'},{id:'wings_feather',name:'Göksel',col:'#fff'}],P,POT_DEF:p,MATDEF,SLOTS,TYPES,SHOPW:[{t:0,price:300},{t:1,price:1500}],INV_N:180,MOUNTS:{},kdIsBowClass:()=>false,SHOPF:'',sysKind:'shop',dead:false,CRY:{ice:{c:'#fff'}},QUEST_DEF:[2,4,7,8].map(n=>({id:'q'+n,lvl:n})), $,document:{createElement:()=>({}),addEventListener(){}},fmt:String,esc:String,
  started:true,SKILLS:()=>[{n:'Ateş',ic:'fire'}],skOpen:()=>true,skLv:()=>16,kdRankClass:()=> ' kd-rank-m',kdRankBadge:()=>'<span class="kd-rank-mark">M1</span>',icoPos:()=>'',skill:i=>state.usedSkill=i,usePot:k=>state.usedPot=k,itemName:it=>it.type,renderHot(){},renderInv(){},renderSysBody(){},openSys(){},NPC_OPEN_ID:()=>'',cryName:()=> 'Buz Kristali',nearNpc:()=>true, invFree:()=>64-P.inv.length, makeItem:(type,l)=>({type,tier:l/7}), potion(){P.pot--},log(){},tone(){},refreshWins(){},save(){state.saves++},saves:0};
 vm.createContext(state);vm.runInContext(src,state);
 const run=expr=>vm.runInContext(expr,state);
@@ -18,7 +18,7 @@ assert.match(run("kdMatIcon('book_test_0')"),/--kx:40%;--ky:40%/);
 assert.match(run("kdMatIcon('pot_mp_s')"),/--kx:60%;--ky:0%/);
 // The ordinary market has only the wing test stock; old goods aren't
 // purchasable through stale tabs, and all levels are moved to the weapon NPC.
-assert.deepEqual(Array.from(run('kdShopTabs().map(t=>t[0])')),['wings','sell']);
+assert.deepEqual(Array.from(run('kdShopTabs().map(t=>t[0])')),['mounts','wings','sell']);
 run("kdShopTab='pot';kdShopQty=10;kdBuy('pot:mp_s');kdBuy('hp')");assert.equal(P.mats.pot_mp_s,2);assert.equal(P.pot,20);assert.equal(P.gold,3000);
 run("kdShopTab='gear';kdBuy('gear:zirh:0')");assert.equal(P.inv.length,0);assert.equal(P.gold,3000);
 state.SHOPF='a';
@@ -56,7 +56,7 @@ assert.equal(run("kdDepotTransfer('bag','cry:ice_1','stack','all')"),true);asser
 assert.equal(run("kdDepotTransfer('depot','not-an-item','stack','all')"),false);
 assert.equal(run("kdDepotTransfer('depot','1e9','gear','all')"),false);
 state.nearNpc=()=>false;assert.equal(run("kdDepotTransfer('depot','claw','stack','all')"),false);
-state.nearNpc=()=>true;P.depot=Array.from({length:40},()=>stored);const old=P.inv.length;
+state.nearNpc=()=>true;P.depot=Array.from({length:80},()=>stored);const old=P.inv.length;
 assert.equal(run("kdDepotTransfer('bag','0','gear','all')"),false);assert.equal(P.inv.length,old);
 state.sysKind='shop';assert.equal(run("kdDepotTransfer('depot','0','gear','all')"),false);
 state.SHOPF='w';run("kdShopTab='pot';kdShopQty=1");let gold=P.gold;run("kdBuy('hp')");assert.equal(P.gold,gold);
@@ -98,12 +98,11 @@ const inventory=shell.slice(shell.indexOf('id="wInv"'),shell.indexOf('<style>',s
 assert.doesNotMatch(inventory,/id="bSell"|data-w="wUp"|data-w="wEf"/);
 assert.match(inventory,/id="bEq"/);
 assert.doesNotMatch(run('kdEquipCabinet()'),/kdInvPortrait|<canvas|data-w="wChar"/);
-assert.match(run('kdEquipCabinet()'),/class="kd-eq-outline"/);
+assert.match(run('kdEquipCabinet()'),/class="kd-eq-siluet"/);
 for(const s of SLOTS)assert.match(run('kdEquipCabinet()'),new RegExp('data-eq="'+s+'"'));
 const css=fs.readFileSync(path.join(__dirname,'../../oyun/ui.css'),'utf8');
 assert.doesNotMatch(run('kdEquipCabinet()'),/kd-eq-head|Seviye/);
-for(const [slot,pos] of [['kask','left:42%;top:14%'],['zirh','left:42%;top:36%;width:22%;height:24%'],['silah','left:28%;top:59%'],['ayak','left:42%;top:86%']])assert.ok(css.includes('.kd-eq-anatomy [data-eq="'+slot+'"]{'+pos));
-assert.ok(css.includes('left:64%;width:1px'));
+for(const [slot,pos] of [['kask','left:50%;top:11%'],['zirh','left:50%;top:36%'],['silah','left:15%;top:54%'],['kalkan','left:85%;top:54%'],['ayak','left:50%;top:89%']])assert.ok(css.includes('#wInv [data-eq='+slot+']{'+pos));
 P.inv=[{type:'silah',u:701}];P.eq={silah:{type:'silah',u:702}};state.sel=null;state.getSel=()=>state.sel?.src==='inv'?P.inv[state.sel.i]:P.eq[state.sel?.slot];state.calc=()=>{};vm.runInContext(equipCode,state);
 const drop=P.inv[0];assert.equal(run("kdEquipDrop(P.inv[0],'kask')"),false);assert.equal(P.inv[0],drop);assert.equal(P.eq.silah.u,702);
 assert.equal(run("kdEquipDrop(P.inv[0],'silah')"),true);assert.equal(P.eq.silah,drop);assert.equal(P.inv[0].u,702);

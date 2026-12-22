@@ -17,6 +17,17 @@
 
 # Geliştirme Durumu
 
+## 102 — Pet, ruh taşı, eşya bilgisi, statüler (23.12.2026)
+- `src/game_pet.js` + `tools/petler.py`: 5 özgün pet (`oyun/assets/pets/*.pet`, SDF yontusu, pişirilmiş gölge, kemik ağırlığı). Seviye `P.petb[id]`, sahiplik `P.mats.pet_<id>`; petin tecrübesi oyuncunun yarısı, ihtiyacı 1,5 katı, seviyesi oyuncuyu geçemez. Efsunlar yalnız pet yanındayken `kdPetBonus` ile eklenir. Karşı oyuncu adı ve seviyesiyle görür. P = pet, yönetim paneli yalnız F10.
+- `src/game_rpg.js`: ruh taşları (`KD_GEM`, 10 tür x 5 kademe, `it.s` en çok 3), bilgi penceresi (`tipHTML`), çantada sağ tık, binek mühürleri (`mnt_<id>`, `P.mounts` girişte dönüştürülür), can/SP çubuğu düzeltmesi (`calc` sonunda tek kırpma).
+- Zırhın gizli HP değeri kaldırıldı, aynı can seviyeye verildi; HP ve SP yalnız efsun, taş, statü ve petten gelir.
+- Statüler `korJournal.stats` 6 sayı: Güç, Dayanıklılık, Şans, Can, Ruh, Çeviklik. Seviye başına 3 puan, statü başına en çok 90.
+- Kask, kalkan, kolye, bilezik, ayak türleri geri geldi (üstte görünmez). Simgeler `tools/taki_simge.py` ile oyunun kendi atlasından; bilezikler çizim.
+- Envanter: sınıf silueti üstünde vücut yuvaları, çanta 48'lik sayfalar, 180 ekipman; depo 80.
+- Büyücü/Ay Işığı: `KD_CASTER_TONE` ve `kdSigil` (rün yıldızı / nilüfer), `kdMoonCrown` hilal.
+- Kor Taşı gövdesi katı (`kdKorPush`), fare seçim alanı geniş, boşluk tuşu yakındaki taşa vurur.
+- Doğrulandı: iki oyuncuda pet adı ve seviyesi eşit, hata yok. Ölçülmedi: gerçek ekran kartında FPS.
+
 ## 101 — Kor Taşları yeniden (22.12.2026)
 - `src/game_kor.js`: gövde kodla yontulur (`kdKorRock`), yazıt/çatlak tek üretilmiş dokudan okunur (`kdKorTile`), çatlak `kDmg` ile açılır. Zemin krateri, ışık sütunu, kırılma ve yerden yükselme aynı dosyada. Dış varlık yok; kaya dokusu mevcut `cliff_side`.
 - 27 taş (3, 5, 8, 10, 13, 15, 18, 20, 25. seviyelerde üçer). Yeni anahtarlar kor8–kor11 ve a/b; can ve süre tablosu `oyun/sohbet.js` ile birlikte değişir.

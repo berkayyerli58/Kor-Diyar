@@ -101,7 +101,7 @@ skLv=i=>{const s=specState();return s?(s.a[i]||0):0};
 skOpen=i=>skLv(i)>0;
 function kdAuraStats(rank){const l=Math.min(ACT_MAX,Math.max(1,Math.floor(rank)||1))-1;return{dur:30+4*l,v:12+l*.8,cd:42+4*l}}
 function kdBlessingStats(rank){const l=Math.min(ACT_MAX,Math.max(1,Math.floor(rank)||1))-1;return{dur:35+l,v:25+.6*l,cd:50+l}}
-skStat=function(i){const b=SKILLS()[i];if(!b)return{cd:1,mp:0,mult:0,radius:0,n:'',name:'',t:''};const l=Math.max(1,skLv(i))-1,rank=kdSkillRank(l+1),visual={col:rank.hi,lv:l+1,rank:rank.index};
+skStat=function(i){const b=SKILLS()[i];if(!b)return{cd:1,mp:0,mult:0,radius:0,n:'',name:'',t:''};const l=Math.max(1,skLv(i))-1,rank=kdSkillRank(l+1),visual={col:(typeof kdCasterTone==='function'?kdCasterTone({id:b.id,lv:l+1}):null)?.hex??rank.hi,lv:l+1,rank:rank.index};
  if(b.t==='blessing')return{...b,...kdBlessingStats(l+1),mp:Math.round(b.mp*(1+.02*l)),name:b.n,...visual};
  if(b.t==='weaponAura')return{...b,...kdAuraStats(l+1),mp:Math.round(b.mp*(1+.02*l)),name:b.n,...visual};
  return{...b,name:b.n,mult:(b.mult||0)*(1+.07*l),radius:b.radius?b.radius*(1+.012*l):0,cd:b.cd*Math.max(.62,1-.012*l),mp:Math.round(b.mp*(1+.03*l)),dur:b.dur?b.dur*(1+.01*l):0,...visual}};

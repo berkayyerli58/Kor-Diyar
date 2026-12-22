@@ -33,13 +33,12 @@ async function rideMount(id){const my=++mSeq;
  if(mount){kdMountDispose(mount);mount=null;P.ride=null;calc();if(me){kdMountResetRider(me);me.obj.position.set(P.x,P.y,P.z);me.an.lock=0;me.an.loop('idle')}if(!id)log('Binekten indin.','#b9a98a')}
  if(!id)return;const D=MOUNTS[id];if(!D)return;if(DGS.on){log('Zindanda bineğe binilemez.','#ff8a70');return}let g;try{g=await loadChar(D.model)}catch(e){log('Binek modeli yüklenemedi.','#ff8a70');return}
  if(my!==mSeq||!me||dead||DGS.on)return;if(mount)kdMountDispose(mount);
- const ch=makeChar(g,D.h,m=>reg(m.clone()));mount=kdMountBuild(ch,id,D);scene.add(mount.obj);mount.obj.visible=false;lastPX=P.x;lastPZ=P.z;P.ride=id;calc();log(`${D.n} bineğine bindin. (R: in)`,'#9fd0ff')}
+ const ch=makeChar(g,D.h,m=>reg(m.clone()));mount=kdMountBuild(ch,id,D);scene.add(mount.obj);mount.obj.visible=false;lastPX=P.x;lastPZ=P.z;P.ride=id;calc();log(`${D.n} bineğine bindin.`,'#9fd0ff')}
 mountSoon=()=>{if(mount)rideMount(null);else if(P.mnt&&MOUNTS[P.mnt])rideMount(P.mnt);else log("Bineğin yok. Yelkor'taki Seyis Aras'tan alabilirsin.",'#b9a98a')};
 let lastPX=0,lastPZ=0;
 function tickMount(dt,travel){if(!mount||!me)return;const D=MOUNTS[mount.id],sp=(Number.isFinite(travel)?travel:Math.hypot(P.x-lastPX,P.z-lastPZ))/Math.max(dt,1e-3);
  kdMountTick(mount,dt,P.x,P.y,P.z,me.obj.rotation.y,sp,CFG.player.walk*(1+(S.mspd||0)/100),TIME,D);mount.obj.visible=true}
-{const _c=calc;calc=function(){_c();if(!S)return;if(P.ride&&MOUNTS[P.ride])S.mspd=(S.mspd||0)+MOUNTS[P.ride].spd;if(P.pet&&PETS[P.pet]&&PETS[P.pet].st==='expb')S.expb=(S.expb||0)+PETS[P.pet].v}}
-{const _k=kill;kill=function(e){const g0=P.gold;_k(e);if(P.pet&&PETS[P.pet]&&PETS[P.pet].st==='goldp'&&P.gold>g0)P.gold+=Math.round((P.gold-g0)*PETS[P.pet].v/100)}}
+{const _c=calc;calc=function(){_c();if(!S)return;if(P.ride&&MOUNTS[P.ride])S.mspd=(S.mspd||0)+MOUNTS[P.ride].spd}}
 
 /* =================== KADİM MAĞARA (zindan) =================== */
 const DGS={on:false,wave:0,list:[],t:0,boss:null,cd:0};
@@ -62,16 +61,12 @@ function tickDungeon(dt){if(DGS.cd>0)DGS.cd-=dt;if(!DGS.on)return;
 {const _r=renderSysBody;renderSysBody=function(){if(!['dungeon','stable','pets'].includes(sysKind))return _r();if($('#wSys').hidden)return;let h='',title='';
  if(sysKind==='dungeon'){title='Kadim Mağara';h=DGS.on?`<p class="note">Şu an mağaradasın. Dalga ${DGS.wave}/3.</p><button class="mb" data-dg="out">Mağaradan çık</button>`:
   `<p class="note">Kayalık bir halkanın içinde üç dalga: iki canavar dalgası ve Mağara Hükümdarı. Canavarlar seviyene göre seçilir. Ödül: patron sandığı, bol tecrübe ve akçe.</p><p class="note">Gereken: Sv. 8 · Bekleme: zaferden sonra 60 sn</p><button class="mb" data-dg="in" ${P.lvl<8||DGS.cd>0?'disabled':''}>${DGS.cd>0?'Bekleme '+Math.ceil(DGS.cd)+' sn':'Mağaraya gir'}</button>`}
- if(sysKind==='pets'){title='Evcil hayvanlar';h=`<p class="note">Evcil hayvan seni izler ve küçük bir bonus verir.</p>`+Object.entries(PETS).map(([k,p])=>{const own=(P.pets||[]).includes(k);return`<div class="skr"><div class="skn"><b>${esc(p.n)}</b><small>Sv. ${p.lvl} · ${fmt(p.price)} akçe</small></div><div class="ske">${esc(p.bonus)}</div>${own?`<button class="mb" data-pet="${P.pet===k?'':k}">${P.pet===k?'Gönder':'Çağır'}</button>`:`<button class="mb" data-petb="${k}" ${P.lvl<p.lvl||P.gold<p.price?'disabled':''}>Satın al</button>`}</div>`}).join('')}
  if(sysKind==='stable'){title='Ahır';const L=Object.entries(MOUNTS);h=L.length?`<p class="note">R: bin/in. Binek hareket hızını artırır; zindanda kullanılamaz.</p>`+L.map(([k,m])=>{const own=(P.mounts||[]).includes(k);return`<div class="skr"><div class="skn"><b>${esc(m.n)}</b><small>Sv. ${m.lvl} · ${fmt(m.price)} akçe</small></div><div class="ske">Hız +%${m.spd}</div>${own?`<button class="mb" data-mnt="${k}">${P.mnt===k?'Seçili':'Seç'}</button>`:`<button class="mb" data-mntb="${k}" ${P.lvl<m.lvl||P.gold<m.price?'disabled':''}>Satın al</button>`}</div>`}).join(''):
   `<p class="note">Binek yok.</p>`}
  if(sysKind==='stable')h+=`<p class="note">Modeller (CC BY 4.0): Eşek, Ayı — WildMesh 3D; Afrika Mandası — voltairevillela; Anka — norberto3d; Orman Geyiği — chemchamroeun1988; Kızıl Ejder — Regina Cachoa (Sketchfab).</p>`;
- if(sysKind==='pets')h+=`<p class="note">Modeller: Beç Tavuğu — mousebear3 (CC BY 4.0, Sketchfab).</p>`;
  $('#sysT').textContent=title;$('#sysBd').innerHTML=h}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dg],[data-pet],[data-petb],[data-mnt],[data-mntb]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dg],[data-mnt],[data-mntb]');if(!b)return;const d=b.dataset;
  if(d.dg==='in')dgEnter();if(d.dg==='out'){dgLeave(false);closeAll()}
- if(d.petb){const p=PETS[d.petb];if(P.gold<p.price)return;P.gold-=p.price;P.pets=[...(P.pets||[]),d.petb];summonPet(d.petb);save()}
- if(d.pet!==undefined)summonPet(d.pet||null).then(save);
  if(d.mntb){const m=MOUNTS[d.mntb];if(P.gold<m.price)return;P.gold-=m.price;P.mounts=[...(P.mounts||[]),d.mntb];P.mnt=d.mntb;save()}
  if(d.mnt){P.mnt=d.mnt;save()}
  renderSysBody()});
@@ -80,7 +75,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dg],[data-
 {const _b=backToSelect;backToSelect=function(){if(pet){scene.remove(pet.obj);pet=null}++mSeq;if(mount){kdMountDispose(mount);mount=null;kdMountResetRider(me)}if(DGS.on)dgLeave(false);_b()}}
 window.__dg=()=>({on:DGS.on,wave:DGS.wave,alive:DGS.list.filter(e=>!e.dead).length,boss:DGS.boss?[DGS.boss.hp,DGS.boss.dead]:null});
 window.__dgIn=()=>{P.lvl=Math.max(P.lvl,10);dgEnter()};window.__dgKill=()=>{DGS.list.forEach(e=>{if(!e.dead)hurtEnt(e,1e6)});if(DGS.boss&&!DGS.boss.dead)DGS.boss.hp=1};
-window.__mnt=id=>{P.mounts=Object.keys(MOUNTS);P.mnt=id;rideMount(id)};window.__pet=id=>{P.pets=['fox','fowl'];summonPet(id||'fox')};
+window.__mnt=id=>{P.mounts=Object.keys(MOUNTS);P.mnt=id;rideMount(id)};
 
 /* =================== MENÜ MÜZİĞİ: özgün, kodla üretilen (lisans gerekmez) =================== */
 const MUS={on:true,node:null,t:null};try{MUS.on=localStorage.getItem('kut_music')!=='0'}catch(e){}
