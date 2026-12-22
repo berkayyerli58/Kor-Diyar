@@ -48,13 +48,46 @@ function kdMountedLowerPose(actor,mounted,dt,phase){
  let state=actor.kdSeat;
  if(!state||state.clip!==clip){
   const tracks=[];for(const t of clip.tracks){const m=t.name.match(/(Hips|(?:Left|Right)(?:UpLeg|Leg|Foot|ToeBase))\.(position|quaternion)$/);if(!m)continue;const b=kdRigBone(actor.obj,m[1]);if(b)tracks.push({b,prop:m[2],sample:t.createInterpolant(),value:m[2]==='position'?new THREE.Vector3():new THREE.Quaternion()})}
-  state=actor.kdSeat={clip,tracks,weight:0,time:0};
+  state=actor.kdSeat={clip,tracks,upper:null,weight:0,time:0};
  }
  state.weight=THREE.MathUtils.lerp(state.weight,mounted?1:0,1-Math.exp(-Math.max(0,dt)*23));if(state.weight<.002&&!mounted)return;
  if(mounted){if(Number.isFinite(phase)){state.weight=1;state.time=(phase%1)*clip.duration}else state.time=(state.time+dt)%clip.duration}
  const layer=kdRigLayer(actor,'kdSeatLayer'),w=state.weight;
  for(const t of state.tracks){kdRigSave(layer,t.b);t.value.fromArray(t.sample.evaluate(state.time));if(t.prop==='position')t.b.position.lerp(t.value,w);else t.b.quaternion.slerp(t.value,w)}
+ // Yerde çekilmiş vuruşun gövdesi eyere uymaz: kılıçlı binicinin gövdesi biniş duruşunda kalır, kesiş kdMountedCut ile yapılır.
+ if(mounted&&kdMountedCutName(actor)){
+  if(!state.upper){state.upper=[];for(const t of clip.tracks){const m=t.name.match(/^(.*)\.quaternion$/);if(!m||/(Hips|UpLeg|Leg|Foot|ToeBase|Toe_End)$/.test(m[1])||/Hand(Index|Middle|Ring|Pinky|Thumb)/.test(m[1]))continue;const b=kdRigBone(actor.obj,m[1].replace(/^mixamorig\d*:?/,''));if(b)state.upper.push({b,sample:t.createInterpolant(),value:new THREE.Quaternion()})}}
+  for(const t of state.upper){kdRigSave(layer,t.b);t.b.quaternion.copy(t.value.fromArray(t.sample.evaluate(state.time)))}
+ }
  actor.obj.updateMatrixWorld(true);
+}
+// Eyerde kılıç: kaldır, hedefe indir, atın yanından savur, taşıma duruşuna dön. Yönler binicinin önüne göredir (+Z ön, -X sağ).
+const KD_MOUNT_CUTS=[
+ {up:[[-.52,.52,-.10],[-.25,.86,-.44]],hit:[[-.40,-.30,.82],[-.26,-.20,.94]],end:[[-.62,-.74,.10],[-.62,-.55,-.52]],turn:.30},
+ {up:[[.30,.02,.74],[.80,.52,.16]],hit:[[-.38,-.18,.84],[-.20,-.04,.97]],end:[[-.90,-.10,.08],[-.90,.16,-.38]],turn:-.34},
+ {up:[[-.24,.86,-.16],[-.06,.46,-.88]],hit:[[-.34,-.24,.86],[-.18,-.24,.95]],end:[[-.58,-.80,.18],[-.56,-.78,.22]],turn:.22}];
+function kdMountedCutName(actor){
+ const n=actor?.an?.cur?.getClip()?.name||'';if(!/atk|wsk/.test(n)||/bow|fan|dagger|volley/.test(n))return null;
+ for(const r of actor.kdSockets?.values()||[])if(r.profile==='sword'&&r.side==='Right')return n;return null;
+}
+function kdMountedCut(actor,r,name,V,set){
+ const a=actor.an.cur,d=a.getClip().duration,m=a.getClip().userData?.kdContact,c=THREE.MathUtils.clamp(Number.isFinite(m)?m/d:.42,.25,.62),u=THREE.MathUtils.clamp(a.time/d,0,1);
+ const K=KD_MOUNT_CUTS[/2$/.test(name)?1:/[34]$/.test(name)?2:/1$/.test(name)?0:name.length%3],S=(p,q)=>THREE.MathUtils.smoothstep(u,p,q);
+ const L=kdRigPoint(r.upper).distanceTo(kdRigPoint(r.elbow))+kdRigPoint(r.elbow).distanceTo(kdRigPoint(r.hand));
+ const w1=S(0,c*.66),w2=THREE.MathUtils.clamp((u-c*.66)/(c*.42),0,1)**1.7,w3=S(c*1.06,c+(1-c)*.42),w4=S(c+(1-c)*.46,.985);
+ const mix=i=>{const carry=i?[-.05,.52,.85]:[-.42,-.80,.40],v=new THREE.Vector3(...carry);
+  v.lerp(new THREE.Vector3(...K.up[i]),w1);if(w2>0)v.lerp(new THREE.Vector3(...K.hit[i]),w2);if(w3>0)v.lerp(new THREE.Vector3(...K.end[i]),w3);if(w4>0)v.lerp(new THREE.Vector3(...carry),w4);return v.normalize()};
+ // Gövde kesişe katılır; kalça eyerde kalır.
+ const twist=K.turn*(-w1+2*w2-w3*.35)*(1-w4),root=actor.obj,rq=kdRigQuat(root),axis=new THREE.Vector3(0,1,0).applyQuaternion(rq),fwd=new THREE.Vector3(1,0,0).applyQuaternion(rq);
+ for(const [n,k] of [['Spine1',.45],['Spine2',.55]]){const b=kdRigBone(root,n);if(!b)continue;const lean=(w2-w3*.4)*(1-w4)*.16*k;set(b,new THREE.Quaternion().setFromAxisAngle(axis,twist*k).multiply(new THREE.Quaternion().setFromAxisAngle(fwd,lean)).multiply(kdRigQuat(b)));root.updateMatrixWorld(true)}
+ const hd=kdRigBone(root,'Neck');if(hd){set(hd,new THREE.Quaternion().setFromAxisAngle(axis,-twist*.7).multiply(kdRigQuat(hd)));root.updateMatrixWorld(true)}
+ const h=mix(0),b=mix(1),reach=.70+.22*(w1*(1-w2)*.3+w2)*(1-w4),old=kdRigQuat(r.hand);
+ kdSolveTwoBone(r.upper,r.elbow,r.hand,kdRigPoint(r.upper).add(V(h.x,h.y,h.z).multiplyScalar(L*Math.min(.95,reach))),V(-.75,-.45,-.45),set);
+ // Kılıcı istenen yöne çevir, sonra avucu ön kolla aynı hatta döndür: bilek kırılmaz.
+ const aim=V(b.x,b.y,b.z),cur=(r.holder.userData.bladeAxis||new THREE.Vector3(0,1,0)).clone().applyQuaternion(r.rot).applyQuaternion(old).normalize(),q=new THREE.Quaternion().setFromUnitVectors(cur,aim).multiply(old);
+ const arm=kdRigPoint(r.hand).sub(kdRigPoint(r.elbow)).normalize(),long=new THREE.Vector3(0,1,0).applyQuaternion(q),lat=arm.clone().addScaledVector(aim,-arm.dot(aim));
+ if(lat.lengthSq()>.02){lat.normalize();long.addScaledVector(aim,-long.dot(aim)).normalize();q.premultiply(new THREE.Quaternion().setFromAxisAngle(aim,Math.atan2(aim.dot(long.clone().cross(lat)),long.dot(lat))))}
+ set(r.hand,q);
 }
 function kdRigBody(actor){
  if(actor.kdBodyCapsules)return actor.kdBodyCapsules;
@@ -147,11 +180,12 @@ function kdWeaponRigAfterPose(actor,dt,mounted=false){
    }
   }
   if(!mounted&&r.profile==='sword'&&r.side==='Right'&&name.startsWith('kd_wsk_'))kdWskBlade(actor,r,name,set,q);
+  const cut=mounted&&r.profile==='sword'&&r.side==='Right'&&kdMountedCutName(actor);if(cut)kdMountedCut(actor,r,cut,V,set);
   if(carry){
    const aim=kdRigPoint(r.upper).add(V(side*.19,-.37,.18)),old=kdRigQuat(r.hand);
    kdSolveTwoBone(r.upper,r.elbow,r.hand,aim,V(side*.6,-.35,-.8),set);
    const localAxis=r.holder.userData.bladeAxis||new THREE.Vector3(0,1,0),actual=localAxis.clone().applyQuaternion(r.rot).applyQuaternion(old);
-   let direction=r.profile==='staff'?V(side*.15,.96,.20):r.profile==='sword'?V(side*.18,.40,.90):V(side*.68,-.61,.40);
+   let direction=r.profile==='staff'?V(side*.15,.96,.20):r.profile==='sword'?V(side*.05,.52,.85):V(side*.68,-.61,.40);
    if(r.profile==='fan'){
     const along=kdRigPoint(r.hand).sub(kdRigPoint(r.elbow)).normalize(),inward=V(-side,0,0);
     const normal=inward.addScaledVector(along,-inward.dot(along)).normalize(),across=along.clone().cross(normal).normalize();

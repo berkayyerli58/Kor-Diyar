@@ -47,7 +47,7 @@ for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','sp
    const hip=p('Hips'),L=p('LeftFoot'),R=p('RightFoot'),head=p('Head');if(i%2===0)ground.push(minFloor());leftHandZ.push(p('LeftHand').z);rightHandZ.push(p('RightHand').z);
    assert.ok(L.x>0&&R.x<0,'feet do not cross');assert.ok(Math.min(L.y,R.y)>rest-.025,'feet never penetrate the ground');
    assert.ok(Math.abs(head.x-hip.x)<.09,'head remains balanced over the hips');
-   if(cls==='war'){const blade=new THREE.Vector3(-.713,-.06,.699).normalize().applyQuaternion(q('RightHand'));const fore=p('RightHand').sub(p('RightForeArm')).normalize(),long=new THREE.Vector3(0,1,0).applyQuaternion(q('RightHand'));assert.ok(blade.z>.65&&blade.x<-.15&&blade.y>-.30,'sword follows the arm outside the body');assert.ok(fore.angleTo(long)<.40,'wrist stays within 23 degrees of the forearm')}
+   if(cls==='war'){const blade=new THREE.Vector3(-.713,-.06,.699).normalize().applyQuaternion(q('RightHand'));const fore=p('RightHand').sub(p('RightForeArm')).normalize(),long=new THREE.Vector3(0,1,0).applyQuaternion(q('RightHand'));assert.ok(blade.z>.45&&blade.x<-.10&&blade.x>-.40&&blade.y>0&&p('RightHand').x<p('RightUpLeg').x-.10,'sword follows the arm outside the body');assert.ok(fore.angleTo(long)<.40,'wrist stays within 23 degrees of the forearm')}
    const hv=p('LeftUpLeg').sub(p('RightUpLeg')),sv=p('LeftArm').sub(p('RightArm'));
    xs.push(hip.x);ys.push(hip.y);hipYaw.push(hv.z);chestYaw.push(sv.z);footZ.push(L.z);footY.push(L.y);headY.push(head.y);headRoll.push(new THREE.Euler().setFromQuaternion(q('Head'),'YXZ').z);
   }

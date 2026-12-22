@@ -256,7 +256,7 @@ function kdNaturalGait(g,cls,height){
     for(const sample of l.sole)minY=Math.min(minY,probe.copy(sample).applyQuaternion(r).y);
     const clearance=Math.max(-.012*unit,-minY-l.ankle.y)+.004*unit;
     const pivot=angle<0?l.heel:l.tip;z+=pivot.z-probe.copy(pivot).applyQuaternion(r).z;
-    const width=moving?clamp(Math.abs(l.ankle.x-base.x)*(heavy?.80:.72),.092*unit,.145*unit):clamp(Math.abs(l.ankle.x-base.x)*(heavy?1.1:1), (heavy?.166:mage?.153:.132)*unit,(heavy?.203:mage?.183:.17)*unit);
+    const width=moving?clamp(Math.abs(l.ankle.x-base.x)*(heavy?.80:.72),.092*unit,.145*unit):clamp(Math.abs(l.ankle.x-base.x)*(heavy?1.3:1), (heavy?.205:mage?.153:.132)*unit,(heavy?.252:mage?.183:.17)*unit);
     return {pt:V(base.x+l.sign*width,l.ankle.y+y+clearance,l.ankle.z+z),angle};
    });
    return {feet,k,forward,breath,settle};
@@ -305,14 +305,14 @@ function kdNaturalGait(g,cls,height){
     // through the whole arc; elbows retain a soft bend and fold on the way up.
     const shoulder=p(l.arm),counter=-Math.cos(k-.19)*l.sign,armed=l.sign===-1;
     const sword=heavy&&armed&&!empty,free=empty;
-    const swing=moving?counter*(running?(sword?.33:free?.47:armed?(mage?.43:.32):.48):(sword?.31:free?.40:armed?(mage?.33:.22):.36)):(armed&&!empty?(mage?.113:spirit?.07:-.258):-.069)+.018*breath+.021*l.sign*settle;
-    const guardPitch=guard?(armed?(heavy?.25:mage?.07:.12):.13):0;
-    const upperPitch=swing+guardPitch+(running?.035:.005)+(moving?.027*l.sign*Math.sin(2*k-.35):0),bend=moving?(running?(sword?.36:free?.68:armed?(mage?1.05:.52):.90):(sword?.15:free?.21:armed?(mage?.92:.18):.26)):(armed&&!empty?(mage?1.055:spirit?.275:.205):.235);
-    const flex=bend+(guard?(armed?(heavy?.39:mage?.21:.22):.43):0)+(moving?(running?(sword?.065:.12):.055)*(1-l.sign*Math.cos(k-.48)):.021*Math.sin(2*k-.62)+.009*settle);
-    const outward=armed&&!empty?(spirit?.535:heavy?.255:.41):heavy?.24:.17;
+    const swing=moving?counter*(running?(sword?.33:free?.47:armed?(mage?.43:.32):.48):(sword?.31:free?.40:armed?(mage?.33:.22):.36)):(armed&&!empty?(mage?.113:spirit?.07:.05):.045)+.018*breath+.021*l.sign*settle;
+    const guardPitch=guard?(armed?(heavy?.13:mage?.07:.12):.13):0;
+    const upperPitch=swing+guardPitch+(moving&&heavy?(sword?.15:.06):0)+(running?.035:.005)+(moving?.027*l.sign*Math.sin(2*k-.35):0),bend=moving?(running?(sword?.60:free?.68:armed?(mage?1.05:.52):.90):(sword?.46:free?.21:armed?(mage?.92:.18):.26)):(armed&&!empty?(mage?1.055:spirit?.275:.52):heavy?.42:.34);
+    const flex=bend+(guard?(armed?(heavy?.20:mage?.21:.22):.43):0)+(moving?(running?(sword?.065:.12):.055)*(1-l.sign*Math.cos(k-.48)):.021*Math.sin(2*k-.62)+.009*settle);
+    const outward=armed&&!empty?(spirit?.535:heavy?(moving?.32:.40):.41):heavy?(moving?.26:.36):.17;
     const upper=V(l.sign*outward,-Math.cos(upperPitch),Math.sin(upperPitch)).normalize(),lower=V(l.sign*(armed&&spirit&&!empty?.07:.025),-Math.cos(upperPitch+flex),Math.sin(upperPitch+flex)).normalize();
     const wrist=shoulder.clone().addScaledVector(upper,l.upperLen*.995).addScaledVector(lower,l.foreLen*.995);
-    ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.14,0,-1));
+    ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*(heavy&&!moving?.55:.14),0,-1));
     set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.handQ));
     if(armed&&!empty&&(spirit||mage))carryWrist(l,spirit);
     if(sword){
@@ -322,9 +322,9 @@ function kdNaturalGait(g,cls,height){
      const fore=p(l.hand).sub(p(l.elbow)).normalize();
      const shaftLocal=V(-.713,-.06,.699).normalize(),longLocal=V(0,1,0).addScaledVector(shaftLocal,-shaftLocal.y).normalize();
      const localFrame=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(shaftLocal,longLocal,shaftLocal.clone().cross(longLocal)));
-     const wanted=V(moving?-.37:-.49,-.06,.93),across=wanted.clone().addScaledVector(fore,-wanted.dot(fore)).normalize();
+     const wanted=moving?V(-.16,.10,.98):V(-.10,.62,.78),across=wanted.clone().addScaledVector(fore,-wanted.dot(fore)).normalize();
      // A relaxed 12–16 degree wrist bend lets the blade swing with the arm.
-     const angle=(moving?(running?.20:.23):.301)+(moving?.045*counter:.012*breath),shaft=across.clone().multiplyScalar(Math.cos(angle)).addScaledVector(fore,Math.sin(angle)).normalize();
+     const angle=(moving?(running?.20:.23):.10)+(moving?.045*counter:.012*breath),shaft=across.clone().multiplyScalar(Math.cos(angle)).addScaledVector(fore,Math.sin(angle)).normalize();
      const long=fore.clone().multiplyScalar(Math.cos(angle)).addScaledVector(across,-Math.sin(angle)).normalize(),normal=shaft.clone().cross(long).normalize();
      const neutral=shaftLocal.clone().applyQuaternion(q(l.hand));neutral.addScaledVector(fore,-neutral.dot(fore)).normalize();
      const twist=Math.atan2(fore.dot(neutral.clone().cross(across)),clamp(neutral.dot(across),-1,1));

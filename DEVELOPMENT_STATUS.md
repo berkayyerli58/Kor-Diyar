@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.105 · Kol duruşu
+
+- `kdNaturalGait` (`game_mage_pose.js`): savaşçıda silahlı kol geriden öne alındı, dirsek bükümü arttı (duruş, yürüyüş, koşu, savunma). Boş kol bütün sınıflarda hafif önde.
+- Binekte kılıç: `kdMountedCut` (`game_weapon_rig.js`). Yer vuruşu klibi yalnız zamanlama verir; üst gövde biniş duruşunda kalır, kol ve kılıç `KD_MOUNT_CUTS` anahtar duruşlarıyla çözülür. Normal vuruşlar ekranda denendi; binek üstünde yetenekler ayrıca denenmedi.
+
 ## 2026.12.23.104 · 21 yeni hayvan modeli
 
 - `KD_BEAST_SLOTS` (`game_yelkor_starter.js`): eski tür kimliğine yeni ad, model ve boy verir. Kimlik, seviye ve sürü yeri değişmez; kayıt ve `sohbet.js` etkilenmez.
