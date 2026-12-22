@@ -17,13 +17,20 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.104 · 21 yeni hayvan modeli
+
+- `KD_BEAST_SLOTS` (`game_yelkor_starter.js`): eski tür kimliğine yeni ad, model ve boy verir. Kimlik, seviye ve sürü yeri değişmez; kayıt ve `sohbet.js` etkilenmez.
+- `game_beast_rig.js` `kdRigBeast`: 19 kemik, ölçüler modelden alınır, kafatası tek kemiğe bağlı, dururken bacak modelin düz duruşunda, yere basan ön diz kırılmaz (testli). `head`/`neck` değerleri modelin yan görünüşünden okunur.
+- Yeni model ekleme: `tools/hayvan/sadelestir.mjs` → `doku.py` → `assets/meshy/<ad>.glb` → `KD_MESHY_ANIMALS` + `KD_BEAST_SLOTS`.
+- Kullanıcı kararı: dokusu kötü modeller eklenmez. Elenenler: ak dev kurt, kahverengi köpek, bozkır kurdu, yeleli kara kurt, altın boynuzlu koç (gözü bozuk), kahverengi megaloceros (boynuzu eksik), oyuncak görünümlü yavrular.
+- Ölçülmedi: gerçek ekran kartında FPS ve yükleme süresi.
+
 ## 2026.12.23.103 · Denge, etkinlik, +7/+8/+9 zırh, Ultra düzeltmesi
 
 - Ultra'nın düşme sebebi: `auto` (kasınca kaliteyi düşür) her ön ayarda açıktı; 52 FPS altında çözünürlüğü %64'e kadar indiriyordu. Artık yalnız Düşük'te açık, ayarlardan elle açılabilir.
 - Zırh +7/+8/+9: renkli kenar ışığı yok. `game_gear.js` `kdMetal` levhayı metalleştirir; `game_gear_stars.js` yüzeyde yerinde çakan yıldızları çizer. Çanta simgesinde CSS yıldızları.
 - Denge: `kdNeedKills` Sv.1 23, Sv.10 235, Sv.20 685 av. `KD_XP_CAP` tek kaynaktan en çok %5 (canavar), %12 (taş), %15 (patron), %30 (görev); etkinlik yüzdesi tavanı da büyütür. Oyuncu taban saldırısı 14+3,2/sv., silah tabanı 16/46/88/140. Yetenek çarpanı `KD_SKILL_DMG` .66, yetenek seviyesi başına %4,2. Canavar canı `kdMobHp` = `sohbet.js` içindeki formül, birlikte değişir.
 - Etkinlik: `game_event.js`, imzalı `op:'event'`; odaya sonradan girene tekrar gönderilir, süre dolunca kapanır.
-- Yeni tür yuvaları: `KD_BEAST_SLOTS` / `KD_BEAST_READY` (`game_yelkor_starter.js`). Model `assets/meshy/<ad>.glb` gelince adı READY listesine yazılır. Henüz hiçbiri açık değil, 10 model bekleniyor.
 - Yönetim paneli F9, ölçüm paneli F10.
 - Ölçülmedi: gerçek ekran kartında FPS. Denge hesapla ve testle kuruldu, uzun oyunla doğrulanmadı.
 

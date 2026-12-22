@@ -8,15 +8,15 @@ const part=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const b=read('base_pre.js'),s=read('src/game_yelkor_starter.js');
 const defs=part(s,'const HUNT_BANDS=','const STARTER_MODELS=');
 const wildlife=Function(defs+'return YELKOR_STARTERS')();
-const kin=Object.entries(wildlife).filter(([,c])=>c.coat);
+const kin=Object.entries(wildlife).filter(([id])=>['cig_tilkisi','kehribar_dis','tas_yele','gece_pencesi','orman_koru','lav_boynuz','ayaz_dis'].includes(id));
+const meshy=(await import('node:fs')).readFileSync(new URL('../src/game_meshy_animals.js',import.meta.url),'utf8');
 test('only woodland species in every hunting band, rare coats and shared stats',()=>{
- const allowed=['kd_rabbit','kd_fox','kd_pig','mnt_deer','kd_forest_bear','kd_forest_ox','kd_forest_tiger','kd_forest_bison'];
+ const allowed=[...Object.values(wildlife).map(c=>c.model).filter(m=>meshy.includes(m.slice(3)+":{profile:'beast'")),'kd_rabbit','kd_fox','kd_pig','mnt_deer','kd_forest_bear','kd_forest_ox','kd_forest_tiger','kd_forest_bison'];
  assert.equal(Object.keys(wildlife).length,33);
  assert.ok(Object.values(wildlife).every(c=>allowed.includes(c.model)&&!c.crystal));
  assert.ok(s.includes('if(c.coat)kdLuminousRidge(ch.obj,c)'));
  assert.equal(kin.length,7);
  for(const [id,c] of kin){
-  assert.ok(Number.isInteger(c.coat));
   assert.equal(c.exp,Math.round(Math.round(10+5*c.lvl+.55*c.lvl*c.lvl)*1.2));
   const {handle}=require('../../oyun/sohbet.js').makeRoom(()=>1500000),pose={x:90,z:180,face:0,cls:'war'};
   const {token}=handle({op:'join',name:'Ada',pose});

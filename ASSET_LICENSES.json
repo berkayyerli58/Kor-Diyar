@@ -1,705 +1,732 @@
 {
- "updated": "2026-12-22",
- "rule": "Yalnızca lisansı doğrulanmış ücretsiz assetler. Başka oyunlardan çıkarılmış dosya yok. Ücretli asset yok.",
- "sources": {
-  "meshy_village_uploads": {
-   "license": "Kullanıcının sağladığı Meshy modelleri. Ticari lisans bağımsız doğrulanmadı.",
-   "assets": {
-    "yelkor_pagoda.glb": "Meshy_AI_yingxian_pagoda_relief_textured_20260902_image-to-3d-texture.glb",
-    "yelkor_pavilion.glb": "Meshy_AI_Moonlit_Wooden_Pavilion_20261201_texture.glb",
-    "yelkor_lantern.glb": "Meshy_AI_pagoda_lantern_3d_20261014_image-to-3d-texture.glb",
-    "yelkor_edo.glb": "Meshy_AI_Create_a_3D_model_of_a_building_from_Edo_20260514_texture.glb",
-    "yelkor_moon.glb": "Meshy_AI_Moonlit_Temple_Miniature_20260824_texture.glb",
-    "yelkor_hall.glb": "Meshy_AI_Photorealistic_medieval_East_Asian_20261201_texture.glb",
-    "yelkor_spring.glb": "Meshy_AI_Crowned_Acanthus_Fountain_20260529_texture.glb",
-    "yelkor_jade.glb": "Meshy_AI_Jade_Dragon_Pavilion_20261201_texture.glb",
-    "yelkor_gate.glb": "Meshy_AI_Pagoda_Gateways_20261106_texture.glb"
-   }
-  },
-  "polyhaven": {
-   "license": "CC0 1.0",
-   "url": "https://polyhaven.com/license",
-   "commercial": true,
-   "attribution": "gerekmez"
-  },
-  "ambientcg": {
-   "license": "CC0 1.0",
-   "url": "https://docs.ambientcg.com/license",
-   "commercial": true,
-   "attribution": "gerekmez"
-  },
-  "ez-tree": {
-   "license": "MIT",
-   "url": "https://github.com/dgreenheck/ez-tree",
-   "commercial": true,
-   "attribution": "MIT lisans metni korunur"
-  },
-  "three.js": {
-   "license": "MIT",
-   "url": "https://github.com/mrdoob/three.js",
-   "commercial": true
-  },
-  "mixamo": {
-   "name": "Mixamo (Adobe)",
-   "license": "Mixamo kullanım koşulları: oyun içinde telifsiz kullanılabilir; ham model ve animasyon dosyaları tek başına dağıtılamaz",
-   "url": "https://www.mixamo.com",
-   "files": [
-    "assets/chars/warrior.json (Paladin W/Prop J Nordstrom + Sword And Shield Pack)",
-    "assets/chars/mutant.json (Mutant + Creature Pack)",
-    {
-     "file": "assets/chars/cls_warrior.json",
-     "desc": "Savaşçı: Mixamo karakteri + Great Sword animasyon paketi",
-     "license": "Adobe Mixamo kullanım şartları: kişisel ve ticari projelerde ücretsiz, model dosyası tek başına yeniden dağıtılamaz (oyun içinde kullanım serbest)."
+  "updated": "2026-12-22",
+  "rule": "Yalnızca lisansı doğrulanmış ücretsiz assetler. Başka oyunlardan çıkarılmış dosya yok. Ücretli asset yok.",
+  "sources": {
+    "meshy_village_uploads": {
+      "license": "Kullanıcının sağladığı Meshy modelleri. Ticari lisans bağımsız doğrulanmadı.",
+      "assets": {
+        "yelkor_pagoda.glb": "Meshy_AI_yingxian_pagoda_relief_textured_20260902_image-to-3d-texture.glb",
+        "yelkor_pavilion.glb": "Meshy_AI_Moonlit_Wooden_Pavilion_20261201_texture.glb",
+        "yelkor_lantern.glb": "Meshy_AI_pagoda_lantern_3d_20261014_image-to-3d-texture.glb",
+        "yelkor_edo.glb": "Meshy_AI_Create_a_3D_model_of_a_building_from_Edo_20260514_texture.glb",
+        "yelkor_moon.glb": "Meshy_AI_Moonlit_Temple_Miniature_20260824_texture.glb",
+        "yelkor_hall.glb": "Meshy_AI_Photorealistic_medieval_East_Asian_20261201_texture.glb",
+        "yelkor_spring.glb": "Meshy_AI_Crowned_Acanthus_Fountain_20260529_texture.glb",
+        "yelkor_jade.glb": "Meshy_AI_Jade_Dragon_Pavilion_20261201_texture.glb",
+        "yelkor_gate.glb": "Meshy_AI_Pagoda_Gateways_20261106_texture.glb"
+      }
     },
-    {
-     "file": "assets/chars/cls_assassin.json",
-     "desc": "Suikastçı: Mixamo Erika Archer + Pro Longbow animasyonları",
-     "license": "Adobe Mixamo kullanım şartları: kişisel ve ticari projelerde ücretsiz, model dosyası tek başına yeniden dağıtılamaz (oyun içinde kullanım serbest)."
+    "polyhaven": {
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/license",
+      "commercial": true,
+      "attribution": "gerekmez"
     },
-    {
-     "file": "assets/chars/cls_mage.json",
-     "desc": "Kara Büyücü: Mixamo Nightshade + Lite Magic animasyonları",
-     "license": "Adobe Mixamo kullanım şartları: kişisel ve ticari projelerde ücretsiz, model dosyası tek başına yeniden dağıtılamaz (oyun içinde kullanım serbest)."
+    "ambientcg": {
+      "license": "CC0 1.0",
+      "url": "https://docs.ambientcg.com/license",
+      "commercial": true,
+      "attribution": "gerekmez"
     },
-    {
-     "file": "assets/chars/cls_spirit.json",
-     "desc": "Ruh Muhafızı: Mixamo Knight D Pelegrini + Lite Magic animasyonları",
-     "license": "Adobe Mixamo kullanım şartları: kişisel ve ticari projelerde ücretsiz, model dosyası tek başına yeniden dağıtılamaz (oyun içinde kullanım serbest)."
+    "ez-tree": {
+      "license": "MIT",
+      "url": "https://github.com/dgreenheck/ez-tree",
+      "commercial": true,
+      "attribution": "MIT lisans metni korunur"
     },
-    {
-     "file": "assets/chars/warrok.json",
-     "desc": "Canavar ailesi: Mixamo Warrok + yaratık animasyonları",
-     "license": "Adobe Mixamo kullanım şartları: kişisel ve ticari projelerde ücretsiz, model dosyası tek başına yeniden dağıtılamaz (oyun içinde kullanım serbest)."
+    "three.js": {
+      "license": "MIT",
+      "url": "https://github.com/mrdoob/three.js",
+      "commercial": true
     },
-    {
-     "file": "assets/chars/zombie.json",
-     "desc": "Kemik Kemiren: Mixamo Ch25 + Scary Zombie Pack",
-     "license": "Adobe Mixamo kullanım şartları"
+    "mixamo": {
+      "name": "Mixamo (Adobe)",
+      "license": "Mixamo kullanım koşulları: oyun içinde telifsiz kullanılabilir; ham model ve animasyon dosyaları tek başına dağıtılamaz",
+      "url": "https://www.mixamo.com",
+      "files": [
+        "assets/chars/warrior.json (Paladin W/Prop J Nordstrom + Sword And Shield Pack)",
+        "assets/chars/mutant.json (Mutant + Creature Pack)",
+        {
+          "file": "assets/chars/cls_warrior.json",
+          "desc": "Savaşçı: Mixamo karakteri + Great Sword animasyon paketi",
+          "license": "Adobe Mixamo kullanım şartları: kişisel ve ticari projelerde ücretsiz, model dosyası tek başına yeniden dağıtılamaz (oyun içinde kullanım serbest)."
+        },
+        {
+          "file": "assets/chars/cls_assassin.json",
+          "desc": "Suikastçı: Mixamo Erika Archer + Pro Longbow animasyonları",
+          "license": "Adobe Mixamo kullanım şartları: kişisel ve ticari projelerde ücretsiz, model dosyası tek başına yeniden dağıtılamaz (oyun içinde kullanım serbest)."
+        },
+        {
+          "file": "assets/chars/cls_mage.json",
+          "desc": "Kara Büyücü: Mixamo Nightshade + Lite Magic animasyonları",
+          "license": "Adobe Mixamo kullanım şartları: kişisel ve ticari projelerde ücretsiz, model dosyası tek başına yeniden dağıtılamaz (oyun içinde kullanım serbest)."
+        },
+        {
+          "file": "assets/chars/cls_spirit.json",
+          "desc": "Ruh Muhafızı: Mixamo Knight D Pelegrini + Lite Magic animasyonları",
+          "license": "Adobe Mixamo kullanım şartları: kişisel ve ticari projelerde ücretsiz, model dosyası tek başına yeniden dağıtılamaz (oyun içinde kullanım serbest)."
+        },
+        {
+          "file": "assets/chars/warrok.json",
+          "desc": "Canavar ailesi: Mixamo Warrok + yaratık animasyonları",
+          "license": "Adobe Mixamo kullanım şartları: kişisel ve ticari projelerde ücretsiz, model dosyası tek başına yeniden dağıtılamaz (oyun içinde kullanım serbest)."
+        },
+        {
+          "file": "assets/chars/zombie.json",
+          "desc": "Kemik Kemiren: Mixamo Ch25 + Scary Zombie Pack",
+          "license": "Adobe Mixamo kullanım şartları"
+        }
+      ]
+    },
+    "quaternius": {
+      "license": "CC0 1.0",
+      "url": "https://quaternius.com",
+      "commercial": true,
+      "status": "eski stilize sürüm, kaldırılacak"
+    },
+    "kaykit": {
+      "license": "CC0 1.0",
+      "url": "https://kaylousberg.itch.io",
+      "commercial": true,
+      "status": "eski stilize sürüm, kaldırılacak"
+    },
+    "amir-horses": {
+      "license": "itch.io sayfasında oyun motorlarında ücretsiz kullanım (FREE tier)",
+      "url": "https://ahmedamirdev.itch.io/amir-low-poly-horses-pack",
+      "commercial": true,
+      "status": "eski stilize sürüm, kaldırılacak"
+    },
+    "kenney": {
+      "name": "Kenney (kenney.nl)",
+      "license": "CC0 1.0 (kamu malı, atıf gerekmez)",
+      "author": "Kenney Vleugels",
+      "url": "https://kenney.nl",
+      "files": [
+        "assets/sfx/* (RPG Audio, Impact Sounds paketlerinden seçilip MP3'e çevrildi)"
+      ]
+    },
+    "ui": {
+      "license": "Proje içi özgün (kodla üretildi)",
+      "files": [
+        "assets/ui/frame.png, btn*.png, slot.png, medal.png, portrait.png, barframe.png, divider.png, titlebar.webp (build/tools/gen_ui.py)",
+        "assets/ui/stone.webp (Poly Haven japanese_stone_wall CC0 türevi)",
+        "assets/ui/skills.png (55 özgün yetenek ikonu, build/tools/gen_icons.py)"
+      ]
+    },
+    "khronos-fox": {
+      "name": "Fox (KhronosGroup glTF-Sample-Assets)",
+      "license": "Model: CC0 1.0 (PixelMannen); rig ve animasyon: CC-BY 4.0 (tomkranis, @AsoboStudio, @scurest)",
+      "url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox",
+      "files": [
+        "assets/chars/pet_fox.json (Kızıl Tilki evcil hayvanı)"
+      ],
+      "attribution": "Rig/animasyon: tomkranis — CC-BY 4.0"
+    },
+    "muzik": {
+      "name": "Menü müziği",
+      "license": "Proje içi özgün: Web Audio ile kodla üretilir, ses dosyası yok",
+      "files": [
+        "index.html içinde musicStart()"
+      ]
+    },
+    "sketchfab": {
+      "license": "CC BY 4.0 — atıf oyun içinde Ahır ve Evcil hayvan pencerelerinde",
+      "note": "Kullanıcının Sketchfab hesabıyla ücretsiz indirildi; kök hareketi sabitlendi, dokular 1024 WebP, spec-gloss → metal-rough.",
+      "files": [
+        {
+          "file": "assets/chars/mnt_donkey.json",
+          "model": "Realistic Animated Donkey 3D Model",
+          "author": "WildMesh_3D",
+          "url": "https://sketchfab.com/3d-models/2b4086035df94d9e88fd0f18d34b3872"
+        },
+        {
+          "file": "assets/chars/mnt_bear.json",
+          "model": "Realistic Animated Bear 3D Model",
+          "author": "WildMesh_3D",
+          "url": "https://sketchfab.com/3d-models/bffc3c87d2d148ff8533e1cc8a11c9f1"
+        },
+        {
+          "file": "assets/chars/mnt_buffalo.json",
+          "model": "African Buffalo",
+          "author": "voltairevillela",
+          "url": "https://sketchfab.com/3d-models/c4d6b985fdc840aea430b6f540b6dff2"
+        },
+        {
+          "file": "assets/chars/mnt_phoenix.json",
+          "model": "phoenix bird",
+          "author": "norberto3d",
+          "url": "https://sketchfab.com/3d-models/844ba0cf144a413ea92c779f18912042"
+        },
+        {
+          "file": "assets/chars/mnt_deer.json",
+          "model": "Deer",
+          "author": "chemchamroeun1988",
+          "url": "https://sketchfab.com/3d-models/144b33ab9e3345cb92b41bf297a38b7d"
+        },
+        {
+          "file": "assets/chars/mnt_dragon.json",
+          "model": "European Dragon",
+          "author": "ReginaCachoa",
+          "url": "https://sketchfab.com/3d-models/82f393a2e6c048ad80c171ce3b3a7b87"
+        },
+        {
+          "file": "assets/chars/pet_fowl.json",
+          "model": "Guineafowl",
+          "author": "mousebear3",
+          "url": "https://sketchfab.com/3d-models/988a2990ca574cd6b03079103372e8c6"
+        },
+        {
+          "file": "assets/models/wpn_staff.json",
+          "model": "Mage Staff (game ready asset)",
+          "author": "apariciosilva3D",
+          "url": "https://sketchfab.com/3d-models/e69f6628ec6242b880c893b9da0b9d6c"
+        },
+        {
+          "file": "assets/models/wpn_dagger.json",
+          "model": "Dagger (game-ready)",
+          "author": "delandi",
+          "url": "https://sketchfab.com/3d-models/7fb4219b990d474abcfd83478d608be5"
+        },
+        {
+          "file": "assets/models/wpn_spear.json",
+          "model": "Game-ready Viking Spear",
+          "author": "nezunyann",
+          "url": "https://sketchfab.com/3d-models/b5b5d16983334d9f9cdd8da34fbe4ab1"
+        }
+      ],
+      "rejected": [
+        "Elk (görünmedi)",
+        "eski iskeletsiz ejderha",
+        "wolf (yürüme yok)",
+        "Tarisland/Mir4 ejderhaları: başka oyunlardan çıkarılmış, kullanılmadı"
+      ]
+    },
+    "rpg_sfx_80": {
+      "name": "80 CC0 RPG SFX",
+      "author": "rubberduck",
+      "license": "CC0",
+      "url": "https://opengameart.org/content/80-cc0-rpg-sfx",
+      "files": [
+        "assets/sfx/blade_*,mhurt_*,mdie_*,roar_*,fire_*,spell_*,gem_*,chain_*,pick_*,coin2_*,wood_*,stonehit_* (mp3, mono 80k)"
+      ]
+    },
+    "fonts": {
+      "license": "SIL Open Font License 1.1",
+      "files": [
+        "assets/fonts/cinzel.woff2 (Cinzel, Natanael Gama)",
+        "assets/fonts/cinzeldeco-700.woff2 (Cinzel Decorative)",
+        "assets/fonts/alegreya-*.woff2 (Alegreya Sans, Huerta Tipográfica)"
+      ],
+      "source": "github.com/google/fonts (alt küme: Latin + Latin Genişletilmiş, Türkçe karakterler dahil)",
+      "text": "assets/fonts/OFL_*.txt"
+    },
+    "ambience": {
+      "license": "CC0",
+      "files": [
+        {
+          "file": "assets/sfx/amb/forest.mp3",
+          "name": "Forest Ambience",
+          "author": "TinyWorlds",
+          "url": "https://opengameart.org/content/forest-ambience"
+        },
+        {
+          "file": "assets/sfx/amb/birds_wind.ogg",
+          "name": "Birds and Wind - Ambient",
+          "author": "Spring Spring",
+          "url": "https://opengameart.org/node/93987"
+        },
+        {
+          "file": "assets/sfx/amb/market_theme.mp3",
+          "name": "Market theme 1 (town theme 1)",
+          "author": "Geomancer",
+          "url": "https://opengameart.org/content/town-theme-1"
+        },
+        {
+          "file": "assets/sfx/amb/waterflow.mp3",
+          "name": "Waterflow Sound",
+          "author": "TyberiusGames",
+          "url": "https://opengameart.org/content/waterflow-sound"
+        }
+      ]
+    },
+    "kor-diyar-item-art": {
+      "name": "Kor Diyar özgün eşya ikonları",
+      "source": "Bu proje için AI görsel üretimi; başka oyun varlığı kopyalanmadı",
+      "files": [
+        "assets/ui/items-atlas.webp",
+        "assets/ui/items-atlas2.webp"
+      ],
+      "attribution": "Harici asset atfı yok"
+    },
+    "meshy_user_exports": {
+      "license": "Kullanıcı tarafından sağlanan özgün Meshy Pro çıktıları",
+      "origin": "Berkay Yerli tarafından yüklenen karakter ve ekipman GLB dosyaları",
+      "notes": "Kullanıcıya ait proje varlıkları; Meshy hesap lisansının ticari kullanım şartları kullanıcı tarafından doğrulanmalıdır."
+    },
+    "sakura_original": {
+      "license": "Projeye ait özgün üretim. Dış kaynak dosyası içermez.",
+      "assets": {
+        "oyun/assets/maps/sakura_*.webp": "kaynak/tools/sakura/terrain.mjs",
+        "oyun/assets/sakura/*.webp": "kaynak/tools/sakura/foliage.py",
+        "Sakura yapıları, ağaçları ve eşyaları": "kaynak/src/sakura_kit.js, sakura_build.js, sakura_gfx.js, sakura_town.js (kodla üretilir; yüzeylerde depodaki CC0 Poly Haven dokuları kullanılır)"
+      }
+    },
+    "kor_diyar_ekipman_92": {
+      "license": "Özgün üretim. kaynak/tools/ekipman betikleriyle oluşturuldu; dış model veya doku kullanılmadı.",
+      "assets": [
+        "assets/armor/*_armor_t1..t3.glb",
+        "assets/silah/*.glb",
+        "assets/ui/*_zirh_t*.webp",
+        "assets/ui/*_silah_t*.webp"
+      ]
+    },
+    "go_webview2": {
+      "license": "MIT (jchv/go-webview2), BSD-3 (golang.org/x/sys), WebView2Loader Microsoft BSD biçimli lisans",
+      "assets": [
+        "baslatici/disari/"
+      ]
+    },
+    "petler_ve_ekipman_simgeleri": {
+      "source": "Kor Diyar özgün üretim: kaynak/tools/petler.py, kaynak/tools/taki_simge.py",
+      "license": "Projeye ait",
+      "files": [
+        "assets/pets/*.pet",
+        "assets/ui/ic_*.webp",
+        "assets/ui/siluet_*.webp"
+      ],
+      "attribution": "Binek simgeleri, oyundaki CC BY 4.0 modellerin görüntüsüdür; model atıfları kendi kayıtlarındadır."
     }
-   ]
   },
-  "quaternius": {
-   "license": "CC0 1.0",
-   "url": "https://quaternius.com",
-   "commercial": true,
-   "status": "eski stilize sürüm, kaldırılacak"
-  },
-  "kaykit": {
-   "license": "CC0 1.0",
-   "url": "https://kaylousberg.itch.io",
-   "commercial": true,
-   "status": "eski stilize sürüm, kaldırılacak"
-  },
-  "amir-horses": {
-   "license": "itch.io sayfasında oyun motorlarında ücretsiz kullanım (FREE tier)",
-   "url": "https://ahmedamirdev.itch.io/amir-low-poly-horses-pack",
-   "commercial": true,
-   "status": "eski stilize sürüm, kaldırılacak"
-  },
-  "kenney": {
-   "name": "Kenney (kenney.nl)",
-   "license": "CC0 1.0 (kamu malı, atıf gerekmez)",
-   "author": "Kenney Vleugels",
-   "url": "https://kenney.nl",
-   "files": [
-    "assets/sfx/* (RPG Audio, Impact Sounds paketlerinden seçilip MP3'e çevrildi)"
-   ]
-  },
-  "ui": {
-   "license": "Proje içi özgün (kodla üretildi)",
-   "files": [
-    "assets/ui/frame.png, btn*.png, slot.png, medal.png, portrait.png, barframe.png, divider.png, titlebar.webp (build/tools/gen_ui.py)",
-    "assets/ui/stone.webp (Poly Haven japanese_stone_wall CC0 türevi)",
-    "assets/ui/skills.png (55 özgün yetenek ikonu, build/tools/gen_icons.py)"
-   ]
-  },
-  "khronos-fox": {
-   "name": "Fox (KhronosGroup glTF-Sample-Assets)",
-   "license": "Model: CC0 1.0 (PixelMannen); rig ve animasyon: CC-BY 4.0 (tomkranis, @AsoboStudio, @scurest)",
-   "url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox",
-   "files": [
-    "assets/chars/pet_fox.json (Kızıl Tilki evcil hayvanı)"
-   ],
-   "attribution": "Rig/animasyon: tomkranis — CC-BY 4.0"
-  },
-  "muzik": {
-   "name": "Menü müziği",
-   "license": "Proje içi özgün: Web Audio ile kodla üretilir, ses dosyası yok",
-   "files": [
-    "index.html içinde musicStart()"
-   ]
-  },
-  "sketchfab": {
-   "license": "CC BY 4.0 — atıf oyun içinde Ahır ve Evcil hayvan pencerelerinde",
-   "note": "Kullanıcının Sketchfab hesabıyla ücretsiz indirildi; kök hareketi sabitlendi, dokular 1024 WebP, spec-gloss → metal-rough.",
-   "files": [
+  "assets": [
     {
-     "file": "assets/chars/mnt_donkey.json",
-     "model": "Realistic Animated Donkey 3D Model",
-     "author": "WildMesh_3D",
-     "url": "https://sketchfab.com/3d-models/2b4086035df94d9e88fd0f18d34b3872"
+      "file": "assets/ui/yetenekler.webp",
+      "source": "Kodla üretildi (kaynak/tools/ikon/yetenek.py), özgün semboller",
+      "license": "Projeye özgü",
+      "added": "2026-12-22"
     },
     {
-     "file": "assets/chars/mnt_bear.json",
-     "model": "Realistic Animated Bear 3D Model",
-     "author": "WildMesh_3D",
-     "url": "https://sketchfab.com/3d-models/bffc3c87d2d148ff8533e1cc8a11c9f1"
+      "source": "meshy_user_exports",
+      "files": [
+        "assets/armor/war_armor_lv01.glb",
+        "assets/armor/mag_armor_lv01.glb",
+        "assets/armor/spi_armor_lv01.glb",
+        "assets/ui/war_armor_lv01.png",
+        "assets/ui/mag_armor_lv01.png",
+        "assets/ui/spi_armor_lv01.png"
+      ],
+      "notes": "Kullanıcı tarafından sağlanan Bronze Sentinel, Voidweaver Sentinel, Moonlit Astral Regalia. Mevcut karakter iskeletlerine uyarlanmış ve optimize edilmiş; ikonlar bu modellerden türetilmiştir.",
+      "added": "2026-12-19"
     },
     {
-     "file": "assets/chars/mnt_buffalo.json",
-     "model": "African Buffalo",
-     "author": "voltairevillela",
-     "url": "https://sketchfab.com/3d-models/c4d6b985fdc840aea430b6f540b6dff2"
+      "source": "polyhaven",
+      "type": "hdri",
+      "ids": [
+        "kloofendal_misty_morning_puresky"
+      ],
+      "res": "2k",
+      "used_in": [
+        "test.html"
+      ]
     },
     {
-     "file": "assets/chars/mnt_phoenix.json",
-     "model": "phoenix bird",
-     "author": "norberto3d",
-     "url": "https://sketchfab.com/3d-models/844ba0cf144a413ea92c779f18912042"
+      "source": "polyhaven",
+      "type": "texture",
+      "ids": [
+        "aerial_grass_rock",
+        "forrest_ground_01",
+        "rocky_trail_02",
+        "mossy_rock",
+        "burned_ground_01",
+        "cobblestone_floor_08",
+        "brown_mud_leaves_01",
+        "japanese_stone_wall",
+        "medieval_wood",
+        "clay_plaster",
+        "grey_roof_tiles",
+        "hinoki_planks"
+      ],
+      "res": "1k/2k webp",
+      "used_in": [
+        "test.html"
+      ]
     },
     {
-     "file": "assets/chars/mnt_deer.json",
-     "model": "Deer",
-     "author": "chemchamroeun1988",
-     "url": "https://sketchfab.com/3d-models/144b33ab9e3345cb92b41bf297a38b7d"
+      "source": "polyhaven",
+      "type": "model",
+      "ids": [
+        "rock_moss_set_01",
+        "rock_moss_set_02",
+        "boulder_01",
+        "rock_face_01",
+        "namaqualand_cliff_01",
+        "fern_02",
+        "shrub_02",
+        "dead_tree_trunk",
+        "tree_stump_01",
+        "wooden_barrels_01",
+        "wooden_crate_02",
+        "wooden_lantern_01",
+        "stone_fire_pit",
+        "wooden_bucket_01",
+        "treasure_chest",
+        "large_castle_door",
+        "kite_shield",
+        "antique_katana_01",
+        "ornate_war_hammer",
+        "ornate_medieval_mace",
+        "antique_estoc",
+        "wooden_axe",
+        "katana_stand_01"
+      ],
+      "res": "1k gltf, meshoptimizer ile LOD0/LOD1",
+      "used_in": [
+        "test.html"
+      ]
     },
     {
-     "file": "assets/chars/mnt_dragon.json",
-     "model": "European Dragon",
-     "author": "ReginaCachoa",
-     "url": "https://sketchfab.com/3d-models/82f393a2e6c048ad80c171ce3b3a7b87"
+      "source": "polyhaven",
+      "type": "model",
+      "ids": [
+        "modular_fort_01"
+      ],
+      "note": "indirildi; modüler katalog düzeninde olduğu için kullanılmıyor"
     },
     {
-     "file": "assets/chars/pet_fowl.json",
-     "model": "Guineafowl",
-     "author": "mousebear3",
-     "url": "https://sketchfab.com/3d-models/988a2990ca574cd6b03079103372e8c6"
+      "source": "polyhaven",
+      "type": "texture",
+      "ids": [
+        "cliff_side",
+        "snow_02",
+        "coast_sand_01",
+        "bark_brown_02"
+      ],
+      "note": "indirildi, şu an kullanılmıyor"
     },
     {
-     "file": "assets/models/wpn_staff.json",
-     "model": "Mage Staff (game ready asset)",
-     "author": "apariciosilva3D",
-     "url": "https://sketchfab.com/3d-models/e69f6628ec6242b880c893b9da0b9d6c"
+      "source": "polyhaven",
+      "type": "hdri",
+      "ids": [
+        "evening_road_01_puresky"
+      ],
+      "note": "indirildi, şu an kullanılmıyor"
     },
     {
-     "file": "assets/models/wpn_dagger.json",
-     "model": "Dagger (game-ready)",
-     "author": "delandi",
-     "url": "https://sketchfab.com/3d-models/7fb4219b990d474abcfd83478d608be5"
+      "source": "ez-tree",
+      "type": "procedural",
+      "ids": [
+        "Oak Medium",
+        "Ash Medium",
+        "Pine Medium",
+        "Aspen Medium",
+        "Oak Large",
+        "Pine Large"
+      ],
+      "used_in": [
+        "test.html"
+      ]
     },
     {
-     "file": "assets/models/wpn_spear.json",
-     "model": "Game-ready Viking Spear",
-     "author": "nezunyann",
-     "url": "https://sketchfab.com/3d-models/b5b5d16983334d9f9cdd8da34fbe4ab1"
+      "source": "project",
+      "type": "procedural",
+      "ids": [
+        "asya köy yapıları",
+        "taş köprü",
+        "zindan kemeri",
+        "yıkık surlar",
+        "çimen",
+        "su normal haritası",
+        "şelale akış dokusu"
+      ],
+      "license": "projeye ait, özgün"
+    },
+    {
+      "file": "assets/chars/mon_scorpion.json",
+      "name": "Scorpion",
+      "author": "anthonyvanoo",
+      "source": "https://sketchfab.com/3d-models/4c0fd62d33ab4d2592ee0a1d985a480d",
+      "license": "CC BY 4.0",
+      "attribution": "\"Scorpion\" by anthonyvanoo (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
+    },
+    {
+      "file": "assets/chars/mon_cobra.json",
+      "name": "Cobra",
+      "author": "miguelangelo2k",
+      "source": "https://sketchfab.com/3d-models/b15833b5d1314dce8cdc297cb5dd6c0f",
+      "license": "CC BY 4.0",
+      "attribution": "\"Cobra\" by miguelangelo2k (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
+    },
+    {
+      "file": "assets/chars/mon_spider.json",
+      "name": "Wolf Spider (Rigged)",
+      "author": "DreamingInAlternation27",
+      "source": "https://sketchfab.com/3d-models/6392e4cfb64d407182fdad2cea9e0abe",
+      "license": "CC BY 4.0",
+      "attribution": "\"Wolf Spider (Rigged)\" by DreamingInAlternation27 (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
+    },
+    {
+      "file": "assets/chars/mon_skeleton.json",
+      "name": "Skelet_warrior",
+      "author": "uchaikineugene",
+      "source": "https://sketchfab.com/3d-models/1337edb8b567486aa22f15b519e60c4d",
+      "license": "CC BY 4.0",
+      "attribution": "\"Skelet_warrior\" by uchaikineugene (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
+    },
+    {
+      "file": "assets/chars/mon_golem.json",
+      "name": "Drugdör The Golem Animated",
+      "author": "Phons",
+      "source": "https://sketchfab.com/3d-models/19c1855bdb2c4cdc89da2cfb64da48cf",
+      "license": "CC BY 4.0",
+      "attribution": "\"Drugdör The Golem Animated\" by Phons (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
+    },
+    {
+      "file": "assets/chars/mon_sandworm.json",
+      "name": "Dune Sandworm RIGGED + ANIMATED",
+      "author": "evan4129",
+      "source": "https://sketchfab.com/3d-models/505ddeac40d14e8b9f93293cff7d6134",
+      "license": "CC BY 4.0",
+      "attribution": "\"Dune Sandworm RIGGED + ANIMATED\" by evan4129 (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
+    },
+    {
+      "file": "assets/chars/crit_camel.json",
+      "name": "Camel",
+      "author": "E.A.Cornell",
+      "source": "https://sketchfab.com/3d-models/99af7daa5baf450ea7b809937937e6d5",
+      "license": "CC BY 4.0",
+      "attribution": "\"Camel\" by E.A.Cornell (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
+    },
+    {
+      "file": "assets/chars/crit_fennec.json",
+      "name": "Fennec Fox",
+      "author": "Elfredy",
+      "source": "https://sketchfab.com/3d-models/c2b49407c2864402af1f27a338efcf49",
+      "license": "CC BY 4.0",
+      "attribution": "\"Fennec Fox\" by Elfredy (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
+    },
+    {
+      "file": "assets/models/ar_mosque.json",
+      "name": "Mudbrick Mosque (Arabian)",
+      "author": "IdkCallMeJunia",
+      "source": "Sketchfab",
+      "license": "CC BY 4.0",
+      "attribution": "\"Mudbrick Mosque (Arabian)\" by IdkCallMeJunia (Sketchfab), CC BY 4.0. Değiştirildi: sadeleştirildi (meshoptimizer), dokular 512-1024 webp."
+    },
+    {
+      "file": "assets/models/ar_minaret.json",
+      "name": "Minaret V2",
+      "author": "1shxxn",
+      "source": "Sketchfab",
+      "license": "CC BY 4.0",
+      "attribution": "\"Minaret V2\" by 1shxxn (Sketchfab), CC BY 4.0. Değiştirildi: sadeleştirildi (meshoptimizer), dokular 512-1024 webp."
+    },
+    {
+      "file": "assets/models/ar_fort_towers.json",
+      "name": "Desert_ Fortress_ Towers",
+      "author": "nkilstrup",
+      "source": "Sketchfab",
+      "license": "CC BY 4.0",
+      "attribution": "\"Desert_ Fortress_ Towers\" by nkilstrup (Sketchfab), CC BY 4.0. Değiştirildi: sadeleştirildi (meshoptimizer), dokular 512-1024 webp."
+    },
+    {
+      "file": "assets/models/ar_djebel.json",
+      "name": "Djebel (The Little Mountain)",
+      "author": "mtamali",
+      "source": "Sketchfab",
+      "license": "CC BY 4.0",
+      "attribution": "\"Djebel (The Little Mountain)\" by mtamali (Sketchfab), CC BY 4.0. Değiştirildi: sadeleştirildi (meshoptimizer), dokular 512-1024 webp."
+    },
+    {
+      "file": "assets/models/pl_coconut_lod0.json,assets/models/pl_coconut_lod1.json",
+      "name": "Coconut Palm",
+      "author": "evolveduk",
+      "source": "https://sketchfab.com/3d-models/26e787f2ff2e4c0fb004c3b0210805a3",
+      "license": "CC BY 4.0",
+      "attribution": "\"Coconut Palm\" by evolveduk (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/models/pl_date_lod0.json,assets/models/pl_date_lod1.json",
+      "name": "Date Palm",
+      "author": "evolveduk",
+      "source": "https://sketchfab.com/3d-models/11acf710e6c149daa8d6fb8cdc5d087f",
+      "license": "CC BY 4.0",
+      "attribution": "\"Date Palm\" by evolveduk (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/models/pr_brazier2_lod0.json,assets/models/pr_brazier2_lod1.json",
+      "name": "Brazier",
+      "author": "mSameja",
+      "source": "https://sketchfab.com/3d-models/653f30c424874a5a8ba4d71cef51d94e",
+      "license": "CC BY 4.0",
+      "attribution": "\"Brazier\" by mSameja (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/models/ar_eg_ruins1.json",
+      "name": "Egyptian Ruins",
+      "author": "local.yany",
+      "source": "https://sketchfab.com/3d-models/19337b2afcc94f689203b2c9bf6c9f85",
+      "license": "CC BY 4.0",
+      "attribution": "\"Egyptian Ruins\" by local.yany (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/models/ar_eg_ruins3.json",
+      "name": "Egyptian Ruins",
+      "author": "local.yany",
+      "source": "https://sketchfab.com/3d-models/823f8543269e4c4eb8908831f23c9cf4",
+      "license": "CC BY 4.0",
+      "attribution": "\"Egyptian Ruins\" by local.yany (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/chars/mon_spider2.json",
+      "name": "Animated Spider",
+      "author": "shadocks",
+      "source": "https://sketchfab.com/3d-models/af87017501fc44e39a33c220f2435100",
+      "license": "CC BY 4.0",
+      "attribution": "\"Animated Spider\" by shadocks (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/chars/mon_goliath.json",
+      "name": "Goliath birdeater",
+      "author": "Nikita2013",
+      "source": "https://sketchfab.com/3d-models/5ee6243c9f2e4d48b013755fa70f19d7",
+      "license": "CC BY 4.0",
+      "attribution": "\"Goliath birdeater\" by Nikita2013 (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/chars/mon_queen_fire.json",
+      "name": "Fireborne Blight Queen",
+      "author": "HighPolyDensity",
+      "source": "https://sketchfab.com/3d-models/0f65f0ee9ae9425bb6154c4a95a9c62a",
+      "license": "CC BY 4.0",
+      "attribution": "\"Fireborne Blight Queen\" by HighPolyDensity (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/chars/mon_queen_pale.json",
+      "name": "Pale Blight Queen",
+      "author": "HighPolyDensity",
+      "source": "https://sketchfab.com/3d-models/61cf19ab28224a199ded284a98f09ce0",
+      "license": "CC BY 4.0",
+      "attribution": "\"Pale Blight Queen\" by HighPolyDensity (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/models/rk_arch_lod0.json,assets/models/rk_arch_lod1.json",
+      "name": "Ancient Carved Stone Cliff",
+      "author": "mohamedhussien",
+      "source": "https://sketchfab.com/3d-models/4591a2128ed84366a1814df6384618c7",
+      "license": "CC BY 4.0",
+      "attribution": "\"Ancient Carved Stone Cliff\" by mohamedhussien (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/models/rk_cliff_lod0.json,assets/models/rk_cliff_lod1.json",
+      "name": "Eroded Cliffside 3D Rock",
+      "author": "mohamedhussien",
+      "source": "https://sketchfab.com/3d-models/9a9ffc5f2470495fa49d452ba4218a6b",
+      "license": "CC BY 4.0",
+      "attribution": "\"Eroded Cliffside 3D Rock\" by mohamedhussien (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/models/rk_sandstone_lod0.json,assets/models/rk_sandstone_lod1.json",
+      "name": "Eroded Sandstone Rock Formation",
+      "author": "mohamedhussien",
+      "source": "https://sketchfab.com/3d-models/0ba222783695441ea4ea932ba1470b8e",
+      "license": "CC BY 4.0",
+      "attribution": "\"Eroded Sandstone Rock Formation\" by mohamedhussien (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/models/pr_market.json",
+      "name": "Medieval Market Asset Pack",
+      "author": "vmatthew",
+      "source": "https://sketchfab.com/3d-models/006ffc4ac5f34a1782f567b07e6605f2",
+      "license": "CC BY 4.0",
+      "attribution": "\"Medieval Market Asset Pack\" by vmatthew (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/models/pr_stall2_lod0.json,assets/models/pr_stall2_lod1.json",
+      "name": "Medieval Market Stall Assets",
+      "author": "UgurYksk",
+      "source": "https://sketchfab.com/3d-models/15bcb394d60e4e12991ccad82bb8214a",
+      "license": "CC BY 4.0",
+      "attribution": "\"Medieval Market Stall Assets\" by UgurYksk (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/models/pr_stall_lod0.json,assets/models/pr_stall_lod1.json",
+      "name": "Medieval Market Stall Asset",
+      "author": "UgurYksk",
+      "source": "https://sketchfab.com/3d-models/ee541c999b8a419ebc540d9461b2f693",
+      "license": "CC BY 4.0",
+      "attribution": "\"Medieval Market Stall Asset\" by UgurYksk (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
+    },
+    {
+      "file": "assets/models/ar_horus.json",
+      "name": "Temple of Horus - GameReady",
+      "author": "numaan.k99",
+      "source": "https://sketchfab.com/3d-models/448a3d5d360b44ee8128e6d5eb61e0a5",
+      "license": "CC BY 4.0",
+      "attribution": "\"Temple of Horus - GameReady\" by numaan.k99 (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
     }
-   ],
-   "rejected": [
-    "Elk (görünmedi)",
-    "eski iskeletsiz ejderha",
-    "wolf (yürüme yok)",
-    "Tarisland/Mir4 ejderhaları: başka oyunlardan çıkarılmış, kullanılmadı"
-   ]
-  },
-  "rpg_sfx_80": {
-   "name": "80 CC0 RPG SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "url": "https://opengameart.org/content/80-cc0-rpg-sfx",
-   "files": [
-    "assets/sfx/blade_*,mhurt_*,mdie_*,roar_*,fire_*,spell_*,gem_*,chain_*,pick_*,coin2_*,wood_*,stonehit_* (mp3, mono 80k)"
-   ]
-  },
-  "fonts": {
-   "license": "SIL Open Font License 1.1",
-   "files": [
-    "assets/fonts/cinzel.woff2 (Cinzel, Natanael Gama)",
-    "assets/fonts/cinzeldeco-700.woff2 (Cinzel Decorative)",
-    "assets/fonts/alegreya-*.woff2 (Alegreya Sans, Huerta Tipográfica)"
-   ],
-   "source": "github.com/google/fonts (alt küme: Latin + Latin Genişletilmiş, Türkçe karakterler dahil)",
-   "text": "assets/fonts/OFL_*.txt"
-  },
-  "ambience": {
-   "license": "CC0",
-   "files": [
+  ],
+  "mixamo_2026_12_14": [
     {
-     "file": "assets/sfx/amb/forest.mp3",
-     "name": "Forest Ambience",
-     "author": "TinyWorlds",
-     "url": "https://opengameart.org/content/forest-ambience"
+      "file": "assets/chars/cls_warrior.json",
+      "source": "Mixamo — Knight D Pelegrini",
+      "license": "Adobe Mixamo (ücretsiz, oyunlarda telifsiz kullanım)",
+      "added": "2026-12-14"
     },
     {
-     "file": "assets/sfx/amb/birds_wind.ogg",
-     "name": "Birds and Wind - Ambient",
-     "author": "Spring Spring",
-     "url": "https://opengameart.org/node/93987"
+      "file": "assets/chars/cls_spirit.json",
+      "source": "Mixamo — Kachujin G Rosales",
+      "license": "Adobe Mixamo (ücretsiz, oyunlarda telifsiz kullanım)",
+      "added": "2026-12-14"
     },
     {
-     "file": "assets/sfx/amb/market_theme.mp3",
-     "name": "Market theme 1 (town theme 1)",
-     "author": "Geomancer",
-     "url": "https://opengameart.org/content/town-theme-1"
+      "file": "assets/chars/npc_guard.json",
+      "source": "Mixamo — Castle Guard 01",
+      "license": "Adobe Mixamo",
+      "added": "2026-12-14"
     },
     {
-     "file": "assets/sfx/amb/waterflow.mp3",
-     "name": "Waterflow Sound",
-     "author": "TyberiusGames",
-     "url": "https://opengameart.org/content/waterflow-sound"
+      "file": "assets/chars/npc_man.json",
+      "source": "Mixamo — Peasant Man",
+      "license": "Adobe Mixamo",
+      "added": "2026-12-14"
+    },
+    {
+      "file": "assets/chars/npc_woman.json",
+      "source": "Mixamo — Peasant Girl",
+      "license": "Adobe Mixamo",
+      "added": "2026-12-14"
+    },
+    {
+      "file": "Yelkor köyü yapıları, gökyüzü, kiremit/sıva dokuları",
+      "source": "Kodla üretildi (game_city2.js)",
+      "license": "Projeye özgü",
+      "added": "2026-12-14"
     }
-   ]
-  },
-  "kor-diyar-item-art": {
-   "name": "Kor Diyar özgün eşya ikonları",
-   "source": "Bu proje için AI görsel üretimi; başka oyun varlığı kopyalanmadı",
-   "files": [
-    "assets/ui/items-atlas.webp",
-    "assets/ui/items-atlas2.webp"
-   ],
-   "attribution": "Harici asset atfı yok"
-  },
-  "meshy_user_exports": {
-   "license": "Kullanıcı tarafından sağlanan özgün Meshy Pro çıktıları",
-   "origin": "Berkay Yerli tarafından yüklenen karakter ve ekipman GLB dosyaları",
-   "notes": "Kullanıcıya ait proje varlıkları; Meshy hesap lisansının ticari kullanım şartları kullanıcı tarafından doğrulanmalıdır."
-  },
-  "sakura_original": {
-   "license": "Projeye ait özgün üretim. Dış kaynak dosyası içermez.",
-   "assets": {
-    "oyun/assets/maps/sakura_*.webp": "kaynak/tools/sakura/terrain.mjs",
-    "oyun/assets/sakura/*.webp": "kaynak/tools/sakura/foliage.py",
-    "Sakura yapıları, ağaçları ve eşyaları": "kaynak/src/sakura_kit.js, sakura_build.js, sakura_gfx.js, sakura_town.js (kodla üretilir; yüzeylerde depodaki CC0 Poly Haven dokuları kullanılır)"
-   }
-  },
-  "kor_diyar_ekipman_92": {
-   "license": "Özgün üretim. kaynak/tools/ekipman betikleriyle oluşturuldu; dış model veya doku kullanılmadı.",
-   "assets": [
-    "assets/armor/*_armor_t1..t3.glb",
-    "assets/silah/*.glb",
-    "assets/ui/*_zirh_t*.webp",
-    "assets/ui/*_silah_t*.webp"
-   ]
-  },
-  "go_webview2": {
-   "license": "MIT (jchv/go-webview2), BSD-3 (golang.org/x/sys), WebView2Loader Microsoft BSD biçimli lisans",
-   "assets": [
-    "baslatici/disari/"
-   ]
-  },
-  "petler_ve_ekipman_simgeleri": {
-   "source": "Kor Diyar özgün üretim: kaynak/tools/petler.py, kaynak/tools/taki_simge.py",
-   "license": "Projeye ait",
-   "files": [
-    "assets/pets/*.pet",
-    "assets/ui/ic_*.webp",
-    "assets/ui/siluet_*.webp"
-   ],
-   "attribution": "Binek simgeleri, oyundaki CC BY 4.0 modellerin görüntüsüdür; model atıfları kendi kayıtlarındadır."
+  ],
+  "meshy_hayvanlar_2026_12_23": {
+    "license": "Oyun sahibinin Meshy AI hesabından indirip sağladığı modeller. Ücretsiz planda Meshy çıktıları CC BY 4.0 kapsamındadır; atıf: Meshy AI. Hak durumu bağımsız doğrulanmadı.",
+    "islem": "Üçgen azaltma, doku küçültme ve ada kenarı doldurma: kaynak/tools/hayvan. İskelet ve hareketler oyunun kendi kodudur (game_beast_rig.js).",
+    "assets": {
+      "white_hound.glb": "Meshy_AI_Argento_20261215_texture.glb",
+      "ibex.glb": "Meshy_AI_Mountain_Ibex_20261211_texture.glb",
+      "grey_wolf.glb": "Meshy_AI_Wolf_Majesty_20261119_texture.glb",
+      "curl_ram.glb": "Meshy_AI_Curly_Horned_Ram_20261204_texture.glb",
+      "lynx.glb": "Meshy_AI_Tufted_Lynx_on_Transparent_Ground_20261211_texture.glb",
+      "mastiff.glb": "Meshy_AI_Forest_Guardian_20261214_texture.glb",
+      "red_stag.glb": "Meshy_AI_Stag_20260412_texture.glb",
+      "aurochs.glb": "Meshy_AI_model_20261211_texture.glb",
+      "longhorn.glb": "Meshy_AI_texas_longhorn_25k_20261123_texture_remesh_tri.glb",
+      "buffalo.glb": "Meshy_AI_Moonhorn_Buffalo_20261115_texture.glb",
+      "lioness.glb": "Meshy_AI_Leona_20261129_texture.glb",
+      "mane_stag.glb": "Meshy_AI_Stag_Study_20261213_texture.glb",
+      "black_goat.glb": "Meshy_AI_Модель_козла_20261017_texture__1_.glb",
+      "spotted_leopard.glb": "Meshy_AI_Silent_Stalker_20260909_texture.glb",
+      "white_stag.glb": "Meshy_AI_White_Megaloceros_20260411_texture.glb",
+      "snow_leopard.glb": "Meshy_AI_Leopard_Portrait_20261202_texture.glb",
+      "tiger.glb": "Meshy_AI_Majestic_Stripes_20261218_texture.glb",
+      "rhino.glb": "Meshy_AI_Mud_Splashed_Rhino_20260628_texture.glb",
+      "fawn.glb": "Meshy_AI_Curious_Fawn_20261122_animate.glb",
+      "black_sheep.glb": "Meshy_AI_Cinnamon_Wool_Majesty_20261030_texture.glb",
+      "red_bull.glb": "Meshy_AI_Ayrshire_Cow_Bull_20261205_texture.glb"
+    }
   }
- },
- "assets": [
-  {
-   "file": "assets/ui/yetenekler.webp",
-   "source": "Kodla üretildi (kaynak/tools/ikon/yetenek.py), özgün semboller",
-   "license": "Projeye özgü",
-   "added": "2026-12-22"
-  },
-  {
-   "source": "meshy_user_exports",
-   "files": [
-    "assets/armor/war_armor_lv01.glb",
-    "assets/armor/mag_armor_lv01.glb",
-    "assets/armor/spi_armor_lv01.glb",
-    "assets/ui/war_armor_lv01.png",
-    "assets/ui/mag_armor_lv01.png",
-    "assets/ui/spi_armor_lv01.png"
-   ],
-   "notes": "Kullanıcı tarafından sağlanan Bronze Sentinel, Voidweaver Sentinel, Moonlit Astral Regalia. Mevcut karakter iskeletlerine uyarlanmış ve optimize edilmiş; ikonlar bu modellerden türetilmiştir.",
-   "added": "2026-12-19"
-  },
-  {
-   "source": "polyhaven",
-   "type": "hdri",
-   "ids": [
-    "kloofendal_misty_morning_puresky"
-   ],
-   "res": "2k",
-   "used_in": [
-    "test.html"
-   ]
-  },
-  {
-   "source": "polyhaven",
-   "type": "texture",
-   "ids": [
-    "aerial_grass_rock",
-    "forrest_ground_01",
-    "rocky_trail_02",
-    "mossy_rock",
-    "burned_ground_01",
-    "cobblestone_floor_08",
-    "brown_mud_leaves_01",
-    "japanese_stone_wall",
-    "medieval_wood",
-    "clay_plaster",
-    "grey_roof_tiles",
-    "hinoki_planks"
-   ],
-   "res": "1k/2k webp",
-   "used_in": [
-    "test.html"
-   ]
-  },
-  {
-   "source": "polyhaven",
-   "type": "model",
-   "ids": [
-    "rock_moss_set_01",
-    "rock_moss_set_02",
-    "boulder_01",
-    "rock_face_01",
-    "namaqualand_cliff_01",
-    "fern_02",
-    "shrub_02",
-    "dead_tree_trunk",
-    "tree_stump_01",
-    "wooden_barrels_01",
-    "wooden_crate_02",
-    "wooden_lantern_01",
-    "stone_fire_pit",
-    "wooden_bucket_01",
-    "treasure_chest",
-    "large_castle_door",
-    "kite_shield",
-    "antique_katana_01",
-    "ornate_war_hammer",
-    "ornate_medieval_mace",
-    "antique_estoc",
-    "wooden_axe",
-    "katana_stand_01"
-   ],
-   "res": "1k gltf, meshoptimizer ile LOD0/LOD1",
-   "used_in": [
-    "test.html"
-   ]
-  },
-  {
-   "source": "polyhaven",
-   "type": "model",
-   "ids": [
-    "modular_fort_01"
-   ],
-   "note": "indirildi; modüler katalog düzeninde olduğu için kullanılmıyor"
-  },
-  {
-   "source": "polyhaven",
-   "type": "texture",
-   "ids": [
-    "cliff_side",
-    "snow_02",
-    "coast_sand_01",
-    "bark_brown_02"
-   ],
-   "note": "indirildi, şu an kullanılmıyor"
-  },
-  {
-   "source": "polyhaven",
-   "type": "hdri",
-   "ids": [
-    "evening_road_01_puresky"
-   ],
-   "note": "indirildi, şu an kullanılmıyor"
-  },
-  {
-   "source": "ez-tree",
-   "type": "procedural",
-   "ids": [
-    "Oak Medium",
-    "Ash Medium",
-    "Pine Medium",
-    "Aspen Medium",
-    "Oak Large",
-    "Pine Large"
-   ],
-   "used_in": [
-    "test.html"
-   ]
-  },
-  {
-   "source": "project",
-   "type": "procedural",
-   "ids": [
-    "asya köy yapıları",
-    "taş köprü",
-    "zindan kemeri",
-    "yıkık surlar",
-    "çimen",
-    "su normal haritası",
-    "şelale akış dokusu"
-   ],
-   "license": "projeye ait, özgün"
-  },
-  {
-   "file": "assets/chars/mon_scorpion.json",
-   "name": "Scorpion",
-   "author": "anthonyvanoo",
-   "source": "https://sketchfab.com/3d-models/4c0fd62d33ab4d2592ee0a1d985a480d",
-   "license": "CC BY 4.0",
-   "attribution": "\"Scorpion\" by anthonyvanoo (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
-  },
-  {
-   "file": "assets/chars/mon_cobra.json",
-   "name": "Cobra",
-   "author": "miguelangelo2k",
-   "source": "https://sketchfab.com/3d-models/b15833b5d1314dce8cdc297cb5dd6c0f",
-   "license": "CC BY 4.0",
-   "attribution": "\"Cobra\" by miguelangelo2k (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
-  },
-  {
-   "file": "assets/chars/mon_spider.json",
-   "name": "Wolf Spider (Rigged)",
-   "author": "DreamingInAlternation27",
-   "source": "https://sketchfab.com/3d-models/6392e4cfb64d407182fdad2cea9e0abe",
-   "license": "CC BY 4.0",
-   "attribution": "\"Wolf Spider (Rigged)\" by DreamingInAlternation27 (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
-  },
-  {
-   "file": "assets/chars/mon_skeleton.json",
-   "name": "Skelet_warrior",
-   "author": "uchaikineugene",
-   "source": "https://sketchfab.com/3d-models/1337edb8b567486aa22f15b519e60c4d",
-   "license": "CC BY 4.0",
-   "attribution": "\"Skelet_warrior\" by uchaikineugene (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
-  },
-  {
-   "file": "assets/chars/mon_golem.json",
-   "name": "Drugdör The Golem Animated",
-   "author": "Phons",
-   "source": "https://sketchfab.com/3d-models/19c1855bdb2c4cdc89da2cfb64da48cf",
-   "license": "CC BY 4.0",
-   "attribution": "\"Drugdör The Golem Animated\" by Phons (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
-  },
-  {
-   "file": "assets/chars/mon_sandworm.json",
-   "name": "Dune Sandworm RIGGED + ANIMATED",
-   "author": "evan4129",
-   "source": "https://sketchfab.com/3d-models/505ddeac40d14e8b9f93293cff7d6134",
-   "license": "CC BY 4.0",
-   "attribution": "\"Dune Sandworm RIGGED + ANIMATED\" by evan4129 (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
-  },
-  {
-   "file": "assets/chars/crit_camel.json",
-   "name": "Camel",
-   "author": "E.A.Cornell",
-   "source": "https://sketchfab.com/3d-models/99af7daa5baf450ea7b809937937e6d5",
-   "license": "CC BY 4.0",
-   "attribution": "\"Camel\" by E.A.Cornell (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
-  },
-  {
-   "file": "assets/chars/crit_fennec.json",
-   "name": "Fennec Fox",
-   "author": "Elfredy",
-   "source": "https://sketchfab.com/3d-models/c2b49407c2864402af1f27a338efcf49",
-   "license": "CC BY 4.0",
-   "attribution": "\"Fennec Fox\" by Elfredy (Sketchfab), CC BY 4.0. Değiştirildi: animasyon adları, 1024 doku, oyun içi renk tonu."
-  },
-  {
-   "file": "assets/models/ar_mosque.json",
-   "name": "Mudbrick Mosque (Arabian)",
-   "author": "IdkCallMeJunia",
-   "source": "Sketchfab",
-   "license": "CC BY 4.0",
-   "attribution": "\"Mudbrick Mosque (Arabian)\" by IdkCallMeJunia (Sketchfab), CC BY 4.0. Değiştirildi: sadeleştirildi (meshoptimizer), dokular 512-1024 webp."
-  },
-  {
-   "file": "assets/models/ar_minaret.json",
-   "name": "Minaret V2",
-   "author": "1shxxn",
-   "source": "Sketchfab",
-   "license": "CC BY 4.0",
-   "attribution": "\"Minaret V2\" by 1shxxn (Sketchfab), CC BY 4.0. Değiştirildi: sadeleştirildi (meshoptimizer), dokular 512-1024 webp."
-  },
-  {
-   "file": "assets/models/ar_fort_towers.json",
-   "name": "Desert_ Fortress_ Towers",
-   "author": "nkilstrup",
-   "source": "Sketchfab",
-   "license": "CC BY 4.0",
-   "attribution": "\"Desert_ Fortress_ Towers\" by nkilstrup (Sketchfab), CC BY 4.0. Değiştirildi: sadeleştirildi (meshoptimizer), dokular 512-1024 webp."
-  },
-  {
-   "file": "assets/models/ar_djebel.json",
-   "name": "Djebel (The Little Mountain)",
-   "author": "mtamali",
-   "source": "Sketchfab",
-   "license": "CC BY 4.0",
-   "attribution": "\"Djebel (The Little Mountain)\" by mtamali (Sketchfab), CC BY 4.0. Değiştirildi: sadeleştirildi (meshoptimizer), dokular 512-1024 webp."
-  },
-  {
-   "file": "assets/models/pl_coconut_lod0.json,assets/models/pl_coconut_lod1.json",
-   "name": "Coconut Palm",
-   "author": "evolveduk",
-   "source": "https://sketchfab.com/3d-models/26e787f2ff2e4c0fb004c3b0210805a3",
-   "license": "CC BY 4.0",
-   "attribution": "\"Coconut Palm\" by evolveduk (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/models/pl_date_lod0.json,assets/models/pl_date_lod1.json",
-   "name": "Date Palm",
-   "author": "evolveduk",
-   "source": "https://sketchfab.com/3d-models/11acf710e6c149daa8d6fb8cdc5d087f",
-   "license": "CC BY 4.0",
-   "attribution": "\"Date Palm\" by evolveduk (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/models/pr_brazier2_lod0.json,assets/models/pr_brazier2_lod1.json",
-   "name": "Brazier",
-   "author": "mSameja",
-   "source": "https://sketchfab.com/3d-models/653f30c424874a5a8ba4d71cef51d94e",
-   "license": "CC BY 4.0",
-   "attribution": "\"Brazier\" by mSameja (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/models/ar_eg_ruins1.json",
-   "name": "Egyptian Ruins",
-   "author": "local.yany",
-   "source": "https://sketchfab.com/3d-models/19337b2afcc94f689203b2c9bf6c9f85",
-   "license": "CC BY 4.0",
-   "attribution": "\"Egyptian Ruins\" by local.yany (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/models/ar_eg_ruins3.json",
-   "name": "Egyptian Ruins",
-   "author": "local.yany",
-   "source": "https://sketchfab.com/3d-models/823f8543269e4c4eb8908831f23c9cf4",
-   "license": "CC BY 4.0",
-   "attribution": "\"Egyptian Ruins\" by local.yany (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/chars/mon_spider2.json",
-   "name": "Animated Spider",
-   "author": "shadocks",
-   "source": "https://sketchfab.com/3d-models/af87017501fc44e39a33c220f2435100",
-   "license": "CC BY 4.0",
-   "attribution": "\"Animated Spider\" by shadocks (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/chars/mon_goliath.json",
-   "name": "Goliath birdeater",
-   "author": "Nikita2013",
-   "source": "https://sketchfab.com/3d-models/5ee6243c9f2e4d48b013755fa70f19d7",
-   "license": "CC BY 4.0",
-   "attribution": "\"Goliath birdeater\" by Nikita2013 (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/chars/mon_queen_fire.json",
-   "name": "Fireborne Blight Queen",
-   "author": "HighPolyDensity",
-   "source": "https://sketchfab.com/3d-models/0f65f0ee9ae9425bb6154c4a95a9c62a",
-   "license": "CC BY 4.0",
-   "attribution": "\"Fireborne Blight Queen\" by HighPolyDensity (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/chars/mon_queen_pale.json",
-   "name": "Pale Blight Queen",
-   "author": "HighPolyDensity",
-   "source": "https://sketchfab.com/3d-models/61cf19ab28224a199ded284a98f09ce0",
-   "license": "CC BY 4.0",
-   "attribution": "\"Pale Blight Queen\" by HighPolyDensity (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/models/rk_arch_lod0.json,assets/models/rk_arch_lod1.json",
-   "name": "Ancient Carved Stone Cliff",
-   "author": "mohamedhussien",
-   "source": "https://sketchfab.com/3d-models/4591a2128ed84366a1814df6384618c7",
-   "license": "CC BY 4.0",
-   "attribution": "\"Ancient Carved Stone Cliff\" by mohamedhussien (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/models/rk_cliff_lod0.json,assets/models/rk_cliff_lod1.json",
-   "name": "Eroded Cliffside 3D Rock",
-   "author": "mohamedhussien",
-   "source": "https://sketchfab.com/3d-models/9a9ffc5f2470495fa49d452ba4218a6b",
-   "license": "CC BY 4.0",
-   "attribution": "\"Eroded Cliffside 3D Rock\" by mohamedhussien (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/models/rk_sandstone_lod0.json,assets/models/rk_sandstone_lod1.json",
-   "name": "Eroded Sandstone Rock Formation",
-   "author": "mohamedhussien",
-   "source": "https://sketchfab.com/3d-models/0ba222783695441ea4ea932ba1470b8e",
-   "license": "CC BY 4.0",
-   "attribution": "\"Eroded Sandstone Rock Formation\" by mohamedhussien (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/models/pr_market.json",
-   "name": "Medieval Market Asset Pack",
-   "author": "vmatthew",
-   "source": "https://sketchfab.com/3d-models/006ffc4ac5f34a1782f567b07e6605f2",
-   "license": "CC BY 4.0",
-   "attribution": "\"Medieval Market Asset Pack\" by vmatthew (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/models/pr_stall2_lod0.json,assets/models/pr_stall2_lod1.json",
-   "name": "Medieval Market Stall Assets",
-   "author": "UgurYksk",
-   "source": "https://sketchfab.com/3d-models/15bcb394d60e4e12991ccad82bb8214a",
-   "license": "CC BY 4.0",
-   "attribution": "\"Medieval Market Stall Assets\" by UgurYksk (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/models/pr_stall_lod0.json,assets/models/pr_stall_lod1.json",
-   "name": "Medieval Market Stall Asset",
-   "author": "UgurYksk",
-   "source": "https://sketchfab.com/3d-models/ee541c999b8a419ebc540d9461b2f693",
-   "license": "CC BY 4.0",
-   "attribution": "\"Medieval Market Stall Asset\" by UgurYksk (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  },
-  {
-   "file": "assets/models/ar_horus.json",
-   "name": "Temple of Horus - GameReady",
-   "author": "numaan.k99",
-   "source": "https://sketchfab.com/3d-models/448a3d5d360b44ee8128e6d5eb61e0a5",
-   "license": "CC BY 4.0",
-   "attribution": "\"Temple of Horus - GameReady\" by numaan.k99 (Sketchfab), CC BY 4.0. Değiştirildi: ölçek, sadeleştirme, doku boyutu, renk tonu."
-  }
- ],
- "mixamo_2026_12_14": [
-  {
-   "file": "assets/chars/cls_warrior.json",
-   "source": "Mixamo — Knight D Pelegrini",
-   "license": "Adobe Mixamo (ücretsiz, oyunlarda telifsiz kullanım)",
-   "added": "2026-12-14"
-  },
-  {
-   "file": "assets/chars/cls_spirit.json",
-   "source": "Mixamo — Kachujin G Rosales",
-   "license": "Adobe Mixamo (ücretsiz, oyunlarda telifsiz kullanım)",
-   "added": "2026-12-14"
-  },
-  {
-   "file": "assets/chars/npc_guard.json",
-   "source": "Mixamo — Castle Guard 01",
-   "license": "Adobe Mixamo",
-   "added": "2026-12-14"
-  },
-  {
-   "file": "assets/chars/npc_man.json",
-   "source": "Mixamo — Peasant Man",
-   "license": "Adobe Mixamo",
-   "added": "2026-12-14"
-  },
-  {
-   "file": "assets/chars/npc_woman.json",
-   "source": "Mixamo — Peasant Girl",
-   "license": "Adobe Mixamo",
-   "added": "2026-12-14"
-  },
-  {
-   "file": "Yelkor köyü yapıları, gökyüzü, kiremit/sıva dokuları",
-   "source": "Kodla üretildi (game_city2.js)",
-   "license": "Projeye özgü",
-   "added": "2026-12-14"
-  }
- ]
 }

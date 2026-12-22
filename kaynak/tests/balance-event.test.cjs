@@ -17,9 +17,8 @@ test('etkinlik imzasız kabul edilmez, eski ve bozuk bildirim yok sayılır',()=
  const t=Date.now();assert.ok(f.kdEvSet({exp:9999,drop:-5,gold:'x',until:t+1e12},t,null));assert.equal(f.kdEv.exp,500);assert.equal(f.kdEv.drop,0);assert.equal(f.kdEv.gold,0);assert.ok(f.kdEv.until<=t+864e5);assert.ok(f.kdEvOn());
  assert.equal(f.kdEvSet({exp:1},t-1,null),false);assert.ok(f.kdEvSet({exp:0,drop:0,gold:0,until:0},t+1,null));assert.equal(f.kdEvOn(),false);assert.ok(/kdVerify\(m\.g\)/.test(s));
 });
-test('yeni türler: eski kimliklere oturur, hazır denilenin dosyası vardır',()=>{
- const s=read('../src/game_yelkor_starter.js'),r=new Function(s.slice(s.indexOf('const HUNT_TYPES='),s.indexOf('const KD_WILDLIFE_SCALE='))+'return{HUNT_TYPES,KD_WILD_KIN,KD_BEAST_SLOTS,KD_BEAST_READY}')(),ids=[...r.HUNT_TYPES,...r.KD_WILD_KIN].map(t=>t[0]),rig=read('../src/game_meshy_animals.js');
- const models=Object.values(r.KD_BEAST_SLOTS).map(b=>b[1]);assert.equal(new Set(models).size,models.length);
- for(const [id,b] of Object.entries(r.KD_BEAST_SLOTS)){assert.ok(ids.includes(id),id);if(r.KD_BEAST_READY.includes(b[1]))assert.ok(rig.includes(b[1].slice(3)+':{'),b[1])}
- for(const m of r.KD_BEAST_READY)assert.ok(fs.existsSync(path.join(__dirname,'../../oyun/assets/meshy/'+m.slice(3)+'.glb')),m);
+test('21 yeni tür: ayrı model, dosyası ve iskelet ölçüsü var',()=>{
+ const s=read('../src/game_yelkor_starter.js'),r=new Function(s.slice(s.indexOf('const HUNT_TYPES='),s.indexOf('const KD_WILDLIFE_SCALE='))+'return{HUNT_TYPES,KD_WILD_KIN,KD_BEAST_SLOTS}')(),all=[...r.HUNT_TYPES,...r.KD_WILD_KIN],rig=read('../src/game_meshy_animals.js');
+ const models=Object.values(r.KD_BEAST_SLOTS).map(b=>b[1]);assert.equal(models.length,21);assert.equal(new Set(models).size,21);
+ for(const [id,b] of Object.entries(r.KD_BEAST_SLOTS)){const t=all.find(t=>t[0]===id);assert.equal(t[2],b[1]);assert.equal(t[5],undefined);assert.ok(rig.includes(b[1].slice(3)+":{profile:'beast'"),b[1]);assert.ok(fs.existsSync(path.join(__dirname,'../../oyun/assets/meshy/'+b[1].slice(3)+'.glb')),b[1])}
 });

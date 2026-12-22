@@ -16,7 +16,7 @@ const result=vm.runInContext(`({bands:HUNT_BANDS.map((b,i)=>({min:b.min,max:b.ma
 console.log(result);assert.equal(result.camps.length,74);assert.ok(result.camps.every(n=>n%4===0&&n>=8));assert.ok(result.total>=550&&result.valid&&result.spaced);assert.deepEqual(Array.from(result.levels),Array.from({length:25},(_,i)=>i+1));
 const defs=vm.runInContext('YELKOR_STARTERS',ctx);
 for(const [id,d] of Object.entries(defs)){
- if(d.model.startsWith('kd_')){const model=fs.readFileSync(path.join(__dirname,'../../oyun/assets/meshy/'+(d.model==='kd_fox'?'red_fox':d.model.slice(3))+'.glb'));assert.equal(model.subarray(0,4).toString(),'glTF');assert.ok(model.length<(d.model==='kd_fox'?3300000:d.model.startsWith('kd_forest_')?2100000:510000),id)}else{const model=JSON.parse(fs.readFileSync(path.join(__dirname,'../../oyun/assets/chars/'+d.model+'.json'),'utf8'));assert.ok(model.skins.length>0&&['idle','walk','run'].every(n=>model.animations.some(a=>a.name===n)),id);assert.ok(read('../ASSET_LICENSES.json').includes(d.model+'.json'),id)}
+ if(d.model.startsWith('kd_')){const model=fs.readFileSync(path.join(__dirname,'../../oyun/assets/meshy/'+(d.model==='kd_fox'?'red_fox':d.model.slice(3))+'.glb'));assert.equal(model.subarray(0,4).toString(),'glTF');assert.ok(model.length<(d.model==='kd_fox'?3300000:d.model.startsWith('kd_forest_')?2100000:1500000),id)}else{const model=JSON.parse(fs.readFileSync(path.join(__dirname,'../../oyun/assets/chars/'+d.model+'.json'),'utf8'));assert.ok(model.skins.length>0&&['idle','walk','run'].every(n=>model.animations.some(a=>a.name===n)),id);assert.ok(read('../ASSET_LICENSES.json').includes(d.model+'.json'),id)}
  if(d.lvl<=3)assert.equal(d.passive,true);
 }
 assert.equal(Object.values(defs).filter(d=>d.lvl===1).length,1);assert.ok(Object.values(defs).filter(d=>d.lvl===1).every(d=>d.model==='kd_rabbit'));assert.ok(Object.values(defs).every(d=>!['mutant','zombie','warrok','kd_cat_ginger','kd_cat_grey','kd_cat_goose','kd_horse_ivory','kd_horse_war','kd_lynxwolf','kd_wolf','kd_ram_regal','kd_ember'].includes(d.model)));
@@ -48,14 +48,15 @@ for(const camp of herds){
   const [,band,ci,k]=slot.id.split('_').map(Number),c=defs[slot.type];
   const level=shared(band,ci,k);
   assert.equal(c.lvl,Math.abs(parseInt(level,10)),slot.id);
-  assert.equal(Boolean(c.coat),level<0,slot.id);
+  assert.equal(['cig_tilkisi','kehribar_dis','tas_yele','gece_pencesi','orman_koru','lav_boynuz','ayaz_dis'].includes(slot.type),parseInt(level,10)<0,slot.id);
   return {kind:c.model,lvl:c.lvl,r:Math.hypot(slot.pos[0]-village.x,slot.pos[1]-village.z)};
  });
- assert.equal(new Set(byRadius.map(v=>v.kind)).size,1,camp.id);
+ // Bir küme tek türdür; yalnızca nadir hayvan aralarına karışabilir.
+ for(const g of [0,1,2,3])assert.ok(new Set(byRadius.slice(g*4,g*4+4).map(v=>v.kind)).size<=2,camp.id);
  // Her küme en çok dört hayvan; kümeler birbirinden ayrı durur.
  const packs=[0,1,2,3].map(g=>camp.slots.filter(s=>(+s.id.split('_')[3])>>2===g)).filter(p=>p.length);
  assert.ok(packs.every(p=>p.length<=4));
  for(let i=0;i<packs.length;i++)for(let j=i+1;j<packs.length;j++)for(const a of packs[i])for(const b of packs[j])assert.ok(Math.hypot(a.pos[0]-b.pos[0],a.pos[1]-b.pos[1])>8,camp.id);
 }
-assert.ok(herds.some(camp=>[12,13,14,15].every(l=>camp.slots.some(s=>defs[s.type].model==='kd_forest_bear'&&defs[s.type].lvl===l))));
+assert.ok(herds.some(camp=>[12,13,14,15].every(l=>camp.slots.some(s=>defs[s.type].lvl===l))));
 assert.equal(new Set(herds.flatMap(c=>c.slots.map(s=>s.type))).size,Object.keys(defs).length);

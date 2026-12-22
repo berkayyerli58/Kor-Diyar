@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.23.103';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.104';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -958,7 +958,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
   if(e.dead)continue;
   e.obj.position.set(e.x,H(e.x,e.z),e.z);
   if(e.kind!=='stone'){let r=e.face-e.obj.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));e.obj.rotation.y+=r*Math.min(1,dt*8);
-   const c=cfgOf(e),walking=e.state==='idle';e.an.loop(e.moving?(walking?'walk':'run'):'idle',e.moving?(c.model==='kd_saber'?kdSaberGaitRate(c,walking):walking?1:Math.min(1.4,c.spd/6)):1,dt);
+   const c=cfgOf(e),walking=e.state==='idle';e.an.loop(e.moving?(walking?'walk':'run'):'idle',e.moving?(c.model==='kd_saber'?kdSaberGaitRate(c,walking):kdBeastGaitRate(e,c,walking)||(walking?1:Math.min(1.4,c.spd/6))):1,dt);
    // animasyon seviyesi: yakında her kare, uzakta seyrek
    const step=d<70?1:d<140?2:4;e.ac+=dt;if(frameN%step===0){e.an.update(e.ac);e.ac=0}}
   if(e.flash>0){e.flash-=dt;if(e.kind!=='stone')setEm(e,.45,.12,.06)}else if(e.flashOn!==false&&e.kind!=='stone'){resetEm(e)}}

@@ -23,7 +23,7 @@ const result=vm.runInContext(`(()=>{
 assert.ok(result.normError<1e-9&&result.minWeight>=0);
 assert.ok(result.green>350&&result.partial>300&&result.dry>100&&result.maxDensity<=.87);
 assert.ok(result.road&&result.bank&&result.village===0&&result.steep===0);
-for(const [id,b,a,hp,lvl,oldLvl] of result.sizes){assert.ok(a/b>=1.117&&a/b<=1.183,id);assert.equal(lvl,oldLvl);assert.equal(hp,Math.round(70+26*lvl+4.2*lvl*lvl))}
+for(const [id,b,a,hp,lvl,oldLvl] of result.sizes){assert.ok(a>.2&&a<1.2&&(a===b||a/b>=1.117&&a/b<=1.183),id);assert.equal(lvl,oldLvl);assert.equal(hp,Math.round(70+26*lvl+4.2*lvl*lvl))}
 assert.match(pre,/const B=4,SEG=3/);assert.match(pre,/uR\*\.72,uR\*1\.05/);
 assert.match(read('base_post.js'),/gUni\.uC\.value\.copy\(GP\)/);
 assert.match(read('src/game_perf.js'),/if\(rr\(\)>=density\)continue/);

@@ -1,19 +1,25 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import * as THREE from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-const read=p=>fs.readFileSync(new URL(p,import.meta.url)),animal=read('../src/game_meshy_animals.js').toString(),wing=read('../src/game_wings.js').toString();
+const read=p=>fs.readFileSync(new URL(p,import.meta.url)),animal=read('../src/game_beast_rig.js').toString()+read('../src/game_meshy_animals.js').toString(),wing=read('../src/game_wings.js').toString();
 const animalCode=animal.slice(0,animal.indexOf('// Retired horses')),wingCode=wing.slice(0,wing.indexOf('let kdWingSeq='));
 const api=new Function('THREE','TYPES','SLOTS','SkeletonUtils',animalCode+wingCode+';return {animals:KD_MESHY_ANIMALS,rig:kdRigAnimal,wingRig:kdWingRig,wingFrame:kdWingFrame,wingPose:kdWingPose,wingDetach:kdWingDetach,wingTypes:KD_WING_TYPES}')(THREE,{},[],{clone});
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function stripTextures(b){const l=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+l)),bin=b.subarray(28+l);for(const m of j.meshes)for(const p of m.primitives)delete p.material;for(const k of ['materials','textures','images','samplers'])delete j[k];let data=Buffer.from(JSON.stringify(j));data=Buffer.concat([data,Buffer.alloc((4-data.length%4)%4,32)]);const h=Buffer.alloc(20),bh=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+data.length+bin.length,8);h.writeUInt32LE(data.length,12);h.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(bin.length,0);bh.writeUInt32LE(0x004e4942,4);return Buffer.concat([h,data,bh,bin])}
-async function model(id){const raw=read('../../oyun/assets/meshy/'+(id==='fox'?'red_fox':id)+'.glb'),b=stripTextures(raw);assert.ok(raw.length<(id==='fox'?3300000:id.startsWith('forest_')?2100000:510000),id);return await new Promise((r,j)=>loader.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'',r,j))}
+async function model(id){const raw=read('../../oyun/assets/meshy/'+(id==='fox'?'red_fox':id)+'.glb'),b=stripTextures(raw);assert.ok(raw.length<(id==='fox'?3300000:id.startsWith('forest_')?2100000:1500000),id);return await new Promise((r,j)=>loader.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'',r,j))}
 test('all ten creature models are real optimized models with valid locomotion and separate cloned skeletons',async()=>{
- assert.equal(Object.keys(api.animals).length,10);
+ assert.equal(Object.keys(api.animals).length,31);
  for(const id of ['forest_bobcat','cat_ginger','horse_ivory','horse_war','lynxwolf','wolf','ram_regal','ember'])assert.ok(!api.animals[id],id);
  for(const [id,o] of Object.entries(api.animals)){
-  const g=await model(id),a=api.rig(g,o),m=a.scene.children[0],p=m.geometry.attributes.position,w=m.geometry.attributes.skinWeight;assert.ok(p.count>100,id);assert.ok(a.animations.length===9,id+' animations '+a.animations.length);assert.ok(m.geometry.index.count/3<(id==='fox'?27000:id.startsWith('forest_')?31000:13000),id);assert.equal(m.skeleton.bones.length,id==='saber'?20:12,id);
+  const g=await model(id),a=api.rig(g,o),m=a.scene.children[0],p=m.geometry.attributes.position,w=m.geometry.attributes.skinWeight;assert.ok(p.count>100,id);assert.ok(a.animations.length===9,id+' animations '+a.animations.length);assert.ok(m.geometry.index.count/3<(id==='fox'?27000:id.startsWith('forest_')?31000:o.profile==='beast'?22500:13000),id);assert.equal(m.skeleton.bones.length,id==='saber'?20:o.profile==='beast'?19:12,id);
   for(let i=0;i<w.count;i++){assert.ok(Math.abs(w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i)-1)<1e-5,id)}
   const b=clone(a.scene),m2=b.children[0];assert.notEqual(m2.skeleton,m.skeleton);const mix=new THREE.AnimationMixer(b);const run=a.animations.find(c=>c.name==='run');mix.clipAction(run).play();mix.setTime(run.duration*.25);b.updateMatrixWorld(true);
   assert.ok(m2.skeleton.bones.some(b=>Math.abs(b.rotation.x)>.08),id+' moving bones');assert.ok(m2.skeleton.bones.every(b=>b.quaternion.toArray().every(Number.isFinite)),id);
+ }
+});
+test('yeni hayvanlar dururken dört bacağı da modelin düz duruşunda kalır, yere basan ön diz kırılmaz',async()=>{
+ for(const [id,o] of Object.entries(api.animals)){if(o.profile!=='beast')continue;const a=api.rig(await model(id),o),bend=(clip,u,j)=>{const c=a.animations.find(c=>c.name===clip),t=c.tracks.find(t=>t.name==='KDKnee_'+j+'.quaternion'),i=Math.round(u*(t.times.length-1))*4;return 2*Math.acos(Math.min(1,Math.abs(t.values[i+3])))};
+  for(const j of [0,1,2,3])for(const u of [0,.3,.7])assert.ok(bend('idle',u,j)<.001,id+' idle');
+  for(const j of [0,1])assert.ok(bend('atk1',.44,j)<.03,id+' atk1 '+bend('atk1',.44,j));
  }
 });
 test('all three wing models have a two-sided skinned mount, stable spine attachment and disposal',async()=>{

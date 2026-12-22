@@ -46,26 +46,43 @@ const KD_WILD_KIN=[
  ['lav_boynuz','Kestane Geyiği','mnt_deer',19,0.71,0xcd8055],
  ['ayaz_dis','Koyu Bozayı','kd_forest_bear',24,0.84,0x85766b]
 ];
-/* Yeni yırtıcı türler. Modeli assets/meshy/<ad>.glb olarak gelen tür KD_BEAST_READY listesine yazılır;
-   o anda aynı seviyedeki eski hayvanın yerini alır. Kimlik, seviye ve sürü yeri değişmediği için
-   oyun odası (oyun/sohbet.js) ve kayıtlar etkilenmez. Modeli olmayan tür oyunda görünmez. */
+/* Türler: kimlik, seviye ve sürü yeri sabittir (kayıt ve oyun odası bunlara bağlıdır); burada yalnızca ad, model ve boy değişir.
+   Her tür ayrı modeldir, renk değiştirilerek tür üretilmez. */
 const KD_BEAST_SLOTS={
- cig_tilkisi:['Vahşi Köpek','kd_wild_dog',.42],kehribar_dis:['Bozkır Çakalı','kd_jackal',.42],
- sirt_geyik:['Boz Kurt','kd_wolf_grey',.52],tas_yele:['Kaya Vaşağı','kd_lynx',.46],
- kara_manda:['Dağ Tekesi','kd_mountain_goat',.60],cakil_manda:['Benekli Sırtlan','kd_hyena',.54],
- orman_yaratik:['Kara Kurt','kd_wolf_black',.60],golge_nobetci:['Kara Panter','kd_panther',.62],
- lav_boynuz:['Savaş Mastifi','kd_mastiff',.62],kara_lanetli:['Alfa Kurt','kd_wolf_alpha',.76]
+ iri_manda:['Vadi Geyiği','kd_red_stag',.88],
+ kara_manda:['Kaya Tekesi','kd_ibex',0.76],
+ tas_yele:['Kızıl Boğa','kd_red_bull',.70],
+ kayip_nobetci:['Dişi Aslan','kd_lioness',0.6],
+ cam_ayisi:['Kara Mastif','kd_mastiff',0.58],
+ orman_yaratik:['Yeleli Alageyik','kd_mane_stag',0.98],
+ curumus_avci:['Kara Manda','kd_buffalo',.74],
+ gumus_yaratik:['Benekli Pars','kd_spotted_leopard',0.54],
+ golge_nobetci:['Ak Ulu Geyik','kd_white_stag',1.08],
+ karanlik_avci:['Yaban Öküzü','kd_aurochs',0.92],
+ kadim_nobetci:['Zırhlı Gergedan','kd_rhino',.68],
+ tas_yarikan:['Kar Parsı','kd_snow_leopard',0.66],
+ kizil_nobetci:['Hudut Kaplanı','kd_tiger',.65],
+ sirt_geyik:['Boz Kurt','kd_grey_wolf',.54],
+ vadi_manda:['Karabaş Koyun','kd_black_sheep',.46],
+ cig_tilkisi:['Yayla Karacası','kd_fawn',.66],
+ kehribar_dis:['Kıvrık Boynuzlu Koç','kd_curl_ram',0.56],
+ boz_ayi:['Ak Av Köpeği','kd_white_hound',0.48],
+ golge_tilki:['Kaya Vaşağı','kd_lynx',0.5],
+ cakil_manda:['Kara Teke','kd_black_goat',0.86],
+ kara_lanetli:['Uzun Boynuzlu Öküz','kd_longhorn',0.8]
 };
-const KD_BEAST_READY=[];
-for(const list of [HUNT_TYPES,KD_WILD_KIN])for(const t of list){const b=KD_BEAST_SLOTS[t[0]];if(b&&KD_BEAST_READY.includes(b[1])){t[1]=b[0];t[2]=b[1];t[4]=b[2];t.length=5}}
+for(const list of [HUNT_TYPES,KD_WILD_KIN])for(const t of list){const b=KD_BEAST_SLOTS[t[0]];if(b){t[1]=b[0];t[2]=b[1];t[4]=b[2];t.length=5}}
+const KD_HORNED=['mnt_deer','kd_forest_bison','kd_forest_ox','kd_red_stag','kd_fawn','kd_black_sheep','kd_red_bull','kd_ibex','kd_curl_ram','kd_mane_stag','kd_longhorn','kd_buffalo','kd_white_stag','kd_aurochs','kd_black_goat','kd_rhino'];
+// Kendiliğinden saldırmayan, vurulunca karşılık verenler.
+const KD_CALM=['mnt_deer','kd_forest_ox','kd_red_stag','kd_fawn','kd_black_sheep','kd_red_bull','kd_ibex','kd_curl_ram','kd_mane_stag','kd_longhorn','kd_white_stag'];
 const KD_WILDLIFE_SCALE=Object.freeze({kd_rabbit:1.12,kd_fox:1.15,kd_pig:1.16,mnt_deer:1.13,kd_forest_bear:1.15,kd_forest_ox:1.15,kd_forest_tiger:1.15,kd_forest_bison:1.15});
 // Aynı sayı oyun odasında da kullanılır (oyun/sohbet.js); ikisi birlikte değişir.
 const kdMobHp=l=>Math.round(70+26*l+4.2*l*l);
 const YELKOR_STARTERS=Object.fromEntries([...HUNT_TYPES,...KD_WILD_KIN].map(([id,name,model,lvl,baseSize,coat])=>{
  const size=Math.round(baseSize*(KD_WILDLIFE_SCALE[model]||1)*1000)/1000;
- const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=(lvl<=3&&model!=='kd_wild_dog')||model==='kd_mountain_goat'||model==='mnt_deer'||model==='kd_forest_ox',bear=model==='kd_forest_bear';
+ const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=lvl<=3||KD_CALM.includes(model),bear=model==='kd_forest_bear';
  const hp=kdMobHp(lvl),atk=Math.round(10+5*lvl+.22*lvl*lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
- return [id,{name,model,lvl,band,quad,coat,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp:coat?Math.round(exp*1.20):exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:bear?'Pençe Savuruşu':['mnt_deer','kd_forest_bison','kd_forest_ox','kd_mountain_goat'].includes(model)?'Boynuz Darbesi':model==='kd_pig'?'Diş Darbesi':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
+ return [id,{name,model,lvl,band,quad,coat,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp:KD_WILD_KIN.some(k=>k[0]===id)?Math.round(exp*1.20):exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:bear?'Pençe Savuruşu':KD_HORNED.includes(model)?'Boynuz Darbesi':model==='kd_pig'?'Diş Darbesi':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
 }));
 const STARTER_MODELS=new Map();
 // Retire the unique removed cat ID from both saved/admin and default spawn tables.
@@ -217,7 +234,7 @@ function kdHerdLevel(band,camp,slot){
  return pack[Math.min(pack.length-1,Math.floor(g*pack.length/4))];
 }
 function buildHuntCamps(){
- const byLevel=new Map([...HUNT_TYPES,...KD_WILD_KIN].map(([id,,,lvl,,coat])=>[coat?-lvl:id==='orman_yaratik'?'14g':lvl,id]));
+ const byLevel=new Map([...HUNT_TYPES,...KD_WILD_KIN].map(([id,,,lvl])=>[KD_WILD_KIN.some(k=>k[0]===id)?-lvl:id==='orman_yaratik'?'14g':lvl,id]));
  const pick=(b,c,i)=>byLevel.get(kdHerdLevel(b,c,i));
  HUNT_CAMPS.length=0;HUNT_SLOTS.length=0;HUNT_PACKS.length=0;
  HUNT_CENTERS.forEach((centers,band)=>centers.forEach((c0,ci)=>{
@@ -241,7 +258,7 @@ function buildHuntCamps(){
  }));
  // Camps are individually selectable in the atlas, but their labels appear only on selection.
  for(const f of YELKOR_ATLAS)if(f.type==='field'&&!f.hunt&&!f.valley)f.level='Keşif noktası';
- const names={kd_rabbit:'Tavşan Çayırı',kd_fox:'Tilki İni',kd_pig:'Domuz Korusu',mnt_deer:'Geyik Ovası',kd_forest_bear:'Ayı Sırtı',kd_forest_ox:'Öküz Yaylası',kd_forest_bison:'Bizon Vadisi',kd_forest_tiger:'Kaplan Geçidi'};
+ const names={kd_rabbit:'Tavşan Çayırı',kd_fox:'Tilki İni',kd_pig:'Domuz Korusu',mnt_deer:'Geyik Ovası',kd_forest_bear:'Ayı Sırtı',kd_forest_ox:'Öküz Yaylası',kd_forest_bison:'Bizon Vadisi',kd_forest_tiger:'Kaplan Geçidi',kd_red_stag:'Geyik Ovası',kd_white_hound:'Köpek Tepesi',kd_fawn:'Karaca Otlağı',kd_black_sheep:'Koyun Yaylası',kd_red_bull:'Boğa Otlağı',kd_ibex:'Teke Kayalığı',kd_grey_wolf:'Kurt Sürüsü',kd_curl_ram:'Koç Yaylası',kd_lynx:'Vaşak Kayası',kd_lioness:'Aslan Otlağı',kd_mastiff:'Mastif Tepesi',kd_mane_stag:'Alageyik Korusu',kd_longhorn:'Uzunboynuz Otlağı',kd_buffalo:'Manda Yatağı',kd_spotted_leopard:'Pars Geçidi',kd_white_stag:'Ak Geyik Korusu',kd_aurochs:'Öküz Vadisi',kd_black_goat:'Kara Teke Sırtı',kd_rhino:'Gergedan Düzlüğü',kd_snow_leopard:'Kar Parsı Kayası',kd_tiger:'Kaplan Geçidi'};
  for(const camp of HUNT_CAMPS){
   if(!camp.slots.length)continue;
   const level=s=>YELKOR_STARTERS[s.type].lvl;
@@ -546,6 +563,8 @@ function kdSaberVisual(e,c,a,phase){
  }
 }
 
+// Ayağın yere bastığı hız ile yürüme hızı eşitlenir; ayak kaymaz.
+function kdBeastGaitRate(e,c,walk){const g=STARTER_MODELS.get(e.type)?.userData?.kdGait;return g?Math.max(.7,Math.min(walk?1.5:1.6,c.spd*(walk?.3:1)/(g[walk?'walk':'run']*2.4*c.size))):0}
 function kdSaberGaitRate(c,walk){
  const native=(walk?.40/.92/.60:.49/.68/.32)*2.4*c.size;
  return Math.max(.65,Math.min(1.55,c.spd*(walk?.34:1)/native));
@@ -645,7 +664,7 @@ function kdBoarDefence(e){
   e.kdSaberFlinch=now;e.an.once('hit',1,.065);e.an.lock=.39;
  }return r}}
 const STARTER_QUESTS=[
- {id:'ys1',name:'Vadiye İlk Av',d:'Hisar eteklerinde 4 Çayır Tavşanı veya Yaban Tavşanı avla ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_manda',also:['vadi_geyik'],n:4,lvl:1,rw:{gold:240,exp:88,mats:{pot_hp_m:3}}},
+ {id:'ys1',name:'Vadiye İlk Av',d:'Hisar eteklerinde 4 Çayır Tavşanı veya Karabaş Koyun avla ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_manda',also:['vadi_geyik'],n:4,lvl:1,rw:{gold:240,exp:88,mats:{pot_hp_m:3}}},
  {id:'ys2',name:'Vadi Çayırları',d:'Vadi çayırlarında 4 Yaban Domuzu yen ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_ayi',n:4,lvl:3,rw:{gold:420,exp:150,mats:{pot_hp_m:4,upstone:1}}},
  {id:'ys3',name:'Dericinin Siparişi',d:'Yaban hayvanlarından düşen 3 deri parçasını topla ve Muhtar Tolun’a götür.',ev:'collect',t:'hide',n:3,lvl:4,rw:{gold:350,exp:120,mats:{upstone:2}}}
 , ...[
@@ -678,7 +697,7 @@ function starterGuide(q){
  const point=visit?(npc&&{id:'muhtar',name:'Muhtar Tolun',x:npc.x,z:npc.z}):starterMarker(q,training);
  let hint=ready?'Ödülünü Muhtar Tolun’dan al.':visit?'Görevi Muhtar Tolun’dan al.':
   training?'Sv. '+(P.lvl+1)+' için '+fmt(Math.max(0,need(P.lvl)-P.exp))+' TP kaldı.':
-  q.ev==='collect'?'Yaban Derisi topla. Düşen deriyi yerden al.':q.id==='ys1'?'Çayır Tavşanı veya Yaban Tavşanı avla.':YELKOR_STARTERS[q.t].name+' avla.';
+  q.ev==='collect'?'Yaban Derisi topla. Düşen deriyi yerden al.':q.id==='ys1'?'Çayır Tavşanı veya Karabaş Koyun avla.':YELKOR_STARTERS[q.t].name+' avla.';
  if(training&&point)hint+=' '+point.name+' avlayabilirsin.';
  if(!point)hint='Hedef şu an bulunamadı.';
  else if(point.waiting)hint='Avın yeniden ortaya çıkmasını bekle.';
@@ -763,4 +782,6 @@ TUTEL.addEventListener('click',e=>{if(e.target.closest('[data-hunt-walk]'))start
  if(p)TUTEL.querySelector('button span').textContent='· '+Math.round(Math.hypot(p.x-P.x,p.z-P.z))+' m';
 }}
 window.__huntAudit=()=>({bands:HUNT_BANDS.map((b,i)=>({...b,camps:HUNT_CAMPS.filter(c=>c.band===i).length,slots:HUNT_SLOTS.filter(s=>s.band===i).length})),total:HUNT_SLOTS.length,active:HUNT_SLOTS.filter(s=>s.ent).length,camps:HUNT_CAMPS.map(c=>({id:c.id,x:c.x,z:c.z,count:c.slots.length,band:c.band})),models:[...new Set(Object.entries(YELKOR_STARTERS).filter(([id])=>STARTER_MODELS.has(id)).map(([,c])=>c.model))]});
+window.__tur=t=>{const s=HUNT_SLOTS.find(s=>s.type===t);if(!s)return 'yok';P.x=s.pos[0]+4;P.z=s.pos[1]+3;P.y=gY(P.x,P.z);yaw=Math.atan2(-4,-3)+Math.PI;return t};
+window.__turlar=()=>Object.entries(YELKOR_STARTERS).map(([id,c])=>[id,c.name,c.model,c.lvl,HUNT_SLOTS.filter(s=>s.type===id).length]);
 window.__starterAudit=()=>({models:[...STARTER_MODELS.keys()],animals:ents.filter(e=>e.starter).map(e=>({type:e.type,x:e.x,z:e.z,hp:e.hp,passive:e.passive,clips:Object.keys(e.ch.acts)})),quests:STARTER_QUESTS.map(q=>q.id)});
