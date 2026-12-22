@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.23.105';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.106';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -830,9 +830,11 @@ addEventListener('focusin',e=>{if(typing(e)){for(const k in keys)keys[k]=false;k
 /* ---------- GÜNCELLEME ---------- */
 function stepTo(e,tx,tz,spd,dt){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if(d<.05)return true;const s=Math.min(d,spd*dt);const nx=e.x+dx/d*s,nz=e.z+dz/d*s;
  if(!isWater(nx,nz)||deckY(nx,nz)>-1e8){e.x=nx;e.z=nz}e.face=Math.atan2(dx,dz);e.moving=true;return d<=s}
-function mobAttack(e,c,m){e.atkT=1.6;const ua=e.an;const clip=m>1?'atk3':(Math.random()<.5?'atk1':'atk2');const d=ua.once(clip,1.25);
+// Aynı hareket üst üste gelmez.
+function kdPickAttack(e){const A=e.an.c.acts,all=['atk1','atk2','atk4','atk5'].filter(n=>A[n]),l=all.filter(n=>n!==e.kdLastAtk);return e.kdLastAtk=(l.length?l:all)[Math.floor(Math.random()*(l.length||all.length))]||'atk1'}
+function mobAttack(e,c,m){e.atkT=1.6;const ua=e.an;const clip=m>1?'atk3':kdPickAttack(e);const d=ua.once(clip,1.25);const mark=ua.c.acts[clip]?.getClip()?.userData?.kdHit;
  if(m>1){pop(e.x,H(e.x,e.z)+sizeOf(e)*2.6+1.2,e.z,c.skill,'sk');ringFx(P.x,P.y+.3,P.z,2.5,0xff5040,.35)}
- const impact=e.starter&&cfgOf(e).quad?({atk1:.39,atk2:.4,atk3:.52}[clip]/1.25):Math.min(.55,d*.45);
+ const impact=mark?mark/1.25:e.starter&&cfgOf(e).quad?({atk1:.39,atk2:.4,atk3:.52}[clip]/1.25):Math.min(.55,d*.45);
  later(impact,()=>{if(!e.dead&&canBeHit()&&!inSafe()&&d2(e)<reach(e)+(e.starter?.4:1)&&(!e.starter||moveOk(e.x,e.z,P.x,P.z)))hurtMe(c.atk*m*(e.elite?1.4:1)*R(.9,1.1),false,e,m>1)})}
 function updMob(e,dt){const c=cfgOf(e);const d=d2(e);const hd=Math.hypot(e.x-e.hx,e.z-e.hz);e.moving=false;
  if(e.state==='idle'){if(!e.guard){if(e.wait>0)e.wait-=dt;else{if(!e.wp){const a=R(0,6.28),r=R(2,12);e.wp=[e.hx+Math.cos(a)*r,e.hz+Math.sin(a)*r]}if(stepTo(e,e.wp[0],e.wp[1],c.spd*.3,dt)){e.wp=null;e.wait=R(3,8)}}}

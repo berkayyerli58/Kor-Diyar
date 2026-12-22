@@ -2,7 +2,7 @@
    every spawned instance has its own skeleton and bounded animation mixer. */
 const KD_MESHY_ANIMALS=Object.freeze({
  cat_real:{yaw:0},
- rabbit:{yaw:0,sit:true},pig:{yaw:0},fox:{yaw:0},forest_ox:{yaw:0},forest_bison:{yaw:0,skull:[.29,.425,.57]},forest_bear:{yaw:0,skull:[.32,.46,.70]},forest_tiger:{yaw:0},ram_curly:{yaw:0},saber:{yaw:0,profile:'saber'},
+ rabbit:{yaw:0,sit:true},pig:{profile:'beast',yaw:0,head:[.44,.66],neck:[.26,.60],jaw:.32},fox:{profile:'beast',yaw:0,head:[.56,.78],neck:[.36,.62],tail:.60},forest_ox:{yaw:0},forest_bison:{yaw:0,skull:[.29,.425,.57]},forest_bear:{profile:'beast',yaw:0,head:[.42,.72],neck:[.24,.66],jaw:.38,heavy:.5,diz:.12,kalin:.17},forest_tiger:{yaw:0},ram_curly:{yaw:0},saber:{yaw:0,profile:'saber'},
  // 23 Aralık modelleri: kdRigBeast (game_beast_rig.js) ile iskeletlenir. head/neck modelin yan görünüşünden okunur.
  white_hound:{profile:'beast',yaw:0,head:[0.44,0.8],neck:[0.24,0.6]},
  ibex:{profile:'beast',yaw:0,head:[0.3,0.72],neck:[0.15,0.55],horn:1},
@@ -17,11 +17,11 @@ const KD_MESHY_ANIMALS=Object.freeze({
  lioness:{profile:'beast',yaw:0,head:[0.54,0.86],neck:[0.34,0.64]},
  mane_stag:{profile:'beast',yaw:0,head:[0.3,0.72],neck:[0.16,0.54],horn:1},
  black_goat:{profile:'beast',yaw:0,head:[0.32,0.68],neck:[0.16,0.5],horn:1},
- spotted_leopard:{profile:'beast',yaw:0,head:[0.85,0.8],neck:[0.62,0.72]},
+ spotted_leopard:{profile:'beast',yaw:0,jaw:.30,low:.115,head:[0.85,0.8],neck:[0.62,0.72]},
  white_stag:{profile:'beast',yaw:0,head:[0.3,0.7],neck:[0.16,0.5],horn:1},
  snow_leopard:{profile:'beast',yaw:0,head:[0.42,0.84],neck:[0.24,0.64],hoof:1},
  tiger:{profile:'beast',yaw:0,head:[0.62,0.82],neck:[0.4,0.66]},
- rhino:{profile:'beast',yaw:0,head:[0.7,0.72],neck:[0.46,0.66],horn:1,heavy:1,jaw:0.4},
+ rhino:{profile:'beast',yaw:0,low:.115,head:[0.7,0.72],neck:[0.46,0.66],horn:1,heavy:1,jaw:0.4},
  fawn:{profile:'beast',yaw:0,head:[0.38,0.82],neck:[0.24,0.6],hoof:1},
  black_sheep:{profile:'beast',yaw:0,head:[0.38,0.82],neck:[0.22,0.66],hoof:1},
  red_bull:{profile:'beast',yaw:0,head:[0.52,0.8],neck:[0.3,0.64],horn:1,heavy:1}
@@ -164,7 +164,7 @@ function kdRigSaber(g){
 
 function kdRigAnimal(g,opts={}){
  if(opts.profile==='saber')return kdRigSaber(g);
- if(opts.profile==='beast')return kdRigBeast(g,opts);
+ if(opts.profile==='beast')return kdRigBeast(g,opts.id?opts:{...opts,id:Object.keys(KD_MESHY_ANIMALS).find(k=>KD_MESHY_ANIMALS[k]===opts)});
  const {geo,mat,box}=kdMeshyGeometry(g,opts.yaw||0),P=geo.attributes.position,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=THREE.MathUtils.clamp;
  const halfX=Math.max(.06,box.max.x),halfZ=Math.max(.10,box.max.z),bones=[];
  function bone(name,parent,point){const b=new THREE.Bone();b.name=name;b.position.copy(point);if(parent)parent.add(b);bones.push(b);return b}

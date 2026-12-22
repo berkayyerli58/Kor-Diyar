@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import * as THREE from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-const read=p=>fs.readFileSync(new URL(p,import.meta.url)),animal=read('../src/game_beast_rig.js').toString()+read('../src/game_meshy_animals.js').toString(),wing=read('../src/game_wings.js').toString();
+const read=p=>fs.readFileSync(new URL(p,import.meta.url)),animal=read('../src/game_beast_moves.js').toString()+read('../src/game_beast_rig.js').toString()+read('../src/game_meshy_animals.js').toString(),wing=read('../src/game_wings.js').toString();
 const animalCode=animal.slice(0,animal.indexOf('// Retired horses')),wingCode=wing.slice(0,wing.indexOf('let kdWingSeq='));
 const api=new Function('THREE','TYPES','SLOTS','SkeletonUtils',animalCode+wingCode+';return {animals:KD_MESHY_ANIMALS,rig:kdRigAnimal,wingRig:kdWingRig,wingFrame:kdWingFrame,wingPose:kdWingPose,wingDetach:kdWingDetach,wingTypes:KD_WING_TYPES}')(THREE,{},[],{clone});
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -10,7 +10,7 @@ test('all ten creature models are real optimized models with valid locomotion an
  assert.equal(Object.keys(api.animals).length,31);
  for(const id of ['forest_bobcat','cat_ginger','horse_ivory','horse_war','lynxwolf','wolf','ram_regal','ember'])assert.ok(!api.animals[id],id);
  for(const [id,o] of Object.entries(api.animals)){
-  const g=await model(id),a=api.rig(g,o),m=a.scene.children[0],p=m.geometry.attributes.position,w=m.geometry.attributes.skinWeight;assert.ok(p.count>100,id);assert.ok(a.animations.length===9,id+' animations '+a.animations.length);assert.ok(m.geometry.index.count/3<(id==='fox'?27000:id.startsWith('forest_')?31000:o.profile==='beast'?22500:13000),id);assert.equal(m.skeleton.bones.length,id==='saber'?20:o.profile==='beast'?19:12,id);
+  const g=await model(id),a=api.rig(g,o),m=a.scene.children[0],p=m.geometry.attributes.position,w=m.geometry.attributes.skinWeight;assert.ok(p.count>100,id);assert.ok(a.animations.length===(o.profile==='beast'?a.animations.filter(c=>/^atk/.test(c.name)).length+6:9),id+' animations '+a.animations.length);assert.ok(m.geometry.index.count/3<(id==='fox'?27000:id.startsWith('forest_')?31000:o.profile==='beast'?22500:13000),id);assert.equal(m.skeleton.bones.length,id==='saber'?20:o.profile==='beast'?19:12,id);
   for(let i=0;i<w.count;i++){assert.ok(Math.abs(w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i)-1)<1e-5,id)}
   const b=clone(a.scene),m2=b.children[0];assert.notEqual(m2.skeleton,m.skeleton);const mix=new THREE.AnimationMixer(b);const run=a.animations.find(c=>c.name==='run');mix.clipAction(run).play();mix.setTime(run.duration*.25);b.updateMatrixWorld(true);
   assert.ok(m2.skeleton.bones.some(b=>Math.abs(b.rotation.x)>.08),id+' moving bones');assert.ok(m2.skeleton.bones.every(b=>b.quaternion.toArray().every(Number.isFinite)),id);
@@ -19,7 +19,9 @@ test('all ten creature models are real optimized models with valid locomotion an
 test('yeni hayvanlar dururken dört bacağı da modelin düz duruşunda kalır, yere basan ön diz kırılmaz',async()=>{
  for(const [id,o] of Object.entries(api.animals)){if(o.profile!=='beast')continue;const a=api.rig(await model(id),o),bend=(clip,u,j)=>{const c=a.animations.find(c=>c.name===clip),t=c.tracks.find(t=>t.name==='KDKnee_'+j+'.quaternion'),i=Math.round(u*(t.times.length-1))*4;return 2*Math.acos(Math.min(1,Math.abs(t.values[i+3])))};
   for(const j of [0,1,2,3])for(const u of [0,.3,.7])assert.ok(bend('idle',u,j)<.001,id+' idle');
-  for(const j of [0,1])assert.ok(bend('atk1',.44,j)<.03,id+' atk1 '+bend('atk1',.44,j));
+  const atk=a.animations.filter(c=>/^atk/.test(c.name));assert.ok(atk.length>=3&&atk.some(c=>c.name==='atk3'),id);
+  assert.equal(new Set(atk.map(c=>c.userData.kdMove)).size,atk.length,id+' her saldırı ayrı');
+  for(const c of atk){assert.ok(c.userData.kdHit>.2&&c.userData.kdHit<c.duration*.7,id+c.name);const t=c.tracks.find(t=>t.name==='KDAnimalRoot.quaternion').values;assert.ok(Math.abs(Math.abs(t.at(-1))-1)<.02,id+c.name+' başladığı yöne döner')}
  }
 });
 test('all three wing models have a two-sided skinned mount, stable spine attachment and disposal',async()=>{
@@ -130,4 +132,12 @@ for(const id of ['forest_bear','forest_bison'])test(id+' muzzle stays rigid in a
   }
   mix.stopAllAction();
  }
+});
+
+test('bütün yeni iskeletlerde burun, ağız ve çene hiçbir harekette esnemez',async()=>{
+ for(const [id,o] of Object.entries(api.animals)){if(o.profile!=='beast')continue;const a=api.rig(await model(id),o),mesh=a.scene.children[0],p=mesh.geometry.attributes.position,v=new THREE.Vector3(),ref=new THREE.Vector3();
+  let nose=-1;for(let i=0;i<p.count;i++)if(p.getY(i)<o.head[1]+.04&&Math.abs(p.getX(i))<.12&&(nose<0||p.getZ(i)>p.getZ(nose)))nose=i;ref.fromBufferAttribute(p,nose);
+  const near=[];for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const d=v.distanceTo(ref);if(d<.11&&v.z>o.head[0]+.06)near.push([i,d])}assert.ok(near.length>20,id);
+  const mix=new THREE.AnimationMixer(a.scene);let worst=0;for(const clip of a.animations){mix.stopAllAction();mix.clipAction(clip).reset().play();for(const f of [.3,.5,.7]){mix.setTime(clip.duration*f);a.scene.updateMatrixWorld(true);mesh.getVertexPosition(nose,ref);for(let k=0;k<near.length;k+=5)worst=Math.max(worst,Math.abs(mesh.getVertexPosition(near[k][0],v).distanceTo(ref)-near[k][1]))}}
+  if(worst>.004)console.log('ESNEME',id,worst.toFixed(4));assert.ok(worst<.012,id+' '+worst)}
 });

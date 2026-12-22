@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.23.105",
+ "surum": "2026.12.23.106",
  "haberler": [
+  {
+   "tarih": "23 Aralık",
+   "baslik": "Hayvanların kendi savaş stili",
+   "maddeler": [
+    "Her hayvanın kendi saldırıları var, aynı hareket üst üste gelmez",
+    "Kurt ısırıp silkeler ve üstüne atılır. Köpekler ısırıp çeker, omuz atar",
+    "Kaplan, aslan ve vaşak pençe atar. Ayı ayağa dikilip vurur",
+    "Geyik şaha kalkıp toynak atar. Koç ve teke gerilip toslar, bazıları arkasını dönüp çifte atar",
+    "Boğa yeri eşeleyip saldırır, gergedan boynuzuyla havaya kaldırır"
+   ]
+  },
   {
    "tarih": "23 Aralık",
    "baslik": "Yeni duruş ve binekte savaş",

@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.106 · Türe özel saldırılar
+
+- `game_beast_moves.js`: `KD_MOVES` (anahtar duruşlu hareketler) ve `KD_STYLES` (tür → 3-5 hareket; sonuncusu güçlü vuruş `atk3`). Yeni stil eklemek için yalnızca bu iki tablo değişir. `kdHit` hasar anıdır, `mobAttack` onu kullanır; `kdPickAttack` aynı hareketi üst üste seçmez.
+- Ayı, tilki ve domuz da `kdRigBeast` iskeletine geçti. Pati ucu ayağa bağlı; modelde yapışık ayak arasındaki üçgenler atılır (iki parsın yürürken gerilen patileri düzeldi). Yüz sertliği bütün türlerde testli.
+- Eski hareketlerde kalanlar: tavşan, eski geyik (`mnt_deer`).
+
 ## 2026.12.23.105 · Kol duruşu
 
 - `kdNaturalGait` (`game_mage_pose.js`): savaşçıda silahlı kol geriden öne alındı, dirsek bükümü arttı (duruş, yürüyüş, koşu, savunma). Boş kol bütün sınıflarda hafif önde.
