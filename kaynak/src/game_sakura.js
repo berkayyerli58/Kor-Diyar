@@ -128,7 +128,7 @@ if(typeof kdVendorNear==='function'){const _v=kdVendorNear;kdVendorNear=function
 /* ---------------- av akışı ---------------- */
 async function skMobs(){const ekle=(id,tip,lvl,name,q={})=>{const T=KD_HYD[tip],d={name,model:'hyd_'+tip,lvl,band:6,quad:false,hp:Math.round(kdMobHp(lvl)*(q.hp||1)),atk:Math.round(kdMobAtk(lvl)*(q.atk||1)),def:Math.round(lvl*.85),spd:T.hiz*(q.hiz||1),exp:Math.round((10+5*lvl+.55*lvl*lvl)*(q.exp||1)),gold:Math.round((3+lvl*3.1)*(q.gold||1)),size:T.boy*(q.boy||1)/2.4,aggro:T.yay?13:T.patron?14:10,count:0,zx:SKO,zz:SK_START.z,zr:20,skill:T.yetenek,sMult:T.carp,sCd:T.yay?9:8,respawn:14,color:q.renk||'#ffffff',passive:false};
   KD_HYD_TIP.set(id,tip);YELKOR_STARTERS[id]=d;DEF.monsters[id]={...d,starterId:id};CFG.monsters[id]={...d,starterId:id};ZMAT[id]='frost'};
- for(const [no,name,,model] of SK_MOBS){if(!model)continue;const lvl=skSv(no),tip=model.slice(4);ekle('sk_'+no,tip,lvl,name);if(KD_HYD_OFKE.includes(tip))ekle('sk_'+no+'f',tip,lvl,'Öfkeli '+name,{hp:2,atk:1.35,hiz:1.12,exp:2.2,gold:2.2,boy:1.17,renk:'#ff6a4a'})}
+ for(const [no,name,,model] of SK_MOBS){if(!model)continue;const lvl=skSv(no),tip=model.slice(4),k=SK_ROL[no]||1,reis=k>=1.8,x=1+(k-1)*.95;ekle('sk_'+no,tip,lvl,name,{hp:k,atk:reis?1.2:k<1?.95:1,exp:x,gold:x});if(KD_HYD_OFKE.includes(tip))ekle('sk_'+no+'f',tip,lvl,'Öfkeli '+name,{hp:2*k,atk:1.35,hiz:1.12,exp:2.2*x,gold:2.2*x,boy:1.17,renk:'#ff6a4a'})}
  for(const [tip,lvl] of SK_PATRON)ekle('sk_'+tip,tip,lvl,KD_HYD[tip].ad,{hp:6,atk:1.5,exp:26,gold:40});kdPatronYer()}
 {const _h=huntSafe;huntSafe=function(b,x,z){return x>1150?walkable(x,z)&&!skInCity(x-SKO,z):_h(b,x,z)}}
 // Kor Taşları: koruyucusunun gerçek modeli olan taşlar açılır (25 ve 30). Diğer üç alan haritada hazır, taş konmaz.

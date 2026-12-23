@@ -57,3 +57,9 @@ test('Gülçan patronları: modeli, sesi, yeri ve sunucu kaydı var; Öfkeli hâ
  for(const m of N.SK_MOBS)assert.equal(N.skOfkeVar(m[0]),L.includes(m[3].slice(4)),m[1]);
  assert.ok(L.length<=N.SK_MOBS.length*.45);
 });
+
+test('Gülçan canavar rolleri istemcide ve sunucuda aynı; Öfkeli canı iki kat',()=>{
+ const al=f=>new Function(read(f).match(/const SK_ROL=\{[^}]*\}/)[0]+';return SK_ROL')();const a=al('src/sakura_town.js'),b=al('../oyun/sohbet.js');assert.deepEqual(a,b);
+ for(const k of [32,33,38,43,44])assert.ok(a[k]>1.3);for(const k of [27,31,36,41])assert.ok(a[k]<1);
+ const s=read('../oyun/sohbet.js');assert.ok(s.includes("(SK_ROL[sakura[1]+sakura[2]]||1)*(sakura[3]?2:1)"));
+});

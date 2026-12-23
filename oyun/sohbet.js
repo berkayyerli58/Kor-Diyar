@@ -24,6 +24,7 @@ function makeRoom(clock=Date.now){
  const clean=(v,n)=>typeof v==='string'?v.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/gu,' ').replace(/\s+/gu,' ').trim().slice(0,n):'';
  // Cooperative rooms share a short-lived encounter, never local account data.
  const chiefs=['Vadi Geyiği','Koca Bozayı','Orman Bozayısı','Hudut Domuzu','Yelkor’un Koca Ayısı'];
+ const SK_ROL={27:.8,28:.85,'28b':.85,29:1.8,31:.8,32:1.4,33:1.5,'33b':1.6,34:1.8,36:.8,37:.85,'37b':.85,38:1.5,39:1.8,'40b':1.2,41:.8,'41b':.8,43:1.6,44:1.6,'44b':1.7,45:1.9};
  const gulcan=['Kancalı Gorak','Dağ Gövdeli Daigo','Sis Efendisi Kuro','Ejder General Ryuzen'];
  let report=null;
  function news(body,t){report={id:crypto.randomUUID(),body,until:t+30000}}
@@ -49,7 +50,7 @@ function makeRoom(clock=Date.now){
     const match=/^hunt_([0-6])_([0-9]{1,2})_([0-9]|1[0-5])$/.exec(h.key);
     const stone=/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])$/.test(h.key)?[[1950,60],[6900,90],[15500,120],[10800,105],[23700,120],[19200,150],[23700,150],[1120,45],[4550,75],[9100,95],[13600,115],[28000,150],[35000,150],[42000,150]][parseInt(h.key.slice(3),10)-1]:null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1,gb=/^skr_[0-3]$/.test(h.key)?+h.key[4]:-1;
-    const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])b?(f?)_[0-9]{1,3}$/.exec(h.key);
+    const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])(b?)(f?)_[0-9]{1,3}$/.exec(h.key);
     const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:/^zrk_[0-5]$/.test(h.key)?30:0,kral=h.key==='zrq';
     const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])_[1-3]_[0-2]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,30000):0;
     if(!match&&!stone&&!sakura&&!zt&&!kral&&!kin&&bi<0&&gb<0)continue;
@@ -59,7 +60,7 @@ function makeRoom(clock=Date.now){
     let f=fights.get(h.key);
     if(!f){
      if(fights.size>=600)continue;
-     f={key:h.key,boss:kral?'Altın Kraliçe Arkhelya':gb>=0?gulcan[gb]:chiefs[bi],damage:new Map(),hp:kin||Math.round(stone?.[0]??(gb>=0?15:sakura?.[2]?2:bi>=0?10:kral?14:zt===50?2.2:1)*Math.round(120+44*lvl+5.2*lvl*lvl)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
+     f={key:h.key,boss:kral?'Altın Kraliçe Arkhelya':gb>=0?gulcan[gb]:chiefs[bi],damage:new Map(),hp:kin||Math.round(stone?.[0]??(gb>=0?15:sakura?(SK_ROL[sakura[1]+sakura[2]]||1)*(sakura[3]?2:1):bi>=0?10:kral?14:zt===50?2.2:1)*Math.round(120+44*lvl+5.2*lvl*lvl)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
      fights.set(h.key,f);
     }
     if(!f.hp||!near(f,h,32))continue;

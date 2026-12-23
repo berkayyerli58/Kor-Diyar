@@ -103,6 +103,8 @@ const skGrup=(zn,i,t=skNobet())=>{const G=SK_GRUP[zn];return G&&G[(i+t)%G.length
 // Bazı türlerin arasından arada bir kızıl, iri "Öfkeli" hâli çıkar; o da ortak saatten hesaplanır.
 const skOfkeVar=n=>[25,26,30,32,33,35,38,40,42,'33b','40b'].includes(n),skOfke=(s,n,t=skNobet())=>skOfkeVar(n)&&((s.ci*37+s.k*23+t*17+s.zn.length*11)%100)<13;
 const skSlotTazele=s=>{const g=s.zn&&skGrup(s.zn,s.ci),m=g?.[s.k];if(!m)return;const no=m[0]+(skOfke(s,m[0])?'f':'');if(s.type!=='sk_'+no){s.type='sk_'+no;s.lvl=skSv(no);s.id='sk'+no+'_'+s.id.split('_')[1]}};
+// Canavar rolü: iri olan dayanıklı ve kazançlı, okçu ve çevik olan narin. Can ve tecrübe çarpanı; sohbet.js'teki tabloyla aynı olmalı.
+const SK_ROL={27:.8,28:.85,'28b':.85,29:1.8,31:.8,32:1.4,33:1.5,'33b':1.6,34:1.8,36:.8,37:.85,'37b':.85,38:1.5,39:1.8,'40b':1.2,41:.8,'41b':.8,43:1.6,44:1.6,'44b':1.7,45:1.9};
 const SK_STONES=[[25,'Sakura Kor Taşı','cayir','#ff8fb4'],[30,'Bambu Kor Taşı','bambu','#6fe08a'],[35,'Nehir Kor Taşı','kizil','#58b8ff'],[40,'Lanet Kor Taşı','tapinak','#a05cff'],[45,'Kızıl Ay Kor Taşı','kale','#ff3a2a']];
 const SK_ARENAS=[['Kancalı Gorak','cayir',30,-420,560,20,'gorak'],['Dağ Gövdeli Daigo','bambu',35,-640,110,20,'daigo'],['Sis Efendisi Kuro','sis',40,-560,-235,20,'kuro'],['Ejder General Ryuzen','kale',45,-598,-590,18,'ryuzen']];
 function skClearAt(x,z,m=0){if(Math.max(Math.abs(x),Math.abs(z))>SKW.walk-24)return false;const y=skGround(x,z);if(y<skWaterAt(x,z)+.5||skSlope(x,z)>.42||skFoot(x,z,3+m))return false;const r=skRoadNear(x,z);if(r&&r.d<r.w+2+m)return false;for(const f of SK_FARMS)if(Math.hypot(x-f[0],z-f[1])<f[2]+6)return false;return true}

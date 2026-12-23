@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.126 · Canavar rolleri
+
+- `SK_ROL` (sakura_town.js ve sohbet.js, ikisi aynı): can ve tecrübe çarpanı. Hesap: Sv. 1–50 kesintisiz av var, 50 sonrası Gülçan avları seviye farkı cezasına girer; 50+ için yeni bölge gerekir.
+
 ## 2026.12.24.125 · Gülçan patronları, on yeni tür, Öfkeli hâller
 
 - `tools/haydut/hyd3.py`: kaplumbağa kabuğu, gaga, tüy ve kanat, tilki maskesi, çengel el, kadın gövde (`kadin=True`). On tür + dört patron.

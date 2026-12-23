@@ -255,6 +255,7 @@ function kdHydSes(e,ne,oran){const T=KD_HYD[KD_HYD_TIP.get(e.type)];if(Math.rand
 /* sınama */
 window.__hyd={
  patron(i){const e=ents.find(q=>q.huntSlot?.id==='skr_'+i);if(!e)return 'yok';e.state='chase';e.ozelAt=0;return [e.chief.name,e.hp,+d2(e).toFixed(1),e.an.cur?.getClip()?.name,e.dead].join()},
+ can:()=>ents.filter(e=>e.hydT).map(e=>e.type+' '+e.hp+' '+cfgOf(e).exp+' '+cfgOf(e).atk).join(' | '),
  iste:t=>Promise.all(t.map(kdHydIste)),
  // seçilen türleri doğrudan oyuncunun önünde doğurur
  dogur(t,f=''){for(const x of t){const e=spawnMob('sk_'+KD_HYD[x].no+f,false,P.x,P.z);if(e){e.kdVitrin=1;e.hydT=1}}},temizle(){for(const e of ents.slice())if(e.hydT)removeEnt(e)},
