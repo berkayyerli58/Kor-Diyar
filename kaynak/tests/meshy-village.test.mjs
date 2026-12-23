@@ -85,7 +85,7 @@ test('creature attack effects follow baked paw paths, render three bands and res
  const f=new Function('THREE','P','camera','renderer','created','kicks','sounds','flashes',`
  const KD_FX_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
  const innerHeight=1080,H=()=>0,VQ=()=>.7,kdFxAdd=(o,life,own,update,opts)=>{created.push({o,life,own,opts});return o};
- const kdImpactKick=k=>kicks.push(k),playSnd=(...s)=>sounds.push(s),flash=(...a)=>flashes.push(a);
+ const kdMobSes=()=>true,kdImpactKick=k=>kicks.push(k),playSnd=(...s)=>sounds.push(s),flash=(...a)=>flashes.push(a);
  `+code+';return {visual:kdSaberVisual,swipe:kdSaberSwipeFx}')(THREE,p,camera,renderer,created,kicks,sounds,flashes);
  const c={size:.6},e={x:0,z:0},attack=(n)=>({clip:n,face:0,action:{getClip:()=>a.animations.find(c=>c.name===n)}});
  const claw=attack('atk1');f.visual(e,c,claw,'release');assert.equal(created.length,1);

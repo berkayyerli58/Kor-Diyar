@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.23.116';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.117';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -605,7 +605,7 @@ const KD_TIER_LV=[1,8,15,20,25,30,35,40,45,50],KD_GEAR_TIERS=10;
 const kdTierOf=l=>{let t=0;while(t+1<KD_GEAR_TIERS&&l>=KD_TIER_LV[t+1])t++;return t};
 function newItem(type,lvl,nb){const tier=kdTierOf(lvl);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k));if(b)it.b.push(b)}return it}
 const itemStat=it=>Math.round(TYPES[it.type].base[it.tier]*rarOf(it).m*(1+it.plus*CFG.upgrade.statPer/100));
-const itemName=(it,c=P.cls)=>kdGearName(it,c)+(it.plus?` +${it.plus}`:'');
+const itemName=(it,c=P.cls)=>kdGearName(it,c)+(it.type==='kanat'?'':` +${it.plus||0}`);
 function tipHTML(it){if(it.type==='kanat')return '<div class="tn">'+esc(itemName(it))+'</div><div class="tl">Sv. 1 · Kozmetik · Sırtta takılır</div><div class="tl">Savaş bonusu vermez.</div>';const T=TYPES[it.type];const max=CFG.efsun.max;let h=`<div class="tn" style="color:${rarOf(it).c}">${esc(itemName(it))}</div><div class="tl" style="color:${rarOf(it).c}">${rarOf(it).n}</div><div class="tl">${T.n} · Seviye ${KD_TIER_LV[it.tier]}+</div><div class="tl" style="color:#f3e9d2">${T.sl} +${itemStat(it)}</div><div style="height:6px"></div>`;
  it.b.forEach(b=>h+=`<div class="tb">${esc(bText(b))}</div>`);for(let i=it.b.length;i<max;i++)h+=`<div class="te">— boş efsun yuvası —</div>`;
  return h+`<div class="tl" style="margin-top:6px">Satış: ${fmt(sellPrice(it))} akçe</div>`}
@@ -1666,7 +1666,7 @@ function renderUp(){const it=getSel(),B=$('#upBd');if(it?.type==='kanat'){B.inne
 function doUp(){const it=getSel();if(!it||it.type==='kanat'||it.plus>=kdForgeLimit())return;const U=CFG.upgrade,p=it.plus;if(P.gold<U.cost[p]||!upHas(it,p))return;if(!nearNpc('demirci')){log('Geliştirme için Demirci Ozan\'ın yanına git.','#ff8a70');return}const luck=$('#upLuck').checked&&P.mats.luck>0;const prot=$('#upProt').checked&&P.mats.protect>0;
  P.gold-=U.cost[p];if(prot&&kdForgeChance(p,luck)<100)P.mats.protect--;if(luck)P.mats.luck--;upTake(it,p);
  if(Math.random()*100<kdForgeChance(p,luck)){it.plus++;qEvent('upg','*',it.plus);calc();renderUp();const s=$('#upSlot');s?.classList.add('shine');$('#upRes').innerHTML=`<span style="color:#f3d36a">BAŞARILI! +${it.plus}</span>`;sfx.up();if(it.plus>=7)banner(`${itemName(it)}!`)}
- else{if(p+1>U.burnFrom&&!prot){const name=itemName(it);if(sel.src==='eq')delete P.eq[sel.slot];else P.inv.splice(sel.i,1);sel=null;calc();renderUp();$('#upBd').classList.add('shake');setTimeout(()=>$('#upBd').classList.remove('shake'),500);$('#upBd').insertAdjacentHTML('beforeend',`<div id="upRes" style="color:#ff6a50">${esc(name)} YANDI!</div>`);sfx.burn();banner('Eşya yandı!',true)}
+ else{if(p+1>U.burnFrom&&!prot){const name=itemName(it);if(sel.src==='eq')delete P.eq[sel.slot];else P.inv.splice(sel.i,1);sel=null;calc();renderUp();$('#upBd').classList.add('shake');setTimeout(()=>$('#upBd').classList.remove('shake'),500);$('#upBd').insertAdjacentHTML('beforeend',`<div id="upRes" style="color:#ff6a50">${esc(name)} YANDI!</div>`);sfx.burn()}
   else{renderUp();$('#upRes').innerHTML=`<span style="color:#ff8a70">Başarısız${prot?' · Tılsım eşyayı korudu':''}</span>`;$('#upBd').classList.add('shake');setTimeout(()=>$('#upBd').classList.remove('shake'),500);tone(160,.25,'sawtooth',.05)}}
  refreshWins2('wUp');save()}
 function refreshWins2(skip){['wInv'].forEach(i=>{if(i!==skip&&!$('#'+i).hidden)renderWin(i)})}

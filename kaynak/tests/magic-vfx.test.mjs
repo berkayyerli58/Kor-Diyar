@@ -49,13 +49,13 @@ test('short recorded effort sounds are scheduled once per successful cast, class
  const P={cls:'mag'},me={},queue=[],calls=[],moves={nightfire:{hit:.46},goldspirit:{hit:.42}};
  const makeVoice=new Function('P','me','later','playSnd','KD_MAGIC_MOVES','const KD_WAR_SKILL_TEMPO=.86;'+magic.slice(magic.indexOf('function kdMagicClass('),magic.indexOf('function kdMagicProfile'))+';'+magic.slice(magic.indexOf('function kdCastVoice('),magic.indexOf('function kdMagicCast('))+';let dead=false;return {voice:kdCastVoice,change:()=>me={},kill:()=>dead=true}');
  const v=makeVoice(P,me,(t,fn)=>queue.push({t,fn}),(...a)=>calls.push(a),moves);
- v.voice({t:'weaponAura',id:'weapon_aura'});assert.equal(queue.length,1);assert.ok(queue[0].t>.25&&queue[0].t<.40);queue.shift().fn();assert.equal(calls[0][0],'effort_low');
- P.cls='spi';v.voice({t:'weaponAura',id:'weapon_aura'});queue.shift().fn();assert.equal(calls[1][0],'effort_high');
- P.cls='war';v.voice({t:'rage'});queue.shift().fn();assert.equal(calls[2][0],'effort_low');assert.ok(calls[2][4]<=calls[0][4]);assert.ok(calls.every(a=>a[3]<=.4));
+ v.voice({t:'weaponAura',id:'weapon_aura'});assert.equal(queue.length,1);assert.ok(queue[0].t>.25&&queue[0].t<.40);queue.shift().fn();assert.equal(calls[0][0],'nida_eb');
+ P.cls='spi';v.voice({t:'weaponAura',id:'weapon_aura'});queue.shift().fn();assert.equal(calls[1][0],'nida_kb');
+ P.cls='war';v.voice({t:'rage'});queue.shift().fn();assert.equal(calls[2][0],'nida_eb');assert.ok(calls[2][4]<=calls[0][4]);assert.ok(calls.every(a=>a[3]<=.4));
  v.voice({t:'rage'});v.change();queue.shift().fn();assert.equal(calls.length,3);
  v.voice({t:'rage'});v.kill();queue.shift().fn();assert.equal(calls.length,3);
  const idx=JSON.parse(read('../../oyun/assets/sfx/index.json'));
- for(const cat of ['effort_low','effort_high']){assert.ok(idx[cat].length>=1);for(const f of idx[cat])assert.ok(fs.statSync(new URL('../../oyun/assets/sfx/'+f,import.meta.url)).size>1000);}
+ for(const cat of ['nida_e','nida_eb','nida_k','nida_kb','aci_e','aci_k','sv_kedi','sv_ot','sv_orum','sv_olu','sv_darbe']){assert.ok(idx[cat].length>=1);for(const f of idx[cat])assert.ok(fs.statSync(new URL('../../oyun/assets/sfx/'+f,import.meta.url)).size>1000);}
 });
 
 test('Ay Işığı casts retain distinct round lights, Ay Halesi uses the right grip, and transient effects clean themselves up',()=>{

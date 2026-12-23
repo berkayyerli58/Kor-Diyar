@@ -676,5 +676,62 @@
       "assets/ui/*_zirh_t*.webp",
       "assets/ui/*_silah_t*.webp"
     ]
+  },
+  "savas_sesleri_2026_12_23": {
+    "license": "CC0 1.0",
+    "islem": "kaynak kayıtlar kesildi, seviyesi eşitlendi, hızı hafif değiştirildi, mono MP3 yapıldı (kaynak/tools/ses_isle.py)",
+    "kaynaklar": [
+      {
+        "dosya": "assets/sfx/nida_e_*, nida_eb_*, nida_k_2-3, nida_kb_0-1, aci_k_1",
+        "kaynak": "The Motion Monkey Free Retro Arcade Sounds Pack v1.0.5 (Vocal)",
+        "url": "https://www.themotionmonkey.co.uk/free-resources/retro-arcade-sounds/"
+      },
+      {
+        "dosya": "nida_k_0-1, aci_k_2",
+        "kaynak": "martian: female grunts breaths",
+        "url": "https://freesound.org/people/martian/sounds/218908/"
+      },
+      {
+        "dosya": "nida_e_2, aci_e_2",
+        "kaynak": "mrfossy: voice adultmale paingrunts 09",
+        "url": "https://freesound.org/people/mrfossy/sounds/547209/"
+      },
+      {
+        "dosya": "nida_kb_2, aci_k_0",
+        "kaynak": "reitanna: heavy grunt",
+        "url": "https://freesound.org/people/reitanna/sounds/344004/"
+      },
+      {
+        "dosya": "aci_e_0-1",
+        "kaynak": "qubodup: grunts of pain by military soldiers",
+        "url": "https://freesound.org/people/qubodup/sounds/166944/"
+      },
+      {
+        "dosya": "sv_kedi_*",
+        "kaynak": "reitanna 343919, chuckchuckgoof 743297, craigsmith 675443, joeleleven 705208",
+        "url": "https://freesound.org"
+      },
+      {
+        "dosya": "sv_ot_*",
+        "kaynak": "rubberduck 80 CC0 creature SFX (grunt_01, grunt_03), lewisbm 571386, qubodup 442906",
+        "url": "https://opengameart.org/content/80-cc0-creature-sfx"
+      },
+      {
+        "dosya": "sv_orum_*",
+        "kaynak": "thekingofgeeks360: Madagascar hissing cockroach",
+        "url": "https://freesound.org/people/thekingofgeeks360/sounds/811205/"
+      },
+      {
+        "dosya": "sv_olu_*",
+        "kaynak": "rubberduck 80 CC0 creature SFX 2 (monster_15, 16, 18)",
+        "url": "https://opengameart.org/content/80-cc0-creture-sfx-2"
+      },
+      {
+        "dosya": "sv_darbe_*",
+        "kaynak": "katzuyitsu 799658, vdovitsky 411122, janbezouska 399183",
+        "url": "https://freesound.org"
+      }
+    ],
+    "not": "Freesound kayıtlarına github.com/Wh1teDuke/WilhelmSFX, paketlere github.com/Robj1925/free-sfx-library üzerinden ulaşıldı; CC0 bilgisi bu depoların lisans dosyalarından alındı."
   }
 }

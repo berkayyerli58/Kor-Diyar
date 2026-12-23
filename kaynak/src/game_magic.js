@@ -160,8 +160,8 @@ function kdCastVoice(s){
  if(!['war','mag','spi'].includes(P.cls)||typeof playSnd!=='function'||typeof later!=='function')return;
  const c=P.cls,actor=me;
  const hit=kdMagicRelease(s,s.t==='weaponAura'?.36:s.t==='execute'?.34:.30,c),delay=Math.max(.08,hit-.14);
- // Only dry exertion/breath, no shout or cartoonish pitch shifting.
- const cat=c==='spi'?'effort_high':'effort_low',rate=c==='war'?.97:1,vol=s.t==='weaponAura'?.30:.38;
+ // Short recorded human battle shout; male and female recordings are separate.
+ if(P.opt?.nida===false)return;const cat=c==='spi'?'nida_kb':'nida_eb',rate=c==='war'?.97:1,vol=s.t==='weaponAura'?.34:.40;
  later(delay,()=>{if(dead||P.cls!==c||me!==actor)return;playSnd(cat,undefined,undefined,vol,rate)});
 }
 // Round, translucent fan light: filaments and a spherical rim, not a

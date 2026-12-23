@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.117 · Savaş sesleri, taş basma, demirci penceresi
+
+- `src/game_ses.js`: `kdNida` (karakter nidası, `KD_NIDA` sıklık), `kdSesTuru` (canavar ses ailesi), `kdMobSes` (olasılık ve ara). Sentez canavar sesi kaldırıldı. Ayar: `P.opt.nida`. Yeni sesler `tools/ses_isle.py` ile hazırlandı, hepsi CC0. Seçim dalga biçimi ve perde ölçümüyle yapıldı, kulakla dinlenmedi.
+- `src/game_pencere.js`: `kdSor` / `kdBilgi` tek soru penceresi (tarayıcı `confirm` kullanılmaz; düğmeye odak verilmez, çünkü Boşluk saldırı tuşudur). Ruh taşı `kdTasPencere` ile sürükle bırak; `renderUp` burada yeniden tanımlı. Yanma eşiği `CFG.upgrade.burnFrom` (+4) değişmedi.
+- `itemName` artık kanat dışındaki her ekipmanda +0 yazar.
+- Altın Kraliçe: boy 2,55 (önce 3,1), menzil 7. Can yenileme `KR_CAN`: 10 sn'de bir, savaşta %1, savaş dışında %2. Kaldırılıp yeniden gelince canı `slot.krHp` ile sürer.
+
 ## 2026.12.23.116 · HD görüntü, beden ölçüsü, vuruş hızı
 
 - `src/game_hd.js`: dünya, ekranla aynı renk uzayında bir hedefe çizilir (`kdHdTarget`, `isXRRenderTarget` + `RGBA8`), derinlikten temas gölgesi (yarım çözünürlük, `ao` 1: 9 örnek, 2: 16 örnek), gökyüzü, hava derinliği, parlama ve keskinlik tek birleştirme geçişinde (`kdHdOut`). İlk karede GL hatası olursa eski doğrudan çizime döner (`kdHd.bad`). `low` hazır ayarı bu hattı hiç kullanmaz.

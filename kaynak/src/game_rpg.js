@@ -20,7 +20,7 @@ function kdGemArt(g){
  const id='g'+g.kind+g.p,k=.80+.05*g.p,shapes=['28,6 44,18 40,42 22,50 10,30','28,5 46,20 38,46 18,48 9,24','28,4 45,15 47,36 28,52 9,36 11,15','28,3 47,18 41,44 28,53 15,44 9,18','28,2 40,12 50,28 40,44 28,54 16,44 6,28 16,12'][g.p],pts=shapes.split(' ').map(p=>p.split(',').map(Number)),c=[28,27],inn=pts.map(p=>[c[0]+(p[0]-c[0])*.52,c[1]+(p[1]-c[1])*.52]);
  const f=pts.map((p,i)=>{const j=(i+1)%pts.length,a=Math.atan2((p[1]+pts[j][1])/2-c[1],(p[0]+pts[j][0])/2-c[0]),l=.5-.5*Math.sin(a+.5);return '<path d="M'+p+'L'+pts[j]+'L'+inn[j]+'L'+inn[i]+'z" fill="'+(l>.5?'#fff':'#000')+'" opacity="'+(Math.abs(l-.5)*.95).toFixed(2)+'"/>'}).join('');
  return '<svg class="kd-gem" viewBox="0 0 56 56" aria-hidden="true"><defs><radialGradient id="'+id+'" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="'+g.c+'"/><stop offset="1" stop-color="#120a0a"/></radialGradient></defs>'+(g.p>2?'<circle cx="28" cy="28" r="27" fill="'+g.c+'" opacity="'+(.10+.07*(g.p-2))+'"/>':'')+'<g transform="translate(28 28) scale('+k+') translate(-28 -28)"><polygon points="'+shapes+'" fill="url(#'+id+')" stroke="#1a100c" stroke-width="2"/>'+f+'<polygon points="'+inn.map(p=>p.join()).join(' ')+'" fill="'+g.c+'" opacity=".55"/><path d="M20 16l7-5 3 3-8 6z" fill="#fff" opacity=".85"/></g></svg>'}
-for(const [k,g] of Object.entries(KD_GEM))for(let p=0;p<5;p++)MATDEF['gem_'+k+'_'+p]={n:g.n+' +'+p,c:g.c,d:(g.t==='silah'?'Silaha':'Zırha')+' takılır. '+kdGemEffect({...g,p})+'.',gem:k,act:'Tak',group:'loot'};
+for(const [k,g] of Object.entries(KD_GEM))for(let p=0;p<5;p++)MATDEF['gem_'+k+'_'+p]={n:g.n+' +'+p,c:g.c,d:(g.t==='silah'?'Silaha':'Zırha')+' basılır. '+kdGemEffect({...g,p})+'.',gem:k,act:'Tak',group:'loot'};
 function kdSocketAdd(it,s){if(!Array.isArray(it?.s))return;for(const id of it.s){const g=kdGemOf(id);if(!g||g.t!==it.type)continue;const k=g.k==='defv'?'def':g.k;s[k]=(s[k]||0)+g.v[g.p]}}
 function kdGemPut(it,id){
  const g=kdGemOf(id);if(!g||!it||!(P.mats[id]>0))return false;if(it.type!==g.t){log(g.n+' yalnızca '+(g.t==='silah'?'silaha':'zırha')+' takılır.','#ff8a70');return false}
@@ -28,7 +28,7 @@ function kdGemPut(it,id){
  if(same>=0){if(kdGemOf(it.s[same]).p>=g.p){log('Bu eşyada zaten '+kdGemName(kdGemOf(it.s[same]))+' var.','#ffbd84');return false}it.s[same]=id}
  else if(it.s.length>=KD_SOCKETS){log('Taş yuvaları dolu. Önce eşyayı seçip bir taşı sök.','#ffbd84');return false}else it.s.push(id);
  P.mats[id]--;log(kdGemName(g)+' takıldı: '+itemName(it),g.c);sfx.ef();calc();refreshWins();save();return true}
-function kdGemUse(id){const g=kdGemOf(id);if(!g)return;const s=typeof getSel==='function'?getSel():null,it=s?.type===g.t?s:P.eq[g.t];if(!it){log('Önce '+(g.t==='silah'?'bir silah':'bir zırh')+' kuşan.','#ff8a70');return}kdGemPut(it,id)}
+let kdGemUse=()=>{};// game_pencere.js: taş, pencereden onaylanarak basılır
 let kdGemOutKey='';
 function kdGemOut(j){const it=getSel();if(!it?.s?.[j])return;const key=it.u+':'+j;if(kdGemOutKey!==key){kdGemOutKey=key;log('Taş sökülünce kırılır. Onaylamak için bir kez daha tıkla.','#ffbd84');return}kdGemOutKey='';const g=kdGemOf(it.s[j]);it.s.splice(j,1);log((g?kdGemName(g):'Taş')+' söküldü ve kırıldı.','#c9b48a');calc();refreshWins();save()}
 function kdGemMerge(id){const g=kdGemOf(id);if(!g||g.p>3||!(P.mats[id]>=3))return;P.mats[id]-=3;const n='gem_'+g.kind+'_'+(g.p+1);P.mats[n]=(P.mats[n]||0)+1;kdSelected=P.mats[id]>0?id:n;log('Üç taş birleşti: '+MATDEF[n].n,g.c);sfx.up();refreshWins();save()}
@@ -40,22 +40,23 @@ function kdGemRoll(lvl,r=Math.random){const w=KD_GEM_DROP.find(x=>lvl<=x[0])[1];
 const KD_CLS_TR={war:'Savaşçı',mag:'Kara Büyücü',spi:'Ay Işığı',asn:'Suikastçı'};
 const kdTipRow=(t,c='')=>'<div class="ti '+c+'">'+t+'</div>';
 const kdTipFiyat=(f,n)=>kdTipRow('Fiyat: '+fmt(f)+' akçe'+(n>1?' ('+n+' adet)':''),P.gold<f?'kir':'sat');
-function kdItemTip(it){
+// yalin: pencere içi kullanım, fiyat ve karşılaştırma yazılmaz; eski: artan değerler yeşil gösterilir
+function kdItemTip(it,yalin=false,eski=null){
  const need=it.type==='kanat'?1:KD_TIER_LV[it.tier],cls=it.gearClass,p=it.plus||0;let h='<div class="ti-ad" style="color:'+(p>=7?plusCol(p):it.r?rarOf(it).c:'#ffe3a4')+'">'+esc(itemName(it))+'</div>';
  if(it.type==='kanat')return '<div class="kd-tip">'+h+(it.fiyat?kdTipFiyat(it.fiyat,1):'')+kdTipRow('Seviye: 1')+kdTipRow('Görünüm eşyası, savaş bonusu vermez','sol')+kdTipRow('[ Giyilebilir ]','gri')+kdTipRow('Bütün sınıflar')+'</div>';
  if(it.r)h+='<div class="ti nad" style="color:'+rarOf(it).c+'">'+rarOf(it).n+'</div>';h+=kdTipRow('Seviye: '+need,(P.lvl||1)<need?'kir':'');const v=itemStat(it);
- if(it.type==='silah')h+=kdTipRow((cls==='mag'||cls==='spi'?'Büyülü saldırı değeri ':'Saldırı değeri ')+Math.round(v*.9)+' - '+Math.round(v*1.1));else h+=kdTipRow((TYPES[it.type].sl||'Savunma')+' '+(TYPES[it.type].pct?'+%':it.type==='zirh'||it.type==='kask'?'':'+')+v);
- if(it.type==='zirh')h+=kdTipRow('Maks. can +'+fmt(kdArmorHp(it)));
+ const yk=eski&&v>itemStat(eski)?'efs':'';if(it.type==='silah')h+=kdTipRow((cls==='mag'||cls==='spi'?'Büyülü saldırı değeri ':'Saldırı değeri ')+Math.round(v*.9)+' - '+Math.round(v*1.1),yk);else h+=kdTipRow((TYPES[it.type].sl||'Savunma')+' '+(TYPES[it.type].pct?'+%':it.type==='zirh'||it.type==='kask'?'':'+')+v,yk);
+ if(it.type==='zirh')h+=kdTipRow('Maks. can +'+fmt(kdArmorHp(it)),yk);
  for(const b of it.b||[])h+=kdTipRow(esc(bText(b)),'efs');const bos=CFG.efsun.max-(it.b?.length||0);if(bos>0)h+=kdTipRow(bos+' efsun yuvası boş','sol');
  h+=kdTipRow('[ Giyilebilir ]','gri')+kdTipRow(KD_CLS_TR[cls]||'Bütün sınıflar',cls&&cls!==P.cls?'kir':'');
  if(it.type==='silah'||it.type==='zirh'){h+='<div class="ti-tas">';for(let i=0;i<KD_SOCKETS;i++){const g=kdGemOf(it.s?.[i]);h+='<div><i>'+(g?kdGemArt(g):'')+'</i>'+(g?'<span><b style="color:'+g.c+'">'+kdGemName(g)+'</b><em>'+kdGemEffect(g)+'</em></span>':'<span class="bos">Boş taş yuvası</span>')+'</div>'}h+='</div>'}
- const eq=P.eq?.[it.type];if(eq&&eq!==it&&(!cls||cls===P.cls)){const d=v-itemStat(eq);h+=kdTipRow('Kuşanılana göre '+(d>0?'+':'')+d,d>0?'efs':d<0?'kir':'sol')}
- return '<div class="kd-tip">'+h+(it.fiyat?kdTipFiyat(it.fiyat,1):kdTipRow('Satış: '+fmt(sellPrice(it))+' akçe','sat'))+'</div>'}
+ const eq=P.eq?.[it.type];if(!yalin&&eq&&eq!==it&&(!cls||cls===P.cls)){const d=v-itemStat(eq);h+=kdTipRow('Kuşanılana göre '+(d>0?'+':'')+d,d>0?'efs':d<0?'kir':'sol')}
+ return '<div class="kd-tip">'+h+(yalin?'':it.fiyat?kdTipFiyat(it.fiyat,1):kdTipRow('Satış: '+fmt(sellPrice(it))+' akçe','sat'))+'</div>'}
 function kdStackTip(st){
  const pt=/^pet_(.+)$/.exec(st.id),mt=/^mnt_(.+)$/.exec(st.id),g=kdGemOf(st.id);let h='<div class="ti-ad" style="color:'+st.color+'">'+esc(st.name)+'</div>';
  if(pt&&PETS[pt[1]]){const d=kdPetData(pt[1]);h+=kdTipRow(KD_PET_EVRE[kdPetStage(d.lvl)][1]+' · Seviye '+d.lvl);for(const b of PETS[pt[1]].b)h+=kdTipRow(esc(b[1])+' +%'+kdPetVal(b,d.lvl).toLocaleString('tr-TR'),'efs');h+=kdTipRow('Sağ tık: çağır ya da geri gönder','sol')}
  else if(mt&&MOUNTS[mt[1]]){const m=MOUNTS[mt[1]];h+=kdTipRow('Seviye: '+m.lvl,P.lvl<m.lvl?'kir':'')+kdTipRow('Hareket hızı +%'+m.spd,'efs')+kdTipRow('Sağ tık: bin ya da in','sol')}
- else if(g)h+=kdTipRow(kdGemEffect(g),'efs')+kdTipRow(g.t==='silah'?'Silaha takılır':'Zırha takılır')+kdTipRow(g.p<4?'Aynısından 3 tane birleşir':'En yüksek kademe','sol')+kdTipRow('Adet: '+fmt(st.count),'sat');
+ else if(g)h+=kdTipRow(kdGemEffect(g),'efs')+kdTipRow(g.t==='silah'?'Silaha basılır':'Zırha basılır')+kdTipRow('Sürükleyip çantandaki eşyanın üstüne bırak','sol')+kdTipRow(g.p<4?'Aynısından 3 tane birleşir':'En yüksek kademe','sol')+kdTipRow('Adet: '+fmt(st.count),'sat');
  else h+=kdTipRow(esc(st.desc||''),'acik')+(st.action?kdTipRow('Sağ tık: '+st.action.toLocaleLowerCase('tr-TR'),'sol'):'')+kdTipRow('Adet: '+fmt(st.count),'sat');
  if(st.fiyat)h+=kdTipFiyat(st.fiyat,st.adet);
  return '<div class="kd-tip">'+h+'</div>'}

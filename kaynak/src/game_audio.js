@@ -11,8 +11,8 @@ const sndT={};const throttle=(k,s)=>{if((sndT[k]||0)>now)return false;sndT[k]=no
 // ok ve büyü bırakma
 {const _s=shoot;shoot=function(fx,fy,fz,tx,ty,tz,kind,...r){if(throttle('sh'+kind,.06))playSnd(kind==='arrow'?'swing':kind==='fire'?'fire':'spell',fx,fz,kind==='arrow'?.45:.55,kind==='arrow'?1.5:1);return _s(fx,fy,fz,tx,ty,tz,kind,...r)}}
 // canavar hasarı ve ölümü, patron kükremesi
-{const _h=hurtEnt;hurtEnt=function(e,m,k){const was=e.dead;_h(e,m,k);if(was)return;if(e.dead){if(e.kind==='boss'){playSnd('roar',e.x,e.z,1,.7);playSnd('shatter',e.x,e.z,.8)}else if(e.kind==='stone')playSnd('shatter',e.x,e.z,.9);else playSnd(Math.random()<.5?'mdie':'mhurt',e.x,e.z,.7,.8)}
- else if(e.kind!=='stone'&&throttle('mh'+(e.obj&&e.obj.uuid),.7))playSnd('mhurt',e.x,e.z,.45,e.kind==='boss'?.7:R(.9,1.2))}}
+{const _h=hurtEnt;hurtEnt=function(e,m,k){const was=e.dead;_h(e,m,k);if(was)return;if(e.dead){if(e.kind==='boss'){playSnd('roar',e.x,e.z,1,.7);playSnd('shatter',e.x,e.z,.8)}else if(e.kind==='stone')playSnd('shatter',e.x,e.z,.9);else if(!playSnd(kdSesTuru(e),e.x,e.z,.5,.78))playSnd('mdie',e.x,e.z,.5,.8)}
+ else if(e.kind!=='stone')kdMobSes(e,.16,.30)}}
 {const _b=updBoss;updBoss=function(e,dt){const l0=e.an&&e.an.cur&&e.an.cur.getClip().name;_b(e,dt);const l1=e.an&&e.an.cur&&e.an.cur.getClip().name;if(l1!==l0&&/atk|roar/.test(l1||'')&&throttle('ba'+(e.obj&&e.obj.uuid),1.5))playSnd(/roar/.test(l1)?'roar':'stonehit',e.x,e.z,.9,.75)}}
 // oyuncu hasar alınca
 {const _h=hurtMe;hurtMe=function(d,raw){const damage=_h.apply(this,arguments);if(damage>0&&throttle('me',.45))playSnd('hit',undefined,undefined,.35,.8);return damage}}

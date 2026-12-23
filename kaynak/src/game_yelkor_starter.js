@@ -548,7 +548,7 @@ function kdSaberVisual(e,c,a,phase){
   playSnd('step_grass',e.x,e.z,.42,.78);
  }else if(phase==='release'){
   kdSaberSwipeFx(e,c,a);
-  playSnd(a.clip==='atk2'?'roar':'swing',e.x,e.z,heavy?.70:.56,a.clip==='atk2'?.93:heavy?.70:.85);
+  playSnd('swing',e.x,e.z,heavy?.34:.22,heavy?.70:.85);if(heavy)kdMobSes(e,.8,.42);
  }else if(phase==='land'){
   const x=e.x+dx*scale*.74,z=e.z+dz*scale*.74;
   kdSaberDebris(x,H(x,z)+.045,z,a.face,scale,false,true);
@@ -578,7 +578,7 @@ function kdSaberStart(e,c,m){
  const clip=m>1?'atk3':(e.kdSaberCombo=(e.kdSaberCombo||0)+1)%2?'atk1':'atk2',p=KD_SABER_ATTACKS[clip];
  const duration=e.an.once(clip,1,.11);if(!duration)return false;
  e.an.lock=duration;e.kdSaberAtk={...p,clip,face:e.face,m,time:0,spent:false,action:e.an.cur};
- e.atkT=.58;if(m>1){e.sT=c.sCd;pop(e.x,H(e.x,e.z)+c.size*2.6+1.05,e.z,c.skill,'sk');playSnd('roar',e.x,e.z,.42,.8)}
+ e.atkT=.58;if(m>1){e.sT=c.sCd;pop(e.x,H(e.x,e.z)+c.size*2.6+1.05,e.z,c.skill,'sk')}
  return true;
 }
 function kdSaberTick(e,c,dt){
@@ -637,7 +637,7 @@ function kdBoarDefence(e){
  if(kdForestStep(e,c,d,dt))return;
  if(saber&&kdSaberTick(e,c,dt))return;
  if(e.state==='idle'){
-  if(!e.passive&&d<c.aggro&&canBeHit()&&!inSafe()){e.state='chase';e.wp=null;e.an.once('roar',2);playSnd('roar',e.x,e.z,.45,.85);return}
+  if(!e.passive&&d<c.aggro&&canBeHit()&&!inSafe()){e.state='chase';e.wp=null;e.an.once('roar',2);kdMobSes(e,.7,.42);return}
   e.wait-=dt;if(e.wait>0)return;
   if(!e.wp){const a=R(0,6.28),r=R(1.5,4.5),x=e.hx+Math.cos(a)*r,z=e.hz+Math.sin(a)*r;e.wp=starterSafe(c,x,z,e)?[x,z]:[e.hx,e.hz];e.blocked=0}
   if(starterMove(e,...e.wp,c.spd*.34,dt)||e.blocked>.8){e.wp=null;e.wait=R(2,6)}return;
@@ -649,7 +649,7 @@ function kdBoarDefence(e){
   e.face=Math.atan2(P.x-e.x,P.z-e.z);e.atkT-=dt;e.sT-=dt;
   if(e.atkT<=0){const m=e.sT<=0?c.sMult:1;
    if(saber){const turn=Math.atan2(Math.sin(e.face-e.obj.rotation.y),Math.cos(e.face-e.obj.rotation.y));if(Math.abs(turn)>.35)return;kdSaberStart(e,c,m)}
-   else{if(m>1)e.sT=c.sCd;mobAttack(e,c,m);e.atkT=Math.max(.12,R(KD_MOB_TEMPO.min,KD_MOB_TEMPO.max)-(e.an.lock||0));playSnd(e.passive?'mhurt':'roar',e.x,e.z,.32,e.passive?.7:.9)}
+   else{if(m>1)e.sT=c.sCd;mobAttack(e,c,m);e.atkT=Math.max(.12,R(KD_MOB_TEMPO.min,KD_MOB_TEMPO.max)-(e.an.lock||0));}
   }return;
  }
  if(e.state==='return'){
