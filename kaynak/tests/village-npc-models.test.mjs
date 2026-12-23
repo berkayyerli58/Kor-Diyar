@@ -19,7 +19,7 @@ function geometryOnly(b){
  const all=Buffer.concat([h,d,bh,bin]);return all.buffer.slice(all.byteOffset,all.byteOffset+all.byteLength);
 }
 test('town services and all gate and patrol NPCs have compact valid geometry, planted feet, rigid faces and separate idle rigs',async()=>{
- assert.equal(Object.keys(ctx.api.ids).length,18);
+ assert.equal(Object.keys(ctx.api.ids).length,27);
  for(const id of new Set(Object.values(ctx.api.ids))){
   const buf=fs.readFileSync(new URL('../../oyun/assets/meshy/'+id+'.glb',import.meta.url));assert.ok(buf.length<1500000,id);
   const g=await loader.parseAsync(geometryOnly(buf),'');

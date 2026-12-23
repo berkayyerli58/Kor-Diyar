@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.23.108';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.109';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1323,6 +1323,7 @@ function renderSysBody(){if($('#wSys').hidden)return;const B=$('#sysBd');let h='
   `<h4>Patronlar</h4>`+Object.entries(CFG.bosses).map(([k,c])=>`<div class="gr"><b>${esc(c.name)}</b> <small>Sv. ${c.lvl} · özel sandık: ${esc(MATDEF['chest_'+k].n)}</small><div class="gd">${dropSummary('boss',ZMAT[c.summon])}</div></div>`).join('')}
  if(sysKind==='tele'){title='Işınlanma';h=`<p class="note">Bir bölge seç. Parşömen ışınlanınca harcanır.</p><div class="ag">${ZONES().map(([n,x,z],i)=>`<button class="mb" data-tz="${i}">${esc(n)}</button>`).join('')}</div>`}
  if(sysKind==='sakura'){title='Köyler arası geçiş';h=sakuraPanel()}
+ if(sysKind==='zindan'||sysKind==='zindanh'){title='Karanlık Ağ Zindanı';h=zindanPanel()}
  if(sysKind==='opts'){title='Ayarlar';h=optsHTML()}
  $('#sysT').textContent=title;B.innerHTML=h}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-buy],[data-at],[data-cf],[data-cc],[data-ce],[data-cr],[data-qa],[data-qt],[data-tz],[data-up2]');if(!t)return;const d=t.dataset;

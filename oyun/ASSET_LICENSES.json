@@ -243,6 +243,11 @@
         "assets/ui/items-atlas2.webp"
       ],
       "attribution": "Harici asset atfı yok"
+    },
+    "karanlik_ag_zindani": {
+      "license": "Özgün üretim (Kor Diyar). İnce taş deseni Poly Haven CC0 dokularından: mossy_rock, japanese_stone_wall, coast_sand_01. Moloz taşları Poly Haven CC0 modelleri.",
+      "tools": "kaynak/tools/zindan/doku.py, kaynak/tools/zindan/orumcek.py",
+      "files": "oyun/assets/zindan/*"
     }
   },
   "assets": [
@@ -604,12 +609,6 @@
       "file": "assets/chars/cls_spirit.json",
       "source": "Mixamo — Kachujin G Rosales",
       "license": "Adobe Mixamo (ücretsiz, oyunlarda telifsiz kullanım)",
-      "added": "2026-12-14"
-    },
-    {
-      "file": "assets/chars/npc_guard.json",
-      "source": "Mixamo — Castle Guard 01",
-      "license": "Adobe Mixamo",
       "added": "2026-12-14"
     },
     {

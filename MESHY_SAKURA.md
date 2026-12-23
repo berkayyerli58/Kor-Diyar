@@ -1,5 +1,7 @@
 # Sakura için Meshy AI model listesi
 
+> 23 Aralık: Gülçan artık Sv. 20–30 bölgesi. Başlıklardaki sayılar yalnızca sıra numarasıdır; oyundaki seviye = 20 + (numara − 25) / 2. Promptlar ve dosya adları değişmedi.
+
 Haritada bu yaratıkların av alanları hazır, modelleri gelene kadar boş durur. Toplam **25 model**: 19 canavar, 6 patron. Kızıl Tilki (26) ve Bambu Domuzu (28) için modelimiz var.
 
 ## Ortak ayarlar

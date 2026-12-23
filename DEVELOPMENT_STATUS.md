@@ -17,6 +17,17 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.109 · Karanlık Ağ Zindanı, 1. aşama (örnek bölüm)
+
+- Bölge `zindan`: dünya x=4000. Dosyalar: `src/zindan_kit.js` (taş takımı, malzeme, ışık hacmi, zehir/alev/sis), `src/zindan_yapi.js` (oda planı, parçalar, kurulum, yürüme), `src/game_zindan.js` (geçiş, kamera, örümcek, harita, NPC), `src/game_spider_rig.js` (8 bacak çözümü ve hareketler).
+- Üretim araçları: `tools/zindan/doku.py` (dokular), `tools/zindan/orumcek.py` (6 örümcek GLB). Işık yüklemede 3B dokuya pişer; duvar ışığı keser, meşale sayısı karede maliyet eklemez. Zindan malzemeleri nokta ışık hesaplamaz, karakterler ışık havuzunu kullanır.
+- Yeni oda: `ZN_ODA` + `znDuvar/znZemin/znMuhur`; yeni yuva: `ZN_YUVA` ve `oyun/sohbet.js` `KD_ZN` birlikte değişmeli (test denetler). Kullanıcı görsel kaliteyi onaylamadan kat çoğaltılmayacak.
+- `npc_guard` modeli kullanıcı isteğiyle tamamen kaldırıldı (dosya, yükleme, lisans kaydı); geri eklenmeyecek. Bütün muhafızlar `KD_NPC_MODELS` içindeki Meshy şövalyelerini kullanır, tanımsız muhafız `npc_dark_knight` olur.
+- `ZN_MIN_LEVEL=0` (test). Yayında 30 yapılacak.
+- Gülçan 25–45 → 20–30: `skSv(no)`; kimlikler (`sk_25`…`sk_45`) değişmedi.
+- Doğrulandı: yazılım çizicide ekran görüntüleri; giriş/çıkış; yürüme ve yol; grup saldırısı; geri dönme; yeniden doğma; iki tarayıcıda ortak konum, can, ölüm, doğma (küçültülmüş dokuyla).
+- Ölçülmedi: gerçek ekran kartında FPS. Zindan yaklaşık 0,8 GB ek bellek kullanıyor (Düşük ayar, yazılım çizici). Yapılmadı: katlar, patronlar, zindana özel ganimet, görevler, dağdaki giriş kapısı, uzaktan saldıranların mesafe koruması, yönetim panelinden doğma süresi.
+
 ## 2026.12.23.108 · Ay Işığı düz vuruş temposu
 
 - `KD_FAN_MOVES` atk1/2/4/3: hazırlık kısaldı. Oyunda ölçülen isabet 0,19/0,19/0,19/0,33 sn (önce hesapla 0,26/0,26/0,26/0,53), vuruş arası 0,59-0,67 sn (savaşçı 0,62). Menzil 1,45+0,75b → 1,8+0,9b. Vuruş hasar katsayısı 1,16 → 1,12. Ölçüm: `window.__ritim()`.

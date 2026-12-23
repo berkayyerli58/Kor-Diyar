@@ -13,7 +13,7 @@ const NPC_ROLES={
  terbiye:{model:'woman',h:1.71,width:.99,cloth:'#65584d',trim:'#9d7546',pouch:true},
  bekci:{model:'knight',h:1.84,width:1.05,cloth:'#6f5a43',sword:true},
  ocak_ciragi:{model:'man',h:1.59,width:.94,cloth:'#7a6850',trim:'#563d26',hair:'#40352c',apron:true},
- guard:{model:'guard',h:1.86,width:1.02,cloth:'#74443a',uniform:true},
+ guard:{model:'knight',h:1.86,width:1.02,cloth:'#74443a'},
  fallback:{model:'man',h:1.70,width:1,cloth:'#74624d',trim:'#5e5546'}
 };
 const npcRole=n=>NPC_ROLES[n.id]||NPC_ROLES[n.guard?'guard':'fallback'];
@@ -99,7 +99,9 @@ const KD_NPC_MODELS=Object.freeze({
  silahci:'npc_darksteel',zirhci:'npc_ironclad',simyaci:'npc_winged',
  terbiye:'npc_desert',bekci:'npc_crimson',ocak_ciragi:'npc_embersteel',
  muhafiz0:'npc_armour_knight',muhafiz1:'npc_nomadic',muhafiz2:'npc_armour_knight',muhafiz3:'npc_nomadic',
- devriye0:'npc_dark_knight',devriye1:'npc_dark_knight'
+ devriye0:'npc_dark_knight',devriye1:'npc_dark_knight',
+ sk_g1:'npc_dark_knight',sk_g2:'npc_dark_knight',sk_g3:'npc_armour_knight',sk_g4:'npc_armour_knight',sk_d1:'npc_dark_knight',sk_d2:'npc_dark_knight',
+ zn_kael:'npc_crimson',zn_kael2:'npc_crimson',cayci:'npc_green'
 });
 const KD_NPC_READY=new Map();
 function kdVillageNpcRig(g,id){
@@ -176,14 +178,14 @@ async function kdLoadVillageNpcs(){
  }));
 }
 function kdNpcAuthenticAppearance(n,role){
- const id=KD_NPC_MODELS[n.id],g=KD_NPC_READY.get(id);if(!g)return null;
+ const id=KD_NPC_MODELS[n.id]||(n.guard?'npc_dark_knight':''),g=KD_NPC_READY.get(id);if(!g)return null;
  const ch=makeChar(g,role.h,m=>{const k=m.clone();k.roughness=Math.max(.55,k.roughness||0);k.envMapIntensity=.65;return reg(k)});
  n.lookHeight=role.h*KCH_S+.18;n.identity=id;n.idleRate=.85+hash(n.id.length,n.id.charCodeAt(0))*.24;
  return ch;
 }
 function npcAppearance(n){
  const role=npcRole(n),authored=kdNpcAuthenticAppearance(n,role);if(authored)return authored;
- const actual=NPCM[role.model]?role.model:n.guard&&NPCM.guard?'guard':NPCM.man?'man':'warrior',g=NPCM[actual]||WAR;
+ const actual=NPCM[role.model]?role.model:NPCM.man?'man':'warrior',g=NPCM[actual]||WAR;
  const ch=makeChar(g,role.h,m=>{const k=m.clone();k.metalness=Math.min(k.metalness||0,.18);k.roughness=Math.max(k.roughness||0,.63);if(k.map)k.map=npcRoleTexture(k.map,role);return reg(k)});
  // Only remove visible weapon pieces identified by meaningful names. Never
  // guess by geometry size (which used to accidentally hide clothing meshes).

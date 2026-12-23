@@ -113,7 +113,7 @@ function kdWorldReply(w){
     else if(e.korKey){e.dead=true;e.obj.visible=false;if(d2(e)<70)sealShatter(e);if(target===e)setTarget(null)}
     else{e.dead=true;e.an.once('death',1,.15);e.an.lock=99;e.dyingT=2.6;if(e.kdKey)e.removeAfter=true;if(target===e)setTarget(null)}
    }
-   e.rT=clamp(f.remaining/1000,.01,e.chief?7200:e.korKey?120:20);
+   e.rT=clamp(f.remaining/1000,.01,e.chief?7200:e.korKey?120:Math.max(20,cfgOf(e).respawn||0));
   }else if(!e.dead&&f.hp>0&&f.hp<=e.maxhp){
    if(e.hp>f.hp)e.flash=.085;e.hp=f.hp;
    if(e.korKey&&d2(e)<30){e.obj.userData.crack=1-e.hp/e.maxhp;kdKorWaves(e)}

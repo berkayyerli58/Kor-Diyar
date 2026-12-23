@@ -1,6 +1,6 @@
 /* Sakura İmparatorluğu — Tanyeli. İkinci harita: yükleme, geçiş, yürüme, atmosfer, arayüz, NPC ve av akışı.
    Dünya ilk ziyarette yüklenir; Yelkor'dayken çizilmez. */
-const SK_MIN_LEVEL=0; // ileride 25 yapılabilir
+const SK_MIN_LEVEL=0; // ileride 20 yapılabilir
 const SK_START={x:0,z:345};
 let skRoot=null,skLoading=null,skWay=null,skMapImg=null,skSky=null,skHidden=null,skTick=0,skSlowT=0,skBellT=20,skYaw=9;
 const skHere=()=>navRegion(P.x,P.z)==='sakura',skL=()=>[P.x-SKO,P.z];
@@ -76,7 +76,7 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('[data-sk-trip]')||sysKind!=='sakura')return;if(!inSafe()){log(skHere()?'Ücretsiz dönüş için Tanyeli şehrine gel.':'Ücretsiz geçiş için Yelkor köyüne dön.','#ffbd84');return}
  if(sakuraTravel(...(skHere()?[SPAWN.x,SPAWN.z,'Yelkor · Kızıl Hisar']:[SKO+SK_START.x,SK_START.z,'Sakura · Tanyeli Meydanı'])))save()});
 /* ---------------- harita ---------------- */
-const skZc=q=>q.min?`hsl(${Math.max(0,52-(q.min-25)*3)} 82% 66%)`:'#bfe8a4';
+const skZc=q=>q.min?`hsl(${Math.max(0,52-(q.min-20)*6)} 82% 66%)`:'#bfe8a4';
 function skMapDraw(c,w,cx,cz,span,big){
  const s=w/span,pr=(x,z)=>[w/2+(x-cx)*s,w/2+(z-cz)*s];c.fillStyle='#2b2f2a';c.fillRect(0,0,w,w);if(skMapImg){const k=skMapImg.width/1600;c.imageSmoothingQuality='high';c.drawImage(skMapImg,(cx-span/2+800)*k,(cz-span/2+800)*k,span*k,span*k,0,0,w,w)}
  const dot=(x,z,r,f,st)=>{const [a,b]=pr(x,z);if(a<-9||b<-9||a>w+9||b>w+9)return;c.beginPath();c.arc(a,b,r,0,7);c.fillStyle=f;c.fill();if(st){c.strokeStyle=st;c.lineWidth=1;c.stroke()}};
@@ -89,7 +89,7 @@ function skMapDraw(c,w,cx,cz,span,big){
  if(skHere()){const [a,b]=pr(...skL());atlasArrow(c,a,b,face,big?1.35:1)}}
 function skDrawBig(){const c=$('#sysBd canvas[data-sk-map]');if(c)skMapDraw(c.getContext('2d'),c.width,0,0,1600,true)}
 function sakuraPanel(){
- if(!skHere())return '<h4>Sakura İmparatorluğu · Sv. 25–45</h4><p>Kiraz çiçekleriyle örtülü dağların arasındaki Tanyeli’ne ışınlan. Nehrin iki yakasına kurulu şehir, on bölge ve gizli geçitler seni bekliyor.</p><p class="note">Güvenli köyden ücretsiz geçiş. İlk giriş haritayı yükler. Dönüş için T.</p><button class="mb" data-sk-trip>Tanyeli’ne ışınlan</button>';
+ if(!skHere())return '<h4>Sakura İmparatorluğu · Sv. 20–30</h4><p>Kiraz çiçekleriyle örtülü dağların arasındaki Tanyeli’ne ışınlan. Nehrin iki yakasına kurulu şehir, on bölge ve gizli geçitler seni bekliyor.</p><p class="note">Güvenli köyden ücretsiz geçiş. İlk giriş haritayı yükler. Dönüş için T.</p><button class="mb" data-sk-trip>Tanyeli’ne ışınlan</button>';
  return '<div class="ka-layout"><div class="ka-mapwrap"><canvas width="860" height="860" data-sk-map style="width:100%;display:block;cursor:crosshair"></canvas></div><div class="ka-list"><button class="mb" data-sk-trip>Yelkor’a dön</button> <button class="mb sm" data-sk-clear>İşareti kaldır</button><p class="note">Haritaya tıkla: hedef işaretle. ● av noktası · büyük renkli nokta Kor Taşı (gri olanlar hazırlanıyor) · ✦ patron alanı (hazırlanıyor)</p><div class="ka-place-list">'+SK_ZONES.map(q=>'<button class="mb sm" data-sk-zone="'+q.id+'">'+esc(q.name)+' <small>'+(q.min?'Sv. ':'')+q.lvl+'</small></button>').join('')+'</div></div></div>'}
 function sakuraMenu(){if(!started||dead||DGS.on||PAUSED_LD)return;if(!$('#wSys').hidden&&sysKind==='sakura'){$('#wSys').hidden=true;return}NPC_OPEN=null;openSys('sakura');skDrawBig();
  const c=$('#sysBd canvas[data-sk-map]');if(c)c.onclick=e=>{const r=c.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)*1600,z=((e.clientY-r.top)/r.height-.5)*1600,q=skZoneAt(x,z);skWay={x,z,n:q?q.name:'İşaret'};skDrawBig()}}
@@ -107,10 +107,10 @@ const SK_NPC=()=>{const F=(id,k,u,v)=>{const b=SK_BLD.filter(q=>q[0]===id)[k],[x
  {id:'sk_simya',svc:'simyaci',n:'Simyacı Suzu',r:'Kristal ve üretim',...F('machiyaC',2,0,6)},
  {id:'sk_usta',svc:'ustasi',n:'Yetenek Ustası Jin',r:'Beceri eğitimi',x:SKO-11,z:330,f:1.6},
  {id:'sk_vekil',svc:'muhtar',n:'Saray Vekili Ren',r:'Görevler ve lonca',x:SKO+66,z:112,f:0,cloth:'#31405a'},
- {id:'sk_aki',n:'Çaycı Aki',r:'Çay bahçesi',...F('cayevi',0,0,5.6),like:'terbiye',cloth:'#47786f',open:say('Aki','Işınlanma meydanından kuzeye bak: şelalenin sol yanından çıkan patika Turna Gölü’ne varır.')},
+ {id:'sk_aki',n:'Çaycı Aki',r:'Çay bahçesi',...F('cayevi',0,0,5.6),like:'cayci',cloth:'#47786f',open:say('Aki','Işınlanma meydanından kuzeye bak: şelalenin sol yanından çıkan patika Turna Gölü’ne varır.')},
  {id:'sk_kesis',n:'Başrahip Doan',r:'Çan Tapınağı',x:SKO+131,z:142,f:0,like:'muhtar',cloth:'#8a5a2c',open:say('Doan','Kuzeyde çanlar artık susmuyor. Sisli Vadi’nin ötesindeki tapınağa hazırlıksız gitme.')},
  {id:'sk_balik',n:'Balıkçı Haru',r:'Ay Gölü',x:SKO+528,z:384,f:0,like:'depocu',cloth:'#4b6a78',open:say('Haru','Gün batımında göl kızıla döner. Kappalar da o saatte kıyıya çıkar.')},
- {id:'sk_g1',n:'Köprü Muhafızı',r:'Nöbetçi',x:SKO-4.6,z:292,f:0,guard:1,open:say('Muhafız','Köprünün ötesi üst mahalle ve saraya çıkar.')},{id:'sk_g2',n:'Köprü Muhafızı',r:'Nöbetçi',x:SKO+4.6,z:292,f:0,guard:1,open:say('Muhafız','Şehrin dışında Sv. 25 altındaysan dikkatli ol.')},
+ {id:'sk_g1',n:'Köprü Muhafızı',r:'Nöbetçi',x:SKO-4.6,z:292,f:0,guard:1,open:say('Muhafız','Köprünün ötesi üst mahalle ve saraya çıkar.')},{id:'sk_g2',n:'Köprü Muhafızı',r:'Nöbetçi',x:SKO+4.6,z:292,f:0,guard:1,open:say('Muhafız','Şehrin dışında Sv. 20 altındaysan dikkatli ol.')},
  {id:'sk_g3',n:'Saray Muhafızı',r:'İmparatorluk',x:SKO+48.7,z:139,f:-.464,guard:1,open:say('Muhafız','Saraya hoş geldin.')},{id:'sk_g4',n:'Saray Muhafızı',r:'İmparatorluk',x:SKO+55.6,z:142,f:-.464,guard:1,open:say('Muhafız','Vekil Ren içeride.')},
  {id:'sk_d1',n:'Devriye Muhafızı',r:'Devriye',guard:1,walk:['carsi',0,.95],open:say('Muhafız','Devriyedeyim.')},{id:'sk_d2',n:'Devriye Muhafızı',r:'Devriye',guard:1,walk:['ust',.1,.9],open:say('Muhafız','Yamaç sakin.')},
  ...[['Köylü Sora','woman','#7a4a5c','carsi',.2,.7],['Oduncu Taro','man','#5b4d3a','dogu_mah',.05,.42],['Dokumacı Yui','woman','#4e6a86','carsi',.5,.98],['Hamal Kenta','man','#6d5638','ust',.35,.75],['Gezgin Rin','woman','#8a6a3c','meydan',0,.2],['Bahçıvan Koji','man','#4d6b48','bati_mah',.55,.95]].map(([n,m,c,r,a,b],i)=>({id:'sk_k'+i,n,r:'Tanyeli halkı',like:m==='woman'?'terbiye':'depocu',cloth:c,walk:[r,a,b],open:say(n,['Kirazlar bu yıl erken açtı.','Doğudaki akçaağaçlar kızarınca kış yakındır.','Bambu Ormanı’nda rüzgâr konuşur derler.','Saray merdiveni benim dizlerimi bitirdi.','Şelalenin ardını gören oldu mu acaba?','Çay tarlası batıda, nehrin güney yakasında.'][i])}))]};
@@ -126,11 +126,11 @@ function skNpcs(){
 {const _n=nearNpc;nearNpc=function(id){return _n(id)||NPCS.some(n=>n.svc===id&&Math.hypot(P.x-n.x,P.z-n.z)<6)}}
 if(typeof kdVendorNear==='function'){const _v=kdVendorNear;kdVendorNear=function(){return _v()||skHere()&&NPCS.some(n=>/tuccar|silahci|zirhci/.test(n.svc||'')&&Math.hypot(P.x-n.x,P.z-n.z)<9)}}
 /* ---------------- av akışı ---------------- */
-async function skMobs(){for(const [lvl,name,,model] of SK_MOBS){if(!model)continue;const id='sk_'+lvl,bear=false,hp=kdMobHp(lvl),d={name,model,lvl,band:6,quad:true,hp,atk:Math.round(10+5*lvl+.2*lvl*lvl),def:Math.round(lvl*.85),spd:5.5,exp:Math.round(10+5*lvl+.55*lvl*lvl),gold:Math.round(3+lvl*3.1),size:model==='kd_fox'?.62:.80,aggro:9,count:0,zx:SKO,zz:SK_START.z,zr:20,skill:model==='kd_pig'?'Diş Darbesi':'Atılma',sMult:1.6,sCd:8,respawn:14,color:'#b0a494',passive:false};
+async function skMobs(){for(const [no,name,,model] of SK_MOBS){if(!model)continue;const lvl=skSv(no),id='sk_'+no,bear=false,hp=kdMobHp(lvl),d={name,model,lvl,band:6,quad:true,hp,atk:Math.round(10+5*lvl+.2*lvl*lvl),def:Math.round(lvl*.85),spd:5.5,exp:Math.round(10+5*lvl+.55*lvl*lvl),gold:Math.round(3+lvl*3.1),size:model==='kd_fox'?.62:.80,aggro:9,count:0,zx:SKO,zz:SK_START.z,zr:20,skill:model==='kd_pig'?'Diş Darbesi':'Atılma',sMult:1.6,sCd:8,respawn:14,color:'#b0a494',passive:false};
   try{const g=await loadChar(model);YELKOR_STARTERS[id]=d;DEF.monsters[id]={...d,starterId:id};CFG.monsters[id]={...d,starterId:id};ZMAT[id]='frost';STARTER_MODELS.set(id,g)}catch(e){console.warn('Sakura yaratığı',name,e)}}}
 {const _h=huntSafe;huntSafe=function(b,x,z){return x>1150?walkable(x,z)&&!skInCity(x-SKO,z):_h(b,x,z)}}
 // Kor Taşları: koruyucusunun gerçek modeli olan taşlar açılır (25 ve 30). Diğer üç alan haritada hazır, taş konmaz.
-function skStones(){const shapes=['s1','s3','s2','s2','s4'],hp=[20800,25600],guard=['sk_26','sk_28'];SK_STONES.forEach(([lvl,name,zone,color],i)=>{const cs=SK_CAMPS.filter(c=>c.zone===zone),c=cs[Math.floor(cs.length/2)];if(!c)return;let p=null;for(let k=0;k<160&&!p;k++){const a=k*2.4,r=12+Math.floor(k/12)*1.7,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;if(skClearAt(x,z,1)&&SK_SLOTS.every(s=>Math.hypot(s.pos[0]-SKO-x,s.pos[1]-z)>4))p=[x,z]}if(!p)return;SK_STONES[i].pos=p;if(!guard[i]||!STARTER_MODELS.has(guard[i]))return;
+function skStones(){const shapes=['s1','s3','s2','s2','s4'],hp=[14200,17600],guard=['sk_26','sk_28'];SK_STONES.forEach(([no,name,zone,color],i)=>{const lvl=skSv(no),cs=SK_CAMPS.filter(c=>c.zone===zone),c=cs[Math.floor(cs.length/2)];if(!c)return;let p=null;for(let k=0;k<160&&!p;k++){const a=k*2.4,r=12+Math.floor(k/12)*1.7,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;if(skClearAt(x,z,1)&&SK_SLOTS.every(s=>Math.hypot(s.pos[0]-SKO-x,s.pos[1]-z)>4))p=[x,z]}if(!p)return;SK_STONES[i].pos=p;if(!guard[i]||!STARTER_MODELS.has(guard[i]))return;
   const type='kor'+(6+i),sh=shapes[i];if(ents.some(e=>e.korKey===type))return;SEALDEF[type]={...SEALDEF[sh],name,lvl};CFG.stones[type]={...CFG.stones[sh],name,lvl,hp:hp[i],guard:guard[i],color,respawn:150,count:1,gCount:3,waves:3,zx:p[0]+SKO,zz:p[1],zr:0,skill:'Kor Dalgası',sDmg:lvl*3,def:lvl,exp:lvl*52,gold:lvl*20};const e=spawnStone(type);e.korKey=type;e.x=p[0]+SKO;e.z=p[1];e.obj.position.set(e.x,gY(e.x,e.z),e.z);SK_STONES[i].on=true})}
 let skHuntT=0;function skHunt(dt){skHuntT-=dt;if(skHuntT>0)return;skHuntT=.25;let n=0,act=0;for(const s of SK_SLOTS)if(s.ent)act++;for(const s of SK_SLOTS){const d=Math.hypot(s.pos[0]-P.x,s.pos[1]-P.z);if(s.ent&&d>150&&(s.ent.state!=='chase'||d2(s.ent)>100))releaseHuntSlot(s);else if(!s.ent&&d<115&&n<2&&act+n<48&&STARTER_MODELS.has(s.type)&&s.readyAt<=now&&spawnHuntSlot(s))n++}}
 /* ---------------- çimen ---------------- */

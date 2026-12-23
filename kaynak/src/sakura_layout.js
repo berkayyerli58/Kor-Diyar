@@ -2,17 +2,18 @@
    ve oyun aynı veriyi okur. Yerel koordinat: doğu +x, güney +z, kuzey −z, birim metre. */
 const SKW={half:800,cell:2,n:801,walk:738,ox:2000,hMin:-12,hSpan:300};
 // Bölgeler: merkez, yarıçap, taban yüksekliği, seviye.
+// Gülçan 20–30 arası kasılma bölgesidir; s: av noktası dizilişinin sabit tohumu
 const SK_ZONES=[
  {id:'gulcan',name:'Tanyeli Şehri',x:0,z:240,r:215,h:21,lvl:'Güvenli',min:0,max:0},
- {id:'cayir',name:'Kiraz Çayırları',x:255,z:545,r:185,h:24,lvl:'25–28',min:25,max:28},
- {id:'bambu',name:'Bambu Ormanı',x:575,z:150,r:150,h:31,lvl:'28–31',min:28,max:31},
- {id:'kizil',name:'Kızıl Nehir',x:-430,z:395,r:165,h:11,lvl:'31–34',min:31,max:34},
- {id:'koy',name:'Terk Edilmiş Köy',x:-610,z:135,r:115,h:30,lvl:'34–36',min:34,max:36},
- {id:'sis',name:'Sisli Vadi',x:-560,z:-235,r:140,h:46,lvl:'36–38',min:36,max:38},
- {id:'tapinak',name:'Lanetli Tapınak',x:-270,z:-440,r:125,h:68,lvl:'38–40',min:38,max:40},
- {id:'mezar',name:'Samuray Mezarlığı',x:45,z:-575,r:135,h:80,lvl:'40–42',min:40,max:42},
- {id:'ejder',name:'Ejderha Geçidi',x:425,z:-350,r:145,h:84,lvl:'42–44',min:42,max:44},
- {id:'kale',name:'Kızıl Ay Kalesi',x:610,z:-610,r:115,h:118,lvl:'45',min:45,max:45}
+ {id:'cayir',name:'Kiraz Çayırları',x:255,z:545,r:185,h:24,lvl:'20–22',min:20,max:22,s:25},
+ {id:'bambu',name:'Bambu Ormanı',x:575,z:150,r:150,h:31,lvl:'22–23',min:22,max:23,s:28},
+ {id:'kizil',name:'Kızıl Nehir',x:-430,z:395,r:165,h:11,lvl:'23–25',min:23,max:25,s:31},
+ {id:'koy',name:'Terk Edilmiş Köy',x:-610,z:135,r:115,h:30,lvl:'25–26',min:25,max:26,s:34},
+ {id:'sis',name:'Sisli Vadi',x:-560,z:-235,r:140,h:46,lvl:'26–27',min:26,max:27,s:36},
+ {id:'tapinak',name:'Lanetli Tapınak',x:-270,z:-440,r:125,h:68,lvl:'27–28',min:27,max:28,s:38},
+ {id:'mezar',name:'Samuray Mezarlığı',x:45,z:-575,r:135,h:80,lvl:'28–29',min:28,max:29,s:40},
+ {id:'ejder',name:'Ejderha Geçidi',x:425,z:-350,r:145,h:84,lvl:'29–30',min:29,max:30,s:42},
+ {id:'kale',name:'Kızıl Ay Kalesi',x:610,z:-610,r:115,h:118,lvl:'30',min:30,max:30,s:45}
 ];
 // Ek taban noktaları: x,z,yarıçap,yükseklik
 const SK_BASE=[[0,335,75,20],[-150,335,70,15],[0,190,60,35],[-62,95,56,50],[115,150,48,39],[-125,135,50,41],[150,-150,95,79],[-140,500,120,20],[-40,640,120,23],[340,265,85,42],[520,600,120,20],[-520,450,150,7],[-650,600,120,14],[560,-60,80,52],[-480,40,70,28],[-430,-420,60,60],[250,-500,70,84],[-60,-300,70,88],[690,420,90,26],[-300,215,70,17],[480,410,90,20]];

@@ -136,9 +136,9 @@ function skyTex(){return cvTex(2048,1024,(x,w,h)=>{const g=x.createLinearGradien
   scene.traverse(o=>{if(o.isHemisphereLight){o.intensity=.70;o.color.set(0xc4d8e5);o.groundColor.set(0x7a7658)}if(o.isDirectionalLight){o.color.set(0xffefd9);o.intensity=2.12}});return r}}
 // ---- köy halkı ve muhafız modelleri (Mixamo: Castle Guard 01, Peasant Man, Peasant Girl) ----
 const NPCM={};const NPC_W=/Nergis|Melike|Nermin|Gül|Ayşe|Elif|Ece|İlay/;
-function npcModel(n){if(n.guard&&NPCM.guard)return NPCM.guard;if(NPC_W.test(n.n||'')&&NPCM.woman)return NPCM.woman;return NPCM.man||WAR}
+function npcModel(n){if(NPC_W.test(n.n||'')&&NPCM.woman)return NPCM.woman;return NPCM.man||WAR}
 async function loadNpcModels(){
- const requested=[['guard','npc_guard'],['man','npc_man'],['woman','npc_woman'],['knight','cls_warrior','war'],['armorer','cls_mage','mag'],['master','cls_spirit','spi']];
+ const requested=[['man','npc_man'],['woman','npc_woman'],['knight','cls_warrior','war'],['armorer','cls_mage','mag'],['master','cls_spirit','spi']];
  await Promise.all(requested.map(async([k,f,cls])=>{try{NPCM[k]=await (cls?clsModel(cls):loadChar(f))}catch(e){console.warn('npc model',f,e)}}));
  await kdLoadVillageNpcs();
 }
