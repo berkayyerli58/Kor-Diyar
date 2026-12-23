@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.113 · Kareli dükkân ve 1–20 eşya dengesi
+
+- Dükkân: `src/game_items.js` (`kdCatalog`, `kdRenderShop`, `kdBuy`, `kdSellClick`), görünüm `oyun/ui.css` `.kd-dk*`. Yeni eşya `KD_GEAR_MODELS` veya `TYPES` tablosuna eklenince tezgâha kendiliğinden girer.
+- Kademe seviyeleri `KD_TIER_LV` (base_pre.js) ile belirlenir, `KD_GEAR_TIERS` açık kademe sayısıdır. `tier*7+1` kullanılmaz.
+- Denge hedefi `tests/denge.test.cjs` ile korunur. Hesap (sınıf çarpanı, efsun, taş ve yetenek hariç): Sv. 20'de aynı seviye av +0 ile 12, +9 ile 8 vuruş. Oynanarak ölçülmedi.
+
 ## 2026.12.23.112 · Zindan savaşı ve Altın Kraliçe
 
 - `src/zindan_savas.js`: havuzlu efektler, zehir (`KD_ZEHIR`: 10 sn, saniyede canın %0,55'i, öldürmez), tükürük, yumuşak yürüyüş, kraliçe yapay zekâsı. Kraliçe `zrq`, çağırdığı yavrular `zrk_0..5`; canları `oyun/sohbet.js` ile aynı.

@@ -5,16 +5,15 @@ SLOTS.length=0;SLOTS.push('silah','zirh','kask','kalkan','kolye','bilezik','ayak
 // Üstte görünmeyen parçalar: her biri tek bir işi yapar, seviyeye göre giyilir.
 const KD_TRINKETS=['kask','kalkan','kolye','bilezik','ayak'];
 Object.assign(TYPES,{
- kask:{n:'Kask',stat:'def',sl:'Savunma',base:[6,12,20,30],tiers:['Bakır Miğfer','Çelik Miğfer','Kızıl Boynuzlu Miğfer','Ejder Tacı Miğferi']},
- kalkan:{n:'Kalkan',stat:'reduce',sl:'Hasar azaltma',pct:1,base:[2,4,6,9],tiers:['Meşe Kalkan','Akıncı Kalkanı','Kızıl Alp Kalkanı','Ejder Kalkanı']},
- kolye:{n:'Kolye',stat:'crit',sl:'Kritik vuruş şansı',pct:1,base:[2,4,6,9],tiers:['Diş Kolye','Gök Taşı Kolye','Güneş Kolyesi','Mor Yıldız Kolye']},
- bilezik:{n:'Bilezik',stat:'atk',sl:'Saldırı değeri',base:[6,13,23,36],tiers:['Tunç Bilezik','Gümüş Bilezik','Kızıl Alp Bileziği','Ejder Bileziği']},
- ayak:{n:'Ayakkabı',stat:'aspd',sl:'Saldırı hızı',pct:1,base:[3,6,9,13],tiers:['Deri Çizme','Çelik Çizme','Kızıl Alp Çizmesi','Ejder Çizmesi']}});
-const KD_GEAR_TIERS=4;
+ kask:{n:'Kask',stat:'def',sl:'Savunma',base:[3,8,16,24],tiers:['Bakır Miğfer','Çelik Miğfer','Kızıl Boynuzlu Miğfer','Ejder Tacı Miğferi']},
+ kalkan:{n:'Kalkan',stat:'reduce',sl:'Hasar azaltma',pct:1,base:[2,3,5,6],tiers:['Meşe Kalkan','Akıncı Kalkanı','Kızıl Alp Kalkanı','Ejder Kalkanı']},
+ kolye:{n:'Kolye',stat:'crit',sl:'Kritik vuruş şansı',pct:1,base:[2,3,4,5],tiers:['Diş Kolye','Gök Taşı Kolye','Güneş Kolyesi','Mor Yıldız Kolye']},
+ bilezik:{n:'Bilezik',stat:'atk',sl:'Saldırı değeri',base:[3,8,15,24],tiers:['Tunç Bilezik','Gümüş Bilezik','Kızıl Alp Bileziği','Ejder Bileziği']},
+ ayak:{n:'Ayakkabı',stat:'aspd',sl:'Saldırı hızı',pct:1,base:[3,5,6,8],tiers:['Deri Çizme','Çelik Çizme','Kızıl Alp Çizmesi','Ejder Çizmesi']}});
 for(const k of ['silah','zirh']){TYPES[k].tiers.length=KD_GEAR_TIERS;TYPES[k].base.length=KD_GEAR_TIERS}
 // Kalkan, miğfer, takı gibi parçaların gücü zırha taşındı; karakterler zayıf kalmaz.
-TYPES.zirh.base=[24,50,82,120];TYPES.zirh.tiers=['Muhafız Zırhı','Akıncı Zırhı','Alp Zırhı','Ejder Muhafız Zırhı'];
-const KD_ARMOR_HP=[130,320,600,960];
+TYPES.silah.base=[14,34,60,92];TYPES.zirh.base=[10,30,62,92];TYPES.zirh.tiers=['Muhafız Zırhı','Akıncı Zırhı','Alp Zırhı','Ejder Muhafız Zırhı'];
+const KD_ARMOR_HP=[100,220,370,520];
 function kdArmorHp(it){return it?.type==='zirh'?Math.round((KD_ARMOR_HP[it.tier]||0)*(1+(it.plus||0)*CFG.upgrade.statPer/100)):0}
 {const add={hp:'zirh kask kalkan kolye',mp:'zirh kask kolye ayak',atkv:'silah bilezik',defv:'zirh kask kalkan ayak',crit:'silah kolye bilezik',pierce:'silah bilezik',vsmon:'silah kolye bilezik',vsstone:'silah zirh bilezik kalkan',vsboss:'silah kolye',aspd:'silah ayak bilezik',mspd:'zirh ayak',leech:'silah zirh bilezik',expb:'zirh kask kolye',reduce:'zirh kask kalkan ayak'};
  for(const c of [CFG,DEF])for(const p of c?.efsun?.pool||[])if(add[p.k])p.t=add[p.k]}

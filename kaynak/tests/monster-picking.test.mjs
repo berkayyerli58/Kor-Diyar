@@ -32,6 +32,6 @@ test('old default run speed is migrated once and custom panel values are preserv
  assert.ok(pre.includes('walk:6,atkSpeed:.55'));
  const s=pre.slice(pre.indexOf("const saveCfg=()=>ls('kut_cfg_v5',CFG)"),pre.indexOf('const RAR='));
  for(const [walk,done,expected] of [[9,false,6],[6,false,6],[7.5,false,7.5],[9,true,9]]){
-  const cfg={player:{walk}},saved={kut_walk6_v1:done};new Function('CFG','ls','DEF',s)(cfg,(k,v)=>v===undefined?saved[k]:(saved[k]=v),{player:{baseAtk:14,atkLvl:3.2}});assert.equal(cfg.player.walk,expected);assert.equal(saved.kut_walk6_v1,true);
+  const cfg={player:{walk},upgrade:{statPer:12}},saved={kut_walk6_v1:done};new Function('CFG','ls','DEF',s)(cfg,(k,v)=>v===undefined?saved[k]:(saved[k]=v),{player:{baseAtk:14,atkLvl:3.2},upgrade:{statPer:8}});assert.equal(cfg.player.walk,expected);assert.equal(saved.kut_walk6_v1,true);
  }
 });

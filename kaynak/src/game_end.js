@@ -41,7 +41,7 @@ window.__raw=()=>{renderer.setRenderTarget(null);renderer.render(scene,camera);r
 window.__S={scene,renderer,camera,THREE,get sun(){return sun}};
 window.__near=k=>{const e=ents.filter(x=>x.kind===k&&!x.dead).sort((a,b)=>d2(a)-d2(b))[0];if(!e)return 'none';P.x=e.x+5;P.z=e.z+1;P.y=gY(P.x,P.z);face=Math.atan2(e.x-P.x,e.z-P.z);yaw=face+Math.PI;return [Math.round(e.x),Math.round(e.z)]};
 window.__hit=k=>{const e=ents.filter(x=>x.kind===k&&!x.dead).sort((a,b)=>d2(a)-d2(b))[0];if(!e)return 'none';e.hp=3;hurtEnt(e,1);return DROPS.map(o=>ddesc(o.d))};
-window.__eqw=(t,p)=>{P.eq.silah=makeItem('silah',t*7,3,p);calc();updWeapon();return wKey};
+window.__eqw=(t,p)=>{P.eq.silah=makeItem('silah',KD_TIER_LV[t],3,p);calc();updWeapon();return wKey};
 window.__inv=()=>({gold:P.gold,inv:P.inv.length,mats:P.mats,sp:P.sp,sk:P.sk,drops:DROPS.length});
 window.__pick=()=>{pickNear();return DROPS.length};window.__win=id=>toggleWin(id);
 window.__open=k=>openSys(k);

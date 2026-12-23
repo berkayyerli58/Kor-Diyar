@@ -27,7 +27,7 @@ const KD_GIVE={
  books:v=>{const s=KD_FIXED_SPEC[P.cls];v=kdInt(v,1,1000);SPECS[s].act.forEach((_,i)=>{const id='book_'+s+'_'+i;P.mats[id]=(P.mats[id]||0)+v});return 'Her yetenekten '+v+' beceri kitabı'},
  stones:v=>{P.mats[KD_GRAND_STONE]=(P.mats[KD_GRAND_STONE]||0)+(v=kdInt(v,1,1000));return v+' Yüce Ruh Taşı'},
  mat:v=>{const n=kdInt(v?.n,1,10000);if(v?.id==='hp'){P.pot+=n;return n+' '+kdHp.name}if(!Object.hasOwn(MATDEF,v?.id))return '';P.mats[v.id]=(P.mats[v.id]||0)+n;return n+' '+MATDEF[v.id].n},
- item:v=>{if(!v||!TYPES[v.type]?.tiers?.[v.tier]||invFree()<1)return '';const it=makeItem(v.type,v.tier*7,kdInt(v.r,0,6),kdInt(v.plus,0,10));it.tier=v.tier;P.inv.push(it);kdTagClassGear(P);return itemName(it)},
+ item:v=>{if(!v||!TYPES[v.type]?.tiers?.[v.tier]||invFree()<1)return '';const it=makeItem(v.type,KD_TIER_LV[v.tier]||1,kdInt(v.r,0,6),kdInt(v.plus,0,10));it.tier=v.tier;P.inv.push(it);kdTagClassGear(P);return itemName(it)},
  title:v=>{P.title=P.titleBy=String(v||'').replace(/[<>]/g,'').trim().slice(0,28);return P.title?'“'+P.title+'” unvanı':'Unvan kaldırıldı'},
  say:v=>{v=String(v||'').trim().slice(0,160);banner(v);return v},
  heal:()=>{if(!dead){P.hp=S.hp;P.mp=S.mp}return 'Can ve mana'},
@@ -71,7 +71,7 @@ function kdPlayersTab(){
  return '<div class="kd-pl"><nav>'+L.map(([k,n,l,c,r])=>'<button class="k-btn '+(k===kdPick?'on':'')+'" data-pp="'+k+'"><b>'+esc(n)+'</b><small>Sv. '+l+' · '+esc(CLASSES[c]?.n||'')+' · '+r+'</small></button>').join('')+(L.length<2?'<p class="note">Odada başka oyuncu yok.</p>':'')+'</nav><div>'+
  '<h4>'+esc(cur[1])+'</h4>'+
  row('Seviye',num('lvl',100))+row('Akçe',num('gold',1e9))+row('Beceri puanı',num('sp',1000))+row('Beceri kitabı',num('books',1000))+row('Yüce Ruh Taşı',num('stones',1000))+
- row('Ekipman','<select data-pd="type">'+o(SLOTS.map(t=>[t,TYPES[t].n]),D.type)+'</select><select data-pd="tier">'+o(TYPES[D.type].tiers.map((n,t)=>[t,(kdGearDefinition({type:D.type,tier:t},cl)?.name||n)+(D.type==='kanat'?'':' · Sv. '+(t*7+1))]),D.tier)+'</select><select data-pd="plus">'+o([...Array(11)].map((_,i)=>[i,'+'+i]),D.plus)+'</select><select data-pd="r">'+o(RAR.map((r,i)=>[i,r.n]),D.r)+'</select><button class="k-btn" data-pg-do="item">Ver</button>')+
+ row('Ekipman','<select data-pd="type">'+o(SLOTS.map(t=>[t,TYPES[t].n]),D.type)+'</select><select data-pd="tier">'+o(TYPES[D.type].tiers.map((n,t)=>[t,(kdGearDefinition({type:D.type,tier:t},cl)?.name||n)+(D.type==='kanat'?'':' · Sv. '+KD_TIER_LV[t])]),D.tier)+'</select><select data-pd="plus">'+o([...Array(11)].map((_,i)=>[i,'+'+i]),D.plus)+'</select><select data-pd="r">'+o(RAR.map((r,i)=>[i,r.n]),D.r)+'</select><button class="k-btn" data-pg-do="item">Ver</button>')+
  row('Malzeme','<select data-pd="mat">'+o([['hp',kdHp.name],...Object.entries(MATDEF).filter(([k,m])=>m.book===undefined).map(([k,m])=>[k,m.n])],D.mat)+'</select><input type="number" min="1" max="10000" value="'+D.matn+'" data-pd="matn"><button class="k-btn" data-pg-do="mat">Ver</button>')+
  row('Unvan','<input type="text" maxlength="28" placeholder="İsminin üstünde görünür" value="'+esc(D.title)+'" data-pd="title"><button class="k-btn" data-pg-do="title">Ver</button><button class="k-btn" data-pg-do="notitle">Kaldır</button>')+
  row('Yazı gönder','<input type="text" maxlength="160" placeholder="Ekranının ortasında görünür" value="'+esc(D.say)+'" data-pd="say"><button class="k-btn" data-pg-do="say">Gönder</button>')+

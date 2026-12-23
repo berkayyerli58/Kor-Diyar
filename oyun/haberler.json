@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.23.112",
+ "surum": "2026.12.23.113",
  "haberler": [
+  {
+   "tarih": "23 Aralık",
+   "baslik": "Yeni dükkânlar ve eşya dengesi",
+   "maddeler": [
+    "Dükkânlar kareli tezgâha geçti: eşyanın üstüne gel, bilgisini ve fiyatını gör; tıkla ya da sağ tıkla, al",
+    "Zırhçıda zırh, kask, kalkan, kolye, bilezik ve ayakkabı; silahçıda silahlar; tüccarda iksir, parşömen, binek ve kanat var",
+    "Alttaki Sat düğmesi çantanı açar. Geliştirilmiş veya nadir eşya satılmadan önce sorulur",
+    "1–20 seviye silah, zırh ve takıların gücü yeniden ayarlandı: avlar daha uzun sürüyor, zırhlar daha az koruyor. Her artı %12 yerine %8 güç verir",
+    "En üst kademe artık 22 yerine 20. seviyede giyiliyor"
+   ]
+  },
   {
    "tarih": "23 Aralık",
    "baslik": "Altın Kraliçe Arkhelya ve zehir",

@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.23.112';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.113';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -523,7 +523,7 @@ const DEF={
   alkarisi:{name:'Alkarısı',model:'Demon',lvl:16,hp:12000,atk:70,def:14,spd:6,exp:4000,gold:2500,size:2.6,x:-230,z:-260,respawn:90,slamDmg:140,slamR:9,slamCd:8,chargeDmg:110,chargeCd:11,summon:'orumcek',sumCount:4,enrage:25,color:'#6a2445'},
   tepegoz:{name:'Tepegöz',model:'Orc_Skull',lvl:30,hp:40000,atk:140,def:30,spd:5,exp:16000,gold:9000,size:3.6,x:-300,z:300,respawn:120,slamDmg:260,slamR:12,slamCd:9,chargeDmg:200,chargeCd:12,summon:'golem',sumCount:3,enrage:25,color:'#9a6a46'}
  },
- upgrade:{chance:[100,95,88,78,66,52,38,25,15,8],cost:[200,500,1000,2000,4000,8000,15000,30000,60000,120000],burnFrom:4,statPer:12},
+ upgrade:{chance:[100,95,88,78,66,52,38,25,15,8],cost:[200,500,1000,2000,4000,8000,15000,30000,60000,120000],burnFrom:4,statPer:8},
  efsun:{addChance:70,max:5,pool:[
   {k:'hp',n:'Maks. HP',min:100,max:2000,p:0,t:'zirh kolye kask'},
   {k:'mp',n:'Maks. MP',min:50,max:600,p:0,t:'kolye kask'},
@@ -557,6 +557,8 @@ let CFG=merge(DEF,ls('kut_cfg_v5'));
 const saveCfg=()=>ls('kut_cfg_v5',CFG);
 // Denge 103: eski kayıtlı saldırı değerleri bir kez yenilenir.
 if(!ls('kut_denge103')){for(const k of ['baseAtk','atkLvl'])CFG.player[k]=DEF.player[k];if(ls('kut_cfg_v5'))saveCfg();ls('kut_denge103',true)}
+// Denge 113: her artının gücü %12 yerine %8; bir kez yenilenir.
+if(!ls('kut_denge113')){CFG.upgrade.statPer=DEF.upgrade.statPer;if(ls('kut_cfg_v5'))saveCfg();ls('kut_denge113',true)}
 // Eski varsayılan 9'u bir defaya mahsus yeni 6'ya taşı; özel panel ayarları korunur.
 if(!ls('kut_walk6_v1')){if(CFG.player.walk===9){CFG.player.walk=6;saveCfg()}ls('kut_walk6_v1',true)}
 
@@ -586,10 +588,13 @@ const bText=b=>{const p=pool(b.k);if(!p)return '?';return p.p?`${p.n} %${b.v}`:`
 const poolFor=t=>CFG.efsun.pool.filter(p=>p.t.split(/\s+/).includes(t));
 function rollBonus(type,ex){const l=poolFor(type).filter(p=>!ex.includes(p.k));if(!l.length)return null;const p=l[RI(0,l.length-1)];return{k:p.k,v:Math.max(p.min,Math.round(p.min+(p.max-p.min)*Math.random()**2))}}
 let uid=Date.now();
-function newItem(type,lvl,nb){const tier=clamp(Math.floor(lvl/7),0,3);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k));if(b)it.b.push(b)}return it}
+// Kademe seviyeleri: her eşya türü bu seviyelerde yeni bir parça verir.
+const KD_TIER_LV=[1,8,15,20,25,30,35,40,45,50],KD_GEAR_TIERS=4;
+const kdTierOf=l=>{let t=0;while(t+1<KD_GEAR_TIERS&&l>=KD_TIER_LV[t+1])t++;return t};
+function newItem(type,lvl,nb){const tier=kdTierOf(lvl);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k));if(b)it.b.push(b)}return it}
 const itemStat=it=>Math.round(TYPES[it.type].base[it.tier]*rarOf(it).m*(1+it.plus*CFG.upgrade.statPer/100));
 const itemName=(it,c=P.cls)=>kdGearName(it,c)+(it.plus?` +${it.plus}`:'');
-function tipHTML(it){if(it.type==='kanat')return '<div class="tn">'+esc(itemName(it))+'</div><div class="tl">Sv. 1 · Kozmetik · Sırtta takılır</div><div class="tl">Savaş bonusu vermez.</div>';const T=TYPES[it.type];const max=CFG.efsun.max;let h=`<div class="tn" style="color:${rarOf(it).c}">${esc(itemName(it))}</div><div class="tl" style="color:${rarOf(it).c}">${rarOf(it).n}</div><div class="tl">${T.n} · Seviye ${it.tier*7+1}+</div><div class="tl" style="color:#f3e9d2">${T.sl} +${itemStat(it)}</div><div style="height:6px"></div>`;
+function tipHTML(it){if(it.type==='kanat')return '<div class="tn">'+esc(itemName(it))+'</div><div class="tl">Sv. 1 · Kozmetik · Sırtta takılır</div><div class="tl">Savaş bonusu vermez.</div>';const T=TYPES[it.type];const max=CFG.efsun.max;let h=`<div class="tn" style="color:${rarOf(it).c}">${esc(itemName(it))}</div><div class="tl" style="color:${rarOf(it).c}">${rarOf(it).n}</div><div class="tl">${T.n} · Seviye ${KD_TIER_LV[it.tier]}+</div><div class="tl" style="color:#f3e9d2">${T.sl} +${itemStat(it)}</div><div style="height:6px"></div>`;
  it.b.forEach(b=>h+=`<div class="tb">${esc(bText(b))}</div>`);for(let i=it.b.length;i<max;i++)h+=`<div class="te">— boş efsun yuvası —</div>`;
  return h+`<div class="tl" style="margin-top:6px">Satış: ${fmt(sellPrice(it))} akçe</div>`}
 const sellPrice=it=>(it.tier+1)*60*(1+it.plus);
@@ -1016,7 +1021,7 @@ const LOOT_DEF={
 };
 DEF.loot=LOOT_DEF;CFG.loot=merge(LOOT_DEF,CFG.loot);P.sk=P.sk||[1,1,1,1];P.sp=P.sp||0;P.pity=P.pity||{};P.mats=Object.assign({change:0,add:0,protect:0},P.mats);
 const loot=()=>CFG.loot;
-const ZT=['claw','hide','bone','shade','frost'];function upNeed(it,p){const n={};if(p+1>=4){n.upstone=p+1>=7?2:1;n[ZT[it.tier]]=p+1>=7?4:2}return n}
+const ZT=['claw','hide','bone','shade','frost'];function upNeed(it,p){const n={};if(p+1>=4){n.upstone=p+1>=7?2:1;n[ZT[Math.min(it.tier,ZT.length-1)]]=p+1>=7?4:2}return n}
 function upHas(it,p){return Object.entries(upNeed(it,p)).every(([k,v])=>(P.mats[k]||0)>=v)}
 function upTake(it,p){for(const [k,v] of Object.entries(upNeed(it,p)))P.mats[k]-=v}
 function upRows(it,p){return Object.entries(upNeed(it,p)).map(([k,v])=>`<div class="urow"><span title="${esc(MATDEF[k].d)}">${esc(MATDEF[k].n)}</span><b style="color:${(P.mats[k]||0)>=v?'#9fe08a':'#ff8a70'}">${P.mats[k]||0} / ${v}</b></div>`).join('')}
