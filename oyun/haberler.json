@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.23.111",
+ "surum": "2026.12.23.112",
  "haberler": [
+  {
+   "tarih": "23 Aralık",
+   "baslik": "Altın Kraliçe Arkhelya ve zehir",
+   "maddeler": [
+    "10. odada dev bir patron: Altın Kraliçe Arkhelya. Beş yeteneği var, canı azalınca yavrularını çağırır ve öfkelenir",
+    "Yerdeki halka, yeteneğin nereye ineceğini gösterir. Halkadan çık",
+    "Zehir geldi: 10 saniye boyunca canın yavaşça azalır, çevrende yeşil duman görünür, sayaç kalan süreyi yazar",
+    "Dört örümcek türü uzaktan zehir tükürür",
+    "Örümceklerin yürürken takılması giderildi, vuruşları hızlandı"
+   ]
+  },
   {
    "tarih": "23 Aralık",
    "baslik": "Örümcek zindanı büyüdü: 10 oda",

@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.112 · Zindan savaşı ve Altın Kraliçe
+
+- `src/zindan_savas.js`: havuzlu efektler, zehir (`KD_ZEHIR`: 10 sn, saniyede canın %0,55'i, öldürmez), tükürük, yumuşak yürüyüş, kraliçe yapay zekâsı. Kraliçe `zrq`, çağırdığı yavrular `zrk_0..5`; canları `oyun/sohbet.js` ile aynı.
+- Ölçüm (yazılımsal çizim, 1. oda, 420 kare): kovalayan örümceklerde dur-kalk %42 → %0, geri sekme %5,8 → %0, oyuna girince en uzun kare 135 → 55 ms. Gerçek ekran kartında ölçülmedi.
+- Doğrulandı: oyun içi görüntü (zehir, sayaç, tükürük, patron çubuğu, sarsıntı, sıçrayış, zehir yağmuru), birim testleri. İki oyuncuyla kraliçe savaşı denenmedi.
+
 ## 2026.12.23.111 · Zindan I. Kat: 10 oda, 10 tür
 
 - Kullanıcı örnek bölümün kalitesini onayladı. Plan `ZN_PLAN` + `ZN_KOR` (`zindan_yapi.js`): 56×56 m oda, 18 m geçit, 74 m adım. Taş kalıpları (`znKalip`) bir kez kurulur, odalara `znKoy` ile yerleşir; renk `znRenk`. Engeller `ZN_ENGEL` tablosunda (kalıptaki parça yerleriyle birlikte değişmeli).

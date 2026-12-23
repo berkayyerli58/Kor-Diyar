@@ -21,3 +21,7 @@ test('oda ile istemci aynı canı kullanır; ölüm herkese geçer',()=>{
  const b=handle({op:'join',name:'Iki',pose:p}),r=handle({op:'poll',token:b.token,pose:p});assert.equal(r.world.state.find(f=>f.key===y.id).hp,0)});
 test('varlıklar depoda ve on ayrı gövde var',()=>{for(const n of ['duvar','doseme','tas','kusak','muhur','ipek'])for(const k of ['diff','nor','arm'])assert.ok(fs.statSync(oyun(n+'_'+k+'.webp')).size>1e4);
  const s=new Set();for(const m of Z.ZN_MOBS){const b=fs.readFileSync(oyun('orumcek_'+m[0]+'.glb')),j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));assert.equal(j.skins[0].joints.length,36);s.add(JSON.stringify(j.accessors[0].min.concat(j.accessors[0].max)))}assert.equal(s.size,10)});
+test('Altın Kraliçe: can iki tarafta eşit, yavru anahtarları sınırlı',()=>{let t=1e6;const {handle}=makeRoom(()=>t),pose={x:4000,z:-216,face:0,cls:'war',lvl:50},k=handle({op:'join',name:'Bir',pose}).token;t+=400;
+ const r=handle({op:'poll',token:k,pose,hits:['zrq','zrk_0','zrk_5','zrk_6'].map(key=>({key,x:4000,z:-222,damage:1}))}),hp=a=>r.world.state.find(f=>f.key===a)?.hp;
+ const H=l=>Math.round(70+26*l+4.2*l*l);assert.equal(hp('zrq'),14*H(50)-1);assert.equal(hp('zrk_0'),H(30)-1);assert.equal(hp('zrk_5'),H(30)-1);assert.equal(hp('zrk_6'),undefined);
+ const j=(()=>{const b=fs.readFileSync(oyun('orumcek_kralice.glb'));return JSON.parse(b.subarray(20,20+b.readUInt32LE(12)))})();assert.equal(j.skins[0].joints.length,36)});

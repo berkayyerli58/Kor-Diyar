@@ -134,45 +134,46 @@ def build(S):
     return M.out(),bones,LT[0]
 # ------------------------------------------------------------------ dokular
 def paint(S,tj):
-    alb=np.zeros((T,T,3),'f4');nor=np.zeros((T,T,3),'f4');nor[...]=(.5,.5,1);orm=np.zeros((T,T,3),'f4');orm[...]=(1,.6,0);C={k:hx(v) for k,v in S['renk'].items()};sd=S['seed']*100
-    def put(k,a,H,ro,su,sv,wrap=True,occ=None): # H: metre, su/sv: yüzey ölçüsü
+    alb=np.zeros((T,T,3),'f4');nor=np.zeros((T,T,3),'f4');nor[...]=(.5,.5,1);orm=np.zeros((T,T,3),'f4');orm[...]=(1,.6,0);emi=np.zeros((T,T,3),'f4');C_M={};C={k:hx(v) for k,v in S['renk'].items()};sd=S['seed']*100
+    def put(k,a,H,ro,su,sv,wrap=True,occ=None,met=None,isi=None): # H: metre, su/sv: yüzey ölçüsü
         x,y,w,h=R[k];gx=((np.roll(H,-1,1)-np.roll(H,1,1)) if wrap else np.gradient(H,axis=1)*2)/(2*su/w);gy=np.gradient(H,axis=0)/(sv/h);n=np.stack([-gx,gy,np.ones_like(H)],-1);n/=np.linalg.norm(n,axis=-1,keepdims=True)
         cav=np.ones_like(H)
         for s_,d_ in((3,.0016),(9,.004),(26,.010)):
             b=cv2.GaussianBlur(H.astype('f4'),(0,0),s_);cav*=1-.55*np.clip((b-H)/(d_*S.get('olcek',1)),0,1)
         if occ is not None:cav=cav*occ
-        alb[y:y+h,x:x+w]=np.clip(a*S.get('parlak',1.12)*(.45+.55*cav)[...,None],0,1);nor[y:y+h,x:x+w]=n*.5+.5;orm[y:y+h,x:x+w]=np.stack([cav,np.clip(ro,.12,1),0*H],-1)
+        alb[y:y+h,x:x+w]=np.clip(a*S.get('parlak',1.12)*(.45+.55*cav)[...,None],0,1);nor[y:y+h,x:x+w]=n*.5+.5;met=0*H if met is None else np.clip(met,0,1);orm[y:y+h,x:x+w]=np.stack([cav,np.clip(ro*(1-met)+(.24+.10*(1-cav))*met,.12,1),met],-1)
+        if isi is not None:emi[y:y+h,x:x+w]=isi
     def uv(k):x,y,w,h=R[k];return [*np.meshgrid((np.arange(w)+.5)/w,(np.arange(h)+.5)/h),w,h]
     F=S.get('tuy',1.) # 0 cilalı kabuk, 1 kadife kıl
     # bacak
-    u,v,w,h=uv('leg');n1=fbm(sd+1,w,h,1.2,3,.25);n2=fbm(sd+2,w,h,.7,30,.25);fr=fur(sd+3,w,h,60,60);top=.5+.5*np.cos(u*2*np.pi);J=np.zeros_like(v)
+    ME=S.get('metal',0);u,v,w,h=uv('leg');n1=fbm(sd+1,w,h,1.2,3,.25);n2=fbm(sd+2,w,h,.7,30,.25);fr=fur(sd+3,w,h,60,60);top=.5+.5*np.cos(u*2*np.pi);J=np.zeros_like(v)
     for q,s_ in((.075,.006),(tj['kn'],.010),(tj['pt'],.007),(tj['an'],.007)):J=np.maximum(J,G(v-q,s_))
     seg=np.interp(v,[0,tj['kn'],tj['kn']+.001,tj['an'],tj['an']+.001,1],[0,.35,.45,.72,.8,1]);a=mix(C['bacak'][None,None]*np.ones((h,w,1)),C['uc'],ss(.35,1,seg)*S.get('ucg',1));band=np.zeros_like(v)
     for c_,s_ in S.get('bant',[]):band=np.maximum(band,G(v-(c_ if c_>0 else tj['kn']+c_),s_))
     a=mix(a,C['bant'],band*np.clip(.9+.25*n1,0,1));a=a*(1+.16*np.clip(n1,-2,2)+.12*F*fr*.5)[...,None]*(.72+.40*top)[...,None];a=mix(a,C['eklem'],J*.9);pits=ss(1.3,2.2,fbm(sd+4,w,h,.35,26,.25));H=.0016*n1+.0007*n2+.0011*F*fr-.010*J-.0022*pits+.0025*(1-F)*np.cos(u*2*np.pi*3)*(1-J);H*=S.get('olcek',1)
-    put('leg',a,H,S['puruz'][0]+.14*F*(.5+.2*fr)-.06*band+.25*J+.07*n2*.4,2*np.pi*S['bacak']['r'],1.9*np.mean(S['bacak']['boy']))
+    put('leg',a,H,S['puruz'][0]+.14*F*(.5+.2*fr)-.06*band+.25*J+.07*n2*.4,2*np.pi*S['bacak']['r'],1.9*np.mean(S['bacak']['boy']),met=ME*np.clip(band*1.3-.15-.5*np.clip(n1-1.2,0,1),0,1))
     # karın
-    u,v,w,h=uv('abd');al,aw,ah=S['abd'];un=((u+.5)%1)-.5;au=np.abs(un);n1=fbm(sd+11,w,h,1.4,3);n2=fbm(sd+12,w,h,.8,30);fr=fur(sd+13,w,h,130,34);und=ss(.26,.36,au);a=C['karin'][None,None]*np.ones((h,w,1),'f4');W1=fbm(sd+14,w,h,1.5,2)*.012;a,H=S['desen'](a,un+W1,v+W1.T[:h,:w] if w==h else v,C,n1,n2)
+    u,v,w,h=uv('abd');al,aw,ah=S['abd'];un=((u+.5)%1)-.5;au=np.abs(un);n1=fbm(sd+11,w,h,1.4,3);n2=fbm(sd+12,w,h,.8,30);fr=fur(sd+13,w,h,130,34);und=ss(.26,.36,au);a=C['karin'][None,None]*np.ones((h,w,1),'f4');W1=fbm(sd+14,w,h,1.5,2)*.012;C.pop('_m',None);C.pop('_e',None);a,H=S['desen'](a,un+W1*S.get('sapma',1),v+W1.T[:h,:w]*S.get('sapma',1),C,n1,n2)
     a=mix(a,C['alt'],und*.85);sig=np.zeros_like(v)
     for x_,y_ in((.045,.30),(.055,.46),(.045,.62)):sig=np.maximum(sig,G(np.hypot((au-x_)*2.6,v-y_),.016))
     H=H+.0030*n1+.0010*n2+.0016*F*fr-.012*sig;wr=np.sin((v+.012*n1)*np.pi*2*26)*ss(.12,.30,au);H=H+.0012*wr*(1-S.get('levha',0));a=a*(1+.13*np.clip(n1,-2,2)+.10*F*fr*.6+.05*n2)[...,None]*(1-.45*sig)[...,None]
-    put('abd',a,H*S.get('olcek',1),S['puruz'][1]+.16*F*(.5+.2*fr)+.03*n2+.2*sig,np.pi*(aw+ah)/2,al*1.25,occ=1-.35*und)
+    put('abd',a,H*S.get('olcek',1),S['puruz'][1]+.16*F*(.5+.2*fr)+.03*n2+.2*sig,np.pi*(aw+ah)/2,al*1.25,occ=1-.35*und,met=None if '_m' not in C else C['_m']*(1-.8*und),isi=C.get('_e'))
     # kalkan
     u,v,w,h=uv('cep');cl,cw,ch=S['cep'];un=((u+.5)%1)-.5;au=np.abs(un);n1=fbm(sd+21,w,h,1.3,3);n2=fbm(sd+22,w,h,.75,30);fr=fur(sd+23,w,h,110,40);X=np.sin(np.clip(un,-.25,.25)*2*np.pi)*.5;Z=v-.42;ang=np.arctan2(np.abs(X),Z);rad=np.hypot(X,Z*1.05);ray=G(((ang/np.pi*9)%1)-.5,.13)*ss(.05,.12,rad)*(1-ss(.34,.46,rad));fov=G(X,.012)*G(v-.40,.06);rim=ss(.215,.235,au)*(1-ss(.262,.28,au));hd=ss(.60,.72,v)
     a=C['kalkan'][None,None]*np.ones((h,w,1),'f4');a=mix(a,C['cizgi'],np.clip(ray*.75+fov+hd*.25+.12*n1,0,1)*S.get('cizgi',.7));a=mix(a,C['kenar'],rim*.7);a=mix(a,C['alt'],ss(.27,.30,au)*.8);a=a*(1+.14*np.clip(n1,-2,2)+.09*F*fr)[...,None];pits=ss(1.2,2.0,fbm(sd+24,w,h,.4,24))
-    put('cep',a,(.0026*n1+.0009*n2+.0012*F*fr-.007*ray-.014*fov-.002*pits+.004*rim)*S.get('olcek',1),S['puruz'][2]+.12*F*(.5+.2*fr)+.10*ray+.03*n2,np.pi*(cw+ch)/2*1.1,cl*1.15,occ=1-.35*ss(.28,.34,au))
+    put('cep',a,(.0026*n1+.0009*n2+.0012*F*fr-.007*ray-.014*fov-.002*pits+.004*rim)*S.get('olcek',1),S['puruz'][2]+.12*F*(.5+.2*fr)+.10*ray+.03*n2,np.pi*(cw+ch)/2*1.1,cl*1.15,occ=1-.35*ss(.28,.34,au),met=ME*np.clip(rim*1.2+ray*.95+fov,0,1)*(1-ss(.27,.30,au)))
     for k,c_,ro,su,sv in(('che',C['cene'],S['puruz'][2],.30,.35),('pal',C['bacak'],S['puruz'][0]+.05,.22,.6),('spn',C['eklem'],.7,.2,.2),('spk',C['diken'],.32,.15,.3)):
         u,v,w,h=uv(k);n1=fbm(sd+31+len(k)+ord(k[0]),w,h,1.2,3);n2=fbm(sd+37+ord(k[1]),w,h,.7,24);fr=fur(sd+41+ord(k[0]),w,h,40,16);a=c_*(1+.16*n1+.1*fr*(k!='spk'))[...,None]*(.75+.35*(.5+.5*np.cos(u*2*np.pi)))[...,None]
         if k=='spk':a=mix(a,C['dikenuc'],ss(.35,.95,v));H=.0010*n1+.0016*np.sin(v*60+n1)
         else:H=.0016*n1+.0009*fr+.0006*n2
-        put(k,a,H*S.get('olcek',1),ro+.05*n2,su,sv)
-    u,v,w,h=uv('fan');n1=fbm(sd+51,w,h,1.2,3);put('fan',mix(mix(C['dis']*np.ones((h,w,1)),hx(0x0b0707),ss(.0,.45,v)),C['disuc'],ss(.72,1,v))*(1+.1*n1)[...,None],.0004*n1,.17+0*v,.12,.3)
-    u,v,w,h=uv('eye');put('eye',mix(C['goz']*np.ones((h,w,1)),hx(0x050304),ss(.10,.75,v)),0*v,.05+0*v,.1,.1)
+        put(k,a,H*S.get('olcek',1),ro+.05*n2,su,sv,met=ME*(ss(.12,.5,v)*.95 if k=='spk' else ss(.30,.12,v)*.9 if k=='che' else 0*v))
+    u,v,w,h=uv('fan');n1=fbm(sd+51,w,h,1.2,3);put('fan',mix(mix(C['dis']*np.ones((h,w,1)),hx(0x0b0707),ss(.0,.45,v)),C['disuc'],ss(.72,1,v))*(1+.1*n1)[...,None],.0004*n1,.17+0*v,.12,.3,met=ME*ss(.30,.10,v))
+    u,v,w,h=uv('eye');put('eye',mix(C['goz']*np.ones((h,w,1)),hx(0x050304),ss(.10,.75,v)),0*v,.05+0*v,.1,.1,isi=None if not S.get('gozisi') else hx(S['gozisi'])*ss(.62,.05,v)[...,None])
     u,v,w,h=uv('hai');put('hai',mix(C['kil']*np.ones((h,w,1)),C['kiluc'],v),0*v,.62+0*v,.05,.1)
-    return alb,nor,orm
+    return alb,nor,orm,emi
 def write(S):
-    (p,n,u,j,w,f),bones,tj=build(S);w=w/w.sum(1,keepdims=True);A,N,O=paint(S,tj);im=[]
-    for x,q,sz in((A,80,2048),(N,80,1536),(O,76,1024)):
+    (p,n,u,j,w,f),bones,tj=build(S);w=w/w.sum(1,keepdims=True);A,N,O,EM=paint(S,tj);im=[];em=EM.max()>0
+    for x,q,sz in((A,80,2048),(N,80,1536),(O,76,1024))+(((EM,80,1024),) if em else ()):
         i=Image.fromarray((np.clip(x,0,1)*255+.5).astype('u1'));i=i if sz==T else i.resize((sz,sz),Image.LANCZOS);b=io.BytesIO();i.save(b,'webp',quality=q,method=5);im.append(b.getvalue())
     buf=b'';views=[];acc=[]
     def view(b,t=None):
@@ -187,7 +188,7 @@ def write(S):
         if c:q['children']=c
         nodes.append(q)
     nodes.append({'name':'KDSpider','mesh':0,'skin':0});g={'asset':{'version':'2.0','generator':'Kor Diyar orumcek.py'},'scene':0,'scenes':[{'nodes':[0,len(bones)]}],'nodes':nodes,'meshes':[{'primitives':[{'attributes':at,'indices':ix,'material':0}]}],'skins':[{'joints':list(range(len(bones))),'inverseBindMatrices':ib,'skeleton':0}],
-      'materials':[{'name':S['ad'],'pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicRoughnessTexture':{'index':2},'metallicFactor':0,'roughnessFactor':1},'normalTexture':{'index':1},'occlusionTexture':{'index':2}}],'textures':[{'extensions':{'EXT_texture_webp':{'source':i}}} for i in range(3)],'images':[{'bufferView':view(b),'mimeType':'image/webp'} for b in im],'extensionsUsed':['EXT_texture_webp'],'extensionsRequired':['EXT_texture_webp'],'accessors':acc,'bufferViews':views,'buffers':[{'byteLength':0}]}
+      'materials':[{'name':S['ad'],'pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicRoughnessTexture':{'index':2},'metallicFactor':1 if S.get('metal') else 0,'roughnessFactor':1},'normalTexture':{'index':1},'occlusionTexture':{'index':2},**({'emissiveTexture':{'index':3},'emissiveFactor':[1,1,1]} if em else {})}],'textures':[{'extensions':{'EXT_texture_webp':{'source':i}}} for i in range(len(im))],'images':[{'bufferView':view(b),'mimeType':'image/webp'} for b in im],'extensionsUsed':['EXT_texture_webp'],'extensionsRequired':['EXT_texture_webp'],'accessors':acc,'bufferViews':views,'buffers':[{'byteLength':0}]}
     buf+=b'\0'*((4-len(buf)%4)%4);g['buffers'][0]['byteLength']=len(buf);js=json.dumps(g,separators=(',',':')).encode();js+=b' '*((4-len(js)%4)%4);os.makedirs(OUT,exist_ok=True);open(OUT+S['ad']+'.glb','wb').write(struct.pack('<4sII',b'glTF',2,28+len(js)+len(buf))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(buf),b'BIN\0')+buf);print(S['ad'],len(p),'köşe',len(f),'üçgen',len(bones),'kemik',(len(buf))//1024,'KB')
 # ------------------------------------------------------------------ desenler (karın): un -.5..5 (0 sırt), v 0 bel → 1 uç
 def d_magara(a,u,v,C,n1,n2):
@@ -217,6 +218,18 @@ def d_dul(a,u,v,C,n1,n2): # sırtta kum saati, uca doğru benekler
     return mix(a,C['desen'],np.maximum(h,b)*(.88+.1*n1)),.0015*np.maximum(h,b)
 def d_kemik(a,u,v,C,n1,n2): # omurga çıkıntıları ve kaburga izleri
     q=np.abs(u);sp=np.sqrt(np.clip(1-((((v*9)%1)-.5)/.40)**2,0,1))*np.sqrt(np.clip(1-(q/.045)**2,0,1))*ss(.06,.12,v)*(1-ss(.88,.95,v));rb=G(((v*9-q*3.2)%1)-.5,.13)*ss(.05,.09,q)*(1-ss(.22,.30,q))*ss(.06,.14,v)*(1-ss(.84,.93,v));a=mix(a,C['desen'],np.clip(sp+rb,0,1)*.85);cr=ss(.10,.02,np.abs(n1))*.5;return mix(a,C['desen2'],cr*(1-rb)),.020*sp+.012*rb-.002*cr
+def d_altin(a,u,v,C,n1,n2): # sırtta altın pul sıraları, ağ biçimli madalyon ve kehribar taşlar
+    q=np.abs(u);on=1-ss(.27,.33,q);H=0*v;M=0*v;R,K_=11,16
+    r=np.floor(v*R);fu=((u*K_+(r%2)*.5)%1)-.5;fv=(v*R)%1;ed=np.hypot(fu*1.05,(1-fv)*.92);pul=ss(.10,.0,np.abs(ed-.74))*(fv>.05);ic=ss(.70,.35,ed);H+=.020*(1-fv)*on;M=np.maximum(M,pul*on);H+=.010*pul*on
+    a=mix(a,C['pul'],ic*on*.55)
+    md=np.hypot(u*2.35,(v-.36)*1.15);an=np.arctan2(u*2.35,(v-.36)*1.15);D=ss(.205,.195,md);a=mix(a,C['kalkan'],D);H=H*(1-D)+.012*D;M*=1-D
+    sp=ss(.055,.02,np.abs(((an/(2*np.pi)*12)%1)-.5))*ss(.05,.07,md)*D;kn=.5+.5*np.cos(an*12);rg=0*v
+    for rr in(.085,.125,.162):rg=np.maximum(rg,ss(.0065,.002,np.abs(md-rr*(1-.10*(1-kn)))))
+    rim=ss(.014,.006,np.abs(md-.197));fl=np.clip(np.maximum.reduce([sp*.9,rg*D,rim]),0,1);M=np.maximum(M,fl);H+=.012*fl
+    ex=np.zeros_like(v)
+    for x,y,s_ in[(0,.36,.040)]+[(0,.60+.085*i,.020-.003*i) for i in range(4)]+[(.105,.56,.016),(.105,.68,.013),(.15,.40,.015),(.14,.24,.014)]:
+        d=np.hypot((q-x)*2.35,(v-y)*1.15)/s_;g=ss(1.02,.90,d);b=ss(1.45,1.32,d)*(1-g);a=mix(a,C['tas'],g);H=np.where(g>0,.014*np.sqrt(np.clip(1-d*d,0,1)),H*(1-b))+.012*b;M=np.maximum(M*(1-g),b);ex=np.maximum(ex,g*np.clip(1.1-.6*d,0,1))
+    M*=1-.55*ss(1.1,1.9,n1);a=mix(a,C['altin']*np.ones_like(a),np.clip(M*1.05,0,1));C['_m']=M;C['_e']=C['tas'][None,None]*ex[...,None]*1.15;return a,H
 K0=dict(alt=0x231d18,eklem=0x120d0b,diken=0x2a201a,dikenuc=0x0a0707,dis=0x2a120c,disuc=0x6a2414,goz=0x1a0a08,kil=0x33261c,kiluc=0x8c7760)
 E8=[(.055,.955,.030),(.15,.93,.022),(.075,.885,.021),(.19,.865,.018)]
 SP={
@@ -253,6 +266,11 @@ SP={
   bacak=dict(az=(22,60,114,154),boy=(2.44,2.06,1.94,2.40),oran=(.36,.33,.31),diz=(50,54,52,46),uc=14,r=.112,kil=18,kilboy=.07,ex=2.5,on=1.2,diken=(5,5,.17,1)),cene=dict(l=.46,r=.145,dis=.32),palp=(.44,.066,1.1),goz=[(.05,.955,.030),(.13,.94,.022),(.075,.895,.022),(.18,.875,.020)],kil_karin=(60,.06),kil_bas=(30,.05),puruz=(.46,.50,.44),tuy=.08,cizgi=.8,bant=[(-.03,.022)],ucg=.8,tirnak=2.,desen=d_kemik,olcek=1.3,
   sirtdiken=[(v,u,l,.034) for v,u,l in((.14,0,.22),(.26,0,.30),(.38,0,.34),(.50,0,.32),(.62,0,.26),(.74,0,.18),(.30,.17,.20),(.46,.18,.22),(.60,.17,.17))],basdiken=[(.20,.10,.16,.03),(.38,.11,.18,.03),(.56,.11,.15,.028),(.30,.22,.16,.03),(.50,.22,.16,.03)],
   renk={**K0,**dict(bacak=0x8d8168,uc=0x5a4e3a,bant=0x2b2118,karin=0x4a3e30,desen=0xb9ab8a,desen2=0x1a130d,kalkan=0x9a8c70,cizgi=0x2a2016,kenar=0xc2b592,cene=0x6a5c46,diken=0xa3957a,dikenuc=0xd8cba8,goz=0x3a0a12,kil=0x4a3d2d,kiluc=0x9c8d6e)}),
+'kralice':dict(seed=12,h=.98,metal=1,sapma=.25,gozisi=0xff9a1a,parlak=1.25,cep=(1.42,1.34,.66),abd=(2.10,1.78,1.36),karin=[(0,.30),(.08,.66),(.24,.96),(.42,1.04),(.62,.92),(.82,.56),(1,.16)],egim=.34,sirt=.30,kafa=.46,zirh=1,
+  bacak=dict(az=(20,58,116,156),boy=(3.75,3.30,3.05,3.70),oran=(.37,.33,.30),diz=(52,54,52,46),uc=13,r=.132,kil=16,kilboy=.09,ex=2.2,on=1.16,diken=(5,6,.24)),cene=dict(l=.54,r=.155,dis=.44),palp=(.54,.064,1.1),goz=[(.055,.955,.050),(.155,.93,.036),(.10,.885,.040),(.21,.86,.030)],kil_karin=(60,.07),kil_bas=(24,.06),puruz=(.22,.24,.22),tuy=.05,cizgi=1.0,bant=[(.075,.012),(.17,.010),(-.055,.030),(.42,.012),(.50,.022),(.585,.010),(.70,.022),(.80,.010)],ucg=.6,tirnak=2.6,desen=d_altin,olcek=1.35,bdz=-.45,
+  sirtdiken=[(v,u,l,r) for v,u,l,r in((.20,.13,.46,.050),(.32,.155,.58,.056),(.45,.16,.62,.058),(.58,.155,.54,.052),(.70,.14,.42,.044),(.81,.12,.28,.034),(.26,.23,.30,.036),(.40,.245,.34,.038),(.54,.24,.30,.034))],
+  basdiken=[(.60,.035,.62,.046),(.64,.085,.56,.044),(.66,.135,.46,.040),(.64,.185,.34,.034),(.44,.20,.30,.034),(.28,.18,.24,.030),(.14,.12,.20,.028)],
+  renk={**K0,**dict(bacak=0x2a1a10,uc=0x160d08,bant=0xe0a83a,karin=0x2b1a10,pul=0x5a3416,altin=0xe6b045,tas=0xff8a12,desen=0xe0a83a,desen2=0x1a0f08,kalkan=0x24150d,cizgi=0xd9a038,kenar=0xeab94c,cene=0x3a2010,diken=0x6e4616,dikenuc=0xf4d27a,goz=0xffb030,kil=0x3a2614,kiluc=0xd8a850,dis=0xc08a2c,disuc=0x1a0b05,eklem=0x120a06)}),
 }
 if __name__=='__main__':
     for k in(sys.argv[1:] or SP):write({**SP[k],'ad':'orumcek_'+k})

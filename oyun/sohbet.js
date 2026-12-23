@@ -49,16 +49,16 @@ function makeRoom(clock=Date.now){
     const stone=/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?)$/.test(h.key)?[[1440,60],[5120,90],[11520,120],[8000,105],[17600,120],[14200,150],[17600,150],[832,45],[3360,75],[6720,95],[10080,115]][parseInt(h.key.slice(3),10)-1]:null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1;
     const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])_[0-9]{1,3}$/.exec(h.key);
-    const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:0;
+    const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:/^zrk_[0-5]$/.test(h.key)?30:0,kral=h.key==='zrq';
     const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?)_[1-3]_[0-2]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,30000):0;
-    if(!match&&!stone&&!sakura&&!zt&&!kin&&bi<0)continue;
+    if(!match&&!stone&&!sakura&&!zt&&!kral&&!kin&&bi<0)continue;
     const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
     if(match&&herd==null)continue;
-    const lvl=bi>=0?(bi+1)*5:stone||kin?0:sakura?20+Math.floor((+sakura[1]-25)/2+.5):zt?zt:Math.abs(parseInt(herd,10));
+    const lvl=bi>=0?(bi+1)*5:stone||kin?0:sakura?20+Math.floor((+sakura[1]-25)/2+.5):zt?zt:kral?50:Math.abs(parseInt(herd,10));
     let f=fights.get(h.key);
     if(!f){
      if(fights.size>=600)continue;
-     f={key:h.key,boss:chiefs[bi],damage:new Map(),hp:kin||Math.round(stone?.[0]??(bi>=0?10:zt===50?2.2:1)*Math.round(70+26*lvl+4.2*lvl*lvl)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
+     f={key:h.key,boss:kral?'Altın Kraliçe Arkhelya':chiefs[bi],damage:new Map(),hp:kin||Math.round(stone?.[0]??(bi>=0?10:kral?14:zt===50?2.2:1)*Math.round(70+26*lvl+4.2*lvl*lvl)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
      fights.set(h.key,f);
     }
     if(!f.hp||!near(f,h,32))continue;
@@ -76,7 +76,7 @@ function makeRoom(clock=Date.now){
      }
      for(const v of players.values())if(v.party&&f.contributors.has(v.id)&&[...v.party.members].some(id=>id!==v.id&&f.contributors.has(id)))f.bonus.add(v.id);
     }
-    f.until=t+(f.hp?18000:([900,1800,2700,3600,7200][bi]??stone?.[1]??(kin?20:zt===50?30:12+lvl%5))*1000);
+    f.until=t+(f.hp?18000:([900,1800,2700,3600,7200][bi]??stone?.[1]??(kin?20:kral?900:zt===50?30:12+lvl%5))*1000);
    }
   }
   const state=[];

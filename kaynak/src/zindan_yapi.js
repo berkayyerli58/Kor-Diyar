@@ -2,7 +2,7 @@
    Yerel koordinat (dünya x − 4000). Kuzey (−z) içeri doğrudur. Odalar aynı taş kalıplarını paylaşır; bellekte bir kez durur. */
 const ZN_W=56,ZN_ADIM=74,ZN_DR=ZN_W/2;
 // [sütun, sıra, düzen, renk, çeyrek dönüş, ad]
-const ZN_PLAN=[[0,0,'yuva',0,0,'Yavru Yuvası'],[1,0,'yuva',0,1,'Mağara Mahzeni'],[1,1,'yuva',2,2,'Ağ Tezgâhı'],[0,1,'havuz',0,0,'Kızıl Pençe Salonu'],[-1,1,'havuz',1,1,'Zehir Tapınağı'],[-1,2,'yuva',2,3,'Zırhlı Kovuk'],[0,2,'yuva',2,0,'Dul Mahzeni'],[1,2,'kizil',3,0,'Tarantula İni'],[1,3,'kizil',3,1,'Kemik Salonu'],[0,3,'taht',3,0,'Kraliçe Muhafızları']];
+const ZN_PLAN=[[0,0,'yuva',0,0,'Yavru Yuvası'],[1,0,'yuva',0,1,'Mağara Mahzeni'],[1,1,'yuva',2,2,'Ağ Tezgâhı'],[0,1,'havuz',0,0,'Kızıl Pençe Salonu'],[-1,1,'havuz',1,1,'Zehir Tapınağı'],[-1,2,'yuva',2,3,'Zırhlı Kovuk'],[0,2,'yuva',2,0,'Dul Mahzeni'],[1,2,'kizil',3,0,'Tarantula İni'],[1,3,'kizil',3,1,'Kemik Salonu'],[0,3,'taht',3,0,'Altın Taht']];
 const ZN_ODA=[{id:'giris',ad:'Giriş Salonu',alt:'Güvenli bölge',no:0,r:[-10,10,30,50],h:8,guv:1,renk:0},...ZN_PLAN.map(([a,b,duz,renk,don,ad],i)=>{const cx=a*ZN_ADIM,cz=-b*ZN_ADIM;return {id:'oda'+(i+1),ad:(i+1)+'. Oda · '+ad,alt:'',no:i+1,cx,cz,r:[cx-ZN_DR,cx+ZN_DR,cz-ZN_DR,cz+ZN_DR],h:12,duz,renk,don,kizil:renk===3?1:0}})];
 // geçitler: iki oda, zehirli mi. 1→4 ve 4→7 kestirme yoldur
 const ZN_KOR=[[1,2,0],[2,3,1],[3,4,0],[4,5,1],[5,6,0],[6,7,0],[7,8,1],[8,9,0],[9,10,1],[1,4,0],[4,7,0]].map(([a,b,z])=>{const A=ZN_ODA[a],B=ZN_ODA[b],dik=A.cx===B.cx,cx=(A.cx+B.cx)/2,cz=(A.cz+B.cz)/2,L=(ZN_ADIM-ZN_W)/2,w=4.6;return {id:'g'+a+'_'+b,ad:z?'Zehir Geçidi':'Taş Geçit',alt:z?'Oluklara basma':'',a,b,zehir:z,dik,cx,cz,kor:1,no:0,h:7.6,renk:z?1:0,r:dik?[cx-w,cx+w,cz-L,cz+L]:[cx-L,cx+L,cz-w,cz+w]}});
@@ -17,7 +17,7 @@ const ZN_ENGEL={
  yuva:{c:[[-14,-14,1.62],[14,-14,1.62],[-14,14,1.62],[14,14,1.62],[16.6,15.4,1],[17.7,13.4,1],[12.1,16.6,1],...ZN_KOSE],b:[]},
  havuz:{c:[...ZN_KOL.map(p=>[...p,1.62]),[-25,25,1.5]],b:ZN_HAVUZ.map(h=>[h[0]-.35,h[1]+.35,h[2]-.35,h[3]+.35])},
  kizil:{c:[...ZN_KOL.map(p=>[...p,1.8]),...ZN_MANGAL.map(p=>[...p,.75]),...ZN_KOSE],b:[]},
- taht:{c:[...ZN_KOL.map(p=>[...p,1.8]),...ZN_MANGAL.map(p=>[...p,.75]),...ZN_KOSE],b:[[-2.1,2.1,-1.5,1.5],...ZN_HEY.map(h=>[h[0]-2.6,h[0]+2.6,h[1]-2.6,h[1]+2.6])]}};
+ taht:{c:[...ZN_KOL.map(p=>[...p,1.8]),...ZN_MANGAL.map(p=>[...p,.75]),...ZN_KOSE],b:[[-2.3,2.3,-27.6,-23.2],...ZN_HEY.map(h=>[h[0]-2.6,h[0]+2.6,h[1]-2.6,h[1]+2.6])]}};
 const ZN_KAPIB=[[-7.05,-4.05,27.9,30.1],[4.05,7.05,27.9,30.1],[-7.05,-4.05,26.1,28],[4.05,7.05,26.1,28],[-7.05,-4.05,30,31.9],[4.05,7.05,30,31.9]];
 const znDon=(x,z,q)=>q===1?[z,-x]:q===2?[-x,-z]:q===3?[-z,x]:[x,z]; // +y çevresinde çeyrek dönüş
 function znIc(x,z,m=0){for(const o of ZN_ODA){const r=o.r;if(x>=r[0]+m&&x<=r[1]-m&&z>=r[2]+m&&z<=r[3]-m)return o}return null}
@@ -108,11 +108,11 @@ async function znKur(root,step){
   znKume(K,-25,25,9,1.25);znYumurta(K,-20,5.4,22,.5,2.1,1,.06);znIp(K,-20,5.9,22,12);kose(K,[[-1,1,4.8],[1,-1,3.8],[1,1,3.4]]);znZincir(K,14,11.8,-11,8);znZincir(K,-7,11.9,20,7);ust(I,.9);await znMoloz(g,K,[[-25.6,8.4,1.2,5],[25.6,-13,1.3,6],[11,-25.6,1,4]]);Y.havuz=znKalip(K,I,g)}
  await W();step(.44,'Kızıl salonlar hazırlanıyor');
  for(const taht of[0,1]){const K=new ZnKit(37+taht),I=[],g=new THREE.Group();zemin(K,[]);ZN_KOL.forEach(([x,z])=>znKolon(K,x,z,12,1.12));for(const [x,z] of ZN_MANGAL)isik(I,znMangal(K,x,z),[1,.36,.13],11,16);
-  const S=[];for(const y of['k','g','b','d']){const w=ZN_YAN[y](R0.r);for(const u of[10.5,45.5])S.push([w,u]);if(taht&&y==='k')S.push([w,24.5],[w,31.5])}for(const [w,u] of S){K.push(w[0],0,w[1],w[2]);const s=K.r(0,9);K.blok('demir',u,8.95,.62,2.7,.09,.09,{bev:.02,j:0});K.yuz('bez',[u-1.15,4.05,.60],[1,0,0],[0,1,0],2.3,4.9,8,14,(a,c)=>.55+.45*Math.sin(a*5.2+s)*.5+.2*c/4.9,[s,0],(a,c)=>.10*Math.sin(a*5.2+s)*(1.2-c/4.9)+.05*Math.sin(c*1.7+s));K.pop()}
+  const S=[];for(const y of['k','g','b','d']){const w=ZN_YAN[y](R0.r);for(const u of[10.5,45.5])S.push([w,u]);if(taht&&y==='k')S.push([w,22],[w,34])}for(const [w,u] of S){K.push(w[0],0,w[1],w[2]);const s=K.r(0,9);K.blok('demir',u,8.95,.62,2.7,.09,.09,{bev:.02,j:0});K.yuz('bez',[u-1.15,4.05,.60],[1,0,0],[0,1,0],2.3,4.9,8,14,(a,c)=>.55+.45*Math.sin(a*5.2+s)*.5+.2*c/4.9,[s,0],(a,c)=>.10*Math.sin(a*5.2+s)*(1.2-c/4.9)+.05*Math.sin(c*1.7+s));K.pop()}
   {const B=K.b.bez;for(let i=0;i<B.p.length;i+=3)if(B.p[i+1]<4.1)B.p[i+1]+=K.r(-.25,.75)}
   znKume(K,-25,-25,10,1.3);znKume(K,25,25,9,1.1);kose(K,[[-1,-1,5],[1,-1,4.2],[-1,1,4.4],[1,1,3.8]]);for(const [x,z,n] of [[-7.4,0,12],[7.4,0,12],[0,-9,13],[0,9,11],[-17,8,8],[18,-9,9]])znZincir(K,x,11.8,z,n);
   isik(I,[0,8.8,0],KIZ,5.4,36,.1);isik(I,[0,10,0],SOG,7,38,0);for(const [x,z] of [[-17,-17],[17,-17],[-17,17],[17,17]])isik(I,[x,9.4,z],[.66,.50,.52],4.8,25,0);
-  if(taht){znTas(K,0,0);isik(I,[0,1.1,2.6],KIZ,4,8,.3);for(let i=0;i<4;i++){const a=i*1.571+.785;znZincir(K,Math.cos(a)*1.5,1.9,Math.sin(a)*1.2,8,{dx:Math.cos(a)*.30,dz:Math.sin(a)*.30,ry:-a})}await znHeykeller(K,g,ZN_HEY)}
+  if(taht){znTas(K,0,-25.4);isik(I,[0,2.4,-22],KIZ,5,10,.3);isik(I,[0,7.5,0],[1,.74,.34],7,24,0);await znHeykeller(K,g,ZN_HEY)}
   await znMoloz(g,K,[[-25.6,2,1.2,6],[25.6,-1.4,1.1,5],[9.4,-25.8,1.2,6],[-12,-11.6,.7,3]],[.62,.44,.42]);Y[taht?'taht':'kizil']=znKalip(K,I,g);await W()}
  /* --- geçit kalıpları (yerel z boyunca, −9..9) --- */
  step(.56,'Geçitler açılıyor');const G={};

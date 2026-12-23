@@ -30,8 +30,8 @@ float zWet=0.;`);
 {vec3 gn=inverseTransformDirection(${o.yer||o.duvar?'nonPerturbedNormal':'normal'},viewMatrix),u=((vZw+gn*.55-zO)/zS).xzy;vec4 A=texture(zA,u),B=texture(zB,u);
  vec3 E=A.rgb*(1.+A.a*.022*sin(uT*1.9+vZw.x*.05+vZw.z*.04));float dl=min(length(B.xyz),.92);vec3 Lw=dl>.001?B.xyz/length(B.xyz):vec3(0.,1.,0.);vec3 Lv=normalize((viewMatrix*vec4(Lw,0.)).xyz);
  float nl=dot(normal,Lv);reflectedLight.indirectDiffuse+=E*material.diffuseColor*((1.-dl)*(.62+.38*gn.y)+dl*(1.55*max(nl,0.)+.10));
- vec3 Hv=normalize(Lv+geometryViewDir);float rg=max(material.roughness,.12),a2=rg*rg*rg*rg,nh=max(dot(normal,Hv),0.),dd=nh*nh*(a2-1.)+1.,D=min(a2/(dd*dd),9.),fr=.04+.96*pow(1.-max(dot(geometryViewDir,Hv),0.),5.);
- reflectedLight.indirectSpecular+=E*dl*D*max(nl,0.)*fr*${o.canli?'.62':'.50'};${o.canli?'float rm=pow(1.-max(dot(normal,geometryViewDir),0.),3.);reflectedLight.indirectDiffuse+=E*rm*.050;':''}}`);
+ vec3 Hv=normalize(Lv+geometryViewDir);float rg=max(material.roughness,.12),a2=rg*rg*rg*rg,nh=max(dot(normal,Hv),0.),dd=nh*nh*(a2-1.)+1.,D=min(a2/(dd*dd),9.),fz=pow(1.-max(dot(geometryViewDir,Hv),0.),5.);vec3 fr=material.specularColor+(1.-material.specularColor)*fz;
+ reflectedLight.indirectSpecular+=E*dl*D*max(nl,0.)*fr*${o.canli?'.62':'.50'};${o.canli?'float rm=pow(1.-max(dot(normal,geometryViewDir),0.),3.);reflectedLight.indirectDiffuse+=E*rm*.050;reflectedLight.indirectSpecular+=E*max(material.specularColor-.05,0.)*(.30+.55*max(nl,0.)+.35*max(dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)),0.));':''}}`);
   // ağ, kameraya yakınsa ya da oyuncunun önüne düşüyorsa silinir
   if(o.ag)f=f.replace('#include <opaque_fragment>',`#include <opaque_fragment>
 {vec3 a=cameraPosition,b=zP-a;float t=dot(vZw-a,b)/dot(b,b),d=distance(vZw,a+b*clamp(t,0.,1.));gl_FragColor.a*=smoothstep(2.5,7.,distance(vZw,a))*(t<.95?smoothstep(1.5,4.,d):1.);}`);
