@@ -64,5 +64,5 @@ test('Ay Işığı uses real equipment and snap-to-target area spells without a 
  assert.ok(weapon.includes("wHold=kdFanMount(me,it)")&&weapon.includes("kdFanDetach(me)"));
  assert.ok(pre.includes("kdFanRestore(me)")&&pre.includes("kdFanPose(me)"));
  const branch=spec.slice(spec.indexOf("if(s.t==='rain'||s.t==='zone'||s.t==='meteor'||s.t==='implode'||s.t==='judge')"),spec.indexOf("P.mp-=s.mp;cds[i]=s.cd;ATK.on=false"));
- assert.ok(branch.includes("if(P.cls==='spi')")&&branch.indexOf("castAim(i,tt.x,tt.z,false);return")<branch.indexOf("if(P.ctl.aoeAim"));
+ assert.ok(branch.includes("if(P.cls==='spi')")&&branch.includes('castAim(i,tt.x,tt.z,false);return')&&!spec.includes('if(P.ctl.aoeAim'));
 });

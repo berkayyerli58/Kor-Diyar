@@ -371,7 +371,7 @@ async function kdSyncPortraitWeapon(actor,c){
  actor.an.loop(actor.idleClip);
  if(!it)return;
  try{
-  const model=c==='war'?await kdPortraitSword(it.tier):c==='mag'?await clsWeapon(c):null;
+  const own=await kdTierWeaponReady(c,it.tier);const model=own||(c==='war'?await kdPortraitSword(it.tier):c==='mag'?await clsWeapon(c):null);
   if(actor!==preview||key!==actor.kdPortraitKey)return;
   const hand=kdRigBone(actor.obj,'RightHand');if(!hand)return;
   if(c==='war'&&model){

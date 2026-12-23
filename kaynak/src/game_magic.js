@@ -17,7 +17,7 @@ function kdMagicTempo(c=P.cls){return c==='spi'?1:KD_MAGIC_TEMPO}
 const KD_MAGIC_IDS=new Set(['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi']);
 function kdMagicClipName(s,c=P.cls){
  if(s.t==='weaponAura'&&s.id==='weapon_aura')return 'kd_magic_'+(c==='spi'?'goldspirit':'nightfire');
- if(s.id==='runhalka')return 'kd_magic_nightfire';if(s.id==='ruhkilic')return 'kd_magic_meteor';
+ if(s.id==='runhalka')return 'kd_magic_nightfire';if(s.id==='golgepence')return 'kd_magic_golgezincir';if(s.id==='alevdarbe')return 'kd_magic_yildirim';
  if(KD_MAGIC_IDS.has(s.id))return 'kd_magic_'+s.id;
  return 'kd_magic_'+(['weaponAura','buff','heal'].includes(s.t)?'guard':['zone','meteor','implode','holy','judge','nova','ground','drain'].includes(s.t)?'area':['breath','orb'].includes(s.t)?'channel':'bolt');
 }
@@ -29,8 +29,9 @@ function kdMagicRelease(s,fallback,c=P.cls){
 }
 function kdMagicProfile(s,c=P.cls){
  let mode=KD_MAGIC_MODES[s.t]||'holy';
- if(s.id==='golgezincir'||s.id==='karakure'||s.id==='ruhkilic'||s.style==='void')mode='void';
+ if(s.id==='golgezincir'||s.id==='karakure'||s.id==='golgepence'||s.style==='void')mode='void';
  if(s.id==='kadimnefes'||s.id==='ejderfirt'||s.id==='ruhpence'||s.id==='ejderalev')mode='dragon';
+ if(s.id==='alevdarbe')mode='ember';
  if(s.style==='ice'||s.id==='buzmizrak')mode='frost';
  if(s.style==='storm'||s.id==='yildirim')mode='storm';
  if(c==='spi'&&mode==='ember'&&s.t!=='meteor')mode='holy';

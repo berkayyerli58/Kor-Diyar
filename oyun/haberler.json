@@ -1,6 +1,19 @@
 {
- "surum": "2026.12.23.119",
+ "surum": "2026.12.23.120",
  "haberler": [
+  {
+   "tarih": "23 Aralık",
+   "baslik": "Yeni büyücü vuruşları, Ay Işığı hareketleri ve sesler",
+   "maddeler": [
+    "Kara Büyücü: Ruh Patlaması yerine Gölge Pençesi (üç pençe, kanama), Meteor yerine Alev Darbesi (tek hedefe ateş, yanma)",
+    "Yetenek basarken yer seçme tamamen kalktı",
+    "Ay Işığı'nın beş yeteneği artık beş ayrı harekettir: sıçrayıp vurma, uzun adımla saplama, havalanıp dönme, tam tur çöküş, diz çöküp kaldırma",
+    "Karakter her vuruşta nida atar; aynı ses art arda çalmaz",
+    "Bütün yeteneklere kendi sesi eklendi",
+    "Binek adımları gerçek nal sesi: taşta kuru, toprakta boğuk; geyik dörtnal gider, ayı yumuşak basar",
+    "Karakter seçme ekranında üstündeki silah ve zırh görünür"
+   ]
+  },
   {
    "tarih": "23 Aralık",
    "baslik": "Oyun zorlaştı, 1. seviye zırhlar yenilendi",

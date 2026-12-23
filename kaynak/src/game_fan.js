@@ -23,14 +23,14 @@ const KD_FAN_MOVES=Object.freeze({
   [.07,.30,-.02,-.16,.26,-.18,.20,-.80,.22,-.40,-.04,-.42,.03,-.04],
   [.19,.02,-.06,.52,.34,-.26,-.08,-.12,.04,.98,.17,.34,.055,.03],
   [.35,.16,-.14,.34,.28,-.20,.10,-.44,.10,.62,.06,-.10,.04,-.01]]},
- ilahidarbe:{d:.94,hit:.35,k:[
-  [.18,.23,.08,-.12,.12,-.07,.25,-.65,.20,.73,-.05,-.27,.02,-.04],
-  [.35,.37,.04,.36,.39,.01,-.16,-.91,.12,.39,.08,.32,.045,.02],
-  [.63,.28,-.13,.29,.26,-.24,.18,-.55,-.12,.82,.05,.07,.02,.01]]},
- ruhmizrak:{d:1.02,hit:.35,k:[
-  [.19,-.14,.10,.34,.15,-.17,.27,.38,.31,.86,-.02,.30,.03,.03],
-  [.35,.28,-.03,.49,.30,-.23,-.10,-.18,.05,.98,.16,-.31,.05,-.03],
-  [.65,.24,-.21,.24,.22,-.32,.11,-.42,-.15,.90,.05,-.08,.02,.01]]},
+ ilahidarbe:{d:.94,hit:.35,k:[ // sıçrayıp çanı iki elle indirir
+  [.17,.10,.47,-.14,.12,.42,-.04,.05,.97,-.24,-.20,-.10,.0,0],
+  [.35,.13,-.20,.50,.20,-.14,.36,.05,-.62,.78,.36,.06,.17,0],
+  [.58,.24,-.24,.36,.24,-.26,.18,.10,-.50,.86,.16,.04,.09,0]]},
+ ruhmizrak:{d:1.02,hit:.35,k:[ // geri çekilir, uzun adımla ileri saplar
+  [.18,.34,.05,-.34,.06,.10,.44,.10,.10,-.99,-.10,-.72,.05,.04],
+  [.35,.02,.07,.62,.42,-.06,-.34,.0,.08,1,.16,.60,.10,-.02],
+  [.62,.10,-.04,.48,.38,-.14,-.22,.0,-.05,1,.08,.34,.06,0]]},
  kutsal:{d:1.12,hit:.35,k:[
   [.16,.18,.24,.19,.19,.19,.24,-.30,.89,.34,-.10,-.10,.018,-.02],
   [.35,.43,.12,.03,.44,.06,.04,-.86,.43,.27,-.06,.08,.045,.01],
@@ -58,20 +58,21 @@ const KD_FAN_MOVES=Object.freeze({
   [.40,.44,.13,.14,.42,.06,.11,-.94,.27,.18,.05,.38,.045,.06],
   [.67,.26,.19,.34,.33,.23,.27,-.28,.72,.63,.03,-.24,.024,-.03],
   [.94,.23,-.19,.27,.23,-.25,.12,-.40,-.24,.88,.05,.10,.02,.012]]},
- aykutsama:{d:1.16,hit:.62,k:[
-  [.21,.21,.02,.21,.18,.04,.26,-.46,.50,.73,-.04,-.08,.015,-.02],
-  [.44,.37,.27,.08,.37,.25,.10,-.72,.68,.12,-.07,.04,.025,.02],
-  [.62,.31,.37,.02,.30,.36,.06,-.36,.91,.20,-.09,.02,.035,0],
-  [.90,.27,.03,.21,.25,.02,.24,-.60,.22,.77,.02,.04,.02,0]]},
- ejderyankisi:{d:1.36,hit:.68,k:[
-  [.20,.18,-.14,.33,.19,-.13,.31,-.34,.27,.90,.04,-.12,.04,0],
-  [.47,.25,.38,.12,.28,.37,.12,-.28,.91,.23,-.14,-.16,.025,-.025],
-  [.68,.43,.12,.32,.43,.06,.29,-.83,.09,.55,.15,.14,.070,.02],
-  [.92,.37,-.08,.22,.37,-.08,.20,-.73,-.22,.65,.08,.06,.04,.01]]},
- goldspirit:{d:1.14,hit:.42,k:[
-  [.22,-.14,.05,.31,-.12,.02,.31,.43,.41,.80,-.03,.12,.02,.02],
-  [.42,.34,.35,.11,.35,.33,.15,-.60,.79,.12,-.11,-.10,.035,-.025],
-  [.74,.31,-.12,.24,.28,-.07,.21,-.66,.05,.75,.04,.05,.02,.01]]}
+ aykutsama:{d:1.16,hit:.62,k:[ // yükselir, ellerini göğe açar, yavaşça döner
+  [.22,.10,-.12,.36,.10,-.12,.36,-.10,.55,.82,.10,0,.05,0],
+  [.46,.20,.40,.16,.20,.40,.16,-.10,.96,.20,-.10,0,0,0],
+  [.66,.28,.45,.02,.28,.45,.02,0,1,0,-.16,0,0,0],
+  [.92,.46,.05,.10,.46,.05,.10,-.60,.60,.40,-.03,0,0,0]]},
+ ejderyankisi:{d:1.36,hit:.68,k:[ // kendi ekseninde tam tur, sonra yere çöküp vurur
+  [.16,.46,.02,-.08,-.10,.05,.36,-.98,.10,-.10,.02,-.55,.04,.03],
+  [.46,.52,.12,.06,.50,.10,.04,-.98,.15,.05,-.04,.10,.0,0],
+  [.68,.10,-.36,.44,.42,.16,-.14,.0,-.85,.52,.42,.12,.24,.02],
+  [.98,.20,-.32,.32,.34,-.10,-.02,.0,-.6,.8,.20,.06,.13,.01]]},
+ goldspirit:{d:1.14,hit:.42,k:[ // tek dize iner, çanı alnına götürür, kalkarken göğe tutar
+  [.24,.02,.14,.28,.04,.10,.28,.0,.98,.16,.20,0,.26,0],
+  [.42,.04,.22,.24,.06,.16,.26,.0,1,.05,.10,0,.24,0],
+  [.66,.08,.50,.06,.36,-.34,.02,.05,1,.0,-.12,-.18,.0,-.05],
+  [.88,.12,.40,.14,.32,-.36,.04,.0,.9,.4,-.05,-.08,.0,-.02]]}
 });
 function kdFanDefinition(name){return KD_FAN_MOVES[name]}
 function kdFanMotion(name,time){
@@ -89,6 +90,14 @@ function kdFanMotion(name,time){
  const from=new THREE.Vector3(...a.slice(7,10)).normalize(),to=new THREE.Vector3(...b.slice(7,10)).normalize();
  const direction=from.applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(from,to),v));values.splice(6,3,...direction.toArray());return values;
 }
+// Yeteneğin bütün beden hareketi: [yükselme, ileri kayma, dönüş (tur), adım açıklığı]. Her yetenek ayrı bir gövde dili taşır.
+const KD_FAN_BODY=Object.freeze({
+ ilahidarbe:(t,S)=>({up:.46*Math.sin(Math.PI*Math.max(0,Math.min(1,(t-.04)/.30))),z:.16*S(t,.05,.35)*(1-S(t,.62,.94)),yaw:0,open:.10*S(t,.28,.36)*(1-S(t,.60,.94)),tuck:.17*Math.sin(Math.PI*Math.max(0,Math.min(1,(t-.06)/.27)))}),
+ ruhmizrak:(t,S)=>({up:0,z:(-.12*S(t,.02,.18)+.46*S(t,.19,.35))*(1-S(t,.60,1.0)),yaw:0,lunge:.52*S(t,.17,.34)*(1-S(t,.62,1.0))}),
+ aykutsama:(t,S)=>({up:.26*S(t,.16,.55)*(1-S(t,.80,1.12)),z:0,yaw:-S(t,.14,1.02),hang:S(t,.18,.5)*(1-S(t,.80,1.10))}),
+ ejderyankisi:(t,S)=>({up:.16*Math.sin(Math.PI*Math.max(0,Math.min(1,(t-.30)/.34))),z:0,yaw:-S(t,.10,.58),open:.20*S(t,.50,.68)*(1-S(t,.98,1.34))}),
+ goldspirit:(t,S)=>({up:0,z:0,yaw:0,kneel:S(t,.04,.24)*(1-S(t,.46,.68))})
+});
 function kdFanSpin(t){
  // A 360-degree step-turn; accelerated through the cut, ending forward.
  const f=THREE.MathUtils.smoothstep(t,.10,.73);return -Math.PI*2*f;
@@ -255,7 +264,7 @@ function kdFanClips(g,height){
   for(const time of times){
    for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
    const f=kdFanMotion(name,time),[rx,ry,rz,lx,ly,lz,,,,lean,turn,drop,roll]=f,w=Math.sin(Math.PI*time/m.d),effort=melee?Math.max(Math.abs(turn),Math.abs(lean)*2,Math.abs(roll)*2):w,step=melee?Math.sin(Math.PI*time/m.d)**2:0;
-   pos(H,base.clone().add(V(-.022*effort,-drop,Math.max(0,lean)*(melee?.22:.13))));set(H,rot(lean*.35,turn*.34,roll*.42).multiply(baseQ.get(H)));
+   const B=melee?null:KD_FAN_BODY[name]?.(time,THREE.MathUtils.smoothstep);pos(H,base.clone().add(V(-.022*effort,-drop+(B?B.up-(B.lunge||0)*.16:0),Math.max(0,lean)*(melee?.22:.13)+(B?.z||0))));set(H,rot(lean*.35,turn*.34,roll*.42).multiply(baseQ.get(H)));
    set(S,rot(lean*.6,turn*.48,roll*.3).multiply(baseQ.get(S)));set(M,rot(lean*.82,turn*.76,roll*.65).multiply(baseQ.get(M)));set(C,rot(lean,turn,roll).multiply(baseQ.get(C)));set(N,rot(-lean*.28,-turn*.35,-roll*.23).multiply(baseQ.get(N)));set(F,rot(-lean*.42,-turn*.26,-roll*.35).multiply(baseQ.get(F)));
    for(const l of legs){
     const lead=(name==='atk2'?l.sign<0:l.sign>0);let foot;
@@ -265,7 +274,7 @@ function kdFanClips(g,height){
      const spin=name==='atk3',u=time/m.d,shift=THREE.MathUtils.clamp(turn*.32,-.15,.15);
      const lift=spin?(l.sign<0?.07*Math.sin(Math.PI*THREE.MathUtils.clamp((time-.14)/.30,0,1)):.065*Math.sin(Math.PI*THREE.MathUtils.clamp((time-.42)/.34,0,1))):lead?.075*Math.sin(Math.PI*u)**3:.032*Math.sin(Math.PI*THREE.MathUtils.clamp((u-.48)/.52,0,1))**2;
      foot=l.foot.clone().add(V(l.sign*.025*effort,lift,l.sign*shift+(lead?(spin?.15:.23):-.12)*step));
-    }else foot=l.foot.clone().add(V(l.sign*.025*w,0,l.sign*.045*w));
+    }else {foot=l.foot.clone().add(V(l.sign*.025*w,0,l.sign*.045*w));if(B){foot.add(V(l.sign*(B.open||0),B.up+(B.tuck||0)*(l.sign>0?1:.55),B.z*(l.sign>0?1:.15)+(l.sign>0?B.lunge||0:-(B.lunge||0)*.42)));if(B.hang)foot.add(V(-l.sign*.05*B.hang,(l.sign<0?.10:.0)*B.hang,-(l.sign<0?.12:.03)*B.hang));if(B.kneel&&l.sign<0)foot.add(V(0,.05*B.kneel,-.34*B.kneel));if(B.kneel&&l.sign>0)foot.add(V(.02*B.kneel,0,.16*B.kneel))}}
     ik(l.a,l.b,l.c,foot,V(l.sign*.12,0,1));set(l.c,l.footQ);
     const a=l.sign<0?[rx,ry,rz]:[lx,ly,lz],shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*a[0],a[1],a[2]));
     ik(l.arm,l.elbow,l.hand,l.wrist.clone().lerp(target,melee?Math.min(1,effort*4):Math.min(1,w*4)),V(l.sign*.60,-.42,-.48));set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
@@ -281,6 +290,7 @@ function kdFanClips(g,height){
     }
    }
    if(name==='atk3'){const yaw=kdFanSpin(time<m.hit?time*.72/m.hit:.72+(time-m.hit)*.30/(m.d-m.hit));set(H,rot(0,yaw,0).multiply(q(H)))}
+   if(B?.yaw)set(H,rot(0,Math.PI*2*B.yaw,0).multiply(q(H)));
    hips.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const x=bones[j].quaternion.toArray(),v=data[j],k=v.length;if(k&&x.reduce((a,b,i)=>a+b*v[k-4+i],0)<0)for(let i=0;i<4;i++)x[i]*=-1;v.push(...x)}
   }
   const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,data[i]));tracks.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hips));

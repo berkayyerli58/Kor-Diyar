@@ -24,7 +24,7 @@ const SPECS={
    {id:'okyagmur',n:'Ok Yağmuru',t:'rain',mult:.55,radius:8,dur:3,tick:.3,mp:30,cd:12,anim:'atk3',col:0xd0ffc0,ic:'arrows'},
    {id:'patlayici',n:'Patlayıcı Ok',t:'blast',mult:2.8,radius:5,burn:.35,mp:24,cd:9,anim:'atk1',col:0xff8a3a,ic:'bomb'},
    {id:'golgeatis',n:'Gölge Atışı',t:'snipe',mult:5,crit:40,mp:34,cd:15,anim:'atk3',col:0x8a6aff,ic:'eye'}]},
- mag_element:{cls:'mag',n:'Element Ustası',d:'Karanlık küre, buz, ruh patlaması ve meteorla vurur; Rün Halkası ile korunur.',col:'#ff8a40',
+ mag_element:{cls:'mag',n:'Element Ustası',d:'Seçtiği hedefe karanlık küre, buz, gölge pençesi ve alevle vurur; Rün Halkası ile korunur.',col:'#ff8a40',
   act:[{id:'atesfirt',n:'Ateş Fırtınası',t:'zone',mult:.6,radius:7,dur:4,tick:.4,burn:.2,mp:28,cd:11,anim:'atk3',col:0xff6a20,ic:'flame'},
    {id:'buzmizrak',n:'Buz Mızrağı',t:'lance',mult:2.6,slow:.5,slowT:3,mp:16,cd:5,anim:'atk1',col:0xaee8ff,ic:'crystal'},
    {id:'yildirim',n:'Yıldırım Zinciri',t:'chain',mult:1.8,jumps:5,mp:22,cd:8,anim:'atk1',col:0xcfe8ff,ic:'bolt'},
@@ -61,7 +61,8 @@ const KD_AURA={
 };
 for(const sp of Object.values(SPECS)){const a=KD_AURA[sp.cls];sp.act.push({id:'weapon_aura',n:sp.cls==='war'?'Hava Kılıcı':a.n,t:'weaponAura',mp:18,cd:42,dur:30,anim:'cast',col:a.col,ic:a.ic})}
 // Kara Büyücü: dört saldırı, bir koruma. Karanlık Küre yalnız seçili hedefe gider.
-SPECS.mag_element.act=[{...SPECS.mag_karanlik.act[2],mult:2.5,len:20,radius:3.2,mp:24,cd:6.5,col:0xf257c8},SPECS.mag_element.act[1],{...SPECS.mag_karanlik.act[0]},SPECS.mag_element.act[3],
+SPECS.mag_element.act=[{...SPECS.mag_karanlik.act[2],mult:2.5,len:20,radius:3.2,mp:24,cd:6.5,col:0xf257c8},SPECS.mag_element.act[1],{id:'golgepence',n:'Gölge Pençesi',t:'golge',mult:1.05,hits:3,bleed:.3,mp:18,cd:5.5,anim:'atk2',col:0xb45cff,ic:'claw'},
+ {id:'alevdarbe',n:'Alev Darbesi',t:'alev',mult:3.5,burn:.4,mp:26,cd:8,anim:'atk3',col:0xff7a24,ic:'flame'},
  {id:'runhalka',n:'Rün Halkası',t:'guardRing',v:14,mult:.42,radius:3.4,dur:14,mp:30,cd:28,anim:'cast',col:0x6fd8ff,ic:'runering'}];
 // Sekiz yetenekli eski düzen beşe iner: aynı yuvaya düşenlerin yükseği kalır, diğerine harcanan puan, kitap ve taş geri verilir.
 const KD_MAG_MAP=[0,1,2,3,4,0,4,2];
@@ -172,14 +173,14 @@ function kdSkillPlay(name,speed=1.35,fade=.075){
 }
 let kdPendingSkill=null;
 function kdQueueSkill(i,t){cmdAttack(t);CMD.skillRange=Math.max(.8,kdCastReach(skStat(i),t)-.25);kdPendingSkill={i,t,age:0,cmd:CMD,actor:me}}
-function kdCastReach(s,t){if(s.id==='karakure')return 16;if(kdHasBow()){if(s.t==='blast'||s.t==='snipe')return Math.min(22,(spec()?.range||17)+(S.xrange||0));if(s.t==='pierce')return Math.min(s.len||26,22);if(s.t==='rain')return 20}if(P.cls==='spi')return Math.min(16,s.t==='smite'?12:s.radius?s.radius*.82:s.len?s.len*.75:12);if(s.t==='execute')return 20;if(['slam','flurry','poison'].includes(s.t))return atkRange(t)+.3;if(s.t==='step')return 12;return Math.max(2,Math.min(s.radius? s.radius*.72:s.len?s.len*.8:s.dist?s.dist*.8:(spec().range||6),18));}
+function kdCastReach(s,t){if(s.id==='karakure'||s.t==='alev')return 16;if(s.t==='golge')return 13;if(kdHasBow()){if(s.t==='blast'||s.t==='snipe')return Math.min(22,(spec()?.range||17)+(S.xrange||0));if(s.t==='pierce')return Math.min(s.len||26,22);if(s.t==='rain')return 20}if(P.cls==='spi')return Math.min(16,s.t==='smite'?12:s.radius?s.radius*.82:s.len?s.len*.75:12);if(s.t==='execute')return 20;if(['slam','flurry','poison'].includes(s.t))return atkRange(t)+.3;if(s.t==='step')return 12;return Math.max(2,Math.min(s.radius? s.radius*.72:s.len?s.len*.8:s.dist?s.dist*.8:(spec().range||6),18));}
 skill=function(i){if(dead||PAUSED)return;if(!kdFlowReady(i))return;const base=SKILLS()[i];if(!base){log('5. seviyede Yetenek Ustası Doruk ile konuş.','#b9a98a');return}
  if(!skOpen(i)){log(`${base.n} henüz öğrenilmedi. Yetenek penceresinden (L) puan ver.`,'#b9a98a');return}
  const s=skStat(i);if(P.cls==='spi'&&!P.eq?.silah){log('Önce çanını kuşan.','#b9a98a');return}if(kdIsBowClass()&&!P.eq?.silah&&['pierce','blast','snipe','rain'].includes(s.t)){log('Önce yayını kuşan.','#b9a98a');return}if(cds[i]>0)return;if(P.mp<s.mp){log('Yeterli MP yok','#9fd0ff');return}
  if(s.t==='blessing'){
   const mate=typeof kdBlessTarget==='function'?kdBlessTarget():null;if(P.fx?.ayBlessing?.t>0&&!mate)return;
   P.mp-=s.mp;cds[i]=s.cd;P.fx=P.fx||{};P.fx.ayBlessing={v:s.v,t:s.dur,cls:P.cls,lv:s.lv,col:s.col};calc();
-  ATK.on=false;kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);playSnd('magic',undefined,undefined,.38);
+  ATK.on=false;kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);kdYetenekSes(s);
   if(mate){faceTo(mate);kdBlessSend(mate,s);kdPicked.id=''}else if(typeof kdBlessParty==='function')kdBlessParty(s);
   log(s.n+': alınan hasar -%'+s.v.toFixed(1)+' · '+s.dur+' sn','#9fd0ff');renderHot();refreshWins();save();return
  }
@@ -188,7 +189,7 @@ skill=function(i){if(dead||PAUSED)return;if(!kdFlowReady(i))return;const base=SK
   if(P.fx?.weaponAura?.t>0){log('Silah güçlendirmesi zaten etkin.','#b9a98a');return}
   P.mp-=s.mp;cds[i]=s.cd;P.fx=P.fx||{};P.fx.weaponAura={v:s.v,t:s.dur,cls:P.cls,lv:s.lv,col:s.col};calc();
   if(me){ATK.on=false;if(!kdMagicClass(P.cls)||!me.an.c?.acts?.[kdMagicClipName(s)])(me.an.c.acts.kd_wsk_aura?kdWarClip('wsk_aura',1.62):kdSkillPlay('cast',1.6,.1));castT=me.an.lock}
-  kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);playSnd('magic',undefined,undefined,P.cls==='mag'?.30:.45);
+  kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);kdYetenekSes(s);
   log(s.n+': saldırı +%'+s.v.toFixed(1)+' · '+s.dur+' sn','#9fd0ff');renderHot();refreshWins();save();return
  }
  if(s.t==='guardRing'){kdRunHalka(s,i);return}
@@ -197,12 +198,12 @@ skill=function(i){if(dead||PAUSED)return;if(!kdFlowReady(i))return;const base=SK
  const R_=(s.radius||0),rng=(spec().range||6)+(S.xrange||0)+4;const st=stageOf(skLv(i));const col=s.col;const q=VQ();
  if(s.t!=='dragonRoar'&&target&&!target.dead&&kdAttackable(target)){const reach=kdCastReach(s,target);if(d2(target)>reach){kdQueueSkill(i,target);return}faceTo(target);}
  // hedef gerektirenler
- const needT=['slam','execute','flurry','step','poison','smite','snipe','lance','chain','blast','bladefall'].includes(s.t);let t=null;
+ const needT=['slam','execute','flurry','step','poison','smite','snipe','lance','chain','blast','golge','alev'].includes(s.t);let t=null;
  if(needT){t=P.cls==='spi'&&kdAttackable(target)?target:tgtOr(Math.max(rng,s.t==='step'?14:s.t==='execute'?22:s.t==='slam'||s.t==='flurry'||s.t==='poison'?5:rng));if(!t){log('Önce bir hedef seç.','#b9a98a');return}
   if(['slam','flurry','poison'].includes(s.t)&&d2(t)>atkRange(t)+1.5){kdQueueSkill(i,t);return}faceTo(t)}
- if(s.t==='rain'||s.t==='zone'||s.t==='meteor'||s.t==='implode'||s.t==='judge'){if(P.cls==='spi'){const tt=kdAttackable(target)?target:nearestAuto(18);if(!tt||!kdAttackable(tt)){log('Önce bir hedef seç.','#b9a98a');return}if(d2(tt)>kdCastReach(s,tt)){kdQueueSkill(i,tt);return}setTarget(tt);faceTo(tt);castAim(i,tt.x,tt.z,false);return}if(P.ctl.aoeAim&&(!AIM||AIM.i!==i)&&!(kdAttackable(target)&&d2(target)<22)){AIM={i,x:P.x,z:P.z};aoe.visible=true;aoe.scale.setScalar(R_||5);log('Alanı seç: sol tık uygula, sağ tık veya Esc iptal.','#9fd0ff');return}
+ if(s.t==='rain'||s.t==='zone'||s.t==='meteor'||s.t==='implode'||s.t==='judge'){if(P.cls==='spi'){const tt=kdAttackable(target)?target:nearestAuto(18);if(!tt||!kdAttackable(tt)){log('Önce bir hedef seç.','#b9a98a');return}if(d2(tt)>kdCastReach(s,tt)){kdQueueSkill(i,tt);return}setTarget(tt);faceTo(tt);castAim(i,tt.x,tt.z,false);return}
   const tt=target&&!target.dead?target:null;castAim(i,tt?tt.x:P.x+Math.sin(face)*7,tt?tt.z:P.z+Math.cos(face)*7,false);return}
- P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;pop(P.x,P.y+3,P.z,s.n,'sk');if(me&&s.anim&&!(me.an.c.acts.kd_wsk_slam&&['slam','spin','rage','execute'].includes(s.t))&&(!kdMagicClass(P.cls)||!me.an.c?.acts?.[kdMagicClipName(s)])){if(!(kdBowEquipped()&&['pierce','blast','snipe'].includes(s.t)&&kdBowStart(s.t==='snipe'?1.02:.64,s.t==='snipe'?.75:.35,kdBowAimPitch(t||target))))kdSkillPlay(s.anim,1.35);}castT=me?me.an.lock:0;if(P.cls!=='war')kdSkillCastVfx(s);else if(typeof kdRankCastAccent==='function')kdRankCastAccent(s);kdCastVoice(s);playSnd(skSnd(s),undefined,undefined,kdMagicClass(P.cls)?.54:.68);
+ P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;pop(P.x,P.y+3,P.z,s.n,'sk');if(me&&s.anim&&!(me.an.c.acts.kd_wsk_slam&&['slam','spin','rage','execute'].includes(s.t))&&(!kdMagicClass(P.cls)||!me.an.c?.acts?.[kdMagicClipName(s)])){if(!(kdBowEquipped()&&['pierce','blast','snipe'].includes(s.t)&&kdBowStart(s.t==='snipe'?1.02:.64,s.t==='snipe'?.75:.35,kdBowAimPitch(t||target))))kdSkillPlay(s.anim,1.35);}castT=me?me.an.lock:0;if(P.cls!=='war')kdSkillCastVfx(s);else if(typeof kdRankCastAccent==='function')kdRankCastAccent(s);kdCastVoice(s);kdYetenekSes(s);
  const [fx,fz]=fwd();const L=(x)=>Math.round(x*q);
  switch(s.t){
  case'dragonRoar':{
@@ -229,17 +230,21 @@ skill=function(i){if(dead||PAUSED)return;if(!kdFlowReady(i))return;const base=SK
  case'lance':later(kdMagicRelease(s,.3),()=>{const [x,y,z]=handPos();kdMagicShoot(s,x,y,z,t.x,gy(t.x,t.z)+1.2,t.z,'orb',col,40,()=>{kdSkillImpactVfx(s,t.x,t.z,2.6,1.2);kdSkillField(s,t.x,t.z,2.2,1.65,true);skHit.call(s,t,s.mult,{slow:s.slow,slowT:s.slowT})},t)});break;
  case'chain':later(kdMagicRelease(s,.3),()=>{let cur=t,[px,py,pz]=handPos();const hit=new Set();for(let j=0;j<s.jumps&&cur;j++){const c=cur,from=[px,py,pz];later(j*.12,()=>{if(c.dead)return;const to=[c.x,gy(c.x,c.z)+1.1,c.z];kdSkillLink(s,from,to,.38,.075);kdSkillParticles(s,...to,30,.85,.78);if(j===0)kdSkillImpactVfx(s,c.x,c.z,2.4);skHit.call(s,c,s.mult*(1-j*.1),{root:s.root})});px=c.x;py=gy(c.x,c.z)+1.1;pz=c.z;hit.add(cur);cur=ents.filter(e=>!e.dead&&!hit.has(e)&&Math.hypot(e.x-c.x,e.z-c.z)<9).sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z))[0]}});break;
  case'drain':later(kdMagicRelease(s,.35),()=>{kdSkillImpactVfx(s,P.x,P.z,s.radius,1.3);inR(P.x,P.z,s.radius).forEach(e=>{skHit.call(s,e,s.mult,{leech:s.leech});shoot(e.x,gy(e.x,e.z)+1.2,e.z,P.x,P.y+1.2,P.z,'orb',0xd090ff,18)});lightBurst(P.x,P.y+1.5,P.z,col,24,.3)});break;
- case'bladefall':kdRuhKilic(s,t);break;
+ case'golge':kdGolgePence(s,t);break;
+ case'alev':kdAlevDarbe(s,t);break;
  case'orb':if(s.id==='karakure'){kdKaraKure(s,target);break}later(kdMagicRelease(s,.3),()=>{const [x,y,z]=handPos();const g=new THREE.Mesh(new THREE.SphereGeometry(.65,20,16),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.65}));g.position.set(x,y,z);scene.add(g);const sp=8;const follow=()=>g.parent?g.position.clone():null;kdMagicOrb(s,g.position.clone(),2.8,s.len/sp,follow,{priority:1});kdMagicCrown(s,g.position.clone(),1.48,s.len/sp,follow,{priority:1});
   CH.push({t:s.len/sp,k:0,tick:s.tick,x,z,dx:fx,dz:fz,v:sp,move:1,fn:c=>{g.position.set(c.x,gY(c.x,c.z)+1.3,c.z);g.scale.setScalar(1+Math.sin(now*8)*.12);kdSkillParticles(s,c.x,gY(c.x,c.z)+.8,c.z,20,.85,.68,'inward');inR(c.x,c.z,s.radius).forEach(e=>skHit.call(s,e,s.mult,{slow:.3,slowT:1}))},end:()=>{scene.remove(g);g.geometry.dispose();g.material.dispose();kdSkillImpactVfx(s,g.position.x,g.position.z,3)}});CH[CH.length-1].tick=s.tick;});break;
  case'smite':later(kdMagicRelease(s,.35),()=>{if(t.dead)return;kdSkillLink(s,[t.x,gy(t.x,t.z)+11,t.z],[t.x,gy(t.x,t.z)+.6,t.z],.5,.12);kdSkillImpactVfx(s,t.x,t.z,2.6,1.3);skHit.call(s,t,s.mult);const h=Math.round(S.hp*s.heal*(1+(S.healp||0)/100));P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl')});break;
  case'holy':later(kdMagicRelease(s,.35),()=>{kdSkillImpactVfx(s,P.x,P.z,s.radius,1.45);inR(P.x,P.z,s.radius).forEach(e=>skHit.call(s,e,s.mult));const h=Math.round(S.hp*s.heal*(1+(S.healp||0)/100));P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl')});break;
  case'breath':{const release=kdMagicRelease(s,.25);CH.push({t:s.dur+release,k:release,tick:s.tick,follow:1,fn:c=>{const [ax,az]=fwd();kdSkillParticles(s,P.x+ax*1.6,P.y+1,P.z+az*1.6,38,1.2,.88,'forward',face);if(kdMagicClass(P.cls)&&Math.random()<.65)kdMagicCrown(s,new THREE.Vector3(P.x+ax*2.5,P.y+1.15,P.z+az*2.5),1.32,.68,null,{priority:0});inCone(P.x,P.z,s.radius,s.arc).forEach(e=>skHit.call(s,e,s.mult,{burn:s.burn*.3}))}});break}}
  castT=me?me.an.lock:0};
+// Her yeteneğin kendi sesi (tools/ses_yetenek.py): hazırlık ve darbe aynı kayıtta, darbe anına oturur.
+const KD_YETENEK_SES=Object.freeze({kiyamet:'sk_kiyamet',celik:'sk_celik',ofke:'sk_ofke',devkiran:'sk_dev',karakure:'sk_kure',buzmizrak:'sk_buz',golgepence:'sk_pence',alevdarbe:'sk_alev',runhalka:'sk_run',ilahidarbe:'sk_ilahi',ruhmizrak:'sk_yel',aykutsama:'sk_kutsa',ejderyankisi:'sk_ejder'});
+function kdYetenekSes(s){const k=s.t==='weaponAura'?(P.cls==='spi'?'sk_hale':'sk_hava'):KD_YETENEK_SES[s.id];return !!k&&playSnd(k,undefined,undefined,.62,1)||playSnd(skSnd(s),undefined,undefined,kdMagicClass(P.cls)?.54:.68)}
 const skSnd=s=>({flame:'magic',crystal:'magic',bolt:'magic',meteor:'shatter',arrow:'swing',arrows:'swing',bomb:'shatter',hammer:'shatter',crack:'shatter'})[s.ic]||(/mag|spi/.test(P.cls)?'magic':'swing');
 castAim=function(i,x,z,direct){const s=skStat(i);if(!direct){if(cds[i]>0||P.mp<s.mp){AIM=null;aoe.visible=false;return}const d=Math.hypot(x-P.x,z-P.z),AR=22+(S.xrange||0);
   if(d>AR){const tx=x,tz=z;goTo(x-(x-P.x)/d*(AR-2),z-(z-P.z)/d*(AR-2),()=>castAim(i,tx,tz));AIM=null;aoe.visible=false;return}AIM=null;aoe.visible=false;P.mp-=s.mp;cds[i]=s.cd}
- const col=s.col,q=VQ();ATK.on=false;face=Math.atan2(x-P.x,z-P.z);if(me&&(!kdMagicClass(P.cls)||!me.an.c?.acts?.[kdMagicClipName(s)])&&!(s.t==='rain'&&kdBowEquipped()&&kdBowStart(.78,.48,.65)))kdSkillPlay(s.anim||'cast',1.25);castT=me?me.an.lock:0;kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);pop(P.x,P.y+3,P.z,s.n,'sk');playSnd(skSnd(s),undefined,undefined,kdMagicClass(P.cls)?.54:.68);
+ const col=s.col,q=VQ();ATK.on=false;face=Math.atan2(x-P.x,z-P.z);if(me&&(!kdMagicClass(P.cls)||!me.an.c?.acts?.[kdMagicClipName(s)])&&!(s.t==='rain'&&kdBowEquipped()&&kdBowStart(.78,.48,.65)))kdSkillPlay(s.anim||'cast',1.25);castT=me?me.an.lock:0;kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);pop(P.x,P.y+3,P.z,s.n,'sk');kdYetenekSes(s);
  kdSkillField(s,x,z,s.radius||5,Math.max(1.1,s.t==='zone'||s.t==='rain'?s.dur:1.3),true);
  if(s.t==='rain')CH.push({t:s.dur,k:.5,tick:s.tick,fn:()=>{for(let k=0;k<Math.round(5*q);k++){const a=R(0,6.28),r=Math.sqrt(Math.random())*s.radius,tx=x+Math.cos(a)*r,tz=z+Math.sin(a)*r;shoot(tx+2,gY(tx,tz)+16,tz-2,tx,gY(tx,tz),tz,'arrow',col,55)}inR(x,z,s.radius).forEach(e=>skHit.call(s,e,s.mult))}});
  if(s.t==='zone'){const release=kdMagicRelease(s,.3);CH.push({t:s.dur+release-.3,k:release,tick:s.tick,fn:()=>{for(let k=0;k<Math.round(2*q);k++){const a=R(0,6.28),r=Math.sqrt(Math.random())*s.radius,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;kdMagicColumns(s,px,pz,1,.85,2,.9,{priority:0});kdSkillParticles(s,px,gY(px,pz)+.15,pz,24,.9,.86,'rise')}inR(x,z,s.radius).forEach(e=>skHit.call(s,e,s.mult,{burn:s.burn*.25}))}})}

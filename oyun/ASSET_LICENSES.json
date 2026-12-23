@@ -733,5 +733,16 @@
       }
     ],
     "not": "Freesound kayıtlarına github.com/Wh1teDuke/WilhelmSFX, paketlere github.com/Robj1925/free-sfx-library üzerinden ulaşıldı; CC0 bilgisi bu depoların lisans dosyalarından alındı."
+  },
+  "yetenek_ve_nal_sesleri_2026_12_23": {
+    "license": "CC0 1.0",
+    "dosyalar": "assets/sfx/sk_*, nal_tas_*, nal_ot_*, pati_*",
+    "islem": "kaynak/tools/ses_yetenek.py ile katmanlandı",
+    "kaynaklar": [
+      "plinkfx (CC0 sesler) https://github.com/maximilianfeix/plinkfx",
+      "Kenney Impact Sounds https://kenney.nl",
+      "rubberduck 100 CC0 SFX ve 80 CC0 RPG SFX https://opengameart.org",
+      "Freesound CC0: derplayer 587183, qubodup 442769, audroger 471147, audione 52458, freefire66 175957, crashoverride6 146932, anthousai 406217, vdovitsky 411122"
+    ]
   }
 }

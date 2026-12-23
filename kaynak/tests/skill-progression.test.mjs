@@ -78,5 +78,5 @@ test('mage keeps four attacks and one shield; the eight-skill layout folds into 
  const {c}=make(P);c.ensure(P);assert.deepEqual(Array.from(P.ss.mag_element.a),[34,5,4,3,12]);
  assert.equal(P.sp,2+15+9);assert.equal(P.mats.book_mag_element_0,2+4);assert.equal(P.mats.book_mag_element_2,1);assert.equal(P.mats.book_mag_element_5,undefined);
  assert.deepEqual(Array.from(P.quickSlots,q=>q&&q.id),[0,1,2,3,4,null,null,null,'hp']);
- assert.deepEqual(Array.from(c.SKILLS(),s=>s.id),['karakure','buzmizrak','ruhpatl','meteor','runhalka']);const n=P.sp;c.ensure(P);assert.equal(P.sp,n);
+ assert.deepEqual(Array.from(c.SKILLS(),s=>s.id),['karakure','buzmizrak','golgepence','alevdarbe','runhalka']);const n=P.sp;c.ensure(P);assert.equal(P.sp,n);
 });

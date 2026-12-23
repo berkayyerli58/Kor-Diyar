@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.23.119';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.120';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1553,7 +1553,7 @@ function swing(){playSnd('swing',undefined,undefined,.55)||tone(R(300,380),.07,'
 function sfxSkill(i,st){const ok=playSnd(i===3?'shatter':i===2?'magic':'swing',undefined,undefined,.8);if(!ok){if(i===0)[220,330].forEach((f,k)=>tone(f,.18,'sawtooth',.03,k*.06));if(i===1)tone(160,.3,'sawtooth',.04);if(i===2)[523,784,1046].forEach((f,k)=>tone(f,.25,'sine',.03,k*.07));if(i===3)[90,70].forEach((f,k)=>tone(f,.6,'sawtooth',.05,.85+k*.1))}}
 function optsHTML(){const c=P.ctl;const cb=(k,l,o=c,g='ctl')=>`<label class="chk"><input type="checkbox" data-opt="${g}.${k}" ${o[k]?'checked':''}> ${l}</label>`;
  const rg=(k,l,a,b,st,o=c,g='ctl')=>`<label class="chk">${l} <input type="range" min="${a}" max="${b}" step="${st}" value="${o[k]}" data-opt="${g}.${k}"> <b>${o[k]}</b></label>`;
- return`<h4>Fare ve kamera</h4>${rg('sens','Fare hassasiyeti',.3,2.5,.1)}${rg('zoom','Yakınlaştırma hızı',.3,3,.1)}${rg('follow','Hedef takip mesafesi (m)',15,80,5)}${cb('clickMove','Tıklayarak hareket')}${cb('autoAtk','Hedefe tıklayınca otomatik saldırı')}${cb('aoeAim','Alan yeteneklerinde fareyle hedef seç')}
+ return`<h4>Fare ve kamera</h4>${rg('sens','Fare hassasiyeti',.3,2.5,.1)}${rg('zoom','Yakınlaştırma hızı',.3,3,.1)}${rg('follow','Hedef takip mesafesi (m)',15,80,5)}${cb('clickMove','Tıklayarak hareket')}${cb('autoAtk','Hedefe tıklayınca otomatik saldırı')}
  <h4>Savaş ve ekran</h4>${cb('impactShake','Darbe sarsıntısı')}${cb('dmgNums','Hasar rakamlarını göster')}${cb('names','Yaratık isimlerini göster')}${cb('autoPot','Otomatik HP iksiri',P.opt,'opt')}${rg('autoPct','Otomatik iksir eşiği %',15,70,5,P.opt,'opt')}
  <h4>Otomatik toplama</h4>${cb('autoLoot','Yakındaki eşyaları otomatik topla')}${[['gold','Akçe'],['pot','İksir'],['equip','Ekipman'],['book','Beceri kitabı'],['mat','Malzeme'],['rare','Nadir eşyalar']].map(([k,l])=>cb(k,l,c.lootF,'lf')).join('')}
  <p class="note">Kısayollar: W A S D hareket · sol tık yürü, saldır, konuş, topla · sağ tık sürükle kamera · 1-4 yetenek · Q iksir · Z topla · E konuş · Ctrl+G bineğe bin/in · Tab hedef değiştir · I U K L J G O pencereler · Esc iptal</p>`}

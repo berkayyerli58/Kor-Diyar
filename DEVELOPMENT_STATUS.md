@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.120 · Büyücü vuruşları, Ay Işığı gövde dili, sesler
+
+- `SPECS.mag_element.act`: 2. yuva `golgepence` (`t:'golge'`), 3. yuva `alevdarbe` (`t:'alev'`), işleyen kod `src/game_kara.js`. Yuva kademeleri aynen sürer. Alan nişanı (`aoeAim`) ayardan ve akıştan kalktı.
+- Ay Işığı: `KD_FAN_BODY` (`src/game_fan.js`) her yeteneğe yükselme, ileri kayma, dönüş ve diz çökme verir.
+- Ses: `tools/ses_yetenek.py` katmanlı CC0 kayıtlardan `sk_*`, `nal_*`, `pati_*` üretir; eşleme `KD_YETENEK_SES` ve `KD_NAL`. Nida her vuruşta (`kdNida`, `kdSirali`).
+- Seçim ekranı silahı `kdTierWeaponReady` ile modelin inmesini bekler.
+
 ## 2026.12.23.119 · Zorluk, 1. seviye zırhlar, binek kuralları
 
 - Zorluk: `kdMobHp` = 120+44l+5,2l² (önce 70+26l+4,2l²), `kdMobAtk` = 16+7l+0,2l². Aynı can formülü `oyun/sohbet.js` içinde de var, ikisi birlikte değişir. Kor Taşı canları yaklaşık x1,35. `baseAtk` 9, 1. kademe silah 9. Aynı seviyede +0 eşyayla vuruş sayısı: Sv.1 7,8 · Sv.8 11 · Sv.20 17 · Sv.50 28 (`tests/denge.test.cjs`). Tecrübe değişmedi.

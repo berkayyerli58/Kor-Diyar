@@ -1,5 +1,5 @@
 /* =================== KARA BÜYÜLER ===================
-   Karanlık Küre, Rün Halkası ve Ruh Kılıçları. Hasar skHit'ten geçer; çizim ayrı işlevlerdedir ve karşı oyuncuya da gider. */
+   Karanlık Küre, Gölge Pençesi, Alev Darbesi ve Rün Halkası. Hasar skHit'ten geçer; çizim ayrı işlevlerdedir ve karşı oyuncuya da gider. */
 const KD_KURE_VS='varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const KD_KURE_FS=`varying vec2 v;uniform float uT,uA,uW;uniform vec3 uK,uR,uL;
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -35,10 +35,19 @@ function kdKureFx(s,x,y,z,fx,fz,len,sp,wait){
 // Seçili hedefe atılır; menzildeyken çıkar, hedef kımıldasa da ona çarpar ve çevresine sıçrar.
 function kdKaraKure(s,t){
  if(!t)return;const wait=kdMagicRelease(s,.25),sp=27,dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz)||1,fx=dx/d,fz=dz/d,x=P.x+fx*.6,z=P.z+fz*.6,len=Math.max(.8,d-.6),renk=kdCasterTone(s,'mag')?.hex||s.col;
- kdKureFx(s,x,P.y+2.1,z,fx,fz,len,sp,wait);later(wait,()=>{playSnd('magic',undefined,undefined,.6,.8);lightBurst(P.x+fx*1.5,P.y+1.6,P.z+fz*1.5,renk,18,.3)});
- later(wait+len/sp,()=>{if(t.dead||Math.hypot(t.x-P.x,t.z-P.z)>26){return}const r=s.radius;kdSkillImpactVfx(s,t.x,t.z,r,1.25);lightBurst(t.x,gY(t.x,t.z)+1.4,t.z,renk,22,.3);playSnd('shatter',t.x,t.z,.42,.85);kdImpactKick(kdSkillRank(s.lv||1).shake);
+ kdKureFx(s,x,P.y+2.1,z,fx,fz,len,sp,wait);later(wait,()=>{lightBurst(P.x+fx*1.5,P.y+1.6,P.z+fz*1.5,renk,18,.3)});
+ later(wait+len/sp,()=>{if(t.dead||Math.hypot(t.x-P.x,t.z-P.z)>26){return}const r=s.radius;kdSkillImpactVfx(s,t.x,t.z,r,1.25);lightBurst(t.x,gY(t.x,t.z)+1.4,t.z,renk,22,.3);playSnd('sk_kure_v',t.x,t.z,.60);kdImpactKick(kdSkillRank(s.lv||1).shake);
   for(const e of inR(t.x,t.z,r))if(e!==t&&kdAttackable(e))skHit.call(s,e,s.mult*.55,{slow:.3,slowT:1.5});skHit.call(s,t,s.mult,{slow:.3,slowT:2})});
 }
+
+// Gölge Pençesi: hedefin üstünde art arda üç pençe izi. Alev Darbesi: tek hedefe inen ateş, ardından yanma.
+function kdGolgePence(s,t){
+ const wait=kdMagicRelease(s,.30),renk=kdCasterTone(s,'mag')?.hex||s.col;
+ for(let h=0;h<s.hits;h++)later(wait+h*.12,()=>{if(t.dead||d2(t)>20)return;const y=gY(t.x,t.z)+1.05*sizeOf(t),son=h===s.hits-1,a=Math.atan2(P.x-t.x,P.z-t.z);
+  kdSkillArc(t.x+Math.sin(a)*.5,y+(1-h)*.18,t.z+Math.cos(a)*.5,face+[-.5,.5,0][h],1.5+.35*h,renk,.26,[-.9,.9,-1.35][h],1.9);kdSkillParticles(s,t.x,y-.3,t.z,son?26:14,.7,.4,'burst',0,{priority:1});if(son){lightBurst(t.x,y,t.z,renk,16,.22);kdImpactKick(kdSkillRank(s.lv||1).shake)}
+  skHit.call(s,t,s.mult*(son?1.3:1),son?{bleed:s.bleed}:{})})}
+function kdAlevDarbe(s,t){
+ later(kdMagicRelease(s,.33),()=>{if(t.dead)return;const [x,y,z]=handPos();kdMagicShoot(s,x,y,z,t.x,gY(t.x,t.z)+1.1,t.z,'fire',s.col,46,()=>{if(t.dead||d2(t)>26)return;kdSkillImpactVfx(s,t.x,t.z,2.7,1.45);decal(t.x,t.z,TX.crack,0x4a200c,3.2,1.8,.6);kdMagicColumns(s,t.x,t.z,1.5,.7,3,1,{priority:1});kdImpactKick(kdSkillRank(s.lv||1).shake);skHit.call(s,t,s.mult,{burn:s.burn})},t)})}
 
 /* ---- Rün Halkası: gövdenin iki yanında dönen ışıklı hilaller ---- */
 const KD_HALE_FS=`varying vec2 v;uniform float uT,uA;uniform vec3 uTop,uBot;
@@ -56,7 +65,7 @@ const KD_HALE_FS=`varying vec2 v;uniform float uT,uA;uniform vec3 uTop,uBot;
 const KD_RUN_HALKA=[];
 function kdRunHalka(s,i){
  P.mp-=s.mp;cds[i]=s.cd;P.fx=P.fx||{};P.fx.runHalka={v:s.v,t:s.dur,cls:P.cls,lv:s.lv,col:s.col,mult:s.mult,r:s.radius,k:.6};calc();
- ATK.on=false;kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);playSnd('magic',undefined,undefined,.42);
+ ATK.on=false;kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);kdYetenekSes(s);
  log(s.n+': alınan hasar -%'+s.v.toFixed(1)+' · '+Math.round(s.dur)+' sn','#9fd0ff');renderHot();refreshWins();save()
 }
 function kdTickRunHalka(dt){
@@ -74,37 +83,6 @@ function kdTickRunHalka(dt){
  const L=inR(P.x,P.z,f.r).filter(e=>kdAttackable(e)&&moveOk(P.x,P.z,e.x,e.z));if(!L.length)return;
  for(const e of L){skHit.call(s,e,f.mult);kdSkillParticles(s,e.x,gY(e.x,e.z)+1,e.z,12,.5,.35,'burst')}}}
 
-/* ---- Ruh Kılıçları: hedefin üstünde beliren, sırayla inen ışık kılıçları ---- */
-// Toplamalı çizilir: üç düzlem üst üste geldiğinde beyaza doymaması için renkler kısıktır.
-const KD_RUH_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const KD_RUH_FS=`varying vec2 vUv;uniform float uA,uT;
- void main(){float y=vUv.y,x=abs(vUv.x*2.-1.);
-  float w=y<.70?.30*pow(smoothstep(-.02,.20,y),.8)*(1.-.18*smoothstep(.2,.7,y)):0.,in_=1.-smoothstep(w-.03,w,x),blade=in_*step(y,.70);
-  float edge=blade*smoothstep(w-.11,w-.035,x),ridge=exp(-pow(x/.035,2.))*step(y,.68)*smoothstep(.04,.14,y);
-  float ry=fract(y*13.),rune=blade*step(.17,y)*step(y,.64)*(1.-smoothstep(.02,.05,abs(x-.10-.05*sin(floor(y*13.)*2.4))))*step(.25,ry)*step(ry,.75);
-  float gy=y-.715-.05*x*x,guard=(1.-smoothstep(.60,.72,x))*(1.-smoothstep(.008,.017,abs(gy))),grip=(1.-smoothstep(.05,.085,x))*step(.72,y)*step(y,.92)*(.65+.35*step(.5,fract(y*60.))),pom=1.-smoothstep(.09,.13,length(vec2(x,(y-.94)*5.2)));
-  float aura=exp(-max(0.,x-w)*8.)*smoothstep(0.,.12,y)*(1.-smoothstep(.66,.95,y))*(.55+.45*sin(y*34.-uT*24.+x*5.));
-  vec3 deep=vec3(.16,.13,.80),ice=vec3(.45,.72,1.);
-  vec3 c=deep*(blade*.34+aura*.42)+ice*(edge*.62+guard*.55+grip*.35+pom*.6)+vec3(.80,.90,1.)*(ridge*.30+rune*.55*(.6+.4*sin(uT*9.+y*20.)));
-  gl_FragColor=vec4(c*uA*.62,1.);}`;
-let KD_RUH_GEO=null;
-function kdRuhGeo(){const pos=[],uv=[],idx=[],L=2.9,W=.46;for(let k=0;k<3;k++){const a=k*Math.PI/3,dx=Math.cos(a)*W,dz=Math.sin(a)*W,b=pos.length/3;pos.push(-dx,0,-dz,dx,0,dz,-dx,L,-dz,dx,L,dz);uv.push(0,0,1,0,0,1,1,1);idx.push(b,b+1,b+2,b+1,b+3,b+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);return g}
-const KD_RUH_STEP=.13;
-function kdKilicFx(s,x,z,r,n,wait){
- KD_RUH_GEO??=kdRuhGeo();const up=.30,fall=.13,stay=.75;
- for(let i=0;i<n;i++){const a=i*2.4+.6,d=i===n-1?0:r*.58,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d,py=gY(px,pz),hit=wait+i*KD_RUH_STEP,life=hit+stay,big=i===n-1?1.35:1;
-  const m=new THREE.Mesh(KD_RUH_GEO,new THREE.ShaderMaterial({vertexShader:KD_RUH_VS,fragmentShader:KD_RUH_FS,uniforms:{uA:{value:0},uT:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));
-  m.name='kd_ruh_kilic';m.frustumCulled=false;m.renderOrder=7;m.scale.setScalar(big);m.rotation.set(.10*Math.cos(a),a,.10*Math.sin(a));
-  kdFxAdd(m,life,false,(o,k)=>{const t=k*life,u=o.material.uniforms;u.uT.value=t;const b=smoothstepMagic((t-(hit-fall-up))/up),f=Math.max(0,Math.min(1,(t-(hit-fall))/fall));
-   o.position.set(px,py+4.6*(1-f*f)+.5*(1-b)-.50*f,pz);u.uA.value=b*(1-smoothstepMagic((t-hit-.35)/(stay-.35)))},{priority:2});
- }
-}
-function kdRuhKilic(s,t){
- const n=s.hits||5,wait=kdMagicRelease(s,.40)+.28,x=t.x,z=t.z,r=s.radius;kdKilicFx(s,x,z,r,n,wait);kdSkillField(s,x,z,r,wait+n*KD_RUH_STEP+.4,true,{priority:1,power:.6});
- for(let i=0;i<n;i++)later(wait+i*KD_RUH_STEP,()=>{const a=i*2.4+.6,last=i===n-1,d=last?0:r*.58,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;
-  if(last)kdSkillImpactVfx(s,px,pz,r*.8,1.15);else kdSkillParticles(s,px,gY(px,pz)+.3,pz,20,.7,.45,'burst',0,{priority:1});decal(px,pz,TX.crack,0x3a2f78,last?3.4:1.8,1.6,.6);playSnd(last?'shatter':'swing',px,pz,last?.6:.45,last?.9:1.25);
-  if(last)kdImpactKick(kdSkillRank(s.lv||1).shake);inR(x,z,r).forEach(e=>skHit.call(s,e,s.mult*(last?1.4:.9)))});
-}
 // sınama: kademeyi seçer, hedefsiz ve hedefli atışı ölçer
 window.__kure=(lv,hedef=true)=>{const st=kdEnsureSpec(P,true);st.a=[lv,lv,lv,lv,lv];cds.fill(0);P.mp=S.mp;const t=window.__tgt;setTarget(hedef?t:null);const h=t.hp;skill(0);return [cds[0],h]};
 window.__P=()=>P;
