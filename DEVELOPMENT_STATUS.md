@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.118 · Büyücü beş yetenek, sürükle bırak
+
+- Vuruş aralığı `WPN_ARCH`: war .53, asn .56, mag .59, spi .54; binek ×.95. Vuruş hasarı aralıkla birlikte ayarlandı.
+- `SPECS.mag_element.act`: karakure, buzmizrak, ruhpatl, meteor, runhalka. Eski sekizli kayıt `kdMageFive` ile bir kez çevrilir (`p.kdMageRev=5`), düşük kademenin puanı, kitabı ve taşı iade edilir. Büyücüde silah parlatma yok. Ateş Fırtınası, Yıldırım Zinciri, Gece Ateşi ve Ruh Kılıçları listede değil.
+- Karanlık Küre: seçili hedef ister, `kdKaraKure(s,t)`; renk ve boy `KD_KURE_RENK` (kademeye göre), efekt tonu `KD_CASTER_TONE.mag.karakure` dörtlüsü.
+- `src/game_tasi.js`: çantadan sürükleme. Boş yer: `kdTasiSor` (yere bırak / sil). Oyuncu: `kdTradeAsk` + `kdTasiBekle`. Ticaret penceresi: `kdTasiTeklif`. Yere bırakılan eşyayı yalnız bırakan görür; toplanınca görev saymaz (`d.eski`).
+- İki gerçek oyuncu arasında üstüne bırakıp ticaret açma denenmedi; pencere ve sürükleme tek oyuncuda sınandı.
+
 ## 2026.12.23.117 · Savaş sesleri, taş basma, demirci penceresi
 
 - `src/game_ses.js`: `kdNida` (karakter nidası, `KD_NIDA` sıklık), `kdSesTuru` (canavar ses ailesi), `kdMobSes` (olasılık ve ara). Sentez canavar sesi kaldırıldı. Ayar: `P.opt.nida`. Yeni sesler `tools/ses_isle.py` ile hazırlandı, hepsi CC0. Seçim dalga biçimi ve perde ölçümüyle yapıldı, kulakla dinlenmedi.

@@ -113,7 +113,7 @@ renderInv=function(){
  nav.innerHTML='<div class="kd-bag-head"><b>Çanta</b><span>'+P.inv.length+'/'+INV_N+' ekipman</span></div>'+kdTabs([['all','Tümü'],['gear','Ekipman'],['pot','İksir'],['loot','Malzeme'],['beast','Binek · Pet']],kdBagTab,'bag')+'<div class="kd-page-tabs">'+Array.from({length:pages},(_,i)=>'<button class="kd-tab '+(kdBagPage===i?'on':'')+'" data-kd-page="'+i+'" aria-pressed="'+(kdBagPage===i)+'">'+(i+1)+'</button>').join('')+'</div>';
  grid.innerHTML=Array.from({length:KD_PAGE_SIZE},(_,j)=>{const e=list[kdBagPage*KD_PAGE_SIZE+j];if(!e)return '<div class="kd-bag-cell kd-blank" aria-hidden="true"></div>';
  if(e.it){const it=e.it;return '<button class="slot kd-bag-cell '+(typeof isSel==='function'&&isSel('inv',e.i)?'sel':'')+'" data-i="'+e.i+'" draggable="true" aria-label="'+esc(itemName(it))+'">'+kdItemIcon(it)+(it.type==='kanat'?'':'<span class="kd-count">+'+(it.plus||0)+'</span>')+'</button>'}
- const st=e.st;return '<button class="kd-bag-cell kd-tile '+(kdSelected===st.id?'on':'')+'" data-kd-stack="'+esc(st.id)+'" draggable="'+(kdHotDrink(st.id)||/^gem_/.test(st.id))+'" aria-label="'+esc(st.name)+' · '+fmt(st.count)+'">'+st.art()+(st.group==='beast'?'':'<span class="kd-count">'+fmt(st.count)+'</span>')+'</button>'}).join('');
+ const st=e.st;return '<button class="kd-bag-cell kd-tile '+(kdSelected===st.id?'on':'')+'" data-kd-stack="'+esc(st.id)+'" draggable="'+(st.group!=='beast')+'" aria-label="'+esc(st.name)+' · '+fmt(st.count)+'">'+st.art()+(st.group==='beast'?'':'<span class="kd-count">'+fmt(st.count)+'</span>')+'</button>'}).join('');
  $('#kdBagMoney').innerHTML='<span class="kd-coin" aria-hidden="true">✦</span><span>Akçe</span><b>'+fmt(P.gold)+'</b>';
  if(kdSelected&&!kdStacks().some(x=>x.id===kdSelected))kdSelected=null;kdUpdateBagDetail();
 };
@@ -134,7 +134,6 @@ function kdQuickSlots(){
  if(!Array.isArray(P.quickSlots))P.quickSlots=KD_KEYS.map((_,i)=>i<5?{kind:'skill',id:i}:i===8?{kind:'pot',id:'hp'}:null);
  if(P.quickSlots.length!==KD_KEYS.length||P.quickSlots.some(a=>a!==null&&!kdValidQuick(a)))P.quickSlots=KD_KEYS.map((_,i)=>kdValidQuick(P.quickSlots[i])?P.quickSlots[i]:null);
  if(!P.kdAuraQuick){if(!P.quickSlots.some(a=>a?.kind==='skill'&&a.id===4)){const i=P.quickSlots.findIndex((a,i)=>i<8&&a===null);if(i>=0)P.quickSlots[i]={kind:'skill',id:4}}P.kdAuraQuick=1}
- if(P.cls==='mag'&&P.spec&&!P.kdKaraQuick){for(const id of [5,6,7])if(!P.quickSlots.some(a=>a?.kind==='skill'&&a.id===id)){const i=P.quickSlots.findIndex((a,i)=>i<8&&a===null);if(i>=0)P.quickSlots[i]={kind:'skill',id}}P.kdKaraQuick=1}
  return P.quickSlots;
 }
 function kdQuickCount(id){return id==='hp'?P.pot||0:P.mats[id]||0}
@@ -170,7 +169,7 @@ function kdTickQuick(){
 let kdDragQuick=null;
 document.addEventListener('dragstart',e=>{const el=e.target.closest('[data-kd-skill],[data-kd-stack],[data-qslot]');if(!el||/^gem_/.test(el.dataset.kdStack||''))return;const d=el.dataset;
  let a=null,from=null;if(d.kdSkill!==undefined&&skOpen(+d.kdSkill))a={kind:'skill',id:+d.kdSkill};else if(d.kdStack&&kdHotDrink(d.kdStack))a={kind:'pot',id:d.kdStack};else if(d.qslot!==undefined){from=+d.qslot;a=kdQuickSlots()[from]}
- if(!kdValidQuick(a)){e.preventDefault();return}kdDragQuick={a,from};e.dataTransfer.setData('application/x-kor-quick',JSON.stringify(kdDragQuick));e.dataTransfer.setData('text/plain','Kor Diyar kısayol');e.dataTransfer.effectAllowed=from===null?'copy':'move';
+ if(!kdValidQuick(a)){if(!d.kdStack)e.preventDefault();return}kdDragQuick={a,from};e.dataTransfer.setData('application/x-kor-quick',JSON.stringify(kdDragQuick));e.dataTransfer.setData('text/plain','Kor Diyar kısayol');e.dataTransfer.effectAllowed=from===null?'copy':'move';
 });
 document.addEventListener('dragover',e=>{const el=e.target.closest('[data-qslot]');if(!el||!kdDragQuick)return;e.preventDefault();el.classList.add('kd-drop-active');e.dataTransfer.dropEffect=kdDragQuick.from===null?'copy':'move'});
 document.addEventListener('dragleave',e=>{const el=e.target.closest('[data-qslot]');if(el&&!el.contains(e.relatedTarget))el.classList.remove('kd-drop-active')});

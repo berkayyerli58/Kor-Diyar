@@ -45,7 +45,7 @@ test('targets in range still receive exactly one hit; far or dead targets do not
 });
 
 test('all classes attack at a close cadence and similar strength',()=>{
- for(const [id,expected] of Object.entries({war:.44,asn:.48,mag:.50,spi:.46})){
+ for(const [id,expected] of Object.entries({war:.53,asn:.56,mag:.59,spi:.54})){
   const {ctx,advance}=setup(id);const mob={kind:'mob',x:0,z:id==='spi'?2:1.6,obj:{visible:true},dead:false};ctx.ents.push(mob);
   let interval=ctx.interval();assert.equal(interval,expected,id);ctx.attack();assert.ok(1.6/ctx.speeds[0][0]<=interval*.88+.00001);assert.ok(ctx.me.an.lock>=interval*.95);
   ctx.attack();assert.equal(ctx.clips.length,1);advance();ctx.attack();assert.equal(ctx.clips.length,2);
@@ -56,13 +56,13 @@ test('frontal melee sweeps cap hits, ignore invisible/blocked/rear mobs and do n
  const {ctx,advance}=setup();ctx.P.eq={silah:{tier:0}};const mob=(x,z,kind='mob')=>({x,z,kind,obj:{visible:true},dead:false});
  const first=mob(0,1.2),left=mob(-.7,1.5),right=mob(.7,1.5),farther=mob(0,2.4),rear=mob(0,-1),blocked=mob(1.2,1.5),boss=mob(0,1.8,'boss'),hidden=mob(0,1);hidden.obj.visible=false;
  ctx.ents.push(first,left,right,farther,rear,blocked,boss,hidden);ctx.moveOk=(x,z,nx,nz)=>nx<1;
- ctx.attack();advance();assert.equal(ctx.target,first);assert.deepEqual(ctx.hits.map(h=>h[0]),[first,left,right]);assert.equal(ctx.hits[0][1],.86);assert.ok(Math.abs(ctx.hits[1][1]-.55*.86)<1e-9);assert.deepEqual(ctx.hits.map(h=>h[2]),['normal','secondary','secondary']);
+ ctx.attack();advance();assert.equal(ctx.target,first);assert.deepEqual(ctx.hits.map(h=>h[0]),[first,left,right]);assert.equal(ctx.hits[0][1],.93);assert.ok(Math.abs(ctx.hits[1][1]-.55*.93)<1e-9);assert.deepEqual(ctx.hits.map(h=>h[2]),['normal','secondary','secondary']);
  assert.ok(first.kz>0);assert.equal(rear.kt,undefined);assert.equal(blocked.kt,undefined);assert.equal(boss.kt,undefined);
  ctx.target=boss;ctx.ents=[boss];ctx.attack();advance();assert.equal(ctx.hits.at(-1)[0],boss);assert.equal(boss.kt,undefined);
 });
 test('fourth hit has stronger recoil; cancelled swings and delayed ranged misses never damage',()=>{
  const {ctx,advance}=setup();const mob={kind:'mob',x:0,z:1.5,obj:{visible:true},dead:false};ctx.ents.push(mob);
- ctx.attack();advance();const light=mob.kz*mob.kt;for(let i=0;i<3;i++){ctx.attack();advance()}assert.ok(mob.kz*mob.kt>light*3);assert.equal(ctx.hits.at(-1)[1],1.6*.86);assert.equal(ctx.hits.at(-1)[2],'finisher');
+ ctx.attack();advance();const light=mob.kz*mob.kt;for(let i=0;i<3;i++){ctx.attack();advance()}assert.ok(mob.kz*mob.kt>light*3);assert.equal(ctx.hits.at(-1)[1],1.6*.93);assert.equal(ctx.hits.at(-1)[2],'finisher');
  ctx.attack();ctx.me.an.cur={getClip:()=>({name:'cast'})};advance();assert.equal(ctx.hits.length,4);
  const r=setup('mag'),enemy={kind:'mob',x:0,z:4,obj:{visible:true},dead:false};r.ctx.ents.push(enemy);r.ctx.attack();r.advance();
  assert.equal(r.ctx.hits.length,0);assert.equal(r.ctx.shots.length,1);enemy.dead=true;r.ctx.shots[0][9]();assert.equal(r.ctx.hits.length,0);
@@ -70,7 +70,7 @@ test('fourth hit has stronger recoil; cancelled swings and delayed ranged misses
 test('normal combat uses short measured warrior clip contact rather than whole sequences',()=>{
  const {ctx,advance}=setup();ctx.me.an.c.acts.kd_atk1={getClip:()=>({duration:.77,userData:{kdContact:.37}})};ctx.attack();
  assert.equal(ctx.clips[0],'kd_atk1');assert.ok(Math.abs(ctx.state.hitAt-.37/ctx.speeds[0][0])<1e-6);advance();
- ctx.P.eq={silah:{tier:3}};assert.ok(ctx.interval()>.44&&ctx.interval()<.5);ctx.attack();assert.equal(ctx.state.advance,.58,'heavy weapon changes cadence but not the shared step');
+ ctx.P.eq={silah:{tier:3}};assert.ok(ctx.interval()>.53&&ctx.interval()<.6);ctx.attack();assert.equal(ctx.state.advance,.58,'heavy weapon changes cadence but not the shared step');
 });
 
 test('attack advance is smooth, frame-rate independent, and follows the starting aim',()=>{

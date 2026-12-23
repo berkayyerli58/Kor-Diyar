@@ -1,7 +1,7 @@
 /* =================== KARA BÜYÜLER ===================
    Karanlık Küre, Rün Halkası ve Ruh Kılıçları. Hasar skHit'ten geçer; çizim ayrı işlevlerdedir ve karşı oyuncuya da gider. */
 const KD_KURE_VS='varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const KD_KURE_FS=`varying vec2 v;uniform float uT,uA;
+const KD_KURE_FS=`varying vec2 v;uniform float uT,uA,uW;uniform vec3 uK,uR,uL;
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
  float ring(vec2 p,vec2 c,float r,float w){return exp(-pow((length(p-c)-r)/w,2.));}
@@ -12,29 +12,32 @@ const KD_KURE_FS=`varying vec2 v;uniform float uT,uA;
   float halo=exp(-max(0.,r-.52)*6.5)*step(.45,r)*(.35+1.3*ray);
   float core=1.-smoothstep(.36,.54,r);
   float tendril=smoothstep(.56,.80,n(vec2(a*3.+r*7.-uT*3.4,r*8.+uT)))*core*smoothstep(.06,.32,r);
-  vec3 c=vec3(.60,.03,.20)*halo*(1.-smoothstep(.86,1.,r))+vec3(1.,.26,.80)*(r1*1.15+r3*.55)+vec3(1.,.80,.98)*r2*.75+vec3(.72,.16,.75)*tendril*.85+vec3(1.,.78,.96)*exp(-r*r*70.)*(.5+.5*sw);
-  float al=max(core*.93,clamp(halo*.75*(1.-smoothstep(.86,1.,r))+r1+r2+r3*.6,0.,1.));
+  float wisp=uW*smoothstep(.50,.82,n(vec2(a*2.+uT*1.6,r*4.-uT*2.1)))*smoothstep(1.,.62,r)*smoothstep(.46,.58,r);
+  vec3 c=uK*(halo*(1.-smoothstep(.86,1.,r))+wisp*1.5)+uR*(r1*1.15+r3*.55+wisp*.35)+uL*r2*.75+uR*tendril*.7+uL*exp(-r*r*70.)*(.5+.5*sw);
+  float al=max(core*.93,clamp(halo*.75*(1.-smoothstep(.86,1.,r))+r1+r2+r3*.6+wisp*.6,0.,1.));
   gl_FragColor=vec4(c,al*uA);}`;
+// Kademe rengi: çırak közü, Usta eflatun, Büyük Usta mavi, Perfect kırmızı. [dış, halka, ışık, boy, duman]
+const KD_KURE_RENK=[[[.60,.16,.02],[1.,.55,.20],[1.,.92,.72],1.05,0],[[.42,.03,.46],[.95,.28,.98],[1.,.82,1.],1.30,.35],[[.05,.10,.62],[.30,.50,1.],[.86,.93,1.],1.52,.75],[[.72,.02,.01],[1.,.13,.07],[1.,.76,.62],1.80,1.]];
 let KD_KURE_GEO=null;
-function kdKureMat(){return new THREE.ShaderMaterial({vertexShader:KD_KURE_VS,fragmentShader:KD_KURE_FS,uniforms:{uT:{value:0},uA:{value:1}},transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false})}
+function kdKureMat(lv=1){const q=KD_KURE_RENK[kdSkillRank(lv).index],V=a=>({value:new THREE.Vector3(...a)});return new THREE.ShaderMaterial({vertexShader:KD_KURE_VS,fragmentShader:KD_KURE_FS,uniforms:{uT:{value:0},uA:{value:1},uK:V(q[0]),uR:V(q[1]),uL:V(q[2]),uW:{value:q[4]}},transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false})}
 // Küre önce elin üstünde toplanır, sonra düz gider; arkasında sönen halkalar bırakır.
 function kdKureFx(s,x,y,z,fx,fz,len,sp,wait){
- KD_KURE_GEO??=new THREE.PlaneGeometry(2,2);const total=wait+len/sp+.30,actor=me,holder=wHold,start=new THREE.Vector3(x,y,z),pos=new THREE.Vector3();
- for(let g=0;g<4;g++){const late=g*.055,m=new THREE.Mesh(KD_KURE_GEO,kdKureMat());m.frustumCulled=false;m.renderOrder=8-g;m.name='kd_kure';
+ KD_KURE_GEO??=new THREE.PlaneGeometry(2,2);const boy=KD_KURE_RENK[kdSkillRank(s.lv||1).index][3],total=wait+len/sp+.22,actor=me,holder=wHold,start=new THREE.Vector3(x,y,z),pos=new THREE.Vector3();
+ for(let g=0;g<4;g++){const late=g*.035,m=new THREE.Mesh(KD_KURE_GEO,kdKureMat(s.lv));m.frustumCulled=false;m.renderOrder=8-g;m.name='kd_kure';
   kdFxAdd(m,total,false,(o,k)=>{const t=k*total-late,u=o.material.uniforms;
    if(t<=0||g&&t<wait){o.visible=false;return}
    if(t<wait){const q=kdMagicFocus(actor,holder);pos.copy(q||start);pos.y+=.34;start.copy(pos)}
-   else{const d=Math.min(len,(t-wait)*sp),q=Math.min(1,(t-wait)/.35),ex=x+fx*d,ez=z+fz*d;pos.set(start.x+(ex-start.x)*(d?1:0),0,start.z+(ez-start.z)*(d?1:0));pos.x=start.x+fx*d;pos.z=start.z+fz*d;pos.y=start.y+(gY(pos.x,pos.z)+1.25-start.y)*q}
+   else{const d=Math.min(len,(t-wait)*sp),q=Math.min(1,(t-wait)/Math.max(.08,len/sp)),ex=x+fx*d,ez=z+fz*d;pos.set(start.x+(ex-start.x)*(d?1:0),0,start.z+(ez-start.z)*(d?1:0));pos.x=start.x+fx*d;pos.z=start.z+fz*d;pos.y=start.y+(gY(pos.x,pos.z)+1.25-start.y)*q}
    o.position.copy(pos);o.quaternion.copy(camera.quaternion);const grow=t<wait?.35+.65*smoothstepMagic(t/wait):1,end=smoothstepMagic((total-late-t)/.26);
-   o.scale.setScalar((1.42-.17*g)*grow*(1+.05*Math.sin(now*17))*(.6+.4*end));u.uT.value=now+g*.4;u.uA.value=end*(g?.42-.10*g:1)},{priority:2});
+   o.scale.setScalar((1-.12*g)*boy*grow*(1+.05*Math.sin(now*17))*(.6+.4*end));u.uT.value=now+g*.4;u.uA.value=end*(g?.42-.10*g:1)},{priority:2});
  }
 }
-function kdKaraKure(s,fx,fz){
- const wait=kdMagicRelease(s,.38),sp=9.5,len=s.len||24,x=P.x+fx*.6,z=P.z+fz*.6;
- kdKureFx(s,x,P.y+2.1,z,fx,fz,len,sp,wait);later(wait,()=>{playSnd('magic',undefined,undefined,.6,.7);lightBurst(P.x+fx*1.5,P.y+1.6,P.z+fz*1.5,0xf257c8,18,.3)});
- later(wait,()=>CH.push({t:len/sp,k:0,tick:s.tick,x,z,dx:fx,dz:fz,v:sp,move:1,
-  fn:c=>{kdSkillParticles(s,c.x,gY(c.x,c.z)+.9,c.z,16,.85,.62,'inward');inR(c.x,c.z,s.radius).forEach(e=>skHit.call(s,e,s.mult,{slow:.3,slowT:1}))},
-  end:c=>kdSkillImpactVfx(s,x+fx*len,z+fz*len,3)}));
+// Seçili hedefe atılır; menzildeyken çıkar, hedef kımıldasa da ona çarpar ve çevresine sıçrar.
+function kdKaraKure(s,t){
+ if(!t)return;const wait=kdMagicRelease(s,.25),sp=27,dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz)||1,fx=dx/d,fz=dz/d,x=P.x+fx*.6,z=P.z+fz*.6,len=Math.max(.8,d-.6),renk=kdCasterTone(s,'mag')?.hex||s.col;
+ kdKureFx(s,x,P.y+2.1,z,fx,fz,len,sp,wait);later(wait,()=>{playSnd('magic',undefined,undefined,.6,.8);lightBurst(P.x+fx*1.5,P.y+1.6,P.z+fz*1.5,renk,18,.3)});
+ later(wait+len/sp,()=>{if(t.dead||Math.hypot(t.x-P.x,t.z-P.z)>26){return}const r=s.radius;kdSkillImpactVfx(s,t.x,t.z,r,1.25);lightBurst(t.x,gY(t.x,t.z)+1.4,t.z,renk,22,.3);playSnd('shatter',t.x,t.z,.42,.85);kdImpactKick(kdSkillRank(s.lv||1).shake);
+  for(const e of inR(t.x,t.z,r))if(e!==t&&kdAttackable(e))skHit.call(s,e,s.mult*.55,{slow:.3,slowT:1.5});skHit.call(s,t,s.mult,{slow:.3,slowT:2})});
 }
 
 /* ---- Rün Halkası: gövdenin iki yanında dönen ışıklı hilaller ---- */
@@ -102,3 +105,6 @@ function kdRuhKilic(s,t){
   if(last)kdSkillImpactVfx(s,px,pz,r*.8,1.15);else kdSkillParticles(s,px,gY(px,pz)+.3,pz,20,.7,.45,'burst',0,{priority:1});decal(px,pz,TX.crack,0x3a2f78,last?3.4:1.8,1.6,.6);playSnd(last?'shatter':'swing',px,pz,last?.6:.45,last?.9:1.25);
   if(last)kdImpactKick(kdSkillRank(s.lv||1).shake);inR(x,z,r).forEach(e=>skHit.call(s,e,s.mult*(last?1.4:.9)))});
 }
+// sınama: kademeyi seçer, hedefsiz ve hedefli atışı ölçer
+window.__kure=(lv,hedef=true)=>{const st=kdEnsureSpec(P,true);st.a=[lv,lv,lv,lv,lv];cds.fill(0);P.mp=S.mp;const t=window.__tgt;setTarget(hedef?t:null);const h=t.hp;skill(0);return [cds[0],h]};
+window.__P=()=>P;

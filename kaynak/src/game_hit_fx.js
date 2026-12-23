@@ -5,7 +5,7 @@ const KD_HIT_FX=Object.freeze({// tür, koyu, açık, boy (m), süre (sn)
  celik:[1,0x3f86b8,0xcdf0ff,2.7,.30],hilal:[1,0x3f86b8,0xd9f2ff,3.0,.32],
  ofke:[2,0xb8321c,0xffb48a,3.3,.30],olumdansi:[2,0x9aa8c8,0xffffff,2.8,.24],ruhkesen:[2,0x3a90c0,0xbff0ff,3.2,.30],
  devkiran:[3,0xb87a1c,0xffe79a,4.3,.44],
- atesfirt:[4,0xc23a08,0xffb347,2.3,.38],buzmizrak:[5,0x2c78b8,0xd4f5ff,3.2,.46],yildirim:[6,0x3b5fd8,0xdcefff,3.0,.26],meteor:[7,0xb02c06,0xffa63e,4.6,.55],
+ atesfirt:[4,0xc23a08,0xffb347,2.3,.38],buzmizrak:[5,0x2c78b8,0xd4f5ff,3.2,.46],yildirim:[6,0x3b5fd8,0xdcefff,3.0,.26],ruhpatl:[8,0x5c22a8,0xd8a8ff,3.0,.42],meteor:[7,0xb02c06,0xffa63e,4.6,.55],
  ilahidarbe:[8,0x9a8adf,0xfff3c4,3.3,.46],ruhmizrak:[9,0x2a9a94,0xc2fff0,3.2,.38],ejderyankisi:[10,0x2f8a5a,0xffd272,3.6,.44],
  ejderalev:[4,0xb0381a,0xffa24a,2.4,.36],ruhpence:[10,0xa03a2a,0xffb070,3.0,.36]
 });

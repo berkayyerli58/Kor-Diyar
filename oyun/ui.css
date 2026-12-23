@@ -1052,7 +1052,7 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-arti.yildiz{filter:saturate(var(--kd-sat,1)) brightness(var(--kd-par,1)) drop-shadow(0 0 3px #ffe9b088)}
 
 /* Soru, taş basma ve demirci pencereleri */
-#kd-sor{left:50%;top:44%;transform:translate(-50%,-50%);z-index:70;width:max-content;max-width:min(620px,96vw)}
+#kd-sor{left:50%;top:44%;transform:translate(-50%,-50%);z-index:8900;width:max-content;max-width:min(620px,96vw)}
 #kd-sor.dar{width:min(340px,94vw)}#kd-sor .bd{padding:14px 16px 13px;max-height:86vh;overflow:auto}
 .kd-sor-ic{text-align:center;font:15px/1.5 var(--k-t);color:#e2d8c6}.kd-sor-ic p{margin:0 0 8px}
 .kd-sor-hata{color:#ff8d76;font-weight:600}.kd-sor-iyi{color:#a9e39a;font-weight:600}
@@ -1075,3 +1075,7 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 @media(max-width:560px){.kd-tas-iki{grid-template-columns:1fr}.kd-tas-iki section{width:auto}.kd-tas-ok{flex-direction:row}}
 @media(prefers-reduced-motion:reduce){#kd-sor.kotu{animation:none}}
 #kd-sor{outline:none}#wUp #upRes:empty{display:none}
+.kd-birak .slot.big,#kd-sor.dar .slot.big{margin:2px auto 10px}.kd-kucuk{font-size:13px;color:#b8ac98}
+.kd-adet{display:flex;justify-content:center;align-items:center;gap:8px;margin:2px 0 10px;color:#cfc3ac}.kd-adet input{width:92px;padding:6px 8px;background:#0b0908;border:1px solid #6b5c47;color:#f0e1c4;font:600 15px var(--k-t);text-align:center}.kd-adet small{color:#a49a89;font-size:13px}
+.kd-birak .kd-sor-alt .k-btn{min-width:88px}.win .kd-sor-alt .kd-sil{border-color:#8d4334!important;color:#ffb3a0!important}.win .kd-sor-alt .kd-sil:hover{border-color:#e0523c!important}
+#kd-ticaret.kd-al .kd-tyan:first-child{outline:2px solid #f0c766;outline-offset:2px}

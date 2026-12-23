@@ -84,6 +84,7 @@ kdNet.on.tc=(m,p)=>{if(kdTrDone().includes(m.n)){kdNet.send(p.id,{t:'td',n:m.n,o
  const ok=t.ok&&m.a===t.his.rev&&m.b===t.rev&&kdTradeApply(t);kdNet.send(p.id,{t:'td',n:m.n,ok:ok?1:0});if(ok)kdTradeClose('Ticaret tamamlandı.',false);else{t.ok=0;t.hisOk=0;kdTradeDraw()}};
 kdNet.on.td=(m,p)=>{const t=kdTrFor(m,p);if(!t||!t.busy)return;clearInterval(t.iv);if(m.ok){t.busy=false;const ok=kdTradeApply(t);kdTradeClose(ok?'Ticaret tamamlandı.':'Ticaret tamamlanamadı.',false)}else{t.busy=false;t.ok=0;t.hisOk=0;log('Ticaret onaylanmadı, teklifi yeniden kontrol edin.','#ffbd84');kdTradeDraw()}};
 function kdTrCell(icon,name,count,fn){const c=kdEl(fn?'button':'div','kd-tcell');if(fn){c.type='button';c.onclick=fn}c.title=name;c.innerHTML=icon;if(count)c.append(kdEl('span','kd-count',String(count)));return c}
+const kdTrMat=(k,...a)=>{const c=kdTrCell(...a);c.kdMat=k;return c};
 function kdTradeDraw(){
  const t=kdTrade;if(!t)return;const w=t.w;w.replaceChildren();const h=kdEl('header');h.append(kdEl('b','','Ticaret · '+t.name));const x=kdEl('button','kd-x','×');x.setAttribute('aria-label','Ticareti kapat');x.onclick=()=>{if(!t.busy)kdTradeClose('Ticaret iptal edildi.')};h.append(x);w.append(h);
  const cols=kdEl('div','kd-tcols');
@@ -96,7 +97,7 @@ function kdTradeDraw(){
  w.append(cols);const bag=kdEl('div','kd-tbag'),tb=kdEl('div','kd-ttab');for(const [k,n] of [['gear','Ekipman'],['mat','İksir ve malzeme']]){const q=kdEl('button','k-btn'+(t.tab===k?' on':''),n);q.type='button';q.onclick=()=>{t.tab=k;kdTradeDraw()};tb.append(q)}bag.append(tb);
  const g=kdEl('div','kd-tgrid canta'),used=t.my.it.length+Object.keys(t.my.mt).length;
  if(t.tab==='gear')for(const i of P.inv){if(t.my.it.includes(i))continue;const c=kdTrCell(kdItemIcon(i),itemName(i),i.plus?'+'+i.plus:'',()=>{if(used<KD_TR_MAX)kdTradeEdit(q=>q.it.push(i))});c.kdItem=i;g.append(c)}
- else for(const [k,have] of [['hp',P.pot||0],...Object.entries(P.mats||{}).filter(([k,v])=>v>0&&MATDEF[k])]){const left=have-(t.my.mt[k]||0);if(left<1)continue;g.append(kdTrCell(k==='hp'?kdSprite(0):kdMatIcon(k),(k==='hp'?kdHp.name:MATDEF[k].n)+' · her tıklamada 1, Shift ile hepsi',left,e=>{if(!t.my.mt[k]&&used>=KD_TR_MAX)return;const all=event?.shiftKey;kdTradeEdit(q=>q.mt[k]=(q.mt[k]||0)+(all?left:1))}))}
+ else for(const [k,have] of [['hp',P.pot||0],...Object.entries(P.mats||{}).filter(([k,v])=>v>0&&MATDEF[k])]){const left=have-(t.my.mt[k]||0);if(left<1)continue;g.append(kdTrMat(k,k==='hp'?kdSprite(0):kdMatIcon(k),(k==='hp'?kdHp.name:MATDEF[k].n)+' · her tıklamada 1, Shift ile hepsi',left,e=>{if(!t.my.mt[k]&&used>=KD_TR_MAX)return;const all=event?.shiftKey;kdTradeEdit(q=>q.mt[k]=(q.mt[k]||0)+(all?left:1))}))}
  if(!g.childElementCount)g.append(kdEl('p','note','Burada verilecek bir şey yok.'));bag.append(g);w.append(bag);
  const f=kdEl('footer'),r=kdEl('button','k-btn kd-onay',t.busy?'Tamamlanıyor':t.ok?'Onayı geri al':'Onayla');r.type='button';r.disabled=t.busy;r.onclick=kdTradeReady;f.append(kdEl('small','','İki taraf da onaylayınca eşyalar değişir. Teklif değişirse onay düşer.'),r);w.append(f)}
 document.addEventListener('pointerover',e=>{const c=e.target.closest?.('#kd-ticaret .kd-tcell');if(c?.kdItem)tipOn(c.kdItem,e)});

@@ -3,7 +3,7 @@
    Normal saldırı: tek durum makinesi. Animasyon hızı saldırı aralığına göre ayarlanır,
    hasar isabet anında ve yalnızca bir kez uygulanır. Yakın/uzak, binekli/bineksiz aynı yol. */
 const WPN_ARCH={// sınıf + silah türü → saldırı aralığı (sn), menzil, isabet anı (aralığa oran)
- war:{iv:.44,hit:.40,range:0,dmg:.86},asn:{iv:.48,hit:.64,range:12,dmg:.80},mag:{iv:.50,hit:.48,range:11,dmg:.84},spi:{iv:.46,hit:.48,range:0,dmg:.98}};// dmg: sınıfların saniyelik gücünü eşitler
+ war:{iv:.53,hit:.40,range:0,dmg:.93},asn:{iv:.56,hit:.64,range:12,dmg:.86},mag:{iv:.59,hit:.48,range:11,dmg:.90},spi:{iv:.54,hit:.48,range:0,dmg:1.05}};// dmg: sınıfların saniyelik gücünü eşitler
 // Shared 1-2-3 + finisher root-motion budget, independent of weapon/class.
 const KD_NORMAL_STRIDE=Object.freeze([.44,.58,.50,.80]);
 const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false,step:0,dir:0,weight:1,advance:0,advanceUsed:0,start:0,advanceEnd:0,chain:null};
@@ -12,7 +12,7 @@ let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.rang
 pReach=atkRange;
 // Üst iki mevcut silah modeli (çekiç/gürz) daha ağır hissettirir; eski animasyon kütüphanesi korunur.
 function kdWeaponWeight(){return P.cls==='war'&&Number(P.eq?.silah?.tier)>=3?1.03:1}
-function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return Math.max(.24,A.iv*(typeof mount!=='undefined'&&mount?.92:1)*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
+function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return Math.max(.24,A.iv*(typeof mount!=='undefined'&&mount?.95:1)*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
 function kdAttackable(e){return !!(e&&!e.dead&&e.obj?.visible!==false&&ents.includes(e))}
 function kdFront(e,dir,arc){const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);return d<.12||(dx*Math.sin(dir)+dz*Math.cos(dir))/d>=Math.cos(arc/2)}
 function kdReachable(e,dir,arc,ranged,margin=.6){

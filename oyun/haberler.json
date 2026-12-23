@@ -1,6 +1,19 @@
 {
- "surum": "2026.12.23.117",
+ "surum": "2026.12.23.118",
  "haberler": [
+  {
+   "tarih": "23 Aralık",
+   "baslik": "Yeni büyücü düzeni, sürükleyerek bırakma ve ticaret",
+   "maddeler": [
+    "Vuruş hızı eski hal ile son halin ortasına çekildi",
+    "Kara Büyücü artık 5 yetenekli: Karanlık Küre, Buz Mızrağı, Ruh Patlaması, Meteor ve kalkan olarak Rün Halkası",
+    "Kaldırılan yeteneklere verdiğin puan, kitap ve taşlar boşa gitmedi: yüksek kademe yerine geçen yeteneğe aktarıldı, kalanı geri verildi",
+    "Karanlık Küre yalnızca seçtiğin canavara ya da düello rakibine atılır, çok daha hızlı; rengi kademeyle değişir: çırak turuncu, M eflatun, G mavi, Perfect kırmızı",
+    "Çantadan bir eşyayı ekranın boş yerine sürükle: yere bırak, sil ya da vazgeç",
+    "Eşyayı başka bir oyuncunun üstüne bırak: ticaret isteği gider, kabul edince eşya teklifine eklenmiş olur",
+    "Ticaret penceresine çantandan sürükleyerek eşya ekleyebilirsin"
+   ]
+  },
   {
    "tarih": "23 Aralık",
    "baslik": "Savaş sesleri, taş basma ve yeni demirci",

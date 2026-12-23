@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.23.117';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.118';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1087,7 +1087,7 @@ function freeDrop(o){scene.remove(o.g);o.el.style.display='none';o.d=null;DPOOL.
 function invFree(){return INV_N-P.inv.length}
 function pickDrop(o,click){if(!o.d)return false;const dist=Math.hypot(o.x-P.x,o.z-P.z);if(dist>loot().pickRange*(click?2:1)){if(click)log('Eşya çok uzakta, biraz yaklaş.','#b9a98a');return false}
  const d=o.d;if(d.kind==='item'&&invFree()<=0){if(!o.warned){log('Envanter dolu! Eşya yerde bekliyor.','#ff8a70');o.warned=1}return false}
- if(d.kind==='gold')P.gold+=d.q;else if(d.kind==='pot')P.pot+=d.q;else if(d.kind==='mat'){P.mats[d.id]=(P.mats[d.id]||0)+d.q;qEvent('collect',d.id,d.q)}else if(d.kind==='cry')P.cry[d.id]=(P.cry[d.id]||0)+d.q;else P.inv.push(d.it);
+ if(d.kind==='gold')P.gold+=d.q;else if(d.kind==='pot')P.pot+=d.q;else if(d.kind==='mat'){P.mats[d.id]=(P.mats[d.id]||0)+d.q;if(!d.eski)qEvent('collect',d.id,d.q)}else if(d.kind==='cry')P.cry[d.id]=(P.cry[d.id]||0)+d.q;else P.inv.push(d.it);
  log('Toplandı: '+ddesc(d),dcol(d));d.kind==='gold'?(playSnd('coin',undefined,undefined,.5)||tone(1320,.06,'sine',.03)):sfx.drop();
  const i=DROPS.indexOf(o);if(i>=0)DROPS.splice(i,1);freeDrop(o);refreshWins();save();return true}
 function pickNear(){
