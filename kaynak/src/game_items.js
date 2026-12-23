@@ -1,9 +1,9 @@
 /* Kor Diyar — class-bound equipment definitions. Registration is the single
  source for the model, name, icon and automatic merchant stock. */
 const KD_GEAR_MODELS=Object.freeze([
- {cls:'war',type:'zirh',tier:0,name:'Bronz Muhafız Zırhı',icon:'war_armor_lv01.png',model:'assets/armor/war_armor_lv01.glb',price:240,headMin:1.365},
- {cls:'mag',type:'zirh',tier:0,name:'Kara Çırak Zırhı',icon:'mag_armor_lv01.png',model:'assets/armor/mag_armor_lv01.glb',price:240,headMin:1.61},
- {cls:'spi',type:'zirh',tier:0,name:'Ay Işığı Zırhı',icon:'spi_armor_lv01.png',model:'assets/armor/spi_armor_lv01.glb',price:240,headMin:1.39},
+ {cls:'war',type:'zirh',tier:0,name:'Bronz Muhafız Zırhı',icon:'war_zirh_t0.webp',model:'assets/armor/war_armor_t0.glb',price:240,headMin:1.365,glove:0x2a1d16},
+ {cls:'mag',type:'zirh',tier:0,name:'Kara Çırak Zırhı',icon:'mag_zirh_t0.webp',model:'assets/armor/mag_armor_t0.glb',price:240,headMin:1.61,glove:0x241d1c},
+ {cls:'spi',type:'zirh',tier:0,name:'Ay Işığı Zırhı',icon:'spi_zirh_t0.webp',model:'assets/armor/spi_armor_t0.glb',price:240,headMin:1.39,glove:0xe6e4ea},
  {cls:'war',type:'silah',tier:0,name:'Demir Kılıç',icon:'war_sword_lv01.png',model:'assets/models/war_sword_lv01.glb',price:300},
  {cls:'mag',type:'silah',tier:0,name:'Çırak Asası',icon:'mag_staff_lv01.png',model:'assets/models/wpn_staff.json',price:300},
  {cls:'spi',type:'silah',tier:0,name:'Ay Çanı',icon:'spi_bell.svg',price:300},

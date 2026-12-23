@@ -77,11 +77,12 @@ const KD_HORNED=['mnt_deer','kd_forest_bison','kd_forest_ox','kd_red_stag','kd_f
 const KD_CALM=['mnt_deer','kd_forest_ox','kd_red_stag','kd_fawn','kd_black_sheep','kd_red_bull','kd_ibex','kd_curl_ram','kd_mane_stag','kd_longhorn','kd_white_stag'];
 const KD_WILDLIFE_SCALE=Object.freeze({kd_rabbit:1.12,kd_fox:1.15,kd_pig:1.16,mnt_deer:1.13,kd_forest_bear:1.15,kd_forest_ox:1.15,kd_forest_tiger:1.15,kd_forest_bison:1.15});
 // Aynı sayı oyun odasında da kullanılır (oyun/sohbet.js); ikisi birlikte değişir.
-const kdMobHp=l=>Math.round(70+26*l+4.2*l*l);
+const kdMobHp=l=>Math.round(120+44*l+5.2*l*l);
+const kdMobAtk=l=>Math.round(16+7*l+.2*l*l);
 const YELKOR_STARTERS=Object.fromEntries([...HUNT_TYPES,...KD_WILD_KIN].map(([id,name,model,lvl,baseSize,coat])=>{
  const size=Math.round(baseSize*(KD_WILDLIFE_SCALE[model]||1)*1000)/1000;
  const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=lvl<=3||KD_CALM.includes(model),bear=model==='kd_forest_bear';
- const hp=kdMobHp(lvl),atk=Math.round(10+5*lvl+.22*lvl*lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
+ const hp=kdMobHp(lvl),atk=kdMobAtk(lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
  return [id,{name,model,lvl,band,quad,coat,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp:KD_WILD_KIN.some(k=>k[0]===id)?Math.round(exp*1.20):exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:bear?'Pençe Savuruşu':KD_HORNED.includes(model)?'Boynuz Darbesi':model==='kd_pig'?'Diş Darbesi':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
 }));
 const STARTER_MODELS=new Map();
@@ -357,16 +358,16 @@ function kdBossSlam(e){
 }
 
 const kdKorSites=[
- ['kor1',1,5,'Kehribar Kor Taşı','s1','vadi_ayi',1440,60,'#ff963d'],
- ['kor2',3,10,'Gece Kor Taşı','s2','sirt_ayi',5120,90,'#9c82ff'],
- ['kor4',4,15,'Orman Kor Taşı','s3','derin_ayi',8000,105,'#69f792'],
- ['kor3',5,20,'Hudut Kor Taşı','s4','karanlik_avci',11520,120,'#fa4931'],
- ['kor5',6,25,'Ayaz Kor Taşı','s1','kadim_yarikan',17600,120,'#77ddff'],
+ ['kor1',1,5,'Kehribar Kor Taşı','s1','vadi_ayi',1950,60,'#ff963d'],
+ ['kor2',3,10,'Gece Kor Taşı','s2','sirt_ayi',6900,90,'#9c82ff'],
+ ['kor4',4,15,'Orman Kor Taşı','s3','derin_ayi',10800,105,'#69f792'],
+ ['kor3',5,20,'Hudut Kor Taşı','s4','karanlik_avci',15500,120,'#fa4931'],
+ ['kor5',6,25,'Ayaz Kor Taşı','s1','kadim_yarikan',23700,120,'#77ddff'],
  // Ara seviyeler: 1–20 kasılma yolunda her iki üç seviyede bir taş bulunur.
- ['kor8',0,3,'Yosun Kor Taşı','s1','vadi_tilki',832,45,'#a6e35a'],
- ['kor9',2,8,'Tunç Kor Taşı','s2','kara_manda',3360,75,'#ffc94a'],
- ['kor10',4,13,'Gölge Kor Taşı','s3','kayip_nobetci',6720,95,'#c65cff'],
- ['kor11',5,18,'Kan Kor Taşı','s4','golge_nobetci',10080,115,'#ff3d63']
+ ['kor8',0,3,'Yosun Kor Taşı','s1','vadi_tilki',1120,45,'#a6e35a'],
+ ['kor9',2,8,'Tunç Kor Taşı','s2','kara_manda',4550,75,'#ffc94a'],
+ ['kor10',4,13,'Gölge Kor Taşı','s3','kayip_nobetci',9100,95,'#c65cff'],
+ ['kor11',5,18,'Kan Kor Taşı','s4','golge_nobetci',13600,115,'#ff3d63']
 ];
 const kdKorOutposts=kdKorSites.flatMap(site=>[site,...['a','b'].map((suffix,i)=>{
  const row=site.slice();row[0]+=suffix;row[3]=['İkiz ','Taçlı '][i]+site[3];row[9]=i+1;return row;

@@ -11,7 +11,7 @@ test('aynı seviye canavarla gereken öldürme sayısı yükselir',()=>{
  const a=api({lvl:1},{expb:0});let last=0;for(const l of [1,5,10,15,20,30]){const n=a.need(l)/Math.min(exp(l),a.kdXpLimit(exp(l),'mob',l));assert.ok(n>=20&&n>last,l+':'+n);last=n}
 });
 test('etkinlik tecrübesi tavanın içinde kaybolmaz',()=>{const a=api({lvl:1},{expb:100});assert.ok(a.kdXpLimit(1e9,'mob')>api({lvl:1},{expb:0}).kdXpLimit(1e9,'mob')*1.9)});
-test('istemci ve oda aynı canavar canını kullanır',()=>{assert.ok(read('../src/game_yelkor_starter.js').includes('Math.round(70+26*l+4.2*l*l)'));assert.ok(read('../../oyun/sohbet.js').includes('Math.round(70+26*lvl+4.2*lvl*lvl)'))});
+test('istemci ve oda aynı canavar canını kullanır',()=>{assert.ok(read('../src/game_yelkor_starter.js').includes('Math.round(120+44*l+5.2*l*l)'));assert.ok(read('../../oyun/sohbet.js').includes('Math.round(120+44*lvl+5.2*lvl*lvl)'))});
 test('etkinlik imzasız kabul edilmez, eski ve bozuk bildirim yok sayılır',()=>{
  const s=read('../src/game_event.js'),f=new Function('localStorage','started','calc','refreshWins',s.slice(s.indexOf('const kdEv='),s.indexOf('function kdEvCard'))+'return{kdEvSet,kdEv,kdEvOn}')({setItem(){}},false,()=>{},()=>{});
  const t=Date.now();assert.ok(f.kdEvSet({exp:9999,drop:-5,gold:'x',until:t+1e12},t,null));assert.equal(f.kdEv.exp,500);assert.equal(f.kdEv.drop,0);assert.equal(f.kdEv.gold,0);assert.ok(f.kdEv.until<=t+864e5);assert.ok(f.kdEvOn());

@@ -114,7 +114,7 @@ console.log('PASS: anatomical equipment positions, portrait/action removal, corr
 state.SHOPF='w';state.sysKind='shop';state.nearNpc=()=>true;state.kdIsBowClass=()=>false;P.lvl=1;
 for(const [cls,armor,weapon] of [['war','Bronz Muhafız Zırhı','Demir Kılıç'],['mag','Kara Çırak Zırhı','Çırak Asası'],['spi','Ay Işığı Zırhı','Ay Çanı']]){
  state.SHOPF='a';P.cls=cls;P.gold=1000;P.inv=[];run("kdShopTab='al';kdShopQty=1;kdRenderShop()");
- assert.match(els['#sysBd'].innerHTML,new RegExp(armor));assert.doesNotMatch(els['#sysBd'].innerHTML,new RegExp(weapon));assert.equal(run('kdShopRows()[0].gearClass'),cls);assert.match(els['#sysBd'].innerHTML,new RegExp(cls+'_armor_lv01.png'));
+ assert.match(els['#sysBd'].innerHTML,new RegExp(armor));assert.doesNotMatch(els['#sysBd'].innerHTML,new RegExp(weapon));assert.equal(run('kdShopRows()[0].gearClass'),cls);assert.match(els['#sysBd'].innerHTML,new RegExp(cls+'_zirh_t0.webp'));
  run("kdBuy('gear:zirh:0:"+cls+"')");state.SHOPF='w';run("kdRenderShop()");
  assert.match(els['#sysBd'].innerHTML,new RegExp(weapon));assert.doesNotMatch(els['#sysBd'].innerHTML,new RegExp(armor));
  run("kdBuy('gear:silah:0:"+cls+"')");

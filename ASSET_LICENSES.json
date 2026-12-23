@@ -310,17 +310,18 @@
       "added": "2026-12-22"
     },
     {
-      "source": "meshy_user_exports",
+      "source": "Kodla üretildi (kaynak/tools/ekipman/kisa.py: war0, mag0, spi0), özgün tasarım",
       "files": [
-        "assets/armor/war_armor_lv01.glb",
-        "assets/armor/mag_armor_lv01.glb",
-        "assets/armor/spi_armor_lv01.glb",
-        "assets/ui/war_armor_lv01.png",
-        "assets/ui/mag_armor_lv01.png",
-        "assets/ui/spi_armor_lv01.png"
+        "assets/armor/war_armor_t0.glb",
+        "assets/armor/mag_armor_t0.glb",
+        "assets/armor/spi_armor_t0.glb",
+        "assets/ui/war_zirh_t0.webp",
+        "assets/ui/mag_zirh_t0.webp",
+        "assets/ui/spi_zirh_t0.webp"
       ],
-      "notes": "Kullanıcı tarafından sağlanan Bronze Sentinel, Voidweaver Sentinel, Moonlit Astral Regalia. Mevcut karakter iskeletlerine uyarlanmış ve optimize edilmiş; ikonlar bu modellerden türetilmiştir.",
-      "added": "2026-12-19"
+      "notes": "İskelet ağırlıkları karakter modellerinden alınır. Önceki Meshy çıkışlı 1. seviye zırhlar kaldırıldı.",
+      "added": "2026-12-23",
+      "license": "Projeye özgü"
     },
     {
       "source": "polyhaven",

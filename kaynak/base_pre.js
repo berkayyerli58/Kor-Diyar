@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.23.118';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.119';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -509,7 +509,7 @@ function merge(d,s){if(s===undefined||s===null)return clone(d);if(typeof s!=='ob
 
 /* ---------- AYARLAR (yönetim panelinden değişir) ---------- */
 const DEF={
- player:{baseHp:260,hpLvl:46,baseMp:120,mpLvl:12,baseAtk:14,atkLvl:3.2,baseDef:4,defLvl:2,walk:6,atkSpeed:.55},
+ player:{baseHp:260,hpLvl:46,baseMp:120,mpLvl:12,baseAtk:9,atkLvl:3.2,baseDef:4,defLvl:2,walk:6,atkSpeed:.55},
  mounts:{horse:{name:'Bozkır Atı',speed:21},dragon:{name:'Gök Ejderi',speed:46,climb:20,maxAlt:230}},
  skills:[
   {name:'Kılıç Fırtınası',mult:1.6,radius:7,mp:15,cd:4},
@@ -568,7 +568,8 @@ Object.assign(DEF.bosses.alkarisi,{size:1.9,x:40,z:-158});Object.assign(DEF.boss
 let CFG=merge(DEF,ls('kut_cfg_v5'));
 const saveCfg=()=>ls('kut_cfg_v5',CFG);
 // Denge 103: eski kayıtlı saldırı değerleri bir kez yenilenir.
-if(!ls('kut_denge103')){for(const k of ['baseAtk','atkLvl'])CFG.player[k]=DEF.player[k];if(ls('kut_cfg_v5'))saveCfg();ls('kut_denge103',true)}
+if(!ls('kut_denge119')){for(const k of Object.keys(CFG.monsters||{}))if(k.startsWith('zn_')||k.startsWith('sk_'))delete CFG.monsters[k]}
+if(!ls('kut_denge119')){for(const k of ['baseAtk','atkLvl'])CFG.player[k]=DEF.player[k];if(ls('kut_cfg_v5'))saveCfg();ls('kut_denge119',true)}
 // Denge 113: her artının gücü %12 yerine %8; bir kez yenilenir.
 if(!ls('kut_denge113')){CFG.upgrade.statPer=DEF.upgrade.statPer;if(ls('kut_cfg_v5'))saveCfg();ls('kut_denge113',true)}
 // Eski varsayılan 9'u bir defaya mahsus yeni 6'ya taşı; özel panel ayarları korunur.
@@ -612,7 +613,7 @@ function tipHTML(it){if(it.type==='kanat')return '<div class="tn">'+esc(itemName
 const sellPrice=it=>(it.tier+1)*60*(1+it.plus);
 
 /* ---------- OYUNCU ---------- */
-function newPlayer(){const p={lvl:1,exp:0,gold:3000,x:0,y:1,z:8,hp:1,mp:1,inv:[],eq:{},mats:{change:15,add:6,protect:3},pot:20};
+function newPlayer(){const p={lvl:1,exp:0,gold:1000,x:0,y:1,z:8,hp:1,mp:1,inv:[],eq:{},mats:{change:15,add:6,protect:3},pot:10};
  p.eq.silah=newItem('silah',1,1);
  return p}
 let P=ls('kut_save_v1')||newPlayer();
@@ -1555,7 +1556,7 @@ function optsHTML(){const c=P.ctl;const cb=(k,l,o=c,g='ctl')=>`<label class="chk
  return`<h4>Fare ve kamera</h4>${rg('sens','Fare hassasiyeti',.3,2.5,.1)}${rg('zoom','Yakınlaştırma hızı',.3,3,.1)}${rg('follow','Hedef takip mesafesi (m)',15,80,5)}${cb('clickMove','Tıklayarak hareket')}${cb('autoAtk','Hedefe tıklayınca otomatik saldırı')}${cb('aoeAim','Alan yeteneklerinde fareyle hedef seç')}
  <h4>Savaş ve ekran</h4>${cb('impactShake','Darbe sarsıntısı')}${cb('dmgNums','Hasar rakamlarını göster')}${cb('names','Yaratık isimlerini göster')}${cb('autoPot','Otomatik HP iksiri',P.opt,'opt')}${rg('autoPct','Otomatik iksir eşiği %',15,70,5,P.opt,'opt')}
  <h4>Otomatik toplama</h4>${cb('autoLoot','Yakındaki eşyaları otomatik topla')}${[['gold','Akçe'],['pot','İksir'],['equip','Ekipman'],['book','Beceri kitabı'],['mat','Malzeme'],['rare','Nadir eşyalar']].map(([k,l])=>cb(k,l,c.lootF,'lf')).join('')}
- <p class="note">Kısayollar: W A S D hareket · sol tık yürü, saldır, konuş, topla · sağ tık sürükle kamera · 1-4 yetenek · Q iksir · Z topla · E konuş · Tab hedef değiştir · I U K L J G O pencereler · Esc iptal</p>`}
+ <p class="note">Kısayollar: W A S D hareket · sol tık yürü, saldır, konuş, topla · sağ tık sürükle kamera · 1-4 yetenek · Q iksir · Z topla · E konuş · Ctrl+G bineğe bin/in · Tab hedef değiştir · I U K L J G O pencereler · Esc iptal</p>`}
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.opt;if(!p)return;const [g,k]=p.split('.');const o=g==='ctl'?P.ctl:g==='opt'?P.opt:P.ctl.lootF;o[k]=e.target.type==='checkbox'?e.target.checked:parseFloat(e.target.value);const b=e.target.parentNode.querySelector('b');if(b)b.textContent=o[k];save()});
 // otomatik toplama (filtreli)
 let alT=0;function tickAutoLoot(dt){if(!P.ctl.autoLoot||dead)return;alT-=dt;if(alT>0)return;alT=.4;const f=P.ctl.lootF;

@@ -29,15 +29,15 @@ for(const [cls,name,height] of [['war','warrior',1.84],['mag','mage',1.78],['spi
  assert.ok(after>before*.95&&after<before*1.15,cls+' '+after/before);
  assert.ok(face.distanceTo(joint('Head'))<1e-6);assert.equal(shoulders(),after);
  anim.gait(g,cls,height);if(cls!=='war')anim.magic(g,height);if(cls==='spi')anim.fan(g,height);
- const raw=read('../../oyun/assets/armor/'+cls+(tier?'_armor_t'+tier:'_armor_lv01')+'.glb'),meta=JSON.parse(raw.subarray(20,20+raw.readUInt32LE(12)));
- assert.equal(meta.images.length,3);assert.ok(raw.length<2e6);assert.ok(meta.accessors[meta.meshes[0].primitives[0].indices].count/3<=(tier?30000:18000));
+ const raw=read('../../oyun/assets/armor/'+cls+'_armor_t'+tier+'.glb'),meta=JSON.parse(raw.subarray(20,20+raw.readUInt32LE(12)));
+ assert.equal(meta.images.length,3);assert.ok(raw.length<2e6);assert.ok(meta.accessors[meta.meshes[0].primitives[0].indices].count/3<=30000);
  const fitted=await parse(raw);fit(fitted,cls,true);const root=clone(g.scene),actor={obj:root,meshy:true,an:{cur:null}},P={cls,eq:{zirh:{type:'zirh',tier,gearClass:cls}}},getskin=r=>{let m;r.traverse(o=>{if(o.isSkinnedMesh&&!m)m=o});return m};
  root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),scale=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
  if(cls==='spi')anim.mount(actor,{tier:0,plus:0});
  let me=actor,body=getskin(root);const original=body.geometry,count=original.index.count;
  const api=new Function('THREE','me','P','Q','kdPbrMaterial','reg','HAND','kdPrepareSpiritGrip','kdSpiritGrip',gear+'\n'+source+'\nreturn {kdGearDefinition,kdGearAllowed,kdArmorAttach,kdArmorDetach,kdSyncArmor}')(THREE,me,P,{shadow:'high'},()=>{},()=>{},null,anim.prepare,anim.grip);
  const d=api.kdGearDefinition(P.eq.zirh);
- assert.ok(d.model.endsWith(cls+(tier?'_armor_t'+tier:'_armor_lv01')+'.glb'));assert.ok(!api.kdGearAllowed({...P.eq.zirh,gearClass:cls==='war'?'mag':'war'}));
+ assert.ok(d.model.endsWith(cls+'_armor_t'+tier+'.glb'));assert.ok(!api.kdGearAllowed({...P.eq.zirh,gearClass:cls==='war'?'mag':'war'}));
  api.kdArmorAttach(actor,getskin(fitted.scene),d,false);
  assert.ok(actor.kdArmor);assert.equal(actor.kdArmor.skin.skeleton,body.skeleton);assert.ok(body.geometry.index.count<count*.35);assert.ok(body.geometry.index.count>150);
  const {skin,gloves}=actor.kdArmor,w=skin.geometry.attributes.skinWeight;

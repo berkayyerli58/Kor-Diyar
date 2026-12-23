@@ -260,10 +260,41 @@ def spi3(s):
         g=s.L[S]['sg'];tb=s.L[S]['arm'];lg=s.L[S]['leg'];P,W,o=s.pad(S,.090,.090,.030,orn,gd,tip=.030,droop=.04,er=.0044,inn=-.025,y0=.054)
         for lay,(n_,L0) in enumerate(((6,.17),(5,.11))): k=len(s.parts);[s.leaf(P[9,int(6+12*u)]+[0,.004*lay,0],[g*np.cos((58-60*u)*D),np.sin((58-60*u)*D),-.5],[g*.35,.35,1.],L0*(1-.3*u),.020,W[9,12],fe,8,curl=.02) for u in np.linspace(0,1,n_)];s.join(k)
         eldiven(s,S,wh,gd,tb.elbow*.7); s.bracer(S,orn,gd,off=.012,ridge=.010,flare=.014,cut=(lambda q:-.05*np.exp(-((q-.5)/.2)**2),lambda q:0*q)); cizme(s,S,wh,gd,lg.knee-.10,orn); s.greave(S,orn,gd,off=.013,ridge=.012,top=.03,cut=(lambda q:-.04*(1-np.abs(q)),lambda q:0*q)); s.sabaton(S,orn,gd,.008,4,80,.0028)
+# ---------------- 1. seviye: sade ama eli yüzü düzgün başlangıç takımları
+def war0(s):
+    """Bronz Muhafız: deri yelek üstüne dövme bronz göğüslük, çapraz kayış, bol şalvar, bronz baldırlık."""
+    le=M.leather('6a4329',True,.55);lk=M.leather('2a1d16');bz=M.metal('a8743f',.32,.7,'scroll',dark='2f1b0d',scale=.10);ed=M.metal('c79a5e',.28,.6,None,False);rd=M.cloth('7a241b','brocade','b8763a',.10,.82);sh=M.cloth('8f8676','wave','b3a992',.07,.9); y,a,top=s.anc()
+    s.under(sh,sh,M.cloth('211d1a'),M.leather('2e2018',False)); s.pants(M.cloth('38322c','wave','5b5246',.09,.88),.046)
+    s.torso_plate(y+.0,top-.008,-180*D,180*D,.017,le,ed,20,56,None,.0044); s.chest(y+.165,bz,ed,.031,86,.020,.013,.055,.0054,.0,low=.05)
+    [s.stud(frontpt(s,y+.075+.045*r,h,.022),[np.sin(h*D),0,np.cos(h*D)],s.wt([y+.075+.045*r]),ed,.0072,.7,10) for r in range(2) for h in (-62,-38,-14,14,38,62)]; s.crossbelt(lk,ed,1,.020,.10,.050)
+    s.belt(y+.035,.060,.034,lk,ed,ed,None,.036); s.flaps((-46,46),.19,24,le,ed,.05,.026,pt=.30); s.flaps((-100,100),.20,24,bz,ed,.05,.030,pt=.30); s.flaps((-150,150),.17,24,le,ed,.05,.026,pt=.30); s.skirt(y+.03,y-.25,-12*D,12*D,.03,rd,ed,12,8,off=.046,leg=.45,mid=True)
+    s.neck(rd,None); s.collar(top-.03,s.hm+.012,44*D,.016,.022,le,ed)
+    for S in LR:
+        tb=s.L[S]['arm']; s.cap(S,bz,ed,56,1.30); s.lames(S,2,[le,bz],ed,.085,.19,.020,.012); s.wrap(S,'arm',.17,tb.elbow+.02,sh,None,.010,''); s.bracer(S,le,ed,off=.012,t0=.03,t1=.03); [s.strap(tb,s.L[S]['ma'],S+'arm',tb.elbow+u,.014,.022,bz,None) for u in (.08,.16)]
+        s.greave(S,bz,ed,off=.034,ridge=.014,top=.05); s.knee(S,bz,ed,.040,.070); s.sabaton(S,le,ed,.010,4)
+def mag0(s):
+    """Kara Çırak: çapraz kapanan kısa kömür rengi ceket, mor astar, sargılı kollar, dar pantolon, uzun çizme."""
+    bk=M.cloth('1d1c22','brocade','4b4658',.09,.82,.05,.035);vi=M.cloth('4a2350','scroll','9a6cb0',.10,.78);sv=M.metal('9d96a4',.30,.6,None,False);lk=M.leather('241d1c');gr=M.cloth('57535a','wave','77727c',.05,.9);gm=M.gem('a558e8',.6); y,a,top=s.anc()
+    s.under(gr,gr,M.cloth('19181c'),M.leather('17141a',False)); s.pants(M.cloth('26242b','wave','3d3a46',.09,.86),.030,.60)
+    s.torso_plate(y-.0,top,30*D,332*D,.018,bk,sv,20,50,None,.0044); s.torso_plate(y-.0,top,-50*D,36*D,.026,bk,sv,20,22,None,.0046,'tblr',(lambda q:-.19*np.clip(.5+q*.5,0,1)**1.1,lambda q:0*q)); s.torso_plate(y+.02,top+.004,-46*D,40*D,.021,vi,None,18,20,None,.0040,'',(lambda q:-.11*np.clip(.5+q*.5,0,1)**1.1,lambda q:0*q))
+    s.belt(y+.055,.075,.036,lk,sv,sv,None,.032); s.belt(y+.030,.022,.044,vi,sv,sv,gm,.030); s.crossbelt(lk,sv,-1,.015,.10,.044)
+    s.skirt(y+.03,y-.20,26*D,334*D,.085,bk,sv,11,44,off=.026,leg=.6,er=.0044,cut=lambda q:-.045*np.abs(np.cos(q*np.pi*1.5))); s.skirt(y+.03,y-.30,-13*D,11*D,.03,vi,sv,14,7,off=.048,leg=.45,mid=True,cut=lambda q:-.05*(1-np.abs(q)))
+    s.neck(gr,None); s.collar(top-.035,s.hm+.030,40*D,.017,.034,bk,sv)
+    for S in LR:
+        tb=s.L[S]['arm'];lg=s.L[S]['leg']; s.pad(S,.105,.095,.012,[bk,vi],sv,tip=.018,droop=.070,er=.0044,n=2,dy=.036); [s.wrap(S,'arm',tb.elbow+.02+.045*k,tb.elbow+.062+.045*k,gr,None,.008+.002*(k%2),'') for k in range(3)]; s.bracer(S,lk,sv,off=.012,t0=.12,t1=.02); s.greave(S,lk,sv,off=.030,ridge=.008,top=.02); [s.strap(lg,s.L[S]['ml'],S+'leg',lg.knee+.08+.08*k,.016,.034,vi,None) for k in range(2)]; s.sabaton(S,lk,sv,.010,4)
+def spi0(s):
+    """Ay Işığı: süt beyazı ve gece mavisi korse, kısa kat kat etek, ay tokası, diz üstü yumuşak çizme."""
+    bl=M.cloth('33507e','scroll','b4c8ea',.09,.72,.0,.028);wh=M.cloth('efeef2','brocade','c2cbe0',.08,.76,.0,.026);sv=M.metal('cfd4e2',.24,.6,None,False);pl=M.metal('8ea2c6',.28,.6,'scroll',True,'2e4468',.08,'eef3ff');lk=M.leather('24324e',False,.44);gm=M.gem('a8d0ff',.7); y,a,top=s.anc(); s.bare(boot='24324e')
+    s.corset(y+.045,top-.045,wh,sv,.012,.050,low=.03,back=.09,bust=.010,lace=bl); s.torso_plate(y+.06,top-.135,-50*D,50*D,.020,bl,sv,14,26,lambda q,k:.006*np.exp(-(q/.2)**2),.0038,'tblr',(lambda q:-.05*np.exp(-(q/.35)**2),lambda q:-.03*(1-np.abs(q)))); s.hipbelt(bl,sv,None,.036,.020)
+    p=frontpt(s,y+.030,0,.030);W_=s.wt([p[1]]); s.arcs(V(p+[-.020,.020,.004],p+[-.032,-.010,.006],p+[0,-.034,.008],p+[.032,-.010,.006],p+[.020,.020,.004]),W_,sv,.0062,22); s.stud(p+[0,-.002,.004],[0,0,1],W_,gm,.010,.9,14)
+    [s.skirt(y+.025,y-.19,(c-34)*D,(c+34)*D,.095,wh,sv,11,13,off=.014,leg=.62,er=.0034,cut=lambda q:-.035*(1-np.abs(q)**1.6)) for c in range(-144,181,72)]; [s.skirt(y+.03,y-.12,(c-32)*D,(c+32)*D,.095,bl,sv,9,13,off=.024,leg=.6,er=.0034,cut=lambda q:-.035*(1-np.abs(q)**1.6)) for c in range(-180,180,72)]
+    s.neck(bl,sv,.036)
+    for S in LR:
+        tb=s.L[S]['arm'];lg=s.L[S]['leg']; s.pad(S,.080,.080,.022,[pl,wh],sv,tip=.026,droop=.045,er=.0040,n=2,inn=-.025,y0=.050,dy=.026); s.wrap(S,'arm',tb.elbow*.55,tb.elbow*.55+.024,bl,sv,.006); eldiven(s,S,wh,sv,tb.elbow+.03); s.bracer(S,pl,sv,off=.011,ridge=.006,t0=.06); cizme(s,S,lk,sv,lg.knee-.06); s.greave(S,pl,sv,off=.012,ridge=.008,top=.04,cut=(lambda q:-.035*(1-np.abs(q)),lambda q:0*q)); s.sabaton(S,lk,sv,.007,4,80,.0026)
 if __name__=='__main__':
     for c,(f,hm) in DEF.items():
         body=None
-        for t in range(1,10):
+        for t in range(0,10):
             k=c+str(t)
             if k not in globals() or ONLY and k not in ONLY: continue
             body=body or Body(f'{SRC}/b_{f}.json',c)

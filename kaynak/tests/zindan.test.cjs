@@ -16,12 +16,12 @@ test('her odada tek tür var; seviye ve boy büyüyor, sayı oda tablosuyla ayn�
  for(let i=1;i<10;i++)assert.ok(boy[i]>boy[i-1],'boy '+boy.map(v=>v.toFixed(2)).join(' '))});
 test('oda ile istemci aynı canı kullanır; ölüm herkese geçer',()=>{
  let t=1e6;const {handle}=makeRoom(()=>t),pose=(x,z)=>({x:4000+x,z,face:0,cls:'war',lvl:30});let token=null;
- for(const y of YUVA){const l=Z.ZN_MOBS[y.oda-1][2],hp=Math.round(Math.round(70+26*l+4.2*l*l)*(y.oda===10?2.2:1));t+=400;token??=handle({op:'join',name:'Bir',pose:pose(0,0)}).token;const r=handle({op:'poll',token,pose:pose(y.x,y.z),hits:[{key:y.id,x:4000+y.x,z:y.z,damage:1}]});assert.ok(r.world,JSON.stringify(r).slice(0,200));const f=r.world.state.find(f=>f.key===y.id);assert.ok(f,y.id);assert.equal(f.hp,hp-1,y.id)}
+ for(const y of YUVA){const l=Z.ZN_MOBS[y.oda-1][2],hp=Math.round(Math.round(120+44*l+5.2*l*l)*(y.oda===10?2.2:1));t+=400;token??=handle({op:'join',name:'Bir',pose:pose(0,0)}).token;const r=handle({op:'poll',token,pose:pose(y.x,y.z),hits:[{key:y.id,x:4000+y.x,z:y.z,damage:1}]});assert.ok(r.world,JSON.stringify(r).slice(0,200));const f=r.world.state.find(f=>f.key===y.id);assert.ok(f,y.id);assert.equal(f.hp,hp-1,y.id)}
  const y=YUVA[0],p=pose(y.x,y.z);for(let i=0;i<4;i++){t+=1500;handle({op:'poll',token,pose:p,hits:[{key:y.id,x:4000+y.x,z:y.z,damage:5000}]})}t+=300;
  const b=handle({op:'join',name:'Iki',pose:p}),r=handle({op:'poll',token:b.token,pose:p});assert.equal(r.world.state.find(f=>f.key===y.id).hp,0)});
 test('varlıklar depoda ve on ayrı gövde var',()=>{for(const n of ['duvar','doseme','tas','kusak','muhur','ipek'])for(const k of ['diff','nor','arm'])assert.ok(fs.statSync(oyun(n+'_'+k+'.webp')).size>1e4);
  const s=new Set();for(const m of Z.ZN_MOBS){const b=fs.readFileSync(oyun('orumcek_'+m[0]+'.glb')),j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));assert.equal(j.skins[0].joints.length,36);s.add(JSON.stringify(j.accessors[0].min.concat(j.accessors[0].max)))}assert.equal(s.size,10)});
 test('Altın Kraliçe: can iki tarafta eşit, yavru anahtarları sınırlı',()=>{let t=1e6;const {handle}=makeRoom(()=>t),pose={x:4000,z:-216,face:0,cls:'war',lvl:50},k=handle({op:'join',name:'Bir',pose}).token;t+=400;
  const r=handle({op:'poll',token:k,pose,hits:['zrq','zrk_0','zrk_5','zrk_6'].map(key=>({key,x:4000,z:-222,damage:1}))}),hp=a=>r.world.state.find(f=>f.key===a)?.hp;
- const H=l=>Math.round(70+26*l+4.2*l*l);assert.equal(hp('zrq'),14*H(50)-1);assert.equal(hp('zrk_0'),H(30)-1);assert.equal(hp('zrk_5'),H(30)-1);assert.equal(hp('zrk_6'),undefined);
+ const H=l=>Math.round(120+44*l+5.2*l*l);assert.equal(hp('zrq'),14*H(50)-1);assert.equal(hp('zrk_0'),H(30)-1);assert.equal(hp('zrk_5'),H(30)-1);assert.equal(hp('zrk_6'),undefined);
  const j=(()=>{const b=fs.readFileSync(oyun('orumcek_kralice.glb'));return JSON.parse(b.subarray(20,20+b.readUInt32LE(12)))})();assert.equal(j.skins[0].joints.length,36)});

@@ -21,7 +21,7 @@ test('friendship is bilateral, with no acceptance by another client and no stale
 });
 test('party bonus requires both to hit, guild remains separate, and solo party disbands',()=>{
  const {a,b,tick,accept}=session();accept('party');
- const hit=p=>p.do('poll',null,null,{hits:[{key:'hunt_0_0_0',damage:60,x:0,z:0}]}).world.state[0];
+ const hit=p=>p.do('poll',null,null,{hits:[{key:'hunt_0_0_0',damage:90,x:0,z:0}]}).world.state[0];
  assert.ok(!hit(a).credit);assert.ok(hit(b).group);assert.ok(a.do().world.state[0].group);
  tick();assert.match(a.do('guild',null,null,{name:'Yelkor'}).error,/Muhtar/);tick();assert.equal(a.do('guild',null,null,{name:'Yelkor',pose:{x:-82,z:37,face:0,cls:'war'}}).error,null);accept('guild');assert.equal(b.do().social.guild,'Yelkor');
  tick();b.do('quit',null,'party');assert.ok(!a.do().social.party);assert.equal(a.do().social.guild,'Yelkor');
@@ -44,8 +44,8 @@ test('room GM moderation rejects ordinary users, mutes expire, events and announ
 test('boss damage table excludes overkill and broadcasts respawn',()=>{
  const {a,b,c,tick}=session();
  const hit=(p,damage)=>p.do('poll',null,null,{hits:[{key:'chief0',x:1,z:1,damage}]});
- assert.equal(hit(a,1200).world.state[0].hp,1850);assert.ok(hit(b,4000).world.state[0].credit);
- assert.match(c.do().social.report.body,/1. Bora 1850 · 2. Ay 1200/);
+ assert.equal(hit(a,1200).world.state[0].hp,3500);assert.ok(hit(b,4000).world.state[0].credit);
+ assert.match(c.do().social.report.body,/1. Bora 3500 · 2. Ay 1200/);
  for(let i=0;i<18;i++){tick(50000);c.do()}
  assert.match(c.do().social.report.body,/yeniden doğdu/);
 });

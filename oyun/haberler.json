@@ -1,6 +1,19 @@
 {
- "surum": "2026.12.23.118",
+ "surum": "2026.12.23.119",
  "haberler": [
+  {
+   "tarih": "23 Aralık",
+   "baslik": "Oyun zorlaştı, 1. seviye zırhlar yenilendi",
+   "maddeler": [
+    "Bütün seviyelerde canavarların canı ve vuruşu arttı; zindan ve Kor Taşları da dahil",
+    "Başlangıç silahı ve karakterin temel gücü düştü: 1. seviye canavar artık yaklaşık 8 vuruşta ölür",
+    "Yeni karakter 1.000 akçe ve 10 can iksiriyle başlar",
+    "Üç sınıfın 1. seviye zırhı baştan tasarlandı",
+    "Ctrl+G: bineğe bin, yeniden basınca in",
+    "Binekteyken yürürken vurulmaz, silahsız vurulmaz ve yetenek kullanılmaz",
+    "Savaşçı silah kuşanmadan yetenek kullanamaz"
+   ]
+  },
   {
    "tarih": "23 Aralık",
    "baslik": "Yeni büyücü düzeni, sürükleyerek bırakma ve ticaret",

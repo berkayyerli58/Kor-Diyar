@@ -11,7 +11,7 @@ Object.assign(TYPES,{
  bilezik:{n:'Bilezik',stat:'atk',sl:'Saldırı değeri',base:[3,8,15,24,31,38,45,52,59,66],tiers:['Tunç Bilezik','Gümüş Bilezik','Kızıl Alp Bileziği','Ejder Bileziği','Kurt Dişi Bileziği','Örümcek Bileziği','Sultan Bileziği','Buzul Bileziği','Dikenli Kan Bileziği','Güneş Bileziği']},
  ayak:{n:'Ayakkabı',stat:'aspd',sl:'Saldırı hızı',pct:1,base:[3,5,6,8,9,10,11,12,13,15],tiers:['Deri Çizme','Çelik Çizme','Kızıl Alp Çizmesi','Ejder Çizmesi','Kürklü Akıncı Çizmesi','Örümcek Çizmesi','Sultan Çarığı','Buzul Çizmesi','Kan Şövalyesi Çizmesi','Güneş Kanadı Çizmesi']}});
 // Kalkan, miğfer, takı gibi parçaların gücü zırha taşındı; karakterler zayıf kalmaz.
-TYPES.silah.base=[14,34,60,92,122,152,184,216,248,280];TYPES.zirh.base=[10,30,62,92,145,212,298,398,508,632];
+TYPES.silah.base=[9,34,60,92,122,152,184,216,248,280];TYPES.zirh.base=[10,30,62,92,145,212,298,398,508,632];
 const KD_ARMOR_HP=[100,220,370,520,700,900,1120,1360,1620,1900];
 function kdArmorHp(it){return it?.type==='zirh'?Math.round((KD_ARMOR_HP[it.tier]||0)*(1+(it.plus||0)*CFG.upgrade.statPer/100)):0}
 {const add={hp:'zirh kask kalkan kolye',mp:'zirh kask kolye ayak',atkv:'silah bilezik',defv:'zirh kask kalkan ayak',crit:'silah kolye bilezik',pierce:'silah bilezik',vsmon:'silah kolye bilezik',vsstone:'silah zirh bilezik kalkan',vsboss:'silah kolye',aspd:'silah ayak bilezik',mspd:'zirh ayak',leech:'silah zirh bilezik',expb:'zirh kask kolye',reduce:'zirh kask kalkan ayak'};
