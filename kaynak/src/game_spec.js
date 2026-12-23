@@ -63,7 +63,7 @@ for(const sp of Object.values(SPECS)){const a=KD_AURA[sp.cls];sp.act.push({id:'w
 // Kara Büyücü: dört saldırı, bir koruma. Karanlık Küre yalnız seçili hedefe gider.
 SPECS.mag_element.act=[{...SPECS.mag_karanlik.act[2],mult:2.5,len:20,radius:3.2,mp:24,cd:6.5,col:0xf257c8},SPECS.mag_element.act[1],{id:'golgepence',n:'Gölge Pençesi',t:'golge',mult:1.05,hits:3,bleed:.3,mp:18,cd:5.5,anim:'atk2',col:0xb45cff,ic:'claw'},
  {id:'alevdarbe',n:'Alev Darbesi',t:'alev',mult:3.5,burn:.4,mp:26,cd:8,anim:'atk3',col:0xff7a24,ic:'flame'},
- {id:'runhalka',n:'Rün Halkası',t:'guardRing',v:14,mult:.42,radius:3.4,dur:14,mp:30,cd:28,anim:'cast',col:0x6fd8ff,ic:'runering'}];
+ {id:'runhalka',n:'Rün Halkası',t:'guardRing',v:14,dur:14,mp:30,cd:28,anim:'cast',col:0x6fd8ff,ic:'runering'}];
 // Sekiz yetenekli eski düzen beşe iner: aynı yuvaya düşenlerin yükseği kalır, diğerine harcanan puan, kitap ve taş geri verilir.
 const KD_MAG_MAP=[0,1,2,3,4,0,4,2];
 function kdMageFive(p){
@@ -121,7 +121,7 @@ function kdBlessingStats(rank){const l=Math.min(ACT_MAX,Math.max(1,Math.floor(ra
 skStat=function(i){const b=SKILLS()[i];if(!b)return{cd:1,mp:0,mult:0,radius:0,n:'',name:'',t:''};const l=Math.max(1,skLv(i))-1,rank=kdSkillRank(l+1),visual={col:(typeof kdCasterTone==='function'?kdCasterTone({id:b.id,lv:l+1}):null)?.hex??rank.hi,lv:l+1,rank:rank.index};
  if(b.t==='blessing')return{...b,...kdBlessingStats(l+1),mp:Math.round(b.mp*(1+.02*l)),name:b.n,...visual};
  if(b.t==='weaponAura')return{...b,...kdAuraStats(l+1),mp:Math.round(b.mp*(1+.02*l)),name:b.n,...visual};
- if(b.t==='guardRing')return{...b,name:b.n,v:b.v+.45*l,mult:b.mult*(1+.042*l),radius:b.radius,dur:b.dur+.3*l,cd:b.cd,mp:Math.round(b.mp*(1+.02*l)),...visual};
+ if(b.t==='guardRing')return{...b,name:b.n,v:b.v+.45*l,dur:b.dur+.3*l,cd:b.cd,mp:Math.round(b.mp*(1+.02*l)),...visual};
  return{...b,name:b.n,mult:(b.mult||0)*(1+.042*l),radius:b.radius?b.radius*(1+.012*l):0,cd:b.cd*Math.max(.62,1-.012*l),mp:Math.round(b.mp*(1+.03*l)),dur:b.dur?b.dur*(1+.01*l):0,...visual}};
 for(const c in CLASSES)CLASSES[c].passives=[];
 SKN=8;cds.length=SKN;cds.fill(0);

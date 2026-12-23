@@ -73,7 +73,7 @@ test('title drag captures the pointer, ignores controls and stops on cancel',()=
 });
 
 test('one point updates both combat attributes including fractional percentages and survives a save',()=>{
- const chat=read('src/game_chat.js'),code=chat.slice(chat.indexOf('const kdSpirits='),chat.indexOf('let kdRoomEvent='));
+ const chat=read('src/game_chat.js'),code=chat.slice(chat.indexOf('function kdJournal('),chat.indexOf('let kdRoomEvent='));
  const api=Function(code+'return {kdJournal,kdProgressBonus}')();
  const p={lvl:4},j=api.kdJournal(p);j.stats=[1,1,1,1,1,1];
  const saved=JSON.parse(JSON.stringify(p)),s={hp:80,mp:40,atk:30,def:5,aspd:0,crit:5,pierce:0,reduce:0};

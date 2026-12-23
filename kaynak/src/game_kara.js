@@ -64,7 +64,7 @@ const KD_HALE_FS=`varying vec2 v;uniform float uT,uA;uniform vec3 uTop,uBot;
   gl_FragColor=vec4(mix(c,vec3(1.),clamp(line*.45+dots*.5+star,0.,.9)),clamp(al*uA,0.,.95));}`;
 const KD_RUN_HALKA=[];
 function kdRunHalka(s,i){
- P.mp-=s.mp;cds[i]=s.cd;P.fx=P.fx||{};P.fx.runHalka={v:s.v,t:s.dur,cls:P.cls,lv:s.lv,col:s.col,mult:s.mult,r:s.radius,k:.6};calc();
+ P.mp-=s.mp;cds[i]=s.cd;P.fx=P.fx||{};P.fx.runHalka={v:s.v,t:s.dur,cls:P.cls,lv:s.lv,col:s.col};calc();
  ATK.on=false;kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);kdYetenekSes(s);
  log(s.n+': alınan hasar -%'+s.v.toFixed(1)+' · '+Math.round(s.dur)+' sn','#9fd0ff');renderHot();refreshWins();save()
 }
@@ -77,12 +77,14 @@ function kdTickRunHalka(dt){
  g.scale.set(1.02*(1.5-.5*q),1.24*(1.5-.5*q),1);g.material.uniforms.uT.value=t;g.material.uniforms.uA.value=q*Math.min(1,f.t/.6);
 }
 {const prev=update;update=function(dt){prev(dt);if(PAUSED)return;kdTickRunHalka(dt);
- for(let i=KD_RUN_HALKA.length-1;i>=0;i--){const g=KD_RUN_HALKA[i];if(now-g.userData.at>1){scene.remove(g);KD_RUN_HALKA.splice(i,1)}}
- const f=P.fx?.runHalka;if(!(f?.t>0)||dead||P.cls!=='mag'||!f.mult)return;
- f.k-=dt;if(f.k>0)return;f.k=1;const s={n:'Rün Halkası',id:'runhalka',t:'guardRing',lv:f.lv,col:f.col,mult:f.mult,radius:f.r};
- const L=inR(P.x,P.z,f.r).filter(e=>kdAttackable(e)&&moveOk(P.x,P.z,e.x,e.z));if(!L.length)return;
- for(const e of L){skHit.call(s,e,f.mult);kdSkillParticles(s,e.x,gY(e.x,e.z)+1,e.z,12,.5,.35,'burst')}}}
+ for(let i=KD_RUN_HALKA.length-1;i>=0;i--){const g=KD_RUN_HALKA[i];if(now-g.userData.at>1){scene.remove(g);KD_RUN_HALKA.splice(i,1)}}}}
 
 // sınama: kademeyi seçer, hedefsiz ve hedefli atışı ölçer
 window.__kure=(lv,hedef=true)=>{const st=kdEnsureSpec(P,true);st.a=[lv,lv,lv,lv,lv];cds.fill(0);P.mp=S.mp;const t=window.__tgt;setTarget(hedef?t:null);const h=t.hp;skill(0);return [cds[0],h]};
 window.__P=()=>P;
+// sınama: vurmadan, yalnız koruma yeteneğiyle 12 sn durunca çevreye hasar gidiyor mu?
+window.__kendiHasar=(adim=360)=>{P.lvl=Math.max(30,P.lvl);kdEnsureSpec(P,true);calc();const L=[],h=hurtEnt;const mb=ents.filter(e=>e.kind==='mob'&&!e.dead).slice(0,5);let yakin=0;mb.forEach((e,i)=>{e.x=P.x+Math.sin(i*1.25)*1.8;e.z=P.z+Math.cos(i*1.25)*1.8;e.hp=e.maxhp});
+ cancelCmd();setTarget(null);const st=kdEnsureSpec(P,true);st.a=st.a.map(()=>10);cds.fill(0);let alinan=0;const hm=hurtMe;
+ hurtEnt=function(e,m,k){L.push(k||'?');return h.apply(this,arguments)};hurtMe=function(d,r){alinan++;P.hp=S.hp;return hm(1,r)};
+ try{SKILLS().forEach((s,i)=>{if(['guardRing','blessing','weaponAura'].includes(s.t)){P.mp=S.mp;skill(i);__fast(50,33)}});L.length=0;for(let i=0;i<adim/30;i++){mb.forEach((e,k)=>{if(d2(e)>3){e.x=P.x+Math.sin(k*1.25)*1.8;e.z=P.z+Math.cos(k*1.25)*1.8}e.state='chase'});__fast(30,33);yakin+=mb.filter(e=>!e.dead&&d2(e)<3.4).length}}finally{hurtEnt=h;hurtMe=hm}
+ return JSON.stringify({sinif:P.cls,fx:Object.keys(P.fx||{}),verilen:L.length,alinanVurus:alinan,yakinOrt:yakin/(adim/30)})};

@@ -150,12 +150,8 @@ function kdFollowHunt(e,dt){
 }}
 
 // Character-owned journal. Use the same calendar for all Turkish players.
-const kdSpirits=[
- ['Ateş','atk',2,'Saldırı',0xff7639],['Buz','def',2,'Savunma',0x6ad6ff],
- ['Yıldırım','aspd',1,'Saldırı hızı %',0xffdf62],['Ay','crit',1,'Kritik %',0xc19fff],['Kan','leech',.5,'Can çalma %',0xff355a]
-];
 function kdJournal(p){
- const j=p.korJournal??={kills:0,stats:[0,0,0,0,0,0],spirit:-1,rank:1};
+ const j=p.korJournal??={kills:0,stats:[0,0,0,0,0,0]};
  if(!Array.isArray(j.stats)||j.stats.length!==6||j.stats.some(n=>!Number.isSafeInteger(n)||n<0)){
   const old=j.stats;j.stats=[0,1,2,3,4,5].map(i=>{const n=Number(old?.[i]);return Number.isSafeInteger(n)&&n>=0?n:0});
  }
@@ -165,7 +161,10 @@ function kdJournal(p){
 function kdRetireOld(p){
  const j=kdJournal(p),n=Number(j.bank);let back=0;
  if(Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger((p.gold||0)+n)){p.gold=(p.gold||0)+n;back=n}
- delete j.bank;if(p.title&&p.title!==p.titleBy)p.title='';
+ delete j.bank;
+ // Kaldırılan Kor Ruhu: harcanan Demirci Taşları geri verilir
+ if(j.rank>1){const k=j.rank*(j.rank-1);p.mats=p.mats||{};p.mats.upstone=(p.mats.upstone||0)+k}delete j.rank;delete j.spirit;
+ if(p.title&&p.title!==p.titleBy)p.title='';
  return back;
 }
 function kdRareSet(p){const a=p.eq?.silah,b=p.eq?.zirh;return a?.r>=3&&b?.r>=3&&a.tier===b.tier}
@@ -178,7 +177,6 @@ function kdProgressBonus(p,s){
   s.crit+=sans*.15;s.dropb=(s.dropb||0)+sans*.10;
   s.hp=(s.hp||0)+can*14;s.mp=(s.mp||0)+ruh*7;s.skillp=(s.skillp||0)+ruh*.20;
   s.aspd+=cevik*.20;s.dodge=Math.min(35,(s.dodge||0)+cevik*.10);
-  const spirit=kdSpirits[j.spirit];if(spirit)s[spirit[1]]+=spirit[2]*j.rank;
  }
  if(kdRareSet(p)){s.atk+=4;s.def+=4}
  s.crit=Math.min(s.crit,80);s.aspd=Math.min(s.aspd,100);
@@ -193,16 +191,6 @@ let kdRoomEvent=false,kdSocialPick=null;
  S.expb+=bonus;if(kdRoomEvent)S.dropb=(S.dropb||0)+25;
  try{return prev(e)}finally{if(bonus)calc();e.kdPartyBonus=false}
 }}
-{let orb=null;const prev=update;update=function(dt){
- prev(dt);
- if(orb)orb.visible=false;
- if(!started||!me||dead||PAUSED||document.hidden)return;
- const j=P.korJournal,r=kdSpirits[j?.spirit];if(!r)return;
- if(!orb){orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.064,1),new THREE.MeshBasicMaterial({transparent:true,opacity:.88,depthWrite:false}));scene.add(orb)}
- orb.visible=true;orb.material.color.setHex(r[4]);orb.scale.setScalar(.85+j.rank*.1);
- orb.position.set(P.x+Math.cos(now*1.8)*.82,me.obj.position.y+1.38+Math.sin(now*3)*.18,P.z+Math.sin(now*1.8)*.82);
-}}
-
 // Oyun bildirimleri sohbetin Sistem sekmesinde de görünür.
 let kdChatCard=null,kdChatSys=null,kdSpeech=null,kdBlessTarget=()=>null,kdBlessSend=null,kdBlessParty=null;const kdPicked={id:'',at:0};
 const kdCanSay=()=>typeof kdStaffSay==='function'&&kdStaffSay();

@@ -46,19 +46,7 @@ function kdCharacterValues(p,s,required){
  ]};
 }
 let kdCharKey='',kdCharTab='status';
-function kdCharDevelopment(hub){
- const j=kdJournal(P),commit=()=>{calc();save();refreshWins();updHud();kdRenderCharacter(true)};
- function row(txt,tag='div'){const d=document.createElement(tag);d.textContent=txt;hub.append(d);return d}
- function button(txt,fn,parent=hub,disabled=false){const b=document.createElement('button');b.type='button';b.className='mb';b.textContent=txt;b.disabled=disabled;b.onclick=fn;parent.append(b);return b}
-   row('Aynı kademeden iki nadir parça (silah ve zırh) • +4 saldırı ve savunma '+(kdRareSet(P)?'✓':''),'small');
-   row('Kor Ruhu • Kademe '+j.rank+'/5','h4');
-   for(const [i,r] of kdSpirits.entries())button((j.spirit===i?'◆ ':'')+r[0]+' · '+r[3]+' +'+r[2]*j.rank,()=>{j.spirit=i;commit()});
-   const cost=2*j.rank;button(j.rank===5?'En yüksek kademe':'Geliştir · '+cost+' taş',()=>{if(P.mats.upstone>=cost&&j.rank<5){P.mats.upstone-=cost;j.rank++;commit()}},hub,j.spirit<0||j.rank===5||!(P.mats.upstone>=cost));
-   row('Ruh değiştirmek ücretsizdir. Kademe korunur.','small');
-   row('Unvan • '+(P.title||'Yok'),'h4');row('Unvanı yalnızca yetkililer verebilir.','small');
-
-}
-const KD_PAGES=[['status','Karakter','person','C'],['skills','Yetenekler','book','L'],['quest','Görevler','scroll','J'],['growth','Gelişim','rune','']];
+const KD_PAGES=[['status','Karakter','person','C'],['skills','Yetenekler','book','L'],['quest','Görevler','scroll','J']];
 let kdQuestPage=0;
 function kdCharToggle(tab){
  const w=$('#wChar');
@@ -93,7 +81,7 @@ function kdStatLeft(p,j){return Math.max(0,(p.lvl-1)*KD_STAT_PER-j.stats.reduce(
 function kdRenderCharacter(force=false){
  const win=$('#wChar');if(!win||win.hidden||!started)return;
  const j=kdJournal(P),tab=kdCharTab,skill=tab==='skills',body=$('#kdCharBody'),skills=$('#wSk');
- const key=JSON.stringify([tab,P.name,P.lvl,P.spec,P.sp,tab==='quest'?[P.q,kdQuestPage]:skill?[P.ss,P.mats]:tab==='growth'?[j,P.title,P.gold,P.mats.upstone,kdRareSet(P),P.exp,S]:[P.exp,j.stats,S]]);
+ const key=JSON.stringify([tab,P.name,P.lvl,P.spec,P.sp,tab==='quest'?[P.q,kdQuestPage]:skill?[P.ss,P.mats]:[P.exp,j.stats,S]]);
  // Regeneration must not replace a pressed button between pointerdown and click.
  if(!force&&key===kdCharKey){
   if(!skill&&tab!=='quest')for(const id of ['hp','mp']){
@@ -137,15 +125,13 @@ function kdRenderCharacter(force=false){
   const left=kdStatLeft(P,j);
   const head='<div class="kd-identity"><canvas id="kdCharPortrait" width="96" height="96"></canvas><div><b>'+esc(P.name||'Karakter')+'</b><span>'+esc(spec()?.n||cls().n)+(P.title?' · '+esc(P.title):'')+'</span></div><i>Sv. '+P.lvl+'</i></div>'+
   '<div class="kd-char-track" title="'+(max?'Azami seviye':fmtTR(n-P.exp)+' TP kaldı')+'"><i style="width:'+v.ratio*100+'%"></i><span>'+(max?'Azami seviye':fmtTR(P.exp)+' / '+fmtTR(n)+' TP')+'</span></div>';
-  if(tab==='growth')body.innerHTML='<div class="kd-sheet">'+head+'</div>';
-  else{
+  {
    const points=kdStatOrder.map(i=>{const name=kdStatNames[i];return '<div title="'+kdStatHints[i]+'"><dt>'+name+' <em>'+kdStatShort[i]+'</em></dt><dd>'+j.stats[i]+'</dd><button type="button" data-stat="'+i+'" title="'+(left?kdStatHints[i]:'Kullanılabilir puan yok')+'" aria-label="'+name+' artır" '+(left&&j.stats[i]<KD_STAT_MAX?'':'disabled')+'>+</button></div>'}).join('');
    const [base,war,hunt]=v.rows.map(r=>r[1]);
    body.innerHTML='<div class="kd-sheet">'+head+
    '<h4>Statü puanı <span>Kalan '+left+'<button type="button" class="kd-stat-sil" data-stat-reset title="Bütün puanları geri al">Sıfırla</button></span></h4><dl class="kd-plus">'+points+'</dl><div role="status" class="kd-stat-note">'+(left?'Artı: 1 puan · Shift ile 10 puan':max?'Tüm puanlar dağıtıldı':'Sonraki puan '+(P.lvl+1)+'. seviyede')+'</div>'+
    '<h4>Özellikler</h4><dl class="kd-all">'+rows([...base,...war,...hunt])+'</dl></div>';
   }
-  if(tab==='growth'){const hub=document.createElement('div');hub.className='kd-growth';body.append(hub);kdCharDevelopment(hub)}
   kdCopyPortraits();
  }
  body.scrollTop=scroll;

@@ -22,7 +22,6 @@ addNpc('depocu','Depocu Hasan','Depo','depo',0,()=>openDepot());
 addNpc('seyis0','Ahır Ustası Gül','Binekler','ahir',-3,()=>openSys('stable'));
 // muhafızlar: kapılarda nöbet, ikisi caddede devriye
 const GATES=[[92,Math.PI/2],[94,Math.PI],[92,-Math.PI/2],[94,0]];
-GATES.forEach(([r,t],i)=>{const [x,z]=ANG(r-7,t);const ox=Math.cos(t)*3.4,oz=-Math.sin(t)*3.4;NPCS.push({id:'muhafiz'+i,n:'Kasaba Muhafızı',r:'Nöbetçi',x:x+ox,z:z+oz,f:t,guard:1,open:()=>log('Muhafız: "Kapılar açık, yolcu. Mühürlerden uzak dur."','#c8b48a')})});
 const PATROL=[{id:'devriye0',pts:[ANG(20,Math.PI/2),ANG(84,Math.PI/2)]},{id:'devriye1',pts:[ANG(20,Math.PI),ANG(86,Math.PI)]}];
 for(const p of PATROL)NPCS.push({id:p.id,n:'Devriye Muhafızı',r:'Devriye',x:p.pts[0][0],z:p.pts[0][1],f:0,guard:1,patrol:p.pts,pi:1,open:()=>log('Muhafız: "Devriyedeyim, sonra konuşalım."','#c8b48a')});
 // mağaza filtresi ve yakınlık: silahçı/zırhçı da tüccar sayılır

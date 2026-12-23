@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.121 — Kapı, Rün Halkası, Gelişim
+- Hata: Rün Halkası saniyede bir 3,4 m içindeki her canavara hasar veriyordu. Hasar kaldırıldı, yalnız koruma kaldı. `__kendiHasar()` ile ölçüldü: büyücü, savaşçı ve şaman koruma yetenekleri açık, 12 vuruş alırken 0 hasar verdi.
+- Yelkor kapıları kodla üretilen `kdSehirKapisi` oldu; `yelkor_gate.glb` silindi. Kapı nöbetçileri kaldırıldı, devriyeler durur.
+- Gelişim sekmesi ve Kor Ruhu kaldırıldı; harcanan Demirci Taşı geri verilir (`kdRetireOld`).
+- Sırada: Gülçan haydutları.
+
 ## 2026.12.23.120 · Büyücü vuruşları, Ay Işığı gövde dili, sesler
 
 - `SPECS.mag_element.act`: 2. yuva `golgepence` (`t:'golge'`), 3. yuva `alevdarbe` (`t:'alev'`), işleyen kod `src/game_kara.js`. Yuva kademeleri aynen sürer. Alan nişanı (`aoeAim`) ayardan ve akıştan kalktı.

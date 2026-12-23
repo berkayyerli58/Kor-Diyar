@@ -49,13 +49,14 @@ test('boss damage table excludes overkill and broadcasts respawn',()=>{
  for(let i=0;i<18;i++){tick(50000);c.do()}
  assert.match(c.do().social.report.body,/yeniden doğdu/);
 });
-const src=read('src/game_chat.js'),ctx={};vm.runInNewContext(src.slice(src.indexOf('const kdSpirits='),src.indexOf('let kdRoomEvent=')),ctx);
-test('rare set, allocated points and five spirits apply to derived stats',()=>{
- const p={eq:{silah:{r:3,tier:2},zirh:{r:4,tier:2}}},j=ctx.kdJournal(p);j.stats=[1,2,4,1,0,5];j.rank=4;
- for(let i=0;i<5;i++){
-  const s={atk:0,def:0,crit:0,aspd:0,leech:0};j.spirit=i;ctx.kdProgressBonus(p,s);
-  for(const [k,v] of Object.entries({atk:5+(i===0?8:0),def:6+(i===1?8:0),crit:.6+(i===3?4:0),aspd:1+(i===2?4:0),leech:i===4?2:0,reduce:.1,pierce:.03,hp:14,dodge:.5}))assert.ok(Math.abs(s[k]-v)<1e-9,k);
+const src=read('src/game_chat.js'),ctx={};vm.runInNewContext(src.slice(src.indexOf('function kdJournal('),src.indexOf('let kdRoomEvent=')),ctx);
+test('rare set and allocated points apply; removed Kor Ruhu refunds its stones once',()=>{
+ const p={eq:{silah:{r:3,tier:2},zirh:{r:4,tier:2}}},j=ctx.kdJournal(p);j.stats=[1,2,4,1,0,5];j.rank=4;j.spirit=0;
+ {
+  const s={atk:0,def:0,crit:0,aspd:0,leech:0};ctx.kdProgressBonus(p,s);
+  for(const [k,v] of Object.entries({atk:5,def:6,crit:.6,aspd:1,leech:0,reduce:.1,pierce:.03,hp:14,dodge:.5}))assert.ok(Math.abs(s[k]-v)<1e-9,k);
  }
+ p.mats={upstone:1};ctx.kdRetireOld(p);assert.equal(p.mats.upstone,13);ctx.kdRetireOld(p);assert.equal(p.mats.upstone,13);
 });
 test('five bosses use distinct walkable terrain in their level bands',()=>{
  const s=read('src/game_yelkor_starter.js'),pre=read('base_pre.js'),maps=read('src/game_maps.js');
