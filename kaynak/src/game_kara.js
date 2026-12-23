@@ -81,7 +81,7 @@ function kdTickRunHalka(dt){
 
 // sınama: kademeyi seçer, hedefsiz ve hedefli atışı ölçer
 window.__kure=(lv,hedef=true)=>{const st=kdEnsureSpec(P,true);st.a=[lv,lv,lv,lv,lv];cds.fill(0);P.mp=S.mp;const t=window.__tgt;setTarget(hedef?t:null);const h=t.hp;skill(0);return [cds[0],h]};
-window.__P=()=>P;
+window.__P=()=>P;window.__bin=async id=>{P.lvl=99;P.mats['mnt_'+id]=1;await rideMount(id);return mount?.id};
 // sınama: vurmadan, yalnız koruma yeteneğiyle 12 sn durunca çevreye hasar gidiyor mu?
 window.__kendiHasar=(adim=360)=>{P.lvl=Math.max(30,P.lvl);kdEnsureSpec(P,true);calc();const L=[],h=hurtEnt;const mb=ents.filter(e=>e.kind==='mob'&&!e.dead).slice(0,5);let yakin=0;mb.forEach((e,i)=>{e.x=P.x+Math.sin(i*1.25)*1.8;e.z=P.z+Math.cos(i*1.25)*1.8;e.hp=e.maxhp});
  cancelCmd();setTarget(null);const st=kdEnsureSpec(P,true);st.a=st.a.map(()=>10);cds.fill(0);let alinan=0;const hm=hurtMe;

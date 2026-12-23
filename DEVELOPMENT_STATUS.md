@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.122 — +9 silah, nal sesi
+- +7/8/9 silahta hâle, sarmal ve kendiliğinden yetenek alevi kaldırıldı. Silaha metal rengi verilmez; artı yükseldikçe kendi rengi doygunlaşır ve içten parlar, +7 üstünde beyaz yıldız çakar (`game_forge_glow.js`, `game_gear.js`). Alev yalnız `P.fx.weaponAura` ile çizilir.
+- Nal: `tools/ses_yetenek.py KAYNAK nal` yalnız tok katmanı üretir (2 kHz üstü yok).
+- Gülçan haydutları: kodla üretilen insan taslağı yeterince gerçekçi bulunmadı, oyuna alınmadı. İlk 6 karakter Meshy ile üretilecek (okçu 27, satırcı 26, pençe 28, yağmacı 30, okçu 31, gürzcü 33); seviyeler kullanıcı isteğiyle 25–45 olacak.
+
 ## 2026.12.23.121 — Kapı, Rün Halkası, Gelişim
 - Hata: Rün Halkası saniyede bir 3,4 m içindeki her canavara hasar veriyordu. Hasar kaldırıldı, yalnız koruma kaldı. `__kendiHasar()` ile ölçüldü: büyücü, savaşçı ve şaman koruma yetenekleri açık, 12 vuruş alırken 0 hasar verdi.
 - Yelkor kapıları kodla üretilen `kdSehirKapisi` oldu; `yelkor_gate.glb` silindi. Kapı nöbetçileri kaldırıldı, devriyeler durur.

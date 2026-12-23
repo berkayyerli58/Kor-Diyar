@@ -43,10 +43,12 @@ G={
  'sk_hale':([(al(C('bell_01'),0,1.3,1.15),.05,.5),(al(P('sparkle-2'),0,.8,.8),.25,.3),(al(W('146932'),1.2,1.,1.4,250,6000),.0,.4)],1.4),
 }
 idx=json.load(open(OUT+'index.json'))
-for k,(L,s) in G.items(): yaz(k,L,s); idx[k]=[k+'.mp3']
+YAL=sys.argv[2:] # yalnız nal: 'nal'
+for k,(L,s) in ({} if YAL else G).items(): yaz(k,L,s); idx[k]=[k+'.mp3']
 # nal: taşta kuru ve tınlayan, toprakta boğuk; pati: yumuşak basış
 for i in range(4):
-    w=al(K(f'footstep_wood_00{i}'),0,.12,1.45+.05*i,260,3800); c=al(K(f'footstep_concrete_00{i}'),0,.10,1.1,180,6500); t=al(P(f'step-heavy-{i+1}'),0,.16,.8,45,420)
-    yaz(f'nal_tas_{i}',[(w,.0,1.),(al(C('wooden_02'),.02,.10,1.7,400,5000),.0,.6),(c,.004,.7),(t,.0,.07)],.17,-17); yaz(f'nal_ot_{i}',[(t,.0,.35),(al(K(f'footstep_wood_00{i}'),0,.10,.95,160,1500),.0,1.),(al(P(f'step-grass-{i+1}'),0,.16,.9,300,5000),.01,.22)],.19,-17); yaz(f'pati_{i}',[(t,.0,.9),(al(P(f'step-sand-{i+1}'),0,.18,.8,150,3000),.01,.45)],.22,-19)
+    # ince tıkırtı ve hışırtı katmanı yok: yalnız tok vuruş
+    w=al(K(f'footstep_wood_00{i}'),0,.12,1.22+.04*i,160,1500); t=al(P(f'step-heavy-{i+1}'),0,.16,.8,45,420)
+    yaz(f'nal_tas_{i}',[(w,.0,1.),(t,.0,.22)],.17,-17); yaz(f'nal_ot_{i}',[(t,.0,.30),(al(K(f'footstep_wood_00{i}'),0,.10,.95,160,1500),.0,1.)],.19,-17); yaz(f'pati_{i}',[(t,.0,.9),(al(P(f'step-sand-{i+1}'),0,.18,.8,150,3000),.01,.45)],.22,-19)
 for k in ('nal_tas','nal_ot','pati'): idx[k]=[f'{k}_{i}.mp3' for i in range(4)]
 json.dump(idx,open(OUT+'index.json','w'))

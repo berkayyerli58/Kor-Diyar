@@ -48,7 +48,6 @@ function kdWarmEffects(){
    ()=>kdHitFx(id,20,x,y,z),()=>kdSkillField(s,x,z,3,.6,true),()=>kdSkillVeil(s,x,z,1,3,.6),()=>kdSkillParticles(s,x,y,z),()=>kdSkillArc(x,y,z,0,3,s.col),()=>kdSkillLink(s,[x,y,z],[x+2,y,z]),
    ()=>kdSkillImpactVfx(s,x,z,3,1.4),()=>kdWarWave(face,5,.1,3,.5,false,s),()=>kdRankGlow(s),()=>kdMagicColumns(s,x,z,2,.6,2),()=>kdMagicOrb(s,at,2,.6),()=>kdMagicCrown(s,at,1,.6),()=>kdDragonRoarVfx(s,x,z,5),()=>kdFanContactVfx(0,face,true),
    ()=>mesh(kdMagicMat(kdMagicProfile(s),KD_FAN_LIGHT_FS,.5)),()=>mesh(kdMagicMat(kdMagicProfile(s),KD_MOON_FS,.5))])try{go();if(KD_SPELL_FX.length>26)flush()}catch(e){console.warn('Efekt hazırlığı',e.message)}
-  for(const L of [KD_FORGE_LOOK[9]]){mesh(kdForgeMat(KD_FX_VS,KD_HALO_FS,L,{g:{value:0}}));mesh(kdForgeMat(KD_FX_VS,KD_HELIX_FS,L))}
   if(me.kdArmor&&typeof kdArmorStarMake==='function'&&!me.kdArmor.stars)try{kdArmorStarMake(me.kdArmor,9)}catch(e){console.warn('Zırh yıldızı',e.message)}
   if(typeof kdKorGround==='function'){const q={x:P.x,z:P.z,obj:new THREE.Group()};q.obj.position.y=gY(P.x,P.z);kdKorGround(q,{color:'#ffffff'});for(const m of [q.obj.userData.korGround,q.obj.userData.korBeam]){q.obj.remove(m);m.frustumCulled=false;m.position.copy(at);scene.add(m);extra.push(m)}mesh(kdKorMat('#ffffff'))}
   const b=kdCreateBlessingAura();b.position.copy(at);extra.push(...b.children);const arena=kdArena;if(!arena)kdArenaMake(P.x,P.z);

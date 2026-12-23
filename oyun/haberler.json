@@ -1,6 +1,15 @@
 {
- "surum": "2026.12.23.121",
+ "surum": "2026.12.23.122",
  "haberler": [
+  {
+   "tarih": "23 Aralık",
+   "baslik": "Artı bastıkça canlanan silah, tok nal sesi",
+   "maddeler": [
+    "Silahın etrafındaki renkli hâle kalktı. Artı bastıkça silahın kendi rengi canlanır ve parlar; +7, +8 ve +9’da üzerinde yıldızlar çakar.",
+    "Renkli alev yalnızca silah güçlendirme yeteneği açıkken görünür.",
+    "Binekte giderken duyulan ince tıkırtı kaldırıldı, yalnız tok nal sesi kaldı."
+   ]
+  },
   {
    "tarih": "23 Aralık",
    "baslik": "Yeni şehir kapıları ve Rün Halkası düzeltmesi",

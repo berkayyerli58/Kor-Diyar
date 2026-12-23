@@ -31,8 +31,8 @@ function kdPruneGear(p){
 kdPruneGear(P);
 
 const kdGearClock={value:0};
-const KD_GEAR_RIM=[0,0,0,.05,.10,.16,.24,.42,.60,.85],KD_GEAR_COL=[0xdfe8ff,0xdfe8ff,0xdfe8ff,0xe8f0ff,0xd6e8ff,0xc8e2ff,0xb4dcff,0x6cc0ff,0xb07cff,0xffb84a];
-function kdGearTone(plus){const p=Math.max(0,Math.min(9,plus|0)),u=p/9;return {sat:.52+.88*Math.pow(u,.9),gain:.86+.44*u,rough:1.36-.69*u,env:.55+1.25*u*u,rim:KD_GEAR_RIM[p],flow:p>=7?[.30,.45,.75][p-7]:0,col:KD_GEAR_COL[p]}}
+const KD_GEAR_RIM=[0,0,0,.03,.05,.08,.10,.12,.14,.16],KD_GEAR_COL=new Array(10).fill(0xf4f6ff); // silahta renkli kenar ışığı yoktur
+function kdGearTone(plus){const p=Math.max(0,Math.min(9,plus|0)),u=p/9;return {sat:.52+.88*Math.pow(u,.9),gain:.86+.44*u,rough:1.36-.69*u,env:.55+1.25*u*u,rim:KD_GEAR_RIM[p],flow:p>=7?[.22,.32,.45][p-7]:0,col:KD_GEAR_COL[p]}}
 function kdGearMaterial(m){
  // Kopyalanan malzemede userData düz veri olarak gelir; o zaman yeniden kurulur.
  if(m.userData.kdGear?.kdRimC?.value?.isColor)return m.userData.kdGear;
@@ -51,9 +51,10 @@ function kdGearMaterial(m){
  float kdF=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),2.8);
  float kdS=fract(vViewPosition.y*.42+vViewPosition.x*.10+kdT*.34);kdS=exp(-pow((kdS-.5)/.055,2.));
  totalEmissiveRadiance*=.35+.65*kdGain;
- totalEmissiveRadiance+=kdRimC*(kdF*kdRim+kdS*kdFlow*(.22+kdF*1.3)*(.25+kdL*2.2));
+ // Silah: metal rengi ya da dış hâle yok. Artı yükseldikçe silahın kendi rengi içten canlanır ve üstünden aynı renkte parıltı geçer.
+ totalEmissiveRadiance+=kdRimC*kdF*kdRim+diffuseColor.rgb*kdFlow*(.42+kdS*1.5+kdF*.8);
  totalEmissiveRadiance+=mix(diffuseColor.rgb,vec3(kdC),.18)*kdPlate*(.10+kdF*.75+kdS*(.55+kdF*.9));}`)};
- m.customProgramCacheKey=()=>key+'|kd-gear-2';m.needsUpdate=true;return u;
+ m.customProgramCacheKey=()=>key+'|kd-gear-3';m.needsUpdate=true;return u;
 }
 function kdGearLook(root,plus,armor=false){
  if(!root)return;const t=kdGearTone(plus);
@@ -61,10 +62,10 @@ function kdGearLook(root,plus,armor=false){
   if(!o.isMesh||o.userData.kdWeaponFlame||o.name==='KDFanTips')return;
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.isMeshStandardMaterial||m.transparent&&m.blending===THREE.AdditiveBlending)continue;
-   const u=kdGearMaterial(m);u.kdSat.value=t.sat;u.kdGain.value=t.gain;u.kdRough.value=t.rough;u.kdRim.value=armor?0:t.rim;u.kdFlow.value=armor?0:t.flow;u.kdMetal.value=armor?[0,0,0,.08,.16,.26,.38,.62,.82,1][Math.min(9,plus|0)]:0;u.kdRimC.value.setHex(t.col);m.envMapIntensity=m.userData.kdEnv*t.env;
+   const u=kdGearMaterial(m);u.kdSat.value=armor?t.sat:.55+1.35*Math.pow(plus/9,.85);u.kdGain.value=armor?t.gain:.74+.046*plus;u.kdRough.value=t.rough;u.kdRim.value=armor?0:t.rim;u.kdFlow.value=armor?0:t.flow;u.kdMetal.value=armor?[0,0,0,.08,.16,.26,.38,.62,.82,1][Math.min(9,plus|0)]:0;u.kdRimC.value.setHex(t.col);m.envMapIntensity=m.userData.kdEnv*t.env;
    // Düz renkli eski parlama yerine yalnızca rün ve taş dokusu ışır.
    if(m.emissive&&!m.emissiveMap&&/^(ff7a2a|ffc840|6ab8ff)$/.test(m.emissive.getHexString()))m.emissive.setHex(0);
-   else if(m.emissiveMap){m.emissive.setHex(0xffffff);m.emissiveIntensity=.35+1.5*Math.pow(plus/9,1.4)}
+   else if(m.emissiveMap){m.emissive.setHex(0xffffff);m.emissiveIntensity=.35}
   }});
 }
 // Silahın malzemesi başka karakterle paylaşılıyorsa önce kendi kopyası alınır.
@@ -75,5 +76,5 @@ function kdGearOwn(holder){holder.traverse(o=>{if(o.isMesh&&o.material?.isMeshSt
 {const old=kdSyncPreviewArmor;kdSyncPreviewArmor=function(actor,cls){const r=old(actor,cls),it=menuMode==='create'?null:slotsOf(ACC.user)[selSlot]?.eq?.zirh,q=Math.min(9,it?.plus||0),a=actor?.kdArmor;if(a&&a.look!==q){a.look=q;kdGearLook(a.skin,q,true);previewDirty=true}return r}}
 {const old=update;update=function(dt){kdGearClock.value+=dt;old(dt)}}
 // Çanta simgesi de aynı dili konuşur: solukten parlağa.
-{const old=kdItemIcon;kdItemIcon=function(it){const h=old(it);if(!it||!['silah','zirh'].includes(it.type))return h;const p=Math.min(9,it.plus||0),t=kdGearTone(p),c='#'+new THREE.Color(t.col).getHexString();
- return h.replace('style="','style="filter:saturate('+t.sat.toFixed(2)+') brightness('+(.86+.36*p/9).toFixed(2)+')'+(p>=7&&it.type==='silah'?' drop-shadow(0 0 '+(p-4)+'px '+c+')':'')+';')}}
+{const old=kdItemIcon;kdItemIcon=function(it){const h=old(it);if(!it||!['silah','zirh'].includes(it.type))return h;const p=Math.min(9,it.plus||0),t=kdGearTone(p);
+ return h.replace('style="','style="filter:saturate('+t.sat.toFixed(2)+') brightness('+(.86+.36*p/9).toFixed(2)+')'+';')}}

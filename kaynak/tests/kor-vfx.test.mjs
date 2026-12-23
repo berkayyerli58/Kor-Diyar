@@ -8,32 +8,19 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const base=read('base_pre.js'),cls=read('src/game_cls.js');
 const aura=cls.slice(cls.indexOf('let auraWeapon='),cls.indexOf('{const oldUpdate=update;update=function(dt){oldUpdate(dt);tickWeaponAura(dt)'));
 const pos=(obj,i)=>new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(obj.instanceMatrix.array,i*16));
-for(const id of ['war','mag','spi'])test('forge ranks, movement, buff transition and disposal: '+id,()=>{
- const holder=new THREE.Group(),P={cls:id,eq:{silah:{plus:6}},fx:{}};
+for(const id of ['war','mag','spi'])test('yükseltilmiş silahta hâle yoktur, alev yalnız yetenekle gelir: '+id,()=>{
+ const holder=new THREE.Group(),P={cls:id,eq:{silah:{plus:9}},fx:{}};
  holder.userData={bladeAxis:new THREE.Vector3(0,1,0),bladeStart:.17,bladeEnd:1,kdFan:id==='spi'};
  const c=vm.createContext({THREE,mergeGeometries,P,dead:false,wHold:holder,calc(){}});
  vm.runInContext(read('src/game_fan.js')+'\n'+aura,c);
  if(id==='spi'){const f=c.kdMakeFan(0);holder.add(f);c.kdFanConfigureLight(holder,f,0)}
- const batch=()=>holder.getObjectByName('kd_forge_glints');
- c.tickWeaponAura(.2);assert.equal(batch(),undefined);
- for(const [plus,n,col] of [[7,3,0x84ccff],[8,7,0xb08aff],[9,13,0xffbf54]]){
-  P.eq.silah.plus=plus;c.tickWeaponAura(.3);
-  const b=batch();assert.equal(b.count,n);assert.equal(b.material.color.getHex(),col);
-  const initial=b.instanceMatrix.array.slice();c.tickWeaponAura(.1);
-  assert.equal(batch(),b);assert.notDeepEqual(initial,b.instanceMatrix.array);
-  for(let i=0;i<n;i++){
-   const p=pos(b,i);assert.ok(p.toArray().every(Number.isFinite));
-   if(id==='war')assert.ok(p.y>=.169&&p.y<=1.001);
-   if(id==='mag')assert.ok(p.y>=.81&&p.y<=1);
-   if(id==='spi')assert.ok(p.distanceTo(new THREE.Vector3().fromBufferAttribute(holder.kdFanLight.points.geometry.attributes.position,Math.floor(i*13/n)))<.05);
-  }
- }
- P.fx.weaponAura={cls:id,t:5,col:0x224488};c.tickWeaponAura(.4);assert.equal(batch().material.color.getHex(),0xffbf54);
- assert.ok(batch().material.opacity<.6);
- P.fx.weaponAura.t=0;c.tickWeaponAura(.4);assert.ok(batch().material.opacity>.8);
- let disposed=0;const last=batch();for(const obj of [last,last.geometry,last.material])obj.addEventListener('dispose',()=>disposed++);
- c.dead=true;c.tickWeaponAura(.1);assert.equal(batch(),undefined);assert.equal(disposed,3);
+ const alev=()=>vm.runInContext('!!auraWeapon',c);
+ for(const plus of [6,7,8,9]){P.eq.silah.plus=plus;c.tickWeaponAura(.3);assert.equal(alev(),false)}
+ P.fx.weaponAura={cls:id,t:5,col:0x224488};c.tickWeaponAura(.4);assert.equal(alev(),true);
+ P.fx.weaponAura.t=0;c.tickWeaponAura(.4);assert.equal(alev(),false);
+ P.fx.weaponAura.t=5;c.tickWeaponAura(.1);c.dead=true;c.tickWeaponAura(.1);assert.equal(alev(),false);
 });
+test('silah parlamasında hâle ve sarmal çizimi kalmadı',()=>{const s=read('src/game_forge_glow.js');assert.doesNotMatch(s,/HALO|HELIX/)});
 test('Kor warning hugs sloped terrain, precedes damage and fades outside radius',()=>{
  const H=(x,z)=>10+x*.3-z*.15, c=vm.createContext({THREE,H,clamp:THREE.MathUtils.clamp,canBeHit:()=>true});
  vm.runInContext(base.slice(base.indexOf('function kdKorVisual'),base.indexOf('function updStone')),c);

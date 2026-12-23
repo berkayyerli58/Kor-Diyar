@@ -495,53 +495,10 @@ function kdAuraFlameGeometry(axis,start,end,extension,width){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.userData={start,end,extension,tip};return g;
 }
 // One instanced batch in weapon-local space. Buff flames keep their own colour.
-const KD_FORGE_TINT=[0x84ccff,0xb08aff,0xffbf54];
 let kdForgeBatch=null;
 function kdDropGlints(){
  if(!kdForgeBatch)return;
  const {mesh}=kdForgeBatch;mesh.removeFromParent();mesh.dispose();mesh.geometry.dispose();mesh.material.dispose();kdForgeBatch=null;
-}
-function kdTickGlints(holder,plus,t,buffed){
- if(plus<7){kdDropGlints();return}
- if(kdForgeBatch&&kdForgeBatch.plus!==plus)kdDropGlints();
- if(!kdForgeBatch){
-  const {bladeAxis,bladeStart=0,bladeEnd,kdFan}=holder.userData;
-  const tips=holder.kdFanLight?.points.geometry.attributes.position;
-  if(kdFan?!tips:(!bladeAxis||!Number.isFinite(bladeEnd)||bladeEnd<=bladeStart))return;
-  const count=[3,7,13][plus-7],axis=bladeAxis.clone().normalize();
-  const side=new THREE.Vector3(Math.abs(axis.y)<.9?0:1,Math.abs(axis.y)<.9?1:0,0).cross(axis).normalize();
-  const mesh=new THREE.InstancedMesh(new THREE.OctahedronGeometry(1),new THREE.MeshBasicMaterial({
-   color:KD_FORGE_TINT[plus-7],transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false
-  }),count);
-  mesh.name='kd_forge_glints';mesh.frustumCulled=false;mesh.renderOrder=8;
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);holder.add(mesh);
-  const marker=new THREE.Object3D();marker.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axis);
-  kdForgeBatch={mesh,marker,plus,tips,axis,side,normal:axis.clone().cross(side),bladeStart,bladeEnd};
- }
- const {mesh,marker,tips,axis,side,normal,bladeStart,bladeEnd}=kdForgeBatch;
- mesh.material.opacity=(buffed?.56:.92)*Math.min(1,t*6);
- for(let i=0;i<mesh.count;i++){
-  const p=marker.position,phase=(i/mesh.count+t*(.42+.08*(plus-7)))%1;
-  const angle=i*2.4+t*(plus===9&&i%2?-3.6:2.7);
-  let brightness=.25+.75*Math.sin(Math.PI*phase);
-  if(tips){
-   const j=Math.floor(i*tips.count/mesh.count);p.fromBufferAttribute(tips,j);
-   brightness=.2+.8*Math.pow(.5+.5*Math.cos(t*5-j*.54),4);
-   p.multiplyScalar(1+.06*brightness);p.z+=.012*Math.sin(angle);
-  }else if(P.cls==='mag'){
-   const r=.096+.018*(plus-7);
-   p.copy(axis).multiplyScalar(bladeEnd-.1+.085*Math.sin(angle*1.8+i))
-    .addScaledVector(side,r*Math.cos(angle)).addScaledVector(normal,r*Math.sin(angle));
-  }else{
-   const r=.043+.016*(plus-7);
-   p.copy(axis).multiplyScalar(bladeStart+(bladeEnd-bladeStart)*phase)
-    .addScaledVector(side,r*Math.cos(angle)).addScaledVector(normal,r*Math.sin(angle));
-   brightness*=Math.sin(Math.PI*phase);
-  }
-  const size=(.012+.004*(plus-7))*brightness;
-  marker.scale.set(size,size*(tips?1.65:2.6),size);marker.updateMatrix();mesh.setMatrixAt(i,marker.matrix);
- }
- mesh.instanceMatrix.needsUpdate=true;
 }
 function kdClearWeaponAura(){
  kdDropGlints();
@@ -577,11 +534,10 @@ function kdAttachWeaponAura(holder,col){
 function tickWeaponAura(dt){
  let fx=P.fx?.weaponAura;if(dead&&fx){delete P.fx.weaponAura;calc()}
  const plus=Math.min(9,P.eq?.silah?.plus||0);
- if(!dead&&plus>=7&&!(fx?.t>0))fx={cls:P.cls,t:1,col:KD_FORGE_TINT[plus-7],forge:[.42,.60,.80][plus-7]};
  const active=!dead&&fx?.t>0&&fx.cls===P.cls&&!!wHold;
  if(!active){if(auraWeapon)kdClearWeaponAura();return}
  const col=fx.col??KD_AURA[P.cls]?.col??0x60c7ff;if(auraWeapon!==wHold||wHold.userData.kdAuraColor!==col){kdClearWeaponAura();kdAttachWeaponAura(wHold,col);wHold.userData.kdAuraColor=col;auraPhase=0}
- auraPhase+=dt;kdTickGlints(wHold,plus,auraPhase,!fx.forge);const fade=(fx.forge||1)*Math.min(1,auraPhase/.24,fx.t/.65),pulse=(P.cls==='mag'?(.92+.04*Math.sin(auraPhase*2.6)):(.88+.12*Math.sin(auraPhase*4.5)))*fade;
+ auraPhase+=dt;const fade=(fx.forge||1)*Math.min(1,auraPhase/.24,fx.t/.65),pulse=(P.cls==='mag'?(.92+.04*Math.sin(auraPhase*2.6)):(.88+.12*Math.sin(auraPhase*4.5)))*fade;
  if(wHold.userData.kdFan&&typeof kdFanSetTipAura==='function'){
   // Start visibly on the first frame and keep the palm halo throughout
   // the buff. The effect is removed by the same equipment lifecycle.
