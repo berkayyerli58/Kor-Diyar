@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.115 · Vuruşlar ve kara büyüler
+
+- Savaşçı düz serisi: `src/game_flow.js` `KD_WSK_MOVES.k1..k4` (`chain:1`; her darbe öncekinin `z` duruşundan başlar). `basicAttack` yaya savaşçıda `kd_wsk_k1..4`, binekte eski klipleri çalar. Darbe anı `userData.kdContact`. Saldırı süresi ve hasar değişmedi.
+- `src/game_kilic.js`: kılıç izi (hız 5 m/sn altında görünmez) ve Hava Kılıcı (`kdHavaBlade`, `kdHavaSpin`). Klibin 17. alanı gövdenin dönüş açısıdır.
+- `src/game_kara.js`: Karanlık Küre, Rün Halkası (`P.fx.runHalka`), Ruh Kılıçları. Büyücünün 8 yeteneği var (`SKN=8`); diğer sınıflarda 5. Kitap düşüşü `kdBookSlot()` ile sınıfın yetenek sayısına uyar.
+- Simgeler `tools/ikon/yetenek.py` ile üretilir. Testler: `tests/kilic.test.cjs`.
+- Doğrulanmadı: iki oyuncuyla yeni efektlerin karşı ekranda görünmesi, gerçek ekran kartında FPS.
+
 ## 2026.12.23.114 · Sv. 25–50 eşyaları
 
 - 10 kademe açık (`KD_GEAR_TIERS`). Zırh üretimi: `tools/ekipman/kisa.py` (savaşçı t1–t9, büyücü t1–t2, t4–t6, t8–t9, Ay Işığı t1–t9). Büyücü t3 `tasarim.py`, t7 `tasarim2.py`: bilerek uzun bırakılan iki cübbe. Silahlar `silah2.py`, takı simgeleri `taki.py`; ardından `sikistir.mjs ... .42` (ağır modellerde .36).

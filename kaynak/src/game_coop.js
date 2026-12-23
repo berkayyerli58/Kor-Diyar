@@ -21,7 +21,7 @@ function kdWith(a,fn){
   [P,me,HAND,SWORD0,wHold,wKey,FIT,mount,mSeq,auraWeapon,auraMaterials,auraFlames,auraPhase,kdForgeBatch,kdWingSeq,kdWingWanted,kdBlessingAura,KD_FAN_TRAIL,dead,moving,face,S,castT,pet,pSeq]=s}}
 const kdNewCtx=p=>[p,null,null,null,null,'',null,null,0,null,[],[],0,null,0,null,null,null,false,false,0,{mspd:0,hp:1,mp:1},0,null,0];
 const kdItem=(k,it)=>it&&typeof it==='object'&&Number.isInteger(it.tier)&&it.tier>=0&&it.tier<12?{type:k,tier:it.tier,plus:clamp(it.plus|0,0,9),r:clamp(it.r|0,0,6),b:[],...(typeof it.gearClass==='string'?{gearClass:it.gearClass.slice(0,8)}:{}),...Object.fromEntries(Object.entries(it).filter(([q,v])=>!['type','tier','plus','r','b','gearClass'].includes(q)&&['string','number','boolean'].includes(typeof v)).slice(0,8))}:null;
-function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='string'?l.spec.slice(0,24):null;p.eq={};for(const k of SLOTS){const it=kdItem(k,l.eq?.[k]);if(it)p.eq[k]=it}p.ride=MOUNTS[l.ride]?l.ride:null;p.pet=PETS[l.pet]?l.pet:null;p.petLv=clamp(l.petLv|0,1,100);p.petAd=p.pet?String(l.petAd||PETS[p.pet].n).replace(/[<>]/g,'').slice(0,16):'';p.fx={};for(const k of ['weaponAura','ayBlessing','zehir']){const f=l.fx?.[k];if(f&&f.t>0)p.fx[k]={v:+f.v||0,t:Math.min(3600,+f.t),cls:k==='ayBlessing'?'spi':p.cls,lv:f.lv,col:f.col}}}
+function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='string'?l.spec.slice(0,24):null;p.eq={};for(const k of SLOTS){const it=kdItem(k,l.eq?.[k]);if(it)p.eq[k]=it}p.ride=MOUNTS[l.ride]?l.ride:null;p.pet=PETS[l.pet]?l.pet:null;p.petLv=clamp(l.petLv|0,1,100);p.petAd=p.pet?String(l.petAd||PETS[p.pet].n).replace(/[<>]/g,'').slice(0,16):'';p.fx={};for(const k of ['weaponAura','ayBlessing','runHalka','zehir']){const f=l.fx?.[k];if(f&&f.t>0)p.fx[k]={v:+f.v||0,t:Math.min(3600,+f.t),cls:k==='ayBlessing'?'spi':p.cls,lv:f.lv,col:f.col}}}
 {const base=kdAddPeer;kdAddPeer=async function(v){
  if(!kdNet.live)return base(v);
  const a={v,net:true};kdPeers.set(v.id,a);
@@ -35,7 +35,7 @@ function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='strin
   a.label=document.createElement('div');kdPeerName(a.label,a.v);a.label.style.cssText='position:fixed;pointer-events:none;transform:translate(-50%,-100%);left:0;top:0;display:none';$('#hud').appendChild(a.label);
  }catch(err){if(kdPeers.get(v.id)===a)kdRemovePeer(v.id);console.warn('Oyuncu modeli',err)}}}
 {const base=kdRemovePeer;kdRemovePeer=function(id){const a=kdPeers.get(id);
- if(a?.ctx)try{kdWith(a,()=>{P.fx={};if(auraWeapon)kdClearWeaponAura();kdDropGlints();dead=true;kdTickBlessing(0);kdWingDetach(me);kdArmorDetach(me);if(mount){kdMountDispose(mount);mount=null}if(pet)kdPetDrop(false);if(KD_FAN_TRAIL){KD_FAN_TRAIL.mesh.removeFromParent();KD_FAN_TRAIL.mesh.geometry.dispose();KD_FAN_TRAIL.mesh.material.dispose();KD_FAN_TRAIL=null}kdReleasePlayerWeapons(me)})}catch(e){console.warn('Oyuncu temizliği',e)}
+ if(a?.ctx)try{kdWith(a,()=>{P.fx={};if(auraWeapon)kdClearWeaponAura();kdDropGlints();dead=true;kdTickBlessing(0);kdTickRunHalka(0);kdWingDetach(me);kdArmorDetach(me);if(mount){kdMountDispose(mount);mount=null}if(pet)kdPetDrop(false);if(KD_FAN_TRAIL){KD_FAN_TRAIL.mesh.removeFromParent();KD_FAN_TRAIL.mesh.geometry.dispose();KD_FAN_TRAIL.mesh.material.dispose();KD_FAN_TRAIL=null}kdReleasePlayerWeapons(me)})}catch(e){console.warn('Oyuncu temizliği',e)}
  return base(id)}}
 function kdDress(a,dt){
  a.dress-=dt;if(a.dress>0)return;a.dress=.4;
@@ -65,8 +65,8 @@ kdPeerMove=function(a,dt){
   kdWarriorFeetRestore(me);kdWeaponRigRestore(me);kdRigEditRestore(me);kdDualDaggerRestore(me);kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);kdMountedRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.kdMounted=!!mount;
   if(mount){kdMountTick(mount,dt,P.x,P.y,P.z,o.rotation.y,travel/Math.max(.001,dt),CFG.player.walk*1.4,TIME,MOUNTS[mount.id]);mount.obj.visible=true}
   kdMountedLowerPose(me,!!mount,dt,mount?.phase);if(mount)kdMountApplyRider(me,mount,dt);if(!dead)kdWarriorPlantFeet(me,dt,travel,gY);else me.kdFootState=null;
-  me.secondaryMotion.apply(dt,dead?0:P.x-ox,dead?0:P.z-oz,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdDualDaggerPose(me);if(!dead)kdWeaponRigAfterPose(me,dt,!!mount);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me);
-  tickWeaponAura(dt);kdTickBlessing(dt);kdSyncWings(dt);if(pet){pet.gT=1e9;tickPet(dt)}});
+  me.secondaryMotion.apply(dt,dead?0:P.x-ox,dead?0:P.z-oz,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdDualDaggerPose(me);if(!dead)kdWeaponRigAfterPose(me,dt,!!mount);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me);kdBladeTrail(dt,me);
+  tickWeaponAura(dt);kdTickBlessing(dt);kdTickRunHalka(dt);kdSyncWings(dt);if(pet){pet.gT=1e9;tickPet(dt)}});
  return true};
 /* ---- olaylar: hareket klipleri, efektler, sesler ---- */
 const kdEntKey=e=>e?.korKey||e?.huntSlot?.id||e?.kdKey||null;
@@ -87,7 +87,7 @@ function kdWrap(name,fn,filter){kdFX[name]=fn;return function(...args){
  if(kdReplay)return fn.apply(this,args);
  if(kdSharing()&&(!filter||filter(args)))kdEmit(['v',name,args.map(v=>typeof v==='function'&&/shoot$/.test(name)?null:kdEnc(v))]); // merminin isabet işlevi asla gönderim sırasında çalıştırılmaz
  kdDepth++;try{return fn.apply(this,args)}finally{kdDepth--}}}
-kdSkillCastVfx=kdWrap('cast',kdSkillCastVfx);kdRankCastAccent=kdWrap('accent',kdRankCastAccent);kdSkillImpactVfx=kdWrap('impact',kdSkillImpactVfx);kdDragonRoarVfx=kdWrap('roar',kdDragonRoarVfx);kdWarWave=kdWrap('wave',kdWarWave);kdFanContactVfx=kdWrap('fan',kdFanContactVfx);kdStrikeSparks=kdWrap('strike',kdStrikeSparks);kdHitFx=kdWrap('hitfx',kdHitFx);
+kdSkillCastVfx=kdWrap('cast',kdSkillCastVfx);kdRankCastAccent=kdWrap('accent',kdRankCastAccent);kdKureFx=kdWrap('kure',kdKureFx);kdKilicFx=kdWrap('kilic',kdKilicFx);kdSkillImpactVfx=kdWrap('impact',kdSkillImpactVfx);kdDragonRoarVfx=kdWrap('roar',kdDragonRoarVfx);kdWarWave=kdWrap('wave',kdWarWave);kdFanContactVfx=kdWrap('fan',kdFanContactVfx);kdStrikeSparks=kdWrap('strike',kdStrikeSparks);kdHitFx=kdWrap('hitfx',kdHitFx);
 kdSkillField=kdWrap('field',kdSkillField);kdSkillVeil=kdWrap('veil',kdSkillVeil);kdSkillParticles=kdWrap('parts',kdSkillParticles);kdSkillArc=kdWrap('arc',kdSkillArc);kdSkillLink=kdWrap('link',kdSkillLink);
 kdMagicColumns=kdWrap('cols',kdMagicColumns);kdMagicOrb=kdWrap('orb',kdMagicOrb);kdMagicCrown=kdWrap('crown',kdMagicCrown);kdMagicShoot=kdWrap('mshoot',kdMagicShoot);shoot=kdWrap('shoot',shoot);
 decal=kdWrap('decal',decal);flash=kdWrap('flash',flash);lightBurst=kdWrap('light',lightBurst);ringFx=kdWrap('ring',ringFx);pillarFx=kdWrap('pillar',pillarFx);sparkFx=kdWrap('spark',sparkFx);
@@ -126,11 +126,11 @@ function kdDrives(e){
 let kdWave=null;{const old=kdKorWaves;kdKorWaves=function(e){kdWave={e,n:{}};try{return old(e)}finally{kdWave=null}}}
 {const old=spawnMob;spawnMob=function(...a){const m=old(...a);if(m&&kdWave){const w=kdWave.e.waveDone,i=kdWave.n[w]=(kdWave.n[w]??-1)+1;m.kdKey='kg_'+kdWave.e.korKey+'_'+w+'_'+i}return m}}
 /* ---- gönderim ---- */
-function kdLook(){const f=k=>{const x=P.fx?.[k];return x?.t>0?{v:x.v,t:kdR(x.t,10),lv:x.lv,col:x.col}:undefined},eq={};for(const k of SLOTS)if(P.eq?.[k])eq[k]=kdItem(k,P.eq[k]);return{t:'l',r:kdRoomId,pid:kdMyId(),role:myRole(),title:P.title||'',cls:P.cls,name:P.name,lvl:P.lvl,spec:P.spec,eq,ride:mount?P.ride:null,pet:pet?P.pet:null,petLv:pet?.lvl||1,petAd:pet?kdPetName(P.pet):'',fx:{weaponAura:f('weaponAura'),ayBlessing:f('ayBlessing'),zehir:f('zehir')}}}
+function kdLook(){const f=k=>{const x=P.fx?.[k];return x?.t>0?{v:x.v,t:kdR(x.t,10),lv:x.lv,col:x.col}:undefined},eq={};for(const k of SLOTS)if(P.eq?.[k])eq[k]=kdItem(k,P.eq[k]);return{t:'l',r:kdRoomId,pid:kdMyId(),role:myRole(),title:P.title||'',cls:P.cls,name:P.name,lvl:P.lvl,spec:P.spec,eq,ride:mount?P.ride:null,pet:pet?P.pet:null,petLv:pet?.lvl||1,petAd:pet?kdPetName(P.pet):'',fx:{weaponAura:f('weaponAura'),ayBlessing:f('ayBlessing'),runHalka:f('runHalka'),zehir:f('zehir')}}}
 function kdShare(dt){
  if(!kdRoomId||!started||!me||!kdInField()){kdOut.length=0;return}
  kdHome.x=P.x;kdHome.z=P.z;kdSendT-=dt;kdMobT-=dt;kdLookT-=dt;
- if(kdLookT<=0){kdLookT=.35;if((kdLookN=(kdLookN+1)%17)===0)kdLookKey='';const l=kdLook(),k=JSON.stringify([l,l.fx.weaponAura&&1,l.fx.ayBlessing&&1,l.fx.zehir&&Math.floor(l.fx.zehir.t/4)],(q,v)=>q==='t'&&typeof v==='number'?undefined:v);if(k!==kdLookKey){kdLookKey=k;kdNet.send(null,l)}}
+ if(kdLookT<=0){kdLookT=.35;if((kdLookN=(kdLookN+1)%17)===0)kdLookKey='';const l=kdLook(),k=JSON.stringify([l,l.fx.weaponAura&&1,l.fx.ayBlessing&&1,l.fx.runHalka&&1,l.fx.zehir&&Math.floor(l.fx.zehir.t/4)],(q,v)=>q==='t'&&typeof v==='number'?undefined:v);if(k!==kdLookKey){kdLookKey=k;kdNet.send(null,l)}}
  const said=me.an.kdSaid;if(said){said[4]=kdR(Math.max(0,me.an.lock));me.an.kdSaid=null}
  const ts=kdR(kdMs(),10);
  if(kdOut.length){const ev=kdOut.splice(0);for(const e of ev)if(e[0]==='m'){const m=ents.find(q=>kdEntKey(q)===e[1]);e[5]=kdR(Math.max(0,m?.an?.lock||0))}kdNet.send(null,{t:'e',r:kdRoomId,ts,e:ev})}

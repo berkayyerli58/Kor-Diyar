@@ -147,6 +147,17 @@ def icon(f,k):
     if k==2: out+=C('c23a1c')*(gf(m,8)*(1-m))[...,None]*.20
     A=np.clip((.985-octo)/.012,0,1)[...,None]; out=np.clip(out,0,1)**(1/2.2); out=out*A+np.array([.055,.045,.04])*(1-A)
     return Image.fromarray((np.clip(out,0,1)*255+.5).astype(np.uint8)).resize((S,S),Image.LANCZOS)
+def runhalka(g,k): # koruyan iki hilal, içinde rün
+    for q in (0,180): g.arc(0,0,.86,q-62,q+62,0,0,.12); k and g.arc(0,0,.66,q-40,q+40,0,0,.05)
+    g.shard(0,.46,-90,.92,.17); g.line((-.26,.02),(.26,.02),0,0,.06)
+    if k>1: [g.dot(math.cos(math.radians(a))*.86,math.sin(math.radians(a))*.86,.075) for a in (-90,90)]
+    if k>2: [g.shard(q*.30,.30,-90+q*24,.46,.06) for q in (-1,1)]
+def ruhkilic(g,k): # gökten inen kılıçlar
+    g.sword(0,-.98,90,1.62,.105)
+    for q in (-1,1): g.sword(q*.46,-.78,90,1.22,.075); k>1 and g.sword(q*.82,-.52,90,.86,.055)
+    if k: g.arc(0,.30,.62,20,160,0,0,.06)
+    if k>2: g.arc(0,.22,.92,28,152,0,0,.05)
+M.update(runering=runhalka,bladefall=ruhkilic)
 if __name__=='__main__':
     done={}; rows=list(M.items()); uniq=[]; idx={}
     for n,f in rows:

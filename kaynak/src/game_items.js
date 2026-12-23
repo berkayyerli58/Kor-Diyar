@@ -134,6 +134,7 @@ function kdQuickSlots(){
  if(!Array.isArray(P.quickSlots))P.quickSlots=KD_KEYS.map((_,i)=>i<5?{kind:'skill',id:i}:i===8?{kind:'pot',id:'hp'}:null);
  if(P.quickSlots.length!==KD_KEYS.length||P.quickSlots.some(a=>a!==null&&!kdValidQuick(a)))P.quickSlots=KD_KEYS.map((_,i)=>kdValidQuick(P.quickSlots[i])?P.quickSlots[i]:null);
  if(!P.kdAuraQuick){if(!P.quickSlots.some(a=>a?.kind==='skill'&&a.id===4)){const i=P.quickSlots.findIndex((a,i)=>i<8&&a===null);if(i>=0)P.quickSlots[i]={kind:'skill',id:4}}P.kdAuraQuick=1}
+ if(P.cls==='mag'&&P.spec&&!P.kdKaraQuick){for(const id of [5,6,7])if(!P.quickSlots.some(a=>a?.kind==='skill'&&a.id===id)){const i=P.quickSlots.findIndex((a,i)=>i<8&&a===null);if(i>=0)P.quickSlots[i]={kind:'skill',id}}P.kdKaraQuick=1}
  return P.quickSlots;
 }
 function kdQuickCount(id){return id==='hp'?P.pot||0:P.mats[id]||0}

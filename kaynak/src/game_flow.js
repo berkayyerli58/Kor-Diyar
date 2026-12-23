@@ -31,7 +31,7 @@ function kdFlowReady(i){
 
 /* Savaşçının yeteneklerine özel gövde hareketleri: sıçrayıp indirme, dönerken açık kılıç,
    hamle ve göğe kaldırılan kılıç. Alanlar: zaman, sağ el, sol el, kılıç yönü, eğilme, dönme, çökme, yatma, sıçrama, adım. */
-const KD_WSK_REST=[.13,-.44,.12, .13,-.44,.10, -.10,-.35,.93, 0,0,.02,0, 0,0];
+const KD_WSK_REST=[.13,-.44,.12, .13,-.44,.10, -.10,-.35,.93, 0,0,.02,0, 0,0, 0];
 const KD_WSK_MOVES=Object.freeze({
  slam:{d:.98,hit:.44,k:[
   [.15,.16,-.26,-.22,.18,-.32,.16,-.05,.62,-.78,.26,-.18,.15,-.03,0,.10],
@@ -47,17 +47,45 @@ const KD_WSK_MOVES=Object.freeze({
   [.10,.26,.26,-.22,.20,-.10,.34,-.25,.55,-.80,-.06,-.52,.04,-.05,.12,.10],
   [.25,-.08,-.10,.54,.34,-.30,-.18,.06,-.18,.98,.46,.46,.20,.05,0,.40],
   [.38,-.04,-.18,.50,.30,-.32,-.14,.06,-.24,.97,.42,.40,.18,.04,0,.38]]},
- aura:{d:.90,hit:.36,k:[
-  [.16,.10,-.24,.34,.06,-.24,.34,0,.96,.28,.12,-.06,.10,0,0,.08],
-  [.36,.05,.47,.12,.34,-.30,-.06,.02,1,.05,-.12,.06,0,-.02,0,.14],
-  [.60,.05,.45,.12,.32,-.32,-.04,.02,1,.08,-.10,.05,.01,-.01,0,.14]]}
+ // Hava Kılıcı: kılıç göğe kalkar, enerji uzar, tam dönüş yapılır, kılıç yeniden yükselir. Son sayı gövdenin tam dönüşüdür.
+ aura:{d:1.62,hit:.30,k:[
+  [.14,.22,-.30,.24,.10,-.26,.32,-.35,.60,.70,.12,-.22,.14,0,0,.14,0],
+  [.30,.06,.47,.10,.34,-.24,-.06,.02,1,.05,-.14,.06,0,-.02,0,.18,0],
+  [.58,.05,.48,.08,.32,-.26,-.06,.02,1,.02,-.16,.04,-.01,-.02,0,.18,0],
+  [.74,.50,.02,-.10,.42,-.04,.16,-.94,.10,-.30,.10,-.50,.20,-.05,0,.40,-.25],
+  [.92,.52,-.06,.16,.44,-.02,-.16,-.96,-.02,.24,.14,-.20,.22,-.05,.04,.40,2.60],
+  [1.12,.52,-.04,.16,.44,-.02,-.16,-.96,.04,.24,.12,-.16,.18,-.04,.02,.36,5.60],
+  [1.26,.24,.30,.10,.30,-.14,-.10,-.40,.90,.10,-.04,.04,.06,-.02,0,.26,6.2832],
+  [1.42,.06,.47,.10,.34,-.24,-.06,.02,1,.05,-.14,.06,0,-.02,0,.18,6.2832]]},
+ // Düz saldırı serisi. Her darbe öncekinin bittiği duruştan başlar; aralarda dik duruşa dönülmez.
+ k1:{d:.80,hit:.42,chain:1,a:[.18,-.18,.28,.10,-.26,.30,-.12,.60,.78,.08,-.12,.09,0,0,.18],k:[
+  [.24,.28,.34,-.20,.12,-.04,.32,-.40,.72,-.62,-.05,-.64,.11,-.06,0,.22],
+  [.42,-.16,-.06,.47,.24,-.22,-.10,-.10,-.12,1,.30,.36,.17,.05,0,.44],
+  [.54,-.34,-.34,.28,.28,-.26,-.22,.80,-.50,.35,.34,.68,.19,.08,0,.46]],
+  z:[-.33,-.32,.26,.26,-.26,-.18,.86,-.36,.30,.28,.60,.17,.06,0,.42]},
+ k2:{d:.80,hit:.42,chain:1,a:[-.33,-.32,.26,.26,-.26,-.18,.86,-.36,.30,.28,.60,.17,.06,0,.42],k:[
+  [.22,-.36,-.38,.10,.22,-.24,-.10,.90,-.24,-.36,.26,.82,.22,.06,0,.24],
+  [.42,.06,.02,.50,.30,-.20,-.20,.10,.25,.97,.14,-.06,.13,-.02,0,-.34],
+  [.54,.42,.30,.16,.26,-.22,-.02,-.80,.58,.05,.02,-.58,.09,-.08,0,-.38]],
+  z:[.40,.26,.08,.24,-.24,.04,-.80,.55,-.22,.04,-.52,.09,-.06,0,-.34]},
+ k3:{d:.80,hit:.42,chain:1,a:[.40,.26,.08,.24,-.24,.04,-.80,.55,-.22,.04,-.52,.09,-.06,0,-.34],k:[
+  [.22,.43,.06,-.22,.16,-.12,.34,-.60,.15,-.78,.06,-.82,.19,-.04,0,-.08],
+  [.42,-.04,-.08,.52,.30,-.14,-.24,-.10,.0,1,.26,.34,.25,0,0,.58],
+  [.54,-.37,-.05,.30,.34,-.10,-.30,.96,.03,-.10,.22,.88,.25,.04,0,.60]],
+  z:[-.35,-.05,.26,.32,-.12,-.26,.96,.08,-.20,.20,.80,.23,.04,0,.54]},
+ k4:{d:1.02,hit:.52,chain:1,a:[-.35,-.05,.26,.32,-.12,-.26,.96,.08,-.20,.20,.80,.23,.04,0,.54],k:[
+  [.18,.08,.12,.14,.10,.04,.16,.30,.92,-.20,0,.16,.12,.02,.03,.16],
+  [.36,.04,.44,-.06,.02,.42,.04,0,.34,-.94,-.28,-.04,.0,0,.24,.12],
+  [.52,-.02,-.28,.44,.02,-.26,.42,.02,-.36,.93,.58,.04,.36,0,0,.62],
+  [.72,0,-.31,.41,.06,-.28,.36,.02,-.38,.92,.55,.03,.35,0,0,.64]],
+  z:[.05,-.28,.34,.10,-.26,.32,-.02,-.10,.98,.30,0,.20,0,0,.40]}
 });
 function kdWskMotion(name,sec){
  const m=KD_WSK_MOVES[name];if(!m)return null;
- const f=[[0,...KD_WSK_REST],...m.k,[m.d,...KD_WSK_REST]],t=Math.max(0,Math.min(m.d,sec));
+ const end=m.z||[...KD_WSK_REST.slice(0,15),m.k.at(-1)[16]||0],f=[[0,...(m.a||KD_WSK_REST)],...m.k,[m.d,...end]],t=Math.max(0,Math.min(m.d,sec));
  let k=1;while(k<f.length-1&&f[k][0]<t)k++;
  const a=f[k-1],b=f[k],v=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))),strike=Math.abs(b[0]-m.hit)<1e-6,u=strike?v*v*(1.6-.6*v):v*v*(3-2*v);
- return a.slice(1).map((x,j)=>x+(b[j+1]-x)*u);
+ return KD_WSK_REST.map((_,j)=>{const x=a[j+1]||0;return x+((b[j+1]||0)-x)*u});
 }
 function kdWarriorSkillClips(g,height){
  const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),sc=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(sc);root.position.y=-bb.min.y*sc;
@@ -72,27 +100,28 @@ function kdWarriorSkillClips(g,height){
   const n=Math.ceil(m.d*48),times=Array.from({length:n+1},(_,i)=>m.d*i/n),data=bones.map(()=>[]),hips=[];
   for(const time of times){
    for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
-   const [rx,ry,rz,lx,ly,lz,,,,lean,turn,drop,roll,hop,step]=kdWskMotion(name,time),w=Math.min(1,Math.min(time,m.d-time)/.11),e=w*w*(3-2*w);
+   const [rx,ry,rz,lx,ly,lz,,,,lean,turn,drop,roll,hop,step,yaw]=kdWskMotion(name,time),w=m.chain?1:Math.min(1,Math.min(time,m.d-time)/.11),e=w*w*(3-2*w);
    pos(H,base.clone().add(V(0,(hop-drop)*e,Math.max(0,lean)*.16*e)));
    turnTo(H,lean*.34,turn*.40,roll*.4);turnTo(S,lean*.62,turn*.55,roll*.6);turnTo(M,lean*.82,turn*.80,roll*.8);turnTo(C,lean,turn,roll);turnTo(N,lean*.40,turn*.30,roll*.2);turnTo(F,lean*.20,turn*.12,0);
    for(const l of legs){
-    const foot=l.foot.clone().add(V(l.sign*step*.22*e,hop*.86*e+(l.sign<0?hop*.52:hop*.12)*e,(l.sign>0?1:-.8)*step*.62*e-(l.sign<0?hop*.25:0)*e));
+    const foot=l.foot.clone().add(V(l.sign*Math.abs(step)*.22*e,hop*.86*e+(l.sign<0?hop*.52:hop*.12)*e,(l.sign>0?1:-.8)*step*.62*e-(l.sign<0?hop*.25:0)*e));
     ik(l.a,l.b,l.c,foot,V(l.sign*.16,0,1));set(l.c,l.footQ);
     const h=l.sign<0?[rx,ry,rz]:[lx,ly,lz],shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*h[0],h[1],h[2]));
     ik(l.arm,l.elbow,l.hand,l.wrist.clone().lerp(target,e),V(l.sign*.75,-.40,-.35));set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
    }
+   if(yaw)set(H,rot(0,yaw,0).multiply(q(H)));
    hips.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const x=bones[j].quaternion.toArray(),v=data[j],k=v.length;if(k&&x.reduce((s,y,i)=>s+y*v[k-4+i],0)<0)for(let i=0;i<4;i++)x[i]*=-1;v.push(...x)}
   }
   const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,data[i]));tracks.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hips));
-  const clip=new THREE.AnimationClip('kd_wsk_'+name,m.d,tracks);clip.userData={hit:m.hit};g.animations.push(clip);
+  const clip=new THREE.AnimationClip('kd_wsk_'+name,m.d,tracks);clip.userData=m.chain?{hit:m.hit,kdContact:m.hit}:{hit:m.hit};g.animations.push(clip);
  }
  mix.stopAllAction();return true;
 }
 // Kılıcın yönü elin içinde hesaplanır; bilek en çok doğal sınırına kadar bükülür.
 function kdWskBlade(actor,r,name,set,q){
  const a=actor.an.cur,f=kdWskMotion(name.slice(7),a.time);if(!f||!r.holder.userData.bladeAxis)return;
- const d=a.getClip().duration,w=Math.max(0,Math.min(1,Math.min(a.time,d-a.time)/.12))*a.getEffectiveWeight(),old=kdRigQuat(r.hand);
- const aim=new THREE.Vector3(f[6],f[7],f[8]).normalize().applyQuaternion(q),blade=r.holder.userData.bladeAxis.clone().applyQuaternion(r.rot).applyQuaternion(old).normalize();
+ const d=a.getClip().duration,chain=!!a.getClip().userData.kdContact,w=chain&&now-(actor.kdWskAt??-9)<.15?1:(chain?1:Math.max(0,Math.min(1,Math.min(a.time,d-a.time)/.12)))*a.getEffectiveWeight(),old=kdRigQuat(r.hand);if(chain&&w>.98)actor.kdWskAt=now;
+ const aim=new THREE.Vector3(f[6],f[7],f[8]).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),f[15]).applyQuaternion(q),blade=r.holder.userData.bladeAxis.clone().applyQuaternion(r.rot).applyQuaternion(old).normalize();
  const want=new THREE.Quaternion().setFromUnitVectors(blade,aim).multiply(old),arm=kdRigPoint(r.hand).sub(kdRigPoint(r.elbow)).normalize(),long=new THREE.Vector3(0,1,0).applyQuaternion(want);
  const lat=arm.clone().addScaledVector(aim,-arm.dot(aim));
  if(lat.lengthSq()>1e-4){lat.normalize();want.premultiply(new THREE.Quaternion().setFromAxisAngle(aim,Math.atan2(aim.dot(long.clone().cross(lat)),long.dot(lat))));long.set(0,1,0).applyQuaternion(want)}
