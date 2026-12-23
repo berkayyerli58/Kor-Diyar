@@ -23,6 +23,7 @@ v=lambda h=1.,lp=9000:al(S('swing_4'),0,.6,h,120,lp)
 boom=lambda h=1.,lp=3500,s=1.1:al(W('587183'),.10,s,h,35,lp)
 M=lambda k:glob.glob(Q+'r/sounds/lavender-cc0-sounds/MMRetro*/Vocal/m4a/'+k+'.m4a')[0]
 I=lambda k:sorted(glob.glob(Q+'r/sounds/lavender-cc0-sounds/80-CC0-creature-sfx-2/'+k+'.ogg'))[0]
+Y=lambda k:sorted(glob.glob(Q+'r/sounds/lavender-cc0-sounds/80-CC0-creature-SFX/'+k+'.ogg'))[0]
 # tür: hız (kalınlık), tiz sınırı, vuruş, acı, ölüm
 T={'satir':(.84,8000,[M('Attack8'),M('Attack5'),M('Attack7')],[M('Hit11'),M('Hit24')],[M('Death16')]),
  'okcu':(.96,9000,[M('Attack9'),M('Attack11'),M('Attack4')],[M('Hit4'),M('Hit14')],[M('Death9')]),
@@ -44,6 +45,20 @@ T={'satir':(.84,8000,[M('Attack8'),M('Attack5'),M('Attack7')],[M('Hit11'),M('Hit
  'oni':(.58,5000,[W('528839'),I('roar_04'),W('705208')],[W('343919'),I('grunt_08')],[I('roar_06')]),
  'oni2':(.72,6000,[I('roar_05'),W('728185'),I('grunt_08')],[W('344010'),I('grunt_07')],[W('571386')]),
  'general':(.72,2800,[I('human_08'),I('human_04'),M('Attack5')],[M('Hit18'),M('Hit2')],[M('Death7')]),
+ 'kurtpost':(.86,8000,[M('Attack3'),I('attack_01'),M('Attack5')],[M('Hit12'),M('Hit9')],[Y('howl')]),
+ 'tilki':(1.06,9000,[S('nida_k_0'),S('nida_k_2')],[S('aci_k_0'),S('aci_k_1')],[S('aci_k_2')]),
+ 'kunoici':(1.16,4000,[S('nida_k_1'),S('nida_k_3')],[S('aci_k_1'),S('aci_k_2')],[S('aci_k_0')]),
+ 'kappa':(.92,6000,[Y('burble_01'),Y('troll_02'),I('monster_09')],[Y('troll_01'),Y('burble_02')],[Y('troll_03')]),
+ 'gures':(.66,5000,[I('grunt_08'),M('Attack8'),I('human_08')],[M('Hit18'),M('Hit3')],[M('Death16')]),
+ 'tengu':(.90,9000,[Y('scream_01'),I('monster_12'),Y('monster_05')],[Y('hurt_03'),I('monster_10')],[Y('scream_02')]),
+ 'hsamuray':(.70,3200,[I('grunt_09'),I('monster_15')],[I('grunt_06'),I('die_03')],[I('die_02')]),
+ 'gaki':(1.04,8000,[Y('monster_02'),Y('monster_06'),I('monster_18')],[Y('hurt_01'),Y('hurt_04')],[I('monster_16')]),
+ 'rahip':(.80,3400,[I('human_04'),I('human_01'),M('Attack7')],[M('Hit11'),I('human_05')],[M('Death12')]),
+ 'karaoni':(.56,4800,[I('roar_05'),W('728185'),W('528839')],[I('monster_11'),W('344010')],[W('571386')]),
+ 'gorak':(.70,7000,[W('528839'),I('human_08'),M('Attack5')],[M('Hit2'),M('Hit24')],[M('Death13')]),
+ 'daigo':(.55,5200,[W('705208'),I('roar_04'),W('344004')],[W('343919'),I('grunt_07')],[I('roar_06')]),
+ 'kuro':(.74,2600,[M('Attack3'),M('Attack8'),I('monster_13')],[M('Hit14'),M('Hit22')],[M('Death7')]),
+ 'ryuzen':(.62,6000,[W('528839'),I('roar_05'),I('human_04')],[M('Hit18'),W('344010')],[W('571386')]),
  'gurz':(.70,6000,[W('528839'),W('344004'),M('Attack8')],[M('Hit18'),M('Hit2')],[M('Death7')])}
 idx=json.load(open(OUT+'index.json'))
 def koy(ad,L):

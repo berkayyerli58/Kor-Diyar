@@ -23,7 +23,7 @@ def lr(d):
         if '/l-' in k: o[k]=v;o[k.replace('/l-','/r-')]=v
         else:o[k]=v
     return o
-def makro(kas=1.,kilo=.5,yas=.35,oran=.6):
+def makro(kas=1.,kilo=.5,yas=.35,oran=.6,kadin=False):
     """kas 0-1, kilo 0-1 (0.5 orta), yas 0 genç 1 yaşlı"""
     A={'young':1-yas,'old':yas};K={'maxmuscle':max(0,kas*2-1),'averagemuscle':1-abs(kas*2-1),'minmuscle':max(0,1-kas*2)};W={'maxweight':max(0,kilo*2-1),'averageweight':1-abs(kilo*2-1),'minweight':max(0,1-kilo*2)};o={}
     for a,x in A.items():
@@ -32,7 +32,7 @@ def makro(kas=1.,kilo=.5,yas=.35,oran=.6):
             for w,z in W.items():
                 q=x*y*z
                 if q>1e-3: o[f'macrodetails/universal-male-{a}-{k}-{w}']=q;o[f'macrodetails/proportions/male-{a}-{k}-{w}-idealproportions']=q*oran
-    return o
+    return {k.replace('-male-','-female-').replace('/male-','/female-'):v for k,v in o.items()} if kadin else o
 def kur(mk,ayr={}):
     V,T,F,FT,G=taban();V0=V.copy();d=makro(**mk);d.update(lr(ayr))
     for k,v in d.items():

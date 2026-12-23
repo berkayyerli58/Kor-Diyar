@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.125 · Gülçan patronları, on yeni tür, Öfkeli hâller
+
+- `tools/haydut/hyd3.py`: kaplumbağa kabuğu, gaga, tüy ve kanat, tilki maskesi, çengel el, kadın gövde (`kadin=True`). On tür + dört patron.
+- Bir seviyede ikinci tür `b` ekiyle numaralanır: `'31b'` → `sk_31b`, anahtar `sk31b_12`. Öfkeli hâl `f` ekidir (`sk_26f`): yalnız `KD_HYD_OFKE` ve `skOfkeVar` listesindeki türler; kullanıcı renk çeşidine sınırlı sayıda izin verdi (24 Aralık).
+- Patronlar: `SK_PATRON`, `SK_ARENAS`, `kdPatronKoy`, `kdPatronOzel`; sunucu anahtarı `skr_0–3`, can 15 kat. Yeniden doğma 15/20/25/30 dk.
+- Sınama: gerçek iki oyuncuyla patron dövüşü yapılmadı.
+
 ## 2026.12.23.124 · Gülçan'ın bütün bölgeleri dolu
 
 - 14 yeni model: `tools/haydut/hyd2.py` (tarifler) + `zirh.py` (levha zırh, miğfer, maske, pelerin, boynuz, yele, yeni silahlar). `python3 hyd2.py <ad>` → `python3 ihrac.py <ad>`. Atlas 1536.

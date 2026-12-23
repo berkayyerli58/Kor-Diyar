@@ -44,5 +44,16 @@ test('Gülçan: her bölgenin kampı dolu, yan yana kamplar farklı, on dakikada
   for(let i=0;i<8;i++){const a=JSON.stringify(M.skGrup(z.id,i,5)),b=JSON.stringify(M.skGrup(z.id,i+1,5)),c=JSON.stringify(M.skGrup(z.id,i,6));assert.notEqual(a,b);assert.notEqual(a,c)}
   for(const n of tur)assert.ok(M.SK_MOBS.find(m=>m[0]===n)?.[3],String(n))}
  assert.ok(M.SK_MOBS.every(m=>m[3]));
- const s={id:'sk0_12',type:'x',zn:'mezar',ci:0,k:0};M.skSlotTazele(s);assert.match(s.id,/^sk(3[0-9]|4[0-5])_12$/);assert.equal(s.type,'sk_'+s.lvl);
+ const s={id:'sk0_12',type:'x',zn:'mezar',ci:0,k:0};M.skSlotTazele(s);assert.match(s.id,/^sk(3[0-9]|4[0-5])b?f?_12$/);assert.equal(parseInt(s.type.slice(3),10),s.lvl);assert.equal(s.type.slice(3),s.id.slice(2,-3));
+});
+
+test('Gülçan patronları: modeli, sesi, yeri ve sunucu kaydı var; Öfkeli hâl yalnız seçili türlerde',()=>{
+ const h=read('src/game_haydut.js'),t=read('src/sakura_town.js'),s=read('../oyun/sohbet.js'),ix=JSON.parse(read('../oyun/assets/sfx/index.json'));
+ const A=new Function(t.match(/const SK_ARENAS=.*/)[0]+';return SK_ARENAS')();assert.equal(A.length,4);
+ for(const a of A){const k=a[6];assert.ok(h.includes("['"+k+"',"+a[2]+","),k);assert.ok(fs.statSync(path.join(root,'../oyun/assets/haydut/haydut_'+k+'.glb')).size>5e5);assert.ok(ix['hy_'+k+'_vur']);assert.ok(s.includes(a[0]),a[0])}
+ assert.ok(s.includes('/^skr_[0-3]$/'));
+ const N=new Function(t.slice(t.indexOf('const skSv='),t.indexOf('const SK_STONES='))+';return {skOfkeVar,SK_MOBS}')();
+ const L=new Function(h.match(/const KD_HYD_OFKE=.*/)[0]+'\nreturn KD_HYD_OFKE')();
+ for(const m of N.SK_MOBS)assert.equal(N.skOfkeVar(m[0]),L.includes(m[3].slice(4)),m[1]);
+ assert.ok(L.length<=N.SK_MOBS.length*.45);
 });

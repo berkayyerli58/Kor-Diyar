@@ -52,7 +52,7 @@ class H(Kisi):
     def agac(s): return [s.bvh]+list(s.L.values())
     def katman(s,ad,ob): dg=bpy.context.evaluated_depsgraph_get();e=ob.evaluated_get(dg);m=e.to_mesh();s.L[ad]=BVHTree.FromPolygons([v.co[:] for v in m.vertices],[p.vertices[:] for p in m.polygons]);e.to_mesh_clear()
     def kesit(s,c,ax,hedef=None,n=72,r=.4):
-        hedef=hedef or s.agac();ax=un(ax);x=np.cross(ax,[0,1,0]);x=un(x);z=np.cross(x,ax);a=np.linspace(0,2*np.pi,n,endpoint=False);D=np.cos(a)[:,None]*z+np.sin(a)[:,None]*x;R=np.zeros(n)
+        r=getattr(s,'belr',r) if r==.4 else r;hedef=hedef or s.agac();ax=un(ax);x=np.cross(ax,[0,1,0]);x=un(x);z=np.cross(x,ax);a=np.linspace(0,2*np.pi,n,endpoint=False);D=np.cos(a)[:,None]*z+np.sin(a)[:,None]*x;R=np.zeros(n)
         for i,d in enumerate(D):
             for T in hedef:
                 h=T.ray_cast(Vector(np.asarray(c)+d*r),Vector(-d),r)
@@ -96,14 +96,14 @@ class H(Kisi):
             P[...,1]=gf(P[...,1],2,axis=0,mode='nearest');V,F,U=izgara(P);o=ekle('uc',V,F,U,mt);k=o.modifiers.new('k','SOLIDIFY');k.thickness=.0025;o.modifiers.new('s','SUBSURF').render_levels=1;s.reg(o,'etek',but)
     def etek(s,mt,z0,l,a0,a1,off=.012,ac=.10,but=300,dalga=.008,kal=.003,sivri=0.,ad='etek',n=26,m=30,uv=(4,3)):
         """Belden sarkan panel (derece: 0 ön, 90 sol)."""
-        th=np.radians(np.linspace(a0,a1,m));P=np.zeros((n,m,3));c0=s.wc+up*z0
+        th=np.radians(np.linspace(a0,a1,m));P=np.zeros((n,m,3));c0=s.wc+up*z0;B_=getattr(s,'belr',.5)
         for i in range(n):
             t=i/(n-1);z=c0[2]-l*t
             for j,a in enumerate(th):
                 q=2*j/(m-1)-1;zz=c0[2]-l*t*(1-sivri*abs(q));d=np.array([np.sin(a),-np.cos(a),0]);r=0
                 for T in s.agac():
-                    h=T.ray_cast(Vector((c0[0]+d[0]*.5,c0[1]+d[1]*.5,zz)),Vector(-d),.5)
-                    if h[0] is not None:r=max(r,.5-h[3])
+                    h=T.ray_cast(Vector((c0[0]+d[0]*B_,c0[1]+d[1]*B_,zz)),Vector(-d),B_)
+                    if h[0] is not None:r=max(r,B_-h[3])
                 P[i,j]=[r,a,zz]
         R=P[...,0];R[R==0]=np.nan;R=np.where(np.isnan(R),np.nanmean(R),R);R=np.maximum.accumulate(R,0);R=gf(gf(R,2.5,axis=0,mode='nearest'),2.,axis=1,mode='nearest')+off+ac*np.linspace(0,1,n)[:,None]**1.4*.6+dalga*np.sin(th*11)[None]*np.linspace(0,1,n)[:,None];Q=np.stack([c0[0]+np.sin(P[...,1])*R,c0[1]-np.cos(P[...,1])*R,P[...,2]],-1);V,F,U=izgara(Q);o=ekle(ad,V,F,np.array(U)*uv,mt);k=o.modifiers.new('k','SOLIDIFY');k.thickness=kal;k.offset=1;q=o.modifiers.new('b','BEVEL');q.width=.001;q.segments=2;q.limit_method='ANGLE';o.modifiers.new('s','SUBSURF').render_levels=1;return s.reg(o,'etek',but)
     def atki(s,mt,L=((-.030,.034,1),(.006,.028,5)),but=900):
