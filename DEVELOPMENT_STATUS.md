@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.111 · Zindan I. Kat: 10 oda, 10 tür
+
+- Kullanıcı örnek bölümün kalitesini onayladı. Plan `ZN_PLAN` + `ZN_KOR` (`zindan_yapi.js`): 56×56 m oda, 18 m geçit, 74 m adım. Taş kalıpları (`znKalip`) bir kez kurulur, odalara `znKoy` ile yerleşir; renk `znRenk`. Engeller `ZN_ENGEL` tablosunda (kalıptaki parça yerleriyle birlikte değişmeli).
+- Türler ve adetler `ZN_MOBS`; yuva yerleri `znYuvalar()` (her istemcide aynı). `oyun/sohbet.js` `KD_ZN` aynı seviye/adet olmalı; testler denetler. Yalnız bulunulan ve kapısına yaklaşılan odanın örümcekleri canlıdır.
+- Titreme: hacim ışığı dalgalanması %27 → %2 ve yavaş; ışık havuzu geçişleri yumuşak (`znHavuzIsik`).
+- Yazılım çizicide: yükleme 5,6 sn, 1. odada 34 örümcekle 265 çizim çağrısı, 1,5 M üçgen. Gerçek kartta FPS ölçülmedi. İki tarayıcılı deneme 109'da yapıldı; yeni oda tablosu yalnız otomatik testle doğrulandı.
+
 ## 2026.12.23.110 · Zindana T ile geçiş
 
 - T penceresinde `data-zn="gir"`; güvenli alan şartı var. Zindanda T çıkış penceresini açar (giriş salonu şartı).

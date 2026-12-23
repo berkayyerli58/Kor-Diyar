@@ -9,7 +9,7 @@ function znBoy(t,m=znKucuk()){const i=t?.image;if(!i||m===1||t.userData.boy||Mat
 function znTex(n,srgb,rep=true){if(zndT[n])return zndT[n];const t=lazyTex('assets/zindan/'+n+'.webp',()=>{znBoy(t);t.userData.ok=1});if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return zndT[n]=t}
 // Hacim ışığını ekler. o.yer: zemin (ıslaklık, kir), o.duvar: duvar (yosun, akıntı izi), o.canli: yaratık.
 function znLit(m,o={}){
- const prev=m.onBeforeCompile,key='zn'+JSON.stringify(o),pk=Object.hasOwn(m,'customProgramCacheKey')?m.customProgramCacheKey():'';
+ m.userData.zn=o;const prev=m.onBeforeCompile,key='zn'+JSON.stringify(o),pk=Object.hasOwn(m,'customProgramCacheKey')?m.customProgramCacheKey():'';
  m.onBeforeCompile=(sh,r)=>{prev?.call(m,sh,r);Object.assign(sh.uniforms,ZN_U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vZw;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 zp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nzp=instanceMatrix*zp;\n#endif\nvZw=(modelMatrix*zp).xyz;}');
   // meşaleler hacme pişirildiği için nokta ışıklar bu malzemelerde ikinci kez hesaplanmaz
@@ -28,10 +28,13 @@ float zWet=0.;`);
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,zWet*.82));');
   f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 {vec3 gn=inverseTransformDirection(${o.yer||o.duvar?'nonPerturbedNormal':'normal'},viewMatrix),u=((vZw+gn*.55-zO)/zS).xzy;vec4 A=texture(zA,u),B=texture(zB,u);
- float fl=1.+A.a*(.13*sin(uT*9.1+vZw.x*.31+vZw.z*.27)+.09*sin(uT*17.3+vZw.z*.5)+.05*sin(uT*31.+vZw.x));vec3 E=A.rgb*fl;float dl=min(length(B.xyz),.92);vec3 Lw=dl>.001?B.xyz/length(B.xyz):vec3(0.,1.,0.);vec3 Lv=normalize((viewMatrix*vec4(Lw,0.)).xyz);
+ vec3 E=A.rgb*(1.+A.a*.022*sin(uT*1.9+vZw.x*.05+vZw.z*.04));float dl=min(length(B.xyz),.92);vec3 Lw=dl>.001?B.xyz/length(B.xyz):vec3(0.,1.,0.);vec3 Lv=normalize((viewMatrix*vec4(Lw,0.)).xyz);
  float nl=dot(normal,Lv);reflectedLight.indirectDiffuse+=E*material.diffuseColor*((1.-dl)*(.62+.38*gn.y)+dl*(1.55*max(nl,0.)+.10));
  vec3 Hv=normalize(Lv+geometryViewDir);float rg=max(material.roughness,.12),a2=rg*rg*rg*rg,nh=max(dot(normal,Hv),0.),dd=nh*nh*(a2-1.)+1.,D=min(a2/(dd*dd),9.),fr=.04+.96*pow(1.-max(dot(geometryViewDir,Hv),0.),5.);
  reflectedLight.indirectSpecular+=E*dl*D*max(nl,0.)*fr*${o.canli?'.62':'.50'};${o.canli?'float rm=pow(1.-max(dot(normal,geometryViewDir),0.),3.);reflectedLight.indirectDiffuse+=E*rm*.050;':''}}`);
+  // ağ, kameraya yakınsa ya da oyuncunun önüne düşüyorsa silinir
+  if(o.ag)f=f.replace('#include <opaque_fragment>',`#include <opaque_fragment>
+{vec3 a=cameraPosition,b=zP-a;float t=dot(vZw-a,b)/dot(b,b),d=distance(vZw,a+b*clamp(t,0.,1.));gl_FragColor.a*=smoothstep(2.5,7.,distance(vZw,a))*(t<.95?smoothstep(1.5,4.,d):1.);}`);
   if(o.sutun)f=f.replace('#include <dithering_fragment>',`#include <dithering_fragment>
 {vec3 a=cameraPosition,b=zP-a;float t=dot(vZw-a,b)/dot(b,b);if(t<.93){float d=distance(vZw,a+b*clamp(t,0.,1.));float k=smoothstep(1.0,2.5,d+max(0.,t-.8)*7.);vec2 g=mod(gl_FragCoord.xy,4.);float th=(mod(g.x*2.+g.y*3.+floor(g.x*.5)*5.,8.)+.5)/8.;if(k<th*.92+.04)discard;}}`);
   sh.fragmentShader=f};
@@ -42,6 +45,9 @@ function znMats(){if(ZNM.duvar)return ZNM;const M=(n,o,l,rep=1)=>{const a=znTex(
  ZNM.ipek=M('ipek',{envMapIntensity:.4},{});ZNM.demir=znLit(reg(new THREE.MeshStandardMaterial({color:0x4a433d,roughness:.52,metalness:.55,vertexColors:true,normalMap:znTex('tas_nor'),envMapIntensity:.6})),{sutun:1});
  const web=(n)=>{const m=new THREE.MeshStandardMaterial({map:znTex(n,true,false),color:0xffffff,roughness:.9,transparent:true,depthWrite:false,side:THREE.DoubleSide,envMapIntensity:.2});return znLit(reg(m),{ag:1})};ZNM.agK=web('ag_kose');ZNM.agP=web('ag_perde');ZNM.agC=web('ag_cember');
  ZNM.bez=znLit(reg(new THREE.MeshStandardMaterial({color:0x7a0d0c,roughness:.95,side:THREE.DoubleSide,vertexColors:true,normalMap:znTex('ipek_nor'),envMapIntensity:.15})),{bez:1});return ZNM}
+// Oda renkleri: gri mahzen, zehir yeşili, soluk ağ, kızıl. Doku ve gölgelendirici ortaktır.
+const ZN_RENK=[null,[.86,.95,.80],[.98,.94,.90],[.84,.74,.71]],znRk={};
+function znRenk(k,r){if(!r||!/^(duvar|tas|sutun|yer|kusak|muhur|muhurD)$/.test(k))return ZNM[k];const id=k+r;if(znRk[id])return znRk[id];const b=ZNM[k],m=new THREE.MeshStandardMaterial({map:b.map,normalMap:b.normalMap,roughnessMap:b.roughnessMap,aoMap:b.aoMap,metalness:0,vertexColors:true,envMapIntensity:b.envMapIntensity});m.normalScale.copy(b.normalScale);m.color.setRGB(...ZN_RENK[r]).multiplyScalar(r===3&&k==='sutun'?.52:1);return znRk[id]=znLit(reg(m),b.userData.zn)}
 const ZN_UV={duvar:4.8,tas:2.4,sutun:2.4,yer:4.8,demir:.8,ipek:1.2,bez:1.2,kusak:1,muhur:1,muhurD:1};
 class ZnKit{
  constructor(seed=7){this.b={};this.s=seed*7919+13;this.M=new THREE.Matrix4();this.st=[];this.tint=[1,1,1]}
@@ -75,11 +81,12 @@ class ZnKit{
 /* ---------------- pişmiş ışık hacmi ---------------- */
 // L: {x,y,z,c:[r,g,b],i,R,f} ; oda birleşimi dışındaki doğrultular duvardır
 function znBake(rects,L,box,cell=1){
- const [x0,x1,z0,z1,hy]=box,nx=Math.ceil((x1-x0)/cell),nz=Math.ceil((z1-z0)/cell),YS=[.4,1.8,3.4,5.4,7.6,10],ny=YS.length,A=new Float32Array(nx*nz*ny*4),B=new Float32Array(nx*nz*ny*4),inR=(x,z)=>{for(const r of rects)if(x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3])return true;return false};
- const see=(ax,az,bx,bz)=>{const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.9);for(let k=1;k<n;k++){const t=k/n;if(!inR(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true};
+ const [x0,x1,z0,z1,hy]=box,nx=Math.ceil((x1-x0)/cell),nz=Math.ceil((z1-z0)/cell),YS=[.4,1.8,3.4,5.4,7.6,10],ny=YS.length,A=new Float32Array(nx*nz*ny*4),B=new Float32Array(nx*nz*ny*4);
+ const kut=L.map(l=>rects.findIndex(r=>l.x>=r[0]&&l.x<=r[1]&&l.z>=r[2]&&l.z<=r[3]));
+ const see=(ax,az,l,ri,li)=>{if(kut[li]===ri)return true;const bx=l.x,bz=l.z,d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.9),yk=rects.filter(r=>r[0]<=Math.max(ax,bx)&&r[1]>=Math.min(ax,bx)&&r[2]<=Math.max(az,bz)&&r[3]>=Math.min(az,bz));for(let k=1;k<n;k++){const t=k/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;if(!yk.some(r=>x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3]))return false}return true};
  const amb=rects.map(r=>{const a=[0,0,0];for(const l of L)if(l.x>=r[0]&&l.x<=r[1]&&l.z>=r[2]&&l.z<=r[3])for(let k=0;k<3;k++)a[k]+=l.c[k]*l.i*l.R*l.R;const s=(r[1]-r[0])*(r[3]-r[2]);return a.map(v=>v/s*.040)});
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let X=x0+(i+.5)*cell,Z=z0+(j+.5)*cell,ri=-1,bd=9e9,cx=X,cz=Z;for(let k=0;k<rects.length;k++){const r=rects[k],qx=clamp(X,r[0]+.35,r[1]-.35),qz=clamp(Z,r[2]+.35,r[3]-.35),d=Math.hypot(qx-X,qz-Z);if(d<bd){bd=d;ri=k;cx=qx;cz=qz}}if(bd>3)continue;X=cx;Z=cz;
-  const V=L.filter(l=>Math.hypot(l.x-X,l.z-Z)<l.R&&see(X,Z,l.x,l.z));
+  const V=[];for(let li=0;li<L.length;li++){const l=L[li],p=l.x-X,q=l.z-Z;if(p*p+q*q<l.R*l.R&&see(X,Z,l,ri,li))V.push(l)}
   for(let y=0;y<ny;y++){let r=amb[ri][0],g=amb[ri][1],b=amb[ri][2],dx=0,dy=0,dz=0,w=0,fl=0;for(const l of V){const ex=l.x-X,ey=l.y-YS[y],ez=l.z-Z,d2=ex*ex+ey*ey+ez*ez,q=d2/(l.R*l.R);if(q>=1)continue;const e=l.i*(1-q)*(1-q)/(1+d2*.16),m=(l.c[0]+l.c[1]+l.c[2])*e,d=Math.sqrt(d2)+.5;r+=l.c[0]*e;g+=l.c[1]*e;b+=l.c[2]*e;dx+=ex/d*m;dy+=ey/d*m;dz+=ez/d*m;w+=m;fl+=m*(l.f||0)}
    const T=r+g+b,p=(y*nz*nx+j*nx+i)*4;A[p]=r;A[p+1]=g;A[p+2]=b;A[p+3]=T?fl/T:0;B[p]=dx/(T||1);B[p+1]=dy/(T||1);B[p+2]=dz/(T||1);B[p+3]=1}}
  // yükseklik örnekleri eşit aralıklı olsun diye yeniden dizilir

@@ -207,6 +207,16 @@ def d_tarantula(a,u,v,C,n1,n2):
     return mix(mix(a,C['desen'],b*.8),C['desen2'],ss(.6,1.8,n1)*.4),0*v
 def d_kral(a,u,v,C,n1,n2):
     q=np.abs(u);sk=np.maximum.reduce([ss(.030,.018,np.abs(q-.05-.05*np.sin((v-.2)*7)))*ss(.2,.26,v)*(1-ss(.60,.66,v)),ss(1.1,.8,np.hypot((q-.055)*2.2/.075,(v-.36)/.055)),G(q,.012)*ss(.5,.55,v)*(1-ss(.8,.85,v))]);a=mix(a,C['desen'],sk);e=ss(.09,0,(v*8)%1)*(1-ss(.22,.3,q))*ss(.06,.12,v);return mix(a,C['desen2'],e*.8),.006*sk-.014*e
+def d_yavru(a,u,v,C,n1,n2):
+    q=np.abs(u);sp=ss(.5,1.3,n1);a=mix(a,C['desen'],sp*.6);a=mix(a,C['desen2'],G(q-.06,.022)*ss(.15,.3,v)*(1-ss(.75,.9,v))*.8);return a,.001*sp
+def d_dokuyan(a,u,v,C,n1,n2): # yaprak biçimli sırt deseni ve ince yan çizgiler
+    q=np.abs(u);w=.17*np.sin(np.clip(v,0,1)*np.pi)**.8*(1+.22*np.sin(v*34));lf=ss(w+.012,w-.012,q)*ss(.06,.14,v);ed=G(q-w,.012)*ss(.06,.14,v);a=mix(a,C['desen'],lf*.8);a=mix(a,C['desen2'],ed);a=mix(a,C['desen2'],G(q,.010)*ss(.1,.2,v)*(1-ss(.8,.9,v))*.9);return a,.0015*ed
+def d_dul(a,u,v,C,n1,n2): # sırtta kum saati, uca doğru benekler
+    q=np.abs(u);w=.035+.115*np.abs((v-.42)/.22)**1.2;h=ss(w+.010,w-.010,q)*ss(.20,.215,v)*(1-ss(.625,.64,v));b=0*v
+    for y,r in((.74,.035),(.83,.026)):b=np.maximum(b,ss(1.1,.8,np.hypot(q*2.1,v-y)/r))
+    return mix(a,C['desen'],np.maximum(h,b)*(.88+.1*n1)),.0015*np.maximum(h,b)
+def d_kemik(a,u,v,C,n1,n2): # omurga çıkıntıları ve kaburga izleri
+    q=np.abs(u);sp=np.sqrt(np.clip(1-((((v*9)%1)-.5)/.40)**2,0,1))*np.sqrt(np.clip(1-(q/.045)**2,0,1))*ss(.06,.12,v)*(1-ss(.88,.95,v));rb=G(((v*9-q*3.2)%1)-.5,.13)*ss(.05,.09,q)*(1-ss(.22,.30,q))*ss(.06,.14,v)*(1-ss(.84,.93,v));a=mix(a,C['desen'],np.clip(sp+rb,0,1)*.85);cr=ss(.10,.02,np.abs(n1))*.5;return mix(a,C['desen2'],cr*(1-rb)),.020*sp+.012*rb-.002*cr
 K0=dict(alt=0x231d18,eklem=0x120d0b,diken=0x2a201a,dikenuc=0x0a0707,dis=0x2a120c,disuc=0x6a2414,goz=0x1a0a08,kil=0x33261c,kiluc=0x8c7760)
 E8=[(.055,.955,.030),(.15,.93,.022),(.075,.885,.021),(.19,.865,.018)]
 SP={
@@ -230,6 +240,19 @@ SP={
   bacak=dict(az=(22,60,114,154),boy=(2.86,2.44,2.24,2.80),oran=(.37,.33,.30),diz=(54,56,54,48),uc=13,r=.098,kil=40,kilboy=.10,ex=2.3,on=1.12,diken=(4,5,.22)),cene=dict(l=.46,r=.135,dis=.34),palp=(.46,.056,1.0),goz=[(.06,.955,.046),(.16,.93,.030),(.10,.88,.036),(.21,.85,.026)],kil_karin=(160,.09),kil_bas=(60,.07),puruz=(.24,.30,.24),tuy=.12,cizgi=.75,bant=[(-.04,.035),(.50,.018)],ucg=1,tirnak=2.2,desen=d_kral,olcek=1.3,
   sirtdiken=[(v,u,l,.036) for v,u,l in((.16,.07,.28),(.30,.10,.38),(.45,.11,.42),(.60,.10,.34),(.74,.08,.24),(.38,.20,.24),(.54,.20,.22))],basdiken=[(.16,.12,.20,.032),(.34,.17,.24,.034),(.52,.18,.20,.030),(.74,.09,.17,.026)],
   renk={**K0,**dict(bacak=0x221a1e,uc=0x120c0e,bant=0x7a1410,karin=0x1f171b,desen=0xb4231a,desen2=0x070506,kalkan=0x2a1f23,cizgi=0x0b0708,kenar=0x6d1c18,cene=0x1c1215,diken=0x2c1d1f,dikenuc=0x96241a,goz=0xa01208,kil=0x1b1416,kiluc=0x5a3a38,disuc=0xa03018)}),
+'yavru':dict(seed=7,h=.40,cep=(.60,.56,.34),abd=(.56,.50,.46),karin=[(0,.35),(.15,.85),(.45,1),(.75,.86),(1,.35)],egim=.10,kafa=.50,
+  bacak=dict(az=(34,72,112,148),boy=(1.20,1.12,1.06,1.26),oran=(.37,.33,.30),diz=(44,48,46,40),uc=20,r=.052,kil=34,kilboy=.055),cene=dict(l=.18,r=.062,dis=.09),palp=(.22,.034,1.5),goz=[(.085,.945,.062),(.21,.90,.036),(.12,.84,.026),(.24,.80,.030)],kil_karin=(420,.055),kil_bas=(150,.05),puruz=(.44,.55,.46),tuy=.9,cizgi=.5,bant=[(-.02,.02),(.50,.02)],ucg=.6,desen=d_yavru,
+  renk={**K0,**dict(bacak=0x8a7355,uc=0x5a452f,bant=0x3a2a1c,karin=0x7d6a50,desen=0x4a3826,desen2=0xb9a37c,kalkan=0x77603f,cizgi=0x33241a,kenar=0xa58c62,cene=0x4a3322,kil=0x5a4632,kiluc=0xb09a74)}),
+'dokuyan':dict(seed=8,h=.92,cep=(.56,.42,.26),abd=(1.16,.46,.44),karin=[(0,.35),(.10,.80),(.30,1),(.6,.86),(.85,.52),(1,.22)],egim=.30,sirt=.10,kafa=.30,
+  bacak=dict(az=(18,52,118,162),boy=(3.00,2.50,2.10,2.90),oran=(.38,.33,.29),diz=(58,60,58,52),uc=9,r=.044,kil=54,kilboy=.075,diken=(3,4,.09)),cene=dict(l=.24,r=.064,dis=.15),palp=(.34,.026,1.3),goz=E8,kil_karin=(220,.06),kil_bas=(70,.05),puruz=(.36,.40,.36),tuy=.4,cizgi=.7,bant=[(.14,.02),(.26,.02),(-.03,.02),(.50,.02),(.62,.02)],ucg=.8,tirnak=1.6,desen=d_dokuyan,
+  renk={**K0,**dict(bacak=0x6c6552,uc=0x35301f,bant=0x1d1a12,karin=0x6e6a58,desen=0x2c2a1e,desen2=0xc9c2a2,kalkan=0x615b48,cizgi=0x1f1b12,kenar=0xa39c7c,cene=0x3a3222,kil=0x3a3527,kiluc=0xb5ad8c)}),
+'karadul':dict(seed=9,h=.80,parlak=1.5,cep=(.74,.60,.32),abd=(1.22,1.12,1.08),karin=[(0,.22),(.08,.62),(.25,.97),(.5,1.04),(.75,.86),(.92,.5),(1,.28)],egim=.26,sirt=.26,kafa=.30,
+  bacak=dict(az=(20,58,116,158),boy=(2.90,2.20,1.80,2.76),oran=(.38,.33,.29),diz=(56,58,56,50),uc=10,r=.066,kalin=.9,kil=26,kilboy=.06),cene=dict(l=.32,r=.085,dis=.24),palp=(.36,.034,1.3),goz=[(.06,.955,.030),(.16,.93,.024),(.08,.885,.024),(.20,.865,.022)],kil_karin=(110,.05),kil_bas=(40,.04),puruz=(.17,.13,.18),tuy=.05,cizgi=.4,bant=[(-.02,.018)],ucg=.7,tirnak=1.8,desen=d_dul,
+  renk={**K0,**dict(bacak=0x1b1718,uc=0x0f0c0c,bant=0x4c1410,karin=0x161213,desen=0xc21d12,desen2=0x2a0a08,kalkan=0x1c1718,cizgi=0x080606,kenar=0x3a2c2a,cene=0x1a1314,kil=0x141112,kiluc=0x4a3f3c,goz=0x4a0805)}),
+'kemik':dict(seed=10,h=.80,parlak=1.05,cep=(1.10,1.00,.50),abd=(1.30,.90,.74),karin=[(0,.35),(.10,.82),(.3,1),(.55,.90),(.8,.64),(1,.24)],egim=.10,kafa=.24,zirh=1,boum=.20,
+  bacak=dict(az=(22,60,114,154),boy=(2.44,2.06,1.94,2.40),oran=(.36,.33,.31),diz=(50,54,52,46),uc=14,r=.112,kil=18,kilboy=.07,ex=2.5,on=1.2,diken=(5,5,.17,1)),cene=dict(l=.46,r=.145,dis=.32),palp=(.44,.066,1.1),goz=[(.05,.955,.030),(.13,.94,.022),(.075,.895,.022),(.18,.875,.020)],kil_karin=(60,.06),kil_bas=(30,.05),puruz=(.46,.50,.44),tuy=.08,cizgi=.8,bant=[(-.03,.022)],ucg=.8,tirnak=2.,desen=d_kemik,olcek=1.3,
+  sirtdiken=[(v,u,l,.034) for v,u,l in((.14,0,.22),(.26,0,.30),(.38,0,.34),(.50,0,.32),(.62,0,.26),(.74,0,.18),(.30,.17,.20),(.46,.18,.22),(.60,.17,.17))],basdiken=[(.20,.10,.16,.03),(.38,.11,.18,.03),(.56,.11,.15,.028),(.30,.22,.16,.03),(.50,.22,.16,.03)],
+  renk={**K0,**dict(bacak=0x8d8168,uc=0x5a4e3a,bant=0x2b2118,karin=0x4a3e30,desen=0xb9ab8a,desen2=0x1a130d,kalkan=0x9a8c70,cizgi=0x2a2016,kenar=0xc2b592,cene=0x6a5c46,diken=0xa3957a,dikenuc=0xd8cba8,goz=0x3a0a12,kil=0x4a3d2d,kiluc=0x9c8d6e)}),
 }
 if __name__=='__main__':
     for k in(sys.argv[1:] or SP):write({**SP[k],'ad':'orumcek_'+k})

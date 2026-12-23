@@ -16,8 +16,8 @@ function kdHerdLevel(band,camp,slot){
  if(slot%8===7&&pack.includes(rare))return -[3,5,8,10,15,19,24][band];
  return pack[Math.min(pack.length-1,Math.floor(g*pack.length/4))];
 }
-// Karanlık Ağ Zindanı yuvaları (game_zindan.js ZN_YUVA ile aynı sıra): m30 k33 z35 r38 t42 q46
-const KD_ZN={a1:'mmkm',a2:'kmz',a3:'kkzm',a4:'zkzm',a5:'mkm',a6:'kzm',b1:'rrkr',b2:'trt',b3:'trr',b4:'trt',b5:'qqt'},KD_ZN_LV={m:30,k:33,z:35,r:38,t:42,q:46};
+// Karanlık Ağ Zindanı: oda numarasına göre [seviye, adet] (game_zindan.js ZN_MOBS ile aynı)
+const KD_ZN=[[30,34],[32,32],[34,30],[36,28],[38,26],[40,26],[42,24],[44,22],[47,20],[50,14]];
 function makeRoom(clock=Date.now){
  const players=new Map(),history=[];
  let seq=0;
@@ -49,16 +49,16 @@ function makeRoom(clock=Date.now){
     const stone=/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?)$/.test(h.key)?[[1440,60],[5120,90],[11520,120],[8000,105],[17600,120],[14200,150],[17600,150],[832,45],[3360,75],[6720,95],[10080,115]][parseInt(h.key.slice(3),10)-1]:null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1;
     const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])_[0-9]{1,3}$/.exec(h.key);
-    const zn=/^zn([ab][1-6])_([0-3])$/.exec(h.key),zt=zn&&KD_ZN[zn[1]]?.[+zn[2]];
+    const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:0;
     const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?)_[1-3]_[0-2]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,30000):0;
     if(!match&&!stone&&!sakura&&!zt&&!kin&&bi<0)continue;
     const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
     if(match&&herd==null)continue;
-    const lvl=bi>=0?(bi+1)*5:stone||kin?0:sakura?20+Math.floor((+sakura[1]-25)/2+.5):zt?KD_ZN_LV[zt]:Math.abs(parseInt(herd,10));
+    const lvl=bi>=0?(bi+1)*5:stone||kin?0:sakura?20+Math.floor((+sakura[1]-25)/2+.5):zt?zt:Math.abs(parseInt(herd,10));
     let f=fights.get(h.key);
     if(!f){
      if(fights.size>=600)continue;
-     f={key:h.key,boss:chiefs[bi],damage:new Map(),hp:kin||Math.round(stone?.[0]??(bi>=0?10:zt==='q'?3.2:1)*Math.round(70+26*lvl+4.2*lvl*lvl)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
+     f={key:h.key,boss:chiefs[bi],damage:new Map(),hp:kin||Math.round(stone?.[0]??(bi>=0?10:zt===50?2.2:1)*Math.round(70+26*lvl+4.2*lvl*lvl)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
      fights.set(h.key,f);
     }
     if(!f.hp||!near(f,h,32))continue;
@@ -76,7 +76,7 @@ function makeRoom(clock=Date.now){
      }
      for(const v of players.values())if(v.party&&f.contributors.has(v.id)&&[...v.party.members].some(id=>id!==v.id&&f.contributors.has(id)))f.bonus.add(v.id);
     }
-    f.until=t+(f.hp?18000:([900,1800,2700,3600,7200][bi]??stone?.[1]??(kin?20:zt==='q'?45:12+lvl%5))*1000);
+    f.until=t+(f.hp?18000:([900,1800,2700,3600,7200][bi]??stone?.[1]??(kin?20:zt===50?30:12+lvl%5))*1000);
    }
   }
   const state=[];

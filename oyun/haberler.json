@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.23.110",
+ "surum": "2026.12.23.111",
  "haberler": [
+  {
+   "tarih": "23 Aralık",
+   "baslik": "Örümcek zindanı büyüdü: 10 oda",
+   "maddeler": [
+    "On büyük oda ve on örümcek türü: 1. odada yavrular, 10. odada Kraliçe Muhafızları",
+    "Dört yeni tür: Yavru Örümcek, Ağ Dokuyucu, Dev Kara Dul, Kemik Zırhlı Örümcek",
+    "Odalar iki kat geniş, toplam 256 örümcek var",
+    "Işıkların yanıp sönmesi giderildi",
+    "M tuşu zindan haritasını açar: oda, tür ve seviye yazar"
+   ]
+  },
   {
    "tarih": "23 Aralık",
    "baslik": "Zindana T ile ışınlanma",
