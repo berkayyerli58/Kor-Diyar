@@ -45,7 +45,7 @@ def ten_boya(M,S,c='a86f4a',kizar=1.,kir=.4,kirli=.6,kas_kil=1.,sac='14100e',dov
     kz+=nk(.0,7.02,1.75,.26)*.9+nk(.52,6.98,1.25,.34)*.6+nk(.95,7.15,.1,.35)*.6+nk(4.85,1.6,2.6,.6)*.5+nk(3.15,3.4,-.2,.35)*.4+nk(1.6,-3.6,.6,.5)*.3
     col=mix(col,col*np.array([1.06,.80,.74],'f4'),np.clip(kz,0,1)*.62*kizar)
     col=mix(col,col*np.array([.62,.55,.60],'f4'),(nk(.31,7.20,1.35,.24)*.75+nk(.31,7.42,1.35,.20)*.55)) # göz çevresi
-    lp=mask('lips',S);col=mix(col,hx('6e3a30')*(.8+.4*n2)[...,None],lp*.72);col=mix(col,hx('5a2f22'),mask('aureolae',S)*.75);col=mix(col,hx('c79a80'),np.maximum(mask('fingernails',S),mask('toenails',S))*.5)
+    lp=mask('lips',S);col=mix(col,(hx('6e3a30') if kizar>=0 else hx(c)*.55)*(.8+.4*n2)[...,None],lp*.72);col=mix(col,hx('5a2f22'),mask('aureolae',S)*.75);col=mix(col,hx('c79a80'),np.maximum(mask('fingernails',S),mask('toenails',S))*.5)
     cvn=np.clip(cv/.035,-1,1);col=col*(1+.30*np.minimum(cvn,0)+.10*np.maximum(cvn,0))[...,None]
     # kaş, sakal gölgesi, saç dibi
     tel=r.random((S,S),'f4');tel=cv2.GaussianBlur(tel,(0,0),1.1);tel=(tel-tel.mean())/tel.std()

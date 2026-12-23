@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.124 · Gülçan'ın bütün bölgeleri dolu
+
+- 14 yeni model: `tools/haydut/hyd2.py` (tarifler) + `zirh.py` (levha zırh, miğfer, maske, pelerin, boynuz, yele, yeni silahlar). `python3 hyd2.py <ad>` → `python3 ihrac.py <ad>`. Atlas 1536.
+- `KD_HYD[..].stil`: aynı dövüş tarzındaki türler hareket tablosunu paylaşır (`cift`, `katana` yeni). `iki`: ikinci elin sap üzerindeki yeri (eksi: kabzanın altı).
+- Modeller artık bölgeye yaklaşınca yüklenir (`kdHydAkis`, 290 m); 430 m uzaktaki türün dokusu ekran kartından bırakılır.
+- `SK_GRUP`: her bölgenin kendi kamp düzenleri. `skGrup` on dakikada bir düzeni kaydırır; ortak saatten hesaplandığı için birlikte oynayanlar aynı grubu görür.
+- Kor Taşları `kor12–14` (nehir, tapınak, kale) istemcide ve `sohbet.js`'te tanımlı.
+- Bekleyen: Gülçan bölge patronları.
+
 ## 2026.12.23.123 · Gülçan haydutları (birinci aşama)
 
 - Yedi insan düşman: `kaynak/tools/haydut` (`python3 hyd.py <ad>` → `python3 ihrac.py <ad>`; MakeHuman CC0 gövde + kendi kıyafet/silah/doku). Aynı anda tek üretim çalıştır, bellek 8 GB.

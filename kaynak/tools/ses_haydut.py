@@ -30,6 +30,20 @@ T={'satir':(.84,8000,[M('Attack8'),M('Attack5'),M('Attack7')],[M('Hit11'),M('Hit
  'yagma':(.92,8500,[I('human_02'),I('human_03'),I('human_06')],[I('human_05'),I('human_07')],[M('Death11')]),
  'maske':(.94,1900,[M('Attack2'),M('Attack10'),M('Attack12')],[M('Hit9'),M('Hit6')],[M('Death3')]),
  'mizrak':(.77,7000,[M('Attack3'),M('Attack5'),W('90164')],[M('Hit15'),M('Hit12')],[M('Death8')]),
+ 'haydut':(1.02,9000,[M('Attack7'),I('human_01'),M('Attack10')],[M('Hit10'),M('Hit23')],[M('Death3')]),
+ 'reis':(.80,8000,[M('Attack5'),M('Attack4'),I('human_08')],[M('Hit2'),M('Hit24')],[M('Death1')]),
+ 'lider':(.88,7500,[I('human_07'),M('Attack8'),I('human_04')],[M('Hit18'),I('human_05')],[M('Death12')]),
+ 'sis':(.90,2600,[M('Attack3'),M('Attack9'),M('Attack2')],[M('Hit11'),M('Hit22')],[M('Death15')]),
+ 'nisan':(1.00,2400,[M('Attack11'),M('Attack12')],[M('Hit1'),M('Hit13')],[M('Death10')]),
+ 'suikast':(1.10,2200,[M('Attack10'),M('Attack12'),M('Attack9')],[M('Hit16'),M('Hit19')],[M('Death4')]),
+ 'cellat':(.68,1700,[M('Attack6'),W('344004'),M('Attack1')],[M('Hit3'),M('Hit21')],[M('Death13')]),
+ 'komutan':(.78,3000,[M('Attack8'),M('Attack7'),I('human_06')],[M('Hit24'),M('Hit14')],[M('Death16')]),
+ 'samuray':(.94,4200,[I('human_02'),M('Attack4'),I('human_06')],[I('human_07'),M('Hit4')],[M('Death14')]),
+ 'hortlak':(.74,3600,[I('grunt_06'),I('grunt_09')],[I('grunt_07'),I('die_01')],[I('die_04')]),
+ 'kmizrak':(.98,8000,[I('human_08'),I('human_03'),M('Attack2')],[M('Hit15'),M('Hit6')],[M('Death5')]),
+ 'oni':(.58,5000,[W('528839'),I('roar_04'),W('705208')],[W('343919'),I('grunt_08')],[I('roar_06')]),
+ 'oni2':(.72,6000,[I('roar_05'),W('728185'),I('grunt_08')],[W('344010'),I('grunt_07')],[W('571386')]),
+ 'general':(.72,2800,[I('human_08'),I('human_04'),M('Attack5')],[M('Hit18'),M('Hit2')],[M('Death7')]),
  'gurz':(.70,6000,[W('528839'),W('344004'),M('Attack8')],[M('Hit18'),M('Hit2')],[M('Death7')])}
 idx=json.load(open(OUT+'index.json'))
 def koy(ad,L):

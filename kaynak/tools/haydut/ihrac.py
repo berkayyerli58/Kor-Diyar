@@ -7,13 +7,19 @@ def sec(*o):
 def uygula(o):
     me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));mt=list(o.data.materials);o.modifiers.clear();o.data=me
 def ucgen(me): me.calc_loop_triangles();return len(me.loop_triangles)
-def ihrac(ad,S=2048,boy=1.):
+def ihrac(ad,S=1536,boy=1.):
     bpy.ops.wm.open_mainfile(filepath=f'/tmp/hyd/{ad}.blend');D=pickle.load(open(f'/tmp/hyd/{ad}.pkl','rb'));sc=bpy.context.scene;V,W,J,nb=D['V'],D['W'],D['J'],D['nb'];obs=[o for o in sc.objects if o.type=='MESH' and 'but' in o];kart=[o for o in obs if o['tip']=='kart'];kat=[o for o in obs if o['tip']!='kart'];[bpy.data.objects.remove(o) for o in list(sc.objects) if o.type in('LIGHT','CAMERA')]
     for o in kat: uygula(o) if o['tip']!='ten' else None
     ten_=[o for o in kat if o['tip']=='ten'][0]
+    # kumaş benzetiminde kopup düşen kırpıklar atılır
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+    for o in kat:
+        if not o.name.startswith(('yelek','kaftan')): continue
+        me=o.data;E_=np.array([e.vertices[:] for e in me.edges]);n=len(me.vertices);_,L_=connected_components(coo_matrix((np.ones(len(E_)),(E_[:,0],E_[:,1])),(n,n)));c=np.bincount(L_);at=np.flatnonzero(c[L_]<c.max()*.2)
+        if len(at): bm=__import__('bmesh').new();bm.from_mesh(me);bm.verts.ensure_lookup_table();__import__('bmesh').ops.delete(bm,geom=[bm.verts[i] for i in at],context='VERTS');bm.to_mesh(me);bm.free();print('kirpik',o.name,len(at),flush=True)
     # kapalı parçaların yüzü dışarı baksın (ters yüz pişirmede siyah çıkar)
     for o in kat:
-        if o is ten_ or o.name.startswith('pencelevha') or not(o['kemik'] in('LeftHand','RightHand') or o.name.startswith(('sadak','kilif','ok','toka','dugum','topuz'))): continue
+        if o is ten_ or o.name.startswith('pencelevha') or not(o['kemik'] in('LeftHand','RightHand') or o.name.startswith(('sadak','kilif','ok','toka','dugum','topuz','tepe','dis','boynuz','maskekas','maskeyanak','zincir'))): continue
         me=o.data;me.calc_loop_triangles();P=np.array([v.co[:] for v in me.vertices]);T=np.array([t.vertices[:] for t in me.loop_triangles]);P=P-P.mean(0);v=np.einsum('ij,ij->i',P[T[:,0]],np.cross(P[T[:,1]],P[T[:,2]])).sum()
         if v<0: me.flip_normals();print('cevrildi',o.name,flush=True)
     # küçük parçalar birleşir
@@ -73,11 +79,11 @@ def ihrac(ad,S=2048,boy=1.):
     im={k:bpy.data.images.new('P_'+k,S,S,alpha=False,float_buffer=False) for k in('n','c','r')};im['n'].colorspace_settings.name='Non-Color';im['r'].colorspace_settings.name='Non-Color'
     pm=bpy.data.materials.new('P');pm.use_nodes=True;pn=pm.node_tree.nodes.new('ShaderNodeTexImage')
     for q in low: q.data.materials.clear();q.data.materials.append(pm);q.data.polygons.foreach_set('material_index',[0]*len(q.data.polygons))
-    hm=set(m for o in kat for m in o.data.materials if m);sc.render.engine='CYCLES';sc.cycles.samples=1;sc.cycles.use_denoising=False;B=sc.render.bake;B.use_selected_to_active=True;B.margin=8;B.use_clear=False;[setattr(o,'hide_render',True) for o in sc.objects]
+    hm=set(m for o in kat for m in o.data.materials if m);sc.render.engine='CYCLES';sc.cycles.samples=1;sc.cycles.use_denoising=False;B=sc.render.bake;B.use_selected_to_active=True;B.margin=6;B.use_clear=False;[setattr(o,'hide_render',True) for o in sc.objects]
     def gecis(k,tip,filt=None):
         pn.image=im[k];pm.node_tree.nodes.active=pn
         for q in low:
-            o=bpy.data.objects[q['h']];o.hide_render=False;q.hide_render=False;sec(o,q);bpy.context.view_layer.objects.active=q;B.cage_extrusion=.004 if q['h']!=ten_.name else .010;B.max_ray_distance=.012 if q['h']!=ten_.name else .024;bpy.ops.object.bake(type=tip,use_clear=False,use_selected_to_active=True,margin=8,cage_extrusion=B.cage_extrusion,max_ray_distance=B.max_ray_distance);o.hide_render=True;q.hide_render=True
+            o=bpy.data.objects[q['h']];o.hide_render=False;q.hide_render=False;sec(o,q);bpy.context.view_layer.objects.active=q;B.cage_extrusion=.004 if q['h']!=ten_.name else .010;B.max_ray_distance=.012 if q['h']!=ten_.name else .024;bpy.ops.object.bake(type=tip,use_clear=False,use_selected_to_active=True,margin=6,cage_extrusion=B.cage_extrusion,max_ray_distance=B.max_ray_distance);o.hide_render=True;q.hide_render=True
         print(k,round(time.time()-T0),flush=True)
     bg=np.ones(S*S*4,'f4').reshape(-1,4);bg[:,:3]=(.5,.5,1.);im['n'].pixels.foreach_set(bg.ravel());gecis('n','NORMAL')
     ek={}
@@ -108,6 +114,7 @@ def ihrac(ad,S=2048,boy=1.):
                 l,no,f,d=bv.find_nearest(Vector(p));q=D['F'][f];w=1/(np.linalg.norm(V[q]-np.array(l),axis=1)+1e-4)**2;O[i]=(W[q]*w[:,None]).sum(0)/w.sum()
         if k=='oto': yakin()
         elif k=='etek': z1,z0=P[:,2].max(),P[:,2].min();t=np.clip((J['Hips'][2]+.06-P[:,2])/.42,0,1)**.8*.80;sd=.5+.5*np.clip(P[:,0]/.10,-1,1);O[:,KI['Hips']]=1-t;O[:,KI['LeftUpLeg']]=t*sd;O[:,KI['RightUpLeg']]=t*(1-sd)
+        elif k=='pelerin': y=P[:,2];a1=np.clip((J['Spine2'][2]+.06-y)/.22,0,1);a2=np.clip((J['Hips'][2]+.02-y)/.45,0,1)*.45;sd=.5+.5*np.clip(P[:,0]/.12,-1,1);O[:,KI['Spine2']]=1-a1;O[:,KI['Spine1']]=a1*.35*(1-a2);O[:,KI['Hips']]=a1*.65*(1-a2);O[:,KI['LeftUpLeg']]=a1*a2*sd;O[:,KI['RightUpLeg']]=a1*a2*(1-sd)
         elif k=='boyun': t=ss(J['Neck'][2]-.05,J['Neck'][2]+.05,P[:,2]);O[:,KI['Spine2']]=1-t*.7;O[:,KI['Neck']]=t*.7
         elif k=='kuyruk': t=ss(P[:,2].max(),P[:,2].min(),P[:,2])*.55;O[:,KI['Head']]=1-t;O[:,KI['Spine2']]=t
         else: O[:,KI[k]]=1

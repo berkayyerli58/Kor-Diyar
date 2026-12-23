@@ -34,7 +34,15 @@ test('Gülçan haydutları: her türün modeli, sesi, vuruşları ve kampı var;
   const f=path.join(root,'../oyun/assets/haydut/haydut_'+k+'.glb'),b=fs.readFileSync(f),j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));assert.ok(j.extras.kavrama.r&&j.extras.kavrama.l,k);
   const n=j.meshes.reduce((s,m)=>s+m.primitives.reduce((q,p)=>q+j.accessors[p.indices].count/3,0),0);assert.ok(n>8000&&n<36000,k+' '+n);
   for(const s of ['vur','aci','ol'])assert.ok(ix[T.ses+'_'+s]?.length,k+s)}
- for(const g of Object.values(M.SK_GRUP).flat())assert.ok(g.length>=6&&g.length<=7);
+ for(const g of Object.values(M.SK_GRUP).flat())assert.ok(g.length===6);
  assert.ok(!/npc_|koylu/.test(h));
  const s=read('../oyun/sohbet.js');assert.match(s,/sakura\?\+sakura\[1\]/);
+});
+test('Gülçan: her bölgenin kampı dolu, yan yana kamplar farklı, on dakikada bir el değiştirir',()=>{
+ const t=read('src/sakura_town.js'),M=new Function(t.slice(t.indexOf('const skSv='),t.indexOf('const SK_STONES='))+';return {SK_MOBS,SK_GRUP,skGrup,skSlotTazele}')();
+ for(const z of L.SK_ZONES)if(z.min){const G=M.SK_GRUP[z.id];assert.ok(G&&G.length>=3,z.name);const tur=new Set(G.flat());assert.ok(tur.size>=4,z.name+' '+tur.size);
+  for(let i=0;i<8;i++){const a=JSON.stringify(M.skGrup(z.id,i,5)),b=JSON.stringify(M.skGrup(z.id,i+1,5)),c=JSON.stringify(M.skGrup(z.id,i,6));assert.notEqual(a,b);assert.notEqual(a,c)}
+  for(const n of tur)assert.ok(M.SK_MOBS.find(m=>m[0]===n)?.[3],String(n))}
+ assert.ok(M.SK_MOBS.every(m=>m[3]));
+ const s={id:'sk0_12',type:'x',zn:'mezar',ci:0,k:0};M.skSlotTazele(s);assert.match(s.id,/^sk(3[0-9]|4[0-5])_12$/);assert.equal(s.type,'sk_'+s.lvl);
 });

@@ -21,7 +21,7 @@ def sarmasik(P):
         cx=1.12+.14*np.sin(f);dx,dy=(x-cx),(y-y0);r=np.hypot(dx,dy);th=np.arctan2(dy,dx)+f;sp=np.abs(((th/(2*np.pi)+np.log(r*3+1e-3)*.55)%1)-.5)*r*1.6;o=np.maximum(o,ss(.050,.024,sp)*ss(.60,.52,r)*ss(.02,.06,r));lf=np.abs(np.sin(th*3+r*6));o=np.maximum(o,ss(.90,.97,lf)*ss(.40,.46,r)*ss(.62,.56,r))
     return o*(np.abs(P[...,0])<2.0)
 def yelek(s,mt,ac=.42,off=.010,alt=1.0,kol=1.62,buyu=.03,but=1300,kal=.005,kare=22,bend=2.):
-    fn=lambda c:alt<c[1]<6.05 and abs(c[0])<(kol+.10*(c[1]<3.2)*3) and not(c[2]>.15 and abs(c[0])<ac+.16*max(0,c[1]-4.3)) and not(c[1]>5.35 and abs(c[0])<.72)
+    fn=lambda c:alt<c[1]<6.05 and abs(c[0])<(kol+.10*(c[1]<3.2)*3) and not(c[2]>.15 and abs(c[0])<ac+.16*max(0,c[1]-4.3)) and not(c[1]>5.35 and abs(c[0])<.72) and not(abs(c[0])>2.4 and c[1]<2.1)
     u,F,U=s.bolge(fn);P=kenar_duz(s.V[u]+s.N[u]*off,F)
     for i,p_ in enumerate(P):
         l,m_=s.yuzey(p_);h=(p_-l)@m_

@@ -84,18 +84,31 @@ SKM.bronzP=[2,[.50,.30,.15],.40,.72,0,1.6];
 /* ---------------- av kampları ---------------- */
 const skSv=n=>n; // kimlik numarası oyundaki seviyedir (25–45)
 const SK_MOBS=[ // seviye, ad, bölge, model (null: modeli henüz yapılmadı)
- [25,'Kızıl Haydut','cayir',null],[26,'Kızıl Satırcı','cayir','hyd_satir'],[27,'Kızıl Haydut Okçusu','cayir','hyd_okcu'],[28,'Kızıl Pençe','cayir','hyd_pence'],[29,'Kızıl Çete Reisi','cayir',null],[30,'Bambu Yağmacısı','bambu','hyd_yagma'],[31,'Bambu Okçusu','bambu','hyd_maske'],[32,'Bambu Mızrakçısı','bambu','hyd_mizrak'],[33,'Bambu Gürzcüsü','bambu','hyd_gurz'],[34,'Bambu Çetesi Lideri','bambu',null],[35,'Kara Sis Haydudu','koy',null],[36,'Kara Sis Nişancısı','koy',null],[37,'Kara Sis Suikastçısı','sis',null],[38,'Kara Sis Celladı','sis',null],[39,'Kara Sis Komutanı','sis',null],[40,'Sürgün Samuray','tapinak',null],[41,'Sürgün Samuray Okçusu','mezar',null],[42,'Kızıl Mızrak Muhafızı','mezar',null],[43,'Ağır Samuray','ejder',null],[44,'Samuray Yüzbaşısı','ejder',null],[45,'Sürgün Samuray Generali','kale',null]];
-// Kamp düzenleri: şehre yakın kamp kolaydır. Modeli olmayan tür düzenden düşer.
-const SK_GRUP={cayir:[[26,26,27,26,27,26],[26,28,26,27,28,26],[28,26,28,27,26,27,26],[28,26,27,28,26,28,27]],kizil:[[32,30,31,32,30,31],[33,32,30,31,32,31,30],[33,32,33,31,32,30,31]],bambu:[[30,30,31,30,32,31],[32,30,31,32,30,31,30],[33,32,30,31,30,32,31],[33,32,33,31,32,30,31]]};
+ [25,'Kızıl Haydut','cayir','hyd_haydut'],[26,'Kızıl Satırcı','cayir','hyd_satir'],[27,'Kızıl Haydut Okçusu','cayir','hyd_okcu'],[28,'Kızıl Pençe','cayir','hyd_pence'],[29,'Kızıl Çete Reisi','cayir','hyd_reis'],[30,'Bambu Yağmacısı','bambu','hyd_yagma'],[31,'Bambu Okçusu','bambu','hyd_maske'],[32,'Bambu Mızrakçısı','bambu','hyd_mizrak'],[33,'Bambu Gürzcüsü','bambu','hyd_gurz'],[34,'Bambu Çetesi Lideri','bambu','hyd_lider'],[35,'Kara Sis Haydudu','koy','hyd_sis'],[36,'Kara Sis Nişancısı','koy','hyd_nisan'],[37,'Kara Sis Suikastçısı','sis','hyd_suikast'],[38,'Kara Sis Celladı','sis','hyd_cellat'],[39,'Kara Sis Komutanı','sis','hyd_komutan'],[40,'Sürgün Samuray','tapinak','hyd_samuray'],[41,'Hortlak Okçu','mezar','hyd_hortlak'],[42,'Kızıl Mızrak Muhafızı','mezar','hyd_kmizrak'],[43,'Kızıl Oni','ejder','hyd_oni'],[44,'Yıldırım Onisi','ejder','hyd_oni2'],[45,'Sürgün Samuray Generali','kale','hyd_general']];
+// Kamp düzenleri: aynı bölgede bile yan yana iki kamp birbirine benzemez.
+const SK_GRUP={
+ cayir:[[25,25,27,25,26,25],[26,25,26,27,25,26],[28,28,25,28,27,28],[27,27,25,27,26,27],[26,28,26,25,28,26],[29,25,26,27,25,28],[28,27,28,26,28,27],[29,26,26,27,28,26]],
+ kizil:[[30,30,31,30,32,30],[33,30,30,33,31,30],[29,28,28,27,28,26],[32,32,31,30,32,31],[34,30,32,31,30,31],[33,32,33,31,32,30]],
+ bambu:[[30,30,31,30,30,31],[32,30,32,31,32,30],[31,31,30,31,33,31],[33,33,30,31,33,30],[34,30,30,32,31,30],[32,33,32,31,33,30],[34,33,32,31,31,30]],
+ koy:[[35,35,36,35,35,36],[37,37,35,37,36,37],[36,36,35,36,38,36],[38,35,35,36,38,35],[37,35,37,36,35,37]],
+ sis:[[37,37,36,37,37,36],[38,38,35,36,38,35],[39,35,35,36,37,35],[37,38,37,35,36,38],[39,38,37,36,37,35]],
+ tapinak:[[40,40,42,40,40,42],[42,42,40,42,41,42],[43,40,40,41,40,42],[40,41,40,42,41,40]],
+ mezar:[[41,41,40,41,41,40],[41,38,41,38,41,41],[42,41,42,41,40,42],[43,41,41,43,41,41]],
+ ejder:[[43,43,42,43,41,43],[44,43,44,43,43,44],[40,42,44,41,42,40],[44,44,41,44,43,41]],
+ kale:[[45,42,42,41,40,42],[45,40,40,42,41,40],[44,45,43,42,41,42],[45,44,42,40,42,41]]};
+// Kamplar on dakikada bir el değiştirir. Zaman ortak saatten hesaplanır: birlikte oynayanlar aynı grubu görür.
+const SK_NOBET=600000,skNobet=()=>Math.floor(Date.now()/SK_NOBET);
+const skGrup=(zn,i,t=skNobet())=>{const G=SK_GRUP[zn];return G&&G[(i+t)%G.length].map(v=>SK_MOBS.find(m=>m[0]===v))};
+const skSlotTazele=s=>{const g=s.zn&&skGrup(s.zn,s.ci),m=g?.[s.k];if(m&&s.type!=='sk_'+m[0]){s.type='sk_'+m[0];s.lvl=skSv(m[0]);s.id='sk'+m[0]+'_'+s.id.split('_')[1]}};
 const SK_STONES=[[25,'Sakura Kor Taşı','cayir','#ff8fb4'],[30,'Bambu Kor Taşı','bambu','#6fe08a'],[35,'Nehir Kor Taşı','kizil','#58b8ff'],[40,'Lanet Kor Taşı','tapinak','#a05cff'],[45,'Kızıl Ay Kor Taşı','kale','#ff3a2a']];
 const SK_ARENAS=[['Dokuz Kuyruklu Kitsune','cayir',28,-420,560,20],['Bambu Ormanının Efendisi','bambu',31,-640,110,20],['Nehir Ejderhası','kizil',34,420,520,20],['Lanetli Samuray Generali','mezar',42,-45,-575,13],['Kızıl Oni','ejder',44,-470,-300,20],['Kara Ejderha','kale',45,-598,-590,18]];
 function skClearAt(x,z,m=0){if(Math.max(Math.abs(x),Math.abs(z))>SKW.walk-24)return false;const y=skGround(x,z);if(y<skWaterAt(x,z)+.5||skSlope(x,z)>.42||skFoot(x,z,3+m))return false;const r=skRoadNear(x,z);if(r&&r.d<r.w+2+m)return false;for(const f of SK_FARMS)if(Math.hypot(x-f[0],z-f[1])<f[2]+6)return false;return true}
 function skCamps(){
- for(const zn of SK_ZONES){if(!zn.min)continue;const want=zn.id==='cayir'?14:zn.id==='bambu'?11:zn.id==='kizil'?9:zn.id==='kale'?5:8,mobs=SK_MOBS.filter(m=>m[2]===zn.id);let made=[];if(!mobs.length&&!SK_GRUP[zn.id])continue;
+ for(const zn of SK_ZONES){if(!zn.min)continue;const want=zn.id==='cayir'?16:zn.id==='bambu'?12:zn.id==='kale'?6:10,mobs=SK_MOBS.filter(m=>m[2]===zn.id);let made=[];if(!mobs.length&&!SK_GRUP[zn.id])continue;
   for(let t=0;t<900&&made.length<want;t++){const a=t*2.39996+zn.s,r=zn.r*Math.sqrt((t%180+8)/190)*1.12,x=zn.x+Math.cos(a)*r,z=zn.z+Math.sin(a)*r,gap=t<500?34:26;if(!skClearAt(x,z,4)||SK_CAMPS.some(c=>Math.hypot(c.x-x,c.z-z)<gap)||Math.hypot(x,z-240)<200||SK_ARENAS.some(q=>Math.hypot(q[3]-x,q[4]-z)<q[5]+14))continue;
    let ok=0;for(let k=0;k<8;k++)if(skClearAt(x+Math.cos(k*.785)*8,z+Math.sin(k*.785)*8))ok++;if(ok<6)continue;made.push({x,z})}
   made.sort((a,b)=>Math.hypot(a.x,a.z-240)-Math.hypot(b.x,b.z-240));
-  made.forEach((c,i)=>{const gr=SK_GRUP[zn.id]?.[Math.min(SK_GRUP[zn.id].length-1,Math.floor(i*SK_GRUP[zn.id].length/made.length))]?.map(v=>SK_MOBS.find(m=>m[0]===v)).filter(m=>m[3]),mob=gr?.[0]||mobs[Math.min(mobs.length-1,Math.floor(i*mobs.length/made.length))],camp={id:'skc_'+zn.id+i,zone:zn.id,x:c.x,z:c.z,mob,slots:[]},n=gr?gr.length:3+((i*3+zn.s)%2);for(let k=0,j=0;k<90&&j<n;k++){const a=k*2.39996+i,r=1.5+Math.sqrt(k)*(gr?1.7:2.05),x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;if(!skClearAt(x,z)||camp.slots.some(s=>Math.hypot(s.pos[0]-SKO-x,s.pos[1]-z)<3.6))continue;const tm=gr?gr[j]:mob,s={id:'sk'+tm[0]+'_'+SK_SLOTS.length,type:'sk_'+tm[0],camp:camp.id,pos:[x+SKO,z],ent:null,readyAt:0,lvl:skSv(tm[0])};camp.slots.push(s);SK_SLOTS.push(s);j++}SK_CAMPS.push(camp)})}
+  made.forEach((c,i)=>{const gr=skGrup(zn.id,i),mob=gr?.[0]||mobs[Math.min(mobs.length-1,Math.floor(i*mobs.length/made.length))],camp={id:'skc_'+zn.id+i,zone:zn.id,x:c.x,z:c.z,mob,slots:[]},n=gr?gr.length:3+((i*3+zn.s)%2);for(let k=0,j=0;k<90&&j<n;k++){const a=k*2.39996+i,r=1.5+Math.sqrt(k)*(gr?1.7:2.05),x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;if(!skClearAt(x,z)||camp.slots.some(s=>Math.hypot(s.pos[0]-SKO-x,s.pos[1]-z)<3.6))continue;const tm=gr?gr[j]:mob,s={id:'sk'+tm[0]+'_'+SK_SLOTS.length,type:'sk_'+tm[0],camp:camp.id,zn:zn.id,ci:i,k:j,pos:[x+SKO,z],ent:null,readyAt:0,lvl:skSv(tm[0])};camp.slots.push(s);SK_SLOTS.push(s);j++}SK_CAMPS.push(camp)})}
 }
 /* ---------------- bitki örtüsü ---------------- */
 const SK_CLEAR=[[0,362,19],[0,348,24]];
