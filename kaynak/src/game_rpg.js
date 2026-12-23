@@ -47,7 +47,7 @@ function kdItemTip(it,yalin=false,eski=null){
  if(it.r)h+='<div class="ti nad" style="color:'+rarOf(it).c+'">'+rarOf(it).n+'</div>';h+=kdTipRow('Seviye: '+need,(P.lvl||1)<need?'kir':'');const v=itemStat(it);
  const yk=eski&&v>itemStat(eski)?'efs':'';if(it.type==='silah')h+=kdTipRow((cls==='mag'||cls==='spi'?'Büyülü saldırı değeri ':'Saldırı değeri ')+Math.round(v*.9)+' - '+Math.round(v*1.1),yk);else h+=kdTipRow((TYPES[it.type].sl||'Savunma')+' '+(TYPES[it.type].pct?'+%':it.type==='zirh'||it.type==='kask'?'':'+')+v,yk);
  if(it.type==='zirh')h+=kdTipRow('Maks. can +'+fmt(kdArmorHp(it)),yk);
- for(const b of it.b||[])h+=kdTipRow(esc(bText(b)),'efs');const bos=CFG.efsun.max-(it.b?.length||0);if(bos>0)h+=kdTipRow(bos+' efsun yuvası boş','sol');
+ h+=kdOsSatir(it);for(const b of it.b||[])h+=kdTipRow(esc(bText(b)),'efs');const bos=CFG.efsun.max-(it.b?.length||0);if(bos>0)h+=kdTipRow(bos+' efsun yuvası boş','sol');
  h+=kdTipRow('[ Giyilebilir ]','gri')+kdTipRow(KD_CLS_TR[cls]||'Bütün sınıflar',cls&&cls!==P.cls?'kir':'');
  if(it.type==='silah'||it.type==='zirh'){h+='<div class="ti-tas">';for(let i=0;i<KD_SOCKETS;i++){const g=kdGemOf(it.s?.[i]);h+='<div><i>'+(g?kdGemArt(g):'')+'</i>'+(g?'<span><b style="color:'+g.c+'">'+kdGemName(g)+'</b><em>'+kdGemEffect(g)+'</em></span>':'<span class="bos">Boş taş yuvası</span>')+'</div>'}h+='</div>'}
  const eq=P.eq?.[it.type];if(!yalin&&eq&&eq!==it&&(!cls||cls===P.cls)){const d=v-itemStat(eq);h+=kdTipRow('Kuşanılana göre '+(d>0?'+':'')+d,d>0?'efs':d<0?'kir':'sol')}
@@ -90,7 +90,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mntal],[da
 function kdStatCost(p=P){return p.lvl*300}
 let kdStatAsk=0;
 function kdStatReset(){const j=kdJournal(P);if(!j.stats.some(n=>n))return;if(performance.now()-kdStatAsk>5000){kdStatAsk=performance.now();log('Puanlar '+fmt(kdStatCost())+' akçeye sıfırlanır. Onaylamak için bir kez daha tıkla.','#ffbd84');return}kdStatAsk=0;if(P.gold<kdStatCost()){log('Yeterli akçen yok.','#ff8a70');return}P.gold-=kdStatCost();j.stats=[0,0,0,0,0,0];calc();save();kdRenderCharacter(true);updHud();log('Statü puanların iade edildi.','#9fe08a')}
-{const old=hurtEnt;hurtEnt=function(e,mult,kind){return old(e,castT>0&&kind!=='normal'&&kind!=='finisher'&&kind!=='secondary'&&S.skillp?mult*(1+S.skillp/100):mult,kind)}}
+{const old=hurtEnt;hurtEnt=function(e,mult,kind){return old(e,castT>0&&!SKHIT&&kind!=='normal'&&kind!=='finisher'&&kind!=='secondary'&&S.skillp?mult*(1+S.skillp/100):mult,kind)}}
 /* ---- can ve SP çubuğu ----
    Hesap sırasında tavan geçici olarak düşüyor, can buna kırpılıyordu. Değer artık yalnız son tavana göre kırpılır:
    HP ya da SP vermeyen eşya çubuğu oynatmaz. */

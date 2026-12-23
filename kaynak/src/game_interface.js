@@ -41,7 +41,7 @@ function kdCharacterValues(p,s,required){
  const ratio=p.lvl>=100?1:Math.max(0,Math.min(1,p.exp/Math.max(1,required)));
  return {ratio,rows:[
  ['Temel değerler', [['Can',fmtTR(p.hp)+' / '+fmtTR(s.hp)],['SP',fmtTR(p.mp)+' / '+fmtTR(s.mp)],['Saldırı',fmtTR(number('atk'))],['Savunma',fmtTR(number('def'))],['Beceri puanı',fmtTR(p.sp||0)]]],
- ['Savaş özellikleri', [['Kritik vuruş',plus('crit')],['Delici vuruş',plus('pierce')],['Saldırı hızı',plus('aspd')],['Hareket hızı',plus('mspd')],['Hasar azaltma',plus('reduce')],['Can emme',plus('leech')],['Yetenek hasarı',plus('skillp')],['Kaçınma',plus('dodge')]]],
+ ['Savaş özellikleri', [['Kritik vuruş',plus('crit')],['Delici vuruş',plus('pierce')],['Saldırı hızı',plus('aspd')],['Hareket hızı',plus('mspd')],['Hasar azaltma',plus('reduce')],['Can emme',plus('leech')],['Ortalama zarar',plus('ort')],['Beceri hasarı',plus('skillp')],['Kaçınma',plus('dodge')]]],
  ['Av ve gelişim', [['Canavara karşı',plus('vsmon')],['Kor Taşına karşı',plus('vsstone')],['Patrona karşı',plus('vsboss')],['Deneyim',plus('expb')]]]
  ]};
 }

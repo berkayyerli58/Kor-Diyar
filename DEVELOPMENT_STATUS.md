@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.127 · Ortalama/beceri silahı, efsun penceresi
+
+- `src/game_efsun.js`: `it.os=[ortalama, beceri]`, `KD_ORT_W` olasılık tablosu, `KD_OS_SANS` %6 (yalnız Daigo). Ortalama son hasara, normal vuruşta uygulanır (`base_pre.js hurtEnt`); beceri `S.skillp`'ye eklenir. `castT` sırasında beceri yüzdesinin iki kez sayılması düzeltildi.
+- Efsun Değiştirme ve Ekleme malzemelerinin kullanım yeri yoktu; pencere ve sürükle-bırak eklendi. Değiştirme `os` satırını silmez.
+
 ## 2026.12.24.126 · Canavar rolleri
 
 - `SK_ROL` (sakura_town.js ve sohbet.js, ikisi aynı): can ve tecrübe çarpanı. Hesap: Sv. 1–50 kesintisiz av var, 50 sonrası Gülçan avları seviye farkı cezasına girer; 50+ için yeni bölge gerekir.

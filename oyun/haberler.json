@@ -1,6 +1,15 @@
 {
- "surum": "2026.12.24.126",
+ "surum": "2026.12.24.127",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Ortalama silahı ve efsun değiştirme",
+   "maddeler": [
+    "Dağ Gövdeli Daigo, düşük bir şansla 30. seviye özel silah düşürür. Üzerinde Ortalama Zarar (%1–50) ve Beceri Hasarı (%1–20) olur; biri yükseldikçe öbürü düşer. %50 ortalama çok nadirdir.",
+    "Ortalama Zarar normal vuruşları, Beceri Hasarı yetenekleri güçlendirir.",
+    "Efsun Değiştirme ve Efsun Ekleme artık çalışıyor: çantandan sürükleyip eşyanın üstüne bırak. Özel silahta ortalama ve beceri satırı kaybolmaz, yalnız oranları değişir."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Gülçan’da canavar dengesi",
