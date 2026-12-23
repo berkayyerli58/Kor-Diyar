@@ -1,7 +1,7 @@
 /* Karanlık Ağ Zindanı (Sv. 30–50) — oyuna bağlama: yükleme, geçiş, yürüme, kamera, ışık, örümcekler, harita, NPC.
    İlk aşama: görsel ve oynanış örneği. Aynı odadaki herkes aynı zindandadır; kişiye özel kopya yoktur. */
 const ZN_MIN_LEVEL=0; // yayında 30 yapılabilir; test sürecinde herkese açık
-const ZN_BAS=[0,63];
+const ZN_BAS=[0,57];
 let znRoot=null,znLoading=null,znOn=false,znOdaNo=-1,znHuntT=0,znSaveT=0,znSepT=0;
 const znHere=()=>navRegion(P.x,P.z)==='zindan',znL=()=>[P.x-ZNO,P.z];
 {const _H=H;H=function(x,z){return x>3000?znYer(x-ZNO,z):_H(x,z)}}
@@ -45,7 +45,7 @@ function znAyir(){ // kalabalıkta üst üste binmesinler: çevreye yayılırlar
 function znHunt(dt){znHuntT-=dt;if(znHuntT>0)return;znHuntT=.25;let n=0;for(const s of ZN_SLOTS){const d=Math.hypot(s.pos[0]-P.x,s.pos[1]-P.z);if(!s.ent&&d<75&&n<2&&STARTER_MODELS.has(s.type)&&s.readyAt<=now&&spawnHuntSlot(s))n++}}
 /* ---- yükleme ve geçiş ---- */
 async function znLoad(){if(znRoot)return znRoot;if(znLoading)return znLoading;
- return znLoading=(async()=>{PAUSED_LD=true;KLD.hidden=false;KLD.classList.remove('out');KLD.innerHTML='<div class="kl-in"><div class="kl-crest">KOR DİYAR</div><h2>Karanlık Ağ Zindanı</h2><p class="skl-t"></p><div class="kl-bar"><i></i></div><small>Sv. 30–50 · Çıkış: giriş salonundaki muhafız</small></div>';const bar=KLD.querySelector('.kl-bar i'),tx=KLD.querySelector('.skl-t'),step=(v,t)=>{bar.style.width=v*100+'%';if(t)tx.textContent=t};
+ return znLoading=(async()=>{PAUSED_LD=true;KLD.hidden=false;KLD.classList.remove('out');KLD.innerHTML='<div class="kl-in"><div class="kl-crest">KOR DİYAR</div><h2>Karanlık Ağ Zindanı</h2><p class="skl-t"></p><div class="kl-bar"><i></i></div><small>Sv. 30–50 · Çıkış: giriş salonunda T</small></div>';const bar=KLD.querySelector('.kl-bar i'),tx=KLD.querySelector('.skl-t'),step=(v,t)=>{bar.style.width=v*100+'%';if(t)tx.textContent=t};
   try{const root=new THREE.Group();root.name='zindan';step(.05,'Taşlar yontuluyor');await znKur(root,step);step(.88,'Örümcekler uyanıyor');await znMobs();znNpc();
    for(let i=0;i<200&&Object.values(zndT).some(t=>!t.userData.ok);i++)await new Promise(r=>setTimeout(r,50));
    for(const l of ZN_ISIK){if(l.f<.3&&l.c[2]>.5)continue;const p=new THREE.PointLight(new THREE.Color(...l.c),l.i*6.5,Math.min(16,l.R),1.7);p.position.set(l.x+ZNO,l.y,l.z);LSRC.push(p)}
@@ -70,7 +70,7 @@ function znAtmos(dt){const o=znOdaAt(...znL()),i=o?ZN_ODA.indexOf(o):1,f=znFog[i
  if(o&&i!==znOdaNo){znOdaNo=i;znBaslik(o);const ac=new Set([i,...o.komsu]);znAnim.oda.forEach((g,q)=>g.visible=ac.has(q))}}
 function znBaslik(o){let e=$('#znBas');if(!e){e=document.createElement('div');e.id='znBas';document.body.appendChild(e)}e.innerHTML='<b>KARANLIK AĞ ZİNDANI</b><span>I. Kat · '+esc(o.ad)+'</span><small>'+esc(o.alt)+'</small>';e.className='';void e.offsetWidth;e.className=o.kizil?'on kz':'on'}
 /* ---- kamera: odanın içinde kalır, geçitte duvar arkası çizilmediği için oyuncu hep görünür ---- */
-{const _c=camFit;camFit=function(tx,ty,tz,cx,cy,cz){if(!(tx>3000))return _c(tx,ty,tz,cx,cy,cz);const x=tx-ZNO,o=znOdaAt(x,tz)||ZN_ODA[1],r=o.r,dar=o.id==='koridor',m=dar?-.6:1.75,d=Math.hypot(cx-tx,cy-ty,cz-tz)||1;let k=1;
+{const _c=camFit;camFit=function(tx,ty,tz,cx,cy,cz){if(!(tx>3000))return _c(tx,ty,tz,cx,cy,cz);const x=tx-ZNO,o=znOdaAt(x,tz)||ZN_ODA[1],r=o.r,dar=o.id==='koridor',m=dar?-.6:2.5,d=Math.hypot(cx-tx,cy-ty,cz-tz)||1;let k=1;
   const lim=(p,q,a,b)=>{const v=q-p;if(v<-1e-4)k=Math.min(k,(a-p)/v);else if(v>1e-4)k=Math.min(k,(b-p)/v)};
   // kapı ve geçit hizasında komşu odaya uzanabilir
   let x0=r[0]+m,x1=r[1]-m,z0=r[2]+m,z1=r[3]-m;if(Math.abs(x)<2.6&&Math.abs(cx-ZNO)<3.4){z0-=9;z1+=9}lim(tx,cx,x0+ZNO,x1+ZNO);lim(tz,cz,z0,z1);lim(ty,cy,.4,o.h-(dar?1.0:1.3));k=clamp(k,Math.min(1,3.1/d),1);camK+=(k-camK)*(k<camK?.35:.07);return camK}}
@@ -86,7 +86,7 @@ function znMap(c,w,cx,cz,span,big){const s=w/span,pr=(x,z)=>[w/2+(x-cx)*s,w/2+(z
 function zindanPanel(){if(sysKind==='zindanh')return '<canvas width="760" height="760" data-zn-map style="width:min(100%,72vh);display:block;margin:auto"></canvas><p class="note">Gri: av odası · Kızıl: mühür odası · Yeşil: zehir olukları · I. Kat örnek bölüm</p>';
  if(znHere())return '<h4>Ağ Muhafızı Kael</h4><p>“Ağ seni bırakıyorsa git. Bıraktığın yerde yeniden dokunur.”</p><button class="mb" data-zn="cik">Zindandan çık</button> <button class="mb sm" data-zn="kapat">Kal</button>';
  return '<h4>Karanlık Ağ Zindanı · Sv. 30–50</h4><p>“Dağın altındaki mahzenlerde ışık yanıyor ama yakan kimse yok. Kapıdan girersen yalnız yürüme; ağa dokunan her şeyi duyarlar.”</p><button class="mb" data-zn="gir">Zindana gir</button> <button class="mb sm" data-zn="bilgi">Zindan hakkında</button> <button class="mb sm" data-zn="kapat">Vazgeç</button><p class="note" data-zn-b hidden>Kalıcı av bölgesi: süre ve günlük sınır yok, yaratıklar yeniden doğar, birlikte girebilirsiniz. Şu an I. Kat’ın örnek bölümü açık: giriş salonu, bir av odası, zehir geçidi ve kızıl mühür odası. Diğer odalar, patronlar ve zindan görevleri hazırlanıyor.</p>'}
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-zn]');if(!b)return;const k=b.dataset.zn;if(k==='gir'){closeAll();znGir()}else if(k==='cik')znCik();else if(k==='bilgi')$('#sysBd [data-zn-b]').hidden=false;else $('#wSys').hidden=true});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-zn]');if(!b)return;const k=b.dataset.zn;if((k==='gir'||k==='cik')&&!inSafe()&&!staffCan('teleport'))log(k==='gir'?'Işınlanmak için köyün güvenli alanına dön.':'Çıkmak için giriş salonuna dön.','#ffbd84');else if(k==='gir'){closeAll();znGir()}else if(k==='cik')znCik();else if(k==='bilgi')$('#sysBd [data-zn-b]').hidden=false;else $('#wSys').hidden=true});
 function znNpcEkle(n){if(NPCS.some(q=>q.id===n.id))return;if(!walkable(n.x,n.z)){const p=navNearest(n.x,n.z,8);if(!p)return;[n.x,n.z]=p}NPC_ROLES[n.id]={...(NPC_ROLES.guard||NPC_ROLES.fallback)};const ch=npcAppearance({...n,id:n.id});ch.obj.position.set(n.x,gY(n.x,n.z),n.z);ch.obj.rotation.y=n.f;scene.add(ch.obj);n.an=new Anim(ch);n.an.loop('idle',1);n.o3=ch.obj;n.identity=ch.identity;const el=document.createElement('div');el.className='lt npc';el.innerHTML='<b>'+esc(n.n)+'</b><small>'+esc(n.r)+'</small>';el.onclick=e=>{e.stopPropagation();talk(n)};$('#lootL').appendChild(el);n.el=el;NPCS.push(n);return n}
 const znAc=()=>{NPC_OPEN=null;openSys('zindan')};
 function znNpc(){const z=znRoot;znRoot=z||{};znNpcEkle({id:'zn_kael2',zn:1,guard:1,n:'Ağ Muhafızı Kael',r:'Zindan çıkışı',x:ZNO+6.3,z:60.5,f:-Math.PI/2-.3,open:znAc});znRoot=z}

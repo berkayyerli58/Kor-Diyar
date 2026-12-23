@@ -262,7 +262,7 @@ function kdLesson(p,near){
  const body=$('#sysBd'),head=sysKind==='headman';
  $('#sysT').textContent=head?'Köy Muhtarı Tolun':'Yetenek Ustası Doruk';
  if(head){
-  body.innerHTML='<div class="kd-choices"><button class="mb" data-kd-village="guild">1. Lonca kur</button><button class="mb" data-kd-village="quest">2. Görevler</button><button class="mb" data-sakura-menu>3. Sakura’ya git (T)</button></div>';return
+  body.innerHTML='<div class="kd-choices"><button class="mb" data-kd-village="guild">1. Lonca kur</button><button class="mb" data-kd-village="quest">2. Görevler</button><button class="mb" data-sakura-menu>3. Sakura’ya veya zindana git (T)</button></div>';return
  }
  const tree=SPECS[KD_FIXED_SPEC[P.cls]],learned=spec();
  const skills=tree.act.map(a=>'<li>'+esc(a.n)+'</li>').join('');

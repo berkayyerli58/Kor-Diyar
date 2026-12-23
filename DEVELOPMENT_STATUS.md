@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.110 · Zindana T ile geçiş
+
+- T penceresinde `data-zn="gir"`; güvenli alan şartı var. Zindanda T çıkış penceresini açar (giriş salonu şartı).
+
 ## 2026.12.23.109 · Karanlık Ağ Zindanı, 1. aşama (örnek bölüm)
 
 - Bölge `zindan`: dünya x=4000. Dosyalar: `src/zindan_kit.js` (taş takımı, malzeme, ışık hacmi, zehir/alev/sis), `src/zindan_yapi.js` (oda planı, parçalar, kurulum, yürüme), `src/game_zindan.js` (geçiş, kamera, örümcek, harita, NPC), `src/game_spider_rig.js` (8 bacak çözümü ve hareketler).
