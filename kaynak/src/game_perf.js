@@ -53,7 +53,7 @@ function kdGfxApply(base,v){
  const sh=[{shadow:'none',shEvery:1,smap:512,shR:40},{shadow:'single',smap:1024,shR:45,shEvery:3},{shadow:'single',smap:1536,shR:70,shEvery:2},{shadow:'csm',smap:2048,shR:90,casc:2,shFar:190},{shadow:'csm',smap:2048,near:4096,shR:110,casc:3,shFar:250}][v.shadow];
  const vw=[{fog:.0068,lod:.65,far:520,vis:125},{fog:.0054,lod:.85,far:850,vis:165},{fog:.0046,lod:1,far:1400,vis:210},{fog:.0040,lod:1.2,far:1600,vis:240}][v.view];
  const gr=[{grass:0,grassR:20},{grass:110,grassR:26},{grass:240,grassR:44},{grass:400,grassR:58}][v.grass];
- return {...base,...sh,...vw,...gr,treeMul:[.55,.8,1][v.tree],pr:v.res,fxq:v.fxq,auto:v.auto}}
+ return {...base,...sh,...vw,...gr,treeMul:[.55,.8,1][v.tree],pr:v.res,fxq:v.fxq,ao:v.ao,tex:v.tex,det:v.det,auto:v.auto}}
 if(qk==='potato')qk='low';if(!PRESETS[qk])qk='medium';Q=kdGfxApply(PRESETS[qk],kdGfxRead().values);
 try{renderer.setPixelRatio(kdWorldPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.type=Q.shadow==='csm'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap}catch(_){}
 

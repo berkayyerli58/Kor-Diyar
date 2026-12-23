@@ -19,6 +19,9 @@ class K(C3):
             t.R=t.R*(1-w)+np.minimum(t.R,lim)*w
             if cls=='mag': # cübbe yerine gerçek bacak ölçüsü
                 for l in s.L.values(): g=l['leg'];q=g.t/g.len;kn=g.knee/g.len;g.R=gaussian_filter1d(np.interp(q,[0,.12,kn*.55,kn,kn+(1-kn)*.30,kn+(1-kn)*.70,1],[.112,.104,.084,.064,.067,.050,.044]),1.5,mode='nearest')[:,None]*(1+.05*np.cos(g.th*2))[None]+.010*np.exp(-((q-kn-(1-kn)*.3)/.12)**2)[:,None]*np.maximum(-np.cos(g.th),0)[None]
+            # ince ve uzun duruş: bel ve bacak daralır, omuz hafif küçülür
+            hy=body.at['Hips'][1];top=hm;f=np.interp(y,[hy-.10,hy,hy+.14,ay-.12,ay-.02,top],[.88,.86,.82,.90,.93,1.] if cls=='war' else [.90,.89,.88,.93,.96,1.]);t.R=t.R*f[:,None]
+            for l in s.L.values(): l['leg'].R=l['leg'].R*(.80 if cls=='war' else .84);l['arm'].R=l['arm'].R*(.88 if cls=='war' else .92)
             return
         # sırttaki saç ölçüyü şişiriyordu: kadın bedeni kum saati biçiminde tanımlanır
         t=s.t;y=t.C[:,1];Y=[.927,1.0,1.06,1.12,1.165,1.22,1.28,1.32,1.345,1.362,1.378,1.392]
@@ -32,13 +35,21 @@ class K(C3):
             g.R=r+.010*np.exp(-((q-kn-(1-kn)*.3)/.12)**2)[:,None]*np.maximum(-np.cos(g.th),0)[None]
     def greave(s,S,paint,edge,off=.011,ridge=.010,top=.05,bot=.03,span=118,m=22,cut=None):
         """Bileğe doğru daralan baldırlık."""
-        tb=s.L[S]['leg'];tp=min(.020,off*.55); return s.limb_plate(S,'leg',tb.knee+top,tb.len-bot,-span*D,span*D,off,paint,edge,{'Leg':1.},16,m,shape=lambda q,f:ridge*np.exp(-(q/.16)**2)*(1-.3*f)-tp*f**.8+.006*np.sin(np.pi*np.clip(f*1.5,0,1)),cut=cut or (lambda q:.028*np.abs(q)**1.5,lambda q:-.02*np.abs(q)))
-    def knee(s,S,paint,edge,off=.017,h=.075,sp=None): super().knee(S,paint,edge,off+(.018 if s.cls=='war' else 0),h,sp)
+        off*=s.ince(.62,.70); tb=s.L[S]['leg'];tp=min(.020,off*.55); return s.limb_plate(S,'leg',tb.knee+top,tb.len-bot,-span*D,span*D,off,paint,edge,{'Leg':1.},16,m,shape=lambda q,f:ridge*np.exp(-(q/.16)**2)*(1-.3*f)-tp*f**.8+.006*np.sin(np.pi*np.clip(f*1.5,0,1)),cut=cut or (lambda q:.028*np.abs(q)**1.5,lambda q:-.02*np.abs(q)))
+    def knee(s,S,paint,edge,off=.017,h=.075,sp=None): super().knee(S,paint,edge,off*s.ince(.8,.8)+(.006 if s.cls=='war' else 0),h,sp)
+    # Metin yazılırken bol tutulan ölçüler burada tek yerden inceltilir.
+    ince=lambda s,w,m,p=1.: dict(war=w,mag=m,spi=p)[s.cls]
+    def pants(s,paint,bol=.040,alt=.62): super().pants(paint,bol*s.ince(.42,.62),alt)
+    def skirt(s,y0,y1,a0,a1,flare,*a,**k):
+        if 'off' in k: k['off']*=s.ince(.80,.86)
+        return super().skirt(y0,y1,a0,a1,flare*s.ince(.62,.72),*a,**k)
+    def lames(s,S,n,paints,edge,t0=-.01,t1=.20,off=.022,flare=.016,*a,**k): return super().lames(S,n,paints,edge,t0,t1,off*s.ince(.70,.80),flare*s.ince(.70,.8),*a,**k)
+    def cap(s,S,paint,edge,a1=52,size=1.4,*a,**k): return super().cap(S,paint,edge,a1,size*s.ince(.84,.90),*a,**k)
     def cuisse(s,S,*a,**k):
         if s.cls=='spi': return super().cuisse(S,*a,**k) # bol pantolonun üstünde uyluk levhası yırtık görünüyordu
     def pad(s,S,w,out,up,paint,edge,tip=.06,droop=.06,er=.0062,n=1,inn=-.050,y0=.072,z0=-.005,dy=.050,notch=0.,roll=.0,lift=0.):
         """Boyundan dışa açılan, ucu yukarı kıvrık omuzluk."""
-        A_=s.L[S]['A'];g=s.L[S]['sg'];o0=[]
+        k_=s.ince(.80,.86);w*=k_;out=inn+(out-inn)*k_;up*=k_;tip*=k_; A_=s.L[S]['A'];g=s.L[S]['sg'];o0=[]
         for j in reversed(range(n)):
             u=np.linspace(0,1,13)[:,None];v=np.linspace(-1,1,25)[None];sc=1-.10*j; X=inn+(out-inn)*sc*u+tip*sc*u**2.2*(1-np.abs(v))**1.2-notch*np.cos(v*np.pi*2.5)*u**3*.5; Y=y0+lift+.020*np.sin(np.pi*u)+up*u**2.4-droop*v**2*(.5+.7*u)-dy*j; Z=z0+w*v*(.70+.34*np.sin(np.pi*np.clip(u*.80+.10,0,1)))*(1-.02*j)
             P=A_+np.stack([g*X*np.ones_like(v),Y,Z],-1); W=s.bone(P,**{S+'Shoulder':(.72-.35*u*np.ones_like(v)).reshape(-1),S+'Arm':(.28+.35*u*np.ones_like(v)).reshape(-1)}); o=np.stack([-g*up*4*u**1.4*np.ones_like(v)+g*.2,np.ones_like(Y),v*.8*np.ones_like(u)],-1); pt=paint[j%len(paint)] if isinstance(paint,list) else paint; s.plate(P,W,pt,edge,er,out=o); s.grid(P-unit(o)*.007,np.stack([(v+1)*w*np.ones_like(u),u*(out-inn)*np.ones_like(v)],-1),W,pt,out=-o); o0=(P,W.reshape(13,25,-1),o)

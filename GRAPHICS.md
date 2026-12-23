@@ -29,6 +29,8 @@ Eski sürümdeki KayKit ve Quaternius modelleri bu standarda uymaz. Gerçekçi k
 | Çözünürlük | Doğal çözünürlük (pixel ratio 1). Yalnızca Düşük ayarda 0.75 |
 | Sis | `FogExp2`, renk HDRI ufkuna yakın (#7f8b8e) |
 
+**116 ile gelen:** gölge, bloom, gökyüzü ve keskinlik `src/game_hd.js` içindedir; ayar anahtarları `ao`, `tex`, `det` (`src/gfx_options.js`). Yeni malzeme yakın detay alacaksa `reg()` öncesi `userData.kdKind` verilir.
+
 **Shader kuralı:** Bir materyale `onBeforeCompile` eklenirse `reg()` ile kaydedilir. `reg()` CSM kodunu mevcut kodun **üzerine zincirler**, mevcut kodu silmez. Instancing kullanan her vertex kodu `instanceMatrix`'i hesaba katmak zorundadır.
 
 ## 3. Grafik ayar seviyeleri (1080p)

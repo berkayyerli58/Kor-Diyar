@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.116 · HD görüntü, beden ölçüsü, vuruş hızı
+
+- `src/game_hd.js`: dünya, ekranla aynı renk uzayında bir hedefe çizilir (`kdHdTarget`, `isXRRenderTarget` + `RGBA8`), derinlikten temas gölgesi (yarım çözünürlük, `ao` 1: 9 örnek, 2: 16 örnek), gökyüzü, hava derinliği, parlama ve keskinlik tek birleştirme geçişinde (`kdHdOut`). İlk karede GL hatası olursa eski doğrudan çizime döner (`kdHd.bad`). `low` hazır ayarı bu hattı hiç kullanmaz.
+- Yakın detay (`det`): `kdPatch` ile malzemeye eklenir; `reg()` çağrısı `userData.kdKind` (`char`, `world`, `leaf`) değerine bakar. Göz yerleri `KD_EYES`.
+- HD doku (`tex` 2): zeminin renk ve normal katmanları 2048; tahmini 270 MB fazladan ekran belleği. Grafik belleğine giden diziler CPU'dan silinir.
+- Beden: `KD_PHYSIQUE` ve `KD_ARMOR_SLIM` (`game_armor.js`). Göğüs ve bel değeri bedenle zırhta aynı olmalı, eklemler ortaktır.
+- Vuruş aralığı (Sv. 50 silah, ölçüldü): yaya 0,47 sn, binek 0,43 sn (önce 0,69). Vuruş başına hasar x0,86; saniyelik hasar yaklaşık %25 arttı.
+- Ölçülmedi: gerçek ekran kartında FPS ve bellek.
+
 ## 2026.12.23.115 · Vuruşlar ve kara büyüler
 
 - Savaşçı düz serisi: `src/game_flow.js` `KD_WSK_MOVES.k1..k4` (`chain:1`; her darbe öncekinin `z` duruşundan başlar). `basicAttack` yaya savaşçıda `kd_wsk_k1..4`, binekte eski klipleri çalar. Darbe anı `userData.kdContact`. Saldırı süresi ve hasar değişmedi.

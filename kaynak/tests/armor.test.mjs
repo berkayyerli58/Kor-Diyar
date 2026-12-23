@@ -26,12 +26,12 @@ for(const [cls,name,height] of [['war','warrior',1.84],['mag','mage',1.78],['spi
  const shoulders=()=>joint('LeftArm').distanceTo(joint('RightArm'));
  const before=shoulders(),face=joint('Head').clone();
  fit(g,cls);const after=shoulders();fit(g,cls);
- assert.ok(after>before*1.1&&after<before*1.35,cls+' '+after/before);
+ assert.ok(after>before*.95&&after<before*1.15,cls+' '+after/before);
  assert.ok(face.distanceTo(joint('Head'))<1e-6);assert.equal(shoulders(),after);
  anim.gait(g,cls,height);if(cls!=='war')anim.magic(g,height);if(cls==='spi')anim.fan(g,height);
  const raw=read('../../oyun/assets/armor/'+cls+(tier?'_armor_t'+tier:'_armor_lv01')+'.glb'),meta=JSON.parse(raw.subarray(20,20+raw.readUInt32LE(12)));
  assert.equal(meta.images.length,3);assert.ok(raw.length<2e6);assert.ok(meta.accessors[meta.meshes[0].primitives[0].indices].count/3<=(tier?30000:18000));
- const fitted=await parse(raw);fit(fitted,cls);const root=clone(g.scene),actor={obj:root,meshy:true,an:{cur:null}},P={cls,eq:{zirh:{type:'zirh',tier,gearClass:cls}}},getskin=r=>{let m;r.traverse(o=>{if(o.isSkinnedMesh&&!m)m=o});return m};
+ const fitted=await parse(raw);fit(fitted,cls,true);const root=clone(g.scene),actor={obj:root,meshy:true,an:{cur:null}},P={cls,eq:{zirh:{type:'zirh',tier,gearClass:cls}}},getskin=r=>{let m;r.traverse(o=>{if(o.isSkinnedMesh&&!m)m=o});return m};
  root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),scale=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
  if(cls==='spi')anim.mount(actor,{tier:0,plus:0});
  let me=actor,body=getskin(root);const original=body.geometry,count=original.index.count;

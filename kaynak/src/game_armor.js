@@ -1,12 +1,16 @@
 // Shape the bind mesh once, before gait generation. Limb offsets move the sockets
 // with the hands; the skeleton's inverse bind matrices stay compatible with gear.
+// Zırhlar gerçek beden ölçüsüne göre üretilir; burada yalnız çok hafif bir dolgunluk kalır.
+// Beden kendi ölçüsünde kalır; geniş ölçek zırhla birleşince karakter basık görünüyordu.
 const KD_PHYSIQUE={
- war:{chest:.18,waist:.11,arm:.14,leg:.115,depth:.12},
- mag:{chest:.27,waist:.21,arm:.22,leg:.19,depth:.16},
- spi:{chest:.155,waist:.15,arm:.13,leg:.115,depth:.105}
+ war:{chest:.01,waist:-.03,arm:.02,leg:0,depth:0},
+ mag:{chest:.11,waist:.05,arm:.07,leg:.05,depth:.05},
+ spi:{chest:.02,waist:-.01,arm:0,leg:0,depth:.01}
 };
-function kdFitPhysique(g,cls){
- const fit=KD_PHYSIQUE[cls];if(!fit||g.userData?.kdPhysique)return;
+// Zırhın kol ve bacak parçaları bedene yaklaştırılır. Göğüs ve bel bedenle aynı kalmalı: eklemler ortaktır.
+const KD_ARMOR_SLIM={war:{arm:-.15,leg:-.24,depth:-.06},mag:{arm:-.07,leg:-.18,depth:-.02},spi:{arm:-.02,leg:0,depth:0}};
+function kdFitPhysique(g,cls,armor=false){
+ const fit=armor?{...KD_PHYSIQUE[cls],...KD_ARMOR_SLIM[cls]}:KD_PHYSIQUE[cls];if(!KD_PHYSIQUE[cls]||g.userData?.kdPhysique)return;
  let body;g.scene.traverse(o=>{if(o.isSkinnedMesh&&!body)body=o});if(!body)return;
  const {bones,boneInverses}=body.skeleton;
  const bind=body.bindMatrix.clone().invert();
@@ -65,7 +69,7 @@ const KD_ARMOR_CACHE=new Map();
 function kdArmorAsset(d){
  if(!KD_ARMOR_CACHE.has(d.model)){
   const task=kdLoadAsset(d.model,{profile:'humanoid'}).then(g=>{
-   kdFitPhysique(g,d.cls);
+   kdFitPhysique(g,d.cls,true);
    let skin=null;g.scene.traverse(o=>{if(o.isSkinnedMesh)skin=o});
    if(!skin)throw Error('Zırh iskeleti bulunamadı');
    return skin;

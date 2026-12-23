@@ -18,28 +18,11 @@ const kdFxM=(u,f)=>new THREE.ShaderMaterial({uniforms:Object.fromEntries(Object.
 const kdFxBright=kdFxM({t:null,px:new THREE.Vector2()},`uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(float(i-(i/2)*2)*2.-1.,float(i/2)*2.-1.);c+=texture2D(t,u+o*px).rgb;}c*=.25;float l=max(c.r,max(c.g,c.b)),m=min(c.r,min(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.70,.98,l)*(.55+.45*smoothstep(0.,.35,l-m)),smoothstep(.62,.95,dot(c,vec3(.3,.59,.11))));}`);
 const kdFxBlur=kdFxM({t:null,d:new THREE.Vector2()},`uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,u)*.227;c+=(texture2D(t,u+d*1.385)+texture2D(t,u-d*1.385))*.316;c+=(texture2D(t,u+d*3.231)+texture2D(t,u-d*3.231))*.0703;gl_FragColor=c;}`);
 const kdFxRay=kdFxM({t:null,s:new THREE.Vector2(),k:0},`uniform sampler2D t;uniform vec2 s;uniform float k;void main(){vec2 p=u,d=(s-u)*(.82/24.);float w=1.,a=0.;for(int i=0;i<24;i++){p+=d;vec2 e=step(vec2(0.),p)*step(p,vec2(1.));a+=texture2D(t,p).a*w*e.x*e.y*smoothstep(.55,.0,length((p-s)*vec2(1.6,1.)));w*=.945;}gl_FragColor=vec4(vec3(a/11.*k),1.);}`);
-const kdFxOut=kdFxM({t:null,b:null,r:null,px:new THREE.Vector2(),rc:new THREE.Color(1,.86,.62),rk:0,bk:.55,rich:0},`uniform sampler2D t,b,r;uniform vec2 px;uniform vec3 rc;uniform float rk,bk,rich;void main(){vec3 c=texture2D(t,u).rgb;
- if(rich>.5){vec3 n=(texture2D(t,u+vec2(px.x,0.)).rgb+texture2D(t,u-vec2(px.x,0.)).rgb+texture2D(t,u+vec2(0.,px.y)).rgb+texture2D(t,u-vec2(0.,px.y)).rgb)*.25;c+=clamp((c-n)*.42,-.06,.06);
-  float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.16);c+=vec3(.012,.004,-.012)*smoothstep(.35,.9,l)-vec3(.006,.0,-.010)*(1.-smoothstep(0.,.35,l));}
- vec3 g=texture2D(b,u).rgb*bk;if(rk>0.)g+=texture2D(r,u).r*rc*rk;c=1.-(1.-clamp(c,0.,1.))*(1.-clamp(g,0.,1.));
- if(rich>.5){vec2 q=u-.5;c*=1.-dot(q,q)*.30;}gl_FragColor=vec4(c,1.);}`);
-function kdFxSize(){const v=renderer.getDrawingBufferSize(new THREE.Vector2()),w=v.x,h=v.y;if(kdFxP.w===w&&kdFxP.h===h)return;kdFxFree();kdFxP.w=w;kdFxP.h=h;
- kdFxP.copy=new THREE.FramebufferTexture(w,h);kdFxP.copy.minFilter=kdFxP.copy.magFilter=THREE.LinearFilter;const o={depthBuffer:false,stencilBuffer:false,generateMipmaps:false},W=Math.max(8,w>>2),H=Math.max(8,h>>2);
+function kdFxSize(){if(!Q.fxq)return;const v=renderer.getDrawingBufferSize(new THREE.Vector2()),w=v.x,h=v.y;if(kdFxP.w===w&&kdFxP.h===h)return;kdFxFree();kdFxP.w=w;kdFxP.h=h;
+ const o={depthBuffer:false,stencilBuffer:false,generateMipmaps:false},W=Math.max(8,w>>2),H=Math.max(8,h>>2);
  kdFxP.rt=[new THREE.WebGLRenderTarget(W,H,o),new THREE.WebGLRenderTarget(W,H,o),new THREE.WebGLRenderTarget(W>>1,H>>1,o),new THREE.WebGLRenderTarget(W>>1,H>>1,o)]}
 function kdFxFree(){kdFxP.copy?.dispose();kdFxP.rt.forEach(r=>r.dispose());kdFxP.copy=null;kdFxP.rt=[];kdFxP.w=0}
 function kdFxDraw(m,to){kdFxP.quad.material=m;renderer.setRenderTarget(to);renderer.render(kdFxP.scene,kdFxP.cam)}
-function kdPost(){
- if(!started||!Q.fxq||KD_LAB)return;kdFxSize();const {copy,rt}=kdFxP,[a,b,c,d]=rt,auto=renderer.autoClear,su=renderer.shadowMap.needsUpdate;renderer.autoClear=false;
- renderer.copyFramebufferToTexture(copy);
- kdFxBright.uniforms.t.value=copy;kdFxBright.uniforms.px.value.set(1/kdFxP.w,1/kdFxP.h);kdFxDraw(kdFxBright,a);
- const U=kdFxBlur.uniforms,bl=(s,t,x,y)=>{U.t.value=s.texture;U.d.value.set(x/s.width,y/s.height);kdFxDraw(kdFxBlur,t)};
- bl(a,c,1,0);bl(c,d,0,1);bl(d,c,1.7,0);bl(c,d,0,1.7);
- let rk=0;if(Q.fxq>1){const v=kdFxP.v.copy(csm?csm.lightDirection:sunOff).normalize();if(csm)v.negate();const lum=(csm?csm.lights[0]:sun).intensity,f=camera.getWorldDirection(new THREE.Vector3()).dot(v);
-  if(f>.05&&lum>.25){v.multiplyScalar(500).add(camera.position).project(camera);const off=Math.max(Math.abs(v.x),Math.abs(v.y));rk=clamp((1.9-off)/.9,0,1)*clamp((f-.05)*2.5,0,1)*clamp(lum/2,0,1)*.55;
-   if(rk>.01){kdFxRay.uniforms.t.value=a.texture;kdFxRay.uniforms.s.value.set(v.x*.5+.5,v.y*.5+.5);kdFxRay.uniforms.k.value=1;kdFxDraw(kdFxRay,b);bl(b,c,1,0);kdFxOut.uniforms.rc.value.copy((csm?csm.lights[0]:sun).color)}else rk=0}}
- const O=kdFxOut.uniforms;O.t.value=copy;O.b.value=d.texture;O.r.value=c.texture;O.px.value.set(1/kdFxP.w,1/kdFxP.h);O.rk.value=rk;O.rich.value=Q.fxq>1?1:0;O.bk.value=Q.fxq>1?.62:.45;kdFxDraw(kdFxOut,null);
- renderer.autoClear=auto;renderer.shadowMap.needsUpdate=su;
-}
 
 /* ---- otomatik akıcılık: kare hızı düşünce önce çözünürlük, sonra ayrıntı azalır ---- */
 const KD_AUTO=[[1,1],[.92,.95],[.85,.88],[.78,.8],[.71,.72],[.64,.64]];
@@ -76,9 +59,9 @@ const kdFxDim=()=>{const v=renderer.getDrawingBufferSize(new THREE.Vector2());re
 let kdGfxLive=kdGfxRead().values;
 function kdGfxSet(preset,values){
  kdGfxWrite(preset,values);let reload=preset!==qk&&(PRESETS[preset].tex!==PRESETS[qk].tex||PRESETS[preset].lights!==PRESETS[qk].lights);
- for(const [k,,,r] of KD_GFX_OPTIONS)if(values[k]!==kdGfxLive[k]){if(r)reload=true;else{kdGfxLive={...kdGfxLive,[k]:values[k]};if(k==='res')Q.pr=values.res;if(k==='fxq'){Q.fxq=values.fxq;if(!Q.fxq)kdFxFree()}if(k==='auto'){Q.auto=values.auto;kdAuto.s={lv:0,good:0,bad:0,wait:3};kdAutoApply(0)}}}
+ for(const [k,,,r] of KD_GFX_OPTIONS)if(values[k]!==kdGfxLive[k]){if(r)reload=true;else{kdGfxLive={...kdGfxLive,[k]:values[k]};if(k==='res')Q.pr=values.res;if(k==='fxq'){Q.fxq=values.fxq;if(!Q.fxq)kdFxFree()}if(k==='ao'){Q.ao=values.ao;kdHdFree()}if(k==='auto'){Q.auto=values.auto;kdAuto.s={lv:0,good:0,bad:0,wait:3};kdAutoApply(0)}}}
  resetWorldFramebuffer();return reload}
 function kdGfxPreset(q){if(!KD_GFX_BASE[q])return;kdGfxSet(q,{...KD_GFX_BASE[q]});renderEsc()}
 ESC.addEventListener('click',e=>{const b=e.target.closest('[data-gx],[data-gxapply]');if(!b)return;if(b.dataset.gxapply!==undefined){kdReloadHere();return}
  const {preset,values}=kdGfxRead();values[b.dataset.gx]=+b.dataset.v;kdGfxSet(preset,values);renderEsc()});
-window.__gfx={q:()=>({...Q}),auto:kdAuto,post:kdFxP};
+window.__gfx={hd:()=>kdHd,q:()=>({...Q}),auto:kdAuto,post:kdFxP};

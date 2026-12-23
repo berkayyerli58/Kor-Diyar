@@ -1,6 +1,19 @@
 {
- "surum": "2026.12.23.115",
+ "surum": "2026.12.23.116",
  "haberler": [
+  {
+   "tarih": "23 Aralık",
+   "baslik": "HD görüntü, ince karakterler ve hızlı savaş",
+   "maddeler": [
+    "Karakterler ve bütün zırhlar inceldi: omuz, kol ve bacaklar artık doğal ölçüde",
+    "Düz vuruşlar yaklaşık yarı yarıya hızlandı; binekte daha da hızlı",
+    "Temas gölgesi: ayak altı, duvar dibi ve zırh kıvrımları doğal biçimde koyulaşır",
+    "Yeni gökyüzü ve bulutlar, daha güçlü güneş, sıcak akşam, mavi gece ve uzakta hava derinliği",
+    "HD zemin ve duvar dokusu, yakından görünen kumaş ve metal detayı, yağmurda parlayan taşlar",
+    "Nehir gökyüzünü yansıtır; yapraklar güneşi geçirir; ten, saç ve gözler daha canlı",
+    "Hepsi Ayarlar > Grafik'ten tek tek açılıp kapanır. Kasarsa önce Temas gölgesi'ni, sonra HD dokuyu kapat"
+   ]
+  },
   {
    "tarih": "23 Aralık",
    "baslik": "Yeni vuruşlar, Hava Kılıcı ve üç kara büyü",

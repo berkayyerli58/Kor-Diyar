@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.23.115';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.116';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -53,7 +53,8 @@ const MODEL={};
 async function loadModel(id){if(MODEL[id])return MODEL[id];return MODEL[id]=await kdLoadAsset('assets/models/'+id+'.json',{profile:'static'})}
 const TEX={};
 function tex(id,kind,size,srgb){const k=`${id}_${kind}_${size}k`;if(TEX[k])return TEX[k];const t=lazyTex('assets/tex/'+k+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return TEX[k]=t}
-function pbr(id,rep=1,opt={}){const s=opt.size||1;const m=new THREE.MeshStandardMaterial({map:tex(id,'diff',s,true),normalMap:tex(id,'nor',s),roughnessMap:tex(id,'arm',s),aoMap:tex(id,'arm',s),metalness:0,roughness:1,...opt.mat});
+const KD_TEX2K=new Set(['aerial_grass_rock','brown_mud_leaves_01','burned_ground_01','cliff_side','cobblestone_floor_08','forrest_ground_01','japanese_stone_wall','mossy_rock','rocky_trail_02']);
+function pbr(id,rep=1,opt={}){const s=opt.size||(Q.tex>1&&KD_TEX2K.has(id)?2:1);const m=new THREE.MeshStandardMaterial({map:tex(id,'diff',s,true),normalMap:tex(id,'nor',s),roughnessMap:tex(id,'arm',s),aoMap:tex(id,'arm',s),metalness:0,roughness:1,...opt.mat});
  m.aoMapIntensity=.9;m.normalScale.set(1,1);if(rep!==1){for(const t of [m.map,m.normalMap,m.roughnessMap]){t.repeat.set(rep,rep)}}return m}
 
 /* ---------------- Gürültü ---------------- */
@@ -103,19 +104,18 @@ async function buildTerrain(){
  g.setAttribute('sw0',new THREE.BufferAttribute(w0,4));g.setAttribute('sw1',new THREE.BufferAttribute(w1,4));
  // tek-hücre PBR doku dizileri
  const LAYERS=['aerial_grass_rock','forrest_ground_01','rocky_trail_02','mossy_rock','burned_ground_01','cobblestone_floor_08','brown_mud_leaves_01'];
- const S=Q.tex>1?2048:1024;
- async function arr(kind){const data=new Uint8Array(S*S*4*LAYERS.length);const oc=new OffscreenCanvas(S,S);const cx=oc.getContext('2d',{willReadFrequently:true});
+  async function arr(kind){const S=Q.tex>1&&kind!=='arm'?2048:1024;const data=new Uint8Array(S*S*4*LAYERS.length);const oc=new OffscreenCanvas(S,S);const cx=oc.getContext('2d',{willReadFrequently:true});
   for(let l=0;l<LAYERS.length;l++){const r=await cachedFetch(`assets/tex/${LAYERS[l]}_${kind}_${S/1024}k.webp`);const bm=await _cib(await r.blob());cx.clearRect(0,0,S,S);cx.drawImage(bm,0,0,S,S);data.set(cx.getImageData(0,0,S,S).data,l*S*S*4)}
-  const t=new THREE.DataArrayTexture(data,S,S,LAYERS.length);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=ANISO;if(kind==='diff')t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t}
+  const t=new THREE.DataArrayTexture(data,S,S,LAYERS.length);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=ANISO;if(kind==='diff')t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;t.source.data={width:S,height:S,depth:LAYERS.length,data:null}};return t}
  say('Arazi dokuları hazırlanıyor…');const [TD,TN,TA]=await Promise.all([arr('diff'),arr('nor'),arr('arm')]);kdTerrainArr=[TD,TN,TA];
  const dummyN=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1);dummyN.needsUpdate=true;
  const mat=new THREE.MeshStandardMaterial({roughness:1,metalness:0,normalMap:dummyN});
- mat.onBeforeCompile=sh=>{sh.uniforms.tD={value:TD};sh.uniforms.tN={value:TN};sh.uniforms.tA={value:TA};
+ mat.onBeforeCompile=sh=>{sh.uniforms.tD={value:TD};sh.uniforms.tN={value:TN};sh.uniforms.tA={value:TA};sh.uniforms.kdDT={value:kdDetMap()};sh.uniforms.kdWet=kdWet;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 sw0;attribute vec4 sw1;varying vec4 vS0;varying vec4 vS1;varying vec3 vWp;varying vec3 vWn;')
    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvS0=sw0;vS1=sw1;vWp=(modelMatrix*vec4(transformed,1.)).xyz;vWn=normalize(mat3(modelMatrix)*objectNormal);');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-precision highp sampler2DArray;uniform sampler2DArray tD;uniform sampler2DArray tN;uniform sampler2DArray tA;varying vec4 vS0;varying vec4 vS1;varying vec3 vWp;varying vec3 vWn;
-vec3 tAlb;vec3 tNor;vec3 tArm;float tVeg;
+precision highp sampler2DArray;uniform sampler2DArray tD;uniform sampler2DArray tN;uniform sampler2DArray tA;uniform sampler2D kdDT;uniform float kdWet;varying vec4 vS0;varying vec4 vS1;varying vec3 vWp;varying vec3 vWn;
+vec3 tAlb;vec3 tNor;vec3 tArm;float tVeg;float tWet=0.;
 float kdH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float kdN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(kdH(i),kdH(i+vec2(1.,0.)),f.x),mix(kdH(i+vec2(0.,1.)),kdH(i+1.),f.x),f.y);}
@@ -143,10 +143,15 @@ void terrainSample(){
   if(i==3){tNor+=vec3(0.,0.,1.)*k*.6+(tri(tN,sc[i],3.)*2.-1.)*k*.4;tArm+=tri(tA,sc[i],3.)*k;}
   else{vec3 nn=texture(tN,vec3(u,float(i))).xyz*2.-1.;if(i<2)nn.xy*=.56;tNor+=nn*k;tArm+=texture(tA,vec3(u,float(i))).rgb*k;}}
  tAlb*=mix(1.,.92+.14*broad+.06*(patchV-.5),tVeg);
+${Q.det?`{vec4 d=(texture(kdDT,world*1.9)-.502)*2.;vec2 g=d.ba*.75+d.rg*.10;tNor.xy+=g*mix(.42,.10,tVeg);tAlb*=1.+(g.x+g.y)*mix(.24,.10,tVeg);
+  if(tVeg>.05){vec4 e=(texture(kdDT,world*vec2(.62,.47)+warp)-.502)*2.,h=(texture(kdDT,world.yx*vec2(.171,.143)+warp*.5)-.502)*2.;float cl=kdN(world*.55)*.55+kdN(world*1.9+3.)*.45,tuft=(e.b+e.a)*.8+(h.b+h.a)*.5;
+   tNor.xy+=(e.ba*.42+h.ba*.30)*tVeg;tAlb*=mix(vec3(1.),mix(vec3(.62,.70,.58),vec3(1.24,1.20,.98),smoothstep(.22,.78,cl))*(1.+tuft*.42),tVeg);}
+  float pd=smoothstep(.58-.40*kdWet,.84-.40*kdWet,kdN(world*.21+4.)*.6+kdN(world*1.1)*.4)*(1.-tVeg)*step(.9,normalize(vWn).y)*(.30+.70*kdWet);tWet=pd;tArm.g=mix(tArm.g,.15,pd);tAlb*=1.-.36*pd;}`:''}
  tNor=normalize(tNor+vec3(0.,0.,.08));}`)
    .replace('#include <map_fragment>','terrainSample();diffuseColor.rgb*=tAlb*mix(1.,tArm.r,mix(.80,.44,tVeg));')
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(clamp(tArm.g,.48,1.),max(.84,tArm.g),tVeg);')
-   .replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec3 mapN=tNor;');
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(clamp(tArm.g,.15,1.),max(.84,tArm.g),tVeg);')
+   .replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec3 mapN=tNor;')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor=mix(material.specularColor,vec3(.15),tWet*(.3+.7*kdWet));');
  };
  const m=new THREE.Mesh(g,reg(mat));m.receiveShadow=true;scene.add(m);return m}
 
@@ -272,7 +277,7 @@ function stableWaterMaterial(fall=false){
  const uniforms=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
   uTime:{value:0},uFall:{value:fall?1:0},uNormals:{value:flat},uDropZ:{value:FALL_END},
   uDeep:{value:new THREE.Color('#344942')},uShallow:{value:new THREE.Color('#77765a')},
-  uSky:{value:new THREE.Color('#a0b0b3')},uWhite:{value:new THREE.Color('#d6e0dc')}
+  uSky:{value:new THREE.Color('#a0b0b3')},uWhite:{value:new THREE.Color('#d6e0dc')},uSky3:{value:new THREE.Vector3(1,0,0)},uHd:{value:typeof Q!=='undefined'&&Q.det?1:0}
  }]);
  const m=new THREE.ShaderMaterial({uniforms,transparent:false,depthWrite:true,depthTest:true,side:THREE.DoubleSide,fog:true,
  vertexShader:`
@@ -286,7 +291,7 @@ function stableWaterMaterial(fall=false){
  fragmentShader:`
  uniform float uTime,uFall,uDropZ;
  uniform sampler2D uNormals;
- uniform vec3 uDeep,uShallow,uSky,uWhite;
+ uniform vec3 uDeep,uShallow,uSky,uWhite,uSky3;uniform float uHd;
  varying vec3 vWaterWorld;varying vec2 vWaterUV;varying float vRapid;
  #include <fog_pars_fragment>
  float waterHash(vec2 p){p=fract(p*vec2(.1031,.11369));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
@@ -300,7 +305,8 @@ function stableWaterMaterial(fall=false){
    vec2 rotated=mat2(.80,-.60,.60,.80)*p;
    vec2 b=texture2D(uNormals,rotated*vec2(.126,.161)+vec2(-t*.015,-t*.04)).rg*2.-1.;
    vec2 swell=vec2(sin(dot(p,vec2(.31,.54))-t*.71),cos(dot(p,vec2(-.49,.23))-t*.57));
-   vec2 ripple=(a*.36+b*.20)+swell*.026;
+   vec2 ripple=(a*.36+b*.20)+swell*.026;float wd=length(cameraPosition-vWaterWorld);
+   if(uHd>.5){float nr=1.-smoothstep(10.,70.,wd);vec2 e=texture2D(uNormals,rotated*vec2(.43,.51)+vec2(t*.05,-t*.075)).rg*2.-1.,f=texture2D(uNormals,p*vec2(.97,.83)+vec2(-t*.07,-t*.11)).rg*2.-1.;ripple=(a*.17+b*.13+e*.12*nr+f*.09*nr)*mix(1.,.45,smoothstep(20.,140.,wd))+swell*.018;}
    vec3 N=normalize(vec3(ripple.x,1.,ripple.y));
    float face=max(dot(N,viewDir),0.);
    float fresnel=.045+.86*pow(1.-face,4.);
@@ -310,10 +316,16 @@ function stableWaterMaterial(fall=false){
    vec3 reflected=reflect(-viewDir,N);
    float cloud=.52+.22*sin(reflected.x*8.+reflected.z*4.)+.15*sin(reflected.z*13.-reflected.x*6.);
    vec3 sky=mix(uSky*.54,uSky*1.06,clamp(cloud,0.,1.));
+   if(uHd>.5){float ry=clamp(reflected.y,0.,1.),dy=uSky3.x,du=uSky3.y,nt=1.-clamp(dy+du,0.,1.);
+    vec3 g=mix(vec3(.46,.62,.74),vec3(.07,.19,.42),pow(smoothstep(0.,.75,ry),.6));g=mix(g,mix(vec3(.86,.42,.22),vec3(.12,.13,.27),smoothstep(0.,.5,ry)),du*.9);g=mix(g,mix(vec3(.030,.048,.10),vec3(.006,.012,.035),ry),nt);
+    vec2 cp=reflected.xz/(ry+.22)*1.5;float cc=smoothstep(.46,.86,waterNoise(cp+t*.01)*.6+waterNoise(cp*2.3)*.4);g=mix(g,mix(vec3(.80,.83,.86),vec3(.75,.45,.32),du)*(1.-nt*.9),cc*.55);
+    sky=mix(g,vec3(.34,.38,.42)*max(.2,max(dy,du)),uSky3.z*.6);fresnel=.03+.82*pow(1.-face,3.6);
+    body=mix(vec3(.022,.082,.088)*mix(.8,1.25,depthTone),vec3(.16,.20,.13),edge*.75)*max(.22,max(dy,du*.7))*1.25;}
    color=mix(body,sky,fresnel);
    vec3 lightDir=normalize(vec3(.55,.62,-.56));
    float shine=pow(max(dot(N,normalize(lightDir+viewDir)),0.),70.)*.12;
-   color+=uWhite*shine;
+   color+=uWhite*shine;if(uHd>.5){float gl=pow(max(dot(N,normalize(lightDir+viewDir)),0.),420.);color+=mix(vec3(1.,.95,.85),vec3(1.,.62,.32),uSky3.y)*gl*1.9*(1.-uSky3.z)*max(uSky3.x,uSky3.y);
+    float sh=smoothstep(.86,.985,abs(vWaterUV.x*2.-1.))*(1.-uFall);color=mix(color,uWhite*.62*max(.25,max(uSky3.x,uSky3.y)),sh*smoothstep(.42,.68,waterNoise(p*1.7+vec2(t*.25,-t*.5))+a.x*.25)*.55);}
    // Soft turbulent water only below the falls, never a uniform white shore line.
    float pool=smoothstep(uDropZ+1.,uDropZ+4.,vWaterWorld.z)*(1.-smoothstep(uDropZ+5.,uDropZ+18.,vWaterWorld.z));
    float bubbles=smoothstep(.08,.42,abs(a.x+b.y*.8))*pool*(1.-edge*.8);
@@ -479,7 +491,7 @@ function tickFire(dt){if(!fireSys)return;const p=fireSys.geometry.attributes.pos
 let worldFrameIndex=0;
 let kdAutoScale=1;function kdWorldPixelRatio(){const px=Math.max(1,innerWidth*innerHeight),base=Math.min(devicePixelRatio,1.5);return Math.min(base*Q.pr,Math.sqrt(Q.maxPixels*Math.max(1,Q.pr*Q.pr)/px))*kdAutoScale}
 function resetWorldFramebuffer(){renderer.resetState();renderer.setRenderTarget(null);renderer.setPixelRatio(kdWorldPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissor(0,0,innerWidth,innerHeight);renderer.setScissorTest(false);renderer.autoClear=true;renderer.setClearColor(0x000000,1);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;worldFrameIndex=0;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(csm)csm.updateFrustums()}
-function renderWorldFrame(){renderer.setRenderTarget(null);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissorTest(false);renderer.autoClear=true;worldFrameIndex++;renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled&&kdShadowPlan(worldFrameIndex);const t=typeof performance!=='undefined'?performance.now():0;renderer.render(scene,camera);kdPost();if(typeof PF!=='undefined')PF.rnd=performance.now()-t}
+function renderWorldFrame(){const rt=kdHdTarget();renderer.setRenderTarget(rt);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissorTest(false);renderer.autoClear=true;worldFrameIndex++;renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled&&kdShadowPlan(worldFrameIndex);const t=typeof performance!=='undefined'?performance.now():0;renderer.render(scene,camera);if(rt)kdHdPost(rt);if(typeof PF!=='undefined')PF.rnd=performance.now()-t}
 window.__renderAudit=()=>({frame:worldFrameIndex,ratio:renderer.getPixelRatio(),shadow:renderer.shadowMap.enabled,draw:renderer.info.render.calls});
 function buildPost(){resetWorldFramebuffer()}
 addEventListener('resize',()=>{if(!started&&!enterBusy&&previewModeActive){setupPreviewRender(true);return}resetWorldFramebuffer()});
