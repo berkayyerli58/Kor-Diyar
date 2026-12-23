@@ -17,7 +17,9 @@
 
 # Geliştirme Durumu
 
-## 2026.12.24.127 · Ortalama/beceri silahı, efsun penceresi
+## 2026.12.24.128 · Ortalama/beceri silahı, efsun penceresi
+
+- Kural (kullanıcı, 24 Aralık): iki satır aynı anda artı olamaz; biri artıysa öbürü eksi. `kdOs` eski iki artılı kaydı da düzeltir.
 
 - `src/game_efsun.js`: `it.os=[ortalama, beceri]`, `KD_ORT_W` olasılık tablosu, `KD_OS_SANS` %6 (yalnız Daigo). Ortalama son hasara, normal vuruşta uygulanır (`base_pre.js hurtEnt`); beceri `S.skillp`'ye eklenir. `castT` sırasında beceri yüzdesinin iki kez sayılması düzeltildi.
 - Efsun Değiştirme ve Ekleme malzemelerinin kullanım yeri yoktu; pencere ve sürükle-bırak eklendi. Değiştirme `os` satırını silmez.
