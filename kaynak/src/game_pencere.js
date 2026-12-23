@@ -34,7 +34,7 @@ document.addEventListener('dragend',()=>{kdTasDrag=null;kdTasBoya(null)});
 const kdForgeRisk=(p,luck,prot)=>{const c=kdForgeChance(p,luck);return c>=100?'yok':p+1>CFG.upgrade.burnFrom&&!prot?'yanar':prot?'tilsim':'kalir'};
 let kdForgeKeep={it:null,luck:false,prot:false};
 renderUp=function(){
- const it=getSel(),B=$('#upBd'),U=CFG.upgrade;if(it?.type==='kanat'){B.innerHTML='<p class="kd-yk-bos">Kanatlar görünüm eşyasıdır, geliştirilemez.</p>';return}
+ const it=getSel(),B=$('#upBd'),U=CFG.upgrade;if(it?.rod){B.innerHTML='<p class="kd-yk-bos">Oltayı demirci değil, Balıkçı Ustası geliştirir.</p>';return}if(it?.type==='kanat'){B.innerHTML='<p class="kd-yk-bos">Kanatlar görünüm eşyasıdır, geliştirilemez.</p>';return}
  if(!it){B.innerHTML='<p class="kd-yk-bos">Geliştirmek istediğin eşyayı çantandan seç ya da sürükleyip buraya bırak.</p><button class="mb" data-w="wInv">Çantayı aç</button><div id="upRes"></div>';return}
  const p=it.plus|0,son=p>=kdForgeLimit();if(kdForgeKeep.it!==it)kdForgeKeep={it,luck:false,prot:false};
  if(son){B.innerHTML='<div class="kd-yk"><div class="kd-yk-sol"><div class="slot big" id="upSlot">'+slotHTML(it)+'</div></div><div class="kd-yk-bilgi">'+kdItemTip(it,true)+'</div></div><p class="kd-yk-bos">Bu eşya en yüksek seviyede.</p><div id="upRes"></div>';return}

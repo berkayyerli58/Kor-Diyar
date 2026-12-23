@@ -62,8 +62,8 @@ const KD_GEAR_MODELS=Object.freeze([
  {cls:'spi',type:'zirh',tier:9,name:'Güneş Ankası Zırhı',icon:'spi_zirh_t9.webp',model:'assets/armor/spi_armor_t9.glb',price:382500,headMin:1.39,glove:0x4a1a16},
  {cls:'spi',type:'silah',tier:9,name:'Anka Yelpazesi',icon:'spi_silah_t9.webp',model:'assets/silah/spi_t9.glb',price:450000}
 ]);
-function kdGearDefinition(it,c=P.cls){if(!it)return null;return KD_GEAR_MODELS.find(d=>d.cls===(it.gearClass||c)&&d.type===it.type&&d.tier===it.tier)||null}
-function kdGearName(it,c=P.cls){return kdGearDefinition(it,c)?.name||TYPES[it.type].tiers[it.tier]}
+function kdGearDefinition(it,c=P.cls){if(!it||it.rod)return null;return KD_GEAR_MODELS.find(d=>d.cls===(it.gearClass||c)&&d.type===it.type&&d.tier===it.tier)||null}
+function kdGearName(it,c=P.cls){return it.rod?BLK_OLTA[Math.max(0,Math.min(9,it.plus|0))]:kdGearDefinition(it,c)?.name||TYPES[it.type].tiers[it.tier]}
 function kdGearAllowed(it,c=P.cls,lvl=P.lvl){return !it||(it.type==='kanat'||(lvl??1)>=(KD_TIER_LV[it.tier|0]||1)||!['silah','zirh','kask','kalkan','kolye','bilezik','ayak'].includes(it.type))&&(!it.gearClass||it.gearClass===c)}
 function kdTagClassGear(p){for(const it of [...Object.values(p.eq||{}),...(p.inv||[]),...(p.depot||[])])if(it&&!it.gearClass&&kdGearDefinition(it,p.cls))it.gearClass=p.cls;}
 function kdGearArt(name){return '<img src="assets/ui/'+name+'" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">'}
@@ -75,7 +75,7 @@ function kdSprite(n){n=Number.isInteger(n)&&n>=0&&n<52?n:30;const second=n>=36,m
 // Simge de artıyla canlanır: +0 soluk, +9 parlak.
 function kdPlusLook(p){const u=Math.max(0,Math.min(9,p|0))/9;return '--kd-sat:'+(.55+.95*u**.9).toFixed(2)+';--kd-par:'+(.86+.36*u).toFixed(2)}
 function kdItemIcon(it){const h=kdItemArt(it);return ['kanat','silah','zirh'].includes(it.type)?h:'<span class="kd-arti'+((it.plus|0)>=7?' yildiz':'')+'" style="'+kdPlusLook(it.plus)+'">'+h+'</span>'}
-function kdItemArt(it){if(['kask','kalkan','kolye','bilezik','ayak'].includes(it.type))return kdGearArt('ic_'+it.type+'_t'+Math.max(0,Math.min(9,it.tier|0))+'.webp');const model=kdGearDefinition(it);if(model?.icon)return kdGearArt(model.icon);if(it.type==='silah'&&(it.gearClass||P.cls)==='spi')return kdGearArt('spi_bell.svg');if(it.type==='kanat')return '<img src="assets/meshy/wing_icon_'+it.tier+'.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';if(it.type==='silah'&&P.cls==='spi')return '<img src="assets/ui/spi_bell.svg" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';if(it.type==='silah'&&kdIsBowClass()&&it.tier===0)return '<img src="assets/ui/asn_bow_lv01.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';const icons=kdGearIcons[it.type];if(icons)return kdSprite(icons[it.tier]??icons[0]);return '<span class="kd-type-mark">'+esc(({eldiven:'EL',kupe:'KÜ',kemer:'KE',pelerin:'PE'})[it.type]||'EŞ')+'</span>'}
+function kdItemArt(it){if(it.rod)return blkResim('olta_'+Math.max(0,Math.min(9,it.plus|0)));if(['kask','kalkan','kolye','bilezik','ayak'].includes(it.type))return kdGearArt('ic_'+it.type+'_t'+Math.max(0,Math.min(9,it.tier|0))+'.webp');const model=kdGearDefinition(it);if(model?.icon)return kdGearArt(model.icon);if(it.type==='silah'&&(it.gearClass||P.cls)==='spi')return kdGearArt('spi_bell.svg');if(it.type==='kanat')return '<img src="assets/meshy/wing_icon_'+it.tier+'.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';if(it.type==='silah'&&P.cls==='spi')return '<img src="assets/ui/spi_bell.svg" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';if(it.type==='silah'&&kdIsBowClass()&&it.tier===0)return '<img src="assets/ui/asn_bow_lv01.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';const icons=kdGearIcons[it.type];if(icons)return kdSprite(icons[it.tier]??icons[0]);return '<span class="kd-type-mark">'+esc(({eldiven:'EL',kupe:'KÜ',kemer:'KE',pelerin:'PE'})[it.type]||'EŞ')+'</span>'}
 function kdMatIcon(id){const m=MATDEF[id]||{};if(m.gem)return kdGemArt(kdGemOf(id));if(m.img)return kdGearArt(m.img);return kdSprite(m.pot?kdPotIcons[m.pot]??0:m.chest?17:m.grand?33:m.book!==undefined?14:m.scroll?13:kdMatIcons[id]??30)}
 function kdCryIcon(id){return kdSprite(({fire:48,ice:49,bolt:50,earth:51,soul:31,shadow:30})[id.split('_')[0]]??30)}
 function kdRewardIcon(d){return d.kind==='item'?kdItemIcon(d.it):d.kind==='pot'?kdSprite(0):d.kind==='cry'?kdCryIcon(d.id):kdMatIcon(d.id)}
@@ -91,9 +91,9 @@ const kdTabs=(tabs,current,key)=>'<div class="kd-tabs">'+tabs.map(([id,n])=>'<bu
 function kdStackDetail(st){if(!st)return '<div class="kd-empty">Bir eşya seçerek açıklamasını görebilirsin.</div>';return '<div class="kd-detail"><div class="kd-tile">'+st.art()+'</div><div><b style="color:'+st.color+'">'+esc(st.name)+'</b><small>'+esc(st.desc||'')+' · '+fmt(st.count)+' adet</small></div>'+(st.action?'<button class="mb sm" '+(st.id==='hp'?'data-kd-hp-use':'data-use="'+esc(st.id)+'"')+'>'+st.action+'</button>':'')+(typeof kdGemOf==='function'&&kdGemOf(st.id)?.p<4&&st.count>=3?'<button class="mb sm" data-kd-gem-merge="'+st.id+'">3’ünü birleştir</button>':'')+'</div>'}
 const KD_PAGE_SIZE=48;let kdBagPage=0;
 function kdHotDrink(id){return id==='hp'||typeof id==='string'&&!!(MATDEF[id]?.mount||MATDEF[id]?.pet)||(typeof id==='string'&&id.startsWith('pot_')&&!!POT_DEF[id.slice(4)]&&!POT_DEF[id.slice(4)].scroll)}
-function kdBagEntries(){return [...(kdBagTab==='all'||kdBagTab==='gear'?P.inv.map((it,i)=>({it,i})):[]),...(kdBagTab==='gear'?[]:kdStacks().filter(st=>kdBagTab==='all'||st.group===kdBagTab).map(st=>({st})))];}
+function kdBagEntries(){return [...(kdBagTab==='all'||kdBagTab==='gear'?P.inv.map((it,i)=>({it,i})):[]),...(kdBagTab==='gear'?[]:[...kdStacks(),...(kdBagTab==='balik'?blkYiginlar():[])].filter(st=>kdBagTab==='all'?st.group!=='balik':st.group===kdBagTab).map(st=>({st})))];}
 function kdUpdateBagDetail(){
- const it=typeof getSel==='function'?getSel():null,st=kdStacks().find(x=>x.id===kdSelected);
+ const it=typeof getSel==='function'?getSel():null,st=kdStBul(kdSelected);
  $('#mats').innerHTML=st?kdStackDetail(st):it?'<div class="kd-detail"><div class="kd-tile">'+kdItemIcon(it)+'</div><div><b>'+esc(itemName(it))+'</b><small>'+esc(TYPES[it.type].sl)+' +'+fmt(itemStat(it))+' · '+esc(rarOf(it).n)+'</small></div>'+(['silah','zirh'].includes(it.type)?'<div class="kd-yuva">'+[0,1,2].map(j=>{const g=kdGemOf(it.s?.[j]);return g?'<button type="button" data-kd-gem-out="'+j+'" title="'+esc(kdGemName(g))+': '+esc(kdGemEffect(g))+' · Tıkla: sök">'+kdGemArt(g)+'</button>':'<i title="Boş taş yuvası"></i>'}).join('')+'</div>':'')+'</div>':'';
  const actions=$('#invAct');if(actions.querySelectorAll)for(const b of actions.querySelectorAll('button'))b.disabled=!it;
 }
@@ -110,12 +110,12 @@ renderInv=function(){
  eq.innerHTML=kdEquipCabinet();
  const list=kdBagEntries(),pages=Math.max(kdBagTab==='all'||kdBagTab==='gear'?4:1,Math.ceil(list.length/KD_PAGE_SIZE));
  kdBagPage=Math.min(kdBagPage,pages-1);
- nav.innerHTML='<div class="kd-bag-head"><b>Çanta</b><span>'+P.inv.length+'/'+INV_N+' ekipman</span></div>'+kdTabs([['all','Tümü'],['gear','Ekipman'],['pot','İksir'],['loot','Malzeme'],['beast','Binek · Pet']],kdBagTab,'bag')+'<div class="kd-page-tabs">'+Array.from({length:pages},(_,i)=>'<button class="kd-tab '+(kdBagPage===i?'on':'')+'" data-kd-page="'+i+'" aria-pressed="'+(kdBagPage===i)+'">'+(i+1)+'</button>').join('')+'</div>';
+ nav.innerHTML='<div class="kd-bag-head"><b>Çanta</b><span>'+P.inv.length+'/'+INV_N+' ekipman</span></div>'+kdTabs([['all','Tümü'],['gear','Ekipman'],['pot','İksir'],['loot','Malzeme'],['balik','Balık'],['beast','Binek']],kdBagTab,'bag')+'<div class="kd-page-tabs">'+Array.from({length:pages},(_,i)=>'<button class="kd-tab '+(kdBagPage===i?'on':'')+'" data-kd-page="'+i+'" aria-pressed="'+(kdBagPage===i)+'">'+(i+1)+'</button>').join('')+'</div>';
  grid.innerHTML=Array.from({length:KD_PAGE_SIZE},(_,j)=>{const e=list[kdBagPage*KD_PAGE_SIZE+j];if(!e)return '<div class="kd-bag-cell kd-blank" aria-hidden="true"></div>';
  if(e.it){const it=e.it;return '<button class="slot kd-bag-cell '+(typeof isSel==='function'&&isSel('inv',e.i)?'sel':'')+'" data-i="'+e.i+'" draggable="true" aria-label="'+esc(itemName(it))+'">'+kdItemIcon(it)+(it.type==='kanat'?'':'<span class="kd-count">+'+(it.plus||0)+'</span>')+'</button>'}
  const st=e.st;return '<button class="kd-bag-cell kd-tile '+(kdSelected===st.id?'on':'')+'" data-kd-stack="'+esc(st.id)+'" draggable="'+(st.group!=='beast')+'" aria-label="'+esc(st.name)+' · '+fmt(st.count)+'">'+st.art()+(st.group==='beast'?'':'<span class="kd-count">'+fmt(st.count)+'</span>')+'</button>'}).join('');
  $('#kdBagMoney').innerHTML='<span class="kd-coin" aria-hidden="true">✦</span><span>Akçe</span><b>'+fmt(P.gold)+'</b>';
- if(kdSelected&&!kdStacks().some(x=>x.id===kdSelected))kdSelected=null;kdUpdateBagDetail();
+ if(kdSelected&&!kdStBul(kdSelected))kdSelected=null;kdUpdateBagDetail();
 };
 let kdGearDrag=null;
 function kdEquipDrop(it,slot){
@@ -129,7 +129,7 @@ document.addEventListener('dragleave',e=>{const el=e.target.closest('#wInv [data
 document.addEventListener('drop',e=>{if(!kdGearDrag)return;const el=e.target.closest('#wInv [data-eq]'),bag=e.target.closest('#wInv #grid'),d=kdGearDrag;kdGearDrag=null;if(el){el.classList.remove('kd-eq-drop');if(!d.slot&&el.dataset.eq===d.it.type){e.preventDefault();kdEquipDrop(d.it,el.dataset.eq)}}else if(bag&&d.slot&&P.eq[d.slot]===d.it&&!dead){e.preventDefault();sel={src:'eq',slot:d.slot};equipSel()}});
 document.addEventListener('dragend',()=>{kdGearDrag=null;if(document.querySelectorAll)for(const el of document.querySelectorAll('.kd-eq-drop'))el.classList.remove('kd-eq-drop')});
 const KD_KEYS=['1','2','3','4','5','6','7','8','Q'];
-function kdValidQuick(a){return !!a&&(a.kind==='skill'&&Number.isInteger(a.id)&&a.id>=0&&a.id<8||a.kind==='pot'&&kdHotDrink(a.id))}
+function kdValidQuick(a){return !!a&&(a.kind==='skill'&&Number.isInteger(a.id)&&a.id>=0&&a.id<8||a.kind==='olta'||a.kind==='pot'&&kdHotDrink(a.id))}
 function kdQuickSlots(){
  if(!Array.isArray(P.quickSlots))P.quickSlots=KD_KEYS.map((_,i)=>i<5?{kind:'skill',id:i}:i===8?{kind:'pot',id:'hp'}:null);
  if(P.quickSlots.length!==KD_KEYS.length||P.quickSlots.some(a=>a!==null&&!kdValidQuick(a)))P.quickSlots=KD_KEYS.map((_,i)=>kdValidQuick(P.quickSlots[i])?P.quickSlots[i]:null);
@@ -146,15 +146,15 @@ function kdQuickAssign(index,a,from=null){
 }
 function kdQuickUse(index){
  if(!started||dead)return false;const a=kdQuickSlots()[index];if(!a)return false;
- if(a.kind==='skill'){skill(a.id);return true}
+ if(a.kind==='skill'){skill(a.id);return true}if(a.kind==='olta')return blkHizli();
  if(!kdQuickCount(a.id)){log('Bu eşya çantanda yok.','#ff8a70');return false}
  return a.id==='hp'?potion():a.id.startsWith('pot_')?usePot(a.id.slice(4)):(useMat(a.id),true);
 }
 function kdRenderQuick(){
  const skills=SKILLS(),q=kdQuickSlots();
  $('#kslots').innerHTML='<div class="k-slot basic" data-sk="b" title="Normal saldırı"><i class="sk-ic" style="'+icoPos('basic')+'"></i><b class="k-key">Boşluk</b><s class="k-cd"></s></div>'+q.map((a,i)=>{
- const s=a?.kind==='skill'?skills[a.id]:null,pot=a?.kind==='pot',lock=a?.kind==='skill'&&(!s||!skOpen(a.id)),name=pot?(a.id==='hp'?kdHp.name:MATDEF[a.id]?.n):s?.n,rank=s?skLv(a.id):0;
- const art=pot?(a.id==='hp'?kdSprite(0):kdMatIcon(a.id)):s?'<i class="sk-ic" style="'+icoPos(s.ic,46,rank)+'"></i>':'';
+ const s=a?.kind==='skill'?skills[a.id]:null,pot=a?.kind==='pot',lock=a?.kind==='skill'&&(!s||!skOpen(a.id)),name=pot?(a.id==='hp'?kdHp.name:MATDEF[a.id]?.n):a?.kind==='olta'?'Olta: tak / çıkar':s?.n,rank=s?skLv(a.id):0;
+ const art=a?.kind==='olta'?blkResim('olta_'+Math.max(0,...blkOltaSay().map(i=>i.plus|0))):pot?(a.id==='hp'?kdSprite(0):kdMatIcon(a.id)):s?'<i class="sk-ic" style="'+icoPos(s.ic,46,rank)+'"></i>':'';
  return '<div class="k-slot kd-quick '+(lock?'lock ':'')+(pot?'kd-quick-pot':'')+kdRankClass(rank)+'" data-qslot="'+i+'" draggable="'+!!a+'" role="button" tabindex="0" title="'+esc(name||'Boş kısayol')+' · Sürükleyerek değiştir, sağ tıkla kaldır">'+art+kdRankBadge(rank)+'<b class="k-key">'+KD_KEYS[i]+'</b><s class="k-cd"></s><u class="k-cdt"></u><u class="k-cnt">'+(pot?fmt(kdQuickCount(a.id)):'')+'</u></div>'}).join('');
 }
 function kdTickQuick(){
@@ -176,7 +176,7 @@ document.addEventListener('dragleave',e=>{const el=e.target.closest('[data-qslot
 document.addEventListener('drop',e=>{const el=e.target.closest('[data-qslot]');if(!el||!kdDragQuick)return;e.preventDefault();e.stopPropagation();const d=kdDragQuick;kdDragQuick=null;kdQuickAssign(+el.dataset.qslot,d.a,d.from)});
 document.addEventListener('dragend',()=>{kdDragQuick=null;if(document.querySelectorAll)for(const el of document.querySelectorAll('.kd-drop-active'))el.classList.remove('kd-drop-active')});
 document.addEventListener('contextmenu',e=>{const el=e.target.closest('[data-qslot]');if(el){e.preventDefault();kdQuickAssign(+el.dataset.qslot,null)}});
-document.addEventListener('dblclick',e=>{const el=e.target.closest('[data-kd-stack]');if(!el||e.button!==0)return;const id=el.dataset.kdStack,st=kdStacks().find(x=>x.id===id);if(!st?.action)return;if(id==='hp')potion();else useMat(id)});
+document.addEventListener('dblclick',e=>{const el=e.target.closest('[data-kd-stack]');if(!el||e.button!==0)return;const id=el.dataset.kdStack,st=kdStBul(id);if(!st?.action)return;if(id==='hp')potion();else useMat(id)});
 /* ---- Dükkân: on sütunlu kareli tezgâh. Zırhçı zırh ve takı, silahçı silah, tüccar iksir, binek ve kanat satar. ---- */
 const KD_SHOP_PRICE=[300,1500,6000,20000,45000,85000,140000,210000,310000,450000],KD_SHOP_K={silah:1,zirh:.8,kask:.55,ayak:.55,kolye:.65,kalkan:.6,bilezik:.7},KD_HP_PRICE=40;
 const KD_SHOP_KIND=()=>SHOPF==='w'?'w':SHOPF==='a'?'a':'';
@@ -228,7 +228,7 @@ function kdBuy(sku){if(sysKind!=='shop'||$('#wSys').hidden||dead)return;if(!kdVe
 document.addEventListener('contextmenu',e=>{const el=e.target.closest?.('.kd-dk [data-kd-buy],.kd-dk [data-kd-sellask]');if(!el)return;e.preventDefault();if(el.dataset.kdBuy)kdBuy(el.dataset.kdBuy);else kdSellClick(+el.dataset.kdSellask)});
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-kd-bag],[data-kd-page],[data-kd-stack],[data-kd-hp-use],[data-kd-shop],[data-kd-qty],[data-kd-buy],[data-kd-sell],[data-kd-sellask],[data-kd-sellno]');if(!el)return;const d=el.dataset;
- if(d.kdBag&&['all','gear','pot','loot','beast'].includes(d.kdBag)){kdBagTab=d.kdBag;kdBagPage=0;kdSelected=null;if(typeof sel!=='undefined')sel=null;renderInv()}
+ if(d.kdBag&&['all','gear','pot','loot','balik','beast'].includes(d.kdBag)){kdBagTab=d.kdBag;kdBagPage=0;kdSelected=null;if(typeof sel!=='undefined')sel=null;renderInv()}
  if(d.kdPage!==undefined){kdBagPage=Math.max(0,+d.kdPage||0);renderInv()}
  if(d.kdStack){kdSelected=d.kdStack;if(typeof sel!=='undefined')sel=null;kdSelectVisual()}
  if(d.kdHpUse!==undefined)potion()

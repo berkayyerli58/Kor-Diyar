@@ -46,7 +46,7 @@ ESC.addEventListener('input',e=>{const k=e.target.dataset.vol;if(!k)return;VOL[k
 function anyWinOpen(){return [...document.querySelectorAll('.win')].some(w=>!w.hidden)}
 addEventListener('keydown',e=>{if(e.code!=='Escape'||!started)return;e.stopImmediatePropagation();e.preventDefault();
  if(!ESC.hidden){if(escView!=='main'){escView='main';renderEsc()}else escClose();return}
- if(AIM){AIM=null;aoe.visible=false;return}{const sp=$('#spec');if(sp&&!sp.hidden)return}if(anyWinOpen()){closeAll();NPC_OPEN=null;return}if(dead)return;escOpen()},true);
+ if(AIM){AIM=null;aoe.visible=false;return}{const sp=$('#spec');if(sp&&!sp.hidden)return}if(anyWinOpen()){closeAll();NPC_OPEN=null;return}if(dead)return;if(typeof kdBlkIptal==='function'&&kdBlkIptal('Balık tutmayı bıraktın.'))return;escOpen()},true);
 {const _u=update;update=function(dt){if(PAUSED)return;_u(dt)}}
 // Non-modal windows never clear held movement keys. Only actual pause, focus loss and text editing do.
 // Tooltips, HUD flags and NPC labels mutate hidden constantly while running.

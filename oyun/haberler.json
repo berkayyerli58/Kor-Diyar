@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.24.129",
+ "surum": "2026.12.24.130",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Balıkçılık başladı",
+   "maddeler": [
+    "Yelkor’da ırmak kıyısında Balıkçı Ustası Salih, Sakura’da güney köprüsünün yanında Balıkçı Ustası Hiro seni bekliyor. Olta, yem ve kamp ateşi satarlar.",
+    "Oltayı silah yerine kuşan, suya dön, Boşluk ile at. Başının üstünde balık simgesi çıkınca bir an bekle, sonra yine Boşluk ile çek.",
+    "40 balık türü, 7 nadirlik. Sudan istiridye ve inci, malzeme, sandık da çıkar.",
+    "Oltan balık tuttukça tecrübe kazanır, ustada +9’a kadar gelişir. Başarısız olursa olta ve seviye kalır.",
+    "Balık satışı, 7 yemek, 6 görev, balık koleksiyonu ve pazar günleri 20.00’de balıkçılık yarışması eklendi.",
+    "Çantada yeni Balık sekmesi var. Yemine sağ tıklayarak seçersin."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Düz vuruş artık sabit",

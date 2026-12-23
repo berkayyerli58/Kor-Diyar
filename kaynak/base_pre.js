@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.24.129';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.24.130';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -605,12 +605,12 @@ let uid=Date.now();
 const KD_TIER_LV=[1,8,15,20,25,30,35,40,45,50],KD_GEAR_TIERS=10;
 const kdTierOf=l=>{let t=0;while(t+1<KD_GEAR_TIERS&&l>=KD_TIER_LV[t+1])t++;return t};
 function newItem(type,lvl,nb){const tier=kdTierOf(lvl);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k));if(b)it.b.push(b)}return it}
-const itemStat=it=>Math.round(TYPES[it.type].base[it.tier]*rarOf(it).m*(1+it.plus*CFG.upgrade.statPer/100));
+const itemStat=it=>it.rod?0:Math.round(TYPES[it.type].base[it.tier]*rarOf(it).m*(1+it.plus*CFG.upgrade.statPer/100));
 const itemName=(it,c=P.cls)=>kdGearName(it,c)+(it.type==='kanat'?'':` +${it.plus||0}`);
 function tipHTML(it){if(it.type==='kanat')return '<div class="tn">'+esc(itemName(it))+'</div><div class="tl">Sv. 1 · Kozmetik · Sırtta takılır</div><div class="tl">Savaş bonusu vermez.</div>';const T=TYPES[it.type];const max=CFG.efsun.max;let h=`<div class="tn" style="color:${rarOf(it).c}">${esc(itemName(it))}</div><div class="tl" style="color:${rarOf(it).c}">${rarOf(it).n}</div><div class="tl">${T.n} · Seviye ${KD_TIER_LV[it.tier]}+</div><div class="tl" style="color:#f3e9d2">${T.sl} +${itemStat(it)}</div><div style="height:6px"></div>`;
  it.b.forEach(b=>h+=`<div class="tb">${esc(bText(b))}</div>`);for(let i=it.b.length;i<max;i++)h+=`<div class="te">— boş efsun yuvası —</div>`;
  return h+`<div class="tl" style="margin-top:6px">Satış: ${fmt(sellPrice(it))} akçe</div>`}
-const sellPrice=it=>(it.tier+1)*60*(1+it.plus);
+const sellPrice=it=>it.rod?blkSatisDegeri(it):(it.tier+1)*60*(1+it.plus);
 
 /* ---------- OYUNCU ---------- */
 function newPlayer(){const p={lvl:1,exp:0,gold:1000,x:0,y:1,z:8,hp:1,mp:1,inv:[],eq:{},mats:{change:15,add:6,protect:3},pot:10};
@@ -839,7 +839,7 @@ addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
  if(!started||PAUSED||PAUSED_LD||dead)return;keys[k]=true;
  if(k==='Space'||k==='Tab'||MOVE_KEYS.has(k))e.preventDefault();
  if(e.repeat)return;
- if(k==='Space')kdQueueFanAttack();
+ if(k==='Space'&&!kdBlkTus())kdQueueFanAttack();
  ({Digit1:()=>kdQuickUse(0),Digit2:()=>kdQuickUse(1),Digit3:()=>kdQuickUse(2),Digit4:()=>kdQuickUse(3),Digit5:()=>kdQuickUse(4),Digit6:()=>kdQuickUse(5),Digit7:()=>kdQuickUse(6),Digit8:()=>kdQuickUse(7),KeyQ:()=>kdQuickUse(8),KeyE:talkNear,KeyT:()=>sakuraMenu(),KeyJ:()=>kdCharToggle('quest'),KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyP:()=>toggleWin('wPet'),
    Tab:tabTarget,KeyO:()=>openSys('opts'),KeyI:()=>toggleWin('wInv'),KeyC:()=>toggleWin('wChar'),KeyU:()=>toggleWin('wUp'),KeyH:()=>{$('#intro').hidden=!$('#intro').hidden}}[k]||(()=>{}))()});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;kdFanQueuedUntil=-Infinity});
@@ -968,9 +968,9 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=!mount&&moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY,P.z);if(me.kdRideYaw!==undefined)me.obj.rotation.set(0,me.kdRideYaw,0,'YXZ');let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
   // Koşarken dönüşün içine hafifçe yatar.
   if(!mount){const lean=moving?-Math.max(-.085,Math.min(.085,df*.20)):0;me.obj.rotation.z+=(lean-me.obj.rotation.z)*Math.min(1,dt*9)}
-  if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight,travel=Math.hypot(P.x-hairPX,P.z-hairPZ),pace=travel/Math.max(.001,dt),mode=walk&&pace<CFG.player.walk*(1+S.mspd/100)*.5?'walk':'run',prefix='kd_'+P.cls+'_unarmed_',unarmed=!P.eq.silah&&!!me.an.c.acts[prefix+'idle'],name=unarmed?prefix+mode:mode;if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving&&travel>.00001)me.an.loop(name,kdGaitRate(me,name,pace,mode==='walk'?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05)),dt);else me.an.loop(unarmed?prefix+'idle':kdCombatIdle(me))}
+  if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight,travel=Math.hypot(P.x-hairPX,P.z-hairPZ),pace=travel/Math.max(.001,dt),mode=walk&&pace<CFG.player.walk*(1+S.mspd/100)*.5?'walk':'run',prefix='kd_'+P.cls+'_unarmed_',unarmed=(!P.eq.silah||P.eq.silah.rod)&&!!me.an.c.acts[prefix+'idle'],name=unarmed?prefix+mode:mode;if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving&&travel>.00001)me.an.loop(name,kdGaitRate(me,name,pace,mode==='walk'?1:Math.min(1.5,CFG.player.walk*(1+S.mspd/100)/9*1.05)),dt);else me.an.loop(unarmed?prefix+'idle':kdCombatIdle(me))}
   if(!me.secondaryMotion)me.secondaryMotion=new KDSecondaryMotion(me.obj);
-  kdWarriorFeetRestore(me);kdWeaponRigRestore(me);kdRigEditRestore(me);kdDualDaggerRestore(me);kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);kdMountedRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.kdMounted=!!mount;tickMount(dt,Math.hypot(P.x-hairPX,P.z-hairPZ));kdMountedLowerPose(me,!!mount,dt,mount?.phase);if(mount)kdMountApplyRider(me,mount,dt);if(!dead)kdWarriorPlantFeet(me,dt,Math.hypot(P.x-hairPX,P.z-hairPZ),gY);else me.kdFootState=null;me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdDualDaggerPose(me);if(!dead)kdRigEditApply(me);if(!dead)kdWeaponRigAfterPose(me,dt,!!mount);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me)}
+  kdOltaRestore(me);kdWarriorFeetRestore(me);kdWeaponRigRestore(me);kdRigEditRestore(me);kdDualDaggerRestore(me);kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);kdMountedRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.kdMounted=!!mount;tickMount(dt,Math.hypot(P.x-hairPX,P.z-hairPZ));kdMountedLowerPose(me,!!mount,dt,mount?.phase);if(mount)kdMountApplyRider(me,mount,dt);if(!dead)kdWarriorPlantFeet(me,dt,Math.hypot(P.x-hairPX,P.z-hairPZ),gY);else me.kdFootState=null;me.secondaryMotion.apply(dt,dead?0:P.x-hairPX,dead?0:P.z-hairPZ,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdDualDaggerPose(me);if(!dead)kdRigEditApply(me);if(!dead)kdWeaponRigAfterPose(me,dt,!!mount);kdOltaPose(me,dt);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me)}
  shieldFx.visible=shield>0;if(shield>0){shieldFx.position.set(P.x,P.y+1.2,P.z);shieldFx.material.opacity=.1+.06*Math.sin(now*6)}
  // varlıklar
  for(const e of ents.slice()){
@@ -1287,7 +1287,7 @@ function kdQuestMatch(q,t){return q.t==='*'||q.t===t||!!q.also?.includes(t)}
 function qEvent(ev,t,n=1){let ch=false;for(const [id,c] of Object.entries(P.q.act)){const q=qDef(id);if(!q||q.ev!==ev||!kdQuestMatch(q,t))continue;const v=ev==='upg'?Math.max(c,n):Math.min(q.n,c+n);if(v!==c){P.q.act[id]=v;ch=true;if(v>=q.n){banner(`Görev tamamlandı: ${q.name}`);log(`Görev hazır: ${q.name}. Köy Muhtarı'na teslim et.`,'#f3d36a');sfx.lvl()}}}if(ch){renderQT();refreshWins()}}
 function qAccept(id){const q=qDef(id);if(!q||P.q.act[id]!==undefined||P.q.done.includes(id))return;if(P.lvl<q.lvl){log(`Bu görev için Sv. ${q.lvl} gerekir.`,'#ff8a70');return}P.q.act[id]=0;
  if(q.ev==='collect')P.q.act[id]=Math.min(q.n,P.mats[q.t]||0);log(`Görev alındı: ${q.name}`,'#f3d36a');renderQT();renderSysBody();save()}
-function qTurn(id){const q=qDef(id);if(!q||!(P.q.act[id]>=q.n))return;if(!nearNpc('muhtar')){log('Görevi teslim etmek için Köy Muhtarı\'nın yanına git.','#ff8a70');return}
+function qTurn(id){const q=qDef(id);if(!q||!(P.q.act[id]>=q.n))return;if(!nearNpc(q.npc||'muhtar')){log(q.npc==='balikci'?'Görevi teslim etmek için Balıkçı Ustası’nın yanına git.':'Görevi teslim etmek için Köy Muhtarı\'nın yanına git.','#ff8a70');return}
  if(q.ev==='collect'){if((P.mats[q.t]||0)<q.n){log('Malzemeler eksik.','#ff8a70');return}P.mats[q.t]-=q.n}
  delete P.q.act[id];P.q.done.push(id);P.gold+=q.rw.gold;gainExp(kdXpLimit(q.rw.exp,'quest'));for(const [k,v] of Object.entries(q.rw.mats||{}))P.mats[k]=(P.mats[k]||0)+v;
  log(`Ödül: ${fmt(q.rw.gold)} akçe, ${fmt(q.rw.exp)} TP${Object.entries(q.rw.mats||{}).map(([k,v])=>', '+MATDEF[k].n+' x'+v).join('')}`,'#f3d36a');sfx.up();renderQT();renderSysBody();save()}
@@ -1666,7 +1666,7 @@ function renderUp(){const it=getSel(),B=$('#upBd');if(it?.type==='kanat'){B.inne
   doUp();
  }
 }
-function doUp(){const it=getSel();if(!it||it.type==='kanat'||it.plus>=kdForgeLimit())return;const U=CFG.upgrade,p=it.plus;if(P.gold<U.cost[p]||!upHas(it,p))return;if(!nearNpc('demirci')){log('Geliştirme için Demirci Ozan\'ın yanına git.','#ff8a70');return}const luck=$('#upLuck').checked&&P.mats.luck>0;const prot=$('#upProt').checked&&P.mats.protect>0;
+function doUp(){const it=getSel();if(!it||it.rod||it.type==='kanat'||it.plus>=kdForgeLimit())return;const U=CFG.upgrade,p=it.plus;if(P.gold<U.cost[p]||!upHas(it,p))return;if(!nearNpc('demirci')){log('Geliştirme için Demirci Ozan\'ın yanına git.','#ff8a70');return}const luck=$('#upLuck').checked&&P.mats.luck>0;const prot=$('#upProt').checked&&P.mats.protect>0;
  P.gold-=U.cost[p];if(prot&&kdForgeChance(p,luck)<100)P.mats.protect--;if(luck)P.mats.luck--;upTake(it,p);
  if(Math.random()*100<kdForgeChance(p,luck)){it.plus++;qEvent('upg','*',it.plus);calc();renderUp();const s=$('#upSlot');s?.classList.add('shine');$('#upRes').innerHTML=`<span style="color:#f3d36a">BAŞARILI! +${it.plus}</span>`;sfx.up();if(it.plus>=7)banner(`${itemName(it)}!`)}
  else{if(p+1>U.burnFrom&&!prot){const name=itemName(it);if(sel.src==='eq')delete P.eq[sel.slot];else P.inv.splice(sel.i,1);sel=null;calc();renderUp();$('#upBd').classList.add('shake');setTimeout(()=>$('#upBd').classList.remove('shake'),500);$('#upBd').insertAdjacentHTML('beforeend',`<div id="upRes" style="color:#ff6a50">${esc(name)} YANDI!</div>`);sfx.burn()}

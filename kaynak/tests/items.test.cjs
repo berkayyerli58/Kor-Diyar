@@ -1,6 +1,6 @@
 // Game-item module test with mock DOM and game state; does not exercise WebGL.
 const fs=require('fs'), vm=require('vm'), assert=require('node:assert/strict'),path=require('path');
-const src=fs.readFileSync(path.join(__dirname,'../src/game_items.js'),'utf8');
+const src=fs.readFileSync(path.join(__dirname,'../src/game_items.js'),'utf8')+';function kdStBul(id){return kdStacks().find(x=>x.id===id)||null}function blkYiginlar(){return []}';
 const els={};const $=id=>els[id]||=( {innerHTML:'',hidden:false,scrollTop:0,prepend(){},textContent:''});
 const P={gold:3000,pot:20,mats:{pot_mp_s:2,book0:1,chest_alkarisi:1,book_test_0:1,claw:3},cry:{ice_1:2},inv:[],eq:{}};
 const p={hp_m:{n:'Orta',price:120},hp_l:{n:'Büyük',price:320},mp_s:{n:'MP',price:90},mp_l:{n:'MP büyük',price:260},town:{n:'Dönüş',price:150,scroll:'town'}};

@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.130 · Balıkçılık
+
+- Modüller: `balik_veri.js` (bütün oranlar, türler, kurallar), `balik_olta.js` (olta modeli, duruşlar, misina, su), `game_balik.js` (oynanış, çanta, yemek, görev), `balik_npc.js` (Salih, Hiro, iskeleler, pencereler), `balik_panel.js` (ortak oyun, duyuru, yarışma, panel).
+- Olta `silah` yuvasında `it.rod=1` taşır; `it.o` tecrübe ve kayıtlarıdır. Demirci, efsun ve taş oltayı kabul etmez.
+- Merkezî sunucu yok: atış sonucu oyuncunun kendi bilgisayarında işlenir, karşıdan gelen duyuru ve yarışma satırı aralık denetiminden geçer.
+- Deniz olmadığı için tuzlu su türleri Ay Gölü'ndedir. Ayaz Dağları türleri yalnız veri olarak hazırdır.
+- Denendi: üç sınıf, satın alma, kuşanma, atış, yakalama, yürüyünce iptal, geliştirme, pencereler. Denenmedi: iki gerçek oyuncu, gerçek ekran kartı, seslerin kulakla dinlenmesi.
+
 ## 2026.12.24.129 · Düz vuruş sabit
 
 - `kdZar(kind)`: normal/finisher/secondary için rastgelelik yok; yetenek ve zamanla hasar ±%10 kalır. Düello da aynı kuralı kullanır.

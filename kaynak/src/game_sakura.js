@@ -8,6 +8,7 @@ const skInCity=(x,z)=>Math.hypot(x*.96,(z-238)*1.02)<214;
 function sakuraWalk(x,z){
  if(!skHgt||Math.max(Math.abs(x),Math.abs(z))>SKW.walk)return false;
  for(const b of SK_BRIDGES){const dx=x-b.x,dz=z-b.z;if(Math.abs(dx)>24||Math.abs(dz)>24)continue;const u=Math.abs(dx*b.dx+dz*b.dz),v=Math.abs(dx*b.dz-dz*b.dx);if(u<=b.half&&v<=b.w+.55)return v<b.w-.32;if(u<=b.half+3&&v<b.w-.1)return true}
+ for(const d of BLK_YER){const X=x+SKO;if(X>=d.x0&&X<=d.x1&&z>=d.z0&&z<=d.z1)return X>d.x0+.2&&X<d.x1-.2&&z>d.z0+.2&&z<d.z1-.2}
  if(skDeck(x,z)>-1e8)return Math.abs(x-SK_PIER.x)<SK_PIER.w-.15;
  const y=skGround(x,z);if(y<skWaterAt(x,z)-.22||skSlope(x,z)>1.12)return false;
  const l=SK_COLT.get(Math.floor(x/8)*1024+Math.floor(z/8));if(l)for(let i=0;i<l.length;i+=3){const a=x-l[i],b=z-l[i+1],r=l[i+2]+.18;if(a*a+b*b<r*r)return false}

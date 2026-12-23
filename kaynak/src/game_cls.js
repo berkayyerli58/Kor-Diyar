@@ -362,7 +362,7 @@ async function kdPortraitSword(tier){
 }
 async function kdSyncPortraitWeapon(actor,c){
  if(!actor.meshy||!['war','mag','spi'].includes(c))return;
- const it=menuMode==='create'?{tier:0,plus:0}:slotsOf(ACC.user)[selSlot]?.eq?.silah;
+ let it=menuMode==='create'?{tier:0,plus:0}:slotsOf(ACC.user)[selSlot]?.eq?.silah;if(it?.rod)it=null;
  const key=it?[c,it.tier,it.plus||0].join('/'):'empty';
  if(actor.kdPortraitKey===key)return;
  kdClearPortraitWeapon(actor);actor.kdPortraitKey=key;

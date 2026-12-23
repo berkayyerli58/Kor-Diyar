@@ -42,6 +42,7 @@ const kdTipRow=(t,c='')=>'<div class="ti '+c+'">'+t+'</div>';
 const kdTipFiyat=(f,n)=>kdTipRow('Fiyat: '+fmt(f)+' akçe'+(n>1?' ('+n+' adet)':''),P.gold<f?'kir':'sat');
 // yalin: pencere içi kullanım, fiyat ve karşılaştırma yazılmaz; eski: artan değerler yeşil gösterilir
 function kdItemTip(it,yalin=false,eski=null){
+ if(it.rod)return kdOltaTip(it,yalin);
  const need=it.type==='kanat'?1:KD_TIER_LV[it.tier],cls=it.gearClass,p=it.plus||0;let h='<div class="ti-ad" style="color:'+(p>=7?plusCol(p):it.r?rarOf(it).c:'#ffe3a4')+'">'+esc(itemName(it))+'</div>';
  if(it.type==='kanat')return '<div class="kd-tip">'+h+(it.fiyat?kdTipFiyat(it.fiyat,1):'')+kdTipRow('Seviye: 1')+kdTipRow('Görünüm eşyası, savaş bonusu vermez','sol')+kdTipRow('[ Giyilebilir ]','gri')+kdTipRow('Bütün sınıflar')+'</div>';
  if(it.r)h+='<div class="ti nad" style="color:'+rarOf(it).c+'">'+rarOf(it).n+'</div>';h+=kdTipRow('Seviye: '+need,(P.lvl||1)<need?'kir':'');const v=itemStat(it);
@@ -63,9 +64,10 @@ function kdStackTip(st){
 tipHTML=function(it){if(it.bos)return '<div class="kd-tip"><div class="ti-ad">'+(KD_EQUIP_LABEL[it.bos]||it.bos)+'</div>'+kdTipRow('Yuva boş','sol')+'</div>';return it.kdStack?kdStackTip(it.kdStack):kdItemTip(it)};
 // Fare hangi hücredeyse onun eşyası; çanta, kuşanılanlar, market, depo ve geliştirme penceresi.
 function kdTipTarget(t){
+ const bl=t?.closest?.('[data-blk-tip],[data-blk-olta]');if(bl){if(bl.dataset.blkOlta!==undefined)return [P.eq.silah,...P.inv].filter(i=>i?.rod)[+bl.dataset.blkOlta]||null;const k=bl.dataset.blkTip,st=kdStBul(k);return st?{kdStack:st}:null}
  const s=t?.closest?.('[data-eq],[data-i],[data-tipsel],[data-kd-stack],[data-tipshop],[data-tipinv],[data-kd-storage-pick]');if(!s)return null;const d=s.dataset;
  if(d.tipsel!==undefined)return getSel();if(d.eq)return P.eq[d.eq]||{bos:d.eq};if(d.i!==undefined)return P.inv[+d.i];if(d.tipinv!==undefined)return P.inv[+d.tipinv];
- if(d.kdStack){const st=kdStacks().find(x=>x.id===d.kdStack);return st?{kdStack:st}:null}
+ if(d.kdStack){const st=kdStBul(d.kdStack);return st?{kdStack:st}:null}
  if(d.tipshop){const r=Object.values(kdCatalog()).flat().find(r=>r.sku===d.tipshop);if(!r)return null;if(r.type)return {type:r.type,tier:r.t,plus:0,r:0,b:[],gearClass:r.gearClass,fiyat:r.price};const m=r.mount?null:r.st==='hp'?kdHp:MATDEF[r.st];return {kdStack:{id:r.mount?'mnt_'+r.mount:r.st,name:r.name,color:m?.color||m?.c||'#ffd27a',desc:m?.desc||m?.d||'',count:r.mount?1:kdQuickCount(r.st),fiyat:r.price*(r.st?kdShopQty:1),adet:r.st?kdShopQty:1}}}
  if(d.kdStoragePick){const [side,...q]=d.kdStoragePick.split(':'),id=q.join(':');if(kdDepotTab==='gear')return (side==='bag'?P.inv:P.depot)[+id];const st=kdStacks(side==='bag'?P:kdDepotState()).find(x=>x.id===id);return st?{kdStack:st}:null}
  return null}

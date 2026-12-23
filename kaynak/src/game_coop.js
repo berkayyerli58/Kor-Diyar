@@ -35,12 +35,12 @@ function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='strin
   a.label=document.createElement('div');kdPeerName(a.label,a.v);a.label.style.cssText='position:fixed;pointer-events:none;transform:translate(-50%,-100%);left:0;top:0;display:none';$('#hud').appendChild(a.label);
  }catch(err){if(kdPeers.get(v.id)===a)kdRemovePeer(v.id);console.warn('Oyuncu modeli',err)}}}
 {const base=kdRemovePeer;kdRemovePeer=function(id){const a=kdPeers.get(id);
- if(a?.ctx)try{kdWith(a,()=>{P.fx={};if(auraWeapon)kdClearWeaponAura();kdDropGlints();dead=true;kdTickBlessing(0);kdTickRunHalka(0);kdWingDetach(me);kdArmorDetach(me);if(mount){kdMountDispose(mount);mount=null}if(pet)kdPetDrop(false);if(KD_FAN_TRAIL){KD_FAN_TRAIL.mesh.removeFromParent();KD_FAN_TRAIL.mesh.geometry.dispose();KD_FAN_TRAIL.mesh.material.dispose();KD_FAN_TRAIL=null}kdReleasePlayerWeapons(me)})}catch(e){console.warn('Oyuncu temizliği',e)}
+ if(a?.ctx)try{kdWith(a,()=>{P.fx={};if(auraWeapon)kdClearWeaponAura();kdDropGlints();dead=true;kdTickBlessing(0);kdTickRunHalka(0);kdWingDetach(me);kdArmorDetach(me);if(mount){kdMountDispose(mount);mount=null}if(pet)kdPetDrop(false);if(KD_FAN_TRAIL){KD_FAN_TRAIL.mesh.removeFromParent();KD_FAN_TRAIL.mesh.geometry.dispose();KD_FAN_TRAIL.mesh.material.dispose();KD_FAN_TRAIL=null}kdOltaSok(me);kdReleasePlayerWeapons(me)})}catch(e){console.warn('Oyuncu temizliği',e)}
  return base(id)}}
 function kdDress(a,dt){
  a.dress-=dt;if(a.dress>0)return;a.dress=.4;
  kdWith(a,()=>{
-  updWeapon();if(P.eq.silah&&!wHold&&(a.miss=(a.miss||0)+1)>3){a.miss=0;wKey=''}
+  updWeapon();if(P.eq.silah&&!P.eq.silah.rod&&!wHold&&(a.miss=(a.miss||0)+1)>3){a.miss=0;wKey=''}
   const want=kdGearDefinition(P.eq.zirh,P.cls)?.model||null;if((me.kdArmor?.model||null)!==want&&me.kdArmorRequest!=='failed:'+want)kdSyncArmor(me,P.cls,P.eq.zirh);
   if(P.eq.kanat&&!me.kdWings){kdWingWanted=null;const t=P.eq.kanat.tier;if(!KD_WING_READY.get(t))kdWingAsset(t)?.catch?.(()=>{})}
   if((mount?.id||null)!==P.ride&&a.riding!==P.ride){const id=a.riding=P.ride;if(mount){kdMountDispose(mount);mount=null;kdMountResetRider(me);me.an.lock=0}
@@ -60,12 +60,12 @@ kdPeerMove=function(a,dt){
   const vy=!mount&&moving&&Math.abs(o.position.y-P.y)<.45&&travel<1?o.position.y+(P.y-o.position.y)*(1-Math.exp(-dt*22)):P.y;
   o.position.set(P.x,vy,P.z);if(me.kdRideYaw!==undefined)o.rotation.set(0,me.kdRideYaw,0,'YXZ');const df=Math.atan2(Math.sin(face-o.rotation.y),Math.cos(face-o.rotation.y));o.rotation.y+=df*Math.min(1,dt*16);
   if(dead&&!was){me.an.reset();me.an.once('death',1);me.an.lock=99}else if(!dead){if(was){me.an.reset();me.an.loop('idle')}if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(!s.l||me.an.lock<=0){if(!s.l&&me.an.lock>0&&s.c!==f.oc)me.an.lock=0;me.an.loop(Object.hasOwn(me.an.c.acts,s.c)&&s.c!=='ride'?s.c:'idle',s.r||1,dt)}}
-  if(!near){me.an.update(dt);if(mount)kdMountTick(mount,dt,P.x,P.y,P.z,o.rotation.y,travel/Math.max(.001,dt),CFG.player.walk*1.4,TIME,MOUNTS[mount.id]);return}
+  if(!near){if(me.kdOlta){kdOltaRestore(me);const o=me.kdOlta;for(const q of [o.grp,o.line,o.sam,o.kan,o.par,o.tut])if(q)q.visible=false}me.an.update(dt);if(mount)kdMountTick(mount,dt,P.x,P.y,P.z,o.rotation.y,travel/Math.max(.001,dt),CFG.player.walk*1.4,TIME,MOUNTS[mount.id]);return}
   me.secondaryMotion??=new KDSecondaryMotion(o);
-  kdWarriorFeetRestore(me);kdWeaponRigRestore(me);kdRigEditRestore(me);kdDualDaggerRestore(me);kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);kdMountedRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.kdMounted=!!mount;
+  kdOltaRestore(me);kdWarriorFeetRestore(me);kdWeaponRigRestore(me);kdRigEditRestore(me);kdDualDaggerRestore(me);kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);kdMountedRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.kdMounted=!!mount;
   if(mount){kdMountTick(mount,dt,P.x,P.y,P.z,o.rotation.y,travel/Math.max(.001,dt),CFG.player.walk*1.4,TIME,MOUNTS[mount.id]);mount.obj.visible=true}
   kdMountedLowerPose(me,!!mount,dt,mount?.phase);if(mount)kdMountApplyRider(me,mount,dt);if(!dead)kdWarriorPlantFeet(me,dt,travel,gY);else me.kdFootState=null;
-  me.secondaryMotion.apply(dt,dead?0:P.x-ox,dead?0:P.z-oz,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdDualDaggerPose(me);if(!dead)kdWeaponRigAfterPose(me,dt,!!mount);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me);kdBladeTrail(dt,me);
+  me.secondaryMotion.apply(dt,dead?0:P.x-ox,dead?0:P.z-oz,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdDualDaggerPose(me);if(!dead)kdWeaponRigAfterPose(me,dt,!!mount);kdOltaPose(me,dt);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me);kdBladeTrail(dt,me);
   tickWeaponAura(dt);kdTickBlessing(dt);kdTickRunHalka(dt);kdSyncWings(dt);if(pet){pet.gT=1e9;tickPet(dt)}});
  return true};
 /* ---- olaylar: hareket klipleri, efektler, sesler ---- */

@@ -189,7 +189,7 @@ function tickCharLOD(dt){sklT-=dt;lodT-=dt;
 VISD=Q.vis;
 /* ---------- kamera–bina çarpışması: kamera bina kutularının içine girmez ---------- */
 let CAMB=[],cambT=0,camK=1;
-function camFit(tx,ty,tz,cx,cy,cz){cambT-=1/60;if(cambT<=0){cambT=.5;CAMB=COL.filter(c=>c.hw!=null&&Math.hypot(c.x-tx,c.z-tz)<45)}
+function camFit(tx,ty,tz,cx,cy,cz){cambT-=1/60;if(cambT<=0){cambT=.5;CAMB=COL.filter(c=>c.hw!=null&&!c.blk&&Math.hypot(c.x-tx,c.z-tz)<45)}
  let k=1;for(let i=1;i<=14;i++){const u=i/14;const x=tx+(cx-tx)*u,y=ty+(cy-ty)*u,z=tz+(cz-tz)*u;let hit=false;
   for(const c of CAMB){const dx=x-c.x,dz=z-c.z,co=Math.cos(c.ry||0),si=Math.sin(c.ry||0);const lx=co*dx-si*dz,lz=si*dx+co*dz;if(Math.abs(lx)<c.hw+.3&&Math.abs(lz)<c.hd+.3&&y<H(c.x,c.z)+(c.ch||9)){hit=true;break}}
   if(hit){k=Math.max(.12,(i-1)/14);break}}
