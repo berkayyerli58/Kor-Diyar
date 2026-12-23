@@ -646,7 +646,7 @@ function kdBoarDefence(e){
  if(e.state==='chase'){
   if(!canBeHit()||inSafe()||hd>25||d>34||e.blocked>1.5){e.state='return';e.blocked=0;return}
   if(e.an.lock>0)return;
-  if(d>(saber?kdSaberRange(c):reach(e)+.05)){starterMove(e,P.x,P.z,c.spd,dt);return}
+  if(d>(saber?kdSaberRange(c):kdHydMenzil(e)||reach(e)+.05)){starterMove(e,P.x,P.z,c.spd,dt);return}
   e.face=Math.atan2(P.x-e.x,P.z-e.z);e.atkT-=dt;e.sT-=dt;
   if(e.atkT<=0){const m=e.sT<=0?c.sMult:1;
    if(saber){const turn=Math.atan2(Math.sin(e.face-e.obj.rotation.y),Math.cos(e.face-e.obj.rotation.y));if(Math.abs(turn)>.35)return;kdSaberStart(e,c,m)}

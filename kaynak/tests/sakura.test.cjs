@@ -7,9 +7,9 @@ test('harita boyutu ve bölge ayrımı',()=>{
  assert.equal(L.SKW.half*2,1600);assert.equal(L.SK_ZONES.length,10);
  assert.equal(navRegion(L.SKW.ox,345),'sakura');assert.equal(navRegion(0,0),'yelkor');assert.equal(navRegion(1000,24),'');
 });
-test('her bölge en az bir yola bağlı ve seviyeler 20-30 aralığını kaplıyor',()=>{
+test('her bölge en az bir yola bağlı ve seviyeler 25-45 aralığını kaplıyor',()=>{
  for(const z of L.SK_ZONES)assert.ok(L.SK_ROAD_LINES.some(r=>r.line.some(p=>Math.hypot(p[0]-z.x,p[1]-z.z)<z.r)),z.name);
- const c=L.SK_ZONES.filter(z=>z.min);assert.equal(Math.min(...c.map(z=>z.min)),20);assert.equal(Math.max(...c.map(z=>z.max)),30);
+ const c=L.SK_ZONES.filter(z=>z.min);assert.equal(Math.min(...c.map(z=>z.min)),25);assert.equal(Math.max(...c.map(z=>z.max)),45);
 });
 test('şehirde 25+ yapı var; hiçbir yapı başka yapının içinde değil',()=>{
  assert.ok(L.SK_BLD.filter(b=>Math.hypot(b[1],b[2]-240)<215).length>=25);
@@ -24,4 +24,17 @@ test('üretilmiş varlıklar depoda',()=>{
 });
 test('sunucu Sakura konumlarını ve av anahtarlarını kabul ediyor',()=>{
  const s=read('../oyun/sohbet.js');assert.ok(s.includes('>4200'));assert.match(s,/\^sk\(2\[5-9\]/);
+});
+test('Gülçan haydutları: her türün modeli, sesi, vuruşları ve kampı var; köylü modeli kullanılmıyor',()=>{
+ const h=read('src/game_haydut.js'),t=read('src/sakura_town.js'),ix=JSON.parse(read('../oyun/assets/sfx/index.json'));
+ const M=new Function(t.slice(t.indexOf('const SK_MOBS='),t.indexOf('const SK_STONES='))+';return {SK_MOBS,SK_GRUP}')();
+ const H=new Function(h.slice(h.indexOf('const KD_HYD={'),h.indexOf('const KD_HYD_NO='))+';return KD_HYD')();
+ const hazir=M.SK_MOBS.filter(m=>m[3]);assert.ok(hazir.length>=7);
+ for(const [no,ad,,model] of hazir){const k=model.slice(4),T=H[k];assert.ok(T,ad);assert.equal(T.no,no);assert.equal(T.ad,ad);
+  const f=path.join(root,'../oyun/assets/haydut/haydut_'+k+'.glb'),b=fs.readFileSync(f),j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));assert.ok(j.extras.kavrama.r&&j.extras.kavrama.l,k);
+  const n=j.meshes.reduce((s,m)=>s+m.primitives.reduce((q,p)=>q+j.accessors[p.indices].count/3,0),0);assert.ok(n>8000&&n<36000,k+' '+n);
+  for(const s of ['vur','aci','ol'])assert.ok(ix[T.ses+'_'+s]?.length,k+s)}
+ for(const g of Object.values(M.SK_GRUP).flat())assert.ok(g.length>=6&&g.length<=7);
+ assert.ok(!/npc_|koylu/.test(h));
+ const s=read('../oyun/sohbet.js');assert.match(s,/sakura\?\+sakura\[1\]/);
 });

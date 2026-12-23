@@ -1,6 +1,6 @@
 # Sakura için Meshy AI model listesi
 
-> 23 Aralık: Gülçan artık Sv. 20–30 bölgesi. Başlıklardaki sayılar yalnızca sıra numarasıdır; oyundaki seviye = 20 + (numara − 25) / 2. Promptlar ve dosya adları değişmedi.
+> 23 Aralık (123): Gülçan artık Sv. 25–45; başlıktaki numara oyundaki seviyedir. Haydutlar Meshy yerine `kaynak/tools/haydut` ile üretiliyor, bu liste artık zorunlu değil.
 
 Haritada bu yaratıkların av alanları hazır, modelleri gelene kadar boş durur. Toplam **25 model**: 19 canavar, 6 patron. Kızıl Tilki (26) ve Bambu Domuzu (28) için modelimiz var.
 

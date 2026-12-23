@@ -54,7 +54,7 @@ function makeRoom(clock=Date.now){
     if(!match&&!stone&&!sakura&&!zt&&!kral&&!kin&&bi<0)continue;
     const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
     if(match&&herd==null)continue;
-    const lvl=bi>=0?(bi+1)*5:stone||kin?0:sakura?20+Math.floor((+sakura[1]-25)/2+.5):zt?zt:kral?50:Math.abs(parseInt(herd,10));
+    const lvl=bi>=0?(bi+1)*5:stone||kin?0:sakura?+sakura[1]:zt?zt:kral?50:Math.abs(parseInt(herd,10));
     let f=fights.get(h.key);
     if(!f){
      if(fights.size>=600)continue;

@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.123 · Gülçan haydutları (birinci aşama)
+
+- Yedi insan düşman: `kaynak/tools/haydut` (`python3 hyd.py <ad>` → `python3 ihrac.py <ad>`; MakeHuman CC0 gövde + kendi kıyafet/silah/doku). Aynı anda tek üretim çalıştır, bellek 8 GB.
+- `src/game_haydut.js`: duruş, yürüyüş, koşu, vuruş, nara, sarsılma ve ölüm IK ile üretilir (`KD_HYD_DURUS`, `KD_HYD_VUR`, `KD_HYD_NARA`). Yeni tür: `KD_HYD` satırı + `SK_MOBS` model adı + `SK_GRUP` dizilişi + `ses_haydut.py`.
+- `src/sakura_kamp.js`: çadır, ateş, silah askısı, barikat, hedef, yük. Kasılma alanının dışına dizilir.
+- Gülçan canavar seviyeleri kimlikle aynı: 25–45 (`sohbet.js` dahil). Köylü NPC modelleri canavar olarak kullanılmaz.
+- Bekleyen: 25, 29, 34 numaralar; Kara Sis Birliği (35–39); Sürgün Samuraylar (40–45); bölge patronları. Bu bölgelerde kamp kurulmaz.
+- Ölçülmedi: gerçek ekran kartında FPS.
+
 ## 2026.12.23.122 — +9 silah, nal sesi
 - +7/8/9 silahta hâle, sarmal ve kendiliğinden yetenek alevi kaldırıldı. Silaha metal rengi verilmez; artı yükseldikçe kendi rengi doygunlaşır ve içten parlar, +7 üstünde beyaz yıldız çakar (`game_forge_glow.js`, `game_gear.js`). Alev yalnız `P.fx.weaponAura` ile çizilir.
 - Nal: `tools/ses_yetenek.py KAYNAK nal` yalnız tok katmanı üretir (2 kHz üstü yok).

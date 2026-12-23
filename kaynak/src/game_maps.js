@@ -50,7 +50,7 @@ let CUR_ATT=null,ATT_LATE=null;
 {const _um=updMob;updMob=function(e,dt){CUR_ATT=e;try{return _um.apply(this,arguments)}finally{CUR_ATT=null}}}
 {const _ub=updBoss;updBoss=function(e,dt){CUR_ATT=e;try{return _ub.apply(this,arguments)}finally{CUR_ATT=null}}}
 {const _l=later;later=function(t,fn){const a=CUR_ATT;if(!a)return _l(t,fn);return _l(t,()=>{ATT_LATE=a;try{fn()}finally{ATT_LATE=null}})}}
-{const _hm=hurtMe;hurtMe=function(d,raw,source,heavy){const a=source||CUR_ATT||ATT_LATE;if(a&&(a.dead||(!raw&&a.kind!=='stone'&&d2(a)>reach(a)+2.2)))return 0;return _hm.call(this,d,raw,a,heavy)}}
+{const _hm=hurtMe;hurtMe=function(d,raw,source,heavy){const a=source||CUR_ATT||ATT_LATE;if(a&&(a.dead||(!raw&&a.kind!=='stone'&&d2(a)>reach(a)+2.2+(typeof kdHydMenzil==='function'?kdHydMenzil(a)*2:0))))return 0;return _hm.call(this,d,raw,a,heavy)}}
 {const _u=update;update=function(dt){_u(dt);if(target&&!target.dead&&d2(target)>40){setTarget(null);if(CMD&&CMD.k==='attack')cancelCmd()}}}
 
 // ---- sesler: tok "hit" katmanı kaldırıldı; her canavar türünün kendine özgü saldırı sesi ----
