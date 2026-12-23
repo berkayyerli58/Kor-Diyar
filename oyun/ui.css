@@ -1046,3 +1046,7 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-dk-alt .k-btn.on,.kd-dk-adet .k-btn.on{border-color:#f0c766;color:#ffe7ae;box-shadow:inset 0 0 14px #d9962f66}
 .kd-dk-alt span{margin-left:auto;text-align:right;font-size:13px;color:#d9c7a3}.kd-dk-alt b{font-size:18px;color:#edca76;font-variant-numeric:tabular-nums}.kd-dk-alt small{display:block;font-size:12px;color:#a99672}
 @media(max-width:540px){.kd-dk{--c:min(46px,8.6vw)}}
+
+/* Artıya göre simge: +0 soluk, +9 canlı ve parlak */
+.kd-arti{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0;filter:saturate(var(--kd-sat,1)) brightness(var(--kd-par,1)) drop-shadow(0 2px 2px #000a)}
+.kd-arti.yildiz{filter:saturate(var(--kd-sat,1)) brightness(var(--kd-par,1)) drop-shadow(0 0 3px #ffe9b088)}

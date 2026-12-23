@@ -138,7 +138,10 @@ def bake(parts,size=2048,seed=1,far=.15):
         s=np.s_[y+1:y+h-1,x+1:x+w-1]; col[s]=np.clip(a,0,1)*(.55+.45*ao)[...,None]; rm[s]=np.dstack([ao,R,M]); nor[s]=n*.5+.5
         for A in (col,rm,nor): A[y,x:x+w]=A[y+1,x:x+w];A[y+h-1,x:x+w]=A[y+h-2,x:x+w];A[y:y+h,x]=A[y:y+h,x+1];A[y:y+h,x+w-1]=A[y:y+h,x+w-2]
         p['T']=(p['UV']*ppm+[x+3,y+3])/size
-    ao,up=shade(parts,size,rmax=far); col=np.clip(col*(.30+.70*ao**1.15)[...,None]*(.93+.09*up)[...,None],0,1); rm[...,0]=np.minimum(rm[...,0],1)*(.25+.75*ao); rm[...,1]=np.clip(rm[...,1]+(1-ao)*.28,0,1)
+    ao,up=shade(parts,size,rmax=far)
+    for i,p in enumerate(parts): # dokusunu paylaşan tüy ve kürk tek bir gölgeyle lekelenmez
+        if p.get('ortak'): x,y,w,h=pos[i]; ao[y:y+h,x:x+w]=.86+.14*np.linspace(0,1,h)[:,None]; up[y:y+h,x:x+w]=.6
+    col=np.clip(col*(.30+.70*ao**1.15)[...,None]*(.93+.09*up)[...,None],0,1); rm[...,0]=np.minimum(rm[...,0],1)*(.25+.75*ao); rm[...,1]=np.clip(rm[...,1]+(1-ao)*.28,0,1)
     return ppm,col,rm,nor
 def shade(parts,size,res=1024,n=40,rmax=.15):
     """Plakaların altına ve katların arasına düşen gerçek gölge."""

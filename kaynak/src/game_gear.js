@@ -5,19 +5,19 @@ SLOTS.length=0;SLOTS.push('silah','zirh','kask','kalkan','kolye','bilezik','ayak
 // Üstte görünmeyen parçalar: her biri tek bir işi yapar, seviyeye göre giyilir.
 const KD_TRINKETS=['kask','kalkan','kolye','bilezik','ayak'];
 Object.assign(TYPES,{
- kask:{n:'Kask',stat:'def',sl:'Savunma',base:[3,8,16,24],tiers:['Bakır Miğfer','Çelik Miğfer','Kızıl Boynuzlu Miğfer','Ejder Tacı Miğferi']},
- kalkan:{n:'Kalkan',stat:'reduce',sl:'Hasar azaltma',pct:1,base:[2,3,5,6],tiers:['Meşe Kalkan','Akıncı Kalkanı','Kızıl Alp Kalkanı','Ejder Kalkanı']},
- kolye:{n:'Kolye',stat:'crit',sl:'Kritik vuruş şansı',pct:1,base:[2,3,4,5],tiers:['Diş Kolye','Gök Taşı Kolye','Güneş Kolyesi','Mor Yıldız Kolye']},
- bilezik:{n:'Bilezik',stat:'atk',sl:'Saldırı değeri',base:[3,8,15,24],tiers:['Tunç Bilezik','Gümüş Bilezik','Kızıl Alp Bileziği','Ejder Bileziği']},
- ayak:{n:'Ayakkabı',stat:'aspd',sl:'Saldırı hızı',pct:1,base:[3,5,6,8],tiers:['Deri Çizme','Çelik Çizme','Kızıl Alp Çizmesi','Ejder Çizmesi']}});
-for(const k of ['silah','zirh']){TYPES[k].tiers.length=KD_GEAR_TIERS;TYPES[k].base.length=KD_GEAR_TIERS}
+ kask:{n:'Kask',stat:'def',sl:'Savunma',base:[3,8,16,24,36,53,75,100,128,158],tiers:['Bakır Miğfer','Çelik Miğfer','Kızıl Boynuzlu Miğfer','Ejder Tacı Miğferi','Kurt Dişi Miğferi','Kara Örümcek Miğferi','Sultan Miğferi','Buzul Tacı','Kan Şövalyesi Miğferi','Güneş Tacı Miğferi']},
+ kalkan:{n:'Kalkan',stat:'reduce',sl:'Hasar azaltma',pct:1,base:[2,3,5,6,7,8,9,10,11,12],tiers:['Meşe Kalkan','Akıncı Kalkanı','Kızıl Alp Kalkanı','Ejder Kalkanı','Bozkurt Kalkanı','Örümcek Kalkanı','Yıldız Aynası Kalkanı','Buzul Kalkanı','Kan Şövalyesi Kalkanı','Güneş Kalkanı']},
+ kolye:{n:'Kolye',stat:'crit',sl:'Kritik vuruş şansı',pct:1,base:[2,3,4,5,6,7,8,9,10,12],tiers:['Diş Kolye','Gök Taşı Kolye','Güneş Kolyesi','Mor Yıldız Kolye','Kurt Pençesi Kolye','Kara Dul Kolyesi','Çöl Yıldızı Kolye','Buz Kristali Kolye','Kan Ayı Kolyesi','Güneş Madalyonu']},
+ bilezik:{n:'Bilezik',stat:'atk',sl:'Saldırı değeri',base:[3,8,15,24,31,38,45,52,59,66],tiers:['Tunç Bilezik','Gümüş Bilezik','Kızıl Alp Bileziği','Ejder Bileziği','Kurt Dişi Bileziği','Örümcek Bileziği','Sultan Bileziği','Buzul Bileziği','Dikenli Kan Bileziği','Güneş Bileziği']},
+ ayak:{n:'Ayakkabı',stat:'aspd',sl:'Saldırı hızı',pct:1,base:[3,5,6,8,9,10,11,12,13,15],tiers:['Deri Çizme','Çelik Çizme','Kızıl Alp Çizmesi','Ejder Çizmesi','Kürklü Akıncı Çizmesi','Örümcek Çizmesi','Sultan Çarığı','Buzul Çizmesi','Kan Şövalyesi Çizmesi','Güneş Kanadı Çizmesi']}});
 // Kalkan, miğfer, takı gibi parçaların gücü zırha taşındı; karakterler zayıf kalmaz.
-TYPES.silah.base=[14,34,60,92];TYPES.zirh.base=[10,30,62,92];TYPES.zirh.tiers=['Muhafız Zırhı','Akıncı Zırhı','Alp Zırhı','Ejder Muhafız Zırhı'];
-const KD_ARMOR_HP=[100,220,370,520];
+TYPES.silah.base=[14,34,60,92,122,152,184,216,248,280];TYPES.zirh.base=[10,30,62,92,145,212,298,398,508,632];
+const KD_ARMOR_HP=[100,220,370,520,700,900,1120,1360,1620,1900];
 function kdArmorHp(it){return it?.type==='zirh'?Math.round((KD_ARMOR_HP[it.tier]||0)*(1+(it.plus||0)*CFG.upgrade.statPer/100)):0}
 {const add={hp:'zirh kask kalkan kolye',mp:'zirh kask kolye ayak',atkv:'silah bilezik',defv:'zirh kask kalkan ayak',crit:'silah kolye bilezik',pierce:'silah bilezik',vsmon:'silah kolye bilezik',vsstone:'silah zirh bilezik kalkan',vsboss:'silah kolye',aspd:'silah ayak bilezik',mspd:'zirh ayak',leech:'silah zirh bilezik',expb:'zirh kask kolye',reduce:'zirh kask kalkan ayak'};
  for(const c of [CFG,DEF])for(const p of c?.efsun?.pool||[])if(add[p.k])p.t=add[p.k]}
-{const old=applyWeaponNames;applyWeaponNames=function(){old();TYPES.silah.tiers.length=KD_GEAR_TIERS}}
+{const old=applyWeaponNames;applyWeaponNames=function(){old();for(const k of ['silah','zirh'])TYPES[k].tiers=KD_TIER_LV.map((_,t)=>(KD_GEAR_MODELS.find(d=>d.cls===P.cls&&d.type===k&&d.tier===t)||KD_GEAR_MODELS.find(d=>d.type===k&&d.tier===t)).name)}}
+for(const k of ['silah','zirh'])TYPES[k].tiers=KD_GEAR_MODELS.filter(d=>d.cls==='war'&&d.type===k).sort((a,b)=>a.tier-b.tier).map(d=>d.name);
 // Kaldırılan türler kayıttan silinir, satış bedeli bir kez akçe olarak döner.
 function kdPruneGear(p){
  if(!p)return 0;let gold=0;
@@ -32,7 +32,7 @@ kdPruneGear(P);
 
 const kdGearClock={value:0};
 const KD_GEAR_RIM=[0,0,0,.05,.10,.16,.24,.42,.60,.85],KD_GEAR_COL=[0xdfe8ff,0xdfe8ff,0xdfe8ff,0xe8f0ff,0xd6e8ff,0xc8e2ff,0xb4dcff,0x6cc0ff,0xb07cff,0xffb84a];
-function kdGearTone(plus){const p=Math.max(0,Math.min(9,plus|0)),u=p/9;return {sat:.24+1.16*Math.pow(u,.9),gain:.72+.58*u,rough:1.36-.69*u,env:.55+1.25*u*u,rim:KD_GEAR_RIM[p],flow:p>=7?[.30,.45,.75][p-7]:0,col:KD_GEAR_COL[p]}}
+function kdGearTone(plus){const p=Math.max(0,Math.min(9,plus|0)),u=p/9;return {sat:.52+.88*Math.pow(u,.9),gain:.86+.44*u,rough:1.36-.69*u,env:.55+1.25*u*u,rim:KD_GEAR_RIM[p],flow:p>=7?[.30,.45,.75][p-7]:0,col:KD_GEAR_COL[p]}}
 function kdGearMaterial(m){
  // Kopyalanan malzemede userData düz veri olarak gelir; o zaman yeniden kurulur.
  if(m.userData.kdGear?.kdRimC?.value?.isColor)return m.userData.kdGear;
@@ -76,4 +76,4 @@ function kdGearOwn(holder){holder.traverse(o=>{if(o.isMesh&&o.material?.isMeshSt
 {const old=update;update=function(dt){kdGearClock.value+=dt;old(dt)}}
 // Çanta simgesi de aynı dili konuşur: solukten parlağa.
 {const old=kdItemIcon;kdItemIcon=function(it){const h=old(it);if(!it||!['silah','zirh'].includes(it.type))return h;const p=Math.min(9,it.plus||0),t=kdGearTone(p),c='#'+new THREE.Color(t.col).getHexString();
- return h.replace('style="','style="filter:saturate('+t.sat.toFixed(2)+') brightness('+(.72+.50*p/9).toFixed(2)+')'+(p>=7&&it.type==='silah'?' drop-shadow(0 0 '+(p-4)+'px '+c+')':'')+';')}}
+ return h.replace('style="','style="filter:saturate('+t.sat.toFixed(2)+') brightness('+(.86+.36*p/9).toFixed(2)+')'+(p>=7&&it.type==='silah'?' drop-shadow(0 0 '+(p-4)+'px '+c+')':'')+';')}}

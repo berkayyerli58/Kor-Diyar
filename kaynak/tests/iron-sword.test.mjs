@@ -37,7 +37,7 @@ test('actual warrior equip/unequip, finger morph, fixed grip through idle/walk/a
  const hand=g.scene.getObjectByName('mixamorigRightHand'),scene=g.scene;
  assert.ok(hand?.isBone);assert.equal(hand.children.length,0);
  const context=new Function('THREE','gltfL','cachedFetch','reg','scene','HAND',`
- let P={cls:'war',eq:{silah:{tier:0,plus:0,r:0}}},me={obj:scene,meshy:true},FIT={grip:new THREE.Vector3(),dir:new THREE.Vector3(0,0,1),len:100},WPN=[],wHold=null,wKey='',updWeapon;
+ const KD_GEAR_TIERS=10;let P={cls:'war',eq:{silah:{tier:0,plus:0,r:0}}},me={obj:scene,meshy:true},FIT={grip:new THREE.Vector3(),dir:new THREE.Vector3(0,0,1),len:100},WPN=[],wHold=null,wKey='',updWeapon;
  ${moduleCode}
  ${updater}
  ${correct}

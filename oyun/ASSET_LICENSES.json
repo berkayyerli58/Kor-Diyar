@@ -666,5 +666,15 @@
       "black_sheep.glb": "Meshy_AI_Cinnamon_Wool_Majesty_20261030_texture.glb",
       "red_bull.glb": "Meshy_AI_Ayrshire_Cow_Bull_20261205_texture.glb"
     }
+  },
+  "kor_diyar_ekipman": {
+    "source": "Kor Diyar özgün üretim: kaynak/tools/ekipman",
+    "license": "Projeye ait; dış model veya doku kullanılmadı",
+    "files": [
+      "assets/armor/*_armor_t*.glb",
+      "assets/silah/*.glb",
+      "assets/ui/*_zirh_t*.webp",
+      "assets/ui/*_silah_t*.webp"
+    ]
   }
 }

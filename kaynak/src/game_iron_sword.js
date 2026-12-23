@@ -12,11 +12,11 @@ async function loadIronSword(){
   return KD_IRON_SWORD=inner;
  }catch(e){console.warn('Demir Kılıç yüklenemedi, eski silah kullanılacak.',e);return null}
 }
-/* 1–3. kademe silahları: tutma noktası (0,0,0), ağız +Y. Yüklenene kadar önceki model görünür. */
-const KD_TIER_META={war:[[1.10,.17,.90],[1.17,.17,.97],[1.29,.21,1.06]],mag:[[1.79,.70,1.00],[1.83,.66,1.04],[1.83,.68,1.09]]};
+/* 1–9. kademe silahları: tutma noktası (0,0,0), ağız +Y. Yüklenene kadar önceki model görünür. */
+const KD_TIER_META={war:[[1.10,.17,.90],[1.17,.17,.97],[1.29,.21,1.06],[1.20,.55,.95],[1.28,.17,1.08],[1.25,.17,1.06],[1.36,.17,1.16],[1.48,.18,1.20],[1.47,.19,1.21]],mag:[[1.79,.70,1.00],[1.83,.66,1.04],[1.83,.68,1.09],[1.80,.70,1.00],[1.90,.72,1.10],[1.90,.74,1.10],[1.96,.72,1.18],[1.88,.70,1.09],[1.98,.72,1.18]]};
 const KD_TIER_W=new Map();
 function kdTierWeapon(cls,tier){
- if(!(tier>=1&&tier<=3)||typeof kdLoadAsset!=='function')return null;const key=cls+tier;
+ if(!(tier>=1&&tier<KD_GEAR_TIERS)||typeof kdLoadAsset!=='function')return null;const key=cls+tier;
  if(!KD_TIER_W.has(key)){KD_TIER_W.set(key,null);
   kdLoadAsset('assets/silah/'+cls+'_t'+tier+'.glb',{profile:'static'}).then(g=>{
    const inner=new THREE.Group();inner.name='kd_silah_'+key;inner.add(g.scene);const m=KD_TIER_META[cls]?.[tier-1];if(m)inner.userData={axis:new THREE.Vector3(0,1,0),len:m[0],bladeStart:m[1],bladeEnd:m[2]};
@@ -25,7 +25,7 @@ function kdTierWeapon(cls,tier){
   }).catch(e=>console.warn('Silah modeli',key,e))}
  return KD_TIER_W.get(key);
 }
-const kdTierKey=(cls,it)=>it&&it.tier>=1&&it.tier<=3?(kdTierWeapon(cls,it.tier)?'':'~'):'';
+const kdTierKey=(cls,it)=>it&&it.tier>=1&&it.tier<KD_GEAR_TIERS?(kdTierWeapon(cls,it.tier)?'':'~'):'';
 const KD_GRIP_AXIS=new THREE.Vector3(-.713,-.06,.699).normalize();
 const KD_GRIP_ACROSS=new THREE.Vector3(0,1,0).addScaledVector(KD_GRIP_AXIS,-KD_GRIP_AXIS.y).normalize();
 const KD_GRIP_NORMAL=KD_GRIP_ACROSS.clone().cross(KD_GRIP_AXIS).normalize();

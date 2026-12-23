@@ -20,7 +20,7 @@ const source=read('../src/game_armor.js').toString().split('{const old=setPlayer
 const fit=new Function('THREE',source+';return kdFitPhysique')(THREE);
 const motion=read('../src/game_weapon_rig.js').toString()+read('../src/game_mage_pose.js').toString()+read('../src/game_fan.js').toString();
 const anim=new Function('THREE','SkeletonUtils','mergeGeometries',motion+';return {gait:kdNaturalGait,magic:kdMagicPoseClips,fan:kdFanClips,mount:kdFanMount,pose:kdFanPose,restore:kdFanRestore,prepare:kdPrepareSpiritGrip,grip:kdSpiritGrip}')(THREE,{clone},mergeGeometries);
-for(const [cls,name,height] of [['war','warrior',1.84],['mag','mage',1.78],['spi','spirit',1.74]])for(const tier of [0,1,2,3])test(cls+' tier '+tier+' armor, original body mask, rig weights, idle/walk/run/attack/skill and restore',async()=>{
+for(const [cls,name,height] of [['war','warrior',1.84],['mag','mage',1.78],['spi','spirit',1.74]])for(const tier of [0,1,2,3,4,5,6,7,8,9])test(cls+' tier '+tier+' armor, original body mask, rig weights, idle/walk/run/attack/skill and restore',async()=>{
  const g=await parse(read('../../oyun/assets/chars/meshy_'+name+'.glb'));
  const joint=n=>g.scene.getObjectByName('mixamorig'+n).getWorldPosition(new THREE.Vector3());
  const shoulders=()=>joint('LeftArm').distanceTo(joint('RightArm'));

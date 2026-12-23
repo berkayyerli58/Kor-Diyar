@@ -274,7 +274,7 @@
     "kor_diyar_ekipman_92": {
       "license": "Özgün üretim. kaynak/tools/ekipman betikleriyle oluşturuldu; dış model veya doku kullanılmadı.",
       "assets": [
-        "assets/armor/*_armor_t1..t3.glb",
+        "assets/armor/*_armor_t1..t9.glb",
         "assets/silah/*.glb",
         "assets/ui/*_zirh_t*.webp",
         "assets/ui/*_silah_t*.webp"

@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.23.114 · Sv. 25–50 eşyaları
+
+- 10 kademe açık (`KD_GEAR_TIERS`). Zırh üretimi: `tools/ekipman/kisa.py` (savaşçı t1–t9, büyücü t1–t2, t4–t6, t8–t9, Ay Işığı t1–t9). Büyücü t3 `tasarim.py`, t7 `tasarim2.py`: bilerek uzun bırakılan iki cübbe. Silahlar `silah2.py`, takı simgeleri `taki.py`; ardından `sikistir.mjs ... .42` (ağır modellerde .36).
+- Zırh kuralı (kullanıcı): görünen kask yok, uzun etek sınıf başına en çok 1–2, her zırhın kesimi ayrı. Ay Işığı'nın beden ölçüsü `kisa.py` içinde tanımlıdır; ölçülen gövde sırttaki saçı da sayıyordu.
+- Sınır: zırh en çok 30 bin üçgen, 2 MB; `tests/armor.test.mjs` 30 zırhın hepsini denetler.
+- Denge tablosu `tests/denge.test.cjs` çıktısında. Oynanarak ölçülmedi.
+
 ## 2026.12.23.113 · Kareli dükkân ve 1–20 eşya dengesi
 
 - Dükkân: `src/game_items.js` (`kdCatalog`, `kdRenderShop`, `kdBuy`, `kdSellClick`), görünüm `oyun/ui.css` `.kd-dk*`. Yeni eşya `KD_GEAR_MODELS` veya `TYPES` tablosuna eklenince tezgâha kendiliğinden girer.

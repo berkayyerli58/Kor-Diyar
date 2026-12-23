@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.23.113';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.23.114';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -589,7 +589,7 @@ const poolFor=t=>CFG.efsun.pool.filter(p=>p.t.split(/\s+/).includes(t));
 function rollBonus(type,ex){const l=poolFor(type).filter(p=>!ex.includes(p.k));if(!l.length)return null;const p=l[RI(0,l.length-1)];return{k:p.k,v:Math.max(p.min,Math.round(p.min+(p.max-p.min)*Math.random()**2))}}
 let uid=Date.now();
 // Kademe seviyeleri: her eşya türü bu seviyelerde yeni bir parça verir.
-const KD_TIER_LV=[1,8,15,20,25,30,35,40,45,50],KD_GEAR_TIERS=4;
+const KD_TIER_LV=[1,8,15,20,25,30,35,40,45,50],KD_GEAR_TIERS=10;
 const kdTierOf=l=>{let t=0;while(t+1<KD_GEAR_TIERS&&l>=KD_TIER_LV[t+1])t++;return t};
 function newItem(type,lvl,nb){const tier=kdTierOf(lvl);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k));if(b)it.b.push(b)}return it}
 const itemStat=it=>Math.round(TYPES[it.type].base[it.tier]*rarOf(it).m*(1+it.plus*CFG.upgrade.statPer/100));
@@ -1044,7 +1044,7 @@ function rollTable(tab,src,mult,pk){const out=[];
   else if(r.cat==='cry'){const ks=Object.keys(CRY);const q_=src.lvl<10?1:src.lvl<22?RI(1,2):RI(2,3);out.push({kind:'cry',id:ks[RI(0,ks.length-1)]+'_'+q_,q})}
   else if(r.cat==='chest'&&src.chest)out.push({kind:'mat',id:'chest_'+src.chest,q:1})}}
  return out}
-function srcOf(e){const c=cfgOf(e);if(e.kind==='mob')return{lvl:c.lvl,gold:c.gold,zmat:ZMAT[e.type],tab:e.elite?'elite':'mob',key:'m_'+e.type};
+function srcOf(e){const c=cfgOf(e);if(e.kind==='mob')return{lvl:c.lvl,gold:c.gold,zmat:ZMAT[e.type]||(c.lvl>20?'frost':'claw'),tab:e.elite?'elite':'mob',key:'m_'+e.type};
  if(e.kind==='stone')return{lvl:c.lvl,gold:c.gold,zmat:ZMAT[c.guard],tab:'seal',key:'s_'+e.type};return{lvl:c.lvl,gold:c.gold,zmat:ZMAT[c.summon],tab:'boss',key:'b_'+e.type,chest:e.type}}
 function dropLoot(e){const s=srcOf(e),m=lvlMult(s.lvl),tab=loot().tables[s.tab];const out=rollTable(tab,s,m,s.key);
  const g=Math.max(1,Math.round(s.gold*(tab.gold||1)*R(.8,1.25)*Math.min(1,m)*(1+(S.goldb||0)/100)));out.unshift({kind:'gold',q:g});

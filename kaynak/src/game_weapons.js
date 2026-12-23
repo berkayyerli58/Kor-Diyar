@@ -51,7 +51,7 @@ function kdLoadBow(){
  const W_=P.cls==='mag'&&kdTierWeapon('mag',it.tier)||CWM[P.cls];if(!W_){const actor=me;clsWeapon(P.cls).then(w=>{if(w&&me===actor&&wKey===key){wKey='';updWeapon()}});return}
  if(P.cls==='asn'&&me.meshy&&P.spec==='asn_golge'){wHold=kdDualDaggerMount(me,W_,it);if(wHold){kdDualDaggerPose(me);return}}
  if(P.cls==='mag'&&me.meshy){wHold=kdMageMount(me,W_,it,P.cls);if(wHold){kdMageStaffPose(me);return}}
- const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar((1/ws.x)*(1+it.tier*.04));h.quaternion.setFromUnitVectors(inner.userData.axis,FIT.dir);kdScaleHeldWeapon(inner,h);kdBindWeaponSocket(me,h,'Right',P.cls==='mag'?'staff':'dagger');wHold=h;
+ const ws=new THREE.Vector3();HAND.getWorldScale(ws);const h=new THREE.Group();const inner=W_.clone(true);inner.userData=W_.userData;h.add(inner);h.position.copy(FIT.grip);h.scale.setScalar((1/ws.x)*(1+Math.min(3,it.tier)*.04));h.quaternion.setFromUnitVectors(inner.userData.axis,FIT.dir);kdScaleHeldWeapon(inner,h);kdBindWeaponSocket(me,h,'Right',P.cls==='mag'?'staff':'dagger');wHold=h;
  const p=it.plus;const col=p>=9?0xff7a2a:p>=7?0xffc840:p>=4?0x6ab8ff:0;const kk=p>=9?1.2:p>=7?.7:p>=4?.35:0;h.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material=o.material.clone();o.material.emissive.setHex(kk?col:0);o.material.emissiveIntensity=kk||1}})}}
 for(const c of ['asn','mag','spi'])CLASSES[c].weapon=true;
 // silah adları sınıfa göre
