@@ -117,10 +117,13 @@ function kdStrikeSparks(t,y,s,heavy,step){
   });
  }
 }
+// Kombonun son darbesi eskiden 1,6 katıydı; güç dört darbeye eşit dağıtıldı (3×1+1,6)/4.
+const KD_DUZ_GUC=1.15;
+// Karakter ekranındaki sayı: hedefin savunması düşülmeden önceki sabit vuruş.
+const kdDuzVurus=(p,s)=>Math.round((s.atk||0)*KD_DUZ_GUC*(WPN_ARCH[p.cls]?.dmg||1)*(1+(s.ort||0)/100));
 function landImpact(t,heavy,melee,opts={}){
  if(!kdAttackable(t))return false;
- const scale=opts.secondary?.55:1;
- hurtEnt(t,(heavy?1.6:1)*scale*(WPN_ARCH[P.cls]?.dmg||1),opts.secondary?'secondary':heavy?'finisher':'normal');const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
+ hurtEnt(t,KD_DUZ_GUC*(WPN_ARCH[P.cls]?.dmg||1),opts.secondary?'secondary':heavy?'finisher':'normal');const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
  if(!opts.secondary&&melee){kdMarkContact(me,heavy,t.kdCritical);kdStrikeSparks(t,y,s,heavy,opts.step)}
  if(heavy&&!opts.secondary){const col=P.cls==='spi'?0xadeaff:P.cls==='mag'?0xb787ff:0xe6ac6e;flash(t.x,y,t.z,col,.72,.11);lightBurst(t.x,y,t.z,col,4,.11)}
  if(t.dead||!t.obj||t.kind==='stone')return true;

@@ -81,7 +81,7 @@ function kdDuelTick(dt){
 {const old=hurtEnt;hurtEnt=function(e,mult,kind){
  if(!e?.kdDuel)return old(e,mult,kind);if(!kdDuel.on||e.dead||e!==kdDuel.ent)return;
  const crit=Math.random()*100<S.crit,pierce=Math.random()*100<S.pierce;e.kdCritical=crit;
- let d=S.atk*R(.9,1.1)*mult;if(crit)d*=2+(S.critDmg||0)/100;
+ let d=S.atk*kdZar(kind)*mult;if(crit)d*=2+(S.critDmg||0)/100;
  kdNet.send(kdDuelNet(),{t:'dh',n:++kdDuel.seq,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1,x:kdR(P.x),z:kdR(P.z)});
  kdImpactKick(crit?'critical':kind==='finisher'?'finisher':'hit');crit?sfx.crit():sfx.hit();if(kind!=='dot')sparkFx(e.x,gY(e.x,e.z)+1.2,e.z,crit?0xe5b15e:0xc4a17b,crit?5:3)}}
 const kdFoe=p=>kdDuel.on&&!kdDuel.lost&&kdDuelNet()===p.id&&started&&!dead;

@@ -14,6 +14,8 @@ Object.assign(TYPES,{
 TYPES.silah.base=[9,34,60,92,122,152,184,216,248,280];TYPES.zirh.base=[10,30,62,92,145,212,298,398,508,632];
 const KD_ARMOR_HP=[100,220,370,520,700,900,1120,1360,1620,1900];
 function kdArmorHp(it){return it?.type==='zirh'?Math.round((KD_ARMOR_HP[it.tier]||0)*(1+(it.plus||0)*CFG.upgrade.statPer/100)):0}
+// STR ve INT efsunu: C ekranındaki statü puanıyla aynı işi görür.
+for(const c of [CFG,DEF])if(c?.efsun?.pool)for(const [k,n] of [['guc','STR'],['zeka','INT']])if(!c.efsun.pool.some(p=>p.k===k))c.efsun.pool.push({k,n,min:2,max:12,p:0,t:'silah zirh bilezik kolye'});
 {const add={hp:'zirh kask kalkan kolye',mp:'zirh kask kolye ayak',atkv:'silah bilezik',defv:'zirh kask kalkan ayak',crit:'silah kolye bilezik',pierce:'silah bilezik',vsmon:'silah kolye bilezik',vsstone:'silah zirh bilezik kalkan',vsboss:'silah kolye',aspd:'silah ayak bilezik',mspd:'zirh ayak',leech:'silah zirh bilezik',expb:'zirh kask kolye',reduce:'zirh kask kalkan ayak'};
  for(const c of [CFG,DEF])for(const p of c?.efsun?.pool||[])if(add[p.k])p.t=add[p.k]}
 {const old=applyWeaponNames;applyWeaponNames=function(){old();for(const k of ['silah','zirh'])TYPES[k].tiers=KD_TIER_LV.map((_,t)=>(KD_GEAR_MODELS.find(d=>d.cls===P.cls&&d.type===k&&d.tier===t)||KD_GEAR_MODELS.find(d=>d.type===k&&d.tier===t)).name)}}

@@ -165,19 +165,25 @@ function kdRetireOld(p){
  // Kaldırılan Kor Ruhu: harcanan Demirci Taşları geri verilir
  if(j.rank>1){const k=j.rank*(j.rank-1);p.mats=p.mats||{};p.mats.upstone=(p.mats.upstone||0)+k}delete j.rank;delete j.spirit;
  if(p.title&&p.title!==p.titleBy)p.title='';
+ // Zekâ'ya geçiş: büyü sınıflarının Güç ve eski Ruh puanları bir kez geri verilir, yeniden dağıtılır.
+ if(!j.zk){j.zk=1;if(kdCaster(p)&&(j.stats[0]||j.stats[4])){j.stats[0]=j.stats[4]=0;j.iade=1}}
  return back;
 }
 function kdRareSet(p){const a=p.eq?.silah,b=p.eq?.zirh;return a?.r>=3&&b?.r>=3&&a.tier===b.tier}
+// Saldırıyı artıran statü sınıfa bağlıdır: Büyücü ve Ay Işığı'nda Zekâ, diğerlerinde Güç. Efsundan gelen puan da aynı hesaba girer.
+const kdCaster=p=>p?.cls==='mag'||p?.cls==='spi';
+function kdStatAtk(p,guc,zeka){return kdCaster(p)?zeka+Math.round(guc*.3):guc}
 function kdProgressBonus(p,s){
  const j=p.korJournal;
  if(j){
   const [guc,dayan,sans,can,ruh,cevik]=kdJournal(p).stats;
-  s.atk+=guc;s.pierce=Math.min(100,(s.pierce||0)+guc*.03);
+  s.atk+=kdStatAtk(p,guc,ruh);s.pierce=Math.min(100,(s.pierce||0)+guc*.03);
   s.def+=dayan;s.reduce=Math.min(60,(s.reduce||0)+dayan*.05);
   s.crit+=sans*.15;s.dropb=(s.dropb||0)+sans*.10;
-  s.hp=(s.hp||0)+can*14;s.mp=(s.mp||0)+ruh*7;s.skillp=(s.skillp||0)+ruh*.20;
+  s.hp=(s.hp||0)+can*14;s.mp=(s.mp||0)+ruh*7;s.skillp=(s.skillp||0)+ruh*(kdCaster(p)?.10:.20);
   s.aspd+=cevik*.20;s.dodge=Math.min(35,(s.dodge||0)+cevik*.10);
  }
+ {const g=s.guc||0,z=s.zeka||0;if(g||z){s.atk+=kdStatAtk(p,g,z);s.pierce=Math.min(100,(s.pierce||0)+g*.03);s.mp=(s.mp||0)+z*7;s.skillp=(s.skillp||0)+z*(kdCaster(p)?.10:.20)}}
  if(kdRareSet(p)){s.atk+=4;s.def+=4}
  s.crit=Math.min(s.crit,80);s.aspd=Math.min(s.aspd,100);
 }
@@ -466,7 +472,7 @@ function kdStartChat(name){
  const enter=enterWorld,exit=backToSelect;
  enterWorld=async function(...args){
   await enter.apply(this,args);
-  if(started&&P?.name&&!stop){stop=kdStartChat(P.name);const back=kdRetireOld(P);if(back){log('Akçe kasası kaldırıldı. '+fmtTR(back)+' akçe kesene eklendi.','#ffd88b');refreshWins()}updHud();save()}
+  if(started&&P?.name&&!stop){stop=kdStartChat(P.name);const back=kdRetireOld(P);if(kdJournal(P).iade){delete kdJournal(P).iade;calc();save();log('Saldırını artık INT artırıyor. STR ve SP puanların geri verildi, C ile yeniden dağıt.','#9fe08a')}if(back){log('Akçe kasası kaldırıldı. '+fmtTR(back)+' akçe kesene eklendi.','#ffd88b');refreshWins()}updHud();save()}
  };
  backToSelect=function(...args){stop?.();stop=null;return exit.apply(this,args)};
 }

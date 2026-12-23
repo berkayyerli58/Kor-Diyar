@@ -56,13 +56,13 @@ test('frontal melee sweeps cap hits, ignore invisible/blocked/rear mobs and do n
  const {ctx,advance}=setup();ctx.P.eq={silah:{tier:0}};const mob=(x,z,kind='mob')=>({x,z,kind,obj:{visible:true},dead:false});
  const first=mob(0,1.2),left=mob(-.7,1.5),right=mob(.7,1.5),farther=mob(0,2.4),rear=mob(0,-1),blocked=mob(1.2,1.5),boss=mob(0,1.8,'boss'),hidden=mob(0,1);hidden.obj.visible=false;
  ctx.ents.push(first,left,right,farther,rear,blocked,boss,hidden);ctx.moveOk=(x,z,nx,nz)=>nx<1;
- ctx.attack();advance();assert.equal(ctx.target,first);assert.deepEqual(ctx.hits.map(h=>h[0]),[first,left,right]);assert.equal(ctx.hits[0][1],.93);assert.ok(Math.abs(ctx.hits[1][1]-.55*.93)<1e-9);assert.deepEqual(ctx.hits.map(h=>h[2]),['normal','secondary','secondary']);
+ ctx.attack();advance();assert.equal(ctx.target,first);assert.deepEqual(ctx.hits.map(h=>h[0]),[first,left,right]);assert.equal(ctx.hits[0][1],1.15*.93);assert.equal(ctx.hits[1][1],ctx.hits[0][1]);assert.deepEqual(ctx.hits.map(h=>h[2]),['normal','secondary','secondary']);
  assert.ok(first.kz>0);assert.equal(rear.kt,undefined);assert.equal(blocked.kt,undefined);assert.equal(boss.kt,undefined);
  ctx.target=boss;ctx.ents=[boss];ctx.attack();advance();assert.equal(ctx.hits.at(-1)[0],boss);assert.equal(boss.kt,undefined);
 });
 test('fourth hit has stronger recoil; cancelled swings and delayed ranged misses never damage',()=>{
  const {ctx,advance}=setup();const mob={kind:'mob',x:0,z:1.5,obj:{visible:true},dead:false};ctx.ents.push(mob);
- ctx.attack();advance();const light=mob.kz*mob.kt;for(let i=0;i<3;i++){ctx.attack();advance()}assert.ok(mob.kz*mob.kt>light*3);assert.equal(ctx.hits.at(-1)[1],1.6*.93);assert.equal(ctx.hits.at(-1)[2],'finisher');
+ ctx.attack();advance();const light=mob.kz*mob.kt;for(let i=0;i<3;i++){ctx.attack();advance()}assert.ok(mob.kz*mob.kt>light*3);assert.equal(ctx.hits.at(-1)[1],1.15*.93);assert.equal(new Set(ctx.hits.map(h=>h[1])).size,1);assert.equal(ctx.hits.at(-1)[2],'finisher');
  ctx.attack();ctx.me.an.cur={getClip:()=>({name:'cast'})};advance();assert.equal(ctx.hits.length,4);
  const r=setup('mag'),enemy={kind:'mob',x:0,z:4,obj:{visible:true},dead:false};r.ctx.ents.push(enemy);r.ctx.attack();r.advance();
  assert.equal(r.ctx.hits.length,0);assert.equal(r.ctx.shots.length,1);enemy.dead=true;r.ctx.shots[0][9]();assert.equal(r.ctx.hits.length,0);

@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.129 · Düz vuruş sabit
+
+- `kdZar(kind)`: normal/finisher/secondary için rastgelelik yok; yetenek ve zamanla hasar ±%10 kalır. Düello da aynı kuralı kullanır.
+- 4. darbenin 1,6 katı kaldırıldı, `KD_DUZ_GUC=1.15` dört darbeye eşit dağıtır (ortalama güç aynı). İtme ve görsel vurgu durur.
+- Yandaki ikinci/üçüncü yaratık da tam vuruş alır (eskiden %55; toplu av hızlanır). Silah kartı tek saldırı değeri gösterir.
+- Statü: `kdStatAtk` savaşçı/suikastçıda Güç +1, büyücü/Ay Işığı'nda Zekâ +1 (Güç +0,3) saldırı. Eski Ruh = Zekâ (indeks 4). Büyü sınıflarına Güç+Ruh puanı bir kez iade (`korJournal.zk`). Yeni efsun: `guc`, `zeka` 2–12. C ekranında `kdDuzVurus`.
+
 ## 2026.12.24.128 · Ortalama/beceri silahı, efsun penceresi
 
 - Kural (kullanıcı, 24 Aralık): iki satır aynı anda artı olamaz; biri artıysa öbürü eksi. `kdOs` eski iki artılı kaydı da düzeltir.

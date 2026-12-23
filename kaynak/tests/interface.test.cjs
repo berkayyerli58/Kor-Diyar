@@ -48,7 +48,7 @@ test('the same movable sheet hosts stats, skills and paged quests',()=>{
  assert.equal(body.onclick,handler);assert.equal(vital.textContent,'83 / 100');
  click({stat:'1'});click({stat:'1'});assert.equal(j.stats[1],4);
  assert.match(body.innerHTML,/Kalan 0</);
- assert.match(body.innerHTML,/Dayanıklılık <em>VIT<\/em><\/dt><dd>4<\/dd>/);
+ assert.match(body.innerHTML,/<dt>VIT<\/dt><dd>4<\/dd>/);
  assert.match(body.innerHTML,/data-stat="1"[^>]*disabled/);
  w.getBoundingClientRect=()=>({width:342,height:442});
  ctx.kdPlaceWindow(w,900,800);assert.equal(w.style.left,'414px');assert.equal(w.style.top,'152px');

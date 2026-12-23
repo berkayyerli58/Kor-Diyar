@@ -58,6 +58,13 @@ test('rare set and allocated points apply; removed Kor Ruhu refunds its stones o
  }
  p.mats={upstone:1};ctx.kdRetireOld(p);assert.equal(p.mats.upstone,13);ctx.kdRetireOld(p);assert.equal(p.mats.upstone,13);
 });
+test('saldırı: savaşçıda Güç, büyücüde Zekâ; efsun puanı aynı sayılır; eski büyücü puanı bir kez iade',()=>{
+ const f=(cls,stats,ek={})=>{const s={atk:0,def:0,crit:0,aspd:0,mp:0,...ek},p={cls,eq:{}};ctx.kdJournal(p).stats=stats;ctx.kdProgressBonus(p,s);return s};
+ assert.equal(f('war',[10,0,0,0,10,0]).atk,10);assert.equal(f('mag',[0,0,0,0,10,0]).atk,10);assert.equal(f('mag',[10,0,0,0,0,0]).atk,3);
+ assert.equal(f('war',[0,0,0,0,0,0],{guc:7}).atk,7);assert.equal(f('war',[0,0,0,0,0,0],{zeka:7}).atk,0);assert.equal(f('spi',[0,0,0,0,0,0],{zeka:7}).atk,7);
+ const m={cls:'mag',eq:{},korJournal:{kills:0,stats:[9,1,0,0,5,0]}};ctx.kdRetireOld(m);assert.equal(m.korJournal.stats.join(),'0,1,0,0,0,0');m.korJournal.stats[4]=8;ctx.kdRetireOld(m);assert.equal(m.korJournal.stats[4],8);
+ const w={cls:'war',eq:{},korJournal:{kills:0,stats:[9,1,0,0,5,0]}};ctx.kdRetireOld(w);assert.equal(w.korJournal.stats[0],9);
+});
 test('five bosses use distinct walkable terrain in their level bands',()=>{
  const s=read('src/game_yelkor_starter.js'),pre=read('base_pre.js'),maps=read('src/game_maps.js');
  const world=vm.createContext({console,Math});

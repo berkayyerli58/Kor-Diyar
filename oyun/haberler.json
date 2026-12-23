@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.24.128",
+ "surum": "2026.12.24.129",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Düz vuruş artık sabit",
+   "maddeler": [
+    "Aynı canavara düz vuruşun hep aynı sayıyı vurur. Yalnız kritik ve delici vuruşta yükselir; delicide sayının yanında “delici” yazar.",
+    "Kombonun son vuruşu ve yandaki canavara gelen vuruş da aynı sayıdır.",
+    "Vuruşun; seviyenle, silaha artı basınca, eşya ve efsunla, bir de C ekranındaki statülerle değişir. C ekranında “Düz vuruş” satırından görebilirsin.",
+    "Statülerde yalnız kısa adlar var: HP, INT, STR, DEX, VIT, LUK. Büyücü ve Ay Işığı’nın saldırısını INT, diğer sınıflarınkini STR artırır. Büyücü ve Ay Işığı’nda eski STR ve SP puanları geri verildi.",
+    "Yeni efsunlar: STR ve INT (silah, zırh, bilezik, kolye)."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Ortalama silahı ve efsun değiştirme",

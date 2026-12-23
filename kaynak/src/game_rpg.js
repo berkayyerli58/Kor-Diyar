@@ -45,7 +45,7 @@ function kdItemTip(it,yalin=false,eski=null){
  const need=it.type==='kanat'?1:KD_TIER_LV[it.tier],cls=it.gearClass,p=it.plus||0;let h='<div class="ti-ad" style="color:'+(p>=7?plusCol(p):it.r?rarOf(it).c:'#ffe3a4')+'">'+esc(itemName(it))+'</div>';
  if(it.type==='kanat')return '<div class="kd-tip">'+h+(it.fiyat?kdTipFiyat(it.fiyat,1):'')+kdTipRow('Seviye: 1')+kdTipRow('Görünüm eşyası, savaş bonusu vermez','sol')+kdTipRow('[ Giyilebilir ]','gri')+kdTipRow('Bütün sınıflar')+'</div>';
  if(it.r)h+='<div class="ti nad" style="color:'+rarOf(it).c+'">'+rarOf(it).n+'</div>';h+=kdTipRow('Seviye: '+need,(P.lvl||1)<need?'kir':'');const v=itemStat(it);
- const yk=eski&&v>itemStat(eski)?'efs':'';if(it.type==='silah')h+=kdTipRow((cls==='mag'||cls==='spi'?'Büyülü saldırı değeri ':'Saldırı değeri ')+Math.round(v*.9)+' - '+Math.round(v*1.1),yk);else h+=kdTipRow((TYPES[it.type].sl||'Savunma')+' '+(TYPES[it.type].pct?'+%':it.type==='zirh'||it.type==='kask'?'':'+')+v,yk);
+ const yk=eski&&v>itemStat(eski)?'efs':'';if(it.type==='silah')h+=kdTipRow((cls==='mag'||cls==='spi'?'Büyülü saldırı değeri ':'Saldırı değeri ')+Math.round(v),yk);else h+=kdTipRow((TYPES[it.type].sl||'Savunma')+' '+(TYPES[it.type].pct?'+%':it.type==='zirh'||it.type==='kask'?'':'+')+v,yk);
  if(it.type==='zirh')h+=kdTipRow('Maks. can +'+fmt(kdArmorHp(it)),yk);
  h+=kdOsSatir(it);for(const b of it.b||[])h+=kdTipRow(esc(bText(b)),'efs');const bos=CFG.efsun.max-(it.b?.length||0);if(bos>0)h+=kdTipRow(bos+' efsun yuvası boş','sol');
  h+=kdTipRow('[ Giyilebilir ]','gri')+kdTipRow(KD_CLS_TR[cls]||'Bütün sınıflar',cls&&cls!==P.cls?'kir':'');
