@@ -1,11 +1,16 @@
 /* =================== NİNJA: çift hançer ve yay ===================
    Tek beden, iki silah: hangi hareketin oynayacağını eldeki silah belirler (hançer d, yay b, boş e).
    Eller, bilekler ve parmaklar kliplere işlenir; karede ters kinematik çözülmez. */
-const KD_NIN={hancer:{iv:.325,hit:.42,range:0,dmg:.587},yay:{iv:.70,hit:.62,range:18,dmg:1.30}};
+const KD_NIN={hancer:{iv:.36,hit:.42,range:0,dmg:.587},yay:{iv:.75,hit:.62,range:18,dmg:1.30}};
 const kdNinYay=it=>!!(it===undefined?P.eq?.silah:it)?.yay;
 Object.defineProperty(WPN_ARCH,'nin',{enumerable:true,get:()=>kdNinYay()?KD_NIN.yay:KD_NIN.hancer});
 {const o=isRanged;isRanged=()=>P.cls==='nin'?kdNinYay():o()}
-{const o=atkRange;atkRange=e=>P.cls==='nin'?(kdNinYay()?KD_NIN.yay.range:1.05+(e?kdBodyRadius(e):.82))+(mount?.9:0):o(e);pReach=atkRange}
+// Kor Taşının katı sınırına silah payı ekle. Ekrandaki seçme kutusu fiziksel yarıçap değildir.
+function kdNinTasMenzil(e){
+ const r=e.obj?.userData?.r;
+ return Number.isFinite(r)&&r>0?kdKorSolid(e)+.76:3.88+(mount?.9:0)
+}
+{const o=atkRange;atkRange=e=>P.cls!=='nin'?o(e):kdNinYay()?KD_NIN.yay.range+(mount?.9:0):e?.kind==='stone'?kdNinTasMenzil(e):1.05+(e?kdBodyRadius(e):.82)+(mount?.9:0);pReach=atkRange}
 
 /* ---- hareket tablosu ----
    Kare: zaman | sağ el (dışa, yukarı, ileri) | sağ ağız yönü | sol el | sol ağız yönü | eğilme dönme çökme yatma sıçrama adım | gövde dönüşü | takla
@@ -153,14 +158,14 @@ function kdNinClips(g,height,yalniz=false){
   dizil();
   const arms=E.map(e=>{
    const bow=y==='b'&&e.s>0,right=e.s<0;
-   // Yay önde, hançerlerde sol el ileride, sağ el kalçanın dış yanında.
+   // Yay önde. Hançerlerde iki dirsek de doğal kıvrımda, eller uylukların yanında.
    const h=bow?[.036,run?-.32:-.36,.32]:
-    dagger?[right?.107:.094,run?-.337:-.418,right?-.036:.137]:
+    dagger?[.085,run?-.335:-.474,(run?.195:.079)+(right?-.018:.018)]:
     run?[.043,-.317,.128]:[.062,-.479,.054];
    ik(e.upper,e.elbow,e.hand,el(e,h),V(e.s*(dagger?.155:.145),-.18,-.95));
    e.tw=undefined;
    if(bow)kavra(e,V(...KD_NIN_YAYON));
-   else if(dagger)kavra(e,yonu(e,right?[.46,-.14,-.88]:[.54,-.31,-.79]));
+   else if(dagger)kavra(e,yonu(e,right?[.36,-.51,-.78]:[.36,-.54,-.76]));
    else{set(e.hand,q(e.elbow).multiply(e.rel));parmak(e,run?.35:.18)}
    const grip=[];e.hand.traverse(b=>{if(b.isBone)grip.push([b,b.quaternion.clone()])});
    return {e,bow,grip,upper:q(e.upper),fore:q(e.elbow),clav:q(e.clav)}
@@ -174,22 +179,22 @@ function kdNinClips(g,height,yalniz=false){
    HZ(t);const k=t/T*Math.PI*2,phase=k-evre-.12,sol=Math.cos(phase);
    const ay=legs.map(l=>({f:p(l.c),q:q(l.c),d:p(l.b).sub(p(l.a).add(p(l.c)).multiplyScalar(.5))}));
    const hip=p(H);hip.x=base.x+(hip.x-base.x)*(dagger?.65:.86);
-   hip.y-=dagger?.034:y==='b'?.012:0;pos(H,hip);
+   hip.y-=dagger?(run?.015:.006):y==='b'?.012:0;pos(H,hip);
    // Belden omza gecikmeli dönüş. Başın yönü adımla savrulmaz.
-   const yaw=(dagger?-.17:y==='b'?-.12:0);
-   const twist=(dagger?.185:y==='b'?.14:run?.205:.163);
+   const yaw=(dagger?-.036:y==='b'?-.12:0);
+   const twist=(dagger?.146:y==='b'?.14:run?.205:.163);
    const breath=Math.sin(2*k-.85)*(run?.028:.018);
-   const lean=(dagger?(run?.196:.09):run?.132:.03)+.009*Math.sin(2*k-.3);
+   const lean=(dagger?(run?.134:.034):run?.132:.03)+.009*Math.sin(2*k-.3);
    const roll=(run?.041:.052)*Math.sin(phase-.35);
    for(const [b,w] of [[S,.40],[M,.72],[C,1],[N,.36],[F,.10]])
     set(b,rot((lean+breath)*w,yaw*w+twist*w*Math.cos(phase+.24*(1-w)),-roll*w).multiply(Bq.get(b)));
-   legs.forEach((l,i)=>{const a=ay[i];a.f.x+=l.sign*(dagger?.019:-.009);
-    const yon=a.d.lengthSq()>1e-5?a.d.normalize():V(0,0,1);yon.x+=l.sign*(dagger?.12:.04);
-    ik(l.a,l.b,l.c,a.f,yon);set(l.c,rot(0,l.sign*(dagger?.10:.02),0).multiply(a.q))});
+   legs.forEach((l,i)=>{const a=ay[i];a.f.x+=l.sign*(dagger?-.004:-.009);
+    const yon=a.d.lengthSq()>1e-5?a.d.normalize():V(0,0,1);yon.x+=l.sign*(dagger?.055:.04);
+    ik(l.a,l.b,l.c,a.f,yon);set(l.c,rot(0,l.sign*(dagger?.042:.02),0).multiply(a.q))});
    for(const {e,bow,grip,upper,fore,clav} of arms){
     const o=e.s<0?sol:-sol,lag=-e.s*Math.cos(phase-.17);
-    const swing=bow?.083:dagger?(run?.39:.27):run?.49:.295;
-    const bend=bow?.018:dagger?.095:run?.14:.066;
+    const swing=bow?.083:dagger?(run?.437:.286):run?.49:.295;
+    const bend=bow?.018:dagger?(run?.12:.055):run?.14:.066;
     // Köprücük göğüsle birlikte ilerler, omuz adımın yükünü alır.
     const reach=(bow?.095:twist+.035)*Math.cos(phase-.08);
     set(e.clav,rot(breath,reach,-roll+e.s*.019*Math.sin(2*k-.42)).multiply(clav));

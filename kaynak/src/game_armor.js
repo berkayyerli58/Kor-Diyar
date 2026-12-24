@@ -141,6 +141,18 @@ function kdArmorDetach(actor){
  if(a.skin.geometry!==a.sourceGeo)a.skin.geometry.dispose();a.skin.material.dispose();a.gloves.material.dispose();
  actor.kdArmor=null;
 }
+// Yaka merkezini boyun kesitine getir. Omuz plakaları ve miğferler ayrı kalır.
+function kdNinYaka(geo){
+ const g=geo.clone(),p=g.attributes.position;
+ const S=THREE.MathUtils.smoothstep;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  if(y<1.433||y>1.575)continue;
+  const w=S(y,1.433,1.49)*(1-S(y,1.54,1.575))*(1-S(Math.hypot(x,z+.039),.103,.155));
+  if(w>0)p.setXYZ(i,x,y-.021*w*S(y,1.45,1.53),z+.024*w)
+ }
+ p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();return g
+}
 function kdArmorAttach(actor,src,d,isPreview){
  let body=null;
  actor.obj.traverse(o=>{if(!body&&o.isSkinnedMesh&&!o.userData.kdEquipment)body=o});
@@ -150,7 +162,7 @@ function kdArmorAttach(actor,src,d,isPreview){
  if(ss.bones.length!==bs.bones.length||ss.bones.some((b,i)=>b.name!==bs.bones[i].name||ss.boneInverses[i].elements.some((q,k)=>Math.abs(q-bs.boneInverses[i].elements[k])>1e-3)))throw Error('Zırh ve karakter iskeleti uyuşmuyor');
  const original=body.geometry,head=kdArmorHeadGeometry(original,d,d.cls==='nin'?new Set(body.skeleton.bones.map((b,i)=>/ponytail/i.test(b.name)?i:-1).filter(i=>i>=0)):null),hands=kdArmorHandsGeometry(body);
  const material=src.material.clone();kdPbrMaterial(material);material.envMapIntensity=isPreview?.8:1;if(!isPreview)reg(material);
- const skin=kdArmorCloneSkin(body,src.geometry,material,isPreview);skin.name='KDArmor_'+d.cls;
+ const skin=kdArmorCloneSkin(body,d.cls==='nin'?kdNinYaka(src.geometry):src.geometry,material,isPreview);skin.name='KDArmor_'+d.cls;
  // The wrist joins a thin glove made from the real hand, not a distorted,
  // independently modelled hand. This preserves the native weapon contact.
  const gloveMaterial=d.cls==='nin'?body.material.clone():new THREE.MeshStandardMaterial({color:(d.glove??({war:0x4c382a,mag:0x24222b,spi:0xaaa8b7})[d.cls])||0x444444,roughness:.72,metalness:.10,side:THREE.DoubleSide});

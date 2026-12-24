@@ -15,7 +15,11 @@ let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.rang
 pReach=atkRange;
 // Üst iki mevcut silah modeli (çekiç/gürz) daha ağır hissettirir; eski animasyon kütüphanesi korunur.
 function kdWeaponWeight(){return P.cls==='war'&&Number(P.eq?.silah?.tier)>=3?1.03:1}
-function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return Math.max(P.cls==='nin'&&!A.range?.201:.24,A.iv*(typeof mount!=='undefined'&&mount?.95:1)*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
+function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;if(P.cls==='nin'){
+  const bonus=Math.max(-50,S.aspd||0),hiz=bonus<=25?bonus:25+(bonus-25)*.40;
+  return Math.max(A.range?.46:.252,A.iv*(mount?.95:1)/(1+hiz/100))
+ }
+ return Math.max(.24,A.iv*(typeof mount!=='undefined'&&mount?.95:1)*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
 function kdAttackable(e){return !!(e&&!e.dead&&e.obj?.visible!==false&&ents.includes(e))}
 function kdFront(e,dir,arc){const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);return d<.12||(dx*Math.sin(dir)+dz*Math.cos(dir))/d>=Math.cos(arc/2)}
 function kdReachable(e,dir,arc,ranged,margin=.6){
@@ -58,7 +62,7 @@ basicAttack=function(){if(P.cls==='nin'&&(kdNinKos||kdNinIlerle))return;if(dead|
  if((P.cls==='spi'||P.cls==='nin')&&!P.eq?.silah)return;
  const ranged=isRanged();
  // Seçilmiş hedefe dön; hedef yoksa sadece karakterin önündeki ulaşılabilir sıradan yaratığı seç.
- let t=kdAttackable(target)&&d2(target)<=atkRange(target)+.6&&(ranged||moveOk(P.x,P.z,target.x,target.z))?target:null;
+ let t=kdAttackable(target)&&d2(target)<=atkRange(target)+.6&&(ranged||target.korKey||moveOk(P.x,P.z,target.x,target.z))?target:null;
  if(P.cls==='nin'&&ranged){
   if(!kdNinOkHazir(t))return;
  }

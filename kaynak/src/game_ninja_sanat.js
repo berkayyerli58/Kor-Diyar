@@ -36,8 +36,8 @@ function kdNinAcigaCik(){
 }
 let kdNinUyari=-Infinity;
 function kdNinOkHazir(t){
- if(kdAttackable(t)&&['mob','boss'].includes(t.kind)&&!t.korKey)return true;
- if(now-kdNinUyari>1){log('Önce bir yaratık veya düello rakibi seç.','#ffd27a');kdNinUyari=now}
+ if(kdAttackable(t)&&['mob','boss','stone'].includes(t.kind))return true;
+ if(now-kdNinUyari>1){log('Önce bir yaratık, Kor Taşı veya düello rakibi seç.','#ffd27a');kdNinUyari=now}
  return false
 }
 
@@ -271,7 +271,7 @@ function kdNinSkill(i){
 }
 // Hızlı Saldırı: hedefin önüne kadar yürünebilir bir çizgi bul.
 function kdNinSicraYol(t){
- const d=d2(t),u=Math.max(0,d-1.18),dx=(t.x-P.x)/(d||1),dz=(t.z-P.z)/(d||1);
+ const d=d2(t),u=Math.max(0,d-(t.korKey?kdNinTasMenzil(t)-.44:1.18)),dx=(t.x-P.x)/(d||1),dz=(t.z-P.z)/(d||1);
  let x=P.x,z=P.z;
  for(let j=0;j<u;j+=.12){
   const k=Math.min(j+.12,u),X=P.x+k*dx,Z=P.z+k*dz;
@@ -424,7 +424,7 @@ const KD_NIN_SANAT={
  }
  if(!c||kdNinKos!==c)return;if(dead||me!==c.a){kdNinKos=null;return}
  const iade=y=>{kdNinKos=null;P.mp=Math.min(S.mp,P.mp+c.s.mp);const i=SKILLS().findIndex(k=>k.id===c.s.id);if(i>=0)cds[i]=Math.min(cds[i],.6);if(y)log(y,'#ffbd84')};
- if(!kdAttackable(c.t))return iade();P.x=ox;P.z=oz;c.age+=dt;const R_=Math.min(kdDevMenzil(c.t),Math.max(1.12,kdBodyRadius(c.t)+.42));if(!c.arandi&&!losOk(P.x,P.z,c.t.x,c.t.z))kdDevYol(c);
+ if(!kdAttackable(c.t))return iade();P.x=ox;P.z=oz;c.age+=dt;const R_=c.t.korKey?kdNinTasMenzil(c.t)-.44:Math.min(kdDevMenzil(c.t),Math.max(1.12,kdBodyRadius(c.t)+.42));if(!c.arandi&&!losOk(P.x,P.z,c.t.x,c.t.z))kdDevYol(c);
  let d=d2(c.t),left=Math.min(30*dt,d-R_),ok=true;while(left>0&&(d=d2(c.t))>R_){while(c.yol&&Math.hypot(c.yol[0][0]-P.x,c.yol[0][1]-P.z)<.3){c.yol.shift();if(!c.yol.length)c.yol=null}const h=c.yol?c.yol[0]:[c.t.x,c.t.z],s=Math.min(.12,left,d-R_+.001);if(!kdDevAdim(Math.atan2(h[0]-P.x,h[1]-P.z),s)){ok=false;break}left-=s}
  for(const e of ents){if(e===c.t||e.kind!=='mob'||e.dead||e.chief)continue;const q=d2(e),r=.5+kdBodyRadius(e)*.8;if(q<r){const a=q>.05?Math.atan2(e.x-P.x,e.z-P.z):face+1.57,x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(moveOk(e.x,e.z,x,z)){e.x=x;e.z=z}}}
  d=d2(c.t);c.sik=ok?0:c.sik+dt;if(c.sik>.08&&!c.arandi)kdDevYol(c);P.y=gY(P.x,P.z);faceTo(c.t);me.obj.position.set(P.x,P.y,P.z);me.obj.rotation.y=face;me.an.loop('run',2.4);if((c.iz-=dt)<=0){c.iz=.085;kdNinSuret(.42);kdNinPuf(KD_NIN_MOR,P.x,P.y+.8,P.z,.3,.95,.5,0,.3,0,.8)}
