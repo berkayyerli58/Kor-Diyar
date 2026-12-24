@@ -185,7 +185,7 @@ function kdNinClips(g,height,yalniz=false){
     const yon=a.d.lengthSq()>1e-5?a.d.normalize():V(0,0,1);yon.x+=l.sign*(dagger?.12:.04);
     ik(l.a,l.b,l.c,a.f,yon);set(l.c,rot(0,l.sign*(dagger?.10:.02),0).multiply(a.q))});
    for(const {e,bow,grip,upper,fore,clav} of arms){
-    const o=-e.s*sol,lag=-e.s*Math.cos(phase-.17);
+    const o=e.s<0?sol:-sol,lag=-e.s*Math.cos(phase-.17);
     const swing=bow?.083:dagger?(run?.285:.21):run?.51:.326;
     const bend=bow?.018:dagger?.095:run?.14:.066;
     set(e.clav,rot(0,.032*sol,e.s*.012*Math.sin(2*k)).multiply(clav));
