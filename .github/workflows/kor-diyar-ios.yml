@@ -1,0 +1,23 @@
+name: Kor Diyar iPhone
+on:
+  push:
+    branches: [ios-oyun-160]
+    paths: ['ios/**']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash ios/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kor-Diyar-iPhone
+          path: build/Kor-Diyar.ipa
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
