@@ -119,14 +119,14 @@ function kdVurusClips(g,height,cls){
  const ayak=(m,k,u,bas)=>{let c=bas.slice(),kalk=0;for(const [a,b,x,z,y] of m[k]||[]){if(u<=a)break;const w=yum((u-a)/(b-a));c=[c[0]+(x-c[0])*w,c[1]+(z-c[1])*w,c[2]+(y-c[2])*w];kalk=u<b?Math.sin(Math.PI*Math.min(1,(u-a)/(b-a))):0}return [...c,kalk]};
  const coz=(m,u,bas,wrist)=>{
   for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
-  const d=m.d,f=kdVrOku(m,u),fh=kdVrOku(m,u+.070/d),fs=kdVrOku(m,u+.045/d),fm=kdVrOku(m,u+.022/d),L_=ayak(m,'L',u,bas.L),R_=ayak(m,'R',u,bas.R),ag=fh[14],hop=f[13],yaw=f[15],
+  const d=m.d,f=kdVrOku(m,u),fh=kdVrOku(m,u+.070/d),fs=kdVrOku(m,u+.045/d),fm=kdVrOku(m,u+.022/d),L_=ayak(m,'L',u,bas.L),R_=ayak(m,'R',u,bas.R),ag=T.son==='kd_vr_nd'?.54+(fh[14]-.54)*.60:fh[14],hop=f[13],yaw=f[15],
    gx=(L_[0]*ag-R_[0]*(1-ag))*.62*olc,gz=(L_[1]*ag+R_[1]*(1-ag))*.62*olc;
   // Ağırlık basan ayağa geçer; kalça iki ayağın arasından o yana kayar.
-  pos(H,V(bh.x+gx,bh.y+(hop-fs[11])*olc,bh.z+gz+Math.max(0,f[9])*.05));
+  pos(H,V(bh.x+gx,bh.y+(hop-(T.son==='kd_vr_nd'?T.v[0].k[0][4][2]+(fs[11]-T.v[0].k[0][4][2])*.38:fs[11]))*olc,bh.z+gz+Math.max(0,f[9])*.05));
   const t=(b,x,y,z)=>set(b,rot(x,y,z).multiply(bq.get(b))),kt=fh[10]*.56,la=(L_[1]-R_[1])*.10;
   t(H,fh[9]*.30,kt,fh[12]*.35+(ag-.5)*-.07);t(S,fs[9]*.55,kt*.55+fs[10]*.32,fs[12]*.55);t(M,fm[9]*.80,kt*.2+fm[10]*.70,fm[12]*.8);t(C,f[9],f[10],f[12]);t(N,f[9]*.42,f[10]*.40,f[12]*.25);t(F,f[9]*.10+.03,f[10]*.13,f[12]*.05);
-  for(const l of legs){const a=l.sign>0?L_:R_,yer=l.sign>0?ag:1-ag,ac=l.sign*a[2],top=(1-a[3])*yum((.42-yer)/.42)*(a[1]<0?1:.25),ft=V(bh.x+l.sign*a[0]*olc,l.foot.y+(a[3]*(T.son==='kd_vr_nd'?.136:.075)+top*.052+hop*(l.sign<0?1.25:1))*olc,l.foot.z+a[1]*olc+top*.02);
-   ik(l.a,l.b,l.c,ft,V(l.sign*.12+Math.sin(ac),0,Math.cos(ac)));set(l.c,rot(0,ac,0).multiply(rot(top*.42+a[3]*.24,0,0)).multiply(l.footQ));
+  for(const l of legs){const a=l.sign>0?L_:R_,yer=l.sign>0?ag:1-ag,ac=l.sign*a[2],top=(1-a[3])*yum((.42-yer)/.42)*(a[1]<0?1:.25),ft=V(bh.x+l.sign*a[0]*olc,l.foot.y+(a[3]*(T.son==='kd_vr_nd'?(m.tur?.086:.038):.075)+top*.052+hop*(l.sign<0?1.25:1))*olc,l.foot.z+a[1]*olc+top*.02);
+   ik(l.a,l.b,l.c,ft,V(l.sign*.12+Math.sin(ac),0,Math.cos(ac)));set(l.c,rot(0,ac,0).multiply(rot(top*.42+a[3]*(T.son==='kd_vr_nd'?.115:.24),0,0)).multiply(l.footQ));
    const h=l.sign<0?[f[0],f[1],f[2]]:[f[3],f[4],f[5]];kdOmuzKat(l,l.clav,h,1,{rot,set,q});const hd=p(l.arm).add(V(l.sign*h[0],h[1],h[2]).multiplyScalar(olc)),yuk=yum((h[1]-.05)/.35);
    ik(l.arm,l.elbow,l.hand,hd,V(l.sign*(.72+.25*yuk),-.42+.30*yuk,-.42-.15*yuk));set(l.hand,q(l.elbow).multiply(l.hq));if(wrist)wrist(l,f)}
   if(yaw)set(H,rot(0,yaw,0).multiply(q(H)));
@@ -140,7 +140,7 @@ function kdVurusClips(g,height,cls){
   yaz(ad,m.d,Math.ceil(m.d*(T.hz||60)),u=>coz(m,u,bas,wrist),{...(T.son?{kdSonAd:T.son}:{}),...T.veri?.(i,m),hit:m.hit*m.d,kdContact:m.hit*m.d,kdVurus:i,kdAyak:{L:pen('L'),R:pen('R')}});
   ay={L:ayak(m,'L',1,bas.L).slice(0,3),R:ayak(m,'R',1,bas.R).slice(0,3)};
   if(m.bit)ay={L:T.dur.L.slice(),R:T.dur.R.slice()};
-  coz(m,1,bas,wrist);const A=al();yaz((T.son||'kd_vr_son')+i,.42,26,u=>{const w=yum(u);bones.forEach((b,j)=>b.quaternion.copy(A.q[j]).slerp(B.q[j],w));root.updateMatrixWorld(true);pos(H,A.h.clone().lerp(B.h,w));legs.forEach((l,j)=>{const z=j?yum((u-.42)/.52):yum((u-.04)/.52),a=A.l[j],b=B.l[j],ft=a.f.clone().lerp(b.f,z);ft.y+=.05*Math.sin(Math.PI*z);ik(l.a,l.b,l.c,ft,a.d.clone().lerp(b.d,z));set(l.c,a.q.clone().slerp(b.q,z))})},{kdSon:true,kdGaitVersion:2});
+  coz(m,1,bas,wrist);const A=al();yaz((T.son||'kd_vr_son')+i,.42,26,u=>{const w=yum(u);bones.forEach((b,j)=>b.quaternion.copy(A.q[j]).slerp(B.q[j],w));root.updateMatrixWorld(true);pos(H,A.h.clone().lerp(B.h,w));legs.forEach((l,j)=>{const z=j?yum((u-.42)/.52):yum((u-.04)/.52),a=A.l[j],b=B.l[j],ft=a.f.clone().lerp(b.f,z);ft.y+=(T.son==='kd_vr_nd'?.012:.05)*Math.sin(Math.PI*z);ik(l.a,l.b,l.c,ft,a.d.clone().lerp(b.d,z));set(l.c,a.q.clone().slerp(b.q,z))})},{kdSon:true,kdGaitVersion:2});
  });
  mix.stopAllAction();return true;
 }
@@ -150,11 +150,11 @@ function kdNinTablo(o,c){
  const k=1.84/1.778,G=u=>[u,[o[0]*k,o[1]*k,o[2]*k],[-o[3],o[4],o[5]],[o[6]*k,o[7]*k,o[8]*k],[o[12],o[13],o[14]*k,0,.54],[0,0],[o[9],o[10],o[11]]],w=c.acik/200*k,oa=c.onArka/114*k,D_=Math.PI/180,
   E1=u=>[u,[-.22,-.27,.29],[-.10,-.34,.93],[.35,-.16,-.03],[.20,.42,.16,.04,.78],,[.62,.06,-.78]],E2=u=>[u,[.38,-.34,-.13],[-.52,-.14,-.84],[-.20,-.25,.29],[.24,-.52,.21,-.05,.28],,[.10,-.30,.95]],E3=u=>[u,[-.24,-.37,.27],[-.10,-.30,.95],[.36,-.41,-.05],[.36,.50,.31,.06,.66],,[.56,-.54,-.63]],E4=u=>[u,[.36,-.05,.05],[-.80,.20,-.56],[.10,.31,.23],[-.02,-.28,.07,-.04,.44],,[.80,.34,.49]],E5=u=>[u,[-.08,-.34,.30],[.26,-.82,.50],[-.09,-.25,.36],[.30,-.06,.24,0,.66],,[-.26,-.82,.50]];
  return {son:'kd_vr_nd',ad:i=>'kd_nin_d_atk'+(i+1),bekle:'kd_nin_d_guard',hz:96,dur:{L:[w,.62*oa,c.onAyak*D_],R:[w,-.52*oa,c.arkaAyak*D_]},veri:i=>({kdNin:'d_atk'+(i+1)}),bilek:kdNinBilek,v:[
- {d:.36,hit:.46,k:[G(0),[.24,[.41,-.02,-.10],[-.58,.30,-.76],[.20,-.26,.24],[.10,-.82,.14,-.04,.34],,[.80,-.30,-.40]],[.46,[.05,-.05,.50],[-.90,.05,.42],[.26,-.28,.08],[.22,.02,.17,.03,.72],,[.74,-.25,-.60]],[.62,[-.24,-.17,.38],[-.42,-.12,.90],[.33,-.24,-.02],[.22,.38,.17,.05,.82],,[.68,-.10,-.72]],E1(1)],L:[[.07,.43,w,.41,.05]],R:[[.48,.88,w,-.22,.48]]},
- {d:.34,hit:.45,k:[E1(0),[.22,[-.10,-.30,.25],[-.40,-.36,.84],[.42,-.02,-.10],[.14,.72,.15,.05,.60],,[.58,.28,-.76]],[.45,[.22,-.30,.07],[-.72,-.24,-.62],[.05,-.04,.50],[.22,.02,.17,-.03,.42],,[.90,.05,.42]],[.62,[.35,-.29,-.09],[-.56,-.18,-.80],[-.24,-.14,.38],[.21,-.40,.18,-.05,.28],,[.42,-.10,.90]],E2(1)],R:[[.10,.42,w,.39,.12]],L:[[.45,.84,w,-.20,.50]]},
- {d:.38,hit:.46,k:[E2(0),[.24,[.43,-.33,-.14],[-.64,-.08,-.76],[.08,-.18,.33],[.30,-.86,.30,-.06,.30],,[.62,-.24,.74]],[.46,[.07,-.40,.46],[-.90,-.10,.42],[.27,-.16,.15],[.43,.0,.36,.04,.52],,[.84,-.16,-.50]],[.62,[-.25,-.39,.35],[-.40,-.16,.90],[.38,-.24,-.03],[.41,.42,.35,.06,.70],,[.66,-.30,-.68]],E3(1)],L:[[.12,.42,w,.40,.08]],R:[[.46,.84,w,-.20,.60]]},
- {d:.38,hit:.46,k:[E3(0),[.22,[-.13,-.30,.27],[-.36,-.40,.84],[.31,-.47,.0],[.39,.60,.34,.06,.60],,[.60,-.66,-.45]],[.46,[.24,-.25,.12],[-.78,-.10,-.60],[.10,-.03,.50],[.14,.02,.14,-.03,.50],,[.84,-.42,.34]],[.62,[.33,-.12,.05],[-.80,.12,-.58],[.0,.32,.37],[-.02,-.26,.05,-.08,.42],,[.66,.12,.74]],E4(1)],R:[[.14,.44,w,.39,.10]],L:[[.45,.84,w,-.19,.45]]},
- {d:.48,hit:.50,k:[E4(0),[.26,[.43,.21,.0],[-.80,.45,-.38],[.43,.25,.0],[-.10,-.04,.10,0,.26],,[.80,.45,-.38]],[.50,[.08,-.10,.50],[-.66,-.60,.46],[.08,-.01,.46],[.30,.02,.24,0,.74],,[.66,-.60,.46]],[.64,[-.13,-.32,.36],[-.04,-.82,.57],[-.14,-.22,.42],[.36,.02,.26,0,.82],,[.04,-.82,.57]],E5(1)],L:[[.16,.47,w,.45,.05]],R:[[.48,.84,w,-.21,.50]]},
+ {d:.36,hit:.46,k:[G(0),[.24,[.41,-.02,-.10],[-.58,.30,-.76],[.20,-.26,.24],[.10,-.82,.14,-.04,.34],,[.80,-.30,-.40]],[.46,[.05,-.05,.50],[-.90,.05,.42],[.26,-.28,.08],[.22,.02,.17,.03,.72],,[.74,-.25,-.60]],[.62,[-.24,-.17,.38],[-.42,-.12,.90],[.33,-.24,-.02],[.22,.38,.17,.05,.82],,[.68,-.10,-.72]],E1(1)],L:[[.025,.46,w,.62*oa+0.077,c.onAyak*D_]],R:[[.46,.96,w,-.52*oa,c.arkaAyak*D_]]},
+ {d:.34,hit:.45,k:[E1(0),[.22,[-.10,-.30,.25],[-.40,-.36,.84],[.42,-.02,-.10],[.14,.72,.15,.05,.60],,[.58,.28,-.76]],[.45,[.22,-.30,.07],[-.72,-.24,-.62],[.05,-.04,.50],[.22,.02,.17,-.03,.42],,[.90,.05,.42]],[.62,[.35,-.29,-.09],[-.56,-.18,-.80],[-.24,-.14,.38],[.21,-.40,.18,-.05,.28],,[.42,-.10,.90]],E2(1)],L:[[.025,.46,w,.62*oa+0,c.onAyak*D_]],R:[[.46,.96,w,-.52*oa,c.arkaAyak*D_]]},
+ {d:.38,hit:.46,k:[E2(0),[.24,[.43,-.33,-.14],[-.64,-.08,-.76],[.08,-.18,.33],[.30,-.86,.30,-.06,.30],,[.62,-.24,.74]],[.46,[.07,-.40,.46],[-.90,-.10,.42],[.27,-.16,.15],[.43,.0,.36,.04,.52],,[.84,-.16,-.50]],[.62,[-.25,-.39,.35],[-.40,-.16,.90],[.38,-.24,-.03],[.41,.42,.35,.06,.70],,[.66,-.30,-.68]],E3(1)],L:[[.025,.46,w,.62*oa+0.066,c.onAyak*D_]],R:[[.46,.96,w,-.52*oa,c.arkaAyak*D_]]},
+ {d:.38,hit:.46,k:[E3(0),[.22,[-.13,-.30,.27],[-.36,-.40,.84],[.31,-.47,.0],[.39,.60,.34,.06,.60],,[.60,-.66,-.45]],[.46,[.24,-.25,.12],[-.78,-.10,-.60],[.10,-.03,.50],[.14,.02,.14,-.03,.50],,[.84,-.42,.34]],[.62,[.33,-.12,.05],[-.80,.12,-.58],[.0,.32,.37],[-.02,-.26,.05,-.08,.42],,[.66,.12,.74]],E4(1)],L:[[.025,.46,w,.62*oa+0,c.onAyak*D_]],R:[[.46,.96,w,-.52*oa,c.arkaAyak*D_]]},
+ {d:.48,hit:.50,k:[E4(0),[.26,[.43,.21,.0],[-.80,.45,-.38],[.43,.25,.0],[-.10,-.04,.10,0,.26],,[.80,.45,-.38]],[.50,[.08,-.10,.50],[-.66,-.60,.46],[.08,-.01,.46],[.30,.02,.24,0,.74],,[.66,-.60,.46]],[.64,[-.13,-.32,.36],[-.04,-.82,.57],[-.14,-.22,.42],[.36,.02,.26,0,.82],,[.04,-.82,.57]],E5(1)],L:[[.025,.46,w,.62*oa+0.084,c.onAyak*D_]],R:[[.46,.96,w,-.52*oa,c.arkaAyak*D_]]},
  {d:.74,hit:.56,bit:1,tur:1,k:[E5(0),[.18,[-.22,-.25,.22],[-.10,-.58,.80],[.35,-.10,-.05],[.16,.46,.20,.03,.66],[0,.12],[.52,-.62,.50]],[.38,[.32,-.06,.10],[-.76,.0,-.65],[.12,-.10,.34],[.10,-.50,.12,-.04,.80],[.015,-1.35],[.90,-.02,.43]],[.56,[.46,-.06,.10],[-.62,.0,-.78],[.42,-.08,.22],[.13,-.34,.12,.02,.80],[.03,-4.5],[.44,-.05,.90]],[.74,[.42,-.16,.0],[-.56,-.04,-.83],[.38,-.18,.14],[.20,-.62,.18,.0,.62],[.0,-6.05],[.62,-.16,.77]],[.86,[.32,-.34,-.12],[-.50,-.06,-.86],[.32,-.34,.10],[.24,-.62,.19,-.02,.52],[0,-6.2832],[.78,-.30,-.30]],[1,...G(1).slice(1,5),[0,-6.2832],G(1)[6]]],L:[[.08,.24,.07,.03,.10],[.78,.94,w,.62*oa,c.onAyak*D_]],R:[[.22,.78,w,-.52*oa,c.arkaAyak*D_]]}]};
 }
 function kdNinBilek({q,p,set,root}){
@@ -165,10 +165,12 @@ function kdNinBilek({q,p,set,root}){
    Klipte basan ayak, gövde ilerlese de dünyadaki yerinde kalır; kalkınca yeni yerine yumuşak gider. */
 function kdVurusAyak(actor,dt){
  const act=actor?.an?.cur,c=act?.getClip(),A=c?.userData?.kdAyak;if(!A||actor.kdMounted||act.getEffectiveWeight()<.2){if(actor?.kdVA){actor.kdVA=null}return}
+ const nin=!!c.userData.kdNin;
+ if(nin&&c.userData.kdVurus===5){actor.kdVA=null;return}
  let S_=actor.kdVA;if(!S_)S_=actor.kdVA={L:{},R:{}};const root=actor.obj,layer=kdRigLayer(actor,'kdVurusLayer'),set=(b,q)=>{kdRigSave(layer,b);kdRigSetWorld(b,q)},sc=root.userData.kdGaitScale||1;
  for(const k of 'LR'){const s=S_[k],side=k==='L'?'Left':'Right',hip=kdRigBone(root,side+'UpLeg'),knee=kdRigBone(root,side+'Leg'),foot=kdRigBone(root,side+'Foot');if(!foot)continue;
   const pt=kdRigPoint(foot),t=act.time,bas=A[k].some(([a,b])=>t>=a-1e-4&&t<=b+1e-4);if(!s.o)s.o=new THREE.Vector3();
-  if(bas){if(!s.a){s.a=pt.clone().add(s.o)}s.o.copy(s.a).sub(pt);s.o.y=0;const L=s.o.length();if(L>.62*sc){s.o.multiplyScalar(.62*sc/L);s.a.copy(pt).add(s.o)}}else{s.a=null;s.o.multiplyScalar(Math.exp(-dt*13))}
+  if(bas){if(!s.a){s.a=pt.clone().add(s.o)}s.o.copy(s.a).sub(pt);s.o.y=0;const L=s.o.length();const cap=(nin?.13:.62)*sc;if(L>cap){s.o.multiplyScalar(cap/L);s.a.copy(pt).add(s.o)}}else{s.a=null;s.o.multiplyScalar(Math.exp(-dt*(nin?32:13)))}
   const e=s.o.clone();if(typeof gY==='function'){const r=root.position,fark=gY(pt.x+e.x,pt.z+e.z)-gY(r.x,r.z);if(Number.isFinite(fark))s.y=(s.y||0)+(Math.max(-.22,Math.min(.22,fark))-(s.y||0))*(1-Math.exp(-dt*18));e.y=s.y||0}
   if(e.lengthSq()<1e-6)continue;const fq=kdRigQuat(foot),mid=kdRigPoint(hip).add(pt).multiplyScalar(.5),pole=kdRigPoint(knee).sub(mid);if(pole.lengthSq()<1e-6)pole.set(0,0,1).applyQuaternion(kdRigQuat(root));kdSolveTwoBone(hip,knee,foot,pt.add(e),pole.normalize(),set);set(foot,fq)}
 }

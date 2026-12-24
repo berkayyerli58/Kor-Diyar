@@ -160,7 +160,7 @@ function kdNinClips(g,height,yalniz=false){
    const bow=y==='b'&&e.s>0,right=e.s<0;
    // Yay önde. Hançerlerde iki dirsek de doğal kıvrımda, eller uylukların yanında.
    const h=bow?[.036,run?-.32:-.36,.32]:
-    dagger?[.085,run?-.335:-.474,(run?.195:.079)+(right?-.018:.018)]:
+    dagger?[.085,run?-.382:-.474,(run?.146:.079)+(right?-.018:.018)]:
     run?[.043,-.317,.128]:[.062,-.479,.054];
    ik(e.upper,e.elbow,e.hand,el(e,h),V(e.s*(dagger?.155:.145),-.18,-.95));
    e.tw=undefined;
@@ -179,12 +179,12 @@ function kdNinClips(g,height,yalniz=false){
    HZ(t);const k=t/T*Math.PI*2,phase=k-evre-.12,sol=Math.cos(phase);
    const ay=legs.map(l=>({f:p(l.c),q:q(l.c),d:p(l.b).sub(p(l.a).add(p(l.c)).multiplyScalar(.5))}));
    const hip=p(H);hip.x=base.x+(hip.x-base.x)*(dagger?.65:.86);
-   hip.y-=dagger?(run?.015:.006):y==='b'?.012:0;pos(H,hip);
+   hip.y-=dagger?(run?.003:.003):y==='b'?.012:0;pos(H,hip);
    // Belden omza gecikmeli dönüş. Başın yönü adımla savrulmaz.
    const yaw=(dagger?-.036:y==='b'?-.12:0);
    const twist=(dagger?.146:y==='b'?.14:run?.205:.163);
    const breath=Math.sin(2*k-.85)*(run?.028:.018);
-   const lean=(dagger?(run?.134:.034):run?.132:.03)+.009*Math.sin(2*k-.3);
+   const lean=(dagger?(run?.159:.034):run?.132:.03)+.009*Math.sin(2*k-.3);
    const roll=(run?.041:.052)*Math.sin(phase-.35);
    for(const [b,w] of [[S,.40],[M,.72],[C,1],[N,.36],[F,.10]])
     set(b,rot((lean+breath)*w,yaw*w+twist*w*Math.cos(phase+.24*(1-w)),-roll*w).multiply(Bq.get(b)));
@@ -193,8 +193,8 @@ function kdNinClips(g,height,yalniz=false){
     ik(l.a,l.b,l.c,a.f,yon);set(l.c,rot(0,l.sign*(dagger?.042:.02),0).multiply(a.q))});
    for(const {e,bow,grip,upper,fore,clav} of arms){
     const o=e.s<0?sol:-sol,lag=-e.s*Math.cos(phase-.17);
-    const swing=bow?.083:dagger?(run?.437:.286):run?.49:.295;
-    const bend=bow?.018:dagger?(run?.12:.055):run?.14:.066;
+    const swing=bow?.083:dagger?(run?.358:.265):run?.49:.295;
+    const bend=bow?.018:dagger?(run?.085:.055):run?.14:.066;
     // Köprücük göğüsle birlikte ilerler, omuz adımın yükünü alır.
     const reach=(bow?.095:twist+.035)*Math.cos(phase-.08);
     set(e.clav,rot(breath,reach,-roll+e.s*.019*Math.sin(2*k-.42)).multiply(clav));

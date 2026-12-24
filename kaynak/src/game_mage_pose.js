@@ -203,8 +203,8 @@ function kdNaturalGait(g,cls,height){
  }
  const profiles={
   idle:{dur:heavy?8.6:mage?9.4:8.2},select:{dur:heavy?8.0:mage?8.8:7.8},
-  walk:{dur:heavy?1.12:1.04,stance:heavy?.64:.62,front:(heavy?.27:.29)*unit,back:(heavy?.32:.30)*unit,lift:(heavy?.077:(spirit||ninja)?.075:.090)*unit},
-  run:{dur:heavy?.78:.74,stance:heavy?.36:.34,front:(heavy?.40:spirit?.39:.415)*unit,back:(heavy?.47:spirit?.43:.46)*unit,lift:(heavy?.168:(spirit||ninja)?.173:.225)*unit}
+  walk:{dur:heavy?1.12:1.04,stance:heavy?.64:.62,front:(heavy?.27:.29)*unit,back:(heavy?.32:.30)*unit,lift:(heavy?.077:ninja?.059:spirit?.075:.090)*unit},
+  run:{dur:heavy?.78:.74,stance:heavy?.36:ninja?.31:.34,front:(heavy?.40:spirit?.39:ninja?.336:.415)*unit,back:(heavy?.47:spirit?.43:ninja?.442:.46)*unit,lift:(heavy?.168:ninja?.119:spirit?.173:.225)*unit}
  };
  // Üst gövde payı: don göğüs dönüşü, yat omzun basan tarafa inişi, pul adım başına öne-arkaya
  // esneme, omz köprücük kemiğinin kola katılması. Her sınıfın yürüyüş karakteri buradan gelir.
@@ -254,8 +254,8 @@ function kdNaturalGait(g,cls,height){
       const u=(f-stance)/(1-stance),e=smooth(u);
       // Continue a little backwards at toe-off, sweep ahead, then brake
       // before heel strike. The contact section itself is linear in time.
-      z=-back+(front+back)*e-stepLen*(1-stance)*u*(1-u)*(1-2*u);
-      y=lift*Math.pow(Math.sin(Math.PI*u),spirit?2:running?1.25:1.65)*(1.21-.42*u);
+      z=-back+(front+back)*e-(ninja?.56:1)*stepLen*(1-stance)*u*(1-u)*(1-2*u);
+      y=lift*Math.pow(Math.sin(Math.PI*u),spirit?2:running?1.25:1.65)*(ninja?1.44-.88*u:1.21-.42*u);
       angle=push*(1-e)+land*e+(running?(heavy?.13:spirit?.13:.19):.09)*Math.sin(2*Math.PI*u)*(spirit?Math.sin(Math.PI*u):1);
      }
     }else z=(guard?l.sign*(heavy?.127:.105):select?l.sign*(heavy?.085:mage?.069:.078):l.sign*.042)*unit;
