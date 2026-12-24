@@ -72,7 +72,7 @@ const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(
   vec3 g=bk>0.?texture2D(b,u).rgb*bk:vec3(0.);if(rk>0.)g+=texture2D(r,u).r*rc*rk;c=1.-(1.-clamp(c,0.,1.))*(1.-clamp(g,0.,1.));
   vec2 q=u-.5;c*=1.-dot(q,q)*.26;c+=(h2(gl_FragCoord.xy+fract(tm)*61.)-.5)/255.;gl_FragColor=vec4(c,1.);}`);
 kdHd.out=kdHdOut;let kdHdAoM=null,kdHdAoQ=0;
-const kdHdOut_=()=>!(typeof znOn!=='undefined'&&znOn),kdHdYel=()=>kdHdOut_()&&!(typeof skBase!=='undefined'&&skBase.on);
+const kdHdOut_=()=>!(typeof znOn!=='undefined'&&znOn),kdHdYel=()=>kdHdOut_()&&!(typeof skBase!=='undefined'&&skBase.on)&&!(typeof ayBase!=='undefined'&&ayBase.on);
 function kdHdPost(rt){
  kdFxSize(true);const [a,b,c,d]=kdFxP.rt,auto=renderer.autoClear,su=renderer.shadowMap.needsUpdate,{w,h}=kdHd,px=[1/w,1/h];renderer.autoClear=false;
  const ty=Math.tan(camera.fov*Math.PI/360),pj=[ty*camera.aspect,ty,camera.near,camera.far],out=kdHdOut_(),L=csm?csm.lights[0]:sun;

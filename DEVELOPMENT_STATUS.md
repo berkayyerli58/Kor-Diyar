@@ -17,9 +17,12 @@
 
 # Geliştirme Durumu
 
-## Ayaz Dağları 2. aşama — sürüyor (oyunda henüz yok)
-- Hazır: `src/ayaz_layout.js` (on bölge, yollar, donmuş akarsular, göller, patron alanları) ve üretilmiş 1600×1600 m arazi (`node tools/sakura/terrain.mjs ayaz` → `assets/maps/ayaz_*.webp`). `build2.py` bu dosyayı henüz paketlemiyor.
-- Sırada: kar/buz arazi malzemesi, hava durumu, ağaç ve kayalar, Akhisar yapıları, geçiş (en az Sv. 45). Dünya kayması `AYW.ox=6000`; `navRegion`, `walkable`, `H` ve `camFit` bu alana göre genişletilecek.
+## 2026.12.24.133 — Ayaz Dağları haritası ve Akhisar (2. aşama)
+- Dosyalar: `ayaz_layout` (yerleşim), `ayaz_world` (arazi, buz, gökyüzü, hava, parçacık, ayak izi), `ayaz_kit` (yapı tipleri `ay_*`), `ayaz_town` (yerleşim, ladin ormanı, kaya), `game_ayaz` (geçiş, harita, NPC, atmosfer). Dünya kayması −2200; `x < −1300` Ayaz sayılır.
+- Hava `AY_SIRA` tablosundan ortak saatle seçilir (5 dk). Yönetici panelindeki hava seçimi burada da geçer.
+- Ölçüm (yazılımsal çizim, Orta ayar): şehir 292 çizim çağrısı, 0,9 milyon üçgen; Sakura aynı ölçümde 279 ve 1,6 milyon. Gerçek ekran kartında FPS ölçülmedi.
+- Denendi: giriş, dönüş, kayıtlı konum, yeniden doğma, rota, köprüler, NPC hizmetleri, gece, tipi, kuzey ışığı. İki gerçek oyuncuyla ve sesle denenmedi.
+- Sırada: 16 yaratık, 4 patron, Kor Taşları, yönetim paneli harita ayarları.
 
 ## 2026.12.24.132 — 55–70 ekipman, özel silah, Kader Parşömeni, demirci üretimi (Ayaz Dağları 1. aşama)
 - `KD_TIER_LV` 14 kademe; 55 ve 60 dükkân ile rastgele ganimette, 65 ve 70 yalnız üretimde (`KD_DUSME_LV=60`). Takılar 50. seviyede kalır.

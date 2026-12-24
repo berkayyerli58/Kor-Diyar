@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.24.132",
+ "surum": "2026.12.24.133",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Yeni harita: Ayaz Dağları",
+   "maddeler": [
+    "Üçüncü harita açıldı: 1600×1600 metre karlı dağ, donmuş göl ve nehir, on bölge, buz kalesi. Giriş Sv. 45.",
+    "Akhisar şehri: Jarl salonu, demirci, dükkânlar, depo, ahır, maden, surlar ve göl iskelesi. Bütün hizmetler burada da var.",
+    "Hava beş dakikada bir değişir: açık, hafif kar, yoğun kar, sis ve tipi. Açık gecelerde kuzey ışığı görünür.",
+    "Karda ayak izin kalır, koşarken kar savrulur, nefesin buharlaşır. Donmuş gölün üstünde yürünür.",
+    "Gitmek için bir şehirde Harita düğmesine basıp Akhisar’ı seç.",
+    "Bölgelerin yaratıkları, patronları ve Kor Taşları sıradaki sürümde gelecek; harita şimdilik gezmek içindir."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "70. seviyeye kadar yeni silah ve zırhlar",
