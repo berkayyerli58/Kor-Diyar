@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.134 — Ayaz Dağları yaratıkları, patronlar, Kor Taşları ve yönetim sekmesi
+- 16 tür (`ay_45`…`ay_60`) ve 4 patron: `src/ayaz_mob.js`. Tür ayarları KD_HYD tablosuna `ayaz:1` ile eklenir; savaş ve ses ortaktır.
+- Dört ayaklılar `tools/ayaz/hayvan.py` → `.glb`, iskelet/klip/LOD `tools/ayaz/pisir.py` → `.rig` (model değişince ikisi de çalıştırılır). Yükleme yazılımsal çizimde tür başına ~1 sn’den ~0,2 sn’ye indi.
+- İki ayaklılar `tools/haydut/ayaz.py`. Ayı, mamut, yeti, golem, baltacı yere serilmez.
+- 34 Kor Taşı (`aym<sv>_<sıra>`), can formülü Gülçan ile aynı. Patron alanları düzleştirildi (AY_PADS). `oyun/sohbet.js` AY_ROL/ayazP tabloları aynı kalmalı (test denetler).
+- Düzeltme: `tickKnock` yuvasından 8 m uzağa itilen yaratığın savrulmasını azaltır; önce seri vuruş hedefi alanından çıkarıp canını yeniliyordu.
+- Malzeme kaynakları Ayaz’a taşındı (`kdOzDusen`). Panel: `src/ayaz_panel.js`, ayarlar CFG.ayaz.
+- Ölçüm (yazılımsal çizim, Orta): kamplarda 158–285 çizim çağrısı, 0,7–1,7 M üçgen. Yalnız normal vuruşla uygun ekipmanda türler 9–25 sn, Fenrag ~150 sn. Gerçek ekran kartında FPS ölçülmedi; iki gerçek oyuncuyla denenmedi (oda mantığı testte); sesler kulakla dinlenmedi.
+
 ## 2026.12.24.133 — Ayaz Dağları haritası ve Akhisar (2. aşama)
 - Dosyalar: `ayaz_layout` (yerleşim), `ayaz_world` (arazi, buz, gökyüzü, hava, parçacık, ayak izi), `ayaz_kit` (yapı tipleri `ay_*`), `ayaz_town` (yerleşim, ladin ormanı, kaya), `game_ayaz` (geçiş, harita, NPC, atmosfer). Dünya kayması −2200; `x < −1300` Ayaz sayılır.
 - Hava `AY_SIRA` tablosundan ortak saatle seçilir (5 dk). Yönetici panelindeki hava seçimi burada da geçer.

@@ -36,6 +36,7 @@ function kdRigBeast(g,opts={}){
   let h=Math.max(smooth(.80,1.06,t),z>hd[0]?smooth(hd[0]-.01,hd[0]+.05,z)*smooth(top[1]-(opts.jaw??.12),top[1]-(opts.jaw??.12)+.06,y):0)*smooth(-.10,.02,z-top[0]+Math.max(0,t-.8)*.8);
   let n=smooth(-.10,.62,t)*side;if(y<belly+.02){h=0;n=0}
   let tt=0;if(z<rump+.03&&!(L&&dm<(Math.abs(x)<.055&&z<L.at(Math.min(y,belly))[1]-.03?.85:1.25)&&y<belly))tt=(1-smooth(rump-.035,rump+.025,z))*(1-smooth(.75,1.15,Math.abs(x)/Math.max(.07,halfX*.55)));
+  if(opts.on!=null&&z>opts.on-.03&&!(L&&dm<1.15&&y<belly)){const o=smooth(opts.on-.03,opts.on+.02,z);h=Math.max(h,o);n*=1-o;limb*=1-o} // hortum ve fildişi başla gider
   limb*=(1-tt);n*=1-h;const rem=Math.max(0,1-limb)*(1-tt),ch=smooth(hipZ+.12,shZ-.06,z);
   W[o+ix(head)]+=rem*h;W[o+ix(neck)]+=rem*n;const bd=rem*Math.max(0,1-h-n);W[o+ix(chest)]+=bd*ch;W[o+ix(pelvis)]+=bd*(1-ch);
   const t2=smooth(rump-.02,rump-.12,z)||smooth(tl-.06,tl-.22,y);W[o+ix(tail)]+=tt*(1-t2);W[o+ix(tail2)]+=tt*t2;

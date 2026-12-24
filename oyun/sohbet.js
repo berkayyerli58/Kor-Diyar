@@ -26,6 +26,9 @@ function makeRoom(clock=Date.now){
  const chiefs=['Vadi Geyiği','Koca Bozayı','Orman Bozayısı','Hudut Domuzu','Yelkor’un Koca Ayısı'];
  const SK_ROL={27:.8,28:.85,'28b':.85,29:1.8,31:.8,32:1.4,33:1.5,'33b':1.6,34:1.8,36:.8,37:.85,'37b':.85,38:1.5,39:1.8,'40b':1.2,41:.8,'41b':.8,43:1.6,44:1.6,'44b':1.7,45:1.9};
  const gulcan=['Kancalı Gorak','Dağ Gövdeli Daigo','Sis Efendisi Kuro','Ejder General Ryuzen'];
+ // Ayaz Dağları: src/ayaz_mob.js AY_MOB ve AY_PATRON ile aynı değerler
+ const AY_ROL={45:.8,46:1,47:1,48:1.8,49:.95,50:1.6,51:1,52:1.4,53:.85,54:1.6,55:1.4,56:2.2,57:1.9,58:1,59:1.2,60:1.8};
+ const ayazP=[['Fenrag',50,16,1200],['Grumar',55,18,1500],['Thormak',58,22,1800],['Aerkon, Buz Kralı',65,30,3600]];
  let report=null;
  function news(body,t){report={id:crypto.randomUUID(),body,until:t+30000}}
  const fights=new Map();
@@ -48,19 +51,19 @@ function makeRoom(clock=Date.now){
     if(p.budget<1)break;p.budget--;
     if(!h||typeof h.key!=='string'||![h.x,h.z,h.damage].every(Number.isFinite)||!near(h,s,30)||!Number.isSafeInteger(h.damage)||h.damage<1)continue;
     const match=/^hunt_([0-6])_([0-9]{1,2})_([0-9]|1[0-5])$/.exec(h.key);
-    const mt=/^skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])$/.exec(h.key),stone=mt?[16000+(+mt[1]-25)*1300,180]:/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])$/.test(h.key)?[[1950,60],[6900,90],[15500,120],[10800,105],[23700,120],[19200,150],[23700,150],[1120,45],[4550,75],[9100,95],[13600,115],[28000,150],[35000,150],[42000,150]][parseInt(h.key.slice(3),10)-1]:null;
-    const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1,gb=/^skr_[0-3]$/.test(h.key)?+h.key[4]:-1;
+    const mt=/^(?:skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])|aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3]))$/.exec(h.key),ms=mt&&+(mt[1]||mt[3]),stone=mt?[16000+(ms-25)*1300,ms===65?900:180]:/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])$/.test(h.key)?[[1950,60],[6900,90],[15500,120],[10800,105],[23700,120],[19200,150],[23700,150],[1120,45],[4550,75],[9100,95],[13600,115],[28000,150],[35000,150],[42000,150]][parseInt(h.key.slice(3),10)-1]:null;
+    const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1,gb=/^skr_[0-3]$/.test(h.key)?+h.key[4]:-1,ap=/^ayr_[0-3]$/.test(h.key)?ayazP[+h.key[4]]:null,ay=/^ay(4[5-9]|5[0-9]|60)_[0-9]{1,4}$/.exec(h.key);
     const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])(b?)(f?)_[0-9]{1,4}$/.exec(h.key);
     const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:/^zrk_[0-5]$/.test(h.key)?30:0,kral=h.key==='zrq';
-    const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])_[1-3]_[0-2]$|^kg_skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])_[1-3]_[0-2]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,30000):0;
-    if(!match&&!stone&&!sakura&&!zt&&!kral&&!kin&&bi<0&&gb<0)continue;
+    const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])_[1-3]_[0-2]$|^kg_skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])_[1-3]_[0-2]$|^kg_aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3])_[1-3]_[0-2]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,60000):0;
+    if(!match&&!stone&&!sakura&&!ay&&!ap&&!zt&&!kral&&!kin&&bi<0&&gb<0)continue;
     const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
     if(match&&herd==null)continue;
-    const lvl=gb>=0?30+gb*5:bi>=0?(bi+1)*5:stone||kin?0:sakura?+sakura[1]:zt?zt:kral?50:Math.abs(parseInt(herd,10));
+    const lvl=ap?ap[1]:ay?+ay[1]:gb>=0?30+gb*5:bi>=0?(bi+1)*5:stone||kin?0:sakura?+sakura[1]:zt?zt:kral?50:Math.abs(parseInt(herd,10));
     let f=fights.get(h.key);
     if(!f){
      if(fights.size>=600)continue;
-     f={key:h.key,boss:kral?'Altın Kraliçe Arkhelya':gb>=0?gulcan[gb]:chiefs[bi],damage:new Map(),hp:kin||Math.round(stone?.[0]??(gb>=0?15:sakura?(SK_ROL[sakura[1]+sakura[2]]||1)*(sakura[3]?2:1):bi>=0?10:kral?14:zt===50?2.2:1)*Math.round(120+44*lvl+5.2*lvl*lvl)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
+     f={key:h.key,boss:ap?ap[0]:kral?'Altın Kraliçe Arkhelya':gb>=0?gulcan[gb]:chiefs[bi],damage:new Map(),hp:kin||Math.round(stone?.[0]??(ap?ap[2]:ay?AY_ROL[ay[1]]:gb>=0?15:sakura?(SK_ROL[sakura[1]+sakura[2]]||1)*(sakura[3]?2:1):bi>=0?10:kral?14:zt===50?2.2:1)*Math.round(120+44*lvl+5.2*lvl*lvl)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
      fights.set(h.key,f);
     }
     if(!f.hp||!near(f,h,32))continue;
@@ -78,7 +81,7 @@ function makeRoom(clock=Date.now){
      }
      for(const v of players.values())if(v.party&&f.contributors.has(v.id)&&[...v.party.members].some(id=>id!==v.id&&f.contributors.has(id)))f.bonus.add(v.id);
     }
-    f.until=t+(f.hp?18000:([900,1200,1500,1800][gb]??[900,1800,2700,3600,7200][bi]??stone?.[1]??(kin?20:kral?900:zt===50?30:12+lvl%5))*1000);
+    f.until=t+(f.hp?18000:(ap?.[3]??[900,1200,1500,1800][gb]??[900,1800,2700,3600,7200][bi]??stone?.[1]??(kin?20:kral?900:zt===50?30:12+lvl%5))*1000);
    }
   }
   const state=[];

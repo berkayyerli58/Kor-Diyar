@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.24.133",
+ "surum": "2026.12.24.134",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Ayaz Dağları uyandı",
+   "maddeler": [
+    "45–60 arası on altı yeni yaratık: kurt sürüleri, kar leoparı, kutup ayısı, yeti, mamut, buz golemi ve donmuş ordu. Sen vurmadan saldırmazlar.",
+    "Dört patron: Fenrag, Grumar, Thormak ve Buz Kralı Aerkon. Güçlü saldırıları yerde önceden görünür.",
+    "Kırağı, Donmuş, Buzul, Fırtına ve Buz Kralı Kor Taşları.",
+    "65 ve 70. seviye üretim malzemeleri artık Ayaz’daki kendi yaratıklarından düşer: mamuttan diş, golemden çekirdek, Buz Kralından kristal.",
+    "Seri vuruşla uzağa itilen yaratık artık yuvasına dönüp canını doldurmaz.",
+    "Yönetim panelinde Ayaz Dağları sekmesi: ışınlanma, hava, sürü yoğunluğu, patron ve taş süreleri."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Yeni harita: Ayaz Dağları",

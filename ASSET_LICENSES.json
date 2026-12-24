@@ -681,6 +681,27 @@
    "author": "Kor Diyar",
    "source": "Kodla üretildi (tools/sakura/terrain.mjs ayaz; cam_kar, projedeki pine.webp üzerine kar)",
    "license": "Projeye ait özgün içerik"
+  },
+  {
+   "file": "assets/ayaz/mob/*.glb, *.rig",
+   "name": "Ayaz hayvanları: kar tilkisi, kurtlar, kar leoparı, kutup ayısı, mamutlar, Fenrag, Thormak",
+   "source": "Kodla üretildi (tools/ayaz/hayvan.py, pisir.py)",
+   "author": "Kor Diyar",
+   "license": "Projeye ait özgün içerik"
+  },
+  {
+   "file": "assets/haydut/haydut_{yagmaci,baltaci,kuzeynisan,yeti,golem,donmus,muhafiz,sovalye,grumar,aerkon}.glb",
+   "name": "Ayaz savaşçıları, yetiler, golem ve Buz Kralı",
+   "author": "Kor Diyar; gövde anatomisi MakeHuman",
+   "source": "tools/haydut/ayaz.py; MakeHuman/MPFB2 temel gövde ve hedefleri (CC0)",
+   "license": "CC0 taban, özgün kıyafet ve silah"
+  },
+  {
+   "file": "assets/sfx/ay_*.mp3",
+   "name": "Ayaz yaratık sesleri",
+   "author": "lavender CC0 ses paketleri, Freesound CC0 kayıtları",
+   "source": "tools/ses_ayaz.py; kaynaklar hy_* sesleriyle aynı",
+   "license": "CC0"
   }
  ],
  "mixamo_2026_12_14": [

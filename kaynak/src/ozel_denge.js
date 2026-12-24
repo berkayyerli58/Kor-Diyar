@@ -7,9 +7,9 @@ const KD_OZ_VARS={
  ort:[[0,10,35],[11,20,30],[21,30,20],[31,40,10],[41,45,3.5],[46,50,1],[51,55,.4],[56,59,.09],[60,60,.01]],
  bec:[[0,5,35],[6,10,30],[11,15,20],[16,20,10],[21,24,3.5],[25,27,1],[28,29,.49],[30,30,.01]],
  // kader parşömeni düşme şansları (yüzde)
- kader:{kralice:12,haydut:3,kor:1.5,sandik:1},kutsal:{kralice:.5},
+ kader:{kralice:12,haydut:3,kor:1.5,sandik:1,ayaz:8,kral:22,elit:.6},kutsal:{kralice:.5,kral:1.2},
  // üretim malzemeleri (yüzde)
- mal:{kralice_parca:100,kralice_muhur:20,kor_cekirdek:22,kor_cevher:35,kor_kristal:9,kor_dis:14,haydut_cevher:30,haydut_dis:25,haydut_kristal:12}};
+ mal:{kralice_parca:100,kralice_muhur:20,kor_cekirdek:22,kor_cevher:35,kor_kristal:4,haydut_cevher:30,ayaz_cevher:70,ayaz_kristal:14,kral_kristal:75,thormak_dis:100,grumar_cekirdek:100,mamut_dis:2.2,golem_cekirdek:2,sovalye_kristal:.9}};
 // ana değer yükseldikçe karşı değer ağırlaşır: [ana, karşı]
 const KD_OZ_BAG_ORT=[[0,0],[15,-4],[26,-8],[35,-12],[42,-16],[50,-21],[60,-27]],KD_OZ_BAG_BEC=[[0,0],[8,-5],[16,-10],[22,-18],[28,-25],[30,-30]];
 const kdOzAra=(L,v)=>{for(let i=1;i<L.length;i++)if(v<=L[i][0]){const a=L[i-1],b=L[i];return a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0])}return L.at(-1)[1]};

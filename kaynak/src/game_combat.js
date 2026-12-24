@@ -179,9 +179,11 @@ function tickKnock(dt){
   // Integral of linearly falling velocity, keeping the same total distance.
   const travel=duration?step*(2*e.kt-step)/duration:step;
   e.kt=Math.max(0,e.kt-step);
+  // İri yaratık az savrulur; yuvasından uzağa itilen giderek daha az gider, yoksa seri vuruş onu alanından çıkarıp canını tazeletir.
+  const T_=typeof KD_HYD_TIP!=='undefined'?KD_HYD[KD_HYD_TIP.get(e.type)]:null,ev=e.huntSlot||e.starter?Math.hypot(e.x-e.hx,e.z-e.hz):0,dir=ev>8&&(e.x-e.hx)*e.kx+(e.z-e.hz)*e.kz>0?Math.max(0,1-(ev-8)/5):1,kk=(e.chief?.12:T_?.agir?.45:1)*dir,kx=e.kx*kk,kz=e.kz*kk;
   const n=Math.max(1,Math.ceil(Math.hypot(e.kx,e.kz)*travel/.10));
   for(let i=0;i<n;i++){
-   const nx=e.x+e.kx*travel/n,nz=e.z+e.kz*travel/n;
+   const nx=e.x+kx*travel/n,nz=e.z+kz*travel/n;
    if(!moveOk(e.x,e.z,nx,nz)){e.kt=0;break}
    e.x=nx;e.z=nz;
   }
