@@ -162,7 +162,7 @@ function kdNaturalGait(g,cls,height){
  const legs=['Left','Right'].map((s,i)=>({sign:i===0?1:-1,a:bone(s+'UpLeg'),b:bone(s+'Leg'),c:bone(s+'Foot'),toe:bone(s+'ToeBase'),clavicle:bone(s+'Shoulder'),arm:bone(s+'Arm'),elbow:bone(s+'ForeArm'),hand:bone(s+'Hand')}));
  if(!H||!S||!M||!C||!N||!F||legs.some(l=>!l.a||!l.b||!l.c||!l.toe||!l.arm||!l.elbow||!l.hand))return false;
  const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),baseQ=new Map([H,S,M,C,N,F].map(b=>[b,q(b)])),unit=height/1.78;
- const heavy=cls==='war',spirit=cls==='spi',mage=cls==='mag',clamp=THREE.MathUtils.clamp,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+ const ninja=cls==='nin',heavy=cls==='war',spirit=cls==='spi',mage=cls==='mag',clamp=THREE.MathUtils.clamp,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
  for(const l of legs){l.ankle=p(l.c);l.toeVector=p(l.toe).sub(l.ankle);l.footQ=q(l.c);l.foreQ=q(l.elbow);l.handQ=q(l.hand);l.len=p(l.a).distanceTo(p(l.b))+p(l.b).distanceTo(p(l.c));l.upperLen=p(l.arm).distanceTo(p(l.elbow));l.foreLen=p(l.elbow).distanceTo(p(l.hand))}
  // The fan handle's physical axis crosses the fingers. Rotate around the
  // actual forearm, distributing pronation along the forearm rather than
@@ -203,8 +203,8 @@ function kdNaturalGait(g,cls,height){
  }
  const profiles={
   idle:{dur:heavy?8.6:mage?9.4:8.2},select:{dur:heavy?8.0:mage?8.8:7.8},
-  walk:{dur:heavy?1.12:1.04,stance:heavy?.64:.62,front:(heavy?.27:.29)*unit,back:(heavy?.32:.30)*unit,lift:(heavy?.077:spirit?.075:.090)*unit},
-  run:{dur:heavy?.78:.74,stance:heavy?.36:.34,front:(heavy?.40:spirit?.39:.415)*unit,back:(heavy?.47:spirit?.43:.46)*unit,lift:(heavy?.168:spirit?.173:.225)*unit}
+  walk:{dur:heavy?1.12:1.04,stance:heavy?.64:.62,front:(heavy?.27:.29)*unit,back:(heavy?.32:.30)*unit,lift:(heavy?.077:(spirit||ninja)?.075:.090)*unit},
+  run:{dur:heavy?.78:.74,stance:heavy?.36:.34,front:(heavy?.40:spirit?.39:.415)*unit,back:(heavy?.47:spirit?.43:.46)*unit,lift:(heavy?.168:(spirit||ninja)?.173:.225)*unit}
  };
  // Üst gövde payı: don göğüs dönüşü, yat omzun basan tarafa inişi, pul adım başına öne-arkaya
  // esneme, omz köprücük kemiğinin kola katılması. Her sınıfın yürüyüş karakteri buradan gelir.
@@ -215,7 +215,7 @@ function kdNaturalGait(g,cls,height){
  const variants=['idle','select','walk','run','guard'].map(mode=>({mode,empty:false}));
  if(heavy||spirit||mage)variants.push(...['idle','select','walk','run'].map(mode=>({mode,empty:true})));
  for(const {mode,empty} of variants){
-  const guard=mode==='guard',profile=guard?profiles.idle:profiles[mode],running=mode==='run',moving=running||mode==='walk',select=mode==='select',dur=profile.dur,Nframes=spirit&&moving?120:Math.ceil(dur*(moving?60:15)),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
+  const guard=mode==='guard',profile=guard?profiles.idle:profiles[mode],running=mode==='run',moving=running||mode==='walk',select=mode==='select',dur=profile.dur,Nframes=(spirit||ninja)&&moving?120:Math.ceil(dur*(moving?60:15)),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
   const stepLen=moving?(profile.front+profile.back)/profile.stance:0;
   function layout(i,hipY){
    for(const r of rest){r.b.position.copy(r.p);r.b.quaternion.copy(r.q)}root.updateMatrixWorld(true);
@@ -282,7 +282,7 @@ function kdNaturalGait(g,cls,height){
   // stride. A single offset keeps both legs within reach without clipping
   // individual frames to a sharp ceiling at heel strike.
   let pelvis;
-  if(spirit&&moving){
+  if((spirit||ninja)&&moving){
    const radius=running?11:7;
    pelvis=limits.map((_,i)=>{
     let sum=0,total=0;
