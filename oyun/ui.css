@@ -1068,7 +1068,7 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-yk-sol{display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:4px;font:600 15px/1.2 var(--k-t);color:#cfc3ac}.kd-yk-sol small{font-size:14px}.kd-yk-sol b{font-size:20px}.kd-yk-sol svg{width:22px;fill:none;stroke:#e6c888;stroke-width:2.6}
 .kd-yk-bos{text-align:center;color:#cfc3ac;font:15px/1.5 var(--k-t);margin:12px 6px}
 .kd-yk-mal{display:grid;gap:6px;margin:10px 0;font:14px/1.3 var(--k-t);color:#e2d8c6}.kd-yk-mal p{margin:2px 0;text-align:center;color:#a49a89}
-.kd-yk-mal>div{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:#0d0b09;border:1px solid #4b4032;padding:4px 10px 4px 4px}.kd-yk-mal i{width:38px;height:38px;display:grid;place-items:center;background:#0b0908;border:1px solid #6b5c47;overflow:hidden}.kd-yk-mal i>*{max-width:100%;max-height:100%}
+.kd-yk-mal>div{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:#0d0b09;border:1px solid #4b4032;padding:4px 10px 4px 4px}.kd-yk-mal>div>i{width:38px;height:38px;display:grid;place-items:center;background:#0b0908;border:1px solid #6b5c47;overflow:hidden}.kd-yk-mal i>*{max-width:100%;max-height:100%}
 .kd-yk-mal em{font-style:normal;color:#a9e39a}.kd-yk-mal .eksik em,.kd-yk-para.eksik b{color:#ff7d68}
 .kd-yk-para{display:flex;justify-content:space-between;font:14px/1.7 var(--k-t);color:#cfc3ac}.kd-yk-para b{color:#e6c888;font-variant-numeric:tabular-nums}
 .kd-sonuc .slot.big{margin:2px auto 12px}#kd-sor.kotu{animation:kdSars .4s}@keyframes kdSars{20%{margin-left:-7px}45%{margin-left:6px}70%{margin-left:-4px}}
@@ -1116,3 +1116,13 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .blk-adm .blk-bol,.blk-tur>div{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}.blk-tur b{width:100%;color:#edca76}.blk-tur .k-btn:not(.on){opacity:.4;text-decoration:line-through}.blk-alan{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px;margin:8px 0}.blk-alan label{display:flex;justify-content:space-between;align-items:center;gap:8px;font:14px var(--k-t)}.blk-alan input{width:104px}
 @media(max-width:760px){.blk-yem{margin-left:-25px;bottom:170px}.blk-kol{grid-template-columns:repeat(7,1fr)}.blk-sat{grid-template-columns:42px minmax(0,1fr) auto}.blk-gel{gap:8px}}
 .blk-alt .k-btn,.blk-dug .k-btn,.blk-adm .k-btn{position:static!important;margin:0!important}
+/* özel silah değerleri, kader parşömeni, demirci üretimi */
+.kd-tip .ti.oz,.kd-kader .oz{font-weight:600}.oz em{font-style:normal;font-weight:400;font-size:.88em;opacity:.85;margin-left:4px}
+.oz-kir{color:#ff6a58}.oz-bey{color:#f4efe6}.oz-yes{color:#7fe06a}.oz-mavi{color:#6db4ff}.oz-mor{color:#c98aff}.oz-tur{color:#ff9d42}.oz-alt{color:#ffcf4a}.oz-palt{color:#ffe27a;text-shadow:0 0 8px #ffb82e99}
+.oz-son{color:#ffe27a;text-shadow:0 0 8px #ffb82e;animation:kd-oz 1.6s ease-in-out infinite alternate}@keyframes kd-oz{to{color:#fffbe6;text-shadow:0 0 14px #ffcf4a}}
+@media(prefers-reduced-motion:reduce){.oz-son{animation:none}}
+.kd-kader{width:min(400px,94vw)}.kd-kader .kd-sor-ic{text-align:center}.kd-kader-iki{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kd-kader-iki section{background:linear-gradient(#12100df2,#0a0908f2);border:1px solid #5d5040;padding:10px 6px;font:15px/1.7 var(--k-t)}.kd-kader-iki h4{margin:0 0 4px;color:#cfc3ac;font:600 15px var(--k-t)}.kd-kader-iki em{display:block;margin:0}
+.kd-up-sek{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.kd-up-sek .on{color:#ffe3a4;border-color:#c39a52}
+.kd-ur-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kd-ur-list button{display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:center;text-align:left;background:#0d0b09;border:1px solid #4b4032;color:#e2d8c6;padding:4px 8px 4px 4px;font:14px/1.2 var(--k-t);cursor:pointer}
+.kd-ur-list button.on{border-color:#c39a52;background:#1b150e;color:#ffe3a4}.kd-ur-list button>i{width:40px;height:40px;display:grid;place-items:center}.kd-ur-list small{display:block;color:#a49a89;margin-top:2px}#urKay{background:#15110c;color:#e2d8c6;border:1px solid #5d5040;padding:3px}

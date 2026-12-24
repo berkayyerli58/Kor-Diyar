@@ -15,7 +15,7 @@ function geometryOnly(raw){
  return out.buffer.slice(out.byteOffset,out.byteOffset+out.byteLength)
 }
 const parse=b=>new Promise((r,j)=>new GLTFLoader().parse(geometryOnly(b),'',r,j));
-const gear='const KD_TIER_LV=[1,8,15,20,25,30,35,40,45,50];'+read('../src/game_items.js').toString().split('/* Kor Diyar — özgün')[0];
+const gear='const KD_TIER_LV=[1,8,15,20,25,30,35,40,45,50,55,60,65,70];'+read('../src/game_items.js').toString().split('/* Kor Diyar — özgün')[0];
 const source=read('../src/game_armor.js').toString().split('{const old=setPlayerClass;')[0];
 const fit=new Function('THREE',source+';return kdFitPhysique')(THREE);
 const motion=read('../src/game_weapon_rig.js').toString()+read('../src/game_mage_pose.js').toString()+read('../src/game_fan.js').toString();

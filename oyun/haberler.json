@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.24.131",
+ "surum": "2026.12.24.132",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "70. seviyeye kadar yeni silah ve zırhlar",
+   "maddeler": [
+    "Üç sınıfa 55, 60, 65 ve 70. seviye için 12 yeni silah ve 12 yeni zırh eklendi. 55 ve 60 dükkânda satılır, 65 ve 70 demircide üretilir.",
+    "70. seviye her silah kendi Ortalama Hasarı (−30 ile +60) ve Beceri Hasarı (−30 ile +30) değeriyle doğar. Geliştirme ve efsun bu değerleri değiştirmez.",
+    "Kader Parşömeni bu iki değeri yeniden belirler. Kutsal Kader Parşömeni eski ve yeni değer arasında seçim yaptırır.",
+    "Demircinin penceresine Üretim sekmesi eklendi. Üretim kesin başarılıdır.",
+    "Üretim malzemeleri Arkhelya’dan, 45. seviye ve üstü Kor Taşlarından ve ikinci köyün patronlarından düşer."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Sakura doldu: slotlar, metinler, yeni ağaçlar",

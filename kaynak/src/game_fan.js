@@ -112,7 +112,7 @@ function kdMakeFan(tier=0){
  function part(geo,mat,y=0){const o=new THREE.Mesh(geo,mat);o.position.y=y;g.add(o);return o}
  function lathe(path,mat){return part(new THREE.LatheGeometry(path.map(p=>new THREE.Vector2(...p)),24),mat)}
  if(fine){fine.traverse(o=>{if(!o.isMesh)return;const c=new THREE.Mesh(o.geometry.clone(),o.material.clone());c.material.customProgramCacheKey=o.material.customProgramCacheKey;c.castShadow=true;g.add(c)});
-  g.kdFanTipMesh=part(new THREE.OctahedronGeometry(.036),new THREE.MeshStandardMaterial({color:[0,0x88ffd8,0xb48cff,0xff8a5a,0xff9cc0,0x9cacff,0xff5a4a,0x8ad4ff,0x5affb0,0xffc04a][tier],metalness:.2,roughness:.2}),.455);g.kdFanTipMesh.scale.y=1.4;g.kdFanTipMesh.userData.kdFanMetalTips=true;
+  g.kdFanTipMesh=part(new THREE.OctahedronGeometry(.036),new THREE.MeshStandardMaterial({color:[0,0x88ffd8,0xb48cff,0xff8a5a,0xff9cc0,0x9cacff,0xff5a4a,0x8ad4ff,0x5affb0,0xffc04a][tier]||0xffffff,metalness:.2,roughness:.2}),.455);g.kdFanTipMesh.scale.y=1.4;g.kdFanTipMesh.userData.kdFanMetalTips=true;
  }else{
  lathe([[0,-.147],[.021,-.126],[.021,-.10],[.016,-.085],[.017,.119],[.025,.135],[.018,.15],[.022,.238],[0,.26]],blue);
  lathe([[0,-.146],[.024,-.13],[.031,-.107],[.023,-.091],[.018,-.09],[.017,-.084],[.016,-.084]],gold);

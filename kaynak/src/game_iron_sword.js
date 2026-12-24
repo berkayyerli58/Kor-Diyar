@@ -13,7 +13,7 @@ async function loadIronSword(){
  }catch(e){console.warn('Demir Kılıç yüklenemedi, eski silah kullanılacak.',e);return null}
 }
 /* 1–9. kademe silahları: tutma noktası (0,0,0), ağız +Y. Yüklenene kadar önceki model görünür. */
-const KD_TIER_META={war:[[1.10,.17,.90],[1.17,.17,.97],[1.29,.21,1.06],[1.20,.55,.95],[1.28,.17,1.08],[1.25,.17,1.06],[1.36,.17,1.16],[1.48,.18,1.20],[1.47,.19,1.21]],mag:[[1.79,.70,1.00],[1.83,.66,1.04],[1.83,.68,1.09],[1.80,.70,1.00],[1.90,.72,1.10],[1.90,.74,1.10],[1.96,.72,1.18],[1.88,.70,1.09],[1.98,.72,1.18]]};
+const KD_TIER_META={war:[[1.10,.17,.90],[1.17,.17,.97],[1.29,.21,1.06],[1.20,.55,.95],[1.28,.17,1.08],[1.25,.17,1.06],[1.36,.17,1.16],[1.48,.18,1.20],[1.47,.19,1.21],[1.38,.17,1.12],[1.42,.18,1.17],[1.40,.19,1.13],[1.54,.20,1.26]],mag:[[1.79,.70,1.00],[1.83,.66,1.04],[1.83,.68,1.09],[1.80,.70,1.00],[1.90,.72,1.10],[1.90,.74,1.10],[1.96,.72,1.18],[1.88,.70,1.09],[1.98,.72,1.18],[1.86,.70,.97],[1.95,.72,1.14],[1.92,.70,1.02],[1.98,.72,1.05]]};
 const KD_TIER_W=new Map();
 // Seçim ekranı: model inene kadar bekler
 async function kdTierWeaponReady(cls,tier){if(!(tier>=1&&tier<KD_GEAR_TIERS))return null;for(let i=0;i<120;i++){const w=kdTierWeapon(cls,tier);if(w)return w;await new Promise(r=>setTimeout(r,125))}return null}

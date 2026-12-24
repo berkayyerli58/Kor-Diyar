@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.132 — 55–70 ekipman, özel silah, Kader Parşömeni, demirci üretimi (Ayaz Dağları 1. aşama)
+- `KD_TIER_LV` 14 kademe; 55 ve 60 dükkân ile rastgele ganimette, 65 ve 70 yalnız üretimde (`KD_DUSME_LV=60`). Takılar 50. seviyede kalır.
+- `src/ozel_denge.js`: bütün oranlar, sınırlar, tarifler. `src/game_ozel.js`: ipucu, parşömen, üretim, düşme, duyuru, yönetim sekmesi (`CFG.ozel`).
+- 3 milyon çekilişte dağılım tabloya uydu (`tests/ozel.test.mjs`). Üç sınıfta 12 silah ve 12 zırh oyun içi ekran görüntüsüyle bakıldı; koşu ve saldırıda yalnız 70. seviye takımlar denendi, binekte bakılmadı.
+- 55+ silahta +4'ten itibaren taş ve rün damarları kendi rengiyle canlanır; dışarı ışık eklenmez.
+- Buz Kralı Kristali ve Kadim Mamut Dişi, Ayaz Dağları açılana kadar geçici olarak 45+ Kor Taşı ve 40+ köy patronundan düşer.
+- Merkezî sunucu yoktur: değer ve kimlik oyuncunun kaydında durur. Yeniden girmek değeri değiştirmez; kayıt dosyasını kurcalayana karşı koruma sağlamaz.
+- Sıradaki: Ayaz Dağları arazisi, kar, hava, Akhisar; sonra yaratıklar, patronlar, Kor Taşları.
+
 ## 2026.12.24.131 · Sakura açık slotlar, yazıt metinleri, ağaçlar, Hava Kılıcı
 
 - `sakura_town.js` `skAcikSlot`: kampların arasına çadırsız slotlar (`c.acik`). Komşu slotlar `skHucre` ile aynı düzeni paylaşır. Aynı anda en çok `SK_CANLI`=64 yaratık canlıdır, en yakın slotlar öncelikli.

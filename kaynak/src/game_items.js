@@ -60,7 +60,31 @@ const KD_GEAR_MODELS=Object.freeze([
  {cls:'spi',type:'zirh',tier:8,name:'Zümrüt Yılan Zırhı',icon:'spi_zirh_t8.webp',model:'assets/armor/spi_armor_t8.glb',price:263500,headMin:1.39,glove:0x0f2a20},
  {cls:'spi',type:'silah',tier:8,name:'Yılan Çanı',icon:'spi_silah_t8.webp',model:'assets/silah/spi_t8.glb',price:310000},
  {cls:'spi',type:'zirh',tier:9,name:'Güneş Ankası Zırhı',icon:'spi_zirh_t9.webp',model:'assets/armor/spi_armor_t9.glb',price:382500,headMin:1.39,glove:0x4a1a16},
- {cls:'spi',type:'silah',tier:9,name:'Anka Yelpazesi',icon:'spi_silah_t9.webp',model:'assets/silah/spi_t9.glb',price:450000}
+ {cls:'spi',type:'silah',tier:9,name:'Anka Yelpazesi',icon:'spi_silah_t9.webp',model:'assets/silah/spi_t9.glb',price:450000},
+ {cls:'war',type:'zirh',tier:10,name:'Buzul Şövalyesi Zırhı',icon:'war_zirh_t10.webp',model:'assets/armor/war_armor_t10.glb',price:552500,headMin:1.365,glove:0x2a3440},
+ {cls:'war',type:'silah',tier:10,name:'Buz Dişi',icon:'war_silah_t10.webp',model:'assets/silah/war_t10.glb',price:650000},
+ {cls:'war',type:'zirh',tier:11,name:'Fırtına Savaşçısı Zırhı',icon:'war_zirh_t11.webp',model:'assets/armor/war_armor_t11.glb',price:765000,headMin:1.365,glove:0x1b2230},
+ {cls:'war',type:'silah',tier:11,name:'Fırtına Kılıcı',icon:'war_silah_t11.webp',model:'assets/silah/war_t11.glb',price:900000},
+ {cls:'war',type:'zirh',tier:12,name:'Ejderha Muhafızı Zırhı',icon:'war_zirh_t12.webp',model:'assets/armor/war_armor_t12.glb',price:1275000,headMin:1.365,glove:0x2a1a14},
+ {cls:'war',type:'silah',tier:12,name:'Ejderha Kesen',icon:'war_silah_t12.webp',model:'assets/silah/war_t12.glb',price:1500000},
+ {cls:'war',type:'zirh',tier:13,name:'Kıyamet Hükümdarı Zırhı',icon:'war_zirh_t13.webp',model:'assets/armor/war_armor_t13.glb',price:2550000,headMin:1.365,glove:0x141216},
+ {cls:'war',type:'silah',tier:13,name:'Kıyamet Kılıcı',icon:'war_silah_t13.webp',model:'assets/silah/war_t13.glb',price:3000000},
+ {cls:'mag',type:'zirh',tier:10,name:'Buzul Ruh Cübbesi',icon:'mag_zirh_t10.webp',model:'assets/armor/mag_armor_t10.glb',price:552500,headMin:1.61,glove:0x2c3a4a},
+ {cls:'mag',type:'silah',tier:10,name:'Buzul Ruh Asası',icon:'mag_silah_t10.webp',model:'assets/silah/mag_t10.glb',price:650000},
+ {cls:'mag',type:'zirh',tier:11,name:'Fırtına Büyücüsü Cübbesi',icon:'mag_zirh_t11.webp',model:'assets/armor/mag_armor_t11.glb',price:765000,headMin:1.61,glove:0x1a2436},
+ {cls:'mag',type:'silah',tier:11,name:'Fırtına Hâkimi Asası',icon:'mag_silah_t11.webp',model:'assets/silah/mag_t11.glb',price:900000},
+ {cls:'mag',type:'zirh',tier:12,name:'Karanlık İmparator Cübbesi',icon:'mag_zirh_t12.webp',model:'assets/armor/mag_armor_t12.glb',price:1275000,headMin:1.61,glove:0x15111c},
+ {cls:'mag',type:'silah',tier:12,name:'Karanlık Hükümdar Asası',icon:'mag_silah_t12.webp',model:'assets/silah/mag_t12.glb',price:1500000},
+ {cls:'mag',type:'zirh',tier:13,name:'Sonsuz Gece Cübbesi',icon:'mag_zirh_t13.webp',model:'assets/armor/mag_armor_t13.glb',price:2550000,headMin:1.61,glove:0x120f1a},
+ {cls:'mag',type:'silah',tier:13,name:'Sonsuz Gece Asası',icon:'mag_silah_t13.webp',model:'assets/silah/mag_t13.glb',price:3000000},
+ {cls:'spi',type:'zirh',tier:10,name:'Buz Perisi Zırhı',icon:'spi_zirh_t10.webp',model:'assets/armor/spi_armor_t10.glb',price:552500,headMin:1.39,glove:0xcfdde8},
+ {cls:'spi',type:'silah',tier:10,name:'Buz Çiçeği Çanı',icon:'spi_silah_t10.webp',model:'assets/silah/spi_t10.glb',price:650000},
+ {cls:'spi',type:'zirh',tier:11,name:'Göksel Ay Zırhı',icon:'spi_zirh_t11.webp',model:'assets/armor/spi_armor_t11.glb',price:765000,headMin:1.39,glove:0xd4d8ea},
+ {cls:'spi',type:'silah',tier:11,name:'Göksel Ay Çanı',icon:'spi_silah_t11.webp',model:'assets/silah/spi_t11.glb',price:900000},
+ {cls:'spi',type:'zirh',tier:12,name:'Ruh İmparatoriçesi Zırhı',icon:'spi_zirh_t12.webp',model:'assets/armor/spi_armor_t12.glb',price:1275000,headMin:1.39,glove:0x3a2030},
+ {cls:'spi',type:'silah',tier:12,name:'Ruh İmparatoriçesi Çanı',icon:'spi_silah_t12.webp',model:'assets/silah/spi_t12.glb',price:1500000},
+ {cls:'spi',type:'zirh',tier:13,name:'Ay Tanrıçası Zırhı',icon:'spi_zirh_t13.webp',model:'assets/armor/spi_armor_t13.glb',price:2550000,headMin:1.39,glove:0x1c1830},
+ {cls:'spi',type:'silah',tier:13,name:'Eclips, Ay Tutulması Çanı',icon:'spi_silah_t13.webp',model:'assets/silah/spi_t13.glb',price:3000000}
 ]);
 function kdGearDefinition(it,c=P.cls){if(!it||it.rod)return null;return KD_GEAR_MODELS.find(d=>d.cls===(it.gearClass||c)&&d.type===it.type&&d.tier===it.tier)||null}
 function kdGearName(it,c=P.cls){return it.rod?BLK_OLTA[Math.max(0,Math.min(9,it.plus|0))]:kdGearDefinition(it,c)?.name||TYPES[it.type].tiers[it.tier]}
@@ -183,7 +207,7 @@ const KD_SHOP_KIND=()=>SHOPF==='w'?'w':SHOPF==='a'?'a':'';
 function kdCatalog(){
  const kind=KD_SHOP_KIND(),gear=[],pot=[],scroll=[],wings=[],mounts=[],cls=['war','mag','spi'].includes(P.cls)?P.cls:'war';
  if(kind)for(const type of kind==='w'?['silah']:SLOTS.filter(t=>!['silah','kanat','pelerin'].includes(t))){const T=TYPES[type];if(!T)continue;const own=['silah','zirh'].includes(type);
-  for(const c of own?[cls,...['war','mag','spi'].filter(c=>c!==cls)]:[null])for(let t=0;t<T.tiers.length;t++){const d=c?KD_GEAR_MODELS.find(d=>d.cls===c&&d.type===type&&d.tier===t):null;if(own&&!d)continue;
+  for(const c of own?[cls,...['war','mag','spi'].filter(c=>c!==cls)]:[null])for(let t=0;t<T.tiers.length;t++){const d=c?KD_GEAR_MODELS.find(d=>d.cls===c&&d.type===type&&d.tier===t):null;if(own&&(!d||KD_TIER_LV[t]>KD_DUSME_LV))continue;
    gear.push({sku:'gear:'+type+':'+t+(c?':'+c:''),name:d?.name||T.tiers[t],price:d?.price??Math.max(40,Math.round(KD_SHOP_PRICE[t]*(KD_SHOP_K[type]||.6)/10)*10),art:()=>kdItemIcon({type,tier:t,gearClass:c||undefined}),type,t,lvl:KD_TIER_LV[t],row:type+(c||''),w:type==='silah'?3:type==='zirh'?2:1,gearClass:c||undefined})}}
  if(!kind){
   pot.push({sku:'hp',st:'hp',name:kdHp.name,price:KD_HP_PRICE,art:()=>kdSprite(0),row:'pot'});

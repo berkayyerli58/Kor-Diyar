@@ -9,24 +9,24 @@ const kdOsCek=(W,r)=>{let q=r()*100,s=W[0];for(const w of W){s=w;if((q-=w[2])<0)
 // artı ne kadar yüksekse eksi de o kadar ağır: 50 ortalama en çok -20 beceri, 20 beceri en çok -30 ortalama götürür
 function kdOsAt(r=Math.random){if(r()<KD_OS_YON){const o=kdOsCek(KD_ORT_W,r);return [o,-Math.max(1,Math.round(o*.4*(.6+.4*r())))]}const b=kdOsCek(KD_BEC_W,r);return [-Math.max(1,Math.round(b*1.5*(.6+.4*r()))),b]}
 const kdOsVar=it=>it?.type==='silah'&&Array.isArray(it.os)&&it.os.length===2&&it.os.every(Number.isFinite);
-const kdOs=it=>{if(!kdOsVar(it))return null;const o=clamp(Math.round(it.os[0]),-30,KD_ORT_MAX),b=clamp(Math.round(it.os[1]),-20,KD_BEC_MAX);return o>0?[o,b<0?b:-Math.max(1,Math.round(o*.4))]:b>0?[o<0?o:-Math.max(1,Math.round(b*1.5)),b]:[1,-1]};
+const kdOs=it=>{if(!kdOsVar(it))return null;if(kdOzMu(it))return kdOzDuz(it.os);const o=clamp(Math.round(it.os[0]),-30,KD_ORT_MAX),b=clamp(Math.round(it.os[1]),-20,KD_BEC_MAX);return o>0?[o,b<0?b:-Math.max(1,Math.round(o*.4))]:b>0?[o<0?o:-Math.max(1,Math.round(b*1.5)),b]:[1,-1]};
 const kdOsYaz=(ad,v)=>kdTipRow(ad+' '+(v>0?'+':'−')+'%'+Math.abs(v),v>0?'ort':'kir');
-function kdOsSatir(it){const v=kdOs(it);return v?kdOsYaz('Ortalama Zarar',v[0])+kdOsYaz('Beceri Hasarı',v[1]):''}
+function kdOsSatir(it){if(kdOzMu(it))return kdOzSatir(it);const v=kdOs(it);return v?kdOsYaz('Ortalama Zarar',v[0])+kdOsYaz('Beceri Hasarı',v[1]):''}
 function kdOsSilah(cls=P.cls){const it=makeItem('silah',KD_OS_LV,2,0);it.gearClass=cls;it.os=kdOsAt();return it}
 {const _c=calc;calc=function(){_c();if(!S)return;const v=kdOs(P.eq?.silah);S.ort=v?v[0]:0;if(v)S.skillp=(S.skillp||0)+v[1]}}
 {const old=kill;kill=function(e){const vardi=e.dead;old(e);if(vardi||kdReplay||!e.chief||KD_HYD_TIP.get(e.type)!=='daigo'||Math.random()*100>=KD_OS_SANS)return;const S_=['war','mag','spi'],cls=Math.random()<.7&&S_.includes(P.cls)?P.cls:S_[Math.floor(Math.random()*3)];spawnDrop({kind:'item',it:kdOsSilah(cls)},e.x,e.z+1.4)}}
 /* ---- efsun değiştirme ve ekleme: malzemeyi eşyanın üstüne bırak ya da eşyayı seçip Kullan'a bas ---- */
 const kdEfTur=it=>['silah','zirh','kask','kalkan','kolye','bilezik','ayak'].includes(it?.type)&&!it.rod&&poolFor(it.type).length>0;
 function kdEfNeden(it,id){if(!it||!(P.mats[id]>0))return MATDEF[id].n+' kalmadı.';if(!kdEfTur(it))return 'Bu eşyaya efsun basılmaz.';const n=it.b?.length||0;
- if(id==='change')return n||kdOsVar(it)?'':'Bu eşyada değişecek efsun yok. Önce Efsun Ekleme kullan.';return n>=CFG.efsun.max||n>=poolFor(it.type).length?'Efsun yuvaları dolu.':''}
+ if(id==='change')return n||kdOsVar(it)&&!kdOzMu(it)?'':'Bu eşyada değişecek efsun yok. Önce Efsun Ekleme kullan.';return n>=CFG.efsun.max||n>=poolFor(it.type).length?'Efsun yuvaları dolu.':''}
 function kdEfYap(it,id){if(kdEfNeden(it,id))return null;P.mats[id]--;let iyi=true;
- if(id==='change'){const n=it.b?.length||0,b=[];for(let i=0;i<n;i++){const x=rollBonus(it.type,b.map(q=>q.k));if(x)b.push(x)}it.b=b;if(kdOsVar(it))it.os=kdOsAt()}
+ if(id==='change'){const n=it.b?.length||0,b=[];for(let i=0;i<n;i++){const x=rollBonus(it.type,b.map(q=>q.k));if(x)b.push(x)}it.b=b;if(kdOsVar(it)&&!kdOzMu(it))it.os=kdOsAt()}
  else{iyi=Math.random()*100<CFG.efsun.addChance;if(iyi){it.b=it.b||[];const x=rollBonus(it.type,it.b.map(q=>q.k));if(x)it.b.push(x)}}
  calc();refreshWins();save();return {iyi}}
 function kdEfPencere(it,id,not=''){
  const neden=kdEfNeden(it,id),sahip=()=>P.inv.includes(it)||SLOTS.some(s=>P.eq[s]===it);if(neden&&!not){log(neden,'#ff8a70');kdBilgi('<p class="kd-sor-hata">'+esc(neden)+'</p>',MATDEF[id].n);return false}
  const deg=id==='change';kdSor({baslik:MATDEF[id].n,sinif:'kd-tas',evet:neden?'Tamam':deg?'Değiştir':'Ekle',hayir:neden?'':'Kapat',
-  html:'<div class="kd-ef-tek"><section>'+kdItemTip(it,true)+'</section></div>'+not+'<p>Kalan '+esc(MATDEF[id].n)+': <b>'+fmt(P.mats[id]||0)+'</b></p>'+(neden?'<p class="kd-sor-hata">'+esc(neden)+'</p>':deg?'<p>Bütün efsunlar yeniden belirlenir.'+(kdOsVar(it)?' Ortalama ve beceri satırı kalır, oranları değişir. Biri artı gelirse öbürü eksi gelir.':'')+'</p>':'<p>Yeni bir efsun ekler. Başarı şansı %'+CFG.efsun.addChance+'.</p>'),
+  html:'<div class="kd-ef-tek"><section>'+kdItemTip(it,true)+'</section></div>'+not+'<p>Kalan '+esc(MATDEF[id].n)+': <b>'+fmt(P.mats[id]||0)+'</b></p>'+(neden?'<p class="kd-sor-hata">'+esc(neden)+'</p>':deg?'<p>Bütün efsunlar yeniden belirlenir.'+(kdOzMu(it)?' Ortalama ve beceri değeri değişmez; onları yalnız Kader Parşömeni değiştirir.':kdOsVar(it)?' Ortalama ve beceri satırı kalır, oranları değişir. Biri artı gelirse öbürü eksi gelir.':'')+'</p>':'<p>Yeni bir efsun ekler. Başarı şansı %'+CFG.efsun.addChance+'.</p>'),
   ok:neden?undefined:()=>{if(!sahip()){log('Eşya artık çantanda değil.','#ff8a70');return}const r=kdEfYap(it,id);if(!r)return;(r.iyi?sfx.ef:()=>tone(160,.16,'sawtooth',.03))();kdEfPencere(it,id,r.iyi?'<p class="kd-sor-iyi">'+(deg?'Efsunlar değişti.':'Efsun eklendi.')+'</p>':'<p class="kd-sor-hata">Ekleme tutmadı.</p>')}});return true}
 for(const id of ['change','add'])MATDEF[id].act='Kullan';
 MATDEF.change.d='Eşyanın efsunlarını yeniden belirler. Sürükleyip eşyanın üstüne bırak.';MATDEF.add.d='Boş yuvaya yeni efsun ekler. Sürükleyip eşyanın üstüne bırak.';

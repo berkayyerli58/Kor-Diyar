@@ -3,7 +3,7 @@ const root=path.join(__dirname,'../../oyun/assets/'),src=fs.readFileSync(path.jo
 const gear=Function(src.slice(src.indexOf('const KD_GEAR_MODELS'),src.indexOf('function kdGearDefinition'))+'return KD_GEAR_MODELS')();
 const glb=f=>{const b=fs.readFileSync(f);return JSON.parse(b.subarray(20,20+b.readUInt32LE(12)))};
 test('every class has nine armours and weapons with their own model, icon and rising price',()=>{
- for(const c of ['war','mag','spi'])for(const type of ['zirh','silah']){const l=gear.filter(g=>g.cls===c&&g.type===type&&g.tier>0);assert.deepEqual(l.map(g=>g.tier),[1,2,3,4,5,6,7,8,9]);for(let i=1;i<9;i++)assert.ok(l[i-1].price<l[i].price);for(const g of l){assert.ok(fs.existsSync(path.join(root,'ui',g.icon)));assert.ok(fs.existsSync(path.join(root,'..',g.model)))}}
+ for(const c of ['war','mag','spi'])for(const type of ['zirh','silah']){const l=gear.filter(g=>g.cls===c&&g.type===type&&g.tier>0);assert.deepEqual(l.map(g=>g.tier),[1,2,3,4,5,6,7,8,9,10,11,12,13]);for(let i=1;i<13;i++)assert.ok(l[i-1].price<l[i].price);for(const g of l){assert.ok(fs.existsSync(path.join(root,'ui',g.icon)));assert.ok(fs.existsSync(path.join(root,'..',g.model)))}}
  assert.equal(new Set(gear.map(g=>g.name)).size,gear.length);
 });
 test('weapon grips sit at the origin and reach the expected length',()=>{

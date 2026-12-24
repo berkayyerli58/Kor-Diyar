@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.24.131';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.24.132';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -602,9 +602,9 @@ const poolFor=t=>CFG.efsun.pool.filter(p=>p.t.split(/\s+/).includes(t));
 function rollBonus(type,ex){const l=poolFor(type).filter(p=>!ex.includes(p.k));if(!l.length)return null;const p=l[RI(0,l.length-1)];return{k:p.k,v:Math.max(p.min,Math.round(p.min+(p.max-p.min)*Math.random()**2))}}
 let uid=Date.now();
 // Kademe seviyeleri: her eşya türü bu seviyelerde yeni bir parça verir.
-const KD_TIER_LV=[1,8,15,20,25,30,35,40,45,50],KD_GEAR_TIERS=10;
+const KD_TIER_LV=[1,8,15,20,25,30,35,40,45,50,55,60,65,70],KD_GEAR_TIERS=14,KD_DUSME_LV=60; // 65 ve 70 rastgele düşmez, dükkânda satılmaz
 const kdTierOf=l=>{let t=0;while(t+1<KD_GEAR_TIERS&&l>=KD_TIER_LV[t+1])t++;return t};
-function newItem(type,lvl,nb){const tier=kdTierOf(lvl);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k));if(b)it.b.push(b)}return it}
+function newItem(type,lvl,nb){const tier=Math.min(kdTierOf(lvl),(TYPES[type]?.base?.length||KD_GEAR_TIERS)-1);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k));if(b)it.b.push(b)}return it}
 const itemStat=it=>it.rod?0:Math.round(TYPES[it.type].base[it.tier]*rarOf(it).m*(1+it.plus*CFG.upgrade.statPer/100));
 const itemName=(it,c=P.cls)=>kdGearName(it,c)+(it.type==='kanat'?'':` +${it.plus||0}`);
 function tipHTML(it){if(it.type==='kanat')return '<div class="tn">'+esc(itemName(it))+'</div><div class="tl">Sv. 1 · Kozmetik · Sırtta takılır</div><div class="tl">Savaş bonusu vermez.</div>';const T=TYPES[it.type];const max=CFG.efsun.max;let h=`<div class="tn" style="color:${rarOf(it).c}">${esc(itemName(it))}</div><div class="tl" style="color:${rarOf(it).c}">${rarOf(it).n}</div><div class="tl">${T.n} · Seviye ${KD_TIER_LV[it.tier]}+</div><div class="tl" style="color:#f3e9d2">${T.sl} +${itemStat(it)}</div><div style="height:6px"></div>`;
@@ -1051,7 +1051,7 @@ function rollTable(tab,src,mult,pk){const out=[];
   if(Math.random()*100>=ch){if(r.pity&&pk)P.pity[pk]=(P.pity[pk]||0)+1;continue}
   if(r.pity&&pk)P.pity[pk]=0;
   const q=RI(r.min||1,r.max||1);
-  if(r.cat==='equip'){let rar=wpick(r.rar);if(src.lvl<12)rar=Math.min(rar,3);out.push({kind:'item',it:makeItem(SLOTS[Math.random()<.4?RI(0,1):RI(2,6)],src.lvl,rar,0)})}
+  if(r.cat==='equip'){let rar=wpick(r.rar);if(src.lvl<12)rar=Math.min(rar,3);out.push({kind:'item',it:makeItem(SLOTS[Math.random()<.4?RI(0,1):RI(2,6)],Math.min(src.lvl,KD_DUSME_LV),rar,0)})}
   else if(r.cat==='potion'){if(Math.random()<.28)out.push({kind:'mat',id:src.lvl>=20?'pot_mp_l':'pot_mp_s',q});else out.push({kind:'pot',q})}
   else if(r.cat==='zmat')out.push({kind:'mat',id:src.zmat||'claw',q});
   else if(r.cat==='mat')out.push({kind:'mat',id:r.id,q});
