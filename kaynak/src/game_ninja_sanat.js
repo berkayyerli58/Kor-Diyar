@@ -5,30 +5,32 @@ SPECS.nin_golge={cls:'nin',n:'Gölge Sanatı',silah:'hançer',d:'Bıçakçı Nin
  {id:'hayaletbicak',n:'Hızlı Saldırı',t:'nin',nin:'hayalet',mult:5.612,hits:1,mp:22,cd:12,menzil:10,ic:'nbicak',d:'Bir ışık izi bırakarak hedefin yanına geçer ve tek kesişle vurursun.'},
  {id:'bicakcevirme',n:'Bıçak Çevirme',t:'nin',nin:'kasirga',mult:1.25,hits:3,radius:4.6,mp:28,cd:15,menzil:0,alan:1,ic:'nkasirga',d:'Üç kez öne dön. İki düz vuruşun ardından rakibi sektirerek tekrar yakalayabilirsin.'},
  {id:'songolge',n:'Zehirli Bulut',t:'nin',nin:'songolge',mult:3.2,mp:36,cd:22,menzil:9,radius:3.1,dot:.52,dotT:6,sans:75,ic:'nzehirok',d:'Hedefe zehir püskürtür, çevresindekileri 6 saniyeliğine zehirleyebilirsin.'},
- {id:'kamuflaj',n:'Kamuflaj',t:'nin',nin:'gizlen',buff:1,v:45,dur:8,mp:20,cd:30,ic:'ngizlen',d:'Diğer oyunculardan gizlenirsin. Suikast güçlenir. Saldırmak veya beceri kullanmak gizliliği bitirir.'}]};
+ {id:'kamuflaj',n:'Kamuflaj',t:'nin',nin:'gizlen',buff:1,v:12,dur:8,mp:20,cd:30,ic:'ngizlen',d:'Diğer oyunculardan gizlenirsin. Suikast hasarı seviyeye göre %12–18 artar. Saldırmak veya beceri kullanmak gizliliği bitirir.'}]};
 SPECS.nin_gok={cls:'nin',n:'Gökyüzü Sanatı',silah:'yay',d:'Okçu Ninja. Uzaktan delici, patlayıcı ve zehirli oklar atar; gökten ok yağdırır.',col:'#7fe0ff',act:[
  {id:'ardisik',n:'Ardışık Atış',t:'nin',nin:'ardisik',yay:1,mult:1.02,hits:5,mp:22,cd:12,ic:'nardisik',d:'Hedefe art arda beş ok gönderir.'},
  {id:'okyagmuru',n:'Ok Yağmuru',t:'nin',nin:'yagmur',yay:1,mult:.56,hits:8,radius:5,mp:30,cd:18,alan:1,ic:'nyagmur',d:'Hedefin bulunduğu alana ok yağdırır.'},
  {id:'zehirok',n:'Zehirli Ok',t:'nin',nin:'zehirok',yay:1,mult:2.6,dot:.55,dotT:6,sans:75,mp:24,cd:20,ic:'nzehirok',d:'Hedefi zehirleyebilir. Zehir 6 saniye sürer.'},
  {id:'gokejder',n:'Gök Ejderi',t:'nin',nin:'ejder',yay:1,mult:7.6,radius:5.4,mp:50,cd:35,alan:1,ic:'nejder',d:'Ejder biçimli dev bir enerji oku atar.'},
- {id:'ruzgaradim',n:'Rüzgâr Adımı',t:'nin',nin:'ruzgar',yay:1,buff:1,v:15,dur:60,mp:24,cd:90,ic:'nruzgar',d:'Hareket ve atış hızın artar, saldırılardan daha kolay kaçınırsın.'}]};
+ {id:'ruzgaradim',n:'Rüzgâr Adımı',t:'nin',nin:'ruzgar',yay:1,buff:1,v:15,dur:60,mp:24,cd:90,ic:'nruzgar',d:'Hareket hızın %5–8 artar, daha hızlı ok atarsın, saldırılardan daha kolay kaçınırsın.'}]};
 const KD_NIN_DAL=['nin_golge','nin_gok'];
 for(const k of KD_NIN_DAL)SPECS[k].act.forEach((a,i)=>MATDEF['book_'+k+'_'+i]={n:'Kitap: '+a.n,c:'#a3caff',d:`${SPECS[k].n} beceri kitabı. Master yeteneğini bir kademe yükseltir.`,book:i,spec:k});
 CLASSES.nin.skills=SPECS.nin_golge.act.map(s=>({...s,lvl:1}));
 Object.assign(FXN,{gizli:'Kamuflaj',ruzgar:'Rüzgâr Adımı',golge:'Gölge'});
 // Güçlendirmeler: [değer, seviye başına], süre seviyeyle biraz uzar, bekleme sabittir.
-function kdNinBuff(b,l){const u=l-1;return {v:b.v+({gizlen:1.1,ruzgar:.42}[b.nin])*u,dur:b.dur+(b.dur>20?.75:.12)*u,cd:b.cd}}
+const kdNinOran=l=>Math.min(1,Math.max(0,((l||1)-1)/33));
+const kdNinHiz=l=>5+Math.round(3*kdNinOran(l));
+function kdNinBuff(b,l){const u=l-1;return {v:b.nin==='gizlen'?12+Math.round(6*kdNinOran(l)):b.v+.42*u,dur:b.dur+(b.dur>20?.75:.12)*u,cd:b.cd}}
 const kdNinSans=(b,l)=>Math.round(Math.min(95,b.sans+.6*(l-1)));
 {const o=skStat;skStat=function(i){const s=o(i),b=SKILLS()[i];if(b?.t!=='nin')return s;const l=Math.max(1,skLv(i));if(b.buff)Object.assign(s,kdNinBuff(b,l));if(b.sans)s.sans=kdNinSans(b,l);return s}}
 {const o=kdCastReach;kdCastReach=function(s,t){if(s?.t!=='nin')return o(s,t);if(s.yay)return Math.max(6,atkRange(t)-.4);return s.menzil||atkRange(t)+.35}}
 {const o=calc;calc=function(){o();if(!S||P.cls!=='nin'||!P.fx)return;const f=P.fx;
- if(f.ruzgar?.t>0){S.mspd+=f.ruzgar.v;if(kdNinYay())S.aspd+=f.ruzgar.v*1.2;S.dodge=Math.min(40,(S.dodge||0)+f.ruzgar.v*.8)}
+ if(f.ruzgar?.t>0){S.mspd+=kdNinHiz(f.ruzgar.lv);if(kdNinYay())S.aspd+=f.ruzgar.v*1.2;S.dodge=Math.min(40,(S.dodge||0)+f.ruzgar.v*.8)}
  if(f.golge?.t>0)S.dodge=100}}
 // Gizlenen oyuncuyu yaratık ancak çok yakından görür.
 const kdNinGizK=()=>P.fx?.gizli?.t>0?.30:1;
 // Eski kimlikler kayıtlı kitapları ve kısayolları korur.
 function kdNinAcigaCik(){
- const bonus=P.fx?.gizli?.t>0?P.fx.gizli.v:0;
+ const bonus=P.fx?.gizli?.t>0?Math.min(18,P.fx.gizli.v||0):0;
  if(P.fx?.gizli){delete P.fx.gizli;kdLookT=kdSendT=0;renderHot()}
  return bonus
 }
@@ -41,11 +43,14 @@ function kdNinOkHazir(t){
 
 /* ---- yetenek hareketleri (game_ninja.js'teki kare düzeniyle) ---- */
 Object.assign(KD_NIN_MOVES,{
- d_sicra:{d:.64,hit:.24,skill:1,k:[
-  [.13,.18,-.20,-.39,.36,-.36,-.8,.10,-.24,.32,.55,-.18,.70,.24,-.85,.19,-.12,0,.35,0,0],
-  [.24,.02,-.07,.62,.04,.06,.96,.43,-.19,-.28,.66,-.31,-.75,.66,.64,.27,.16,0,.83,0,0],
-  [.34,.02,-.08,.61,.04,.04,.96,.43,-.20,-.30,.70,-.35,-.7,.63,.68,.26,.15,0,.81,0,0],
-  [.47,.21,-.30,.18,.45,-.4,.75,.39,-.29,-.08,.8,-.32,-.56,.36,.24,.17,.06,0,.54,0,0]]},
+ d_sicra:{d:.84,hit:.445,skill:1,k:[
+  [.12,.37,.09,-.18,.34,.26,-.88,.06,-.18,.38,.66,-.13,.68,.10,-.62,.19,-.12,0,.38,0,0],
+  [.26,.20,.52,-.06,.26,-.82,.48,.02,-.14,.42,.65,-.23,.7,-.14,-.79,.07,-.13,0,.44,0,0],
+  [.33,.14,.55,.04,.12,-.90,.42,.03,-.16,.42,.63,-.21,.72,-.09,-.67,.06,-.10,0,.49,0,0],
+  [.397,.06,.28,.46,.06,-.88,.46,.34,-.18,-.13,.75,-.25,-.59,.27,.08,.13,.06,0,.73,0,0],
+  [.445,.02,-.19,.55,.04,-.84,.54,.43,-.15,-.31,.66,-.22,-.73,.74,.62,.30,.14,0,.86,0,0],
+  [.53,.03,-.23,.52,.07,-.85,.52,.42,-.16,-.30,.63,-.25,-.73,.78,.65,.32,.14,0,.85,0,0],
+  [.66,.25,-.10,.20,.47,-.68,.56,.32,-.27,-.06,.7,-.37,-.6,.29,.12,.16,.04,0,.53,0,0]]},
  d_hayalet:{d:.48,hit:.14,skill:1,k:[
   [.07,-.16,-.15,.32,-.8,.2,.5,.35,-.16,-.23,.66,-.10,-.77,.46,-.68,.23,.08,0,.44,0,0],
   [.14,.28,-.08,.44,.8,.12,.58,-.08,-.23,.48,-.6,-.04,.8,.49,.33,.23,-.12,0,.66,0,0],
@@ -62,10 +67,12 @@ Object.assign(KD_NIN_MOVES,{
   [.37,.25,-.31,-.08,.6,-.2,-.76,.26,-.30,.03,.65,-.32,-.60,.30,-.04,.14,0,0,.32,0,0],
   [.61,.22,-.32,-.10,.6,-.2,-.76,.22,-.31,.06,.65,-.32,-.60,.24,-.06,.13,0,0,.28,0,0]]},
  // El mührü: hançerler göğüs önünde çapraz, beden küçülür.
- d_gizlen:{d:.92,hit:.44,skill:1,k:[
-  [.22,-.10,-.10,.32,-.15,.92,.20,-.08,-.16,.28,-.15,.92,.20,.08,0,.12,0,0,.10,0,0],
-  [.44,-.11,-.08,.31,-.15,.95,.15,-.09,-.14,.27,-.15,.95,.15,.16,0,.26,0,0,.12,0,0],
-  [.64,-.11,-.09,.31,-.15,.95,.15,-.09,-.15,.27,-.15,.95,.15,.18,0,.30,0,0,.12,0,0]]},
+ d_gizlen:{d:1,hit:.46,skill:1,k:[
+  [.16,.36,-.29,-.12,.76,-.22,-.58,.38,-.27,-.12,.76,-.24,-.58,.15,-.42,.12,.02,0,.4,0,0],
+  [.35,-.22,.02,.29,-.7,.67,.20,-.20,-.11,.39,-.65,.69,.23,.11,-.1,.18,0,0,.43,0,0],
+  [.46,-.23,.01,.30,-.68,.66,.27,-.21,-.11,.39,-.65,.71,.22,.22,.09,.24,.04,0,.49,0,0],
+  [.62,.42,-.17,-.03,.89,-.29,-.28,.48,-.1,.11,.79,-.35,.5,.6,.59,.38,.14,0,.67,0,0],
+  [.78,.32,-.27,-.20,.71,-.23,-.65,.30,-.29,.14,.81,-.42,.35,.50,.46,.32,.09,0,.55,0,0]]},
  b_guc:{d:1.04,hit:.62,skill:1,yay:1,ok:[[.20,.62]],cek:[[.24,0],[.32,.04],[.50,1.05],[.62,1.12],[.65,0]],k:[
   [.10,.12,.18,-.20,.3,.5,.4, .06,-.16,.42,-.20,-.94,.10,.02,-.52,.07,0,0,.22,0,0],
   [.21,-.12,.10,.20,.1,-.9,.1, .04,-.04,.49,-.10,-.99,.04,.02,-.76,.09,0,0,.30,0,0],
@@ -216,12 +223,34 @@ function kdNinGuclen(tur,lv,x,y,z){if(![tur,x,y,z].every(Number.isFinite))return
 }
 
 /* ---- süren görünüşler: saydamlık ve rüzgâr ---- */
+// İki kesik rüzgâr yayı ve arkada uzayan iki ince iz. Tek düzlem, karakter başına bir çizim.
+const KD_RUZ_FS=`varying vec2 vUv;uniform float t,run;
+ void main(){
+  vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x);
+  float w=t*(3.7+run*1.7),s=.46+.037*sin(a*3.-w*1.3);
+  float arc=pow(.5+.5*cos(2.*a-w),2.)*exp(-abs(r-s)*53.);
+  float b=pow(.5+.5*sin(3.*a+w*.84),3.)*exp(-abs(r-.59-.03*cos(a*2.+w))*69.);
+  float trail=run*exp(-abs(abs(p.x)-.33-.043*sin(p.y*10.-w))*56.)*smoothstep(.0,.22,p.y)*(1.-smoothstep(.24,.96,p.y));
+  float k=arc+.68*b+trail;gl_FragColor=vec4(mix(vec3(.06,.65,.74),vec3(.80,1.,.96),min(1.,k)),min(1.,k)*.84);
+ }`;
+function kdNinRuzgar(a,acik){
+ let m=a.kdRuzgar;
+ if(!acik){if(m)m.visible=false;return}
+ if(!m){
+  const mat=new THREE.ShaderMaterial({uniforms:{t:{value:0},run:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:KD_RUZ_FS,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+  m=a.kdRuzgar=new THREE.Mesh(GEO.plane,mat);m.userData.kdWeaponFlame=true;
+  m.name='kd_ruzgar_adimi';m.rotation.x=-Math.PI/2;m.renderOrder=5;a.obj.add(m)
+ }
+ const k=1/Math.max(.001,a.obj.scale.x);
+ m.visible=true;m.position.set(0,.085*k,0);m.scale.setScalar(2.55*k);
+ const u=m.material.uniforms;u.t.value=now;u.run.value+=((moving?1:0)-u.run.value)*.18
+}
 function kdNinSuren(a){
  const giz=P.fx?.gizli?.t>0||P.fx?.golge?.t>0,o=a===me&&!kdReplay?(P.fx?.golge?.t>0?.25:.38):.16;
  if(!!a.kdGizli!==!!giz){a.kdGizli=giz;a.obj.traverse(m=>{if(!m.isMesh||m.userData.kdWeaponFlame)return;for(const t of Array.isArray(m.material)?m.material:[m.material]){if(!t?.isMeshStandardMaterial)continue;if(giz){t.userData.kdGiz??={tr:t.transparent,op:t.opacity};t.transparent=true;t.opacity=o}else if(t.userData.kdGiz){t.transparent=t.userData.kdGiz.tr;t.opacity=t.userData.kdGiz.op;delete t.userData.kdGiz}t.needsUpdate=true}})}
- if(P.fx?.ruzgar?.t>0&&moving&&!dead&&now>(a.kdRuz||0)){a.kdRuz=now+.16;const p=a.obj.position;kdNinPuf([0x4a9aa4,0xf0ffff],p.x-Math.sin(face)*.2,p.y+.16,p.z-Math.cos(face)*.2,.14,.55,.55,-Math.sin(face)*.7,.18,-Math.cos(face)*.7,.5)}
+ kdNinRuzgar(a,P.fx?.ruzgar?.t>0&&!dead&&!mount&&!giz)
 }
-{const o=kdDualDaggerPose;kdDualDaggerPose=function(a){o(a);if(a?.kdNin||a?.kdGizli)kdNinSuren(a)}}
+{const o=kdDualDaggerPose;kdDualDaggerPose=function(a){o(a);if(a?.kdNin||a?.kdGizli||a?.kdRuzgar||a?.obj&&P.cls==='nin'&&P.fx?.ruzgar?.t>0)kdNinSuren(a)}}
 
 /* ---- yürütücü ---- */
 let kdNinKos=null,kdNinIlerle=null;
@@ -299,9 +328,11 @@ const KD_NIN_SANAT={
  sicra(s,t,a){
   kdNinSes('sk_yel',.45,1.25);kdNinSuret(.42);
   kdNinKos={s,t,a,age:0,sik:0,iz:0,son:1e9,bit(){
-   const h=kdNinKlip('d_sicra',.64);
+   const h=kdNinKlip('d_sicra',.84);
+   later(.31,()=>{if(me===a&&!dead&&a.an.cur?.getClip()?.name==='kd_wsk_nin_d_sicra'){kdNida(true,.24);kdNinSes('swing',.34,.88)}});
+
    later(h,()=>{
-    if(!kdNinCan(t,a)||d2(t)>atkRange(t)+1.2||!losOk(P.x,P.z,t.x,t.z))return;
+    if(!kdNinCan(t,a)||a.an.cur?.getClip()?.name!=='kd_wsk_nin_d_sicra'||d2(t)>atkRange(t)+1.2||!losOk(P.x,P.z,t.x,t.z))return;
     const y=kdNinBoy(t);
     kdNinIsin(s.lv,t.x,y,t.z,2.8,.39,kdNinKad(s.lv));
     kdNinCizgi(s.lv,t.x,y-.27,t.z,t.x,y+2.6,t.z,1);
@@ -349,7 +380,14 @@ const KD_NIN_SANAT={
   })
  },
  gizlen(s,t,a){
-  cancelCmd();kdNinKlip('d_gizlen',.84);kdNinSes('sk_kutsa',.35,.7);
+  cancelCmd();kdNinKlip('d_gizlen',1);kdNinSes('sk_yel',.19,.91);
+  later(.45,()=>{if(dead||me!==a||!P.fx?.gizli||kdReplay)return;
+   // Kamuflajın dumanı yalnız sahibine görünür.
+   kdReplay++;try{for(let i=0;i<8;i++){
+    const r=i*Math.PI/4,x=Math.cos(r),z=Math.sin(r);
+    kdNinPuf(KD_NIN_MOR,P.x+x*.16,P.y+.38,P.z+z*.16,.16,.65,.56,x*.65,.64,z*.65,.62,.018*i)
+   }}finally{kdReplay--}
+  });
   P.fx.gizli={v:s.v,t:s.dur,lv:s.lv};kdLookT=kdSendT=0;calc();
   for(const e of ents)if(e.kind==='mob'&&!e.chief&&e.state==='chase'&&d2(e)>5){e.state='idle';e.wp=null}
   log('Kamuflaj · '+s.dur.toFixed(0)+' sn · Suikast +%'+s.v.toFixed(0),'#c9a8ff')
@@ -360,7 +398,7 @@ const KD_NIN_SANAT={
  zehirok(s,t,a){this.atis(s,t,a,.92,2,'b_guc',(x,y,z)=>{const ty=kdNinBoy(t);kdNinOk(2,s.lv,x,y,z,t.x,ty,t.z,38);later(Math.hypot(t.x-x,t.z-z)/38,()=>{if(!kdAttackable(t))return;for(let i=0;i<7;i++){const q=i*.9;kdNinPuf(KD_NIN_YESIL,t.x,ty-.2,t.z,.3,1.1,1,Math.sin(q),.7,Math.cos(q),.9)}const tut=t.kind!=='stone'&&Math.random()*100<s.sans;skHit.call(s,t,s.mult,tut?{poison:s.dot,poisonT:s.dotT}:{});if(tut&&!t.dead)pop(t.x,ty+1,t.z,'Zehirlendi','sk')})})},
  ejder(s,t,a){const T=1.72,k=T/2.02;kdNinSes('sk_ejder',.35,1.25);for(let i=0;i<14;i++)later(.45+i*.045,()=>{if(dead||me!==a||!me.kdNin?.cikis)return;const [x,y,z]=me.kdNin.cikis,q=Math.random()*6.28,w=Math.random()*6.28;kdNinPuf(i%2?[0x128aa0,0xd8ffff]:[0xb87a18,0xfff2b8],x+Math.sin(q)*.9,y+Math.sin(w)*.7,z+Math.cos(q)*.9,.34,.10,.34,-Math.sin(q)*.9,-Math.sin(w)*.7,-Math.cos(q)*.9,1)});
   this.atis(s,t,a,T,3,'b_ejder',(x,y,z)=>{const ty=kdNinBoy(t);kdNinEjder(s.lv,x,y,z,t.x,ty,t.z,26);kdNinOk(1,s.lv,x,y,z,t.x,ty,t.z,26);kdNinSes('sk_ejder',.6,1);kdImpactKick(kdSkillRank(s.lv).shake);later(Math.hypot(t.x-x,t.z-z)/26,()=>{const tx=t.x,tz=t.z;kdNinCatlak(s.lv,tx,tz,s.radius,2);kdNinIsin(s.lv,tx,ty,tz,s.radius*.75,.7,3);kdNinHalka(s.lv,tx,gY(tx,tz)+.14,tz,0,s.radius*1.1,.9,1);kdImpactKick(kdSkillRank(s.lv).shake*1.6);playSnd('hy_yer',tx,tz,.7,.95);for(const e of inR(tx,tz,s.radius))if(kdAttackable(e))skHit.call(s,e,s.mult*(e===t?1:.62))})})},
- ruzgar(s,t,a){kdNinKlip('b_guclen',1);kdNinSes('sk_yel',.45,1);later(.45,()=>{if(dead||me!==a)return;P.fx.ruzgar={v:s.v,t:s.dur,lv:s.lv};calc();kdNinGuclen(0,s.lv,P.x,P.y,P.z);log(s.n+': hareket +%'+s.v.toFixed(0)+' · atış hızı +%'+(s.v*1.2).toFixed(0)+' · kaçınma +%'+(s.v*.8).toFixed(0)+' · '+s.dur.toFixed(0)+' sn','#9ff0f0')})}
+ ruzgar(s,t,a){kdNinKlip('b_guclen',1);kdNinSes('sk_yel',.45,1);later(.45,()=>{if(dead||me!==a)return;P.fx.ruzgar={v:s.v,t:s.dur,lv:s.lv};kdLookT=0;calc();kdNinGuclen(0,s.lv,P.x,P.y,P.z);log(s.n+': hareket +%'+kdNinHiz(s.lv)+' · atış hızı +%'+(s.v*1.2).toFixed(0)+' · kaçınma +%'+(s.v*.8).toFixed(0)+' · '+s.dur.toFixed(0)+' sn','#9ff0f0')})}
 };
 {const o=skill;skill=function(i){if(P.cls!=='nin')return o(i);if(dead||PAUSED)return;if(kdNinKos||kdNinIlerle)return;if(!kdFlowReady(i))return;const b=SKILLS()[i];if(!b){log(P.lvl<SPEC_LV?'5. seviyede Yetenek Ustası Doruk ile konuş.':'Yetenek Ustası Doruk’tan bir sanat seç.','#b9a98a');return}if(!skOpen(i)){log(`${b.n} henüz öğrenilmedi. Yetenek penceresinden (L) puan ver.`,'#b9a98a');return}return kdNinSkill(i)}}
 // Atılma ve ilerleyen dönüş: yalnız arazi durdurur, kalabalık iki yana açılır.
@@ -386,7 +424,7 @@ const KD_NIN_SANAT={
  }
  if(!c||kdNinKos!==c)return;if(dead||me!==c.a){kdNinKos=null;return}
  const iade=y=>{kdNinKos=null;P.mp=Math.min(S.mp,P.mp+c.s.mp);const i=SKILLS().findIndex(k=>k.id===c.s.id);if(i>=0)cds[i]=Math.min(cds[i],.6);if(y)log(y,'#ffbd84')};
- if(!kdAttackable(c.t))return iade();P.x=ox;P.z=oz;c.age+=dt;const R_=Math.min(1.28,kdDevMenzil(c.t));if(!c.arandi&&!losOk(P.x,P.z,c.t.x,c.t.z))kdDevYol(c);
+ if(!kdAttackable(c.t))return iade();P.x=ox;P.z=oz;c.age+=dt;const R_=Math.min(kdDevMenzil(c.t),Math.max(1.12,kdBodyRadius(c.t)+.42));if(!c.arandi&&!losOk(P.x,P.z,c.t.x,c.t.z))kdDevYol(c);
  let d=d2(c.t),left=Math.min(30*dt,d-R_),ok=true;while(left>0&&(d=d2(c.t))>R_){while(c.yol&&Math.hypot(c.yol[0][0]-P.x,c.yol[0][1]-P.z)<.3){c.yol.shift();if(!c.yol.length)c.yol=null}const h=c.yol?c.yol[0]:[c.t.x,c.t.z],s=Math.min(.12,left,d-R_+.001);if(!kdDevAdim(Math.atan2(h[0]-P.x,h[1]-P.z),s)){ok=false;break}left-=s}
  for(const e of ents){if(e===c.t||e.kind!=='mob'||e.dead||e.chief)continue;const q=d2(e),r=.5+kdBodyRadius(e)*.8;if(q<r){const a=q>.05?Math.atan2(e.x-P.x,e.z-P.z):face+1.57,x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(moveOk(e.x,e.z,x,z)){e.x=x;e.z=z}}}
  d=d2(c.t);c.sik=ok?0:c.sik+dt;if(c.sik>.08&&!c.arandi)kdDevYol(c);P.y=gY(P.x,P.z);faceTo(c.t);me.obj.position.set(P.x,P.y,P.z);me.obj.rotation.y=face;me.an.loop('run',2.4);if((c.iz-=dt)<=0){c.iz=.085;kdNinSuret(.42);kdNinPuf(KD_NIN_MOR,P.x,P.y+.8,P.z,.3,.95,.5,0,.3,0,.8)}

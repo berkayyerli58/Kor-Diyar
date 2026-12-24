@@ -161,9 +161,8 @@ function kdCastVoice(s){
  if(!KD_PLAYABLE_CLASSES.includes(P.cls)||typeof playSnd!=='function'||typeof later!=='function')return;
  const c=P.cls,actor=me;
  const hit=kdMagicRelease(s,s.t==='weaponAura'?.36:s.t==='execute'?.34:.30,c),delay=Math.max(.08,hit-.14);
- // Short recorded human battle shout; male and female recordings are separate.
- if(P.opt?.nida===false)return;const cat=c==='spi'?'nida_kb':'nida_eb',rate=c==='war'?.97:1,vol=s.t==='weaponAura'?.34:.40;
- later(delay,()=>{if(dead||P.cls!==c||me!==actor)return;playSnd(cat,undefined,undefined,vol,rate)});
+ if(P.opt?.nida===false||s.buff||s.nin==='sicra'||s.nin==='gizlen'||s.nin==='ruzgar')return;
+ later(delay,()=>{if(dead||P.cls!==c||me!==actor)return;kdNida(true,s.yay?.15:.22)});
 }
 // Round, translucent fan light: filaments and a spherical rim, not a
 // white solid disk. Each ability has an original colour/filament signature.

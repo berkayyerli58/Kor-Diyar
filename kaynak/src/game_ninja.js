@@ -5,7 +5,7 @@ const KD_NIN={hancer:{iv:.325,hit:.42,range:0,dmg:.587},yay:{iv:.70,hit:.62,rang
 const kdNinYay=it=>!!(it===undefined?P.eq?.silah:it)?.yay;
 Object.defineProperty(WPN_ARCH,'nin',{enumerable:true,get:()=>kdNinYay()?KD_NIN.yay:KD_NIN.hancer});
 {const o=isRanged;isRanged=()=>P.cls==='nin'?kdNinYay():o()}
-{const o=atkRange;atkRange=e=>P.cls==='nin'?(kdNinYay()?KD_NIN.yay.range:1.9+(e?sizeOf(e):1)*.9)+(mount?.9:0):o(e);pReach=atkRange}
+{const o=atkRange;atkRange=e=>P.cls==='nin'?(kdNinYay()?KD_NIN.yay.range:1.05+(e?kdBodyRadius(e):.82))+(mount?.9:0):o(e);pReach=atkRange}
 
 /* ---- hareket tablosu ----
    Kare: zaman | sağ el (dışa, yukarı, ileri) | sağ ağız yönü | sol el | sol ağız yönü | eğilme dönme çökme yatma sıçrama adım | gövde dönüşü | takla
@@ -227,7 +227,20 @@ function kdNinClips(g,height,yalniz=false){
  }
  // ---- saldırı ve yetenek hareketleri
  for(const [ad,m] of Object.entries(KD_NIN_MOVES)){const S_=m.yay?SY:SD,r2=S_.o;
-  kaydet((m.skill?'kd_wsk_nin_':'kd_nin_')+ad,m.d,Math.ceil(m.d*60),t=>{dizil();St=S_;const o=kdNinKare(m,t,r2);o[14]+=(m.yay?.035:.05)*Math.min(1,Math.min(t,m.d-t)/.12)*(1-Math.min(1,Math.max(0,o[16])/.05));basis(o);const normal=m.yay&&!m.skill&&m.ok;kollar(o,!!m.yay,m.yay&&t>.05&&t<m.d-.08,false,normal);
+  kaydet((m.skill?'kd_wsk_nin_':'kd_nin_')+ad,m.d,Math.ceil(m.d*60),t=>{dizil();St=S_;const o=kdNinKare(m,t,r2);o[14]+=(m.yay?.035:.05)*Math.min(1,Math.min(t,m.d-t)/.12)*(1-Math.min(1,Math.max(0,o[16])/.05));if(m.yay&&m.skill){
+    // Omuz çekişe karşı koyar. Her okta gövde kısa süre geri yaylanır.
+    const pull=cekT(m,t),strong=ad==='b_ejder',rain=ad==='b_yagmur',series=ad==='b_seri';
+    let kick=0;
+    for(const h of m.hits||[m.hit]){
+     const u=(t-h)/(series?.125:.23);
+     if(u>0&&u<1)kick=Math.sin(Math.PI*u)*(1-u)*1.6
+    }
+    const b=kick*(strong?1.4:series?.56:1);
+    o[12]-=.105*b+(rain?.08:.024)*pull;o[13]+=.16*b-.057*pull;
+    o[14]+=(strong?.05:.018)*pull-.032*b;o[15]+=.069*b-.032*pull;
+    o[2]-=.12*b;o[0]+=.09*b;o[7]+=.046*b;o[17]+=.08*pull;
+   }
+   basis(o);const normal=m.yay&&!m.skill&&m.ok;kollar(o,!!m.yay,m.yay&&t>.05&&t<m.d-.08,false,normal);
    // Dönüşü kol ve ayak çözüldükten sonra uygula, eller de bedenle aynı eksende dönsün.
    if(m.devir){
     const u=Math.max(0,Math.min(1,(t-.12)/1.08)),ac=u*6*Math.PI;
@@ -259,7 +272,7 @@ function kdNinSilah(yay,tier){
 // Kirişin bağlandığı uçlar (tools/ekipman/silah_nin.py): [x, y]; alt uç aynadır.
 const KD_NIN_UC=[[0.118,0.612],[0.124,0.64],[0.122,0.64],[0.112,0.6],[0.124,0.64],[0.12,0.655],[0.126,0.68],[0.128,0.672],[0.14,0.625],[0.124,0.672],[0.13,0.705],[0.118,0.59],[0.124,0.69],[0.126,0.7]],kdNinUc=t=>{const [x,y]=KD_NIN_UC[t]||KD_NIN_UC[0];return [[x,y],[x,-y]]};
 const kdNinSilahKey=it=>it?(it.yay?'y':'h')+(it.tier|0)+'_'+(it.plus|0)+(kdNinSilah(it.yay,it.tier)?'':'~'):'bos';
-function kdNinBirak(actor){const r=actor?.kdNin;if(!r)return;for(const h of r.holders){kdUnbindWeaponSocket(actor,h);h.traverse(o=>{if(o.userData.kdNinOwn)o.material.dispose()})}r.kiris?.removeFromParent();r.kiris?.geometry.dispose();r.kiris?.material.dispose();r.iz?.forEach(z=>{z.m.removeFromParent();z.m.geometry.dispose()});actor.kdNin=null}
+function kdNinBirak(actor){const r=actor?.kdNin;if(!r)return;for(const h of r.holders){kdForgeGlowDrop(h);kdUnbindWeaponSocket(actor,h);h.traverse(o=>{if(o.userData.kdNinOwn)o.material.dispose()})}r.kiris?.removeFromParent();r.kiris?.geometry.dispose();r.kiris?.material.dispose();r.iz?.forEach(z=>{z.m.removeFromParent();z.m.geometry.dispose()});actor.kdNin=null}
 function kdNinTak(actor,it){
  kdNinBirak(actor);if(!it)return null;const model=kdNinSilah(it.yay,it.tier);if(!model)return null;
  const E=['Right','Left'].map(s=>kdNinEl(actor.obj,s));if(E.some(e=>!e))return null;const r=actor.kdNin={yay:!!it.yay,holders:[],E,iz:null,it};
@@ -349,13 +362,14 @@ function kdNinIz(actor){
 function kdNinYayAn(actor){
  const r=actor.kdNin;if(!r?.yay)return;const a=actor.an?.cur,c=a?.getClip(),m=c?.userData?.kdNin&&KD_NIN_MOVES[c.userData.kdNin],t=a?.time||0;let cek=0,ok=false;
  if(m?.yay){const K=m.cek||KD_NIN_CEK;let i=1;if(t>K[0][0]&&t<K[K.length-1][0]){while(i<K.length-1&&K[i][0]<t)i++;const u=Math.max(0,Math.min(1,(t-K[i-1][0])/(K[i][0]-K[i-1][0])));cek=K[i-1][1]+(K[i][1]-K[i-1][1])*u*u*(3-2*u)}ok=(m.ok||[[.22,m.hit]]).some(([x,y])=>t>=x&&t<y)}
- if(cek!==r.cek){r.cek=cek;kdNinKiris(r,cek);r.holders[0].traverse(o=>{if(o.morphTargetInfluences?.length)o.morphTargetInfluences[0]=cek})}
+ if(cek!==r.cek){r.cek=cek;r.holders[0].userData.kdBowPull=cek;kdNinKiris(r,cek);r.holders[0].traverse(o=>{if(o.morphTargetInfluences?.length)o.morphTargetInfluences[0]=cek})}
  r.ok.visible=ok;if(ok){r.ok.position.set(r.nock[0],.012,0);r.ok.rotation.set(0,-Math.PI/2,0);r.cikis=r.holders[0].localToWorld(new THREE.Vector3(r.nock[0]-KD_ARROW_LENGTH,.012,0)).toArray()}
 }
 {const o=kdDualDaggerPose;kdDualDaggerPose=function(a){if(a?.kdNin||a?.an?.c?.acts?.kd_nin_d_idle){kdNinKusak(a);if(a.kdNin){const r=a.kdNin;if(r.gorun&&now>=r.gorun){r.gorun=0;for(const h of r.holders)h.visible=true;}if(r.yay){kdNinNisan(a)}kdNinYayAn(a);kdNinIz(a)}return}return o(a)}}
 // Nişan yüksekliği: hedef yukarıda ya da aşağıdaysa gövde, kol ve baş birlikte eğilir.
 function kdNinNisan(a){
- const c=a.an?.cur,cl=c?.getClip(),m=KD_NIN_MOVES[cl?.userData?.kdNin];let h=0;if(m?.yay&&!m.skill&&ATK.on&&ATK.actor===a&&kdAttackable(ATK.t)&&!a.kdPeer){const t=ATK.t,d=Math.max(1,d2(t));h=Math.max(-.42,Math.min(.42,Math.atan2(H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t))-(P.y+1.62),d)))*Math.min(1,c.time/.3)*Math.min(1,(m.d-c.time)/.25)}
+ const c=a.an?.cur,cl=c?.getClip(),m=KD_NIN_MOVES[cl?.userData?.kdNin];let h=0;const focus=m?.skill?target:ATK.t;
+ if(m?.yay&&(!m.skill?ATK.on&&ATK.actor===a:!['b_guclen','b_yagmur'].includes(cl.userData.kdNin))&&kdAttackable(focus)&&!a.kdPeer){const t=focus,d=Math.max(1,d2(t));h=Math.max(-.42,Math.min(.42,Math.atan2(H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t))-(P.y+1.62),d)))*Math.min(1,c.time/.3)*Math.min(1,(m.d-c.time)/.25)}
  a.kdNisY=(a.kdNisY||0)+(h-(a.kdNisY||0))*.22;if(Math.abs(a.kdNisY)<.004)return;const L=kdRigLayer(a,'kdNisanLayer'),x=new THREE.Vector3(1,0,0).applyQuaternion(kdRigQuat(a.obj));for(const [n,w] of [['Spine1',.5],['Spine2',.5]]){const b=kdRigBone(a.obj,n);if(!b)continue;kdRigSave(L,b);kdRigSetWorld(b,new THREE.Quaternion().setFromAxisAngle(x,-a.kdNisY*w).multiply(kdRigQuat(b)))}
 }
 {const o=kdDualDaggerRestore;kdDualDaggerRestore=function(a){kdRigUndo(a?.kdKusakLayer);kdRigUndo(a?.kdNisanLayer);return o(a)}}

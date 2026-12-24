@@ -4,8 +4,8 @@ const sndT={};const throttle=(k,s)=>{if((sndT[k]||0)>now)return false;sndT[k]=no
 // isabet: silah türüne göre
 {const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(!hit||!melee||opts.secondary)return hit;
  const fan=P.cls==='spi',pitch=heavy?.83:opts.step===1?.97:1.07;
- if(heavy||P.spec==='war_yikim')playSnd('stonehit',t.x,t.z,fan?.33:.55,pitch);
- playSnd('blade',t.x,t.z,fan?.38:.55,pitch*(fan?1.22:1));
+ if((heavy&&P.cls!=='nin')||P.spec==='war_yikim')playSnd('stonehit',t.x,t.z,fan?.33:.55,pitch);
+ playSnd('blade',t.x,t.z,P.cls==='nin'?.24:fan?.32:.41,pitch*(fan?1.22:1));
  if(t.kdCritical)playSnd('shatter',t.x,t.z,.29,1.34);
  return hit}}
 // ok ve büyü bırakma
@@ -14,8 +14,6 @@ const sndT={};const throttle=(k,s)=>{if((sndT[k]||0)>now)return false;sndT[k]=no
 {const _h=hurtEnt;hurtEnt=function(e,m,k){const was=e.dead;_h(e,m,k);if(was)return;if(e.dead){if(e.kind==='boss'){playSnd('roar',e.x,e.z,1,.7);playSnd('shatter',e.x,e.z,.8)}else if(e.kind==='stone')playSnd('shatter',e.x,e.z,.9);else if(!playSnd(kdSesTuru(e),e.x,e.z,.5,.78))playSnd('mdie',e.x,e.z,.5,.8)}
  else if(e.kind!=='stone')kdMobSes(e,.16,.30)}}
 {const _b=updBoss;updBoss=function(e,dt){const l0=e.an&&e.an.cur&&e.an.cur.getClip().name;_b(e,dt);const l1=e.an&&e.an.cur&&e.an.cur.getClip().name;if(l1!==l0&&/atk|roar/.test(l1||'')&&throttle('ba'+(e.obj&&e.obj.uuid),1.5))playSnd(/roar/.test(l1)?'roar':'stonehit',e.x,e.z,.9,.75)}}
-// oyuncu hasar alınca
-{const _h=hurtMe;hurtMe=function(d,raw){const damage=_h.apply(this,arguments);if(damage>0&&throttle('me',.45))playSnd('hit',undefined,undefined,.35,.8);return damage}}
 // toplama ve seviye
 {const _p=pickDrop;pickDrop=function(o,...a){const g=o.d&&o.d.kind==='gold';const ok=_p(o,...a);if(ok)playSnd(g?'coin2':'pick',undefined,undefined,.6);return ok}}
 {const _g=gainExp;gainExp=function(x){const l=P.lvl;_g(x);if(P.lvl>l){playSnd('gem',undefined,undefined,.9,.8);later(.15,()=>playSnd('chain',undefined,undefined,.6,1.2))}}}

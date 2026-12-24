@@ -53,7 +53,7 @@ function kdQueueFanAttack(){
  const recovery=ATK.on?Math.max(ATK.end-now,atkCd):Math.max(0,atkCd);
  kdFanQueuedUntil=now+Math.max(.20,Math.min(.95,recovery)+.12);
 }
-basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;if(typeof kdKomboKip==='function')kdKomboKip(me.an.c);
+basicAttack=function(){if(P.cls==='nin'&&(kdNinKos||kdNinIlerle))return;if(dead||dash||ATK.on||atkCd>0||!me)return;if(typeof kdKomboKip==='function')kdKomboKip(me.an.c);
  if(me.an.lock>0&&!kdFlowFree()&&/^kd_(magic_|wsk_(?!k\d))/.test(kdFlowClip()))return;
  if((P.cls==='spi'||P.cls==='nin')&&!P.eq?.silah)return;
  const ranged=isRanged();
@@ -83,11 +83,11 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;if(typeof kdKo
  const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.37,.50][step]);
  // Bütün normal saldırılar aynı ileri adımı kullanır. Hedef zorunluluğu
  // menzilli sınıflarda korunur; binekler ve yetenekler ayrı çalışır.
- const advance=mount||nin&&ranged?0:KD_NORMAL_STRIDE[step];
+ const advance=mount||nin&&ranged?0:nin?[.58,.52,.62,.54,.72,.89][adim]:KD_NORMAL_STRIDE[step];
  // Keep a follow-through after contact, so a struck creature's recoil
  // can open space for the final part of the step instead of stopping cold.
- const advanceFor=Math.min(activeDur*.96,Math.max(activeDur*.88,contact+iv*.22));
- Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance:vr?advance*.62:advance,advanceUsed:0,adim,vr,advanceEnd:now+advanceFor,chain:null,fan:!!fan});
+ const advanceFor=nin&&!ranged?Math.min(activeDur*.86,contact+iv*.16):Math.min(activeDur*.96,Math.max(activeDur*.88,contact+iv*.22));
+ Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance:vr&&!nin?advance*.62:advance,advanceUsed:0,adim,vr,advanceEnd:now+advanceFor,chain:null,fan:!!fan});
  if(!bow)playSnd('swing',undefined,undefined,heavy?.46:weight>1?.42:.32,(fan?1.14:weight>1?.85:1)*[1.04,.96,1.08,.82][step])};
 function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){
