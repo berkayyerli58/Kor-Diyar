@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.142 — Binekte dökümlü kumaş
+- `kdPelerinSer`: arka kumaş sırt yüzeyini izler (`S.at`), sırtın yarı genişliği (`en`) aşılınca kalan kumaş böğürden sarkar; kabarıklık `dar` ile iner; yanlar uyluk kemiğine bağlanır.
+- `kdPelAski.gizli`: dış katın tamamen örttüğü alt kat üçgenleri binekte çizilmez (72×40 hücre, kaplama testi).
+
 ## 2026.12.24.141 — Binekte kısa kumaş
 - `KD_PEL_BOY` (arka .36 m, yan .34 m) binekteki kumaş boyunu belirler; kısa parça olduğu gibi kalır. `kdPelAski.kat` parçaları dıştan içe sıralar, `kdPelSirt.at` ızgarayı yumuşak okur.
 - Darbe tepkisi ölçüldü (`__sarsVur`): kutup kurdu 3,7° / ağır 7,1°, gergedan 1,9° / 3,5°.
