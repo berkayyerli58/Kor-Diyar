@@ -176,7 +176,7 @@ async function kdHydYukle(tip){
  const T=KD_HYD[tip],g=await kdLoadAsset('assets/haydut/haydut_'+tip+'.glb',{profile:'native',fresh:true});g.userData={...(g.userData||{}),kavrama:g.parser.json.extras.kavrama,kdHydTip:tip};
  g.scene.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const m=o.material;m.envMapIntensity=1.55;m.aoMapIntensity=.35;m.color.multiplyScalar(T.isik||1.45);if(m.map&&!/sac/.test(m.name))m.emissiveMap=m.map;if(/sac/.test(m.name)){m.alphaTest=.30;m.side=THREE.DoubleSide;m.transparent=false}for(const k of ['map','normalMap'])if(m[k])m[k].anisotropy=4});
  g.userData.dokular=[];g.scene.traverse(o=>{if(o.isMesh)for(const k of ['map','normalMap','roughnessMap'])if(o.material[k]&&!g.userData.dokular.includes(o.material[k]))g.userData.dokular.push(o.material[k])});const {klipler,boy}=await kdHydKlipler(g,tip);g.animations=klipler;g.userData.boy=boy;const K=n=>klipler.find(c=>c.name===n).userData.kdHiz;g.userData.kdGait={walk:K('walk'),run:K('run')};
- await nefesAl2();await buildCharLOD(g.scene);for(const t of g.userData.dokular){await nefesAl2();try{renderer.initTexture(t)}catch(_){}}KD_HYD_G.set(tip,g);return g}
+ await nefesAl2();await buildCharLOD(g.scene);g.scene.traverse(o=>o.isSkinnedMesh&&kdKureHazir(o.geometry));for(const t of g.userData.dokular){await nefesAl2();try{renderer.initTexture(t)}catch(_){}}KD_HYD_G.set(tip,g);return g}
 // yakındaki kampların türleri sırayla, oyunu dondurmadan yüklenir; uzakta kalan dokular ekran kartından bırakılır
 const KD_HYD_BEKLE=new Map();
 function kdHydIste(tip){if(KD_HYD_G.has(tip))return Promise.resolve();let p=KD_HYD_BEKLE.get(tip);if(!p){p=kdHydYukle(tip).then(g=>{STARTER_MODELS.set(KD_HYD[tip].kimlik||'sk_'+KD_HYD[tip].no,g);if(KD_HYD[tip].kimlik)STARTER_MODELS.set(KD_HYD[tip].kimlik+'h',g);if(KD_HYD_OFKE.includes(tip))STARTER_MODELS.set('sk_'+KD_HYD[tip].no+'f',g)}).catch(e=>{console.warn('Gülçan canavarı',tip,e);setTimeout(()=>KD_HYD_BEKLE.delete(tip),15000)});KD_HYD_BEKLE.set(tip,p)}return p}
@@ -205,7 +205,10 @@ function kdHydYayTik(e){const y=e.ch.kdYay;if(!y)return;const c=e.an.cur,u=c?.ge
  y.ok.visible=ok;const p=y.ln.geometry.attributes.position;p.setXYZ(0,y.a.x,y.a.y,y.a.z);p.setXYZ(1,v.x,v.y,v.z);p.setXYZ(2,y.b.x,y.b.y,y.b.z);p.needsUpdate=true}
 /* ---- savaş ---- */
 const kdHydMenzil=e=>KD_HYD[KD_HYD_TIP.get(e?.type)]?.menzil||0;
-function kdHydGrup(e){const s=e.huntSlot;if(!s)return;let n=0;for(const o of ents){if(o===e||o.dead||o.state!=='idle'||!o.huntSlot||o.huntSlot.camp!==s.camp)continue;if(Math.hypot(o.x-e.x,o.z-e.z)>13)continue;o.state='chase';o.wp=null;o.blocked=0;o.atkT=R(.2,.9);if(Math.random()<.4)o.an.once('roar',R(1.2,1.5),.16);if(++n>=5)break}}
+// Oyuncu kararı: birine vurunca kendi slotu (en çok 4 kişi) birlikte saldırır; yandaki slotlar karışmaz, kimse durup dururken saldırmaz.
+function kdHydGrup(e){const s=e.huntSlot;if(!s)return;const Y=[];for(const o of ents)if(o!==e&&!o.dead&&o.state==='idle'&&o.huntSlot&&o.huntSlot.camp===s.camp){const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<22)Y.push([d,o])}Y.sort((a,b)=>a[0]-b[0]);for(const [,o] of Y.slice(0,3)){o.state='chase';o.wp=null;o.blocked=0;o.atkT=R(.2,.9);if(Math.random()<.4)o.an.lock=o.an.once('roar',R(1.2,1.5),.16)*.92}}
+// Kovalamaya bir anda tam hızla fırlamaz; çeyrek saniyede hızlanır.
+{const _s=starterMove;starterMove=function(e,x,z,v,dt){if(e.state==='chase'&&KD_HYD_TIP.has(e.type)){if(now-(e.kosT||0)>.12)e.kosV=.3;e.kosT=now;e.kosV=Math.min(1,e.kosV+dt*3);v*=e.kosV}return _s(e,x,z,v,dt)}}
 function kdHydOkAt(e,c,m,yan=0){const y=e.ch.kdYay;if(!y||e.dead)return;const a=y.L.localToWorld(y.kb.clone()),tx=P.x+R(-.15,.15)+yan,tz=P.z+R(-.15,.15),ty=P.y+1.15;playSnd('hy_yay',e.x,e.z,.5,R(.94,1.06));
  kdHydOkUcur(a,new THREE.Vector3(tx,ty,tz),()=>{if(canBeHit()&&!inSafe()&&Math.hypot(P.x-tx,P.z-tz)<1.15&&moveOk(e.x,e.z,P.x,P.z))hurtMe(c.atk*m*KD_MOB_TEMPO.dmg*1.05*R(.9,1.1),false,e,m>1)})}
 const KD_OKLAR=[];function kdHydOkUcur(a,b,vur){const m=new THREE.Mesh(kdHydOk(),KD_OK_M);m.scale.setScalar(1.25);m.castShadow=false;scene.add(m);KD_OKLAR.push({m,a:a.clone(),b,t:0,s:Math.max(.08,a.distanceTo(b)/27),vur})}
@@ -248,7 +251,7 @@ function kdSisPat(x,z){for(let i=0;i<3;i++)ringFx(x,gY(x,z)+.3+i*.7,z,2.2-.4*i,0
  if(e.state==='chase'){const m=(T.menzil||reach(e)+.05),d=d2(e);if(d<=m)e.kdYer=1;else if(d>m+.40)e.kdYer=0;if(e.kdYer&&d>m&&e.an.lock<=0&&canBeHit()&&!inSafe()){const x=e.x,z=e.z,k=(m-.02)/d;e.x=P.x+(x-P.x)*k;e.z=P.z+(z-P.z)*k;_u(e,dt);e.x=x;e.z=z;return}}else e.kdYer=0;
  _u(e,dt);if(onc==='idle'&&e.state==='chase')kdHydGrup(e);
  // iç içe girmez: yakındaki arkadaşından yana kayar, oyuncunun çevresine dağılır
- if(e.state==='chase')for(const o of ents){if(o===e||o.dead||!KD_HYD_TIP.has(o.type))continue;const dx=e.x-o.x,dz=e.z-o.z,q=dx*dx+dz*dz,r=(T.en+KD_HYD[KD_HYD_TIP.get(o.type)].en)*(e.kdYer?.44:.62);if(q>=r*r)continue;const d=Math.sqrt(q)||.01,g=Math.min(r-d,1.5*dt),a=q<1e-4?e.yanS??=R(0,6.28):Math.atan2(dx,dz),nx=e.x+Math.sin(a)*g,nz=e.z+Math.cos(a)*g;if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz}}}}
+ if(e.state==='chase')for(const o of ents){if(o===e||o.dead||!KD_HYD_TIP.has(o.type))continue;const dx=e.x-o.x,dz=e.z-o.z,q=dx*dx+dz*dz,r=(T.en+KD_HYD[KD_HYD_TIP.get(o.type)].en)*(e.kdYer?.44:.62);if(q>=r*r)continue;const d=Math.sqrt(q)||.01,g=Math.min(r-d,(e.moving?1.5:.35)*dt),a=q<1e-4?e.yanS??=R(0,6.28):Math.atan2(dx,dz),nx=e.x+Math.sin(a)*g,nz=e.z+Math.cos(a)*g;if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz}}}}
 const c_=e=>cfgOf(e);
 {const _h=hurtEnt;hurtEnt=function(e,m,k){const o=e.state,oldu=e.dead,r=_h.apply(this,arguments);if(KD_HYD_TIP.has(e.type)){if(!oldu&&!e.dead){if(o==='idle')kdHydGrup(e);if(k!=='dot')kdHydSes(e,'aci',.4)}else if(!oldu&&e.dead)kdHydSes(e,'ol',1)}return r}}
 // Gezinirken birbirinin önünü kesip dur kalk yapmasınlar: hedef seçerken komşu sayılır, önü kapanan yolunu bırakıp bekler.

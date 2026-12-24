@@ -62,9 +62,9 @@ def _yuzsuz(c,a=1.):
     yz=c[1]>6.35 and c[2]>.72 and abs(c[0])<.80 and c[1]<7.85;go=2.6<c[1]<4.6 and c[2]>.95 and abs(c[0])<.95;el=abs(c[0])>4.35
     return 0. if yz else .30*a if go else .28*a if el or c[1]<-7.4 else 1.
 def _yeti(seed,kurkr,ten,goz,l,n,kil=.7,**ek):
-    s=H(dict(kas=1.,kilo=kil,yas=.5),{**YET,**ek},kes=1.3,c=ten,kizar=-.5,kir=.25,kirli=0,sakal=0,sac=kurkr[0],iz=True,gogus_kil=0);goz_boya(s,*goz);r=np.random.default_rng(seed);mt=sac_mat('kurkm',kurkr,120,6);kurk_govde(s,mt,r,n,l,lambda c:_yuzsuz(c)*(1.25 if 4.2<c[1]<6.3 else .55 if c[1]>6.3 else 1.),.0175);return s,r
+    s=H(dict(kas=1.,kilo=kil,yas=.5),{**YET,**ek},kes=1.3,c=ten,kizar=-.5,kir=.25,kirli=0,sakal=0,sac=kurkr[0],iz=True,gogus_kil=0);goz_boya(s,*goz);r=np.random.default_rng(seed);mt=sac_mat('kurkm',kurkr,120,6);kurk_govde(s,mt,r,n,l,lambda c:_yuzsuz(c)*(1.25 if 4.2<c[1]<6.3 else .55 if c[1]>6.3 else 1.),(.0175 if n>5000 else .0225));return s,r
 def yeti():
-    s,r=_yeti(204,('5a6472','f4f7fa'),'8b949d',('d8f4ff','38a8e8','04101a'),.066,6200);m=malz();kem=boya('kemik','a8987a','d8ccb0',14,(.35,.6),0,.6,120,kirm=.4);tr=boya('tirnakm','23262c','464c56',14,(.3,.5),0,.4)
+    s,r=_yeti(204,('5a6472','f4f7fa'),'8b949d',('d8f4ff','38a8e8','04101a'),.070,3900);m=malz();kem=boya('kemik','a8987a','d8ccb0',14,(.35,.6),0,.6,120,kirm=.4);tr=boya('tirnakm','23262c','464c56',14,(.3,.5),0,.4)
     dis(s,kem,.040,.0085,.024,6.78);dis(s,kem,-.020,.005,.013,6.90);tirnak(s,tr,.080);yele(s,sac_mat('sacm',('4a5564','f2f5f8'),70,3),r,160,.20,.09,.02)
     for g in(-1,1): b=on_nokta(s,g*.062,7.86);boynuz(s,kem,[b+[0,.024,-.010],b+[g*.030,.004,.014],b+[g*.055,-.004,.050],b+[g*.052,-.020,.088]],.017)
     return s

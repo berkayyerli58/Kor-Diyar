@@ -172,6 +172,8 @@ function simplifyGeo(geo,ratio,err){const pos=geo.attributes.position;if(!geo.in
  const g=new THREE.BufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);
  g.setIndex(new THREE.BufferAttribute(n>65535?out:new Uint16Array(out),1));if(geo.groups.length)g.addGroup(0,out.length,geo.groups[0].materialIndex);
  g.boundingBox=geo.boundingBox;g.boundingSphere=geo.boundingSphere;g.name=geo.name;g.userData={...geo.userData,kdLOD:true};return g}
+// Sınır küresi tür başına bir kez hesaplanır; her yeni yaratıkta bütün köşeleri kemiklerle ölçmek 50–100 ms’lik takılma yapıyordu.
+const KD_KURE=new WeakMap(),kdKureHazir=g=>{if(!g.boundingSphere)g.computeBoundingSphere();const b=g.boundingSphere.clone();b.radius*=2;KD_KURE.set(g,b)};
 async function buildCharLOD(root){try{await MeshoptSimplifier.ready}catch(_){return}
  root.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry?.index||o.geometry.index.count<3000||LODG.has(o.geometry))return;const g=o.geometry;try{const l1=simplifyGeo(g,.65,.008),l2=simplifyGeo(g,.4,.02);LODG.set(g,[g,l1||g,l2||l1||g])}catch(e){console.warn('lod',e)}})}
 {const _lc=loadChar;loadChar=async function(id){const r=await _lc(id);await buildCharLOD(r.scene);return r}}
@@ -182,7 +184,7 @@ function tickCharLOD(dt){sklT-=dt;lodT-=dt;
  for(const m of SKL){if(!m.parent)continue;let p=m,hero=false;while(p){if(typeof me!=='undefined'&&me?.obj===p){hero=true;break}p=p.parent}
  const L=m.userData.g0&&LODG.get(m.userData.g0);m.getWorldPosition(_wp);const d=_wp.distanceTo(cp);
  if(L){const old=m.userData.kdLODLevel||0,k=hero?0:kdLODLevel(d,Q.lod,old);m.userData.kdLODLevel=k;if(m.geometry!==L[k])m.geometry=L[k]}
- if(!hero&&d>32&&!m.userData.bsDone)try{m.computeBoundingSphere();m.boundingSphere.radius*=2.5;m.userData.bsDone=1}catch(_){}
+ if(!hero&&d>32&&!m.userData.bsDone)try{const g=m.userData.g0||m.geometry;let b=KD_KURE.get(g);if(!b){m.computeBoundingSphere();b=m.boundingSphere.clone();b.radius*=2.5;KD_KURE.set(g,b)}m.boundingSphere=b.clone();m.userData.bsDone=1}catch(_){}
  m.frustumCulled=!hero&&d>32&&!!m.userData.bsDone;
  const cs=Q.shadow!=='none'&&(hero||d<(Q.casc>2?60:Q.casc?45:28));if(m.castShadow!==cs)m.castShadow=cs}}
 {const _u2=update;update=function(dt){_u2(dt);try{tickCharLOD(dt)}catch(e){console.warn(e)}}}

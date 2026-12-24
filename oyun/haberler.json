@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.24.135",
+ "surum": "2026.12.24.136",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Ayaz dolup taşıyor",
+   "maddeler": [
+    "Ayaz Dağları’nda 1363 grup, 4666 yaratık var. Harita elli kişinin yan yana kasılacağı sıklıkta.",
+    "Yaratıklar üçlü dörtlü slotlar hâlinde dolaşıyor.",
+    "Birine vurunca bütün slot birlikte saldırıyor. Vurmadıkça patronlar dışında kimse saldırmıyor.",
+    "Yaratıkların boyu küçüldü.",
+    "Yürüyüş ve dönüşler yumuşadı; yeni sürüler belirirken oluşan takılma giderildi."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Ayaz’ın devleri",

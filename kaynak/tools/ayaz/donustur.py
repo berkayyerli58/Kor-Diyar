@@ -118,7 +118,7 @@ def kurt(m,o):
     kl=o.get('kil',1.);yl=o.get('yele',1.)
     def boy(P):
         z,y1=P[:,2],P[:,1];L=.030*kl*ss(.36,.5,y1)*(z<.42);L+=.050*yl*np.exp(-((z-.33)/.13)**2)*ss(.36,.52,y1)*(z<.50);L+=.030*yl*ss(.70,.80,y1)*(z<.40)*(z>-.35);L+=.040*kl*(z<-.46)*(y1>.25);L*=1-ss(.44,.52,z);L[(y1<.30)&(z>-.5)]=0;return L
-    kil(m,t,int(3600*o.get('sik',1.)),boy,en=.34,kalk=.14);return t,dict(head=(WH[1]*0+.525,.785),neck=(.33,.64),belly=.42,back=.80)
+    kil(m,t,int(2400*o.get('sik',1.)),boy,en=.42,kalk=.14);return t,dict(head=(WH[1]*0+.525,.785),neck=(.33,.64),belly=.42,back=.80)
 def r_kutup(m): t,o=kurt(m,dict(renk=('b4bcc8','d4dae2','f4f6f9'),yuz='f6f8fb',govde=.08,yele=.8));return t,o
 def r_beyazpence(m):
     t,o=kurt(m,dict(renk=('2c343f','4c5665','7c8796'),yuz='a4afbc',govde=.24,boyun=.22,kafa=.10,bacak=.42,yele=1.5,pati=1));V=t.V
@@ -140,13 +140,13 @@ def r_fenrag(m):
 def r_tilki(m):
     t=T('red_fox',1024)
     def f(P,N,L,D): y=P[...,1];c=mx(np.broadcast_to(sr('eef2f7'),P.shape).copy(),sr('cbd4e0'),ss(.55,.80,y)*(P[...,2]<.35));return c*(.52+.62*L)[...,None]*(D**.6)[...,None]
-    t.boya(f,koru=lambda P,C:ss(.10,.03,C.mean(-1))*ss(.35,.45,P[...,2]));kil(m,t,2600,lambda P:(.030*(P[:,2]<.36)*ss(.30,.42,P[:,1])+.030*(P[:,2]<-.35)+.026*np.exp(-((P[:,2]-.28)/.10)**2)*ss(.35,.5,P[:,1])*(P[:,2]<.36)),en=.36);return t,dict(head=(.56,.78),neck=(.36,.62),belly=.40,back=.72)
+    t.boya(f,koru=lambda P,C:ss(.10,.03,C.mean(-1))*ss(.35,.45,P[...,2]));kil(m,t,1800,lambda P:(.030*(P[:,2]<.36)*ss(.30,.42,P[:,1])+.030*(P[:,2]<-.35)+.026*np.exp(-((P[:,2]-.28)/.10)**2)*ss(.35,.5,P[:,1])*(P[:,2]<.36)),en=.36);return t,dict(head=(.56,.78),neck=(.36,.62),belly=.40,back=.72)
 def r_ayi(m):
     t=T('forest_bear',1536)
     def f(P,N,L,D): c=mx(np.broadcast_to(sr('f7f1e2'),P.shape).copy(),sr('dccfae'),ss(.36,.10,P[...,1]+gr(P,1.4)*.05)*.8);c=mx(c,sr('4c4440'),ss(.700,.745,P[...,2]-.03*(P[...,1]>.66))*.0);return c*(.60+.50*L)[...,None]*(D**.8)[...,None]
     t.boya(f,koru=lambda P,C:ss(.17,.07,C.mean(-1))*ss(.42,.55,P[...,2])+ss(.12,.05,C.mean(-1))*ss(.10,.05,P[...,1]))
     def w(P): P=sis(P,(0,.60,.34),(1,.20,.17),(-.10,-.05,0));k=ss(.20,.60,P[:,2]);P[:,2]+=.075*k;P[:,1]-=.020*k;return sis(P,(0,.52,-.12),(1,.3,.35),(.10,.05,.0))
-    t.bicim(w);kil(m,t,3800,lambda P:(.050*ss(.62,.40,P[:,1])*ss(.12,.24,P[:,1])+.034*ss(.5,.8,P[:,1]))*(1-ss(.36,.50,P[:,2])),en=.36);V=t.V
+    t.bicim(w);kil(m,t,2600,lambda P:(.050*ss(.62,.40,P[:,1])*ss(.12,.24,P[:,1])+.034*ss(.5,.8,P[:,1]))*(1-ss(.36,.50,P[:,2])),en=.36);V=t.V
     for s in(1,-1):
         for z0,z1 in((.05,.8),(-.7,-.05)):
             k=(V[:,1]<.07)&(V[:,0]*s>0)&(V[:,2]>z0)&(V[:,2]<z1);q=V[k];z=q[:,2].max();x=q[q[:,2]>z-.06][:,0].mean()
@@ -155,28 +155,28 @@ def r_ayi(m):
 def r_leopar(m):
     t=T('snow_leopard',1024)
     def f(P,N,L,D): k=ss(.52,.30,L);c=np.broadcast_to(sr('e4e7eb'),P.shape)*(.70+.36*L)[...,None];c=mx(c,sr('fafbfc'),ss(.45,.30,P[...,1])*(np.abs(P[...,0])<.09)*.6);return mx(c,sr('4a4e58')*(.6+.7*L)[...,None],k*.9)
-    t.boya(f,koru=lambda P,C:ss(.30,.40,P[...,2])*(ss(.09,.03,C.mean(-1))+ss(1.4,1.9,C[...,0]/np.maximum(C[...,2],.03))));t.bicim(lambda P:sis(P,(0,.20,0),(1,.2,2),(.12,0,.0)));kil(m,t,2800,lambda P:(.022*ss(.30,.42,P[:,1])+.034*ss(.48,.38,P[:,1])*ss(.30,.36,P[:,1])*(np.abs(P[:,2])<.3)+.024*(P[:,2]<-.42))*(1-ss(.30,.40,P[:,2])),en=.42);return t,dict(head=(.42,.84),neck=(.24,.64),belly=.40,back=.76)
+    t.boya(f,koru=lambda P,C:ss(.30,.40,P[...,2])*(ss(.09,.03,C.mean(-1))+ss(1.4,1.9,C[...,0]/np.maximum(C[...,2],.03))));t.bicim(lambda P:sis(P,(0,.20,0),(1,.2,2),(.12,0,.0)));kil(m,t,1900,lambda P:(.022*ss(.30,.42,P[:,1])+.034*ss(.48,.38,P[:,1])*ss(.30,.36,P[:,1])*(np.abs(P[:,2])<.3)+.024*(P[:,2]<-.42))*(1-ss(.30,.40,P[:,2])),en=.42);return t,dict(head=(.42,.84),neck=(.24,.64),belly=.40,back=.76)
 def r_kaplan(m):
     t=T('tiger',1024)
     def f(P,N,L,D): S_=ss(.30,.14,L);c=mx(np.broadcast_to(sr('8a9aae'),P.shape).copy(),sr('eef3f8'),ss(.52,.80,L));c=mx(c,sr('5c6c82'),ss(.62,.80,P[...,1])*.5);c=c*(.66+.44*L)[...,None]*(D**.35)[...,None];return mx(c,sr('10151e'),S_*.95)
     t.boya(f,koru=lambda P,C:ss(.50,.56,P[...,2])*ss(1.6,2.2,C[...,0]/np.maximum(C[...,2],.03))*ss(.5,.35,C.mean(-1))*.5)
     def w(P): P=sis(P,(0,.58,.32),(1,.2,.22),(.30,.18,.05));P=sis(P,(0,.24,.3),(1,.24,.2),(.22,0,.12));return sis(P,(0,.55,-.45),(1,.2,.2),(.10,0,0))
-    t.bicim(w);kil(m,t,3200,lambda P:(.020*ss(.35,.5,P[:,1])+.055*np.exp(-((P[:,2]-.44)/.12)**2)*ss(.40,.5,P[:,1])+.028*ss(.70,.80,P[:,1]))*(1-ss(.52,.60,P[:,2])),en=.38);z=t.V[t.V[:,1]>.45][:,2].max();k=t.V[(t.V[:,2]>z-.10)&(np.abs(t.V[:,0])<.05)];dis(m,.040,k[:,1].min()+.085,z-.048,.215,.0165);diken(m,t,16,.12,-.1,.40,.05,seed=4);return t,dict(head=(.60,.80),neck=(.38,.66),belly=.40,back=.80)
+    t.bicim(w);kil(m,t,2200,lambda P:(.020*ss(.35,.5,P[:,1])+.055*np.exp(-((P[:,2]-.44)/.12)**2)*ss(.40,.5,P[:,1])+.028*ss(.70,.80,P[:,1]))*(1-ss(.52,.60,P[:,2])),en=.38);z=t.V[t.V[:,1]>.45][:,2].max();k=t.V[(t.V[:,2]>z-.10)&(np.abs(t.V[:,0])<.05)];dis(m,.040,k[:,1].min()+.085,z-.048,.215,.0165);diken(m,t,16,.12,-.1,.40,.05,seed=4);return t,dict(head=(.60,.80),neck=(.38,.66),belly=.40,back=.80)
 def r_gergedan(m):
     t=T('rhino',1024)
     def f(P,N,L,D): c=mx(np.broadcast_to(sr('5a4634'),P.shape).copy(),sr('8a7156'),ss(.40,.85,P[...,1]));c=mx(c,sr('6c6660'),ss(.55,.72,P[...,2]));return c*(.48+.72*L)[...,None]*(D**.8)[...,None]
-    t.boya(f);t.bicim(lambda P:sis(sis(P,(0,.62,.16),(1,.3,.3),(.14,.10,0)),(0,.55,-.4),(1,.3,.3),(.10,.0,0)));up=lambda P,N:np.tile(A(0,-1.,-.35),(len(P),1));kil(m,t,6800,lambda P:(.085*ss(.30,.52,P[:,1])+.050*ss(.62,.42,P[:,1])*ss(.24,.32,P[:,1]))*(1-ss(.44,.60,P[:,2])),up,en=.34,kalk=.12);z=t.V[:,2].max();diken(m,t,14,.12,-.3,.25,.08,seed=6);return t,dict(head=(.70,.72),neck=(.46,.66),belly=.36,back=.92)
+    t.boya(f);t.bicim(lambda P:sis(sis(P,(0,.62,.16),(1,.3,.3),(.14,.10,0)),(0,.55,-.4),(1,.3,.3),(.10,.0,0)));up=lambda P,N:np.tile(A(0,-1.,-.35),(len(P),1));kil(m,t,4200,lambda P:(.085*ss(.30,.52,P[:,1])+.050*ss(.62,.42,P[:,1])*ss(.24,.32,P[:,1]))*(1-ss(.44,.60,P[:,2])),up,en=.42,kalk=.12);z=t.V[:,2].max();diken(m,t,14,.12,-.3,.25,.08,seed=6);return t,dict(head=(.70,.72),neck=(.46,.66),belly=.36,back=.92)
 def r_okuz(m):
     t=T('forest_bison',1536)
     def f(P,N,L,D): c=mx(np.broadcast_to(sr('2c211a'),P.shape).copy(),sr('6e5642'),ss(.45,.92,P[...,1]+gr(P,1.2)*.05));c=mx(c,sr('b8a88e'),g3(P,(0,.82,-.10),(.3,.10,.22))*.7);return c*(.46+.80*L)[...,None]*(D**.8)[...,None]
-    t.boya(f,koru=lambda P,C:ss(.55,.70,C.mean(-1))*ss(.3,.4,P[...,2]));t.bicim(lambda P:sis(P,(0,.55,-.35),(1,.25,.3),(.28,.10,0)));dn=lambda P,N:np.tile(A(0,-1.,-.20),(len(P),1));kil(m,t,7200,lambda P:(.060*ss(.40,.6,P[:,1])+.150*ss(.60,.42,P[:,1])*ss(.24,.32,P[:,1]))*(1-ss(.30,.46,P[:,2])),dn,en=.30,kalk=.10)
+    t.boya(f,koru=lambda P,C:ss(.55,.70,C.mean(-1))*ss(.3,.4,P[...,2]));t.bicim(lambda P:sis(P,(0,.55,-.35),(1,.25,.3),(.28,.10,0)));dn=lambda P,N:np.tile(A(0,-1.,-.20),(len(P),1));kil(m,t,4400,lambda P:(.060*ss(.40,.6,P[:,1])+.150*ss(.60,.42,P[:,1])*ss(.24,.32,P[:,1]))*(1-ss(.30,.46,P[:,2])),dn,en=.38,kalk=.10)
     k=t.V[(np.abs(t.V[:,2]-.44)<.05)&(np.abs(t.V[:,0])<.05)];y=k[:,1].max()
     import hayvanlar as HL;HL.__dict__.update(A=A,boru=boru,hx=hx);boynuzlar=HL.boynuzlar
     boynuzlar(m,A(.030,y-.012,.44),[(-.02,.012,0),(.08,.020,0),(.165,-.060,.01),(.205,-.170,.05),(.250,-.165,.13),(.285,-.070,.17)],.046,'4c4034','e8dcc0');return t,dict(head=(.40,.60),neck=(.24,.62),belly=.36,back=.90)
 def r_geyik(m):
     t=T('white_stag',1024)
     def f(P,N,L,D): bo=P[...,1]>.80;c=mx(np.broadcast_to(sr('dfe6ee'),P.shape).copy(),sr('8794a6'),ss(.44,.64,P[...,1]+gr(P,1.5)*.03)*(P[...,2]<.12)*.75);c=mx(c,sr('6c7889'),ss(.36,.10,P[...,1])*.7);c=c*(.55+.55*L)[...,None]*(D**.8)[...,None];b=mx(np.broadcast_to(sr('5c6e84'),P.shape).copy(),sr('d8f2ff'),ss(.80,.98,P[...,1]))*(.5+.7*L)[...,None];return np.where(bo[...,None]&(np.abs(P[...,0])>.045)[...,None],b,c)
-    t.boya(f,koru=lambda P,C:ss(.20,.08,C.mean(-1))*ss(.2,.28,P[...,2])*(P[...,1]<.80));t.bicim(lambda P:np.where((P[:,1]>.80)[:,None],P+np.stack([P[:,0],P[:,1]-.80,P[:,2]*0],1)*.32*ss(.80,.95,P[:,1])[:,None],P));kil(m,t,2400,lambda P:(.055*np.exp(-((P[:,2]-.16)/.09)**2)*ss(.42,.50,P[:,1])*ss(.72,.64,P[:,1])+.016*ss(.36,.42,P[:,1])*(P[:,1]<.62))*(P[:,2]<.27),en=.34);r=np.random.default_rng(3);k=np.where(t.V[:,1]>.90)[0]
+    t.boya(f,koru=lambda P,C:ss(.20,.08,C.mean(-1))*ss(.2,.28,P[...,2])*(P[...,1]<.80));t.bicim(lambda P:np.where((P[:,1]>.80)[:,None],P+np.stack([P[:,0],P[:,1]-.80,P[:,2]*0],1)*.32*ss(.80,.95,P[:,1])[:,None],P));kil(m,t,1700,lambda P:(.055*np.exp(-((P[:,2]-.16)/.09)**2)*ss(.42,.50,P[:,1])*ss(.72,.64,P[:,1])+.016*ss(.36,.42,P[:,1])*(P[:,1]<.62))*(P[:,2]<.27),en=.34);r=np.random.default_rng(3);k=np.where(t.V[:,1]>.90)[0]
     for i in r.choice(k,26): e=np.linspace(0,1,4)[:,None];l=r.uniform(.03,.075);boru(m,t.V[i]+A(0,-1.,0)*l*e,np.array([1.,.8,.5,.05])*.0065,hx('8fd0f4'),5,c2=hx('ffffff'))
     return t,dict(head=(.30,.70),neck=(.16,.50),belly=.36,back=.60)
 def r_tazi(m):
@@ -221,7 +221,7 @@ def _mamut(m,yavru=False,boss=False):
     dn=lambda P,N:lrp_(np.tile(A(0,-1.,-.30),(len(P),1)),A(0,-1.,-.05),ss(.5+dy,.35+dy,P[:,1]))
     def boy(P):
         L=.095+.08*ss(.58+dy,.42+dy,P[:,1])*(P[:,2]<.40)+.06*np.exp(-((P[:,1]-Hd[1]-.17)/.07)**2)*(P[:,2]>Hd[2]-.15);L*=1-.80*hz(P);L*=ss(.12,.22,P[:,1]);L=np.where((np.abs(P[:,0])>.05)&(P[:,2]>Hd[2]+.06)&(P[:,1]<Hd[1]+.07),L*.25,L);return L*(.92 if yavru else 1.25 if boss else 1.)
-    kil(m,t,9600 if not boss else 11000,boy,dn,en=.33,kalk=.10,egri=.35)
+    kil(m,t,5800 if not boss else 7600,boy,dn,en=.42,kalk=.10,egri=.35)
     hk=R[1]**2.2;hv.kulak(m,None,Hd+A(.150,.05,-.03)*b,(.50,-1.,-.10),(.85,0,-.50),.085*b,.20*b,hk*.8,hk*.6,1.,.016,0)
     for s_ in(1,-1): # göz: kapaklı, koyu
         e=G_.yuzey(A(.125*b*s_,Hd[1]+.005,Hd[2]+.105))[0];nn=G_.normal(e[None])[0];kure(m,e-nn*.004,.0125,0,nu=14,nv=10,fn=lambda N_:np.where((N_@nn>.90)[:,None],hx('050404'),np.where((N_@nn>.55)[:,None],hx('5a3418' if not boss else '58d8ff'),hx('0c0908'))));kure(m,e+nn*.0085+A(0,.005,0),.0022,A(1,1,1),nu=6,nv=4)

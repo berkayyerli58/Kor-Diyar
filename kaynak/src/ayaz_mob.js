@@ -20,7 +20,7 @@ const AY_HAYVAN={ // iskelet ölçüleri tools/ayaz/donustur.py çıktısıdır 
 Object.assign(KD_STYLES,{ay_geyik:['boynuzKanca','boynuzSavur','toynakVur','sahToynak'],ay_okuz:['agirSavur','tos','kaldir','eseleTos'],ay_tazi:['omuzVur','isirCek','ciftIsir','ustuneCik','atil'],ay_gergedan:['kaldir','agirSavur','ez','eseleTos'],ay_kaplan:['ciftPence','bogazla','pence','pusuAtil','sahPence'],ay_tilki:['ciftIsir','yandanKap','tilkiDal'],ay_kutup:['isirSilkele','yandanKap','ciftIsir','atil'],ay_beyazpence:['pence','isirCek','ciftPence','atil'],ay_alfa:['ciftIsir','isirCek','omuzVur','ustuneCik','atil'],ay_fenrag:['isirSilkele','ciftPence','isirCek','ustuneCik','atil'],
  ay_leopar:['ciftPence','bogazla','pence','pusuAtil'],ay_ayi:['pence','ciftPence','isirCek','ayiSah'],ay_yavrumamut:['agirSavur','kaldir','tos'],ay_mamut:['kaldir','agirSavur','ez','eseleTos'],ay_thormak:['agirSavur','kaldir','eseleTos','ez']});
 Object.assign(KD_HYD,{
- tilki_ay:{model:'tilki',boy:1.35,hiz:6.6,yetenek:'Kar Dalışı',carp:1.5,ses:'ay_tilki',en:.62},
+ tilki_ay:{model:'tilki',boy:1.1,hiz:6.6,yetenek:'Kar Dalışı',carp:1.5,ses:'ay_tilki',en:0.5},
  kutup:{boy:1.50,hiz:6.4,yetenek:'Sürü Hamlesi',carp:1.6,ses:'ay_kutup',en:.75},
  beyazpence:{boy:1.68,hiz:6.6,yetenek:'Beyaz Pençe',carp:1.7,ses:'ay_beyaz',en:.82},
  alfa:{boy:2.45,hiz:6.6,yetenek:'Buz Dişi',carp:1.9,ses:'ay_alfa',en:1.2},
@@ -31,24 +31,24 @@ Object.assign(KD_HYD,{
  fenrag:{boy:4.6,hiz:7.4,yetenek:'Kış Uluması',carp:1.9,ses:'ay_fenrag',en:2.3,patron:1},
  thormak:{boy:8.2,hiz:5.4,yetenek:'Deprem Yürüyüşü',carp:2.0,ses:'ay_thormak',en:3.9,agir:1,patron:1},
  yagmaci:{iki_:1,boy:1.94,hiz:5.6,yetenek:'Kalkan Yaran',carp:1.7,ses:'ay_yagma',en:1.05,stil:'yagma'},
- baltaci:{iki_:1,boy:2.30,hiz:4.8,yetenek:'Kuzey Baltası',carp:2.0,ses:'ay_balta',en:1.3,stil:'mizrak',agir:1,iki:.52},
+ baltaci:{iki_:1,boy:2.2,hiz:4.8,yetenek:'Kuzey Baltası',carp:2.0,ses:'ay_balta',en:1.25,stil:'mizrak',agir:1,iki:.52},
  kuzeynisan:{iki_:1,boy:1.84,hiz:5.6,yetenek:'Ayaz Oku',carp:1.8,ses:'ay_nisan',en:.95,stil:'okcu',menzil:14,yay:1},
- yeti:{iki_:1,isik:.92,boy:3.7,hiz:5.0,yetenek:'Buzul Savurması',carp:2.0,ses:'ay_yeti',en:1.7,stil:'pence',agir:1},
- golem:{iki_:1,isik:1.15,boy:4.4,hiz:4.0,yetenek:'Yer Yaran',carp:2.1,ses:'ay_golem',en:2.4,stil:'pence',agir:1},
+ yeti:{iki_:1,isik:.92,boy:2.7,hiz:5.0,yetenek:'Buzul Savurması',carp:2.0,ses:'ay_yeti',en:1.5,stil:'pence',agir:1},
+ golem:{iki_:1,isik:1.15,boy:3,hiz:4.0,yetenek:'Yer Yaran',carp:2.1,ses:'ay_golem',en:1.7,stil:'pence',agir:1},
  donmus:{iki_:1,isik:1.2,boy:2.02,hiz:4.9,yetenek:'Donuk Darbe',carp:1.8,ses:'ay_donmus',en:1.05,stil:'satir'},
  muhafiz:{iki_:1,isik:1.25,boy:2.18,hiz:5.1,yetenek:'Kargı Duvarı',carp:1.9,ses:'ay_muhafiz',en:1.1,stil:'mizrak',iki:.60},
- sovalye:{iki_:1,isik:1.25,boy:2.75,hiz:5.2,yetenek:'Kristal Kesik',carp:2.1,ses:'ay_sovalye',en:1.25,stil:'katana',iki:-.17},
- grumar:{iki_:1,isik:1.12,boy:6.6,hiz:5.2,yetenek:'Kar Fırtınası',carp:2.0,ses:'ay_grumar',en:3.3,stil:'pence',agir:1,patron:1},
+ sovalye:{iki_:1,isik:1.25,boy:2.3,hiz:5.2,yetenek:'Kristal Kesik',carp:2.1,ses:'ay_sovalye',en:1.2,stil:'katana',iki:-.17},
+ grumar:{iki_:1,isik:1.12,boy:4.6,hiz:5.2,yetenek:'Kar Fırtınası',carp:2.0,ses:'ay_grumar',en:2.5,stil:'pence',agir:1,patron:1},
  geyik:{boy:4.2,hiz:7.0,yetenek:'Buz Boynuzu',carp:1.7,ses:'ay_geyik',en:1.2},
  okuz:{boy:2.5,hiz:5.0,yetenek:'Boynuz Kaldırma',carp:1.8,ses:'ay_okuz',en:1.6,agir:1},
  tazi:{boy:2.5,hiz:7.2,yetenek:'Buz Çenesi',carp:1.9,ses:'ay_tazi',en:1.1,atilir:1},
  kaplan:{boy:2.35,hiz:7.4,yetenek:'Kılıç Diş',carp:2.0,ses:'ay_kaplan',en:1.4,atilir:1},
  gergedan:{boy:3.3,hiz:5.4,yetenek:'Boynuz Hücumu',carp:2.0,ses:'ay_gergedan',en:2.1,agir:1},
- trol:{iki_:1,isik:1.1,boy:4.6,hiz:4.6,yetenek:'Kaya Kıran',carp:2.0,ses:'ay_trol',en:2.3,stil:'gurz',agir:1},
- agacdev:{iki_:1,isik:1.25,boy:6.4,hiz:3.9,yetenek:'Kök Darbesi',carp:2.0,ses:'ay_agac',en:2.7,stil:'pence',agir:1},
- buzdevi:{iki_:1,isik:1.1,boy:6.0,hiz:4.5,yetenek:'Buzul Çöküşü',carp:2.1,ses:'ay_dev',en:2.8,stil:'gurz',agir:1},
- zirhlidev:{iki_:1,isik:1.2,boy:6.2,hiz:4.6,yetenek:'Dev Baltası',carp:2.2,ses:'ay_zdev',en:2.9,stil:'mizrak',agir:1,iki:.52},
- aerkon:{iki_:1,isik:1.3,boy:5.0,hiz:5.6,yetenek:'Ebedî Kış',carp:2.2,ses:'ay_aerkon',en:1.8,stil:'katana',iki:-.17,patron:1}});
+ trol:{iki_:1,isik:1.1,boy:3.1,hiz:4.6,yetenek:'Kaya Kıran',carp:2.0,ses:'ay_trol',en:1.5,stil:'gurz',agir:1},
+ agacdev:{iki_:1,isik:1.25,boy:4.2,hiz:3.9,yetenek:'Kök Darbesi',carp:2.0,ses:'ay_agac',en:1.8,stil:'pence',agir:1},
+ buzdevi:{iki_:1,isik:1.1,boy:4,hiz:4.5,yetenek:'Buzul Çöküşü',carp:2.1,ses:'ay_dev',en:1.85,stil:'gurz',agir:1},
+ zirhlidev:{iki_:1,isik:1.2,boy:4.2,hiz:4.6,yetenek:'Dev Baltası',carp:2.2,ses:'ay_zdev',en:1.95,stil:'mizrak',agir:1,iki:.52},
+ aerkon:{iki_:1,isik:1.3,boy:3.8,hiz:5.6,yetenek:'Ebedî Kış',carp:2.2,ses:'ay_aerkon',en:1.8,stil:'katana',iki:-.17,patron:1}});
 // seviye, tür, ad, can/kazanç çarpanı (sohbet.js AY_ROL ile aynı)
 const AY_MOB=[[45,'tilki_ay','Kar Tilkisi',.8],[46,'kutup','Kutup Kurdu',1],[47,'beyazpence','Beyaz Pençe Kurdu',1],[48,'alfa','Buz Dişli Alfa Kurt',1.8],[49,'leopar','Kar Leoparı',.95],[50,'ayi','Kutup Ayısı',1.6],[51,'yagmaci','Kuzey Yağmacısı',1],[52,'baltaci','Kuzey Baltacısı',1.4],[53,'kuzeynisan','Kuzey Nişancısı',.85],[54,'yeti','Buzul Yetisi',1.6],[55,'yavrumamut','Yavru Mamut',1.4],[56,'mamut','Kadim Mamut',2.2],[57,'golem','Buz Golemi',1.9],[58,'donmus','Donmuş Savaşçı',1],[59,'muhafiz','Buz Muhafızı',1.2],[60,'sovalye','Buz Şövalyesi',1.8],
  ['46b','geyik','Buz Boynuzlu Geyik',1.3],['47b','okuz','Misk Öküzü',1.5],['48b','tazi','Buz Tazısı',1.6],['50b','kaplan','Kılıç Dişli Kaplan',1.7],['52b','gergedan','Yünlü Gergedan',2],['53b','trol','Kar Trolü',2.1],['54b','agacdev','Donmuş Ağaç Devi',2.4],['56b','buzdevi','Buz Devi',2.8],['60b','zirhlidev','Zırhlı Dev',3]];
@@ -63,7 +63,7 @@ for(const [tip] of AY_PATRON)Object.assign(KD_HYD[tip],{ayaz:1,no:'a'+tip,kimlik
 async function ayHayvanYukle(tip,ham){const ad=KD_HYD[tip].model||tip,g=await kdLoadAsset('assets/ayaz/mob/'+ad+'.glb',{profile:'native',fresh:true});await nefesAl2();let r=null;
  if(!ham)try{const q=await cachedFetch('assets/ayaz/mob/'+ad+'.rig');if(q.ok)r=ayRigOku(g,await new Response(new Blob([await q.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}catch(e){console.warn('Hazır iskelet okunamadı',ad,e)}
  if(!r){r=kdRigBeast(g,{...AY_HAYVAN[ad],id:'ay_'+ad});await nefesAl2();await buildCharLOD(r.scene)}if(ham)return r;
- r.userData={...r.userData,boy:1,kdHydTip:tip,dokular:[]};r.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;m.vertexColors=true;m.envMapIntensity=1.1;if(m.normalMap){m.normalMap.anisotropy=4;r.userData.dokular.push(m.normalMap)}m.shadowSide=THREE.FrontSide;if(m.map){m.map.anisotropy=4;r.userData.dokular.push(m.map)}});
+ r.userData={...r.userData,boy:1,kdHydTip:tip,dokular:[]};r.scene.traverse(o=>{if(!o.isMesh)return;kdKureHazir(o.geometry);const m=o.material;m.vertexColors=true;m.envMapIntensity=1.1;if(m.normalMap){m.normalMap.anisotropy=4;r.userData.dokular.push(m.normalMap)}m.shadowSide=THREE.FrontSide;if(m.map){m.map.anisotropy=4;r.userData.dokular.push(m.map)}});
  for(const t of r.userData.dokular){await nefesAl2();try{renderer.initTexture(t)}catch(_){}}KD_HYD_G.set(tip,r);return r}
 function ayRigYaz(r){let me_;r.scene.traverse(o=>{if(o.isSkinnedMesh)me_=o});const g=me_.geometry,A=[],L=LODG.get(g)||[g,g,g],H={d:[],b:me_.skeleton.bones.map((b,i,B)=>[b.name,B.indexOf(b.parent),b.position.toArray()]),c:[],u:{kdGait:r.userData.kdGait}};let n=0;const ek=(ad,x)=>{while(n%4){A.push(new Uint8Array(1));n++}const u=new Uint8Array(x.buffer,x.byteOffset,x.byteLength).slice();H.d.push([ad,x.constructor.name,n,x.length]);A.push(u);n+=u.length};
  const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,N=si.count,I=new Uint8Array(N*4),W=new Uint8Array(N*4);for(let i=0;i<N;i++){let t=0,b=0;const v=[0,1,2,3].map(k=>{const w=Math.round(sw.array[i*4+k]*255);t+=w;return w});for(let k=1;k<4;k++)if(v[k]>v[b])b=k;v[b]+=255-t;for(let k=0;k<4;k++){I[i*4+k]=si.array[i*4+k];W[i*4+k]=v[k]}}ek('si',I);ek('sw',W);ek('p',Float32Array.from(g.attributes.position.array));L.forEach((q,i)=>ek('i'+i,Uint32Array.from(q.index.array)));
@@ -76,35 +76,46 @@ function ayRigOku(g,buf){const hl=new DataView(buf).getUint32(0,true),H=JSON.par
 {const _y=kdHydYukle;kdHydYukle=function(tip){return KD_HYD[tip].hayvan?ayHayvanYukle(tip):_y(tip)}}
 /* ---- kamplar: her sürü doğal yerinde, 4–8 üye, yolun ve yapıların dışında ---- */
 const AY_GRUP={
- cayir:[[45,45,45,45],['46b','46b','46b','46b'],[46,46,46,46,46],['47b','47b','47b','47b'],[45,45,46,46,45],[47,46,46,46,47,46]],
- orman:[[47,47,47,47,47],['48b','48b','48b','48b'],[48,47,47,47,46,47],['46b','46b','46b','46b','46b'],[49,49,49,49],[48,47,47,47,47,47,46],['54b',47,47,47]],
- nehir:[['50b','50b',49,49],[50,50,50,50],[49,49,49,49],['48b','48b','48b','48b'],[51,51,51,51,51],[50,50,'50b',49]],
- avci:[[51,51,52,51,53,51],['52b','52b','52b','52b'],[53,53,51,52,53],['53b',51,52,51,53],[52,52,51,53,51,52],['50b','50b','50b','50b']],
- buzul:[[54,54,54,54],['53b','53b','53b','53b'],[55,55,55,55,55],['52b','52b','52b','52b'],[54,54,'53b',54]],
- mamut:[[56,55,55,55,55],['52b','52b','52b','52b'],[56,56,55,55,55,55],[54,54,54,54],['56b',55,55,54]],
- tapinak:[[57,57,57,57],[58,58,58,58,58,58],['54b','54b','54b','54b'],[57,58,58,57,58],['56b',58,58,58,58]],
- gecit:[[58,58,59,58,59,58],['56b','56b',59,59],[59,59,59,59,59],[60,59,58,58,59,58],['60b',59,59,58,58],[57,57,58,59,58]],
- kale:[[60,59,59,60,59,59],['60b',60,59,59,60],[60,60,60,59,59],['60b','60b',60,60],[60,59,58,59,58,60,58]]};
+ cayir:[[45,45,45,45],['46b','46b','46b'],[46,46,46,46],['47b','47b','47b'],[45,45,46,46],[47,46,46,46]],
+ orman:[[47,47,47,47],['48b','48b','48b'],[48,47,47,47],['46b','46b','46b','46b'],[49,49,49],[47,47,46,46],['54b',47,47]],
+ nehir:[['50b','50b',49],[50,50,50],[49,49,49,49],['48b','48b','48b'],[51,51,51,51],[50,'50b',49]],
+ avci:[[51,51,52,53],['52b','52b','52b'],[53,53,51,52],['53b',51,52,51],[52,52,53],['50b','50b','50b']],
+ buzul:[[54,54,54],['53b','53b','53b'],[55,55,55,55],['52b','52b','52b'],[54,54,'53b'],[53,52,51,53]],
+ mamut:[[56,55,55],['52b','52b','52b'],[55,55,55,55],[54,54,54],['56b',55,55],[56,56,55]],
+ tapinak:[[57,57,57],[58,58,58,58],['54b','54b','54b'],[57,58,58,58],['56b',58,58]],
+ gecit:[[58,58,59,59],['56b','56b',59],[59,59,59,59],[60,59,58,58],['60b',59,59],[57,58,59]],
+ kale:[[60,59,59,60],['60b',60,59],[60,60,59,59],['60b','60b',60],[60,58,59,58]]};
 const AY_KAMP=[],AY_SLOT=[],AY_PATRON_YER=[],AY_METIN=[];
 function ayClearAt(x,z,m=0){if(Math.max(Math.abs(x),Math.abs(z))>AYW.walk-22||aySlope(x,z)>.46||ayFoot(x,z,3+m))return false;const r=ayRoadNear(x,z);if(r&&r.d<r.w+2.5+m)return false;const w=ayRiverNear(x,z);if(w&&w.d<w.w+2+m)return false;const l=ayLakeAt(x,z);return !(l&&l.q<1.18)}
 function ayBolgeAt(x,z){let b=null,d=1e9;for(const q of AY_ZONES){if(!q.min)continue;const v=Math.hypot(x-q.x,z-q.z)/q.r;if(v<d){d=v;b=q}}return b}
 function ayKampAc(zn,x,z,i){const G=AY_GRUP[zn.id],g=G[i%G.length],iri=g.some(ayIri),k0={id:'ayc_'+AY_KAMP.length,zone:zn.id,x,z,slots:[]};
- for(let k=0,j=0;k<110&&j<g.length;k++){const a=k*2.39996+i,r=1.2+Math.sqrt(k)*(iri?3:1.75),px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(!ayClearAt(px,pz)||k0.slots.some(s=>Math.hypot(s.pos[0]-AYO-px,s.pos[1]-pz)<(iri?6.2:3.5)))continue;const n=g[j++],s={id:'ay'+n+'_'+AY_SLOT.length,type:'ay_'+n,camp:k0.id,pos:[px+AYO,pz],ent:null,readyAt:0,lvl:aySv(n)};k0.slots.push(s);AY_SLOT.push(s)}
+ for(let k=0,j=0;k<110&&j<g.length;k++){const a=k*2.39996+i,r=1.2+Math.sqrt(k)*(iri?2.3:1.6),px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(!ayClearAt(px,pz)||k0.slots.some(s=>Math.hypot(s.pos[0]-AYO-px,s.pos[1]-pz)<(iri?4.6:3)))continue;const n=g[j++],s={id:'ay'+n+'_'+AY_SLOT.length,type:'ay_'+n,camp:k0.id,pos:[px+AYO,pz],ent:null,readyAt:0,lvl:aySv(n)};k0.slots.push(s);AY_SLOT.push(s)}
  AY_KAMP.push(k0)}
 function ayKampKur(){if(AY_KAMP.length)return;const S=[],no={},kar=(a,b)=>((Math.sin(a*39.3468+b*11.135)*43758.5453)%1+1)%1;for(let x=-712;x<=712;x+=8)for(let z=-712;z<=712;z+=8)S.push([x+3.4*Math.sin(x*.9+z*1.9),z+3.4*Math.sin(z*.8-x*1.3)]);S.sort((a,b)=>kar(...a)-kar(...b));
  AY_PATRON.forEach(([tip],i)=>{const a=AY_ARENAS[i];AY_PATRON_YER.push({x:a[3],z:a[4],tip,i,r:a[5],slots:[{type:'ay_'+tip,pos:[a[3]+AYO,a[4]]}]})});
- for(const ara of [58,48,41])for(const [x,z] of S){if(Math.hypot(x,z-458)<206||!ayClearAt(x,z,2.5)||AY_KAMP.some(c=>Math.hypot(c.x-x,c.z-z)<ara)||AY_ARENAS.some(q=>Math.hypot(q[3]-x,q[4]-z)<q[5]+15))continue;let ok=0;for(let k=0;k<8;k++)if(ayClearAt(x+Math.cos(k*.785)*7,z+Math.sin(k*.785)*7))ok++;if(ok<6||ayGround(x,z)>190)continue;const zn=ayBolgeAt(x,z);no[zn.id]=(no[zn.id]??-1)+1;ayKampAc(zn,x,z,no[zn.id])}
+ // Sıklık elli kişinin aynı anda kasılmasına göre: kişi başına yaklaşık otuz grup düşer.
+ ayMetinYer(S);const IZ=new Map(),hc=v=>Math.floor(v/32),dolu=(x,z,a)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const c of IZ.get((hc(x)+i)*1e3+hc(z)+j)||[])if(Math.hypot(c[0]-x,c[1]-z)<a)return true;return false};for(const ara of [28,24,20.5])for(const [x,z] of S){if(Math.hypot(x,z-458)<200||dolu(x,z,ara)||!ayClearAt(x,z,1.5)||AY_METIN.some(c=>Math.hypot(c.x-x,c.z-z)<15)||AY_ARENAS.some(q=>Math.hypot(q[3]-x,q[4]-z)<q[5]+15))continue;let ok=0;for(let k=0;k<8;k++)if(ayClearAt(x+Math.cos(k*.785)*5,z+Math.sin(k*.785)*5))ok++;if(ok<6||ayGround(x,z)>190)continue;const zn=ayBolgeAt(x,z);no[zn.id]=(no[zn.id]??-1)+1;ayKampAc(zn,x,z,no[zn.id]);const iz=hc(x)*1e3+hc(z);IZ.has(iz)?IZ.get(iz).push([x,z]):IZ.set(iz,[[x,z]])}
  // hâkimler: bölge başına iki tane, birbirinden ve patron alanından uzak açıklıklarda
- for(const zn of AY_ZONES){const T=AY_HAKIM[zn.id];if(!T)continue;let n=0;for(const [x,z] of S){if(n>=T.length)break;if(ayBolgeAt(x,z)!==zn||Math.hypot(x-zn.x,z-zn.z)>zn.r*1.15||Math.hypot(x,z-458)<225||!ayClearAt(x,z,4)||AY_ARENAS.some(q=>Math.hypot(q[3]-x,q[4]-z)<q[5]+26)||AY_KAMP.some(c=>Math.hypot(c.x-x,c.z-z)<(c.hakim?90:19)))continue;let ok=0;for(let k=0;k<10;k++)if(ayClearAt(x+Math.cos(k*.628)*10,z+Math.sin(k*.628)*10))ok++;if(ok<8)continue;const no=T[n++],c={id:'ayh_'+AY_KAMP.length,hakim:1,zone:zn.id,x,z,slots:[]},s={id:'ay'+no+'h_'+AY_SLOT.length,type:'ay_'+no+'h',camp:c.id,pos:[x+AYO,z],ent:null,readyAt:0,lvl:aySv(no)};c.slots.push(s);AY_SLOT.push(s);AY_KAMP.push(c)}}
- ayMetinYer(S);for(const c of AY_KAMP)AY_CLEAR.push([c.x,c.z,c.hakim?12:c.slots.some(s=>ayIri(s.type.slice(3)))?9:6.5]);for(const m of AY_METIN)AY_CLEAR.push([m.x,m.z,9])}
-const AY_HBOY=1.32,ayHakimMi=n=>Object.values(AY_HAKIM).flat().includes(String(n)),ayHk=t=>/^ay_\d+b?h$/.test(t||'');
+ for(const zn of AY_ZONES){const T=AY_HAKIM[zn.id];if(!T)continue;let n=0;for(const [x,z] of S){if(n>=T.length)break;if(ayBolgeAt(x,z)!==zn||Math.hypot(x-zn.x,z-zn.z)>zn.r*1.15||Math.hypot(x,z-458)<225||!ayClearAt(x,z,4)||AY_ARENAS.some(q=>Math.hypot(q[3]-x,q[4]-z)<q[5]+26)||AY_KAMP.some(c=>Math.hypot(c.x-x,c.z-z)<(c.hakim?90:15)))continue;let ok=0;for(let k=0;k<10;k++)if(ayClearAt(x+Math.cos(k*.628)*10,z+Math.sin(k*.628)*10))ok++;if(ok<8)continue;const no=T[n++],c={id:'ayh_'+AY_KAMP.length,hakim:1,zone:zn.id,x,z,slots:[]},s={id:'ay'+no+'h_'+AY_SLOT.length,type:'ay_'+no+'h',camp:c.id,pos:[x+AYO,z],ent:null,readyAt:0,lvl:aySv(no)};c.slots.push(s);AY_SLOT.push(s);AY_KAMP.push(c)}}
+ for(const c of AY_KAMP)AY_CLEAR.push([c.x,c.z,c.hakim?9:c.slots.some(s=>ayIri(s.type.slice(3)))?4.2:2.6]);for(const m of AY_METIN)AY_CLEAR.push([m.x,m.z,9])}
+const AY_HBOY=1.25,ayHakimMi=n=>Object.values(AY_HAKIM).flat().includes(String(n)),ayHk=t=>/^ay_\d+b?h$/.test(t||'');
 /* ---- canavar tanımları ---- */
-function ayMobs(){const ekle=(tip,lvl,name,q={})=>{const T=KD_HYD[tip],id=T.kimlik+(q.ek||''),d={name,model:'hyd_'+tip,lvl,band:6,quad:!!T.hayvan,hp:Math.round(kdMobHp(lvl)*(q.hp||1)),atk:Math.round(kdMobAtk(lvl)*(q.atk||1)),def:Math.round(lvl*.85),spd:T.hiz,exp:Math.round((10+5*lvl+.55*lvl*lvl)*(q.exp||1)),gold:Math.round((3+lvl*3.1)*(q.gold||1)),size:T.boy*(q.boy||1)/(T.hayvan?2.1:2.4),aggro:T.patron?15:10,count:0,zx:AYO,zz:AY_START.z,zr:20,skill:T.yetenek,sMult:T.carp,sCd:T.yay?9:8,respawn:q.bekle||16,color:'#ffffff',passive:!T.patron};KD_HYD_TIP.set(id,tip);YELKOR_STARTERS[id]=d;DEF.monsters[id]={...d,starterId:id};CFG.monsters[id]={...d,starterId:id};ZMAT[id]='frost'};
+function ayMobs(){const ekle=(tip,lvl,name,q={})=>{const T=KD_HYD[tip],id=T.kimlik+(q.ek||''),d={name,model:'hyd_'+tip,lvl,band:6,quad:!!T.hayvan,hp:Math.round(kdMobHp(lvl)*(q.hp||1)),atk:Math.round(kdMobAtk(lvl)*(q.atk||1)),def:Math.round(lvl*.85),spd:T.hiz,exp:Math.round((10+5*lvl+.55*lvl*lvl)*(q.exp||1)),gold:Math.round((3+lvl*3.1)*(q.gold||1)),size:T.boy*(q.boy||1)/(T.hayvan?2.1:2.4),aggro:T.patron?15:10,count:0,zx:AYO,zz:AY_START.z,zr:20,skill:T.yetenek,sMult:T.carp,sCd:T.yay?9:8,respawn:q.bekle||12,color:'#ffffff',passive:!T.patron};KD_HYD_TIP.set(id,tip);YELKOR_STARTERS[id]=d;DEF.monsters[id]={...d,starterId:id};CFG.monsters[id]={...d,starterId:id};ZMAT[id]='frost'};
  for(const [no,tip,name,k] of AY_MOB){const x=1+(k-1)*.95,lvl=aySv(no),atk=k>=1.8?1.2:k<1?.95:1;ekle(tip,lvl,name,{hp:k,atk,exp:x,gold:x});if(ayHakimMi(no))ekle(tip,lvl,'Hâkim '+name,{ek:'h',hp:k*AY_HK,atk:atk*1.35,exp:x*AY_HK*1.15,gold:x*AY_HK*1.2,boy:AY_HBOY,bekle:600})}
  for(const [tip,lvl,k] of AY_PATRON)ekle(tip,lvl,AY_ARENAS.find(a=>a[2]===lvl)[1],{hp:k,atk:lvl>=65?1.75:1.5,exp:lvl>=65?46:28,gold:lvl>=65?70:42});ayAyarUygula()}
 // Hâkim: yuvasının 26 m çevresinde ağır ağır dolaşır, ara ara kükrer, adımı yeri titretir; yere serilmez.
-{const _g=kdHydGez;kdHydGez=function(e,c,dt){if(!ayHk(e.type))return _g(e,c,dt);if(!e.wp&&e.wait-dt<=0){for(let i=0;i<8;i++){const a=R(0,6.28),r=R(9,26),x=e.hx+Math.cos(a)*r,z=e.hz+Math.sin(a)*r;if(huntSafe(c.band,x,z)&&moveOk(e.x,e.z,e.x+(x-e.x)*.25,e.z+(z-e.z)*.25)){e.wp=[x,z];e.gezT=-16;e.blocked=0;break}}if(d2(e)<60&&Math.random()<.45){e.wp=null;e.wait=R(3,5);e.moving=false;e.an.lock=e.an.once('roar',.85,.2)*.95;kdHydSes(e,'vur',1);return}}
- _g(e,c,dt);if(e.moving&&d2(e)<30){e.ayAd=(e.ayAd||0)+dt;if(e.ayAd>.62){e.ayAd=0;ayKar(e.x,e.z,.8,3);if(KD_HYD[KD_HYD_TIP.get(e.type)].agir&&throttle('ayadim',.3))playSnd('hy_yer',e.x,e.z,.16,.7)}}}}
+// Bütün Ayaz yaratıkları: yumuşak kalkış ve duruş, kavisli dönüş, ayak adımına eş hız; önü kapanınca durmaz, yana kıvrılır.
+const ayAci=a=>Math.atan2(Math.sin(a),Math.cos(a));
+{const _g=kdHydGez;kdHydGez=function(e,c,dt){const T=KD_HYD[KD_HYD_TIP.get(e.type)];if(!T?.ayaz)return _g(e,c,dt);const hk=ayHk(e.type),boy=T.boy*(hk?AY_HBOY:1),gait=KD_HYD_G.get(KD_HYD_TIP.get(e.type))?.userData.kdGait,V=Math.min(c.spd*.36,(gait?.walk||.5)*boy*1.12);e.yv??=0;e.moving=false;
+ if(!e.wp){e.wait-=dt;if(e.wait<=0){const r0=hk?9:3.5,r1=hk?26:9;for(let i=0;i<8;i++){const a=R(0,6.28),r=R(r0,r1),x=e.hx+Math.cos(a)*r,z=e.hz+Math.sin(a)*r;if(Math.hypot(x-e.x,z-e.z)>2.6&&huntSafe(c.band,x,z)){e.wp=[x,z];e.gezT=0;e.blocked=0;break}}if(!e.wp)e.wait=R(1,3);else if(hk&&d2(e)<60&&e.yv<.1&&Math.random()<.35){e.wp=null;e.wait=R(3,5);e.an.lock=e.an.once('roar',.85,.2)*.95;kdHydSes(e,'vur',1);return}}}
+ let hedef=0,don=0;if(e.wp){const dx=e.wp[0]-e.x,dz=e.wp[1]-e.z,d=Math.hypot(dx,dz);e.gezT+=dt;let yon=Math.atan2(dx,dz);
+  if(d<.7+boy*.25||e.gezT>(hk?40:20)||e.blocked>.7){e.wp=null;e.wait=R(3,9);e.blocked=0}
+  else{for(const o of ents){if(o===e||o.dead||!o.starter)continue;const ax=o.x-e.x,az=o.z-e.z,q=Math.hypot(ax,az),m=(T.en+(KD_HYD[KD_HYD_TIP.get(o.type)]?.en||.8))*.8+1.6;if(q<m){const f=ayAci(Math.atan2(ax,az)-e.face);if(Math.abs(f)<1.5)yon-=(f>=0?1:-1)*(1-q/m)*1.9}}
+   const f=ayAci(yon-e.face),hz=T.agir||hk?1.15:2.1;don=Math.max(-hz*dt,Math.min(hz*dt,f*Math.min(1,dt*3.2)));hedef=V*Math.max(.32,Math.cos(Math.min(1.5,Math.abs(f))))*Math.min(1,.35+d/2.2)}}
+ e.yv+=Math.max(-V*1.5*dt,Math.min(V*1.3*dt,hedef-e.yv));if(e.yv<V*.10&&!hedef){e.yv=0;return}e.face+=don;
+ const nx=e.x+Math.sin(e.face)*e.yv*dt,nz=e.z+Math.cos(e.face)*e.yv*dt;if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz;e.moving=true;e.blocked=Math.max(0,(e.blocked||0)-dt)}else{e.blocked=(e.blocked||0)+dt;e.face+=(e.kac??=Math.random()<.5?1:-1)*1.4*dt;e.moving=e.yv>V*.2}
+ if(hk&&e.moving&&d2(e)<30){e.ayAd=(e.ayAd||0)+dt;if(e.ayAd>.62){e.ayAd=0;ayKar(e.x,e.z,.8,3);if(T.agir&&throttle('ayadim',.3))playSnd('hy_yer',e.x,e.z,.16,.7)}}}}
+{const _r=kdBeastGaitRate;kdBeastGaitRate=function(e,c,walk){const tip=KD_HYD_TIP.get(e.type),T=KD_HYD[tip];if(!T?.ayaz)return _r(e,c,walk);const g=KD_HYD_G.get(tip)?.userData.kdGait;if(!g)return 1;const boy=T.boy*(ayHk(e.type)?AY_HBOY:1);return walk?Math.max(.42,Math.min(1.5,(e.yv||0)/(g.walk*boy))):Math.max(.7,Math.min(2.1,c.spd/(g.run*boy)))}}
 {const _c=charFor;charFor=function(kind,c,type){const ch=_c(kind,c,type);if(kind==='mob'&&ayHk(type)&&!ch.ayHk){ch.ayHk=1;const T=KD_HYD[KD_HYD_TIP.get(type)],u=ch.obj.userData,k=AY_HBOY*1.02;ch.obj.children[0].scale.multiplyScalar(k);u.kdHydOlcek*=k;u.kdPickBounds=u.kdPickBounds.map(v=>v*k)}return ch}}
 {const _h=huntSafe;huntSafe=function(b,x,z){return x<-1300?walkable(x,z)&&!ayInCity(x-AYO,z):_h(b,x,z)}}
 /* ---- av akışı ---- */
@@ -150,7 +161,7 @@ function ayKayaAt(e,x,z,bekle,sure){later(bekle,()=>{if(e.dead)return;const m=ne
  else if(tip==='mamut'||tip==='gergedan'){const a=Math.atan2(P.x-e.x,P.z-e.z),x=e.x,z=e.z,L=Math.min(7,Math.max(0,d2(e)-1));let k=0;const f=()=>{if(!ok()||k>=1)return;k+=.12;const nx=x+Math.sin(a)*L*k,nz=z+Math.cos(a)*L*k;if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz;ayKar(nx,nz,1.6,3)}later(.03,f)};later(Math.max(.05,t-.3),f);later(t,()=>{if(ok()&&canBeHit()&&!inSafe()&&d2(e)<reach(e)+1)ayIt(e,5)})}}}
 /* =================== KOR TAŞLARI: karanlık buz kayası, içinden akan mavi damar, üstünde kar =================== */
 const AY_METIN_AD={45:['Kırağı Kor Taşı','#7fd0ff',[46,45]],50:['Donmuş Kor Taşı','#4fb4ff',[50,49]],55:['Buzul Kor Taşı','#38e0e8',[54,55]],60:['Fırtına Kor Taşı','#8a9cff',[59,58]],65:['Buz Kralı Kor Taşı','#c8f4ff',[60,59]]},AY_METIN_SV={cayir:45,orman:45,nehir:50,avci:50,buzul:55,mamut:55,tapinak:60,gecit:60,kale:65};
-function ayMetinYer(S){for(const ara of [130,100])for(const [x,z] of S){if(AY_METIN.length>=34)break;if(AY_METIN.some(m=>Math.hypot(m.x-x,m.z-z)<ara)||Math.hypot(x,z-458)<212||AY_ARENAS.some(q=>Math.hypot(q[3]-x,q[4]-z)<q[5]+14)||AY_KAMP.some(c=>Math.hypot(c.x-x,c.z-z)<15)||!ayClearAt(x,z,3))continue;let ok=0;for(let k=0;k<8;k++)if(ayClearAt(x+Math.cos(k*.785)*6,z+Math.sin(k*.785)*6,1)&&Math.abs(ayGround(x+Math.cos(k*.785)*3,z+Math.sin(k*.785)*3)-ayGround(x,z))<1.2)ok++;if(ok<7)continue;const zn=ayBolgeAt(x,z),lvl=AY_METIN_SV[zn.id];if(lvl===65&&AY_METIN.filter(m=>m.lvl===65).length>=3)continue;AY_METIN.push({x,z,lvl,zn:zn.id,key:'aym'+lvl+'_'+AY_METIN.length})}}
+function ayMetinYer(S){for(const ara of [130,100])for(const [x,z] of S){if(AY_METIN.length>=34)break;if(AY_METIN.some(m=>Math.hypot(m.x-x,m.z-z)<ara)||Math.hypot(x,z-458)<212||AY_ARENAS.some(q=>Math.hypot(q[3]-x,q[4]-z)<q[5]+14)||AY_KAMP.some(c=>Math.hypot(c.x-x,c.z-z)<11)||!ayClearAt(x,z,3))continue;let ok=0;for(let k=0;k<8;k++)if(ayClearAt(x+Math.cos(k*.785)*6,z+Math.sin(k*.785)*6,1)&&Math.abs(ayGround(x+Math.cos(k*.785)*3,z+Math.sin(k*.785)*3)-ayGround(x,z))<1.2)ok++;if(ok<7)continue;const zn=ayBolgeAt(x,z),lvl=AY_METIN_SV[zn.id];if(lvl===65&&AY_METIN.filter(m=>m.lvl===65).length>=3)continue;AY_METIN.push({x,z,lvl,zn:zn.id,key:'aym'+lvl+'_'+AY_METIN.length})}}
 const AY_MGEO=new Map();
 function ayMetinGeo(lvl,no){const id=lvl+'_'+no%2;if(AY_MGEO.has(id))return AY_MGEO.get(id);const q=(lvl-45)/5,b=1+.09*q,sd=71+q*13+no%2*5,p=[],h=(4.3+.25*(no%2))*b,r=1.35*b,K=o=>kdKorRock({nu:56,nv:56,...o});p.push(K({h,r,sides:5+q%3,taper:.40,twist:.30+.1*q,lean:.04*(no%2?1:-1),seed:sd,cuts:9,flat:.78,tip:.82}));
  for(let i=0;i<2+(q>2?1:0);i++){const a=1.1+i*2.3+no;p.push(K({h:h*(.52-.11*i),r:r*.50,sides:4+i,taper:.55,lean:.16*(Math.cos(a)>0?1:-1),seed:sd+i+3,cuts:7,flat:.9,nu:26,nv:22,at:[Math.cos(a)*r*.86,0,Math.sin(a)*r*.62]}))}
@@ -180,7 +191,8 @@ window.__aym={
  say:()=>[AY_KAMP.length,AY_SLOT.length,AY_METIN.length,AY_METIN.map(m=>m.lvl).join()],
  git(x,z){P.x=x+AYO;P.z=z;P.y=gY(P.x,P.z);return [zoneName(),walkable(P.x,P.z)]},
  kamp(i){const c=AY_KAMP[i];return this.git(c.x+7,c.z+7).concat(c.slots.map(s=>s.lvl).join())},
- kampTur2:n=>AY_KAMP.findIndex(c=>c.slots.length>3&&c.slots.some(s=>s.type==='ay_'+n)),
+ yakinlar(){return ents.filter(e=>!e.dead&&KD_HYD_TIP.has(e.type)&&d2(e)<45).map(e=>{let c='',v=0;e.obj.traverse(o=>{if(o.isSkinnedMesh){c+=o.visible?1:0;const b=o.boundingSphere;if(b)c+='r'+b.radius.toFixed(1)+'s'+o.matrixWorld.getMaxScaleOnAxis().toFixed(2)}});return [e.type,+d2(e).toFixed(1),e.huntSlot?.camp,+Math.hypot(e.x-e.hx,e.z-e.hz).toFixed(1),e.obj.visible,c].join(' ')})},
+ kampTur2:n=>AY_KAMP.findIndex(c=>c.slots.length>2&&c.slots.some(s=>s.type==='ay_'+n)),
  kampTur:n=>AY_KAMP.findIndex(c=>c.slots.some(s=>s.lvl===n)),
  metin(i){const m=AY_METIN[i];face=Math.atan2(-1,-1);return this.git(m.x+3.4,m.z+3.4).concat(m.key)},
  patron(i){const y=AY_PATRON_YER[i];return this.git(y.x,y.z+9)},
@@ -192,5 +204,9 @@ window.__aym={
  tasVur(i){const e=AY_METIN[i].ent,o=[e.hp];for(const k of [.74,.49,.24,0]){e.hp=e.maxhp*k+1;hurtEnt(e,.01,'normal');__fast(60,33);o.push([Math.round(e.hp),e.dead,ents.filter(q=>q.korGuard||q.guard&&!q.dead).map(q=>q.type).join('+')].join(' '))}return JSON.stringify(o)},
  dusen(t,n,o={}){const r={};for(let i=0;i<n;i++)for(const [id,q] of kdOzDusen({type:t,...o}))r[id]=(r[id]||0)+q;for(const k in r)r[k]=+(100*r[k]/n).toFixed(2);return JSON.stringify([t,r])},
  async panel(l){const o=[];for(const [k,v] of l){if(v)Object.assign(ayPS,v);const b=document.createElement('button');b.dataset.ayp=k;$('#admBd').append(b);b.click();await new Promise(r=>setTimeout(r,900));__fast(10,33);o.push(k+' '+[Math.round(P.x-AYO),Math.round(P.z),AY_SLOT.length,CFG.ayaz.kapali.length,ayW.ad,ents.filter(e=>e.guard&&!e.dead).length].join(','))}return o.join('\n')},
- tanri(v=true){god=v;return P.hp=S.hp},
+ // yürüyüş ölçümü: duran-kalkan, klipsiz kayan ve hızı sıçrayan kareler; çevredeki kendiliğinden saldıran sayısı
+ akis(sn=20,uzak=60,kac=0){const L=ents.filter(e=>KD_HYD_TIP.has(e.type)&&!e.dead&&!e.chief&&d2(e)<uzak).map(e=>({e,x:e.x,z:e.z,v:0,y:0,g:0,s:0,k:0,on:null})),x0=P.x,z0=P.z;for(let i=0;i<sn*30;i++){if(kac){P.x=x0+Math.sin(i/30/kac)*12;P.z=z0+Math.cos(i/30/kac)*12;P.y=gY(P.x,P.z)}__fast(1,33);for(const o of L){const e=o.e,d=Math.hypot(e.x-o.x,e.z-o.z),v=d/.033,w=v>.12,c=e.an.cur?.getClip().name,g=KD_HYD_G.get(KD_HYD_TIP.get(e.type))?.userData.kdGait;if(w){o.y++;if(!/walk|run/.test(c))o.k++;else if(g){const ayak=g[c]*KD_HYD[KD_HYD_TIP.get(e.type)].boy*e.an.cur.getEffectiveTimeScale();if(v>ayak*1.35||v<ayak*.6)o.s++}}if(Math.abs(v-o.v)>1.6)o.g++;if(o.on!==null&&o.on!==w)o.k2=(o.k2||0)+1;o.on=w;o.v=v;o.x=e.x;o.z=e.z}}const t=k=>L.reduce((a,o)=>a+(o[k]||0),0);return JSON.stringify({mob:L.length,yuruyen:t('y'),ayakKayar:t('s'),klipsiz:t('k'),hizSicrar:t('g'),durKalk:t('k2'),kovalayan:ents.filter(e=>e.state==='chase').length})},
+ dogumSure(l){const o={};for(const t of l){const r=[];for(let i=0;i<4;i++){const a=performance.now(),e=spawnMob(KD_HYD[t].kimlik,false,P.x+3+i*3,P.z);r.push(+(performance.now()-a).toFixed(1));const b=performance.now();__step(1,16);r.push('c'+(performance.now()-b|0))}o[t]=r.join(' ')}return JSON.stringify(o)},
+ birine(){const e=ents.filter(q=>q.huntSlot&&KD_HYD_TIP.has(q.type)&&!q.dead&&!q.chief).sort((a,b)=>d2(a)-d2(b))[0];const a=ents.filter(q=>q.state==='chase').length;hurtEnt(e,.01,'normal');__fast(40,33);return [e.type,a,ents.filter(q=>q.state==='chase').length].join()}, // koşu ölçümü: iki nokta arasında gerçek zamanlı koşar, en uzun karelerin nedenini yazar
+ async kosu(x0,z0,x1,z1,v=9,ciz=0){const L=Math.hypot(x1-x0,z1-z0),n=Math.floor(L/v*30),T=[],O=[];const sp=spawnMob,rl=releaseHuntSlot;let ms=0,rs=0;spawnMob=function(...a){const t=performance.now(),r=sp(...a);ms+=performance.now()-t;return r};releaseHuntSlot=function(...a){const t=performance.now(),r=rl(...a);rs+=performance.now()-t;return r};for(let i=0;i<n;i++){P.x=x0+AYO+(x1-x0)*i/n;P.z=z0+(z1-z0)*i/n;P.y=gY(P.x,P.z);ms=rs=0;const y=KD_HYD_G.size,t=performance.now();ciz?__step(1,33):__fast(1,33);const d=performance.now()-t;T.push(d);O.push([d,'dogum',ms.toFixed(0),'birak',rs.toFixed(0),'tur',y].join(' '));await new Promise(r=>setTimeout(r,2))}spawnMob=sp;releaseHuntSlot=rl;const S=T.slice().sort((a,b)=>a-b);return JSON.stringify({kare:n,orta:+S[n>>1].toFixed(1),y95:+S[Math.floor(n*.95)].toFixed(1),y99:+S[Math.floor(n*.99)].toFixed(1),enUzun:O.sort((a,b)=>parseFloat(b)-parseFloat(a)).slice(0,8)})}, tanri(v=true){god=v;return P.hp=S.hp},
  bak(y,p,d){yaw=y;pitch=p;distT=dist=d}, sure:()=>AY_HAYVAN};

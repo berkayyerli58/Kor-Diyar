@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.136 — Ayaz: sık slotlar, slot olarak saldırı, akıcı yürüyüş
+- Sıklık: 1363 grup / 4666 yaratık (grup aralığı 28→24→20,5 m, 3–4 üye), 50 kişilik kasılma hedefi. Oyuncu çevresinde en çok 96 canlı (panel: 8–130), yeniden doğma 12 sn.
+- `kdHydGrup`: vurulanın aynı kamptaki en yakın 3 arkadaşı saldırır; komşu kamplar karışmaz. Gülçan haydutlarında da aynı. Vurmadan saldıran yok (patronlar hariç).
+- Boylar küçültüldü; `kdHydGez` (yumuşak hızlanma, kavisli dönüş), kovalamada çeyrek saniyelik kalkış.
+- Takılma: `computeBoundingSphere` her yeni yaratıkta bütün köşeleri kemikle ölçüyordu (50–100 ms). Küre artık tür başına bir kez (`KD_KURE`).
+- Ölçüm (yazılımsal çizim, düşük ayar, `__aym.kosu`): 99. yüzdelik kare 34/17/45 ms → 15/13/18 ms. Gerçek ekran kartında FPS ölçülmedi; 50 gerçek oyuncu denenmedi.
+
 ## 2026.12.24.135 — Ayaz: gerçekçi hayvanlar, dokuz yeni tür, bölge hâkimleri
 - Kullanıcı kodla yontulmuş hayvanları amatör buldu. Hayvanlar artık onun kendi Meshy gövdelerinden `tools/ayaz/donustur.py` ile üretilir (gövde biçimi, 3B konuma göre yeniden boyama, normal harita, kıl/buz/diş ekleri). `hayvan.py` yalnız yardımcı kitaplıktır. Yeni hayvan için gerçek model tabanı şart; sıfırdan yontma yapılmaz.
 - Sıra: `donustur.py ../../../oyun/assets/ayaz/mob` → AY_HAYVAN ölçülerini güncelle → build → `pisir.py`.
