@@ -63,9 +63,9 @@ function kdMountedLowerPose(actor,mounted,dt,phase){
 }
 // Eyerde kılıç: kaldır, hedefe indir, atın yanından savur, taşıma duruşuna dön. Yönler binicinin önüne göredir (+Z ön, -X sağ).
 const KD_MOUNT_CUTS=[
- {up:[[-.52,.52,-.10],[-.25,.86,-.44]],hit:[[-.40,-.30,.82],[-.26,-.20,.94]],end:[[-.62,-.74,.10],[-.62,-.55,-.52]],turn:.30},
- {up:[[.30,.02,.74],[.80,.52,.16]],hit:[[-.38,-.18,.84],[-.20,-.04,.97]],end:[[-.90,-.10,.08],[-.90,.16,-.38]],turn:-.34},
- {up:[[-.24,.86,-.16],[-.06,.46,-.88]],hit:[[-.34,-.24,.86],[-.18,-.24,.95]],end:[[-.58,-.80,.18],[-.56,-.78,.22]],turn:.22}];
+ {up:[[-.52,.52,-.10],[-.25,.86,-.44]],hit:[[-.40,-.30,.82],[-.26,-.20,.94]],end:[[-.62,-.74,.10],[-.62,-.55,-.52]],turn:.46,yat:-.13},
+ {up:[[.30,.02,.74],[.80,.52,.16]],hit:[[-.38,-.18,.84],[-.20,-.04,.97]],end:[[-.90,-.10,.08],[-.90,.16,-.38]],turn:-.50,yat:.10},
+ {up:[[-.24,.86,-.16],[-.06,.46,-.88]],hit:[[-.34,-.24,.86],[-.18,-.24,.95]],end:[[-.58,-.80,.18],[-.56,-.78,.22]],turn:.36,yat:-.17}];
 function kdMountedCutName(actor){
  const n=actor?.an?.cur?.getClip()?.name||'';if(!/atk|wsk/.test(n)||/bow|fan|dagger|volley/.test(n))return null;
  for(const r of actor.kdSockets?.values()||[])if(r.profile==='sword'&&r.side==='Right')return n;return null;
@@ -78,8 +78,10 @@ function kdMountedCut(actor,r,name,V,set){
  const mix=i=>{const carry=i?[-.05,.52,.85]:[-.42,-.80,.40],v=new THREE.Vector3(...carry);
   v.lerp(new THREE.Vector3(...K.up[i]),w1);if(w2>0)v.lerp(new THREE.Vector3(...K.hit[i]),w2);if(w3>0)v.lerp(new THREE.Vector3(...K.end[i]),w3);if(w4>0)v.lerp(new THREE.Vector3(...carry),w4);return v.normalize()};
  // Gövde kesişe katılır; kalça eyerde kalır.
- const twist=K.turn*(-w1+2*w2-w3*.35)*(1-w4),root=actor.obj,rq=kdRigQuat(root),axis=new THREE.Vector3(0,1,0).applyQuaternion(rq),fwd=new THREE.Vector3(1,0,0).applyQuaternion(rq);
- for(const [n,k] of [['Spine1',.45],['Spine2',.55]]){const b=kdRigBone(root,n);if(!b)continue;const lean=(w2-w3*.4)*(1-w4)*.16*k;set(b,new THREE.Quaternion().setFromAxisAngle(axis,twist*k).multiply(new THREE.Quaternion().setFromAxisAngle(fwd,lean)).multiply(kdRigQuat(b)));root.updateMatrixWorld(true)}
+ // Bel önce, göğüs sonra döner; hazırlıkta geri çekilir, darbede vurulan yana eğilir.
+ const sira=dt=>{const x=THREE.MathUtils.clamp(u+dt/d,0,1),s=(p,q)=>THREE.MathUtils.smoothstep(x,p,q),a1=s(0,c*.66),a2=THREE.MathUtils.clamp((x-c*.66)/(c*.42),0,1)**1.7,a3=s(c*1.06,c+(1-c)*.42),a4=1-s(c+(1-c)*.46,.985);return[K.turn*(-a1+2*a2-a3*.35)*a4,(-.10*a1*(1-a2)+(a2-a3*.4)*.24)*a4,K.yat*(a2-a3*.3)*a4]};
+ const twist=sira(0)[0],root=actor.obj,rq=kdRigQuat(root),axis=new THREE.Vector3(0,1,0).applyQuaternion(rq),fwd=new THREE.Vector3(1,0,0).applyQuaternion(rq),yan=new THREE.Vector3(0,0,1).applyQuaternion(rq);
+ for(const [n,k,on] of [['Spine',.30,.060],['Spine1',.33,.030],['Spine2',.37,0]]){const b=kdRigBone(root,n);if(!b)continue;const [tw,lean,yt]=sira(on);set(b,new THREE.Quaternion().setFromAxisAngle(axis,tw*k).multiply(new THREE.Quaternion().setFromAxisAngle(fwd,lean*k)).multiply(new THREE.Quaternion().setFromAxisAngle(yan,yt*k)).multiply(kdRigQuat(b)));root.updateMatrixWorld(true)}
  const hd=kdRigBone(root,'Neck');if(hd){set(hd,new THREE.Quaternion().setFromAxisAngle(axis,-twist*.7).multiply(kdRigQuat(hd)));root.updateMatrixWorld(true)}
  const h=mix(0),b=mix(1),reach=.70+.22*(w1*(1-w2)*.3+w2)*(1-w4),old=kdRigQuat(r.hand);
  kdSolveTwoBone(r.upper,r.elbow,r.hand,kdRigPoint(r.upper).add(V(h.x,h.y,h.z).multiplyScalar(L*Math.min(.95,reach))),V(-.75,-.45,-.45),set);

@@ -909,6 +909,8 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-tbag{margin-top:10px}.kd-ttab{display:flex;gap:5px;margin-bottom:6px}#kd-ticaret .kd-ttab .on{border-color:#e3bd7c!important;color:#ffe6ac!important}
 #kd-ticaret footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}#kd-ticaret footer small{color:#c4b493;font:500 12px KSans,sans-serif}#kd-ticaret .kd-onay{min-width:130px;color:#ffeab5!important}
 #kd-ticaret .note{grid-column:1/-1;margin:6px 2px}
+.kd-takce{min-width:130px;padding:5px 10px;text-align:right;background:#0b0907;border:1px solid #6d5434;border-radius:3px;cursor:pointer}.kd-takce:hover:not(:disabled){border-color:#e3bd7c}.kd-takce:disabled{opacity:.5}#kdBagMoney[draggable=true]{cursor:grab}
+.kd-akce .kd-adet input{width:170px;text-align:right;font-size:17px}.kd-akce-hiz{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:2px 0 10px}.kd-akce-hiz .k-btn{font:600 13px/1 KSans,sans-serif!important;letter-spacing:0!important;padding:7px 10px!important}
 /* Hoş geldin yazısı */
 #kd-hosgeldin{position:fixed;left:50%;top:17%;transform:translate(-50%,-8px);z-index:60;pointer-events:none;opacity:0;text-align:center;padding:12px 64px 13px;color:#efe4cf;background:linear-gradient(90deg,transparent,rgba(16,13,11,.80) 22%,rgba(16,13,11,.80) 78%,transparent);transition:opacity .45s,transform .45s}
 #kd-hosgeldin.on{opacity:1;transform:translate(-50%,0)}

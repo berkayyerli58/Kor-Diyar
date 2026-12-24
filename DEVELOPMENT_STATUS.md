@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.139 — Binek, pelerin ve darbe
+- `src/game_pelerin.js`: `kdPelAski` zırh geometrisinde kemere/omuza asılı kumaşı ayırır (parça + bacağa uzaklık), `kdPelSirt` bineğin üst yüzeyini 5 cm ızgarada ölçer, `kdPelerinSer` kumaşı o yüzeye yatırıp kalçaya bağlar. Binince bir kez hesaplanır, inince asıl geometri döner. Karşı oyuncuda da aynı yol (`kdMountApplyRider`).
+- `src/game_sarsinti.js`: `kdSarsVur`, `hurtEnt` sonrasında gövdeyi darbe yönünde yaylandırır. Saldırı kesilmez; patron ×.28, iri/elit ×.5. Yalnız vuranın ekranında görünür.
+- `kdMountedCut`: `sira` ile Spine → Spine1 → Spine2 gecikmesi, `yat` yana yaslanma.
+- Ticaret: `kdAkceSor`, `#kdBagMoney` sürüklenir. `tests/ticaret.test.cjs` iki ayrı oyuncu kutusunda gerçek kodu çalıştırır. Gerçek iki bilgisayarda denenmedi.
+
 ## 2026.12.24.138 — Üç Yönlü Kesme yenilendi
 - `KD_WSK_MOVES.triple` (`hits:[.19,.56,.95]`, `kdWarStart` tek klip çalar). `kdWskMotion` çok darbeli klipte her isabeti sert keser.
 - Oyunda savaşçıya açık yetenekler: kiyamet, celik, ofke, devkiran, weapon_aura (`KD_FIXED_SPEC`). Yeryüzü Kırılması, Hilal Kesimi, Ruh Kesen ve Ölüm Dansı kapalı; hareketleri (`ground`, `crescent`, `dash`, `dance`) ve eşlemesi (`KD_WSK_KLIP`) hazır, klipleri ancak yetenek açılırsa üretilir. Bu dördünün oynanışı denenmedi, yalnız duruşlarına kare kare bakıldı.

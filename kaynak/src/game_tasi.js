@@ -22,7 +22,7 @@ function kdTasiSor(t){
  const sil=document.createElement('button');sil.type='button';sil.className='k-btn kd-sil';sil.textContent='Sil';d.querySelector('.kd-sor-alt').insertBefore(sil,d.querySelector('.kd-sor-alt [data-sor=h]'));
  sil.onclick=()=>{oku();const yap=()=>{if(kdTasiSil(t,q)){calc();refreshWins();save()}};kdSorKapat();if(kdTasiDegerli(t))kdSor({baslik:'Kalıcı Olarak Sil',sinif:'dar',evet:'Evet, sil',html:'<p><b>'+esc(t.ad)+'</b></p><p class="kd-sor-hata">Bu değerli bir eşya. Silersen geri gelmez.</p><p>Emin misin?</p>',ok:yap});else yap()}}
 /* ---- ticaret ---- */
-function kdTasiTeklif(t,q){const T=kdTrade;if(!T||T.busy)return false;const dolu=T.my.it.length+Object.keys(T.my.mt).length;
+function kdTasiTeklif(t,q){const T=kdTrade;if(!T||T.busy)return false;if(t.akce)return kdAkceSor();const dolu=T.my.it.length+Object.keys(T.my.mt).length;
  if(t.it){if(!P.inv.includes(t.it)){log('Giyili eşya verilemez, önce çıkar.','#ff8a70');return false}if(T.my.it.includes(t.it))return false;if(dolu>=KD_TR_MAX){log('Teklif dolu.','#ffbd84');return false}kdTradeEdit(o=>o.it.push(t.it));return true}
  if(t.id!=='hp'&&!MATDEF[t.id]){log('Bu eşya ticarette verilemez.','#ffbd84');return false}const sol=kdTasiSay(t)-(T.my.mt[t.id]||0);if(sol<1)return false;if(!T.my.mt[t.id]&&dolu>=KD_TR_MAX){log('Teklif dolu.','#ffbd84');return false}
  const ekle=k=>{if(kdTrade===T)kdTradeEdit(o=>o.mt[t.id]=(o.mt[t.id]||0)+k)};if(q||sol===1){ekle(Math.min(q||1,sol));return true}
@@ -30,8 +30,8 @@ function kdTasiTeklif(t,q){const T=kdTrade;if(!T||T.busy)return false;const dolu
 {const _o=kdTradeOpen;kdTradeOpen=function(id,...a){_o(id,...a);if($('#wInv').hidden){$('#wInv').hidden=false;renderInv()}const b=kdTasiBekle;kdTasiBekle=null;if(b&&b.oyuncu===id&&performance.now()-b.at<40000)kdTasiTeklif(b)}}
 {const _d=kdTradeDraw;kdTradeDraw=function(){_d();for(const c of document.querySelectorAll('#kd-ticaret .canta .kd-tcell'))c.draggable=true}}
 /* ---- sürükleme ---- */
-document.addEventListener('dragstart',e=>{const el=e.target.closest?.('#wInv [data-i],#wInv [data-eq],#wInv [data-kd-stack],#kd-ticaret .canta .kd-tcell');if(!el||dead||e.defaultPrevented)return;const d=el.dataset;
- kdTasi=d.kdStack?{id:d.kdStack}:d.i!==undefined?{it:P.inv[+d.i]}:d.eq?{it:P.eq[d.eq],giyili:1}:el.kdItem?{it:el.kdItem}:el.kdMat?{id:el.kdMat}:null;if(!kdTasi||!kdTasi.it&&!kdTasi.id){kdTasi=null;return}
+document.addEventListener('dragstart',e=>{const el=e.target.closest?.('#wInv [data-kd-akce],#wInv [data-i],#wInv [data-eq],#wInv [data-kd-stack],#kd-ticaret .canta .kd-tcell');if(!el||dead||e.defaultPrevented)return;const d=el.dataset;
+ kdTasi=d.kdAkce!==undefined?{akce:1}:d.kdStack?{id:d.kdStack}:d.i!==undefined?{it:P.inv[+d.i]}:d.eq?{it:P.eq[d.eq],giyili:1}:el.kdItem?{it:el.kdItem}:el.kdMat?{id:el.kdMat}:null;if(!kdTasi||!kdTasi.it&&!kdTasi.id&&!kdTasi.akce){kdTasi=null;return}
  if(!d.kdStack&&d.i===undefined&&!d.eq)e.dataTransfer.setData('text/plain','Kor Diyar eşya');e.dataTransfer.effectAllowed='copyMove';$('#tip').hidden=true});
 const kdTasiYer=e=>!kdTasi?'':e.target.closest?.('#kd-ticaret')?'ticaret':kdTasiBos(e)?'yer':'';
 document.addEventListener('dragover',e=>{const y=kdTasiYer(e);document.getElementById('kd-ticaret')?.classList.toggle('kd-al',y==='ticaret');if(!y||e.defaultPrevented)return;e.preventDefault();e.dataTransfer.dropEffect=e.dataTransfer.effectAllowed==='copy'?'copy':'move'});
@@ -39,6 +39,7 @@ document.addEventListener('drop',e=>{const y=kdTasiYer(e),t=kdTasi,once=e.defaul
  if(y==='ticaret'){kdTasiTeklif(t);return}
  if(t.giyili){log('Giyili eşya bırakılamaz. Önce çıkar.','#ff8a70');return}
  const id=kdTasiOyuncu(e.clientX,e.clientY);if(id){kdTasiBekle={...t,oyuncu:id,at:performance.now()};if(kdTrade?.id===id)kdTasiTeklif(t);else kdTradeAsk(id);return}
+ if(t.akce){log('Akçe yere bırakılmaz. Bir oyuncunun ya da ticaret penceresinin üstüne bırak.','#ffbd84');return}
  if(kdTrade){log('Ticaret açıkken yere eşya bırakılamaz.','#ffbd84');return}kdTasiSor(t)});
 document.addEventListener('dragend',()=>{kdTasi=null;document.getElementById('kd-ticaret')?.classList.remove('kd-al')});
 window.__tasi={ac:(id,ad,i)=>{kdTasiBekle={it:P.inv[i],oyuncu:id,at:performance.now()};kdTradeOpen(id,'sinama',ad)},sor:t=>kdTasiSor(t),teklif:kdTasiTeklif,bekle:()=>kdTasiBekle};
