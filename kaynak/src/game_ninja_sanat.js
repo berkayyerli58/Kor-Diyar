@@ -245,9 +245,30 @@ function kdNinRuzgar(a,acik){
  m.visible=true;m.position.set(0,.085*k,0);m.scale.setScalar(2.55*k);
  const u=m.material.uniforms;u.t.value=now;u.run.value+=((moving?1:0)-u.run.value)*.18
 }
+function kdNinSaydam(a,giz,o){
+ if(!a?.obj)return;
+ if(!giz){
+  for(const [t,eski] of a.kdGizMat||[]){
+   t.opacity=eski.op;if(t.transparent!==eski.tr){t.transparent=eski.tr;t.needsUpdate=true}
+  }
+  a.kdGizMat=null;return
+ }
+ const mats=a.kdGizMat??=new Map();
+ a.obj.traverse(m=>{
+  if(!m.isMesh||m.userData.kdWeaponFlame)return;
+  for(const t of Array.isArray(m.material)?m.material:[m.material]){
+   if(!t?.isMeshStandardMaterial)continue;
+   if(!mats.has(t))mats.set(t,{tr:t.transparent,op:t.opacity});
+   if(!t.transparent){t.transparent=true;t.needsUpdate=true}
+   t.opacity=mats.get(t).op*o
+  }
+ })
+}
 function kdNinSuren(a){
  const giz=P.fx?.gizli?.t>0||P.fx?.golge?.t>0,o=a===me&&!kdReplay?(P.fx?.golge?.t>0?.25:.38):.16;
- if(!!a.kdGizli!==!!giz){a.kdGizli=giz;a.obj.traverse(m=>{if(!m.isMesh||m.userData.kdWeaponFlame)return;for(const t of Array.isArray(m.material)?m.material:[m.material]){if(!t?.isMeshStandardMaterial)continue;if(giz){t.userData.kdGiz??={tr:t.transparent,op:t.opacity};t.transparent=true;t.opacity=o}else if(t.userData.kdGiz){t.transparent=t.userData.kdGiz.tr;t.opacity=t.userData.kdGiz.op;delete t.userData.kdGiz}t.needsUpdate=true}})}
+ if(!!a.kdGizli!==!!giz||giz&&o!==a.kdGizOp){
+  kdNinSaydam(a,giz,o);a.kdGizli=giz;a.kdGizOp=o
+ }
  kdNinRuzgar(a,P.fx?.ruzgar?.t>0&&!dead&&!mount&&!giz)
 }
 {const o=kdDualDaggerPose;kdDualDaggerPose=function(a){o(a);if(a?.kdNin||a?.kdGizli||a?.kdRuzgar||a?.obj&&P.cls==='nin'&&P.fx?.ruzgar?.t>0)kdNinSuren(a)}}
@@ -380,15 +401,15 @@ const KD_NIN_SANAT={
   })
  },
  gizlen(s,t,a){
-  cancelCmd();kdNinKlip('d_gizlen',1);kdNinSes('sk_yel',.19,.91);
-  later(.45,()=>{if(dead||me!==a||!P.fx?.gizli||kdReplay)return;
+  if(CMD?.k==='attack')cancelCmd();kdNinKlip('d_gizlen',.68);castT=0;kdNinSes('sk_yel',.19,.91);
+  later(.28,()=>{if(dead||me!==a||!P.fx?.gizli||kdReplay)return;
    // Kamuflajın dumanı yalnız sahibine görünür.
    kdReplay++;try{for(let i=0;i<8;i++){
     const r=i*Math.PI/4,x=Math.cos(r),z=Math.sin(r);
     kdNinPuf(KD_NIN_MOR,P.x+x*.16,P.y+.38,P.z+z*.16,.16,.65,.56,x*.65,.64,z*.65,.62,.018*i)
    }}finally{kdReplay--}
   });
-  P.fx.gizli={v:s.v,t:s.dur,lv:s.lv};kdLookT=kdSendT=0;calc();
+  P.fx.gizli={v:s.v,t:s.dur,lv:s.lv};kdLookT=kdSendT=0;
   for(const e of ents)if(e.kind==='mob'&&!e.chief&&e.state==='chase'&&d2(e)>5){e.state='idle';e.wp=null}
   log('Kamuflaj · '+s.dur.toFixed(0)+' sn · Suikast +%'+s.v.toFixed(0),'#c9a8ff')
  },

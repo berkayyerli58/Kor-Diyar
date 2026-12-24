@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.25.158';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.25.159';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1547,10 +1547,19 @@ let dashTrailT=0;function tickDashFx(dt){if(!dash)return;dashTrailT-=dt;if(dashT
 /* =================== SESLER (kategori, önbellek, sınır, konum) =================== */
 const SND={buf:{},list:{},live:0,max:14};
 async function loadSnd(cat,files){SND.list[cat]=[];for(const f of files){try{const r=await cachedFetch('assets/sfx/'+f);if(!r.ok)continue;const ab=await r.arrayBuffer();SND.list[cat].push(ab)}catch(e){}}}
-function playSnd(cat,x,z,vol=1,rate=1){if(!AC)return false;const L=SND.list[cat];if(!L||!L.length)return false;if(SND.live>=SND.max)return true;const k=RI(0,L.length-1);const go=b=>{try{const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate*R(.93,1.07);const g=AC.createGain();
+function playSnd(cat,x,z,vol=1,rate=1){if(!AC)return false;const L=SND.list[cat];if(!L||!L.length)return false;const voice=/^(nida_|effort_|aci_)/.test(cat),own=voice&&x===undefined;
+ if(SND.live>=SND.max+(own?2:0))return true;
+ let k=RI(0,L.length-1);if(voice){SND.son??={};if(k===SND.son[cat]&&L.length>1)k=(k+1)%L.length;SND.son[cat]=k}
+ const seq=own?(SND.nidaId=(SND.nidaId||0)+1):0;
+ const go=b=>{try{if(own&&(seq!==SND.nidaId||P.opt?.nida===false||dead))return;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate*R(.93,1.07);const g=AC.createGain();
   let v=vol;if(x!==undefined){const d=Math.hypot(x-P.x,z-P.z);v*=clamp(1-d/45,0,1);if(v<=.01)return}g.gain.value=v*.7;const pn=AC.createStereoPanner?AC.createStereoPanner():null;
   if(pn&&x!==undefined){const ang=Math.atan2(x-P.x,z-P.z)-(yaw+Math.PI);pn.pan.value=clamp(-Math.sin(ang),-1,1)*.7;s.connect(g);g.connect(pn);pn.connect(AC.destination)}else{s.connect(g);g.connect(AC.destination)}
-  SND.live++;s.onended=()=>SND.live--;s.start()}catch(e){}};
+  if(own){
+   const last=SND.nida,t=AC.currentTime;
+   if(last){last.g.gain.setTargetAtTime(0,t,.009);try{last.s.stop(t+.04)}catch{}}
+   SND.nida={s,g}
+  }
+  s.onended=()=>{SND.live--;if(own&&SND.nida?.s===s)SND.nida=null};s.start();SND.live++}catch(e){}};
  const key=cat+k;if(SND.buf[key])go(SND.buf[key]);else{const ab=L[k].slice(0);AC.decodeAudioData(ab,b=>{SND.buf[key]=b;go(b)},()=>{})}return true}
 function swing(){playSnd('swing',undefined,undefined,.55)||tone(R(300,380),.07,'triangle',.02)}
 function sfxSkill(i,st){const ok=playSnd(i===3?'shatter':i===2?'magic':'swing',undefined,undefined,.8);if(!ok){if(i===0)[220,330].forEach((f,k)=>tone(f,.18,'sawtooth',.03,k*.06));if(i===1)tone(160,.3,'sawtooth',.04);if(i===2)[523,784,1046].forEach((f,k)=>tone(f,.25,'sine',.03,k*.07));if(i===3)[90,70].forEach((f,k)=>tone(f,.6,'sawtooth',.05,.85+k*.1))}}

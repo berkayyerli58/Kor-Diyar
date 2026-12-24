@@ -1,20 +1,22 @@
 /* =================== SAVAŞ SESLERİ: insan nidası, tür tür canavar sesi (gerçek CC0 kayıtlar) =================== */
 const kdKadin=()=>P.cls==='spi'||P.cls==='nin',kdNidaAcik=()=>P.opt?.nida!==false;
-// Vuruşun kendisi duyulsun. Tekrarlayan çığlık yerine kısa nefes ve seyrek kuvvet sesi.
-let kdSesSon=-Infinity;
-function kdNida(buyuk,vol=buyuk?.22:.14){
- if(!kdNidaAcik()||dead||now-kdSesSon<(buyuk?.69:1.18))return false;
- const cat=kdKadin()?'effort_high':'effort_low';
- if(!SND.list[cat]?.length)return false;
- kdSesSon=now;return playSnd(cat,undefined,undefined,vol,buyuk?.96:1.02)
+// Saldırı başına tek nefes. Hasar gören düşman sayısı ses sayısını değiştirmez.
+const kdNidaTon={war:.93,mag:1.025,spi:.96,nin:1.05};
+function kdNida(buyuk,vol=buyuk?.30:.19,tur='skill',adim=0){
+ if(!kdNidaAcik()||dead)return false;
+ const kad=kdKadin(),nefes=kad?'effort_high':'effort_low',ses=kad?'nida_k':'nida_e';
+ const tercih=tur==='aci'?(kad?'aci_k':'aci_e'):tur==='sessiz'?nefes:buyuk?ses+'b':adim%2?ses:nefes;
+ const cat=[tercih,nefes,ses].find(k=>SND.list[k]?.length);
+ if(!cat)return false;
+ const rate=(kdNidaTon[P.cls]||1)*(buyuk?.97:1.04)*[1,1.025,.98,1.01][adim%4];
+ return playSnd(cat,undefined,undefined,vol,rate)
 }
-{const _b=basicAttack;basicAttack=function(){
- const old=ATK.start;_b();if(ATK.start===old||!ATK.on||ATK.ranged)return;
- const {actor,start,heavy,adim}=ATK;
- if(!heavy&&adim!==0)return;
- later(Math.max(.015,ATK.hitAt-now-.07),()=>{
-  if(me===actor&&ATK.on&&ATK.start===start&&kdAttackable(ATK.t))kdNida(heavy)
- })
+{const onceki=atkLand;atkLand=function(){
+ if(!dead&&ATK.actor===me&&kdNidaAcik()){
+  const son=!!ATK.heavy;
+  kdNida(son,son?.265:ATK.ranged?.17:.20,'duz',ATK.adim||0)
+ }
+ return onceki.apply(this,arguments)
 }}
 // binek adımı: gerçek nal kaydı. Tırıs iki eşit vuruş, hızlı binekte üçlü dörtnal; ayı pençesi yumuşak basar.
 const KD_NAL={donkey:[1.12,[.19,.21]],deer:[1.25,[.11,.12,.23]],buffalo:[.82,[.22,.25]],bear:[.86,[.15,.29],'pati']};let kdNalN=0;
@@ -32,7 +34,7 @@ monsterHitSnd=function(e,heavy=false){
  const sert=heavy||e.kind==='boss'||e.elite||e.type==='zn_kralice';
  playSnd('sv_darbe',e.x,e.z,sert?.31:.20,sert?.79:.93);
  kdMobSes(e,sert?.23:.10,.18);
- if(sert&&kdNidaAcik()&&!dead&&throttle('aci',3.4))kdNida(true,.15)
+ if(sert&&kdNidaAcik()&&!dead&&throttle('aci',3.4))kdNida(true,.15,'aci')
 };
 {const _o=optsHTML;optsHTML=function(){if(P.opt&&P.opt.nida===undefined)P.opt.nida=true;const h=_o.apply(this,arguments),i=h.indexOf('<h4>Savaş ve ekran</h4>'),n='<h4>Savaş ve ekran</h4>';return i<0?h:h.slice(0,i+n.length)+'<label class="chk"><input type="checkbox" data-opt="opt.nida" '+(kdNidaAcik()?'checked':'')+'> Karakterin vuruş ve acı sesleri</label>'+h.slice(i+n.length)}}
 window.__ses={log:[],basla(){if(this.on)return;this.on=1;const p=playSnd;playSnd=function(c){const r=p.apply(this,arguments);window.__ses.log.push([+now.toFixed(2),c,r]);return r}},tur:()=>[...new Set(ents.filter(e=>e.kind!=='stone').map(e=>(cfgOf(e).name)+':'+kdSesTuru(e)))]};

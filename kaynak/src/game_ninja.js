@@ -160,9 +160,14 @@ function kdNinClips(g,height,yalniz=false){
    const bow=y==='b'&&e.s>0,right=e.s<0;
    // Yay önde. Hançerlerde iki dirsek de doğal kıvrımda, eller uylukların yanında.
    const h=bow?[.036,run?-.32:-.36,.32]:
-    dagger?[.085,run?-.382:-.474,(run?.146:.079)+(right?-.018:.018)]:
-    run?[.043,-.317,.128]:[.062,-.479,.054];
-   ik(e.upper,e.elbow,e.hand,el(e,h),V(e.s*(dagger?.155:.145),-.18,-.95));
+    dagger?[.138,run?-.41:-.455,run?.158:.075]:
+    run?[.112,-.408,.16]:[.113,-.466,.064];
+   // Ön kolu bilekten çekme. İki kemiğin uzunluğundan doğal dirsek açısını çöz.
+   if(!bow){
+    const U=e.U,F=e.F,angle=(run?(dagger?37:42):18)*DG;
+    h[1]=-Math.sqrt(Math.max(.01,U*U+F*F+2*U*F*Math.cos(angle)-h[0]**2-h[2]**2))
+   }
+   ik(e.upper,e.elbow,e.hand,el(e,h),V(e.s*(dagger?.24:.19),-.18,-.95));
    e.tw=undefined;
    if(bow)kavra(e,V(...KD_NIN_YAYON));
    else if(dagger)kavra(e,yonu(e,right?[.36,-.51,-.78]:[.36,-.54,-.76]));
@@ -199,7 +204,7 @@ function kdNinClips(g,height,yalniz=false){
     const reach=(bow?.095:twist+.035)*Math.cos(phase-.08);
     set(e.clav,rot(breath,reach,-roll+e.s*.019*Math.sin(2*k-.42)).multiply(clav));
     set(e.upper,rot(-swing*o,reach*.25,-roll*.23-e.s*(bow?0:.022)*o).multiply(upper));
-    set(e.elbow,rot(-swing*o-bend*lag,bow?0:-e.s*(run?.085:.032)*lag,0).multiply(fore));
+    set(e.elbow,rot(-swing*o-bend*lag,bow?0:-e.s*(run?.044:.022)*lag,0).multiply(fore));
     for(const [b,v] of grip)b.quaternion.copy(v);
    }
   },{...src.userData,kdUnarmed:y==='u'});act.stop();

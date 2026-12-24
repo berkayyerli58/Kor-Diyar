@@ -161,9 +161,10 @@ function kdCastVoice(s){
  if(!KD_PLAYABLE_CLASSES.includes(P.cls)||typeof playSnd!=='function'||typeof later!=='function')return;
  const c=P.cls,actor=me;
  const hit=kdMagicRelease(s,s.t==='weaponAura'?.36:s.t==='execute'?.34:.30,c),delay=Math.max(.08,hit-.14);
- if(P.opt?.nida===false||s.buff||s.nin==='sicra'||s.nin==='gizlen'||s.nin==='ruzgar')return;
- later(delay,()=>{if(dead||P.cls!==c||me!==actor)return;const vol=s.yay?.15:.22;
-  if(typeof kdNida==='function')kdNida(true,vol);
+ if(P.opt?.nida===false||s.nin==='sicra')return;
+ const soft=!!s.buff||s.nin==='gizlen'||s.nin==='ruzgar';
+ later(soft?.075:delay,()=>{if(dead||P.cls!==c||me!==actor||P.opt?.nida===false)return;const vol=s.nin==='gizlen'?.085:soft?.145:s.yay?.24:.315;
+  if(typeof kdNida==='function')kdNida(!soft,vol,soft?'sessiz':'skill');
   else playSnd(c==='spi'||c==='nin'?'nida_kb':'nida_eb',undefined,undefined,vol,c==='war'?.97:1);});
 }
 // Round, translucent fan light: filaments and a spherical rim, not a

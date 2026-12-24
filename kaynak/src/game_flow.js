@@ -7,6 +7,7 @@ function kdFlowFree(){
  const an=me?.an;if(!an||!(an.lock>0))return true;
  if(kdWarSequence||kdDevRush||dash||an.kdDown)return false;
  const n=kdFlowClip(),clip=an.cur.getClip();
+ if(n==='kd_wsk_nin_d_gizlen')return true;
  if(/^kd_(magic|wsk)_/.test(n)&&!n.includes('volley')){const h=clip.userData?.hit;return an.cur.time>=(Number.isFinite(h)?h:clip.duration*.4)+KD_FLOW.after}
  if(/atk|volley/.test(n))return !ATK.on;
  return !/^(cast|power|kick|block|death|draw|jumpatk)$/.test(n);
