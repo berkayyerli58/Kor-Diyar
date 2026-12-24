@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.24.146';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.24.147';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -953,8 +953,9 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
   else{const fx_=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx_;let dx=fx_*iz+rx*ix,dz=fz*iz+rz*ix;
    // SPACE yalnız saldırı animasyonundaki kontrollü adımı üretir; normal koşu başlatmaz.
    const L=Math.hypot(dx,dz);const walk=keys.ShiftLeft||keys.ShiftRight;const spd=CFG.player.walk*(1+S.mspd/100)*kdSlowK*(walk?(mount?.38:.26):1);
-   const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power|kd_magic_|kd_wsk_/.test(me.an.cur.getClip().name)&&!(L>0&&kdFlowFree());
-   if(L>0&&!atking&&me&&me.an.lock>0&&kdFlowFree())me.an.lock=0;
+   const atking=me&&me.an.lock>0&&me.an.cur&&/atk|kick|power|kd_magic_|kd_wsk_/.test(me.an.cur.getClip().name)&&!(L>0&&kdFlowFree()&&!kdFanAttackRequested());
+   // Vuruş sürerken basılı yön tuşu araya tek karelik koşu sokmaz; yön sıradaki vuruşa aktarılır.
+   kdGirdiYon=L>0?Math.atan2(dx,dz):null;if(L>0&&!atking&&me&&me.an.lock>0&&kdFlowFree())me.an.lock=0;
    if(L>0&&!atking){dx/=L;dz/=L;const go=spd*kdStartEase*dt,nx=P.x+dx*go,nz=P.z+dz*go;if(moveOk(P.x,P.z,nx,P.z))P.x=nx;if(moveOk(P.x,P.z,P.x,nz))P.z=nz;face=Math.atan2(dx,dz);moving=true}else if(L===0&&runCmd(dt))moving=true;
    if(CMD?.skillRange==null){if(kdFanAttackRequested()&&!(CMD?.k==='attack'&&moving))basicAttack()}tickAttackAdvance()}
   P.y=gY(P.x,P.z)}

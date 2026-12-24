@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.147 — Ninja yürüyüşü ve altılı kombo
+- 147: Ninja yürüyüş/koşu (silahsız, hançer, yay) ayak evresinden üretilen karşıt kol salınımıyla yeniden yazıldı (`game_ninja.js`).
+- 147: Bilek sınırı ortak `kdNinTut` ile en çok 29°, örnek başına değişim sınırlı. Yay koşusunda geçişte 36° ölçüldü.
+- 147: Hançer 6 vuruş (`kdNinTablo`), yay 4 vuruş. Saldırı isteği sürerken hareket tuşu kilidi açmaz; araya koşu/toparlanma karesi girmez (1250 karelik SPACE testinde 0 yeniden başlama).
+- 147: Ninja bitirişinin geri itmesi 9 → 2.4; eskiden yeni turun ilk dört vuruşu menzil dışında kalıyordu.
+- 147: Doğrulanmadı: iki gerçek bilgisayarda diğer oyuncunun görünümü, gerçek FPS, ses. Bilinen: 2. ve 6. vuruşta kol karede 56–64° dönebiliyor.
+- Sırada: Kara Büyücü ve Ay Işığı komboları, silah izleri, yaratık tepkileri, GM animasyon paneli; sonra karakter seçim ekranı animasyonları.
+
 ## 2026.12.24.146 — Savaşçı kombosu ve okçu nişanı
 - Düz vuruş altyapısı `src/game_vurus.js`: KD_VR hareket tabloları, tek çözücü, oyunda ayak kilidi (`kdVurusAyak`), toparlanma klipleri (`kd_vr_sonN`).
 - KD_KOMBO: darbe başına süre payı (ortalama 1) ve sınıfa göre temas duraklaması.

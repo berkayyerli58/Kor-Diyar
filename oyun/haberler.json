@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.24.146",
+ "surum": "2026.12.24.147",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Ninja yürüyüşü ve altılı kombo",
+   "maddeler": [
+    "Ninja'nın yürüyüşü ve koşusu yeniden yapıldı: kollar artık bacakların tersine, sırayla sallanıyor.",
+    "Ters dönen ve kırık duran el bilekleri düzeltildi; hançerler bilekle uyumlu tutuluyor.",
+    "Hançerle altı, yayla dört vuruşluk yeni normal saldırı zinciri geldi.",
+    "SPACE basılı tutulduğunda vuruşların arasına giren koşu karesi kaldırıldı; takılma giderildi.",
+    "Hançer kombosunun son vuruşu yaratığı artık uzağa atmıyor; sonraki vuruşlar boşa gitmiyor."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Savaşçı kombosu ve okçu nişanı",

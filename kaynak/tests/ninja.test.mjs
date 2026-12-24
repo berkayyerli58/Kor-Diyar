@@ -13,3 +13,8 @@ test('Ninja zırhları karakterin iskeletine bağlı ve bütçe içinde',()=>{
   const tri=g.meshes.flatMap(m=>m.primitives).reduce((n,p)=>n+g.accessors[p.indices].count/3,0);assert.ok(tri<62000,d.model+' '+tri);assert.ok(g.materials.length<=4)}});
 test('Her sanatın beş yeteneği var ve simgeleri hazır',()=>{const s=S('game_ninja_sanat.js'),j=JSON.parse(readFileSync(O('assets/ui/yetenekler.json')));const t=JSON.stringify(j);
  for(const id of ['suikast','hayaletbicak','bicakcevirme','songolge','kamuflaj','ardisik','okyagmuru','zehirok','gokejder','ruzgaradim'])assert.ok(s.includes("id:'"+id+"'"),id);assert.ok(t.length>100)});
+
+test('Ninja kombosu: altı vuruş zincirlidir ve silah temas çevresinde en hızlıdır',()=>{const v=S('game_vurus.js'),src=v.slice(v.indexOf('const KD_VR='),v.indexOf('// Eski silah katmanları'))+v.slice(v.indexOf('function kdNinTablo'),v.indexOf('function kdNinBilek'));
+ const T=new Function('kdNinBilek',src+";return {T:kdNinTablo([.2,-.4,-.15,.46,-.06,-.89,.22,-.4,.08,.8,-.34,-.49,.157,-.52,.09,0,0,.29,0,0],{acik:46,onArka:33,onAyak:6,arkaAyak:36}),oku:kdVrOku}")(0);assert.equal(T.T.v.length,6);
+ T.T.v.forEach((m,i)=>{const e=T.oku(m,1),b=T.oku(T.T.v[(i+1)%6],0);assert.equal(e.length,19);for(let j=0;j<19;j++)if(j!==15)assert.ok(Math.abs(e[j]-b[j])<.02,i+':'+j);if(m.tur)return;const h=(a,c)=>{let L=0,p=T.oku(m,a);for(let u=a+.01;u<=c+1e-6;u+=.01){const y=T.oku(m,u);L+=Math.hypot(...[0,1,2,3,4,5].map(k=>p[k]-y[k]));p=y}return L/(c-a)};assert.ok(h(m.hit-.12,m.hit+.06)>1.1*h(0,.2),'vuruş '+(i+1))})});
+test('koşu ve yürüyüş kolları tek formülden, birbirinin tersi evrede üretilir',()=>{const n=S('game_ninja.js');assert.match(n,/const o=e\.s<0\?sol:-sol/);assert.doesNotMatch(S('../base_pre.js'),/kdFlowFree\(\)\);\n   if\(L>0/)});
