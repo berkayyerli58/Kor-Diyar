@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.160 — Telefondan oyna
+- 160: Telefon sürümü `src/game_mobil.js` (aynı index.html, `KD_TEL` ile açılır). Yayın yeri GitHub Pages; depoda Pages'in "GitHub Actions" kaynağıyla açılması gerekir.
+- 160: Eşleşme karekodu oda anahtarı + bilgisayara özel aktarım kodu taşır (adresin # kısmı). Yönetici anahtarı karekoda girmez; telefonda `kdAuth.managed=true`, yerel yönetici olmaz.
+- 160: Karakter aktarımı ayrı AES-GCM kanalından gider (`kdTelKanal`); alan taraf eskiyi `kut_tel_yedek` olarak saklar. İki cihazda aynı anda oynanan karakter birleşmez, sonuncu yazılan kalır.
+- 160: Telefonda dokular en çok 512 piksel; ilk ayar Düşük, gölge ve çimen kapalı. Emülasyonda ölçülen: ekran kartı ~413 MB, JS ~404 MB.
+- 160: `qrcode-generator` 2.0.4 (MIT) eklendi.
+- 160: Doğrulanmadı: gerçek iPhone'da açılış, FPS, ısınma, ses ve Safari'nin bellek sınırı. Sürükleyerek yapılan işler (taş basma, efsun) dokunmatikte denenmedi.
+
 ## 2026.12.24.148 — Kara Büyücü ve Ay Işığı komboları
 - 148: Kara Büyücü ve Ay Işığı dörtlü komboları `KD_VR.mag` / `KD_VR.spi` tablolarında (`game_vurus.js`). Asa ve çan bileği klibe pişirilir (`kdAsaBilek`, `kdCanBilek`).
 - 148: `P.ctl.eskiKombo` ayarı: eski klipler `clip.kdEski` olarak saklanır, `kdKomboKip` klipleri çalışma anında değiştirir. Ninja'nın eski hareketleri yok, ayar onu etkilemez.

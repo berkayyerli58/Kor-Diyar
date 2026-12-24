@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.24.148",
+ "surum": "2026.12.25.160",
  "haberler": [
+  {
+   "tarih": "25 Aralık",
+   "baslik": "Telefondan oyna",
+   "maddeler": [
+    "Kor Diyar artık iPhone'da da açılıyor: dokunmatik hareket çubuğu, saldırı ve yetenek düğmeleri var.",
+    "Bilgisayarda Esc › Telefonu Bağla karekodu gösterir; telefon aynı odaya bu kodla girer.",
+    "Karakterlerin bilgisayardan telefona, telefondan bilgisayara aktarılabilir. Üstüne yazmadan önce iki taraf karşılaştırılır.",
+    "Telefonda çanta iki sütun açılır; eşyaya çift dokunmak kuşanır ya da kullanır."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Kara Büyücü ve Ay Işığı komboları",

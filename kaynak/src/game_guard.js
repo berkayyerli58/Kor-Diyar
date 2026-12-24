@@ -79,3 +79,4 @@ window.__ninDene=(k,lv=10,u=4)=>{__ninDal(k,lv);__nin(k==='nin_gok',0);const o=[
 window.__ninBak=(k,i,lv,t,yw=2.2,p=.32,d=8,u=null)=>{if(P.spec!==k)__ninDal(k,lv);P.ss[k].a[i]=lv;__nin(k==='nin_gok',window.__nt||0);const s=SKILLS()[i],e=__ninHedef(u??(s.yay?9:s.nin==='sicra'?6:1.9),window.__na??null);P.fx={};calc();cds.fill(0);P.mp=S.mp;P.hp=S.hp;for(let q=0;q<4;q++)window.__fast(1,33);KD_SPELL_FX.splice(0).forEach(kdFxRemove);__ninHedef(u??(s.yay?9:s.nin==='sicra'?6:1.9),window.__na??null);skill(i);for(let q=0;q<Math.round(t/.033)-1;q++)window.__fast(1,33);window.__cam(face+yw,p,d);window.__step(1,33);return s.id+' '+t};
 
 window.__eskiKombo=v=>{P.ctl.eskiKombo=v;__fast(2,16);return Object.keys(me.an.c.kdYeniAct||{}).length};
+window.__yer=()=>[P.x,P.z,yaw,distT];
