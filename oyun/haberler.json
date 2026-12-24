@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.24.145",
+ "surum": "2026.12.24.146",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Savaşçı kombosu ve okçu nişanı",
+   "maddeler": [
+    "Savaşçı'nın düz vuruşları baştan yapıldı: yatay kesiş, ters kesiş, çapraz darbe ve iki elle bitirici. Güç ayaktan ve kalçadan başlıyor.",
+    "Vuruşlar birbirinin bittiği yerden devam ediyor. Basan ayak yerde sabit, kombo bitince karakter adımlayarak duruşuna dönüyor.",
+    "Ninja yay çekerken yüzü artık tam hedefe bakıyor.",
+    "Son vuruştan sonra karakter 7 saniye savaş duruşunda kalıyor. Saniyelik hasar değişmedi."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Ninja: seçim ekranı düzeltmesi",

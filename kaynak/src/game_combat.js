@@ -6,13 +6,16 @@ const WPN_ARCH={// sınıf + silah türü → saldırı aralığı (sn), menzil,
  war:{iv:.53,hit:.40,range:0,dmg:.93},asn:{iv:.56,hit:.64,range:12,dmg:.86},mag:{iv:.59,hit:.48,range:11,dmg:.90},spi:{iv:.54,hit:.48,range:0,dmg:1.05}};// dmg: sınıfların saniyelik gücünü eşitler
 // Shared 1-2-3 + finisher root-motion budget, independent of weapon/class.
 const KD_NORMAL_STRIDE=Object.freeze([.44,.58,.50,.80]);
+// Kombo: darbe başına süre payı (ortalaması 1, saniyelik hasar değişmez) ve temas duraklaması [normal, bitirici] sn.
+const KD_KOMBO={war:{pay:[.88,.82,1.0,1.30],dur:[.042,.066]},mag:{pay:[.90,.90,1.02,1.18],dur:[.026,.034]},spi:{pay:[.92,.90,1.04,1.14],dur:[.032,.052]},asn:{pay:[1,1,1,1],dur:[.02,.036]},nin:{pay:[.94,.94,.98,1.14],dur:[.020,.038]},ninyay:{pay:[1.04,.86,1.0,1.10],dur:[.012,.020]}};
+const kdKombo=()=>KD_KOMBO[P.cls==='nin'&&isRanged()?'ninyay':P.cls]||KD_KOMBO.war,KD_KOMBO_SURE=1.0;
 const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false,step:0,dir:0,weight:1,advance:0,advanceUsed:0,start:0,advanceEnd:0,chain:null};
 let isRanged=()=>!!(WPN_ARCH[P.cls]||WPN_ARCH.war).range;
 let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.range:P.cls==='spi'?1.8+(e?sizeOf(e):1)*.9:1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)};
 pReach=atkRange;
 // Üst iki mevcut silah modeli (çekiç/gürz) daha ağır hissettirir; eski animasyon kütüphanesi korunur.
 function kdWeaponWeight(){return P.cls==='war'&&Number(P.eq?.silah?.tier)>=3?1.03:1}
-function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return Math.max(.24,A.iv*(typeof mount!=='undefined'&&mount?.95:1)*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
+function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;return Math.max(P.cls==='nin'&&!A.range?.19:.24,A.iv*(typeof mount!=='undefined'&&mount?.95:1)*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
 function kdAttackable(e){return !!(e&&!e.dead&&e.obj?.visible!==false&&ents.includes(e))}
 function kdFront(e,dir,arc){const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);return d<.12||(dx*Math.sin(dir)+dz*Math.cos(dir))/d>=Math.cos(arc/2)}
 function kdReachable(e,dir,arc,ranged,margin=.6){
@@ -40,7 +43,7 @@ function kdContactTime(an,dt){
 }
 function kdMarkContact(actor,heavy,critical){
  if(!actor?.an?.cur||actor.an.cur.getClip()?.name!==ATK.clip||P.ctl?.impactShake===false)return;
- const room=Math.max(0,ATK.end-now),hold=Math.min(room*.22,heavy?.048:critical?.034:.019);
+ const room=Math.max(0,ATK.end-now),T=kdKombo().dur,hold=Math.min(room*.22,(heavy?T[1]:T[0])+(critical?.008:0));
  if(hold>.005)actor.an.kdContactPause={action:actor.an.cur,hold,debt:hold,rate:hold/(room*.82-hold)};
 }
 function kdFanAttackRequested(){return keys.Space||(kdQueuedActor===me&&now<=kdFanQueuedUntil)}
@@ -57,18 +60,18 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  let t=kdAttackable(target)&&d2(target)<=atkRange(target)+.6&&(ranged||moveOk(P.x,P.z,target.x,target.z))?target:null;
  if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
  if(P.cls!=='war'&&P.cls!=='spi'&&P.cls!=='nin'&&!t)return;
- if(t)faceTo(t);const iv=atkInterval();atkCd=iv;if(now-comboT>iv*2.2)combo=0;
- const step=combo%4,heavy=step===3,weight=kdWeaponWeight();
+ if(t)faceTo(t);const KM=kdKombo(),ns=KM.pay.length,iv0=atkInterval();if(now-comboT>iv0*Math.max(...KM.pay)+KD_KOMBO_SURE)combo=0;
+ const adim=combo%ns,heavy=adim===ns-1,step=heavy?3:Math.min(2,adim%3),iv=iv0*KM.pay[adim];atkCd=iv;const weight=kdWeaponWeight();
  const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk2','atk3']:P.cls==='spi'&&me.an.c.acts.kd_fan_atk4?['atk1','atk2','atk4','atk3']:['atk1','atk2','atk1','atk3'])[step];
- const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah?'kd_magic_volley'+[1,2,1,3][step]:null;
+ const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah?'kd_magic_volley'+(me.an.c.acts.kd_magic_volley4?[1,2,3,4]:[1,2,1,3])[step]:null;
  const blow=P.cls==='war'&&!mount&&P.eq?.silah&&me.an.c.acts['kd_wsk_k'+(step+1)]?'kd_wsk_k'+(step+1):null;
- const nin=P.cls==='nin'&&typeof kdNinKombo==='function'?kdNinKombo(step):null;
+ const nin=P.cls==='nin'&&typeof kdNinKombo==='function'?kdNinKombo(adim):null;
  const clip=nin||blow||(volley&&me.an.c.acts[volley]?volley:fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip);
  combo++;comboT=now;kdFanQueuedUntil=-Infinity;kdQueuedActor=null;
- me.an.kdContactPause=null;me.kdGuardUntil=now+iv+2.15;
- const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=fan?dur/(iv*(heavy?1.04:.92)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;
+ me.an.kdContactPause=null;me.kdGuardUntil=now+iv+7;
+ const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=Number.isInteger(a?.getClip()?.userData?.kdVurus)?dur/(iv*.985):fan?dur/(iv*(heavy?1.04:.92)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;const vr=Number.isInteger(a?.getClip()?.userData?.kdVurus);
  if(fan){atkCd=activeDur;combo=heavy?0:combo;comboT=now}
- if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,fan?.045:nin?.07:blow&&step?.06:clip.startsWith('kd_')?.085:.055);
+ if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,vr?(adim?.07:.11):fan?.045:nin?.07:blow&&step?.06:clip.startsWith('kd_')?.085:.055);
  me.an.lock=fan?activeDur:blow?iv+.05:iv*.98;
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
  // Az farklı temas anları, üçüncü darbede daha uzun hazırlık; darbe sadece bir kez gerçekleşir.
@@ -79,7 +82,7 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  // Keep a follow-through after contact, so a struck creature's recoil
  // can open space for the final part of the step instead of stopping cold.
  const advanceFor=Math.min(activeDur*.96,Math.max(activeDur*.88,contact+iv*.22));
- Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance,advanceUsed:0,advanceEnd:now+advanceFor,chain:null,fan:!!fan});
+ Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance:vr?advance*.62:advance,advanceUsed:0,adim,vr,advanceEnd:now+advanceFor,chain:null,fan:!!fan});
  if(!bow)playSnd('swing',undefined,undefined,heavy?.46:weight>1?.42:.32,(fan?1.14:weight>1?.85:1)*[1.04,.96,1.08,.82][step])};
 function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){

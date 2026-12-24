@@ -9,7 +9,7 @@ function setup(cls='war'){
  return {ctx,advance};
 }
 test('SPACE has a 1-2-3 plus finisher melee combo without a monster or phantom damage, with short forward steps',()=>{
- const {ctx,advance}=setup();for(let i=0;i<4;i++){ctx.attack();ctx.attack();advance()}
+ const {ctx,advance}=setup();for(let i=0;i<4;i++){ctx.attack();ctx.attack();advance();advance()}
  assert.deepEqual(ctx.clips,['atk1','atk2','atk1','atk3']);assert.equal(ctx.hits.length,0);assert.equal(ctx.sounds.length,4);assert.equal(ctx.target,null);assert.equal(ctx.face,0);assert.ok(Math.abs(ctx.P.z-2.32)<1e-6);assert.equal(ctx.P.x,0);
  assert.ok(pre.includes("if(kdFanAttackRequested()&&!(CMD?.k==='attack'&&moving))basicAttack()"));assert.ok(!pre.includes('keys.Space&&target&&!target.dead'));
 });
@@ -47,8 +47,8 @@ test('targets in range still receive exactly one hit; far or dead targets do not
 test('all classes attack at a close cadence and similar strength',()=>{
  for(const [id,expected] of Object.entries({war:.53,asn:.56,mag:.59,spi:.54})){
   const {ctx,advance}=setup(id);const mob={kind:'mob',x:0,z:id==='spi'?2:1.6,obj:{visible:true},dead:false};ctx.ents.push(mob);
-  let interval=ctx.interval();assert.equal(interval,expected,id);ctx.attack();assert.ok(1.6/ctx.speeds[0][0]<=interval*.88+.00001);assert.ok(ctx.me.an.lock>=interval*.95);
-  ctx.attack();assert.equal(ctx.clips.length,1);advance();ctx.attack();assert.equal(ctx.clips.length,2);
+  let interval=ctx.interval();assert.equal(interval,expected,id);ctx.attack();assert.ok(1.6/ctx.speeds[0][0]<=interval*1.05*.88+.00001);assert.ok(ctx.me.an.lock>=interval*.80);
+  ctx.attack();assert.equal(ctx.clips.length,1);advance();advance();ctx.attack();assert.equal(ctx.clips.length,2);
   ctx.S.aspd=10000;assert.ok(ctx.interval()>=.24);
  }
 });
@@ -140,7 +140,7 @@ test('contact hold affects the striking action only, repays time and releases gu
   ctx.me.an.c.acts.kd_guard_idle={};ctx.me.an.cur={getClip:()=>({name:'atk1'})};ctx.attack();
   ctx.now=ctx.state.hitAt;ctx.tick(.01);const dt=1/fps;let elapsed=0,played=0;
   for(let i=0;i<Math.floor((ctx.state.end-ctx.now)*fps);i++){const step=ctx.contactTime(ctx.me.an,dt);if(!i)assert.ok(step<dt);elapsed+=dt;played+=step}
-  assert.ok(Math.abs(elapsed-played)<1e-6);assert.equal(ctx.guard(ctx.me),'kd_guard_idle');ctx.now+=4;assert.equal(ctx.guard(ctx.me),'idle');
+  assert.ok(Math.abs(elapsed-played)<1e-6);assert.equal(ctx.guard(ctx.me),'kd_guard_idle');ctx.now+=4;assert.equal(ctx.guard(ctx.me),'kd_guard_idle');ctx.now+=4;assert.equal(ctx.guard(ctx.me),'idle');
  }
  const {ctx}=setup();ctx.me.an.cur={getClip:()=>({name:'atk1'})};ctx.attack();ctx.now=ctx.state.hitAt;ctx.tick(.01);assert.equal(ctx.contactTime(ctx.me.an,.02),.02);
 });

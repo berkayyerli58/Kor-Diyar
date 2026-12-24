@@ -151,9 +151,12 @@ function kdNinClips(g,height,yalniz=false){
  const kir=1/(typeof KCH_S==='number'?KCH_S:1),cekT=(m,t)=>{const K=m.cek||KD_NIN_CEK;if(t<=K[0][0]||t>=K[K.length-1][0])return 0;let i=1;while(i<K.length-1&&K[i][0]<t)i++;const u=Math.max(0,Math.min(1,(t-K[i-1][0])/(K[i][0]-K[i-1][0])));return K[i-1][1]+(K[i][1]-K[i-1][1])*u*u*(3-2*u)};
  const tut=(m,t)=>{const K=m.cek||KD_NIN_CEK;let w=0;for(let i=1;i<K.length;i++){const a=K[i-1],b=K[i];if(b[1]>.02&&t>=a[0]-.07&&t<=b[0]+.001)w=Math.max(w,Math.min(1,(t-a[0]+.07)/.07))}if(w<=0)return;const e=E[0],y=E[1],yq=q(y.hand),X=y.along.clone().negate().applyQuaternion(yq),Yy=y.across.clone().negate().applyQuaternion(yq),n=y.hand.localToWorld(y.grip.clone()).addScaledVector(X,(.123+KD_NIN_CEKBOY*cekT(m,t))*kir).addScaledVector(Yy,.012*kir),uc=kdRigBone(root,'RightHandMiddle2')||e.hand,h0=p(e.hand);
   for(let i=0;i<3;i++){const d=n.clone().sub(p(uc)).multiplyScalar(w),hq=q(e.hand);ik(e.upper,e.elbow,e.hand,p(e.hand).add(d),V(-.62,.12,-.62));set(e.hand,hq);if(w<1)break}};
+ const yumB=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
  // ---- saldırı ve yetenek hareketleri
  for(const [ad,m] of Object.entries(KD_NIN_MOVES)){const S_=m.yay?SY:SD,r2=S_.o;
-  kaydet((m.skill?'kd_wsk_nin_':'kd_nin_')+ad,m.d,Math.ceil(m.d*60),t=>{dizil();St=S_;const o=kdNinKare(m,t,r2);o[14]+=(m.yay?.035:.05)*Math.min(1,Math.min(t,m.d-t)/.12)*(1-Math.min(1,Math.max(0,o[16])/.05));basis(o);kollar(o,!!m.yay,m.yay&&t>.05&&t<m.d-.08);if(m.yay){tut(m,t);const bak=Math.min(1,Math.min(t,m.d-t)/.12);set(N,rot(0,-o[13]*.22*bak,0).multiply(q(N)));set(F,rot(0,-o[13]*.52*bak,0).multiply(q(F)))}},{kdContact:m.hit,hit:m.hit,kdNin:ad});
+  kaydet((m.skill?'kd_wsk_nin_':'kd_nin_')+ad,m.d,Math.ceil(m.d*60),t=>{dizil();St=S_;const o=kdNinKare(m,t,r2);o[14]+=(m.yay?.035:.05)*Math.min(1,Math.min(t,m.d-t)/.12)*(1-Math.min(1,Math.max(0,o[16])/.05));basis(o);kollar(o,!!m.yay,m.yay&&t>.05&&t<m.d-.08);if(m.yay){const bak=yumB(Math.min(t,m.d-t)/.16);
+   // Nişanda yüz hedefe bakar: gövde yan döner, boyun yarı yolu, baş kalanını tamamlar.
+   set(N,q(N).slerp(rot(o[12]*.4,o[13]*.30,0).multiply(Bq.get(N)),bak));set(F,q(F).slerp(rot(o[12]*.10+.05,0,-.05).multiply(Bq.get(F)),bak));tut(m,t);}},{kdContact:m.hit,hit:m.hit,kdNin:ad});
  }
  mix.stopAllAction();return true;
 }

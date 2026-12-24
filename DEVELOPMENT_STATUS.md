@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.146 — Savaşçı kombosu ve okçu nişanı
+- Düz vuruş altyapısı `src/game_vurus.js`: KD_VR hareket tabloları, tek çözücü, oyunda ayak kilidi (`kdVurusAyak`), toparlanma klipleri (`kd_vr_sonN`).
+- KD_KOMBO: darbe başına süre payı (ortalama 1) ve sınıfa göre temas duraklaması.
+- Yeni kombo yalnızca Savaşçı'da. Sırada: Ninja 6'lı kombo, okçu 4'lü, Kara Büyücü, Ay Işığı, GM animasyon paneli, darbe tepkileri; ardından karakter seçim ekranı.
+
 ## 2026.12.24.145 — Ninja: seçim ekranı düzeltmesi
 - Seçim ekranında Ninja silahı geç yüklenirse önizleme yeniden bağlanır (`kdNinSilah`).
 
