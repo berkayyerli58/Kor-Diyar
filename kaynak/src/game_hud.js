@@ -34,7 +34,7 @@ $('#hud').appendChild(HUD);HUD.hidden=false;
 
 /* ---- eylem çubuğu: Boşluk normal saldırı · 1-5 aktif · Q iksir ---- */
 renderHot=function(){kdRenderQuick()};
-$('#kslots').addEventListener('click',e=>{const s=e.target.closest('[data-sk],[data-qslot]');if(!s)return;if(s.dataset.sk==='b'){if(P.cls==='nin'&&isRanged()&&!kdNinOkHazir(target,1))return;const t=target&&!target.dead&&d2(target)<30?target:P.cls==='nin'&&isRanged()?null:nearestAuto(isRanged()?atkRange(null)+1:6);if(t)cmdAttack(t);else basicAttack()}else if(s.dataset.qslot!==undefined)kdQuickUse(+s.dataset.qslot)});
+$('#kslots').addEventListener('click',e=>{const s=e.target.closest('[data-sk],[data-qslot]');if(!s)return;if(s.dataset.sk==='b'){if(P.cls==='nin'&&isRanged()&&!kdNinOkHazir(target))return;const t=target&&!target.dead&&d2(target)<30?target:P.cls==='nin'&&isRanged()?null:nearestAuto(isRanged()?atkRange(null)+1:6);if(t)cmdAttack(t);else basicAttack()}else if(s.dataset.qslot!==undefined)kdQuickUse(+s.dataset.qslot)});
 addEventListener('keydown',e=>{if(!started||typing(e))return;if(e.code==='KeyU'){e.stopImmediatePropagation();log('Ekipman geliştirme yalnızca demircide yapılır.','#b9a98a')}},true);
 
 /* ---- yetenek penceresi (L) ---- */

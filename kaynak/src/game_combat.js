@@ -60,8 +60,7 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;if(typeof kdKo
  // Seçilmiş hedefe dön; hedef yoksa sadece karakterin önündeki ulaşılabilir sıradan yaratığı seç.
  let t=kdAttackable(target)&&d2(target)<=atkRange(target)+.6&&(ranged||moveOk(P.x,P.z,target.x,target.z))?target:null;
  if(P.cls==='nin'&&ranged){
-  if(!kdNinOkHazir(t,1))return;
-  kdNinOkHarca(1)
+  if(!kdNinOkHazir(t))return;
  }
  if(P.cls==='nin')kdNinAcigaCik();
  if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
@@ -134,6 +133,10 @@ const kdDuzVurus=(p,s)=>Math.round((s.atk||0)*KD_DUZ_GUC*(WPN_ARCH[p.cls]?.dmg||
 function landImpact(t,heavy,melee,opts={}){
  if(!kdAttackable(t))return false;
  hurtEnt(t,KD_DUZ_GUC*(WPN_ARCH[P.cls]?.dmg||1),opts.secondary?'secondary':heavy?'finisher':'normal');const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
+ if(!opts.secondary&&melee&&P.cls==='nin'&&!isRanged()){
+  const prev=me.kdHancerTemas;
+  me.kdHancerTemas={t,at:now,n:prev?.t===t&&now-prev.at<.85?prev.n+1:1}
+ }
  if(!opts.secondary&&melee){kdMarkContact(me,heavy,t.kdCritical);kdStrikeSparks(t,y,s,heavy,opts.step)}
  if(heavy&&!opts.secondary){const col=P.cls==='spi'?0xadeaff:P.cls==='mag'?0xb787ff:0xe6ac6e;flash(t.x,y,t.z,col,.72,.11);lightBurst(t.x,y,t.z,col,4,.11)}
  if(t.dead||!t.obj||t.kind==='stone')return true;

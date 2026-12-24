@@ -86,7 +86,7 @@ function kdDuelTick(dt){
  if(!e?.kdDuel)return old(e,mult,kind);if(!kdDuel.on||e.dead||e!==kdDuel.ent)return;
  const crit=Math.random()*100<S.crit,pierce=Math.random()*100<S.pierce;e.kdCritical=crit;
  let d=S.atk*kdZar(kind)*mult;if(crit)d*=2+(S.critDmg||0)/100;
- kdNet.send(kdDuelNet(),{t:'dh',n:++kdDuel.seq,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1,x:kdR(P.x),z:kdR(P.z)});
+ kdNet.send(kdDuelNet(),{t:'dh',n:++kdDuel.seq,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1,x:kdR(P.x),z:kdR(P.z)});
  kdImpactKick(crit?'critical':kind==='finisher'?'finisher':'hit');crit?sfx.crit():sfx.hit();if(kind!=='dot')sparkFx(e.x,gY(e.x,e.z)+1.2,e.z,crit?0xe5b15e:0xc4a17b,crit?5:3)}}
 const kdFoe=p=>kdDuel.on&&!kdDuel.lost&&kdDuelNet()===p.id&&started&&!dead;
 kdNet.on.dh=(m,p)=>{
@@ -98,7 +98,9 @@ kdNet.on.dh=(m,p)=>{
  const dx=P.x-f.x,dz=P.z-f.z;
  if(P.hp<=0){P.hp=1;kdNet.send(p.id,{t:'dr',d,c:m.c,h:0,m:S.hp});kdMePush(dx,dz,1.6,.3);kdUpSafe=0;kdMeDown(2);kdDuelLose();return}
  kdNet.send(p.id,{t:'dr',d,c:m.c,h:Math.round(P.hp),m:S.hp});
- if(m.k===2){kdMePush(dx,dz,1.9,.30);if(!kdMeDown(1.25))hitReact('boss')}else if(m.k===1){kdMePush(dx,dz,.22,.12);hitReact('mob')}};
+ if(m.k===3&&Math.hypot(dx,dz)<5&&now>=(kdDuel.sekAt||0)){
+  kdDuel.sekAt=now+.28;kdMePush(dx,dz,1.82,.22);hitReact('mob')
+ }else if(m.k===2){kdMePush(dx,dz,1.9,.30);if(!kdMeDown(1.25))hitReact('boss')}else if(m.k===1){kdMePush(dx,dz,.22,.12);hitReact('mob')}};
 kdNet.on.dr=(m,p)=>{const e=kdDuel.ent;if(!e||kdDuelNet()!==p.id||!kdNum(m.d,m.h,m.m))return;e.maxhp=Math.max(1,m.m);e.hp=clamp(m.h,0,e.maxhp);e.kdCfg.hp=e.maxhp;pop(e.x,gY(e.x,e.z)+2.9,e.z,fmt(m.d),m.c?'cr':'');if(target===e)updTF()};
 kdNet.on.ds=(m,p)=>{if(!kdFoe(p)||!kdNum(m.s,m.r,m.w,m.k))return;const h=clamp(Math.max(m.s,m.r),0,1.5);if(h>0&&now>(kdDuel.held||0)){kdHold=Math.max(kdHold,h);kdDuel.held=now+h+2.5;clearMoveState();log(m.s>0?'Sersemledin!':'Yerinde tutuldun!','#ff9a70')}if(m.w>0){kdSlowT=clamp(m.w,0,3);kdSlowK=1-clamp(m.k,0,.6)}};
 function kdDuelLose(){kdDuel.lost=true;kdDuelDrop();kdRoomAct?.({op:'lose'})}

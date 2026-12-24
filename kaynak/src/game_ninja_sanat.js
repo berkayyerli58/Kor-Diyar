@@ -2,8 +2,8 @@
    Gölge Sanatı hançerle, Gökyüzü Sanatı yayla çalışır. Dal Doruk'ta seçilir; her dalın kademeleri ayrı saklanır. */
 SPECS.nin_golge={cls:'nin',n:'Gölge Sanatı',silah:'hançer',d:'Bıçakçı Ninja. Çift hançerle hedefe atılır, art arda keser, zehirler ve gölgeye karışır.',col:'#b48aff',act:[
  {id:'suikast',n:'Suikast',t:'nin',nin:'sicra',mult:3.8,mp:18,cd:8,menzil:13,ic:'ngolge',d:'Hedefe gölge gibi atılır, iki hançerle ağır bir darbe indirir.'},
- {id:'hayaletbicak',n:'Hızlı Saldırı',t:'nin',nin:'hayalet',mult:.92,hits:5,mp:22,cd:12,menzil:10,ic:'nbicak',d:'Hedefe hızla yaklaşır ve beş kesik indirirsin.'},
- {id:'bicakcevirme',n:'Bıçak Çevirme',t:'nin',nin:'kasirga',mult:1.25,hits:3,radius:4.6,mp:28,cd:15,menzil:0,alan:1,ic:'nkasirga',d:'Dönerek üç kez vurur, son darbede zehirleyebilirsin.'},
+ {id:'hayaletbicak',n:'Hızlı Saldırı',t:'nin',nin:'hayalet',mult:5.612,hits:1,mp:22,cd:12,menzil:10,ic:'nbicak',d:'Bir ışık izi bırakarak hedefin yanına geçer ve tek kesişle vurursun.'},
+ {id:'bicakcevirme',n:'Bıçak Çevirme',t:'nin',nin:'kasirga',mult:1.25,hits:3,radius:4.6,mp:28,cd:15,menzil:0,alan:1,ic:'nkasirga',d:'Üç kez öne dön. İki düz vuruşun ardından rakibi sektirerek tekrar yakalayabilirsin.'},
  {id:'songolge',n:'Zehirli Bulut',t:'nin',nin:'songolge',mult:3.2,mp:36,cd:22,menzil:9,radius:3.1,dot:.52,dotT:6,sans:75,ic:'nzehirok',d:'Hedefe zehir püskürtür, çevresindekileri 6 saniyeliğine zehirleyebilirsin.'},
  {id:'kamuflaj',n:'Kamuflaj',t:'nin',nin:'gizlen',buff:1,v:45,dur:8,mp:20,cd:30,ic:'ngizlen',d:'Diğer oyunculardan gizlenirsin. Suikast güçlenir. Saldırmak veya beceri kullanmak gizliliği bitirir.'}]};
 SPECS.nin_gok={cls:'nin',n:'Gökyüzü Sanatı',silah:'yay',d:'Okçu Ninja. Uzaktan delici, patlayıcı ve zehirli oklar atar; gökten ok yağdırır.',col:'#7fe0ff',act:[
@@ -33,46 +33,30 @@ function kdNinAcigaCik(){
  return bonus
 }
 let kdNinUyari=-Infinity;
-function kdNinOkHazir(t,n){
- const a=P.kdSadak;
- const hata=!a?.on?'Silahçı Kerem’den ok çantası alıp kuşan.':
-  !Number.isSafeInteger(a.count)||a.count<n?'Yeterli ok yok. Silahçı Kerem’den ok al.':
-  !kdAttackable(t)||!['mob','boss'].includes(t.kind)||t.korKey?'Önce bir yaratık veya düello rakibi seç.':'';
- if(!hata)return true;
- if(now-kdNinUyari>1){log(hata,'#ffd27a');kdNinUyari=now}
+function kdNinOkHazir(t){
+ if(kdAttackable(t)&&['mob','boss'].includes(t.kind)&&!t.korKey)return true;
+ if(now-kdNinUyari>1){log('Önce bir yaratık veya düello rakibi seç.','#ffd27a');kdNinUyari=now}
  return false
 }
-function kdNinOkHarca(n){
- P.kdSadak.count-=n;
- const b=$('#kdAmmo');if(b)b.textContent=P.kdSadak.count;
- if(!P.kdSadak.count)log('Okların bitti. Silahçı Kerem’den sadak dolumu al.','#ffd27a')
-}
-
 
 /* ---- yetenek hareketleri (game_ninja.js'teki kare düzeniyle) ---- */
 Object.assign(KD_NIN_MOVES,{
- d_sicra:{d:.62,hit:.20,skill:1,k:[
-  [.10,.36,.30,-.14,.35,.70,-.55,.36,.30,-.14,.35,.70,-.55,-.06,.0,.10,0,.10,.20,0,0],
-  [.20,-.08,-.14,.50,.45,-.55,.55,-.08,-.14,.50,.45,-.55,.55,.44,.0,.24,0,0,.60,0,0],
-  [.36,-.32,-.34,.18,.10,-.55,.80,-.32,-.34,.18,.10,-.55,.80,.46,.0,.24,0,0,.60,0,0]]},
- d_hayalet:{d:1.16,hit:.92,skill:1,k:[
-  [.08,.40,.10,-.12,.55,.30,-.75,.16,-.30,.16,.40,-.1,-.85,.06,-.58,.10,-.05,0,.16,0,0],
-  [.16,-.10,-.16,.50,.95,-.05,-.20,.30,.10,-.10,.55,.30,-.75,.22,.44,.14,.04,0,.30,0,0],
-  [.34,.34,-.28,-.10,.45,-.4,-.75,-.10,-.16,.50,.95,-.05,-.20,.22,-.46,.14,-.04,0,-.24,0,0],
-  [.52,-.02,.20,.46,.70,.55,.10,.34,-.32,-.06,.45,-.4,-.75,.04,.46,.09,.08,0,.28,0,0],
-  [.70,.32,-.30,-.04,.45,-.4,-.75,-.02,.20,.46,.70,.55,.10,.04,-.46,.09,-.08,0,-.24,0,0],
-  [.80,.32,.36,-.08,.35,.70,-.55,.32,.36,-.08,.35,.70,-.55,-.16,.0,.06,0,.08,.08,0,0],
-  [.92,-.06,-.20,.50,.45,-.55,.55,-.06,-.20,.50,.45,-.55,.55,.46,.0,.24,0,0,.56,0,0],
-  [1.02,-.28,-.36,.22,.10,-.55,.80,-.28,-.36,.22,.10,-.55,.80,.44,.0,.22,0,0,.54,0,0]]},
- // Bıçak çevirme: alçalır, açık hançerle iki tur döner, sonunda takla atarak halkayı kapatır.
- d_kasirga:{d:1.42,hit:.30,skill:1,k:[
-  [.14,-.16,-.22,.26,.7,0,.5,.40,-.16,-.12,.7,0,-.6,.24,.66,.27,.04,0,.14,-.6,0],
-  [.32,.46,-.16,.06,.55,-.05,-.80,.46,-.14,.10,.75,-.05,.60,.18,.10,.24,.0,.03,.16,-3.2,0],
-  [.54,.47,-.14,.06,.55,-.05,-.80,.46,-.14,.08,.75,-.05,.60,.18,.0,.22,.0,.05,.16,-7.2,0],
-  [.74,.46,-.12,.06,.55,-.05,-.80,.44,-.12,.08,.75,-.05,.60,.20,-.05,.20,.0,.14,.18,-11.2,.35],
-  [.94,.40,.10,.16,.55,.35,-.70,.40,.10,.16,.55,.35,-.70,.34,.0,.06,.0,.60,.22,-12.566,3.3],
-  [1.12,.40,.0,.14,.55,.10,-.80,.40,.0,.14,.55,.10,-.80,.36,.0,.10,.0,.26,.26,-12.566,5.7],
-  [1.24,.36,-.26,.02,.5,-.1,-.80,.34,-.26,.06,.5,-.1,-.80,.32,-.05,.24,0,0,.36,-12.566,6.2832]]},
+ d_sicra:{d:.64,hit:.24,skill:1,k:[
+  [.13,.18,-.20,-.39,.36,-.36,-.8,.10,-.24,.32,.55,-.18,.70,.24,-.85,.19,-.12,0,.35,0,0],
+  [.24,.02,-.07,.62,.04,.06,.96,.43,-.19,-.28,.66,-.31,-.75,.66,.64,.27,.16,0,.83,0,0],
+  [.34,.02,-.08,.61,.04,.04,.96,.43,-.20,-.30,.70,-.35,-.7,.63,.68,.26,.15,0,.81,0,0],
+  [.47,.21,-.30,.18,.45,-.4,.75,.39,-.29,-.08,.8,-.32,-.56,.36,.24,.17,.06,0,.54,0,0]]},
+ d_hayalet:{d:.48,hit:.14,skill:1,k:[
+  [.07,-.16,-.15,.32,-.8,.2,.5,.35,-.16,-.23,.66,-.10,-.77,.46,-.68,.23,.08,0,.44,0,0],
+  [.14,.28,-.08,.44,.8,.12,.58,-.08,-.23,.48,-.6,-.04,.8,.49,.33,.23,-.12,0,.66,0,0],
+  [.23,.50,.00,-.06,.8,.35,-.45,.37,-.14,.17,.84,.24,.49,.32,.84,.19,-.16,0,.59,0,0]]},
+ d_kasirga:{d:1.38,hit:.30,skill:1,devir:3,k:[
+  [.095,.18,-.31,-.16,.4,-.2,-.9,.25,-.29,.15,.5,0,.8,.45,-.28,.21,0,0,.39,0,0],
+  ...Array.from({length:13},(_,i)=>{
+   const k=i%4,orta=k===2,h=i===0||i===12?.04:orta?.49:k===0?.21:.36;
+   return [.12+i*.09,.46,-.11,.08,.88,.12,.43,.43,-.18,-.10,.78,-.14,-.6,orta?.34:.16,.08,.09,.08,h,orta?.73:.37,0,0]
+  }),
+  [1.25,.38,-.29,.03,.7,-.17,-.67,.20,-.38,.24,.5,-.3,.71,.56,-.26,.24,-.11,0,.58,0,0]]},
  d_son:{d:.90,hit:.37,skill:1,k:[
   [.19,.14,-.25,-.14,.50,-.18,-.82,.12,-.19,.22,.60,-.34,-.62,-.13,-.33,.06,0,0,.13,0,0],
   [.37,.25,-.31,-.08,.6,-.2,-.76,.26,-.30,.03,.65,-.32,-.60,.30,-.04,.14,0,0,.32,0,0],
@@ -247,28 +231,103 @@ function kdNinSkill(i){
  const s=skStat(i),a=me;if(!a)return;if(mount&&!s.buff){log('Bu yetenek binekte kullanılamaz.','#b9a98a');return}
  if(!P.eq?.silah||P.eq.silah.rod||kdNinYay()!==!!s.yay){log(s.yay?'Bu yetenek için yayını kuşan.':'Bu yetenek için hançerini kuşan.','#ffbd84');return}
  if(cds[i]>0)return;if(P.mp<s.mp){log('Yeterli MP yok','#9fd0ff');return}
- const ammo=s.yay&&!s.buff?(s.nin==='ardisik'?5:1):0;
- if(ammo&&!kdNinOkHazir(target,ammo))return;
+ if(s.yay&&!s.buff&&!kdNinOkHazir(target))return;
  let t=null;if(!s.buff){t=kdAttackable(target)?target:null;if(!t&&!s.yay){t=nearestAuto(Math.max(8,s.menzil||0));if(t)setTarget(t)}
   const bos=!s.yay&&s.nin==='kasirga';if(!t&&!bos){log('Önce bir hedef seç.','#b9a98a');return}
   if(t){const r=s.nin==='kasirga'?Math.max(kdCastReach(s,t),s.radius*.55):kdCastReach(s,t);if(d2(t)>r){kdQueueSkill(i,t);return}faceTo(t)}}
+ if(s.nin==='hayalet'&&!kdNinSicraYol(t)){log('Hedefe giden yol kapalı.','#ffbd84');return}
  const bonus=kdNinAcigaCik();
- if(ammo)kdNinOkHarca(ammo);
  P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;kdPendingSkill=null;if(!s.buff)cancelCmd();pop(P.x,P.y+3,P.z,s.n,'sk');kdCastVoice(s);kdImpactKick(kdSkillRank(s.lv).shake*.6);
  KD_NIN_SANAT[s.nin](s.nin==='sicra'?{...s,mult:s.mult*(1+bonus/100)}:s,t,a);renderHot();refreshWins();
 }
-// Ardışık vuruşların ortak gövdesi: zamanı gelince hedef hâlâ yanındaysa vurur.
-function kdNinVurus(s,t,a,an,mult,fx,ek){later(an,()=>{if(dead||me!==a)return;fx?.();if(t&&kdNinCan(t,a)&&d2(t)<atkRange(t)+2.2)skHit.call(s,t,mult,ek||{})})}
+// Hızlı Saldırı: hedefin önüne kadar yürünebilir bir çizgi bul.
+function kdNinSicraYol(t){
+ const d=d2(t),u=Math.max(0,d-1.18),dx=(t.x-P.x)/(d||1),dz=(t.z-P.z)/(d||1);
+ let x=P.x,z=P.z;
+ for(let j=0;j<u;j+=.12){
+  const k=Math.min(j+.12,u),X=P.x+k*dx,Z=P.z+k*dz;
+  if(!moveOk(x,z,X,Z))return null;x=X;z=Z
+ }
+ return losOk(x,z,t.x,t.z)?{x,z}:null
+}
+// Birbirine paralel, merkezleri beyaz ve uçları incelen izler.
+const KD_NIN_CIZGI_FS=`varying vec2 vUv;uniform float uAge;uniform vec3 uBase,uHi;
+ void main(){vec2 p=abs(vUv*2.-1.);float w=(1.-smoothstep(.0,1.,p.x))*exp(-6.*p.y*p.y)*(1.-uAge);
+ gl_FragColor=vec4(mix(uBase,uHi,exp(-65.*p.y*p.y))*w*1.8,w);}`;
+function kdNinCizgi(lv,x,y,z,X,Y,Z,dik=0){
+ if(![x,y,z,X,Y,Z].every(Number.isFinite))return;
+ const d=new THREE.Vector3(X-x,Y-y,Z-z),L=d.length();if(L<.01||L>24)return;
+ d.normalize();const side=new THREE.Vector3(d.z,0,-d.x).normalize(),i=kdNinKad(lv);
+ const renk=dik?[[0xe27223,0xfffabc],[0xffac31,0xffffff],[0xc735aa,0xffffff],[0x36ed9e,0xffffff]][i]:KD_NIN_RENK[i];
+ const n=VQ()<.6?6:12;
+ for(let j=0;j<n;j++){
+  const h=j/n-.5,w=Math.sin(j*4.1),v=d.clone();
+  const m=new THREE.Mesh(GEO.plane,kdNinMalz(j%4===0?[0xb5eaff,0xffffff]:renk,KD_NIN_CIZGI_FS));
+  m.position.set(x,y,z);
+  if(dik){v.x+=w*.48;v.z+=Math.cos(j*4.1)*.48;v.normalize()}
+  else{m.position.y+=h*1.36;m.position.addScaledVector(side,.44*w)}
+  m.position.addScaledVector(v,L*(.42+.12*w));m.renderOrder=7;
+  kdFxAdd(m,dik?.34:.23,false,(o,k)=>{
+   const z0=camera.position.clone().sub(o.position),b=z0.cross(v).normalize();
+   o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(v,b,v.clone().cross(b)));
+   o.scale.set(L*(1+.38*k+.26*w),(.10+.05*w)*(dik?3:1)*(1-.6*k),1)
+  },{priority:2,delay:.009*(j%5)})
+ }
+}
+function kdNinDevir(g,n){
+ const {s,dx,dz,yon}=g;
+ kdNinSes('swing',.52,1+.09*n);
+ kdNinHalka(s.lv,P.x,P.y+1.26,P.z,yon,1.85,.35);
+ kdNinHalka(s.lv,P.x,P.y+1.26,P.z,yon+.34,1.66,.28);
+ kdNinIsin(s.lv,P.x,P.y+.18,P.z,1.28,.23,0);
+ for(const e of inR(P.x,P.z,Math.min(s.radius,2.65))){
+  if(!kdAttackable(e)||!losOk(P.x,P.z,e.x,e.z))continue;
+  const sek=g.sek===e&&n<2;
+  // Düellodaki darbe iletisi tek sefer gider. Hedefi yalnız kendi istemcisi taşır.
+  e.kdSektir=sek&&!!e.kdDuel;
+  try{skHit.call(s,e,s.mult,n===2&&e.kind!=='stone'&&Math.random()<.35?{poison:.32,poisonT:5}:{})}
+  finally{delete e.kdSektir}
+  if(sek&&!e.dead&&!e.kdDuel){
+   e.kt=e.kdRecoilDuration=.22;e.kx=dx*1.82/.22;e.kz=dz*1.82/.22;
+   e.stun=Math.max(e.stun||0,.32)
+  }
+  kdNinIsin(s.lv,e.x,kdNinBoy(e),e.z,n===2?2.2:1.25,.25)
+ }
+}
 const kdNinSes=(k,v=.5,r=1)=>playSnd(k,undefined,undefined,v,r);
 const KD_NIN_SANAT={
- sicra(s,t,a,finish=null){kdNinSes('sk_yel',.45,1.25);kdNinSuret(.55);kdNinKos={s,t,a,age:0,sik:0,iz:0,son:1e9,bit(){if(finish)return finish();const h=kdNinKlip('d_sicra',.56);later(h,()=>{if(!kdNinCan(t,a)||d2(t)>atkRange(t)+1.2)return;const y=kdNinBoy(t);kdSkillArc(t.x,y,t.z,face,1.7,0xb48aff,.26,.75,2.3);kdSkillArc(t.x,y,t.z,face,1.7,0xb48aff,.26,-.75,2.3);kdNinIsin(s.lv,t.x,y,t.z,1.5+.25*kdNinKad(s.lv),.36,4);kdNinSes('sk_pence',.5,1.1);skHit.call(s,t,s.mult)})}};me.an.lock=0;me.an.loop('run',2.4)},
- hayalet(s,t,a){
-  if(d2(t)>atkRange(t)+.3)return this.sicra(s,t,a,()=>this.serikes(s,t,a));
-  this.serikes(s,t,a)
+ sicra(s,t,a){
+  kdNinSes('sk_yel',.45,1.25);kdNinSuret(.42);
+  kdNinKos={s,t,a,age:0,sik:0,iz:0,son:1e9,bit(){
+   const h=kdNinKlip('d_sicra',.64);
+   later(h,()=>{
+    if(!kdNinCan(t,a)||d2(t)>atkRange(t)+1.2||!losOk(P.x,P.z,t.x,t.z))return;
+    const y=kdNinBoy(t);
+    kdNinIsin(s.lv,t.x,y,t.z,2.8,.39,kdNinKad(s.lv));
+    kdNinCizgi(s.lv,t.x,y-.27,t.z,t.x,y+2.6,t.z,1);
+    kdNinSes('sk_pence',.55,1.08);skHit.call(s,t,s.mult)
+   })
+  }};
+  me.an.lock=0;me.an.loop('run',2.4)
  },
- serikes(s,t,a){const T=.79,k=T/1.16;kdNinKlip('d_hayalet',T);[.16,.34,.52,.70,.92].forEach((z,n)=>kdNinVurus(s,t,a,z*k,s.mult*(n===4?2.1:1),()=>{const x=t?t.x:P.x+Math.sin(face)*1.4,q=t?t.z:P.z+Math.cos(face)*1.4,y=t?kdNinBoy(t):P.y+1.2;kdSkillArc(x,y,q,face+[.5,-.5,.2,-.3,0][n],1.5,0xc4a4ff,.22,[.5,-.6,1.1,-1.1,.75][n],2.4);kdNinSes('swing',.42,1.15+.06*n);if(n===4){kdSkillArc(x,y,q,face,1.6,0xc4a4ff,.26,-.75,2.4);kdNinIsin(s.lv,x,y,q,1.9+.3*kdNinKad(s.lv),.46);kdNinSes('sk_pence',.45,1)}}))},
- kasirga(s,t,a){const T=1.28,k=T/1.42;kdNinKlip('d_kasirga',T);kdNinIlerle={a,dx:Math.sin(face),dz:Math.cos(face),kalan:2.6,hiz:2.6/T};const y=()=>[P.x,P.y+1.05,P.z];kdNinHalka(s.lv,P.x,P.y+.55,P.z,face,s.radius*.62,.85,1);later(.42*k,()=>{if(me===a&&!dead)kdNinHalka(s.lv,P.x,P.y+.95,P.z,face,s.radius*.62,.8,1)});later(.74*k,()=>{if(me===a&&!dead)kdNinHalka(s.lv,...y(),face,1.75+.12*kdNinKad(s.lv),.72)});
-  [.32,.62,1.10].forEach((z,n)=>later(z*k,()=>{if(dead||me!==a)return;kdNinSes('swing',.5,.9+.1*n);kdSkillArc(P.x,P.y+1,P.z,face+n*2.1,s.radius*.62,n===2?0xffffff:0xc4a4ff,.30,.05,4.8);if(n===2){kdNinIsin(s.lv,P.x,P.y+1,P.z,2.1+.3*kdNinKad(s.lv),.40);kdNinSes('sk_celik',.40,1.15)}for(const e of inR(P.x,P.z,s.radius))if(kdAttackable(e))skHit.call(s,e,s.mult,n===2&&e.kind!=='stone'&&Math.random()<.35?{poison:.32,poisonT:5}:{})}))},
+ hayalet(s,t,a){
+  const q=kdNinSicraYol(t);if(!q)return;
+  kdNinSuret(.21);kdNinSes('sk_yel',.48,1.38);
+  kdNinCizgi(s.lv,P.x-Math.sin(face)*.72,P.y+1.12,P.z-Math.cos(face)*.72,t.x,kdNinBoy(t),t.z);
+  P.x=q.x;P.z=q.z;P.y=gY(q.x,q.z);a.obj.position.set(P.x,P.y,P.z);faceTo(t);a.obj.rotation.y=face;
+  const h=kdNinKlip('d_hayalet',.48);
+  later(h,()=>{
+   if(!kdNinCan(t,a)||d2(t)>atkRange(t)+.65||!losOk(P.x,P.z,t.x,t.z))return;
+   kdNinIsin(s.lv,t.x,kdNinBoy(t),t.z,1.88,.26);
+   kdNinSes('sk_pence',.46,1.26);skHit.call(s,t,s.mult)
+  })
+ },
+ kasirga(s,t,a){
+  const c=a.kdHancerTemas;a.kdHancerTemas=null;
+  const sek=t&&t.kind==='mob'&&!t.chief&&c?.t===t&&c.n>=2&&now-c.at<1.05?t:null;
+  kdNinKlip('d_kasirga',1.38);
+  kdNinIlerle={a,s,sek,dx:Math.sin(face),dz:Math.cos(face),yon:face,age:0,n:0,yol:0}
+ },
  songolge(s,t,a){
   const hit=kdNinKlip('d_son',.90);
   later(hit,()=>{
@@ -303,15 +362,32 @@ const KD_NIN_SANAT={
   this.atis(s,t,a,T,3,'b_ejder',(x,y,z)=>{const ty=kdNinBoy(t);kdNinEjder(s.lv,x,y,z,t.x,ty,t.z,26);kdNinOk(1,s.lv,x,y,z,t.x,ty,t.z,26);kdNinSes('sk_ejder',.6,1);kdImpactKick(kdSkillRank(s.lv).shake);later(Math.hypot(t.x-x,t.z-z)/26,()=>{const tx=t.x,tz=t.z;kdNinCatlak(s.lv,tx,tz,s.radius,2);kdNinIsin(s.lv,tx,ty,tz,s.radius*.75,.7,3);kdNinHalka(s.lv,tx,gY(tx,tz)+.14,tz,0,s.radius*1.1,.9,1);kdImpactKick(kdSkillRank(s.lv).shake*1.6);playSnd('hy_yer',tx,tz,.7,.95);for(const e of inR(tx,tz,s.radius))if(kdAttackable(e))skHit.call(s,e,s.mult*(e===t?1:.62))})})},
  ruzgar(s,t,a){kdNinKlip('b_guclen',1);kdNinSes('sk_yel',.45,1);later(.45,()=>{if(dead||me!==a)return;P.fx.ruzgar={v:s.v,t:s.dur,lv:s.lv};calc();kdNinGuclen(0,s.lv,P.x,P.y,P.z);log(s.n+': hareket +%'+s.v.toFixed(0)+' · atış hızı +%'+(s.v*1.2).toFixed(0)+' · kaçınma +%'+(s.v*.8).toFixed(0)+' · '+s.dur.toFixed(0)+' sn','#9ff0f0')})}
 };
-{const o=skill;skill=function(i){if(P.cls!=='nin')return o(i);if(dead||PAUSED)return;if(kdNinKos)return;if(!kdFlowReady(i))return;const b=SKILLS()[i];if(!b){log(P.lvl<SPEC_LV?'5. seviyede Yetenek Ustası Doruk ile konuş.':'Yetenek Ustası Doruk’tan bir sanat seç.','#b9a98a');return}if(!skOpen(i)){log(`${b.n} henüz öğrenilmedi. Yetenek penceresinden (L) puan ver.`,'#b9a98a');return}return kdNinSkill(i)}}
+{const o=skill;skill=function(i){if(P.cls!=='nin')return o(i);if(dead||PAUSED)return;if(kdNinKos||kdNinIlerle)return;if(!kdFlowReady(i))return;const b=SKILLS()[i];if(!b){log(P.lvl<SPEC_LV?'5. seviyede Yetenek Ustası Doruk ile konuş.':'Yetenek Ustası Doruk’tan bir sanat seç.','#b9a98a');return}if(!skOpen(i)){log(`${b.n} henüz öğrenilmedi. Yetenek penceresinden (L) puan ver.`,'#b9a98a');return}return kdNinSkill(i)}}
 // Atılma ve ilerleyen dönüş: yalnız arazi durdurur, kalabalık iki yana açılır.
 {const o=update;update=function(dt){
  const c=kdNinKos,ox=P.x,oz=P.z;o(dt);
- if(kdNinIlerle){const g=kdNinIlerle;if(dead||me!==g.a||!/kasirga/.test(me.an.cur?.getClip()?.name||'')||g.kalan<=0)kdNinIlerle=null;else{const s=Math.min(g.kalan,g.hiz*dt);g.kalan-=s;const x=P.x+g.dx*s,z=P.z+g.dz*s;if(moveOk(P.x,P.z,x,z)){P.x=x;P.z=z;P.y=gY(x,z);me.obj.position.set(x,P.y,z)}}}
+ if(kdNinIlerle){
+  const g=kdNinIlerle,clip=me?.an?.cur;
+  if(dead||me!==g.a||clip?.getClip()?.name!=='kd_wsk_nin_d_kasirga')kdNinIlerle=null;
+  else{
+   g.age=Math.max(g.age,clip.time);face=g.yon;me.obj.rotation.y=face;
+   const ilerle=t=>{
+    const yol=Math.max(0,Math.min(1,(t-.12)/1.08))*5.46;
+    while(!g.duvar&&g.yol<yol-1e-6){
+     const d=Math.min(.12,yol-g.yol),x=P.x+g.dx*d,z=P.z+g.dz*d;
+     if(!moveOk(P.x,P.z,x,z)){g.duvar=true;break}
+     P.x=x;P.z=z;g.yol+=d
+    }
+    P.y=gY(P.x,P.z);me.obj.position.set(P.x,P.y,P.z)
+   };
+   while(g.n<3&&g.age>=.30+.36*g.n){ilerle(.30+.36*g.n);kdNinDevir(g,g.n++)}
+   ilerle(g.age);if(g.age>=1.2)kdNinIlerle=null
+  }
+ }
  if(!c||kdNinKos!==c)return;if(dead||me!==c.a){kdNinKos=null;return}
  const iade=y=>{kdNinKos=null;P.mp=Math.min(S.mp,P.mp+c.s.mp);const i=SKILLS().findIndex(k=>k.id===c.s.id);if(i>=0)cds[i]=Math.min(cds[i],.6);if(y)log(y,'#ffbd84')};
- if(!kdAttackable(c.t))return iade();P.x=ox;P.z=oz;c.age+=dt;const R_=kdDevMenzil(c.t);if(!c.arandi&&!losOk(P.x,P.z,c.t.x,c.t.z))kdDevYol(c);
- let d=d2(c.t),left=Math.min((c.s.nin==='hayalet'?44:30)*dt,d-R_),ok=true;while(left>0&&(d=d2(c.t))>R_){while(c.yol&&Math.hypot(c.yol[0][0]-P.x,c.yol[0][1]-P.z)<.3){c.yol.shift();if(!c.yol.length)c.yol=null}const h=c.yol?c.yol[0]:[c.t.x,c.t.z],s=Math.min(.12,left,d-R_+.001);if(!kdDevAdim(Math.atan2(h[0]-P.x,h[1]-P.z),s)){ok=false;break}left-=s}
+ if(!kdAttackable(c.t))return iade();P.x=ox;P.z=oz;c.age+=dt;const R_=Math.min(1.28,kdDevMenzil(c.t));if(!c.arandi&&!losOk(P.x,P.z,c.t.x,c.t.z))kdDevYol(c);
+ let d=d2(c.t),left=Math.min(30*dt,d-R_),ok=true;while(left>0&&(d=d2(c.t))>R_){while(c.yol&&Math.hypot(c.yol[0][0]-P.x,c.yol[0][1]-P.z)<.3){c.yol.shift();if(!c.yol.length)c.yol=null}const h=c.yol?c.yol[0]:[c.t.x,c.t.z],s=Math.min(.12,left,d-R_+.001);if(!kdDevAdim(Math.atan2(h[0]-P.x,h[1]-P.z),s)){ok=false;break}left-=s}
  for(const e of ents){if(e===c.t||e.kind!=='mob'||e.dead||e.chief)continue;const q=d2(e),r=.5+kdBodyRadius(e)*.8;if(q<r){const a=q>.05?Math.atan2(e.x-P.x,e.z-P.z):face+1.57,x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(moveOk(e.x,e.z,x,z)){e.x=x;e.z=z}}}
  d=d2(c.t);c.sik=ok?0:c.sik+dt;if(c.sik>.08&&!c.arandi)kdDevYol(c);P.y=gY(P.x,P.z);faceTo(c.t);me.obj.position.set(P.x,P.y,P.z);me.obj.rotation.y=face;me.an.loop('run',2.4);if((c.iz-=dt)<=0){c.iz=.085;kdNinSuret(.42);kdNinPuf(KD_NIN_MOR,P.x,P.y+.8,P.z,.3,.95,.5,0,.3,0,.8)}
  if(d<=R_+.06||c.sik>.3&&d<=atkRange(c.t)+1.2){kdNinKos=null;c.bit();return}if(c.sik>.45||c.age>2.4)iade('Hedefe giden yol kapalı.')}}
