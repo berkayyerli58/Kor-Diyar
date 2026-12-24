@@ -48,7 +48,7 @@ function kdPublicFrame(){
  const hits=[...kdStrikes.values()].slice(0,12);for(const h of hits)kdStrikes.delete(h.key);
  const units=[];
  for(const e of ents)if(!e.dead&&e.huntSlot&&kdFights.get(e.huntSlot.id)?.lead&&units.length<10)units.push({key:e.huntSlot.id,x:e.x,z:e.z});
- return {pose:{hp:Math.round(100*P.hp/Math.max(1,S.hp))/100,x:P.x,z:P.z,face,cls:P.cls,title:P.title,gear:P.eq?SLOTS.slice(0,5).map(k=>P.eq[k]?itemName(P.eq[k]):null):[],lvl:P.lvl,showGM:typeof MYNP!=='undefined'&&!!MYNP.querySelector('.kd-gm'),dead,clip:typeof document!=='undefined'&&document.hidden?'idle':me.an.cur?.getClip()?.name||'idle'},hits,units};
+ return {pose:{hp:Math.round(100*P.hp/Math.max(1,S.hp))/100,x:P.x,z:P.z,face,cls:P.cls,title:P.title,gear:P.eq?SLOTS.slice(0,5).map(k=>P.eq[k]?itemName(P.eq[k]):null):[],lvl:P.lvl,showGM:typeof MYNP!=='undefined'&&!!MYNP.querySelector('.kd-gm'),dead,clip:!dead&&P.fx?.gizli?.t>0?'kd_hide':typeof document!=='undefined'&&document.hidden?'idle':me.an.cur?.getClip()?.name||'idle'},hits,units};
 }
 function kdRemovePeer(id){
  const a=kdPeers.get(id);kdPeers.delete(id);
@@ -142,6 +142,16 @@ function kdFollowHunt(e,dt){
   if(!v.dead){if(a.dead)an.reset();an.loop(Object.hasOwn(ch.acts,v.clip)&&v.clip!=='ride'?v.clip:'idle')}
   a.dead=v.dead;an.update(dt);
   }
+  const hiddenNinja=v.cls==='nin'&&!v.dead&&((a.net?kdFast.get(v.id)?.hide:undefined)??(v.clip==='kd_hide'||a.p?.fx?.gizli?.t>0));
+  if(hiddenNinja||a.kdHidden){
+   ch.obj.visible=!hiddenNinja;
+   const ride=a.ctx?.[7],companion=a.ctx?.[23];
+   if(ride?.obj)ride.obj.visible=!hiddenNinja;
+   if(companion?.obj)companion.obj.visible=!hiddenNinja;
+   if(hiddenNinja)for(const trail of a.m?.kdNin?.iz||[]){trail.m.visible=false;trail.s.length=0}
+  }
+  a.kdHidden=hiddenNinja;
+  if(hiddenNinja){label.style.display='none';continue}
   screen.copy(p);screen.y+=CLASSES[v.cls].h*KCH_S+.22;screen.project(camera);
   const hidden=v.dead||screen.z>1||screen.z< -1||Math.hypot(p.x-P.x,p.z-P.z)>50;
   label.style.display=hidden?'none':'';
@@ -433,7 +443,7 @@ function kdStartChat(name){
  kdSocialPick=(x,y)=>{
   let score=Infinity,id='';
   for(const [key,a] of kdPeers){
-   if(!a.ch||a.v.dead||Math.hypot(a.v.x-P.x,a.v.z-P.z)>50)continue;
+   if(!a.ch||a.kdHidden||a.v.dead||Math.hypot(a.v.x-P.x,a.v.z-P.z)>50)continue;
    const n=kdPickScore(kdPickRect({obj:a.ch.obj}),x,y);if(n<score){id=key;score=n}
   }
   if(id){kdPicked.id=id;kdPicked.at=performance.now();hideHub();kdPlayerMenu?kdPlayerMenu(id):showHub('peer',id,x,y);return true}hideHub();kdPlayerMenu?.('');return false;

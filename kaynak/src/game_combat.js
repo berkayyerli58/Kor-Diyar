@@ -59,6 +59,11 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;if(typeof kdKo
  const ranged=isRanged();
  // Seçilmiş hedefe dön; hedef yoksa sadece karakterin önündeki ulaşılabilir sıradan yaratığı seç.
  let t=kdAttackable(target)&&d2(target)<=atkRange(target)+.6&&(ranged||moveOk(P.x,P.z,target.x,target.z))?target:null;
+ if(P.cls==='nin'&&ranged){
+  if(!kdNinOkHazir(t,1))return;
+  kdNinOkHarca(1)
+ }
+ if(P.cls==='nin')kdNinAcigaCik();
  if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
  if(P.cls!=='war'&&P.cls!=='spi'&&P.cls!=='nin'&&!t)return;
  if(t)faceTo(t);else if(kdGirdiYon!==null)face=kdGirdiYon;const KM=kdKombo(),ns=KM.pay.length,iv0=atkInterval();if(now-comboT>iv0*Math.max(...KM.pay)+KD_KOMBO_SURE)combo=0;
@@ -89,7 +94,7 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){
   const C=cls(),[x,y,z]=handPos(),r=atkRange(null);if(me?.kdBow&&kdBowEquipped())playSnd('swing',undefined,undefined,.35,1.3);
   if(!kdAttackable(t)||d2(t)>atkRange(t)+3){
-   if(P.cls==='war'||P.cls==='nin')shoot(x,y,z,x+Math.sin(dir)*r,y,z+Math.cos(dir)*r,C.proj,C.col,C.proj==='arrow'?46:30);return}
+   if(P.cls==='war')shoot(x,y,z,x+Math.sin(dir)*r,y,z+Math.cos(dir)*r,C.proj,C.col,C.proj==='arrow'?46:30);return}
   shoot(x,y,z,t.x,H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t)),t.z,C.proj,C.col,C.proj==='arrow'?46:30,
    ()=>{if(!dead&&me===actor&&kdAttackable(t))landImpact(t,heavy,false,{dir,step,weight})},t);return
  }

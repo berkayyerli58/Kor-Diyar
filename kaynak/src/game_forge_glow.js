@@ -29,4 +29,4 @@ function kdForgeTickHolder(h,plus,dt){
  const plus=Math.min(9,P.eq?.silah?.plus||0),left=kdSecondBlade();
  kdForgeTickHolder(wHold,plus,dt);
  if(left)kdForgeTickHolder(left,plus,dt);
- for(const x of kdForgeLive)if(x!==wHold&&x!==left)kdForgeGlowDrop(x)}}
+ for(const x of kdForgeLive)if(x!==wHold&&x!==left&&!x.parent)kdForgeGlowDrop(x)}}

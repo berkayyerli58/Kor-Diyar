@@ -73,7 +73,11 @@ function kdDuelTick(dt){
  if(dead&&!kdDuel.lost){kdDuelLose();return}
  if(kdDuel.lost){kdDuelDrop();return}
  if(!a?.ch)return; // bağlantı kısa süre koptuysa hedef korunur
- const e=kdDuel.ent??=kdDuelEnt(a);if(e&&!kdDuel.aimed){kdDuel.aimed=true;setTarget(e)}
+ if(a.kdHidden||kdFast.get(kdDuel.id)?.hide){
+  if(kdDuel.ent){kdDuel.ent.obj.visible=false;if(target===kdDuel.ent){cancelCmd();setTarget(null)}}
+  kdDuel.aimed=true;return
+ }
+ const e=kdDuel.ent??=kdDuelEnt(a);e.obj.visible=true;if(e&&!kdDuel.aimed){kdDuel.aimed=true;setTarget(e)}
  const p=a.ch.obj.position;e.x=p.x;e.z=p.z;e.hx=e.x;e.hz=e.z;e.face=a.ch.obj.rotation.y;e.kt=0;e.state='idle';e.moving=false;e.kdCfg.lvl=a.v.lvl||e.kdCfg.lvl;
  // Yeteneklerin sersemletme, tutma ve yavaşlatması rakibin ekranına gider.
  if(e.stun>0||e.root>0||e.slowT>0){kdNet.send(kdDuelNet(),{t:'ds',s:kdR(Math.min(1.2,e.stun||0)),r:kdR(Math.min(1.5,e.root||0)),w:kdR(Math.min(3,e.slowT||0)),k:kdR(clamp(e.slow||0,0,.6))});e.stun=e.root=e.slowT=e.slow=0}}

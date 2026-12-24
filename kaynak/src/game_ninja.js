@@ -176,11 +176,13 @@ function kdNinClips(g,height,yalniz=false){
    const hip=p(H);hip.x=base.x+(hip.x-base.x)*(dagger?.65:.86);
    hip.y-=dagger?.034:y==='b'?.012:0;pos(H,hip);
    // Belden omza gecikmeli dönüş. Başın yönü adımla savrulmaz.
-   const yaw=(dagger?-.17:y==='b'?-.12:0)+(dagger?.085:run?.14:.104)*sol;
+   const yaw=(dagger?-.17:y==='b'?-.12:0);
+   const twist=(dagger?.185:y==='b'?.14:run?.205:.163);
+   const breath=Math.sin(2*k-.85)*(run?.028:.018);
    const lean=(dagger?(run?.196:.09):run?.132:.03)+.009*Math.sin(2*k-.3);
-   const roll=(run?.018:.028)*Math.sin(phase-.35);
+   const roll=(run?.041:.052)*Math.sin(phase-.35);
    for(const [b,w] of [[S,.40],[M,.72],[C,1],[N,.36],[F,.10]])
-    set(b,rot(lean*w,yaw*w,-roll*w).multiply(Bq.get(b)));
+    set(b,rot((lean+breath)*w,yaw*w+twist*w*Math.cos(phase+.24*(1-w)),-roll*w).multiply(Bq.get(b)));
    legs.forEach((l,i)=>{const a=ay[i];a.f.x+=l.sign*(dagger?.019:-.009);
     const yon=a.d.lengthSq()>1e-5?a.d.normalize():V(0,0,1);yon.x+=l.sign*(dagger?.12:.04);
     ik(l.a,l.b,l.c,a.f,yon);set(l.c,rot(0,l.sign*(dagger?.10:.02),0).multiply(a.q))});
@@ -188,8 +190,10 @@ function kdNinClips(g,height,yalniz=false){
     const o=e.s<0?sol:-sol,lag=-e.s*Math.cos(phase-.17);
     const swing=bow?.083:dagger?(run?.39:.27):run?.49:.295;
     const bend=bow?.018:dagger?.095:run?.14:.066;
-    set(e.clav,rot(0,.032*sol,e.s*.012*Math.sin(2*k)).multiply(clav));
-    set(e.upper,rot(-swing*o,0,-e.s*(bow?0:.022)*o).multiply(upper));
+    // Köprücük göğüsle birlikte ilerler, omuz adımın yükünü alır.
+    const reach=(bow?.095:twist+.035)*Math.cos(phase-.08);
+    set(e.clav,rot(breath,reach,-roll+e.s*.019*Math.sin(2*k-.42)).multiply(clav));
+    set(e.upper,rot(-swing*o,reach*.25,-roll*.23-e.s*(bow?0:.022)*o).multiply(upper));
     set(e.elbow,rot(-swing*o-bend*lag,bow?0:-e.s*(run?.085:.032)*lag,0).multiply(fore));
     for(const [b,v] of grip)b.quaternion.copy(v);
    }
@@ -348,7 +352,7 @@ function kdNinYayAn(actor){
  if(cek!==r.cek){r.cek=cek;kdNinKiris(r,cek);r.holders[0].traverse(o=>{if(o.morphTargetInfluences?.length)o.morphTargetInfluences[0]=cek})}
  r.ok.visible=ok;if(ok){r.ok.position.set(r.nock[0],.012,0);r.ok.rotation.set(0,-Math.PI/2,0);r.cikis=r.holders[0].localToWorld(new THREE.Vector3(r.nock[0]-KD_ARROW_LENGTH,.012,0)).toArray()}
 }
-{const o=kdDualDaggerPose;kdDualDaggerPose=function(a){if(a?.kdNin||a?.an?.c?.acts?.kd_nin_d_idle){kdNinKusak(a);if(a.kdNin){const r=a.kdNin;if(r.gorun&&now>=r.gorun){r.gorun=0;for(const h of r.holders)h.visible=true;if(r.sadak)r.sadak.visible=true}if(r.yay)kdNinNisan(a);kdNinYayAn(a);kdNinIz(a)}return}return o(a)}}
+{const o=kdDualDaggerPose;kdDualDaggerPose=function(a){if(a?.kdNin||a?.an?.c?.acts?.kd_nin_d_idle){kdNinKusak(a);if(a.kdNin){const r=a.kdNin;if(r.gorun&&now>=r.gorun){r.gorun=0;for(const h of r.holders)h.visible=true;if(r.sadak)r.sadak.visible=true}if(r.yay){if(r.sadak)r.sadak.visible=!r.gorun&&!!P.kdSadak?.on;kdNinNisan(a)}kdNinYayAn(a);kdNinIz(a)}return}return o(a)}}
 // Nişan yüksekliği: hedef yukarıda ya da aşağıdaysa gövde, kol ve baş birlikte eğilir.
 function kdNinNisan(a){
  const c=a.an?.cur,cl=c?.getClip(),m=KD_NIN_MOVES[cl?.userData?.kdNin];let h=0;if(m?.yay&&!m.skill&&ATK.on&&ATK.actor===a&&kdAttackable(ATK.t)&&!a.kdPeer){const t=ATK.t,d=Math.max(1,d2(t));h=Math.max(-.42,Math.min(.42,Math.atan2(H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t))-(P.y+1.62),d)))*Math.min(1,c.time/.3)*Math.min(1,(m.d-c.time)/.25)}

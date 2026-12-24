@@ -19,7 +19,7 @@ function kdKeepTick(dt){
   // Kurulumu yarım kalan ya da sahneden düşen oyuncu yeniden kurulur.
   if(!a.ch&&t-a.born>12000||a.ch&&!a.ch.obj.parent){kdRemovePeer(id);continue}
   if(!kdKeepPeer(id)&&t-(a.polled||a.born)>5000){kdRemovePeer(id);continue}
-  if(a.ch&&!a.ch.obj.visible)a.ch.obj.visible=true;
+  if(a.ch&&!a.kdHidden&&!a.ch.obj.visible)a.ch.obj.visible=true;
   const f=kdFast.get(id);if(f?.last&&t-(a.polled||0)>1500){a.v.x=f.last.x;a.v.z=f.last.z;a.v.dead=!!f.buf[f.buf.length-1]?.d;if(f.look){a.v.lvl=f.look.lvl;a.v.title=f.look.title}}
  }
  for(const [id,f] of kdFast){
