@@ -53,7 +53,7 @@ function kdQueueFanAttack(){
  const recovery=ATK.on?Math.max(ATK.end-now,atkCd):Math.max(0,atkCd);
  kdFanQueuedUntil=now+Math.max(.20,Math.min(.95,recovery)+.12);
 }
-basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
+basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;if(typeof kdKomboKip==='function')kdKomboKip(me.an.c);
  if(me.an.lock>0&&!kdFlowFree()&&/^kd_(magic_|wsk_(?!k\d))/.test(kdFlowClip()))return;
  if((P.cls==='spi'||P.cls==='nin')&&!P.eq?.silah)return;
  const ranged=isRanged();
@@ -64,16 +64,16 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  if(t)faceTo(t);else if(kdGirdiYon!==null)face=kdGirdiYon;const KM=kdKombo(),ns=KM.pay.length,iv0=atkInterval();if(now-comboT>iv0*Math.max(...KM.pay)+KD_KOMBO_SURE)combo=0;
  const adim=combo%ns,heavy=adim===ns-1,step=heavy?3:Math.min(2,adim%3),iv=iv0*KM.pay[adim];atkCd=iv;const weight=kdWeaponWeight();
  const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk2','atk3']:P.cls==='spi'&&me.an.c.acts.kd_fan_atk4?['atk1','atk2','atk4','atk3']:['atk1','atk2','atk1','atk3'])[step];
- const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah?'kd_magic_volley'+(me.an.c.acts.kd_magic_volley4?[1,2,3,4]:[1,2,1,3])[step]:null;
+ const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah?'kd_magic_volley'+(me.an.c.acts.kd_magic_volley4&&!me.an.c.kdEskiKip?[1,2,3,4]:[1,2,1,3])[step]:null;
  const blow=P.cls==='war'&&!mount&&P.eq?.silah&&me.an.c.acts['kd_wsk_k'+(step+1)]?'kd_wsk_k'+(step+1):null;
  const nin=P.cls==='nin'&&typeof kdNinKombo==='function'?kdNinKombo(adim):null;
  const clip=nin||blow||(volley&&me.an.c.acts[volley]?volley:fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip);
  combo++;comboT=now;kdFanQueuedUntil=-Infinity;kdQueuedActor=null;
  me.an.kdContactPause=null;me.kdGuardUntil=now+iv+7;
- const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=Number.isInteger(a?.getClip()?.userData?.kdVurus)?dur/(iv*.985):fan?dur/(iv*(heavy?1.04:.92)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;const vr=Number.isInteger(a?.getClip()?.userData?.kdVurus);
+ const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=Number.isInteger(a?.getClip()?.userData?.kdVurus)?dur/(iv*(fan?.954:.985)):fan?dur/(iv*(heavy?1.04:.92)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;const vr=Number.isInteger(a?.getClip()?.userData?.kdVurus);
  if(fan){atkCd=activeDur;combo=heavy?0:combo;comboT=now}
  if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,vr?(adim?.07:.11):fan?.045:nin?.07:blow&&step?.06:clip.startsWith('kd_')?.085:.055);
- me.an.lock=fan?activeDur:blow||vr||nin?iv+.05:iv*.98;// kilit bir sonraki vuruşa dek sürer: araya bekleme ya da koşu karesi giremez
+ me.an.lock=blow||vr||nin?iv+.05:fan?activeDur:iv*.98;// kilit bir sonraki vuruşa dek sürer: araya bekleme ya da koşu karesi giremez
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
  // Az farklı temas anları, üçüncü darbede daha uzun hazırlık; darbe sadece bir kez gerçekleşir.
  const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.37,.50][step]);

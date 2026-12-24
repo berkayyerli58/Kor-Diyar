@@ -79,7 +79,7 @@ function shoot(fx,fy,fz,tx,ty,tz,kind,col,spd,onHit,target){let p=PJP.pop();if(!
 function tickProj(dt){for(let i=PJ.length-1;i>=0;i--){const p=PJ[i];if(!p)continue;p.life-=dt;if(p.target&&!p.target.dead)p.to.set(p.target.x,H(p.target.x,p.target.z)+(p.target.kind==='stone'?2:1.2*sizeOf(p.target)),p.target.z);
  const d=p.to.clone().sub(p.pos);const L=d.length();const st=p.spd*dt;if(L<=st||p.life<=0){p.pos.copy(p.to);scene.remove(p.g);PJ.splice(i,1);PJP.push(p);flash(p.pos.x,p.pos.y,p.pos.z,p.col,p.kind==='arrow'?1.12:2,p.kind==='arrow'?.16:.2);sparkFx(p.pos.x,p.pos.y,p.pos.z,p.col,p.kind==='arrow'?4:6);p.onHit&&p.onHit();continue}
  d.multiplyScalar(1/L);p.pos.addScaledVector(d,st);p.g.position.copy(p.pos);kdAimProjectile(p,d)}}
-const handPos=()=>{
+let handPos=()=>{
  const nin=typeof kdNinYayUcu==='function'?kdNinYayUcu():null;if(nin)return nin;
  const bow=kdBowSource();if(bow)return bow;
  const magic=typeof kdMagicSource==='function'?kdMagicSource():null;if(magic)return magic;

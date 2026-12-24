@@ -87,7 +87,7 @@ function kdMageStaffPose(actor,dt=0){
  // The gait already animates the shoulder, elbow and wrist through a natural
  // pendulum. Only adjust the real palm's grip orientation; the shaft travels
  // with the arm, including the backwards half of each swing.
- if(moving||name==='idle'||name==='kd_select_idle'||name==='kd_guard_idle'){
+ if(moving||a?.getClip()?.userData?.kdSon||name==='idle'||name==='kd_select_idle'||name==='kd_guard_idle'){
   if(a?.getClip()?.userData?.kdGaitVersion===2){
    r.holder.updateWorldMatrix(true,true);
    const lower=Math.max(.05,(r.inner.userData.len||1.75)-(r.inner.userData.bladeEnd||1.015));
@@ -119,7 +119,7 @@ function kdMageStaffPose(actor,dt=0){
  const mode=name.startsWith('kd_magic_')?name.slice(9):'',motion=kdMagicMotion(mode,(a?.time||0));
  if(motion){
   r.saved.set(r.hand,r.hand.quaternion.clone());
-  const m=KD_MAGIC_MOVES[mode],shaft=axis(motion[6],motion[7],motion[8]).normalize(),w=q(r.hand),actual=r.across.clone().applyQuaternion(w);
+  const m=KD_MAGIC_MOVES[mode],w=q(r.hand),actual=r.across.clone().applyQuaternion(w),shaft=Number.isInteger(a.getClip().userData.kdVurus)?actual.clone():axis(motion[6],motion[7],motion[8]).normalize();// yeni kombonun asa yönü klibin içindedir
   const align=dir=>set(r.hand,new THREE.Quaternion().setFromUnitVectors(actual,dir).multiply(w));
   align(shaft);r.holder.updateWorldMatrix(true,true);
   const lower=Math.max(.05,(r.inner.userData.len||1.75)-(r.inner.userData.bladeEnd||1.015)),grip=p(r.holder),end=grip.clone().addScaledVector(shaft,-lower),floor=!actor.kdPortrait&&typeof gY==='function'?gY(end.x,end.z):p(root).y;
@@ -398,6 +398,11 @@ const KD_MAGIC_MOVES=Object.freeze({
   [.39,.22,.29,.26,.18,.02,.42,-.14,.96,.29,-.04,-.17,.048,-.03],
   [.51,.13,-.16,.52,.23,-.28,.29,-.08,.32,.96,.25,.23,.107,.045],
   [.64,.16,-.24,.45,.27,-.29,.24,-.09,.47,.88,.18,.19,.084,.04]]},
+ // Dördüncü vuruşun gövdesi game_vurus.js tablosundadır; burada yalnız asa dibinin yere değme anı kullanılır.
+ volley4:{d:.90,hit:.468,normal:true,plant:true,k:[
+  [.34,.22,.24,.24,.20,.18,.26,-.06,.98,.12,-.16,-.12,.02,0],
+  [.468,.20,-.34,.34,.32,-.12,.12,-.03,1,.05,.24,.10,.19,0],
+  [.61,.20,-.36,.33,.33,-.18,.08,-.03,1,.05,.27,.12,.21,0]]},
  atesfirt:{d:1.06,hit:.32,plant:true,k:[
   [.18,.30,.38,.04,.24,.12,.31,-.26,.95,.13,-.13,-.24,.02,-.06],
   [.32,.30,-.49,.26,.35,-.13,.42,-.04,1,.04,.33,.10,.17,.07],

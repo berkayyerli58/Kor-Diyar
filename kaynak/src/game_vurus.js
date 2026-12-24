@@ -45,6 +45,50 @@ const KD_VR={war:{ad:i=>'kd_wsk_k'+(i+1),agirlik:[.88,.82,1.0,1.30],dur:{L:[.19,
   [1,[.20,-.20,.28],[-.12,.60,.78],[.12,-.26,.28],[.07,-.14,.09,0,.50]]],
   L:[[.20,.47,.20,.40,.06],[.74,.96,.19,.16,.10]],R:[[.44,.66,.20,-.24,.50],[.80,1,.19,-.15,.52]]}]}
 };
+/* ---- Kara Büyücü ve Ay Işığı ---- 7. sütun: [sol avucun geriye kırılması, 0, 0] */
+{const E=(u,R_,D,L_,B,H_,e=0)=>[u,R_,D,L_,B,H_||[0,0],[e,0,0]],
+  G=u=>E(u,[.20,-.36,.16],[-.10,.97,.22],[.14,-.30,.24],[.04,-.08,.05,0,.5]),
+  M1=u=>E(u,[.24,-.14,.30],[-.42,.46,.78],[.24,-.28,.04],[.08,.0,.10,0,.62]),
+  M2=u=>E(u,[-.12,-.18,.34],[.50,.62,.60],[.26,-.26,.04],[.08,.38,.12,.03,.62]),
+  M3=u=>E(u,[.26,-.22,.14],[-.16,.96,.20],[.14,-.16,.34],[.07,-.20,.10,0,.58],0,.35);
+ KD_VR.mag={ad:i=>'kd_magic_volley'+(i+1),veri:i=>({kdMagicPose:'volley'+(i+1)}),bilek:kdAsaBilek,dur:{L:[.15,.10,.06],R:[.16,-.10,.42]},v:[
+ // 1 · asanın ucuyla ileri dürtme
+ {d:.62,hit:.46,ol:[0,1,2],k:[G(0),E(.28,[.20,-.27,-.15],[-.06,.40,.91],[.15,-.10,.36],[-.03,-.56,.10,-.03,.22]),E(.46,[-.13,-.13,.40],[-.04,.06,1],[.27,-.28,-.08],[.20,.42,.17,.02,.86]),E(.60,[-.14,-.15,.41],[-.04,.04,1],[.29,-.30,-.12],[.21,.48,.18,.02,.88]),M1(1)],L:[[.15,.44,.16,.36,.06]]},
+ // 2 · sağdan sola yatay savuruş
+ {d:.64,hit:.46,k:[M1(0),E(.23,[.44,-.04,-.08],[-.90,.26,-.32],[.20,-.16,.30],[.02,-.66,.13,-.05,.34]),E(.46,[.10,-.08,.50],[-.12,.10,.98],[.32,-.26,.0],[.12,.10,.16,.03,.70]),E(.58,[-.17,-.13,.43],[.72,.06,.68],[.38,-.28,-.12],[.12,.50,.16,.05,.82]),M2(1)],L:[[.10,.30,.17,.24,.10]],R:[[.44,.72,.17,-.10,.50]]},
+ // 3 · sol avuçla karanlık enerjiyi iter
+ {d:.62,hit:.48,ol:[3,4,5],k:[M2(0),E(.24,[.08,-.24,.24],[.12,.94,.30],[.28,-.10,-.12],[.0,.56,.13,.03,.34],0,.6),E(.48,[.27,-.30,.04],[-.22,.94,.14],[.04,-.02,.54],[.16,-.30,.16,-.03,.74],0,1),E(.64,[.28,-.30,.02],[-.22,.94,.12],[.04,-.02,.55],[.17,-.36,.16,-.03,.78],0,1),M3(1)],L:[[.14,.46,.16,.36,.06]]},
+ // 4 · asayı kaldırır, dibini yere vurur
+ {d:.90,hit:.52,bit:1,k:[M3(0),E(.24,[.22,.10,.26],[-.08,.97,.20],[.18,.04,.32],[-.08,-.12,.04,0,.36],0,.4),E(.38,[.22,.24,.24],[-.06,.98,.12],[.20,.18,.26],[-.16,-.12,.02,0,.28],[.01,0],.5),E(.52,[.17,-.38,.32],[-.03,1,.05],[.32,-.12,.12],[.22,.10,.28,.0,.70],0,.6),E(.68,[.17,-.39,.31],[-.03,1,.05],[.33,-.18,.08],[.25,.12,.30,.0,.72],0,.5),G(1)],L:[[.20,.49,.17,.30,.08],[.76,.96,.15,.10,.06]],R:[[.44,.66,.17,-.16,.46],[.82,1,.16,-.10,.42]]}]};
+}
+{const E=(u,R_,D,L_,B,H_)=>[u,R_,D,L_,B,H_||[0,0]],
+  G=u=>E(u,[.20,-.36,.14],[-.20,-.42,.88],[.14,-.28,.22],[.04,-.10,.05,0,.5]),
+  S1=u=>E(u,[-.22,-.28,.26],[.60,-.55,.55],[.30,-.24,-.06],[.08,.56,.14,.04,.74]),
+  S2=u=>E(u,[.38,.16,.06],[-.62,.72,-.30],[.18,-.20,.30],[.0,-.54,.07,-.06,.36]),
+  S3=u=>E(u,[.28,-.04,.22],[-.50,.50,.70],[.24,-.20,.16],[.04,-.16,.08,0,.56],[0,-6.2832]),S3b=u=>E(u,[.28,-.04,.22],[-.50,.50,.70],[.24,-.20,.16],[.04,-.16,.08,0,.56]);
+ KD_VR.spi={ad:i=>'kd_fan_atk'+[1,2,4,3][i],veri:(i,m)=>({kdFanStrike:true,kdFanWrist:true,kdSpin:i===2}),bilek:kdCanBilek,dur:{L:[.15,.12,.06],R:[.16,-.12,.40]},v:[
+ // 1 · yatay
+ {d:.54,hit:.44,k:[G(0),E(.25,[.40,-.08,-.06],[-.90,.0,-.12],[.16,-.18,.32],[.0,-.62,.10,-.04,.30]),E(.44,[.08,-.06,.50],[-.15,.02,.99],[.30,-.24,.02],[.10,.10,.13,.02,.74]),E(.57,[-.20,-.10,.42],[.75,-.02,.66],[.36,-.26,-.14],[.10,.52,.13,.04,.84]),S1(1)],L:[[.12,.42,.17,.32,.06]]},
+ // 2 · sol alttan sağ üste
+ {d:.54,hit:.44,k:[S1(0),E(.20,[-.24,-.38,.20],[.62,-.76,.20],[.26,-.20,.04],[.14,.72,.19,.06,.62]),E(.44,[.10,-.02,.50],[.0,.30,.95],[.30,-.24,.04],[.08,.0,.10,-.01,.50]),E(.58,[.34,.26,.26],[-.40,.85,.34],[.24,-.26,.20],[-.02,-.42,.05,-.07,.36]),S2(1)],R:[[.12,.42,.17,.28,.14]],L:[[.42,.68,.17,-.14,.45]]},
+ // 3 · sırtını dönüp geçen dönüş vuruşu
+ {d:.70,hit:.58,tur:1,k:[S2(0),E(.18,[.32,.02,.06],[-.80,.30,.30],[.22,-.16,.28],[.06,-.66,.12,-.03,.62],[0,-.25]),E(.38,[.34,-.06,.16],[-.80,.05,.55],[.24,-.14,.26],[.06,-.40,.10,0,.80],[.015,-2.2]),E(.58,[.22,-.06,.44],[-.45,.0,.89],[.36,-.16,.10],[.12,-.10,.13,.02,.80],[.015,-5.3]),E(.72,[.12,-.08,.49],[-.15,-.02,.98],[.36,-.18,.02],[.12,.0,.14,.02,.74],[0,-6.18]),S3(1)],L:[[.06,.22,.07,.03,.10],[.74,.94,.16,.16,.10]],R:[[.20,.74,.17,-.14,.44]]},
+ // 4 · tepeden ay ışığı
+ {d:.80,hit:.50,bit:1,k:[S3b(0),E(.22,[.20,.34,.06],[-.10,.92,-.38],[.18,.28,.18],[-.12,-.18,.05,-.02,.28],[.02,0]),E(.36,[.15,.44,.0],[-.04,.62,-.78],[.12,.36,.12],[-.20,-.20,.05,-.03,.22],[.05,0]),E(.50,[.06,-.06,.51],[.02,.10,.99],[.28,-.10,.16],[.24,.10,.20,.02,.76]),E(.60,[.02,-.30,.45],[.04,-.50,.86],[.34,-.16,.0],[.33,.14,.26,.02,.84]),E(.76,[.04,-.31,.42],[.02,-.54,.84],[.32,-.18,.02],[.28,.12,.24,.02,.78]),G(1)],L:[[.20,.48,.17,.34,.06],[.76,.96,.15,.12,.06]],R:[[.44,.68,.17,-.18,.48],[.82,1,.16,-.12,.40]]}]};
+}
+/* Asa ve çan bileği klibe pişirilir: ön kol döner, bilek en çok 29° kırılır. */
+function kdAsaBilek({q,p,set,root}){
+ const b=n=>kdRigBone(root,'RightHand'+n),mid=b('Middle1'),thumb=b('Thumb1');if(!mid||!thumb)return null;
+ const along=mid.position.clone().normalize(),across=thumb.position.clone().sub(mid.position);across.addScaledVector(along,-across.dot(along)).normalize();
+ const e={hand:b(''),elbow:kdRigBone(root,'RightForeArm'),across,fr:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,along,across.clone().cross(along))).invert()},a=new THREE.Vector3(),M={q,p,set},up=new THREE.Vector3(0,1,0);
+ const f=(l,k)=>{if(l.sign<0){e.rel??=l.hqBag;kdNinTut(e,a.set(k[6],k[7],k[8]),M)}else if(k[16]>.01){const Q=q(l.hand),el=up.clone().applyQuaternion(Q),yon=new THREE.Vector3(0,.93,.36);set(l.hand,new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(el,yon),Math.min(1,k[16])*.72).multiply(Q))}};f.bas=()=>{e.tw=undefined};return f;
+}
+// Çan avuçtan parmaklar yönünde uzanır; yönü tutucunun gerçek eğiminden hesaplanır.
+function kdCanBilek({q,set}){
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z),al=V(0,1,0),ac=V(-.73,0,.68).normalize(),h=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(al,ac,al.clone().cross(ac)));
+ for(const [x,y,z,a] of [[0,0,1,-1.48],[1,0,0,.40],[0,1,0,.55]])h.multiply(new THREE.Quaternion().setFromAxisAngle(V(x,y,z),a));const can=V(0,1,0).applyQuaternion(h);
+ return (l,k)=>{if(l.sign>0)return;const Q=q(l.elbow).multiply(l.hqBag),d=new THREE.Quaternion().setFromUnitVectors(can.clone().applyQuaternion(Q),V(k[6],k[7],k[8]).normalize()),aci=d.angleTo(new THREE.Quaternion());set(l.hand,new THREE.Quaternion().slerp(d,Math.min(1,.5/Math.max(.001,aci))).multiply(Q))};
+}
 const KD_VR_AD=new Map();// klip adı → {cls, i, m}
 function kdVrSatir(a){const [t,R_,D,L_,B,H_,E_]=a;return [t,...R_,...L_,...D,B[0],B[1],B[2],B[3],H_?.[0]||0,B[4],H_?.[1]||0,...(E_||[])]}
 for(const [cls,o] of Object.entries(KD_VR))o.v.forEach((m,i)=>KD_VR_AD.set(o.ad(i),{cls,i,m}));
@@ -55,7 +99,7 @@ function kdVrOku(m,u,o=[]){
  o.length=a.length-1;return o;
 }
 // Eski silah katmanları elin yönünü aynı tablodan okur: 0-2 sağ el, 3-5 sol el, 6-8 yön, 9 eğilme, 10 dönme, 11 çökme, 12 yatma, 13 sıçrama, 14 ağırlık, 15 tur
-const kdVrMotion=(ad,t)=>{const r=KD_VR_AD.get(ad);return r?kdVrOku(r.m,t/r.m.d-.012/r.m.d):null};
+const kdVrMotion=(ad,t)=>{const r=KD_KOMBO_ESKI?null:KD_VR_AD.get(ad);return r?kdVrOku(r.m,t/r.m.d-.012/r.m.d):null};
 {const o=kdWskMotion;kdWskMotion=function(name,sec){return kdVrMotion('kd_wsk_'+name,sec)||o(name,sec)}}
 function kdVurusClips(g,height,cls){
  const T=typeof cls==='string'?KD_VR[cls]:cls;if(!T)return true;
@@ -88,7 +132,7 @@ function kdVurusClips(g,height,cls){
   if(yaw)set(H,rot(0,yaw,0).multiply(q(H)));
  };
  const yaz=(ad,dur,n,fn,data)=>{wrist?.bas?.();const times=Array.from({length:n+1},(_,i)=>dur*i/n),D=bones.map(()=>[]),hp=[];for(let i=0;i<=n;i++){fn(i/n);hp.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const x=bones[j].quaternion.toArray(),v=D[j],k=v.length;if(k&&x[0]*v[k-4]+x[1]*v[k-3]+x[2]*v[k-2]+x[3]*v[k-1]<0)for(let r=0;r<4;r++)x[r]*=-1;v.push(...x)}}
-  const tr=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,D[i]));tr.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hp));const c=new THREE.AnimationClip(ad,dur,tr);c.userData=data;const at=g.animations.findIndex(a=>a.name===ad);if(at>=0)g.animations[at]=c;else g.animations.push(c)};
+  const tr=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,D[i]));tr.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hp));const c=new THREE.AnimationClip(ad,dur,tr);c.userData=data;const at=g.animations.findIndex(a=>a.name===ad);if(at>=0){if(!T.son)Object.defineProperty(c,'kdEski',{value:g.animations[at].kdEski||g.animations[at]});g.animations[at]=c}else g.animations.push(c)};
  // Toparlanma: vuruşun bittiği duruştan silahlı beklemeye; ayaklar sırayla kalkıp basar.
  const al=()=>({q:bones.map(b=>b.quaternion.clone()),h:p(H),l:legs.map(l=>({f:p(l.c),q:q(l.c),d:p(l.b).sub(p(l.a).add(p(l.c)).multiplyScalar(.5)).normalize()}))});
  for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);const B=al();
@@ -96,7 +140,7 @@ function kdVurusClips(g,height,cls){
   yaz(ad,m.d,Math.ceil(m.d*(T.hz||60)),u=>coz(m,u,bas,wrist),{...(T.son?{kdSonAd:T.son}:{}),...T.veri?.(i,m),hit:m.hit*m.d,kdContact:m.hit*m.d,kdVurus:i,kdAyak:{L:pen('L'),R:pen('R')}});
   ay={L:ayak(m,'L',1,bas.L).slice(0,3),R:ayak(m,'R',1,bas.R).slice(0,3)};
   if(m.bit)ay={L:T.dur.L.slice(),R:T.dur.R.slice()};
-  coz(m,1,bas,wrist);const A=al();yaz((T.son||'kd_vr_son')+i,.42,26,u=>{const w=yum(u);bones.forEach((b,j)=>b.quaternion.copy(A.q[j]).slerp(B.q[j],w));root.updateMatrixWorld(true);pos(H,A.h.clone().lerp(B.h,w));legs.forEach((l,j)=>{const z=j?yum((u-.42)/.52):yum((u-.04)/.52),a=A.l[j],b=B.l[j],ft=a.f.clone().lerp(b.f,z);ft.y+=.05*Math.sin(Math.PI*z);ik(l.a,l.b,l.c,ft,a.d.clone().lerp(b.d,z));set(l.c,a.q.clone().slerp(b.q,z))})},{kdSon:true});
+  coz(m,1,bas,wrist);const A=al();yaz((T.son||'kd_vr_son')+i,.42,26,u=>{const w=yum(u);bones.forEach((b,j)=>b.quaternion.copy(A.q[j]).slerp(B.q[j],w));root.updateMatrixWorld(true);pos(H,A.h.clone().lerp(B.h,w));legs.forEach((l,j)=>{const z=j?yum((u-.42)/.52):yum((u-.04)/.52),a=A.l[j],b=B.l[j],ft=a.f.clone().lerp(b.f,z);ft.y+=.05*Math.sin(Math.PI*z);ik(l.a,l.b,l.c,ft,a.d.clone().lerp(b.d,z));set(l.c,a.q.clone().slerp(b.q,z))})},{kdSon:true,kdGaitVersion:2});
  });
  mix.stopAllAction();return true;
 }
@@ -139,3 +183,23 @@ const kdVurusAyakBirak=a=>kdRigUndo(a?.kdVurusLayer);
   if(u.kdSon&&this.cur.time<c.duration-.02)return;
   if(Number.isInteger(u.kdVurus)){const k=(u.kdSonAd||'kd_vr_son')+u.kdVurus;if(this.c.acts[k]){this._go(this.c.acts[k],true,.09,1);return}}}
  return o.call(this,n,ts,dt)}}
+
+/* ---- Eski / yeni kombo seçimi (Ayarlar) ----
+   Eski klipler silinmez, yenisinin üstünde saklanır; ayar değişince oyuncunun ve diğerlerinin klipleri anında değişir. */
+let KD_KOMBO_ESKI=false;
+function kdKomboKip(c){
+ if(!c?.acts||!c.mixer||!!c.kdEskiKip===KD_KOMBO_ESKI)return;c.kdEskiKip=KD_KOMBO_ESKI;c.kdYeniAct??={};
+ for(const n in c.acts){const yeni=c.kdYeniAct[n]||c.acts[n],e=yeni?.getClip?.().kdEski;if(!e)continue;c.kdYeniAct[n]=yeni;c.acts[n]=KD_KOMBO_ESKI?c.mixer.clipAction(e):yeni}
+}
+{const o=Anim.prototype.once;Anim.prototype.once=function(n,ts,f){kdKomboKip(this.c);return o.call(this,n,ts,f)}}
+{const o=Anim.prototype.loop;Anim.prototype.loop=function(n,ts,dt){kdKomboKip(this.c);return o.call(this,n,ts,dt)}}
+if(typeof update==='function'){const u=update;update=function(dt){KD_KOMBO_ESKI=!!P.ctl?.eskiKombo;u(dt)}}
+/* ---- vuruş anı süsleri: yalnız yeni kombo, küçük ve kısa ---- */
+const kdVrSol=()=>{const b=me?.obj&&kdRigBone(me.obj,'LeftHand');return b?b.getWorldPosition(new THREE.Vector3()):null};
+if(typeof handPos==='function'){const o=handPos;handPos=function(){if(ATK.on&&ATK.vr&&ATK.clip==='kd_magic_volley3'){const p=kdVrSol();if(p)return[p.x+Math.sin(ATK.dir)*.12,p.y+.05,p.z+Math.cos(ATK.dir)*.12]}return o()}}
+if(typeof atkLand==='function'){const o=atkLand;atkLand=function(){
+ if(ATK.vr&&me&&typeof ringFx==='function'){const s=Math.sin(ATK.dir),c=Math.cos(ATK.dir);
+  if(ATK.clip==='kd_magic_volley3'){const p=kdVrSol();if(p){flash(p.x+s*.15,p.y+.04,p.z+c*.15,0x7a35d0,.55,.16)}}
+  else if(ATK.clip==='kd_magic_volley4'){const x=P.x+s*.45,z=P.z+c*.45,y=gY(x,z)+.05;ringFx(x,y,z,1.05,0x5b2399,.36);ringFx(x,y,z,.6,0x9a62e0,.26)}
+  else if(ATK.clip==='kd_fan_atk3'){const x=P.x+s*1.1,z=P.z+c*1.1,y=gY(x,z)+.05;ringFx(x,y,z,1.2,0xfff1cf,.38);flash(x,y+.7,z,0xfff6e2,.6,.16)}}
+ return o()}}

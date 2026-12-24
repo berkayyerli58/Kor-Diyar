@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.148 — Kara Büyücü ve Ay Işığı komboları
+- 148: Kara Büyücü ve Ay Işığı dörtlü komboları `KD_VR.mag` / `KD_VR.spi` tablolarında (`game_vurus.js`). Asa ve çan bileği klibe pişirilir (`kdAsaBilek`, `kdCanBilek`).
+- 148: `P.ctl.eskiKombo` ayarı: eski klipler `clip.kdEski` olarak saklanır, `kdKomboKip` klipleri çalışma anında değiştirir. Ninja'nın eski hareketleri yok, ayar onu etkilemez.
+- 148: Silah izi `kdBladeTrailCiz` ile Ninja hançerine ve büyücü asasına genişletildi. Saniyelik hasar payları aynı.
+- 148: Bilinen: Savaşçı ve Ay Işığı bitiricisi yaratığı 2 m kadar iter (eskiden beri); duran hedefte sonraki 1–3 vuruş boşa gidebilir.
+- Sırada: yaratık vuruş tepkileri, GM animasyon paneli; sonra karakter seçim ekranı animasyonları.
+
 ## 2026.12.24.147 — Ninja yürüyüşü ve altılı kombo
 - 147: Ninja yürüyüş/koşu (silahsız, hançer, yay) ayak evresinden üretilen karşıt kol salınımıyla yeniden yazıldı (`game_ninja.js`).
 - 147: Bilek sınırı ortak `kdNinTut` ile en çok 29°, örnek başına değişim sınırlı. Yay koşusunda geçişte 36° ölçüldü.

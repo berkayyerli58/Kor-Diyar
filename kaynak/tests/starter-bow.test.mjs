@@ -108,7 +108,7 @@ test('assassin has centered upper/lower body, balanced forward stride and ground
 });
 
 test('arrow projectile uses a larger tip, camera-aligned trail and safe pooled reuse',()=>{
- const cls=read('../src/game_cls.js').toString(),projectiles=cls.slice(cls.indexOf('const PJ='),cls.indexOf('const handPos='));
+ const cls=read('../src/game_cls.js').toString(),projectiles=cls.slice(cls.indexOf('const PJ='),cls.indexOf('let handPos='));
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,1.6,.1,100);
  camera.position.set(3,2,6);camera.lookAt(0,1,0);camera.updateMatrixWorld(true);
  const env=new Function('THREE','scene','camera',`

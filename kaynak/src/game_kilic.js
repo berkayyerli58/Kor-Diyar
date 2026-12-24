@@ -21,21 +21,27 @@ function kdBladeTrailMake(){
 // Kılıç ucu bu hızın altındayken iz yoktur (m/sn).
 const kdBladeShow=v=>Math.max(0,Math.min(1,(v-5)/9));
 function kdBladeTrail(dt,actor){
- if(P.cls!=='war'||!actor?.an||!wHold||typeof scene==='undefined')return;
- const u=wHold.userData,name=actor.an.cur?.getClip()?.name||'',on=!dead&&u.bladeAxis&&Number.isFinite(u.bladeEnd)&&/^kd_wsk_|^kd_atk|^atk/.test(name)&&actor.an.lock>0;
- let tr=actor.kdBladeTrail;if(!tr){if(!on)return;tr=actor.kdBladeTrail=kdBladeTrailMake();KD_BLADE_TRAILS.push(tr)}
- tr.t+=dt;tr.seen=now;const rows=tr.rows,hava=P.fx?.weaponAura?.t>0,life=hava?.27:.20;
+ if(!actor?.an||typeof scene==='undefined')return;
+ // Ninja: iki hançerin ince gümüş izi. Büyücü: asa başının mor-siyah dumanı.
+ if(P.cls==='nin'){const n=actor.an.cur?.getClip()?.name||'';actor.kdNin?.holders.forEach((h,i)=>kdBladeTrailCiz(dt,actor,h,'kdBladeTrail'+i,/^kd_nin_d_atk/.test(n)&&!h.userData.kdAuraBow,{a:.45,col:0x7f8fa0,hi:0xeef4fa,pow:/6$/.test(n)?.8:.55,life:.13}));return}
+ if(P.cls==='mag'){const n=actor.an.cur?.getClip()?.name||'';kdBladeTrailCiz(dt,actor,actor.kdMageStaff?.holder,'kdBladeTrail',/^kd_magic_volley[124]/.test(n)&&!KD_KOMBO_ESKI,{a:.62,col:0x4a1f86,hi:0xa273e6,pow:.75,life:.24,yavas:3});return}
+ if(P.cls!=='war'||!wHold)return;kdBladeTrailCiz(dt,actor,wHold,'kdBladeTrail',/^kd_wsk_|^kd_atk|^atk/.test(actor.an.cur?.getClip()?.name||''),{});
+}
+function kdBladeTrailCiz(dt,actor,hold,key,ac,o){
+ const u=hold?.userData||{},name=actor.an.cur?.getClip()?.name||'',on=ac&&!dead&&hold?.parent&&u.bladeAxis&&Number.isFinite(u.bladeEnd)&&actor.an.lock>0;
+ if(actor[key]?.dead)actor[key]=null;let tr=actor[key];if(!tr){if(!on)return;tr=actor[key]=kdBladeTrailMake();KD_BLADE_TRAILS.push(tr)}
+ tr.t+=dt;tr.seen=now;const rows=tr.rows,hava=!o.col&&P.fx?.weaponAura?.t>0,life=o.life||(hava?.27:.20);
  while(rows.length&&tr.t-rows.at(-1).t>life)rows.pop();
  if(on&&dt>0){
   const len=u.bladeEnd-(u.bladeStart||0),end=u.bladeEnd+(hava?len*.35:0);
-  const a=wHold.localToWorld(u.bladeAxis.clone().multiplyScalar(end*.36)),b=wHold.localToWorld(u.bladeAxis.clone().multiplyScalar(end));
+  const a=hold.localToWorld(u.bladeAxis.clone().multiplyScalar(end*(o.a||.36))),b=hold.localToWorld(u.bladeAxis.clone().multiplyScalar(end));
   const v=tr.last?b.distanceTo(tr.last)/dt:0;tr.last=b.clone();
-  if(v>70)rows.length=0;else{rows.unshift({a,b,t:tr.t,p:kdBladeShow(v)});if(rows.length>KD_BLADE_ROWS)rows.length=KD_BLADE_ROWS}
+  if(v>70)rows.length=0;else{rows.unshift({a,b,t:tr.t,p:kdBladeShow(v*(o.yavas?1.5:1)+(o.yavas||0))});if(rows.length>KD_BLADE_ROWS)rows.length=KD_BLADE_ROWS}
  }else tr.last=null;
  kdBladeTrailDraw(tr,life);
  const m=tr.mesh.material.uniforms,heavy=/k4|slam|exec/.test(name);
  if(hava){m.uCol.value.setHex(0x35c9e8);m.uHi.value.setHex(0xd6fff6)}else{m.uCol.value.setHex(0x9fb2c6);m.uHi.value.setHex(0xffffff)}
- m.uPow.value=hava?1.1:heavy?1:.82;
+ m.uPow.value=hava?1.1:heavy?1:.82;if(o.col){m.uCol.value.setHex(o.col);m.uHi.value.setHex(o.hi);m.uPow.value=o.pow}
 }
 const kdCat=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
 function kdBladeTrailDraw(tr,life){

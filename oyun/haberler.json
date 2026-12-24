@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.24.147",
+ "surum": "2026.12.24.148",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Kara Büyücü ve Ay Işığı komboları",
+   "maddeler": [
+    "Kara Büyücü'ye dört vuruşluk yeni zincir geldi: dürtme, yatay savurma, sol elle karanlık itme ve asayı yere vurma.",
+    "Ay Işığı'na dört vuruşluk yeni zincir geldi: yatay vuruş, yukarı savurma, dönüş vuruşu ve tepeden ay ışığı darbesi.",
+    "Vuruşlar bir öncekinin bittiği duruştan başlıyor; ayaklar yere basıyor, araya bekleme girmiyor.",
+    "Hançerlere ince gümüş, büyücünün asasına koyu mor vuruş izi eklendi.",
+    "Ayarlar'a \"Eski kombo animasyonları\" seçeneği eklendi: Savaşçı, Kara Büyücü ve Ay Işığı için eski hareketlere anında dönülür."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Ninja yürüyüşü ve altılı kombo",
