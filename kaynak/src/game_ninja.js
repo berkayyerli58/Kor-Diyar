@@ -169,7 +169,7 @@ function kdNinSilah(yay,tier){
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const u=Math.min(1.15,Math.max(0,Math.abs(v.y)/L-.14)/.86),dv=new THREE.Vector3(.105*u**1.8,-Math.sign(v.y)*.062*u**1.6,0).applyMatrix3(inv);d.set(dv.toArray(),i*3)}
     o.geometry=o.geometry.clone();o.geometry.morphTargetsRelative=true;const at=new THREE.BufferAttribute(d,3);at.name='kdCek';o.geometry.morphAttributes.position=[at];o.updateMorphTargets()}});
   inner.userData={axis:new THREE.Vector3(0,1,0),len:box.max.y-box.min.y,bladeStart:.07,bladeEnd:box.max.y,box};
-  if(yay)inner.userData.uc=kdNinUc(t);KD_NIN_SILAH.set(key,inner);if(typeof updWeapon==='function'&&me)updWeapon();if(typeof preview!=='undefined'&&preview?.kdNinBekle){preview.kdPortraitKey='';previewDirty=true}
+  if(yay)inner.userData.uc=kdNinUc(t);KD_NIN_SILAH.set(key,inner);if(typeof updWeapon==='function'&&me)updWeapon();if(typeof preview!=='undefined'&&preview?.kdNinBekle){preview.kdPortraitKey='';kdSyncPortraitWeapon(preview,'nin');previewDirty=true}
  }).catch(e=>console.warn('Ninja silahı',key,e));return null;
 }
 // Kirişin bağlandığı uçlar (tools/ekipman/silah_nin.py): [x, y]; alt uç aynadır.

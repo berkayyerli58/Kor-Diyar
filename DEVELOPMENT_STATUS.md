@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.145 — Ninja: seçim ekranı düzeltmesi
+- Seçim ekranında Ninja silahı geç yüklenirse önizleme yeniden bağlanır (`kdNinSilah`).
+
 ## 2026.12.24.144 — Yeni sınıf: Ninja
 - Ninja (`nin`): `src/game_ninja.js` (duruş tablosu KD_NIN_DURUS, klip üretimi, silah bağlama), `src/game_ninja_sanat.js` (iki sanat, 5+5 yetenek, efektler), `src/game_ninja_poz.js` (yönetici poz paneli, kayıt `kut_nin_poz`).
 - Modeller: `tools/ninja` (karakter), `tools/ekipman/silah_nin.py`, `tools/ekipman/zirh_nin.py`.

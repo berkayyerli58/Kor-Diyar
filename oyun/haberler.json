@@ -1,6 +1,13 @@
 {
- "surum": "2026.12.24.144",
+ "surum": "2026.12.24.145",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Ninja: seçim ekranı düzeltmesi",
+   "maddeler": [
+    "Karakter seçim ekranında Ninja'nın hançeri, yayı ve sadağı ilk açılışta da görünüyor."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Yeni sınıf: Ninja",
