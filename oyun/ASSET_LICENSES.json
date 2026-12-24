@@ -613,13 +613,13 @@
   },
   {
    "file": "assets/ayaz/mob/*.glb, *.rig",
-   "name": "Ayaz hayvanları: kar tilkisi, kurtlar, kar leoparı, kutup ayısı, mamutlar, Fenrag, Thormak",
-   "source": "Kodla üretildi (tools/ayaz/hayvan.py, pisir.py)",
-   "author": "Kor Diyar",
-   "license": "Projeye ait özgün içerik"
+   "name": "Ayaz hayvanları: tilki, kurtlar, leopar, ayı, kaplan, geyik, misk öküzü, gergedan, buz tazısı, mamutlar, Fenrag, Thormak",
+   "source": "Kullanıcının kendi Meshy modelleri taban alınıp tools/ayaz/donustur.py ile yeniden biçimlendi, boyandı ve kıl/buz/diş eklendi",
+   "author": "Berkay (Meshy gövdeleri) ve Kor Diyar",
+   "license": "Projeye ait içerik"
   },
   {
-   "file": "assets/haydut/haydut_{yagmaci,baltaci,kuzeynisan,yeti,golem,donmus,muhafiz,sovalye,grumar,aerkon}.glb",
+   "file": "assets/haydut/haydut_{yagmaci,baltaci,kuzeynisan,yeti,golem,donmus,muhafiz,sovalye,grumar,aerkon,trol,buzdevi,zirhlidev,agacdev}.glb",
    "name": "Ayaz savaşçıları, yetiler, golem ve Buz Kralı",
    "author": "Kor Diyar; gövde anatomisi MakeHuman",
    "source": "tools/haydut/ayaz.py; MakeHuman/MPFB2 temel gövde ve hedefleri (CC0)",

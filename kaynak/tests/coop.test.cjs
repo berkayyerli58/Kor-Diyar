@@ -69,7 +69,7 @@ test('all three crystal geometries are finite Three.js meshes',async()=>{
 });
 test('Ayaz Dağları: iki oyuncu aynı kurdu, taşı ve Buz Kralını paylaşır; süreler odadan gelir',()=>{
  const H=l=>Math.round(120+44*l+5.2*l*l);
- for(const [key,hp,sn] of [['ay46_12',H(46),13],['ay48_3',Math.round(1.8*H(48)),15],['aym45_1',42000,180],['aym65_0',68000,900],['ayr_0',Math.round(16*H(50)),1200],['ayr_3',Math.round(30*H(65)),3600]]){
+ for(const [key,hp,sn] of [['ay46_12',H(46),13],['ay48_3',Math.round(1.8*H(48)),15],['ay46bh_9',Math.round(1.3*6*H(46)),600],['ay60b_7',Math.round(3*H(60)),12],['aym45_1',42000,180],['aym65_0',68000,900],['ayr_0',Math.round(16*H(50)),1200],['ayr_3',Math.round(30*H(65)),3600]]){
   const {join,advance}=game(),a=join('A'),b=join('B');let left=hp;assert.equal(a([hit(100,key)]).state.find(s=>s.key===key).hp,left-=100,key);assert.equal(b([hit(50,key)]).state.find(s=>s.key===key).hp,left-=50,key);
   let s;while(left>0){advance(900);const v=Math.min(5000,left);s=a([hit(v,key)]).state.find(q=>q.key===key);left-=v;if(left>0)b()}assert.equal(s.hp,0,key);assert.ok(s.credit);assert.equal(Math.round(s.remaining/1000),sn,key);assert.ok(b().state.find(q=>q.key===key).credit)}
  const {join}=game(),a=join('A');assert.equal(a([hit(10,'ay61_1'),hit(10,'aym46_1'),hit(10,'ayr_4'),hit(10,'aym45_40')]).state.length,0)});

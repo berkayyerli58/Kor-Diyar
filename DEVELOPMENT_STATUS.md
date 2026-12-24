@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.135 — Ayaz: gerçekçi hayvanlar, dokuz yeni tür, bölge hâkimleri
+- Kullanıcı kodla yontulmuş hayvanları amatör buldu. Hayvanlar artık onun kendi Meshy gövdelerinden `tools/ayaz/donustur.py` ile üretilir (gövde biçimi, 3B konuma göre yeniden boyama, normal harita, kıl/buz/diş ekleri). `hayvan.py` yalnız yardımcı kitaplıktır. Yeni hayvan için gerçek model tabanı şart; sıfırdan yontma yapılmaz.
+- Sıra: `donustur.py ../../../oyun/assets/ayaz/mob` → AY_HAYVAN ölçülerini güncelle → build → `pisir.py`.
+- Yeni türler `ay_46b…60b`; hâkimler `ay_<no>h` (can ×6, boy ×1,32, 600 sn, 26 m dolaşma). Oda: sohbet.js `ay(3)?6:1`. Yaratıklar patron dışında vurulmadan saldırmaz.
+- Yürünebilir noktaların yüzde 97’si en yakın sürüye 40 m’den yakın.
+
 ## 2026.12.24.134 — Ayaz Dağları yaratıkları, patronlar, Kor Taşları ve yönetim sekmesi
 - 16 tür (`ay_45`…`ay_60`) ve 4 patron: `src/ayaz_mob.js`. Tür ayarları KD_HYD tablosuna `ayaz:1` ile eklenir; savaş ve ses ortaktır.
 - Dört ayaklılar `tools/ayaz/hayvan.py` → `.glb`, iskelet/klip/LOD `tools/ayaz/pisir.py` → `.rig` (model değişince ikisi de çalıştırılır). Yükleme yazılımsal çizimde tür başına ~1 sn’den ~0,2 sn’ye indi.

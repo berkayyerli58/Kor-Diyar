@@ -62,15 +62,15 @@ def _yuzsuz(c,a=1.):
     yz=c[1]>6.35 and c[2]>.72 and abs(c[0])<.80 and c[1]<7.85;go=2.6<c[1]<4.6 and c[2]>.95 and abs(c[0])<.95;el=abs(c[0])>4.35
     return 0. if yz else .30*a if go else .28*a if el or c[1]<-7.4 else 1.
 def _yeti(seed,kurkr,ten,goz,l,n,kil=.7,**ek):
-    s=H(dict(kas=1.,kilo=kil,yas=.5),{**YET,**ek},kes=1.3,c=ten,kizar=-.5,kir=.25,kirli=0,sakal=0,sac=kurkr[0],iz=True,gogus_kil=0);goz_boya(s,*goz);r=np.random.default_rng(seed);mt=sac_mat('kurkm',kurkr,120,6);kurk_govde(s,mt,r,n,l,lambda c:_yuzsuz(c)*(1.25 if 4.2<c[1]<6.3 else .55 if c[1]>6.3 else 1.),.021 if n>4000 else .029);return s,r
+    s=H(dict(kas=1.,kilo=kil,yas=.5),{**YET,**ek},kes=1.3,c=ten,kizar=-.5,kir=.25,kirli=0,sakal=0,sac=kurkr[0],iz=True,gogus_kil=0);goz_boya(s,*goz);r=np.random.default_rng(seed);mt=sac_mat('kurkm',kurkr,120,6);kurk_govde(s,mt,r,n,l,lambda c:_yuzsuz(c)*(1.25 if 4.2<c[1]<6.3 else .55 if c[1]>6.3 else 1.),.0175);return s,r
 def yeti():
-    s,r=_yeti(204,('7f90a4','fbfdff'),'6d7f92',('d8f4ff','38a8e8','04101a'),.112,3300);m=malz();kem=boya('kemik','a8987a','d8ccb0',14,(.35,.6),0,.6,120,kirm=.4);tr=boya('tirnakm','23262c','464c56',14,(.3,.5),0,.4)
-    dis(s,kem,.040,.0085,.024,6.78);dis(s,kem,-.020,.005,.013,6.90);tirnak(s,tr,.080);yele(s,sac_mat('sacm',('9aa8ba','ffffff'),70,3),r,160,.20,.09,.02)
+    s,r=_yeti(204,('5a6472','f4f7fa'),'8b949d',('d8f4ff','38a8e8','04101a'),.066,6200);m=malz();kem=boya('kemik','a8987a','d8ccb0',14,(.35,.6),0,.6,120,kirm=.4);tr=boya('tirnakm','23262c','464c56',14,(.3,.5),0,.4)
+    dis(s,kem,.040,.0085,.024,6.78);dis(s,kem,-.020,.005,.013,6.90);tirnak(s,tr,.080);yele(s,sac_mat('sacm',('4a5564','f2f5f8'),70,3),r,160,.20,.09,.02)
     for g in(-1,1): b=on_nokta(s,g*.062,7.86);boynuz(s,kem,[b+[0,.024,-.010],b+[g*.030,.004,.014],b+[g*.055,-.004,.050],b+[g*.052,-.020,.088]],.017)
     return s
 def grumar():
-    s,r=_yeti(205,('2c3d52','c8dcf0'),'33465a',('ffe0a0','ff8a20','200800'),.135,6600,.85,**{'chin/chin-prominent-incr':1.4,'torso/torso-muscle-dorsi-incr':1.3});m=malz();kem=boya('kemik','8c8272','c4b89c',14,(.35,.6),0,.6,120,kirm=.5);tr=boya('tirnakm','121418','2e333c',14,(.3,.5),0,.4);de=der('deri','1c120c','3a2618');bz=buz_mat()
-    dis(s,kem,.062,.012,.030,6.76);dis(s,kem,.030,.007,.014,6.78);tirnak(s,tr,.110);yele(s,sac_mat('sacm',('22303f','e4f0fa'),70,3),r,260,.34,.09,.02);s.sakal(sac_mat('sakalm',('3a4c60','e4f0fa'),34,8),r,200,(.070,.100,.014),.06,20,1.1,.06,30,.03,.01)
+    s,r=_yeti(205,('2a3038','c4ccd4'),'4c545c',('ffe0a0','ff8a20','200800'),.088,7600,.85,**{'chin/chin-prominent-incr':1.4,'torso/torso-muscle-dorsi-incr':1.3});m=malz();kem=boya('kemik','8c8272','c4b89c',14,(.35,.6),0,.6,120,kirm=.5);tr=boya('tirnakm','121418','2e333c',14,(.3,.5),0,.4);de=der('deri','1c120c','3a2618');bz=buz_mat()
+    dis(s,kem,.062,.012,.030,6.76);dis(s,kem,.030,.007,.014,6.78);tirnak(s,tr,.110);yele(s,sac_mat('sacm',('2a3038','e0e6ec'),70,3),r,260,.34,.09,.02);s.sakal(sac_mat('sakalm',('2a3038','d4dce4'),34,8),r,200,(.070,.100,.014),.06,20,1.1,.06,30,.03,.01)
     for g in(-1,1): b=on_nokta(s,g*.058,7.86);boynuz(s,kem,[b+[0,.026,-.012],b+[g*.070,.010,.010],b+[g*.150,-.015,.040],b+[g*.185,-.060,.105],b+[g*.160,-.095,.165]],.030,but=320)
     s.salvar(kum('koyu','1c1a1c','343034',kirm=.4),(.012,.040,.050,.020,.010,.008,.008),paca=-2.4,buyu=.05,but=900)
     s.kemer(de,-.060,.050,.070,.014,380);s.toka(kem,.070,o=.100);[s.etek(post_('post','43372c','6e5c4a'),-.02,.40,a0,a1,.070,.12,360,.014,.010,.3) for a0,a1 in((-34,34),(146,214))]
@@ -129,6 +129,53 @@ def aerkon():
     for g,S in((-1,'Right'),(1,'Left')):
         for i in range(8): buzdiken(s,bu,s.J[S+'Arm']+[g*(-.05+.022*i),.05-.02*(i%3),.085],[g*(.25+.09*i),.25,1.],.24*(1-.07*i)+.05*(i%2),.024,S+'Shoulder',30)
     yele(s,sac_mat('sacm',('a8b8c8','ffffff'),70,3),r,300,.46,-.09,-.02);s.sakal(sac_mat('sakalm',('b4c4d4','ffffff'),34,8),r,300,(.090,.150,.014),.06,60,1.,.05,70,.040,.010);buzkilic(s,m,bu,gu,1.52,1.55);return s
+DEV={**ASY,'head/head-age-incr':1.1,'eyebrows/eyebrows-angle-down':1.5,'eyebrows/eyebrows-trans-forward':1.5,'chin/chin-width-incr':1.6,'chin/chin-prominent-incr':1.2,'nose/nose-scale-horiz-incr':1.3,'cheek/l-cheek-bones-incr':1.,'head/head-square':1.1,'neck/neck-scale-horiz-incr':1.9,'armslegs/l-upperarm-muscle-incr':1.3,'armslegs/l-lowerarm-muscle-incr':1.3,'armslegs/l-hand-scale-incr':1.3,'armslegs/l-foot-scale-incr':.9,'torso/torso-scale-horiz-incr':1.4,'torso/torso-scale-depth-incr':.6}
+def trol():
+    s=H(dict(kas=.95,kilo=.95,yas=.7),{**DEV,'nose/nose-hump-incr':1.6,'nose/nose-scale-vert-incr':1.6,'nose/nose-point-down':1.2,'ears/l-ear-shape-pointed':1.8,'ears/l-ear-scale-incr':2.,'mouth/mouth-scale-horiz-incr':1.6,'armslegs/l-lowerarm-scale-vert-incr':1.5,'armslegs/l-upperarm-scale-vert-incr':1.,'stomach/stomach-pregnant-incr':.7},kes=1.3,c='6f736c',kizar=-.1,kir=.8,kirli=.1,sakal=.2,sac='2c3a3c',iz=True,gogus_kil=0);goz_boya(s,'f4e8b0','e8a020','180800');r=np.random.default_rng(301);m=malz();po=post_('post','6a6458','a49c8c');de=der('deri','2a1c12','4c3624');kem=boya('kemik','a8987a','d8ccb0',14,(.35,.6),0,.6,120,kirm=.4)
+    s.salvar(kum('koyu','2c2a28','484440',kirm=.5),(.012,.040,.050,.020,.010,.008,.008),paca=-2.5,buyu=.06,but=1300);[s.etek(po,-.01,l,a0,a1,.024,.11,340,.014,.009,.3) for a0,a1,l in((-36,36,.40),(44,140,.30),(148,212,.42),(220,316,.30))];s.kemer(de,-.050,.045,.028,.011,340);s.toka(kem,.060,o=.046);kurk(s,sac_mat('kurkm',('5a5850','d4d0c4'),90,6),r,560,.120)
+    dis(s,kem,.058,.0115,.030,6.76);dis(s,kem,.024,.006,.013,6.78);tirnak(s,boya('tirnakm','1e2022','3e4246',14,(.3,.5),0,.4),.055,'l');yele(s,sac_mat('sacm',('38484c','c4d4d8'),50,3),r,190,.42,-.06,.02);s.sakal(sac_mat('sakalm',('38484c','c4d4d8'),30,8),r,110,(.05,.09,.012),.05,10,.8,.05,14,.02,.008)
+    for x in 'lr': s.halka('kolbilezik','kol',x,.50,.92,[.012+.008*(k%3==1) for k in range(12)],de,360,12,.007)
+    for i in range(9): w=i/9*6.28;p,nn=s.bvh.find_nearest(Vector(s.J['Neck']+np.array([np.sin(w)*.16,-np.cos(w)*.18,-.08])))[:2];s.reg(s.boru('disk',np.array([np.array(p)+np.array(nn)*.02,np.array(p)+np.array(nn)*.045+[0,0,-.03],np.array(p)+np.array(nn)*.035+[0,0,-.07]]),np.array([.011,.009,.001]),kem,8),'Spine2',28)
+    kanabo(s,m,'r',1.18);return s
+def buzdevi():
+    s=H(dict(kas=1.,kilo=.72,yas=.62),DEV,kes=1.,c='7d8890',kizar=-.15,kir=.45,kirli=.1,dov=d_kabile,sac='dfeaf4',iz=True,gogus_kil=0);goz_boya(s,'f0fcff','40c0ff','002040');r=np.random.default_rng(302);m=malz();po=post_('post','4a4c54','8c9098');de=der('deri','1c1814','3c3228');kem=boya('kemik','8c8272','c4b89c',14,(.35,.6),0,.6,120,kirm=.4);bz=buz_mat();sa=boya('buzsarkit','7fb4d4','e4f6ff',6,(.1,.3),0,.3,60,0,'3a6a94',.3,'ffffff')
+    s.salvar(kum('lacivert','1c2838','33465c',kirm=.4),(.014,.058,.096,.074,.046,.022,.014),buyu=.12);[s.etek(po,-.01,l,a0,a1,.026,.12,380,.015,.010,.3) for a0,a1,l in((-36,36,.52),(44,140,.38),(148,212,.54),(220,316,.38))];s.kemer(de,-.060,.050,.030,.013,380);s.toka(m['demir2'],.076,o=.052);kurk(s,sac_mat('kurkm',('3c4048','d8dce4'),90,6),r,760,.140);s.sargi(po,off=.012);s.ayakkabi(de,de,0,430,.014)
+    for x in 'lr': s.halka('kolluk','kol',x,.10,.95,[.014+.009*(k%4==0) for k in range(18)],m['demir2'],460,18,.008);s.halka('pazu','pazu',x,.55,.70,.008,m['tunc'],140,8,.006)
+    yele(s,sac_mat('sacm',('9ab0c4','ffffff'),70,3),r,260,.40,-.05,.0);s.sakal(sac_mat('sakalm',('9ab0c4','ffffff'),34,8),r,340,(.100,.190,.015),.08,70,1.1,.06,60,.045,.011);don(s,sa,r,40,.13)
+    for i in range(12): u=r.uniform(-1,1);p,nn=s.bvh.find_nearest(Vector(s.J['Head']+np.array([u*.05,-.16,-.02])))[:2];buzdiken(s,sa,np.array(p)+np.array([0,-.03,-.07]),[u*.2,-.1,-1.],r.uniform(.06,.14),.009,'Head',18)
+    # gövdesi buz tutmuş ağaç kütüğü
+    L=np.array([[.0,-.30,0],[.004,.10,0],[-.004,.55,0],[.006,.95,.004],[0,1.32,0]]);t=np.linspace(0,4,30);Y=np.stack([np.interp(t,range(5),L[:,j]) for j in range(3)],1);yerlestir(s,s.boru('kutuk',Y,np.interp(np.linspace(0,1,30),[0,.35,.62,.92,1],[.022,.026,.062,.098,.070])*(1+.05*np.sin(np.arange(30)*2.1)),m['agac'],14),'r',None,360)
+    for i in range(16): w=r.uniform(0,6.28);y=r.uniform(.72,1.28);d=np.array([np.cos(w),r.uniform(-.1,.5),np.sin(w)]);p=np.array([np.cos(w)*.07,y,np.sin(w)*.07]);yerlestir(s,s.boru('kutukbuz',p+un(d)*np.linspace(0,1,4)[:,None]*r.uniform(.09,.19),np.array([.026,.020,.011,.001]),bz,5),'r',None,26)
+    return s
+def zirhlidev():
+    s=H(dict(kas=1.,kilo=.80,yas=.5),DEV,kes=.6,c='7a838a',kizar=-.15,kir=.4,kirli=0,sakal=0,sac='c8d6e4',gogus_kil=0);goz_boya(s,'ffe8d0','ff7a20','301000');r=np.random.default_rng(303);m=malz();ci=boya('devcelik','2a323e','56667a',10,(.32,.55),.6,.4,110,0,'10151c',.5,'b4d0e6','4a3428');gu=boya('tunc2','6a5430','a4824a',14,(.25,.5),1,.4,160,0,'1c140a',.45,'e4c88c');ip=kum('bag','3a2018','6a3a2a',kirm=.3,d=50);la=kum('astar','3c1c1a','6a2f2a',kirm=.35);de=der('deri','1a1410','3a2c22');kem=boya('kemik','7c7262','b8ac90',14,(.35,.6),0,.6,120,kirm=.5);sa=buz_mat('buzsarkit','7fb4d4','e4f6ff')
+    s.salvar(la,(.013,.056,.092,.070,.044,.020,.013),buyu=.11);kaftan(s,la,gu,kol=2.8);govde_zirhi(s,ci,ip,5,gu);etek_zirh(s,ci,ip,((-38,38),(44,136),(142,218),(224,316)),5,.40);s.kemer(de,-.040,.034,.030,.010,340);s.toka(gu,.078,o=.054);[omuzlevha(s,ci,ip,x,5,84,.62,.042) for x in 'lr'];kol_zirh(s,ci,ip);baldir_zirh(s,ci,ip);s.ayakkabi(ci,de);pelerin(s,la,1.12,.32,.11,.050,61,860);kurk(s,sac_mat('kurkm',('2c2622','9c8c7c'),90,6),r,680,.130);h=mihfer(s,ci,ip,gu,3)
+    for g in(-1,1): b=np.array([g*.074,h['cy'],h['zb']+.05]);boynuz(s,kem,[b,b+[g*.080,-.01,.0],b+[g*.160,-.05,.030],b+[g*.185,-.11,.100],b+[g*.160,-.15,.175]],.034,but=320)
+    yuz_maskesi(s,ci,gu,True,.012);s.sakal(sac_mat('sakalm',('7a4020','d08a50'),34,8),r,260,(.080,.150,.014),.05,0,1.,.06,8,.03,.01);don(s,sa,r,24,.10);balta(s,m,'r',1.16,True,2.0);return s
+def agacdev():
+    s=H(dict(kas=.9,kilo=.45,yas=.9),{**DEV,'armslegs/l-lowerarm-scale-vert-incr':1.6,'armslegs/l-upperarm-scale-vert-incr':1.2,'armslegs/l-hand-scale-incr':2.,'head/head-scale-vert-incr':.8},kes=1.6,c='3a3128',kizar=-1.,kir=.0,kirli=0,sakal=0,kas_kil=0,sac='3a3128',gogus_kil=0);goz_boya(s,'c8f8ff','60d8ff','e8ffff');r=np.random.default_rng(304);ka=boya('kabuk','120d09','33261b',16,(.85,.98),0,1.,46,0,'080604',.8);k2=boya('kabuk2','1c150f','46362a',20,(.85,.98),0,1.,60,0,'0a0806',.75);kr=boya('kar','c8d6e6','ffffff',6,(.8,.95),0,.3,60);bz=buz_mat();J=s.J
+    def lif(c0,ax,L,k,n,R0,w):
+        ax=un(ax)
+        for i in range(n):
+            a=i/n*6.28+r.uniform(-.2,.2);x=un(np.cross(ax,[.1,1,.2]));y=np.cross(ax,x);tt=np.linspace(-.12,1.12,12);tw=r.uniform(-1.1,1.1);P=[]
+            for t in tt:
+                aa=a+tw*t;d=x*np.cos(aa)+y*np.sin(aa);c=c0+ax*L*t;h=s.bvh.ray_cast(Vector(c+d*R0*2.6),Vector(-d),R0*2.6);rr=(R0*2.6-h[3]) if h[0] is not None else R0;P.append(c+d*(min(rr,R0*1.7)+w*.35))
+            q=np.linspace(0,1,12);s.reg(s.boru('lif',gf(np.array(P),1.2,axis=0,mode='nearest'),w*(.35+.65*np.sin(np.pi*np.clip(q*.9+.05,0,1)))*r.uniform(.7,1.25),ka if r.random()<.6 else k2,6),k,46)
+    for S in('Left','Right'):
+        g=1 if S=='Left' else -1;a,e,h=J[S+'Arm'],J[S+'ForeArm'],J[S+'Hand'];u,kn,f=J[S+'UpLeg'],J[S+'Leg'],J[S+'Foot'];lif(a,e-a,np.linalg.norm(e-a),S+'Arm',12,.075,.030);lif(e,h-e,np.linalg.norm(h-e),S+'ForeArm',12,.062,.027);lif(u,kn-u,np.linalg.norm(kn-u),S+'UpLeg',13,.105,.036);lif(kn,f-kn,np.linalg.norm(f-kn),S+'Leg',12,.075,.031)
+        for i in range(7): w=i/7*6.28;d=np.array([np.cos(w),np.sin(w)-.2,0]);p=f+[0,0,-.02];s.reg(s.boru('kok',np.array([p+d*.03,p+d*.12+[0,0,-.03],p+d*.23+[0,0,-.075],p+d*.32+[0,0,-.085]]),np.array([.040,.032,.018,.003]),ka,7),S+'Foot',40)
+        for i in range(6): # omuzdan yükselen kırık dallar
+            b=a+np.array([g*r.uniform(-.06,.06),r.uniform(-.03,.09),.05]);d=un(np.array([g*r.uniform(.1,1.),r.uniform(-.2,.8),1.1]));l=r.uniform(.22,.50);y=np.array([b,b+d*l*.4+r.normal(0,.02,3),b+d*l*.75+r.normal(0,.03,3),b+d*l]);s.reg(s.boru('dal',y,np.array([.030,.022,.013,.002]),ka,7),S+'Shoulder',44)
+            for q in range(2): c=y[1+q];dd=un(d+r.normal(0,.7,3));s.reg(s.boru('dalcik',np.array([c,c+dd*l*.22,c+dd*l*.38+[0,0,.02]]),np.array([.012,.007,.001]),k2,5),S+'Shoulder',18)
+            buzdiken(s,bz,y[2],[0,0,-1],r.uniform(.05,.11),.008,S+'Shoulder',14)
+        tas(s,a+np.array([g*.02,.02,.075]),(.115,.105,.030),kr,S+'Shoulder',70,400+g,bv=.012)
+        for q in(-.034,-.011,.011,.034): G_=s.G[S[0].lower()];p=G_['c']+G_['g']*q+G_['d']*.02;s.reg(s.boru('parmak',np.array([p,p+G_['d']*.07+G_['n']*.01,p+G_['d']*.13+G_['n']*.05]),np.array([.017,.012,.002]),ka,6),S+'Hand',30)
+    for c,k,L in((J['Hips']+[0,0,-.05],'Hips',.16),(J['Spine']+[0,0,-.02],'Spine1',.22),(J['Spine2']+[0,0,-.10],'Spine2',.26)): lif(c,up,L,k,22,.17,.040)
+    hd=J['Head']+np.array([0,-.01,.05]);lif(hd+[0,0,-.02],up,.15,'Head',16,.085,.017)
+    for i in range(15): w=i/15*6.28;d=np.array([np.sin(w),-np.cos(w)*.8,0]);b=hd+d*.075+up*.095;l=r.uniform(.14,.34)*(1.15 if i%3==0 else .8);y=np.array([b,b+un(d*.6+up)*l*.45,b+un(d*.8+up)*l*.8+r.normal(0,.015,3),b+un(d+up*1.4)*l]);s.reg(s.boru('tacdal',y,np.array([.017,.012,.007,.001]),ka,6),'Head',30)
+    for i in range(16): u=r.uniform(-1,1);b=hd+np.array([u*.055,-.105+.02*abs(u),-.045]);s.reg(s.boru('sakalkok',np.array([b,b+[u*.02,-.02,-.07],b+[u*.03,.0,-.15-.05*r.random()]]),np.array([.011,.008,.001]),k2 if i%2 else ka,5),'Head',20)
+    for i in range(12): u=r.uniform(-1,1);p,nn=s.bvh.find_nearest(Vector(J['Spine2']+np.array([u*.2,.3,r.uniform(-.1,.14)])))[:2];buzdiken(s,bz,p,np.array(nn)+[u*.3,.1,1.],r.uniform(.14,.30),.026,'Spine2',26)
+    s.wc=getattr(s,'wc',J['Hips']);return s
 if __name__=='__main__':
     import traceback,pickle
     for a in sys.argv[1:]:

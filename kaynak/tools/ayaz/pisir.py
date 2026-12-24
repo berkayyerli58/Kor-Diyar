@@ -2,7 +2,7 @@
 Oyun yerelde 8790 kapısında sunulurken: python3 pisir.py [tür...]"""
 import asyncio,sys,base64,gzip
 from playwright.async_api import async_playwright
-T=sys.argv[1:] or ['tilki_ay','kutup','beyazpence','alfa','leopar','ayi','yavrumamut','mamut','fenrag','thormak']
+T=sys.argv[1:] or ['tilki_ay','kutup','beyazpence','alfa','leopar','ayi','yavrumamut','mamut','fenrag','thormak','geyik','okuz','tazi','gergedan','kaplan']
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader']);pg=await b.new_page();pg.set_default_timeout(600000)

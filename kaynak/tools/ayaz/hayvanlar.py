@@ -148,4 +148,64 @@ def mamut(m,yavru=False,boss=False):
         for s in(1,-1):
             for u in(-.055,0,.055): kure(m,(.145*s+u,.030,z+.112-abs(u)*.55),.024,hx('9a917e'),(1.1,1.,.6),8,6)
     return atlas(1.),.93
-TUR=dict(tilki=tilki,kutup=kutup,beyazpence=beyazpence,alfa=alfa,fenrag=fenrag,leopar=leopar,ayi=ayi,yavrumamut=lambda m:mamut(m,True),mamut=mamut,thormak=lambda m:mamut(m,False,True))
+def toynakli(m,o):
+    """İri toynaklı gövdesi: geyik, misk öküzü, gergedan, domuz. Ölçüler o tablosundan."""
+    g=G(o.get('h',.0105));c=g.c;y0=o['y0'];e=o['en'];zc=o['zc'];zh=-o['zh'];kb=o.get('kambur',.0);bk=o['bacak']
+    c((0,y0+.13,zc),(0,y0+.13,-.02),.200*e,.195*e,.80,.11);c((0,y0+.13,-.02),(0,y0+.14,zh),.195*e,.180*e,.82,.11);c((0,y0+.22+kb,zc-.02),(0,y0+.20+kb*.4,-.10),.13*e,.12*e,.75,.14);c((0,y0+.02,zc),(0,y0+.03,-.15),.15*e,.14*e,.86,.11)
+    c((.10*e,y0+.12,zc+.01),(.105*e,y0-.07,zc+.03),.115*e,.080*e,.70,.08);c((.095*e,y0+.11,zh),(.105*e,y0-.07,zh+.03),.135*e,.090*e,.70,.08)
+    Hd=A(0,y0+o['by'],zc+o['bz']);c((0,y0+.17+kb*.6,zc+.07),(0,Hd[1]-.01,Hd[2]-.05),o['boyun'],o['boyun']*.74,.82,.09)
+    for z,a in((zc+.02,0),(zh+.03,1)):
+        x=.110*e;dz=(.055 if a else -.012);kz=(-.045 if a else .006)
+        c((x,y0-.05,z),(x,y0*.52,z+dz),bk*1.55,bk*1.0,1,.05);c((x,y0*.52,z+dz),(x,y0*.30,z+kz),bk*1.0,bk*.78,1,.035);c((x,y0*.30,z+kz),(x,.085,z+kz*.4),bk*.76,bk*.72,1,.03);c((x,.085,z+kz*.4),(x,.045,z+.018),bk*.80,bk*.98,1,.02);c((x,.030,z+.016),(x,.022,z+.040),bk*1.02,bk*1.0,1,.015)
+    s=o['bs'];L=o['burun'];c(Hd,Hd+A(0,-.012,.06)*s,.092*s,.080*s,.86,.05);bu=Hd+A(0,o.get('bd',-.085),L)*s;c(Hd+A(0,-.020,.05)*s,bu,.074*s,o.get('br',.046)*s,.86,.04);c(Hd+A(0,-.070,.04)*s,bu+A(0,-.030,-.02)*s,.048*s,.032*s,.84,.03);c(Hd+A(.040,.022,.060)*s,Hd+A(.032,.012,.095)*s,.022*s,.016*s,1,.025)
+    c(bu+A(.016,.012,.036)*s,bu+A(.020,.010,.046)*s,.007*s,.006*s,1,.008,oy=True);c(Hd+A(0,-.075,.13)*s,bu+A(0,-.026,.04)*s,.005,.005,4,.008,cift=False,oy=True)
+    kt=o.get('kuyruk',.12);c((0,y0+.17,zh-.15*e),(0,y0+.17-kt,zh-.19*e),.024,.012,1,.03)
+    g.orgu(o.get('ucgen',12000));g.Hd=Hd;g.bu=bu;g.y0=y0;g.zc=zc;g.zh=zh;g.s=s;U,Y,B_,T_=[hx(x) for x in o['renk']]
+    def f(P,N):
+        c_=lrp(np.tile(Y,(len(P),1)),U,ss(y0+.10,y0+.32,P[:,1]+gr(P,1.4)*.07));c_=lrp(c_,B_,ss(y0+.02,y0-.14,P[:,1]+gr(P,1.3,2)*.05));c_=lrp(c_,T_,ss(zc+.10,zc+.24,P[:,2])*ss(y0-.10,y0+.05,P[:,1])*o.get('gerdan',.0));c_=lrp(c_,hx(o.get('yuz','2a211c')),ss(bu[2]-.05*s,bu[2]+.03*s,P[:,2])*.75);c_=lrp(c_,A(.80,.87,.95),.55*ss(.66,.95,N[:,1]+gr(P,3.)*.26)*(P[:,1]>y0+.16)*o.get('kar',1.));c_[P[:,1]<.052]=hx('17130f');return c_*(1+.09*gr(P,5.))[:,None]
+    govde(m,g,f,1.1)
+    def boy(P):
+        q=P[:,2];L_=np.full(len(P),o['kil']);L_+=o.get('sacak',0)*ss(y0+.16,y0+.0,P[:,1])*(P[:,1]>y0-.16);L_+=o.get('yele',0)*np.exp(-((q-(zc+.16))/.13)**2)*(P[:,1]<Hd[1]+.05)+o.get('sirt',0)*ss(y0+.25,y0+.32,P[:,1]);L_*=1-.85*ss(Hd[2]+.0*s,Hd[2]+.08*s,q);L_=np.where(P[:,1]<y0-.13,o['kil']*.42,L_);L_[P[:,1]<.09]=0;return L_
+    def yon(P,N): D=np.tile(A(0,-o.get('dik',.45),-1.),(len(P),1));return lrp(D,A(0,-1.,-.15),ss(y0+.08,y0-.08,P[:,1]))
+    kurk(m,g,f,o['tel'],boy,yon,en=.36,kalk=o.get('kalk',.2),egri=.45)
+    kulak(m,g,Hd+A(.080,.035,-.015)*s,o.get('kulakyon',(1.,.30,-.15)),(.2,-.1,1.),.036*s,.105*s,U*.9,hx('9a8478')*.8,1.2);goz(m,g,Hd+A(.062,.012,.070)*s,.0128*s,o.get('goz','3a2412'),(.88,.12,.42))
+    m.olc=dict(bas=(Hd[2]-.05*s,Hd[1]-.01),boyun=(zc+.10,y0+.17+kb*.4),karin=y0-.10,sirt=y0+.32+kb*.5);return g
+def boynuzlar(m,p,yol,r,c1,c2,nu=11,halka=0):
+    for s_ in(1,-1):
+        P=np.array([[x*s_,y,z] for x,y,z in yol]);t=np.linspace(0,1,40);k=np.linspace(0,1,len(P));from_=np.stack([np.interp(t,k,P[:,j]) for j in range(3)],1)
+        from scipy.ndimage import gaussian_filter1d as gf
+        Q=gf(from_,2.2,axis=0,mode='nearest');Q[0]=P[0];rr=r*(1-t**1.8*.95)*(1+halka*np.sin(t*70));boru(m,p*A(s_,1,1)+Q,rr,hx(c1),nu,c2=hx(c2))
+def geyik(m):
+    o=dict(y0=.60,en=.86,zc=.30,zh=.36,by=.44,bz=.30,boyun=.125,bacak=.034,bs=.92,burun=.225,renk=('8a8f98','a9adb4','6a6d74','f1f3f6'),gerdan=1.,yuz='3a3634',kil=.042,yele=.085,tel=7600,kuyruk=.05,goz='7fd8ff',kar=.6);g=toynakli(m,o);Hd=g.Hd;b=Hd+A(.034,.070,-.010)
+    # çatallı dev boynuz: ana dal ve buz tutmuş uçlar
+    D=[(0,0,0),(.05,.09,-.07),(.16,.20,-.15),(.27,.36,-.13),(.30,.52,-.03),(.25,.63,.06)];boynuzlar(m,b,D,.021,'6b5a48','bcd8ea')
+    for a,d in((D[1],[(0,0,0),(.0,.05,.09),(.01,.13,.17)]),(D[2],[(0,0,0),(.03,.09,.07),(.02,.20,.11)]),(D[3],[(0,0,0),(.07,.06,.05),(.11,.16,.07)]),(D[4],[(0,0,0),(.07,.06,.0),(.11,.15,-.01)]),(D[3],[(0,0,0),(.05,.05,-.07),(.07,.14,-.12)])): boynuzlar(m,b+A(*a),d,.0135,'7a6a58','d8ecf8',8)
+    return atlas(),.92
+def okuz(m):
+    o=dict(y0=.42,en=1.16,zc=.30,zh=.34,by=.20,bz=.30,boyun=.190,bacak=.042,bs=1.08,burun=.200,br=.060,kambur=.10,renk=('86705a','65503f','4a3a2e','8a725c'),gerdan=.4,yuz='8a7a68',kil=.085,sacak=.15,yele=.06,sirt=.03,tel=9400,dik=.9,kalk=.12);g=toynakli(m,o);b=g.Hd+A(.020,.080,.012);boynuzlar(m,b,[(-.01,.012,0),(.07,.018,0),(.135,-.055,.01),(.165,-.135,.05),(.205,-.120,.12),(.235,-.045,.15)],.040,'5f5040','e0d4b8');kure(m,g.Hd+A(0,.088,.022),.05,hx('6a5a48'),(1.25,.55,.9));return atlas(),.95
+def domuz(m):
+    o=dict(y0=.40,en=1.10,zc=.32,zh=.34,by=.14,bz=.30,boyun=.195,bacak=.036,bs=1.16,burun=.245,bd=-.070,br=.050,kambur=.10,renk=('5c636e','706c6c','4a474c','82828a'),yuz='4a3c3a',kil=.050,sirt=.085,yele=.03,tel=8200,dik=.15,kalk=.42,goz='ffb040',kulakyon=(.55,1.,-.2));g=toynakli(m,o);s=g.s;bu=g.bu;kure(m,bu+A(0,.004,.044)*s,.044*s,hx('6a4c48'),(1.,.92,.42),16,10)
+    boynuzlar(m,bu+A(.034,-.036,-.012)*s,[(0,0,0),(.045,-.010,.030),(.080,.045,.050),(.075,.125,.030),(.045,.175,-.010)],.0175,'a89878','f0e8d0');boynuzlar(m,bu+A(.030,-.026,-.055)*s,[(0,0,0),(.045,.010,.015),(.065,.060,.015),(.050,.100,-.005)],.013,'a89878','f0e8d0',9);buz_sirt(m,g,18,.15,-.25,g.zc+.10,.05,seed=12);return atlas(),.93
+def gergedan(m):
+    o=dict(y0=.44,en=1.28,zc=.33,zh=.38,by=.17,bz=.36,boyun=.205,bacak=.062,bs=1.30,burun=.245,bd=-.090,br=.064,kambur=.09,renk=('a08064','8c6c52','664e3c','a88866'),yuz='4c4038',kil=.070,sacak=.085,sirt=.03,tel=9400,dik=.8,kalk=.13,kulakyon=(.6,1.,-.1));g=toynakli(m,o);s=g.s;bu=g.bu
+    for p,L_,r in((bu+A(0,.040,.010)*s,.40,.050),(bu+A(0,.075,-.120)*s,.20,.036)): t=np.linspace(0,1,30)[:,None];boru(m,p+A(0,1.,.62)*L_*t+A(0,.10,-.55)*L_*t**2,r*(1-t[:,0]**1.5*.96),hx('4a4038'),14,c2=hx('b8a88c'),yas=.72)
+    return atlas(),.95
+def kaplan(m):
+    g=G(.0098);c=g.c;y0=.50;zc=.34;zh=-.38
+    c((0,y0+.12,zc),(0,y0+.10,-.05),.195,.165,.80,.10);c((0,y0+.10,-.05),(0,y0+.10,zh+.02),.158,.155,.82,.10);c((0,y0+.24,zc-.01),(0,y0+.17,-.08),.095,.08,.7,.11);c((0,y0-.01,zc),(0,y0+.0,-.10),.125,.10,.8,.09);c((.095,y0+.12,zc),(.110,y0-.05,zc+.05),.125,.092,.70,.07);c((.085,y0+.09,zh),(.095,y0-.05,zh+.04),.130,.098,.66,.07)
+    Hd=A(0,y0+.250,zc+.31);c((0,y0+.15,zc+.06),(0,Hd[1]-.015,Hd[2]-.06),.150,.112,.88,.08)
+    c((.112,y0-.04,zc+.045),(.112,y0*.48,zc+.01),.082,.062,1,.05);c((.112,y0*.48,zc+.01),(.112,.09,zc+.03),.060,.050,1,.03);c((.112,.046,zc+.035),(.112,.038,zc+.125),.064,.052,1.16,.04);c((.098,y0-.03,zh+.05),(.110,y0*.58,zh+.12),.100,.064,.8,.05);c((.110,y0*.58,zh+.12),(.108,y0*.34,zh-.03),.058,.042,1,.035);c((.108,y0*.34,zh-.03),(.108,.05,zh+.01),.042,.042,1,.025);c((.108,.042,zh+.005),(.108,.036,zh+.090),.056,.046,1.16,.04)
+    for zz in(zc+.148,zh+.112):
+        for u in(-.044,-.015,.015,.044): c((.110+u,.038,zz-.02),(.110+u,.030,zz+.012-abs(u)*.4),.021,.019,1,.010)
+    c(Hd,Hd+A(0,.010,.055),.112,.098,1.02,.05);c(Hd+A(.054,-.022,.055),Hd+A(.042,-.036,.100),.050,.044,1,.04);bu=Hd+A(0,-.024,.165);c(Hd+A(0,-.002,.065),bu,.062,.046,1.,.035);c(Hd+A(.020,-.038,.140),bu+A(.022,-.016,.002),.034,.031,1,.02);c(Hd+A(0,-.098,.045),bu+A(0,-.090,-.040),.038,.026,.95,.022);c(Hd+A(.034,.046,.070),Hd+A(.026,.036,.115),.022,.017,1,.025)
+    c(Hd+A(0,-.066,.125),bu+A(0,-.050,.05),.012,.012,3.6,.012,cift=False,oy=True);c((0,y0+.13,zh-.12),(0,y0+.02,zh-.22),.040,.026,1,.03);g.orgu(13000);g.Hd=Hd;g.bu=bu;g.y0=y0;g.zc=zc;g.zh=zh;g.s=1.2
+    def f(P,N):
+        c_=lrp(np.tile(hx('a4aeba'),(len(P),1)),hx('7c8896'),ss(y0+.08,y0+.28,P[:,1]));c_=lrp(c_,hx('eef2f6'),ss(y0+.03,y0-.10,P[:,1])*(np.abs(P[:,0])<.10));c_=lrp(c_,hx('e6ebf0'),ss(Hd[2]+.03,Hd[2]+.12,P[:,2])*ss(Hd[1]+.01,Hd[1]-.03,P[:,1]));w=P[:,2]*30+gr(P,2.6)*2.4+P[:,1]*5;bn=np.where(P[:,1]<y0-.12,P[:,1]*46+gr(P,3.)*1.5,w);k=ss(.52,.80,np.sin(bn))*ss(.018,.060,np.abs(P[:,0]))*(1-ss(Hd[2]+.10,Hd[2]+.13,P[:,2]))*(1-.7*ss(y0,y0-.08,P[:,1])*(np.abs(P[:,0])<.09));return lrp(c_,hx('252c38'),k*.88)
+    govde(m,g,f)
+    def boy(P): L=np.full(len(P),.034);L*=1-.80*ss(Hd[2]+.02,Hd[2]+.10,P[:,2]);L+=.045*np.exp(-((P[:,2]-(zc+.17))/.10)**2)*(P[:,2]<Hd[2]+.03);L=np.where(P[:,1]<y0-.16,.016,L);L[P[:,1]<.06]=0;return L
+    def yon(P,N): D=np.tile(A(0,-.30,-1.),(len(P),1));return lrp(D,A(0,-1.,-.3),ss(y0-.04,y0-.14,P[:,1]))
+    kurk(m,g,f,8000,boy,yon,en=.5,kalk=.22);m.olc=dict(bas=(Hd[2]-.06,Hd[1]-.01),boyun=(zc+.10,y0+.17),karin=y0-.08,sirt=y0+.29);kulak(m,g,Hd+A(.078,.078,-.012),(.45,1.,-.05),(.35,0,.95),.044,.058,hx('2a303a'),hx('d8cfca'),1.,.008,0)
+    goz(m,g,Hd+A(.048,.026,.106),.0155,'7ce8ff',(.42,.1,.9));kure(m,bu+A(0,.014,.040),.017,hx('3a2c34'),(1.25,.75,.7));pence(m,[(.110,zc+.160),(.110,zh+.124)],L=.034,r=.0075,en=.094,renk='d8d0c0')
+    for s_ in(1,-1): t=np.linspace(0,1,24)[:,None];boru(m,A((bu[0]+.030)*s_,bu[1]-.030,bu[2]+.012)+A(.02*s_,-1.,.10)*.205*t+A(0,0,-.055)*t**2,.0155*(1-t[:,0]**2*.95)+.0004,hx('c4b490'),12,c2=hx('f6f0dc'),yas=1.35)
+    return atlas(.95),.91
+TUR=dict(tilki=tilki,kutup=kutup,beyazpence=beyazpence,alfa=alfa,fenrag=fenrag,leopar=leopar,ayi=ayi,yavrumamut=lambda m:mamut(m,True),mamut=mamut,thormak=lambda m:mamut(m,False,True),geyik=geyik,okuz=okuz,domuz=domuz,gergedan=gergedan,kaplan=kaplan)
