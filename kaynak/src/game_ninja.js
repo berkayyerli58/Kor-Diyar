@@ -154,13 +154,13 @@ function kdNinClips(g,height,yalniz=false){
   const arms=E.map(e=>{
    const bow=y==='b'&&e.s>0,right=e.s<0;
    // Yay önde, hançerlerde sol el ileride, sağ el kalçanın dış yanında.
-   const h=bow?[.065,run?-.32:-.36,.32]:
-    dagger?[right?.225:.20,run?-.34:-.385,right?-.085:.185]:
-    run?[.112,-.332,.105]:[.104,-.465,.045];
-   ik(e.upper,e.elbow,e.hand,el(e,h),V(e.s*.30,-.18,-.95));
+   const h=bow?[.036,run?-.32:-.36,.32]:
+    dagger?[right?.107:.094,run?-.337:-.418,right?-.036:.137]:
+    run?[.043,-.317,.128]:[.062,-.479,.054];
+   ik(e.upper,e.elbow,e.hand,el(e,h),V(e.s*(dagger?.155:.145),-.18,-.95));
    e.tw=undefined;
    if(bow)kavra(e,V(...KD_NIN_YAYON));
-   else if(dagger)kavra(e,yonu(e,right?[.69,-.18,-.75]:[.78,-.42,-.48]));
+   else if(dagger)kavra(e,yonu(e,right?[.46,-.14,-.88]:[.54,-.31,-.79]));
    else{set(e.hand,q(e.elbow).multiply(e.rel));parmak(e,run?.35:.18)}
    const grip=[];e.hand.traverse(b=>{if(b.isBone)grip.push([b,b.quaternion.clone()])});
    return {e,bow,grip,upper:q(e.upper),fore:q(e.elbow),clav:q(e.clav)}
@@ -174,23 +174,23 @@ function kdNinClips(g,height,yalniz=false){
    HZ(t);const k=t/T*Math.PI*2,phase=k-evre-.12,sol=Math.cos(phase);
    const ay=legs.map(l=>({f:p(l.c),q:q(l.c),d:p(l.b).sub(p(l.a).add(p(l.c)).multiplyScalar(.5))}));
    const hip=p(H);hip.x=base.x+(hip.x-base.x)*(dagger?.65:.86);
-   hip.y-=dagger?.052:y==='b'?.012:0;pos(H,hip);
+   hip.y-=dagger?.034:y==='b'?.012:0;pos(H,hip);
    // Belden omza gecikmeli dönüş. Başın yönü adımla savrulmaz.
-   const yaw=(dagger?-.24:y==='b'?-.12:0)+(dagger?.085:run?.14:.104)*sol;
-   const lean=(dagger?(run?.225:.14):run?.132:.03)+.009*Math.sin(2*k-.3);
+   const yaw=(dagger?-.17:y==='b'?-.12:0)+(dagger?.085:run?.14:.104)*sol;
+   const lean=(dagger?(run?.196:.09):run?.132:.03)+.009*Math.sin(2*k-.3);
    const roll=(run?.018:.028)*Math.sin(phase-.35);
    for(const [b,w] of [[S,.40],[M,.72],[C,1],[N,.36],[F,.10]])
     set(b,rot(lean*w,yaw*w,-roll*w).multiply(Bq.get(b)));
-   legs.forEach((l,i)=>{const a=ay[i];a.f.x+=l.sign*(dagger?.041:-.009);
+   legs.forEach((l,i)=>{const a=ay[i];a.f.x+=l.sign*(dagger?.019:-.009);
     const yon=a.d.lengthSq()>1e-5?a.d.normalize():V(0,0,1);yon.x+=l.sign*(dagger?.12:.04);
     ik(l.a,l.b,l.c,a.f,yon);set(l.c,rot(0,l.sign*(dagger?.10:.02),0).multiply(a.q))});
    for(const {e,bow,grip,upper,fore,clav} of arms){
     const o=e.s<0?sol:-sol,lag=-e.s*Math.cos(phase-.17);
-    const swing=bow?.083:dagger?(run?.285:.21):run?.51:.326;
+    const swing=bow?.083:dagger?(run?.39:.27):run?.49:.295;
     const bend=bow?.018:dagger?.095:run?.14:.066;
     set(e.clav,rot(0,.032*sol,e.s*.012*Math.sin(2*k)).multiply(clav));
-    set(e.upper,rot(-swing*o,0,-e.s*.018*o).multiply(upper));
-    set(e.elbow,rot(-swing*o-bend*lag,0,0).multiply(fore));
+    set(e.upper,rot(-swing*o,0,-e.s*(bow?0:.022)*o).multiply(upper));
+    set(e.elbow,rot(-swing*o-bend*lag,bow?0:-e.s*(run?.085:.032)*lag,0).multiply(fore));
     for(const [b,v] of grip)b.quaternion.copy(v);
    }
   },{...src.userData,kdUnarmed:y==='u'});act.stop();
