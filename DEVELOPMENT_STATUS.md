@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.140 — 12 yepyeni zırh
+- `tools/ekipman/zirh4.py` (zirh3.py yalnız yardımcı olarak kalır): `python3 zirh4.py ÇIKTI KAYNAK [war13]` → `node sikistir.mjs ham son .40` (war13 .36) → `simge.py` → 160 px webp. Kaynak dosyalar (`b_*.json`, `*_armor_lv01.glb`) depoda değil, git geçmişinden.
+- Tasarım kuralı: her zırhın omuz, gövde kesimi, alt beden ve sırt parçası sınıf içinde tekrar etmez. Üçgen 19–29 bin, dosya 1,3–1,9 MB.
+- `game_pelerin.js`: kat yüksekliği yarıçapa bağlı; üst üste iki etek binekte birbirine girmez.
+- Oyun içinde koşu ve üç binekte görüntüyle bakıldı. Sırt parçaları kanat takılıyken denenmedi.
+
 ## 2026.12.24.139 — Binek, pelerin ve darbe
 - `src/game_pelerin.js`: `kdPelAski` zırh geometrisinde kemere/omuza asılı kumaşı ayırır (parça + bacağa uzaklık), `kdPelSirt` bineğin üst yüzeyini 5 cm ızgarada ölçer, `kdPelerinSer` kumaşı o yüzeye yatırıp kalçaya bağlar. Binince bir kez hesaplanır, inince asıl geometri döner. Karşı oyuncuda da aynı yol (`kdMountApplyRider`).
 - `src/game_sarsinti.js`: `kdSarsVur`, `hurtEnt` sonrasında gövdeyi darbe yönünde yaylandırır. Saldırı kesilmez; patron ×.28, iri/elit ×.5. Yalnız vuranın ekranında görünür.

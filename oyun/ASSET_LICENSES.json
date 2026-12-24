@@ -601,7 +601,7 @@
    "file": "assets/silah/*_t10-13.glb, assets/armor/*_armor_t10-13.glb, assets/ui/*_t10-13.webp, assets/ui/mz_*.webp",
    "name": "55–70. seviye ekipman ve üretim malzemeleri",
    "author": "Kor Diyar",
-   "source": "Kor Diyar için kodla üretildi (kaynak/tools/ekipman/silah3.py, zirh3.py, malzeme.py, simge.py)",
+   "source": "Kor Diyar için kodla üretildi (kaynak/tools/ekipman/silah3.py, zirh4.py, malzeme.py, simge.py)",
    "license": "Projeye ait özgün içerik"
   },
   {

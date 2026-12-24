@@ -33,8 +33,8 @@ function kdPelerinSer(actor,m){
  for(let i=0;i<p.count;i++){const w=q.w[i];if(w<.01)continue;o.fromBufferAttribute(p,i);
   const x0=(o.x-q.hip.x)*olc,z0=(o.z-q.hip.z)*olc,s=(q.alt-o.y)*olc,yon=z0<0||s<0?-1:1,ark=yon<0;
   // kumaş boyu kadar yol: önde kısa kalır, arkada sağrıya uzanır
-  const L=ark?s*.94:Math.min(.34,s*.55),x=HP.x+x0*(1+(ark?.10:0)*Math.min(1,s/.5)),z=HP.z+z0+yon*L,kat=.030+Math.min(.05,Math.max(0,Math.abs(z0)-.12)*.12);
-  const zemin=S.at(x,z),otur=HP.y+(q.alt-q.hip.y)*olc,egim=otur-.02-(ark?.16:.10)*L-.45*Math.max(0,L-.55);
+  const L=ark?s*.94:Math.min(.34,s*.55),x=HP.x+x0*(1+(ark?.10:0)*Math.min(1,s/.5)),z=HP.z+z0+yon*L,kat=.026+Math.max(0,Math.hypot(x0,z0)-.12)*(ark?.45:.12);
+  const zemin=S.at(x,z),otur=HP.y+(q.alt-q.hip.y)*olc,egim=otur-.02-(ark?.26:.10)*L-.45*Math.max(0,L-.55);
   let y=Math.max(zemin+kat,egim-.45*Math.max(0,Math.abs(x-HP.x)-.20)+kat*.6);y=Math.min(y,otur+.10+kat);
   v.set(x,y,z).applyMatrix4(geri);p.setXYZ(i,o.x+(v.x-o.x)*w,o.y+(v.y-o.y)*w,o.z+(v.z-o.z)*w);
   // köşeyi kalçaya bağla: en büyük ağırlığı kalça alır, kalanı oranla küçülür
