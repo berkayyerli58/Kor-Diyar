@@ -88,7 +88,7 @@ function kdWrap(name,fn,filter){kdFX[name]=fn;return function(...args){
  if(kdSharing()&&(!filter||filter(args)))kdEmit(['v',name,args.map(v=>typeof v==='function'&&/shoot$/.test(name)?null:kdEnc(v))]); // merminin isabet işlevi asla gönderim sırasında çalıştırılmaz
  kdDepth++;try{return fn.apply(this,args)}finally{kdDepth--}}}
 kdSkillCastVfx=kdWrap('cast',kdSkillCastVfx);kdRankCastAccent=kdWrap('accent',kdRankCastAccent);kdKureFx=kdWrap('kure',kdKureFx);kdSkillImpactVfx=kdWrap('impact',kdSkillImpactVfx);kdDragonRoarVfx=kdWrap('roar',kdDragonRoarVfx);kdWarWave=kdWrap('wave',kdWarWave);kdFanContactVfx=kdWrap('fan',kdFanContactVfx);kdStrikeSparks=kdWrap('strike',kdStrikeSparks);kdHitFx=kdWrap('hitfx',kdHitFx);
-kdHavaSpin=kdWrap('hspin',kdHavaSpin);kdSkillField=kdWrap('field',kdSkillField);kdSkillVeil=kdWrap('veil',kdSkillVeil);kdSkillParticles=kdWrap('parts',kdSkillParticles);kdSkillArc=kdWrap('arc',kdSkillArc);kdSkillLink=kdWrap('link',kdSkillLink);
+kdHavaSpin=kdWrap('hspin',kdHavaSpin);kdDevPatla=kdWrap('dev',kdDevPatla);kdSersemFx=kdWrap('sersem',kdSersemFx);kdSkillField=kdWrap('field',kdSkillField);kdSkillVeil=kdWrap('veil',kdSkillVeil);kdSkillParticles=kdWrap('parts',kdSkillParticles);kdSkillArc=kdWrap('arc',kdSkillArc);kdSkillLink=kdWrap('link',kdSkillLink);
 kdMagicColumns=kdWrap('cols',kdMagicColumns);kdMagicOrb=kdWrap('orb',kdMagicOrb);kdMagicCrown=kdWrap('crown',kdMagicCrown);kdMagicShoot=kdWrap('mshoot',kdMagicShoot);shoot=kdWrap('shoot',shoot);
 decal=kdWrap('decal',decal);flash=kdWrap('flash',flash);lightBurst=kdWrap('light',lightBurst);ringFx=kdWrap('ring',ringFx);pillarFx=kdWrap('pillar',pillarFx);sparkFx=kdWrap('spark',sparkFx);
 pop=kdWrap('pop',pop,a=>a[4]!=='xp');

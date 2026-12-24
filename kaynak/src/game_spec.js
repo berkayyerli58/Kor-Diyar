@@ -361,28 +361,7 @@ function kdWarStart(s,spin,total){
 }}
 
 let kdDevRush=null;
-function kdDevCharge(s,t){
- if(!me||!t)return;
- cancelCmd();ATK.on=false;kdDevRush={actor:me,s,t,age:0,hit:false};
- me.an.lock=0;me.an.loop('run',2.2);
-}
-{const prev=update;update=function(dt){
- prev(dt);const c=kdDevRush;if(!c)return;
- if(dead||me!==c.actor||!kdAttackable(c.t)||dash){kdDevRush=null;return}
- c.age+=dt;faceTo(c.t);
- if(!c.hit){
- const d=d2(c.t),reach=atkRange(c.t)+.35;
- if(d<=reach){c.hit=true;c.age=0;kdWarClip(me.an.c.acts.kd_wsk_exec?'wsk_exec':'atk3',.62);return}
- if(c.age>1.8){kdDevRush=null;return}
- let left=Math.min(24*dt,d-reach);
- while(left>0){const step=Math.min(.12,left),x=P.x+Math.sin(face)*step,z=P.z+Math.cos(face)*step;if(!kdAdvanceClear(P.x,P.z,x,z)){kdDevRush=null;return}P.x=x;P.z=z;left-=step}
- P.y=gY(P.x,P.z);me.obj.position.set(P.x,P.y,P.z);me.obj.rotation.y=face;me.an.loop('run',2.2);
- }else if(c.age>=.25*KD_WAR_SKILL_TEMPO){kdDevRush=null;if(d2(c.t)>atkRange(c.t)+1.2)return;
- kdImpactKick(kdSkillRank(c.s.lv||1).shake);kdSkillArc(P.x,P.y+1.2,P.z,face,4.8,c.s.col,.34,-.55,2.5);
- kdSkillParticles(c.s,c.t.x,gY(c.t.x,c.t.z)+1,c.t.z,45,1,.5,'forward',face);
- skHit.call(c.s,c.t,c.s.mult,{execute:c.s.exec,exec2:1});
- }
-}}
+// Dev Kıran'ın koşusu ve darbesi: game_devkiran.js
 
 /* Layered organic sword-energy ribbons, independent of the generic spell circles. */
 function kdWarWave(dir,r,tilt,sweep,life,spin,skill){

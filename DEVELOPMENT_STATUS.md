@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.143 — Dev Kıran yenilendi
+- `game_devkiran.js`: atılma yalnız araziyle durur; engelde `findPath` ile dolanır (`kdDevYol`, en çok 48 m), yol yoksa `kdDevIade` mana ve beklemeyi geri verir.
+- Ölçüm (Ayaz, yazılım çizimi): önce 78 denemede 53 isabet, 0 sersemletme; sonra 104 denemede 104 isabet, 79 sersemletme.
+- Efektler `kdDevPatla` ve `kdSersemFx` ortak oyuna `kdWrap` ile gider; iki gerçek bilgisayarda denenmedi.
+
 ## 2026.12.24.142 — Binekte dökümlü kumaş
 - `kdPelerinSer`: arka kumaş sırt yüzeyini izler (`S.at`), sırtın yarı genişliği (`en`) aşılınca kalan kumaş böğürden sarkar; kabarıklık `dar` ile iner; yanlar uyluk kemiğine bağlanır.
 - `kdPelAski.gizli`: dış katın tamamen örttüğü alt kat üçgenleri binekte çizilmez (72×40 hücre, kaplama testi).

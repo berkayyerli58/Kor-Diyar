@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.24.142",
+ "surum": "2026.12.24.143",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Dev Kıran yenilendi",
+   "maddeler": [
+    "Dev Kıran artık boşa gitmiyor: savaşçı hedefe koşar, kalabalığı iki yana iter, kaya ve yamacın etrafından dolaşır ve vurur.",
+    "Vuruş yaratığı sersemletebilir. Şans ve süre yetenek seviyesiyle artar; patronlarda ikisi de daha düşüktür. Değerler yetenek penceresinde yazar.",
+    "Vuruşta yerden ışık halkası patlar; rengi yetenek kademesine göre mavi, yeşil, turuncu ve mavi-mor olur.",
+    "Yol tamamen kapalıysa harcanan mana ve bekleme süresi geri verilir."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Binekte dökümlü kumaş",
