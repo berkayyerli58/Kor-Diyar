@@ -43,7 +43,7 @@ function kdContactTime(an,dt){
  return dt-hold+extra;
 }
 function kdMarkContact(actor,heavy,critical){
- if(!actor?.an?.cur||actor.an.cur.getClip()?.name!==ATK.clip||P.ctl?.impactShake===false)return;
+ if(actor?.kdNin||!actor?.an?.cur||actor.an.cur.getClip()?.name!==ATK.clip||P.ctl?.impactShake===false)return;
  const room=Math.max(0,ATK.end-now),T=kdKombo().dur,hold=Math.min(room*.22,(heavy?T[1]:T[0])+(critical?.008:0));
  if(hold>.005)actor.an.kdContactPause={action:actor.an.cur,hold,debt:hold,rate:hold/(room*.82-hold)};
 }
@@ -70,10 +70,10 @@ basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;if(typeof kdKo
  const clip=nin||blow||(volley&&me.an.c.acts[volley]?volley:fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip);
  combo++;comboT=now;kdFanQueuedUntil=-Infinity;kdQueuedActor=null;
  me.an.kdContactPause=null;me.kdGuardUntil=now+iv+7;
- const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=Number.isInteger(a?.getClip()?.userData?.kdVurus)?dur/(iv*(fan?.954:.985)):fan?dur/(iv*(heavy?1.04:.92)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;const vr=Number.isInteger(a?.getClip()?.userData?.kdVurus);
+ const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=nin?dur/iv:Number.isInteger(a?.getClip()?.userData?.kdVurus)?dur/(iv*(fan?.954:.985)):fan?dur/(iv*(heavy?1.04:.92)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;const vr=Number.isInteger(a?.getClip()?.userData?.kdVurus);
  if(fan){atkCd=activeDur;combo=heavy?0:combo;comboT=now}
- if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,vr?(adim?.07:.11):fan?.045:nin?.07:blow&&step?.06:clip.startsWith('kd_')?.085:.055);
- me.an.lock=blow||vr||nin?iv+.05:fan?activeDur:iv*.98;// kilit bir sonraki vuruşa dek sürer: araya bekleme ya da koşu karesi giremez
+ if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,nin&&vr&&adim?Math.min(.048,iv*.16):vr?(adim?.07:.11):fan?.045:nin?.07:blow&&step?.06:clip.startsWith('kd_')?.085:.055);
+ me.an.lock=nin?iv+.012:blow||vr?iv+.05:fan?activeDur:iv*.98;// kilit bir sonraki vuruşa dek sürer: araya bekleme ya da koşu karesi giremez
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
  // Az farklı temas anları, üçüncü darbede daha uzun hazırlık; darbe sadece bir kez gerçekleşir.
  const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.37,.50][step]);

@@ -145,6 +145,9 @@ function kdWeaponRigAfterPose(actor,dt,mounted=false){
  const sockets=actor.kdSockets;if(!sockets?.size)return;
  const name=actor.an?.cur?.getClip()?.name||'idle',layer=kdRigLayer(actor,'kdWeaponLayer'),root=actor.obj;
  if(name==='death')return;
+ // Ninja silahları kendi klibinde iki kol ile birlikte çözülür.
+ // İkinci IK geçişi dirsek yönünü ve ok-kiriş temasını bozar.
+ if(!mounted&&actor.kdNin&&/^kd_(nin_|vr_nd|wsk_nin_)/.test(name))return;
  const q=kdRigQuat(root),V=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(q),caps=kdRigBody(actor)?.map(([a,b,r])=>[kdRigPoint(a),kdRigPoint(b),r])||[];
  const set=(b,v)=>{kdRigSave(layer,b);kdRigSetWorld(b,v)};
  for(const r of sockets.values()){
