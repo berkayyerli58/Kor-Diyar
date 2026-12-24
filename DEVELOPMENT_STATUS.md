@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.141 — Binekte kısa kumaş
+- `KD_PEL_BOY` (arka .36 m, yan .34 m) binekteki kumaş boyunu belirler; kısa parça olduğu gibi kalır. `kdPelAski.kat` parçaları dıştan içe sıralar, `kdPelSirt.at` ızgarayı yumuşak okur.
+- Darbe tepkisi ölçüldü (`__sarsVur`): kutup kurdu 3,7° / ağır 7,1°, gergedan 1,9° / 3,5°.
+
 ## 2026.12.24.140 — 12 yepyeni zırh
 - `tools/ekipman/zirh4.py` (zirh3.py yalnız yardımcı olarak kalır): `python3 zirh4.py ÇIKTI KAYNAK [war13]` → `node sikistir.mjs ham son .40` (war13 .36) → `simge.py` → 160 px webp. Kaynak dosyalar (`b_*.json`, `*_armor_lv01.glb`) depoda değil, git geçmişinden.
 - Tasarım kuralı: her zırhın omuz, gövde kesimi, alt beden ve sırt parçası sınıf içinde tekrar etmez. Üçgen 19–29 bin, dosya 1,3–1,9 MB.
