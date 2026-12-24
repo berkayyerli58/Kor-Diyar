@@ -76,7 +76,7 @@ function kdQuestSheets(body){
 // Sıra kayıtta sabittir: ilk üçü eski kayıtlardaki puanların yeridir. Görünüm sırası ayrıdır.
 const kdStatShort=['STR','VIT','LUK','HP','INT','DEX'],kdStatOrder=[3,4,0,5,1,2];
 const kdStatHints=['Saldırı +1 · Delici vuruş +%0,03','Savunma +1 · Hasar azaltma +%0,05','Kritik +%0,15 · Eşya düşürme +%0,10','Maks. HP +14','Maks. SP +7 · Beceri hasarı +%0,20','Saldırı hızı +%0,20 · Kaçınma +%0,10'];
-const kdStatHint=i=>typeof kdCaster==='function'&&kdCaster(P)?i===0?'Her 10 puan: Saldırı +3 · Delici vuruş +%0,3':i===4?'Saldırı +1 · Maks. SP +7 · Beceri hasarı +%0,10':kdStatHints[i]:kdStatHints[i];
+const kdStatHint=i=>P?.cls==='nin'&&(i===0||i===5)?i?'Saldırı +1 · Saldırı hızı +%0,10 · Kaçınma +%0,10':'Her 10 puan: Saldırı +3 · Delici vuruş +%0,3':typeof kdCaster==='function'&&kdCaster(P)?i===0?'Her 10 puan: Saldırı +3 · Delici vuruş +%0,3':i===4?'Saldırı +1 · Maks. SP +7 · Beceri hasarı +%0,10':kdStatHints[i]:kdStatHints[i];
 const KD_STAT_PER=3,KD_STAT_MAX=90;
 function kdStatLeft(p,j){return Math.max(0,(p.lvl-1)*KD_STAT_PER-j.stats.reduce((a,b)=>a+b,0))}
 function kdRenderCharacter(force=false){

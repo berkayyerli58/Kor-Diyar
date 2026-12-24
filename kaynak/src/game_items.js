@@ -84,9 +84,51 @@ const KD_GEAR_MODELS=Object.freeze([
  {cls:'spi',type:'zirh',tier:12,name:'Ruh İmparatoriçesi Zırhı',icon:'spi_zirh_t12.webp',model:'assets/armor/spi_armor_t12.glb',price:1275000,headMin:1.39,glove:0x3a2030},
  {cls:'spi',type:'silah',tier:12,name:'Ruh İmparatoriçesi Çanı',icon:'spi_silah_t12.webp',model:'assets/silah/spi_t12.glb',price:1500000},
  {cls:'spi',type:'zirh',tier:13,name:'Ay Tanrıçası Zırhı',icon:'spi_zirh_t13.webp',model:'assets/armor/spi_armor_t13.glb',price:2550000,headMin:1.39,glove:0x1c1830},
- {cls:'spi',type:'silah',tier:13,name:'Eclips, Ay Tutulması Çanı',icon:'spi_silah_t13.webp',model:'assets/silah/spi_t13.glb',price:3000000}
+ {cls:'spi',type:'silah',tier:13,name:'Eclips, Ay Tutulması Çanı',icon:'spi_silah_t13.webp',model:'assets/silah/spi_t13.glb',price:3000000},
+ {cls:'nin',type:'silah',tier:0,name:'Çırak Hançeri',icon:'nin_silah_t0.webp',price:300},
+ {cls:'nin',type:'silah',tier:0,name:'Çırak Yayı',icon:'nin_yay_t0.webp',price:300,yay:1},
+ {cls:'nin',type:'silah',tier:1,name:'Demir Hançer',icon:'nin_silah_t1.webp',price:1500},
+ {cls:'nin',type:'silah',tier:1,name:'Avcı Yayı',icon:'nin_yay_t1.webp',price:1500,yay:1},
+ {cls:'nin',type:'silah',tier:2,name:'Gümüş Pençe',icon:'nin_silah_t2.webp',price:6000},
+ {cls:'nin',type:'silah',tier:2,name:'Gümüş Yay',icon:'nin_yay_t2.webp',price:6000,yay:1},
+ {cls:'nin',type:'silah',tier:3,name:'Gece Bıçağı',icon:'nin_silah_t3.webp',price:20000},
+ {cls:'nin',type:'silah',tier:3,name:'Şahin Yayı',icon:'nin_yay_t3.webp',price:20000,yay:1},
+ {cls:'nin',type:'silah',tier:4,name:'Zehirli Diş',icon:'nin_silah_t4.webp',price:45000},
+ {cls:'nin',type:'silah',tier:4,name:'İblis Boynuzu Yayı',icon:'nin_yay_t4.webp',price:45000,yay:1},
+ {cls:'nin',type:'silah',tier:5,name:'Kara Yaprak Hançeri',icon:'nin_silah_t5.webp',price:85000},
+ {cls:'nin',type:'silah',tier:5,name:'Kara Tüy Yayı',icon:'nin_yay_t5.webp',price:85000,yay:1},
+ {cls:'nin',type:'silah',tier:6,name:'Hayalet Pençesi',icon:'nin_silah_t6.webp',price:140000},
+ {cls:'nin',type:'silah',tier:6,name:'Rüzgâr Yayı',icon:'nin_yay_t6.webp',price:140000,yay:1},
+ {cls:'nin',type:'silah',tier:7,name:'Kanlı Hilal',icon:'nin_silah_t7.webp',price:210000},
+ {cls:'nin',type:'silah',tier:7,name:'Göksel Avcı',icon:'nin_yay_t7.webp',price:210000,yay:1},
+ {cls:'nin',type:'silah',tier:8,name:'Kuzey Hançeri',icon:'nin_silah_t8.webp',price:310000},
+ {cls:'nin',type:'silah',tier:8,name:'Kuzey Yayı',icon:'nin_yay_t8.webp',price:310000,yay:1},
+ {cls:'nin',type:'silah',tier:9,name:'Kırağı Dişi',icon:'nin_silah_t9.webp',price:450000},
+ {cls:'nin',type:'silah',tier:9,name:'Buzul Yayı',icon:'nin_yay_t9.webp',price:450000,yay:1},
+ {cls:'nin',type:'silah',tier:10,name:'Gölge Yırtanı',icon:'nin_silah_t10.webp',price:650000},
+ {cls:'nin',type:'silah',tier:10,name:'Fırtına Yayı',icon:'nin_yay_t10.webp',price:650000,yay:1},
+ {cls:'nin',type:'silah',tier:11,name:'Ejderha Pençesi',icon:'nin_silah_t11.webp',price:900000},
+ {cls:'nin',type:'silah',tier:11,name:'Ejderha Yayı',icon:'nin_yay_t11.webp',price:900000,yay:1},
+ {cls:'nin',type:'silah',tier:12,name:'Ölümün İkizleri',icon:'nin_silah_t12.webp',price:1500000},
+ {cls:'nin',type:'silah',tier:12,name:'Gökyüzü Hükümdarı',icon:'nin_yay_t12.webp',price:1500000,yay:1},
+ {cls:'nin',type:'silah',tier:13,name:'Sonsuz Gölge',icon:'nin_silah_t13.webp',price:3000000},
+ {cls:'nin',type:'silah',tier:13,name:'Göğü Delen',icon:'nin_yay_t13.webp',price:3000000,yay:1},
+ {cls:'nin',type:'zirh',tier:0,name:'Çırak Ninja Kıyafeti',icon:'nin_zirh_t0.webp',model:'assets/armor/nin_armor_t0.glb',price:240,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:1,name:'Gölge Kıyafeti',icon:'nin_zirh_t1.webp',model:'assets/armor/nin_armor_t1.glb',price:1400,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:2,name:'Gümüş Yaprak',icon:'nin_zirh_t2.webp',model:'assets/armor/nin_armor_t2.glb',price:5200,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:3,name:'Rüzgâr Muhafızı',icon:'nin_zirh_t3.webp',model:'assets/armor/nin_armor_t3.glb',price:17000,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:4,name:'Kızıl Gölge',icon:'nin_zirh_t4.webp',model:'assets/armor/nin_armor_t4.glb',price:38250,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:5,name:'Kara İpek',icon:'nin_zirh_t5.webp',model:'assets/armor/nin_armor_t5.glb',price:72250,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:6,name:'Hayalet Zırhı',icon:'nin_zirh_t6.webp',model:'assets/armor/nin_armor_t6.glb',price:119000,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:7,name:'Sessiz Ölüm',icon:'nin_zirh_t7.webp',model:'assets/armor/nin_armor_t7.glb',price:178500,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:8,name:'Kuzey Gölgesi',icon:'nin_zirh_t8.webp',model:'assets/armor/nin_armor_t8.glb',price:263500,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:9,name:'Buz Çiçeği',icon:'nin_zirh_t9.webp',model:'assets/armor/nin_armor_t9.glb',price:382500,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:10,name:'Gece İmparatoriçesi',icon:'nin_zirh_t10.webp',model:'assets/armor/nin_armor_t10.glb',price:552500,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:11,name:'Ejderha Gölgesi',icon:'nin_zirh_t11.webp',model:'assets/armor/nin_armor_t11.glb',price:765000,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:12,name:'Karanlık Hükümdar',icon:'nin_zirh_t12.webp',model:'assets/armor/nin_armor_t12.glb',price:1275000,headMin:1.492},
+ {cls:'nin',type:'zirh',tier:13,name:'Ebedi Gece Zırhı',icon:'nin_zirh_t13.webp',model:'assets/armor/nin_armor_t13.glb',price:2550000,headMin:1.492}
 ]);
-function kdGearDefinition(it,c=P.cls){if(!it||it.rod)return null;return KD_GEAR_MODELS.find(d=>d.cls===(it.gearClass||c)&&d.type===it.type&&d.tier===it.tier)||null}
+function kdGearDefinition(it,c=P.cls){if(!it||it.rod)return null;return KD_GEAR_MODELS.find(d=>d.cls===(it.gearClass||c)&&d.type===it.type&&d.tier===it.tier&&!!d.yay===!!it.yay)||null}
 function kdGearName(it,c=P.cls){return it.rod?BLK_OLTA[Math.max(0,Math.min(9,it.plus|0))]:kdGearDefinition(it,c)?.name||TYPES[it.type].tiers[it.tier]}
 function kdGearAllowed(it,c=P.cls,lvl=P.lvl){return !it||(it.type==='kanat'||(lvl??1)>=(KD_TIER_LV[it.tier|0]||1)||!['silah','zirh','kask','kalkan','kolye','bilezik','ayak'].includes(it.type))&&(!it.gearClass||it.gearClass===c)}
 function kdTagClassGear(p){for(const it of [...Object.values(p.eq||{}),...(p.inv||[]),...(p.depot||[])])if(it&&!it.gearClass&&kdGearDefinition(it,p.cls))it.gearClass=p.cls;}
@@ -125,7 +167,7 @@ function kdSelectVisual(){if(typeof document.querySelectorAll==='function')for(c
 const KD_EQUIP_LABEL={silah:'Silah',zirh:'Zırh',kask:'Miğfer',ayak:'Ayakkabı',bilezik:'Bilezik',kolye:'Kolye',kalkan:'Kalkan',eldiven:'Eldiven',kupe:'Küpe',yuzuk:'Yüzük',kemer:'Kemer',kanat:'Kanat'};
 // Yuvalar vücuttaki yerlerinde durur; ince çizgiler yanlardaki yuvaları ait oldukları noktaya bağlar.
 const KD_EQ_LINES='<svg class="kd-eq-cizgi" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M26 20H35L43.5 24M74 20H65L52 23M26 54H33L38 53M74 54H67L62 53M26 86H31L37.5 50"/></svg>';
-function kdEquipCabinet(){const on=typeof pet!=='undefined'&&pet&&PETS[pet.id]?.tur?pet:null;return '<div class="kd-eq-grid kd-eq-beden"><img class="kd-eq-siluet" src="assets/ui/siluet_'+(['war','mag','spi'].includes(P.cls)?P.cls:'war')+'.webp" alt="" draggable="false">'+KD_EQ_LINES+SLOTS.map(slot=>{
+function kdEquipCabinet(){const on=typeof pet!=='undefined'&&pet&&PETS[pet.id]?.tur?pet:null;return '<div class="kd-eq-grid kd-eq-beden"><img class="kd-eq-siluet" src="assets/ui/siluet_'+(KD_PLAYABLE_CLASSES.includes(P.cls)?P.cls:'war')+'.webp" alt="" draggable="false">'+KD_EQ_LINES+SLOTS.map(slot=>{
  const it=P.eq[slot],name=KD_EQUIP_LABEL[slot]||TYPES[slot].n||slot;return '<button type="button" class="kd-eq-cell '+(it?'kd-equipped ':'')+(typeof isSel==='function'&&isSel('eq',slot)?'sel':'')+'" data-eq="'+slot+'" draggable="'+!!it+'" aria-label="'+esc(name+(it?': '+itemName(it):' yuvası boş'))+'"><span class="kd-eq-icon">'+(it?kdItemIcon(it)+(it.type==='kanat'?'':'<span class="kd-count">+'+(it.plus||0)+'</span>'):'<span class="kd-ghost">'+kdItemIcon({type:slot,tier:slot==='kanat'?0:1,plus:0,b:[],gearClass:P.cls})+'</span>')+'</span></button>'}).join('')+
  '<button type="button" class="kd-eq-cell kd-eq-pet '+(on?'kd-equipped':'')+'" data-w="wPet" title="Pet (P)" aria-label="Pet penceresi"><span class="kd-eq-icon">'+(on?kdGearArt('ic_pet_'+on.id+'.webp')+'<span class="kd-count">'+on.lvl+'</span>':'<span class="kd-ghost">'+kdGearArt('ic_pet_tilki.webp')+'</span>')+'</span></button></div>'}
 renderInv=function(){
@@ -205,10 +247,10 @@ document.addEventListener('dblclick',e=>{const el=e.target.closest('[data-kd-sta
 const KD_SHOP_PRICE=[300,1500,6000,20000,45000,85000,140000,210000,310000,450000],KD_SHOP_K={silah:1,zirh:.8,kask:.55,ayak:.55,kolye:.65,kalkan:.6,bilezik:.7},KD_HP_PRICE=40;
 const KD_SHOP_KIND=()=>SHOPF==='w'?'w':SHOPF==='a'?'a':'';
 function kdCatalog(){
- const kind=KD_SHOP_KIND(),gear=[],pot=[],scroll=[],wings=[],mounts=[],cls=['war','mag','spi'].includes(P.cls)?P.cls:'war';
+ const kind=KD_SHOP_KIND(),gear=[],pot=[],scroll=[],wings=[],mounts=[],cls=KD_PLAYABLE_CLASSES.includes(P.cls)?P.cls:'war';
  if(kind)for(const type of kind==='w'?['silah']:SLOTS.filter(t=>!['silah','kanat','pelerin'].includes(t))){const T=TYPES[type];if(!T)continue;const own=['silah','zirh'].includes(type);
-  for(const c of own?[cls,...['war','mag','spi'].filter(c=>c!==cls)]:[null])for(let t=0;t<T.tiers.length;t++){const d=c?KD_GEAR_MODELS.find(d=>d.cls===c&&d.type===type&&d.tier===t):null;if(own&&(!d||KD_TIER_LV[t]>KD_DUSME_LV))continue;
-   gear.push({sku:'gear:'+type+':'+t+(c?':'+c:''),name:d?.name||T.tiers[t],price:d?.price??Math.max(40,Math.round(KD_SHOP_PRICE[t]*(KD_SHOP_K[type]||.6)/10)*10),art:()=>kdItemIcon({type,tier:t,gearClass:c||undefined}),type,t,lvl:KD_TIER_LV[t],row:type+(c||''),w:type==='silah'?3:type==='zirh'?2:1,gearClass:c||undefined})}}
+  for(const c of own?[cls,...KD_PLAYABLE_CLASSES.filter(c=>c!==cls)]:[null])for(const yay of c==='nin'&&type==='silah'?[0,1]:[0])for(let t=0;t<T.tiers.length;t++){const d=c?KD_GEAR_MODELS.find(d=>d.cls===c&&d.type===type&&d.tier===t&&!!d.yay===!!yay):null;if(own&&(!d||KD_TIER_LV[t]>KD_DUSME_LV))continue;
+   gear.push({sku:'gear:'+type+':'+t+(c?':'+c:'')+(yay?':yay':''),name:d?.name||T.tiers[t],price:d?.price??Math.max(40,Math.round(KD_SHOP_PRICE[t]*(KD_SHOP_K[type]||.6)/10)*10),art:()=>kdItemIcon({type,tier:t,gearClass:c||undefined,yay}),type,t,yay,lvl:KD_TIER_LV[t],row:type+(c||'')+(yay?'yay':''),w:type==='silah'?3:type==='zirh'?2:1,gearClass:c||undefined})}}
  if(!kind){
   pot.push({sku:'hp',st:'hp',name:kdHp.name,price:KD_HP_PRICE,art:()=>kdSprite(0),row:'pot'});
   for(const [k,p] of Object.entries(POT_DEF))(p.scroll?scroll:pot).push({sku:'pot:'+k,st:'pot_'+k,name:p.n,price:p.price,art:()=>kdMatIcon('pot_'+k),row:p.scroll?'scroll':'pot'});
@@ -246,7 +288,7 @@ function kdRenderShop(){
 function kdBuy(sku){if(sysKind!=='shop'||$('#wSys').hidden||dead)return;if(!kdVendorNear()){log('Alışveriş için ilgili tüccarın yanına git.','#ff8a70');return}if(kdShopTab!=='al')return;const row=kdShopRows().find(r=>r.sku===sku);if(!row)return;
  const q=row.st?kdShopQty:1,total=row.price*q;if(![1,10,50].includes(q)||!Number.isFinite(total)||total<0)return;const why=kdShopWhy(row,q);if(why){log(why,'#ff8a70');return}
  if(row.mount){kdMountBuy(row.mount);return}
- if(row.type){const it=makeItem(row.type,KD_TIER_LV[row.t],0,0);it.tier=row.t;if(row.gearClass)it.gearClass=row.gearClass;P.inv.push(it)}else if(sku==='hp')P.pot+=q;else P.mats[row.st]=(P.mats[row.st]||0)+q;
+ if(row.type){const it=makeItem(row.type,KD_TIER_LV[row.t],0,0);it.tier=row.t;if(row.gearClass)it.gearClass=row.gearClass;delete it.yay;if(row.yay)it.yay=1;P.inv.push(it)}else if(sku==='hp')P.pot+=q;else P.mats[row.st]=(P.mats[row.st]||0)+q;
  P.gold-=total;log('Satın alındı: '+row.name+(q>1?' ×'+q:''),'#f3d36a');tone(990,.06,'sine',.03);refreshWins();save();
 }
 document.addEventListener('contextmenu',e=>{const el=e.target.closest?.('.kd-dk [data-kd-buy],.kd-dk [data-kd-sellask]');if(!el)return;e.preventDefault();if(el.dataset.kdBuy)kdBuy(el.dataset.kdBuy);else kdSellClick(+el.dataset.kdSellask)});

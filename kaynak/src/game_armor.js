@@ -78,12 +78,15 @@ function kdArmorAsset(d){
  }
  return KD_ARMOR_CACHE.get(d.model);
 }
-function kdArmorHeadGeometry(original,d){
+function kdArmorHeadGeometry(original,d,sacKemik){
  const g=original.clone(),p=g.attributes.position,index=g.index,out=[];
  if(!index)throw Error('Karakter indeksi eksik');
+ // Atkuyruğu baş sınırının altına iner; kemiğine bağlı üçgenler korunur.
+ const sac=sacKemik?.size?new Uint8Array(p.count):null,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;
+ if(sac)for(let i=0;i<p.count;i++){let w=0;for(let k=0;k<4;k++)if(sacKemik.has(si.getComponent(i,k)))w+=sw.getComponent(i,k);if(w>.45)sac[i]=1}
  for(let i=0;i<index.count;i+=3){
   const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);
-  if([a,b,c].every(k=>p.getY(k)>=d.headMin&&p.getY(k)<=(d.headMax??Infinity)))out.push(a,b,c);
+  if([a,b,c].every(k=>sac?.[k]||p.getY(k)>=d.headMin&&p.getY(k)<=(d.headMax??Infinity)))out.push(a,b,c);
  }
  if(out.length<30)throw Error('Karakter baş maskesi bulunamadı');
  g.clearGroups();g.setIndex(out);g.setDrawRange(0,out.length);return g;
@@ -145,12 +148,12 @@ function kdArmorAttach(actor,src,d,isPreview){
  const ss=src.skeleton,bs=body.skeleton;
  // The generated mesh uses the exact same bind pose and indexed joints.
  if(ss.bones.length!==bs.bones.length||ss.bones.some((b,i)=>b.name!==bs.bones[i].name||ss.boneInverses[i].elements.some((q,k)=>Math.abs(q-bs.boneInverses[i].elements[k])>1e-3)))throw Error('Zırh ve karakter iskeleti uyuşmuyor');
- const original=body.geometry,head=kdArmorHeadGeometry(original,d),hands=kdArmorHandsGeometry(body);
+ const original=body.geometry,head=kdArmorHeadGeometry(original,d,d.cls==='nin'?new Set(body.skeleton.bones.map((b,i)=>/ponytail/i.test(b.name)?i:-1).filter(i=>i>=0)):null),hands=kdArmorHandsGeometry(body);
  const material=src.material.clone();kdPbrMaterial(material);material.envMapIntensity=isPreview?.8:1;if(!isPreview)reg(material);
  const skin=kdArmorCloneSkin(body,src.geometry,material,isPreview);skin.name='KDArmor_'+d.cls;
  // The wrist joins a thin glove made from the real hand, not a distorted,
  // independently modelled hand. This preserves the native weapon contact.
- const gloveMaterial=new THREE.MeshStandardMaterial({color:(d.glove??({war:0x4c382a,mag:0x24222b,spi:0xaaa8b7})[d.cls])||0x444444,roughness:.72,metalness:.10,side:THREE.DoubleSide});
+ const gloveMaterial=d.cls==='nin'?body.material.clone():new THREE.MeshStandardMaterial({color:(d.glove??({war:0x4c382a,mag:0x24222b,spi:0xaaa8b7})[d.cls])||0x444444,roughness:.72,metalness:.10,side:THREE.DoubleSide});
  gloveMaterial.envMapIntensity=isPreview?.65:1;if(!isPreview)reg(gloveMaterial);
  const gloves=kdArmorCloneSkin(body,hands,gloveMaterial,isPreview);gloves.name='KDArmorNativeGloves_'+d.cls;
  for(const k of ['kdIronGrip','kdSpiritGrip'])if(body.userData[k])gloves.userData[k]=true;

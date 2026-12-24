@@ -158,6 +158,45 @@ def ruhkilic(g,k): # gökten inen kılıçlar
     if k: g.arc(0,.30,.62,20,160,0,0,.06)
     if k>2: g.arc(0,.22,.92,28,152,0,0,.05)
 M.update(runering=runhalka,bladefall=ruhkilic)
+def hancer(g,x,y,a,l,w=.075):
+    """Kısa, eğri hançer."""
+    d=np.array([math.cos(math.radians(a)),math.sin(math.radians(a))]);n=np.array([-d[1],d[0]]);o=np.array([x,y]);t=np.linspace(0,1,24)[:,None];c=o+d*l*(.30+.70*t)+n*(.13*l*t**2);v=(w*np.sin(np.pi*np.clip(.28+.72*t,0,1))**.6)
+    g.poly(np.concatenate([c+n*v,(c-n*v*.55)[::-1]]));g.line(o,o+d*l*.27,w*.60,w*.60);g.line(o+d*l*.28+n*w*2.0,o+d*l*.28-n*w*2.0,w*.5,w*.5);g.dot(*(o-d*.02),w*.80)
+def ok(g,x0,y0,x1,y1,w=.036):
+    a=np.array([x0,y0]);b=np.array([x1,y1]);d=(b-a)/np.linalg.norm(b-a);n=np.array([-d[1],d[0]]);g.line(a,b-d*.16,w,w);g.poly([b,b-d*.24+n*.115,b-d*.17,b-d*.24-n*.115])
+    for q in (0,.10,.20):
+        for s in (-1,1):g.line(a+d*q,a+d*(q-.10)+n*s*.12,w*.8,w*.4)
+def ngolge(g,k):
+    [g.arc(-.10+.16*i,.10,.78-.14*i,105,250,0,0,.10-.02*i) for i in range(k+1)];hancer(g,-.42,.52,-52,1.34,.095);hancer(g,.10,.66,-34,1.0,.075)
+def nbicak(g,k): [g.arc(-.95+.0*i,-.95+.0*i,1.02+.26*i,12,78,0,0,.075) for i in range(3+(k>1))];hancer(g,.62,.62,-135,1.30,.090);k and g.line((-.72,.78),(.50,-.72),0,0,.05)
+def nkasirga(g,k):
+    [g.arc(0,0,.86-.0*i,a,a+92,0,0,.115) for i,a in enumerate((-20,100,220))];[hancer(g,.13*math.cos(math.radians(a)),.13*math.sin(math.radians(a)),a,.62,.080) for a in (30,150,270)];k>1 and g.ring(0,0,.62,.035)
+def nnefes(g,k):
+    [g.dot(x,y,r) for x,y,r in ((.12,.02,.34),(.46,-.20,.27),(.50,.24,.25),(-.10,.30,.21),(-.04,-.24,.20),(.74,.02,.18))];g.dot(.06,-.04,.085,True);g.dot(.32,-.04,.085,True);g.poly([(.14,.16),(.19,.06),(.24,.16)],True);g.line((-.92,.10),(-.28,.06),.0,.09);k and g.line((-.86,-.20),(-.34,-.12),0,.06);k>1 and g.line((-.80,.40),(-.34,.26),0,.06)
+def ninis(g,k):
+    hancer(g,-.22,-.86,84,1.36,.090);hancer(g,.24,-.86,96,1.36,.090)
+    for q in (-1,1): g.bolt([(q*.12,.58),(q*.40,.66),(q*.58,.50),(q*.90,.62)],.075); k and g.bolt([(q*.16,.70),(q*.42,.86),(q*.70,.80)],.055)
+def nsongolge(g,k):
+    for x,s in ((-.52,.72),(.52,.72),(0,1.0)):
+        g.dot(x,-.42*s-.02,.155*s,x==0 and False);g.poly([(x-.34*s,.80*s),(x-.27*s,-.10*s),(x,-.24*s),(x+.27*s,-.10*s),(x+.34*s,.80*s),(x,.62*s)])
+    g.line((-.88,.50),(.88,-.26),0,0,.075);k and g.line((-.88,-.26),(.88,.50),0,0,.075);k>1 and g.arc(0,0,.94,200,340,0,0,.07)
+def ngizlen(g,k): # maskeli göz
+    g.poly([(-.86,-.36),(0,-.62),(.86,-.36),(.80,.30),(0,.62),(-.80,.30)]);[g.poly([(q*.16,.04),(q*.40,-.20),(q*.70,-.12),(q*.46,.08)],True) for q in (-1,1)];[g.line((-.70,.24+.13*i),(.70,.24+.13*i-.0),0,0,.022) for i in range(0)];k and [g.line((q*.86,-.30),(q*1.02,.48),.07,0) for q in (-1,1)];k>1 and g.shard(0,-.20,-90,.30,.09)
+def nzehir(g,k):
+    hancer(g,-.60,.62,-45,1.70,.100);[g.poly(np.stack([x+.12*s*np.sin(np.linspace(0,np.pi,20))*np.sin(np.linspace(0,np.pi,20))**.2*np.linspace(.2,1.35,20),y+.34*s*np.linspace(0,1,20)],1).tolist()+np.stack([x-.12*s*np.sin(np.linspace(0,np.pi,20))*np.linspace(.2,1.35,20),y+.34*s*np.linspace(0,1,20)],1)[::-1].tolist()) for x,y,s in ((.42,.16,1.2),(.02,.52,.9),(.72,-.12,.9))[:2+(k>0)]];k>1 and g.arc(0,0,.92,150,250,0,0,.06)
+def ndelici(g,k): ok(g,-.86,.62,.88,-.62,.050);[g.arc(.10+.26*i,-.07-.19*i,.36-.04*i,40,250,0,0,.055) for i in range(1+k)]
+def nardisik(g,k): [ok(g,-.80+.10*abs(i),.40*i+.18,.78-.10*abs(i),.40*i-.18,.040) for i in ((-1,0,1) if k<2 else (-1.5,-.5,.5,1.5))]
+def nyagmur(g,k): [ok(g,x-.12,-.90+y,x+.12,.42+y,.038) for x,y in ((-.56,.10),(0,-.02),(.56,.16))];k and [ok(g,x-.06,-.86,x+.06,-.16,.028) for x in (-.29,.29)];g.arc(0,.44,.80,24,156,0,0,.07);k>1 and g.arc(0,.24,.80,34,146,0,0,.05)
+def nalev(g,k): ok(g,-.84,.66,.40,-.32,.046);g.flame(.42,.30,1.14,.34,-.10);g.flame(.10,.40,.62,.18,-.12);k and g.flame(.74,.34,.66,.18,.08);g.dot(.42,.02,.10,True)
+def nzehirok(g,k): ok(g,-.86,.72,.76,-.72,.046);[g.dot(x,y,r) for x,y,r in ((.50,.34,.24),(.16,.58,.17),(-.30,-.28,.19),(.02,-.58,.13))[:3+(k>0)]];g.dot(.50,.34,.10,True);g.dot(-.30,-.28,.08,True)
+def nejder(g,k):
+    t=np.linspace(0,1,60);g.taper(np.stack([-.80+1.22*t+.16*np.sin(t*9),.70-1.02*t+.22*np.sin(t*9+1.1)],1),.03,.17);g.poly([(.30,-.20),(.42,-.58),(.72,-.66),(1.0,-.44),(.74,-.36),(.96,-.24),(.62,-.10)]);g.dot(.62,-.48,.045,True);[g.line(a,b,.075,0) for a,b in (((.46,-.52),(.18,-.92)),((.58,-.60),(.44,-.98)))];k and [g.line((x,y),(x-.20,y-.18),.06,0) for x,y in ((-.12,.02),(-.44,.34))];k>1 and g.line((.84,-.40),(1.0,-.02),.035,0)
+def nruzgar(g,k):
+    for y,l,r in ((-.44,.70,.24),(-.02,.90,.28),(.42,.62,.22))[:2+(k>0)]: g.line((-.88,y),(-.88+l*1.2,y),.02,.075);g.arc(-.88+l*1.2,y-r,r,90,-160,.075,.01)
+    g.poly([(.10,.86),(.30,.52),(.62,.60),(.92,.80),(.88,.92),(.12,.92)])
+def nkartal(g,k):
+    t=np.linspace(-1,1,40);g.poly(np.concatenate([np.stack([t*.90,-.44*(1-t**2)+.05],1),np.stack([t*.90,.40*(1-t**2)+.05],1)[::-1]]));g.dot(0,.03,.33,True);g.dot(0,.03,.25);g.poly([(0,-.18),(.065,.03),(0,.24),(-.065,.03)],True);g.arc(0,.42,1.02,222,318,0,0,.12);k and [g.line((q*.60,.44),(q*.42,.86),.07,0) for q in (-1,1)];k>1 and g.line((0,.52),(0,.94),.07,0)
+M.update({f.__name__:f for f in (ngolge,nbicak,nkasirga,nnefes,ninis,nsongolge,ngizlen,nzehir,ndelici,nardisik,nyagmur,nalev,nzehirok,nejder,nruzgar,nkartal)})
 if __name__=='__main__':
     done={}; rows=list(M.items()); uniq=[]; idx={}
     for n,f in rows:

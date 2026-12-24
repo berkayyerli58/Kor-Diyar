@@ -246,7 +246,7 @@ function kdSisPat(x,z){for(let i=0;i<3;i++)ringFx(x,gY(x,z)+.3+i*.7,z,2.2-.4*i,0
  // engele takılırsa yanından dolaşır
  if(e.state==='chase'){if(e.yanT>0){e.yanT-=dt;e.moving=false;const a=Math.atan2(P.x-e.x,P.z-e.z)+e.yanY;starterMove(e,e.x+Math.sin(a)*3,e.z+Math.cos(a)*3,c_(e).spd,dt);if(e.blocked<.25)return;e.yanT=0;e.yanY*=-1;e.blocked=0}
   else if(e.blocked>.3&&e.an.lock<=0){e.yanT=R(.6,1);e.yanY=(Math.random()<.5?-1:1)*1.35;e.blocked=0}}
- if(e.state==='idle'&&!e.chief&&(e.passive||d2(e)>c_(e).aggro||!canBeHit()||inSafe())){if(e.an.lock<=0)kdHydGez(e,c_(e),dt);return}
+ if(e.state==='idle'&&!e.chief&&(e.passive||d2(e)>c_(e).aggro*(typeof kdNinGizK==='function'?kdNinGizK():1)||!canBeHit()||inSafe())){if(e.an.lock<=0)kdHydGez(e,c_(e),dt);return}
  // Vuruş mesafesine giren yerinde kalır; sınırda ileri geri titremez.
  if(e.state==='chase'){const m=(T.menzil||reach(e)+.05),d=d2(e);if(d<=m)e.kdYer=1;else if(d>m+.40)e.kdYer=0;if(e.kdYer&&d>m&&e.an.lock<=0&&canBeHit()&&!inSafe()){const x=e.x,z=e.z,k=(m-.02)/d;e.x=P.x+(x-P.x)*k;e.z=P.z+(z-P.z)*k;_u(e,dt);e.x=x;e.z=z;return}}else e.kdYer=0;
  _u(e,dt);if(onc==='idle'&&e.state==='chase')kdHydGrup(e);

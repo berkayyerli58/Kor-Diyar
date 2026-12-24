@@ -75,10 +75,12 @@ function kdMageFive(p){
  for(const m of [p.mats,p.depotStacks?.mats])if(m)for(const i of [5,6,7]){const k='book_mag_element_'+i,to='book_mag_element_'+KD_MAG_MAP[i];if(m[k]>0)m[to]=(m[to]||0)+m[k];delete m[k]}
  if(Array.isArray(p.quickSlots)){const var_=new Set();p.quickSlots=p.quickSlots.map(q=>{if(q?.kind!=='skill')return q;const id=KD_MAG_MAP[q.id]??q.id;if(var_.has(id))return null;var_.add(id);return {kind:'skill',id}})}
  if(p.fx)delete p.fx.weaponAura}
+// Ninja iki daldan seçtiğini, diğer sınıflar tek uzmanlığını kullanır.
+const kdDalOf=p=>p?.cls==='nin'?(SPECS[p.ninDal]?.cls==='nin'?p.ninDal:null):KD_FIXED_SPEC[p?.cls]||null;
 const kdBookSlot=()=>RI(0,(SPECS[P.spec]?.act.length||5)-1);
 for(const [c,k] of Object.entries(KD_FIXED_SPEC))CLASSES[c].skills=SPECS[k].act.map(s=>({...s,lvl:1}));
-const spec=()=>P.spec&&P.spec===KD_FIXED_SPEC[P.cls]?SPECS[P.spec]:null;
-const specsOf=c=>kdClassAvailable(c)&&KD_FIXED_SPEC[c]?[[KD_FIXED_SPEC[c],SPECS[KD_FIXED_SPEC[c]]]]:[];
+const spec=()=>P.spec&&(P.spec===KD_FIXED_SPEC[P.cls]||P.cls==='nin'&&SPECS[P.spec]?.cls==='nin')?SPECS[P.spec]:null;
+const specsOf=c=>c==='nin'?Object.entries(SPECS).filter(([,s])=>s.cls==='nin'):kdClassAvailable(c)&&KD_FIXED_SPEC[c]?[[KD_FIXED_SPEC[c],SPECS[KD_FIXED_SPEC[c]]]]:[];
 function kdMigratePassive(p){
  let refund=0;
  for(const [k,st] of Object.entries(p.ss||{})){if(!st||typeof st!=='object')continue;
@@ -92,7 +94,7 @@ function kdMigratePassive(p){
 // retained as the equivalent advanced ranks. Alternative branches migrate
 // by slot (identical abilities retain their slot) and are archived once.
 function kdEnsureSpec(p,lesson=false){
- const canonical=KD_FIXED_SPEC[p.cls];if(!canonical)return null;
+ const canonical=kdDalOf(p);if(!canonical){if(p.cls==='nin'){p.ss=p.ss||{};p.spec=null}return null}
  p.ss=p.ss||{};
  if(p.kdSkillRevision!==2){
   kdMigratePassive(p);
@@ -107,8 +109,8 @@ function kdEnsureSpec(p,lesson=false){
  }
  if(!p.specInit&&(!lesson||p.lvl<SPEC_LV)){p.spec=null;return null}
  p.spec=canonical;
- if(!p.specInit){p.specInit=1;p.ss[canonical]={a:[1,1,1,1,1]}}
- p.ss[canonical]??={a:[1,0,0,0,1]};
+ if(!p.specInit){p.specInit=1;p.ss[canonical]={a:SPECS[canonical].act.map(()=>1)}}
+ p.ss[canonical]??={a:p.cls==='nin'?SPECS[canonical].act.map(()=>1):[1,0,0,0,1]};
  kdMageFive(p);const kdA=p.ss[canonical].a;while(kdA.length<SPECS[canonical].act.length)kdA.push(1);
  return p.ss[canonical]
 }
@@ -273,7 +275,7 @@ function kdUseGrandStone(){
  // player choose the intended one. Never spend a stone on an arbitrary skill.
  kdCharSwitch('skills');log('Yüce Ruh Taşı: geliştirmek istediğin G yeteneğini seç.','#ffce58');return false
 }
-{const _um=useMat;useMat=function(id){const m=MATDEF[id];if(m?.grand)return kdUseGrandStone();if(m&&m.spec){if(!(P.mats[id]>0))return false;if(KD_FIXED_SPEC[P.cls]!==P.spec||SPECS[m.spec]?.cls!==P.cls){log('Bu kitap senin sınıfına ait değil.','#ff8a70');return}if(kdRankUpgrade(skLv(m.book))!=='book'){log('Bu kitap yalnızca Master kademesinde okunur.','#ff8a70');return}const k=bookId(m.book);if(id!==k&&P.mats[id]>0){P.mats[id]--;P.mats[k]=(P.mats[k]||0)+1}return skillUp(m.book,'book')}_um(id)}}
+{const _um=useMat;useMat=function(id){const m=MATDEF[id];if(m?.grand)return kdUseGrandStone();if(m&&m.spec){if(!(P.mats[id]>0))return false;if(kdDalOf(P)!==P.spec||SPECS[m.spec]?.cls!==P.cls){log('Bu kitap senin sınıfına ait değil.','#ff8a70');return}if(kdRankUpgrade(skLv(m.book))!=='book'){log('Bu kitap yalnızca Master kademesinde okunur.','#ff8a70');return}const k=bookId(m.book);if(id!==k&&P.mats[id]>0){P.mats[id]--;P.mats[k]=(P.mats[k]||0)+1}return skillUp(m.book,'book')}_um(id)}}
 {const _rt=rollTable;rollTable=function(...a){const out=_rt(...a);if(!out)return out;for(const o of out)if(o.kind==='mat'&&/^book\d$/.test(o.id)){if(!P.spec){o.id='mat_odun';o.kind='gold';o.q=Math.max(5,(o.q||1)*25)}else o.id=bookId(kdBookSlot())}
  if(typeof a[3]==='string'&&a[3].startsWith('s_')&&Math.random()<KD_GRAND_DROP)out.push({kind:'mat',id:KD_GRAND_STONE,q:1});return out}}
 NPCS.push({id:'ustasi',n:'Yetenek Ustası Doruk',r:'Beceri Eğitimi',x:SPAWN.x+14,z:SPAWN.z-6,f:-Math.PI/2,open:()=>openSys('master')});

@@ -51,30 +51,31 @@ function kdQueueFanAttack(){
 }
 basicAttack=function(){if(dead||dash||ATK.on||atkCd>0||!me)return;
  if(me.an.lock>0&&!kdFlowFree()&&/^kd_(magic_|wsk_(?!k\d))/.test(kdFlowClip()))return;
- if(P.cls==='spi'&&!P.eq?.silah)return;
+ if((P.cls==='spi'||P.cls==='nin')&&!P.eq?.silah)return;
  const ranged=isRanged();
  // Seçilmiş hedefe dön; hedef yoksa sadece karakterin önündeki ulaşılabilir sıradan yaratığı seç.
  let t=kdAttackable(target)&&d2(target)<=atkRange(target)+.6&&(ranged||moveOk(P.x,P.z,target.x,target.z))?target:null;
  if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
- if(P.cls!=='war'&&P.cls!=='spi'&&!t)return;
+ if(P.cls!=='war'&&P.cls!=='spi'&&P.cls!=='nin'&&!t)return;
  if(t)faceTo(t);const iv=atkInterval();atkCd=iv;if(now-comboT>iv*2.2)combo=0;
  const step=combo%4,heavy=step===3,weight=kdWeaponWeight();
  const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk2','atk3']:P.cls==='spi'&&me.an.c.acts.kd_fan_atk4?['atk1','atk2','atk4','atk3']:['atk1','atk2','atk1','atk3'])[step];
  const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah?'kd_magic_volley'+[1,2,1,3][step]:null;
  const blow=P.cls==='war'&&!mount&&P.eq?.silah&&me.an.c.acts['kd_wsk_k'+(step+1)]?'kd_wsk_k'+(step+1):null;
- const clip=blow||(volley&&me.an.c.acts[volley]?volley:fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip);
+ const nin=P.cls==='nin'&&typeof kdNinKombo==='function'?kdNinKombo(step):null;
+ const clip=nin||blow||(volley&&me.an.c.acts[volley]?volley:fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip);
  combo++;comboT=now;kdFanQueuedUntil=-Infinity;kdQueuedActor=null;
  me.an.kdContactPause=null;me.kdGuardUntil=now+iv+2.15;
  const a=me.an.c.acts[clip];const dur=a?a.getClip().duration:.8;const ts=fan?dur/(iv*(heavy?1.04:.92)):a?.getClip()?.userData?.kdContact?dur/(iv*(heavy?.91:.87)):Math.max(1,dur/(iv*.88));const activeDur=fan?dur/ts:iv*.92;
  if(fan){atkCd=activeDur;combo=heavy?0:combo;comboT=now}
- if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,fan?.045:blow&&step?.06:clip.startsWith('kd_')?.085:.055);
+ if(bow)kdBowStart(iv*.98,iv*.64,kdBowAimPitch(t));else me.an.once(clip,ts,fan?.045:nin?.07:blow&&step?.06:clip.startsWith('kd_')?.085:.055);
  me.an.lock=fan?activeDur:blow?iv+.05:iv*.98;
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
  // Az farklı temas anları, üçüncü darbede daha uzun hazırlık; darbe sadece bir kez gerçekleşir.
  const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.37,.50][step]);
  // Bütün normal saldırılar aynı ileri adımı kullanır. Hedef zorunluluğu
  // menzilli sınıflarda korunur; binekler ve yetenekler ayrı çalışır.
- const advance=mount?0:KD_NORMAL_STRIDE[step];
+ const advance=mount||nin&&ranged?0:KD_NORMAL_STRIDE[step];
  // Keep a follow-through after contact, so a struck creature's recoil
  // can open space for the final part of the step instead of stopping cold.
  const advanceFor=Math.min(activeDur*.96,Math.max(activeDur*.88,contact+iv*.22));
@@ -84,17 +85,17 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){
   const C=cls(),[x,y,z]=handPos(),r=atkRange(null);if(me?.kdBow&&kdBowEquipped())playSnd('swing',undefined,undefined,.35,1.3);
   if(!kdAttackable(t)||d2(t)>atkRange(t)+3){
-   if(P.cls==='war')shoot(x,y,z,x+Math.sin(dir)*r,y,z+Math.cos(dir)*r,C.proj,C.col,C.proj==='arrow'?46:30);return}
+   if(P.cls==='war'||P.cls==='nin')shoot(x,y,z,x+Math.sin(dir)*r,y,z+Math.cos(dir)*r,C.proj,C.col,C.proj==='arrow'?46:30);return}
   shoot(x,y,z,t.x,H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t)),t.z,C.proj,C.col,C.proj==='arrow'?46:30,
    ()=>{if(!dead&&me===actor&&kdAttackable(t))landImpact(t,heavy,false,{dir,step,weight})},t);return
  }
  // Bir darbe: tek görsel yay, seçili hedef + en çok iki ön taraftaki normal yaratık.
  // Boşlukta da silah hareketi görünür; arkadaki, duvar arkasındaki, ölü hedefler hasar almaz.
  // Normal saldırıda beyaz yay ve kayma efekti yok; gerçek silah animasyonu kullanılır.
- const arc=heavy?(ATK.fan?Math.PI*1.45:Math.PI*1.05):Math.PI*.82,hit=[];
+ const nin4=heavy&&P.cls==='nin',arc=nin4?Math.PI*2:heavy?(ATK.fan?Math.PI*1.45:Math.PI*1.05):Math.PI*.82,hit=[];
  if(kdReachable(t,dir,arc,false,.75))hit.push(t);
  const extra=ents.filter(e=>e.kind==='mob'&&!hit.includes(e)&&kdReachable(e,dir,arc,false,.2)).sort((a,b)=>d2(a)-d2(b));
- for(const e of extra){if(hit.length>=3)break;hit.push(e)}
+ for(const e of extra){if(hit.length>=(nin4?6:3))break;hit.push(e)}
  if(ATK.fan&&typeof kdFanContactVfx==='function')kdFanContactVfx([0,1,0,2][step],dir,hit.length>0);
  for(let i=0;i<hit.length;i++)landImpact(hit[i],heavy,true,{dir,step,weight,secondary:i>0});
 }

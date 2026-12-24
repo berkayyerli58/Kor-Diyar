@@ -1,5 +1,5 @@
 /* =================== SAVAŞ SESLERİ: insan nidası, tür tür canavar sesi (gerçek CC0 kayıtlar) =================== */
-const kdKadin=()=>P.cls==='spi',kdNidaAcik=()=>P.opt?.nida!==false;
+const kdKadin=()=>P.cls==='spi'||P.cls==='nin',kdNidaAcik=()=>P.opt?.nida!==false;
 // nida: her vuruşta bir kez. Aynı kayıt art arda çalmaz; serinin son vuruşu ve yetenekler uzun nidadır.
 let kdNidaSon='';
 function kdSirali(cat,vol,rate){const L=SND.list[cat];if(!L?.length)return false;for(let i=0;i<L.length;i++)SND.list[cat+'#'+i]??=[L[i]];let i=RI(0,L.length-1);if(L.length>1&&cat+i===kdNidaSon)i=(i+1)%L.length;kdNidaSon=cat+i;return playSnd(cat+'#'+i,undefined,undefined,vol,rate)}

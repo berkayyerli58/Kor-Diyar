@@ -14,7 +14,7 @@ const kdOsYaz=(ad,v)=>kdTipRow(ad+' '+(v>0?'+':'−')+'%'+Math.abs(v),v>0?'ort':
 function kdOsSatir(it){if(kdOzMu(it))return kdOzSatir(it);const v=kdOs(it);return v?kdOsYaz('Ortalama Zarar',v[0])+kdOsYaz('Beceri Hasarı',v[1]):''}
 function kdOsSilah(cls=P.cls){const it=makeItem('silah',KD_OS_LV,2,0);it.gearClass=cls;it.os=kdOsAt();return it}
 {const _c=calc;calc=function(){_c();if(!S)return;const v=kdOs(P.eq?.silah);S.ort=v?v[0]:0;if(v)S.skillp=(S.skillp||0)+v[1]}}
-{const old=kill;kill=function(e){const vardi=e.dead;old(e);if(vardi||kdReplay||!e.chief||KD_HYD_TIP.get(e.type)!=='daigo'||Math.random()*100>=KD_OS_SANS)return;const S_=['war','mag','spi'],cls=Math.random()<.7&&S_.includes(P.cls)?P.cls:S_[Math.floor(Math.random()*3)];spawnDrop({kind:'item',it:kdOsSilah(cls)},e.x,e.z+1.4)}}
+{const old=kill;kill=function(e){const vardi=e.dead;old(e);if(vardi||kdReplay||!e.chief||KD_HYD_TIP.get(e.type)!=='daigo'||Math.random()*100>=KD_OS_SANS)return;const S_=KD_PLAYABLE_CLASSES,cls=Math.random()<.7&&S_.includes(P.cls)?P.cls:S_[Math.floor(Math.random()*3)];spawnDrop({kind:'item',it:kdOsSilah(cls)},e.x,e.z+1.4)}}
 /* ---- efsun değiştirme ve ekleme: malzemeyi eşyanın üstüne bırak ya da eşyayı seçip Kullan'a bas ---- */
 const kdEfTur=it=>['silah','zirh','kask','kalkan','kolye','bilezik','ayak'].includes(it?.type)&&!it.rod&&poolFor(it.type).length>0;
 function kdEfNeden(it,id){if(!it||!(P.mats[id]>0))return MATDEF[id].n+' kalmadı.';if(!kdEfTur(it))return 'Bu eşyaya efsun basılmaz.';const n=it.b?.length||0;

@@ -1,7 +1,7 @@
 /* Oyuncu menüsü, grup paneli, toplu kutsama ve ticaret. */
 const kdEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const kdPing=()=>{try{playSnd('ui',undefined,undefined,.4)}catch(_){}};
-const KD_CLS_IC={war:'sword',mag:'elements',spi:'ayhalesi',asn:'target'};
+const KD_CLS_IC={nin:'moon',war:'sword',mag:'elements',spi:'ayhalesi',asn:'target'};
 let kdParty=null;
 /* ---- oyuncu menüsü ---- */
 kdPlayerMenu=function(id){

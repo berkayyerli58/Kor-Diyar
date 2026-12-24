@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.144 — Yeni sınıf: Ninja
+- Ninja (`nin`): `src/game_ninja.js` (duruş tablosu KD_NIN_DURUS, klip üretimi, silah bağlama), `src/game_ninja_sanat.js` (iki sanat, 5+5 yetenek, efektler), `src/game_ninja_poz.js` (yönetici poz paneli, kayıt `kut_nin_poz`).
+- Modeller: `tools/ninja` (karakter), `tools/ekipman/silah_nin.py`, `tools/ekipman/zirh_nin.py`.
+- Sınanmadı: iki gerçek bilgisayar arası görünüm, gerçek FPS, ses.
+- Sırada: bütün sınıfların düz vuruş/kombo animasyonları, ardından karakter seçim ekranı animasyonları.
+
 ## 2026.12.24.143 — Dev Kıran yenilendi
 - `game_devkiran.js`: atılma yalnız araziyle durur; engelde `findPath` ile dolanır (`kdDevYol`, en çok 48 m), yol yoksa `kdDevIade` mana ve beklemeyi geri verir.
 - Ölçüm (Ayaz, yazılım çizimi): önce 78 denemede 53 isabet, 0 sersemletme; sonra 104 denemede 104 isabet, 79 sersemletme.

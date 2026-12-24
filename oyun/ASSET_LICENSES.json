@@ -803,5 +803,11 @@
   "dokular": "oyun/assets/balik/olta_*.webp: kodla üretildi, özgün.",
   "sesler": "oyun/assets/sfx/olta_*.mp3: kaynak/tools/ses_balik.py ile sentezlendi, özgün.",
   "usta_salih.glb, usta_hiro.glb": "Gövde MakeHuman tabanı (CC0); kıyafet, şapka ve dokular özgün üretim."
+ },
+ "ninja_2026_12_24": {
+  "meshy_ninja.glb": "Kullanıcının sağladığı Meshy modeli (Meshy_AI_Crimson_Shadow_Warrior_20261224_texture.glb). İskelet, ağırlık ve hareketler kaynak/tools/ninja ile eklendi. Ticari lisans bağımsız doğrulanmadı.",
+  "silahlar": "oyun/assets/silah/nin_h*.glb ve nin_y*.glb: kaynak/tools/ekipman/silah_nin.py ile üretildi, özgün.",
+  "zirhlar": "oyun/assets/armor/nin_armor_t*.glb: kaynak/tools/ekipman/zirh_nin.py ile üretildi, özgün.",
+  "simgeler": "nin_* ve yetenekler.webp eklemeleri: oyunun kendi modellerinden ve kaynak/tools/ikon ile üretildi, özgün."
  }
 }

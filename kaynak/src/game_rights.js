@@ -24,10 +24,10 @@ const KD_GIVE={
  gold:v=>{P.gold+=v=kdInt(v,1,1e9);return fmtTR(v)+' akçe'},
  lvl:v=>{v=kdInt(v,1,100);P.lvl=v;P.exp=0;calc();P.hp=S.hp;P.mp=S.mp;const j=kdJournal(P);if(j.stats.reduce((a,b)=>a+b,0)>(v-1)*KD_STAT_PER)j.stats=[0,0,0,0,0,0];return 'Seviye '+v},
  sp:v=>{P.sp=(P.sp||0)+(v=kdInt(v,1,1000));return v+' beceri puanı'},
- books:v=>{const s=KD_FIXED_SPEC[P.cls];v=kdInt(v,1,1000);SPECS[s].act.forEach((_,i)=>{const id='book_'+s+'_'+i;P.mats[id]=(P.mats[id]||0)+v});return 'Her yetenekten '+v+' beceri kitabı'},
+ books:v=>{const s=kdDalOf(P);if(!s)return 'Önce Doruk’tan bir sanat seç.';v=kdInt(v,1,1000);SPECS[s].act.forEach((_,i)=>{const id='book_'+s+'_'+i;P.mats[id]=(P.mats[id]||0)+v});return 'Her yetenekten '+v+' beceri kitabı'},
  stones:v=>{P.mats[KD_GRAND_STONE]=(P.mats[KD_GRAND_STONE]||0)+(v=kdInt(v,1,1000));return v+' Yüce Ruh Taşı'},
  mat:v=>{const n=kdInt(v?.n,1,10000);if(v?.id==='hp'){P.pot+=n;return n+' '+kdHp.name}if(!Object.hasOwn(MATDEF,v?.id))return '';P.mats[v.id]=(P.mats[v.id]||0)+n;return n+' '+MATDEF[v.id].n},
- item:v=>{if(!v||!TYPES[v.type]?.tiers?.[v.tier]||invFree()<1)return '';const it=makeItem(v.type,KD_TIER_LV[v.tier]||1,kdInt(v.r,0,6),kdInt(v.plus,0,10));it.tier=v.tier;kdOzKur(it);if(kdOzMu(it)&&Array.isArray(v.os)&&v.os.length===2&&v.os.every(Number.isFinite))it.os=kdOzDuz(v.os);P.inv.push(it);kdTagClassGear(P);return itemName(it)},
+ item:v=>{if(!v||!TYPES[v.type]?.tiers?.[v.tier]||invFree()<1)return '';const it=makeItem(v.type,KD_TIER_LV[v.tier]||1,kdInt(v.r,0,6),kdInt(v.plus,0,10));it.tier=v.tier;delete it.yay;if(v.yay&&P.cls==='nin'&&v.type==='silah')it.yay=1;kdOzKur(it);if(kdOzMu(it)&&Array.isArray(v.os)&&v.os.length===2&&v.os.every(Number.isFinite))it.os=kdOzDuz(v.os);P.inv.push(it);kdTagClassGear(P);return itemName(it)},
  title:v=>{P.title=P.titleBy=String(v||'').replace(/[<>]/g,'').trim().slice(0,28);return P.title?'“'+P.title+'” unvanı':'Unvan kaldırıldı'},
  say:v=>{v=String(v||'').trim().slice(0,160);banner(v);return v},
  heal:()=>{if(!dead){P.hp=S.hp;P.mp=S.mp}return 'Can ve mana'},
@@ -71,7 +71,7 @@ function kdPlayersTab(){
  return '<div class="kd-pl"><nav>'+L.map(([k,n,l,c,r])=>'<button class="k-btn '+(k===kdPick?'on':'')+'" data-pp="'+k+'"><b>'+esc(n)+'</b><small>Sv. '+l+' · '+esc(CLASSES[c]?.n||'')+' · '+r+'</small></button>').join('')+(L.length<2?'<p class="note">Odada başka oyuncu yok.</p>':'')+'</nav><div>'+
  '<h4>'+esc(cur[1])+'</h4>'+
  row('Seviye',num('lvl',100))+row('Akçe',num('gold',1e9))+row('Beceri puanı',num('sp',1000))+row('Beceri kitabı',num('books',1000))+row('Yüce Ruh Taşı',num('stones',1000))+
- row('Ekipman','<select data-pd="type">'+o(SLOTS.map(t=>[t,TYPES[t].n]),D.type)+'</select><select data-pd="tier">'+o(TYPES[D.type].tiers.map((n,t)=>[t,(kdGearDefinition({type:D.type,tier:t},cl)?.name||n)+(D.type==='kanat'?'':' · Sv. '+KD_TIER_LV[t])]),D.tier)+'</select><select data-pd="plus">'+o([...Array(11)].map((_,i)=>[i,'+'+i]),D.plus)+'</select><select data-pd="r">'+o(RAR.map((r,i)=>[i,r.n]),D.r)+'</select><button class="k-btn" data-pg-do="item">Ver</button>')+
+ row('Ekipman','<select data-pd="type">'+o(SLOTS.map(t=>[t,TYPES[t].n]),D.type)+'</select>'+(cl==='nin'&&D.type==='silah'?'<select data-pd="yay">'+o([[0,'Hançer'],[1,'Yay']],D.yay||0)+'</select>':'')+'<select data-pd="tier">'+o(TYPES[D.type].tiers.map((n,t)=>[t,(kdGearDefinition({type:D.type,tier:t,yay:cl==='nin'&&D.type==='silah'&&+D.yay},cl)?.name||n)+(D.type==='kanat'?'':' · Sv. '+KD_TIER_LV[t])]),D.tier)+'</select><select data-pd="plus">'+o([...Array(11)].map((_,i)=>[i,'+'+i]),D.plus)+'</select><select data-pd="r">'+o(RAR.map((r,i)=>[i,r.n]),D.r)+'</select><button class="k-btn" data-pg-do="item">Ver</button>')+
  (D.type==='silah'&&D.tier===KD_OZ_TIER?row('Özel değer','<select data-pd="osel">'+o([['rast','Rastgele'],['sec','Elle gir']],D.osel)+'</select><label>Ortalama <input type="number" min="-30" max="60" value="'+D.ort+'" data-pd="ort"></label><label>Beceri <input type="number" min="-30" max="30" value="'+D.bec+'" data-pd="bec"></label>'):'')+
  row('Malzeme','<select data-pd="mat">'+o([['hp',kdHp.name],...Object.entries(MATDEF).filter(([k,m])=>m.book===undefined).map(([k,m])=>[k,m.n])],D.mat)+'</select><input type="number" min="1" max="10000" value="'+D.matn+'" data-pd="matn"><button class="k-btn" data-pg-do="mat">Ver</button>')+
  row('Unvan','<input type="text" maxlength="28" placeholder="İsminin üstünde görünür" value="'+esc(D.title)+'" data-pd="title"><button class="k-btn" data-pg-do="title">Ver</button><button class="k-btn" data-pg-do="notitle">Kaldır</button>')+
@@ -92,7 +92,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('#admBd [data-p
  if(d.sky){kdAdminDo('*','sky',{w:kdSky.w,h:kdSky.h,[d.sky]:d.v}).then(()=>renderAdm());return}
  const name=kdOnline().find(x=>x[0]===kdPick)?.[1]||'Oyuncu',D=kdDraft;if(d.pgRole){kdAdminDo(kdPick,'role',d.pgRole,name);return}
  const k=d.pgDo;if(k==='duyuru'){kdDuyur(D.duyuru);return}if(k==='go'){kdGoPeer(kdPick);return}
- kdAdminDo(kdPick,k==='notitle'?'title':k,k==='item'?{type:D.type,tier:D.tier,plus:D.plus,r:D.r,...(D.type==='silah'&&D.tier===KD_OZ_TIER&&D.osel==='sec'?{os:[D.ort,D.bec]}:{})}:k==='mat'?{id:D.mat,n:D.matn}:k==='notitle'?'':k==='heal'?0:D[k],name);
+ kdAdminDo(kdPick,k==='notitle'?'title':k,k==='item'?{type:D.type,tier:D.tier,plus:D.plus,r:D.r,...(D.type==='silah'&&+D.yay?{yay:1}:{}),...(D.type==='silah'&&D.tier===KD_OZ_TIER&&D.osel==='sec'?{os:[D.ort,D.bec]}:{})}:k==='mat'?{id:D.mat,n:D.matn}:k==='notitle'?'':k==='heal'?0:D[k],name);
 });
 let kdListKey='';setInterval(()=>{if(tab!=='players'||$('#wAdm').hidden||!started)return;const k=JSON.stringify(kdOnline());if(k!==kdListKey&&!document.activeElement?.closest?.('#admBd')){kdListKey=k;renderAdm()}},1500);
 

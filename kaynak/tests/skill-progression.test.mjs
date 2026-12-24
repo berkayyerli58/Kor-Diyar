@@ -56,7 +56,7 @@ test('GM test materials grant only to authorized active characters, including th
  const admin=read('../src/game_admin.js'),grant=admin.slice(admin.indexOf('function kdGrantSkillTest('),admin.indexOf('// her yönetici işleminde rol denetimi'));
  for(const [cls,canonical] of Object.entries({war:'war_yikim',mag:'mag_element',spi:'spi_ilahi'})){
   const P={cls,sp:7,mats:{['book_'+canonical+'_0']:3},lvl:10},events=[];
-  const makeGrant=(allow,started)=>new Function('staffCan','started','P','KD_FIXED_SPEC','SPECS','KD_GRAND_STONE','save','refreshWins','renderHot','log','admLog',grant+';return kdGrantSkillTest;')(
+  const makeGrant=(allow,started)=>new Function('staffCan','started','P','KD_FIXED_SPEC','SPECS','KD_GRAND_STONE','save','refreshWins','renderHot','log','admLog','const kdDalOf=p=>KD_FIXED_SPEC[p.cls];'+grant+';return kdGrantSkillTest;')(
    p=>allow&&p==='test',started,P,{[cls]:canonical},{[canonical]:{act:[1,2,3,4,5]}},'grandstone',()=>events.push('save'),()=>events.push('refresh'),()=>events.push('hot'),()=>{},()=>events.push('audit'));
   assert.equal(makeGrant(false,true)('points'),false);assert.equal(makeGrant(true,false)('points'),false);assert.equal(P.sp,7);
   const g=makeGrant(true,true);assert.equal(g('points'),true);assert.equal(P.sp,107);assert.equal(g('books'),true);

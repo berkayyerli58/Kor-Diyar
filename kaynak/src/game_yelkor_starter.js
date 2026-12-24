@@ -638,7 +638,7 @@ function kdBoarDefence(e){
  if(kdForestStep(e,c,d,dt))return;
  if(saber&&kdSaberTick(e,c,dt))return;
  if(e.state==='idle'){
-  if(!e.passive&&d<c.aggro&&canBeHit()&&!inSafe()){e.state='chase';e.wp=null;e.an.once('roar',2);kdMobSes(e,.7,.42);return}
+  if(!e.passive&&d<c.aggro*(typeof kdNinGizK==='function'?kdNinGizK():1)&&canBeHit()&&!inSafe()){e.state='chase';e.wp=null;e.an.once('roar',2);kdMobSes(e,.7,.42);return}
   e.wait-=dt;if(e.wait>0)return;
   if(!e.wp){const a=R(0,6.28),r=R(1.5,4.5),x=e.hx+Math.cos(a)*r,z=e.hz+Math.sin(a)*r;e.wp=starterSafe(c,x,z,e)?[x,z]:[e.hx,e.hz];e.blocked=0}
   if(starterMove(e,...e.wp,c.spd*.34,dt)||e.blocked>.8){e.wp=null;e.wait=R(2,6)}return;

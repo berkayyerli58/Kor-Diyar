@@ -15,7 +15,7 @@ function kdLoadStarterBow(){
  })().catch(e=>{console.warn('Başlangıç yayı yüklenemedi',e);return null}).finally(()=>KD_STARTER_BOW_LOAD=null);
 }
 function kdMakeArrow(){
- if(!KD_ARROW_TEMPLATE){const a=new THREE.Group(),wood=new THREE.MeshStandardMaterial({color:0x9b7048,roughness:.8}),iron=new THREE.MeshStandardMaterial({color:0xcad1d5,metalness:.62,roughness:.36}),feather=new THREE.MeshStandardMaterial({color:0x9b3434,roughness:.85});
+ if(!KD_ARROW_TEMPLATE){const a=new THREE.Group(),wood=new THREE.MeshStandardMaterial({color:0x9b7048,roughness:.8}),iron=new THREE.MeshStandardMaterial({color:0xcad1d5,metalness:.62,roughness:.36}),feather=new THREE.MeshStandardMaterial({color:0x6a2c28,roughness:.85});
   // Arrow points along +Z, origin at the nock.
   const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.73,8),wood);shaft.rotation.x=Math.PI/2;shaft.position.z=.365;a.add(shaft);
   const tip=new THREE.Mesh(new THREE.ConeGeometry(.028,.105,6),iron);tip.rotation.x=Math.PI/2;tip.position.z=KD_ARROW_LENGTH-.0525;a.add(tip);

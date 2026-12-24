@@ -170,7 +170,7 @@ function mobAttack(e,c,m){e.atkT=1.6;const ua=e.an;const clip=m>1?'atk3':(Math.r
  later(Math.min(.55,d*.45),()=>{if(!e.dead&&d2(e)<reach(e)+1)hurtMe(c.atk*m*R(.9,1.1))})}
 function updMob(e,dt){const c=cfgOf(e);const d=d2(e);const hd=Math.hypot(e.x-e.hx,e.z-e.hz);e.moving=false;
  if(e.state==='idle'){if(!e.guard){if(e.wait>0)e.wait-=dt;else{if(!e.wp){const a=R(0,6.28),r=R(2,12);e.wp=[e.hx+Math.cos(a)*r,e.hz+Math.sin(a)*r]}if(stepTo(e,e.wp[0],e.wp[1],c.spd*.3,dt)){e.wp=null;e.wait=R(3,8)}}}
-  if(d<c.aggro&&canBeHit()&&!inSafe()){e.state='chase';if(Math.random()<.5)e.an.once('roar',1.4)}}
+  if(d<c.aggro*(typeof kdNinGizK==='function'?kdNinGizK():1)&&canBeHit()&&!inSafe()){e.state='chase';if(Math.random()<.5)e.an.once('roar',1.4)}}
  else if(e.state==='chase'){if(!canBeHit()||inSafe()||(!e.guard&&hd>45)){e.state='return';return}
   if(e.an.lock>0)return;
   if(d>reach(e)-.3+.6)stepTo(e,P.x,P.z,c.spd,dt);else{e.face=Math.atan2(P.x-e.x,P.z-e.z);e.atkT-=dt;e.sT-=dt;

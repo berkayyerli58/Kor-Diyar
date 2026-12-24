@@ -30,8 +30,11 @@ const CLASSES={
    {n:'Koruyucu Aura',t:'buff',fx:'guard',v:40,dur:12,mp:35,cd:24,lvl:10,col:0xfff0a0,anim:'cast'},{n:'Güçlendirme',t:'buff',fx:'atkp',v:25,dur:15,mp:30,cd:30,lvl:20,col:0xffd060,anim:'cast'},
    {n:'Arındırma',t:'heal',v:.7,mp:50,cd:35,lvl:30,col:0xffffff,anim:'cast'},{n:'Savunma Alanı',t:'nova',mult:2.5,radius:12,mp:60,cd:40,lvl:40,style:'spirit',col:0xfff0a0,anim:'atk3',guard:30}],
   passives:[{n:'Ruh Bağı',d:'Maks. HP +%10',st:'hpp',v:10},{n:'Kutsal Zırh',d:'Savunma +%10',st:'defp',v:10},{n:'Berrak Zihin',d:'Maks. MP +%12',st:'mpp',v:12},{n:'Arınmış',d:'Hasar azaltma +%4',st:'reduce',v:4}]}};
+// Ninja: kullanıcının kadın modeli; hançer ve yay hareketleri game_ninja.js içindedir.
+CLASSES.nin={n:'Ninja',model:'cls_spirit',h:1.745,range:0,col:0xb99aff,mods:{hp:1,mp:1.05,atk:1.02,def:.95,crit:4,aspd:0},mat:{metalness:.1,roughness:.7},weapon:true,proj:'arrow',
+ d:'Çevik ve sessiz. Çift hançerle hızlı kombo, yayla uzaktan isabetli atış yapar.',skills:[],passives:[]};
 // The assassin is retired from play. Keep its definitions and saves for a possible future redesign.
-const KD_PLAYABLE_CLASSES=Object.freeze(['war','mag','spi']);
+const KD_PLAYABLE_CLASSES=Object.freeze(['war','mag','spi','nin']);
 const kdClassAvailable=c=>KD_PLAYABLE_CLASSES.includes(c);
 const cls=()=>CLASSES[P.cls]||CLASSES.war;
 for(const [c,ids] of Object.entries({war:[0,4,1,5,2,6],asn:[0,1,3,4,2,6],mag:[0,1,3,4,2,7],spi:[0,1,3,7,2,4]})){const old=CLASSES[c].skills;CLASSES[c].skills=ids.map(i=>({...old[i],lvl:1}));CLASSES[c].passives=[];}Object.assign(CLASSES.war.skills[0],{n:'Üç Yönlü Kesme'});Object.assign(CLASSES.war.skills[1],{n:'Kılıç Çevirme'});Object.assign(CLASSES.war.skills[2],{n:'Hamle'});Object.assign(CLASSES.war.skills[3],{n:'Kılıç Dalgası'});Object.assign(CLASSES.war.skills[5],{n:'Çelik Beden'});CLASSES.mag.skills[5]={n:'Büyü Gücü',t:'buff',fx:'atkp',v:25,dur:40,mp:30,cd:45,lvl:1,col:0xb080ff,anim:'cast'};
@@ -77,6 +80,7 @@ function tickProj(dt){for(let i=PJ.length-1;i>=0;i--){const p=PJ[i];if(!p)contin
  const d=p.to.clone().sub(p.pos);const L=d.length();const st=p.spd*dt;if(L<=st||p.life<=0){p.pos.copy(p.to);scene.remove(p.g);PJ.splice(i,1);PJP.push(p);flash(p.pos.x,p.pos.y,p.pos.z,p.col,p.kind==='arrow'?1.12:2,p.kind==='arrow'?.16:.2);sparkFx(p.pos.x,p.pos.y,p.pos.z,p.col,p.kind==='arrow'?4:6);p.onHit&&p.onHit();continue}
  d.multiplyScalar(1/L);p.pos.addScaledVector(d,st);p.g.position.copy(p.pos);kdAimProjectile(p,d)}}
 const handPos=()=>{
+ const nin=typeof kdNinYayUcu==='function'?kdNinYayUcu():null;if(nin)return nin;
  const bow=kdBowSource();if(bow)return bow;
  const magic=typeof kdMagicSource==='function'?kdMagicSource():null;if(magic)return magic;
  const b=me?.meshy&&(P.cls==='asn'?(me.leftHand||HAND):HAND);
@@ -141,7 +145,7 @@ renderSk=function(){const B=$('#skBd');const C=cls();B.innerHTML=`<p class="note
 
 /* =================== OYUNCU MODELİ (sınıfa göre) =================== */
 // The four original Meshy exports are loaded on demand; retain legacy models as a recovery path.
-const MESHY_MODELS={war:'warrior',asn:'assassin',mag:'mage',spi:'spirit'};
+const MESHY_MODELS={nin:'ninja',war:'warrior',asn:'assassin',mag:'mage',spi:'spirit'};
 const CLSG={},CLSP={};
 // Meshy savaşçısının uzun çoklu saldırı dizilerinden ölçülmüş tek darbe klipleri.
 // Orijinal atk1/2/3 yeteneklerde kalır; normal komboda doğal tempoda tek kılıç geçişi oynar.
@@ -169,7 +173,7 @@ async function clsModel(c){
  return CLSP[c]=(async()=>{
   try{const g=await kdLoadAsset('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb',{profile:'humanoid',fresh:true});
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};kdFitPhysique(g,c);if(c==='war'){kdWarriorStrikeClips(g);kdWarriorSkillClips(g,CLASSES.war.h)}if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='spi')kdFanClips(g,CLASSES[c].h);if(c==='asn'){kdAssassinLocomotion(g);kdDualDaggerClips(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};kdFitPhysique(g,c);if(c==='war'){kdWarriorStrikeClips(g);kdWarriorSkillClips(g,CLASSES.war.h)}if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='spi')kdFanClips(g,CLASSES[c].h);if(c==='nin'&&!kdNinClips(g,CLASSES.nin.h))throw Error('Ninja hareketleri kurulamadı');if(c==='asn'){kdAssassinLocomotion(g);kdDualDaggerClips(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }
@@ -226,7 +230,7 @@ function playerModelAnim(ch,g){const an=new Anim(ch);if(g.userData?.meshy){an.kd
 let FITM=null;// Paladin kılıcından ölçülen tutuş (metre cinsinden), kılıçsız modellere uygulanır
 function measureFit(){const ch=makeChar(WAR,1.86,m=>m);me={obj:ch.obj,an:new Anim(ch)};ch.obj.updateMatrixWorld(true);const f=weaponFit();if(f){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FITM={dir:f.dir.clone(),grip:f.grip.clone().multiplyScalar(ws.x),len:f.len*ws.x}}me=null;HAND=null;SWORD0=null}
 async function setPlayerClass(c){const g=await clsModel(c);const C=CLASSES[c];if(me&&me.obj){kdReleasePlayerWeapons(me);scene.remove(me.obj)}
- const ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m));scene.add(ch.obj);ch.obj.userData.kdGaitScale=KCH_S;me={obj:ch.obj,an:playerModelAnim(ch,g),meshy:!!g.userData?.meshy};me.an.loop('idle');
+ const ch=makeChar(g,C.h,m=>playerModelMaterial(c,g,m));scene.add(ch.obj);ch.obj.userData.kdGaitScale=KCH_S;me={obj:ch.obj,an:playerModelAnim(ch,g),meshy:!!g.userData?.meshy};if(c==='nin')me.an.kdSahip=me;me.an.loop('idle');
  HAND=null;SWORD0=null;wHold=null;wKey='';FIT=null;
  if(FITM){ch.obj.updateMatrixWorld(true);ch.obj.traverse(o=>{if(o.isBone&&/RightHand$/.test(o.name))HAND=o;if(o.isBone&&/LeftHand$/.test(o.name))me.leftHand=o});if(HAND){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FIT={dir:FITM.dir.clone(),grip:FITM.grip.clone().divideScalar(ws.x),len:FITM.len/ws.x}}}
  if(c==='war'&&me.meshy&&HAND)me.kdIronGrip=kdPrepareWarriorGrip(me.obj,HAND);
@@ -361,7 +365,7 @@ async function kdPortraitSword(tier){
  return kdPortraitSwords.get(tier);
 }
 async function kdSyncPortraitWeapon(actor,c){
- if(!actor.meshy||!['war','mag','spi'].includes(c))return;
+ if(!actor.meshy||!KD_PLAYABLE_CLASSES.includes(c))return;
  let it=menuMode==='create'?{tier:0,plus:0}:slotsOf(ACC.user)[selSlot]?.eq?.silah;if(it?.rod)it=null;
  const key=it?[c,it.tier,it.plus||0].join('/'):'empty';
  if(actor.kdPortraitKey===key)return;
@@ -369,6 +373,7 @@ async function kdSyncPortraitWeapon(actor,c){
  const relaxed='kd_'+c+'_unarmed_select';
  actor.idleClip=actor.an.c.acts[relaxed]?relaxed:'kd_select_idle';
  actor.an.loop(actor.idleClip);
+ if(c==='nin'){actor.an.kdSahip=actor;if(menuMode==='create')it=null;actor.kdNinBekle=!!it&&!kdNinSilah(it.yay,it.tier);kdNinKur(actor,it);actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip);previewDirty=true;return}
  if(!it)return;
  try{
   const own=await kdTierWeaponReady(c,it.tier);const model=own||(c==='war'?await kdPortraitSword(it.tier):c==='mag'?await clsWeapon(c):null);
@@ -392,7 +397,7 @@ async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePre
  preview.idleClip=ch.acts.kd_select_idle?'kd_select_idle':'idle';
  preview.obj.userData.idleBaseY=preview.obj.scale.y;preview.an.loop(preview.idleClip);preview.an.update(0);
  kdSyncPortraitWeapon(preview,c);
- kdSyncPreviewArmor(preview,c);prevCls=c;prevYaw=({war:.25,mag:.12,spi:.16,asn:.085})[c]||0;prevDist=1;previewDirty=true;
+ kdSyncPreviewArmor(preview,c);prevCls=c;prevYaw=({war:.25,mag:.12,spi:.16,nin:.22,asn:.085})[c]||0;prevDist=1;previewDirty=true;
  if(ch.acts.kd_select_idle)preview.nextGesture=Infinity;
  }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken){prevBusy=false;pendingPreviewClass=null}}}
 function dropPreview(){previewAnimating=false;if(preview){kdClearPortraitWeapon(preview);kdArmorDetach(preview);preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}

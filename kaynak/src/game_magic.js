@@ -158,7 +158,7 @@ function kdMagicAnimate(s,actor){
 // Dry, short CC0 human attack recordings. One grunt per accepted cast,
 // timed to the physical effort instead of playing again on every damage tick.
 function kdCastVoice(s){
- if(!['war','mag','spi'].includes(P.cls)||typeof playSnd!=='function'||typeof later!=='function')return;
+ if(!KD_PLAYABLE_CLASSES.includes(P.cls)||typeof playSnd!=='function'||typeof later!=='function')return;
  const c=P.cls,actor=me;
  const hit=kdMagicRelease(s,s.t==='weaponAura'?.36:s.t==='execute'?.34:.30,c),delay=Math.max(.08,hit-.14);
  // Short recorded human battle shout; male and female recordings are separate.

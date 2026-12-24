@@ -2,7 +2,7 @@
    layers. The working world renderer is reused offscreen; no second WebGL
    context is required and shared source models are never modified. */
 let KD_LAB=null;
-const KD_LAB_MODELS={war:'Savaşçı',spi:'Ay Işığı',mag:'Kara Büyücü',asn:'Suikastçı (arşiv)',...Object.fromEntries(Object.keys(KD_MESHY_ANIMALS).map(k=>[k,k])),npc_chronicler:'Bilgin',npc_darksteel:'Muhafız',npc_green:'Yeşil NPC',npc_peasant:'Köylü',npc_wanderer:'Gezgin',wings_crimson:'Kızıl Tutulma',wings_lightning:'Şimşek Kanatları',wings_feather:'Göksel Tüy'};
+const KD_LAB_MODELS={nin:'Ninja',war:'Savaşçı',spi:'Ay Işığı',mag:'Kara Büyücü',asn:'Suikastçı (arşiv)',...Object.fromEntries(Object.keys(KD_MESHY_ANIMALS).map(k=>[k,k])),npc_chronicler:'Bilgin',npc_darksteel:'Muhafız',npc_green:'Yeşil NPC',npc_peasant:'Köylü',npc_wanderer:'Gezgin',wings_crimson:'Kızıl Tutulma',wings_lightning:'Şimşek Kanatları',wings_feather:'Göksel Tüy'};
 const KD_RIG_EDIT_VERSION=2,KD_RIG_EDIT_CLASSES=['war','spi','mag'];
 const kdEditNum=(n,lo,hi,f=0)=>Number.isFinite(Number(n))?THREE.MathUtils.clamp(Number(n),lo,hi):f;
 const kdEditVector=(a,lim)=>[0,1,2].map(i=>kdEditNum(a?.[i],-lim,lim));

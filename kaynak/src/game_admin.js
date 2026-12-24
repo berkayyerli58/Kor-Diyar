@@ -31,12 +31,12 @@ function admExtra(t){const r=myRole();
   <p class="note">Kendi rolünü düşüremezsin; son ADMIN hesabı korunur.</p>`}
  if(t==='log')return `<table class="k-tbl"><tr><th>Zaman</th><th>Hesap</th><th>Rol</th><th>İşlem</th></tr>${admLogList().slice(0,120).map(x=>`<tr><td>${new Date(x.t).toLocaleString('tr-TR')}</td><td>${esc(x.u||'')}</td><td>${esc(ROLES[x.r]?ROLES[x.r].n:x.r)}</td><td>${esc(x.w)}</td></tr>`).join('')||'<tr><td colspan=4>Kayıt yok</td></tr>'}</table>`;
  if(t==='skilltest')return `<p class="note">Aktif karaktere test malzemesi ekle. Normal oyuncular bu araçlara erişemez.</p><button class="mb" data-adm2="skill-test-points">+100 beceri puanı</button> <button class="mb" data-adm2="skill-test-books">Her yetenekten +50 beceri kitabı</button> <button class="mb" data-adm2="skill-test-stones">+50 Yüce Ruh Taşı</button><p class="note">Puanlar normal kademede, kitaplar Master, taşlar Grand Master kademesinde kullanılır.</p>`;
- if(t==='model')return '<p>Model, rig, doku ve LOD karşılaştırması.</p><button class="mb" data-adm2="model">3D Model Laboratuvarını aç</button>';
+ if(t==='model')return '<p>Model, rig, doku ve LOD karşılaştırması.</p><button class="mb" data-adm2="model">3D Model Laboratuvarını aç</button>'+(P.cls==='nin'?' <button class="mb" data-nin-poz>Ninja poz düzenleyicisi</button>':'<p class="note">Ninja poz düzenleyicisi yalnızca Ninja karakteriyle açılır.</p>');
  if(t==='perf')return `<p class="note">Anlık ölçüm paneli (F10). Kamera testi sağ fare sürüklemesini gerçek olay yoluyla 360° taklit eder.</p><button class="mb" data-adm2="perf">Performans panelini aç/kapat</button> <button class="mb" data-adm2="col">Çarpışma görünümü</button> <button class="mb" data-adm2="coord">Koordinatları göster</button>`;return ''}
 // Test grants are role-gated here as well as in the panel.
 function kdGrantSkillTest(kind){
  if(!staffCan('test'))return false;
- const canonical=started&&P&&KD_FIXED_SPEC[P.cls];
+ const canonical=started&&P&&kdDalOf(P);
  if(!canonical||!SPECS[canonical]){log('Önce geçerli bir karakterle oyuna gir.','#ff8a70');return false}
  if(!['points','books','stones'].includes(kind))return false;
  const count=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0;

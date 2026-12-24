@@ -37,7 +37,7 @@ const KD_GEM_DROP=[[8,[66,26,8,0,0]],[14,[48,32,15,5,0]],[20,[34,32,21,10,3]],[9
 function kdGemRoll(lvl,r=Math.random){const w=KD_GEM_DROP.find(x=>lvl<=x[0])[1];let q=r()*100,p=0;while(p<4&&(q-=w[p])>=0)p++;const ks=Object.keys(KD_GEM);return 'gem_'+ks[Math.floor(r()*ks.length)%ks.length]+'_'+p}
 {const old=kill;kill=function(e){if(e.dead)return;old(e);if(e.korKey&&!kdReplay){const l=cfgOf(e).lvl,n=1+(l>=15&&Math.random()<.35?1:0);for(let i=0;i<n;i++)spawnDrop({kind:'mat',id:kdGemRoll(l),q:1},e.x+(i?1.2:-.2),e.z+1.3)}}}
 /* ---- bilgi penceresi ---- */
-const KD_CLS_TR={war:'Savaşçı',mag:'Kara Büyücü',spi:'Ay Işığı',asn:'Suikastçı'};
+const KD_CLS_TR={nin:'Ninja',war:'Savaşçı',mag:'Kara Büyücü',spi:'Ay Işığı',asn:'Suikastçı'};
 const kdTipRow=(t,c='')=>'<div class="ti '+c+'">'+t+'</div>';
 const kdTipFiyat=(f,n)=>kdTipRow('Fiyat: '+fmt(f)+' akçe'+(n>1?' ('+n+' adet)':''),P.gold<f?'kir':'sat');
 // yalin: pencere içi kullanım, fiyat ve karşılaştırma yazılmaz; eski: artan değerler yeşil gösterilir
@@ -68,7 +68,7 @@ function kdTipTarget(t){
  const s=t?.closest?.('[data-eq],[data-i],[data-tipsel],[data-kd-stack],[data-tipshop],[data-tipinv],[data-kd-storage-pick]');if(!s)return null;const d=s.dataset;
  if(d.tipsel!==undefined)return getSel();if(d.eq)return P.eq[d.eq]||{bos:d.eq};if(d.i!==undefined)return P.inv[+d.i];if(d.tipinv!==undefined)return P.inv[+d.tipinv];
  if(d.kdStack){const st=kdStBul(d.kdStack);return st?{kdStack:st}:null}
- if(d.tipshop){const r=Object.values(kdCatalog()).flat().find(r=>r.sku===d.tipshop);if(!r)return null;if(r.type)return {type:r.type,tier:r.t,plus:0,r:0,b:[],gearClass:r.gearClass,fiyat:r.price};const m=r.mount?null:r.st==='hp'?kdHp:MATDEF[r.st];return {kdStack:{id:r.mount?'mnt_'+r.mount:r.st,name:r.name,color:m?.color||m?.c||'#ffd27a',desc:m?.desc||m?.d||'',count:r.mount?1:kdQuickCount(r.st),fiyat:r.price*(r.st?kdShopQty:1),adet:r.st?kdShopQty:1}}}
+ if(d.tipshop){const r=Object.values(kdCatalog()).flat().find(r=>r.sku===d.tipshop);if(!r)return null;if(r.type)return {type:r.type,tier:r.t,plus:0,r:0,b:[],gearClass:r.gearClass,yay:r.yay,fiyat:r.price};const m=r.mount?null:r.st==='hp'?kdHp:MATDEF[r.st];return {kdStack:{id:r.mount?'mnt_'+r.mount:r.st,name:r.name,color:m?.color||m?.c||'#ffd27a',desc:m?.desc||m?.d||'',count:r.mount?1:kdQuickCount(r.st),fiyat:r.price*(r.st?kdShopQty:1),adet:r.st?kdShopQty:1}}}
  if(d.kdStoragePick){const [side,...q]=d.kdStoragePick.split(':'),id=q.join(':');if(kdDepotTab==='gear')return (side==='bag'?P.inv:P.depot)[+id];const st=kdStacks(side==='bag'?P:kdDepotState()).find(x=>x.id===id);return st?{kdStack:st}:null}
  return null}
 /* ---- sağ tık: kuşan, çıkar, kullan ---- */

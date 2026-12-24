@@ -9,8 +9,8 @@ function setup(){
  const api=new Function('ls','newPlayer',sections+';return {kdClassAvailable,newChar,charKey,slotsOf,kdPutNewCharacter,KD_PLAYABLE_CLASSES}')(ls,()=>({lvl:1,eq:{},inv:[]}));
  return {...api,ls,flags};
 }
-test('only three active classes appear and a retired character cannot be created or entered',()=>{
- const e=setup();assert.deepEqual(e.KD_PLAYABLE_CLASSES,['war','mag','spi']);assert.equal(e.newChar('Retired','asn'),null);
+test('only the four active classes appear and a retired character cannot be created or entered',()=>{
+ const e=setup();assert.deepEqual(e.KD_PLAYABLE_CLASSES,['war','mag','spi','nin']);assert.equal(e.newChar('Retired','asn'),null);
  assert.equal(e.kdPutNewCharacter('u',0,'Retired','asn'),false);
  e.ls(e.charKey('u',1),{cls:'asn',name:'Old',lvl:50,eq:{silah:{tier:5}}});e.ls(e.charKey('u',2),{cls:'mag',name:'Mage',lvl:9});
  assert.deepEqual(e.slotsOf('u').map(p=>p?.name||null),[null,null,'Mage',null,null]);

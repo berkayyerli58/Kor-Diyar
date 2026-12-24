@@ -47,7 +47,7 @@ test('Night Fire has a compact low-brightness crystal effect and no oversized gr
 
 test('short recorded effort sounds are scheduled once per successful cast, class-specific, and cancelled on actor change or death',()=>{
  const P={cls:'mag'},me={},queue=[],calls=[],moves={nightfire:{hit:.46},goldspirit:{hit:.42}};
- const makeVoice=new Function('P','me','later','playSnd','KD_MAGIC_MOVES','const KD_WAR_SKILL_TEMPO=.86;'+magic.slice(magic.indexOf('function kdMagicClass('),magic.indexOf('function kdMagicProfile'))+';'+magic.slice(magic.indexOf('function kdCastVoice('),magic.indexOf('function kdMagicCast('))+';let dead=false;return {voice:kdCastVoice,change:()=>me={},kill:()=>dead=true}');
+ const makeVoice=new Function('P','me','later','playSnd','KD_MAGIC_MOVES','const KD_WAR_SKILL_TEMPO=.86,KD_PLAYABLE_CLASSES=["war","mag","spi","nin"];'+magic.slice(magic.indexOf('function kdMagicClass('),magic.indexOf('function kdMagicProfile'))+';'+magic.slice(magic.indexOf('function kdCastVoice('),magic.indexOf('function kdMagicCast('))+';let dead=false;return {voice:kdCastVoice,change:()=>me={},kill:()=>dead=true}');
  const v=makeVoice(P,me,(t,fn)=>queue.push({t,fn}),(...a)=>calls.push(a),moves);
  v.voice({t:'weaponAura',id:'weapon_aura'});assert.equal(queue.length,1);assert.ok(queue[0].t>.25&&queue[0].t<.40);queue.shift().fn();assert.equal(calls[0][0],'nida_eb');
  P.cls='spi';v.voice({t:'weaponAura',id:'weapon_aura'});queue.shift().fn();assert.equal(calls[1][0],'nida_kb');

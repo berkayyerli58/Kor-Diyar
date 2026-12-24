@@ -1,6 +1,19 @@
 {
- "surum": "2026.12.24.143",
+ "surum": "2026.12.24.144",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Yeni sınıf: Ninja",
+   "maddeler": [
+    "Dördüncü sınıf Ninja oynanabilir: tek beden, iki silah. Çift hançer ya da yay kuşan, duruşu ve hareketleri ona göre değişir.",
+    "Üç ayrı duruş: silahsız dik, hançerde çapraz ve alçak, yayda sakin okçu. Silah değişince ayaklarını taşıyarak geçiş yapar.",
+    "5. seviyede Doruk'tan sanat seçilir: Gölge Sanatı (hançer) ya da Gökyüzü Sanatı (yay). Her birinde 5 yetenek var.",
+    "14 hançer, 14 yay ve 14 zırh; hepsinin modeli ve simgesi ayrı.",
+    "Silahçı ve Zırhçı'da Ninja eşyaları var, dükkân penceresi kaydırılabiliyor.",
+    "Diğer oyuncuların Sv. 65 ve 70 eşyaları artık ekranında doğru görünüyor.",
+    "Yöneticiler için Ninja poz düzenleyicisi: Yönetim paneli, Model sekmesi."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Dev Kıran yenilendi",
