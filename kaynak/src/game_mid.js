@@ -199,7 +199,7 @@ function update(dt){now+=dt;frameN++;
  moving=false;
  if(!dead){
   if(dash){const st=Math.min(dash.left,40*dt);for(let k=0;k<st;k+=.5){const nx=P.x+dash.dx*.5,nz=P.z+dash.dz*.5;if(!walkable(nx,nz)){dash.left=0;break}P.x=nx;P.z=nz;inR(P.x,P.z,dash.s.radius).forEach(e=>dash.hit.add(e))}
-   dash.left-=st;face=Math.atan2(dash.dx,dash.dz);if(dash.left<=0){dash.hit.forEach(e=>hurtEnt(e,dash.s.mult));ringFx(P.x,gY(P.x,P.z)+.4,P.z,dash.s.radius,0xff9a50,.4);if(me)me.an.once('atk2',1.5);dash=null}}
+   dash.left-=st;face=Math.atan2(dash.dx,dash.dz);if(dash.left<=0){dash.hit.forEach(e=>hurtEnt(e,dash.s.mult));ringFx(P.x,gY(P.x,P.z)+.4,P.z,dash.s.radius,0xff9a50,.4);if(me&&!/^kd_wsk_dash/.test(kdFlowClip()))me.an.once('atk2',1.5);dash=null}}
   else{const fx_=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx_;let dx=fx_*iz+rx*ix,dz=fz*iz+rz*ix;
    if(!ix&&!iz&&keys.Space&&target&&!target.dead){const d=d2(target);if(d>reach(target)&&d<40){dx=target.x-P.x;dz=target.z-P.z}}
    const L=Math.hypot(dx,dz);const walk=keys.ShiftLeft||keys.ShiftRight;const spd=CFG.player.walk*(1+S.mspd/100)*(walk?.38:1);

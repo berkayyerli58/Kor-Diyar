@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.138 — Üç Yönlü Kesme yenilendi
+- `KD_WSK_MOVES.triple` (`hits:[.19,.56,.95]`, `kdWarStart` tek klip çalar). `kdWskMotion` çok darbeli klipte her isabeti sert keser.
+- Oyunda savaşçıya açık yetenekler: kiyamet, celik, ofke, devkiran, weapon_aura (`KD_FIXED_SPEC`). Yeryüzü Kırılması, Hilal Kesimi, Ruh Kesen ve Ölüm Dansı kapalı; hareketleri (`ground`, `crescent`, `dash`, `dance`) ve eşlemesi (`KD_WSK_KLIP`) hazır, klipleri ancak yetenek açılırsa üretilir. Bu dördünün oynanışı denenmedi, yalnız duruşlarına kare kare bakıldı.
+
 ## 2026.12.24.137 — Gövdeyle yürüyüş ve vuruş
 - Yürüyüş: `kdNaturalGait` içinde `GOVDE` tablosu (sınıf × yürüme/koşma: don, yat, pul, omz). Köprücük kemiklerinin ikisi birden öne-arkaya gidiyordu; artık kolla karşılıklı döner. Baş ileri bakar.
 - Vuruş: `kdSira` (kalça .075, bel .050, sırt .025 sn önde), `kdAgirlik` (geri ayak → ön ayak), `kdOmuzKat` (köprücük eli izler). Savaşçı, Ay Işığı, büyücü; yetenek klipleri de aynı üreticiden geçer. El yolu, darbe anı, hasar değişmedi.

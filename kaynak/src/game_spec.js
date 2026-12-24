@@ -203,7 +203,7 @@ skill=function(i){if(dead||PAUSED)return;if(!kdFlowReady(i))return;const base=SK
   if(['slam','flurry','poison'].includes(s.t)&&d2(t)>atkRange(t)+1.5){kdQueueSkill(i,t);return}faceTo(t)}
  if(s.t==='rain'||s.t==='zone'||s.t==='meteor'||s.t==='implode'||s.t==='judge'){if(P.cls==='spi'){const tt=kdAttackable(target)?target:nearestAuto(18);if(!tt||!kdAttackable(tt)){log('Önce bir hedef seç.','#b9a98a');return}if(d2(tt)>kdCastReach(s,tt)){kdQueueSkill(i,tt);return}setTarget(tt);faceTo(tt);castAim(i,tt.x,tt.z,false);return}
   const tt=target&&!target.dead?target:null;castAim(i,tt?tt.x:P.x+Math.sin(face)*7,tt?tt.z:P.z+Math.cos(face)*7,false);return}
- P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;pop(P.x,P.y+3,P.z,s.n,'sk');if(me&&s.anim&&!(me.an.c.acts.kd_wsk_slam&&['slam','spin','rage','execute'].includes(s.t))&&(!kdMagicClass(P.cls)||!me.an.c?.acts?.[kdMagicClipName(s)])){if(!(kdBowEquipped()&&['pierce','blast','snipe'].includes(s.t)&&kdBowStart(s.t==='snipe'?1.02:.64,s.t==='snipe'?.75:.35,kdBowAimPitch(t||target))))kdSkillPlay(s.anim,1.35);}castT=me?me.an.lock:0;if(P.cls!=='war')kdSkillCastVfx(s);else if(typeof kdRankCastAccent==='function')kdRankCastAccent(s);kdCastVoice(s);kdYetenekSes(s);
+ P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;pop(P.x,P.y+3,P.z,s.n,'sk');const wk=typeof kdWskKlip==='function'?kdWskKlip(s):null;if(wk)kdWarClip('wsk_'+wk[0],wk[1]);else if(me&&s.anim&&!(me.an.c.acts.kd_wsk_slam&&['slam','spin','rage','execute'].includes(s.t))&&(!kdMagicClass(P.cls)||!me.an.c?.acts?.[kdMagicClipName(s)])){if(!(kdBowEquipped()&&['pierce','blast','snipe'].includes(s.t)&&kdBowStart(s.t==='snipe'?1.02:.64,s.t==='snipe'?.75:.35,kdBowAimPitch(t||target))))kdSkillPlay(s.anim,1.35);}castT=me?me.an.lock:0;if(P.cls!=='war')kdSkillCastVfx(s);else if(typeof kdRankCastAccent==='function')kdRankCastAccent(s);kdCastVoice(s);kdYetenekSes(s);
  const [fx,fz]=fwd();const L=(x)=>Math.round(x*q);
  switch(s.t){
  case'dragonRoar':{
@@ -220,7 +220,7 @@ skill=function(i){if(dead||PAUSED)return;if(!kdFlowReady(i))return;const base=SK
  case'cone':{const hits=s.hits||1;for(let h=0;h<hits;h++)later(kdMagicRelease(s,.25)+h*.16*(kdMagicClass(P.cls)?kdMagicTempo(P.cls):P.cls==='war'?KD_WAR_SKILL_TEMPO:1),()=>{kdSkillArc(P.x,P.y+1,P.z,face+(h%2?.6:-.6),s.radius*.8,h%2?0xf3b977:col,.3,h%2?.4:-.4,s.arc*1.3);inCone(P.x,P.z,s.radius,s.arc).forEach(e=>skHit.call(s,e,s.mult/(hits>1?1.4:1),{bleed:s.bleed}))});later(kdMagicRelease(s,.25),()=>{kdSkillParticles(s,P.x+fx*2,P.y+.7,P.z+fz*2,34,1.18,.85,'forward',face);if(kdMagicClass(P.cls)){kdMagicCrown(s,new THREE.Vector3(P.x+fx*2.2,P.y+1,P.z+fz*2.2),2.4,.76,null,{priority:1});kdMagicColumns(s,P.x+fx*2.7,P.z+fz*2.7,2.4,.76,3,.92,{priority:1})}});break}
  case'spin':kdWarStart(s,true,s.mult*Math.ceil(s.dur/s.tick));break;
  case'dashline':{const sx=P.x,sz=P.z;cancelCmd();dash={dx:fx,dz:fz,left:s.dist,hit:new Set(),s:{radius:1.5,mult:0},st};later(.35,()=>{inLine(sx,sz,fx,fz,s.dist+1,s.w).forEach(e=>skHit.call(s,e,s.mult));for(let k=0;k<L(6);k++){const d=k/6*s.dist;kdSkillArc(sx+fx*d,P.y+1,sz+fz*d,face+Math.PI/2,1.6,col,.3,0,3)}});break}
- case'flurry':for(let h=0;h<s.hits;h++)later(.12+h*.17,()=>{if(t.dead)return;if(me)me.an.once(h%2?'atk1':'atk2',2.4);kdSkillArc(t.x,gy(t.x,t.z)+1.2,t.z,face+R(-1,1),1.6,h===s.hits-1?0xffd060:col,.2,R(-.8,.8));const last=h===s.hits-1;if(last)kdSkillImpactVfx(s,t.x,t.z,2.4,1.25);else kdSkillParticles(s,t.x,gy(t.x,t.z)+.8,t.z,22,.75,.62);const c0=S.crit;if(last)S.crit=100;skHit.call(s,t,s.mult*(last?1.8:1));S.crit=c0});break;
+ case'flurry':for(let h=0;h<s.hits;h++)later(.12+h*.17,()=>{if(t.dead)return;if(me&&!wk)me.an.once(h%2?'atk1':'atk2',2.4);kdSkillArc(t.x,gy(t.x,t.z)+1.2,t.z,face+R(-1,1),1.6,h===s.hits-1?0xffd060:col,.2,R(-.8,.8));const last=h===s.hits-1;if(last)kdSkillImpactVfx(s,t.x,t.z,2.4,1.25);else kdSkillParticles(s,t.x,gy(t.x,t.z)+.8,t.z,22,.75,.62);const c0=S.crit;if(last)S.crit=100;skHit.call(s,t,s.mult*(last?1.8:1));S.crit=c0});break;
  case'step':{const bx=t.x-Math.sin(Math.atan2(P.x-t.x,P.z-t.z))*-1.6,bz=t.z-Math.cos(Math.atan2(P.x-t.x,P.z-t.z))*-1.6;kdSkillVeil(s,P.x,P.z,1.25,3.1,.82);kdSkillParticles(s,P.x,P.y+.4,P.z,36,.9,.86,'inward');if(walkable(bx,bz)){P.x=bx;P.z=bz;P.y=gY(bx,bz)}faceTo(t);later(.15,()=>{kdSkillImpactVfx(s,t.x,t.z,1.9);const c0=S.crit;S.crit+=40;skHit.call(s,t,s.mult);S.crit=c0;kdSkillArc(t.x,gy(t.x,t.z)+1.2,t.z,face+Math.PI/2,1.6,col,.25,.3)});break}
  case'poison':later(.3,()=>{if(t.dead)return;kdSkillArc(t.x,gy(t.x,t.z)+1.2,t.z,face+Math.PI/2,1.5,col,.3,-.4);kdSkillImpactVfx(s,t.x,t.z,2);kdSkillField(s,t.x,t.z,2.2,2.4,true);skHit.call(s,t,s.mult,{poison:s.dot,poisonT:s.dotT})});break;
  case'massacre':{const L_=ents.filter(e=>!e.dead&&d2(e)<s.radius).sort((a,b)=>d2(a)-d2(b)).slice(0,s.n_);const ox=P.x,oz=P.z;L_.forEach((e,k)=>later(.1+k*.2,()=>{if(e.dead)return;flash(P.x,P.y+1,P.z,col,2,.3);P.x=e.x+R(-1,1);P.z=e.z+R(-1,1);P.y=gY(P.x,P.z);faceTo(e);if(me)kdSkillPlay(k%2?'atk2':'kick',2.2);kdSkillArc(e.x,gy(e.x,e.z)+1.2,e.z,face+R(-1,1),1.8,col,.25,R(-.6,.6));skHit.call(s,e,s.mult)}));later(.2+L_.length*.2,()=>{if(walkable(ox,oz)){flash(P.x,P.y+1,P.z,col,2,.3);P.x=ox;P.z=oz;P.y=gY(ox,oz)}});break}
@@ -318,6 +318,9 @@ for(let i=0;i<8;i++)MATDEF['book'+i]={n:'Beceri Parşömeni',c:'#e8c070',d:'Okun
 {const _um=useMat;useMat=function(id){const m=MATDEF[id];if(m&&m.scroll&&/^book\d$/.test(id)){if(!(P.mats[id]>0))return;P.mats[id]--;P.sp=(P.sp||0)+1;qEvent('book','*');log('Beceri Parşömeni okundu: +1 beceri puanı.','#f3d36a');playSnd('book');refreshWins();save();return}_um(id)}}
 
 const KD_WAR_SKILL_TEMPO=.86;
+// Yetenek türü → savaşçının o yeteneğe özel gövde hareketi ve süresi.
+const KD_WSK_KLIP={fissure:['ground',.98],cone:['crescent',.80],dashline:['dash',.80],flurry:['dance',1.24]};
+function kdWskKlip(s){const k=P.cls==='war'&&KD_WSK_KLIP[s.t];return k&&me?.an.c.acts['kd_wsk_'+k[0]]?k:null}
 let kdWarSequence=null;
 function kdWarClip(name,dur){
  dur*=KD_WAR_SKILL_TEMPO;const acts=me.an.c.acts,clip=acts['kd_'+name]?'kd_'+name:name,a=acts[clip];
@@ -327,7 +330,8 @@ function kdWarClip(name,dur){
 function kdWarStart(s,spin,total){
  if(!me)return;
  kdWarSequence={actor:me,dir:face,s,spin,total,t:0,next:0,marks:spin?[.46,.74,1.00]:[.19,.56,.95],end:spin?1.38:1.06,yaw:spin&&!!me.an.c.acts.kd_wsk_spin};if(kdWarSequence.yaw)kdHavaSpin(P.x,P.z,face,.24,1.05,s.col);
- ATK.on=false;cancelCmd();kdSkillParticles(s,P.x,P.y+.6,P.z,30,1.1,.5,'inward',face,{priority:2,size:1.8});kdWarClip(spin?(me.an.c.acts.kd_wsk_spin?'wsk_spin':'atk2'):'atk1',spin?1.38:.37);
+ const w3=!spin&&!!me.an.c.acts.kd_wsk_triple;if(w3)kdWarSequence.second=kdWarSequence.third=true;
+ ATK.on=false;cancelCmd();kdSkillParticles(s,P.x,P.y+.6,P.z,30,1.1,.5,'inward',face,{priority:2,size:1.8});kdWarClip(spin?(me.an.c.acts.kd_wsk_spin?'wsk_spin':'atk2'):w3?'wsk_triple':'atk1',spin?1.38:w3?1.30:.37);
 }
 {const prev=basicAttack;basicAttack=function(){if(!kdWarSequence&&!kdDevRush)prev()}}
 {const prev=update;update=function(dt){
