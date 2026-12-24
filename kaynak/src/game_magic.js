@@ -162,7 +162,9 @@ function kdCastVoice(s){
  const c=P.cls,actor=me;
  const hit=kdMagicRelease(s,s.t==='weaponAura'?.36:s.t==='execute'?.34:.30,c),delay=Math.max(.08,hit-.14);
  if(P.opt?.nida===false||s.buff||s.nin==='sicra'||s.nin==='gizlen'||s.nin==='ruzgar')return;
- later(delay,()=>{if(dead||P.cls!==c||me!==actor)return;kdNida(true,s.yay?.15:.22)});
+ later(delay,()=>{if(dead||P.cls!==c||me!==actor)return;const vol=s.yay?.15:.22;
+  if(typeof kdNida==='function')kdNida(true,vol);
+  else playSnd(c==='spi'||c==='nin'?'nida_kb':'nida_eb',undefined,undefined,vol,c==='war'?.97:1);});
 }
 // Round, translucent fan light: filaments and a spherical rim, not a
 // white solid disk. Each ability has an original colour/filament signature.
