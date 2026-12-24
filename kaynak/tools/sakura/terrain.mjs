@@ -4,7 +4,8 @@
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {createRequire} from 'module';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.join(here,'../..');
 let sharp;for(const p of [root+'/tools/',process.env.SHARP_DIR||'/home/claude/tools/'])try{sharp=createRequire(p)('sharp');break}catch(e){}
-const L=new Function(fs.readFileSync(root+'/src/sakura_layout.js','utf8')+';return {SKW,SK_ZONES,SK_BASE,SK_RIDGES,SK_RIVER_LINES,SK_LAKES,SK_ROAD_LINES,SK_PADS,SK_FARMS,SK_BRIDGES,SK_BLD,SK_FP,skRiverNear,skRoadNear,skLakeAt,skS}')();
+const AYAZ=process.argv[2]==='ayaz',AD=AYAZ?'ayaz':'sakura'; // node terrain.mjs [ayaz]
+const L=AYAZ?new Function(fs.readFileSync(root+'/src/sakura_layout.js','utf8')+fs.readFileSync(root+'/src/ayaz_layout.js','utf8')+';return {SKW:AYW,SK_ZONES:AY_ZONES,SK_BASE:AY_BASE,SK_RIDGES:AY_RIDGES,SK_RIVER_LINES:AY_RIVER_LINES,SK_LAKES:AY_LAKES,SK_ROAD_LINES:AY_ROAD_LINES,SK_PADS:AY_PADS,SK_FARMS:[],SK_BRIDGES:AY_BRIDGES,SK_BLD:[],SK_FP:{},skRiverNear:ayRiverNear,skRoadNear:ayRoadNear,skLakeAt:ayLakeAt,skS}')():new Function(fs.readFileSync(root+'/src/sakura_layout.js','utf8')+';return {SKW,SK_ZONES,SK_BASE,SK_RIDGES,SK_RIVER_LINES,SK_LAKES,SK_ROAD_LINES,SK_PADS,SK_FARMS,SK_BRIDGES,SK_BLD,SK_FP,skRiverNear,skRoadNear,skLakeAt,skS}')();
 const {SKW,skS:S}=L,N=SKW.n,C=SKW.cell,HF=SKW.half;
 const hash=(x,z)=>{let h=Math.imul(x|0,374761393)+Math.imul(z|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const vn=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),f=x-i,g=z-j,u=f*f*f*(f*(f*6-15)+10),v=g*g*g*(g*(g*6-15)+10);const a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
@@ -75,7 +76,7 @@ for(const r of L.SK_ROAD_LINES){
  roads.push({r,P,y,fix,n})
 }
 // Şehirden saraya basamaksız tek rampa: köprü başından saray terasına kadar eşit eğim
-{const M=roads.find(o=>o.r.id==='meydan'),Y=roads.find(o=>o.r.id==='saray');let e=0;for(let i=0;i<M.n;i++)if(M.fix[i])e=i;let t=Y.fix.indexOf(true);const Q=[];for(let i=e;i<M.n;i++)Q.push([M,i]);for(let i=1;i<=t;i++)Q.push([Y,i]);
+if(!AYAZ){const M=roads.find(o=>o.r.id==='meydan'),Y=roads.find(o=>o.r.id==='saray');let e=0;for(let i=0;i<M.n;i++)if(M.fix[i])e=i;let t=Y.fix.indexOf(true);const Q=[];for(let i=e;i<M.n;i++)Q.push([M,i]);for(let i=1;i<=t;i++)Q.push([Y,i]);
  const D=[0];for(let i=1;i<Q.length;i++){const a=Q[i-1][0].P[Q[i-1][1]],b=Q[i][0].P[Q[i][1]];D.push(D[i-1]+Math.hypot(a[0]-b[0],a[1]-b[1]))}const y0=M.y[e],y1=Y.y[t],T=D[D.length-1];
  Q.forEach(([o,i],k)=>{const u=D[k]/T,v=u<.08?u*u/.16:u>.92?1-(1-u)*(1-u)/.16*1:null;o.y[i]=y0+(y1-y0)*(v===null?.04+(u-.08)*(.92/.84):v===undefined?u:u<.08?v:.96+.04*(1-((1-u)/.08)**2));o.fix[i]=true});Y.y[0]=M.y[M.n-1];Y.fix[0]=true;console.log('saray rampası',y0.toFixed(1),y1.toFixed(1),T.toFixed(0)+' m, eğim',((y1-y0)/T).toFixed(2))}
 // ortak kavşaklar: uç noktaları birbirine eşitle
@@ -102,35 +103,39 @@ for(const b of L.SK_BRIDGES)for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=X(i
 let lo=1e9,hi=-1e9;for(const h of H){lo=Math.min(lo,h);hi=Math.max(hi,h)}console.log('yükseklik',lo.toFixed(1),hi.toFixed(1));
 const out=path.join(root,'../oyun/assets/maps');fs.mkdirSync(out,{recursive:true});
 const rg=Buffer.alloc(N*N*3);for(let k=0;k<N*N;k++){const q=Math.max(0,Math.min(65535,Math.round((H[k]-SKW.hMin)/SKW.hSpan*65535)));rg[k*3]=q>>8;rg[k*3+1]=q&255}
-await sharp(rg,{raw:{width:N,height:N,channels:3}}).webp({lossless:true,effort:6}).toFile(out+'/sakura_h.webp');
+await sharp(rg,{raw:{width:N,height:N,channels:3}}).webp({lossless:true,effort:6}).toFile(out+'/'+AD+'_h.webp');
 // malzeme maskesi 1 m: R toprak yol, G taş döşeme, B ıslak/çamur-kum
 const M=1600,m1=Buffer.alloc(M*M*3);
 for(let j=0;j<M;j++)for(let i=0;i<M;i++){const x=-HF+(i+.5),z=-HF+(j+.5),n=(fbm(x*.21,z*.21,3)-.5),k=(j*M+i)*3;
  const q=L.skRoadNear(x,z);let r=0,g=0,b=0;
  if(q){const e=q.d-q.w+n*2.6,m=1-S((e+.5)/2.1),pat=.55+.45*S((fbm(x*.09+9,z*.09,3)-.32)/.2);if(q.r.t==='tas')g=1-S((e-.1)/1.1);else if(q.r.t==='tas_yol'){g=m*S((vn(x*.33,z*.33)-.22)/.2);r=m}else r=m*pat;
   const rut=Math.exp(-Math.pow((Math.abs(q.d)-.95)/.28,2));if(q.r.t==='toprak')b=Math.max(b,rut*.35*m)}
- const pl=Math.hypot(x,z-336),pa=Math.hypot(x-62,(z-96)*1.1);g=Math.max(g,1-S((pl-24+n*2)/1.8),1-S((pa-31+n*2)/2));
- for(const [cx,cz,cr] of [[-112,150,17],[130,136,18],[150,324,17],[270,-440,30],[-45,-575,14],[-610,-612,44]]){const e=Math.hypot(x-cx,z-cz)-cr+n*7;const v=1-S(e/3);g=Math.max(g,v*(cz<0?S((vn(x*.25,z*.25)-.3)/.18):1))}
+ if(AYAZ){for(const [cx,cz,cr] of [[0,480,34],[118,424,28],[-110,446,20],[-520,-390,34],[0,-615,50]]){const v=1-S((Math.hypot(x-cx,z-cz)-cr+n*6)/3);g=Math.max(g,v*(cz<0?S((vn(x*.25,z*.25)-.3)/.18):1))}}
+ const pl=AYAZ?1e4:Math.hypot(x,z-336),pa=AYAZ?1e4:Math.hypot(x-62,(z-96)*1.1);g=Math.max(g,1-S((pl-24+n*2)/1.8),1-S((pa-31+n*2)/2));
+ if(!AYAZ)for(const [cx,cz,cr] of [[-112,150,17],[130,136,18],[150,324,17],[270,-440,30],[-45,-575,14],[-610,-612,44]]){const e=Math.hypot(x-cx,z-cz)-cr+n*7;const v=1-S(e/3);g=Math.max(g,v*(cz<0?S((vn(x*.25,z*.25)-.3)/.18):1))}
  const w=L.skRiverNear(x,z);if(w)b=Math.max(b,1-S((w.d-w.w-1.2+n*3)/5));const l=L.skLakeAt(x,z);if(l)b=Math.max(b,1-S(((l.q-1)*Math.min(l.l.rx,l.l.rz)-1+n*6)/6));
  for(const [fx,fz,fw,fd,fr] of L.SK_FARMS){const c=Math.cos(fr),s=Math.sin(fr),dx=x-fx,dz=z-fz;const e=Math.max(Math.abs(dx*c-dz*s)-fw,Math.abs(dx*s+dz*c)-fd);if(e<2)b=Math.max(b,.8*(1-S(e/2)))}
- for(const [vx,vz,vr] of [[610,138,46],[-425,-350,40]]){const e=Math.hypot(x-vx,z-vz)-vr;r=Math.max(r,(1-S(e/16))*S((fbm(x*.06,z*.06,3)-.38)/.16)*.8)}
+ if(!AYAZ)for(const [vx,vz,vr] of [[610,138,46],[-425,-350,40]]){const e=Math.hypot(x-vx,z-vz)-vr;r=Math.max(r,(1-S(e/16))*S((fbm(x*.06,z*.06,3)-.38)/.16)*.8)}
  m1[k]=r*255;m1[k+1]=g*255;m1[k+2]=b*255}
-await sharp(m1,{raw:{width:M,height:M,channels:3}}).webp({quality:88,effort:5}).toFile(out+'/sakura_m1.webp');
+await sharp(m1,{raw:{width:M,height:M,channels:3}}).webp({quality:88,effort:5}).toFile(out+'/'+AD+'_m1.webp');
 // biyom maskesi 4 m: R orman zemini, G çorak/lanet, B yaprak dökümü (pembe/kızıl)
 const B=400,m2=Buffer.alloc(B*B*3);
-for(let j=0;j<B;j++)for(let i=0;i<B;i++){const x=-HF+(i+.5)*4,z=-HF+(j+.5)*4,wx=x+(fbm(x*.012,z*.012+4,4)-.5)*90,wz=z+(fbm(x*.012+40,z*.012,4)-.5)*90,zw=id=>{const q=L.SK_ZONES.find(v=>v.id===id);return 1-S((Math.hypot(wx-q.x,wz-q.z)/q.r-.72)/.55)},k=(j*B+i)*3;
+for(let j=0;j<B;j++)for(let i=0;i<B;i++){const x=-HF+(i+.5)*4,z=-HF+(j+.5)*4,wx=x+(fbm(x*.012,z*.012+4,4)-.5)*90,wz=z+(fbm(x*.012+40,z*.012,4)-.5)*90,zw=id=>{const q=L.SK_ZONES.find(v=>v.id===id);return q?1-S((Math.hypot(wx-q.x,wz-q.z)/q.r-.72)/.55):0},k=(j*B+i)*3;
  const fo=S((fbm(x*.016+30,z*.016-11,4)-.42)/.2)*.7;
+ if(AYAZ){ // R orman, G çıplak kaya ve donmuş toprak, B buz ve rüzgârla cilalanmış kar
+  m2[k]=255*Math.min(1,Math.max(fo,zw('orman'),zw('avci')*.6,zw('cayir')*.35)*(1-zw('akhisar')*.8)*(1-zw('mamut')*.7));m2[k+1]=255*Math.min(1,Math.max(zw('gecit')*.9,zw('tapinak')*.6,zw('kale')*.5,zw('mamut')*.45)*(.45+.75*fbm(x*.03,z*.03,3)));m2[k+2]=255*Math.min(1,Math.max(zw('buzul'),zw('kale')*.8,zw('nehir')*.6)*S((fbm(x*.028+4,z*.028,3)-.3)/.3));continue}
  m2[k]=255*Math.min(1,Math.max(fo,zw('bambu')*.95,zw('sis')*.6)*(1-zw('gulcan')*.7));
  m2[k+1]=255*Math.min(1,Math.max(zw('tapinak')*.75,zw('mezar')*.7,zw('ejder')*.85,zw('kale'),zw('koy')*.35)*(.45+.75*fbm(x*.03,z*.03,3)));
  m2[k+2]=255*Math.min(1,Math.max(zw('cayir')*.8,zw('kizil')*.9,zw('gulcan')*.5)*S((fbm(x*.028+4,z*.028,3)-.34)/.3))}
-await sharp(m2,{raw:{width:B,height:B,channels:3}}).webp({quality:90}).toFile(out+'/sakura_m2.webp');
+await sharp(m2,{raw:{width:B,height:B,channels:3}}).webp({quality:90}).toFile(out+'/'+AD+'_m2.webp');
 // harita görseli: gölgeli kabartma
 const A=1024,im=Buffer.alloc(A*A*3),lerp=(a,b,t)=>a+(b-a)*t,ns=smp;
 for(let j=0;j<A;j++)for(let i=0;i<A;i++){const x=-HF+(i+.5)*1600/A,z=-HF+(j+.5)*1600/A,h=smp(H,x,z),dx=smp(H,x+2,z)-smp(H,x-2,z),dz=smp(H,x,z+2)-smp(H,x,z-2),l=Math.hypot(dx,4,dz),li=Math.max(0,(-dx*.55+4*.62-dz*.56)/l),sl=Math.hypot(dx,dz)/4;
  const b2=k=>m2[((Math.min(B-1,(z+HF)/4|0))*B+Math.min(B-1,(x+HF)/4|0))*3+k]/255,m=k=>m1[((Math.min(M-1,z+HF|0))*M+Math.min(M-1,x+HF|0))*3+k]/255;
  let c=[116,122,78];const mix=(t,k)=>c=c.map((v,q)=>lerp(v,t[q],k));mix([74,92,58],b2(0)*.8);mix([196,140,142],b2(2)*.45);mix([112,96,82],b2(1)*.85);mix([128,122,112],S((sl-.55)/.4));mix([226,226,224],S((h-168)/46));
- mix([196,170,126],m(0)*.85);mix([176,170,158],m(1)*.9);
- const q=L.skRiverNear(x,z),lk=L.skLakeAt(x,z);if((q&&q.d<q.w+1&&h<q.y+.1)||(lk&&h<lk.l.y))c=[92,140,146];
+ if(AYAZ){c=[214,224,236];mix([92,112,112],b2(0)*.55);mix([150,150,154],b2(1)*.6);mix([176,208,232],b2(2)*.5);mix([98,102,112],S((sl-.62)/.35)*.9)}
+ mix([196,170,126],m(0)*.85*(AYAZ?.55:1));mix([176,170,158],m(1)*.9);
+ const q=L.skRiverNear(x,z),lk=L.skLakeAt(x,z);if((q&&q.d<q.w+1&&h<q.y+.1)||(lk&&h<lk.l.y))c=AYAZ?[150,196,222]:[92,140,146];
  const s=.42+.86*li;im[(j*A+i)*3]=Math.min(255,c[0]*s);im[(j*A+i)*3+1]=Math.min(255,c[1]*s);im[(j*A+i)*3+2]=Math.min(255,c[2]*s)}
-await sharp(im,{raw:{width:A,height:A,channels:3}}).webp({quality:86}).toFile(out+'/sakura_map.webp');
+await sharp(im,{raw:{width:A,height:A,channels:3}}).webp({quality:86}).toFile(out+'/'+AD+'_map.webp');
 console.log(roads.map(o=>{let g=0;for(let i=1;i<o.n;i++)g=Math.max(g,Math.abs(o.y[i]-o.y[i-1])/Math.hypot(o.P[i][0]-o.P[i-1][0],o.P[i][1]-o.P[i-1][1]));return o.r.id+' eğim '+g.toFixed(2)+' ['+Math.min(...o.y).toFixed(0)+'–'+Math.max(...o.y).toFixed(0)+']'}).join('\n'));

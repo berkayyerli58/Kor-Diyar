@@ -112,22 +112,23 @@ function skNear(x,z,lines,idx){
 const skRiverNear=(x,z)=>skNear(x,z,SK_RIVER_LINES,SK_RIX),skRoadNear=(x,z)=>skNear(x,z,SK_ROAD_LINES,SK_ROX);
 function skLakeAt(x,z){for(const l of SK_LAKES){const q=Math.hypot((x-l.x)/l.rx,(z-l.z)/l.rz);if(q<1.35)return{l,q}}return null}
 // Yol × akarsu kesişimleri köprüdür.
-const SK_BRIDGES=(()=>{
+function skKopruler(yollar,sular,tur){
  const out=[];
- for(const r of SK_ROAD_LINES)for(let i=0;i<r.line.length-1;i++){
+ for(const r of yollar)for(let i=0;i<r.line.length-1;i++){
   const a=r.line[i],b=r.line[i+1];
-  for(const w of SK_RIVER_LINES)for(let j=0;j<w.line.length-1;j++){
+  for(const w of sular)for(let j=0;j<w.line.length-1;j++){
    const c=w.line[j],d=w.line[j+1],ex=b[0]-a[0],ez=b[1]-a[1],fx=d[0]-c[0],fz=d[1]-c[1],den=ex*fz-ez*fx;if(Math.abs(den)<1e-9)continue;
    const t=((c[0]-a[0])*fz-(c[1]-a[1])*fx)/den,u=((c[0]-a[0])*ez-(c[1]-a[1])*ex)/den;
    if(t<0||t>=1||u<0||u>=1)continue;
    const x=a[0]+ex*t,z=a[1]+ez*t;if(out.some(q=>Math.hypot(q.x-x,q.z-z)<12))continue;
    const p=r.line[Math.max(0,i-3)],q=r.line[Math.min(r.line.length-1,i+4)],L=Math.hypot(q[0]-p[0],q[1]-p[1]),dx=(q[0]-p[0])/L,dz=(q[1]-p[1])/L,sin=Math.abs(dx*fz-dz*fx)/Math.hypot(fx,fz);
    const hw=c[3],half=hw/Math.max(.55,sin)+5.5,wl=c[2]+(d[2]-c[2])*u;
-   out.push({x,z,dx,dz,half,w:Math.max(1.7,Math.min(3.1,r.w-.6)),y:wl+(hw>9?3:2.1),rise:hw>9?2.4:1,wl,road:r.id,river:w.id,kind:r.t==='tas'?'kirmizi':r.t==='toprak'||r.t==='kaya'||r.t==='tas_yol'?'tas':'ahsap'})
+   out.push({x,z,dx,dz,half,w:Math.max(1.7,Math.min(3.1,r.w-.6)),y:wl+(hw>9?3:2.1),rise:hw>9?2.4:1,wl,road:r.id,river:w.id,kind:tur(r,hw)})
   }
  }
  return out
-})();
+}
+const SK_BRIDGES=skKopruler(SK_ROAD_LINES,SK_RIVER_LINES,r=>r.t==='tas'?'kirmizi':r.t==='toprak'||r.t==='kaya'||r.t==='tas_yol'?'tas':'ahsap');
 
 // Yapılar: tip, x, z, yön (ön cephe açısı: 0 güney, π kuzey, π/2 doğu), renk tonu
 const skPI=Math.PI;

@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## Ayaz Dağları 2. aşama — sürüyor (oyunda henüz yok)
+- Hazır: `src/ayaz_layout.js` (on bölge, yollar, donmuş akarsular, göller, patron alanları) ve üretilmiş 1600×1600 m arazi (`node tools/sakura/terrain.mjs ayaz` → `assets/maps/ayaz_*.webp`). `build2.py` bu dosyayı henüz paketlemiyor.
+- Sırada: kar/buz arazi malzemesi, hava durumu, ağaç ve kayalar, Akhisar yapıları, geçiş (en az Sv. 45). Dünya kayması `AYW.ox=6000`; `navRegion`, `walkable`, `H` ve `camFit` bu alana göre genişletilecek.
+
 ## 2026.12.24.132 — 55–70 ekipman, özel silah, Kader Parşömeni, demirci üretimi (Ayaz Dağları 1. aşama)
 - `KD_TIER_LV` 14 kademe; 55 ve 60 dükkân ile rastgele ganimette, 65 ve 70 yalnız üretimde (`KD_DUSME_LV=60`). Takılar 50. seviyede kalır.
 - `src/ozel_denge.js`: bütün oranlar, sınırlar, tarifler. `src/game_ozel.js`: ipucu, parşömen, üretim, düşme, duyuru, yönetim sekmesi (`CFG.ozel`).
