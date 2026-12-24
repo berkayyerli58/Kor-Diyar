@@ -74,8 +74,18 @@ function kdGearLook(root,plus,armor=false){
 }
 // Silahın malzemesi başka karakterle paylaşılıyorsa önce kendi kopyası alınır.
 function kdGearOwn(holder){holder.traverse(o=>{if(o.isMesh&&o.material?.isMeshStandardMaterial&&!o.userData.kdOwnGear){o.material=o.material.clone();delete o.material.userData.kdGear;o.userData.kdOwnGear=1;reg(o.material)}})}
+// Çift hançer tek eşya, iki bağımsız malzeme ve yıldız grubu.
+function kdSecondBlade(){
+ const pair=me?.kdNin;
+ return pair&&!pair.yay&&pair.holders[0]===wHold?pair.holders[1]:null
+}
+function kdGearWeaponLook(w,p){
+ if(w?.userData&&w.userData.kdLook!==p){w.userData.kdLook=p;kdGearOwn(w);kdGearLook(w,p)}
+}
 {const old=tickWeaponAura;tickWeaponAura=function(dt){old(dt);
- const w=wHold,p=Math.min(9,P.eq?.silah?.plus||0);if(w?.userData&&w.userData.kdLook!==p){w.userData.kdLook=p;kdGearOwn(w);kdGearLook(w,p)}
+ const p=Math.min(9,P.eq?.silah?.plus||0);
+ kdGearWeaponLook(wHold,p);
+ const left=kdSecondBlade();if(left)kdGearWeaponLook(left,p);
  const a=me?.kdArmor,q=Math.min(9,P.eq?.zirh?.plus||0);if(a&&a.look!==q){a.look=q;kdGearLook(a.skin,q,true)}}}
 {const old=kdSyncPreviewArmor;kdSyncPreviewArmor=function(actor,cls){const r=old(actor,cls),it=menuMode==='create'?null:slotsOf(ACC.user)[selSlot]?.eq?.zirh,q=Math.min(9,it?.plus||0),a=actor?.kdArmor;if(a&&a.look!==q){a.look=q;kdGearLook(a.skin,q,true);previewDirty=true}return r}}
 {const old=update;update=function(dt){kdGearClock.value+=dt;old(dt)}}

@@ -21,7 +21,12 @@ function kdForgeGlowMake(holder,plus,cls){
  const stars=new THREE.Points(g,kdForgeMat(KD_STAR_VS,KD_STAR_FS,L,{size:{value:L.size*(bell?1.15:1)},px:{value:900},ax:{value:ax},sd:{value:sd},nr:{value:nr},span:{value:new THREE.Vector4(s,e,r,0)}}));stars.renderOrder=9;group.add(stars);
  for(const o of group.children){o.frustumCulled=false;o.userData.kdWeaponFlame=true}
  holder.add(group);kdForgeLive.add(holder);return holder.userData.kdForgeGlow={plus,cls,group,age:0}}
-{const old=tickWeaponAura;tickWeaponAura=function(dt){old(dt);
- const plus=Math.min(9,P.eq?.silah?.plus||0),h=wHold;if(h?.userData){const g=h.userData.kdForgeGlow;if(g&&(g.plus!==plus||g.cls!==P.cls||dead))kdForgeGlowDrop(h);
+function kdForgeTickHolder(h,plus,dt){
+ if(h?.userData){const g=h.userData.kdForgeGlow;if(g&&(g.plus!==plus||g.cls!==P.cls||dead))kdForgeGlowDrop(h);
   if(!dead&&plus>=7&&h.parent){const q=h.userData.kdForgeGlow||kdForgeGlowMake(h,plus,P.cls);if(q){q.age+=dt;const buff=P.fx?.weaponAura?.t>0?.7:1;for(const o of q.group.children){const u=o.material.uniforms;u.t.value=q.age;u.f.value=Math.min(1,q.age*2)*buff;if(u.px)u.px.value=innerHeight*.95}}}}
- for(const x of kdForgeLive)if(x!==h&&!x.parent)kdForgeGlowDrop(x)}}
+}
+{const old=tickWeaponAura;tickWeaponAura=function(dt){old(dt);
+ const plus=Math.min(9,P.eq?.silah?.plus||0),left=kdSecondBlade();
+ kdForgeTickHolder(wHold,plus,dt);
+ if(left)kdForgeTickHolder(left,plus,dt);
+ for(const x of kdForgeLive)if(x!==wHold&&x!==left)kdForgeGlowDrop(x)}}
