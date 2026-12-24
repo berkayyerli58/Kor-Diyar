@@ -48,11 +48,11 @@ function makeRoom(clock=Date.now){
     if(p.budget<1)break;p.budget--;
     if(!h||typeof h.key!=='string'||![h.x,h.z,h.damage].every(Number.isFinite)||!near(h,s,30)||!Number.isSafeInteger(h.damage)||h.damage<1)continue;
     const match=/^hunt_([0-6])_([0-9]{1,2})_([0-9]|1[0-5])$/.exec(h.key);
-    const stone=/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])$/.test(h.key)?[[1950,60],[6900,90],[15500,120],[10800,105],[23700,120],[19200,150],[23700,150],[1120,45],[4550,75],[9100,95],[13600,115],[28000,150],[35000,150],[42000,150]][parseInt(h.key.slice(3),10)-1]:null;
+    const mt=/^skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])$/.exec(h.key),stone=mt?[16000+(+mt[1]-25)*1300,180]:/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])$/.test(h.key)?[[1950,60],[6900,90],[15500,120],[10800,105],[23700,120],[19200,150],[23700,150],[1120,45],[4550,75],[9100,95],[13600,115],[28000,150],[35000,150],[42000,150]][parseInt(h.key.slice(3),10)-1]:null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1,gb=/^skr_[0-3]$/.test(h.key)?+h.key[4]:-1;
-    const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])(b?)(f?)_[0-9]{1,3}$/.exec(h.key);
+    const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])(b?)(f?)_[0-9]{1,4}$/.exec(h.key);
     const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:/^zrk_[0-5]$/.test(h.key)?30:0,kral=h.key==='zrq';
-    const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])_[1-3]_[0-2]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,30000):0;
+    const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])_[1-3]_[0-2]$|^kg_skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])_[1-3]_[0-2]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,30000):0;
     if(!match&&!stone&&!sakura&&!zt&&!kral&&!kin&&bi<0&&gb<0)continue;
     const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
     if(match&&herd==null)continue;

@@ -188,7 +188,7 @@ skill=function(i){if(dead||PAUSED)return;if(!kdFlowReady(i))return;const base=SK
   if(!P.eq?.silah||!wHold){log('Önce silahını kuşan.','#b9a98a');return}
   if(P.fx?.weaponAura?.t>0){log('Silah güçlendirmesi zaten etkin.','#b9a98a');return}
   P.mp-=s.mp;cds[i]=s.cd;P.fx=P.fx||{};P.fx.weaponAura={v:s.v,t:s.dur,cls:P.cls,lv:s.lv,col:s.col};calc();
-  if(me){ATK.on=false;if(!kdMagicClass(P.cls)||!me.an.c?.acts?.[kdMagicClipName(s)])(me.an.c.acts.kd_wsk_aura?kdWarClip('wsk_aura',1.62):kdSkillPlay('cast',1.6,.1));castT=me.an.lock}
+  if(me){ATK.on=false;if(!kdMagicClass(P.cls)||!me.an.c?.acts?.[kdMagicClipName(s)])(me.an.c.acts.kd_wsk_aura?kdWarClip('wsk_aura',1.74):kdSkillPlay('cast',1.6,.1));castT=me.an.lock}
   kdSkillCastVfx(s);if(me)castT=me.an.lock;kdCastVoice(s);kdYetenekSes(s);
   log(s.n+': saldırı +%'+s.v.toFixed(1)+' · '+s.dur+' sn','#9fd0ff');renderHot();refreshWins();save();return
  }
@@ -326,22 +326,22 @@ function kdWarClip(name,dur){
 }
 function kdWarStart(s,spin,total){
  if(!me)return;
- kdWarSequence={actor:me,dir:face,s,spin,total,t:0,next:0,marks:spin?[.32,.64,.96]:[.19,.56,.95],end:spin?1.10:1.06};
- ATK.on=false;cancelCmd();kdSkillParticles(s,P.x,P.y+.6,P.z,30,1.1,.5,'inward',face,{priority:2,size:1.8});kdWarClip(spin?(me.an.c.acts.kd_wsk_spin?'wsk_spin':'atk2'):'atk1',spin?1.10:.37);
+ kdWarSequence={actor:me,dir:face,s,spin,total,t:0,next:0,marks:spin?[.46,.74,1.00]:[.19,.56,.95],end:spin?1.38:1.06,yaw:spin&&!!me.an.c.acts.kd_wsk_spin};if(kdWarSequence.yaw)kdHavaSpin(P.x,P.z,face,.24,1.05,s.col);
+ ATK.on=false;cancelCmd();kdSkillParticles(s,P.x,P.y+.6,P.z,30,1.1,.5,'inward',face,{priority:2,size:1.8});kdWarClip(spin?(me.an.c.acts.kd_wsk_spin?'wsk_spin':'atk2'):'atk1',spin?1.38:.37);
 }
 {const prev=basicAttack;basicAttack=function(){if(!kdWarSequence&&!kdDevRush)prev()}}
 {const prev=update;update=function(dt){
  prev(dt);const w=kdWarSequence;if(!w)return;
  if(dead||me!==w.actor||moving||dash){kdWarSequence=null;return}
  w.t+=dt/KD_WAR_SKILL_TEMPO;
- if(w.spin){face=w.dir;me.obj.rotation.y=w.dir+Math.PI*2*Math.min(1,w.t/w.end);
- if(w.t>=(w.fxAt||0)){w.fxAt=w.t+.23;const a=me.obj.rotation.y;
- kdWarWave(a,5.4,.15,3.7,.48,true,w.s);
+ if(w.spin){face=w.dir;if(!w.yaw)me.obj.rotation.y=w.dir+Math.PI*2*Math.min(1,w.t/w.end);
+ if(w.t>=(w.fxAt||0)){w.fxAt=w.t+.23;const a=w.yaw?w.dir+(kdWskMotion('spin',w.t)?.[15]||0):me.obj.rotation.y;
+ if(!w.yaw||w.t>.24&&w.t<1.08)kdWarWave(a,5.4,.15,3.7,.48,true,w.s);
  }}
  if(!w.spin&&w.t>=.36&&!w.second){w.second=true;kdWarClip('atk2',.39)}
  if(!w.spin&&w.t>=.75&&!w.third){w.third=true;kdWarClip('atk3',.48)}
  while(w.next<w.marks.length&&w.t>=w.marks[w.next]){
- const j=w.next++,d=w.spin?w.dir+Math.PI*2*w.marks[j]/w.end:w.dir;
+ const j=w.next++,d=w.spin?w.dir+(w.yaw?kdWskMotion('spin',w.marks[j])[15]:Math.PI*2*w.marks[j]/w.end):w.dir;
  kdImpactKick(kdSkillRank(w.s.lv||1).shake);
  const tilt=w.spin?.08:[-.55,.45,-.25][j];
  kdWarWave(d,w.spin?5.2:6.8,tilt,w.spin?4.8:3.3,.58,w.spin,w.s);

@@ -143,13 +143,36 @@ def tiles():
     b=(.20+.10*n1+.10*(n2-.5))*tone*(.62+.38*lap)*(1-.35*np.clip((v-.93)/.07,0,1));col=np.dstack([b*1.10,b*1.04,b*.98]);col=col*(1-lich[...,None])+np.array([.33,.40,.38])*lich[...,None]
     cv2.imwrite(f'{OUT}/kawara_d.webp',(col*255*1.35).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,86]);cv2.imwrite(f'{OUT}/kawara_n.webp',normal(cv2.GaussianBlur(H+.05*n2+.03*n1,(0,0),1.3),11)[...,::-1],[cv2.IMWRITE_WEBP_QUALITY,88])
 def pine():
-    s,c=surf(1024,1024);tips=[]
-    for a in (-.75,-1.2,-1.57,-1.95,-2.4):twig(c,512,1010,a,R.uniform(640,840),13,1,tips,(.27,.19,.14))
-    T=[(x,y,a) for x,y,a in tips if 60<x<964 and 70<y<960];R.shuffle(T);T=T[:230];n=len(T)
-    for i,(x,y,a) in enumerate(T):
-        v=(.46+.54*i/n)*R.uniform(.86,1.1)
-        for k in range(58):
-            b=a+R.gauss(0,.95);L=R.uniform(46,92);x0,y0=x-math.cos(a)*R.uniform(0,30),y-math.sin(a)*R.uniform(0,30);t=R.uniform(.8,1.12)*v
-            c.set_source_rgba(.26*t,.40*t,.23*t,1);c.set_line_width(R.uniform(2,3.3));c.move_to(x0,y0);c.curve_to(x0+math.cos(b)*L*.5,y0+math.sin(b)*L*.5,x0+math.cos(b)*L*.9,y0+math.sin(b)*L*.9-4,x0+math.cos(b)*L,y0+math.sin(b)*L-2);c.stroke()
+    """Tüy gibi açılan dallar: her ince dalın iki yanında kısa iğneler, dallar arasında gerçek boşluk."""
+    s,c=surf(1024,1024);D=[]
+    def dal(x,y,a,L,w,lv):
+        n=max(4,int(L/16));P=[(x,y,a)]
+        for i in range(n):
+            a+=R.uniform(-.07,.07)+(.02 if math.cos(a)>0 else -.02)*(lv>0);x+=math.cos(a)*L/n;y+=math.sin(a)*L/n;P.append((x,y,a))
+        D.append((P,w,lv))
+        if lv<2:
+            st=4 if lv==0 else 2
+            for i in range(8 if lv==0 else 2,n,st):
+                k=1-i/n*(.72 if lv==0 else .5);sd=1 if (i//st)%2 else -1
+                if lv==0 or R.random()<.8:dal(P[i][0],P[i][1],P[i][2]+sd*R.uniform(.55,.85),(R.uniform(230,300) if lv==0 else R.uniform(62,92))*k,w*.5,lv+1)
+    for a,L in ((-1.60,900),(-.92,760),(-2.24,760)):dal(512+R.uniform(-8,8),1000,a,L,10,0)
+    D.sort(key=lambda d:R.random()+d[2]*.25);N=len(D)
+    for q,(P,w,lv) in enumerate(D):
+        v=(.62+.46*q/N)*R.uniform(.88,1.12)
+        c.set_source_rgba(.33*v,.24*v,.16*v,1)
+        for (x0,y0,_),(x1,y1,_) in zip(P,P[1:]):c.set_line_width(max(2,w));c.move_to(x0,y0);c.line_to(x1,y1);c.stroke()
+        if lv==0:continue
+        for (x0,y0,a),(x1,y1,_) in zip(P,P[1:]):
+            for k in range(13):
+                t=R.random();x,y=x0+(x1-x0)*t,y0+(y1-y0)*t;sd=R.choice((-1,1));b=a+sd*R.uniform(.35,.95);L=R.uniform(17,30)*(1.1 if lv==2 else .95);g=R.uniform(.80,1.22)*v
+                if not(14<x+math.cos(b)*L<1010 and 14<y+math.sin(b)*L<1010):continue
+                c.set_source_rgba(.33*g,.44*g,.24*g,1);c.set_line_width(R.uniform(2.4,3.8));c.set_line_cap(1);c.move_to(x,y);c.line_to(x+math.cos(b)*L,y+math.sin(b)*L);c.stroke()
+        x,y,a=P[-1]
+        for k in range(9):
+            b=a+R.gauss(0,.4);L=R.uniform(22,38);g=R.uniform(.95,1.3)*v
+            if 14<x+math.cos(b)*L<1010 and 14<y+math.sin(b)*L<1010:c.set_source_rgba(.38*g,.51*g,.27*g,1);c.set_line_width(3);c.move_to(x,y);c.line_to(x+math.cos(b)*L,y+math.sin(b)*L);c.stroke()
     save(arr(s),'pine')
+if len(sys.argv)>1:
+    for n in sys.argv[1:]:globals()[n]()
+    sys.exit()
 blossom();pine();maple();bamboo();meadow();thatch();tiles()

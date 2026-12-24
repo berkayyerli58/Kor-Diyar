@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.131 · Sakura açık slotlar, yazıt metinleri, ağaçlar, Hava Kılıcı
+
+- `sakura_town.js` `skAcikSlot`: kampların arasına çadırsız slotlar (`c.acik`). Komşu slotlar `skHucre` ile aynı düzeni paylaşır. Aynı anda en çok `SK_CANLI`=64 yaratık canlıdır, en yakın slotlar öncelikli.
+- `sakura_metin.js`: 46 metin (`skm<seviye>_<sıra>`), can formülü `skMetinHp`; `sohbet.js` aynı formülü taşır. Eski SK_STONES kristalleri konmuyor.
+- Patron dışındaki `sk_` yaratıkları `passive`. Gezinme `kdHydGez`, vuruş sınırında titreme `e.kdYer` ile giderildi. Sınama: `__metin.akis()`, `__metin.vur()`, `__metin.bosluk()`.
+- Yaprak dokularının küçük kademeleri `skMip` ile doluluk korunarak üretilir; `pine.webp` yeniden çizildi (`tools/sakura/foliage.py pine`).
+- `KD_WSK_MOVES.aura` ve `.spin` yenilendi; `kdHavaPatla`, `kdImpactKick('hava')`.
+- Denenmedi: gerçek ekran kartında kare hızı, iki gerçek oyuncu.
+
 ## 2026.12.24.130 · Balıkçılık
 
 - Modüller: `balik_veri.js` (bütün oranlar, türler, kurallar), `balik_olta.js` (olta modeli, duruşlar, misina, su), `game_balik.js` (oynanış, çanta, yemek, görev), `balik_npc.js` (Salih, Hiro, iskeleler, pencereler), `balik_panel.js` (ortak oyun, duyuru, yarışma, panel).

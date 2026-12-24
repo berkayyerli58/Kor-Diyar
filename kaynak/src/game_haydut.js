@@ -242,11 +242,20 @@ function kdSisPat(x,z){for(let i=0;i<3;i++)ringFx(x,gY(x,z)+.3+i*.7,z,2.2-.4*i,0
  // engele takılırsa yanından dolaşır
  if(e.state==='chase'){if(e.yanT>0){e.yanT-=dt;e.moving=false;const a=Math.atan2(P.x-e.x,P.z-e.z)+e.yanY;starterMove(e,e.x+Math.sin(a)*3,e.z+Math.cos(a)*3,c_(e).spd,dt);if(e.blocked<.25)return;e.yanT=0;e.yanY*=-1;e.blocked=0}
   else if(e.blocked>.3&&e.an.lock<=0){e.yanT=R(.6,1);e.yanY=(Math.random()<.5?-1:1)*1.35;e.blocked=0}}
+ if(e.state==='idle'&&!e.chief&&(e.passive||d2(e)>c_(e).aggro||!canBeHit()||inSafe())){if(e.an.lock<=0)kdHydGez(e,c_(e),dt);return}
+ // Vuruş mesafesine giren yerinde kalır; sınırda ileri geri titremez.
+ if(e.state==='chase'){const m=(T.menzil||reach(e)+.05),d=d2(e);if(d<=m)e.kdYer=1;else if(d>m+.40)e.kdYer=0;if(e.kdYer&&d>m&&e.an.lock<=0&&canBeHit()&&!inSafe()){const x=e.x,z=e.z,k=(m-.02)/d;e.x=P.x+(x-P.x)*k;e.z=P.z+(z-P.z)*k;_u(e,dt);e.x=x;e.z=z;return}}else e.kdYer=0;
  _u(e,dt);if(onc==='idle'&&e.state==='chase')kdHydGrup(e);
  // iç içe girmez: yakındaki arkadaşından yana kayar, oyuncunun çevresine dağılır
- if(e.state==='chase')for(const o of ents){if(o===e||o.dead||!KD_HYD_TIP.has(o.type))continue;const dx=e.x-o.x,dz=e.z-o.z,q=dx*dx+dz*dz,r=(T.en+KD_HYD[KD_HYD_TIP.get(o.type)].en)*.62;if(q>=r*r)continue;const d=Math.sqrt(q)||.01,g=Math.min(r-d,1.5*dt),a=q<1e-4?e.yanS??=R(0,6.28):Math.atan2(dx,dz),nx=e.x+Math.sin(a)*g,nz=e.z+Math.cos(a)*g;if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz}}}}
+ if(e.state==='chase')for(const o of ents){if(o===e||o.dead||!KD_HYD_TIP.has(o.type))continue;const dx=e.x-o.x,dz=e.z-o.z,q=dx*dx+dz*dz,r=(T.en+KD_HYD[KD_HYD_TIP.get(o.type)].en)*(e.kdYer?.44:.62);if(q>=r*r)continue;const d=Math.sqrt(q)||.01,g=Math.min(r-d,1.5*dt),a=q<1e-4?e.yanS??=R(0,6.28):Math.atan2(dx,dz),nx=e.x+Math.sin(a)*g,nz=e.z+Math.cos(a)*g;if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz}}}}
 const c_=e=>cfgOf(e);
 {const _h=hurtEnt;hurtEnt=function(e,m,k){const o=e.state,oldu=e.dead,r=_h.apply(this,arguments);if(KD_HYD_TIP.has(e.type)){if(!oldu&&!e.dead){if(o==='idle')kdHydGrup(e);if(k!=='dot')kdHydSes(e,'aci',.4)}else if(!oldu&&e.dead)kdHydSes(e,'ol',1)}return r}}
+// Gezinirken birbirinin önünü kesip dur kalk yapmasınlar: hedef seçerken komşu sayılır, önü kapanan yolunu bırakıp bekler.
+function kdHydGez(e,c,dt){e.moving=false;e.wait-=dt;if(e.wait>0)return;
+ if(!e.wp){for(let i=0;i<6&&!e.wp;i++){const a=R(0,6.28),r=R(2,5.5),x=e.hx+Math.cos(a)*r,z=e.hz+Math.sin(a)*r;if(Math.hypot(x-e.x,z-e.z)<1.6||!starterSafe(c,x,z,e)||ents.some(o=>o!==e&&o.starter&&!o.dead&&Math.hypot(o.x-x,o.z-z)<2.6))continue;e.wp=[x,z]}if(!e.wp){e.wait=R(2,5);return}e.blocked=0;e.gezT=0}
+ const dx=e.wp[0]-e.x,dz=e.wp[1]-e.z,d=Math.hypot(dx,dz),s=c.spd*.34*dt,ux=dx/(d||1),uz=dz/(d||1);e.gezT+=dt;let kes=d<.25||e.gezT>9;
+ if(!kes)for(const o of ents){if(o===e||!o.starter||o.dead)continue;const ax=o.x-e.x,az=o.z-e.z,q=Math.hypot(ax,az);if(q<2.4&&(ax*ux+az*uz)/(q||1)>.35){kes=true;break}}
+ const nx=e.x+ux*Math.min(d,s),nz=e.z+uz*Math.min(d,s);if(!kes&&!moveOk(e.x,e.z,nx,nz))kes=true;if(kes){e.wp=null;e.wait=R(2.5,7);return}e.x=nx;e.z=nz;e.face=Math.atan2(dx,dz);e.moving=true}
 {const _u=update;update=function(dt){_u(dt);if(PAUSED)return;for(let i=KD_OKLAR.length-1;i>=0;i--){const o=KD_OKLAR[i];o.t+=dt;const k=Math.min(1,o.t/o.s),q=o.a.clone().lerp(o.b,k);q.y+=Math.sin(Math.PI*k)*.022*o.a.distanceTo(o.b);const d=q.clone().sub(o.m.position);if(o.t>dt*1.5&&d.lengthSq()>1e-8)o.m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());else o.m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),o.b.clone().sub(o.a).normalize());o.m.position.copy(q);if(k>=1){scene.remove(o.m);KD_OKLAR.splice(i,1);o.vur()}}
  for(const e of ents)if(e.ch?.kdYay&&!e.dead&&KD_HYD_TIP.has(e.type))kdHydYayTik(e)}}
 /* ---- ses: her türün kendi nidası, acısı ve ölümü ---- */

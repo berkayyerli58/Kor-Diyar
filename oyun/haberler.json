@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.24.130",
+ "surum": "2026.12.24.131",
  "haberler": [
+  {
+   "tarih": "24 Aralık",
+   "baslik": "Sakura doldu: slotlar, metinler, yeni ağaçlar",
+   "maddeler": [
+    "Sakura’nın boş alanlarına slot slot canavarlar yayıldı. Kasılmak için sabit bir yere bağlı değilsin.",
+    "Patronlar dışında hiçbir canavar sen vurmadan saldırmaz. Birine vurursan yalnız onun slotu karşılık verir.",
+    "Haritaya yayılmış 46 yeni metin var: kristal yerine oyma yazılı, saman halatlı kayalar. Onlar da sen vurmadan saldırmaz.",
+    "Canavarlar yürürken ve dövüşürken artık takılıp titremez.",
+    "Hava Kılıcı yenilendi: kılıç göğe kalkar, enerji toplar ve yere saplanır; ekran sarsılır. Eski dönüş hareketi biraz yavaşlatılıp Kılıç Çevirme’ye verildi.",
+    "Ağaç yaprakları tek parça görünmüyor, çamlar yeniden çizildi. Büyük iskelet kaldırıldı."
+   ]
+  },
   {
    "tarih": "24 Aralık",
    "baslik": "Balıkçılık başladı",

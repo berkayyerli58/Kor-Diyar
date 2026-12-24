@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.24.130';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.24.131';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -759,21 +759,21 @@ function nearest(r){let b=null,bd=r;for(const e of ents){if(e.dead)continue;cons
 
 // Kısa, kamera-yerel darbe tepkileri. Hasar veya hareket durumunu değiştirmez.
 const KD_IMPACT=Object.freeze({
- rankNormal:[.028,.14,false],rankMaster:[.075,.21,false],rankGrand:[.115,.30,false],rankPerfect:[.185,.42,false],wingEquip:[.064,.26,false],hit:[.042,.15,false],finisher:[.072,.20,false],critical:[.085,.21,false],skill:[.078,.21,false],cast:[.068,.18,false],castHeavy:[.110,.24,false],invoke:[.098,.26,false],
+ rankNormal:[.028,.14,false],rankMaster:[.075,.21,false],rankGrand:[.115,.30,false],rankPerfect:[.185,.42,false],hava:[.24,.70,false,9],wingEquip:[.064,.26,false],hit:[.042,.15,false],finisher:[.072,.20,false],critical:[.085,.21,false],skill:[.078,.21,false],cast:[.068,.18,false],castHeavy:[.110,.24,false],invoke:[.098,.26,false],
  saber:[.083,.20,true],saberHeavy:[.115,.25,true],hurt:[.055,.17,true],elite:[.075,.20,true],boss:[.095,.23,true]
 });
-const KD_PULSE={age:0,amp:0,dur:0,incoming:false,side:1};
-function kdImpactKick(kind){const [amp,dur,incoming]=KD_IMPACT[kind]||KD_IMPACT.hit;
+const KD_PULSE={sal:3,age:0,amp:0,dur:0,incoming:false,side:1};
+function kdImpactKick(kind){const [amp,dur,incoming,sal=3]=KD_IMPACT[kind]||KD_IMPACT.hit;
  // Kalabalıkta aynı anda alınan darbeler üst üste eklenip ekranı savurmaz.
  if(KD_PULSE.age<KD_PULSE.dur*.55&&KD_PULSE.amp>=amp&&KD_PULSE.incoming===incoming)return;
- Object.assign(KD_PULSE,{age:0,amp,dur,incoming,side:-KD_PULSE.side});
+ Object.assign(KD_PULSE,{age:0,amp,dur,incoming,sal,side:-KD_PULSE.side});
 }
 function kdImpactOffset(dt,enabled=true){
  const p=KD_PULSE;p.age=Math.min(p.dur,p.age+Math.max(0,dt));
  if(!enabled){p.age=p.dur;return [0,0,0]}
  if(!p.dur||p.age>=p.dur)return [0,0,0];
  const k=p.age/p.dur,a=p.amp*Math.pow(1-k,1.5);
- const wave=Math.sin(k*Math.PI*3),rise=Math.sin(k*Math.PI),side=p.side;
+ const wave=Math.sin(k*Math.PI*p.sal),rise=p.sal>3?Math.sin(k*Math.PI*(p.sal-2)+.6):Math.sin(k*Math.PI),side=p.side;
  return [side*a*wave*.8,a*rise*(p.incoming?-.55:.36),a*rise*(p.incoming?.38:-.16)];
 }
 // Düz vuruş sabittir: aynı silah, aynı yaratık, hep aynı sayı. Yalnız kritik, delici, artı basma ve eşya değiştirir.
@@ -931,7 +931,7 @@ function kdKorVisual(e,c,dt,dist){
 }
 function updStone(e,dt){const c=cfgOf(e);const u=e.obj.userData;u.cr.rotation.y+=dt*.25;u.rune.rotation.z+=dt*.6;const k=.75+.35*Math.sin(now*2.2+e.x);const ck=u.crack||0;u.mat.emissiveIntensity=(e.flash>0?2:k)*(1+ck*1.6)+(ck>.5&&Math.random()<.08?1.5:0);u.cr.position.y=(u.shape==='float'?.2+Math.sin(now*1.3+e.x)*.25:-.04);u.rune.material.opacity=.35+.25*k;
  const dist=d2(e);if(e.korKey)kdKorVisual(e,c,dt,dist);
- if(dist<12&&canBeHit()){e.sT-=dt;if(e.sT<=0){e.sT=c.sCd;ringFx(e.x,H(e.x,e.z)+.4,e.z,8,new THREE.Color(c.color).getHex(),.6);pop(e.x,H(e.x,e.z)+5.5,e.z,c.skill,'sk');if(d2(e)<8)hurtMe(c.sDmg,true,e,true)}}}
+ if(dist<12&&canBeHit()&&(!u.skm||e.hp<e.maxhp)){e.sT-=dt;if(e.sT<=0){e.sT=c.sCd;ringFx(e.x,H(e.x,e.z)+.4,e.z,8,new THREE.Color(c.color).getHex(),.6);pop(e.x,H(e.x,e.z)+5.5,e.z,c.skill,'sk');if(d2(e)<8)hurtMe(c.sDmg,true,e,true)}}}
 
 let saveT=0,mmT=0,hudT=0,frameN=0;
 let kdCamGround=null;
