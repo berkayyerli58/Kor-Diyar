@@ -206,6 +206,11 @@ function kdNaturalGait(g,cls,height){
   walk:{dur:heavy?1.12:1.04,stance:heavy?.64:.62,front:(heavy?.27:.29)*unit,back:(heavy?.32:.30)*unit,lift:(heavy?.077:spirit?.075:.090)*unit},
   run:{dur:heavy?.78:.74,stance:heavy?.36:.34,front:(heavy?.40:spirit?.39:.415)*unit,back:(heavy?.47:spirit?.43:.46)*unit,lift:(heavy?.168:spirit?.173:.225)*unit}
  };
+ // Üst gövde payı: don göğüs dönüşü, yat omzun basan tarafa inişi, pul adım başına öne-arkaya
+ // esneme, omz köprücük kemiğinin kola katılması. Her sınıfın yürüyüş karakteri buradan gelir.
+ const GOVDE=heavy?{walk:{don:.205,yat:.056,pul:.074,omz:.085},run:{don:.230,yat:.050,pul:.082,omz:.105}}
+  :mage?{walk:{don:.140,yat:.034,pul:.044,omz:.055},run:{don:.185,yat:.036,pul:.060,omz:.080}}
+  :{walk:{don:.175,yat:.050,pul:.054,omz:.050},run:{don:.215,yat:.044,pul:.066,omz:.060}};
  // Distinct armed / empty-hand animations, same measured lower-body stride.
  const variants=['idle','select','walk','run','guard'].map(mode=>({mode,empty:false}));
  if(heavy||spirit||mage)variants.push(...['idle','select','walk','run'].map(mode=>({mode,empty:true})));
@@ -218,24 +223,26 @@ function kdNaturalGait(g,cls,height){
    // Two breaths per idle loop. Inhale is shorter than exhale. The slower
    // balance cycle supports the feet independently of the rib cage.
    const cycle=2*k+.16*Math.sin(k),breath=moving?0:-Math.cos(cycle+.24*(1-Math.cos(cycle)))*(.91+.09*Math.sin(k))*1.75; // nefes uzaktan da seçilir
-   const settle=Math.sin(k-.65),weight=Math.sin(k-(running?-.32:.34));
+   const G=moving?GOVDE[mode]:null,s0=Math.sin(k-.65),settle=s0*(1.5-.5*s0*s0),weight=Math.sin(k-(running?-.32:.34));
    const yaw=moving?-(running?.150:.140)*Math.cos(k-.08)*(heavy?.91:1):
-    (guard?(heavy?-.25:mage?-.19:-.22):select?(heavy?-.148:mage?-.11:-.137):-.065)+.019*settle;
-   const roll=moving?(running?.024:.038)*weight:(select?-.022:-.012)+.009*settle;
-   const lean=moving?(running?(heavy?.126:.16):.037)+.009*Math.sin(2*k-.4):(guard?(heavy?.092:.056):heavy?.017:.007);
-   const side=moving?(running?.018:.029)*unit*weight:unit*((select?(heavy?.022:.028):.013)+.009*settle);
+    (guard?(heavy?-.25:mage?-.19:-.22):select?(heavy?-.148:mage?-.11:-.137):-.065)+.030*settle;
+   const roll=moving?(running?.024:.038)*weight:(select?-.022:-.012)+.019*settle;
+   const lean=moving?(running?(heavy?.150:.16):heavy?.045:.037):(guard?(heavy?.092:.056):heavy?.017:.007);
+   // Ayak basınca gövde öne esner, iterken toparlanır; bel önce, göğüs biraz sonra gelir.
+   const pul=g=>moving?G.pul*Math.cos(2*k-g):0;
+   const side=moving?(running?.018:.029)*unit*weight:unit*((select?(heavy?.022:.028):.013)+.019*settle);
    pos(H,V(base.x+side,hipY,base.z+(moving?(running?.008:.004)*Math.sin(2*k):.006+.003*Math.sin(k+.38))));
    set(H,rot(lean*.28,yaw,roll).multiply(baseQ.get(H)));
-   set(S,rot(lean*.50-.005*breath,yaw*.30,roll*.36).multiply(baseQ.get(S)));
-   set(M,rot(lean*.77-.013*breath,-yaw*.43,-roll*.30).multiply(baseQ.get(M)));
-   const turn=moving?(running?.12:.09)*Math.cos(k-.23):-yaw*.81+.009*breath;
-   set(C,rot(lean-.022*breath,turn,-roll*.68).multiply(baseQ.get(C)));
+   set(S,rot(lean*.50+pul(.75)*.45-.005*breath,yaw*(moving?.36:.30),roll*.30).multiply(baseQ.get(S)));
+   set(M,rot(lean*.77+pul(.95)*.80-.013*breath,moving?G.don*.46*Math.cos(k-.26):-yaw*.43,moving?-G.yat*.45*Math.sin(k-.40):-roll*.30).multiply(baseQ.get(M)));
+   const turn=moving?G.don*Math.cos(k-.38):-yaw*.81+.009*breath;
+   set(C,rot(lean+pul(1.15)-.022*breath,turn,moving?-G.yat*Math.sin(k-.48):-roll*.68).multiply(baseQ.get(C)));
    const glance=moving?.012*Math.sin(k-.3):(select?.042:.022)*Math.sin(k+.55)+.01*Math.sin(2*k-.45);
-   set(N,rot(lean*.24-.008*breath,turn*.32+glance*.52,-roll*.26).multiply(baseQ.get(N)));
+   set(N,rot(lean*.24+pul(1.15)*.25-.008*breath,turn*(moving?.22:.32)+glance*.52,-roll*.26).multiply(baseQ.get(N)));
    set(F,rot((heavy?-.012:-.02)+(moving?(running?.009:.004)*Math.sin(2*k):.009*Math.sin(cycle-.7)),(select?.026:0)+glance,-roll*.13).multiply(baseQ.get(F)));
    for(const l of legs)if(l.clavicle){
-    const lift=moving?.023*Math.sin(2*k-.58):.030*breath+.005*l.sign*settle;
-    const reach=moving?l.sign*.032*Math.cos(k-.35):.009*breath;
+    const lift=moving?.030*Math.sin(2*k-.58):.030*breath+.005*l.sign*settle;
+    const reach=moving?G.omz*Math.cos(k-.50):.009*breath;
     set(l.clavicle,rot(0,reach,l.sign*lift).multiply(q(l.clavicle)));
    }
    const feet=legs.map(l=>{
@@ -478,13 +485,26 @@ function kdMagicMotion(mode,seconds){
  return a.slice(1).map((x,j)=>x+(b[j+1]-x)*u);
 }
 
+/* ---- Vuruşta gövde sırası (üç sınıf ortak) ----
+   Güç yerden gelir: önce kalça döner, bel ve göğüs onu izler, en son omuz ve kol. Ağırlık hazırlıkta
+   geri ayağa, darbede ön ayağa geçer. Elin yolu ve darbe anı değişmez. */
+function kdSira(oku,t){const e=Math.min(1,t/.12);return[.075,.050,.025].map(d=>oku(t+d*e))}
+function kdAgirlik(t,hit,d){
+ const K=[[0,0],[hit*.52,-.8],[hit,.85],[hit+(d-hit)*.28,1],[d,0]];let i=1;while(i<4&&K[i][0]<t)i++;
+ const a=K[i-1],b=K[i],v=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));return a[1]+(b[1]-a[1])*v*v*(3-2*v);
+}
+// Köprücük kemiği eli izler: el öne giderken omuz öne açılır, yukarı kalkarken omuz da kalkar.
+function kdOmuzKat(l,clav,h,w,{rot,set,q}){
+ if(!clav)return;const c=(x,a,b)=>Math.max(a,Math.min(b,x));
+ set(clav,rot(0,-l.sign*c((h[2]-.12)*.34,-.13,.15)*w,l.sign*c((h[1]+.22)*.26,-.04,.16)*w).multiply(q(clav)));
+}
 /* Four distinct casting poses, animated with the whole body. The right-hand
    weapon rig follows these clips, while the left hand gathers/directs energy. */
 function kdMagicPoseClips(g,height){
  const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),s=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(s);root.position.y=-bb.min.y*s;
  const idle=g.animations.find(c=>c.name==='idle');if(!idle)return false;const mix=new THREE.AnimationMixer(root);mix.clipAction(idle).play();mix.update(0);root.updateMatrixWorld(true);
  const {V,q,p,rot,bone,set,pos,ik}=kdMageMath(root),H=bone('Hips'),S=bone('Spine'),M=bone('Spine1'),C=bone('Spine2'),N=bone('Neck'),F=bone('Head');
- const legs=['Left','Right'].map((name,i)=>({sign:i===0?1:-1,a:bone(name+'UpLeg'),b:bone(name+'Leg'),c:bone(name+'Foot'),arm:bone(name+'Arm'),elbow:bone(name+'ForeArm'),hand:bone(name+'Hand')}));
+ const legs=['Left','Right'].map((name,i)=>({sign:i===0?1:-1,a:bone(name+'UpLeg'),b:bone(name+'Leg'),c:bone(name+'Foot'),clav:bone(name+'Shoulder'),arm:bone(name+'Arm'),elbow:bone(name+'ForeArm'),hand:bone(name+'Hand')}));
  if(!H||!S||!M||!C||!N||!F||legs.some(l=>!l.a||!l.b||!l.c||!l.arm||!l.elbow||!l.hand))return false;
  const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),baseQ=new Map([H,S,M,C,N,F].map(b=>[b,q(b)]));
  for(const l of legs){l.foot=p(l.c);l.footQ=q(l.c);l.wrist=p(l.hand);l.wristQ=q(l.hand);l.foreQ=q(l.elbow)}
@@ -510,13 +530,13 @@ function kdMagicPoseClips(g,height){
   const n=Math.ceil(profile.d*36),times=Array.from({length:n+1},(_,i)=>profile.d*i/n),data=bones.map(()=>[]),hips=[];
   for(const time of times){
    for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
-   const f=kdMagicMotion(name,time),[rx,ry,rz,lx,ly,lz,,, ,lean,turn,drop,roll]=f,w=Math.sin(Math.PI*time/profile.d);
-   pos(H,base.clone().add(V(-.035*w,-drop,Math.max(0,lean)*.22)));set(H,rot(lean*.35,turn*.34,roll*.45).multiply(baseQ.get(H)));
-   set(S,rot(lean*.62,turn*.48,roll*.30).multiply(baseQ.get(S)));set(M,rot(lean*.84,turn*.76,roll*.67).multiply(baseQ.get(M)));
+   const f=kdMagicMotion(name,time),[rx,ry,rz,lx,ly,lz,,, ,lean,turn,drop,roll]=f,w=Math.sin(Math.PI*time/profile.d),[fh,fs,fm]=kdSira(t=>kdMagicMotion(name,t),time),yuk=kdAgirlik(time,profile.hit||profile.d*.4,profile.d);
+   pos(H,base.clone().add(V(-.035*w+.018*yuk,-drop,Math.max(0,lean)*.22+.030*yuk)));set(H,rot(fh[9]*.35,fh[10]*.42,fh[12]*.45).multiply(baseQ.get(H)));
+   set(S,rot(fs[9]*.62,fs[10]*.56,fs[12]*.30).multiply(baseQ.get(S)));set(M,rot(fm[9]*.84,fm[10]*.80,fm[12]*.67).multiply(baseQ.get(M)));
    set(C,rot(lean,turn,roll).multiply(baseQ.get(C)));set(N,rot(-lean*.30,-turn*.38,-roll*.28).multiply(baseQ.get(N)));set(F,rot(-lean*.43,-turn*.28,-roll*.35).multiply(baseQ.get(F)));
    for(const l of legs){
     const foot=l.foot.clone().add(V(l.sign*.035*w,0,l.sign*.06*w));ik(l.a,l.b,l.c,foot,V(l.sign*.13,0,1));set(l.c,l.footQ);
-    const hand=l.sign<0?[rx,ry,rz]:[lx,ly,lz],shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*hand[0],hand[1],hand[2]));
+    const hand=l.sign<0?[rx,ry,rz]:[lx,ly,lz];kdOmuzKat(l,l.clav,hand,Math.min(1,w*3.6),{rot,set,q});const shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*hand[0],hand[1],hand[2]));
     const wrist=l.wrist.clone().lerp(target,Math.min(1,w*3.6));ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.68,-.45,-.38));
     set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
    }

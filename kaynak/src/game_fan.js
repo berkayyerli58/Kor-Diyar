@@ -255,7 +255,7 @@ function kdFanClips(g,height){
  const idle=g.animations.find(c=>c.name==='idle');if(!idle)return false;
  const mix=new THREE.AnimationMixer(root);mix.clipAction(idle).play();mix.update(0);root.updateMatrixWorld(true);
  const {V,q,p,rot,bone,set,pos,ik}=kdMageMath(root),H=bone('Hips'),S=bone('Spine'),M=bone('Spine1'),C=bone('Spine2'),N=bone('Neck'),F=bone('Head');
- const legs=['Left','Right'].map((name,i)=>({sign:i===0?1:-1,a:bone(name+'UpLeg'),b:bone(name+'Leg'),c:bone(name+'Foot'),arm:bone(name+'Arm'),elbow:bone(name+'ForeArm'),hand:bone(name+'Hand')}));
+ const legs=['Left','Right'].map((name,i)=>({sign:i===0?1:-1,a:bone(name+'UpLeg'),b:bone(name+'Leg'),c:bone(name+'Foot'),clav:bone(name+'Shoulder'),arm:bone(name+'Arm'),elbow:bone(name+'ForeArm'),hand:bone(name+'Hand')}));
  if(!H||!S||!M||!C||!N||!F||legs.some(l=>!l.a||!l.b||!l.c||!l.arm||!l.elbow||!l.hand))return false;
  const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),baseQ=new Map([H,S,M,C,N,F].map(b=>[b,q(b)]));
  for(const l of legs){l.foot=p(l.c);l.footQ=q(l.c);l.wrist=p(l.hand);l.wristQ=q(l.hand);l.foreQ=q(l.elbow)}
@@ -263,9 +263,9 @@ function kdFanClips(g,height){
   const melee=name.startsWith('atk'),n=Math.ceil(m.d*48),times=Array.from({length:n+1},(_,i)=>m.d*i/n),data=bones.map(()=>[]),hips=[];
   for(const time of times){
    for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
-   const f=kdFanMotion(name,time),[rx,ry,rz,lx,ly,lz,,,,lean,turn,drop,roll]=f,w=Math.sin(Math.PI*time/m.d),effort=melee?Math.max(Math.abs(turn),Math.abs(lean)*2,Math.abs(roll)*2):w,step=melee?Math.sin(Math.PI*time/m.d)**2:0;
-   const B=melee?null:KD_FAN_BODY[name]?.(time,THREE.MathUtils.smoothstep);pos(H,base.clone().add(V(-.022*effort,-drop+(B?B.up-(B.lunge||0)*.16:0),Math.max(0,lean)*(melee?.22:.13)+(B?.z||0))));set(H,rot(lean*.35,turn*.34,roll*.42).multiply(baseQ.get(H)));
-   set(S,rot(lean*.6,turn*.48,roll*.3).multiply(baseQ.get(S)));set(M,rot(lean*.82,turn*.76,roll*.65).multiply(baseQ.get(M)));set(C,rot(lean,turn,roll).multiply(baseQ.get(C)));set(N,rot(-lean*.28,-turn*.35,-roll*.23).multiply(baseQ.get(N)));set(F,rot(-lean*.42,-turn*.26,-roll*.35).multiply(baseQ.get(F)));
+   const f=kdFanMotion(name,time),[rx,ry,rz,lx,ly,lz,,,,lean,turn,drop,roll]=f,w=Math.sin(Math.PI*time/m.d),effort=melee?Math.max(Math.abs(turn),Math.abs(lean)*2,Math.abs(roll)*2):w,step=melee?Math.sin(Math.PI*time/m.d)**2:0,[fh,fs,fm]=kdSira(t=>kdFanMotion(name,t),time),yuk=kdAgirlik(time,m.hit||m.d*.4,m.d),on=name==='atk2'?-1:1;
+   const B=melee?null:KD_FAN_BODY[name]?.(time,THREE.MathUtils.smoothstep);pos(H,base.clone().add(V(-.022*effort+.022*on*yuk,-drop+(B?B.up-(B.lunge||0)*.16:0),Math.max(0,lean)*(melee?.22:.13)+(melee?.045:.018)*yuk+(B?.z||0))));set(H,rot(fh[9]*.35,fh[10]*.44,fh[12]*.42).multiply(baseQ.get(H)));
+   set(S,rot(fs[9]*.6,fs[10]*.57,fs[12]*.3).multiply(baseQ.get(S)));set(M,rot(fm[9]*.82,fm[10]*.80,fm[12]*.65).multiply(baseQ.get(M)));set(C,rot(lean,turn,roll).multiply(baseQ.get(C)));set(N,rot(-lean*.28,-turn*.35,-roll*.23).multiply(baseQ.get(N)));set(F,rot(-lean*.42,-turn*.26,-roll*.35).multiply(baseQ.get(F)));
    for(const l of legs){
     const lead=(name==='atk2'?l.sign<0:l.sign>0);let foot;
     if(melee){
@@ -276,7 +276,7 @@ function kdFanClips(g,height){
      foot=l.foot.clone().add(V(l.sign*.025*effort,lift,l.sign*shift+(lead?(spin?.15:.23):-.12)*step));
     }else {foot=l.foot.clone().add(V(l.sign*.025*w,0,l.sign*.045*w));if(B){foot.add(V(l.sign*(B.open||0),B.up+(B.tuck||0)*(l.sign>0?1:.55),B.z*(l.sign>0?1:.15)+(l.sign>0?B.lunge||0:-(B.lunge||0)*.42)));if(B.hang)foot.add(V(-l.sign*.05*B.hang,(l.sign<0?.10:.0)*B.hang,-(l.sign<0?.12:.03)*B.hang));if(B.kneel&&l.sign<0)foot.add(V(0,.05*B.kneel,-.34*B.kneel));if(B.kneel&&l.sign>0)foot.add(V(.02*B.kneel,0,.16*B.kneel))}}
     ik(l.a,l.b,l.c,foot,V(l.sign*.12,0,1));set(l.c,l.footQ);
-    const a=l.sign<0?[rx,ry,rz]:[lx,ly,lz],shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*a[0],a[1],a[2]));
+    const a=l.sign<0?[rx,ry,rz]:[lx,ly,lz];kdOmuzKat(l,l.clav,a,Math.min(1,(melee?effort:w)*4)*(melee?1:.45),{rot,set,q});const shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*a[0],a[1],a[2]));
     ik(l.arm,l.elbow,l.hand,l.wrist.clone().lerp(target,melee?Math.min(1,effort*4):Math.min(1,w*4)),V(l.sign*.60,-.42,-.48));set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
     if(melee&&l.sign<0){
      // Set the wrist from forearm anatomy. Pronation is split with the

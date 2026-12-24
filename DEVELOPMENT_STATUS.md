@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.24.137 — Gövdeyle yürüyüş ve vuruş
+- Yürüyüş: `kdNaturalGait` içinde `GOVDE` tablosu (sınıf × yürüme/koşma: don, yat, pul, omz). Köprücük kemiklerinin ikisi birden öne-arkaya gidiyordu; artık kolla karşılıklı döner. Baş ileri bakar.
+- Vuruş: `kdSira` (kalça .075, bel .050, sırt .025 sn önde), `kdAgirlik` (geri ayak → ön ayak), `kdOmuzKat` (köprücük eli izler). Savaşçı, Ay Işığı, büyücü; yetenek klipleri de aynı üreticiden geçer. El yolu, darbe anı, hasar değişmedi.
+- Ölçüm aracı `__beden(klip)`, `__klip()`. Savaşçı yürüyüş: göğüs 10→31°, omuz eğimi 3→6°, gövde öne-arkaya 0,5→~4°. k1: kalça doruğu göğüsten önce, yana kayma 0→9,7 cm.
+- Binek üstü vuruşlar değişmedi; hareketin akışı canlı oynanarak değil kare kare görüntüyle denetlendi.
+
 ## 2026.12.24.136 — Ayaz: sık slotlar, slot olarak saldırı, akıcı yürüyüş
 - Sıklık: 1363 grup / 4666 yaratık (grup aralığı 28→24→20,5 m, 3–4 üye), 50 kişilik kasılma hedefi. Oyuncu çevresinde en çok 96 canlı (panel: 8–130), yeniden doğma 12 sn.
 - `kdHydGrup`: vurulanın aynı kamptaki en yakın 3 arkadaşı saldırır; komşu kamplar karışmaz. Gülçan haydutlarında da aynı. Vurmadan saldıran yok (patronlar hariç).

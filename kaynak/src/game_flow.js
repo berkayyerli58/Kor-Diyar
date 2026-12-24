@@ -91,7 +91,7 @@ function kdWarriorSkillClips(g,height){
  const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),sc=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(sc);root.position.y=-bb.min.y*sc;
  const idle=g.animations.find(c=>c.name==='idle');if(!idle)return false;const mix=new THREE.AnimationMixer(root);mix.clipAction(idle).play();mix.update(0);root.updateMatrixWorld(true);
  const {V,q,p,rot,bone,set,pos,ik}=kdMageMath(root),H=bone('Hips'),S=bone('Spine'),M=bone('Spine1'),C=bone('Spine2'),N=bone('Neck'),F=bone('Head');
- const legs=['Left','Right'].map((name,i)=>({sign:i===0?1:-1,a:bone(name+'UpLeg'),b:bone(name+'Leg'),c:bone(name+'Foot'),arm:bone(name+'Arm'),elbow:bone(name+'ForeArm'),hand:bone(name+'Hand')}));
+ const legs=['Left','Right'].map((name,i)=>({sign:i===0?1:-1,a:bone(name+'UpLeg'),b:bone(name+'Leg'),c:bone(name+'Foot'),clav:bone(name+'Shoulder'),arm:bone(name+'Arm'),elbow:bone(name+'ForeArm'),hand:bone(name+'Hand')}));
  if(!H||!S||!C||!N||!F||legs.some(l=>!l.a||!l.b||!l.c||!l.arm||!l.elbow||!l.hand))return false;
  const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),bq=new Map([H,S,M,C,N,F].filter(Boolean).map(b=>[b,q(b)]));
  const turnTo=(b,x,y,z)=>{if(b)set(b,rot(x,y,z).multiply(bq.get(b)))};
@@ -100,13 +100,13 @@ function kdWarriorSkillClips(g,height){
   const n=Math.ceil(m.d*48),times=Array.from({length:n+1},(_,i)=>m.d*i/n),data=bones.map(()=>[]),hips=[];
   for(const time of times){
    for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
-   const [rx,ry,rz,lx,ly,lz,,,,lean,turn,drop,roll,hop,step,yaw]=kdWskMotion(name,time),w=m.chain?1:Math.min(1,Math.min(time,m.d-time)/.11),e=w*w*(3-2*w);
-   pos(H,base.clone().add(V(0,(hop-drop)*e,Math.max(0,lean)*.16*e)));
-   turnTo(H,lean*.34,turn*.40,roll*.4);turnTo(S,lean*.62,turn*.55,roll*.6);turnTo(M,lean*.82,turn*.80,roll*.8);turnTo(C,lean,turn,roll);turnTo(N,lean*.40,turn*.30,roll*.2);turnTo(F,lean*.20,turn*.12,0);
+   const [rx,ry,rz,lx,ly,lz,,,,lean,turn,drop,roll,hop,step,yaw]=kdWskMotion(name,time),w=m.chain?1:Math.min(1,Math.min(time,m.d-time)/.11),e=w*w*(3-2*w),[fh,fs,fm]=kdSira(t=>kdWskMotion(name,t),time),yuk=kdAgirlik(time,m.hit,m.d)*Math.min(1,Math.abs(step)/.2),on=Math.max(-1,Math.min(1,step/.2));
+   pos(H,base.clone().add(V(.045*on*yuk*e,(hop-drop)*e,(Math.max(0,lean)*.16+.070*yuk)*e)));
+   turnTo(H,fh[9]*.34,fh[10]*.52,fh[12]*.4);turnTo(S,fs[9]*.62,fs[10]*.64,fs[12]*.6);turnTo(M,fm[9]*.82,fm[10]*.84,fm[12]*.8);turnTo(C,lean,turn,roll);turnTo(N,lean*.40,turn*.30,roll*.2);turnTo(F,lean*.20,turn*.12,0);
    for(const l of legs){
     const foot=l.foot.clone().add(V(l.sign*Math.abs(step)*.22*e,hop*.86*e+(l.sign<0?hop*.52:hop*.12)*e,(l.sign>0?1:-.8)*step*.62*e-(l.sign<0?hop*.25:0)*e));
     ik(l.a,l.b,l.c,foot,V(l.sign*.16,0,1));set(l.c,l.footQ);
-    const h=l.sign<0?[rx,ry,rz]:[lx,ly,lz],shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*h[0],h[1],h[2]));
+    const h=l.sign<0?[rx,ry,rz]:[lx,ly,lz];kdOmuzKat(l,l.clav,h,e,{rot,set,q});const shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*h[0],h[1],h[2]));
     ik(l.arm,l.elbow,l.hand,l.wrist.clone().lerp(target,e),V(l.sign*.75,-.40,-.35));set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
    }
    if(yaw)set(H,rot(0,yaw,0).multiply(q(H)));
