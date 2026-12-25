@@ -235,7 +235,16 @@ function kdMoonSilk(p,name,origin,life,count,curve,motion,opts={}){
 }
 // Ay Işığı • Tek atımlık alev. Üç boyutlu yüzeyler tek çizimde birleşir.
 // Doku koordinatı yukarı taşınır. Kök önce parlar, tepe incelirken taban söner.
+const KD_AY_FIRE_VS=`
+ varying vec2 vUv;varying float vNear;
+ void main(){
+  vUv=uv;
+  vec3 delta=mat3(modelViewMatrix)*vec3(position.x,0.,position.z);
+  vNear=smoothstep(.1,1.1,delta.z);
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+ }`;
 const KD_AY_FIRE=`
+varying float vNear;
 varying vec2 vUv;
 uniform float uAge;
 uniform vec3 uBase,uHi,uCore;
@@ -251,17 +260,19 @@ float noise2(vec2 p){
 void main(){
  float t=uAge,y=vUv.y,x=fract(vUv.x)*2.-1.;
  float seed=floor(vUv.x)*13.1;
- vec2 q=vec2(x*2.6+seed,y*3.6-t*5.3);
+ vec2 q=vec2(x*3.65+seed,y*4.2-t*6.2);
  float warp=noise2(q*.68+4.)-.5;
- q.x+=warp*1.6;
+ q.x+=warp*2.05;
  float n=noise2(q)*.62+noise2(q*2.18+vec2(8.,-t*2.))*.27+noise2(q*4.7)*.11;
  float edge=abs(x+warp*(.18+y*.66));
- float heat=1.-edge*1.18-y*.91+(n-.53)*1.65;
+ float heat=.94-edge*1.26-y*1.03+(n-.53)*1.74;
  float body=smoothstep(.05,.35,heat);
- float a=(body*.83+.20*smoothstep(-.38,.16,heat))*smoothstep(0.,.08,y)*(1.-smoothstep(.72,1.,y))*(1.-smoothstep(.69,1.,abs(x)));
+ float a=(body*.58+.17*smoothstep(-.26,.22,heat))*smoothstep(0.,.08,y)*(1.-smoothstep(.72,1.,y))*(1.-smoothstep(.69,1.,abs(x)));
  float fade=smoothstep(0.,.065,t)*(1.-smoothstep(.36,1.,t));
- vec3 c=mix(uBase,uHi,smoothstep(.06,.72,heat));
- c=mix(c,uCore,smoothstep(.73,1.13,heat)*.83);
+ vec3 c=mix(uBase,uHi,smoothstep(-.10,.64,heat));
+ c=mix(c,uCore,smoothstep(.47,.97,heat)*.96);
+ c=sqrt(max(vec3(0.),c));
+ a*=1.-.64*vNear;
  gl_FragColor=vec4(c,a*fade);
 }`;
 // spread = distance to the first tongues, width and height are world units.
@@ -282,7 +293,7 @@ function kdAyFire(p,name,point,spread,width,height,life,count,opts={}){
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
- const o=new THREE.Mesh(g,kdMagicMat(p,KD_AY_FIRE,1));o.name=name;o.position.copy(point);o.renderOrder=6;
+ const o=new THREE.Mesh(g,kdFxMaterial(p,KD_AY_FIRE_VS,KD_AY_FIRE,{uCore:{value:p.core}}));o.name=name;o.position.copy(point);o.renderOrder=6;
  o.material.blending=THREE.NormalBlending;o.material.forceSinglePass=true;
  const move=(m,k)=>{
   const f=smoothstepMagic(k/.29),r=.48+.52*f+.22*k;
@@ -299,7 +310,7 @@ function kdAySparks(s,p,at,n,r,life,opts={}){
 }
 function kdMoonImpact(s,p,x,y,z){
  const sun=s.id==='ilahidarbe',at=new THREE.Vector3(x,y+.04,z);
- kdAyFire(p,sun?'ay_ilahi':'ay_yel',at,sun?.45:.26,sun?.62:.45,sun?2.25:1.35,sun?.57:.39,sun?7:5,{priority:2});
+ kdAyFire(p,sun?'ay_ilahi':'ay_yel',at,sun?.45:.26,sun?.53:.42,sun?1.72:1.23,sun?.57:.39,sun?7:5,{priority:2});
  kdAySparks(s,p,at,sun?15:9,sun?.92:.65,.49,{priority:1})
 }
 function kdMoonWind(p,m,d){
@@ -529,7 +540,7 @@ function kdDragonRoarVfx(s,x,z,r){
  const p=kdMagicProfile(s),at=new THREE.Vector3(x,gY(x,z)+.04,z);
  const field=kdSkillField(s,x,z,r,.68,true,{priority:2});
  if(field){field.name='ay_sinir';field.material.fragmentShader=KD_AY_SHOCK}
- kdAyFire(p,'kd_dragon_roar_crest',at,1.48,.81,2.94,.73,14,{priority:2});
+ kdAyFire(p,'kd_dragon_roar_crest',at,1.36,.67,2.08,.66,14,{priority:2});
  kdAySparks(s,p,at,28,1.66,.71,{priority:1});
  kdImpactKick(kdSkillRank(s.lv||1).shake);
 }
