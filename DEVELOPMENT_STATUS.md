@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.175 — Seçim halkası, gövde çarpışması ve derece verme
+- Yeni modül `kaynak/src/game_secim.js` (gövde çarpışması, seçim halkası); derece satırı `game_pvp.js` içinde. Diğer oyun modülleri değiştirilmedi.
+- Yaratığa doğru koşu ve iki ayrı istemciyle oyuncuya doğru koşu denendi; en yakın uzaklık gövde sınırında kaldı. Halka yaratık, taş, dost ve düşman oyuncuda görüldü.
+- Yetenek atılmaları (dash, Ninja koşusu) kendi yolunu izler, çarpışma onları durdurmaz.
+- Başka oyuncuya imzalı derece gönderimi gerçek yönetici anahtarıyla denenmedi; kendine verme denendi.
+
 ## 2026.12.25.174 — PvP modu ve derece
 - Yeni modül `kaynak/src/game_pvp.js`; başka oyun modülü değiştirilmedi (`build2.py` listesine eklendi, `ui.css` sonuna stil yazıldı). 164–173 değişikliklerine dokunulmadı.
 - İki ayrı oyun istemcisiyle yerel aktarıcı üzerinden denendi: modlar, karşılık hakkı, öldürme, derece kaybı, kırmızı isimliyi kesme, şehir koruması. Gerçek iki bilgisayar arasında denenmedi.

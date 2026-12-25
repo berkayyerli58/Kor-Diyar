@@ -115,4 +115,11 @@ KD_PVP_DUGME.onclick=()=>{KD_PVP_MENU.hidden=!KD_PVP_MENU.hidden;kdPvpMenuYaz();
 {const old=optsHTML;optsHTML=function(){return (started?kdPvpHtml():'')+old.apply(this,arguments)}}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pvp]');if(!b){if(!KD_PVP_MENU.hidden&&!KD_PVP_MENU.contains(e.target)&&e.target!==KD_PVP_DUGME)KD_PVP_MENU.hidden=true;return}
  if(b.disabled)return;kdPvpMod(b.dataset.pvp);kdPvpMenuYaz();if(!ESC.hidden&&escView==='game')renderEsc();if(!KD_PVP_MENU.hidden)KD_PVP_MENU.hidden=true});
+/* ---- yönetim paneli > Oyuncular: derece verme. İmza, yetki ve kayıt mevcut yönetici yolundan geçer. ---- */
+const KD_PVP_VER=[[12000,'Şövalye'],[8000,'Asil'],[4000,'İyi'],[1000,'Arkadaşça'],[0,'Tarafsız'],[-3999,'Agresif'],[-7999,'Hileli'],[-11999,'Kötü Niyetli'],[-20000,'Zalim']];
+KD_GIVE.derece=v=>{const q=KD_PVP_VER.find(x=>x[0]===Number(v));if(!q)return '';kdPvpP().derece=q[0];kdPvp.t=0;kdLookKey='';return 'Derece: '+q[1]};
+kdDraft.derece=0;
+{const old=kdPlayersTab;kdPlayersTab=function(){const h=old.apply(this,arguments),i=h.indexOf('<div class="kd-ar"><span>Unvan</span>');if(i<0)return h;
+ const k=kdPick==='ben'?kdPvpKademe(kdPvpP().derece):kdPvpO(kdPick)?.kademe??4;
+ return h.slice(0,i)+'<div class="kd-ar"><span>Derece</span><select data-pd="derece">'+KD_PVP_VER.map(([p,n])=>'<option value="'+p+'"'+(p===Number(kdDraft.derece)?' selected':'')+'>'+n+' · '+fmt(p)+'</option>').join('')+'</select><button class="k-btn" data-pg-do="derece">Ver</button><small>Şu an: '+KD_PVP.derece[k][1]+'</small></div>'+h.slice(i)}}
 window.__pvp={s:kdPvp,p:kdPvpP,mod:kdPvpMod,ekle:kdPvpEkle,ent:()=>[...kdPvp.ent].map(([id,e])=>[id,kdR(e.x),kdR(e.z),Math.round(e.hp),e.maxhp]),guven:kdPvpGuven,vur:(m=1,k='normal')=>{const e=[...kdPvp.ent.values()][0];if(e)hurtEnt(e,m,k);return!!e}};

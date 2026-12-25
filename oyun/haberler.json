@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.25.174",
+ "surum": "2026.12.25.175",
  "haberler": [
+  {
+   "tarih": "25 Aralık",
+   "baslik": "Seçim halkası, gövde çarpışması ve derece verme",
+   "maddeler": [
+    "Tıkladığın oyuncu, yaratık, patron ve Kor Taşı'nın altında dönen bir halka çıkar. Renk kimi seçtiğini gösterir: yeşil dost oyuncu, kırmızı düşman, turuncu elit, mor patron, mavi taş.",
+    "Karakterin artık yaratıkların, köylülerin ve diğer oyuncuların içinden geçmez; yanlarından kayar. Kalabalıkta sıkışırsan kendiliğinden aradan sıyrılırsın.",
+    "Sen dururken üstüne gelen yaratık içine girmez, önünde durur.",
+    "Yönetim panelinin Oyuncular sekmesinden derece verilebilir."
+   ]
+  },
   {
    "tarih": "25 Aralık",
    "baslik": "PvP modu ve derece",

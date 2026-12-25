@@ -22,3 +22,9 @@ test('incoming strikes re-check safe areas, protection, range and rate before an
  assert.ok(ph.indexOf('kdPvpKabul')<ph.indexOf('P.hp='));assert.match(ph,/w\.length>=24/);assert.match(kabul,/kdPvpAlan\(\).*god.*protT>0/s);assert.match(kabul,/KD_PVP\.menzil\|\|kdPvpGuven/);
  assert.match(src,/kdPvpAlan=.*!DGS\.on.*!kdDuel\.id/);assert.match(read('../build2.py'),/src\/game_pvp\.js/);
 });
+test('the admin panel can set every rank exactly once and refuses any other value',()=>{
+ const blok=src.slice(src.indexOf('const KD_PVP_VER'),src.indexOf('kdDraft.derece=0')),G={},v={derece:0};
+ const L=new Function('KD_GIVE','kdPvpP','kdPvp','kdLookKey',blok+';return KD_PVP_VER')(G,()=>v,{},'');
+ assert.deepEqual(L.map(q=>q[1]),KD_PVP.derece.map(q=>q[1]));for(const [p,n] of L){assert.equal(G.derece(String(p)),'Derece: '+n);assert.equal(v.derece,p);assert.equal(ad(p),n)}
+ assert.equal(G.derece(5),'');assert.equal(G.derece('1e9'),'');assert.equal(v.derece,-20000);
+});
