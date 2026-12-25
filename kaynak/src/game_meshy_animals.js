@@ -131,6 +131,7 @@ function kdRigSaber(g){
   c.userData={kdAnimal:true,kdSaber:true,...(['walk','run'].includes(name)?{kdBodyGait:true}:{}),...(KD_SABER_ATTACKS[name]?{contact:attack.contact,strikeTrace:trace}:{})};clips.push(c);
  }
  bake('idle',3.2,t=>{const p=t/3.2*Math.PI*2,a=neutral();a[1]=.008*Math.sin(p);a[5]=.014*Math.sin(p);a[6]=-.018*Math.sin(p);a[7]=.012*Math.sin(p);a[8]=.11*Math.sin(p);return a});
+ bake('idle_bak',6,t=>{const u=t/6,a=neutral(),s=smooth(0,.15,u)*(1-smooth(.85,1,u)),l=smooth(.06,.18,u)*(1-smooth(.38,.5,u)),r=smooth(.52,.64,u)*(1-smooth(.82,.94,u));a[1]=.006*Math.sin(u*Math.PI*6);a[6]=-.05*s;a[8]=.16*Math.sin(u*Math.PI*6);a[21]=.10*l-.11*r;a[22]=.42*l-.46*r;return a});
  for(const [name,d,stride,clearance,stance,phase] of [['walk',.92,.40,.075,.60,[0,.5,.75,.25]],['run',.68,.49,.125,.32,[.13,.24,.67,.78]]]){
   bake(name,d,t=>{const p=t/d,a=neutral(),w=p*2*Math.PI;
    a[1]=name==='run'?.022+.027*Math.cos(w):.010*Math.cos(w*2);a[2]=name==='run'?.065*Math.sin(w):.018*Math.sin(w*2);a[3]=.013*Math.sin(w);a[4]=-.035*Math.sin(w);a[5]=.04*Math.sin(w);a[6]=-a[2]*.65;a[7]=-a[2]*.35;a[8]=Math.sin(w)*.16;
@@ -195,15 +196,18 @@ function kdRigAnimal(g,opts={}){
  const baseBody=body.position.clone(),baseRoot=root.position.clone(),quat=(x,y=0,z=0)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)).toArray();
  function make(name,d,fn,loop=false){
   const steps=Math.ceil(d*24),times=Array.from({length:steps+1},(_,i)=>d*i/steps),bodyPos=[],rootPos=[],trackBones=[root,body,head,tail,...legs.flatMap(l=>[l.upper,l.lower])],qs=trackBones.map(()=>[]);
-  for(const tm of times){const u=tm/d,k=fn(u),{lift=0,forward=0,rootPitch=0,fall=0,lean=0,headPitch=0,tailSwing=0,phase=0,stride=0,kick=0}=k;
+  for(const tm of times){const u=tm/d,k=fn(u),{lift=0,headYaw=0,forward=0,rootPitch=0,fall=0,lean=0,headPitch=0,tailSwing=0,phase=0,stride=0,kick=0}=k;
    bodyPos.push(baseBody.x,baseBody.y+lift,baseBody.z+forward);rootPos.push(baseRoot.x,baseRoot.y-(Math.abs(fall)*.15),baseRoot.z);
-   qs[0].push(...quat(rootPitch,0,fall));qs[1].push(...quat(lean,0,Math.sin(phase)*stride*.035));qs[2].push(...quat(headPitch,0,0));qs[3].push(...quat(0,tailSwing,.07*tailSwing));
+   qs[0].push(...quat(rootPitch,0,fall));qs[1].push(...quat(lean,0,Math.sin(phase)*stride*.035));qs[2].push(...quat(headPitch,headYaw,0));qs[3].push(...quat(0,tailSwing,.07*tailSwing));
    legs.forEach((l,j)=>{const a=Math.sin(phase+l.phase),upper=a*stride+(j<2?kick:0),bend=Math.max(0,-a)*stride*.65;qs[4+j*2].push(...quat(upper));qs[5+j*2].push(...quat(bend));})
   }
   const tracks=[new THREE.VectorKeyframeTrack(body.name+'.position',times,bodyPos),new THREE.VectorKeyframeTrack(root.name+'.position',times,rootPos),...trackBones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,qs[i]))];
   const clip=new THREE.AnimationClip(name,d,tracks);clip.userData={kdAnimal:true};clips.push(clip)
  }
  make('idle',2.8,u=>({lift:.008*Math.sin(u*Math.PI*2),headPitch:.045*Math.sin(u*2*Math.PI),tailSwing:.07*Math.sin(u*2*Math.PI)}),true);
+ const rampa=(u,a)=>THREE.MathUtils.smoothstep(u,0,a)*(1-THREE.MathUtils.smoothstep(u,1-a,1));
+ make('idle_ot',5.6,u=>{const s=rampa(u,.16);return{lift:-.006*s,headPitch:(opts.sit?.24:.34)*s+.035*s*Math.sin(u*Math.PI*2*(opts.sit?17:9)),headYaw:.12*s*Math.sin(u*Math.PI*3),tailSwing:.10*Math.sin(u*Math.PI*6)}});
+ make('idle_bak',5,u=>{const s=rampa(u,.14);return{lift:.006*Math.sin(u*Math.PI*6),headPitch:-.07*s,headYaw:.34*s*Math.sin(u*Math.PI*2),tailSwing:.09*Math.sin(u*Math.PI*6)}});
  for(const [name,d,amp] of [['walk',.72,.27],['run',.49,.53]])make(name,d,u=>{const p=u*Math.PI*2;return{phase:p,stride:opts.sit?amp*.47:amp,lift:opts.sit?Math.max(0,Math.sin(p))*.085:(1-Math.cos(p*2))*.018,lean:opts.sit?Math.sin(p)*.09:Math.sin(p*2)*.035,headPitch:-Math.sin(p*2)*.035,tailSwing:Math.sin(p)*.17}},true);
  for(const [name,d,amp] of [['atk1',.82,1],['atk2',.92,1.1],['atk3',1.16,1.4]])make(name,d,u=>{const w=Math.sin(Math.PI*u),hit=Math.sin(Math.PI*Math.min(1,Math.max(0,(u-.26)/.50)));return{forward:Math.max(0,hit)*.14*amp,lift:Math.max(0,hit)*.045,lean:Math.sin(Math.PI*2*u)*.13*amp,headPitch:-Math.sin(Math.PI*2*u)*.24*amp,kick:w*.26,tailSwing:w*.22}});
  make('hit',.38,u=>({lean:-.16*Math.sin(Math.PI*u),forward:-.055*Math.sin(Math.PI*u),headPitch:.13*Math.sin(Math.PI*u)}));

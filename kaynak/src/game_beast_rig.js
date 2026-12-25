@@ -78,6 +78,14 @@ function kdRigBeast(g,opts={}){
  const go=(ph,...a)=>(u,l,j)=>{const f=step(u,ph[j],...a);f[0]+=l.nz;return f};
  const PH=[.75,.25,.5,0],GL=[.62,.50,.12,0],sq=0;
  make('idle',3.4,u=>({still:1,nx:.035*Math.sin(u*TAU),hx:-.02*Math.sin(u*TAU+.6),ny:.05*Math.sin(u*TAU),ty:.16*Math.sin(u*TAU*2)}));
+ // Sakin bekleyişler: klip düz duruşta başlar ve biter; oyun aralarında geçerken sıçrama olmaz.
+ {const rampa=(u,a)=>smooth(0,a,u)*(1-smooth(1-a,1,u)),ot=!!(opts.horn||opts.hoof||opts.id==='pig')&&opts.id!=='snow_leopard',plant=()=>[0,0,0];
+  // Burun ucu ölçülür; boyun yalnız burun yere değene kadar iner.
+  let bi=-1,bs=-9;for(let i=0;i<N;i++)if(lock[i]){const q=Z(i)-.8*Math.max(0,Y(i)-hd[1])-.3*Math.abs(X(i));if(q>bs){bs=q;bi=i}}
+  const RX=heavy?.03:.05,HX=.22;let NX=.35;if(bi>=0){const v0=V(X(bi),Y(bi),Z(bi)).sub(rest.get(head)),y0=Y(bi);for(NX=.1;NX<1.02;NX+=.02){rot(root,RX);rot(neck,NX);rot(head,NX*HX);root.updateMatrixWorld(true);if(head.localToWorld(v0.clone()).y<.035)break}bones.forEach(b=>b.quaternion.identity());root.updateMatrixWorld(true);if(y0<.12)NX=.1}
+  const N1=ot?NX:NX*.62;
+  make('idle_ot',ot?8.6:4.8,u=>{const s=rampa(u,ot?.17:.26),c=ot?Math.sin(u*TAU*13)*.022*s:Math.sin(u*TAU*9)*.012*s,y=(ot?.17:.26)*Math.sin(u*TAU*1.5)*s;return{rx:RX*s,nx:N1*s+c*.6+(ot?-.10*smooth(.44,.50,u)*(1-smooth(.54,.60,u)):0),ny:y,hx:N1*HX*s-c,hy:y*.4,ty:.17*Math.sin(u*TAU*4),feet:plant}});
+  make('idle_bak',6.4,u=>{const a=smooth(.06,.16,u)*(1-smooth(.38,.48,u)),b=smooth(.50,.62,u)*(1-smooth(.84,.95,u)),s=rampa(u,.12);return{still:1,cx:.008*Math.sin(u*TAU*3),nx:(ot?-.09:-.05)*s+.012*Math.sin(u*TAU*3),ny:.30*a-.34*b,hy:.24*a-.26*b,hz:.05*a-.05*b,hx:.03*Math.sin(u*TAU*2)*s,ty:.12*Math.sin(u*TAU*3)}});}
  make('walk',.92,u=>({y:.004+.004*Math.cos(u*TAU*2),rz:.018*Math.sin(u*TAU),pz:.02*Math.sin(u*TAU),cy:.035*Math.sin(u*TAU),py:-.035*Math.sin(u*TAU),nx:.035*Math.sin(u*TAU*2),hx:-.03*Math.sin(u*TAU*2),ty:.18*Math.sin(u*TAU),feet:(l,j)=>go(PH,.62,leg*.84,leg*.13)(u,l,j)}));
  make('run',.56,u=>({y:-sq*1.2+.020+.022*Math.sin(u*TAU+.6)*(1-heavy*.5),rx:.055*Math.sin(u*TAU+1.6)*(1-heavy*.4),px:-.07*Math.sin(u*TAU),cx:.05*Math.sin(u*TAU),nx:-.07*Math.sin(u*TAU+.9),hx:.05*Math.sin(u*TAU+.9),tx:.22,ty:.10*Math.sin(u*TAU),feet:(l,j)=>go(GL,.35,leg*1.18,leg*.24)(u,l,j)}));
  const plant=(l,j)=>[0,0,0];

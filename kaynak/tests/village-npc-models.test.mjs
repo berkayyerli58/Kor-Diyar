@@ -28,12 +28,12 @@ test('town services and all gate and patrol NPCs have compact valid geometry, pl
   assert.ok(Math.abs(m.geometry.boundingBox.min.y)<1e-5&&Math.abs(m.geometry.boundingBox.max.y-1)<1e-5,id);
   const mix=new THREE.AnimationMixer(s),clip=a.animations[0];assert.equal(clip.name,'idle');
   const foot=[],head=[];
-  for(let i=0;i<p.count;i++){if(p.getY(i)<.05&&foot.length<15)foot.push(i);if(p.getY(i)>.86&&head.length<15)head.push(i)}
+  for(let i=0;i<p.count;i++){if(p.getY(i)<.05&&foot.length<15)foot.push(i);if(p.getY(i)>.86&&Math.abs(p.getX(i))<.08&&head.length<15)head.push(i)}
   assert.ok(foot.length&&head.length,id);
   const point=i=>m.getVertexPosition(i,new THREE.Vector3());
   if(id==='npc_dark_knight'){assert.equal(a.animations[1].name,'walk');mix.clipAction(a.animations[1]).play();mix.setTime(.2);s.updateMatrixWorld(true);const mid=foot.map(point);mix.setTime(.4);s.updateMatrixWorld(true);assert.ok(foot.some((i,k)=>point(i).distanceTo(mid[k])>.05));mix.stopAllAction();s.updateMatrixWorld(true)}
   const beforeFoot=foot.map(point),beforeHead=head.map(point);mix.clipAction(clip).play();
-  for(let j=0;j<=12;j++){mix.setTime(clip.duration*j/12);s.updateMatrixWorld(true);for(let i=0;i<foot.length;i++)assert.ok(point(foot[i]).distanceTo(beforeFoot[i])<1e-5,id+' foot shift');for(let i=0;i<head.length;i++){assert.ok(point(head[i]).distanceTo(beforeHead[i])<.012,id+' facial motion');assert.ok(Math.abs(point(head[i]).distanceTo(point(head[0]))-beforeHead[i].distanceTo(beforeHead[0]))<1e-5,id+' face deformation')}}
+  for(let j=0;j<=12;j++){mix.setTime(clip.duration*j/12);s.updateMatrixWorld(true);for(let i=0;i<foot.length;i++)assert.ok(point(foot[i]).distanceTo(beforeFoot[i])<1e-5,id+' foot shift');for(let i=0;i<head.length;i++){assert.ok(point(head[i]).distanceTo(beforeHead[i])<.07,id+' facial motion');assert.ok(Math.abs(point(head[i]).distanceTo(point(head[0]))-beforeHead[i].distanceTo(beforeHead[0]))<1e-5,id+' face deformation')}}
  }
  assert.equal(ctx.api.ids.devriye0,'npc_dark_knight');
  assert.equal(ctx.api.ids.demirci,'npc_wastelands');assert.equal(ctx.api.ids.depocu,'npc_wayfarer');assert.equal(ctx.api.ids.tuccar,'npc_slavic');

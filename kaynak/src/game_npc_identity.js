@@ -115,12 +115,13 @@ function kdVillageNpcRig(g,id){
  geo.translate(-(b.min.x+b.max.x)*.5,-b.min.y,-(b.min.z+b.max.z)*.5);
  geo.scale(1/h,1/h,1/h);geo.computeBoundingBox();geo.computeBoundingSphere();
  // Relax the arms on source A/T poses, leaving the face and clothing below the waist untouched.
- const pose={npc_wayfarer:[.117,.775,.52],npc_slavic:[.126,.78,.39],npc_embersteel:[.12,.80,1.24]}[id];
+ const pose={npc_wayfarer:[.117,.775,.80],npc_slavic:[.126,.78,.54],npc_embersteel:[.12,.80,1.38],npc_dark_knight:[.135,.79,.30],npc_armour_knight:[.135,.79,.20]}[id];
  if(pose){
   const p=geo.attributes.position,[sx,sy,tilt]=pose;
   for(let i=0;i<p.count;i++){
    const x=p.getX(i),dx=Math.abs(x)-sx,dy=p.getY(i)-sy;
-   const a=tilt*THREE.MathUtils.smoothstep(dx,-.027,.039)*THREE.MathUtils.smoothstep(dy,-.38,-.26);
+   // Şövalyelerin sırtındaki kılıç kabzası omuzun üstündedir; kolla birlikte eğilmez.
+   const a=tilt*THREE.MathUtils.smoothstep(dx,-.027,.039)*THREE.MathUtils.smoothstep(dy,-.38,-.26)*(id.endsWith('_knight')?1-THREE.MathUtils.smoothstep(dy,.01,.05):1);
    if(!a)continue;
    p.setXY(i,Math.sign(x)*(sx+dx*Math.cos(a)+dy*Math.sin(a)),sy+dy*Math.cos(a)-dx*Math.sin(a));
   }
@@ -129,12 +130,15 @@ function kdVillageNpcRig(g,id){
  const pos=geo.attributes.position,si=new Uint16Array(pos.count*4),sw=new Float32Array(pos.count*4);
  for(let i=0;i<pos.count;i++){
    let u=THREE.MathUtils.clamp((pos.getY(i)-.45)/.31,0,1);u=u*u*(3-2*u);
-   si[i*4]=0;si[i*4+1]=1;sw[i*4]=1-u;sw[i*4+1]=u;
+   // Baş boynun üstünden döner; omuz, asa ve kapüşon kenarı gövdede kalır.
+   const b=THREE.MathUtils.smoothstep(pos.getY(i),.79,.855)*(1-THREE.MathUtils.smoothstep(Math.abs(pos.getX(i)),.085,.13));
+   si[i*4]=0;si[i*4+1]=1;si[i*4+2]=2;sw[i*4]=1-u;sw[i*4+1]=u*(1-b);sw[i*4+2]=u*b;
  }
  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
  const base=new THREE.Bone();base.name='KD_NPC_Base';
  const chest=new THREE.Bone();chest.name='KD_NPC_Chest';chest.position.set(0,.54,0);base.add(chest);
- const bones=[base,chest],walk=[];
+ const bas=new THREE.Bone();bas.name='KD_NPC_Head';bas.position.set(0,.30,0);chest.add(bas);
+ const bones=[base,chest,bas],walk=[];
  if(id==='npc_dark_knight'){
   const times=Array.from({length:33},(_,i)=>i*.8/32);
   for(const side of [-1,1]){
@@ -163,11 +167,14 @@ function kdVillageNpcRig(g,id){
  }
  const mesh=new THREE.SkinnedMesh(geo,source.material);mesh.name=id;mesh.add(base);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.frustumCulled=false;
  const scene=new THREE.Group();scene.add(mesh);
- const times=[0,1.1,2.2,3.3,4.4],quats=[];
- for(const angle of [0,-.007,0,.007,0])quats.push(...new THREE.Quaternion().setFromEuler(new THREE.Euler(angle,0,0)).toArray());
- const idle=new THREE.AnimationClip('idle',4.4,[
-   new THREE.VectorKeyframeTrack('KD_NPC_Chest.position',times,[0,.54,0,0,.5425,0,0,.54,0,0,.5385,0,0,.54,0]),
-   new THREE.QuaternionKeyframeTrack('KD_NPC_Chest.quaternion',times,quats)
+ // Bekleme: nefes, ağırlığın bir bacaktan ötekine geçmesi ve başın iki yana bakması. Ayaklar yerinde kalır.
+ const D=12,times=Array.from({length:49},(_,i)=>D*i/48),TAU=Math.PI*2,sm=THREE.MathUtils.smoothstep,cp=[],cq=[],hq=[],eu=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)).toArray();
+ for(const t of times){const u=t/D,nefes=Math.sin(u*TAU*3),kay=Math.sin(u*TAU),l=sm(u,.10,.18)*(1-sm(u,.34,.44)),r=sm(u,.56,.66)*(1-sm(u,.80,.92));
+  cp.push(.006*kay,.54+.0022*nefes,0);cq.push(...eu(-.006*nefes,.035*(l-r),-.012*kay));hq.push(...eu(.018*nefes*.5+.03*(l+r),.24*l-.28*r,.012*kay+.02*(l-r)))}
+ const idle=new THREE.AnimationClip('idle',D,[
+   new THREE.VectorKeyframeTrack('KD_NPC_Chest.position',times,cp),
+   new THREE.QuaternionKeyframeTrack('KD_NPC_Chest.quaternion',times,cq),
+   new THREE.QuaternionKeyframeTrack('KD_NPC_Head.quaternion',times,hq)
  ]);
  return {scene,animations:walk.length?[idle,new THREE.AnimationClip('walk',.8,walk)]:[idle]};
 }

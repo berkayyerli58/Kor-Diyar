@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.25.161';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.25.162';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -132,7 +132,7 @@ void terrainSample(){
   // Rotated detail samples break repeating meadow and trail patches; other layers remain inexpensive.
   if(i<3){vec2 u2=mat2(.80,.60,-.60,.80)*u*1.21+vec2(.37,.79);
    c=mix(c,texture(tD,vec3(u2,float(i))).rgb,.23+.28*patchV);
-   if(i==0)c=c*mix(vec3(.80,1.13,1.25),vec3(.62,1.32,1.13),broad)+vec3(.003,.008,.013);
+   if(i==0){float dry=smoothstep(.46,.80,kdN(world*.034+vec2(70.,22.))*.7+kdN(world*.0085+vec2(3.,8.))*.42);c=c*mix(mix(vec3(.84,1.06,1.02),vec3(.70,1.13,.94),broad),vec3(1.10,1.02,.80),dry*.75)+vec3(.003,.006,.008);}
    else if(i==1)c=c*mix(vec3(.84,1.03,.93),vec3(.72,1.10,.92),broad);
   }
   if(i==2||i==3||i==5||i==6){float l=dot(c,vec3(.299,.587,.114));vec3 target=i==2?vec3(.36,.28,.18):i==3?vec3(.28,.30,.31):i==5?vec3(.25,.24,.23):vec3(.25,.23,.16);c=mix(c,target*(.42+l*1.6),.17);}
@@ -143,6 +143,7 @@ void terrainSample(){
   if(i==3){tNor+=vec3(0.,0.,1.)*k*.6+(tri(tN,sc[i],3.)*2.-1.)*k*.4;tArm+=tri(tA,sc[i],3.)*k;}
   else{vec3 nn=texture(tN,vec3(u,float(i))).xyz*2.-1.;if(i<2)nn.xy*=.56;tNor+=nn*k;tArm+=texture(tA,vec3(u,float(i))).rgb*k;}}
  tAlb*=mix(1.,.92+.14*broad+.06*(patchV-.5),tVeg);
+ {float egim=1.-normalize(vWn).y,cip=smoothstep(.075,.20,egim+(patchV-.5)*.09)*tVeg;tAlb=mix(tAlb,vec3(.155,.128,.088)*(.62+.9*dot(tAlb,vec3(.8,1.6,.6))),cip*.62);}
 ${Q.det?`{vec4 d=(texture(kdDT,world*1.9)-.502)*2.;vec2 g=d.ba*.75+d.rg*.10;tNor.xy+=g*mix(.42,.10,tVeg);tAlb*=1.+(g.x+g.y)*mix(.24,.10,tVeg);
   if(tVeg>.05){vec4 e=(texture(kdDT,world*vec2(.62,.47)+warp)-.502)*2.,h=(texture(kdDT,world.yx*vec2(.171,.143)+warp*.5)-.502)*2.;float cl=kdN(world*.55)*.55+kdN(world*1.9+3.)*.45,tuft=(e.b+e.a)*.8+(h.b+h.a)*.5;
    tNor.xy+=(e.ba*.42+h.ba*.30)*tVeg;tAlb*=mix(vec3(1.),mix(vec3(.62,.70,.58),vec3(1.24,1.20,.98),smoothstep(.22,.78,cl))*(1.+tuft*.42),tVeg);}
@@ -204,11 +205,11 @@ async function buildTrees(){say('Ağaçlar üretiliyor…');const kdKeep=kdHuntL
  const free=(x,z)=>{if(!spaced(x,z)||kdKeep(x,z)||yelkorScenicReserved(x,z,2)||yelkorReserved(x,z,10))return false;const y=H(x,z);if(Math.abs(x)>HALF-20||Math.abs(z)>HALF-20)return false;if(Math.abs(x-riverX(z))<16)return false;if(!yelkorRoadClearance(x,z,8))return false;if(yelkorFieldAt(x,z)||HUNT_CENTERS.some(row=>row.some(([cx,cz])=>(x-cx)**2+(z-cz)**2<14**2)))return false;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r+4)return false;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-4)return false;const edge=Math.max(Math.abs(x),Math.abs(z)),foothill=edge>=YELKOR_FOOTHILL_START&&edge<YELKOR_WALK_LIMIT-8;if(y>(foothill?135:70))return false;if(foothill&&Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>1.2)return false;return true};
  const N=Math.round(930*Q.treeMul);let placed=0,tries=0;
  while(placed<N&&tries<N*40){tries++;const x=RS(-HALF,HALF),z=RS(-HALF,HALF);const f=fbm(x*.02+30,z*.02-11,3);if(f<.43&&rnd()>.12)continue;if(!free(x,z))continue;
-  const y=H(x,z);const pine=y>24||z<-140;const g=groups[mixTree(pine,x,z)];const sc=RS(.8,1.25);g.add(M4(x,y-.3,z,RS(0,6.28),sc));COL.push({x,z,r:.48*sc});treeLocations.set(treeKey(x,z),[x,z]);placed++}
+  const y=H(x,z);const pine=y>24||z<-140;const g=groups[mixTree(pine,x,z)];const sc=RS(.8,1.25);g.add(M4(x,y-.3,z,RS(0,6.28),sc));COL.push({x,z,r:.48*sc});if(typeof kdFloraAgac==='function')kdFloraAgac(x,z,sc);treeLocations.set(treeKey(x,z),[x,z]);placed++}
  // Art-directed woodland groups, with a clear road corridor and quiet open meadows.
  for(const b of YELKOR_GROVES){const total=Math.round(b.n*.65*Q.treeMul);let count=0;
   for(let i=0;i<total*22&&count<total;i++){const a=RS(0,Math.PI*2),r=Math.sqrt(rnd()),x=b.x+Math.cos(a)*b.rx*r,z=b.z+Math.sin(a)*b.rz*r;
-   if(!free(x,z)||yelkorFieldAt(x,z))continue;const y=H(x,z);if(Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>1.1)continue;const k=mixTree(b.pine,x,z),sc=RS(.78,1.18);groups[k].add(M4(x,y-.23,z,RS(0,6.28),sc));COL.push({x,z,r:.48*sc});treeLocations.set(treeKey(x,z),[x,z]);count++;placed++}}
+   if(!free(x,z)||yelkorFieldAt(x,z))continue;const y=H(x,z);if(Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>1.1)continue;const k=mixTree(b.pine,x,z),sc=RS(.78,1.18);groups[k].add(M4(x,y-.23,z,RS(0,6.28),sc));COL.push({x,z,r:.48*sc});if(typeof kdFloraAgac==='function')kdFloraAgac(x,z,sc);treeLocations.set(treeKey(x,z),[x,z]);count++;placed++}}
  // savaş alanında kuru ağaçlar
  groups.forEach(g=>g.finalize());return placed}
 const TREES=[];const TMATS={};const tUni={uT:{value:0}};
@@ -306,7 +307,7 @@ function stableWaterMaterial(fall=false){
    vec2 b=texture2D(uNormals,rotated*vec2(.126,.161)+vec2(-t*.015,-t*.04)).rg*2.-1.;
    vec2 swell=vec2(sin(dot(p,vec2(.31,.54))-t*.71),cos(dot(p,vec2(-.49,.23))-t*.57));
    vec2 ripple=(a*.36+b*.20)+swell*.026;float wd=length(cameraPosition-vWaterWorld);
-   if(uHd>.5){float nr=1.-smoothstep(10.,70.,wd);vec2 e=texture2D(uNormals,rotated*vec2(.43,.51)+vec2(t*.05,-t*.075)).rg*2.-1.,f=texture2D(uNormals,p*vec2(.97,.83)+vec2(-t*.07,-t*.11)).rg*2.-1.;ripple=(a*.17+b*.13+e*.12*nr+f*.09*nr)*mix(1.,.45,smoothstep(20.,140.,wd))+swell*.018;}
+   if(uHd>.5){float nr=1.-smoothstep(10.,70.,wd);vec2 e=texture2D(uNormals,rotated*vec2(.43,.51)+vec2(t*.05,-t*.075)).rg*2.-1.,f=texture2D(uNormals,p*vec2(.97,.83)+vec2(-t*.07,-t*.11)).rg*2.-1.;ripple=(a*.13+b*.11+e*.11*nr+f*.08*nr)*mix(1.,.30,smoothstep(14.,110.,wd))*mix(.35,1.2,waterNoise(p*vec2(.045,.028)+vec2(t*.015,-t*.04)))+swell*.018;}
    vec3 N=normalize(vec3(ripple.x,1.,ripple.y));
    float face=max(dot(N,viewDir),0.);
    float fresnel=.045+.86*pow(1.-face,4.);
@@ -317,10 +318,10 @@ function stableWaterMaterial(fall=false){
    float cloud=.52+.22*sin(reflected.x*8.+reflected.z*4.)+.15*sin(reflected.z*13.-reflected.x*6.);
    vec3 sky=mix(uSky*.54,uSky*1.06,clamp(cloud,0.,1.));
    if(uHd>.5){float ry=clamp(reflected.y,0.,1.),dy=uSky3.x,du=uSky3.y,nt=1.-clamp(dy+du,0.,1.);
-    vec3 g=mix(vec3(.46,.62,.74),vec3(.07,.19,.42),pow(smoothstep(0.,.75,ry),.6));g=mix(g,mix(vec3(.86,.42,.22),vec3(.12,.13,.27),smoothstep(0.,.5,ry)),du*.9);g=mix(g,mix(vec3(.030,.048,.10),vec3(.006,.012,.035),ry),nt);
+    vec3 g=mix(vec3(.50,.565,.58),vec3(.13,.215,.27),pow(smoothstep(0.,.75,ry),.55));g=mix(g,mix(vec3(.86,.42,.22),vec3(.12,.13,.27),smoothstep(0.,.5,ry)),du*.9);g=mix(g,mix(vec3(.030,.048,.10),vec3(.006,.012,.035),ry),nt);
     vec2 cp=reflected.xz/(ry+.22)*1.5;float cc=smoothstep(.46,.86,waterNoise(cp+t*.01)*.6+waterNoise(cp*2.3)*.4);g=mix(g,mix(vec3(.80,.83,.86),vec3(.75,.45,.32),du)*(1.-nt*.9),cc*.55);
-    sky=mix(g,vec3(.34,.38,.42)*max(.2,max(dy,du)),uSky3.z*.6);fresnel=.03+.82*pow(1.-face,3.6);
-    body=mix(vec3(.022,.082,.088)*mix(.8,1.25,depthTone),vec3(.16,.20,.13),edge*.75)*max(.22,max(dy,du*.7))*1.25;}
+    sky=mix(g,vec3(.34,.38,.42)*max(.2,max(dy,du)),uSky3.z*.6);fresnel=.03+.62*pow(1.-face,3.4);
+    float sig=smoothstep(.40,.97,abs(vWaterUV.x*2.-1.)+a.x*.05);body=mix(vec3(.016,.056,.054)*mix(.8,1.2,depthTone),vec3(.175,.165,.105),sig*.85)*max(.22,max(dy,du*.7))*1.25;}
    color=mix(body,sky,fresnel);
    vec3 lightDir=normalize(vec3(.55,.62,-.56));
    float shine=pow(max(dot(N,normalize(lightDir+viewDir)),0.),70.)*.12;
@@ -982,7 +983,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
   if(e.kind==='mob'){if(e.chief)kdBossSlam(e);if(!kdFollowHunt(e,dt))updMob(e,dt)}else if(e.kind==='boss')updBoss(e,dt);else updStone(e,dt);
   if(e.dead)continue;
   e.obj.position.set(e.x,H(e.x,e.z),e.z);
-  if(e.kind!=='stone'){let r=e.face-e.obj.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));e.obj.rotation.y+=r*Math.min(1,dt*8);
+  if(e.kind!=='stone'){let r=e.face-e.obj.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));e.obj.rotation.y+=r*Math.min(1,dt*8);kdEgim(e,dt,d);
    const c=cfgOf(e),walking=e.state==='idle';e.an.loop(e.moving?(walking?'walk':'run'):'idle',e.moving?(c.model==='kd_saber'?kdSaberGaitRate(c,walking):kdBeastGaitRate(e,c,walking)||(walking?1:Math.min(1.4,c.spd/6))):1,dt);
    // animasyon seviyesi: yakında her kare, uzakta seyrek
    const step=d<70?1:d<140?2:4;e.ac+=dt;if(frameN%step===0){e.an.update(e.ac);e.ac=0}}

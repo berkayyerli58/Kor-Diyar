@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.162 — Doğa, su ve canlı duruşlar
+- Görsel yenileme 1. bölüm: `game_flora.js` (hücre başına tek örnekli bitki çizimi, kodla çizilen atlas), `game_bekle.js` (bekleme seçimi, yamaca eğilme), arazi ve su gölgelendiricisi, NPC baş kemiği.
+- Aynı 8 sahnede yazılımsal çizici ile bakıldı; Yüksek ve Düşük ayarda ekran görüntüsü alındı. Gerçek ekran kartında FPS ölçülmedi.
+- Bekleyen: köprü, bina, balık alanı, ışık, kalite seviyeleri, arayüz. Geri dönüş etiketi: `onarim-oncesi-161`.
+
 ## 2026.12.25.161 — Hesabını başka bilgisayarda aç
 - 161: Telefon sürümü tümüyle kaldırıldı (`game_mobil.js`, karekod kütüphanesi, telefon meta etiketleri, `KD_TEL`).
 - 161: `src/game_hesap.js`: hesap taşıma. Kanal anahtarı oda anahtarı + ad + şifreden PBKDF2 (600 bin) ile türetilir; veren taraf yalnız açık hesabı yollar. Kapalı bilgisayar için dosyaya kaydet / dosyadan yükle.
