@@ -149,3 +149,6 @@ Hâlâ açık: hedef donanımda ölçüm, iki gerçek istemci, eğimli zeminde g
 
 ### 178 — Nadir yaratık kristal bağlantısı
 Gövdeye ait skin vertex örnekleme ve kemik takipli sırt yerleşimi, sabit koordinatların yerine. İki çizim grubu korunur; gerçek geyik ve dönüşümlü rig regresyonu eklendi. Oyun içi ayı/domuz/geyik karşılaştırması ve FPS ölçümü bekliyor.
+
+### 180 — NPC etiket çakışması
+- Ekran uzayında gerçek etiket dikdörtgenleri; en yakın NPC görünür, uzaktaki çakışan etiket ayrılınca geri döner. 5/5 izole Node testi; gerçek kamera/FPS kontrolü bekliyor.
