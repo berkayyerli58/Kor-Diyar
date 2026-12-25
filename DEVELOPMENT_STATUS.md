@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.171 — Ninja düz tutuş
+- Kullanıcı kararı: hançerler ters değil düz tutulur; eller kalça hizasında, uçlar öne ve aşağı bakar. `KD_NIN_SAP` ağzın avuçtaki eğimi, `kdNinTutDuz` bilek çözücüsüdür.
+- Bekleme, savaş duruşu, yürüyüş, koşu, altı vuruş ve beş hançer yeteneğinin ağız yönleri buna göre yeniden yazıldı. Hasar, süre ve menzil aynı.
+
 ## 2026.12.25.170 — Yeni görünüm ve Ninja duruşu
 - Kullanıcı kararı: oyun klasik MMORPG gibi görünmesin. `game_gorunum.js` + `ui.css` (`body.kd-yeni`): omuz kamerası (6,4 m, alçak açı, 54° görüş), çerçevesiz arayüz, sohbet kutusu yalnız kullanılınca görünür. Ayarlar > Grafik'ten "Klasik" seçilebilir.
 - `game_hd.js`: sarı-kahve örtüyü çeken renk düzeni; kameranın önündeki dal ve gövde noktalı erir.

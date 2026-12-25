@@ -7,7 +7,7 @@
 const KD_TEMAS=Object.freeze({
  war:[[1.29,1.48,.98],[1.64,1.94,1.58],[1.63,1.60,1.53],[1.62,1.26,1.60]],
  spi:[[1.35,1.37,1.05],[1.23,1.72,1.02],[1.04,1.36,.69],[1.40,1.21,1.17]],
- nin:[[.67,1.39,.67],[.71,1.39,.59],[.64,.88,.51],[.57,1.50,.49],[.51,1.23,.51],[.55,1.44,.55]]});
+ nin:[[.67,1.39,.67],[.71,1.39,.59],[.64,.88,.51],[.57,1.50,.49],[.51,1.23,.51],[.55,1.44,.41]]});
 const KD_TEMAS_ACI=.66,KD_TEMAS_ADIM=.62,KD_TEMAS_BATIS=.08;
 function kdTemasOlcu(cls,adim,uzak,yaricap,orta,ilerleme){
  const o=KD_TEMAS[cls]?.[adim];if(!o||![uzak,yaricap,orta,ilerleme].every(Number.isFinite))return {aci:0,ek:0};
