@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.183 — Ninja gizlilik ve zırh geçişi
+- Kamuflaj veya Gölge sırasında geç yüklenen, değişen ya da çıkarılan zırhın saydamlığı yenilenir. Eski malzemeler ilk değerlerine döner. Sabit karelerde yeni model taraması yapılmaz.
+- Three.js ile üç hedefli test geçti. Uzak oyuncu yolu simülasyonda denendi. İki gerçek istemci ve GPU kontrolü yapılmadı.
+
 ## 2026.12.25.182 — Sınıf değişiminde Kamuflaj
 - Başka sınıfla ilk girişten sonra Ninja seçilince saydam malzeme ve duman hazırlığı bir kez çalışır. Ortak efektler yeniden hazırlanmaz. Aktif gizlilik korunur, başarısız hazırlık sonraki girişte yeniden denenebilir.
 - Üç hedefli kontrol geçti. Gerçek ekran kartında ilk kullanım süresi ve ağlı savaş performansı ölçülmedi.

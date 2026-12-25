@@ -283,8 +283,11 @@ function kdNinSaydam(a,giz,o){
 }
 function kdNinSuren(a){
  const giz=P.fx?.gizli?.t>0||P.fx?.golge?.t>0,o=a===me&&!kdReplay?(P.fx?.golge?.t>0?.25:.38):.16;
- if(!!a.kdGizli!==!!giz||giz&&o!==a.kdGizOp){
-  kdNinSaydam(a,giz,o);a.kdGizli=giz;a.kdGizOp=o
+ // Asenkron kuşanma aynı modelle bile yeni malzemeler oluşturabilir.
+ const zirh=a.kdArmor||null;
+ if(!!a.kdGizli!==!!giz||giz&&(o!==a.kdGizOp||zirh!==a.kdGizZirh)){
+  if(giz&&a.kdGizMat&&zirh!==a.kdGizZirh)kdNinSaydam(a,false);
+  kdNinSaydam(a,giz,o);a.kdGizli=giz;a.kdGizOp=o;a.kdGizZirh=giz?zirh:null
  }
  kdNinRuzgar(a,P.fx?.ruzgar?.t>0&&!dead&&!mount&&!giz)
 }
