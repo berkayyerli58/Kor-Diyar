@@ -237,19 +237,42 @@ function kdShopFront(g,key,z,M){
   }
  }
  if(key==='iksir'){
-  // Küçük kaplar, ahşap tezgâh ve askı altındaki gölge.
+  // Raised apothecary hutch on the left, open mixing counter on the right.
   const f=z-.56;
-  for(const s of [-1,1]){
-   const x=s*1.85;
+  for(const side of [-1,1]){
+   const x=side*1.85;
    for(const a of [-.53,.53])box(.11,1.03,.58,M.dark,x+a,.51,f);
    box(1.4,.11,.71,M.plank,x,1.02,f);
-   box(1.27,.18,.08,M.dark,x,.86,f+.27);
-   for(let k=-1;k<=1;k++){
-    const h=k===0?.53:.35,r=k===0?.18:.139;
-    const shape=[[0,0],[.8,0],[1,.53],[.86,.72],[.42,.82],[.46,1]].map(([u,v])=>new THREE.Vector2(u*r,v*h));
-    const px=x+k*.385,pz=f+.05*k;
-    mesh(new THREE.LatheGeometry(shape,10),k===0?M.bronze:M.tileD,px,1.075,pz,0,g);
-    mesh(new THREE.CylinderGeometry(r*.43,r*.38,.078,8),M.plank,px,1.088+h,pz,0,g)
+   for(let i=0;i<3;i++){
+    const u=x+(i-1)*.356;
+    box(.343,.22,.51,M.wood,u,.841,f);
+    box(.29,.16,.035,M.dark,u,.841,f+.265);
+    mesh(new THREE.SphereGeometry(.038,7,4),M.bronze,u,.841,f+.30,0,g)
+   }
+   box(1.15,.075,.54,M.dark,x,.24,f);
+   if(side<0){
+    box(1.34,1.28,.065,M.lattice,x,1.705,f-.297);
+    for(const d of [-.634,.634])box(.082,1.31,.4,M.dark,x+d,1.72,f-.139);
+    for(const y of [1.663,2.32])box(1.4,.074,.46,M.plank,x,y,f-.115);
+    box(1.5,.065,.51,M.dark,x,2.39,f-.115);
+   }
+   const bottle=(u,y,v,h,r,m,slim)=>{
+    const shape=[[0,0],[.76,0],[1,.20],[.94,slim?.49:.67],[.38,slim?.62:.83],[.35,.9],[.48,.92],[.48,1],[0,1]].map(([a,b])=>new THREE.Vector2(a*r,b*h));
+    mesh(new THREE.LatheGeometry(shape,12),m,u,y,v,0,g);
+    mesh(new THREE.CylinderGeometry(r*.36,r*.33,.06,8),M.plank,u,y+h+.025,v,0,g);
+    mesh(new THREE.CylinderGeometry(r*.43,r*.43,.025,10),M.bronze,u,y+h*.88,v,0,g)
+   };
+   if(side<0){
+    for(let j=0;j<2;j++)for(let k=0;k<3;k++){
+     const i=j*3+k;
+     bottle(x+(k-1)*.384,j?1.70:1.075,f-.10,.33+.064*(i*5%4),.125+.019*(i%3),[M.tileG,M.bronze,M.tileB,M.tileD][i%4],i%2)
+    }
+   }else{
+    bottle(x+.38,1.075,f-.07,.62,.178,M.tileG,true);
+    bottle(x+.04,1.075,f-.105,.354,.116,M.tileB,false);
+    const bowl=[[0,0],[.13,0],[.221,.226],[.18,.226],[.105,.065],[0,.065]].map(([a,b])=>new THREE.Vector2(a,b));
+    mesh(new THREE.LatheGeometry(bowl,14),M.granite,x-.327,1.075,f+.079,0,g);
+    mesh(new THREE.CylinderGeometry(.042,.06,.439,9),M.wood,x-.405,1.365,f+.079,0,g).rotation.z=.41
    }
   }
  }
@@ -309,6 +332,80 @@ const KD_YELKOR_SHOPS={
  depo:['storehouse',15,10,8.6,'DEPO','#483124'],
  ahir:['hall',19,10,8.3,'AHIR','#483124']
 };
+// Yelkor winter shop dressing. Separate from mergeStatic (which strips vertex colours).
+function kdWinterShop(g,key,z,full){
+ if(!['depo','iksir','demirci'].includes(key))return;
+ const solid=[],lit=[],V=THREE.Vector3;
+ function add(geo,color,x,y,f,light=false){
+  const c=new THREE.Color(color),p=geo.attributes.position,colors=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++)c.toArray(colors,3*i);
+  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  geo.translate(x,y,f);
+  (light?lit:solid).push(geo);
+ }
+ function oval(x,y,f,r,h,d,color,light=false){
+  add(new THREE.SphereGeometry(1,full?10:7,full?6:4).scale(r,h,d),color,x,y,f,light)
+ }
+ const gold=0xffd489,snow=0xe1e9eb;
+ // Three shallow cable loops above the lettering, hooked to the lintel.
+ const path=u=>new V(2.92*u,4.36-.118*Math.sin(Math.PI*1.5*(u+1))**2,z+.276);
+ const curve=new THREE.CatmullRomCurve3(Array.from({length:31},(_,i)=>path(i/15-1)));
+ add(new THREE.TubeGeometry(curve,42,.013,4,false),0x47372b,0,0,0);
+ const n=full?24:15;
+ for(let i=0;i<n;i++){
+  const p=path(2*(i+.5)/n-1);
+  oval(p.x,p.y-.041,p.z,.039,.053,.039,i%4?gold:0xffedcd,true)
+ }
+ // Broken edges, low mounds on the sheltered side of each post.
+ for(const side of [-1,1]){
+  if(key==='demirci'&&side<0)continue;
+  for(let j=0;j<(full?6:3);j++){
+   const t=j*2.39+key.length,scale=1-j*.105;
+   const r=(.49+.08*Math.sin(t))*scale;
+   const geo=new THREE.SphereGeometry(1,12,5),p=geo.attributes.position;
+   for(let i=0;i<p.count;i++){
+    const a=p.getX(i),b=p.getZ(i),k=1+.13*Math.sin(5*a+3*b+t)+.09*Math.sin(9*b);
+    p.setXYZ(i,a*k*r,p.getY(i)*.132*scale,b*k*r*.74)
+   }
+   geo.computeVertexNormals();
+   add(geo,j%2?0xd3dfe5:snow,side*(2.69+.26*Math.cos(t)+.13*j),-.022,z+.20+.21*Math.sin(t))
+  }
+ }
+ if(key==='depo'){
+  // Small handmade snowman on the left top crate (1.35 + .84/2).
+  const x=-4.62,f=z-.88;
+  oval(x,1.965,f,.248,.221,.226,snow);
+  oval(x,2.266,f,.175,.161,.165,0xf2f2e9);
+  oval(x,2.137,f,.196,.052,.18,0x8e3025);
+  oval(x+.109,2.045,f+.176,.053,.14,.028,0x9d3826);
+  for(const s of [-1,1])oval(x+s*.063,2.29,f+.15,.018,.021,.018,0x312620);
+  add(new THREE.ConeGeometry(.031,.126,7).rotateX(Math.PI/2),0xbf6929,x,2.24,f+.209);
+  add(new THREE.CylinderGeometry(.158,.178,.106,12),0x71332c,x,2.398,f);
+  oval(x,2.46,f,.136,.079,.136,0xa04430);
+  oval(x+.066,2.542,f,.047,.047,.047,snow);
+  // Potted evergreen on the right crate, with separate uneven sprays.
+  const cx=4.66;
+  add(new THREE.CylinderGeometry(.276,.203,.36,12),0x73402a,cx,1.08,f);
+  add(new THREE.CylinderGeometry(.283,.283,.044,12),0xb18a54,cx,1.226,f);
+  add(new THREE.CylinderGeometry(.032,.071,1.6,8),0x543627,cx,2,f);
+  for(let j=0;j<8;j++){
+   const y=1.54+j*.201,r=.73-.077*j,N=full?12:8;
+   for(let i=0;i<N;i++){
+    const a=i*Math.PI*2/N+j*2.4,R=r*(.91+.09*Math.sin(11*a+3*j));
+    const dx=Math.sin(a),dz=Math.cos(a);
+    const branch=new THREE.ConeGeometry(.19-.014*j,R*1.13,6).scale(1,1,.55).rotateX(1.96).rotateY(a);
+    add(branch,[0x1f4737,0x315945,0x244e3b,0x42634b][(i+j)%4],cx+dx*R*.47,y+.035*Math.cos(i*4),f+dz*R*.47);
+    if((i+j)%3===0)oval(cx+dx*R*.86,y-.176*R,f+dz*R*.86,.038,.045,.038,(i+j)%2?gold:0xad3730,(i+j)%2===1)
+   }
+  }
+  add(new THREE.SphereGeometry(.113,5,2).scale(.81,1.49,.81),gold,cx,3.177,f,true)
+ }
+ for(const [parts,mat,name] of [[solid,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88}),'KisDekor'],[lit,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}),'KisIsik']]){
+  const geo=mergeGeometries(parts),o=new THREE.Mesh(geo,mat);
+  o.name=name+'_'+key;o.receiveShadow=parts===solid;g.add(o);
+  for(const part of parts)part.dispose()
+ }
+}
 function kdYelkorShop(key,b){
  const [id,w,d,h,title,color]=KD_YELKOR_SHOPS[key];
  if(!kdYelkorLot(id,b,w,d,h))return false;
@@ -326,9 +423,28 @@ function kdYelkorShop(key,b){
  mesh(uvBox(6.25,.08,.5,1),M.bronze,0,4.4,z,0,g);
  sign3(g,title,3.51,z+.04,color);
  kdShopFront(g,key,z,M);
+ kdWinterShop(g,key,z,Q.pr>=1);
  if(key==='demirci'){
   const x=-3.9,f=d*.43;
   mesh(uvBox(2.3,1.15,1.4,1),M.stoneDark,x,.58,f,0,g);
+  // Banded masonry hearth and riveted hood. Keep front open over the coals.
+  const fit=(w,h,d,m,u,y,v)=>mesh(uvBox(w,h,d,1.6),m,x+u,y,f+v,0,g);
+  for(let row=0;row<3;row++){
+   const cuts=row%2?[-1.15,-.77,0,.77,1.15]:[-1.15,-.38,.38,1.15];
+   for(let i=1;i<cuts.length;i++)fit(cuts[i]-cuts[i-1]-.025,.318,.105,(row+i)%3?M.stone:M.granite,(cuts[i]+cuts[i-1])/2,.22+row*.348,.72)
+  }
+  fit(2.39,.115,1.56,M.iron,0,1.119,0);
+  for(const side of [-1,1]){
+   fit(.132,1.4,.156,M.iron,side*1.04,1.99,-.48);
+   fit(.11,.11,.95,M.iron,side*1.04,2.365,-.19).rotation.x=-.75
+  }
+  const hood=new THREE.CylinderGeometry(.46,1.72,.83,4,1,false,Math.PI/4);
+  hood.scale(1,1,.64);mesh(hood,M.iron,x,3.046,f,0,g);
+  fit(2.49,.115,1.62,M.dark,0,2.637,0);
+  fit(2.51,.047,1.636,M.bronze,0,2.69,0);
+  fit(.64,.85,.41,M.iron,0,3.864,0);
+  for(const y of [3.52,4.267])fit(.735,.093,.506,M.iron,0,y,0);
+  for(let i=-3;i<=3;i++)mesh(new THREE.SphereGeometry(.034,6,4),M.bronze,x+i*.29,2.633,f+.816,0,g);
   // Ocaktaki kor, yükseltilmiş ağız ve kömürlerin arasından görünür.
   mesh(uvBox(1.95,.08,1.15,1),new THREE.MeshBasicMaterial({color:0xf56726}),x,1.18,f,0,g);
   for(const s of [-1,1]){
