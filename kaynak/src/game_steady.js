@@ -36,23 +36,28 @@ const kdAnchors=new Map();
 let kdPinN=0;
 function kdPinPrograms(){const L=renderer.info.programs;if(!L||L.length===kdPinN)return;for(const p of L)if(!p.kdPin){p.kdPin=1;p.usedTimes++}kdPinN=L.length}
 {const old=update;update=function(dt){kdPinPrograms();old(dt);if(!kdReplay)kdKeepTick(dt)}}
-let kdWarmed=false;
+let kdWarmed=false,kdNinWarmed=false;
 function kdWarmEffects(){
- if(kdWarmed||!me||!started)return;kdWarmed=true;
+ if(!me||!started)return;
+ const nin=P.cls==='nin'&&!kdNinWarmed&&!me.kdGizli&&!me.kdGizMat;
+ if(kdWarmed&&!nin)return;
+ const onlyNinja=kdWarmed;kdWarmed=true;
  const ps=playSnd,lt=later,f=[Math.sin(face),Math.cos(face)],x=P.x+f[0]*2,z=P.z+f[1]*2,y=P.y+1,extra=[],at=new THREE.Vector3(x,y,z);
  const mesh=m=>{const o=new THREE.Mesh(KD_MAGIC_ORB_GEO,m);o.position.copy(at);o.frustumCulled=false;scene.add(o);extra.push(o)};
  const show=o=>o.traverse(q=>{q.visible=true;q.frustumCulled=false}),flush=()=>{for(const q of KD_SPELL_FX)show(q.obj);for(const g of kdGlows)show(g.G);renderWorldFrame();kdPinPrograms();kdClearSkillVfx()};
  playSnd=()=>{};later=()=>{};kdDepth++;
  try{
+  // Başka sınıftan Ninja'ya geçilince genel hazırlığı tekrarlama.
+  if(nin){
+   try{kdNinSaydam(me,true,.38);kdNinPuf(KD_NIN_MOR,x,y,z,.16,.65,.56,0,.64,0,.62);flush();kdNinWarmed=true}
+   catch(e){console.warn('Kamuflaj hazırlığı',e.message)}
+   finally{kdNinSaydam(me,false)}
+  }
+  if(onlyNinja)return;
   for(const id of ['kiyamet','meteor'])for(const s of [{id,t:id==='meteor'?'meteor':'slam',col:0xffa040,lv:20,mp:30,radius:5}])for(const go of [
    ()=>kdHitFx(id,20,x,y,z),()=>kdSkillField(s,x,z,3,.6,true),()=>kdSkillVeil(s,x,z,1,3,.6),()=>kdSkillParticles(s,x,y,z),()=>kdSkillArc(x,y,z,0,3,s.col),()=>kdSkillLink(s,[x,y,z],[x+2,y,z]),
    ()=>kdSkillImpactVfx(s,x,z,3,1.4),()=>kdWarWave(face,5,.1,3,.5,false,s),()=>kdRankGlow(s),()=>kdMagicColumns(s,x,z,2,.6,2),()=>kdMagicOrb(s,at,2,.6),()=>kdMagicCrown(s,at,1,.6),()=>kdDragonRoarVfx(s,x,z,5),()=>kdFanContactVfx(0,face,true),
    ()=>mesh(kdMagicMat(kdMagicProfile(s),KD_FAN_LIGHT_FS,.5)),()=>mesh(kdMagicMat(kdMagicProfile(s),KD_MOON_FS,.5))])try{go();if(KD_SPELL_FX.length>26)flush()}catch(e){console.warn('Efekt hazırlığı',e.message)}
-  // Kamuflajın saydam yüzeylerini ve dumanını girişte derle, ilk kullanımda bekletme.
-  if(P.cls==='nin'&&!me.kdGizli&&!me.kdGizMat){
-   try{kdNinSaydam(me,true,.38);kdNinPuf(KD_NIN_MOR,x,y,z,.16,.65,.56,0,.64,0,.62);flush()}
-   finally{kdNinSaydam(me,false)}
-  }
   if(me.kdArmor&&typeof kdArmorStarMake==='function'&&!me.kdArmor.stars)try{kdArmorStarMake(me.kdArmor,9)}catch(e){console.warn('Zırh yıldızı',e.message)}
   if(typeof kdKorGround==='function'){const q={x:P.x,z:P.z,obj:new THREE.Group()};q.obj.position.y=gY(P.x,P.z);kdKorGround(q,{color:'#ffffff'});for(const m of [q.obj.userData.korGround,q.obj.userData.korBeam]){q.obj.remove(m);m.frustumCulled=false;m.position.copy(at);scene.add(m);extra.push(m)}mesh(kdKorMat('#ffffff'))}
   const b=kdCreateBlessingAura();b.position.copy(at);extra.push(...b.children);const arena=kdArena;if(!arena)kdArenaMake(P.x,P.z);
