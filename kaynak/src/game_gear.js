@@ -66,7 +66,7 @@ function kdGearLook(root,plus,armor=false){
   if(!o.isMesh||o.userData.kdWeaponFlame||o.name==='KDFanTips')return;
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.isMeshStandardMaterial||m.transparent&&m.blending===THREE.AdditiveBlending)continue;
-   const u=kdGearMaterial(m);u.kdSat.value=armor?t.sat:.55+1.35*Math.pow(plus/9,.85);u.kdGain.value=armor?t.gain:.74+.046*plus;u.kdRough.value=t.rough;u.kdRim.value=armor?0:t.rim;u.kdFlow.value=armor?0:t.flow;u.kdVein.value=ust?[0,0,0,0,.12,.22,.5,.8,1.1,1.5][Math.min(9,plus|0)]:0;u.kdMetal.value=armor?[0,0,0,.08,.16,.26,.38,.62,.82,1][Math.min(9,plus|0)]:0;u.kdRimC.value.setHex(t.col);m.envMapIntensity=m.userData.kdEnv*t.env;
+   const u=kdGearMaterial(m);u.kdSat.value=armor?t.sat:.55+1.35*Math.pow(plus/9,.85);u.kdGain.value=armor?t.gain:.74+.046*plus;u.kdRough.value=t.rough;u.kdRim.value=armor?0:t.rim*.7;u.kdFlow.value=armor?0:t.flow*.58;u.kdVein.value=ust?[0,0,0,0,.12,.22,.5,.52,.67,.86][Math.min(9,plus|0)]:0;u.kdMetal.value=armor?[0,0,0,.08,.16,.26,.38,.62,.82,1][Math.min(9,plus|0)]:0;u.kdRimC.value.setHex(t.col);m.envMapIntensity=m.userData.kdEnv*t.env;
    // Düz renkli eski parlama yerine yalnızca rün ve taş dokusu ışır.
    if(m.emissive&&!m.emissiveMap&&/^(ff7a2a|ffc840|6ab8ff)$/.test(m.emissive.getHexString()))m.emissive.setHex(0);
    else if(m.emissiveMap){m.emissive.setHex(0xffffff);m.emissiveIntensity=.35}

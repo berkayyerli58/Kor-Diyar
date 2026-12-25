@@ -1,6 +1,6 @@
 /* +7, +8, +9 zırh: renkli ışık yoktur. Metal canlanması game_gear.js'tedir; burada levhaların üzerinde
    yerinde çakıp sönen ince parıltı yıldızları çizilir. İskelete bağlıdır, karşı oyuncuda da görünür. Tek çizim çağrısı. */
-const KD_ARMOR_STAR={7:{n:34,size:.125},8:{n:54,size:.155},9:{n:82,size:.190}};
+const KD_ARMOR_STAR={7:{n:12,size:.089},8:{n:20,size:.106},9:{n:30,size:.129}};
 const KD_ASTAR_VS=`attribute vec2 c2;attribute vec4 d;uniform float t,size;varying vec2 vC;varying float vA,vH;
 #include <common>
 #include <skinning_pars_vertex>
@@ -31,7 +31,7 @@ function kdArmorStarMake(a,plus){
  const s={plus,pts,age:0,skin:a.skin};kdAStarLive.add(s);return a.stars=s}
 {const old=tickWeaponAura;tickWeaponAura=function(dt){old(dt);
  const a=me?.kdArmor,plus=Math.min(9,P.eq?.zirh?.plus||0);if(!a)return;if(a.stars&&(a.stars.plus!==plus||a.stars.skin!==a.skin))kdArmorStarDrop(a);if(plus<7)return;
- const s=a.stars||kdArmorStarMake(a,plus);if(!s)return;s.age+=dt;{const m=s.pts;m.visible=!dead&&a.skin.visible;m.material.uniforms.t.value=s.age;m.material.uniforms.f.value=Math.min(1,s.age*1.6)}}}
+ const s=a.stars||kdArmorStarMake(a,plus);if(!s)return;s.age+=dt;{const m=s.pts;m.visible=!dead&&a.skin.visible;m.material.uniforms.t.value=s.age;m.material.uniforms.f.value=Math.min(1,s.age*1.6)*.57}}}
 {const old=kdArmorDetach;kdArmorDetach=function(actor){kdArmorStarDrop(actor?.kdArmor);return old(actor)}}
 // Çanta ve kuşanılanlarda +7 ve üstü eşyanın simgesinde de yıldızlar parlar.
 {const old=kdItemIcon;kdItemIcon=function(it){const h=old(it),p=Math.min(9,it?.plus||0);if(p<7||!it||it.type==='kanat')return h;const c=it.type==='silah'?'#'+new THREE.Color(KD_FORGE_LOOK[p].c).getHexString():'#ffe9b8';
