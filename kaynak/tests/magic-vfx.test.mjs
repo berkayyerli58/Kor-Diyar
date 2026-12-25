@@ -71,17 +71,20 @@ test('Ay Işığı casts retain distinct round lights, Ay Halesi uses the right 
 test('lunar blessing follows the player while active and its four meshes dispose on expiry',()=>{
  const c=make('spi');c.P.fx={ayBlessing:{cls:'spi',v:25,t:35,lv:34}};c.kdTickBlessing(.6);
  const g=c.scene.getObjectByName('kd_lunar_blessing');assert.ok(g);assert.equal(g.children.length,4);
+ const shell=g.children[1];assert.equal(shell.geometry.type,'SphereGeometry');
+ assert.ok(shell.position.y+shell.scale.y>2.5&&shell.position.y-shell.scale.y<=0);
+ assert.equal(shell.material.depthWrite,false);
  c.actor.obj.position.set(4,.5,-3);c.kdTickBlessing(.25);assert.deepEqual(g.position.toArray(),[4,.5,-3]);
  assert.ok(g.children[0].material.uniforms.uFade.value>.9);
  // 1. seviyede ışık mızrakları kapalı, halka çok hafif; Master'da belirginleşir.
- c.P.fx.ayBlessing.lv=1;c.kdTickBlessing(.05);assert.equal(g.children[0].visible,false);const low=g.children[2].material.uniforms.uFade.value;assert.ok(low<.15);
+ c.P.fx.ayBlessing.lv=1;c.kdTickBlessing(.05);assert.equal(g.children[0].visible,false);assert.ok(shell.material.uniforms.uFade.value>.6);const low=g.children[2].material.uniforms.uFade.value;assert.ok(low<.15);
  c.P.fx.ayBlessing.lv=16;c.kdTickBlessing(.05);assert.equal(g.children[0].visible,true);assert.ok(g.children[2].material.uniforms.uFade.value>low*3);
  let disposed=0;g.children.forEach(o=>o.geometry.addEventListener('dispose',()=>disposed++));
  delete c.P.fx.ayBlessing;c.kdTickBlessing(.1);assert.equal(c.scene.children.length,0);assert.equal(disposed,4);
 });
 test('dragon roar produces a unique rising crest, terrain field and bounded finite effects',()=>{
  const c=make('spi');c.kdDragonRoarVfx({id:'ejderyankisi',t:'dragonRoar',lv:16,col:0xe9b05a},2,3,7.3);
- const crest=c.scene.getObjectByName('kd_dragon_roar_crest');assert.ok(crest);assert.ok(crest.geometry.attributes.position.count>100);assert.ok(c.KD_SPELL_FX.length===5);
+ const crest=c.scene.getObjectByName('kd_dragon_roar_crest');assert.ok(crest);assert.ok(crest.geometry.attributes.position.count>100);assert.equal(c.KD_SPELL_FX.length,3);assert.ok(c.scene.getObjectByName('ay_sinir'));
  for(const e of c.KD_SPELL_FX)assert.ok(Array.from(e.obj.geometry.attributes.position.array).every(Number.isFinite));
  c.tickKdSkillVfx(3);assert.equal(c.scene.children.length,0);
 });
@@ -89,12 +92,12 @@ test('dragon roar produces a unique rising crest, terrain field and bounded fini
 test('Ay Işığı • iki darbe ayrı silüet taşır ve önceki etkiyi geride bırakmaz',()=>{
  for(const quality of [.45,1]){
   const c=make('spi',quality);
-  for(const [id,t,forms] of [['ilahidarbe','smite',['ay_darbe','ay_nilüfer']],['ruhmizrak','pierce',['ay_yel']]]){
+  for(const [id,t,forms] of [['ilahidarbe','smite',['ay_ilahi']],['ruhmizrak','pierce',['ay_yel']]]){
    const s={id,t,lv:16};
    if(t==='smite')c.kdSkillLink(s,[1,12,3],[1,.6,3],.5,.12);
    c.kdMagicImpact(s,1,3,2.6,1.3);
    assert.deepEqual(c.scene.children.map(o=>o.name).filter(n=>n.startsWith('ay_')),forms);
-   assert.ok(c.KD_SPELL_FX.length<=(t==='smite'?4:2));
+   assert.equal(c.KD_SPELL_FX.length,2);assert.equal(c.scene.children[1].material.uniforms.uForm.value,0);
    c.tickKdSkillVfx(.19);
    for(const o of c.scene.children)assert.ok(Array.from(o.geometry.attributes.position.array).every(Number.isFinite));
    c.tickKdSkillVfx(.7);assert.equal(c.scene.children.length,0);
