@@ -93,3 +93,32 @@ test('armor glints follow the equipped skin across gold, violet, blue and green,
  assert.ok(armor.includes('kdGearGlintTone(a.skin,L)'));
  assert.ok(armor.includes('mix(c,h,'));
 });
+
+test('13 staff models · tip-bound sparks, short arcs and embers in one batch',async()=>{
+ const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+ for(let tier=1;tier<=13;tier++){
+  const b=stripImages(readFileSync(new URL('../../oyun/assets/silah/mag_t'+tier+'.glb',import.meta.url)));
+  const {scene}=await loader.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+  const holder=new THREE.Group();holder.add(scene);
+  const box=new THREE.Box3().setFromObject(scene,true),dim=box.getSize(V());
+  const key=['x','y','z'].sort((a,b)=>dim[b]-dim[a])[0],axis=V();axis[key]=1;
+  const scale=1.75/dim[key];scene.scale.multiplyScalar(scale);scene.position.multiplyScalar(scale);
+  scene.position[key]+=1.015-box.max[key]*scale;
+  holder.userData={bladeAxis:axis,bladeStart:.1,bladeEnd:1.015};
+  holder.rotation.set(.4,-.75,.6);holder.position.set(7,4,3);
+  for(const [plus,count,arcs,flames] of [[7,4,0,0],[8,7,1,0],[9,11,2,2]]){
+   const fx=api.make(holder,plus,'mag'),points=fx.group.children[0];
+   assert.equal(fx.group.children.length,1);assert.ok(points.isPoints);
+   const {position,kind}=points.geometry.attributes;
+   assert.ok(kind,'staff '+tier);assert.equal(position.count,count);
+   assert.equal(kind.array.filter(k=>k===1).length,arcs);
+   assert.equal(kind.array.filter(k=>k===2).length,flames);
+   for(let i=0;i<count;i++){
+    const d=V().fromBufferAttribute(position,i).dot(axis);
+    assert.ok(d>=.652&&d<=1.018,'head band '+tier)
+   }
+   assert.equal(points.material.depthWrite,false);
+   api.drop(holder);assert.equal(holder.children.length,1)
+  }
+ }
+});

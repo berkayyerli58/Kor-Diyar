@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.199 — Kara Büyücü · asa başlığında kıvılcım, ark ve kor
++7 hareketli kıvılcım, +8 kısa elektrik arkı, +9 küçük alev dilleri. Gerçek yüzeyin son 36 cm bölgesinden örnekleme, silah rengi, aynı 4/7/11 nokta ve tek çizim grubu. Başka silah, zırh, tutuş, hasar ve güçlendirme sistemi değişmez. 13 GLB için geometri regresyonu. Canlı görsel ve FPS doğrulaması bekliyor.
+
 ## 2026.12.26.198 — Zırh parıltısında giyilen eşyanın rengi
 Silah ve zırh aynı renk örneklemesini kullanır. Altın, mor, mavi ve yeşil yüzeyler için test. 197 yıldız bütçesi ve düşük parlaklık korunur. Nötr yüzeyler gümüş. İkonlar ve beceriler değişmedi. Görsel ve FPS kontrolü bekleniyor.
 
