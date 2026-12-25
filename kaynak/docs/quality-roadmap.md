@@ -140,3 +140,7 @@ Hâlâ açık: hedef donanımda ölçüm, iki gerçek istemci, eğimli zeminde g
 - Tek efekt çizim grubu ve aynı 9/15/24 yıldız bütçesi korunur; yüzey noktaları ilk kuşanmada hesaplanır, kare başına model taraması yapılmaz. Yıldız boyutu %18 küçültüldü. Yay, asa, çan ve renkli güçlendirme alevleri değişmedi.
 - Gerçek kılıç/balta/hançer GLB ve dönüşümlü sentetik mesh regresyonu eklendi; JS sözdizimi kontrolü geçti. Tam CI, gerçek oyun görüntüsü/FPS henüz bekleniyor. Kullanıcı 176 hançer tutuşunu onayladı; Ninja yürüme doğallığı sonraki animasyon turunda yeniden incelenecek.
 
+
+
+### 178 — Nadir yaratık kristal bağlantısı
+Gövdeye ait skin vertex örnekleme ve kemik takipli sırt yerleşimi, sabit koordinatların yerine. İki çizim grubu korunur; gerçek geyik ve dönüşümlü rig regresyonu eklendi. Oyun içi ayı/domuz/geyik karşılaştırması ve FPS ölçümü bekliyor.

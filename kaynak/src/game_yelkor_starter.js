@@ -141,52 +141,82 @@ function starterCombatClips(ch,root,yaw,id){
  add('roar',[0,.25,.65,1],[0,0,0,0],[0,.08,.1,0],[0,-.14,-.18,0],[],{head:[0,-.18,-.20,0]});
  add('death',[0,.25,.75,1.35],[0,-.1,-.16,-.16],[0,.06,.16,.12],[0,0,.04,.04],[0,.16,1.2,1.4]);
 }
-// Measure the mid-back of each rare breed once. Anchor in bone space so
-// pooled copies follow the torso through walking, attacks and knockdown.
+// Measure actual skinned torso vertices once per rare breed, not a fixed
+// root-space strip: imported deer and generated beasts have different bind poses.
 const kdRidgeKits=new Map();
+function kdRidgeSurface(obj,count){
+ obj.updateMatrixWorld(true);
+ const inv=obj.matrixWorld.clone().invert(),groups=new Map(),v=new THREE.Vector3();
+ obj.traverse(o=>{
+  if(!o.isSkinnedMesh)return;
+  const {position:p,skinIndex:si,skinWeight:sw}=o.geometry.attributes;
+  if(!p||!si||!sw)return;
+  const m=inv.clone().multiply(o.matrixWorld),bones=o.skeleton.bones;
+  for(let i=0;i<p.count;i++){
+   let best=0,bi=-1;
+   for(let k=0;k<4;k++){const w=sw.getComponent(i,k);if(w>best){best=w;bi=si.getComponent(i,k)}}
+   const bone=bones[bi];
+   if(best<.48||!bone||!/spine|chest|ribcage|back|KDAnimalBody|pelvis/i.test(bone.name))continue;
+   o.getVertexPosition(i,v).applyMatrix4(m);
+   if(!Number.isFinite(v.x+v.y+v.z))continue;
+   if(!groups.has(bone))groups.set(bone,[]);
+   groups.get(bone).push(v.clone());
+  }
+ });
+ // A single rigid torso attachment preserves the original two draw calls.
+ // Prefer the generated body bone; otherwise choose the broadest usable spine.
+ let result=null;
+ for(const [bone,points] of groups){
+  if(points.length<8)continue;
+  const box=new THREE.Box3().setFromPoints(points),size=box.getSize(new THREE.Vector3()),mid=box.getCenter(new THREE.Vector3());
+  if(size.z<.12||size.y<.08||size.x<.04)continue;
+  const top=points.filter(p=>Math.abs(p.x-mid.x)<=size.x*.28&&p.y>=box.min.y+size.y*.60);
+  if(top.length<3)continue;
+  let zMin=Infinity,zMax=-Infinity;for(const p of top){zMin=Math.min(zMin,p.z);zMax=Math.max(zMax,p.z)}const span=zMax-zMin;
+  if(span<.12)continue;
+  const n=Math.min(count,Math.max(2,Math.floor(span/.12)+1)),samples=[];
+  for(let j=0;j<n;j++){
+   const target=zMax-span*(j+.5)/n,window=span/n*.59;
+   const bin=top.filter(p=>Math.abs(p.z-target)<=window);
+   if(!bin.length)continue;
+   bin.sort((a,b)=>(b.y-.35*Math.abs(b.x-mid.x)-.25*Math.abs(b.z-target))-(a.y-.35*Math.abs(a.x-mid.x)-.25*Math.abs(a.z-target)));
+   if(!samples.some(p=>p.distanceTo(bin[0])<.085))samples.push(bin[0]);
+  }
+  if(samples.length<2)continue;
+  const score=span*samples.length*(bone.name==='KDAnimalBody'?1.35:1);
+  if(!result||score>result.score)result={bone,samples,score,span};
+ }
+ return result;
+}
 function kdLuminousRidge(obj,c){
  if(!c.coat)return;
- let kit=kdRidgeKits.get(c.starterId);
- if(!kit){
-  obj.updateMatrixWorld(true);
-  const bones=[],v=new THREE.Vector3(),toLocal=obj.matrixWorld.clone().invert();
-  let body=obj.getObjectByName('KDAnimalBody');
-  obj.traverse(o=>{if(o.isBone&&/spine|chest|back/i.test(o.name))bones.push(o)});
-  body=body||bones.find(b=>/spine0?1/i.test(b.name))||bones[0]||obj.children[0];
-  const count=4+Math.floor(c.band/2),heights=Array(count).fill(-Infinity);
-  obj.traverse(o=>{
-   if(!o.isSkinnedMesh)return;
-   const p=o.geometry.attributes.position,m=toLocal.clone().multiply(o.matrixWorld);
-   for(let i=0;i<p.count;i++){
-    v.fromBufferAttribute(p,i).applyMatrix4(m);
-    if(Math.abs(v.x)>.27)continue;
-    const j=Math.round((.23-v.z)/.175);
-    if(j>=0&&j<count)heights[j]=Math.max(heights[j],v.y);
-   }
-  });
-  const pieces=[],tips=[],frame=body.matrixWorld.clone().invert().multiply(obj.matrixWorld);
-  for(let j=0;j<count;j++){
-   if(!Number.isFinite(heights[j]))continue;
-   const h=.32+.25*Math.sin((j+.5)*Math.PI/count),x=j%2?.044:-.044,y=heights[j]-.11,z=.23-.175*j;
-   const spike=new THREE.OctahedronGeometry(1);spike.scale(.085,h*.59,.10);spike.translate(0,h*.43,0);spike.rotateX(-.44);spike.translate(x,y,z);
-   pieces.push(spike);tips.push(x,y+h*.92,z-h*.43)
+ if(!kdRidgeKits.has(c.starterId)){
+  const surface=kdRidgeSurface(obj,4+Math.floor(c.band/2));
+  if(!surface){kdRidgeKits.set(c.starterId,null);return}
+  const {bone,samples,span}=surface,pieces=[],tips=[],frame=bone.matrixWorld.clone().invert().multiply(obj.matrixWorld);
+  const spacing=span/samples.length,hBase=Math.min(.30,Math.max(.13,spacing*1.55)),width=Math.min(.082,Math.max(.035,spacing*.44));
+  for(let j=0;j<samples.length;j++){
+   const p=samples[j],h=hBase*(.80+.20*Math.sin((j+.5)*Math.PI/samples.length));
+   const spike=new THREE.OctahedronGeometry(1);spike.scale(width,h*.59,width*1.1);spike.translate(0,h*.43,0);spike.rotateX(-.30);spike.translate(p.x,p.y-h*.085,p.z);
+   pieces.push(spike);tips.push(p.x,p.y-h*.085+h*1.02*Math.cos(.30),p.z-h*1.02*Math.sin(.30))
   }
-  if(!pieces.length)return;
   const col=[0x64ffcf,0xff9836,0x60cfff,0xf5c94e,0xa78aff,0xff5940,0x97efff][c.band];
   const tipGeo=new THREE.BufferGeometry();tipGeo.setAttribute('position',new THREE.Float32BufferAttribute(tips,3));
-  kit={bone:body.name,frame,geo:mergeGeometries(pieces),tipGeo,
-   mat:new THREE.MeshStandardMaterial({color:col,emissive:col,roughness:.22,metalness:.34}),
+  const kit={bone:bone.name,frame,geo:mergeGeometries(pieces),tipGeo,
+   mat:new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.85,roughness:.35,metalness:.18}),
    glow:new THREE.ShaderMaterial({uniforms:{colorTip:{value:new THREE.Color(col)},pulse:{value:1}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    vertexShader:`void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(410./max(1.,-p.z),3.,48.);}`,
+    vertexShader:`void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(340./max(1.,-p.z),3.,36.);}`,
     fragmentShader:`uniform vec3 colorTip;uniform float pulse;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);gl_FragColor=vec4(colorTip+vec3(.33)*exp(-25.*r),exp(-4.*r)*pulse);}`})};
+  for(const g of pieces)g.dispose();
   kdRidgeKits.set(c.starterId,kit);
  }
- const objBone=kit.bone?obj.getObjectByName(kit.bone):obj.children[0];if(!objBone)return;
+ const kit=kdRidgeKits.get(c.starterId);if(!kit)return;
+ const objBone=obj.getObjectByName(kit.bone);if(!objBone?.isBone)return;
  const ridge=new THREE.Mesh(kit.geo,kit.mat);ridge.name='Yelkor_Kristal';ridge.matrixAutoUpdate=false;ridge.matrix.copy(kit.frame);
  ridge.add(new THREE.Points(kit.tipGeo,kit.glow));objBone.add(ridge);
 }
 function kdPulseRidges(t){
- let i=0;for(const k of kdRidgeKits.values()){
+ let i=0;for(const k of kdRidgeKits.values()){if(!k)continue;
   const pulse=.5+.5*Math.sin(t*2.9+i++*1.9);
   k.mat.emissiveIntensity=.46+.82*pulse;k.glow.uniforms.pulse.value=.46+.54*pulse
  }

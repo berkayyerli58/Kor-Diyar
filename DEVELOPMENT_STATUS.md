@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.178 — Yelkor nadir yaratık sırt kristalleri
+- Gerçek skin deformasyonu ve model dönüşümleri dikkate alınarak baskın gövde kemiği üzerindeki sırt yüzeyi örneklenir. Sabit Z/Y aralığı kaldırıldı; her tür için geometri bir kez ölçülür, güvenilir yüzey yoksa havada efekt oluşturulmaz.
+- Bir kristal mesh ve bir parçacık grubu bütçesi korunur; daha küçük, kontrollü parıltı ve başlangıç emissive değerleri kullanılır. Hayvan animasyonları, hasar, spawn ve ekonomi değişmez.
+- Sentetik dönüşümlü iskelet ve sıkıştırılmış gerçek geyik varlığı regresyonu eklendi. Canlı oyun görünümü ve FPS ölçümü kullanıcı tarafında bekliyor.
+
 ## 2026.12.25.177 — Silah yüzeyine bağlı +7–+9 parlamaları (yayın adayı)
 - Savaşçı ve Ninja yakın dövüş silahlarının yükseltme yıldızları artık gerçek 3B ağız yüzeyinden seçilir; kabza dışarıda bırakılır, eski eksen çevresindeki boşta yüzen silindir yalnız model örneklenemezse güvenli yedektir.
 - Tek efekt çizim grubu ve aynı 9/15/24 yıldız bütçesi korunur; yüzey noktaları ilk kuşanmada hesaplanır, kare başına model taraması yapılmaz. Yıldız boyutu %18 küçültüldü. Yay, asa, çan ve renkli güçlendirme alevleri değişmedi.
