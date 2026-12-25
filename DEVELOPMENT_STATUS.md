@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.177 — Silah yüzeyine bağlı +7–+9 parlamaları (yayın adayı)
+- Savaşçı ve Ninja yakın dövüş silahlarının yükseltme yıldızları artık gerçek 3B ağız yüzeyinden seçilir; kabza dışarıda bırakılır, eski eksen çevresindeki boşta yüzen silindir yalnız model örneklenemezse güvenli yedektir.
+- Tek efekt çizim grubu ve aynı 9/15/24 yıldız bütçesi korunur; yüzey noktaları ilk kuşanmada hesaplanır, kare başına model taraması yapılmaz. Yıldız boyutu %18 küçültüldü. Yay, asa, çan ve renkli güçlendirme alevleri değişmedi.
+- Gerçek kılıç/balta/hançer GLB ve dönüşümlü sentetik mesh regresyonu eklendi; JS sözdizimi kontrolü geçti. Tam CI, gerçek oyun görüntüsü/FPS henüz bekleniyor. Kullanıcı 176 hançer tutuşunu onayladı; Ninja yürüme doğallığı sonraki animasyon turunda yeniden incelenecek.
+
 ## 2026.12.25.176 — Ninja hançer görsel boyutu (yayın adayı)
 - Önceki 175 canlı kaynak değişiklikleri korundu. On dört mevcut hançerin kabza/siperlik bölgesi sabit kalır; yalnız ağız bölgesi en çok %28 uzar. Gerçek GLB sınırlarından hesaplanan boy 41,8–50,1 cm yerine 47,7–58,8 cm.
 - Mevcut el socket ölçeği, saldırı menzili/hasarı/süresi, yay, eşya kimlikleri ve varlık dosyaları değişmez. Deformasyon ilk yüklenirken hesaplanır; yeni üçgen yoktur.

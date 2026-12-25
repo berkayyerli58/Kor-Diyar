@@ -134,3 +134,9 @@ Hâlâ açık: hedef donanımda ölçüm, iki gerçek istemci, eğimli zeminde g
 - Mevcut el socket ölçeği, saldırı menzili/hasarı/süresi, yay, eşya kimlikleri ve varlık dosyaları değişmez. Deformasyon ilk yüklenirken hesaplanır; yeni üçgen yoktur.
 - 174 tabanındaki önceki adayın tam GitHub CI turu başarılı (51838758847). Blender gerçek h0 modelinde eş kamera karşılaştırması yapıldı; 176 birleşik CI ve canlı sahne/FPS henüz bekleniyor.
 
+
+## 2026.12.25.177 — Silah yüzeyine bağlı +7–+9 parlamaları (yayın adayı)
+- Savaşçı ve Ninja yakın dövüş silahlarının yükseltme yıldızları artık gerçek 3B ağız yüzeyinden seçilir; kabza dışarıda bırakılır, eski eksen çevresindeki boşta yüzen silindir yalnız model örneklenemezse güvenli yedektir.
+- Tek efekt çizim grubu ve aynı 9/15/24 yıldız bütçesi korunur; yüzey noktaları ilk kuşanmada hesaplanır, kare başına model taraması yapılmaz. Yıldız boyutu %18 küçültüldü. Yay, asa, çan ve renkli güçlendirme alevleri değişmedi.
+- Gerçek kılıç/balta/hançer GLB ve dönüşümlü sentetik mesh regresyonu eklendi; JS sözdizimi kontrolü geçti. Tam CI, gerçek oyun görüntüsü/FPS henüz bekleniyor. Kullanıcı 176 hançer tutuşunu onayladı; Ninja yürüme doğallığı sonraki animasyon turunda yeniden incelenecek.
+
