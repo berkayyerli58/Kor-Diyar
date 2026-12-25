@@ -20,6 +20,8 @@
 ## 2026.12.26.186 — Mini harita ve Ay Çanı açıklaması
 Yelkor, Sakura ve Ayaz rota eki ile FPS korundu. Bölge, yuvarlanmış X/Z, cihaz saati ve tarihi. 800 px ve altında tarih saat üzerine gelince görünür. KSans (paketli Alegreya Sans, SIL OFL 1.1), Türkçe glifler. Bakır çerçeve ve yön değiştiren açıklama yalnızca başlangıç Ay Çanı için. Düzenleme sadece arayüzdedir, game_rpg.js değişmedi. Chromium stüdyo ölçümleri 1366×768, 1920×1080, 2560×1440 ve 3440×1440. 10 hedefli test geçti. Canlı oyuncu ve kalabalık savaş doğrulanmadı.
 
+Kontrol kaydı · Test ortamındaki eksik ASSET_LICENSES.json ve baslatici/main.go ana daldan tamamlandı. İlk geçişte 457 başarılı test, ardından etkilenen 3 dosyada 5/5 başarı. Yeniden ölçümde 1366 ve 1920 genişliğinde açıklama görseli arayüz katmanına taşınmadan önceki tasarımla piksel düzeyinde eşleşti. 3440×1440 dahil dört ekranda son satır erişilebilir. Ay Çanı sunumu için yalnızca HUD üzerinde çalış, hesaplanan oyun verilerini koru.
+
 ## 2026.12.26.185 — Ay Çanı · Kutsama sedef halkası
 Ay Işığı başlangıç çanında Kutsama kabul edilince büyük küre yerine çan ağzından açılan yarım halka ve kısa bilek ışığı. Koruma süresi ve etkisi değişmedi. 0,72 sn sonra söner. Düşükte bilek çizilmez. Stüdyo 6,4 m ve 2,8 m, kapalı / orta / yüksek 34 / 37 / 37 çizim çağrısı. 16 hedefli test geçti. Kalabalık, gerçek GPU ve yüzde 1 düşük FPS doğrulanmadı.
 
