@@ -18,17 +18,18 @@ function kdNinTasMenzil(e){
 /* ---- savaş duruşu ----
    Ölçüler santimetre ve derece. Yönetici "Ninja pozu" panelinden değiştirilir; bütün Ninja klipleri bu tablodan üretilir. */
 const KD_NIN_ORTAK={bas:0,cene:0,bilR:0,bilL:0,rxR:0,ryR:0,rzR:0,rxL:0,ryL:0,rzL:0,pxR:0,pyR:0,pzR:0,pxL:0,pyL:0,pzL:0,boy:100,nefes:100,kalca:0,yan:0,yatik:0};
-// u: silahsız dik duruş · d: çift hançer · b: yay
+// u: silahsız dik duruş · r: hançerler elde, rahat bekleme · d: hançerli savaş duruşu · b: yay
 const KD_NIN_DURUS=Object.freeze({
- u:{...KD_NIN_ORTAK,acik:31,onArka:9,onAyak:9,arkaAyak:17,diz:8,agirlik:50,egim:0,don:-5,yan:1.6,yatik:2.2,yanR:13,onR:-5,dirR:17,yanL:12,onL:-2,dirL:19},
- d:{...KD_NIN_ORTAK,acik:53,onArka:39,onAyak:6,arkaAyak:36,diz:50,agirlik:54,egim:10,don:-26,cene:4,yanR:34,onR:-18,dirR:25,yanL:33,onL:9,dirL:29},
- b:{...KD_NIN_ORTAK,acik:38,onArka:22,onAyak:8,arkaAyak:30,diz:17,agirlik:52,egim:3,don:-22,cene:2,yanR:15,onR:-6,dirR:22,yanL:9,onL:19,dirL:31}});
+ u:{...KD_NIN_ORTAK,acik:27,onArka:10,onAyak:7,arkaAyak:20,diz:8,agirlik:55,egim:6,don:-8,yan:2.0,yatik:2.6,yanR:13,onR:-5,dirR:17,yanL:12,onL:-2,dirL:19},
+ r:{...KD_NIN_ORTAK,acik:28,onArka:15,onAyak:6,arkaAyak:26,diz:11,agirlik:57,egim:7,don:-14,cene:1,yan:2.0,yatik:2.4,yanR:16,onR:-7,dirR:20,yanL:15,onL:3,dirL:24},
+ d:{...KD_NIN_ORTAK,acik:34,onArka:34,onAyak:4,arkaAyak:42,diz:30,agirlik:54,egim:17,don:-30,cene:3,yanR:20,onR:2,dirR:88,yanL:20,onL:26,dirL:78},
+ b:{...KD_NIN_ORTAK,acik:31,onArka:18,onAyak:6,arkaAyak:30,diz:13,agirlik:55,egim:8,don:-20,cene:2,yan:1.4,yatik:1.8,yanR:15,onR:-6,dirR:22,yanL:9,onL:19,dirL:31}});
 const KD_NIN_SINIR={yan:[-8,8],yatik:[-8,8],acik:[18,80],onArka:[0,70],onAyak:[-20,50],arkaAyak:[-10,70],diz:[5,75],kalca:[-12,12],agirlik:[30,70],egim:[-8,30],don:[-60,60],bas:[-45,45],cene:[-15,20],yanR:[5,70],onR:[-60,60],dirR:[4,110],bilR:[-40,40],yanL:[5,70],onL:[-60,60],dirL:[4,110],bilL:[-40,40],boy:[70,130],nefes:[0,250]};
 for(const k of ['rx','ry','rz'])for(const s of 'RL')KD_NIN_SINIR[k+s]=[-90,90];for(const k of ['px','py','pz'])for(const s of 'RL')KD_NIN_SINIR[k+s]=[-8,8];
 function kdNinDurusOku(kay){const o={};for(const t in KD_NIN_DURUS){const d=kay?.[t],z=o[t]={...KD_NIN_DURUS[t]};for(const k in z){const v=Number(d?.[k]),[a,b]=KD_NIN_SINIR[k];if(d&&d[k]!=null&&Number.isFinite(v))z[k]=Math.max(a,Math.min(b,v))}}return o}
-let KD_NIN_C=kdNinDurusOku(typeof ls==='function'?ls('kut_nin_poz'):null);
-// Ağız yönleri (dışa, yukarı, ileri): sağ hançer yere paralel geriye, sol hançer dışa ve biraz aşağı bakar.
-const KD_NIN_AGIZ={R:[.68,-.08,-.74],L:[.78,-.40,-.48]};
+let KD_NIN_C=kdNinDurusOku(typeof ls==='function'?ls('kut_nin_poz2'):null);// 170: duruşlar yenilendi, eski kayıt okunmaz
+// Ağız yönleri (dışa, yukarı, ileri). Beklemede bacağın yanından geriye-aşağı, savaşta ön kolun dışından dışa bakar.
+const KD_NIN_AGIZ={R:[.80,-.42,-.42],L:[.82,-.50,.28]},KD_NIN_AGIZ_R={R:[.24,-.66,-.71],L:[.26,-.72,-.64]};
 const KD_NIN_YAYON=[.87,-.48,-.10];// yayın alt ucu: bel altında, önde ve doğal çapraz taşıma
 const KD_NIN_MOVES={
  // Yay: kalkar, ok alınır, kirişe oturur, yüzün yanına çekilir, bırakılır.
@@ -128,7 +129,7 @@ function kdNinClips(g,height,yalniz=false){
  // Her duruşun ölçüleri bir kez çözülür: ayak yerleri, ön dizin açısından kalça alçalması, ellerin yeri.
  const durus=(tur,ucR,ucL)=>{const c=KD_NIN_C[tur],S0=c.onArka/114,yari=c.acik/200,l=legs[0],a=c.diz*DG,d2=l.l1*l.l1+l.l2*l.l2+2*l.l1*l.l2*Math.cos(a),dx=yari-Math.abs(l.hip.x-base.x),dz=.62*S0-.02,inis=Math.max(0,l.hip.y-l.foot.y-Math.sqrt(Math.max(.01,d2-dx*dx-dz*dz)))-c.kalca/100;
   return {tur,c,S0,yari,o:[...kolD(E[0],c,'R'),...ucR,...kolD(E[1],c,'L'),...ucL,c.egim*DG,c.don*DG,inis,0,0,S0,0,0]}};
- const SU=durus('u',[0,0,0],[0,0,0]),SD=durus('d',KD_NIN_AGIZ.R,KD_NIN_AGIZ.L),SY=durus('b',[0,0,0],KD_NIN_YAYON),D=SD.o,Y0=SY.o;let St=SD;
+ const SU=durus('u',[0,0,0],[0,0,0]),SD=durus('d',KD_NIN_AGIZ.R,KD_NIN_AGIZ.L),SR=durus('r',KD_NIN_AGIZ_R.R,KD_NIN_AGIZ_R.L),SY=durus('b',[0,0,0],KD_NIN_YAYON),D=SD.o,Y0=SY.o;let St=SD;
  function basis(o,yan=.0,w=1){
   const [lean,turn,drop,roll,hop,step,yaw,takla]=o.slice(12),c0=St.c,S0=St.S0,yt=c0.yatik*DG;
   pos(H,base.clone().add(V(yan+c0.yan/100,hop-drop,Math.max(0,lean)*.06+.05*step+(c0.agirlik-50)/100*S0*.7)));const t=(b,x,y,z)=>set(b,rot(x,y,z).multiply(Bq.get(b)));
@@ -147,7 +148,7 @@ function kdNinClips(g,height,yalniz=false){
    y[13]+=.13*e;
   }basis(y,(bos?.011:.016)*dn*A);
   set(M,rot(-.010*nf*A,0,0).multiply(q(M)));set(C,rot(-.020*nf*A,.010*dn*A,.006*dn*A).multiply(q(C)));set(N,rot(.018*nf*A,-.008*dn*A,0).multiply(q(N)));set(F,rot(.012*nf*A,.030*Math.sin(k+.6)*A,-.006*dn*A).multiply(q(F)));kollar(y,yay,false,bos)},{kdNaturalIdle:!show,kdShowcase:show,kdGaitVersion:2,kdFootContacts:find('idle')?.userData?.kdFootContacts,kdSoleEdges:find('idle')?.userData?.kdSoleEdges});
- for(const [m,S_] of [['unarmed',SU],['d',SD],['b',SY]]){if(yalniz&&yalniz!==S_.tur)continue;dur('kd_nin_'+m+'_idle',S_,5.4,0);if(!yalniz){dur('kd_nin_'+m+'_guard',S_,3.7,m==='unarmed'?0:1);dur('kd_nin_'+m+'_select',S_,5.8,0,true);dur('kd_nin_'+m+'_showcase',S_,2.8,0,true,true)}}
+ for(const [m,S_] of [['unarmed',SU],['d',SD],['b',SY]]){if(yalniz&&yalniz!==S_.tur)continue;const B_=m==='d'&&!yalniz?SR:S_;dur('kd_nin_'+m+'_idle',B_,5.4,0);if(!yalniz){dur('kd_nin_'+m+'_guard',S_,3.7,m==='unarmed'?0:1);dur('kd_nin_'+m+'_select',B_,5.8,0,true);dur('kd_nin_'+m+'_showcase',S_,2.8,0,true,true)}}
  if(yalniz){mix.stopAllAction();return true}
  // ---- kuşanma ve bırakma: iki duruş arasında; ayaklar sırayla kalkıp yeni yerine basar, sürünmez
  const al=S_=>{dizil();St=S_;basis(S_.o);kollar(S_.o,S_===SY,false,S_===SU);return {q:bones.map(b=>b.quaternion.clone()),h:p(H),l:legs.map(l=>({f:p(l.c),q:q(l.c),d:p(l.b).sub(p(l.a).add(p(l.c)).multiplyScalar(.5)).normalize()}))}};
@@ -155,7 +156,7 @@ function kdNinClips(g,height,yalniz=false){
  const gecis=(ad,S1,S2)=>{const A=al(S1),B=al(S2),T=.42;kaydet(ad,T,26,t=>{dizil();const u=t/T,g=yum(0,.92,u),e=yum(.08,1,u);bones.forEach((b,i)=>b.quaternion.copy(A.q[i]).slerp(B.q[i],kol.has(b)?e:g));root.updateMatrixWorld(true);pos(H,A.h.clone().lerp(B.h,g).add(V(0,-.012*Math.sin(Math.PI*g),0)));
   for(const x of E)set(x.elbow,new THREE.Quaternion().setFromAxisAngle(V(-1,0,0),.42*Math.sin(Math.PI*e)).multiply(q(x.elbow)));
   legs.forEach((l,i)=>{const w=i?yum(.42,.95,u):yum(.04,.58,u),a=A.l[i],b=B.l[i],f=a.f.clone().lerp(b.f,w);f.y+=.055*Math.sin(Math.PI*w);ik(l.a,l.b,l.c,f,a.d.clone().lerp(b.d,w));set(l.c,a.q.clone().slerp(b.q,w))})},{kdNinGecis:true})};
- gecis('kd_nin_d_equip',SU,SD);gecis('kd_nin_d_unequip',SD,SU);gecis('kd_nin_b_equip',SU,SY);gecis('kd_nin_b_unequip',SY,SU);gecis('kd_nin_b_d',SY,SD);gecis('kd_nin_d_b',SD,SY);
+ gecis('kd_nin_d_equip',SU,SR);gecis('kd_nin_d_unequip',SR,SU);gecis('kd_nin_b_equip',SU,SY);gecis('kd_nin_b_unequip',SY,SU);gecis('kd_nin_b_d',SY,SR);gecis('kd_nin_d_b',SR,SY);
  // Taşıma pozu bir kere çözülür. Parmakları her kare tekrar kıvırma:
  // mixer sabit kanallara yeniden yazmadığında dönüşler birikiyordu.
  for(const m of ['walk','run'])for(const y of ['u','d','b']){

@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.25.169';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.25.170';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -220,7 +220,7 @@ function treeMat(src,leaf,preset){const key=preset+(leaf?'L':'B');if(TMATS[key])
   vec3 ip=vec3(instanceMatrix[3][0],instanceMatrix[3][1],instanceMatrix[3][2]);float hh=max(0.,position.y);float ph=ip.x*.13+ip.z*.11;kdTreeTint=fract(sin(dot(ip.xz,vec2(12.83,7.91)))*4217.37);
   float sw=(sin(uT*1.1+ph)*.6+sin(uT*2.3+ph*1.7)*.25)*hh*hh*${leaf?'0.0009':'0.0004'};transformed.x+=sw;transformed.z+=sw*.6;
   ${leaf?'transformed+=vec3(sin(uT*4.+position.x*2.+ph),sin(uT*5.+position.z*2.),cos(uT*4.5+position.y*2.))*0.035*hh*.08;':''}`);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float kdTreeTint;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(.86,.95,.87),vec3(1.07,1.01,.94),kdTreeTint);');};
- m.customProgramCacheKey=()=>leaf?(/Aspen/.test(preset)?'kdTreeLeafAspen2':'kdTreeLeaf2'):'kdTreeBark2';return TMATS[key]=m}
+ m.customProgramCacheKey=()=>leaf?(/Aspen/.test(preset)?'kdTreeLeafAspen2':'kdTreeLeaf2'):'kdTreeBark2';if(typeof kdYakinEri==='function')kdYakinEri(m,leaf?2.4:1.2,leaf?5.4:3.4);return TMATS[key]=m}
 
 /* ---------------- Kayalar, uçurumlar, bitki örtüsü ---------------- */
 async function scatter(){say('Kayalar ve bitki örtüsü yerleştiriliyor…');

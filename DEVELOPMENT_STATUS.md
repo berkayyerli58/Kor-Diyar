@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.170 — Yeni görünüm ve Ninja duruşu
+- Kullanıcı kararı: oyun klasik MMORPG gibi görünmesin. `game_gorunum.js` + `ui.css` (`body.kd-yeni`): omuz kamerası (6,4 m, alçak açı, 54° görüş), çerçevesiz arayüz, sohbet kutusu yalnız kullanılınca görünür. Ayarlar > Grafik'ten "Klasik" seçilebilir.
+- `game_hd.js`: sarı-kahve örtüyü çeken renk düzeni; kameranın önündeki dal ve gövde noktalı erir.
+- `game_flora.js`: çiçekler daha seyrek, sarı tür azınlıkta.
+- Ninja: hançerli rahat bekleme (`r`) ile savaş duruşu (`d`) ayrıldı. Yönetici poz kaydı `kut_nin_poz2` anahtarına geçti; eski kayıt okunmaz.
+- Yeni kamera daha uzağı gösterir: çizim çağrısı %25-98, üçgen %3-42 artar (Yüksek ayar, üç sahne).
+
 ## 2026.12.25.169 — Doğal yürüyüş, hedefe değen vuruş, takılmasız oyun
 - 168 (eğimde ayak IK, konumlu darbe sesi, gerçek FPS sayacı) bu sürümle birlikte yayınlandı.
 - `game_mage_pose.js`, `game_ninja.js`: adım boyu, kalça yayı, gövde eğimi ve dirsekler yeniden ayarlandı.

@@ -173,7 +173,7 @@ function kdValleyWeather(dt){
   for(let i=0;i<kdAutumn.count;i++){
    const a=now+i*3.41,x=Math.floor((P.x+17-i*13.93)/34)*34+i*13.93,z=Math.floor((P.z+17-i*8.33)/34)*34+i*8.33;
    o.position.set(x+Math.sin(a)*1.1,P.y+8-(a*.95%10),z+Math.sin(a*.6)*1.2);
-   o.rotation.set(a*1.4,a,a*.72);o.scale.set(.63,.12,1.42);o.updateMatrix();kdAutumn.setMatrixAt(i,o.matrix);
+   o.rotation.set(a*1.4,a,a*.72);{const u=Math.min(1,o.position.distanceTo(camera.position)/9);o.scale.set(.40*u,.08*u,.86*u)}o.updateMatrix();kdAutumn.setMatrixAt(i,o.matrix);
   }
   kdAutumn.instanceMatrix.needsUpdate=true;
  }

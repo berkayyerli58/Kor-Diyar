@@ -39,8 +39,9 @@ const kdHdAo=(N,M)=>kdFxM({dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(
   gl_FragColor=vec4(ao,c,pk(z));}`);
 const kdHdBlur=kdFxM({t:null,d:new THREE.Vector2()},`uniform sampler2D t;uniform vec2 d;float uz(vec4 s){return(s.b*255.+s.a)/255.*200.;}
  void main(){vec4 c=texture2D(t,u);float z=uz(c),w=.30;vec2 s=c.rg*w;for(int i=1;i<4;i++){float g=i==1?.24:i==2?.15:.08;for(int k=-1;k<2;k+=2){vec4 q=texture2D(t,u+d*float(i*k));float b=g*max(0.,1.-abs(uz(q)-z)/(.05+.035*z));s+=q.rg*b;w+=b;}}gl_FragColor=vec4(s/w,c.ba);}`);
-const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(),ap:new THREE.Vector2(1,1),rc:new THREE.Color(1,.86,.62),rk:0,bk:0,rich:0,aon:0,sv:new THREE.Vector3(),cw:new THREE.Matrix3(),cy:0,gy:0,fd:.004,fc:new THREE.Color(),sky:0,day:1,dusk:0,cl:0,tm:0,sk:1,hz:0},KD_HD_GLSL+`
- uniform sampler2D t,b,r,ao;uniform vec2 px,ap;uniform vec3 rc,sv,fc;uniform mat3 cw;uniform float rk,bk,rich,aon,cy,gy,fd,sky,day,dusk,cl,tm,sk,hz;
+const KD_HD_YENI=(()=>{try{return localStorage.getItem('kut_gorunum')==='klasik'?0:1}catch(_){return 1}})();
+const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(),ap:new THREE.Vector2(1,1),rc:new THREE.Color(1,.86,.62),rk:0,bk:0,rich:0,aon:0,sv:new THREE.Vector3(),cw:new THREE.Matrix3(),cy:0,gy:0,fd:.004,fc:new THREE.Color(),sky:0,day:1,dusk:0,cl:0,tm:0,sk:1,hz:0,yn:KD_HD_YENI},KD_HD_GLSL+`
+ uniform sampler2D t,b,r,ao;uniform vec2 px,ap;uniform vec3 rc,sv,fc;uniform mat3 cw;uniform float yn,rk,bk,rich,aon,cy,gy,fd,sky,day,dusk,cl,tm,sk,hz;
  float h2(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
  float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
  float fb(vec2 p){return n2(p)*.5+n2(p*2.1+7.)*.26+n2(p*4.3+3.)*.14+n2(p*9.1)*.10;}
@@ -71,6 +72,11 @@ const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(
    // Sisle tamamen kapanan uzaklık (dağ perdesi) gökyüzüne karışır.
    if(sky>.5){float k=smoothstep(.90,.992,1.-fog);if(k>0.)c=mix(c,gok(wd,c),k);}}
   float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12);c=mix(c,c*c*(3.-2.*c),.05+.19*day);c+=vec3(.018,.006,-.014)*smoothstep(.35,.9,l)-vec3(.010,.002,-.014)*(1.-smoothstep(0.,.35,l))*step(.01,l);
+  // Yeni renk: sarı-kahve örtüyü çeker, gölgeyi soğutur, orta tonları açar; ten ve ateş sıcak kalır.
+  if(yn>.5){float L=dot(c,vec3(.3,.59,.11)),mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),st=mx-mn;
+   vec3 n=c*vec3(.965,1.,1.085);n=mix(n,vec3(L)*vec3(.93,1.,1.10),.16*(1.-smoothstep(.18,.45,st)));
+   n+=vec3(-.010,.002,.020)*(1.-smoothstep(.0,.38,L));n=pow(max(n,0.),vec3(.90));n=mix(n,n*n*(3.-2.*n),.42);
+   c=mix(vec3(dot(n,vec3(.3,.59,.11))),n,1.10);}
   vec3 g=bk>0.?texture2D(b,u).rgb*bk:vec3(0.);if(rk>0.)g+=texture2D(r,u).r*rc*rk;c=1.-(1.-clamp(c,0.,1.))*(1.-clamp(g,0.,1.));
   vec2 q=u-.5;c*=1.-dot(q,q)*.26;c+=(h2(gl_FragCoord.xy+fract(tm)*61.)-.5)/255.;gl_FragColor=vec4(c,1.);}`);
 kdHd.out=kdHdOut;let kdHdAoM=null,kdHdAoQ=0;
@@ -157,6 +163,9 @@ function kdLeaf(m,k=1){if(!Q.det||m.userData.kdDet)return m;m.userData.kdDet=1;i
   {vec3 l=directionalLights[0].direction,c=directionalLights[0].color,v=normalize(vViewPosition);float b=pow(max(0.,dot(-v,normalize(l+normal*.25))),3.),w=max(0.,-dot(normal,l))*.5+.5;
    reflectedLight.directDiffuse+=diffuseColor.rgb*c*vec3(.92,1.05,.42)*(b*.30+w*.055)*${k.toFixed(2)};}
   #endif`)})}
+// Kameranın hemen önündeki dal, yaprak ve gövde noktalı erir; karakteri kapatmaz.
+function kdYakinEri(m,a,b){if(!KD_HD_YENI||m.userData.kdEri)return m;m.userData.kdEri=1;return kdPatch(m,'eri'+a,sh=>{kdSub(sh,'fragmentShader','#include <alphatest_fragment>',`#include <alphatest_fragment>
+ {float yk=smoothstep(${a.toFixed(1)},${b.toFixed(1)},length(vViewPosition));if(yk<.999&&yk<=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;}`)})}
 {const old=reg;reg=function(m){if(m?.userData){if(m.userData.kdKind==='leaf')kdLeaf(m);else kdDetail(m)}return old(m)}}
 {const old=pbr;pbr=function(id,...a){const m=old(id,...a);m.userData.kdKind='world';return m}}
 {const old=treeMat;treeMat=function(src,leaf,preset){const m=old(src,leaf,preset);if(leaf&&!m.userData.kdDet){m.userData.kdKind='leaf'}return m}}
