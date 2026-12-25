@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.184 — Ay Çanı taşıma açısı
+Ay Işığı Zırhı ve Ay Çanı (tier 0). Three.js 0.170, Chromium 133 SwiftShader stüdyo, 54° görüş, 6,4 m. Ön görünüş −53,7° → 25°. 15° ve 35° alternatifleri denendi. Model ölçeği, kavrama merkezi, vuruş ekseni, menzil ve hasar korundu. Beş hedefli test geçti. Gerçek GPU ve kalabalık savaş doğrulanmadı. Sanat ilkeleri kaynak/docs/sanat-yonetimi.md.
+
 ## 2026.12.25.183 — Ninja gizlilik ve zırh geçişi
 - Kamuflaj veya Gölge sırasında geç yüklenen, değişen ya da çıkarılan zırhın saydamlığı yenilenir. Eski malzemeler ilk değerlerine döner. Sabit karelerde yeni model taraması yapılmaz.
 - Three.js ile üç hedefli test geçti. Uzak oyuncu yolu simülasyonda denendi. İki gerçek istemci ve GPU kontrolü yapılmadı.

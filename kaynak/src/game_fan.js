@@ -164,9 +164,13 @@ function kdFanMount(actor,it){
  holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-1.48));
  holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),.40));
  holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),.55));
+ const strikeFrame=holder.quaternion.clone();
+ // Ay Çanı +Y ekseni. Avuç merkezi ve elin doğal hareketi sabit.
+ // 54° kamera ve 6,4 m uzaklıkta önden ölçülen taşıma açısı yaklaşık 25°.
+ if((it.tier||0)===0)holder.quaternion.set(.72711317,.40474663,.13436790,.53798872).normalize();
  holder.add(inner);holder.userData={kdFan:true,bladeAxis:V(0,1,0),bladeStart:.225,bladeEnd:KD_FAN_RADIUS,kdWeaponScale:1};
  kdFanConfigureLight(holder,inner,it.plus||0);
- kdBindWeaponSocket(actor,holder,'Right','fan');actor.kdFan={hand,grip,holder,inner,saved:null,localFrame:holder.quaternion.clone()};return holder;
+ kdBindWeaponSocket(actor,holder,'Right','fan');actor.kdFan={hand,grip,holder,inner,saved:null,localFrame:strikeFrame,carryFrame:holder.quaternion.clone(),raised:!it.tier};return holder;
 }
 // One small light per metal tip. The cloth, hinges, ribs and grip retain
 // their actual PBR materials even when the persistent class aura is active.
@@ -228,7 +232,15 @@ function kdFanTipTick(actor,dt){
 function kdFanRestore(actor){const r=actor?.kdFan;if(r?.saved){r.hand.quaternion.copy(r.saved);r.saved=null}}
 function kdFanDetach(actor){const r=actor?.kdFan;if(!r)return;kdWeaponRigRestore(actor);kdFanRestore(actor);kdSpiritGrip(actor.obj,false);kdUnbindWeaponSocket(actor,r.holder);const geo=new Set(),mat=new Set();r.inner.traverse(o=>{if(o.isMesh||o.isPoints){geo.add(o.geometry);for(const m of [].concat(o.material))mat.add(m)}});geo.forEach(g=>g.dispose());mat.forEach(m=>m.dispose());actor.kdFan=null}
 function kdFanPose(actor){
- const r=actor?.kdFan;if(!r)return;const a=actor.an.cur,name=a?.getClip()?.name||'idle';if(['death','hit','ride'].includes(name))return;
+ const r=actor?.kdFan;if(!r)return;const a=actor.an.cur,name=a?.getClip()?.name||'idle';
+ // Temasta kdCanBilek ile aynı yerel eksene dön. Kavrama merkezi yerinde kalır.
+ if(r.raised){
+  const clip=a?.getClip(),t=a?.time||0,d=clip?.duration||1;
+  const active=/^kd_(fan_atk|magic_)/.test(name);
+  const k=active?THREE.MathUtils.smoothstep(t,0,.11)*(1-THREE.MathUtils.smoothstep(t,d-.13,d)):0;
+  r.holder.quaternion.copy(r.carryFrame).slerp(r.localFrame,k);
+ }
+ if(['death','hit','ride'].includes(name))return;
  const {V,q,set}=kdMageMath(actor.obj),facing=q(actor.obj),run=name==='run',moving=run||name==='walk',time=a?.time||0,phase=time/(a?.getClip()?.duration||1);
  const mode=name.startsWith('kd_fan_')?name.slice(7):name.startsWith('kd_magic_')?name.slice(9):'',f=kdFanMotion(mode,time);
  // Retain the animated forearm/hand relation while carrying the fan. A
