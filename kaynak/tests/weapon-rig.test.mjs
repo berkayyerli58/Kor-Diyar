@@ -45,7 +45,13 @@ test('all original playable rigs retain calibrated hand sockets through gait, in
   if(kind==='spi')holder=api.fan(a,{tier:0,plus:0});
   else if(kind==='mag'){const asset=await weaponAsset('mag');holder=api.mage(a,asset,{plus:0})}
   else{holder=new THREE.Group();holder.scale.setScalar(1/hand.getWorldScale(V()).x);holder.userData={bladeAxis:V(0,1,0),bladeEnd:.85};api.grip(a.obj,hand);api.sword(holder,V(0,1,0));api.gripOn(a.obj,true);api.bind(a,holder,'Right','sword')}
-  assert.ok(holder);const lp=holder.position.clone(),lq=holder.quaternion.clone(),ls=holder.scale.clone(),run=(dt,mounted)=>{api.restore(a);api.fanRestore(a);api.mageRestore(a);api.unseat(a);a.an.update(dt);api.seat(a,mounted,dt);api.fanPose(a);api.magePose(a,dt);api.after(a,dt,mounted);a.obj.updateMatrixWorld(true);assert.equal(holder.parent,hand);assert.ok(holder.position.distanceTo(lp)<1e-7&&holder.quaternion.angleTo(lq)<1e-6&&holder.scale.distanceTo(ls)<1e-7);assert.ok(point(holder).toArray().every(Number.isFinite));const weights=[...a.an.kdActive].reduce((n,v)=>n+v.getEffectiveWeight(),0);assert.ok(Math.abs(weights-1)<1e-5,'all interruption weights normalized')};
+  assert.ok(holder);const lp=holder.position.clone(),lq=holder.quaternion.clone(),ls=holder.scale.clone(),run=(dt,mounted)=>{api.restore(a);api.fanRestore(a);api.mageRestore(a);api.unseat(a);a.an.update(dt);api.seat(a,mounted,dt);api.fanPose(a);api.magePose(a,dt);api.after(a,dt,mounted);a.obj.updateMatrixWorld(true);assert.equal(holder.parent,hand);let expected=lq;
+  if(kind==='spi'&&a.an.cur.getClip().name==='kd_fan_atk1'){
+   const action=a.an.cur,t=action.time,d=action.getClip().duration;
+   expected=lq.clone().slerp(a.kdFan.localFrame,THREE.MathUtils.smoothstep(t,0,.11)*(1-THREE.MathUtils.smoothstep(t,d-.13,d)));
+   if(t>.12&&t<d-.14)assert.ok(holder.quaternion.angleTo(a.kdFan.localFrame)<1e-6,'authored strike frame');
+  }
+  assert.ok(holder.position.distanceTo(lp)<1e-7&&holder.quaternion.angleTo(expected)<1e-6&&holder.scale.distanceTo(ls)<1e-7);assert.ok(point(holder).toArray().every(Number.isFinite));const weights=[...a.an.kdActive].reduce((n,v)=>n+v.getEffectiveWeight(),0);assert.ok(Math.abs(weights-1)<1e-5,'all interruption weights normalized')};
   for(const name of ['walk','run','idle','run','walk','idle']){a.an.lock=0;a.an.loop(name);for(let j=0;j<3;j++)run(1/60,false)}
   const start=performance.now();for(let i=0;i<100;i++)run(1/60,false);console.log(kind,'100 complete pose frames (ms):',Math.round(performance.now()-start));
   a.an.lock=0;a.an.loop('ride');for(let i=0;i<35;i++)run(1/60,true);
