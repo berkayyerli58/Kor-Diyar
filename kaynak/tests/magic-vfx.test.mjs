@@ -85,3 +85,19 @@ test('dragon roar produces a unique rising crest, terrain field and bounded fini
  for(const e of c.KD_SPELL_FX)assert.ok(Array.from(e.obj.geometry.attributes.position.array).every(Number.isFinite));
  c.tickKdSkillVfx(3);assert.equal(c.scene.children.length,0);
 });
+
+test('Ay Işığı • iki darbe ayrı silüet taşır ve önceki etkiyi geride bırakmaz',()=>{
+ for(const quality of [.45,1]){
+  const c=make('spi',quality);
+  for(const [id,t,forms] of [['ilahidarbe','smite',['ay_darbe','ay_nilüfer']],['ruhmizrak','pierce',['ay_yel']]]){
+   const s={id,t,lv:16};
+   if(t==='smite')c.kdSkillLink(s,[1,12,3],[1,.6,3],.5,.12);
+   c.kdMagicImpact(s,1,3,2.6,1.3);
+   assert.deepEqual(c.scene.children.map(o=>o.name).filter(n=>n.startsWith('ay_')),forms);
+   assert.ok(c.KD_SPELL_FX.length<=(t==='smite'?4:2));
+   c.tickKdSkillVfx(.19);
+   for(const o of c.scene.children)assert.ok(Array.from(o.geometry.attributes.position.array).every(Number.isFinite));
+   c.tickKdSkillVfx(.7);assert.equal(c.scene.children.length,0);
+  }
+ }
+});

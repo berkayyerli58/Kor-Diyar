@@ -200,6 +200,83 @@ const KD_FAN_LIGHT_FS=`
   vec3 col=mix(uBase,uHi,clamp(haze*1.9+shell+wisps*.65,0.,1.));col=mix(col,uCore,heart*.95);
   gl_FragColor=vec4(col,min(.72,energy*fade*uPower)*(1.-smoothstep(.94,1.,r)));
  }`;
+// Ay Işığı • Aynı hareketteki kavisler tek geometriye yazılır.
+// UV.x akış yönü, UV.y kenar mesafesi. Ortadaki boşluk hedefi açık tutar.
+const KD_MOON_SILK_FS=`
+ varying vec2 vUv;
+ uniform float uAge;
+ uniform vec3 uBase,uHi,uCore;
+ void main(){
+  float x=vUv.x,d=abs(vUv.y*2.-1.);
+  float fade=(1.-smoothstep(.39,1.,uAge))*smoothstep(0.,.08,x)*(1.-smoothstep(.90,1.,x));
+  float pulse=1.-smoothstep(.0,.22,abs(x-uAge*1.45));
+  float line=1.-smoothstep(.03,.24,d);
+  float glint=1.-smoothstep(.015,.10,abs(d-.55));
+  vec3 dye=mix(uBase,uHi,.28+.72*line);
+  gl_FragColor=vec4(mix(dye,uCore,line*(.22+.78*pulse)),
+   fade*(.29*(1.-d)+line*.55+glint*.26)*(.83+.34*pulse));
+ }`;
+function kdMoonSilk(p,name,origin,life,count,curve,motion,opts={}){
+ const pos=[],uv=[],idx=[],steps=VQ()<.6?16:32;
+ for(let j=0;j<count;j++){
+  for(let i=0;i<=steps;i++){
+   const t=i/steps,a=pos.length/3;
+   for(const side of [-1,1]){
+    pos.push(...curve(j,t,side*Math.sin(Math.PI*t)));
+    uv.push(t,(side+1)/2)
+   }
+   if(i<steps)idx.push(a,a+1,a+2,a+1,a+3,a+2)
+  }
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+ const mesh=new THREE.Mesh(g,kdMagicMat(p,KD_MOON_SILK_FS,1));
+ mesh.name='ay_'+name;mesh.position.copy(origin);mesh.renderOrder=6;
+ motion(mesh,0);
+ return kdFxAdd(mesh,life,true,motion,opts)
+}
+function kdMoonImpact(s,p,x,y,z){
+ const sun=s.id==='ilahidarbe',petals=VQ()<.6?5:8,o=new THREE.Vector3(x,y+.1,z);
+ if(sun){
+  // Split the descending shaft just above the target, then open lotus petals.
+  kdMoonSilk(p,'darbe',o,.48,3,(j,t,w)=>{
+   const a=j*2.0944+t*3.9,r=.09+Math.sin(t*Math.PI)*.68+w*.19;
+   return [Math.cos(a)*r,6*(1-t),Math.sin(a)*r]
+  },(m,k)=>{m.rotation.y=-k*1.8;m.scale.y=1-.87*smoothstepMagic(k)});
+  kdSkillField(s,x,z,1.95,.65,false,{priority:1,power:.55})
+ }
+ kdMoonSilk(p,sun?'nilüfer':'yel',o,sun?.67:.42,sun?petals:2,(j,t,w)=>{
+  const a=sun?2*Math.PI*j/petals+t*.56:j*Math.PI+t*3.05;
+  const r=sun?.32+1.38*t+w*.16:1.05+w*.22;
+  return [Math.cos(a)*r,sun?.1+1.2*t*t+w*.19:.12+t*1.54+w*.13,Math.sin(a)*r]
+ },(m,k)=>{const q=.42+.68*smoothstepMagic(k/.53);m.scale.set(q,.52+.62*k,q);m.rotation.y=k*(sun?.45:2.75)},{priority:1});
+ kdSkillParticles(s,x,y+.38,z,sun?16:9,sun?1.35:.85,.48,'burst',0,{priority:1,size:.78})
+}
+function kdMoonWind(p,m,d){
+ const yaw=Math.atan2(d.x,d.z);
+ kdMoonSilk(m,'yel_ucus',p.pos,p.to.distanceTo(p.pos)/p.spd,2,(j,t,w)=>{
+  const u=2*t-1;
+  return [1.12*u,(j?-.32:.32)*u+w*.12,-1.26*u*u-j*.54+w*.21]
+ },o=>{o.rotation.y=yaw;o.position.copy(p.pos)},{priority:2,alive:()=>p.kdMagic===m&&!!p.g.parent})
+}
+// Only created after the buff is accepted. Blessing opens from the feet,
+// the weapon aura closes around its moving grip. Neither persists on cancel.
+function kdMoonRite(p,caster,focus,alive,ward){
+ if(!caster?.obj||VQ()<=0)return;
+ const anchor=()=>ward?caster.obj.getWorldPosition(new THREE.Vector3()):focus();
+ const point=anchor();if(!point)return;
+ kdMoonSilk(p,ward?'sedef':'hale',point,ward?.82:.56,2,(j,t,w)=>{
+  const a=j*Math.PI+t*2.89,r=1+w*.10;
+  return [r*Math.cos(a),.18*Math.sin(a*2)+w*.075,Math.sin(a)*r]
+ },(o,k)=>{
+  const q=anchor();if(q)o.position.copy(q);
+  const f=smoothstepMagic(k),r=ward?.36+.88*f:.62-.53*f;
+  o.position.y+=ward?.18+1.4*f:0;o.scale.setScalar(r);o.rotation.y=k*3;
+  o.rotation.x=ward?0:.92
+ },{priority:2,alive})
+}
+
 function kdFanCastVfx(s,caster,focus){
  const p=kdMagicProfile(s),l=KD_FAN_LIGHTS[s.id]||KD_FAN_LIGHTS.ilahidarbe,profile={...p,shape:l[3]},glow=p.hi.getHex();
  const point=focus()||new THREE.Vector3(P.x,P.y+1.25,P.z),action=caster?.an.cur,holder=caster?.kdFan?.holder,release=kdMagicRelease(s,.38);
@@ -208,11 +285,11 @@ function kdFanCastVfx(s,caster,focus){
  // Ay Halesi is a timed weapon buff. Its actual socket halo takes
  // over immediately, rather than drawing a second large cast orb.
  if(s.t==='weaponAura'&&holder?.kdFanLight&&typeof tickWeaponAura==='function'){
-  tickWeaponAura(0);
+  tickWeaponAura(0);kdMoonRite(p,caster,focus,alive,false);
   kdSkillParticles({...s,col:glow},point.x,point.y,point.z,16,.25,.65,'rise',0,{priority:2,size:.78,alive});
   return
  }
- if(s.id==='aykutsama'&&s.t==='blessing'&&caster?.kdFan?.raised){kdBellPearlStart(caster);return}
+ if(s.id==='aykutsama'&&s.t==='blessing'&&caster?.kdFan?.raised){kdBellPearlStart(caster);kdMoonRite(p,caster,focus,alive,true);return}
  if(typeof kdFanSetCastGlow==='function')kdFanSetCastGlow(caster,glow);
  const faint=s.t==='blessing'&&p.basic;
  const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,.94*p.power*(faint?.45:1)));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;
@@ -269,6 +346,7 @@ function kdIceShatter(s,x,z,p){
 }
 function kdMagicImpact(s,x,z,r=2.2,power=1){
  const p=kdMagicProfile(s),rad=kdFxClamp(r*p.scale,.9,10),heavy=power>=1.2,life=(heavy?1.24:.94)*p.life,y=gY(x,z),high=p.mode==='holy'||p.mode==='storm';
+ if(P.cls==='spi'&&(s.id==='ilahidarbe'||s.id==='ruhmizrak'))return kdMoonImpact(s,p,x,y,z);
  kdSkillField(s,x,z,rad,life,false,{priority:1,power:.92});
  kdMagicColumns(s,x,z,Math.min(rad,5),life,heavy?5+p.rank*.5:3,heavy?1.16:.92,{priority:1});
  kdSkillParticles(s,x,y+.12,z,heavy?58:36,Math.min(rad,2.8),life,p.mode==='void'?'inward':'burst',0,{priority:1,size:1.25});
@@ -296,12 +374,18 @@ function kdMagicShoot(s,...args){
  const p=PJ[PJ.length-1];if(!p)return;const m=kdMagicProfile(s);p.kdMagic=m;
  p.m.scale.setScalar((m.mode==='frost'?1.20:1.55)*m.scale);p.m.material.color.copy(m.hi);p.tail.material.color.copy(m.base);p.tail.material.opacity=.88;
  if(s.id==='buzmizrak')kdIceLance(p,m);
+ if(P.cls==='spi'&&s.id==='ruhmizrak'&&p.spd>0&&p.pos.distanceToSquared(p.to)>1e-8){
+  p.m.scale.setScalar(.65*m.scale);p.tail.material.opacity=.33;
+  kdMoonWind(p,m,p.to.clone().sub(p.pos))
+ }
  const d=p.to.clone().sub(p.pos);if(d.lengthSq()>1e-8)kdAimProjectile(p,d.normalize());
 }
 // Give lightning/judgement a visible charged core and two short branches,
 // retaining the existing hit detection and link targets.
 {const old=kdSkillLink;kdSkillLink=function(s,a,b,life=.38,thick=.065){
  if(!kdMagicClass(P.cls)||!a.every(Number.isFinite)||!b.every(Number.isFinite))return old(s,a,b,life,thick);
+ // İlahi Darbe draws the descending strands in the impact pass.
+ if(P.cls==='spi'&&s.id==='ilahidarbe')return;
  const p=kdMagicProfile(s),result=old(s,a,b,life,Math.max(thick,p.mode==='holy'?.16:.105)*p.scale);
  if(p.mode==='storm'||p.mode==='void'||p.mode==='holy'){
   const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),dist=A.distanceTo(B);
@@ -396,12 +480,15 @@ function kdDragonRoarVfx(s,x,z,r){
  // generic circle. No borrowed meshes or art.
  for(const sign of [-1,1])strip(14,(t,side)=>{const a=Math.PI*1.95+sign*t*.38,rad=radius*(1+.18*t),w=.19*(1-t);return [Math.cos(a)*(rad+side*w),3.10+t*.79+side*w*.48,Math.sin(a)*(rad+side*w)]});
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
- const m=new THREE.Mesh(geo,kdMagicMat(profile,KD_MAGIC_CROWN_FS,1.18));m.name='kd_dragon_roar_crest';m.position.set(x,y,z);m.renderOrder=6;
+ const m=new THREE.Mesh(geo,kdMagicMat(profile,KD_MOON_SILK_FS,1));m.name='kd_dragon_roar_crest';m.position.set(x,y,z);m.renderOrder=6;
  kdFxAdd(m,1.38*p.life,true,(o,t)=>{o.rotation.y=t*1.20;const k=.52+.56*smoothstepMagic(t/.40);o.scale.set(k,(.70+.30*smoothstepMagic(t/.32))*(p.basic?.74:1),k)},{priority:2});
  const gold={...s,col:p.hi.getHex()},jade={...s,col:p.base.getHex()};
- kdSkillField(gold,x,z,r*(p.basic?.72:1),1.22,true,{priority:2,power:1.08});
- kdMagicColumns(gold,x,z,r*(p.basic?.72:1),1.16,5,1.04,{priority:2});
- kdSkillVeil(jade,x,z,r*.75*(p.basic?.72:1),2.9*(p.basic?.74:1),1.18,.75,{priority:1});
- kdSkillParticles(jade,x,y+.65,z,56,r*.66,.86,'burst',0,{priority:2,size:1.22});
+ kdSkillField(gold,x,z,r,1.05,true,{priority:2,power:.66});
+ // A second, shorter wake follows the crest. Keep the ground marker at the real radius.
+ for(const sign of [-1,1])kdMoonSilk(p,'ejder',m.position,sign>0?.86:1.02,1,(_,t,w)=>{
+  const a=sign*1.57+t*3.85,rad=radius*(.38+t*.54)+w*.21;
+  return [Math.cos(a)*rad,.14+t*t*1.95+w*.28,Math.sin(a)*rad]
+ },(o,k)=>{o.rotation.y=k*1.8;o.scale.setScalar(.54+.52*smoothstepMagic(k/.56))},{priority:1});
+ kdSkillParticles(jade,x,y+.65,z,22,r*.42,.68,'burst',0,{priority:1,size:.87});
  kdImpactKick(kdSkillRank(s.lv||1).shake);
 }
