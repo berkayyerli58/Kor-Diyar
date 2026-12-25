@@ -96,7 +96,7 @@ kdMagicColumns=kdWrap('cols',kdMagicColumns);kdMagicOrb=kdWrap('orb',kdMagicOrb)
 decal=kdWrap('decal',decal);flash=kdWrap('flash',flash);lightBurst=kdWrap('light',lightBurst);ringFx=kdWrap('ring',ringFx);pillarFx=kdWrap('pillar',pillarFx);sparkFx=kdWrap('spark',sparkFx);
 pop=kdWrap('pop',pop,a=>a[4]!=='xp');
 kdFX.bow=(d,r,p)=>kdBowStart(d,r,p);{const old=kdBowStart;kdBowStart=function(d,r,p){if(kdReplay)return old(d,r,p);const share=kdSharing();kdDepth++;let ok;try{ok=old(d,r,p)}finally{kdDepth--}if(ok&&share)kdEmit(['v','bow',[d,r,p||0]]);return ok}}
-{const old=playSnd;kdFX.snd=(c,x,z,v,r)=>{const d=Math.hypot(x-kdHome.x,z-kdHome.z);if(d<60)old(c,x,z,(v??1)*clamp(1-d/70,.1,1),r??1)};playSnd=function(c,x,z,v,r){if(kdReplay)return kdFX.snd(c,x??P.x,z??P.z,v,r);if(kdSharing()&&!/^step|amb|music/.test(c))kdEmit(['v','snd',[c,kdR(x??P.x),kdR(z??P.z),v??1,r??1]]);return old(c,x,z,v,r)}}
+{const old=playSnd;kdFX.snd=(c,x,z,v,r)=>{if(Math.hypot(x-kdHome.x,z-kdHome.z)<45)return old(c,x,z,v??1,r??1,kdHome);return false};playSnd=function(c,x,z,v,r){if(kdReplay)return kdFX.snd(c,x??P.x,z??P.z,v,r);if(kdSharing()&&!/^step|amb|music/.test(c))kdEmit(['v','snd',[c,kdR(x??P.x),kdR(z??P.z),v??1,r??1]]);return old(c,x,z,v,r)}}
 {const old=kdImpactKick;kdImpactKick=function(...a){if(!kdReplay)return old(...a)}}
 {const old=log;log=function(...a){if(!kdReplay)return old(...a)}}
 {const old=later;later=(t,fn)=>{const a=kdReplay?kdCur:null,d=kdDepth;return old(t,a?()=>{if(kdPeers.get(a.v.id)===a)kdWith(a,fn)}:d?()=>{kdDepth++;try{fn()}finally{kdDepth--}}:fn)}}

@@ -203,8 +203,10 @@ function kdNaturalGait(g,cls,height){
  }
  const profiles={
   idle:{dur:heavy?8.6:mage?9.4:8.2},select:{dur:heavy?8.0:mage?8.8:7.8},
-  walk:{dur:heavy?1.16:mage?1.12:spirit?1.10:1.00,stance:heavy?.66:mage?.65:spirit?.64:.61,front:(heavy?.27:mage?.265:spirit?.28:.29)*unit,back:(heavy?.32:mage?.315:spirit?.31:.30)*unit,lift:(heavy?.077:ninja?.059:spirit?.075:.090)*unit},
-  run:{dur:heavy?.80:mage?.78:spirit?.76:.72,stance:heavy?.36:ninja?.31:.34,front:(heavy?.40:spirit?.39:ninja?.336:.415)*unit,back:(heavy?.47:spirit?.43:ninja?.442:.46)*unit,lift:(heavy?.168:ninja?.119:spirit?.173:.225)*unit}
+  // Adım boyu bacak boyuyla orantılıdır: yürüyüşte boyun yaklaşık .7'si, koşuda kısa basış ve
+  // gerçek havalanma. Kısa adım aynı hızda bacakları telaşlı gösteriyordu.
+  walk:{dur:heavy?1.00:mage?.98:spirit?.92:.90,stance:heavy?.64:mage?.635:spirit?.63:.62,front:(heavy?.335:mage?.345:spirit?.320:.325)*unit,back:(heavy?.445:mage?.425:spirit?.410:.375)*unit,lift:(heavy?.077:ninja?.066:spirit?.075:.085)*unit},
+  run:{dur:heavy?.67:mage?.65:spirit?.62:.60,stance:heavy?.265:ninja?.26:.265,front:(heavy?.350:spirit?.340:ninja?.320:.345)*unit,back:(heavy?.450:spirit?.440:ninja?.455:.490)*unit,lift:(heavy?.205:ninja?.180:spirit?.200:.235)*unit}
  };
  // Üst gövde payı: don göğüs dönüşü, yat omzun basan tarafa inişi, pul adım başına öne-arkaya
  // esneme, omz köprücük kemiğinin kola katılması. Her sınıfın yürüyüş karakteri buradan gelir.
@@ -228,7 +230,7 @@ function kdNaturalGait(g,cls,height){
    const yaw=moving?-(running?.150:.140)*Math.cos(k-.08)*(heavy?.91:1):
     (guard?(heavy?-.25:mage?-.19:-.22):select?(heavy?-.148:mage?-.11:-.137):-.065)+.030*settle;
    const roll=moving?(running?.024:.038)*weight:(select?-.022:-.012)+.019*settle;
-   const lean=moving?(running?(heavy?.150:.16):heavy?.045:.037):(guard?(heavy?.092:.056):heavy?.017:.007);
+   const lean=moving?(running?(heavy?.285:mage?.265:spirit?.19:.27):heavy?.075:.062):(guard?(heavy?.092:.056):heavy?.017:.007);
    // Ayak basınca gövde öne esner, iterken toparlanır; bel önce, göğüs biraz sonra gelir.
    const pul=g=>moving?G.pul*Math.cos(2*k-g):0;
    const side=moving?(running?.018:.029)*unit*weight:unit*((select?(heavy?.022:.028):.013)+.019*settle);
@@ -249,8 +251,8 @@ function kdNaturalGait(g,cls,height){
    const feet=legs.map(l=>{
     const f=(phase+(l.sign===1?0:.5))%1;let z=0,y=0,angle=0;
     if(moving){
-     const {stance,front,back,lift}=profile,land=spirit?-.07:running?-.075:-.17,push=spirit?.29:running?(heavy?.35:.48):.39;
-     if(f<stance){const u=f/stance;z=front-(front+back)*u;angle=land*(1-smooth(u/.22))+push*smooth((u-.64)/.36)}
+     const {stance,front,back,lift}=profile,land=spirit?-.07:running?-.075:-.17,push=running?(heavy?.52:spirit?.50:.56):spirit?.47:heavy?.55:.50,kalk=running?.46:.50;
+     if(f<stance){const u=f/stance;z=front-(front+back)*u;angle=land*(1-smooth(u/.22))+push*smooth((u-kalk)/(1-kalk))}
      else{
       const u=(f-stance)/(1-stance),e=smooth(u);
       // Continue a little backwards at toe-off, sweep ahead, then brake
@@ -271,9 +273,9 @@ function kdNaturalGait(g,cls,height){
   }
   // Support-leg reach sets a smooth ceiling for pelvis height. No
   // permanent deep crouch and no exaggerated vertical camera/body bounce.
-  const nominal=base.y-(moving?(running?(heavy?.038:.054):.023):guard?.044:.022)*unit,limits=[];
+  const nominal=base.y-(moving?(running?(heavy?.024:.032):.006):guard?.044:.022)*unit,limits=[];
   for(let i=0;i<Nframes;i++){
-   const k=i/Nframes*Math.PI*2,hipY=nominal-(spirit&&moving?(running?.012:.018)*unit:0)+(moving?(spirit?.60:1)*(running?.025:.014)*unit*-Math.cos(2*k-(running?.85:.25)):unit*(-.0036*Math.cos(2*k+.16*Math.sin(k))+.0018*Math.sin(k-.65)));
+   const k=i/Nframes*Math.PI*2,hipY=nominal+(moving?(running?.025:.014)*unit*-Math.cos(2*k-(running?.85:.25)):unit*(-.0036*Math.cos(2*k+.16*Math.sin(k))+.0018*Math.sin(k-.65)));
    const {feet}=layout(i,hipY);let drop=0;
    for(let j=0;j<2;j++){const l=legs[j],a=p(l.a),f=feet[j].pt;drop=Math.max(drop,a.y-f.y-Math.sqrt(Math.max(.012,(l.len-.007)**2-(a.x-f.x)**2-(a.z-f.z)**2)))}
    limits.push(hipY-drop-.003);
@@ -283,8 +285,10 @@ function kdNaturalGait(g,cls,height){
   // stride. A single offset keeps both legs within reach without clipping
   // individual frames to a sharp ceiling at heel strike.
   let pelvis;
-  if((spirit||ninja)&&moving){
-   const radius=running?11:7;
+  // Ters sarkaç: gövde basan bacağın üstünde yükselir, iki ayak yerdeyken alçalır.
+  // Yükselme payı olmazsa diz hiç açılmaz ve karakter çömelerek yürür.
+  if(moving){
+   const radius=Math.max(3,Math.round((running?11:8)*Nframes/120));
    pelvis=limits.map((_,i)=>{
     let sum=0,total=0;
     for(let d=-radius;d<=radius;d++){
@@ -294,7 +298,7 @@ function kdNaturalGait(g,cls,height){
     return sum/total;
    });
    const min=Math.min(...pelvis),span=Math.max(.0001,Math.max(...pelvis)-min);
-   const amplitude=(running?.030:.016)*unit;
+   const amplitude=(running?(heavy?.040:.042):spirit?.044:ninja?.038:heavy?.050:.042)*unit;
    pelvis=pelvis.map(v=>(v-min)*amplitude/span);
    const floor=Math.min(...limits.map((v,i)=>v-pelvis[i]));
    pelvis=pelvis.map(v=>floor+v);
@@ -313,10 +317,10 @@ function kdNaturalGait(g,cls,height){
     // through the whole arc; elbows retain a soft bend and fold on the way up.
     const shoulder=p(l.arm),counter=-Math.cos(k-.19)*l.sign,armed=l.sign===-1;
     const sword=heavy&&armed&&!empty,free=empty;
-    const swing=moving?counter*(running?(sword?.33:free?.47:armed?(mage?.43:.32):.48):(sword?.31:free?.40:armed?(mage?.33:.22):.36)):(armed&&!empty?(mage?.113:spirit?.07:.05):.045)+.018*breath+.021*l.sign*settle;
+    const swing=moving?counter*(running?(sword?.34:free?.60:armed?(mage?.43:.32):.60):(sword?.31:free?.40:armed?(mage?.33:.22):.36)):(armed&&!empty?(mage?.113:spirit?.07:.05):.045)+.018*breath+.021*l.sign*settle;
     const flourish=show?(heavy?(armed?.68:.12):mage?(armed?.13:.96):spirit?(armed?.68:.22):armed?.62:.43)*gesture:0;
     const guardPitch=guard?(armed?(heavy?.13:mage?.07:.12):.13):0;
-    const upperPitch=swing+guardPitch+flourish+(moving&&heavy?(sword?.15:.06):0)+(running?.035:.005)+(moving?.027*l.sign*Math.sin(2*k-.35):0),bend=moving?(running?(sword?.60:free?.68:armed?(mage?1.05:.52):.90):(sword?.46:free?.21:armed?(mage?.92:.18):.26)):(armed&&!empty?(mage?1.055:spirit?.275:.52):heavy?.42:.34);
+    const upperPitch=swing+guardPitch+flourish+(moving&&heavy?(sword?.15:.06):0)+(running?(free||!armed?-.10:.035):.005)+(moving?.027*l.sign*Math.sin(2*k-.35):0),bend=moving?(running?(sword?.62:free?1.22:armed?(mage?1.05:.52):1.22):(sword?.46:free?.21:armed?(mage?.92:.18):.26)):(armed&&!empty?(mage?1.055:spirit?.275:.52):heavy?.42:.34);
     const flex=bend+gesture*(heavy?.30:mage?(armed?.10:.45):spirit?.36:.25)+(guard?(armed?(heavy?.20:mage?.21:.22):.43):0)+(moving?(running?(sword?.065:.12):.055)*(1-l.sign*Math.cos(k-.48)):.021*Math.sin(2*k-.62)+.009*settle);
     const outward=armed&&!empty?(spirit?.535:heavy?(moving?.32:.40):.41):heavy?(moving?.26:.36):.17;
     const upper=V(l.sign*outward,-Math.cos(upperPitch),Math.sin(upperPitch)).normalize(),lower=V(l.sign*(armed&&spirit&&!empty?.07:.025),-Math.cos(upperPitch+flex),Math.sin(upperPitch+flex)).normalize();

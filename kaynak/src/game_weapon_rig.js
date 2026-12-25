@@ -119,35 +119,60 @@ function kdSoleGroundOffset(ankle,q,scale,edges,contact,terrain){
  if(!Number.isFinite(correction)){const h=terrain(contact.x,contact.z);if(Number.isFinite(h))correction=h-contact.y}
  return Number.isFinite(correction)?THREE.MathUtils.clamp(correction,-.07*scale,.07*scale):0;
 }
+// Idle shoe alignment: the measured heel-to-toe axis follows the bounded
+// terrain grade. Never replace the animator's roll during a moving stride.
+function kdIdleSoleRotation(ankle,q,scale,edges,terrain){
+ const neutral=new THREE.Quaternion();
+ if(!edges||edges.length<2||typeof terrain!=='function')return neutral;
+ const a=new THREE.Vector3().fromArray(edges[0]).multiplyScalar(scale).applyQuaternion(q).add(ankle),
+       b=new THREE.Vector3().fromArray(edges[1]).multiplyScalar(scale).applyQuaternion(q).add(ankle),
+       ha=terrain(a.x,a.z),hb=terrain(b.x,b.z);
+ if(!Number.isFinite(ha)||!Number.isFinite(hb))return neutral;
+ const src=b.clone().sub(a),dst=src.clone();if(Math.hypot(src.x,src.z)<.035*scale)return neutral;
+ dst.y+=hb-ha;if(src.lengthSq()<1e-7||dst.lengthSq()<1e-7)return neutral;
+ const d=new THREE.Quaternion().setFromUnitVectors(src.normalize(),dst.normalize()),ang=neutral.angleTo(d);
+ return neutral.slerp(d,Math.min(1,.19/Math.max(ang,1e-6)));
+}
 function kdWarriorPlantFeet(actor,dt,travel,terrain){
- const act=actor?.an?.cur,clip=act?.getClip(),u=clip?.userData;
- if(!actor?.meshy||actor.kdMounted||!u?.kdBodyGait||!u.kdFootContacts||travel<.00005||act.getEffectiveWeight()<.83){if(actor)actor.kdFootState=null;return}
+ const act=actor?.an?.cur,clip=act?.getClip(),u=clip?.userData,weight=act?.getEffectiveWeight()||0;
+ const moving=!!u?.kdBodyGait,idle=!!u?.kdNaturalIdle&&!moving;
+ if(!actor?.meshy||actor.kdMounted||actor.kdPortrait||!(moving||idle)||!u.kdFootContacts||
+    (moving&&travel<.00005)||weight<.83){if(actor)actor.kdFootState=null;return}
  const root=actor.obj,phase=((act.time/clip.duration)%1+1)%1,scale=root.userData.kdGaitScale||1;
- if(actor.kdFootState?.clip!==clip){actor.kdFootState=[{},{}];actor.kdFootState.clip=clip}const layer=kdRigLayer(actor,'kdFootLayer'),rootQ=kdRigQuat(root),clamp=THREE.MathUtils.clamp;
- const set=(b,q)=>{kdRigSave(layer,b);kdRigSetWorld(b,q)};
+ if(actor.kdFootState?.clip!==clip){actor.kdFootState=[{},{}];actor.kdFootState.clip=clip}
+ const layer=kdRigLayer(actor,'kdFootLayer'),rootQ=kdRigQuat(root),blend=THREE.MathUtils.smoothstep(weight,.83,1);
+ const damp=1-Math.exp(-Math.max(0,Math.min(.08,dt))*25),set=(b,q)=>{kdRigSave(layer,b);kdRigSetWorld(b,q)};
  for(let i=0;i<2;i++){const side=i?'Right':'Left',state=actor.kdFootState[i],f=(phase+i*.5)%1,stance=u.kdStance;
   const hip=kdRigBone(root,side+'UpLeg'),knee=kdRigBone(root,side+'Leg'),foot=kdRigBone(root,side+'Foot');if(!hip||!knee||!foot)continue;
-  if(f>=stance){state.anchor=null;state.height=0;continue}
-  const q=kdRigQuat(foot),pos=kdRigPoint(foot),local=new THREE.Vector3().fromArray(u.kdFootContacts[i]).multiplyScalar(scale).applyQuaternion(q),contact=pos.clone().add(local);
-  if(!state.anchor||state.phase>f+.05||state.last?.distanceTo(contact)>.45){state.anchor=contact.clone()}
-  state.phase=f;state.last=contact.clone();
-  const error=state.anchor.clone().sub(contact);error.y=0;
-  // Reset after discontinuities; do not drag the ankle across an obstacle.
-  if(error.length()>.18){state.anchor.copy(contact);error.set(0,0,0)}
-  const ramp=THREE.MathUtils.smoothstep(f/stance,0,.17)*(1-THREE.MathUtils.smoothstep(f/stance,.78,1));
-  // The heel and toe have different ground heights on stairs and slopes.
-  // Compare the actual rolled sole with terrain, not the actor origin. This
-  // removes the doubled correction when visual root smoothing is active.
-  if(typeof terrain==='function')error.y=kdSoleGroundOffset(pos,q,scale,u.kdSoleEdges?.[i],contact,terrain);
-  // Apply a damped correction in every class, including Ninja. This limits
-  // ankle jolts at pavement edges while keeping the authored toe roll.
-  state.height=(state.height||0)+(error.y-(state.height||0))*(1-Math.exp(-Math.max(0,Math.min(.08,dt))*25));
-  error.y=state.height;
-  error.multiplyScalar(THREE.MathUtils.smoothstep(act.getEffectiveWeight(),.83,1));
+  if(moving&&f>=stance){state.anchor=null;state.height=0;continue}
+  const q=kdRigQuat(foot),pos=kdRigPoint(foot),edges=u.kdSoleEdges?.[i];
+  // In an idle pose both feet stay planted. A limited pitch follows the
+  // actual heel/toe ground difference; smooth the pitch when stopping or
+  // traversing a terrain seam instead of snapping to an uneven triangle.
+  let footQ=q;
+  if(idle&&typeof terrain==='function'){
+   const delta=kdIdleSoleRotation(pos,q,scale,edges,terrain);
+   state.slope??=new THREE.Quaternion();state.slope.slerp(delta,damp);
+   footQ=new THREE.Quaternion().slerp(state.slope,blend).multiply(q);
+  }
+  const local=new THREE.Vector3().fromArray(u.kdFootContacts[i]).multiplyScalar(scale).applyQuaternion(footQ),contact=pos.clone().add(local);
+  const error=new THREE.Vector3();let ramp=1;
+  if(moving){
+   if(!state.anchor||state.phase>f+.05||state.last?.distanceTo(contact)>.45)state.anchor=contact.clone();
+   state.phase=f;state.last=contact.clone();
+   error.copy(state.anchor).sub(contact);error.y=0;
+   // Reset after discontinuities; do not drag the ankle across an obstacle.
+   if(error.length()>.18){state.anchor.copy(contact);error.set(0,0,0)}
+   ramp=THREE.MathUtils.smoothstep(f/stance,0,.17)*(1-THREE.MathUtils.smoothstep(f/stance,.78,1));
+  }
+  // Compare the actual sole with terrain instead of the smoothed root Y.
+  if(typeof terrain==='function')error.y=kdSoleGroundOffset(pos,footQ,scale,edges,contact,terrain);
+  state.height=(state.height||0)+(error.y-(state.height||0))*damp;
+  error.y=state.height;error.multiplyScalar(blend);
   error.clampLength(0,.085*scale).multiplyScalar(ramp);
-  if(error.lengthSq()<1e-8)continue;
   const pole=new THREE.Vector3((i?-1:1)*(u.kdSpiritGait?.035:.06),0,1).applyQuaternion(rootQ);
-  kdSolveTwoBone(hip,knee,foot,pos.add(error),pole,set);set(foot,q)
+  if(error.lengthSq()>=1e-8)kdSolveTwoBone(hip,knee,foot,pos.add(error),pole,set);
+  if(error.lengthSq()>=1e-8||footQ.angleTo(q)>1e-5)set(foot,footQ);
  }
 }
 // Clearance along the calibrated weapon shape, not the character root. A

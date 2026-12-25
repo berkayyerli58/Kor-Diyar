@@ -85,3 +85,13 @@ Notlar:
 - Yerel sunucu odası veya gerçek internet istemcileri yerine yerel çevrimdışı test; çok oyunculu regresyonları Node testlerinde kontrol edildi.
 - Renderer manuel QA sayaçları birikimli olduğu için FPS/1% low/draw-call kıyasına alınmadı.
 - Bundan sonra GitHub Actions derleme, tam test ve güncelleyici manifesti başarı denetlenecek.
+
+## Sürüm 168 — çalışma adayı (kullanım sınırı nedeniyle öncelikli devir)
+- 167 kaynak commit: cee48dd54e778570b9f145fbf3237262a1b77a59; doğrulanmış canlı yayın main: 741c8912ebbf3d671d960b67ed4391924a8143e1; CI 51815900256 başarı, manifest 167.
+- 168 adayında 1) gerçek ayakkabı topuk/parmak ölçüleri artık hareketsiz beklemede, muhafız duruşunda, Ninja hançer/yay/silahsız duruşlarında eğime göre sınırlı ve yumuşak IK düzeltmesi yapıyor. Yürüyüş topuk/parmak devri ve binek/saldırı ayrı kalır. 4 gerçek rig, 9 hedefli animasyon testi başarılı.
+- 3) vuruş sesleri dinleyen oyuncunun konumu ve gerçek yerel kamera açısı ile hesaplanır. Dinleyici, asenkron decode sırasında değişen oyuncu bağlamından bağımsızdır. Master/SFX ayarı uygulanır, eşzamanlı ses sayısı tekrar kontrol edilir. Özgün ahşap sesi diğer istemcide ilk olayda yerel üretilir. 22 hedefli ses/dünya/kombo testi başarılı; iki fiziksel istemci ve gerçek dinleme bekler.
+- 16) FPS sayacı artık simülasyonun 50 ms sınırını değil gerçek zaman farkını kullanır. F9 Performans açıkken veya __gpuAudit(true) ile WebGL2 destekliyorsa asenkron GPU zaman sorgusu, 15 renderda bir, tek bekleyen sorgu, maksimum 30 örnek; GPU disjoint olursa sonuç silinir. Destek yoksa ölçüm yok olarak gösterilir. 5 hedefli audio/perf testi başarılı.
+- 168 kaynak kodu yerel adaydır; tam test/gerçek WebGL ve GitHub CI/manifest doğrulaması yayın öncesi gereklidir.
+- Önceki kapsamın kalanları: yeni özgün karakter ve hayvan modelleri/rigleri, tüm ekipmanların tüm açı/kliplerde gerçek görsel QA'sı, geniş mimari model üretimi, harita ve kalabalık savaşın gerçek Windows GPU performansı, iki fiziksel istemci. Tam bitmiş olarak işaretlenmez.
+- 168 tam yerel test: 415/415 (0 başarısız/atlanan; 183,5 sn). Derleme sonrası ses çarpanının iki kez uygulanmasını engellemek için build2 yaması kaldırıldı, son derleme/JS kontrolü ve 5/5 hedefli test başarılı.
+- 168 kısa gerçek Chrome/WebGL testi: Ninja test hesabı dünyaya girdi, 32/32 canlı; bir sıfırlanmış render sayacıyla 210 draw call ve 1.550.168 üçgen (düşük QA ayarı, tek kare). GPU timer extension bulundu ancak henüz tamamlanmış örnek yok, süre ölçülmedi. QA aramasında başlangıç çevresinde seçilen dar eğim kriterine uyan nokta bulunamadı; eğimdeki pozun gerçek dünya görüntüsü henüz doğrulanmadı. Eğim davranışı 4 gerçek modelin kontrollü ik testinde doğrulandı; bu iki kanıt karıştırılmasın.

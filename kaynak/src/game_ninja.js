@@ -146,7 +146,7 @@ function kdNinClips(g,height,yalniz=false){
    else{y[1]+=.28*e;y[2]+=.17*e;y[7]+=.15*e;y[8]+=.12*e;y[3]+=.15*e;y[4]+=.28*e;y[9]+=.13*e}
    y[13]+=.13*e;
   }basis(y,(bos?.011:.016)*dn*A);
-  set(M,rot(-.010*nf*A,0,0).multiply(q(M)));set(C,rot(-.020*nf*A,.010*dn*A,.006*dn*A).multiply(q(C)));set(N,rot(.018*nf*A,-.008*dn*A,0).multiply(q(N)));set(F,rot(.012*nf*A,.030*Math.sin(k+.6)*A,-.006*dn*A).multiply(q(F)));kollar(y,yay,false,bos)},{kdNaturalIdle:!show,kdShowcase:show});
+  set(M,rot(-.010*nf*A,0,0).multiply(q(M)));set(C,rot(-.020*nf*A,.010*dn*A,.006*dn*A).multiply(q(C)));set(N,rot(.018*nf*A,-.008*dn*A,0).multiply(q(N)));set(F,rot(.012*nf*A,.030*Math.sin(k+.6)*A,-.006*dn*A).multiply(q(F)));kollar(y,yay,false,bos)},{kdNaturalIdle:!show,kdShowcase:show,kdGaitVersion:2,kdFootContacts:find('idle')?.userData?.kdFootContacts,kdSoleEdges:find('idle')?.userData?.kdSoleEdges});
  for(const [m,S_] of [['unarmed',SU],['d',SD],['b',SY]]){if(yalniz&&yalniz!==S_.tur)continue;dur('kd_nin_'+m+'_idle',S_,5.4,0);if(!yalniz){dur('kd_nin_'+m+'_guard',S_,3.7,m==='unarmed'?0:1);dur('kd_nin_'+m+'_select',S_,5.8,0,true);dur('kd_nin_'+m+'_showcase',S_,2.8,0,true,true)}}
  if(yalniz){mix.stopAllAction();return true}
  // ---- kuşanma ve bırakma: iki duruş arasında; ayaklar sırayla kalkıp yeni yerine basar, sürünmez
@@ -166,11 +166,11 @@ function kdNinClips(g,height,yalniz=false){
    const bow=y==='b'&&e.s>0,right=e.s<0;
    // Yay önde. Hançerlerde iki dirsek de doğal kıvrımda, eller uylukların yanında.
    const h=bow?[.036,run?-.32:-.36,.32]:
-    dagger?[.138,run?-.41:-.455,run?.158:.075]:
-    run?[.112,-.408,.16]:[.113,-.466,.064];
+    dagger?[.138,run?-.41:-.455,run?.200:.075]:
+    run?[.112,-.408,.235]:[.113,-.466,.064];
    // Ön kolu bilekten çekme. İki kemiğin uzunluğundan doğal dirsek açısını çöz.
    if(!bow){
-    const U=e.U,F=e.F,angle=(run?(dagger?37:42):18)*DG;
+    const U=e.U,F=e.F,angle=(run?(dagger?56:76):18)*DG;
     h[1]=-Math.sqrt(Math.max(.01,U*U+F*F+2*U*F*Math.cos(angle)-h[0]**2-h[2]**2))
    }
    ik(e.upper,e.elbow,e.hand,el(e,h),V(e.s*(dagger?.24:.19),-.18,-.95));
@@ -195,7 +195,8 @@ function kdNinClips(g,height,yalniz=false){
    const yaw=(dagger?-.036:y==='b'?-.12:0);
    const twist=(dagger?.146:y==='b'?.14:run?.205:.163);
    const breath=Math.sin(2*k-.85)*(run?.028:.018);
-   const lean=(dagger?(run?.159:.034):run?.132:.03)+.009*Math.sin(2*k-.3);
+   // Bu iskeletin dinlenme duruşu geriye yaslanır; yürüyüş önce onu dikleştirir, koşu öne atılır.
+   const lean=(dagger?(run?.375:.165):run?.345:.150)+.009*Math.sin(2*k-.3);
    const roll=(run?.041:.052)*Math.sin(phase-.35);
    for(const [b,w] of [[S,.40],[M,.72],[C,1],[N,.36],[F,.10]])
     set(b,rot((lean+breath)*w,yaw*w+twist*w*Math.cos(phase+.24*(1-w)),-roll*w).multiply(Bq.get(b)));
@@ -204,7 +205,7 @@ function kdNinClips(g,height,yalniz=false){
     ik(l.a,l.b,l.c,a.f,yon);set(l.c,rot(0,l.sign*(dagger?.042:.02),0).multiply(a.q))});
    for(const {e,bow,grip,upper,fore,clav,hinge} of arms){
     const o=e.s<0?sol:-sol,lag=-e.s*Math.cos(phase-.17);
-    const swing=bow?.083:dagger?(run?.358:.265):run?.49:.295;
+    const swing=bow?.083:dagger?(run?.42:.265):run?.60:.315;
     const bend=bow?.018:dagger?(run?.085:.055):run?.14:.066;
     // Köprücük göğüsle birlikte ilerler, omuz adımın yükünü alır.
     const reach=(bow?.095:twist+.035)*Math.cos(phase-.08);

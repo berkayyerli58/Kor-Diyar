@@ -86,7 +86,7 @@ async function kdVillageBegin(){
    if(!home)continue;
    const ch=makeChar(g,h,m=>reg(m.clone())),an=new Anim(ch);
    const yaw=id==='cat'?0:headYaw(ch.obj);
-   ch.obj.position.set(home[0],gY(...home),home[1]);scene.add(ch.obj);an.loop('idle');
+   ch.obj.position.set(home[0],gY(...home),home[1]);await kdHazirEkle(ch.obj);an.loop('idle');
    kdVillageAnimals.push({ch,an,home,r,yaw,speed:h>1?1.25:.85,wait:R(0,3)});
   }catch(err){console.warn('Köy hayvanı',id,err)}
  }
@@ -101,7 +101,7 @@ async function kdStableBegin(){
    const g=await loadChar(D.model),[u,v]=KD_STABLE_SPOTS[id]||[R(-6,6),R(-8,6)],home=yelkorStablePoint(u,v);
    const ch=makeChar(g,D.h,m=>reg(m.clone())),an=new Anim(ch),obj=new THREE.Group();an.kdBlend=true;an.loop(ch.acts.idle?'idle':Object.keys(ch.acts)[0]);an.update(0);
    obj.add(ch.obj);ch.obj.rotation.y=headYaw(ch.obj);obj.updateMatrixWorld(true);ch.obj.position.y-=new THREE.Box3().setFromObject(ch.obj,true).min.y;
-   obj.name='kd_ahir_'+id;obj.position.set(home[0],gY(...home),home[1]);obj.rotation.y=R(0,6.28);scene.add(obj);
+   obj.name='kd_ahir_'+id;obj.position.set(home[0],gY(...home),home[1]);obj.rotation.y=R(0,6.28);await kdHazirEkle(obj);
    kdVillageAnimals.push({ch:{obj,acts:ch.acts},an,home,r:4.2,yaw:0,speed:id==='dragon'?1.0:1.35,wait:R(0,2),stable:id,lift:D.fly?.35:0});
   }catch(err){console.warn('Ahır bineği',id,err)}
  }

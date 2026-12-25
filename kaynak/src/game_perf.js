@@ -124,11 +124,42 @@ function tickLights(dt){if(!LPOOL.length)return;lpT-=dt;
   PF.fr[PF.fi]=ft;PF.fi=(PF.fi+1)%PF.fr.length;PF.fn=Math.min(PF.fn+1,PF.fr.length);PF.cpu=performance.now()-t0;
   PF.anim=PF.animN;PF.animN=0;PF.acc=(PF.acc||0)+ft;if(PF.acc>1000){PF.ray=PF.rayN;PF.path=PF.pathN;PF.rayN=PF.pathN=0;PF.acc=0}
   if(PERFUI&&!PERFUI.hidden&&(PF.uiT=(PF.uiT||0)+ft)>500){PF.uiT=0;renderPerf()}}}
+/* Optional non-blocking GPU timer. The queries are only submitted while
+   the diagnostics panel or an explicit measurement is active. One query
+   in flight, sampled every 15 renders; never force a GPU synchronization. */
+class KDGpuTimer{
+ constructor(gl){this.gl=gl;this.ext=gl?.getExtension?.('EXT_disjoint_timer_query_webgl2')||null;this.pending=null;this.active=null;this.count=0;this.samples=[]}
+ clear(){if(this.active){try{this.gl.endQuery(this.ext.TIME_ELAPSED_EXT);this.gl.deleteQuery(this.active)}catch(_){}this.active=null}if(this.pending){try{this.gl.deleteQuery(this.pending)}catch(_){}this.pending=null}this.samples.length=0;this.count=0}
+ begin(){
+  const g=this.gl,e=this.ext;if(!e||!g||g.isContextLost?.())return false;
+  try{
+   if(g.getParameter(e.GPU_DISJOINT_EXT)){this.clear();return false}
+   if(this.pending&&g.getQueryParameter(this.pending,g.QUERY_RESULT_AVAILABLE)){
+    const ns=g.getQueryParameter(this.pending,g.QUERY_RESULT);g.deleteQuery(this.pending);this.pending=null;
+    if(Number.isFinite(ns)&&ns>0){this.samples.push(ns/1e6);if(this.samples.length>30)this.samples.shift()}
+   }
+   if(this.pending||++this.count%15!==1||g.getQuery(e.TIME_ELAPSED_EXT,g.CURRENT_QUERY))return false;
+   const q=g.createQuery();if(!q)return false;
+   this.active=q;g.beginQuery(e.TIME_ELAPSED_EXT,q);return true;
+  }catch(_){this.clear();return false}
+ }
+ end(){if(!this.active)return;const q=this.active;this.active=null;try{this.gl.endQuery(this.ext.TIME_ELAPSED_EXT);this.pending=q}catch(_){try{this.gl.deleteQuery(q)}catch(_){}this.samples.length=0}}
+ stats(){return{supported:!!this.ext,samples:this.samples.length,ms:this.samples.length?this.samples.reduce((a,b)=>a+b,0)/this.samples.length:null}}
+}
+let kdGpuMeasure=false,kdGpuTimer=null;
+function kdGpuStats(){const s=kdGpuTimer?.stats();return s||{supported:null,samples:0,ms:null}}
+window.__gpuAudit=on=>{kdGpuMeasure=!!on;if(!on&&kdGpuTimer){kdGpuTimer.clear();kdGpuTimer=null}return kdGpuStats()};
+{const old=renderWorldFrame;renderWorldFrame=function(){
+ const on=kdGpuMeasure||!!(PERFUI&&!PERFUI.hidden);
+ if(!on){if(kdGpuTimer){kdGpuTimer.clear();kdGpuTimer=null}return old()}
+ if(!kdGpuTimer)kdGpuTimer=new KDGpuTimer(renderer.getContext());
+ const q=kdGpuTimer.begin();try{return old()}finally{if(q)kdGpuTimer.end()}
+}}
 function perfStats(){const n=PF.fn;if(!n)return{};const a=[];for(let i=0;i<n;i++)a.push(PF.fr[(PF.fi-1-i+PF.fr.length)%PF.fr.length]);
  const last=a.slice(0,30),avgL=last.reduce((s,x)=>s+x,0)/last.length;const avg=a.reduce((s,x)=>s+x,0)/n;const so=[...a].sort((x,y)=>y-x);const p1=so.slice(0,Math.max(1,Math.floor(n*.01)));const low1=p1.reduce((s,x)=>s+x,0)/p1.length;
- let mobs=0,mobsNear=0;for(const e of ents){if(e.dead)continue;mobs++;if(d2(e)<100)mobsNear++}
+ const gpu=kdGpuStats();let mobs=0,mobsNear=0;for(const e of ents){if(e.dead)continue;mobs++;if(d2(e)<100)mobsNear++}
  return{fps:Math.round(1000/avgL),avg:Math.round(1000/avg),low1:Math.round(1000/low1),ft:+avgL.toFixed(2),worst:+so[0].toFixed(1),upd:+PF.upd.toFixed(2),rnd:+(PF.rnd||0).toFixed(2),cpu:+(PF.cpu||0).toFixed(2),
-  calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,texs:renderer.info.memory.textures,progs:(renderer.info.programs||[]).length,
+  gpu:gpu.ms===null?null:+gpu.ms.toFixed(2),gpuN:gpu.samples,gpuSupport:gpu.supported,calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,texs:renderer.info.memory.textures,progs:(renderer.info.programs||[]).length,
   npc:NPCS.length,mobs,mobsNear,anim:PF.anim,fx:fx.length,ray:PF.ray,path:PF.path,mem:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null,
   grass:[...GC.values()].filter(c=>c.mesh&&c.mesh.visible).length,lights:LPOOL.length,q:qk,cap:FPSCAP,n}}
 window.__perf=()=>JSON.stringify(perfStats());
@@ -138,7 +169,7 @@ function renderPerf(){if(!PERFUI)return;const s=perfStats();const row=(k,v,w)=>`
  PERFUI.querySelector('tbody').innerHTML=row('Anlık FPS',s.fps)+row('Ortalama FPS',s.avg)+row('%1 Low FPS',s.low1,s.low1<45)+row('Kare süresi',s.ft+' ms',s.ft>16.8)+row('En kötü kare',s.worst+' ms',s.worst>40)
   +row('Oyun mantığı',s.upd+' ms',s.upd>6)+row('Çizim gönderimi (CPU)',s.rnd+' ms',s.rnd>8)+row('Draw call',s.calls,s.calls>600)+row('Üçgen',(s.tris/1000).toFixed(0)+' bin')+row('Geometri / doku',s.geos+' / '+s.texs)+row('Shader programı',s.progs)
   +row('NPC',s.npc)+row('Canavar (canlı / 100 m)',s.mobs+' / '+s.mobsNear)+row('Animasyon güncellemesi',s.anim)+row('Efekt',s.fx)+row('Işın/tıklama sorgusu /sn',s.ray)+row('Yol bulma /sn',s.path)
-  +row('JS bellek',s.mem==null?'ölçülemiyor':s.mem+' MB')+row('GPU süresi','tarayıcı izin vermiyor')+row('Çimen hücresi',s.grass)+row('Işık havuzu',s.lights)+row('Grafik / FPS sınırı',PRESETS[s.q].name+' / '+s.cap)+row('Darboğaz tahmini',neck)}
+  +row('JS bellek',s.mem==null?'ölçülemiyor':s.mem+' MB')+row('GPU süresi',s.gpu!=null?s.gpu+' ms ('+s.gpuN+' örnek)':s.gpuSupport===false?'desteklenmiyor':'ölçüm bekleniyor')+row('Çimen hücresi',s.grass)+row('Işık havuzu',s.lights)+row('Grafik / FPS sınırı',PRESETS[s.q].name+' / '+s.cap)+row('Darboğaz tahmini',neck)}
 function openPerf(){if(!staffCan('perf')){log('Bu panel yalnızca yetkili hesaplara açıktır.','#ff8a70');return}
  if(!PERFUI){PERFUI=document.createElement('div');PERFUI.id='kperf';PERFUI.className='k-panel k-perf';PERFUI.innerHTML='<div class="k-perf-h">Performans <button class="k-btn sm" data-pb="cam">Kamera testi 30 sn</button><button class="k-btn sm" data-pb="x">✕</button></div><table><tbody></tbody></table><div class="k-perf-r"></div>';PERFUI.hidden=true;document.body.appendChild(PERFUI);
   PERFUI.addEventListener('click',async e=>{const b=e.target.closest('[data-pb]');if(!b)return;if(b.dataset.pb==='x'){PERFUI.hidden=true;return}

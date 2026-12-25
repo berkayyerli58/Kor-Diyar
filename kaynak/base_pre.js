@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.25.167';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.25.169';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -513,7 +513,9 @@ function tickFire(dt){if(!fireSys)return;const p=fireSys.geometry.attributes.pos
 let worldFrameIndex=0;
 let kdAutoScale=1;function kdWorldPixelRatio(){const px=Math.max(1,innerWidth*innerHeight),base=Math.min(devicePixelRatio,1.5);return Math.min(base*Q.pr,Math.sqrt(Q.maxPixels*Math.max(1,Q.pr*Q.pr)/px))*kdAutoScale}
 function resetWorldFramebuffer(){renderer.resetState();renderer.setRenderTarget(null);renderer.setPixelRatio(kdWorldPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissor(0,0,innerWidth,innerHeight);renderer.setScissorTest(false);renderer.autoClear=true;renderer.setClearColor(0x000000,1);renderer.shadowMap.enabled=Q.shadow!=='none';renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;worldFrameIndex=0;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(csm)csm.updateFrustums()}
-function renderWorldFrame(){const rt=kdHdTarget();renderer.setRenderTarget(rt);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissorTest(false);renderer.autoClear=true;worldFrameIndex++;renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled&&kdShadowPlan(worldFrameIndex);const t=typeof performance!=='undefined'?performance.now():0;renderer.render(scene,camera);if(rt)kdHdPost(rt);if(typeof PF!=='undefined')PF.rnd=performance.now()-t}
+// three.js iskelet dokusunu çizim numarası değişince yeniler ve numarayı sahneyi taradıktan sonra artırır.
+// Gölgenin atlandığı karelerde numara aynı kalıyor, gövde elindeki silahın bir kare gerisinde çiziliyordu.
+function renderWorldFrame(){renderer.info.render.frame++;const rt=kdHdTarget();renderer.setRenderTarget(rt);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setScissorTest(false);renderer.autoClear=true;worldFrameIndex++;renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled&&kdShadowPlan(worldFrameIndex);const t=typeof performance!=='undefined'?performance.now():0;renderer.render(scene,camera);if(rt)kdHdPost(rt);if(typeof PF!=='undefined')PF.rnd=performance.now()-t}
 window.__renderAudit=()=>({frame:worldFrameIndex,ratio:renderer.getPixelRatio(),shadow:renderer.shadowMap.enabled,draw:renderer.info.render.calls});
 function buildPost(){resetWorldFramebuffer()}
 addEventListener('resize',()=>{if(!started&&!enterBusy&&previewModeActive){setupPreviewRender(true);return}resetWorldFramebuffer()});
@@ -677,7 +679,16 @@ const SPAWN={x:VILLAGE.x,z:VILLAGE.z+7};
 /* ---------- karakter modelleri (Mixamo, iskelet animasyonlu) ---------- */
 let WAR=null,MUT=null;
 async function loadChar(id){return await kdLoadAsset('assets/chars/'+id+'.json',{profile:'native',fresh:true})}
-function makeChar(g,h,matFn){const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true);const s=h/Math.max(.01,bb.max.y-bb.min.y);
+// Modelin ölçüsü ve görüş küresi bir kez hesaplanır. Eskiden her yaratık doğduğunda on binlerce köşe
+// kemiklerle yeniden dönüştürülüyor, sürü doğarken oyun yüzlerce milisaniye duruyordu.
+const KD_MODEL_OLCU=new WeakMap();
+function kdModelOlcu(scene){
+ let iz='';scene.traverse(o=>{if(o.isMesh)iz+=o.geometry.uuid+','});let k=KD_MODEL_OLCU.get(scene);if(k?.iz===iz)return k.kutu;
+ scene.updateMatrixWorld(true);const kutu=new THREE.Box3().setFromObject(scene,true);
+ scene.traverse(o=>{if(o.isSkinnedMesh){o.computeBoundingSphere();o.boundingSphere.radius*=1.7}});
+ KD_MODEL_OLCU.set(scene,{iz,kutu});return kutu;
+}
+function makeChar(g,h,matFn){const bb=kdModelOlcu(g.scene),root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const s=h/Math.max(.01,bb.max.y-bb.min.y);
  root.scale.multiplyScalar(s);root.position.multiplyScalar(s);root.position.y-=bb.min.y*s;const mats=[];
  root.traverse(m=>{if(m.isMesh){m.castShadow=Q.shadow!=='none';m.receiveShadow=true;m.frustumCulled=false;m.material=Array.isArray(m.material)?m.material.map(matFn):matFn(m.material);mats.push(...(Array.isArray(m.material)?m.material:[m.material]))}});
  const obj=new THREE.Group();obj.add(root);obj.userData.kdPickBounds=[bb.min.x*s,0,bb.min.z*s,bb.max.x*s,h,bb.max.z*s];const mixer=new THREE.AnimationMixer(root);const acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);return {obj,mixer,acts,mats}}
@@ -747,11 +758,14 @@ function poolMat(map,color,op){const k=map?map.uuid:'_';let L=MPOOL.get(k);if(!L
 function releaseMats(o){o.traverse(c=>{const m=c.material;if(m&&m.userData&&m.userData.pk){const L=MPOOL.get(m.userData.pk);if(L&&L.length<400&&!L.includes(m))L.push(m)}})}
 const fxMat=(color,op=1)=>poolMat(null,color,op);
 const fx=[];
-function addFx(mesh,life,upd){scene.add(mesh);fx.push({mesh,life,t:0,upd})}
+// Efekt ilk güncellemesinden önce çizilmez: ölçüsü verilmemiş parça bir kare 1 metrelik beyaz küp görünüyordu.
+function addFx(mesh,life,upd){mesh.visible=false;scene.add(mesh);fx.push({mesh,life,t:0,upd,yeni:true})}
 function ringFx(x,y,z,r,color,life=.5){const m=new THREE.Mesh(G.ring,fxMat(color));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);addFx(m,life,(f,k)=>{const s=r*(.25+.75*k);m.scale.set(s,s,s);m.material.opacity=1-k})}
 function pillarFx(x,z,color){const y=H(x,z);const m=new THREE.Mesh(G.cy,fxMat(color));m.position.set(x,y+12,z);addFx(m,.5,(f,k)=>{m.scale.set(.5*(1-k)+.08,24,.5*(1-k)+.08);m.material.opacity=1-k})}
-function sparkFx(x,y,z,color,n=6){for(let i=0;i<n;i++){const m=new THREE.Mesh(G.s,fxMat(color));m.scale.setScalar(.07);m.position.set(x,y,z);const v=new THREE.Vector3(R(-1,1),R(.4,1.5),R(-1,1)).multiplyScalar(5);
- addFx(m,.45,(f,k)=>{m.position.addScaledVector(v,1/60);v.y-=.25;m.material.opacity=1-k})}}
+// Kıvılcım uçuş yönünde uzayan ince bir çizgidir; konumu geçen süreden hesaplanır, FPS'e bağlı değildir.
+const KD_KIV_Z=new THREE.Vector3(0,0,1),kdKivV=new THREE.Vector3();
+function sparkFx(x,y,z,color,n=6){for(let i=0;i<n;i++){const m=new THREE.Mesh(G.b,fxMat(color)),v=new THREE.Vector3(R(-1,1),R(.25,1.25),R(-1,1)).multiplyScalar(R(2.6,4.8)),omur=R(.24,.42),boy=R(.10,.20),en=R(.010,.018);
+ addFx(m,omur,(f,k)=>{const t=f.t,yav=t*(1-.55*k);m.position.set(x+v.x*yav,y+v.y*yav-6.5*t*t,z+v.z*yav);kdKivV.set(v.x,v.y-13*t,v.z).normalize();m.quaternion.setFromUnitVectors(KD_KIV_Z,kdKivV);m.scale.set(en*(1-k*.6),en*(1-k*.6),boy*(1-k*.75));m.material.opacity=1-k*k})}}
 const tele=[];
 function teleFx(x,z,r,t,dmg,source){if(![x,z,r,t,dmg].every(Number.isFinite)||r<=0||t<=0)return;const g=new THREE.Group();const y=H(x,z)+.15;const a=new THREE.Mesh(G.ring,fxMat(0xff3322,.9));const b=new THREE.Mesh(G.disc,fxMat(0xff2211,.22));
  a.rotation.x=b.rotation.x=-Math.PI/2;g.add(a,b);g.position.set(x,y,z);g.scale.setScalar(r);scene.add(g);tele.push({g,b,x,z,r,t,T:t,dmg,source})}
@@ -1024,7 +1038,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
   if(e.flash>0){e.flash-=dt;if(e.kind!=='stone')setEm(e,.45,.12,.06)}else if(e.flashOn!==false&&e.kind!=='stone'){resetEm(e)}}
  for(let i=tele.length-1;i>=0;i--){const t=tele[i];t.t-=dt;t.b.material.opacity=.15+.35*(1-t.t/t.T);if(t.t<=0){scene.remove(t.g);tele.splice(i,1);ringFx(t.x,H(t.x,t.z)+.4,t.z,t.r,0xff6030,.5);sparkFx(t.x,H(t.x,t.z)+.5,t.z,0xffa060,12);
   if(Math.hypot(P.x-t.x,P.z-t.z)<t.r&&canBeHit()&&!inSafe()&&!t.source?.dead)hurtMe(t.dmg,true,t.source,true)}}
- for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;f.upd(f,clamp(f.t/f.life,0,1));if(f.t>=f.life){scene.remove(f.mesh);releaseMats(f.mesh);fx.splice(i,1)}}
+ for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.yeni){f.yeni=false;f.mesh.visible=true}f.upd(f,clamp(f.t/f.life,0,1));if(f.t>=f.life){scene.remove(f.mesh);releaseMats(f.mesh);fx.splice(i,1)}}
  // kamera (yere ve nesnelere gömülmez)
  dist+=(distT-dist)*(1-Math.exp(-dt*9));const tx=P.x,ty=kdCameraGround(P.y,dt,P.x,P.z)+1.7,tz=P.z;
  let cx=tx+dist*Math.cos(pitch)*Math.sin(yaw),cz=tz+dist*Math.cos(pitch)*Math.cos(yaw),cy=ty+dist*Math.sin(pitch);cy=Math.max(cy,gY(cx,cz)+1.2);
@@ -1582,13 +1596,20 @@ let dashTrailT=0;function tickDashFx(dt){if(!dash)return;dashTrailT-=dt;if(dashT
 /* =================== SESLER (kategori, önbellek, sınır, konum) =================== */
 const SND={buf:{},list:{},live:0,max:14};
 async function loadSnd(cat,files){SND.list[cat]=[];for(const f of files){try{const r=await cachedFetch('assets/sfx/'+f);if(!r.ok)continue;const ab=await r.arrayBuffer();SND.list[cat].push(ab)}catch(e){}}}
-function playSnd(cat,x,z,vol=1,rate=1){if(!AC)return false;const L=SND.list[cat];if(!L||!L.length)return false;const voice=/^(nida_|effort_|aci_)/.test(cat),own=voice&&x===undefined;
+function playSnd(cat,x,z,vol=1,rate=1,listener=null){if(!AC)return false;const L=SND.list[cat];if(!L||!L.length)return false;const voice=/^(nida_|effort_|aci_)/.test(cat),own=voice&&x===undefined;
  if(SND.live>=SND.max+(own?2:0))return true;
  let k=RI(0,L.length-1);if(voice){SND.son??={};if(k===SND.son[cat]&&L.length>1)k=(k+1)%L.length;SND.son[cat]=k}
  const seq=own?(SND.nidaId=(SND.nidaId||0)+1):0;
- const go=b=>{try{if(own&&(seq!==SND.nidaId||P.opt?.nida===false||dead))return;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate*R(.93,1.07);const g=AC.createGain();
-  let v=vol;if(x!==undefined){const d=Math.hypot(x-P.x,z-P.z);v*=clamp(1-d/45,0,1);if(v<=.01)return}g.gain.value=v*.7;const pn=AC.createStereoPanner?AC.createStereoPanner():null;
-  if(pn&&x!==undefined){const ang=Math.atan2(x-P.x,z-P.z)-(yaw+Math.PI);pn.pan.value=clamp(-Math.sin(ang),-1,1)*.7;s.connect(g);g.connect(pn);pn.connect(AC.destination)}else{s.connect(g);g.connect(AC.destination)}
+ // Capture the local listener before a remote player's temporary context or
+ // asynchronous audio decoding can change P. Respect both sound sliders.
+ const lx=listener?.x??P.x,lz=listener?.z??P.z,lyaw=yaw;
+ const go=b=>{try{if(own&&(seq!==SND.nidaId||P.opt?.nida===false||dead)||SND.live>=SND.max+(own?2:0))return;
+  let v=vol*(typeof VOL==='undefined'?1:clamp(VOL.master??1,0,1)*clamp(VOL.sfx??1,0,1));
+  if(x!==undefined){const d=Math.hypot(x-lx,z-lz);v*=clamp(1-d/45,0,1)}
+  if(v<=.005)return;
+  const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate*R(.93,1.07);const g=AC.createGain();
+  g.gain.value=v*.7;const pn=AC.createStereoPanner?AC.createStereoPanner():null;
+  if(pn&&x!==undefined){const ang=Math.atan2(x-lx,z-lz)-(lyaw+Math.PI);pn.pan.value=clamp(-Math.sin(ang),-1,1)*.7;s.connect(g);g.connect(pn);pn.connect(AC.destination)}else{s.connect(g);g.connect(AC.destination)}
   if(own){
    const last=SND.nida,t=AC.currentTime;
    if(last){last.g.gain.setTargetAtTime(0,t,.009);try{last.s.stop(t+.04)}catch{}}

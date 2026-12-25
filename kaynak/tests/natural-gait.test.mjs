@@ -21,7 +21,28 @@ const ab=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 const gltfL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),parse=b=>new Promise((r,j)=>gltfL.parse(ab(noImages(b)),'',r,j));
 
 const code=read('../src/game_weapon_rig.js').toString()+read('../src/game_mage_pose.js').toString();
-const {gait,rate}=new Function('THREE','SkeletonUtils',code+';return {gait:kdNaturalGait,rate:kdGaitRate}')(THREE,{clone});
+const {gait,rate,plant,restore,bone}=new Function('THREE','SkeletonUtils',code+';return {gait:kdNaturalGait,rate:kdGaitRate,plant:kdWarriorPlantFeet,restore:kdWarriorFeetRestore,bone:kdRigBone}')(THREE,{clone});
+// Exercise the actual runtime IK against the real authored shoe edges.
+// Use a mild inclined platform under the whole character, and check that
+// terrain correction is reversible rather than corrupting mixer tracks.
+function idleSlope(root,mix,clip,label){
+ const a=mix.clipAction(clip);mix.stopAllAction();a.reset().play();
+ const terrain=(x,z)=>.045+.09*x+.12*z,actor={obj:root,meshy:true,an:{cur:a}},old=root.userData.kdGaitScale;
+ root.userData.kdGaitScale=1;mix.setTime(.33);root.updateMatrixWorld(true);
+ const feet=['Left','Right'].map(n=>bone(root,n+'Foot'));
+ assert.equal(clip.userData.kdSoleEdges.length,2,label+' calibrated soles');
+ const points=()=>feet.map((f,i)=>{const p=f.getWorldPosition(new THREE.Vector3()),q=f.getWorldQuaternion(new THREE.Quaternion());return clip.userData.kdSoleEdges[i].map(e=>new THREE.Vector3().fromArray(e).applyQuaternion(q).add(p))});
+ const gap=pts=>pts.map(e=>Math.min(...e.map(p=>p.y-terrain(p.x,p.z))));
+ const initial=points(),before=gap(initial),quats=feet.map(f=>f.quaternion.clone());
+ for(let i=0;i<50;i++){restore(actor);mix.setTime(.33);plant(actor,1/60,0,terrain)}
+ const after=gap(points());assert.ok(after.every((x,i)=>x>before[i]-.006),label+' never worse '+before+' -> '+after);
+ assert.ok(after.reduce((sum,v)=>sum+Math.abs(v),0)<before.reduce((sum,v)=>sum+Math.abs(v),0)*.65,label+' slope clearance '+before+' -> '+after);
+ assert.ok(Math.max(...after.map(Math.abs))<.036,label+' idle contact '+after);
+ assert.ok(feet.every((f,i)=>f.quaternion.angleTo(quats[i])<.55),label+' limited ankle');
+ restore(actor);root.updateMatrixWorld(true);assert.ok(feet.every((f,i)=>f.quaternion.toArray().every((v,j)=>Math.abs(v-quats[i].toArray()[j])<1e-5)),label+' reversible '+feet.map((f,i)=>f.quaternion.angleTo(quats[i])));
+ root.userData.kdGaitScale=old;
+}
+
 for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','spirit',1.74]])test(cls+' natural gait actively transfers weight and counter-rotates the actual torso with grounded, synchronized footfalls',async()=>{
  const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb')),combat=g.animations.find(a=>a.name==='atk1');assert.ok(gait(g,cls,h));assert.equal(g.animations.find(a=>a.name==='atk1'),combat);
  const r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=h/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;r.updateMatrixWorld(true);
@@ -41,6 +62,8 @@ for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','sp
   assert.ok(positions.every(pair=>pair.every((f,i)=>f.distanceTo(positions[0][i])<.004)),'idle feet stay planted');
   assert.ok(Math.max(...chest)-Math.min(...chest)>.002&&Math.max(...chest)-Math.min(...chest)<.015,'subtle breathing');
  }
+ idleSlope(r,mix,g.animations.find(a=>a.name==='idle'),cls+' idle');
+ idleSlope(r,mix,g.animations.find(a=>a.name==='kd_guard_idle'),cls+' guard');
  for(const name of ['walk','run']){
   const c=g.animations.find(a=>a.name===name);assert.ok(c.userData.kdBodyGait);mix.stopAllAction();const a=mix.clipAction(c);a.reset().play();const xs=[],ys=[],hipYaw=[],chestYaw=[],footZ=[],footY=[],headY=[],headRoll=[],ground=[],leftHandZ=[],rightHandZ=[];
   for(let i=0;i<40;i++){mix.setTime(c.duration*i/40);r.updateMatrixWorld(true);
@@ -58,7 +81,7 @@ for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','sp
   for(const track of c.tracks){const n=track.getValueSize(),first=track.values.slice(0,n),last=track.values.slice(-n);assert.ok(first.every((v,i)=>Math.abs(v-last[i])<1e-4),'seamless loop')}
   const speed=name==='run'?6:1.56,ts=rate({obj:{userData:{kdGaitScale:1.2}},an:{c:{acts:{[name]:a}}}},name,speed);
   assert.ok(Math.abs(c.userData.kdStrideMeters*ts*1.2/c.duration-speed)<.02,'measured world speed matches stride rate');
-  const cadence=2*ts/c.duration;assert.ok(name==='run'?cadence>3.2&&cadence<4.5:cadence>2.3&&cadence<3.4,'realistic footfall cadence');
+  const cadence=2*ts/c.duration;assert.ok(name==='run'?cadence>2.9&&cadence<3.8:cadence>1.85&&cadence<2.5,'realistic footfall cadence for a 2.1 m character '+cadence);
  }
 });
 
@@ -92,13 +115,31 @@ test('Ay Işığı walk and run avoid sharp pelvis and knee reversals with or wi
  }
 });
 
+test('every class walks tall and leans into a run instead of crouching or leaning back',async()=>{
+ const nin=read('../src/game_ninja.js').toString(),n=nin.slice(nin.indexOf('const KD_NIN_ORTAK'),nin.indexOf('/* ---- silah modelleri ---- */'));
+ const api=new Function('THREE','SkeletonUtils',code+n+';const KD_NIN_CEKBOY=.43,KCH_S=1.2;function kdNinTablo(){return {}}function kdVurusClips(){return true};return {ninja:kdNinClips}')(THREE,{clone});
+ for(const [cls,file,h,sets] of [['war','warrior',1.84,['','kd_war_unarmed_']],['mag','mage',1.78,['','kd_mag_unarmed_']],['spi','spirit',1.74,['','kd_spi_unarmed_']],['nin','ninja',1.778,['kd_nin_unarmed_','kd_nin_d_','kd_nin_b_']]]){
+  const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb'));assert.ok(gait(g,cls,h));if(cls==='nin')assert.ok(api.ninja(g,h));
+  const r=g.scene,box=new THREE.Box3().setFromObject(r,true),s=h/(box.max.y-box.min.y);r.scale.multiplyScalar(s);r.position.y=-box.min.y*s;
+  const mix=new THREE.AnimationMixer(r),p=n=>bone(r,n).getWorldPosition(new THREE.Vector3()),deg=THREE.MathUtils.radToDeg;
+  for(const set of sets)for(const mode of ['walk','run']){
+   const c=g.animations.find(a=>a.name===set+mode),st=c.userData.kdStance;mix.stopAllAction();mix.clipAction(c).reset().play();let knee=0,lean=0,back=Infinity;
+   for(let i=0;i<40;i++){mix.setTime(c.duration*i/40);r.updateMatrixWorld(true);const f=i/40,k=p('LeftLeg'),t=p('Neck').sub(p('Hips')),a=deg(Math.atan2(t.z,t.y));lean+=a/40;back=Math.min(back,a);
+    if(f>st*.35&&f<st*.65)knee=Math.max(knee,deg(k.clone().sub(p('LeftUpLeg')).angleTo(p('LeftFoot').sub(k))))}
+   assert.ok(knee<(mode==='walk'?35:62),cls+' '+set+mode+' supporting knee '+knee);
+   assert.ok(back>-3&&(mode==='walk'?lean<8:lean>5&&lean<18),cls+' '+set+mode+' torso '+lean+' min '+back);
+  }
+ }
+});
+
 test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserve elbow and wrist alignment',async()=>{
  const nin=read('../src/game_ninja.js').toString(),n=nin.slice(nin.indexOf('const KD_NIN_ORTAK'),nin.indexOf('/* ---- silah modelleri ---- */'));
  const api=new Function('THREE','SkeletonUtils',code+n+';const KD_NIN_CEKBOY=.43,KCH_S=1.2;function kdNinTablo(){return {}}function kdVurusClips(){return true};return {gait:kdNaturalGait,ninja:kdNinClips,bone:kdRigBone}')(THREE,{clone});
  const g=await parse(read('../../oyun/assets/chars/meshy_ninja.glb')),h=1.778;
  assert.ok(api.gait(g,'nin',h));assert.ok(api.ninja(g,h));
- const root=g.scene,bb=new THREE.Box3().setFromObject(root,true);root.scale.multiplyScalar(h/(bb.max.y-bb.min.y));root.updateMatrixWorld(true);
+ const root=g.scene,bb=new THREE.Box3().setFromObject(root,true);const scale=h/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
  const mix=new THREE.AnimationMixer(root),p=n=>api.bone(root,n).getWorldPosition(new THREE.Vector3());
+ for(const k of ['unarmed_idle','d_idle','b_guard'])idleSlope(root,mix,g.animations.find(c=>c.name==='kd_nin_'+k),'nin '+k);
  for(const kind of ['unarmed','d','b'])for(const mode of ['walk','run']){
   const name='kd_nin_'+kind+'_'+mode,c=g.animations.find(a=>a.name===name);
   assert.ok(c?.userData.kdBodyGait);assert.ok(c.userData.kdFootContacts?.length===2);

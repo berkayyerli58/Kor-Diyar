@@ -20,14 +20,18 @@ function kdWoodSample(arr,sr,seed){
  }
  return arr;
 }
-function kdWoodImpact(x,z,vol,pitch){
+function kdWoodImpact(x,z,vol,pitch){return playSnd('woodhit',x,z,vol,pitch)}
+// Lazily prepare the same local sample for direct hits and replayed remote
+// sound events; no asset or playback buffer travels over the wire.
+function kdPrepareWoodImpact(){
  if(!AC)return false;
  if(kdWoodContext!==AC){
   kdWoodContext=AC;SND.list.woodhit=[null,null,null];
   for(let i=0;i<3;i++){const b=AC.createBuffer(1,Math.ceil(AC.sampleRate*.16),AC.sampleRate);kdWoodSample(b.getChannelData(0),AC.sampleRate,17+i*3);SND.buf['woodhit'+i]=b;}
  }
- return playSnd('woodhit',x,z,vol,pitch);
+ return true;
 }
+{const old=playSnd;playSnd=function(cat){if(cat==='woodhit'&&!kdPrepareWoodImpact())return false;return old.apply(this,arguments)}}
 // isabet: silah türüne göre
 {const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(!hit||!melee||opts.secondary)return hit;
  const fan=P.cls==='spi',pitch=heavy?.83:opts.step===1?.97:1.07;

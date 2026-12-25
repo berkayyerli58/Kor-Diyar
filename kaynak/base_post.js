@@ -4,7 +4,7 @@
 /* ---------- BAŞLAT ---------- */
 let TIME=0,fpsAcc=0,fpsN=0,fpsV=0,lastG=0,last=performance.now();
 const GP=new THREE.Vector3();const sunOff=new THREE.Vector3(110,124,-112);
-function frame(t){const dt=Math.min(Math.max(0,(t-last)/1000),started?.05:.12);last=t;const T=TIME=t/1000;
+function frame(t){const realDt=Math.max(0,(t-last)/1000),dt=Math.min(realDt,started?.05:.12);last=t;const T=TIME=t/1000;
  if(KD_LAB){requestAnimationFrame(frame);return}
  if(!started){if(!MENU.hidden)menuCam(dt);requestAnimationFrame(frame);return}if(started){try{update(dt)}catch(err){console.error(err);try{kdRecover(err)}catch(_){}if(!window.__errShown){window.__errShown=1;log('Beklenmeyen hata yakalandı, oyun devam ediyor: '+err.message,'#ff8a70')}}}
  PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM);
@@ -16,7 +16,7 @@ function frame(t){const dt=Math.min(Math.max(0,(t-last)/1000),started?.05:.12);l
  tickFire(dt);
  if(csm)csm.update();else if(sun&&sun.castShadow){sun.target.position.set(P.x,0,P.z);sun.position.copy(sun.target.position).add(sunOff)}
  if(started)correctWarriorGrip(dt);renderer.info.reset();try{renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);const original=camera.position.clone();try{const [sx,sy,sz]=kdImpactOffset(dt,!PAUSED&&!(P.cls==="spi"&&/^(walk|run)/.test(me?.an?.cur?.getClip()?.name||""))&&P.ctl?.impactShake!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches);if(sx||sy||sz){camera.translateX(sx);camera.translateY(sy);camera.translateZ(sz);}renderWorldFrame()}finally{camera.position.copy(original);camera.updateMatrixWorld(true)}}catch(err){console.error(err)}
- fpsAcc+=dt;fpsN++;if(fpsAcc>.5){fpsV=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;window.__fps=fpsV}
+ fpsAcc+=realDt;fpsN++;if(fpsAcc>.5){fpsV=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;window.__fps=fpsV}
  requestAnimationFrame(frame)}
 addEventListener('error',e=>{if(!window.__ready)say('Hata: '+(e.message||'bilinmeyen'))});
 // gerçek dosya ilerlemesi: kaç dosya istendi, kaçı geldi
