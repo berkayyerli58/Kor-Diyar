@@ -825,11 +825,14 @@ TUTEL.addEventListener('click',e=>{if(e.target.closest('[data-hunt-walk]'))start
  const value=s.training?P.exp:s.progress,max=s.training?need(P.lvl):q.n;
  const pct=Math.min(100,Math.max(0,Math.round(value/max*100)));
  const button=s.visit?(s.ready?'Muhtar’a dön':'Muhtar’a git'):s.training?'Antrenman avına git':'Ava git';
- const h='<div class="k-tt">Yelkor Avı · '+(STARTER_QUESTS.indexOf(q)+1)+' / '+STARTER_QUESTS.length+'</div>'+
-  '<div class="k-st cur"><b>'+esc(q.name)+(s.active?' · '+s.progress+'/'+q.n:' · Sv. '+q.lvl)+'</b><span>'+esc(s.hint)+'</span></div>'+
+ const title=esc(q.name),step=STARTER_QUESTS.indexOf(q)+1;
+ const hint=esc(s.hint).replace('Muhtar Tolun','<strong>Muhtar Tolun</strong>');
+ const help=s.visit?'Karta tıkla. Yanına varınca konuşma açılır.':'Karta tıkla. Hedefe yaklaşınca avı sen başlat.';
+ const h='<div class="k-tt"><span class="kd-step" title="Yelkor Avı">'+step+'/'+STARTER_QUESTS.length+'</span><b>'+title+'</b></div>'+
+  '<div class="kd-objective">'+hint+'</div>'+
   (s.active||s.training?'<div class="kd-hunt-meter"><i style="width:'+pct+'%"></i></div>':'')+
-  '<div class="kd-hunt-pay">'+fmt(q.rw.gold)+' akçe · '+fmt(q.rw.exp)+' TP</div>'+
-  (p?'<button type="button" data-hunt-walk>'+button+' <span></span></button>':'');
+  '<div class="kd-hunt-pay">'+(s.active?s.progress+'/'+q.n:'Sv. '+q.lvl)+' · '+fmt(q.rw.gold)+' akçe · '+fmt(q.rw.exp)+' TP</div>'+
+  (p?'<div class="kd-walk-help">'+help+'</div><button type="button" data-hunt-walk><i aria-hidden="true">➤</i>'+button+' <span></span></button>':'');
  TUTEL.hidden=false;TUTEL.classList.add('kd-hunt');
  if(h!==markup||p&&!TUTEL.querySelector('[data-hunt-walk]')){TUTEL.innerHTML=h;markup=h}
  if(p)TUTEL.querySelector('button span').textContent='· '+Math.round(Math.hypot(p.x-P.x,p.z-P.z))+' m';
