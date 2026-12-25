@@ -40,7 +40,10 @@ test('real sword, axe and dagger GLBs use a single 4/7/11 particle batch',async(
   holder.userData={bladeAxis:V(0,1,0),bladeStart:start,bladeEnd:end};
   for(const [plus,n] of [[7,4],[8,7],[9,11]]){
    const fx=api.make(holder,plus,cls),p=fx.group.children[0].geometry.attributes.position;
-   assert.equal(fx.group.children.length,1);assert.equal(p.count,n);assert.equal(fx.group.children[0].material.vertexShader,api.shader);
+   assert.equal(fx.group.children.length,1);assert.equal(p.count,n);
+   const mat=fx.group.children[0].material;
+   assert.ok(mat.uniforms.mistSize.value>.35);
+   assert.ok(mat.fragmentShader.includes('vec4 kdStorm('));assert.equal(fx.group.children[0].material.vertexShader,api.shader);
    for(let i=0;i<n;i++)assert.ok(p.getY(i)>=start-.003&&p.getY(i)<=end+.003,id);
    api.drop(holder);assert.equal(holder.children.length,1);
   }
@@ -110,6 +113,8 @@ test('13 staff models · tip-bound sparks, short arcs and embers in one batch',a
    const fx=api.make(holder,plus,'mag'),points=fx.group.children[0];
    assert.equal(fx.group.children.length,1);assert.ok(points.isPoints);
    const {position,kind}=points.geometry.attributes;
+   assert.equal(kind.array.filter(k=>k===3).length,plus-6);
+   assert.ok(points.material.uniforms.mistSize.value>.63);
    assert.ok(kind,'staff '+tier);assert.equal(position.count,count);
    assert.equal(kind.array.filter(k=>k===1).length,arcs);
    assert.equal(kind.array.filter(k=>k===2).length,flames);
@@ -138,6 +143,8 @@ test('Ay Işığı bell FX stay on the crown in one disposable batch',()=>{
    for(const [i,num] of [count-arcs-fire-mist,arcs,fire,mist].entries())assert.equal(kind.array.filter(k=>k===i).length,num);
    for(let i=0;i<count;i++)assert.ok(position.getY(i)>.347&&position.getY(i)<.739);
    assert.ok(points.material.uniforms.bellScale.value>1.3);
+   assert.ok(points.material.uniforms.mistSize.value>.63);
+   assert.ok(points.material.fragmentShader.includes('vec4 kdStorm('));
    assert.ok(points.material.vertexShader.includes('if(bellScale>0.)'));
    assert.ok(points.material.fragmentShader.includes('vKind>2.5'));
    assert.equal(points.material.depthWrite,false);
