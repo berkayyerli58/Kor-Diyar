@@ -13,13 +13,60 @@ const kdForgeLive=new Set();
 function kdForgeMat(vs,fs,L,extra={}){return new THREE.ShaderMaterial({uniforms:{t:{value:0},f:{value:0},c:{value:new THREE.Color(L.c)},h:{value:new THREE.Color(L.h)},...extra},vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false})}
 function kdForgeGlowDrop(holder){const g=holder?.userData?.kdForgeGlow;if(!g)return;holder.userData.kdForgeGlow=null;kdForgeLive.delete(holder);g.group.removeFromParent();for(const o of g.group.children){o.geometry.dispose();o.material.dispose()}}
 // Yayı düz bir kılıç eksenine indirgemeden iki kanattan da yüzey noktaları al.
-const KD_BOW_STAR_VS=`attribute vec4 d;attribute vec3 bend;uniform float pull,t,size,px;varying float vA,vH;
+
+// Two drifting layers, a short forked arc and a hot spark share one sprite.
+const KD_STORM_GLSL=`
+vec4 kdStorm(vec2 p,float seed,float age,float power){
+ float y=p.y;
+ float phase=seed*41.+t*3.1;
+ float x=p.x-.084*sin(y*10.-phase)-.036*sin(y*18.-phase*1.75);
+ float veil=exp(-19.*x*x-10.*y*y);
+ float curl=x+.095*sin(y*12.+phase*.69);
+ float glow=veil*.35+.34*exp(-81.*curl*curl-14.*y*y);
+ float blink=smoothstep(.25,.32,age)*(1.-smoothstep(.36,.50,age));
+ float arc=0.;
+ if(blink>.001){
+  float u=(y+.5)*11.,j=floor(u),r=floor(t*16.)+seed*67.;
+  float z=mix(fract(sin(j*13.+r)*521.),fract(sin((j+1.)*13.+r)*521.),fract(u))-.5;
+  float a=x+.155*z;
+  float branch=abs(a-.58*max(y+.06,0.))+.8*max(-y-.06,0.);
+  float dist=min(abs(a),branch);
+  arc=blink*(1.-smoothstep(.005,.026,dist)+.48*exp(-dist*25.))*(1.-smoothstep(.21,.41,abs(y)));
+ }
+ vec2 q=p-vec2(.15*sin(seed*87.+age*4.),.54*age-.23);
+ float spark=exp(-2300.*q.x*q.x-540.*q.y*q.y);
+ float edge=1.-smoothstep(.34,.5,length(p));
+ return vec4(mix(c,h,clamp(.19*veil+arc+spark,0.,1.)),min(1.,glow+arc+spark)*edge*power*f);
+}`;
+const KD_SURFACE_FS=`
+uniform vec3 c,h;
+uniform float f,t;
+varying float vA,vH,vMist,vAge;
+${KD_STORM_GLSL}
+void main(){
+ vec2 p=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);
+ if(vMist>.5){gl_FragColor=kdStorm(p,vH,vAge,vA);return;}
+ vec2 q=abs(p*2.);
+ float r=dot(q,q);
+ float star=1.25*exp(-r*16.)+exp(-q.x*22.-q.y*2.7)+exp(-q.y*22.-q.x*2.7)+.19*exp(-r*3.2);
+ gl_FragColor=vec4(mix(c,h,clamp(star,0.,1.)),min(star,1.)*vA*f*(1.-smoothstep(.72,1.,max(q.x,q.y))));
+}`;
+const KD_BOW_STAR_VS=`attribute vec4 d;attribute vec3 bend;uniform float pull,t,size,px,mistSize;varying float vA,vH,vMist,vAge;
 void main(){
  vec3 p=position+bend*pull;float k=fract(t*(.64+.57*d.y)+d.x);
  float sweep=pow(.5+.5*cos(7.*p.y-t*4.),3.);
  vH=d.y;vA=(.24+.76*sin(3.14159*k))*(.32+.68*sweep);
  vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;
- gl_PointSize=clamp(size*length(modelMatrix[0].xyz)*px*(.56+.75*d.z)*(.58+.52*vA)/max(.6,-m.z),0.,72.);
+ vMist=mod(float(gl_VertexID),5.)==1.0 ? 1.0 : 0.0;
+ vAge=fract(t*(.49+.18*d.y)+d.x);
+ float width=size*(.56+.75*d.z)*(.58+.52*vA)*1.26;
+ if(vMist>.5){
+  m.xy+=vec2(.052*sin(vAge*6.+d.y*12.),.16*vAge);
+  gl_Position=projectionMatrix*m;
+  width=mistSize*(.68+.32*vAge);
+  vA=.78*smoothstep(0.,.19,vAge)*(1.-smoothstep(.53,1.,vAge));
+ }
+ gl_PointSize=clamp(width*length(modelMatrix[0].xyz)*px/max(.6,-m.z),0.,88.);
 }`;
 function kdYayYildiz(h,g,n){
  const model=h.children[0];if(!model)return false;
@@ -128,22 +175,22 @@ function kdGearGlintTone(root,L){
 const KD_STAFF_SPARK_VS=`
 attribute vec4 d;
 attribute float kind;
-uniform float bellScale;
+uniform float bellScale,mistSize;
 uniform float t,px;
 uniform vec3 ax,sd,nr;
 varying vec2 vDir;
-varying float vKind,vPulse,vSeed;
+varying float vKind,vPulse,vSeed,vAge;
 void main(){
  vec3 side=sd*cos(d.z*6.28318)+nr*sin(d.z*6.28318);
  float k=fract(t*(.85+.52*d.y)+d.x);
  vec3 p=position;
  vec3 direction=ax+side*(d.w-.5)*1.25;
- float diameter=.058+.035*d.z;
+ float diameter=.079+.048*d.z;
  float pulse=smoothstep(.0,.09,k)*(1.-smoothstep(.22,.66,k));
  if(kind<.5){
   p+=direction*(.045+.17*d.y)*k+side*.028*k*k;
  }else if(kind<1.5){
-  diameter=.24+.055*d.y;
+  diameter=.31+.068*d.y;
   direction=ax*.55+side*.92;
   pulse=smoothstep(.02,.065,k)*(1.-smoothstep(.095,.20,k));
   p+=direction*.048;
@@ -155,13 +202,13 @@ void main(){
  if(bellScale>0.){
   diameter*=bellScale;
   if(kind<.5)p+=direction*.19*k+side*.095*k;
-  if(kind>2.5){
-   float age=fract(t*(.46+.21*d.y)+d.x);
-   direction=ax+side*.26;
-   p=position+ax*(.04+.34*age)+side*(.065+.075*age+.035*sin(age*7.+d.x*12.));
-   diameter=.35+.18*age;
-   pulse=.48*smoothstep(0.,.23,age)*(1.-smoothstep(.48,1.,age));
-  }
+ }
+ vAge=fract(t*(.46+.21*d.y)+d.x);
+ if(kind>2.5){
+  direction=ax+side*.32;
+  p=position+ax*(.04+.42*vAge)+side*(.065+.105*vAge+.049*sin(vAge*7.+d.x*12.));
+  diameter=mistSize*(.68+.32*vAge);
+  pulse=.79*smoothstep(0.,.2,vAge)*(1.-smoothstep(.5,1.,vAge));
  }
  vec4 mv=modelViewMatrix*vec4(p,1.);
  vec3 viewDir=mat3(modelViewMatrix)*direction;
@@ -169,13 +216,14 @@ void main(){
  vDir=length(projected)>.0001?normalize(projected):vec2(0.,1.);
  vPulse=pulse;vSeed=d.x;vKind=kind;
  gl_Position=projectionMatrix*mv;
- gl_PointSize=clamp(diameter*length(modelMatrix[0].xyz)*px/max(.6,-mv.z),1.,64.);
+ gl_PointSize=clamp(diameter*length(modelMatrix[0].xyz)*px/max(.6,-mv.z),1.,104.);
 }`;
 const KD_STAFF_SPARK_FS=`
 uniform vec3 c,h;
 uniform float t,f;
 varying vec2 vDir;
-varying float vKind,vPulse,vSeed;
+varying float vKind,vPulse,vSeed,vAge;
+${KD_STORM_GLSL}
 void main(){
  vec2 p=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);
  float x=dot(p,vec2(vDir.y,-vDir.x)),y=dot(p,vDir);
@@ -192,10 +240,7 @@ void main(){
   core=(1.-smoothstep(.009,.039,dist))*endFade;
   halo=.32*exp(-dist*19.)*endFade;
  }else if(vKind>2.5){
-  float bend=.085*sin(11.*y-3.*t+21.*vSeed)+.035*sin(19.*y-5.*t);
-  float a=x-bend;
-  core=.24*exp(-95.*a*a-15.*y*y);
-  halo=.36*exp(-20.*a*a-11.*y*y);
+  gl_FragColor=kdStorm(vec2(x,y),vSeed,vAge,vPulse);return;
  }else{
   float u=clamp((y+.32)/.74,0.,1.);
   float bend=u*(.09*sin(10.*u-t*8.+vSeed*23.)+.04*sin(16.*u-t*12.));
@@ -211,7 +256,9 @@ void main(){
 function kdStaffSparkSurface(holder,g,n,ax,start,end,plus){
  if(!kdBladeYildiz(holder,g,n,ax,start,end))return false;
  const kinds=new Float32Array(n);
- if(plus>=8)kinds[n-2]=1;
+ kinds[1]=3;
+ if(plus>=8){kinds[3]=3;kinds[n-2]=1}
+ if(plus===9)kinds[5]=3;
  if(plus===9){kinds[n-5]=1;kinds[n-1]=2;kinds[n-3]=2}
  g.setAttribute('kind',new THREE.BufferAttribute(kinds,1));
  return true
@@ -235,7 +282,7 @@ function kdForgeGlowMake(holder,plus,cls){
   g.setAttribute('kind',new THREE.BufferAttribute(kinds,1));
  }
  const staff=plume||cls==='mag'&&!bell&&!u.kdAuraBow&&kdStaffSparkSurface(holder,g,n,ax,s,e,plus);
- const stars=new THREE.Points(g,kdForgeMat(staff?KD_STAFF_SPARK_VS:(yay||surface)?KD_BOW_STAR_VS:KD_STAR_VS,staff?KD_STAFF_SPARK_FS:KD_STAR_FS,plume&&holder.children[0]?.kdFanTipMesh?kdGearGlintTone(holder.children[0].kdFanTipMesh,L):kdWeaponGlintTone(holder,L),{bellScale:{value:plume?1.32+.11*(plus-7):0},pull:{value:0},size:{value:L.size*(bell?1.15:surface?.82:1)},px:{value:900},ax:{value:ax},sd:{value:sd},nr:{value:nr},span:{value:new THREE.Vector4(s,e,r,0)}}));stars.renderOrder=9;group.add(stars);
+ const stars=new THREE.Points(g,kdForgeMat(staff?KD_STAFF_SPARK_VS:(yay||surface)?KD_BOW_STAR_VS:KD_STAR_VS,staff?KD_STAFF_SPARK_FS:(yay||surface)?KD_SURFACE_FS:KD_STAR_FS,plume&&holder.children[0]?.kdFanTipMesh?kdGearGlintTone(holder.children[0].kdFanTipMesh,L):kdWeaponGlintTone(holder,L),{mistSize:{value:(staff ? .76 : (cls==='asn'||cls==='nin') ? .44 : .55)*(.84+.08*(plus-7))},bellScale:{value:plume?1.32+.11*(plus-7):0},pull:{value:0},size:{value:L.size*(bell?1.15:surface?.82:1)},px:{value:900},ax:{value:ax},sd:{value:sd},nr:{value:nr},span:{value:new THREE.Vector4(s,e,r,0)}}));stars.renderOrder=9;group.add(stars);
  for(const o of group.children){o.frustumCulled=false;o.userData.kdWeaponFlame=true}
  holder.add(group);kdForgeLive.add(holder);return holder.userData.kdForgeGlow={plus,cls,group,age:0}}
 function kdForgeTickHolder(h,plus,dt){
