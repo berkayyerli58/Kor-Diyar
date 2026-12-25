@@ -263,10 +263,10 @@ function kdFanPose(actor){
   const k=active?THREE.MathUtils.smoothstep(t,0,.11)*(1-THREE.MathUtils.smoothstep(t,d-.13,d)):0;
   // Counter the hand's animation in socket space, leaving fingers/wrist intact.
   const handQ=r.hand.getWorldQuaternion(new THREE.Quaternion());
-  const up=new THREE.Vector3(-.29,.94,.22).normalize();
+  const up=new THREE.Vector3(-.075,.96,.29).normalize();
   r.carryFrame.copy(handQ.invert()).multiply(actor.obj.getWorldQuaternion(new THREE.Quaternion()))
-    .multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),up));
-  r.holder.quaternion.copy(r.carryFrame).slerp(r.localFrame,k);
+    .multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),up)).normalize();
+  r.holder.quaternion.copy(r.carryFrame).slerp(r.localFrame,k).normalize();
  }
  if(['death','hit','ride'].includes(name))return;
  const {V,q,set}=kdMageMath(actor.obj),facing=q(actor.obj),run=name==='run',moving=run||name==='walk',time=a?.time||0,phase=time/(a?.getClip()?.duration||1);

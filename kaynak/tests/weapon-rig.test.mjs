@@ -45,10 +45,10 @@ test('all original playable rigs retain calibrated hand sockets through gait, in
   if(kind==='spi')holder=api.fan(a,{tier:0,plus:0});
   else if(kind==='mag'){const asset=await weaponAsset('mag');holder=api.mage(a,asset,{plus:0})}
   else{holder=new THREE.Group();holder.scale.setScalar(1/hand.getWorldScale(V()).x);holder.userData={bladeAxis:V(0,1,0),bladeEnd:.85};api.grip(a.obj,hand);api.sword(holder,V(0,1,0));api.gripOn(a.obj,true);api.bind(a,holder,'Right','sword')}
-  assert.ok(holder);const lp=holder.position.clone(),lq=holder.quaternion.clone(),ls=holder.scale.clone(),run=(dt,mounted)=>{api.restore(a);api.fanRestore(a);api.mageRestore(a);api.unseat(a);a.an.update(dt);api.seat(a,mounted,dt);api.fanPose(a);api.magePose(a,dt);api.after(a,dt,mounted);a.obj.updateMatrixWorld(true);assert.equal(holder.parent,hand);let expected=lq;
-  if(kind==='spi'&&a.an.cur.getClip().name==='kd_fan_atk1'){
+  assert.ok(holder);const lp=holder.position.clone(),lq=holder.quaternion.clone(),ls=holder.scale.clone(),run=(dt,mounted)=>{api.restore(a);api.fanRestore(a);api.mageRestore(a);api.unseat(a);a.an.update(dt);api.seat(a,mounted,dt);api.fanPose(a);api.magePose(a,dt);api.after(a,dt,mounted);a.obj.updateMatrixWorld(true);assert.equal(holder.parent,hand);let expected=kind==='spi'?a.kdFan.carryFrame:lq;
+  if(kind==='spi'&&/^kd_(fan_atk|magic_)/.test(a.an.cur.getClip().name)){
    const action=a.an.cur,t=action.time,d=action.getClip().duration;
-   expected=lq.clone().slerp(a.kdFan.localFrame,THREE.MathUtils.smoothstep(t,0,.11)*(1-THREE.MathUtils.smoothstep(t,d-.13,d)));
+   expected=expected.clone().slerp(a.kdFan.localFrame,THREE.MathUtils.smoothstep(t,0,.11)*(1-THREE.MathUtils.smoothstep(t,d-.13,d)));
    if(t>.12&&t<d-.14)assert.ok(holder.quaternion.angleTo(a.kdFan.localFrame)<1e-6,'authored strike frame');
   }
   assert.ok(holder.position.distanceTo(lp)<1e-7&&holder.quaternion.angleTo(expected)<1e-6&&holder.scale.distanceTo(ls)<1e-7);assert.ok(point(holder).toArray().every(Number.isFinite));const weights=[...a.an.kdActive].reduce((n,v)=>n+v.getEffectiveWeight(),0);assert.ok(Math.abs(weights-1)<1e-5,'all interruption weights normalized')};
