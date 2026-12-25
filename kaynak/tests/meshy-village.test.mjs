@@ -100,14 +100,14 @@ test('creature attack effects follow baked paw paths, render three bands and res
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 test('rare fox, bear and boar have animated luminous tips on the torso without changing the base material',async()=>{
  const s=read('../src/game_yelkor_starter.js').toString();
- const api2=Function('THREE','mergeGeometries',s.slice(s.indexOf('const kdRidgeKits'),s.indexOf('{const old=charFor;'))+'return {add:kdLuminousRidge,tick:kdPulseRidges}')(THREE,mergeGeometries);
+ const api2=Function('THREE','mergeGeometries',s.slice(s.indexOf('const kdRidgeKits'),s.indexOf('{const old=charFor;'))+'return {add:kdLuminousRidge,tick:kdPulseRidges,surface:kdRidgeSurface}')(THREE,mergeGeometries);
  for(const id of ['fox','forest_bear','pig']){
   const g=api.rig(await model(id),api.animals[id]),root=clone(g.scene),o=new THREE.Group();
   o.add(root);root.scale.setScalar(2.4);
   const c={starterId:id,band:2,coat:0,model:'kd_'+id},mat=root.children[0].material;
   api2.add(o,c);assert.ok(!o.getObjectByName('Yelkor_Kristal'));
   c.coat=1;api2.add(o,c);
-  const gem=o.getObjectByName('Yelkor_Kristal');assert.equal(gem.parent.name,'KDAnimalBody');assert.equal(root.children[0].material,mat);
+  const gem=o.getObjectByName('Yelkor_Kristal'),surface=api2.surface(o,5);assert.ok(gem&&surface);assert.match(gem.parent.name,/^KDAnimal(Body|Pelvis)$/);assert.equal(gem.parent,surface.bone);assert.equal(gem.children.length,1);assert.ok(surface.samples.length>=2);assert.ok(surface.samples.every(p=>p.y>.5));assert.equal(root.children[0].material,mat);
   const mix=new THREE.AnimationMixer(root);mix.clipAction(g.animations.find(a=>a.name==='run')).play();
   const frame=t=>{mix.setTime(t);o.updateMatrixWorld(true);api2.tick(t);return [gem.matrixWorld.toArray(),gem.children[0].material.uniforms.pulse.value]};
   const a=frame(.01),b=frame(.21);assert.ok(b[0].every(Number.isFinite));assert.notDeepEqual(a[0],b[0]);assert.notEqual(a[1],b[1]);
