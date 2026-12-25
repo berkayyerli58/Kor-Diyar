@@ -311,7 +311,7 @@ function kdYelkorMarketLights(){
 // One continuous sheet of paving, with a common stone scale at every junction.
 // Rasterize only the nearby cells at load time. No per-frame path queries.
 function kdYelkorPaving(V){
- const step=.25,stride=801,mid=400,mask=new Uint8Array(stride*stride);
+ const step=.5,stride=401,mid=200,mask=new Uint8Array(stride*stride);
  const smooth=THREE.MathUtils.smoothstep;
  function stamp(angle,start,end,radius,feather,fade,opacity){
   const s=Math.sin(angle),c=Math.cos(angle),pad=radius+feather+1;
@@ -338,7 +338,10 @@ function kdYelkorPaving(V){
   if(ids[k])return ids[k]-1;
   const x=(k%stride-mid)*step,z=(Math.floor(k/stride)-mid)*step;
   vertices.push(V.x+x,H(V.x+x,V.z+z),V.z+z);uv.push(x/2.6,-z/2.6);
-  colors.push(255,255,255,mask[k]);ids[k]=vertices.length/3;return ids[k]-1;
+  // Low-frequency stone patina plus moss close to the feathered edge.
+  const grain=.5+.25*Math.sin(x*.57+z*.24)+.18*Math.sin(z*.83-x*.31);
+  const moss=(1-mask[k]/255)*Math.max(0,Math.sin(x*.93+z*.66)*Math.cos(z*.4-x*.29))*.16;
+  colors.push(Math.round(248-15*grain-38*moss),Math.round(244-11*grain+10*moss),Math.round(233-16*grain-44*moss),mask[k]);ids[k]=vertices.length/3;return ids[k]-1;
  }
  for(let k=0;k<mask.length-stride-1;k++){
   if(!(mask[k]|mask[k+1]|mask[k+stride]|mask[k+stride+1]))continue;
@@ -350,7 +353,7 @@ function kdYelkorPaving(V){
  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
  geo.setAttribute('color',new THREE.Uint8BufferAttribute(colors,4,true));
  geo.setIndex(indices);geo.computeVertexNormals();
- const mat=gmat('cobblestone_floor_08','#b9b4a9');
+ const mat=gmat('cobblestone_floor_08','#d2c5ae');
  Object.assign(mat,{vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const paving=new THREE.Mesh(geo,mat);paving.name='Yelkor_paving';paving.receiveShadow=true;paving.renderOrder=-2;scene.add(paving);
 }

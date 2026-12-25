@@ -129,12 +129,12 @@ function kdWarriorPlantFeet(actor,dt,travel,terrain){
   const ramp=THREE.MathUtils.smoothstep(f/stance,0,.17)*(1-THREE.MathUtils.smoothstep(f/stance,.78,1));
   // The authored foot contact includes toe roll. Add only the difference
   // in local terrain height, not a second vertical animation.
-  if(typeof terrain==='function'){const rp=kdRigPoint(root),gy=terrain(contact.x,contact.z),base=terrain(rp.x,rp.z);if(Number.isFinite(gy+base))error.y=clamp(gy-base,-.07,.07)}
-  if(u.kdSpiritGait){
-   state.height=(state.height||0)+(error.y-(state.height||0))*(1-Math.exp(-dt*25));
-   error.y=state.height;
-   error.multiplyScalar(THREE.MathUtils.smoothstep(act.getEffectiveWeight(),.83,1));
-  }
+  if(typeof terrain==='function'){const rp=kdRigPoint(root),gy=terrain(contact.x,contact.z);if(Number.isFinite(gy+rp.y))error.y=clamp(gy-rp.y,-.07,.07)}
+  // Apply a damped correction in every class, including Ninja. This limits
+  // ankle jolts at pavement edges while keeping the authored toe roll.
+  state.height=(state.height||0)+(error.y-(state.height||0))*(1-Math.exp(-Math.max(0,Math.min(.08,dt))*25));
+  error.y=state.height;
+  error.multiplyScalar(THREE.MathUtils.smoothstep(act.getEffectiveWeight(),.83,1));
   error.clampLength(0,.085*scale).multiplyScalar(ramp);
   if(error.lengthSq()<1e-8)continue;
   const pole=new THREE.Vector3((i?-1:1)*(u.kdSpiritGait?.035:.06),0,1).applyQuaternion(rootQ);
@@ -144,10 +144,12 @@ function kdWarriorPlantFeet(actor,dt,travel,terrain){
 function kdWeaponRigAfterPose(actor,dt,mounted=false){
  const sockets=actor.kdSockets;if(!sockets?.size)return;
  const name=actor.an?.cur?.getClip()?.name||'idle',layer=kdRigLayer(actor,'kdWeaponLayer'),root=actor.obj;
- if(name==='death')return;
- // Ninja silahları kendi klibinde iki kol ile birlikte çözülür.
- // İkinci IK geçişi dirsek yönünü ve ok-kiriş temasını bozar.
- if(!mounted&&actor.kdNin&&/^kd_(nin_|vr_nd|wsk_nin_)/.test(name))return;
+ if(name==='death'||name==='hit'){for(const r of sockets.values())r.shift.set(0,0,0);return;}
+ // Ninja's authored clips solve both arms and the bowstring together.
+ // Only a small dagger carry clearance is allowed; never re-solve the
+ // bow, draw hand, attacks or skill poses.
+ const ninCarry=!mounted&&!!actor.kdNin&&/^kd_nin_d_(idle|walk|run|guard|select)$/.test(name);
+ if(!mounted&&actor.kdNin&&/^kd_(nin_|vr_nd|wsk_nin_)/.test(name)&&!ninCarry){for(const r of sockets.values())r.shift.set(0,0,0);return}
  const q=kdRigQuat(root),V=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(q),caps=kdRigBody(actor)?.map(([a,b,r])=>[kdRigPoint(a),kdRigPoint(b),r])||[];
  const set=(b,v)=>{kdRigSave(layer,b);kdRigSetWorld(b,v)};
  for(const r of sockets.values()){
@@ -202,12 +204,16 @@ function kdWeaponRigAfterPose(actor,dt,mounted=false){
   // Correct only actual body penetration, not normal arm swing or authored
   // skill timing. Bound the correction, and ease back to the original pose.
   r.holder.updateWorldMatrix(true,true);const push=kdRigPenetration(r,caps);
-  const limit=/^(idle|run|walk|ride|kd_select)/.test(name)?.18:.11;
+  const gripCarry=ninCarry||r.profile==='fan'&&/^(idle|run|walk|kd_guard_idle|kd_select_idle)$/.test(name);
+  const limit=ninCarry?.055:gripCarry?.09:/^(idle|run|walk|ride|kd_select)/.test(name)?.18:.11;
   if(push.lengthSq()>1e-8)push.add(V(side*.025,0,0));push.clampLength(0,limit);
   r.shift.lerp(push,1-Math.exp(-Math.max(.001,dt)*28));
   if(r.shift.lengthSq()>1e-6){
    const wrist=kdRigQuat(r.hand);
-   kdSolveTwoBone(r.upper,r.elbow,r.hand,kdRigPoint(r.hand).add(r.shift),V(side*.65,-.25,-.8),set);set(r.hand,wrist);
+   kdSolveTwoBone(r.upper,r.elbow,r.hand,kdRigPoint(r.hand).add(r.shift),V(side*.65,-.25,-.8),set);
+   // Carry corrections move the forearm and palm as a unit. Resetting the
+   // old world wrist here would undo the measured grip and bend the wrist.
+   if(!gripCarry)set(r.hand,wrist);
    r.holder.updateWorldMatrix(true,true);
   }
  }

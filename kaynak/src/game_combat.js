@@ -117,8 +117,11 @@ function kdStrikeSparks(t,y,s,heavy,step){
  if(typeof addFx!=='function'||typeof THREE==='undefined')return;
  const yaw=Math.atan2(t.x-P.x,t.z-P.z),dx=Math.sin(yaw),dz=Math.cos(yaw);
  const x=t.x-dx*.32*s,z=t.z-dz*.32*s,side=step===1?-1:1;
- const color=t.kdCritical?0xffe294:P.cls==='spi'?0xbceaff:0xffbc70;
- const count=heavy?6:3;
+ const stone=t.kind==='stone',color=t.kdCritical?0xffe294:stone?0xd9bf91:P.cls==='spi'?0xbceaff:0xffbc70;
+ // Kor already has its own crack and dust effect. Limit duplicate particles,
+ // especially when a high attack-speed combo hits several targets.
+ const quality=typeof Q==='undefined'?1:Q.fxq;
+ const count=stone?(heavy?3:2):quality===0?(heavy?3:2):heavy?6:3;
  for(let i=0;i<count;i++){
   const v=(i+1)/count,across=side*(.16+.37*v),out=.06+.06*(i%3);
   const vx=dz*across+dx*out,vz=-dx*across+dz*out,vy=(heavy?.48:.29)*Math.sin(2.4*i+.7)+.16;
