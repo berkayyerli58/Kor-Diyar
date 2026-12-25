@@ -16,6 +16,32 @@ h1,h2,h3,button{font-family:Cinzel,Georgia,serif}
 button{cursor:pointer}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* KSans = paketli Alegreya Sans, SIL OFL 1.1. */
+#mm #kdMap{margin:9px -12px 0;padding:3px 5px 5px;font:500 15px/18px KSans,sans-serif;
+ color:#f4f0e5;background:linear-gradient(90deg,transparent,#100e0bee 19% 81%,transparent);
+ text-shadow:1px 0 #16120f,-1px 0 #16120f,0 1px #16120f,0 -1px #16120f}
+#mm #kdMap [title]{pointer-events:auto}
+#mm #kdArea{color:#ffd277;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#mm #kdXZ,#mm #kdTime,#mm #kdDate{font:14px/18px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+#mm #kdTime{color:#78dde8}#mm #kdDate{color:#a8c6eb;margin-left:7px}
+#mm #kdMap #pos{font:500 14px/17px KSans,sans-serif!important;color:#d8d1bd!important;margin:0;letter-spacing:0;overflow-wrap:anywhere;max-height:34px;overflow:hidden}
+body:has(#kdMap) #qtrack,body:has(#kdMap) .k-track{top:308px!important}
+body:has(#kdMap):has(.k-tut:not([hidden])) #qtrack{top:470px!important}
+@media(max-height:800px){#mm #kdDate{display:none}body:has(#kdMap):has(.k-tut:not([hidden])) #qtrack{top:454px!important}}
+#tip:has(.kd-tip.kd-bell){background:linear-gradient(145deg,#251b14f5,#100d0bf7)!important;border:1px solid #966846!important;
+ border-radius:3px!important;box-shadow:inset 0 0 0 2px #261b12,0 4px 10px #0008!important;min-width:247px;max-height:calc(100vh - 16px);box-sizing:border-box}
+#tip .kd-tip.kd-bell{font:500 15px/1.32 KSans,sans-serif;color:#efe7d6;text-shadow:none;text-align:left;font-variant-numeric:tabular-nums}
+#tip .kd-bell .ti-ad{font:700 19px/1.2 KSans,sans-serif!important;color:#ffd277!important;text-align:center}
+#tip .kd-bell .ti.sol,#tip .kd-bell .bos{color:#c4b8a4}
+#tip .kd-bell .kd-line{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #725036;margin-top:5px;padding-top:5px}
+#tip .kd-bell .kd-pair{display:flex;justify-content:space-between;gap:8px}
+#tip .kd-bell .kd-pair b{white-space:nowrap}
+#tip:has(.kd-bell)::before,#tip:has(.kd-bell)::after{content:"";position:absolute;width:8px;height:8px;border:solid #cf965f;pointer-events:none}
+#tip:has(.kd-bell)::before{left:2px;top:2px;border-width:1px 0 0 1px}
+#tip:has(.kd-bell)::after{right:2px;bottom:2px;border-width:0 1px 1px 0}
+#tip .kd-bell .kd-line b{color:#fff}#tip .kd-bell .ti-tas{margin:6px 0}
+#tip .kd-bell .ti.sat{color:#ffd49c;text-align:right}
+@media(max-height:800px){#tip .kd-tip.kd-bell{font-size:14px;line-height:1.23}}
 </style>
 </head>
 <body>
@@ -92,7 +118,7 @@ button{cursor:pointer}
     <button class="mb" id="helpB">Yardım (H)</button>
   </div>
   <div id="tf" hidden><b id="tfn"></b> <small id="tfl"></small><div class="bar"><i id="tfb"></i><span id="tfh"></span></div><small id="tfs"></small></div>
-  <div id="mm"><canvas id="mmc" width="180" height="180"></canvas><div id="pos"></div></div>
+  <div id="mm"><canvas id="mmc" width="180" height="180"></canvas><div id="kdMap"><div id="kdArea"></div><div id="kdXZ"></div><div title="Cihazın yerel saati ve tarihi"><span id="kdTime"></span><span id="kdDate"></span></div><div id="pos"></div></div></div>
   <div id="log"></div>
   <div id="hint"></div>
   <div id="st">
