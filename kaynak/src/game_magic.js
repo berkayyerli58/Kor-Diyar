@@ -191,12 +191,9 @@ const KD_FAN_LIGHT_FS=`
  void main(){
   vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x),t=uAge;if(r>1.)discard;
   float fade=smoothstep(0.,.12,t)*(1.-smoothstep(.72,1.,t));
-  float wave=sin(a*(5.+mod(uStyle,4.))+r*16.-t*9.+uStyle)*.5+.5;
-  float wisps=pow(abs(sin(a*(7.+uStyle)-r*13.+t*8.)),8.)*exp(-pow((r-.53)/.34,2.));
-  float shell=exp(-pow((r-.82-.035*sin(a*6.+t*10.))/.075,2.))*(.48+.52*wave);
-  float haze=exp(-r*r*3.5)*.16,heart=exp(-r*r*17.)*.30;
-  float orbit=exp(-pow((r-.58-.11*sin(a*(2.+mod(uStyle,3.))+t*7.))/.055,2.))*.18;
-  float energy=haze+heart+shell*.58+wisps*.25+orbit;
+  float haze=exp(-r*r*9.)*.41,heart=exp(-r*r*48.)*.61;
+  float shell=0.,wisps=.13*exp(-abs(p.x+.04*sin(t*11.+p.y*6.+uStyle))*28.-r*3.);
+  float energy=haze+heart+wisps;
   vec3 col=mix(uBase,uHi,clamp(haze*1.9+shell+wisps*.65,0.,1.));col=mix(col,uCore,heart*.95);
   gl_FragColor=vec4(col,min(.72,energy*fade*uPower)*(1.-smoothstep(.94,1.,r)));
  }`;
@@ -236,22 +233,74 @@ function kdMoonSilk(p,name,origin,life,count,curve,motion,opts={}){
  motion(mesh,0);
  return kdFxAdd(mesh,life,true,motion,opts)
 }
-function kdMoonImpact(s,p,x,y,z){
- const sun=s.id==='ilahidarbe',petals=VQ()<.6?5:8,o=new THREE.Vector3(x,y+.1,z);
- if(sun){
-  // Split the descending shaft just above the target, then open lotus petals.
-  kdMoonSilk(p,'darbe',o,.48,3,(j,t,w)=>{
-   const a=j*2.0944+t*3.9,r=.09+Math.sin(t*Math.PI)*.68+w*.19;
-   return [Math.cos(a)*r,6*(1-t),Math.sin(a)*r]
-  },(m,k)=>{m.rotation.y=-k*1.8;m.scale.y=1-.87*smoothstepMagic(k)});
-  kdSkillField(s,x,z,1.95,.65,false,{priority:1,power:.55})
+// Ay Işığı • Tek atımlık alev. Üç boyutlu yüzeyler tek çizimde birleşir.
+// Doku koordinatı yukarı taşınır. Kök önce parlar, tepe incelirken taban söner.
+const KD_AY_FIRE=`
+varying vec2 vUv;
+uniform float uAge;
+uniform vec3 uBase,uHi,uCore;
+float hash21(vec2 p){
+ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+ q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);
+}
+float noise2(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),f.x),
+ mix(hash21(i+vec2(0.,1.)),hash21(i+1.),f.x),f.y);
+}
+void main(){
+ float t=uAge,y=vUv.y,x=fract(vUv.x)*2.-1.;
+ float seed=floor(vUv.x)*13.1;
+ vec2 q=vec2(x*2.6+seed,y*3.6-t*5.3);
+ float warp=noise2(q*.68+4.)-.5;
+ q.x+=warp*1.6;
+ float n=noise2(q)*.62+noise2(q*2.18+vec2(8.,-t*2.))*.27+noise2(q*4.7)*.11;
+ float edge=abs(x+warp*(.18+y*.66));
+ float heat=1.-edge*1.18-y*.91+(n-.53)*1.65;
+ float body=smoothstep(.05,.35,heat);
+ float a=(body*.83+.20*smoothstep(-.38,.16,heat))*smoothstep(0.,.08,y)*(1.-smoothstep(.72,1.,y))*(1.-smoothstep(.69,1.,abs(x)));
+ float fade=smoothstep(0.,.065,t)*(1.-smoothstep(.36,1.,t));
+ vec3 c=mix(uBase,uHi,smoothstep(.06,.72,heat));
+ c=mix(c,uCore,smoothstep(.73,1.13,heat)*.83);
+ gl_FragColor=vec4(c,a*fade);
+}`;
+// spread = distance to the first tongues, width and height are world units.
+function kdAyFire(p,name,point,spread,width,height,life,count,opts={}){
+ const pos=[],uv=[],idx=[],n=VQ()<.6?Math.max(3,Math.ceil(count*.6)):count;
+ for(let i=0;i<n;i++){
+  const a=i*6.283185/n,dx=Math.cos(a),dz=Math.sin(a),q=(i*.618+.3)%1;
+  const h=height*(.68+q*.48),w=width*(.8+q*.32);
+  for(let j=0;j<=4;j++){
+   const t=j*.25,r=spread*(.83+.24*q)+width*t*(q-.28),k=pos.length/3;
+   for(const e of [-1,1]){
+    pos.push(dx*r-dz*w*e,h*t,dz*r+dx*w*e);
+    uv.push(i+(e<0?.001:.999),t)
+   }
+   if(j<4)idx.push(k,k+1,k+2,k+1,k+3,k+2)
+  }
  }
- kdMoonSilk(p,sun?'nilüfer':'yel',o,sun?.67:.42,sun?petals:2,(j,t,w)=>{
-  const a=sun?2*Math.PI*j/petals+t*.56:j*Math.PI+t*3.05;
-  const r=sun?.32+1.38*t+w*.16:1.05+w*.22;
-  return [Math.cos(a)*r,sun?.1+1.2*t*t+w*.19:.12+t*1.54+w*.13,Math.sin(a)*r]
- },(m,k)=>{const q=.42+.68*smoothstepMagic(k/.53);m.scale.set(q,.52+.62*k,q);m.rotation.y=k*(sun?.45:2.75)},{priority:1});
- kdSkillParticles(s,x,y+.38,z,sun?16:9,sun?1.35:.85,.48,'burst',0,{priority:1,size:.78})
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+ const o=new THREE.Mesh(g,kdMagicMat(p,KD_AY_FIRE,1));o.name=name;o.position.copy(point);o.renderOrder=6;
+ o.material.blending=THREE.NormalBlending;o.material.forceSinglePass=true;
+ const move=(m,k)=>{
+  const f=smoothstepMagic(k/.29),r=.48+.52*f+.22*k;
+  m.scale.set(r,(.3+.7*f)*(1-.52*k*k),r);
+  const at=opts.follow?.();if(at)m.position.copy(at);
+  m.position.y=(at||point).y+.18*height*k*k
+ };
+ move(o,0);return kdFxAdd(o,life,true,move,opts)
+}
+function kdAySparks(s,p,at,n,r,life,opts={}){
+ const sparks=kdSkillParticles(s,at.x,at.y+.12,at.z,n,r,life,'burst',0,{size:.67,...opts});
+ if(!sparks)return;
+ const u=sparks.material.uniforms;u.uForm.value=0;u.uBase.value.copy(p.base);u.uHi.value.copy(p.hi)
+}
+function kdMoonImpact(s,p,x,y,z){
+ const sun=s.id==='ilahidarbe',at=new THREE.Vector3(x,y+.04,z);
+ kdAyFire(p,sun?'ay_ilahi':'ay_yel',at,sun?.45:.26,sun?.62:.45,sun?2.25:1.35,sun?.57:.39,sun?7:5,{priority:2});
+ kdAySparks(s,p,at,sun?15:9,sun?.92:.65,.49,{priority:1})
 }
 function kdMoonWind(p,m,d){
  const yaw=Math.atan2(d.x,d.z);
@@ -260,23 +309,6 @@ function kdMoonWind(p,m,d){
   return [1.12*u,(j?-.32:.32)*u+w*.12,-1.26*u*u-j*.54+w*.21]
  },o=>{o.rotation.y=yaw;o.position.copy(p.pos)},{priority:2,alive:()=>p.kdMagic===m&&!!p.g.parent})
 }
-// Only created after the buff is accepted. Blessing opens from the feet,
-// the weapon aura closes around its moving grip. Neither persists on cancel.
-function kdMoonRite(p,caster,focus,alive,ward){
- if(!caster?.obj||VQ()<=0)return;
- const anchor=()=>ward?caster.obj.getWorldPosition(new THREE.Vector3()):focus();
- const point=anchor();if(!point)return;
- kdMoonSilk(p,ward?'sedef':'hale',point,ward?.82:.56,2,(j,t,w)=>{
-  const a=j*Math.PI+t*2.89,r=1+w*.10;
-  return [r*Math.cos(a),.18*Math.sin(a*2)+w*.075,Math.sin(a)*r]
- },(o,k)=>{
-  const q=anchor();if(q)o.position.copy(q);
-  const f=smoothstepMagic(k),r=ward?.36+.88*f:.62-.53*f;
-  o.position.y+=ward?.18+1.4*f:0;o.scale.setScalar(r);o.rotation.y=k*3;
-  o.rotation.x=ward?0:.92
- },{priority:2,alive})
-}
-
 function kdFanCastVfx(s,caster,focus){
  const p=kdMagicProfile(s),l=KD_FAN_LIGHTS[s.id]||KD_FAN_LIGHTS.ilahidarbe,profile={...p,shape:l[3]},glow=p.hi.getHex();
  const point=focus()||new THREE.Vector3(P.x,P.y+1.25,P.z),action=caster?.an.cur,holder=caster?.kdFan?.holder,release=kdMagicRelease(s,.38);
@@ -285,23 +317,26 @@ function kdFanCastVfx(s,caster,focus){
  // Ay Halesi is a timed weapon buff. Its actual socket halo takes
  // over immediately, rather than drawing a second large cast orb.
  if(s.t==='weaponAura'&&holder?.kdFanLight&&typeof tickWeaponAura==='function'){
-  tickWeaponAura(0);kdMoonRite(p,caster,focus,alive,false);
-  kdSkillParticles({...s,col:glow},point.x,point.y,point.z,16,.25,.65,'rise',0,{priority:2,size:.78,alive});
+  tickWeaponAura(0);
+  kdAyFire(p,'ay_hale',point,.12,.19,.67,.49,4,{priority:2,alive,follow:focus});
   return
  }
- if(s.id==='aykutsama'&&s.t==='blessing'&&caster?.kdFan?.raised){kdBellPearlStart(caster);kdMoonRite(p,caster,focus,alive,true);return}
+ if(s.id==='aykutsama'&&s.t==='blessing'&&caster?.kdFan?.raised){kdBellPearlStart(caster);return}
  if(typeof kdFanSetCastGlow==='function')kdFanSetCastGlow(caster,glow);
  const faint=s.t==='blessing'&&p.basic;
  const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,.94*p.power*(faint?.45:1)));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;
  kdFxAdd(orb,life,false,(o,t)=>{const g=focus();if(g)o.position.copy(g);if(typeof camera!=='undefined')o.quaternion.copy(camera.quaternion);const size=r*(.52+.48*smoothstepMagic(t/.32))*(1+.045*Math.sin(t*19));o.scale.setScalar(size);}, {priority:2,alive});
- // Cropped, thin orbit on rituals and high tiers, always at the same palm.
- if(!faint&&([2,3,7,8,9,10].includes(l[3])||p.rank>=2))kdMagicCrown(s,point,r*.39,life*.93,focus,{priority:2,power:.55,alive});
- kdSkillParticles({...s,col:glow},point.x,point.y,point.z,faint?5:10+3*(l[3]%3)+p.rank*8,.22,Math.min(life,.62),'rise',0,{priority:2,size:.72,alive});
- if(typeof later==='function')later(release,()=>{if(!alive())return;const g=focus();if(!g)return;kdSkillParticles({...s,col:glow},g.x,g.y,g.z,18,.42,.47,'burst',0,{priority:2,size:.82});lightBurst(g.x,g.y,g.z,glow,(7+4*p.rank)*(p.basic?.6:1),.16);if(s.t!=='blessing')kdImpactKick('hit')});
+ if(typeof later==='function')later(release,()=>{
+  if(!alive())return;const g=focus();if(!g)return;
+  if(s.t!=='dragonRoar')kdAySparks(s,p,g,7,.19,.26,{priority:1,alive});
+  if(s.t!=='blessing')kdImpactKick('hit')
+ });
 }
 function kdMagicCast(s){
  const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,palm=P.cls==='mag'&&['karakure','golgepence','alevdarbe','runhalka'].includes(s.id),focus=()=>palm&&typeof kdRigBone==='function'?(kdKaraPalm(caster)||kdMagicFocus(caster,holder)):kdMagicFocus(caster,holder,P.cls==='spi'&&s.t==='weaponAura');
- if(caster)kdMagicAnimate(s,caster);kdRankCastAccent(s);
+ if(caster)kdMagicAnimate(s,caster);
+ // The shared rank effect adds the old floral floor and a second column.
+ if(P.cls==='spi')kdImpactKick(kdSkillRank(s.lv||1).shake);else kdRankCastAccent(s);
  if(P.cls==='spi'){kdFanCastVfx(s,caster,focus);return}
  // The Karanlık Küre has its own shader and release; no duplicate orb.
  if(s.id==='karakure')return;
@@ -384,7 +419,7 @@ function kdMagicShoot(s,...args){
 // retaining the existing hit detection and link targets.
 {const old=kdSkillLink;kdSkillLink=function(s,a,b,life=.38,thick=.065){
  if(!kdMagicClass(P.cls)||!a.every(Number.isFinite)||!b.every(Number.isFinite))return old(s,a,b,life,thick);
- // İlahi Darbe draws the descending strands in the impact pass.
+ // İlahi Darbe uses only the target fire burst.
  if(P.cls==='spi'&&s.id==='ilahidarbe')return;
  const p=kdMagicProfile(s),result=old(s,a,b,life,Math.max(thick,p.mode==='holy'?.16:.105)*p.scale);
  if(p.mode==='storm'||p.mode==='void'||p.mode==='holy'){
@@ -395,8 +430,8 @@ function kdMagicShoot(s,...args){
  return result;
 }}
 
-// Kutsama halesi: yerden dışa doğru yükselen ışık mızrakları, altın ışık sütunu,
-// dönen kuyruklu yer halkası ve süzülen kıvılcımlar. Dört çizim, oyuncuyu izler.
+// Kutsama halesi: gövdeyi saran mavi kabuk, kısa mavi ışıklar,
+// ayak çevresindeki ışık ve süzülen kıvılcımlar. Dört çizim, oyuncuyu izler.
 const KD_BLESS_RAY_VS='attribute float aSeed;varying vec2 vUv;varying float vS;uniform float uTime;void main(){vUv=uv;vS=aSeed;vec3 p=position;float g=.80+.20*sin(uTime*2.3+aSeed*37.);p.y=.35+(p.y-.35)*mix(1.,g,uv.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}';
 const KD_BLESS_RAY_FS=`
  varying vec2 vUv;varying float vS;uniform float uTime,uFade;uniform vec3 uTint;
@@ -408,48 +443,60 @@ const KD_BLESS_RAY_FS=`
  vec3 c=mix(deep,mix(uTint,vec3(1.),.62),core*(.55+.45*run));
  gl_FragColor=vec4(c,(body*.55+core*.45)*ends*(.45+.55*tw+.35*run)*uFade*.92);}
 `;
+// Kutsama • Sabit mavi kabuk kenarlarda belirginleşir, yüzün önünde saydam kalır.
+const KD_BLESS_VS=`
+ varying vec3 vN,vEye;varying vec2 vUv;
+ void main(){
+  vec4 eye=modelViewMatrix*vec4(position,1.);
+  vN=normalMatrix*normal;vEye=-eye.xyz;vUv=uv;
+  gl_Position=projectionMatrix*eye;
+ }`;
 const KD_BLESSING_FS=`
- varying vec2 vUv;uniform float uTime,uFade;uniform vec3 uTint;
- void main(){float a=vUv.x*6.28318,y=vUv.y;
- float v=.5+.5*sin(a*5.+y*4.-uTime*1.1);float w=.5+.5*sin(a*11.-y*7.+uTime*1.7);
- float mist=pow(1.-y,1.7)*smoothstep(0.,.05,y)*(.45+.35*v+.20*w);
- vec3 gold=vec3(1.,.90,.46),green=vec3(.72,.95,.50);
- gl_FragColor=vec4(mix(gold,green,y*.8+.2*v),mist*uFade*.30);}
-`;
+ varying vec3 vN,vEye;varying vec2 vUv;uniform float uTime,uFade;
+ void main(){
+  float edge=1.-abs(dot(normalize(vN),normalize(vEye)));
+  float a=vUv.x*6.283185,y=vUv.y,t=uTime;
+  float w=sin(a*11.+y*9.-t*1.3+sin(y*21.+a*3.-t*2.));
+  float ripples=.5+.5*sin(y*31.-t*3.5+w*1.4+a*4.);
+  float rim=pow(max(0.,edge),2.1);
+  float streak=pow(max(0.,w),6.)*smoothstep(.1,.68,edge);
+  vec3 col=mix(vec3(.025,.14,.92),vec3(.13,.8,1.),streak*.68+rim*.26);
+  gl_FragColor=vec4(col,uFade*(.028+rim*(.32+.31*ripples)+streak*.46));
+ }`;
 const KD_BLESS_FLOOR_FS=`
- varying vec2 vUv;uniform float uFade,uTime;uniform vec3 uTint;
- void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;float a=atan(p.y,p.x);
- float s=0.;for(int i=0;i<2;i++){float k=fract((a+uTime*(i==0?1.5:-.9))/6.28318+float(i)*.5);float rr=(i==0?.80:.62)+.05*(1.-k);float tail=pow(k,2.2);s+=exp(-pow((r-rr)/(.012+.040*tail),2.))*tail;}
- float rim=exp(-pow((r-.72)/.012,2.))*.35;
- float rays=pow(max(0.,cos(a*9.)),10.)*exp(-pow((r-.86)/.13,2.))*.5;
- float glow=exp(-r*r*3.2)*.34;
- vec3 gold=vec3(1.,.86,.44);vec3 c=mix(gold,uTint,rays/(rays+s+glow+.01)*.9);
- gl_FragColor=vec4(mix(c,vec3(1.),clamp(s*.5,0.,.6)),min(.85,(s*.85+rim+rays+glow)*uFade));}
-`;
-const KD_BLESS_DOT_VS='attribute vec3 aP;varying float vA;uniform float uTime;void main(){float k=fract(uTime*aP.z+aP.x);float a=aP.x*51.+uTime*(aP.y-.5)*1.6,r=.55+.62*aP.y+.10*sin(uTime*1.7+aP.x*30.);vA=smoothstep(0.,.15,k)*(1.-smoothstep(.6,1.,k));vec4 m=modelViewMatrix*vec4(cos(a)*r,.12+k*2.55,sin(a)*r,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((26.+34.*aP.y)/max(1.,-m.z)*2.6,2.,26.);}';
+ varying vec2 vUv;uniform float uTime,uFade;
+ void main(){
+  vec2 p=vUv*2.-1.;float d=length(p),a=atan(p.y,p.x);
+  float f=.6+.4*sin(3.*a-uTime*1.5);
+  float glow=exp(-abs(d-.63)*7.)*.29;
+  float line=exp(-abs(d-.69)*49.)*f;
+  gl_FragColor=vec4(vec3(.08,.45,1.),uFade*(glow+line*.65)*(1.-smoothstep(.84,1.,d)));
+ }`;
+const KD_BLESS_DOT_VS='attribute vec3 aP;varying float vA;uniform float uTime;void main(){float k=fract(uTime*aP.z+aP.x);float a=aP.x*51.+uTime*(aP.y-.5)*1.6,r=.94*sqrt(max(.0,1.-pow(abs(k*2.-1.),2.)))+.05*sin(uTime*1.7+aP.x*30.);vA=smoothstep(0.,.15,k)*(1.-smoothstep(.6,1.,k));vec4 m=modelViewMatrix*vec4(cos(a)*r,.05+k*2.63,sin(a)*r,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((14.+22.*aP.y)/max(1.,-m.z)*2.6,2.,26.);}';
 const KD_BLESS_DOT_FS='varying float vA;uniform float uFade;uniform vec3 uTint;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);float s=exp(-r*r*7.)+.75*exp(-abs(p.x)*13.-abs(p.y)*3.2)+.75*exp(-abs(p.y)*13.-abs(p.x)*3.2);if(r>1.)discard;gl_FragColor=vec4(mix(uTint,vec3(1.),exp(-r*r*12.)),s*vA*uFade);}';
 let kdBlessingAura=null;
-// Kutsama kademe kademe açılır: [ışık mızrakları, sis, yer halkası, kıvılcım]. 1. seviyede yalnızca hafif bir halka görünür.
+// Kutsama kademe kademe açılır: [ışık mızrakları, sis, yer halkası, kıvılcım]. Koruyucu kabuk her seviyede okunur.
 function kdBlessLook(lv){
  const l=Math.max(1,Math.min(34,Number(lv)||1));
- if(l<16){const u=(l-1)/14;return [0,.05+.13*u,.10+.16*u,.10+.22*u]}
- if(l<25){const u=(l-16)/8;return [.26+.14*u,.40+.12*u,.46+.10*u,.55+.10*u]}
- if(l<34){const u=(l-25)/8;return [.58+.14*u,.68+.08*u,.72+.08*u,.80+.08*u]}
+ if(l<16){const u=(l-1)/14;return [0,.70+.08*u,.10+.16*u,.50+.10*u]}
+ if(l<25){const u=(l-16)/8;return [.30+.12*u,.79+.07*u,.46+.10*u,.61+.10*u]}
+ if(l<34){const u=(l-25)/8;return [.44+.13*u,.88+.10*u,.72+.08*u,.74+.16*u]}
  return [1,1,1,1];
 }
-function kdBlessRays(n=18){
+function kdBlessRays(n=12){
  const pos=[],uv=[],seed=[],idx=[];
- for(let i=0;i<n;i++){const s=(Math.sin(i*78.233)*43758.5453)%1,q=Math.abs(s),a=i/n*Math.PI*2+q*.10,dx=Math.cos(a),dz=Math.sin(a),r0=.90,out=.46+.16*q,h=(i%2?1.55:2.15)+.30*q,w=(i%2?.060:.085)+.02*q;
+ for(let i=0;i<n;i++){const s=(Math.sin(i*78.233)*43758.5453)%1,q=Math.abs(s),a=i/n*Math.PI*2+q*.10,dx=Math.cos(a),dz=Math.sin(a),r0=.83,h=.32+.42*q,w=.04+.04*q;
   for(const cross of [0,1]){const sx=cross?dx:-dz,sz=cross?dz:dx,b=pos.length/3;
-   for(let j=0;j<=6;j++){const y=j/6,r=r0+out*y*(.55+.45*y);for(const e of [-1,1]){pos.push(dx*r+sx*w*e,.35+h*y,dz*r+sz*w*e);uv.push((e+1)/2,y);seed.push(q)}if(j<6){const k=b+j*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}}}
+   for(let j=0;j<=6;j++){const y=j/6,r=r0+.11*y;for(const e of [-1,1]){pos.push(dx*r+sx*w*e,.35+h*y,dz*r+sz*w*e);uv.push((e+1)/2,y);seed.push(q)}if(j<6){const k=b+j*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('aSeed',new THREE.Float32BufferAttribute(seed,1));g.setIndex(idx);return g}
 function kdCreateBlessingAura(){
  const group=new THREE.Group();group.name='kd_lunar_blessing';group.userData.age=0;
  const mat=(fs,vs=KD_FX_VS)=>new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uFade:{value:0},uTint:{value:new THREE.Color(0x83caff)}},vertexShader:vs,fragmentShader:fs,side:THREE.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending});
  const rays=new THREE.Mesh(kdBlessRays(),mat(KD_BLESS_RAY_FS,KD_BLESS_RAY_VS));rays.renderOrder=6;
- const shell=new THREE.Mesh(new THREE.CylinderGeometry(1.06,.86,1.9,40,1,true),mat(KD_BLESSING_FS));shell.position.y=.97;shell.renderOrder=5;
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(3.3,3.3),mat(KD_BLESS_FLOOR_FS));ground.rotation.x=-Math.PI/2;ground.position.y=.12;ground.renderOrder=4;
- const g=new THREE.BufferGeometry(),n=26,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(i*.61803)%1;p[i*3+1]=(i*.41421)%1;p[i*3+2]=.16+.17*((i*.73205)%1)}
+ const shell=new THREE.Mesh(new THREE.SphereGeometry(1,36,24),mat(KD_BLESSING_FS,KD_BLESS_VS));
+ shell.material.side=THREE.FrontSide;shell.scale.set(.99,1.42,.99);shell.position.y=1.28;shell.renderOrder=5;
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(2.55,2.55),mat(KD_BLESS_FLOOR_FS));ground.rotation.x=-Math.PI/2;ground.position.y=.12;ground.renderOrder=4;
+ const g=new THREE.BufferGeometry(),n=16,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(i*.61803)%1;p[i*3+1]=(i*.41421)%1;p[i*3+2]=.16+.17*((i*.73205)%1)}
  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('aP',new THREE.BufferAttribute(p,3));
  const dots=new THREE.Points(g,mat(KD_BLESS_DOT_FS,KD_BLESS_DOT_VS));dots.renderOrder=7;
  for(const o of [rays,shell,ground,dots]){o.frustumCulled=false;group.add(o)}
@@ -463,32 +510,26 @@ function kdTickBlessing(dt){
   return
  }
  if(!kdBlessingAura)kdBlessingAura=kdCreateBlessingAura();
- const g=kdBlessingAura;g.userData.age+=Math.max(0,dt);const t=g.userData.age,fade=Math.min(1,t/.5,b.t/.6),look=kdBlessLook(b.lv);
+ const g=kdBlessingAura;g.userData.age+=Math.max(0,dt);const t=g.userData.age,fade=Math.min(1,t/.18,b.t/.4),look=kdBlessLook(b.lv);
  me.obj.getWorldPosition(g.position);if(typeof kdGroundTilt==='function')kdGroundTilt(g.children[2],g.position.x,g.position.z);
- for(const o of g.children){const u=o.material.uniforms;u.uTime.value=t;u.uFade.value=fade*look[g.children.indexOf(o)];u.uTint.value.setHex(b.col??0x83caff);o.visible=look[g.children.indexOf(o)]>.01}
+ for(const o of g.children){const u=o.material.uniforms;u.uTime.value=t;u.uFade.value=fade*look[g.children.indexOf(o)];u.uTint.value.setHex(0x42baff);o.visible=look[g.children.indexOf(o)]>.01}
 }
 
-// A gold-and-jade spectral dragon motif rises in an expanding spiral.
-// A tapered body and two crest ribbons are one bounded transient mesh.
+// Tek kükreme. Eğime uyarlanmış dış çizgi gerçek yarıçapta kalır.
+const KD_AY_SHOCK=`
+ varying vec2 vUv;uniform float uAge;
+ void main(){
+  float d=length(vUv*2.-1.);
+  float front=.04+.94*(1.-pow(1.-uAge,3.));
+  float wave=exp(-abs(d-front)*56.)*(1.-uAge);
+  float ring=1.-smoothstep(.008,.023,abs(d-.979));
+  gl_FragColor=vec4(vec3(1.,.18,.07),(.58*ring+.74*wave)*(1.-smoothstep(.53,1.,uAge)));
+ }`;
 function kdDragonRoarVfx(s,x,z,r){
- const p=kdMagicProfile(s),q=VQ(),steps=q<.6?32:64,pos=[],uv=[],idx=[],y=gY(x,z);
- const profile=p;
- function strip(n,point){const start=pos.length/3;for(let i=0;i<=n;i++){const t=i/n;for(const side of [-1,1]){pos.push(...point(t,side));uv.push(t,(side+1)/2)}if(i<n){const a=start+i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}}
- const radius=Math.min(4.0,r*.54)*(p.basic?.72:1);
- strip(steps,(t,side)=>{const a=-Math.PI*.60+t*Math.PI*2.55,rad=radius*(.22+.78*t),w=(.05+.38*Math.sin(Math.PI*t)+.23*Math.pow(t,7));return [Math.cos(a)*(rad+side*w),.20+2.9*t+side*w*.60,Math.sin(a)*(rad+side*w)]});
- // Twin stylized crest ribbons at the rising head, distinct from a
- // generic circle. No borrowed meshes or art.
- for(const sign of [-1,1])strip(14,(t,side)=>{const a=Math.PI*1.95+sign*t*.38,rad=radius*(1+.18*t),w=.19*(1-t);return [Math.cos(a)*(rad+side*w),3.10+t*.79+side*w*.48,Math.sin(a)*(rad+side*w)]});
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
- const m=new THREE.Mesh(geo,kdMagicMat(profile,KD_MOON_SILK_FS,1));m.name='kd_dragon_roar_crest';m.position.set(x,y,z);m.renderOrder=6;
- kdFxAdd(m,1.38*p.life,true,(o,t)=>{o.rotation.y=t*1.20;const k=.52+.56*smoothstepMagic(t/.40);o.scale.set(k,(.70+.30*smoothstepMagic(t/.32))*(p.basic?.74:1),k)},{priority:2});
- const gold={...s,col:p.hi.getHex()},jade={...s,col:p.base.getHex()};
- kdSkillField(gold,x,z,r,1.05,true,{priority:2,power:.66});
- // A second, shorter wake follows the crest. Keep the ground marker at the real radius.
- for(const sign of [-1,1])kdMoonSilk(p,'ejder',m.position,sign>0?.86:1.02,1,(_,t,w)=>{
-  const a=sign*1.57+t*3.85,rad=radius*(.38+t*.54)+w*.21;
-  return [Math.cos(a)*rad,.14+t*t*1.95+w*.28,Math.sin(a)*rad]
- },(o,k)=>{o.rotation.y=k*1.8;o.scale.setScalar(.54+.52*smoothstepMagic(k/.56))},{priority:1});
- kdSkillParticles(jade,x,y+.65,z,22,r*.42,.68,'burst',0,{priority:1,size:.87});
+ const p=kdMagicProfile(s),at=new THREE.Vector3(x,gY(x,z)+.04,z);
+ const field=kdSkillField(s,x,z,r,.68,true,{priority:2});
+ if(field){field.name='ay_sinir';field.material.fragmentShader=KD_AY_SHOCK}
+ kdAyFire(p,'kd_dragon_roar_crest',at,1.48,.81,2.94,.73,14,{priority:2});
+ kdAySparks(s,p,at,28,1.66,.71,{priority:1});
  kdImpactKick(kdSkillRank(s.lv||1).shake);
 }
