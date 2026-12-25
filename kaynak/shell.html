@@ -43,7 +43,7 @@ body:has(#kdMap):has(.k-tut:not([hidden])) #qtrack{top:470px!important}
 #tip .kd-bell .ti.sat{color:#ffd49c;text-align:right}
 @media(max-height:800px){#tip .kd-tip.kd-bell{font-size:14px;line-height:1.23}}
 /* 190 · Sarı seri başlığı ve rota, beyaz bilgi satırları. Harita bağımsızdır. */
-body .k-track.k-tut,body #qtrack{
+body .k-track.k-tut:not(.kd-hunt),body #qtrack{
  --kd-quest-ink:#fff;--kd-quest-accent:#ffda4d;
  right:13px!important;width:184px;max-width:48vw;padding:6px 7px 2px;text-align:center;
  /* Yalnızca arka planın iki ucunda 14 px geçiş. Yazılar tam opak kalır. */
@@ -52,30 +52,65 @@ body .k-track.k-tut,body #qtrack{
  font:500 14px/16px KSans,sans-serif;color:var(--kd-quest-ink)!important;
  text-shadow:none;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
 }
-body #qtrack,body .k-track.k-tut:not(:has([data-hunt-walk])){padding-bottom:6px}
-body .k-track.k-tut .k-st.cur b,body #qtrack b,body #qtrack .ok b{
+body #qtrack,body .k-track.k-tut:not(.kd-hunt):not(:has([data-hunt-walk])){padding-bottom:6px}
+body .k-track.k-tut:not(.kd-hunt) .k-st.cur b,body #qtrack b,body #qtrack .ok b{
  font:700 15px/18px KSans,sans-serif!important;letter-spacing:0!important;text-transform:none!important;
  text-align:center;color:var(--kd-quest-ink)!important;margin:0 0 1px
 }
 body #qtrack .ok b{text-decoration:line-through}
-body .k-track.k-tut .k-tt{font:500 14px/16px KSans,sans-serif!important;color:var(--kd-quest-accent)!important;letter-spacing:0!important;text-transform:none!important;text-align:center;margin:0 0 1px}
-body .k-track.k-tut .k-st.cur{padding:0;text-align:center;color:inherit}
-body .k-track.k-tut .k-st.cur span,body .k-track.k-tut .kd-hunt-pay{
+body .k-track.k-tut:not(.kd-hunt) .k-tt{font:500 14px/16px KSans,sans-serif!important;color:var(--kd-quest-accent)!important;letter-spacing:0!important;text-transform:none!important;text-align:center;margin:0 0 1px}
+body .k-track.k-tut:not(.kd-hunt) .k-st.cur{padding:0;text-align:center;color:inherit}
+body .k-track.k-tut:not(.kd-hunt) .k-st.cur span,body .k-track.k-tut:not(.kd-hunt) .kd-hunt-pay{
  font:500 14px/16px KSans,sans-serif!important;color:var(--kd-quest-ink)!important;text-wrap:balance
 }
-body .k-track.k-tut .kd-hunt-pay{margin:2px 0 0}
-body .k-track.k-tut .kd-hunt-meter{margin:4px auto;width:76%;height:2px;background:rgb(255 255 255 / 22%)}
-body .k-track.k-tut .kd-hunt-meter i{background:var(--kd-quest-ink)}
-body .k-track.k-tut [data-hunt-walk]{
+body .k-track.k-tut:not(.kd-hunt) .kd-hunt-pay{margin:2px 0 0}
+body .k-track.k-tut:not(.kd-hunt) .kd-hunt-meter{margin:4px auto;width:76%;height:2px;background:rgb(255 255 255 / 22%)}
+body .k-track.k-tut:not(.kd-hunt) .kd-hunt-meter i{background:var(--kd-quest-ink)}
+body .k-track.k-tut:not(.kd-hunt) [data-hunt-walk]{
  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
  font:700 14px/17px KSans,sans-serif!important;color:var(--kd-quest-accent)!important;
  padding:3px 0;min-height:28px;text-shadow:none;text-align:center;pointer-events:auto;cursor:pointer
 }
-body .k-track.k-tut [data-hunt-walk] span{font-weight:500;color:var(--kd-quest-ink)!important;font-variant-numeric:tabular-nums}
-body .k-track.k-tut [data-hunt-walk]:is(:hover,:focus-visible){
+body .k-track.k-tut:not(.kd-hunt) [data-hunt-walk] span{font-weight:500;color:var(--kd-quest-ink)!important;font-variant-numeric:tabular-nums}
+body .k-track.k-tut:not(.kd-hunt) [data-hunt-walk]:is(:hover,:focus-visible){
  background:transparent!important;color:var(--kd-quest-accent)!important;text-decoration:underline;text-underline-offset:3px
 }
-body .k-track.k-tut [data-hunt-walk]:focus-visible{outline:1px solid currentColor;outline-offset:-2px}
+body .k-track.k-tut:not(.kd-hunt) [data-hunt-walk]:focus-visible{outline:1px solid currentColor;outline-offset:-2px}
+/* 196 · Yelkor görev kartı */
+body .k-track.k-tut.kd-hunt{
+ right:13px!important;width:min(244px,48vw);box-sizing:border-box;padding:0 10px 9px;
+ background:linear-gradient(115deg,#10190ff7,#11170fe8 65%,#182115ec)!important;
+ border:1px solid #b68d48!important;border-radius:4px;box-shadow:inset 0 0 0 2px #261e11,0 2px 7px #0009!important;
+ font:500 14px/17px KSans,sans-serif;color:#fff4d9!important;text-align:left;text-shadow:0 1px 1px #000;overflow-wrap:anywhere;
+}
+body .kd-hunt.k-tut .k-tt{display:flex;align-items:center;gap:7px;padding:5px 8px;margin:0 -9px 6px;
+ background:linear-gradient(#343427,#181d13);border-bottom:1px solid #867041;color:#b9e590!important;
+ font:700 15px/18px KSans,sans-serif!important;text-transform:none!important;letter-spacing:0!important;text-align:left}
+.kd-hunt .kd-step{color:#ffdc93;font:600 12px/16px KSans,sans-serif;font-variant-numeric:tabular-nums}
+.kd-hunt .k-tt:after{content:"";margin-left:auto;width:9px;height:9px;flex:none;transform:rotate(45deg);border:1px solid #e2c27c;background:linear-gradient(135deg,#fff0ad,#8b5e24);box-shadow:0 0 0 2px #41331e}
+.kd-hunt .kd-objective{font-weight:700;padding-left:13px;position:relative}
+.kd-hunt .kd-objective:before{content:"";position:absolute;left:1px;top:5px;width:6px;height:6px;background:#eabc65;transform:rotate(45deg)}
+.kd-hunt .kd-objective strong{color:#ffc577}
+body .kd-hunt.k-tut .kd-hunt-pay{font:500 12px/15px KSans,sans-serif;color:#e2cda4!important;text-align:left;margin:3px 0 4px 13px}
+.kd-hunt .kd-walk-help{font:500 13px/16px KSans,sans-serif;color:#f6eedb;margin:4px 0 6px}
+body .kd-hunt.k-tut .kd-hunt-meter{margin:4px 0;height:3px;background:#3f412a}
+body .kd-hunt.k-tut .kd-hunt-meter i{background:#a3cb76}
+body .kd-hunt.k-tut [data-hunt-walk]{
+ position:static!important;overflow:visible!important;transform:none!important;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:auto;cursor:pointer;
+ width:100%;min-height:32px;padding:4px 6px;border:1px solid #d3ac60!important;border-radius:3px;
+ background:linear-gradient(#554222,#302312)!important;color:#ffe3a1!important;font:700 14px/17px KSans,sans-serif!important;
+ box-shadow:inset 0 1px #ffdf9036;text-shadow:0 1px #000}
+body .kd-hunt.k-tut [data-hunt-walk]::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:auto}
+body .kd-hunt.k-tut [data-hunt-walk] i{font:14px/1 sans-serif;color:#ffd375}
+body .kd-hunt.k-tut [data-hunt-walk] span{color:#fff7de!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+body .kd-hunt.k-tut [data-hunt-walk]:is(:hover,:focus-visible){background:linear-gradient(#795b27,#473016)!important;border-color:#ffe298!important}
+body .kd-hunt.k-tut [data-hunt-walk]:focus-visible{outline:2px solid #ffe298;outline-offset:2px}
+body:has(#kdMap):has(.k-tut.kd-hunt:not([hidden])) #qtrack{top:508px!important}
+@media(max-height:700px){
+ body .k-track.k-tut.kd-hunt{padding-bottom:5px}
+ .kd-hunt .kd-walk-help{margin:2px 0 4px;line-height:14px}
+ body:has(#kdMap):has(.k-tut.kd-hunt:not([hidden])) #qtrack{top:488px!important}
+}
 </style>
 </head>
 <body>

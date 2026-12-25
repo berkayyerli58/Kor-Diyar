@@ -48,3 +48,14 @@ test('nameplate diamonds identify only live and outstanding quest targets',()=>{
  assert.equal(g.starterTarget(q,{...e,dead:true}),false);
  g.P.q.act.ys1=4;assert.equal(g.starterTarget(q,e),false);
 });
+
+test('Yelkor card distinguishes talking, hunting, reward and unavailable targets',()=>{
+ const g=game();g.renderTut();
+ assert.match(g.TUTEL.innerHTML,/Vadiye İlk Av/);
+ assert.match(g.TUTEL.innerHTML,/<strong>Muhtar Tolun<\/strong>/);
+ assert.match(g.TUTEL.innerHTML,/konuşma açılır/);
+ assert.match(g.TUTEL.innerHTML,/240 akçe · 88 TP/);
+ g.P.q.act.ys1=1;g.renderTut();assert.match(g.TUTEL.innerHTML,/avı sen başlat/);
+ g.P.q.act.ys1=4;g.renderTut();assert.match(g.TUTEL.innerHTML,/Muhtar’a dön/);
+ g.NPCS.length=0;g.renderTut();assert.doesNotMatch(g.TUTEL.innerHTML,/data-hunt-walk|Karta tıkla/);
+});

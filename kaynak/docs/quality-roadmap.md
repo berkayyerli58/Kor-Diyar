@@ -164,3 +164,7 @@ Gövdeye ait skin vertex örnekleme ve kemik takipli sırt yerleşimi, sabit koo
 ## 2026.12.26.195 — Ninja · hançer parıltıları ve üç beceri izi
 Gerçek sınıf kodu asn ile hançer yüzeyine örnekleme etkin. Eski nin takma adı korunur. Ölüm Pençesi üç eğik iz, Gece Katliamı çift içe kıvrım, Ok Yağmuru beş yükselen kol kullanır. Yalnız ilk yükseliş parçacıklarının konumu/hızı ve boyutu değişir. Hasar, menzil, süre, ekipman kayıtları, beceri seviyesi, parçacık sayısı ve vurma efekti korunur. Three.js kaynak değişikliği, yeni model veya kaplama yok. Gerçek sahne/FPS kontrolü bekleniyor.
 
+
+## 2026.12.26.196 — Yelkor görev kartı
+Altın çerçeve, yeşil görev adı, belirgin hedef ve tüm kartı kapsayan rota düğmesi. Mevcut otomatik NPC konuşması, mesafe, ödül ve av ilerlemesi korunur. Hedef bulunmazsa yönlendirme gösterilmez.
+
