@@ -74,7 +74,7 @@ test('textured blade reads a saturated accent only once and ignores gray texels'
  const pixels=new Uint8ClampedArray(24*24*4);
  for(let i=0;i<576;i++)pixels.set(i<70?[145,51,215,255]:[120,120,120,255],i*4);
  const document={createElement:()=>({getContext:()=>({drawImage(){},getImageData(){reads++;return {data:pixels}}})})};
- const tone=Function('THREE','document',src.slice(src.indexOf('const kdGlintMaps'),src.indexOf('function kdForgeGlowMake'))+';return kdWeaponGlintTone')(THREE,document);
+ const tone=Function('THREE','document',src.slice(src.indexOf('const kdGlintMaps'),src.indexOf('const KD_STAFF_SPARK_VS'))+';return kdWeaponGlintTone')(THREE,document);
  const holder=new THREE.Group();
  holder.add(new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial({map:new THREE.Texture({width:64,height:64})})));
  for(let i=0;i<2;i++){const {c}=tone(holder,{});assert.ok(c.b>c.r&&c.r>c.g)}
@@ -82,7 +82,7 @@ test('textured blade reads a saturated accent only once and ignores gray texels'
 });
 
 test('armor glints follow the equipped skin across gold, violet, blue and green, preserving low intensity',()=>{
- const tone=Function('THREE',src.slice(src.indexOf('const kdGlintMaps'),src.indexOf('function kdForgeGlowMake'))+';return kdGearGlintTone')(THREE);
+ const tone=Function('THREE',src.slice(src.indexOf('const kdGlintMaps'),src.indexOf('const KD_STAFF_SPARK_VS'))+';return kdGearGlintTone')(THREE);
  const skin=new THREE.SkinnedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial());
  for(const hex of [0xe7b525,0x9338df,0x2166b9,0x219b60]){
   skin.material.color.setHex(hex);
