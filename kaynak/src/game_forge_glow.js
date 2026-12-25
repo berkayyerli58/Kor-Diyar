@@ -92,7 +92,8 @@ function kdGlintPixels(map){
  }catch{/* Compressed or inaccessible texture. */}
  kdGlintMaps.set(image,pixels);return pixels
 }
-function kdWeaponGlintTone(holder,L){
+function kdWeaponGlintTone(holder,L){return kdGearGlintTone(holder.children[0],L)}
+function kdGearGlintTone(root,L){
  const bins=Array.from({length:12},()=>({weight:0,color:new THREE.Color(0)}));
  const sample=new THREE.Color(),hsl={};
  function vote(c,w){
@@ -102,7 +103,7 @@ function kdWeaponGlintTone(holder,L){
   b.weight+=weight;b.color.r+=weight*c.r;b.color.g+=weight*c.g;b.color.b+=weight*c.b
  }
  const seen=new Set();
- holder.children[0]?.traverse(o=>{
+ root?.traverse(o=>{
   if(!o.isMesh||o.userData.kdWeaponFlame||!o.visible)return;
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.color||seen.has(m)||m.blending===THREE.AdditiveBlending)continue;

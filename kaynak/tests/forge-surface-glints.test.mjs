@@ -77,3 +77,19 @@ test('textured blade reads a saturated accent only once and ignores gray texels'
  for(let i=0;i<2;i++){const {c}=tone(holder,{});assert.ok(c.b>c.r&&c.r>c.g)}
  assert.equal(reads,1)
 });
+
+test('armor glints follow the equipped skin across gold, violet, blue and green, preserving low intensity',()=>{
+ const tone=Function('THREE',src.slice(src.indexOf('const kdGlintMaps'),src.indexOf('function kdForgeGlowMake'))+';return kdGearGlintTone')(THREE);
+ const skin=new THREE.SkinnedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial());
+ for(const hex of [0xe7b525,0x9338df,0x2166b9,0x219b60]){
+  skin.material.color.setHex(hex);
+  const expected=skin.material.color.getHSL({},THREE.SRGBColorSpace).h;
+  const result=tone(skin,{n:12,size:.089});
+  assert.equal(result.n,12);assert.equal(result.size,.089);
+  assert.ok(Math.abs(result.c.getHSL({},THREE.SRGBColorSpace).h-expected)<.01);
+  assert.ok(Math.abs(result.h.getHSL({},THREE.SRGBColorSpace).h-expected)<.055)
+ }
+ const armor=readFileSync(new URL('../src/game_gear_stars.js',import.meta.url),'utf8');
+ assert.ok(armor.includes('kdGearGlintTone(a.skin,L)'));
+ assert.ok(armor.includes('mix(c,h,'));
+});
