@@ -24,6 +24,9 @@ const KD_NIN_DURUS=Object.freeze({
  r:{...KD_NIN_ORTAK,acik:36,onArka:18,onAyak:10,arkaAyak:32,diz:13,agirlik:51,egim:5,don:-20,cene:2,yan:1.0,yatik:1.0,yanR:24,onR:-14,dirR:14,yanL:22,onL:2,dirL:26},
  d:{...KD_NIN_ORTAK,acik:42,onArka:28,onAyak:8,arkaAyak:38,diz:24,agirlik:53,egim:9,don:-24,cene:3,yanR:28,onR:-18,dirR:18,yanL:26,onL:6,dirL:34},
  b:{...KD_NIN_ORTAK,acik:36,onArka:18,onAyak:8,arkaAyak:28,diz:15,agirlik:52,egim:6,don:-16,cene:2,yan:1.0,yatik:1.2,yanR:20,onR:-6,dirR:22,yanL:9,onL:19,dirL:31}});
+// Natural Ninja torso lean: avoid a 46-degree forward fold when sprinting with daggers.
+// Keep the idle, arm, wrist and dagger grip paths independent of this correction.
+function kdNinLocomotionLean(run,dagger){return dagger?(run?.34:.215):run?.345:.150}
 const KD_NIN_SINIR={yan:[-8,8],yatik:[-8,8],acik:[18,80],onArka:[0,70],onAyak:[-20,50],arkaAyak:[-10,70],diz:[5,75],kalca:[-12,12],agirlik:[30,70],egim:[-8,30],don:[-60,60],bas:[-45,45],cene:[-15,20],yanR:[5,70],onR:[-60,60],dirR:[4,110],bilR:[-40,40],yanL:[5,70],onL:[-60,60],dirL:[4,110],bilL:[-40,40],boy:[70,130],nefes:[0,250]};
 for(const k of ['rx','ry','rz'])for(const s of 'RL')KD_NIN_SINIR[k+s]=[-90,90];for(const k of ['px','py','pz'])for(const s of 'RL')KD_NIN_SINIR[k+s]=[-8,8];
 function kdNinDurusOku(kay){const o={};for(const t in KD_NIN_DURUS){const d=kay?.[t],z=o[t]={...KD_NIN_DURUS[t]};for(const k in z){const v=Number(d?.[k]),[a,b]=KD_NIN_SINIR[k];if(d&&d[k]!=null&&Number.isFinite(v))z[k]=Math.max(a,Math.min(b,v))}}return o}
@@ -213,7 +216,7 @@ function kdNinClips(g,height,yalniz=false){
    const twist=(dagger?.146:y==='b'?.14:run?.205:.163);
    const breath=Math.sin(2*k-.85)*(run?.028:.018);
    // Bu iskeletin dinlenme duruşu geriye yaslanır; yürüyüş önce onu dikleştirir, koşu öne atılır.
-   const lean=(dagger?(run?.80:.215):run?.345:.150)+.009*Math.sin(2*k-.3);
+   const lean=kdNinLocomotionLean(run,dagger)+.009*Math.sin(2*k-.3);
    const roll=(run?.041:.052)*Math.sin(phase-.35);
    for(const [b,w] of [[S,.40],[M,.72],[C,1],[N,.36],[F,.10]])
     set(b,rot((lean+breath)*w,yaw*w+twist*w*Math.cos(phase+.24*(1-w)),-roll*w).multiply(Bq.get(b)));

@@ -1,5 +1,10 @@
 # Kor Diyar — kapsamlı kalite yenilemesi (canlı görev defteri)
 
+## 179 adayı — Ninja hançerli koşu gövde postürü
+- Kod: hançerli `run` üst gövde öne eğimini 0.80 rad yerine 0.34 rad yap; 176'da onaylanan grip ve silah bağlarını koru.
+- Hedefli regresyon eklendi; CI ve gerçek oyun görüntüsü henüz doğrulanmadı. Yürüme, koşu, idle, altılı kombo, yay ve silahsız modlar görsel olarak ayrıca test edilecek.
+
+
 Kaynak: proje içindeki 18 başlıklı MMORPG kalite isteği. Taban: 2026.12.25.165.
 Bu belge yeni sürümlerde gerçek kaynak değişikliği, otomatik test, çalışan sahne kontrolü
 ve kalan işler ayrı ayrı kaydedilerek güncellenir. Kısmi iş tam sayılmaz.

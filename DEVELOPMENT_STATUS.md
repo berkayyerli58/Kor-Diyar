@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.179 — Ninja hançerli koşu gövde eğimi (yayın adayı)
+- `game_ninja.js`: hançerli koşuda aşırı ileri katlanmaya sebep olan .80 radyan gövde eğimi .34'e indirildi; silahsız/yay koşusu, yürüme profilleri, mevcut hançer grip/socket ve saldırı zamanlaması değiştirilmedi.
+- `ninja-run-179.test.mjs`: eğim ve tutuş/karşıt kol salınımı için hedefli regresyon eklendi.
+- Gerçek oyun kamerasında ön/yan/arka video, eğimli zemin ve farklı ekipmanlarda animasyon/FPS kontrolü yapılmadı; gerçek donanım testi tamamlanmadan doğal yürüyüş kesin olarak düzelmiş sayılamaz.
+
+
 ## 2026.12.25.178 — Yelkor nadir yaratık sırt kristalleri
 - Gerçek skin deformasyonu ve model dönüşümleri dikkate alınarak baskın gövde kemiği üzerindeki sırt yüzeyi örneklenir. Sabit Z/Y aralığı kaldırıldı; her tür için geometri bir kez ölçülür, güvenilir yüzey yoksa havada efekt oluşturulmaz.
 - Bir kristal mesh ve bir parçacık grubu bütçesi korunur; daha küçük, kontrollü parıltı ve başlangıç emissive değerleri kullanılır. Hayvan animasyonları, hasar, spawn ve ekonomi değişmez.
