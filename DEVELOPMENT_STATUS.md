@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.185 — Ay Çanı · Kutsama sedef halkası
+Ay Işığı başlangıç çanında Kutsama kabul edilince büyük küre yerine çan ağzından açılan yarım halka ve kısa bilek ışığı. Koruma süresi ve etkisi değişmedi. 0,72 sn sonra söner. Düşükte bilek çizilmez. Stüdyo 6,4 m ve 2,8 m, kapalı / orta / yüksek 34 / 37 / 37 çizim çağrısı. 16 hedefli test geçti. Kalabalık, gerçek GPU ve yüzde 1 düşük FPS doğrulanmadı.
+
 ## 2026.12.26.184 — Ay Çanı taşıma açısı
 Ay Işığı Zırhı ve Ay Çanı (tier 0). Three.js 0.170, Chromium 133 SwiftShader stüdyo, 54° görüş, 6,4 m. Ön görünüş −53,7° → 25°. 15° ve 35° alternatifleri denendi. Model ölçeği, kavrama merkezi, vuruş ekseni, menzil ve hasar korundu. Beş hedefli test geçti. Gerçek GPU ve kalabalık savaş doğrulanmadı. Sanat ilkeleri kaynak/docs/sanat-yonetimi.md.
 
