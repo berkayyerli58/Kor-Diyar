@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.26.185';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.26.186';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1707,7 +1707,19 @@ function updHud(){$('#lv').textContent=P.lvl;$('#hpb').style.width=P.hp/S.hp*100
  const n=need(P.lvl);$('#xpi').style.width=P.exp/n*100+'%';$('#xpt').textContent=`TP ${fmt(P.exp)} / ${fmt(n)} (%${(P.exp/n*100).toFixed(1)})`;
  const els=$('#hot').children;for(let i=0;i<SKN&&els[i];i++){const ci=i;els[i].style.setProperty('--cd',cds[ci]>0?cds[ci]/skStat(ci).cd*100:0)}
  if(els[SKN])els[SKN].style.setProperty('--cd',potCd>0?potCd*100:0);if(target&&(target.dead||d2(target)>70))setTarget(null);if(target)updTF();
- $('#pos').textContent=`${zoneName()} · ${Math.round(P.x)}, ${Math.round(P.z)}${' · '+fpsV+' FPS'}`}
+ kdMapReadout(zoneName(),P.x,P.z,fpsV)}
+// #pos remains the suffix target of the three regional waypoint renderers.
+function kdMapReadout(region,x,z,fps,nowMs=Date.now()){
+ const set=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
+ set('#kdArea',region);set('#kdXZ',Math.round(x)+', '+Math.round(z));set('#pos',fps+' FPS');
+ const clock=$('#kdTime'),sec=Math.floor(nowMs/1000);
+ if(clock.kdSecond===sec)return;
+ clock.kdSecond=sec;
+ const d=new Date(nowMs),two=n=>String(n).padStart(2,'0');
+ clock.textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(two).join(':');
+ const date=two(d.getDate())+'.'+two(d.getMonth()+1)+'.'+d.getFullYear();
+ set('#kdDate',date);clock.title='Cihazın yerel saati · '+date
+}
 function zoneName(){return yelkorLandName(P.x,P.z)}
 const mm=$('#mmc').getContext('2d');
 function drawMini(){const W=180,sc=W/2/120;mm.clearRect(0,0,W,W);mm.save();mm.beginPath();mm.arc(90,90,90,0,7);mm.clip();mm.fillStyle='#22351d';mm.fillRect(0,0,W,W);
@@ -1738,8 +1750,15 @@ const W=$('#wInv'),tip=$('#tip');
 W.addEventListener('click',e=>{const s=e.target.closest('[data-eq],[data-i]');if(!s)return;sel=s.dataset.eq?{src:'eq',slot:s.dataset.eq}:{src:'inv',i:+s.dataset.i};if(!getSel())sel=null;kdSelected=null;kdSelectVisual();if(!$('#wUp').hidden)renderUp();});
 W.addEventListener('dblclick',e=>{if(e.button!==0)return;const s=e.target.closest('[data-eq],[data-i]');if(!s)return;sel=s.dataset.eq?{src:'eq',slot:s.dataset.eq}:{src:'inv',i:+s.dataset.i};if(getSel())equipSel()});
 let tipMarkup='',tipW=0,tipH=0,tipVW=0,tipVH=0;
-function tipOn(it,e){if(!it){if(!tip.hidden)tip.hidden=true;return}const markup=tipHTML(it),changed=markup!==tipMarkup;if(changed){tip.innerHTML=markup;tipMarkup=markup}if(tip.hidden){tip.hidden=false;tipW=0}if(changed||!tipW||tipVW!==innerWidth||tipVH!==innerHeight){const r=tip.getBoundingClientRect();tipW=r.width;tipH=r.height;tipVW=innerWidth;tipVH=innerHeight}tipMove(e)}
-function tipMove(e){tip.style.left=Math.max(0,Math.min(innerWidth-tipW-8,e.clientX+16))+'px';tip.style.top=Math.max(0,Math.min(innerHeight-tipH-8,e.clientY+12))+'px'}
+function tipOn(it,e){if(!it){if(!tip.hidden)tip.hidden=true;return}const markup=tipHTML(it),changed=markup!==tipMarkup;if(changed){tip.innerHTML=markup;kdBellTipLayout(it,tip);tipMarkup=markup}if(tip.hidden){tip.hidden=false;tipW=0}if(changed||!tipW||tipVW!==innerWidth||tipVH!==innerHeight){const r=tip.getBoundingClientRect();tipW=r.width;tipH=r.height;tipVW=innerWidth;tipVH=innerHeight}tipMove(e)}
+function tipMove(e){
+ if(tip.firstElementChild?.classList.contains('kd-bell')){
+  const x=e.clientX+16+tipW>innerWidth-8?e.clientX-tipW-16:e.clientX+16;
+  const y=e.clientY+12+tipH>innerHeight-8?e.clientY-tipH-12:e.clientY+12;
+  tip.style.left=Math.max(8,Math.min(innerWidth-tipW-8,x))+'px';
+  tip.style.top=Math.max(8,Math.min(innerHeight-tipH-8,y))+'px';return
+ }
+ tip.style.left=Math.max(0,Math.min(innerWidth-tipW-8,e.clientX+16))+'px';tip.style.top=Math.max(0,Math.min(innerHeight-tipH-8,e.clientY+12))+'px'}
 document.addEventListener('pointermove',e=>{if(!started||e.target.closest?.('#kd-ticaret'))return;tipOn(kdTipTarget(e.target),e)});
 $('#bEq').onclick=equipSel;
 
