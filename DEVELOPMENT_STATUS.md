@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.180 — NPC isim etiketleri (yayın adayı)
+- `base_pre.js`: aynı ekran alanını paylaşan NPC isim ve rol etiketleri için oyuncuya en yakın NPC öncelikli. Gerçek etiket boyutları ölçülür, 4 px boşluk korunur; ayrılınca gizlenen etiket geri gelir. NPC modeli, konuşma mesafesi ve etkileşim sistemi değişmez.
+- Etiket olcusu pencere boyutu, font durumu ve metin değişiminde yenilenir; her karede DOM boyut okuması yapılmaz. Etiketlerin görünürlüğü ile NPC animasyonu birbirinden bağımsızdır.
+- Beş hedefli davranış testi (çakışma, açıklık, eşit uzaklık, boyut, önbellek) yerel izole Node ortamında geçti. Canlı kamera ve kullanıcı cihazı FPS kontrolü bekliyor.
+
 ## 2026.12.25.179 — Ninja hançerli koşu gövde eğimi (yayın adayı)
 - `game_ninja.js`: hançerli koşuda aşırı ileri katlanmaya sebep olan .80 radyan gövde eğimi .34'e indirildi; silahsız/yay koşusu, yürüme profilleri, mevcut hançer grip/socket ve saldırı zamanlaması değiştirilmedi.
 - `ninja-run-179.test.mjs`: eğim ve tutuş/karşıt kol salınımı için hedefli regresyon eklendi.
