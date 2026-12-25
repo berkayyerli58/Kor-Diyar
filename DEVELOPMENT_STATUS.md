@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.189 — Görev takibi · tek renk ve küçük siyah panel
+Görev kartı 208 yerine 184 piksel genişliğinde, mini harita ile aynı eksende. Siyah zemin, düz köşe, tek kırık beyaz yazı rengi. Başlık ve yol tarifi kalın, bağlantı üzerine gelince altı çizili. Tamamlanan ek görevler üstü çizili. Mini harita, ödül ve yönlendirme kodu korunur. Beş hedefli test geçti. Canlı çok oyunculu oturum doğrulanmadı.
+
 ## 2026.12.26.188 — Yelkor görev yazıları ve yol tarifi
 Mini haritanın altında KSans, altın görev adı, açık mavi başlık, kırık beyaz açıklama, yeşil ödül ve turkuaz rota. Çerçevesiz gölgeli yüzey ve klavye odak işareti. Görev, mesafe, ödül ve tıklama mantığı aynen korunur. 1366×768, 1920×1080, 2560×1440 ve 3440×1440. İki tema × üç görev durumu × dört çözünürlükte 24 yerleşim ve tıklama alanı kontrolü, 5 hedefli test geçti. Canlı sunucuda yol yürütme doğrulanmadı.
 
