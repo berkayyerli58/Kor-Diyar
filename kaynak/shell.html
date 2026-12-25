@@ -42,21 +42,21 @@ body:has(#kdMap):has(.k-tut:not([hidden])) #qtrack{top:470px!important}
 #tip .kd-bell .kd-line b{color:#fff}#tip .kd-bell .ti-tas{margin:6px 0}
 #tip .kd-bell .ti.sat{color:#ffd49c;text-align:right}
 @media(max-height:800px){#tip .kd-tip.kd-bell{font-size:14px;line-height:1.23}}
-/* 189 · Sağdaki görevlerde tek mürekkep rengi, düz zemin. Harita bağımsızdır. */
+/* 190 · Sarı seri başlığı ve rota, beyaz bilgi satırları. Harita bağımsızdır. */
 body .k-track.k-tut,body #qtrack{
- --kd-quest-ink:#f4f0e5;
+ --kd-quest-ink:#fff;--kd-quest-accent:#ffda4d;
  right:13px!important;width:184px;max-width:48vw;padding:6px 7px 2px;text-align:center;
  background:#000!important;border:0!important;border-radius:0;box-shadow:none!important;
  font:500 14px/16px KSans,sans-serif;color:var(--kd-quest-ink)!important;
  text-shadow:none;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
 }
 body #qtrack,body .k-track.k-tut:not(:has([data-hunt-walk])){padding-bottom:6px}
-body .k-track.k-tut .k-tt,body .k-track.k-tut .k-st.cur b,body #qtrack b,body #qtrack .ok b{
+body .k-track.k-tut .k-st.cur b,body #qtrack b,body #qtrack .ok b{
  font:700 15px/18px KSans,sans-serif!important;letter-spacing:0!important;text-transform:none!important;
  text-align:center;color:var(--kd-quest-ink)!important;margin:0 0 1px
 }
 body #qtrack .ok b{text-decoration:line-through}
-body .k-track.k-tut .k-tt{font:500 14px/16px KSans,sans-serif!important}
+body .k-track.k-tut .k-tt{font:500 14px/16px KSans,sans-serif!important;color:var(--kd-quest-accent)!important;letter-spacing:0!important;text-transform:none!important;text-align:center;margin:0 0 1px}
 body .k-track.k-tut .k-st.cur{padding:0;text-align:center;color:inherit}
 body .k-track.k-tut .k-st.cur span,body .k-track.k-tut .kd-hunt-pay{
  font:500 14px/16px KSans,sans-serif!important;color:var(--kd-quest-ink)!important;text-wrap:balance
@@ -66,12 +66,12 @@ body .k-track.k-tut .kd-hunt-meter{margin:4px auto;width:76%;height:2px;backgrou
 body .k-track.k-tut .kd-hunt-meter i{background:var(--kd-quest-ink)}
 body .k-track.k-tut [data-hunt-walk]{
  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
- font:700 14px/17px KSans,sans-serif!important;color:var(--kd-quest-ink)!important;
+ font:700 14px/17px KSans,sans-serif!important;color:var(--kd-quest-accent)!important;
  padding:3px 0;min-height:28px;text-shadow:none;text-align:center;pointer-events:auto;cursor:pointer
 }
-body .k-track.k-tut [data-hunt-walk] span{font-weight:500;color:inherit;font-variant-numeric:tabular-nums}
+body .k-track.k-tut [data-hunt-walk] span{font-weight:500;color:var(--kd-quest-ink)!important;font-variant-numeric:tabular-nums}
 body .k-track.k-tut [data-hunt-walk]:is(:hover,:focus-visible){
- background:transparent!important;color:var(--kd-quest-ink)!important;text-decoration:underline;text-underline-offset:3px
+ background:transparent!important;color:var(--kd-quest-accent)!important;text-decoration:underline;text-underline-offset:3px
 }
 body .k-track.k-tut [data-hunt-walk]:focus-visible{outline:1px solid currentColor;outline-offset:-2px}
 </style>
