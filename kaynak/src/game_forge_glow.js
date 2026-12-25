@@ -46,14 +46,46 @@ function kdYayYildiz(h,g,n){
  }
  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('bend',new THREE.BufferAttribute(bend,3));return true
 }
+// Sample the real weapon surface once on equip. No mesh scan per frame.
+// Work in the socket's local coordinates to respect the original grip and scale.
+function kdBladeYildiz(holder,g,n,axis,start,end){
+ const model=holder.children[0];if(!model||n<1)return false;
+ holder.updateWorldMatrix(true,true);
+ const inv=holder.matrixWorld.clone().invert(),pts=[];
+ model.traverse(o=>{
+  if(!o.isMesh||o.userData.kdWeaponFlame)return;
+  const p=o.geometry?.attributes?.position,norm=o.geometry?.attributes?.normal;if(!p?.count)return;
+  const M=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),N=new THREE.Matrix3().getNormalMatrix(M);
+  const step=Math.max(1,Math.ceil(p.count/1400)),v=new THREE.Vector3(),normal=new THREE.Vector3();
+  for(let i=0;i<p.count;i+=step){
+   v.fromBufferAttribute(p,i).applyMatrix4(M);
+   const y=v.dot(axis);if(!Number.isFinite(y)||y<start||y>end)continue;
+   if(norm){normal.fromBufferAttribute(norm,i).applyMatrix3(N).normalize();v.addScaledVector(normal,.0025)}
+   pts.push({v:v.clone(),y});
+  }
+ });
+ if(!pts.length)return false;
+ pts.sort((a,b)=>a.y-b.y);
+ const pos=new Float32Array(n*3);
+ // Stratification spreads sparks over the entire populated blade surface;
+ // select a deterministic sample per band so the two sides are not a line.
+ for(let j=0;j<n;j++){
+  const lo=Math.floor(j*pts.length/n),hi=Math.max(lo+1,Math.floor((j+1)*pts.length/n));
+  const r=(Math.sin((j+1)*91.31)*43758.5453)%1,i=Math.min(pts.length-1,lo+Math.floor(Math.abs(r)*(hi-lo)));
+  pts[i].v.toArray(pos,j*3);
+ }
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ // Reuse the existing surface-particle shader; rigid blades have zero bend.
+ g.setAttribute('bend',new THREE.BufferAttribute(new Float32Array(n*3),3));return true
+}
 function kdForgeGlowMake(holder,plus,cls){
  const L=KD_FORGE_LOOK[plus],u=holder.userData,bell=!!u.kdFan;let ax=(u.bladeAxis||u.axis)?.clone(),s=u.bladeStart??0,e=u.bladeEnd,r=.034;
  if(bell){ax=new THREE.Vector3(0,1,0);s=.20;e=.53;r=.05}if(!ax||!Number.isFinite(e)||e<=s)return null;ax.normalize();if(cls==='mag'){s=Math.max(s,e-.36);r=.09}
  const sd=new THREE.Vector3(Math.abs(ax.y)<.9?0:1,Math.abs(ax.y)<.9?1:0,0).cross(ax).normalize(),nr=ax.clone().cross(sd),group=new THREE.Group();group.name='kd_forge_glow';
  const n=u.kdAuraBow?L.n*2:L.n,d=new Float32Array(n*4),q=i=>{const v=Math.sin(i*127.1+plus*31.7)*43758.5453;return v-Math.floor(v)};for(let i=0;i<n*4;i++)d[i]=q(i+1);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('d',new THREE.BufferAttribute(d,4));
- const yay=u.kdAuraBow&&kdYayYildiz(holder,g,n);
- const stars=new THREE.Points(g,kdForgeMat(yay?KD_BOW_STAR_VS:KD_STAR_VS,KD_STAR_FS,L,{pull:{value:0},size:{value:L.size*(bell?1.15:1)},px:{value:900},ax:{value:ax},sd:{value:sd},nr:{value:nr},span:{value:new THREE.Vector4(s,e,r,0)}}));stars.renderOrder=9;group.add(stars);
+ const yay=u.kdAuraBow&&kdYayYildiz(holder,g,n),surface=!u.kdAuraBow&&!bell&&(cls==='war'||cls==='nin')&&kdBladeYildiz(holder,g,n,ax,s,e);
+ const stars=new THREE.Points(g,kdForgeMat((yay||surface)?KD_BOW_STAR_VS:KD_STAR_VS,KD_STAR_FS,L,{pull:{value:0},size:{value:L.size*(bell?1.15:surface?.82:1)},px:{value:900},ax:{value:ax},sd:{value:sd},nr:{value:nr},span:{value:new THREE.Vector4(s,e,r,0)}}));stars.renderOrder=9;group.add(stars);
  for(const o of group.children){o.frustumCulled=false;o.userData.kdWeaponFlame=true}
  holder.add(group);kdForgeLive.add(holder);return holder.userData.kdForgeGlow={plus,cls,group,age:0}}
 function kdForgeTickHolder(h,plus,dt){
