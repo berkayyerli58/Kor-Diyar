@@ -169,12 +169,29 @@ void main(){
 #include <project_vertex>
 vN=normalize(transformedNormal);vV=normalize(-mvPosition.xyz);}`;
 const KD_NIN_SURET_FS=`varying vec3 vN,vV;uniform float uAge;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.6),k=1.-uAge;gl_FragColor=vec4(mix(vec3(.05,.02,.10),vec3(.62,.36,1.),f)*k,k*(.42+.40*f));}`;
+// Havuz temizlenirken yalnız klona ait shader ve iskeletin GPU dokusu silinir.
+// Mesh geometrileri kaynak karakterle ortaktır; onları burada silme.
+function kdNinSuretTemizle(a){
+ const pool=a?.kdSuret;if(!pool)return;
+ for(const s of pool.L){
+  if(!s)continue;
+  s.son=(s.son||0)+1;s.obj.visible=false;s.obj.removeFromParent();
+  const skeletons=new Set();s.obj.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)skeletons.add(o.skeleton)});
+  for(const sk of skeletons)sk.dispose();
+  s.mat.dispose();
+ }
+ pool.L.length=0;pool.i=0;
+}
 function kdNinSuret(sure=.6){
- if(!me?.obj||!Number.isFinite(sure))return;const H_=me.kdSuret||(me.kdSuret={L:[],i:0});let s=H_.L[H_.i];
- if(!s){const obj=SkeletonUtils.clone(me.obj);const mat=new THREE.ShaderMaterial({vertexShader:KD_NIN_SURET_VS,fragmentShader:KD_NIN_SURET_FS,uniforms:{uAge:{value:0}},transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor}),at=[],sil=[];
+ if(!me?.obj||!Number.isFinite(sure))return;
+ const H_=me.kdSuret||(me.kdSuret={L:[],i:0});let s=H_.L[H_.i];
+ if(s&&(s.zirh!==me.kdArmor||s.root!==me.obj||s.a.length!==s.b.length)){kdNinSuretTemizle(me);s=null}
+ if(!s){const obj=SkeletonUtils.clone(me.obj);const mat=new THREE.ShaderMaterial({vertexShader:KD_NIN_SURET_VS,fragmentShader:KD_NIN_SURET_FS,uniforms:{uAge:{value:0}},transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor}),sil=[];
   obj.traverse(o=>{if(o.isSkinnedMesh){o.material=mat;o.castShadow=o.receiveShadow=false;o.frustumCulled=false;o.renderOrder=5}else if(o.isMesh||o.isPoints||o.isSprite)sil.push(o)});for(const o of sil)o.removeFromParent();
-  const b=[],a=[];obj.traverse(o=>o.isBone&&b.push(o));me.obj.traverse(o=>o.isBone&&a.push(o));s=H_.L[H_.i]={obj,mat,b,a,zirh:me.kdArmor?.model};}
- if(s.zirh!==me.kdArmor?.model||s.a.length!==s.b.length){s.obj.removeFromParent();H_.L.length=0;H_.i=0;s.mat.dispose();return kdNinSuret(sure)}
+  const b=[],a=[];obj.traverse(o=>o.isBone&&b.push(o));me.obj.traverse(o=>o.isBone&&a.push(o));s=H_.L[H_.i]={obj,mat,b,a,zirh:me.kdArmor,root:me.obj};
+  // Beklenmeyen rig farkı yeniden klonlamayı tetikleyip sonsuz özyineleme oluşturmasın.
+  if(a.length!==b.length){kdNinSuretTemizle(me);return}
+ }
  H_.i=(H_.i+1)%3;for(let i=0;i<s.b.length;i++){s.b[i].position.copy(s.a[i].position);s.b[i].quaternion.copy(s.a[i].quaternion)}s.obj.position.copy(me.obj.position);s.obj.quaternion.copy(me.obj.quaternion);s.obj.scale.copy(me.obj.scale);s.obj.visible=true;s.son=(s.son||0)+1;const id=s.son;s.mat.uniforms.uAge.value=0;
  if(!s.obj.parent)scene.add(s.obj);addFx(new THREE.Group(),sure,(f,k)=>{if(s.son!==id)return;s.mat.uniforms.uAge.value=Math.min(1,k);if(k>=.97)s.obj.visible=false});
 }

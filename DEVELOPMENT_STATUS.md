@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.181 — Ninja gölge sureti havuzu (yayın adayı)
+- `game_ninja_sanat.js`: zırh/kök değişiminde üç eski gölge suretinin tamamı ayrılır; yalnız klona ait shader ve iskelet GPU dokusu temizlenir. Paylaşılan karakter geometrisi korunur. Önceki gecikmeli efekt işlevi yeni sureti gizleyemez. Bone sayısı eşleşmezse özyineleme yerine efekt güvenle atlanır.
+- `game_armor.js`: zırh bağlama/ayırma ve mevcut karakter/uzak oyuncu temizliği yoluna suret havuzu temizliği eklendi. Efekt süresi, saldırı, hasar ve ekonomi değişmedi.
+- Gerçek Three.js sentetik iskeletiyle üç hedefli Node testi geçti; kullanıcı donanımında takılma ve çok oyunculu uzun süreli performans henüz ölçülmedi. Bu düzeltme Kamuflaj donmasının tüm nedenlerinin giderildiği anlamına gelmez.
+
 ## 2026.12.25.180 — NPC isim etiketleri (yayın adayı)
 - `base_pre.js`: aynı ekran alanını paylaşan NPC isim ve rol etiketleri için oyuncuya en yakın NPC öncelikli. Gerçek etiket boyutları ölçülür, 4 px boşluk korunur; ayrılınca gizlenen etiket geri gelir. NPC modeli, konuşma mesafesi ve etkileşim sistemi değişmez.
 - Etiket olcusu pencere boyutu, font durumu ve metin değişiminde yenilenir; her karede DOM boyut okuması yapılmaz. Etiketlerin görünürlüğü ile NPC animasyonu birbirinden bağımsızdır.

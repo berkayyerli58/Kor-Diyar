@@ -146,7 +146,7 @@ function kdArmorCloneSkin(body,geometry,material,isPreview){
  skin.bind(body.skeleton,body.bindMatrix.clone());skin.bindMode=body.bindMode;skin.updateMatrixWorld(true);return skin;
 }
 function kdArmorDetach(actor){
- if(!actor)return;actor.kdArmorRequest=null;
+ if(!actor)return;actor.kdArmorRequest=null;if(typeof kdNinSuretTemizle==='function')kdNinSuretTemizle(actor);
  const a=actor.kdArmor;
  if(!a)return;
  const morph=a.body.morphTargetInfluences?.slice(),activeHead=a.body.geometry;
@@ -176,6 +176,7 @@ function kdNinYaka(geo){
  p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();return g
 }
 function kdArmorAttach(actor,src,d,isPreview){
+ if(typeof kdNinSuretTemizle==='function')kdNinSuretTemizle(actor);
  let body=null;
  actor.obj.traverse(o=>{if(!body&&o.isSkinnedMesh&&!o.userData.kdEquipment)body=o});
  if(!body||!body.skeleton)throw Error('Karakter iskeleti bulunamadı');

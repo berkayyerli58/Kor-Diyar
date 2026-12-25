@@ -152,3 +152,6 @@ Gövdeye ait skin vertex örnekleme ve kemik takipli sırt yerleşimi, sabit koo
 
 ### 180 — NPC etiket çakışması
 - Ekran uzayında gerçek etiket dikdörtgenleri; en yakın NPC görünür, uzaktaki çakışan etiket ayrılınca geri döner. 5/5 izole Node testi; gerçek kamera/FPS kontrolü bekliyor.
+
+### 181 — Ninja gölge sureti
+- Üç suret havuzu zırh/karakter değişimlerinde topluca temizlenir; klona ait shader/iskelet GPU dokuları ayrılır, sonsuz özyineleme ve eski callback etkisi önlenir. Üç gerçek Three.js sentetik rig testi geçti; canlı kamera, uzun savaş FPS ve uzak oyuncu kontrolü bekleniyor.
