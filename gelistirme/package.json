@@ -1,0 +1,32 @@
+{
+  "name": "kor-diyar-dev-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "description": "Isolated Kor Diyar development tools; never bundled with the game.",
+  "scripts": {
+    "model:inspect": "node scripts/model-sdk.mjs inspect",
+    "model:validate": "node scripts/validate-model.mjs",
+    "model:optimize": "node scripts/model-sdk.mjs optimize",
+    "model:preview": "blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/model-preview.py --",
+    "capture": "node scripts/capture-game.mjs",
+    "check": "node --test tests/*.test.mjs",
+    "bench:bvh": "node scripts/bench-bvh.mjs"
+  },
+  "devDependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright": "1.66.1",
+    "three": "0.170.0",
+    "three-mesh-bvh": "0.10.1",
+    "postprocessing": "6.39.6",
+    "n8ao": "2.1.2",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "draco3dgltf": "1.5.9",
+    "meshoptimizer": "1.2.0"
+  }
+}

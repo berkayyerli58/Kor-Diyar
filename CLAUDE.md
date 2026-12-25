@@ -1,3 +1,9 @@
+# Kor Diyar — Güncel proje başlangıç noktası
+
+Bu dosyanın tarihsel kurallarını koru. Yeni çalışmada önce [`AGENTS.md`](AGENTS.md) ve [`gelistirme/README.md`](gelistirme/README.md) oku. `.claude/skills/` altında Kor Diyar'a özel iş akışları hazırdır. Son kullanıcı kararı ve güncel kod, eski tarihli çakışan kuralların üstündedir.
+
+---
+
 # Kut: Yedi Kat Gök — Kalıcı geliştirme kuralları
 
 1. **Grafik standardı:** `GRAPHICS.md` bağlayıcıdır. Yeni her görsel iş oradaki render hattına, ayar seviyelerine ve asset kontrol listesine uyar.
