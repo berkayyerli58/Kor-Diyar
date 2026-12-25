@@ -91,15 +91,24 @@ function kdCanBilek({q,set}){
 }
 const KD_VR_AD=new Map();// klip adı → {cls, i, m}
 function kdVrSatir(a){const [t,R_,D,L_,B,H_,E_]=a;return [t,...R_,...L_,...D,B[0],B[1],B[2],B[3],H_?.[0]||0,B[4],H_?.[1]||0,...(E_||[])]}
-for(const [cls,o] of Object.entries(KD_VR))o.v.forEach((m,i)=>KD_VR_AD.set(o.ad(i),{cls,i,m}));
+// 187 · Yalnız üç sınıfın yeni düz vuruşları. Ninja ayrı bir hareket tablosu kullanır.
+// Darbe ve sonraki komut aynı zamanda kalır. Her iki yarıda hız 0,86–1,14 arasında değişir.
+function kdVrFaz(u,hit){
+ if(u===0||u===hit||u===1)return u;
+ const start=u<hit?0:hit,span=u<hit?hit:1-hit;
+ return u+.14*span*Math.sin(2*Math.PI*(u-start)/span)/(2*Math.PI)
+}
+for(const [cls,o] of Object.entries(KD_VR))o.v.forEach((m,i)=>{
+ m.akici=true;KD_VR_AD.set(o.ad(i),{cls,i,m})
+});
 // Tekdüze Hermite: kareler arasında durmadan akar, taşma yapmaz. Vuruş karesinin hızı silahın hızıdır.
 function kdVrOku(m,u,o=[]){
- const K=m.K||(m.K=m.k.map(kdVrSatir));u=Math.max(0,Math.min(1,u));let i=1;while(i<K.length-1&&K[i][0]<u)i++;const a=K[i-1],b=K[i],h=b[0]-a[0],v=(u-a[0])/h,p=K[i-2],n=K[i+1],v2=v*v,v3=v2*v,A=2*v3-3*v2+1,B=v3-2*v2+v,C=3*v2-2*v3,D=v3-v2;
+ const K=m.K||(m.K=m.k.map(kdVrSatir));u=Math.max(0,Math.min(1,u));if(m.akici)u=kdVrFaz(u,m.hit);let i=1;while(i<K.length-1&&K[i][0]<u)i++;const a=K[i-1],b=K[i],h=b[0]-a[0],v=(u-a[0])/h,p=K[i-2],n=K[i+1],v2=v*v,v3=v2*v,A=2*v3-3*v2+1,B=v3-2*v2+v,C=3*v2-2*v3,D=v3-v2;
  for(let j=1;j<a.length;j++){const s=(b[j]-a[j])/h,s0=p?(a[j]-p[j])/(a[0]-p[0]):0,s1=n?(n[j]-b[j])/(n[0]-b[0]):0,m0=s*s0>0?Math.sign(s)*Math.min(Math.abs(s+s0)/2,2.6*Math.min(Math.abs(s),Math.abs(s0))):0,m1=s*s1>0?Math.sign(s)*Math.min(Math.abs(s+s1)/2,2.6*Math.min(Math.abs(s),Math.abs(s1))):0;o[j-1]=A*a[j]+B*h*m0+C*b[j]+D*h*m1}
  o.length=a.length-1;return o;
 }
 // Eski silah katmanları elin yönünü aynı tablodan okur: 0-2 sağ el, 3-5 sol el, 6-8 yön, 9 eğilme, 10 dönme, 11 çökme, 12 yatma, 13 sıçrama, 14 ağırlık, 15 tur
-const kdVrMotion=(ad,t)=>{const r=KD_KOMBO_ESKI?null:KD_VR_AD.get(ad);return r?kdVrOku(r.m,t/r.m.d-.012/r.m.d):null};
+const kdVrMotion=(ad,t)=>{const r=KD_KOMBO_ESKI?null:KD_VR_AD.get(ad);return r?kdVrOku(r.m,t/r.m.d):null};
 {const o=kdWskMotion;kdWskMotion=function(name,sec){return kdVrMotion('kd_wsk_'+name,sec)||o(name,sec)}}
 function kdVurusClips(g,height,cls){
  const T=typeof cls==='string'?KD_VR[cls]:cls;if(!T)return true;
@@ -112,17 +121,21 @@ function kdVurusClips(g,height,cls){
  // Taban ve gövde yönü bağlama duruşundan, parmak ve bilek hâli silahlı beklemeden gelir.
  const bq=new Map([H,S,M,C,N,F].map(b=>[b,q(b)])),bh=p(H);for(const l of legs){l.hqBag=q(l.elbow).invert().multiply(q(l.hand));l.footQ=q(l.c);l.foot=p(l.c);l.L=p(l.a).distanceTo(p(l.b))+p(l.b).distanceTo(p(l.c))}
  mix.clipAction(bek).play();mix.update(0);root.updateMatrixWorld(true);const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()}));for(const l of legs)l.hq=q(l.elbow).invert().multiply(q(l.hand));
- const olc=height/1.84,yum=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},DZ=.012;
+ const olc=height/1.84,yum=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
  const wrist=T.bilek?.({V,q,p,rot,set,root,legs,H});
  let ay={L:T.dur.L.slice(),R:T.dur.R.slice()};
  // Ayağın u anındaki yeri: basıyorsa sabit, adım aralığında kalkıp yeni yerine gider.
  const ayak=(m,k,u,bas)=>{let c=bas.slice(),kalk=0;for(const [a,b,x,z,y] of m[k]||[]){if(u<=a)break;const w=yum((u-a)/(b-a));c=[c[0]+(x-c[0])*w,c[1]+(z-c[1])*w,c[2]+(y-c[2])*w];kalk=u<b?Math.sin(Math.PI*Math.min(1,(u-a)/(b-a))):0}return [...c,kalk]};
  const coz=(m,u,bas,wrist)=>{
   for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
-  const d=m.d,f=kdVrOku(m,u),fh=kdVrOku(m,u+.070/d),fs=kdVrOku(m,u+.045/d),fm=kdVrOku(m,u+.022/d),L_=ayak(m,'L',u,bas.L),R_=ayak(m,'R',u,bas.R),ag=T.son==='kd_vr_nd'?.54+(fh[14]-.54)*.60:fh[14],hop=f[13],yaw=f[15],
+  // İlk karede önceki vuruşun bitişini aynen devral, ardından kalçadan omuza doğru dön.
+  const d=m.d,lead=m.akici?.74*yum(u/.16):1;
+  const f=kdVrOku(m,u),fh=kdVrOku(m,u+.070*lead/d),fs=kdVrOku(m,u+.045*lead/d),fm=kdVrOku(m,u+.022*lead/d),L_=ayak(m,'L',u,bas.L),R_=ayak(m,'R',u,bas.R),ag=T.son==='kd_vr_nd'?.54+(fh[14]-.54)*.60:fh[14],hop=f[13],yaw=f[15],
    gx=(L_[0]*ag-R_[0]*(1-ag))*.62*olc,gz=(L_[1]*ag+R_[1]*(1-ag))*.62*olc;
   // Ağırlık basan ayağa geçer; kalça iki ayağın arasından o yana kayar.
-  pos(H,V(bh.x+gx,bh.y+(hop-(T.son==='kd_vr_nd'?T.v[0].k[0][4][2]+(fs[11]-T.v[0].k[0][4][2])*.38:fs[11]))*olc,bh.z+gz+Math.max(0,f[9])*.05));
+  // Çöküşü sınıfın kendi bekleme yüksekliğine yaklaştır. Sıçrama ve ayak izi korunur.
+  const baseDrop=T.v[0].k[0][4][2],drop=baseDrop+(fs[11]-baseDrop)*(m.akici?.82:T.son==='kd_vr_nd'?.38:1);
+  pos(H,V(bh.x+gx,bh.y+(hop-drop)*olc,bh.z+gz+Math.max(0,f[9])*.05));
   const t=(b,x,y,z)=>set(b,rot(x,y,z).multiply(bq.get(b))),kt=fh[10]*.56,la=(L_[1]-R_[1])*.10;
   t(H,fh[9]*.30,kt,fh[12]*.35+(ag-.5)*-.07);t(S,fs[9]*.55,kt*.55+fs[10]*.32,fs[12]*.55);t(M,fm[9]*.80,kt*.2+fm[10]*.70,fm[12]*.8);t(C,f[9],f[10],f[12]);t(N,f[9]*.42,f[10]*.40,f[12]*.25);t(F,f[9]*.10+.03,f[10]*.13,f[12]*.05);
   for(const l of legs){const a=l.sign>0?L_:R_,yer=l.sign>0?ag:1-ag,ac=l.sign*a[2],top=(1-a[3])*yum((.42-yer)/.42)*(a[1]<0?1:.25),ft=V(bh.x+l.sign*a[0]*olc,l.foot.y+(a[3]*(T.son==='kd_vr_nd'?(m.tur?.086:.038):.075)+top*.052+hop*(l.sign<0?1.25:1))*olc,l.foot.z+a[1]*olc+top*.02);
@@ -140,7 +153,7 @@ function kdVurusClips(g,height,cls){
   yaz(ad,m.d,Math.ceil(m.d*(T.hz||60)),u=>coz(m,u,bas,wrist),{...(T.son?{kdSonAd:T.son}:{}),...T.veri?.(i,m),hit:m.hit*m.d,kdContact:m.hit*m.d,kdVurus:i,kdAyak:{L:pen('L'),R:pen('R')}});
   ay={L:ayak(m,'L',1,bas.L).slice(0,3),R:ayak(m,'R',1,bas.R).slice(0,3)};
   if(m.bit)ay={L:T.dur.L.slice(),R:T.dur.R.slice()};
-  coz(m,1,bas,wrist);const A=al();yaz((T.son||'kd_vr_son')+i,.42,26,u=>{const w=yum(u);bones.forEach((b,j)=>b.quaternion.copy(A.q[j]).slerp(B.q[j],w));root.updateMatrixWorld(true);pos(H,A.h.clone().lerp(B.h,w));legs.forEach((l,j)=>{const z=j?yum((u-.42)/.52):yum((u-.04)/.52),a=A.l[j],b=B.l[j],ft=a.f.clone().lerp(b.f,z);ft.y+=(T.son==='kd_vr_nd'?.012:.05)*Math.sin(Math.PI*z);ik(l.a,l.b,l.c,ft,a.d.clone().lerp(b.d,z));set(l.c,a.q.clone().slerp(b.q,z))})},{kdSon:true,kdGaitVersion:2});
+  coz(m,1,bas,wrist);const A=al();yaz((T.son||'kd_vr_son')+i,m.akici?.34:.42,26,u=>{const w=yum(u);bones.forEach((b,j)=>b.quaternion.copy(A.q[j]).slerp(B.q[j],w));root.updateMatrixWorld(true);pos(H,A.h.clone().lerp(B.h,w));legs.forEach((l,j)=>{const z=j?yum((u-.42)/.52):yum((u-.04)/.52),a=A.l[j],b=B.l[j],ft=a.f.clone().lerp(b.f,z);ft.y+=(T.son==='kd_vr_nd'?.012:.05)*Math.sin(Math.PI*z);ik(l.a,l.b,l.c,ft,a.d.clone().lerp(b.d,z));set(l.c,a.q.clone().slerp(b.q,z))})},{kdSon:true,kdGaitVersion:2});
  });
  mix.stopAllAction();return true;
 }
