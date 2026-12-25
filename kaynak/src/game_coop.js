@@ -60,9 +60,11 @@ kdPeerMove=function(a,dt){
   const vy=!mount&&moving&&Math.abs(o.position.y-P.y)<.45&&travel<1?o.position.y+(P.y-o.position.y)*(1-Math.exp(-dt*22)):P.y;
   o.position.set(P.x,vy,P.z);if(me.kdRideYaw!==undefined)o.rotation.set(0,me.kdRideYaw,0,'YXZ');const df=Math.atan2(Math.sin(face-o.rotation.y),Math.cos(face-o.rotation.y));o.rotation.y+=df*Math.min(1,dt*16);
   if(dead&&!was){me.an.reset();me.an.once('death',1);me.an.lock=99}else if(!dead){if(was){me.an.reset();me.an.loop('idle')}if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(!s.l||me.an.lock<=0){if(!s.l&&me.an.lock>0&&s.c!==f.oc)me.an.lock=0;me.an.loop(Object.hasOwn(me.an.c.acts,s.c)&&s.c!=='ride'?s.c:'idle',s.r||1,dt)}}
-  if(!near){if(me.kdOlta){kdOltaRestore(me);const o=me.kdOlta;for(const q of [o.grp,o.line,o.sam,o.kan,o.par,o.tut])if(q)q.visible=false}me.an.update(dt);if(mount)kdMountTick(mount,dt,P.x,P.y,P.z,o.rotation.y,travel/Math.max(.001,dt),CFG.player.walk*1.4,TIME,MOUNTS[mount.id]);return}
+  // Undo reversible near-field pose layers even when crossing beyond 75 m.
+  kdOltaRestore(me);kdWarriorFeetRestore(me);kdWeaponRigRestore(me);kdRigEditRestore(me);kdDualDaggerRestore(me);kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);kdMountedRestore(me);me.secondaryMotion?.restore();
+  if(!near){me.kdFootState=null;me.kdVA=null;if(me.kdOlta){const o=me.kdOlta;for(const q of [o.grp,o.line,o.sam,o.kan,o.par,o.tut])if(q)q.visible=false}me.an.update(dt);if(mount)kdMountTick(mount,dt,P.x,P.y,P.z,o.rotation.y,travel/Math.max(.001,dt),CFG.player.walk*1.4,TIME,MOUNTS[mount.id]);return}
   me.secondaryMotion??=new KDSecondaryMotion(o);
-  kdOltaRestore(me);kdWarriorFeetRestore(me);kdWeaponRigRestore(me);kdRigEditRestore(me);kdDualDaggerRestore(me);kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);kdMountedRestore(me);me.secondaryMotion.restore();me.an.update(dt);me.kdMounted=!!mount;
+me.an.update(dt);me.kdMounted=!!mount;
   if(mount){kdMountTick(mount,dt,P.x,P.y,P.z,o.rotation.y,travel/Math.max(.001,dt),CFG.player.walk*1.4,TIME,MOUNTS[mount.id]);mount.obj.visible=true}
   kdMountedLowerPose(me,!!mount,dt,mount?.phase);if(mount)kdMountApplyRider(me,mount,dt);if(!dead)kdWarriorPlantFeet(me,dt,travel,gY);else me.kdFootState=null;
   me.secondaryMotion.apply(dt,dead?0:P.x-ox,dead?0:P.z-oz,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdDualDaggerPose(me);if(!dead)kdWeaponRigAfterPose(me,dt,!!mount);kdOltaPose(me,dt);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me);kdBladeTrail(dt,me);

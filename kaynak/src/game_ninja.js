@@ -29,7 +29,7 @@ function kdNinDurusOku(kay){const o={};for(const t in KD_NIN_DURUS){const d=kay?
 let KD_NIN_C=kdNinDurusOku(typeof ls==='function'?ls('kut_nin_poz'):null);
 // Ağız yönleri (dışa, yukarı, ileri): sağ hançer yere paralel geriye, sol hançer dışa ve biraz aşağı bakar.
 const KD_NIN_AGIZ={R:[.68,-.08,-.74],L:[.78,-.40,-.48]};
-const KD_NIN_YAYON=[.98,-.16,-.10];// yayın alt ucu: bel altında, önde ve yataya yakın
+const KD_NIN_YAYON=[.87,-.48,-.10];// yayın alt ucu: bel altında, önde ve doğal çapraz taşıma
 const KD_NIN_MOVES={
  // Yay: kalkar, ok alınır, kirişe oturur, yüzün yanına çekilir, bırakılır.
  // Dört atış: ölçülü, seri, yana açılarak ve tam çekişle. Kiriş eli çene hizasına gelir.

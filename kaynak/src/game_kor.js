@@ -105,7 +105,9 @@ function kdKorGround(e,c){
  u.korBeam=new THREE.Mesh(new THREE.PlaneGeometry(4.4,15),new THREE.ShaderMaterial({uniforms:U(),vertexShader:KD_FX_VS,fragmentShader:KD_KOR_BEAM_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));u.korBeam.position.y=7.4;u.korBeam.renderOrder=5;
  e.obj.add(u.korGround,u.korBeam)}
 {const old=kdKorVisual;kdKorVisual=function(e,c,dt,dist){
- old(e,c,dt,dist);const u=e.obj.userData;if(!u.body)return;
+ const u=e.obj.userData;
+ if(e.dead){kdKorHide(e);return}
+ old(e,c,dt,dist);if(!u.body)return;
  const d=clamp(1-e.hp/e.maxhp,0,1);u.kor.kDmg.value+=(d-u.kor.kDmg.value)*Math.min(1,dt*5);u.kor.kFlash.value=Math.max(0,Math.min(1,(e.flash||0)*11));u.mat.emissiveIntensity=1;
  // Vurulunca taş titrer; doğarken yerden yükselir.
  const j=e.flash>0?.030:0;u.body.rotation.set(Math.sin(now*71)*j,0,Math.cos(now*83)*j);
@@ -115,13 +117,19 @@ function kdKorGround(e,c){
  if(!u.korGround)kdKorGround(e,c);u.korGround.visible=dist<80;u.korBeam.visible=true;
  u.korBeam.rotation.y=Math.atan2(camera.position.x-e.x,camera.position.z-e.z)-e.obj.rotation.y;const G=u.korGround.material.uniforms,B=u.korBeam.material.uniforms;G.d.value=B.d.value=u.kor.kDmg.value;G.f.value=clamp((80-dist)/20,0,1)*k;B.f.value=clamp((120-dist)/30,0,1)*k*(dead?.6:1)}}
 {const old=removeEnt;removeEnt=function(e){const u=e.obj?.userData;if(u?.body){for(const m of [u.korGround,u.korBeam])if(m){m.removeFromParent();m.geometry.dispose();m.material.dispose()}u.korGround=u.korBeam=null;const i=csmMats.indexOf(u.mat);if(i>=0)csmMats.splice(i,1);u.mat.dispose();u.rune.geometry.dispose();u.rune.material.dispose()}return old(e)}}
+/* Keep all attached visuals hidden on destruction, even when a debug or
+   multiplayer shatter arrives outside the normal kill path. Loot is separate. */
+function kdKorHide(e){
+ const o=e.obj,u=o.userData;o.visible=false;
+ for(const m of [u.korGround,u.korBeam,u.korMist,u.korWarning])if(m)m.visible=false;
+}
 /* ---- kırılış: gövdeden kopan kayalar, toz ve son parlama ---- */
 let KD_KOR_CHIPS=null;const kdChips=()=>KD_KOR_CHIPS??=[1,2,3,4].map(i=>{const g=kdKorRock({h:.7,r:.34,sides:3+i,taper:.35,seed:60+i,cuts:7,nu:12,nv:9});g.translate(0,-.35,0);return g});
 {const old=sealShatter;sealShatter=function(e){
- const u=e.obj.userData;if(!u.body)return old(e);if(u.wasDead)return;u.wasDead=true;const co=typeof kdDepth==='number';if(co)kdDepth++;try{const c=cfgOf(e),col=new THREE.Color(c.color),hex=col.getHex(),G=kdChips(),y0=H(e.x,e.z),mat=kdKorMat(c.color);mat.userData.kor.kDmg.value=.6;mat.transparent=true;const n=26;let left=n;
- for(let i=0;i<n;i++){const m=new THREE.Mesh(G[i%4],mat),a=R(0,6.28),q=R(.1,1),s=R(.55,1.75)*(1.25-.5*q);m.position.set(e.x+Math.cos(a)*u.r*.6,y0+q*u.h,e.z+Math.sin(a)*u.r*.6);m.scale.setScalar(s);m.castShadow=true;
+ const u=e.obj.userData;if(!u.body)return old(e);kdKorHide(e);if(u.wasDead)return;u.wasDead=true;const co=typeof kdDepth==='number';if(co)kdDepth++;try{const c=cfgOf(e),col=new THREE.Color(c.color),hex=col.getHex(),G=kdChips(),y0=H(e.x,e.z),mat=kdKorMat(c.color);mat.userData.kor.kDmg.value=.6;mat.transparent=true;const n=Q.fxq===0?8:Q.fxq===1?12:16;let left=n;
+ for(let i=0;i<n;i++){const m=new THREE.Mesh(G[i%4],mat),a=R(0,6.28),q=R(.1,1),s=R(.55,1.75)*(1.25-.5*q);m.position.set(e.x+Math.cos(a)*u.r*.6,y0+q*u.h,e.z+Math.sin(a)*u.r*.6);m.scale.setScalar(s);m.castShadow=false;
   const v=new THREE.Vector3(Math.cos(a)*R(2.5,7),R(2,8.5),Math.sin(a)*R(2.5,7)),w=[R(-7,7),R(-7,7),R(-7,7)];
-  addFx(m,2.4,(f,k)=>{const dt=f.t-(f.prevT||0);f.prevT=f.t;m.position.addScaledVector(v,dt);v.y-=19*dt;const gy=H(m.position.x,m.position.z)+.16*s;if(m.position.y<gy){m.position.y=gy;v.x*=.45;v.z*=.45;v.y=Math.abs(v.y)*.28;w[0]*=.4;w[1]*=.4;w[2]*=.4}
+  addFx(m,1.65,(f,k)=>{const dt=f.t-(f.prevT||0);f.prevT=f.t;m.position.addScaledVector(v,dt);v.y-=19*dt;const gy=H(m.position.x,m.position.z)+.16*s;if(m.position.y<gy){m.position.y=gy;v.x*=.45;v.z*=.45;v.y=Math.abs(v.y)*.28;w[0]*=.4;w[1]*=.4;w[2]*=.4}
    m.rotation.x+=w[0]*dt;m.rotation.y+=w[1]*dt;m.rotation.z+=w[2]*dt;if(k>.75)m.scale.setScalar(s*(1-(k-.75)/.25));if(i===0)mat.userData.kor.kDmg.value=Math.max(0,.6-k);if(k>=1&&--left===0){const q=csmMats.indexOf(mat);if(q>=0)csmMats.splice(q,1);mat.dispose()}})}
  if(typeof kdHitFx==='function'){kdHitFx('meteor',18,e.x,y0+1.3,e.z,0,.95)}
  lightBurst(e.x,y0+2,e.z,hex,24,.45);decal(e.x,e.z,TX.crack,0x1c1412,9,7,.8);if(d2(e)<26)kdImpactKick('rankPerfect');playSnd('shatter',e.x,e.z,1);playSnd('stonehit',e.x,e.z,.9,.6)}finally{if(co)kdDepth--}}}

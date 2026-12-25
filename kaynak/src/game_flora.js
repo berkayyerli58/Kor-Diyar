@@ -1,6 +1,6 @@
 /* Yelkor zemin örtüsü. Hücre başına tek örnekli çizim: kısa çimen, uzun ot, yonca, çiçek kümeleri, eğrelti, saz.
    Atlas kodla çizilir. Yerleşim yalnız koordinattan hesaplanır; her açılışta ve her oyuncuda aynıdır. Çarpışma ve oyun mantığı yoktur. */
-const KD_FL={N:4,K:256,mat:null,geo:null,tas:null,dal:null};
+const KD_FL={N:4,K:256,mat:null,geo:null,geoFar:null,tas:null,dal:null};
 const kdFlRast=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
 function kdFloraAtlas(){
  const K=KD_FL.K,S=K*KD_FL.N,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true}),r=kdFlRast(9127),R_=(a,b)=>a+(b-a)*r();
@@ -39,10 +39,22 @@ function kdFloraAtlas(){
  // Satırlar ters çevrilir: DataTexture alttan başlar.
  const D=new Uint8Array(d.length);for(let y=0;y<S;y++)D.set(d.subarray((S-1-y)*S*4,(S-y)*S*4),y*S*4);
  const t=new THREE.DataTexture(D,S,S,THREE.RGBAFormat);t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=Math.min(4,ANISO);t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;t.source.data={width:S,height:S,data:null}};return t}
+// Dense nearby foliage stays three-dimensional. A distant cell uses two
+// crossed cards, keeping silhouette coverage without the third alpha layer.
+const KD_FL_CANDIDATES=3.0;
+function kdFloraLod(c,x,z){
+ const o=c.mesh;if(!o?.userData.kdFloraPlants)return;
+ const d=Math.hypot((c.ix+.5)*GCELL-x,(c.iz+.5)*GCELL-z);
+ const far=o.geometry===KD_FL.geoFar;
+ // Hysteresis prevents flickering at the transition during short movements.
+ const next=d>(far?24:32)?KD_FL.geoFar:KD_FL.geo;
+ if(o.geometry!==next)o.geometry=next;
+}
 function kdFloraHazir(){
  if(KD_FL.mat)return;
  const pos=[],uv=[],nor=[],idx=[];for(let i=0;i<3;i++){const a=i*Math.PI/3+.2,c=Math.cos(a)*.5,s=Math.sin(a)*.5,e=.10,nx=-Math.sin(a)*e,nz=Math.cos(a)*e,o=i*4;pos.push(-c,0,-s,c,0,s,-c+nx,1,-s+nz,c+nx,1,s+nz);uv.push(0,0,1,0,0,1,1,1);for(let k=0;k<4;k++)nor.push(0,1,0);idx.push(o,o+1,o+2,o+1,o+3,o+2)}
- const g=KD_FL.geo=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+ const g=KD_FL.geo=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere();
+ const far=KD_FL.geoFar=g.clone();far.setIndex(idx.slice(0,12));far.computeBoundingSphere();
  const m=new THREE.MeshStandardMaterial({map:kdFloraAtlas(),roughness:1,metalness:0,side:THREE.DoubleSide,alphaTest:.36,envMapIntensity:.55});
  // instanceColor: r parlaklık, g sıcaklık, b atlas gözü. Düşük ayarda rüzgâr kapalıdır.
  const ruzgar=Q.grass>110?1:0;
@@ -86,7 +98,7 @@ const KD_FL_BOY=[[.92,.36],[.88,.42],[.96,.32],[.84,.46],[.62,.72],[.58,.62],[.6
  const M=[],C=[],q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s=new THREE.Vector3(),m=new THREE.Matrix4();
  const koy=(x,z,tur,sc=1,boy=1)=>{const [w,h]=KD_FL_BOY[tur],k=sc*(.78+.5*r());e.set((r()-.5)*.14,r()*6.283,(r()-.5)*.14);q.setFromEuler(e);s.set(w*k,h*k*boy*(.82+.36*r()),w*k);M.push(m.compose(v.set(x,H(x,z)-.035,z),q,s).clone());
   const gen=vnoise(x*.021+3,z*.021+8),kuru=THREE.MathUtils.smoothstep(vnoise(x*.034+70,z*.034+22),.50,.82);C.push((.46+.16*gen+.10*r())*(tur===14?1.02:tur===6||tur===7||tur===15?1.12:1),Math.min(1,.14+.62*kuru+.16*r())*(tur>=8&&tur<=11?.35:1),tur/16)};
- if(top>.02)for(let t=0,N=Math.round(GCELL*GCELL*4.4*kat);t<N;t++){const fx=r()*(n-1),fz=r()*(n-1),i=Math.min(n-2,fx|0),j=Math.min(n-2,fz|0),a=fx-i,b=fz-j,d00=D[j*n+i],d10=D[j*n+i+1],d01=D[(j+1)*n+i],d11=D[(j+1)*n+i+1],x=X0+fx*G,z=Z0+fz*G;
+ if(top>.02)for(let t=0,N=Math.round(GCELL*GCELL*KD_FL_CANDIDATES*kat);t<N;t++){const fx=r()*(n-1),fz=r()*(n-1),i=Math.min(n-2,fx|0),j=Math.min(n-2,fz|0),a=fx-i,b=fz-j,d00=D[j*n+i],d10=D[j*n+i+1],d01=D[(j+1)*n+i],d11=D[(j+1)*n+i+1],x=X0+fx*G,z=Z0+fz*G;
   let d=(d00*(1-a)+d10*a)*(1-b)+(d01*(1-a)+d11*a)*b;if(d<.01)continue;
   // Yol, su ve yapı kenarında kesin ölçüm yapılır.
   if(Math.min(d00,d10,d01,d11)===0){const y=H(x,z);if(!(kdGrassDensity(x,z,y,0)>0))continue}
@@ -102,6 +114,6 @@ const KD_FL_BOY=[[.92,.36],[.88,.42],[.96,.32],[.84,.46],[.62,.72],[.58,.62],[.6
  for(const [ax,az] of KD_FL_AGAC.get(c.ix+','+c.iz)||[]){if(r()>.42)continue;const an=r()*6.283,ra=1.3+2.4*r(),x=ax+Math.cos(an)*ra,z=az+Math.sin(an)*ra,y=H(x,z);if(!(kdGrassDensity(x,z,y,0)>0))continue;e.set(0,r()*6.283,0);const k=.6+.8*r();e.z=-Math.atan2(H(x+Math.cos(e.y)*.6,z-Math.sin(e.y)*.6)-H(x-Math.cos(e.y)*.6,z+Math.sin(e.y)*.6),1.2)*-1;e.order='YXZ';L.push(m.compose(v.set(x,y-.01,z),q.setFromEuler(e),s.setScalar(k)).clone());e.order='XYZ'}
  if(!M.length&&!T.length&&!L.length){c.mesh=false;return}
  const kur=(g,mt,A,ek)=>{const o=new THREE.InstancedMesh(g,mt,A.length);A.forEach((a,i)=>o.setMatrixAt(i,a));if(ek)o.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(ek),3);o.receiveShadow=true;o.castShadow=false;o.matrixAutoUpdate=false;o.computeBoundingSphere();return o},P_=[];
- if(M.length)P_.push(kur(KD_FL.geo,KD_FL.mat,M,C));if(T.length&&KD_FL.tasMat)P_.push(kur(KD_FL.tas,KD_FL.tasMat,T));if(L.length)P_.push(kur(KD_FL.dal,KD_FL.dalMat,L));
- const o=P_[0];if(!o){c.mesh=false;return}for(const p of P_.slice(1))o.add(p);const at=o.dispose.bind(o);o.dispose=()=>{for(const p of P_.slice(1))p.dispose();at()};o.name='kdFlora';scene.add(o);c.mesh=o;
+ if(M.length){const plants=kur(KD_FL.geo,KD_FL.mat,M,C);plants.userData.kdFloraPlants=true;P_.push(plants)}if(T.length&&KD_FL.tasMat)P_.push(kur(KD_FL.tas,KD_FL.tasMat,T));if(L.length)P_.push(kur(KD_FL.dal,KD_FL.dalMat,L));
+ const o=P_[0];if(!o){c.mesh=false;return}for(const p of P_.slice(1))o.add(p);const at=o.dispose.bind(o);o.dispose=()=>{for(const p of P_.slice(1))p.dispose();at()};o.name='kdFlora';scene.add(o);c.mesh=o;kdFloraLod(c,P.x,P.z);
 }}

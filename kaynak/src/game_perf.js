@@ -65,7 +65,7 @@ try{renderer.setPixelRatio(kdWorldPixelRatio());renderer.setSize(innerWidth,inne
 /* ---------- 4) Çimen: hücreli, kısa, seyrek ---------- */
 const GCELL=24,GC=new Map();let gQueue=[];
 refillGrass=function(cp){if(grass){grass.count=0;grass.visible=false;grass.userData.at.copy(cp)}};
-function grassCell(ix,iz){const k=ix+','+iz;let c=GC.get(k);if(c)return c;c={k,ix,iz,mesh:null,used:0};GC.set(k,c);gQueue.push(c);return c}
+function grassCell(ix,iz){const k=ix+','+iz;let c=GC.get(k);if(c){if(c.mesh===null&&!gQueue.includes(c))gQueue.push(c);return c;}c={k,ix,iz,mesh:null,used:0};GC.set(k,c);gQueue.push(c);return c}
 function buildGrassCell(c){const n0=Q.grass;const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s=new THREE.Vector3();const M=[];
  let seed=(c.ix*73856093^c.iz*19349663)>>>0;const rr=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  for(let t=0;t<Math.ceil(n0*1.5)&&M.length<n0;t++){const x=(c.ix+rr())*GCELL,z=(c.iz+rr())*GCELL;
@@ -78,7 +78,9 @@ function buildGrassCell(c){const n0=Q.grass;const m=new THREE.Matrix4(),q=new TH
 let gT=0;function tickGrass(dt){if(!grass||!Q.grass)return;gUni.uR.value=Q.grassR;gT-=dt;
  if(gT<=0){gT=.35;const R=Q.grassR+GCELL,cx=Math.floor(P.x/GCELL),cz=Math.floor(P.z/GCELL),rc=Math.ceil(R/GCELL);const now=TIME;
   for(let ix=cx-rc;ix<=cx+rc;ix++)for(let iz=cz-rc;iz<=cz+rc;iz++){const dx=(ix+.5)*GCELL-P.x,dz=(iz+.5)*GCELL-P.z;if(dx*dx+dz*dz>R*R)continue;const c=grassCell(ix,iz);c.used=now}
-  for(const c of GC.values()){const on=c.used===now;if(c.mesh)c.mesh.visible=on}
+  for(const c of GC.values()){const on=c.used===now;if(c.mesh){c.mesh.visible=on;if(on&&typeof kdFloraLod==='function')kdFloraLod(c,P.x,P.z)}}
+  // Do not spend a frame building cells abandoned during movement or teleport.
+  gQueue=gQueue.filter(c=>c.used===now);
   if(GC.size>140){for(const c of [...GC.values()].sort((a,b)=>a.used-b.used).slice(0,GC.size-110)){if(c.mesh){scene.remove(c.mesh);c.mesh.dispose()}GC.delete(c.k);gQueue=gQueue.filter(x=>x!==c)}}}
  // kare başına en fazla bir hücre üret (donma yok)
  if(gQueue.length){gQueue.sort((a,b)=>Math.hypot((a.ix+.5)*GCELL-P.x,(a.iz+.5)*GCELL-P.z)-Math.hypot((b.ix+.5)*GCELL-P.x,(b.iz+.5)*GCELL-P.z));buildGrassCell(gQueue.shift())}}
