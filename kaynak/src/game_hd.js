@@ -24,16 +24,18 @@ const KD_HD_GLSL=`uniform sampler2D dep;uniform vec4 pj;
 // R: köşe karanlığı, G: güneşe doğru kısa temas gölgesi, BA: derinlik (bulanıklaştırma sınırı için)
 const kdHdAo=(N,M)=>kdFxM({dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(),sv:new THREE.Vector3(),sk:1,H:720},KD_HD_GLSL+`uniform vec2 px;uniform vec3 sv;uniform float sk,H;
  vec2 pk(float z){float a=clamp(z/200.,0.,1.)*255.;return vec2(floor(a)/255.,fract(a));}
- void main(){float z=lz(u);if(z>95.){gl_FragColor=vec4(1.,1.,1.,1.);return;}
+ // Örnek noktası tam çözünürlükteki pikselin ortasına oturtulur; yarım çözünürlükte sınıra düşerse düz zeminde yatay çizgi oluşur.
+ vec2 ort(vec2 q){return(floor(q/px+.25)+.5)*px;}
+ void main(){vec2 uu=u;vec2 u=ort(uu);float z=lz(u);if(z>95.){gl_FragColor=vec4(1.,1.,1.,1.);return;}
   vec3 P=vp(u,z);vec2 e=px;float zl=lz(u-vec2(e.x,0.)),zr=lz(u+vec2(e.x,0.)),zd=lz(u-vec2(0.,e.y)),zt=lz(u+vec2(0.,e.y));
   vec3 dx=abs(zl-z)<abs(zr-z)?P-vp(u-vec2(e.x,0.),zl):vp(u+vec2(e.x,0.),zr)-P,dy=abs(zd-z)<abs(zt-z)?P-vp(u-vec2(0.,e.y),zd):vp(u+vec2(0.,e.y),zt)-P;
   vec3 n=normalize(cross(dx,dy));vec2 fp=floor(gl_FragCoord.xy);float ig=fract(52.9829189*fract(dot(fp,vec2(.06711056,.00583715)))),a=ig*6.2832,o=0.;
   const float R=1.15;float rp=min(R*H/(2.*pj.y*z),H*.16);
   for(int i=0;i<${N};i++){float t=(float(i)+.35+.6*ig)/${N}.;vec2 q=u+vec2(cos(a),sin(a))*t*t*rp*vec2(px.x/px.y,1.)/H;a+=2.399963;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)continue;
-   float sz=lz(q);vec3 v=vp(q,sz)-P;float vv=dot(v,v),vn=dot(v,n)-.012-.0035*z;float f=max(0.,1.-vv/(R*R));o+=f*f*max(0.,vn)/sqrt(vv+.0025);}
+   q=ort(q);float sz=lz(q);vec3 v=vp(q,sz)-P;float vv=dot(v,v),vn=dot(v,n)-.012-.0035*z;float f=max(0.,1.-vv/(R*R));o+=f*f*max(0.,vn)/sqrt(vv+.0025);}
   float ao=clamp(1.-o*(2.35/${N}.)*1.35,0.,1.);ao=mix(ao,1.,smoothstep(45.,90.,z));
-  float c=1.;
-  if(sk>.02&&z<42.&&dot(n,sv)>.03){float L=.42+.012*z,j=.5+.5*ig;for(int i=1;i<=${M};i++){vec3 p=P+n*(.012+.0016*z)+sv*L*(float(i)-j)/${M}.;if(p.z>-.3)break;vec2 q=p.xy/(-p.z*pj.xy)*.5+.5;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)break;float d=-p.z-lz(q);if(d>.018+.0012*z&&d<.34){c=float(i)/${M}.*.45;break;}}c=mix(c,1.,smoothstep(26.,42.,z));}
+  float c=1.,eg=min(.2,.6*max(min(abs(zl-z),abs(zr-z)),min(abs(zd-z),abs(zt-z))));
+  if(sk>.02&&z<42.&&dot(n,sv)>.03){float L=.42+.012*z,j=.5+.5*ig;for(int i=1;i<=${M};i++){vec3 p=P+n*(.012+.0016*z)+sv*L*(float(i)-j)/${M}.;if(p.z>-.3)break;vec2 q=p.xy/(-p.z*pj.xy)*.5+.5;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)break;float d=-p.z-lz(q);if(d>.018+.0012*z+eg&&d<.34){c=float(i)/${M}.*.45;break;}}c=mix(c,1.,smoothstep(26.,42.,z));}
   gl_FragColor=vec4(ao,c,pk(z));}`);
 const kdHdBlur=kdFxM({t:null,d:new THREE.Vector2()},`uniform sampler2D t;uniform vec2 d;float uz(vec4 s){return(s.b*255.+s.a)/255.*200.;}
  void main(){vec4 c=texture2D(t,u);float z=uz(c),w=.30;vec2 s=c.rg*w;for(int i=1;i<4;i++){float g=i==1?.24:i==2?.15:.08;for(int k=-1;k<2;k+=2){vec4 q=texture2D(t,u+d*float(i*k));float b=g*max(0.,1.-abs(uz(q)-z)/(.05+.035*z));s+=q.rg*b;w+=b;}}gl_FragColor=vec4(s/w,c.ba);}`);

@@ -429,6 +429,7 @@ function signPost(g,txt,x,z,col){const M=aMats(),sg=new THREE.Group();sg.positio
 // köprüler: yürünebilir güverte listesi (gY bunları kullanır)
 const BRS=YELKOR_BRIDGES;
 deckY=function(x,z){let y=-1e9;for(const b of BRS){const al=b.rot?z-b.z:x-b.cx,ac=b.rot?x-b.cx:z-b.z;if(Math.abs(ac)>b.w||Math.abs(al)>b.half)continue;const u=al/b.half;y=Math.max(y,(b.y0??5.1)+(b.rise??2.75)*(1-u*u))}return y};
+const yelkorSuKopru=b=>typeof waterY==='function'?waterY(b.z):(b.ab??-2)+1;
 function bridge3(b){const M=aMats();const g=base3(b.cx,b.z,b.rot||0);g.position.y=0;const L=b.half*2,W=b.w*2;const n=24;const AB=b.ab??-2,AR=b.ar??8.5;
  // güverte: eğriyi izleyen taş döşeme + yan kemerli taş duvarlar (gerçek açıklıklı şekil)
  const pts=[];for(let i=0;i<=n;i++){const u=-1+2*i/n;pts.push([u*b.half,(b.y0??5.1)+(b.rise??2.75)*(1-u*u)])}
@@ -438,6 +439,14 @@ function bridge3(b){const M=aMats();const g=base3(b.cx,b.z,b.rot||0);g.position.
  for(let i=0;i<n;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1];const L2=Math.hypot(x1-x0,y1-y0);const d=mesh(uvBox(L2+.05,.14,W-.2,2),M.cob,(x0+x1)/2,(y0+y1)/2+.02,0,0,g);d.rotation.z=Math.atan2(y1-y0,x1-x0);
   for(const s of [-1,1]){const r=mesh(uvBox(L2+.05,.5,.35,1.5),M.stoneDark,(x0+x1)/2,(y0+y1)/2+.3,s*(W/2-.17),0,g);r.rotation.z=d.rotation.z}
   if(i%3===0)for(const s of [-1,1]){mesh(uvBox(.4,1.1,.4,1),M.red,x0,y0+.6,s*(W/2-.17),0,g);mesh(uvBox(.55,.18,.55,1),M.tileD,x0,y0+1.2,s*(W/2-.17),0,g)}}
+ // Kemer örgüsü, kilit taşı, korkuluk altı silmesi ve suyla buluşan ıslak temel. Hepsi yüzde kabartmadır; geçiş ve çarpışma değişmez.
+ const yas=M.yosun||(M.yosun=reg(Object.assign(M.wallStone.clone(),{color:new THREE.Color(0x6f7a5c),roughness:.72}))),hw=(b.half??0),yT=yelkorSuKopru(b);
+ for(const s of [-1,1]){const zf=s*(W/2+.03),k=19;
+  for(let i=0;i<k;i++){const a=Math.PI*(i+.5)/k,kilit=i===(k-1)/2,h=kilit?1.12:.78+.10*(i%2),r=AR+h/2-.03,y=AB+Math.sin(a)*r;if(y<yT-1.2)continue;
+   const v=mesh(uvBox(Math.PI*(AR+h/2)/k-.07,h,kilit?.34:.22+.04*(i%2),1.6),i%3?M.stone:M.stoneDark,Math.cos(a)*r,y,zf,0,g);v.rotation.z=a-Math.PI/2}
+  for(let i=0;i<n;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],c=mesh(uvBox(Math.hypot(x1-x0,y1-y0)+.06,.20,.30,1.5),M.stone,(x0+x1)/2,(y0+y1)/2-.10,s*(W/2+.07),0,g);c.rotation.z=Math.atan2(y1-y0,x1-x0)}
+  const xi=Math.sqrt(Math.max(0,AR*AR-(yT-AB)**2))+.12;for(const e of [-1,1])for(let i=0,x=xi;x<hw-.6;i++){const L_=1.1+.8*hash(i,s*3+e+7),h=.55+.35*hash(i,s*5+e+17);if(H(b.cx+e*(x+L_/2),b.z+zf)<yT+.5)mesh(uvBox(L_-.05,h+1,.16+.10*hash(i,s+e+27),1.6),yas,e*(x+L_/2),yT+h/2-.5,zf,0,g);x+=L_}
+ }
  // Continue parapets six metres onto both dry approaches; joined to the bridge rails.
  for(const end of [-1,1])for(const side of [-1,1]){
   const ac=side*(b.w-.17),segments=6;

@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.163 — Temiz zemin, taş köprü ve balık iskelesi
+- `game_hd.js`: yarım çözünürlüklü köşe karartması derinliği piksel ortasından okur; düz zemindeki yatay çizgiler 1080p ekran görüntüsünde kayboldu.
+- `game_city3.js` köprü kabartmaları, `balik_npc.js` iskele ayrıntıları; geçiş ve çarpışma değişmedi.
+- Görsel yenileme kullanıcının isteğiyle burada durduruldu; sonraki işler tek tek istenecek. Yapılmayanlar: arayüz (harita penceresi 1080p'de ekrandan taşıyor, karakter/görev/yetenek pencerelerinde farklı yazı tipi, pet adları kesik, dar ekranda sohbet yetenek çubuğuna biniyor, arayüz boyutu ayarı yok), bina ayrıntıları, ışık, kalite seviyeleri, gerçek ekran kartında ölçüm.
+
 ## 2026.12.25.162 — Doğa, su ve canlı duruşlar
 - Görsel yenileme 1. bölüm: `game_flora.js` (hücre başına tek örnekli bitki çizimi, kodla çizilen atlas), `game_bekle.js` (bekleme seçimi, yamaca eğilme), arazi ve su gölgelendiricisi, NPC baş kemiği.
 - Aynı 8 sahnede yazılımsal çizici ile bakıldı; Yüksek ve Düşük ayarda ekran görüntüsü alındı. Gerçek ekran kartında FPS ölçülmedi.
