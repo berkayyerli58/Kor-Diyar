@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.193 — Yelkor · andezit meydan, surlar ve çarşı cepheleri
+Çeşme çevresinde şaşırtmalı, değişken boylu döşeme, aşınmış pahlar ve andezit dokusu. Yol ek yerleri yumuşatıldı. Sur kaidesi ve kapakları ayrıldı. Depoya kapı demirleri, sandıklar ve kiriş düzeltmesi, iksirciye kaplar, demirciye kömürlü ocak. NPC konumları ve çarpışma kaydı değişmedi. Kaynak: kaynak/src/game_city3.js. Özgün, çalışma anında üretilen geometri ve doku, mevcut lisanslı yerel malzemeler. Döşeme dokusu Q.pr ≥ 1 için 512 px (Orta, Yüksek ve Ultra), daha düşük değerlerde 256 px. 28 hedefli test geçti. Yüksek ayarda sabit kamera stüdyosunda meydan 46 → 52, sur 13 → 13 çizim çağrısı. Gerçek GPU süresi, %1 düşük FPS ve kalabalık savaş doğrulanmadı.
+
 ## 2026.12.26.192 — Görev kartı · hafif şeffaf kenarlar
 Görev kartının siyah zemininde merkez %96 opak, iki yanda 14 piksel içinde %86 opaklığa geçer. Metin, gösterge ve düğmeler tam opak kalır. Panel boyu, FPS satırı ve rota davranışı korunur. Altı hedefli test geçti.
 

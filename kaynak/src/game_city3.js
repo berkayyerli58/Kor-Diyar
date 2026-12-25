@@ -19,15 +19,15 @@ function tileSet(base,dark,light){const S=512,C=10,R=8;const cw=S/C,rh=S/R;
 function canvasT(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
 let AM=null;function aMats(){if(AM)return AM;
  const P=(id,col,o={})=>{const m=pbr(id,1,{mat:o});if(col!=null)m.color=new THREE.Color(col);return reg(m)};
- const tG=tileSet(0x2f4a45,0x101816,0x6f8c84),tB=tileSet(0x2c3a52,0x0e1420,0x6a7c98),tD=tileSet(0x2a2a2c,0x0c0c0d,0x5c5c60);
+ const tG=tileSet(0x2f4a45,0x101816,0x6f8c84),tB=tileSet(0x2c3a52,0x0e1420,0x6a7c98),tD=tileSet(0x343839,0x151718,0x67665f);
  const TM=t=>reg(new THREE.MeshStandardMaterial({map:t.map,normalMap:t.normalMap,roughness:.62,metalness:.05,normalScale:new THREE.Vector2(1.4,1.4)}));
- const lattice=canvasT(256,256,(c,w,h)=>{c.fillStyle='#120c08';c.fillRect(0,0,w,h);c.strokeStyle='#8a3a26';c.lineWidth=9;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(i*32,0);c.lineTo(i*32,h);c.stroke();c.beginPath();c.moveTo(0,i*32);c.lineTo(w,i*32);c.stroke()}
-  c.strokeStyle='#5a2418';c.lineWidth=3;for(let i=0;i<8;i++)for(let j=0;j<8;j++){c.beginPath();c.arc(i*32+16,j*32+16,7,0,7);c.stroke()}});
+ const lattice=canvasT(256,256,(c,w,h)=>{c.fillStyle='#120c08';c.fillRect(0,0,w,h);c.strokeStyle='#704832';c.lineWidth=7;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(i*32,0);c.lineTo(i*32,h);c.stroke();c.beginPath();c.moveTo(0,i*32);c.lineTo(w,i*32);c.stroke()}
+  c.strokeStyle='#452e23';c.lineWidth=3;for(let i=0;i<8;i++)for(let j=0;j<8;j++){c.beginPath();c.arc(i*32+16,j*32+16,7,0,7);c.stroke()}});
  const fascia=canvasT(256,64,(c,w,h)=>{c.fillStyle='#3a1a12';c.fillRect(0,0,w,h);for(let i=0;i<8;i++){const x=i*32+16;const g=c.createRadialGradient(x,32,2,x,32,14);g.addColorStop(0,'#c49a48');g.addColorStop(.7,'#7a5a2a');g.addColorStop(1,'#2a1a10');c.fillStyle=g;c.beginPath();c.arc(x,32,13,0,7);c.fill()}});
  const rafter=canvasT(128,128,(c,w,h)=>{c.fillStyle='#2a1810';c.fillRect(0,0,w,h);for(let i=0;i<4;i++){const g=c.createLinearGradient(i*32,0,i*32+20,0);g.addColorStop(0,'#5a3020');g.addColorStop(.5,'#8a4a2e');g.addColorStop(1,'#4a2818');c.fillStyle=g;c.fillRect(i*32+6,0,20,h)}});
- const bronze=reg(new THREE.MeshStandardMaterial({color:0xb08a3a,roughness:.42,metalness:.85,normalMap:tex('japanese_stone_wall','nor',1),normalScale:new THREE.Vector2(.25,.25)}));
- AM={stone:P('japanese_stone_wall',0xd8d4cc),stoneDark:P('japanese_stone_wall',0x8a8a88),granite:P('mossy_rock',0xb8b8b4),wallStone:P('japanese_stone_wall',0xeae6dc),
-  plaster:P('clay_plaster',0x9fb2bf,{roughness:.95}),plasterW:P('clay_plaster',0xe6e0d2,{roughness:.95}),red:P('medieval_wood',0xc4583c,{roughness:.55}),dark:P('hinoki_planks',0x5e4030),
+ const bronze=reg(new THREE.MeshStandardMaterial({color:0x997648,roughness:.42,metalness:.85,normalMap:tex('japanese_stone_wall','nor',1),normalScale:new THREE.Vector2(.25,.25)}));
+ AM={stone:P('japanese_stone_wall',0xd8d4cc),stoneDark:P('japanese_stone_wall',0x8a8a88),granite:P('mossy_rock',0xb8b8b4),wallStone:P('japanese_stone_wall',0xcccac4),
+  plaster:P('clay_plaster',0x9fb2bf,{roughness:.95}),plasterW:P('clay_plaster',0xe6e0d2,{roughness:.95}),red:P('medieval_wood',0xab5d46,{roughness:.55}),dark:P('hinoki_planks',0x5e4030),
   wood:P('medieval_wood',0xd0b090),plank:P('hinoki_planks',0xb89070),cob:P('cobblestone_floor_08',0xb0b0b0),
   tileG:TM(tG),tileB:TM(tB),tileD:TM(tD),bronze,gold:bronze,
   lattice:reg(new THREE.MeshStandardMaterial({map:lattice,roughness:.7})),fascia:reg(new THREE.MeshStandardMaterial({map:fascia,roughness:.6})),soffit:reg(new THREE.MeshStandardMaterial({map:rafter,roughness:.8})),
@@ -72,8 +72,9 @@ function plinth(g,w,d,h,M,stairs=true){mesh(uvBox(w,h,d,2.5),M.stone,0,h/2-.4,0,
   for(const s of [-1,1])mesh(uvBox(.35,h+.15,n*.42+.2,1),M.stoneDark,s*(Math.min(w*.4,4.2)/2+.18),h/2-.3,d/2+n*.21,0,g)}}
 function pillar(g,x,z,y,h,M,r=.24,pm){mesh(new THREE.CylinderGeometry(r*1.6,r*1.8,.35,12),M.stoneDark,x,y+.17,z,0,g);mesh(new THREE.CylinderGeometry(r,r*1.06,h,14),pm||M.red,x,y+h/2+.3,z,0,g);
  mesh(uvBox(r*2.8,.26,r*2.8,1),M.dark,x,y+h+.38,z,0,g);
- // konsol kümesi (dou-gong): kademeli bloklar
- for(let k=0;k<3;k++)mesh(uvBox(r*2.4+k*.35,.18,r*2.4+k*.35,1),k%2?M.red:M.dark,x,y+h+.6+k*.2,z,0,g)}
+ // Alçak saçaklarda son kiriş kiremit düzlemini delmesin.
+ const rise=(g.name==='Yelkor_storehouse'||g.name==='Yelkor_timber') ? .11 : .20;
+ for(let k=0;k<3;k++)mesh(uvBox(r*2.4+k*.35,.18,r*2.4+k*.35,1),k%2?M.red:M.dark,x,y+h+.6+k*rise,z,0,g)}
 function storey(g,w,d,y,h,M,o={}){const nx=Math.max(2,Math.round(w/3)),nz=Math.max(2,Math.round(d/3));const inset=.35;
  // duvar gövdesi (sütun hattının biraz içinde, tam kapalı kutu)
  mesh(uvBox(w-inset*2,h,d-inset*2,2.4),o.wallM||M.plaster,0,y+h/2+.3,0,0,g);
@@ -142,8 +143,26 @@ function tower3(b){const M=aMats();const g=base3(b.x,b.z,0);mesh(uvBox(7,7,7,3),
  for(let i=0;i<7;i++)for(const [xx,zz,r] of [[-3.3+i*1.1,3.6,0],[-3.3+i*1.1,-3.6,0],[3.6,-3.3+i*1.1,0],[-3.6,-3.3+i*1.1,0]])if(i%2===0)mesh(uvBox(.7,.7,.7,1),M.wallStone,xx,7.35,zz,0,g);
  const y=storey(g,5,5,6.9,3.2,M,{});roof3(g,5,5,y-.05,2.6,1.6,1.1,M.tileD,true,true);
  mesh(new THREE.PlaneGeometry(1.4,2.4),M.plank,0,1.5,3.52,0,g);COL.push({x:b.x,z:b.z,r:4.3});return g}
+// Ağır taş ayak, geri çekilmiş örgü ve ayrı harpuşta blokları. Ek hacimler mevcut sur izi içindedir.
+function kdWallBay(length,x,y,z,angle,index,M){
+ const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=angle;scene.add(g);
+ const body=uvBox(1.4,4.2,length+.5,3.18);
+ const uv=body.attributes.uv;
+ for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)+index*.377);
+ mesh(body,M.wallStone,0,2.1,0,0,g);
+ mesh(uvBox(1.62,1.18,length+.56,2.95),M.stoneDark,0,.59,0,0,g);
+ mesh(uvBox(1.7,.16,length+.58,2.15),M.wallStone,0,1.24,0,0,g);
+ mesh(uvBox(1.58,.22,length+.5,2.45),M.stoneDark,0,4.22,0,0,g);
+ const n=Math.round(length/1.72)||1,step=(length+.6)/n;
+ for(let k=0;k<n;k++){
+  const tile=uvBox(1.8,.25,step-.024,2.1);
+  const u=tile.attributes.uv;
+  for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)+k*.23);
+  mesh(tile,M.stoneDark,0,4.3,(k+.5-n/2)*step,0,g)
+ }
+}
 function wall3(pts){const M=aMats();let acc=99;for(let i=0;i<pts.length-1;i++){const [x0,z0]=pts[i],[x1,z1]=pts[i+1];const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0);const cx=(x0+x1)/2,cz=(z0+z1)/2;const y=Math.min(H(x0,z0),H(x1,z1))-.5;
-  mesh(uvBox(1.4,4.2,L+.5,2.5),M.wallStone,cx,y+2.1,cz,a);mesh(uvBox(1.8,.25,L+.6,2),M.stoneDark,cx,y+4.3,cz,a);
+  kdWallBay(L,cx,y,cz,a,i,M);
   const r=new THREE.Group();r.position.set(cx,y+4.4,cz);r.rotation.y=a+Math.PI/2;scene.add(r);roof3(r,L+.6,.6,0,.55,.55,0,M.tileD,false,false,0);
   const n=Math.max(1,Math.round(L/1.8));for(let k=0;k<n;k++){const u=(k+.5)/n;COL.push({x:x0+(x1-x0)*u,z:z0+(z1-z0)*u,r:1.05})}
   acc+=L;if(acc>13){acc=0;const tg=base3(x0,z0,a);mesh(uvBox(2.4,5.6,2.4,2.5),M.wallStone,0,2.3,0,0,tg);mesh(uvBox(2.8,.3,2.8,2),M.stoneDark,0,5.2,0,0,tg);const rr=new THREE.Group();rr.position.y=5.3;tg.add(rr);roof3(rr,2.2,2.2,0,1.2,.7,.5,M.tileD,true,false);COL.push({x:x0,z:z0,r:1.7})}}}
@@ -158,17 +177,89 @@ async function kdLoadYelkorDecor(){
   try{
    const {geo,mat,box}=kdMeshyGeometry(await kdLoadMeshy('yelkor_'+id));
    const material=mat.clone();
+   if(['hall','moon','jade','pavilion'].includes(id)){
+    material.roughness=Math.max(material.roughness,.84);material.metalness=Math.min(material.metalness,.08);
+    material.color.multiply(new THREE.Color(id==='hall'?0xe2d6c8:0xe2ded5))
+   }
    if(id==='lantern'){material.emissiveMap=material.map;material.emissive.setHex(0xffac53);material.emissiveIntensity=.48}
    KD_YELKOR_DECOR[id]={geo,material,size:box.getSize(new THREE.Vector3())};
   }catch(err){console.warn('Yelkor '+id,err)}
  }));
 }
 // Opaque walls and separate beams keep plaster, wood and roof UVs independent.
+// İşlikler. Sadece cephe içine giren sabit parçalar, yeni engel veya ışık yok.
+function kdTownJoinery(g,w,d,h,M){
+ const n=Math.max(2,Math.round(w/3)),span=w/n,front=d/2-.33;
+ const door=-w/2+(Math.floor(n/2)+.5)*span,dw=Math.min(span-.6,2.2),dh=Math.min(h-.5,2.9);
+ const box=(a,b,c,m,x,y,z)=>mesh(uvBox(a,b,c,1.55),m,x,y,z,0,g);
+ // Ortada birleşen iki kanat, menteşeler ve asılı tunç kulplar.
+ box(.045,dh,.045,M.iron,door,.52+dh/2,front+.044);
+ for(const s of [-1,1]){
+  for(const y of [.79,.52+dh-.24]){
+   box(dw*.32,.085,.058,M.iron,door+s*dw*.33,y,front+.06);
+   mesh(new THREE.SphereGeometry(.041,6,4),M.bronze,door+s*dw*.23,y,front+.087,0,g)
+  }
+  const x=door+s*.17;
+  box(.14,.21,.07,M.iron,x,1.76,front+.045);
+  mesh(new THREE.TorusGeometry(.098,.022,5,14),M.bronze,x,1.67,front+.113,0,g)
+ }
+ for(let i=0;i<n;i++){
+  if(i===Math.floor(n/2))continue;
+  const x=-w/2+(i+.5)*span,ww=Math.min((span-.6)*.8,2.2),wy=.52+h*.58;
+  // Gömme pencere, altta çapraz bağlı ahşap kuşak.
+  for(const s of [-1,1]){
+   box(.048,Math.min(h*.45,1.6),.06,M.dark,x+s*ww*.22,wy,front+.07);
+   const brace=box(span*.44,.12,.12,M.plank,x+s*span*.184,1.18,front+.105);
+   brace.rotation.z=s*.42
+  }
+  box(span-.43,.125,.14,M.dark,x,.99,front+.08)
+ }
+}
+function kdShopFront(g,key,z,M){
+ const box=(a,b,c,m,x,y,f)=>mesh(uvBox(a,b,c,1.45),m,x,y,f,0,g);
+ for(const s of [-1,1]){
+  const x=s*2.65;
+  for(const y of [.64,3.99])box(.245,.11,.245,M.iron,x,y,z);
+  const bracket=box(.13,.13,.86,M.dark,x,3.84,z-.26);bracket.rotation.x=.78;
+  box(.12,.27,.075,M.iron,s*1.89,4.23,z+.226);
+  mesh(new THREE.SphereGeometry(.052,7,4),M.bronze,s*1.89,4.22,z+.275,0,g)
+ }
+ if(key==='depo'){
+  // Kapının iki yanında ağır, demir kuşaklı yük sandıkları.
+  for(const [x,y,w] of [[-4.78,.48,1.45],[-3.48,.46,1.02],[-4.62,1.35,.95],[4.66,.48,1.3]]){
+   const f=z-.88;
+   box(w,.84,.78,M.plank,x,y,f);
+   for(const s of [-1,1]){
+    box(.062,.88,.82,M.iron,x+s*w*.36,y,f);
+    box(w+.03,.075,.82,M.dark,x,y+s*.36,f)
+   }
+   box(.16,.155,.04,M.bronze,x,y+.17,f+.401)
+  }
+ }
+ if(key==='iksir'){
+  // Küçük kaplar, ahşap tezgâh ve askı altındaki gölge.
+  const f=z-.56;
+  for(const s of [-1,1]){
+   const x=s*1.85;
+   for(const a of [-.53,.53])box(.11,1.03,.58,M.dark,x+a,.51,f);
+   box(1.4,.11,.71,M.plank,x,1.02,f);
+   box(1.27,.18,.08,M.dark,x,.86,f+.27);
+   for(let k=-1;k<=1;k++){
+    const h=k===0?.53:.35,r=k===0?.18:.139;
+    const shape=[[0,0],[.8,0],[1,.53],[.86,.72],[.42,.82],[.46,1]].map(([u,v])=>new THREE.Vector2(u*r,v*h));
+    const px=x+k*.385,pz=f+.05*k;
+    mesh(new THREE.LatheGeometry(shape,10),k===0?M.bronze:M.tileD,px,1.075,pz,0,g);
+    mesh(new THREE.CylinderGeometry(r*.43,r*.38,.078,8),M.plank,px,1.088+h,pz,0,g)
+   }
+  }
+ }
+}
 function kdYelkorTimber(b,w,d,warehouse){
  const M=aMats(),g=base3(b.x,b.z,b.ry),width=warehouse?13.6:Math.min(9.8,w-1),depth=d-2;
  g.name=warehouse?'Yelkor_storehouse':'Yelkor_timber';
  plinth(g,width+.7,depth+.8,.74,M);
  const y=storey(g,width,depth,.22,warehouse?3.86:3.04,M,{door:1,wallM:M.plasterW,pm:M.dark});
+ kdTownJoinery(g,width,depth,warehouse?3.86:3.04,M);
  roof3(g,width,depth,y-.05,warehouse?3.15:2.52,1.16,.72,M.tileD,false,true);
  COL.push({x:b.x,z:b.z,hw:(width+.8)/2,hd:(depth+.9)/2,ry:b.ry});
  return true;
@@ -234,10 +325,20 @@ function kdYelkorShop(key,b){
  mesh(uvBox(6.1,.26,.42,1),M.dark,0,4.23,z,0,g);
  mesh(uvBox(6.25,.08,.5,1),M.bronze,0,4.4,z,0,g);
  sign3(g,title,3.51,z+.04,color);
+ kdShopFront(g,key,z,M);
  if(key==='demirci'){
   const x=-3.9,f=d*.43;
   mesh(uvBox(2.3,1.15,1.4,1),M.stoneDark,x,.58,f,0,g);
-  mesh(uvBox(1.95,.1,1.15,1),new THREE.MeshBasicMaterial({color:0xff7428}),x,1.18,f,0,g);
+  // Ocaktaki kor, yükseltilmiş ağız ve kömürlerin arasından görünür.
+  mesh(uvBox(1.95,.08,1.15,1),new THREE.MeshBasicMaterial({color:0xf56726}),x,1.18,f,0,g);
+  for(const s of [-1,1]){
+   mesh(uvBox(2.3,.22,.14,1),M.iron,x,1.22,f+s*.64,0,g);
+   mesh(uvBox(.16,.22,1.18,1),M.iron,x+s*1.065,1.22,f,0,g)
+  }
+  for(let i=0;i<26;i++){
+   const lump=mesh(new THREE.DodecahedronGeometry(.13+(i%5)*.019),M.iron,x-.82+(i%7)*.27,1.22,f-.42+Math.floor(i/7)*.27+.045*Math.cos(i*4),i*.79,g);
+   lump.scale.y=.52+(i%4)*.14
+  }
   const p=g.localToWorld(new THREE.Vector3(x,1.24,f));EMB.push(p);
   const light=new THREE.PointLight(0xff792b,9,9,2);light.position.copy(p);light.position.y+=.9;scene.add(light);FIRES.push(light);
  }
@@ -337,11 +438,11 @@ function kdYelkorPaving(V){
  function point(k){
   if(ids[k])return ids[k]-1;
   const x=(k%stride-mid)*step,z=(Math.floor(k/stride)-mid)*step;
-  vertices.push(V.x+x,H(V.x+x,V.z+z),V.z+z);uv.push(x/2.6,-z/2.6);
+  vertices.push(V.x+x,H(V.x+x,V.z+z),V.z+z);uv.push((x+.065*Math.sin(z*.84)+.16*Math.sin(x*.36))/3.23,(-z+.09*Math.sin(x*.65)+.13*Math.sin(z*.46))/2.63);
   // Low-frequency stone patina plus moss close to the feathered edge.
   const grain=.5+.25*Math.sin(x*.57+z*.24)+.18*Math.sin(z*.83-x*.31);
   const moss=(1-mask[k]/255)*Math.max(0,Math.sin(x*.93+z*.66)*Math.cos(z*.4-x*.29))*.16;
-  colors.push(Math.round(248-15*grain-38*moss),Math.round(244-11*grain+10*moss),Math.round(233-16*grain-44*moss),mask[k]);ids[k]=vertices.length/3;return ids[k]-1;
+  colors.push(Math.round(250-35*grain-50*moss),Math.round(249-29*grain+6*moss),Math.round(245-32*grain-55*moss),mask[k]);ids[k]=vertices.length/3;return ids[k]-1;
  }
  for(let k=0;k<mask.length-stride-1;k++){
   if(!(mask[k]|mask[k+1]|mask[k+stride]|mask[k+stride+1]))continue;
@@ -353,56 +454,97 @@ function kdYelkorPaving(V){
  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
  geo.setAttribute('color',new THREE.Uint8BufferAttribute(colors,4,true));
  geo.setIndex(indices);geo.computeVertexNormals();
- const mat=gmat('cobblestone_floor_08','#d2c5ae');
- Object.assign(mat,{vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ // Eğim yanlılığı uzakta alt döşemeyi plakaların önüne çıkarır. Sadece sabit derinlik payı kullan.
+ const mat=gmat('cobblestone_floor_08','#bfbdb5');
+ Object.assign(mat,{vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-2});
  const paving=new THREE.Mesh(geo,mat);paving.name='Yelkor_paving';paving.receiveShadow=true;paving.renderOrder=-2;scene.add(paving);
 }
-// Individual beveled flagstones share a jittered lattice: adjacent edges never overlap.
+// Yelkor: şaşırtmalı andezit döşeme. Aynı sırada iki komşu aynı uçları paylaşır.
+// Derz ve pah genişlikleri gerçek mesafe, yüzey yüksekliği yalnız görseldir.
 function kdYelkorSlabData(V,height){
- const pos=[],uv=[],col=[],ix=[],step=.96;
+ const pos=[],uv=[],col=[],ix=[];
  const hash=(i,j)=>{const n=Math.sin(i*127.1+j*311.7)*43758.5453;return n-Math.floor(n)};
- const knot=(i,j)=>[i*step+(hash(i+41,j+23)-.5)*.42+(j%2)*.09,j*step+(hash(i+19,j+71)-.5)*.40];
- for(let j=-17;j<17;j++)for(let i=-17;i<17;i++){
-  const x=(i+.5)*step,z=(j+.5)*step,r=Math.hypot(x,z);
-  if(r<4.8||r>15.05||Math.abs(r-12.05)<.83)continue;
-  const corners=[knot(i,j),knot(i,j+1),knot(i+1,j+1),knot(i+1,j)];
-  const c=corners.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]),ring=[];
-  for(let k=0;k<4;k++){const a=corners[k],b=corners[(k+1)%4],prev=corners[(k+3)%4];for(const q of [prev,b])ring.push([lerp(a[0],q[0],.13),lerp(a[1],q[1],.13)])}
-  const h=.018+.018*hash(i+109,j+33),tone=.86+.14*hash(i+5,j+55),moss=hash(i+3,j+3)*Math.max(0,(r-9)/9);
-  const tint=[tone*(1-moss*.12),tone*(.97+moss*.08),tone*(.90-moss*.12)];
-  const angle=hash(i+12,j+92)*Math.PI*2,cs=Math.cos(angle),sn=Math.sin(angle);
-  const start=pos.length/3;
-  function v(a,b,clear,shade){pos.push(V.x+a,height(V.x+a,V.z+b)+clear,V.z+b);uv.push((a*cs-b*sn)*.65,(a*sn+b*cs)*.65);col.push(...tint.map(t=>t*shade));}
-  for(const [a,b] of ring)v(lerp(c[0],a,.965),lerp(c[1],b,.965),.005,.76);
-  for(const [a,b] of ring)v(lerp(c[0],a,.91),lerp(c[1],b,.91),h,1);
-  v(c[0],c[1],h,1);
-  for(let k=0;k<8;k++){const n=(k+1)%8;ix.push(start+16,start+8+k,start+8+n,start+k,start+n,start+8+k,start+n,start+8+n,start+8+k)}
+ const ca=Math.cos(.23),sa=Math.sin(.23);
+ const row=j=>j*.83+(hash(j,7)-.5)*.22;
+ const shadeSet=[[.91,.89,.84],[.72,.76,.80],[.85,.84,.79],[.69,.69,.65],[.83,.78,.71]];
+ for(let j=-20;j<20;j++){
+  const lo=row(j),hi=row(j+1);
+  let x=-17-hash(j,49)*1.5;
+  for(let i=1;x<17;i++){
+   const left=x;x+=.83+hash(i+7,j)*.88;
+   const end=(k,u,z)=>[u+(hash(k,j+1)-.5)*.16+(z-lo)*(hash(k+67,j)-.5)*.15,z];
+   const corners=[end(i,left,lo),end(i,left,hi),end(i+1,x,hi),end(i+1,x,lo)];
+   const cx=corners.reduce((s,p)=>s+p[0],0)/4,cz=(lo+hi)/2,r=Math.hypot(cx,cz);
+   if(r<4.95||r>15.15||corners.some(([a,b])=>Math.hypot(a,b)<4.1))continue;
+   // Halkayı delme. En uzak köşe ile kenarın merkeze en yakın noktası arasını denetle.
+   if(Math.abs(r-12.05)<1.4){
+    const nearest=Math.min(...corners.map(([a,b],k)=>{
+     const [x,z]=corners[(k+1)%4],u=x-a,v=z-b,t=Math.max(0,Math.min(1,-(a*u+b*v)/(u*u+v*v)));
+     return Math.hypot(a+t*u,b+t*v)
+    }));
+    if(nearest<12.14&&corners.some(([a,b])=>Math.hypot(a,b)>11.96))continue
+   }
+   const ring=[];
+   for(let k=0;k<4;k++){
+    const a=corners[k];
+    for(const n of [3,1]){
+     const b=corners[(k+n)%4],t=(.032+.095*hash(i*11+k,j*7+n))/Math.hypot(b[0]-a[0],b[1]-a[1]);
+     ring.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)])
+    }
+   }
+   const h=.021+.009*hash(i+109,j+33),tone=.81+.29*hash(i+5,j+55);
+   const tint=shadeSet[Math.floor(hash(i,j+100)*shadeSet.length)],start=pos.length/3;
+   const angle=hash(i+12,j+92)*Math.PI*2,cs=Math.cos(angle),sn=Math.sin(angle);
+   function vertex(a,b,clear,shade){
+    const X=V.x+a*ca-b*sa,Z=V.z+a*sa+b*ca;
+    pos.push(X,height(X,Z)+clear,Z);uv.push((a*cs-b*sn)*.77,(a*sn+b*cs)*.77);
+    for(const v of tint)col.push(Math.min(1,v*tone*shade))
+   }
+   for(let band=0;band<2;band++)ring.forEach(([a,b],k)=>{
+    const wear=hash(i*8+k,j+31),inset=band ? .056+.036*wear : .021;
+    vertex(lerp(a,cx,inset),lerp(b,cz,inset),band?h-.004*wear:.0055,band ? .89+.13*wear : .48)
+   });
+   vertex(cx,cz,h+.005,1.03);
+   for(let k=0;k<8;k++){const n=(k+1)%8;ix.push(start+16,start+8+k,start+8+n,start+k,start+n,start+8+k,start+n,start+8+n,start+8+k)}
+  }
  }
- return {pos,uv,col,ix};
+ return {pos,uv,col,ix}
 }
-// Original stone surface (tileable mineral grain, pits, height-derived normal,
-// varied roughness). No pre-painted cobble/moss pattern on the individual slabs.
+// Özgün, tekrarlanabilir mineral yüzeyi. Renk, gözenek, normal ve pürüz aynı damarı izler.
 function kdSlabTextureData(N=256){
- const height=new Float32Array(N*N),a=new Uint8Array(N*N*4),normal=new Uint8Array(N*N*4),arm=new Uint8Array(N*N*4);
- const rnd=(x,y,k)=>{const v=Math.sin(x*127.1+y*311.7+k*83.4)*43758.5453;return v-Math.floor(v)};
- function noise(x,y,k){const fx=x*k/N,fy=y*k/N,i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,s=u*u*(3-2*u),t=v*v*(3-2*v),r=(a,b)=>rnd((a+k)%k,(b+k)%k,k);return lerp(lerp(r(i,j),r(i+1,j),s),lerp(r(i,j+1),r(i+1,j+1),s),t)}
+ const height=new Float32Array(N*N),a=new Uint8ClampedArray(N*N*4),normal=new Uint8Array(N*N*4),arm=new Uint8ClampedArray(N*N*4);
+ let seed=193;
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
+ function field(k){
+  const table=Float32Array.from({length:k*k},rand);
+  return (x,y)=>{
+   const u=x*k/N,v=y*k/N,i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j;
+   const x0=(i%k+k)%k,x1=(x0+1)%k,y0=(j%k+k)%k,y1=(y0+1)%k,f=s*s*(3-2*s);
+   return lerp(lerp(table[y0*k+x0],table[y0*k+x1],f),lerp(table[y1*k+x0],table[y1*k+x1],f),t*t*(3-2*t))
+  }
+ }
+ const broad=field(4),layer=field(12),grit=field(41),pore=field(107);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-  const low=noise(x,y,4),mid=noise(x,y,13),fine=noise(x,y,43),grain=rnd(x,y,71),pit=Math.pow(Math.max(0,(.29-fine)/.29),3);
-  const h=.47*low+.28*mid+.15*fine+.05*grain-.12*pit;const i=y*N+x,b=i*4,c=(h-.5)*57;
-  height[i]=h;a.set([Math.round(180+c-12*pit),Math.round(171+c-10*pit),Math.round(155+c-7*pit),255],b);
-  arm.set([Math.round(243-40*pit),Math.round(205+31*mid),0,255],b);
+  const low=broad(x,y),mid=layer(x,y),fine=grit(x,y),speck=pore(x,y),grain=rand();
+  const vein=Math.max(0,1-Math.abs(layer(x+y+N*.26*low,y+N*.042*fine)-.51)*25)*low;
+  const pit=Math.max(0,(.28-speck)/.28)**2,flake=grain>.965?1:0;
+  const i=y*N+x,b=i*4,c=(low-.5)*40+(mid-.5)*39+(fine-.5)*28+(speck-.5)*24+(grain-.5)*26+vein*38-48*pit+19*flake;
+  height[i]=.40*low+.25*mid+.13*fine+.075*speck+.027*grain-.105*pit+.03*vein;
+  a.set([146+c+9*(mid-.5),145+c,140+c-8*(mid-.5),255],b);
+  arm.set([247-85*pit,191+42*mid+18*pit,0,255],b)
  }
  const at=(x,y)=>height[((y+N)%N)*N+(x+N)%N];
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-  const nx=(at(x-1,y)-at(x+1,y))*3.1,ny=(at(x,y+1)-at(x,y-1))*3.1,d=Math.hypot(nx,ny,1),i=(y*N+x)*4;
-  normal.set([Math.round(127.5+127.5*nx/d),Math.round(127.5+127.5*ny/d),Math.round(127.5+127.5/d),255],i);
- }return {a,normal,arm};
+  const nx=(at(x-1,y)-at(x+1,y))*3.4,ny=(at(x,y-1)-at(x,y+1))*3.4,d=Math.hypot(nx,ny,1),i=(y*N+x)*4;
+  normal.set([Math.round(127.5+127.5*nx/d),Math.round(127.5+127.5*ny/d),Math.round(127.5+127.5/d),255],i)
+ }
+ return {a:new Uint8Array(a.buffer),normal,arm:new Uint8Array(arm.buffer)}
 }
 let KD_SLAB_MAT=null;
 function kdSlabMaterial(){
  if(KD_SLAB_MAT)return KD_SLAB_MAT;
- const N=256,d=kdSlabTextureData(N),T=(data,srgb=false)=>{const t=new THREE.DataTexture(data,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=Math.min(8,typeof ANISO==='number'?ANISO:4);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
- const arm=T(d.arm);return KD_SLAB_MAT=reg(new THREE.MeshStandardMaterial({map:T(d.a,true),normalMap:T(d.normal),roughnessMap:arm,aoMap:arm,roughness:.95,metalness:0,normalScale:new THREE.Vector2(.65,.65),vertexColors:true,color:0xf4e9d7}));
+ const N=typeof Q!=='undefined'&&Q.pr>=1?512:256,d=kdSlabTextureData(N),T=(data,srgb=false)=>{const t=new THREE.DataTexture(data,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=Math.min(8,typeof ANISO==='number'?ANISO:4);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
+ const arm=T(d.arm);return KD_SLAB_MAT=reg(new THREE.MeshStandardMaterial({map:T(d.a,true),normalMap:T(d.normal),roughnessMap:arm,aoMap:arm,roughness:.95,metalness:0,normalScale:new THREE.Vector2(.87,.87),vertexColors:true,color:0xd4d6d7}));
 }
 function kdYelkorSlabs(V){
  const {pos,uv,col,ix}=kdYelkorSlabData(V,H),geo=new THREE.BufferGeometry();
