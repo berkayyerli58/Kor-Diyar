@@ -1,4 +1,4 @@
-/* +7, +8, +9 zırh: renkli ışık yoktur. Metal canlanması game_gear.js'tedir; burada levhaların üzerinde
+/* +7, +8, +9 zırh: yıldız tonu giyilen zırhtan örneklenir. Metal canlanması game_gear.js'tedir; burada levhaların üzerinde
    yerinde çakıp sönen ince parıltı yıldızları çizilir. İskelete bağlıdır, karşı oyuncuda da görünür. Tek çizim çağrısı. */
 const KD_ARMOR_STAR={7:{n:12,size:.089},8:{n:20,size:.106},9:{n:30,size:.129}};
 const KD_ASTAR_VS=`attribute vec2 c2;attribute vec4 d;uniform float t,size;varying vec2 vC;varying float vA,vH;
@@ -15,7 +15,7 @@ float a=.25*(d.w-.5)+k*.7;vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*c2;vA=on*smo
 const KD_ASTAR_FS=`uniform vec3 c,h;uniform float f;varying vec2 vC;varying float vA,vH;
 void main(){vec2 q=abs(vC),e=abs(vec2(vC.x+vC.y,vC.x-vC.y))*.7071;float r=length(vC);
 float s=exp(-q.x*34.-q.y*3.4)+exp(-q.y*34.-q.x*3.4)+.42*(exp(-e.x*42.-e.y*7.)+exp(-e.y*42.-e.x*7.))+1.5*exp(-r*r*70.)+.10*exp(-r*r*9.);s*=1.-smoothstep(.72,1.,r);
-gl_FragColor=vec4(mix(c,vec3(1.),clamp(.35+s*.8,0.,1.)),clamp(s,0.,1.)*vA*f);}`;
+gl_FragColor=vec4(mix(c,h,clamp(.12+s*.42,0.,1.)),clamp(s,0.,1.)*vA*f);}`;
 const kdAStarLive=new Set();
 function kdArmorStarDrop(a){const s=a?.stars;if(!s)return;a.stars=null;kdAStarLive.delete(s);s.pts.removeFromParent();s.pts.material.dispose();s.pts.geometry.dispose()}
 function kdArmorStarMake(a,plus){
@@ -27,7 +27,7 @@ function kdArmorStarMake(a,plus){
  pick.forEach(({j},i)=>{const e=[r(),r(),r(),r()];for(let k=0;k<4;k++){const o=i*4+k;pos.set([P.getX(j),P.getY(j),P.getZ(j)],o*3);nor.set([N.getX(j),N.getY(j),N.getZ(j)],o*3);c2.set([k&1?1:-1,k&2?1:-1],o*2);d.set(e,o*4);for(let q=0;q<4;q++){si[o*4+q]=I.getComponent(j,q);sw[o*4+q]=W.getComponent(j,q)}}const o=i*4;ix.push(o,o+1,o+2,o+1,o+3,o+2)});
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));G.setAttribute('c2',new THREE.BufferAttribute(c2,2));G.setAttribute('d',new THREE.BufferAttribute(d,4));G.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));G.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));G.setIndex(ix);
  const make=(geo,m,o)=>{const s=new THREE.SkinnedMesh(geo,m);s.position.copy(a.skin.position);s.quaternion.copy(a.skin.quaternion);s.scale.copy(a.skin.scale);s.frustumCulled=false;s.castShadow=s.receiveShadow=false;s.renderOrder=o;s.userData.kdEquipment=s.userData.kdWeaponFlame=true;a.skin.parent.add(s);s.bind(a.skin.skeleton,a.skin.bindMatrix.clone());s.bindMode=a.skin.bindMode;return s};
- const pts=make(G,kdForgeMat(KD_ASTAR_VS,KD_ASTAR_FS,{c:0xfff0cf,h:0xffffff},{size:{value:L.size}}),9);pts.name='kd_zirh_yildiz';
+ const pts=make(G,kdForgeMat(KD_ASTAR_VS,KD_ASTAR_FS,kdGearGlintTone(a.skin,L),{size:{value:L.size}}),9);pts.name='kd_zirh_yildiz';
  const s={plus,pts,age:0,skin:a.skin};kdAStarLive.add(s);return a.stars=s}
 {const old=tickWeaponAura;tickWeaponAura=function(dt){old(dt);
  const a=me?.kdArmor,plus=Math.min(9,P.eq?.zirh?.plus||0);if(!a)return;if(a.stars&&(a.stars.plus!==plus||a.stars.skin!==a.skin))kdArmorStarDrop(a);if(plus<7)return;
