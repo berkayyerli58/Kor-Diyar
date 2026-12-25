@@ -128,3 +128,9 @@ Hâlâ açık: hedef donanımda ölçüm, iki gerçek istemci, eğimli zeminde g
 - [ ] Envanter, karakter ve beceri pencereleri hâlâ eski bronz görünümde.
 - [ ] Düello iki gerçek bilgisayarda denenmedi.
 - [ ] Köyde yan yana duran NPC isimleri üst üste biniyor.
+
+## 2026.12.25.176 — Ninja hançer görsel boyutu (yayın adayı)
+- Önceki 175 canlı kaynak değişiklikleri korundu. On dört mevcut hançerin kabza/siperlik bölgesi sabit kalır; yalnız ağız bölgesi en çok %28 uzar. Gerçek GLB sınırlarından hesaplanan boy 41,8–50,1 cm yerine 47,7–58,8 cm.
+- Mevcut el socket ölçeği, saldırı menzili/hasarı/süresi, yay, eşya kimlikleri ve varlık dosyaları değişmez. Deformasyon ilk yüklenirken hesaplanır; yeni üçgen yoktur.
+- 174 tabanındaki önceki adayın tam GitHub CI turu başarılı (51838758847). Blender gerçek h0 modelinde eş kamera karşılaştırması yapıldı; 176 birleşik CI ve canlı sahne/FPS henüz bekleniyor.
+
