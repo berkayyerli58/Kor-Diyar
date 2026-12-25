@@ -46,7 +46,9 @@ body:has(#kdMap):has(.k-tut:not([hidden])) #qtrack{top:470px!important}
 body .k-track.k-tut,body #qtrack{
  --kd-quest-ink:#fff;--kd-quest-accent:#ffda4d;
  right:13px!important;width:184px;max-width:48vw;padding:6px 7px 2px;text-align:center;
- background:#000!important;border:0!important;border-radius:0;box-shadow:none!important;
+ /* Yalnızca arka planın iki ucunda 14 px geçiş. Yazılar tam opak kalır. */
+ background:linear-gradient(90deg,rgba(0,0,0,.86),rgba(0,0,0,.96) 14px,rgba(0,0,0,.96) calc(100% - 14px),rgba(0,0,0,.86))!important;
+ border:0!important;border-radius:0;box-shadow:none!important;
  font:500 14px/16px KSans,sans-serif;color:var(--kd-quest-ink)!important;
  text-shadow:none;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
 }
