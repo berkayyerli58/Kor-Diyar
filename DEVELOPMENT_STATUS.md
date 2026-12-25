@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.190 — Görev takibi · sarı başlık ve yönlendirmeler
+Yelkor Avı · 1 / 13 başlığı ile Muhtar’a git, Ava git ve Muhtar’a dön gibi rota eylemleri sarı (#ffda4d). Görev adı, açıklama, ödül ve mesafe düz beyaz (#fff). Siyah panel, mini harita ve rota mantığı değişmedi. Beş hedefli test geçti.
+
 ## 2026.12.26.189 — Görev takibi · tek renk ve küçük siyah panel
 Görev kartı 208 yerine 184 piksel genişliğinde, mini harita ile aynı eksende. Siyah zemin, düz köşe, tek kırık beyaz yazı rengi. Başlık ve yol tarifi kalın, bağlantı üzerine gelince altı çizili. Tamamlanan ek görevler üstü çizili. Mini harita, ödül ve yönlendirme kodu korunur. Beş hedefli test geçti. Canlı çok oyunculu oturum doğrulanmadı.
 
