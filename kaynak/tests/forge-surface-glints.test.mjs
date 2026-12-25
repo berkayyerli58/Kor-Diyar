@@ -21,7 +21,7 @@ test('glints cling to the transformed blade, not the handle or imaginary center 
  assert.ok(!api.sample(holder,new THREE.BufferGeometry(),24,V(0,1,0),2,3));
  holder.userData={bladeAxis:V(0,1,0),bladeStart:.15,bladeEnd:.75};
  const glow=api.make(holder,9,'war'),stars=glow.group.children[0];
- assert.equal(stars.geometry.attributes.position.count,24);assert.equal(stars.material.vertexShader,api.shader);assert.equal(glow.group.children.length,1);
+ assert.equal(stars.geometry.attributes.position.count,11);assert.equal(stars.material.vertexShader,api.shader);assert.equal(glow.group.children.length,1);
  assert.equal(stars.geometry.attributes.bend.array.every(v=>v===0),true);api.drop(holder);assert.equal(holder.children.length,1);
 });
 function stripImages(b){
@@ -31,18 +31,49 @@ function stripImages(b){
  let d=Buffer.from(JSON.stringify(j));d=Buffer.concat([d,Buffer.alloc((4-d.length%4)%4,32)]);
  const h=Buffer.alloc(20),bh=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+d.length+bin.length,8);h.writeUInt32LE(d.length,12);h.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(bin.length,0);bh.writeUInt32LE(0x004e4942,4);return Buffer.concat([h,d,bh,bin]);
 }
-test('real sword, axe and dagger GLBs use a single 9/15/24 particle batch',async()=>{
+test('real sword, axe and dagger GLBs use a single 4/7/11 particle batch',async()=>{
  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
  for(const [id,cls,start] of [['war_t3','war',.21],['war_t4','war',.55],['nin_h0','nin',.07],['nin_h0','asn',.07]]){
   const b=stripImages(readFileSync(new URL('../../oyun/assets/silah/'+id+'.glb',import.meta.url)));
   const loaded=await new Promise((resolve,reject)=>loader.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'',resolve,reject));
   const holder=new THREE.Group();holder.add(loaded.scene);const end=new THREE.Box3().setFromObject(loaded.scene,true).max.y;
   holder.userData={bladeAxis:V(0,1,0),bladeStart:start,bladeEnd:end};
-  for(const [plus,n] of [[7,9],[8,15],[9,24]]){
+  for(const [plus,n] of [[7,4],[8,7],[9,11]]){
    const fx=api.make(holder,plus,cls),p=fx.group.children[0].geometry.attributes.position;
    assert.equal(fx.group.children.length,1);assert.equal(p.count,n);assert.equal(fx.group.children[0].material.vertexShader,api.shader);
    for(let i=0;i<n;i++)assert.ok(p.getY(i)>=start-.003&&p.getY(i)<=end+.003,id);
    api.drop(holder);assert.equal(holder.children.length,1);
   }
  }
+});
+
+test('purple blade has a violet highlight; neutral steel stays near white',()=>{
+ for(const color of [0x822adc,0x989898]){
+  const holder=new THREE.Group();
+  holder.add(new THREE.Mesh(new THREE.BoxGeometry(.04,1,.03),new THREE.MeshStandardMaterial({color})));
+  holder.userData={bladeAxis:V(0,1,0),bladeStart:.05,bladeEnd:.55};
+  const mat=api.make(holder,9,'asn').group.children[0].material;
+  const {c,h}=mat.uniforms;
+  if(color===0x822adc){
+   for(const {value:v} of [c,h])assert.ok(v.b>v.r&&v.r>v.g);
+  }else assert.ok(c.value.getHSL({}).s<.20);
+  api.drop(holder);
+ }
+});
+test('armor uses a lower, graduated star budget',()=>{
+ const source=readFileSync(new URL('../src/game_gear_stars.js',import.meta.url),'utf8');
+ const looks=Function(source.slice(0,source.indexOf('const KD_ASTAR_VS'))+';return KD_ARMOR_STAR')();
+ assert.deepEqual([7,8,9].map(p=>looks[p].n),[12,20,30]);
+});
+
+test('textured blade reads a saturated accent only once and ignores gray texels',()=>{
+ let reads=0;
+ const pixels=new Uint8ClampedArray(24*24*4);
+ for(let i=0;i<576;i++)pixels.set(i<70?[145,51,215,255]:[120,120,120,255],i*4);
+ const document={createElement:()=>({getContext:()=>({drawImage(){},getImageData(){reads++;return {data:pixels}}})})};
+ const tone=Function('THREE','document',src.slice(src.indexOf('const kdGlintMaps'),src.indexOf('function kdForgeGlowMake'))+';return kdWeaponGlintTone')(THREE,document);
+ const holder=new THREE.Group();
+ holder.add(new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial({map:new THREE.Texture({width:64,height:64})})));
+ for(let i=0;i<2;i++){const {c}=tone(holder,{});assert.ok(c.b>c.r&&c.r>c.g)}
+ assert.equal(reads,1)
 });

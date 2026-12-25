@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.197 — Seyrek ekipman parıltıları
++7/8/9 zırh 12/20/30, silah 4/7/11 yıldız (yay çift kanat). Küçültülmüş yıldız, düşük parlaklık ve daha hafif silah kenarı. Silah dokusunun 24×24 örneği veya materyal renginden baskın ton seçilir, renksiz yüzeyde gümüş. Yetenek alevleri ve eşya istatistikleri korunur. Gerçek oyun görüntüsü ve FPS ölçümü bekleniyor.
+
 ## 2026.12.26.196 — Yelkor görev kartı
 Altın çerçeve, yeşil görev adı, belirgin hedef ve tüm kartı kapsayan rota düğmesi. Mevcut otomatik NPC konuşması, mesafe, ödül ve av ilerlemesi korunur. Hedef bulunmazsa yönlendirme gösterilmez.
 
