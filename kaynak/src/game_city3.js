@@ -309,6 +309,80 @@ const KD_YELKOR_SHOPS={
  depo:['storehouse',15,10,8.6,'DEPO','#483124'],
  ahir:['hall',19,10,8.3,'AHIR','#483124']
 };
+// Yelkor winter shop dressing. Separate from mergeStatic (which strips vertex colours).
+function kdWinterShop(g,key,z,full){
+ if(!['depo','iksir','demirci'].includes(key))return;
+ const solid=[],lit=[],V=THREE.Vector3;
+ function add(geo,color,x,y,f,light=false){
+  const c=new THREE.Color(color),p=geo.attributes.position,colors=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++)c.toArray(colors,3*i);
+  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  geo.translate(x,y,f);
+  (light?lit:solid).push(geo);
+ }
+ function oval(x,y,f,r,h,d,color,light=false){
+  add(new THREE.SphereGeometry(1,full?10:7,full?6:4).scale(r,h,d),color,x,y,f,light)
+ }
+ const gold=0xffd489,snow=0xe1e9eb;
+ // Three shallow cable loops above the lettering, hooked to the lintel.
+ const path=u=>new V(2.92*u,4.36-.118*Math.sin(Math.PI*1.5*(u+1))**2,z+.276);
+ const curve=new THREE.CatmullRomCurve3(Array.from({length:31},(_,i)=>path(i/15-1)));
+ add(new THREE.TubeGeometry(curve,42,.013,4,false),0x47372b,0,0,0);
+ const n=full?24:15;
+ for(let i=0;i<n;i++){
+  const p=path(2*(i+.5)/n-1);
+  oval(p.x,p.y-.041,p.z,.039,.053,.039,i%4?gold:0xffedcd,true)
+ }
+ // Broken edges, low mounds on the sheltered side of each post.
+ for(const side of [-1,1]){
+  if(key==='demirci'&&side<0)continue;
+  for(let j=0;j<(full?6:3);j++){
+   const t=j*2.39+key.length,scale=1-j*.105;
+   const r=(.49+.08*Math.sin(t))*scale;
+   const geo=new THREE.SphereGeometry(1,12,5),p=geo.attributes.position;
+   for(let i=0;i<p.count;i++){
+    const a=p.getX(i),b=p.getZ(i),k=1+.13*Math.sin(5*a+3*b+t)+.09*Math.sin(9*b);
+    p.setXYZ(i,a*k*r,p.getY(i)*.132*scale,b*k*r*.74)
+   }
+   geo.computeVertexNormals();
+   add(geo,j%2?0xd3dfe5:snow,side*(2.69+.26*Math.cos(t)+.13*j),-.022,z+.20+.21*Math.sin(t))
+  }
+ }
+ if(key==='depo'){
+  // Small handmade snowman on the left top crate (1.35 + .84/2).
+  const x=-4.62,f=z-.88;
+  oval(x,1.965,f,.248,.221,.226,snow);
+  oval(x,2.266,f,.175,.161,.165,0xf2f2e9);
+  oval(x,2.137,f,.196,.052,.18,0x8e3025);
+  oval(x+.109,2.045,f+.176,.053,.14,.028,0x9d3826);
+  for(const s of [-1,1])oval(x+s*.063,2.29,f+.15,.018,.021,.018,0x312620);
+  add(new THREE.ConeGeometry(.031,.126,7).rotateX(Math.PI/2),0xbf6929,x,2.24,f+.209);
+  add(new THREE.CylinderGeometry(.158,.178,.106,12),0x71332c,x,2.398,f);
+  oval(x,2.46,f,.136,.079,.136,0xa04430);
+  oval(x+.066,2.542,f,.047,.047,.047,snow);
+  // Potted evergreen on the right crate, with separate uneven sprays.
+  const cx=4.66;
+  add(new THREE.CylinderGeometry(.276,.203,.36,12),0x73402a,cx,1.08,f);
+  add(new THREE.CylinderGeometry(.283,.283,.044,12),0xb18a54,cx,1.226,f);
+  add(new THREE.CylinderGeometry(.032,.071,1.6,8),0x543627,cx,2,f);
+  for(let j=0;j<8;j++){
+   const y=1.54+j*.201,r=.73-.077*j,N=full?12:8;
+   for(let i=0;i<N;i++){
+    const a=i*Math.PI*2/N+j*2.4,R=r*(.91+.09*Math.sin(11*a+3*j));
+    const dx=Math.sin(a),dz=Math.cos(a);
+    const branch=new THREE.ConeGeometry(.19-.014*j,R*1.13,6).scale(1,1,.55).rotateX(1.96).rotateY(a);
+    add(branch,[0x1f4737,0x315945,0x244e3b,0x42634b][(i+j)%4],cx+dx*R*.47,y+.035*Math.cos(i*4),f+dz*R*.47);
+    if((i+j)%3===0)oval(cx+dx*R*.86,y-.176*R,f+dz*R*.86,.038,.045,.038,(i+j)%2?gold:0xad3730,(i+j)%2===1)
+   }
+  }
+  add(new THREE.SphereGeometry(.113,5,2).scale(.81,1.49,.81),gold,cx,3.177,f,true)
+ }
+ for(const [parts,mat,name] of [[solid,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88}),'KisDekor'],[lit,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}),'KisIsik']]){
+  const geo=mergeGeometries(parts),o=new THREE.Mesh(geo,mat);
+  o.name=name+'_'+key;o.receiveShadow=parts===solid;g.add(o);
+  for(const part of parts)part.dispose()
+ }
+}
 function kdYelkorShop(key,b){
  const [id,w,d,h,title,color]=KD_YELKOR_SHOPS[key];
  if(!kdYelkorLot(id,b,w,d,h))return false;
@@ -326,6 +400,7 @@ function kdYelkorShop(key,b){
  mesh(uvBox(6.25,.08,.5,1),M.bronze,0,4.4,z,0,g);
  sign3(g,title,3.51,z+.04,color);
  kdShopFront(g,key,z,M);
+ kdWinterShop(g,key,z,Q.pr>=1);
  if(key==='demirci'){
   const x=-3.9,f=d*.43;
   mesh(uvBox(2.3,1.15,1.4,1),M.stoneDark,x,.58,f,0,g);

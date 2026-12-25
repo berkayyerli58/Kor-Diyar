@@ -155,3 +155,8 @@ Gövdeye ait skin vertex örnekleme ve kemik takipli sırt yerleşimi, sabit koo
 
 ### 181 — Ninja gölge sureti
 - Üç suret havuzu zırh/karakter değişimlerinde topluca temizlenir; klona ait shader/iskelet GPU dokuları ayrılır, sonsuz özyineleme ve eski callback etkisi önlenir. Üç gerçek Three.js sentetik rig testi geçti; canlı kamera, uzun savaş FPS ve uzak oyuncu kontrolü bekleniyor.
+
+
+## 2026.12.26.194 — Yelkor · Çarşıda ilk kar
+Depo, iksirci ve demirci ön kirişlerine sıcak mikro ışıklar, direk diplerine az kar. Depo sandıklarında saksı çamı ve kardan adam figürü. Ocak yanı, yollar, NPC ve çarpışma kaydı korunur. Özgün Three.js geometrisi, ek harici varlık yok. Üç cephede toplam altı mesh, yeni dinamik ışık yok. Gerçek sahne görünümü ve GPU ölçümü bekleniyor.
+
