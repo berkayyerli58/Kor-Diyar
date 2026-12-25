@@ -53,7 +53,7 @@ function kdBladeYildiz(holder,g,n,axis,start,end){
  holder.updateWorldMatrix(true,true);
  const inv=holder.matrixWorld.clone().invert(),pts=[];
  model.traverse(o=>{
-  if(!o.isMesh||o.userData.kdWeaponFlame)return;
+  if(!o.isMesh||o.userData.kdFanAuraEffect||o.userData.kdWeaponFlame)return;
   const p=o.geometry?.attributes?.position,norm=o.geometry?.attributes?.normal;if(!p?.count)return;
   const M=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),N=new THREE.Matrix3().getNormalMatrix(M);
   const step=Math.max(1,Math.ceil(p.count/1400)),v=new THREE.Vector3(),normal=new THREE.Vector3();
@@ -104,7 +104,7 @@ function kdGearGlintTone(root,L){
  }
  const seen=new Set();
  root?.traverse(o=>{
-  if(!o.isMesh||o.userData.kdWeaponFlame||!o.visible)return;
+  if(!o.isMesh||o.userData.kdFanAuraEffect||o.userData.kdWeaponFlame||!o.visible)return;
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.color||seen.has(m)||m.blending===THREE.AdditiveBlending)continue;
    seen.add(m);
@@ -201,11 +201,11 @@ function kdStaffSparkSurface(holder,g,n,ax,start,end,plus){
 }
 function kdForgeGlowMake(holder,plus,cls){
  const L=KD_FORGE_LOOK[plus],u=holder.userData,bell=!!u.kdFan;let ax=(u.bladeAxis||u.axis)?.clone(),s=u.bladeStart??0,e=u.bladeEnd,r=.034;
- if(bell){ax=new THREE.Vector3(0,1,0);s=.20;e=.53;r=.05}if(!ax||!Number.isFinite(e)||e<=s)return null;ax.normalize();if(cls==='mag'){s=Math.max(s,e-.36);r=.09}
+ if(bell){ax=new THREE.Vector3(0,1,0);s=u.bladeStart??.35;e=u.bladeEnd??.735;r=.08}if(!ax||!Number.isFinite(e)||e<=s)return null;ax.normalize();if(cls==='mag'){s=Math.max(s,e-.36);r=.09}
  const sd=new THREE.Vector3(Math.abs(ax.y)<.9?0:1,Math.abs(ax.y)<.9?1:0,0).cross(ax).normalize(),nr=ax.clone().cross(sd),group=new THREE.Group();group.name='kd_forge_glow';
  const n=u.kdAuraBow?L.n*2:L.n,d=new Float32Array(n*4),q=i=>{const v=Math.sin(i*127.1+plus*31.7)*43758.5453;return v-Math.floor(v)};for(let i=0;i<n*4;i++)d[i]=q(i+1);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('d',new THREE.BufferAttribute(d,4));
- const yay=u.kdAuraBow&&kdYayYildiz(holder,g,n),surface=!u.kdAuraBow&&!bell&&(cls==='war'||cls==='asn'||cls==='nin')&&kdBladeYildiz(holder,g,n,ax,s,e);
+ const yay=u.kdAuraBow&&kdYayYildiz(holder,g,n),surface=!u.kdAuraBow&&(bell||cls==='war'||cls==='asn'||cls==='nin')&&kdBladeYildiz(holder,g,n,ax,s,e);
  const staff=cls==='mag'&&!bell&&!u.kdAuraBow&&kdStaffSparkSurface(holder,g,n,ax,s,e,plus);
  const stars=new THREE.Points(g,kdForgeMat(staff?KD_STAFF_SPARK_VS:(yay||surface)?KD_BOW_STAR_VS:KD_STAR_VS,staff?KD_STAFF_SPARK_FS:KD_STAR_FS,kdWeaponGlintTone(holder,L),{pull:{value:0},size:{value:L.size*(bell?1.15:surface?.82:1)},px:{value:900},ax:{value:ax},sd:{value:sd},nr:{value:nr},span:{value:new THREE.Vector4(s,e,r,0)}}));stars.renderOrder=9;group.add(stars);
  for(const o of group.children){o.frustumCulled=false;o.userData.kdWeaponFlame=true}

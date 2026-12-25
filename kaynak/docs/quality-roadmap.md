@@ -180,3 +180,8 @@ Silah ve zırh aynı renk örneklemesini kullanır. Altın, mor, mavi ve yeşil 
 ## 2026.12.26.199 — Kara Büyücü · asa başlığında kıvılcım, ark ve kor
 +7 hareketli kıvılcım, +8 kısa elektrik arkı, +9 küçük alev dilleri. Gerçek yüzeyin son 36 cm bölgesinden örnekleme, silah rengi, aynı 4/7/11 nokta ve tek çizim grubu. Başka silah, zırh, tutuş, hasar ve güçlendirme sistemi değişmez. 13 GLB için geometri regresyonu. Canlı görsel ve FPS doğrulaması bekliyor.
 
+
+## 2026.12.26.200 — Ay Işığı uzun saplı çanlar
+
+Tüm kademelerde aşağı açılan metal çan, tokmak, işlemeli kemer ve uzun karşı ağırlık. Bekleme, yürüyüş ve koşuda dik taşıma. Saldırı ve büyüde mevcut temas zamanlaması korunur. Parıltı çan gövdesini takip eder. Oyun içi görsel kontrol ve FPS ölçümü bekliyor.
+

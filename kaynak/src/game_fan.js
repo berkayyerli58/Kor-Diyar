@@ -103,49 +103,41 @@ function kdFanSpin(t){
  const f=THREE.MathUtils.smoothstep(t,.10,.73);return -Math.PI*2*f;
 }
 
-const KD_FAN_RADIUS=.535;
+// Keep the existing skill/socket API. All ranks use a long-handled temple bell.
+const KD_FAN_RADIUS=.735;
 function kdMakeFan(tier=0){
- const g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),tips=[];
- const metal=(color,m=.6)=>new THREE.MeshStandardMaterial({color,metalness:m,roughness:.32,side:THREE.DoubleSide});
- const gold=metal(0xe8b563),blue=metal([0x344969,0x387475,0x899bba,0x622d59,0x822823][tier]||0x344969,.38),jade=metal(0x88edff,.21),steel=metal(0xc9e4f8,.52);
- const fine=typeof kdTierWeapon==='function'?kdTierWeapon('spi',tier):null;
+ const g=new THREE.Group(),tips=[],rank=Math.max(0,Math.min(13,tier|0)),style=rank%5;
+ const metal=(color,metalness=.7,roughness=.34)=>new THREE.MeshStandardMaterial({color,metalness,roughness,side:THREE.DoubleSide});
+ const trim=metal([0xd5aa66,0xb99155,0xc7d4df,0xd5b696,0xe3b35c][style]);
+ const body=metal([0x44596b,0x27675b,0x63778f,0x663e69,0x862f2a][style],.56,.36);
+ const pommel=metal([0x79cde0,0x7bd3af,0xa9c8ff,0xce94de,0xf29c61][style],.26,.24);
+ const shaft=metal(0x352620,.11,.61);
  function part(geo,mat,y=0){const o=new THREE.Mesh(geo,mat);o.position.y=y;g.add(o);return o}
  function lathe(path,mat){return part(new THREE.LatheGeometry(path.map(p=>new THREE.Vector2(...p)),24),mat)}
- if(fine){fine.traverse(o=>{if(!o.isMesh)return;const c=new THREE.Mesh(o.geometry.clone(),o.material.clone());c.material.customProgramCacheKey=o.material.customProgramCacheKey;c.castShadow=true;g.add(c)});
-  g.kdFanTipMesh=part(new THREE.OctahedronGeometry(.036),new THREE.MeshStandardMaterial({color:[0,0x88ffd8,0xb48cff,0xff8a5a,0xff9cc0,0x9cacff,0xff5a4a,0x8ad4ff,0x5affb0,0xffc04a][tier]||0xffffff,metalness:.2,roughness:.2}),.455);g.kdFanTipMesh.scale.y=1.4;g.kdFanTipMesh.userData.kdFanMetalTips=true;
- }else{
- lathe([[0,-.147],[.021,-.126],[.021,-.10],[.016,-.085],[.017,.119],[.025,.135],[.018,.15],[.022,.238],[0,.26]],blue);
- lathe([[0,-.146],[.024,-.13],[.031,-.107],[.023,-.091],[.018,-.09],[.017,-.084],[.016,-.084]],gold);
- for(const y of [.095,.126,.209])part(new THREE.CylinderGeometry(.029,.026,.013,16),gold,y);
- part(new THREE.OctahedronGeometry(.024),jade,-.144);
- lathe([[0,.208],[.051,.24],[.082,.278],[.096,.38],[.114,.427],[.139,.46],[.132,.475],[.102,.445],[.076,.382],[.062,.285],[0,.259]],blue);
- for(const [r,y] of [[.079,.275],[.09,.323],[.114,.428],[.135,.466]])part(new THREE.TorusGeometry(r,.006,6,28),gold,y).rotation.x=Math.PI/2;
- // A dark rolled bell lip and shallow stamped medallions, all within the
- // measured blade/tip envelope. The geometry is genuinely dimensional.
- lathe([[.119,.446],[.137,.453],[.143,.465],[.139,.475],[.131,.472]],blue);
- for(let i=0;i<8;i++){const a=i*Math.PI/4,m=part(new THREE.OctahedronGeometry(.015),gold,.409);
-  m.position.set(Math.cos(a)*.109,.407,Math.sin(a)*.109);m.rotation.y=-a;m.scale.set(.50,1.6,.50);}
-
- part(new THREE.CylinderGeometry(.009,.009,.22,8),gold,.36);
- g.kdFanTipMesh=part(new THREE.OctahedronGeometry(.043),jade.clone(),.472);g.kdFanTipMesh.scale.y=1.46;g.kdFanTipMesh.userData.kdFanMetalTips=true;
- // Four forged crescent flanges with a silver bevel and a gold inner ridge.
- const crescent=new THREE.Shape();crescent.moveTo(.036,.234);crescent.quadraticCurveTo(.11,.267,.163,.216);
- crescent.quadraticCurveTo(.121,.322,.193,.518);crescent.lineTo(.101,.426);crescent.lineTo(.064,.296);crescent.closePath();
- const wing=new THREE.ExtrudeGeometry(crescent,{depth:.013,bevelThickness:.005,bevelSize:.005,bevelSegments:1,curveSegments:9}).translate(0,0,-.0065);
- const colors=new Float32Array(wing.attributes.position.count*3);
- for(const group of wing.groups)for(let i=group.start;i<group.start+group.count;i++)(group.materialIndex?steel:gold).color.toArray(colors,3*i);
- wing.setAttribute('color',new THREE.BufferAttribute(colors,3));wing.clearGroups();steel.vertexColors=true;steel.color.setHex(0xffffff);
- for(let i=0;i<4;i++){
-  const a=i*Math.PI/2;
-  part(wing,steel).rotation.y=-a;
-  const gem=part(new THREE.OctahedronGeometry(.022),jade,.362);
-  gem.position.set(.092*Math.cos(a+.7854),.362,.092*Math.sin(a+.7854));gem.scale.y=1.9;
- }}
- for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.cos(a),z=Math.sin(a);
-  tips.push(.193*x,.518,.193*z,.135*Math.cos(a+.52),.466,.135*Math.sin(a+.52),.135*Math.cos(a+1.05),.466,.135*Math.sin(a+1.05));
+ // Palm at zero; taper and counterweight below the fist.
+ lathe([[0,-.421],[.017,-.393],[.02,-.27],[.016,-.09],[.016,.11],[.019,.31],[.014,.54],[0,.546]],shaft);
+ lathe([[0,-.44],[.036,-.383],[.031,-.365],[.021,-.351],[.021,-.334],[.028,-.326],[.019,-.316]],trim);
+ lathe([[.018,.102],[.025,.112],[.024,.139],[.018,.158],[.018,.279],[.032,.302],[.029,.331],[.016,.357]],body);
+ for(const y of [-.123,.103,.302,.34])part(new THREE.CylinderGeometry(y>.25?.033:.022,y>.25?.033:.022,.012,12),trim,y);
+ const radius=.122+.008*style+.001*rank;
+ // Hollow skirt with a rolled lower rim, vaulted shoulder and suspended striker.
+ lathe([[radius,.418],[radius*.97,.44],[radius*.75,.485],[radius*.66,.57],[radius*.61,.605],[radius*.42,.628],[.026,.642],[.02,.624],[radius*.49,.598],[radius*.56,.56],[radius*.64,.478],[radius*.89,.43],[radius*.9,.418],[radius,.418]],body);
+ lathe([[radius*.92,.412],[radius*1.03,.412],[radius*1.04,.427],[radius*.96,.435],[radius*.91,.429],[radius*.92,.412]],trim);
+ lathe([[radius*.65,.566],[radius*.695,.57],[radius*.69,.582],[radius*.63,.586]],trim);
+ lathe([[.014,.626],[.064,.633],[.049,.651],[.021,.662],[.018,.69],[0,.704]],trim);
+ part(new THREE.SphereGeometry(.04,12,8),trim,.392);
+ const ribs=rank>=9?6:rank>=4?4:2;
+ for(let i=0;i<ribs;i++){
+  const a=i*2*Math.PI/ribs;
+  const curve=new THREE.CatmullRomCurve3([[.021,.29],[radius*.86,.358],[radius*1.19,.464],[radius*.94,.583],[.043,.651]].map(([r,y])=>new THREE.Vector3(r*Math.cos(a),y,r*Math.sin(a))));
+  part(new THREE.TubeGeometry(curve,14,.008,5,false),trim)
  }
- tips.push(0,.53,0);
- g.name='Ay Çanı';g.userData={axis:V(0,1,0),bladeStart:.225,bladeEnd:KD_FAN_RADIUS,len:.703,kdBell:true,kdFan:true,kdTipPositions:tips};return g;
+ g.kdFanTipMesh=part(new THREE.OctahedronGeometry(.036),pommel,.692);
+ g.kdFanTipMesh.scale.y=1.19;g.kdFanTipMesh.userData.kdFanMetalTips=true;
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;tips.push(radius*Math.cos(a),.426,radius*Math.sin(a))}
+ for(let i=0;i<4;i++){const a=i*Math.PI/2;tips.push(radius*.67*Math.cos(a),.576,radius*.67*Math.sin(a))}
+ tips.push(0,.731,0);
+ g.name='Ay Çanı';g.userData={axis:new THREE.Vector3(0,1,0),bladeStart:.35,bladeEnd:KD_FAN_RADIUS,len:1.175,kdBell:true,kdFan:true,kdTipPositions:tips};return g;
 }
 function kdFanMount(actor,it){
  const root=actor.obj,{V,bone}=kdMageMath(root),hand=bone('RightHand');if(!hand)return null;
@@ -158,22 +150,16 @@ function kdFanMount(actor,it){
  // Handle axis is across the fingers. Its broad face rests along the palm.
  const binormal=along.clone().cross(across).normalize();
  holder.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along,across,binormal));
- // The compact pivot grip is grasped diagonally through the palm, so
- // gravity points the open blade toward the ground instead of standing
- // sideways like a shield. The handle centre remains inside the fist.
+ // Preserve the authored attack frame for the contact phase.
  holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),-1.48));
  holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),.40));
  holder.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),.55));
  const strikeFrame=holder.quaternion.clone();
- // Ay Çanı +Y ekseni. Avuç merkezi ve elin doğal hareketi sabit.
- // 54° kamera ve 6,4 m uzaklıkta önden ölçülen taşıma açısı yaklaşık 25°.
- if((it.tier||0)===0)holder.quaternion.set(.72711317,.40474663,.13436790,.53798872).normalize();
- holder.add(inner);holder.userData={kdFan:true,bladeAxis:V(0,1,0),bladeStart:.225,bladeEnd:KD_FAN_RADIUS,kdWeaponScale:1};
+ holder.add(inner);holder.userData={kdFan:true,kdBell:true,kdShaftLower:.44,bladeAxis:V(0,1,0),bladeStart:.35,bladeEnd:KD_FAN_RADIUS,kdWeaponScale:1};
  kdFanConfigureLight(holder,inner,it.plus||0);
- kdBindWeaponSocket(actor,holder,'Right','fan');actor.kdFan={hand,grip,holder,inner,saved:null,localFrame:strikeFrame,carryFrame:holder.quaternion.clone(),raised:!it.tier};return holder;
+ kdBindWeaponSocket(actor,holder,'Right','fan');actor.kdFan={hand,grip,holder,inner,saved:null,localFrame:strikeFrame,carryFrame:holder.quaternion.clone(),raised:true};return holder;
 }
-// One small light per metal tip. The cloth, hinges, ribs and grip retain
-// their actual PBR materials even when the persistent class aura is active.
+// Subtle glints on the rim, shoulder and crown.
 function kdFanConfigureLight(holder,inner,plus=0){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(inner.userData.kdTipPositions,3));
  const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,toneMapped:false,
@@ -235,7 +221,7 @@ function kdBellPearlStart(actor,power=VQ()){
    group.add(mesh);return mesh
   }
   const lip=arc(.147,.008,2.55,0xd9fff2),wrist=arc(.047,.006,3.9,0x47c8c4),wave=arc(.15,.005,5.82,0x90f3eb);
-  lip.position.y=wave.position.y=.468;
+  lip.position.y=wave.position.y=.426;
   r.pearl={group,lip,wrist,wave};
  }
  Object.assign(r.pearl,{age:0,power:Math.min(1,power),action:actor.an.cur});
@@ -255,7 +241,7 @@ function kdBellPearlTick(actor,dt){
   wrist.quaternion.copy(r.holder.quaternion).invert();
   wrist.material.opacity=.94*power*Math.sin(Math.PI*t/.36)
  }
- wave.position.y=.468+.18*t;wave.rotation.y=-t*2;wave.scale.setScalar(1+1.32*(1-(1-t/.72)**2));
+ wave.position.y=.426+.18*t;wave.rotation.y=-t*2;wave.scale.setScalar(1+1.32*(1-(1-t/.72)**2));
  wave.material.opacity=.8*power*fade
 }
 function kdFanTipTick(actor,dt){
@@ -275,7 +261,12 @@ function kdFanPose(actor){
   const clip=a?.getClip(),t=a?.time||0,d=clip?.duration||1;
   const active=/^kd_(fan_atk|magic_)/.test(name);
   const k=active?THREE.MathUtils.smoothstep(t,0,.11)*(1-THREE.MathUtils.smoothstep(t,d-.13,d)):0;
-  r.holder.quaternion.copy(r.carryFrame).slerp(r.localFrame,k);
+  // Counter the hand's animation in socket space, leaving fingers/wrist intact.
+  const handQ=r.hand.getWorldQuaternion(new THREE.Quaternion());
+  const up=new THREE.Vector3(-.075,.96,.29).normalize();
+  r.carryFrame.copy(handQ.invert()).multiply(actor.obj.getWorldQuaternion(new THREE.Quaternion()))
+    .multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),up)).normalize();
+  r.holder.quaternion.copy(r.carryFrame).slerp(r.localFrame,k).normalize();
  }
  if(['death','hit','ride'].includes(name))return;
  const {V,q,set}=kdMageMath(actor.obj),facing=q(actor.obj),run=name==='run',moving=run||name==='walk',time=a?.time||0,phase=time/(a?.getClip()?.duration||1);
@@ -284,6 +275,7 @@ function kdFanPose(actor){
  // full world-space alignment was twisting the wrist sharply backwards.
  if(name.startsWith('kd_fan_atk')&&a?.getClip()?.userData?.kdFanWrist){r.holder.updateWorldMatrix(true,true);return}
  if(!mode||!kdFanDefinition(mode)){
+  if(r.raised){r.holder.updateWorldMatrix(true,true);return}
   // New carry clips already place the palm and forearm anatomically.
   // Never rotate the wrist a second time in idle, walk or run.
   if(a?.getClip()?.userData?.kdGaitVersion===2){r.holder.updateWorldMatrix(true,true);return}
@@ -374,7 +366,7 @@ function kdFanTrailUpdate(dt,actor){
  if(tr.actor!==actor){rows.length=0;tr.actor=actor}
  while(rows.length&&tr.age-rows.at(-1).t>life)rows.pop();
  if(active){
-  const a=holder.localToWorld(new THREE.Vector3(0,.225,0)),b=holder.localToWorld(new THREE.Vector3(0,KD_FAN_RADIUS,0)),old=rows[0];
+  const a=holder.localToWorld(new THREE.Vector3(0,.35,0)),b=holder.localToWorld(new THREE.Vector3(0,KD_FAN_RADIUS,0)),old=rows[0];
   if(old&&b.distanceToSquared(old.b)>2)rows.length=0;
   if(!old||b.distanceToSquared(old.b)>.0004){rows.unshift({a,b,t:tr.age});rows.length=Math.min(18,rows.length)}
  }
