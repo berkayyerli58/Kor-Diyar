@@ -122,3 +122,26 @@ test('13 staff models · tip-bound sparks, short arcs and embers in one batch',a
   }
  }
 });
+
+test('Ay Işığı bell FX stay on the crown in one disposable batch',()=>{
+ const fan=readFileSync(new URL('../src/game_fan.js',import.meta.url),'utf8');
+ const make=new Function('THREE',fan.slice(fan.indexOf('const KD_FAN_RADIUS='),fan.indexOf('function kdFanMount('))+';return kdMakeFan')(THREE);
+ for(let tier=0;tier<=13;tier++){
+  const holder=new THREE.Group(),inner=make(tier);holder.add(inner);
+  holder.userData={kdFan:true,kdBell:true,bladeStart:.35,bladeEnd:.735};
+  holder.rotation.set(.2,-.3,.65);
+  for(const [plus,count,arcs,fire,mist] of [[7,12,0,1,2],[8,18,1,2,3],[9,26,3,3,4]]){
+   const fx=api.make(holder,plus,'spi'),points=fx.group.children[0];
+   assert.equal(fx.group.children.length,1);assert.ok(points.isPoints);
+   const {position,kind}=points.geometry.attributes;
+   assert.equal(position.count,count);
+   for(const [i,num] of [count-arcs-fire-mist,arcs,fire,mist].entries())assert.equal(kind.array.filter(k=>k===i).length,num);
+   for(let i=0;i<count;i++)assert.ok(position.getY(i)>.347&&position.getY(i)<.739);
+   assert.ok(points.material.uniforms.bellScale.value>1.3);
+   assert.ok(points.material.vertexShader.includes('if(bellScale>0.)'));
+   assert.ok(points.material.fragmentShader.includes('vKind>2.5'));
+   assert.equal(points.material.depthWrite,false);
+   api.drop(holder);assert.equal(holder.children.length,1);
+  }
+ }
+});
