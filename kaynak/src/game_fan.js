@@ -164,8 +164,8 @@ function kdFanConfigureLight(holder,inner,plus=0){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(inner.userData.kdTipPositions,3));
  const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,toneMapped:false,
   uniforms:{uColor:{value:new THREE.Color(0xffd28a)},uStrength:{value:0},uTime:{value:0}},
-  vertexShader:'uniform float uTime; varying float vPulse; void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(108.0/max(1.0,-p.z),3.0,16.0);vPulse=.78+.22*sin(uTime*5.+position.x*36.);}',
-  fragmentShader:'uniform vec3 uColor;uniform float uStrength;varying float vPulse;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float halo=exp(-r*r*4.5),core=exp(-r*r*23.);gl_FragColor=vec4(mix(uColor,vec3(1.,.95,.83),core*.65),(halo*.45+core*.48)*uStrength*vPulse*(1.-smoothstep(.8,1.,r)));}'});
+  vertexShader:'uniform float uTime; varying float vPulse; void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(155.0/max(1.0,-p.z),3.0,23.0);vPulse=.78+.22*sin(uTime*5.+position.x*36.);}',
+  fragmentShader:'uniform vec3 uColor;uniform float uStrength;varying float vPulse;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float halo=exp(-r*r*4.5),core=exp(-r*r*23.);gl_FragColor=vec4(mix(uColor,vec3(1.,.95,.83),core*.65),(halo*.37+core*.55)*uStrength*vPulse*(1.-smoothstep(.8,1.,r)));}'});
  const points=new THREE.Points(geo,material);points.name='kd_fan_tip_sparks';points.renderOrder=8;points.frustumCulled=false;points.visible=false;inner.add(points);
  // The permanent halo lives at the fan pivot inside the right fist, not
  // at the free palm, blade tip or world position. Billboard in view space

@@ -128,6 +128,7 @@ function kdGearGlintTone(root,L){
 const KD_STAFF_SPARK_VS=`
 attribute vec4 d;
 attribute float kind;
+uniform float bellScale;
 uniform float t,px;
 uniform vec3 ax,sd,nr;
 varying vec2 vDir;
@@ -150,6 +151,17 @@ void main(){
   diameter=.29+.045*d.y;
   pulse=.58+.16*sin(t*6.7+d.z*19.)+.12*sin(t*11.3+d.x);
   p+=direction*.067;
+ }
+ if(bellScale>0.){
+  diameter*=bellScale;
+  if(kind<.5)p+=direction*.19*k+side*.095*k;
+  if(kind>2.5){
+   float age=fract(t*(.46+.21*d.y)+d.x);
+   direction=ax+side*.26;
+   p=position+ax*(.04+.34*age)+side*(.065+.075*age+.035*sin(age*7.+d.x*12.));
+   diameter=.35+.18*age;
+   pulse=.48*smoothstep(0.,.23,age)*(1.-smoothstep(.48,1.,age));
+  }
  }
  vec4 mv=modelViewMatrix*vec4(p,1.);
  vec3 viewDir=mat3(modelViewMatrix)*direction;
@@ -179,6 +191,11 @@ void main(){
   float endFade=1.-smoothstep(.23,.44,abs(y));
   core=(1.-smoothstep(.009,.039,dist))*endFade;
   halo=.32*exp(-dist*19.)*endFade;
+ }else if(vKind>2.5){
+  float bend=.085*sin(11.*y-3.*t+21.*vSeed)+.035*sin(19.*y-5.*t);
+  float a=x-bend;
+  core=.24*exp(-95.*a*a-15.*y*y);
+  halo=.36*exp(-20.*a*a-11.*y*y);
  }else{
   float u=clamp((y+.32)/.74,0.,1.);
   float bend=u*(.09*sin(10.*u-t*8.+vSeed*23.)+.04*sin(16.*u-t*12.));
@@ -203,11 +220,22 @@ function kdForgeGlowMake(holder,plus,cls){
  const L=KD_FORGE_LOOK[plus],u=holder.userData,bell=!!u.kdFan;let ax=(u.bladeAxis||u.axis)?.clone(),s=u.bladeStart??0,e=u.bladeEnd,r=.034;
  if(bell){ax=new THREE.Vector3(0,1,0);s=u.bladeStart??.35;e=u.bladeEnd??.735;r=.08}if(!ax||!Number.isFinite(e)||e<=s)return null;ax.normalize();if(cls==='mag'){s=Math.max(s,e-.36);r=.09}
  const sd=new THREE.Vector3(Math.abs(ax.y)<.9?0:1,Math.abs(ax.y)<.9?1:0,0).cross(ax).normalize(),nr=ax.clone().cross(sd),group=new THREE.Group();group.name='kd_forge_glow';
- const n=u.kdAuraBow?L.n*2:L.n,d=new Float32Array(n*4),q=i=>{const v=Math.sin(i*127.1+plus*31.7)*43758.5453;return v-Math.floor(v)};for(let i=0;i<n*4;i++)d[i]=q(i+1);
+ const chime=bell&&u.kdBell;
+ const n=chime?L.n*2+4:u.kdAuraBow?L.n*2:L.n,d=new Float32Array(n*4),q=i=>{const v=Math.sin(i*127.1+plus*31.7)*43758.5453;return v-Math.floor(v)};for(let i=0;i<n*4;i++)d[i]=q(i+1);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('d',new THREE.BufferAttribute(d,4));
  const yay=u.kdAuraBow&&kdYayYildiz(holder,g,n),surface=!u.kdAuraBow&&(bell||cls==='war'||cls==='asn'||cls==='nin')&&kdBladeYildiz(holder,g,n,ax,s,e);
- const staff=cls==='mag'&&!bell&&!u.kdAuraBow&&kdStaffSparkSurface(holder,g,n,ax,s,e,plus);
- const stars=new THREE.Points(g,kdForgeMat(staff?KD_STAFF_SPARK_VS:(yay||surface)?KD_BOW_STAR_VS:KD_STAR_VS,staff?KD_STAFF_SPARK_FS:KD_STAR_FS,kdWeaponGlintTone(holder,L),{pull:{value:0},size:{value:L.size*(bell?1.15:surface?.82:1)},px:{value:900},ax:{value:ax},sd:{value:sd},nr:{value:nr},span:{value:new THREE.Vector4(s,e,r,0)}}));stars.renderOrder=9;group.add(stars);
+ // Distribute wisps, flame tongues and brief discharges across the bell.
+ const plume=chime&&surface;
+ if(plume){
+  const kinds=new Float32Array(n);
+  for(let i=0;i<plus-5;i++)kinds[1+i*5]=3;
+  kinds[n-2]=2;
+  if(plus>=8){kinds[4]=1;kinds[9]=2}
+  if(plus===9){kinds[13]=1;kinds[18]=2;kinds[22]=1}
+  g.setAttribute('kind',new THREE.BufferAttribute(kinds,1));
+ }
+ const staff=plume||cls==='mag'&&!bell&&!u.kdAuraBow&&kdStaffSparkSurface(holder,g,n,ax,s,e,plus);
+ const stars=new THREE.Points(g,kdForgeMat(staff?KD_STAFF_SPARK_VS:(yay||surface)?KD_BOW_STAR_VS:KD_STAR_VS,staff?KD_STAFF_SPARK_FS:KD_STAR_FS,plume&&holder.children[0]?.kdFanTipMesh?kdGearGlintTone(holder.children[0].kdFanTipMesh,L):kdWeaponGlintTone(holder,L),{bellScale:{value:plume?1.32+.11*(plus-7):0},pull:{value:0},size:{value:L.size*(bell?1.15:surface?.82:1)},px:{value:900},ax:{value:ax},sd:{value:sd},nr:{value:nr},span:{value:new THREE.Vector4(s,e,r,0)}}));stars.renderOrder=9;group.add(stars);
  for(const o of group.children){o.frustumCulled=false;o.userData.kdWeaponFlame=true}
  holder.add(group);kdForgeLive.add(holder);return holder.userData.kdForgeGlow={plus,cls,group,age:0}}
 function kdForgeTickHolder(h,plus,dt){
