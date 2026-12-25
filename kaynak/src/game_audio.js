@@ -7,13 +7,34 @@ function kdImpactSurface(t){
  const c=cfgOf(t)||{},name=[c.model,c.name,t.type].filter(Boolean).join(' ');
  return /wood|ahşap|odun|ağaç|treant/i.test(name)?'wood':/armor|armour|zırh|zirh|warrok|mutant|muhafız|guard/i.test(name)?'metal':'flesh';
 }
+// Original, short resonant wood impacts, generated once per audio context.
+let kdWoodContext=null;
+function kdWoodSample(arr,sr,seed){
+ let n=seed,state=0;
+ const rnd=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296*2-1};
+ const rate=1+seed*.017;
+ for(let i=0;i<arr.length;i++){
+  const t=i/sr;state=state*.74+rnd()*.26;
+  const hit=state*Math.exp(-t*68)*.54,body=Math.sin(t*2*Math.PI*196*rate)*Math.exp(-t*33)*.40+Math.sin(t*2*Math.PI*371*rate)*Math.exp(-t*48)*.20+Math.sin(t*2*Math.PI*827*rate)*Math.exp(-t*89)*.09;
+  arr[i]=(hit+body)*Math.min(1,t*1900)*.86;
+ }
+ return arr;
+}
+function kdWoodImpact(x,z,vol,pitch){
+ if(!AC)return false;
+ if(kdWoodContext!==AC){
+  kdWoodContext=AC;SND.list.woodhit=[null,null,null];
+  for(let i=0;i<3;i++){const b=AC.createBuffer(1,Math.ceil(AC.sampleRate*.16),AC.sampleRate);kdWoodSample(b.getChannelData(0),AC.sampleRate,17+i*3);SND.buf['woodhit'+i]=b;}
+ }
+ return playSnd('woodhit',x,z,vol,pitch);
+}
 // isabet: silah türüne göre
 {const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(!hit||!melee||opts.secondary)return hit;
  const fan=P.cls==='spi',pitch=heavy?.83:opts.step===1?.97:1.07;
  const surface=kdImpactSurface(t);
  if(surface==='stone')playSnd('stonehit',t.x,t.z,heavy?.55:.35,pitch);
  else if(surface==='metal')playSnd('metal',t.x,t.z,heavy?.44:.29,pitch);
- else if(surface==='wood')playSnd('stonehit',t.x,t.z,.23,pitch*.72);
+ else if(surface==='wood')kdWoodImpact(t.x,t.z,heavy?.48:.33,pitch);
  else playSnd('blade',t.x,t.z,P.cls==='nin'?.24:fan?.32:.41,pitch*(fan?1.22:1));
  if(t.kdCritical)playSnd('shatter',t.x,t.z,.29,1.34);
  return hit}}

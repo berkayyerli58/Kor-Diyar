@@ -37,7 +37,7 @@ function kdBindWeaponSocket(actor,holder,side,profile){
  // Sample the actual extent in socket metres, with a bounded number of points.
  const V=(x,y,z)=>new THREE.Vector3(x,y,z),u=holder.userData;
  if(profile==='fan')r.points=[V(0,.225,0),V(0,.37,0),V(0,u.bladeEnd,0),V(-.193,.518,0),V(.193,.518,0),V(0,.518,-.193),V(0,.518,.193)];
- else if(profile==='bow')r.points=[V(0,.22,0),V(0,.48,0),V(0,-.22,0),V(0,-.53,0)];
+ else if(profile==='bow'){const lo=u.kdAuraBow?.neg||.53,hi=u.kdAuraBow?.pos||.53;r.points=[V(0,.22,0),V(0,-.22,0),V(.12,hi,0),V(.12,-lo,0)]}
  else {const ax=(u.bladeAxis||V(0,1,0)).clone().normalize(),end=u.bladeEnd||.4,start=profile==='staff'?-(u.kdShaftLower||.70):.08;r.points=Array.from({length:6},(_,i)=>ax.clone().multiplyScalar(start+(end-start)*i/5))}
  sockets.set(side,r);return holder;
 }
@@ -150,6 +150,14 @@ function kdWarriorPlantFeet(actor,dt,travel,terrain){
   kdSolveTwoBone(hip,knee,foot,pos.add(error),pole,set);set(foot,q)
  }
 }
+// Clearance along the calibrated weapon shape, not the character root. A
+// terrain step beneath the tip can be higher than beneath the owner's feet.
+function kdRigGroundLift(r,terrain){
+ if(typeof terrain!=='function')return 0;
+ const p=new THREE.Vector3();let lift=0;
+ for(const v of r.points){p.copy(v);r.holder.localToWorld(p);const h=terrain(p.x,p.z);if(Number.isFinite(h))lift=Math.max(lift,h+.025-p.y)}
+ return Math.min(.12,lift);
+}
 function kdWeaponRigAfterPose(actor,dt,mounted=false){
  const sockets=actor.kdSockets;if(!sockets?.size)return;
  const name=actor.an?.cur?.getClip()?.name||'idle',layer=kdRigLayer(actor,'kdWeaponLayer'),root=actor.obj;
@@ -157,13 +165,13 @@ function kdWeaponRigAfterPose(actor,dt,mounted=false){
  // Ninja's authored clips solve both arms and the bowstring together.
  // Only a small dagger carry clearance is allowed; never re-solve the
  // bow, draw hand, attacks or skill poses.
- const ninCarry=!mounted&&!!actor.kdNin&&/^kd_nin_d_(idle|walk|run|guard|select)$/.test(name);
+ const ninCarry=!mounted&&!!actor.kdNin&&/^kd_nin_[db]_(idle|walk|run|guard|select)$/.test(name);
  if(!mounted&&actor.kdNin&&/^kd_(nin_|vr_nd|wsk_nin_)/.test(name)&&!ninCarry){for(const r of sockets.values())r.shift.set(0,0,0);return}
  const q=kdRigQuat(root),V=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(q),caps=kdRigBody(actor)?.map(([a,b,r])=>[kdRigPoint(a),kdRigPoint(b),r])||[];
  const set=(b,v)=>{kdRigSave(layer,b);kdRigSetWorld(b,v)};
  for(const r of sockets.values()){
   if(!r.holder.parent||!r.upper||!r.elbow)continue;
-  if(r.profile==='bow'&&actor.kdBow?.shot){r.shift.set(0,0,0);continue}
+  if(r.profile==='bow'&&actor.kdBow?.shot||ninCarry&&/^kd_nin_b_/.test(name)&&r.profile!=='bow'){r.shift.set(0,0,0);continue}
   const side=r.side==='Right'?-1:1,carry=mounted&&name==='ride'&&r.profile!=='bow';
   // On the measured single-cut clips bring the shoulder-side hand forward
   // near contact. Preserve the socket and original follow-through on either side.
@@ -213,10 +221,17 @@ function kdWeaponRigAfterPose(actor,dt,mounted=false){
   // Correct only actual body penetration, not normal arm swing or authored
   // skill timing. Bound the correction, and ease back to the original pose.
   r.holder.updateWorldMatrix(true,true);const push=kdRigPenetration(r,caps);
+  const groundedCarry=!mounted&&!actor.kdPortrait&&/^(idle|walk|run|kd_guard_idle|kd_select_idle|kd_nin_[db]_(idle|walk|run|guard|select))$/.test(name);
+  const lift=groundedCarry&&typeof gY==='function'?kdRigGroundLift(r,gY):0;
+  if(r.profile==='bow'&&actor.kdNin)push.set(0,0,0);
   const gripCarry=ninCarry||r.profile==='fan'&&/^(idle|run|walk|kd_guard_idle|kd_select_idle)$/.test(name);
   const limit=ninCarry?.055:gripCarry?.09:/^(idle|run|walk|ride|kd_select)/.test(name)?.18:.11;
   if(push.lengthSq()>1e-8)push.add(V(side*.025,0,0));push.clampLength(0,limit);
+  // Upward-only terrain correction, spatially tiny. The wrist and socket
+  // retain the local grip; combat choreography and grounded staff taps are not changed.
+  if(lift>0)push.y=Math.max(push.y,lift);
   r.shift.lerp(push,1-Math.exp(-Math.max(.001,dt)*28));
+  if(lift>0)r.shift.y=Math.max(r.shift.y,lift*.8);
   if(r.shift.lengthSq()>1e-6){
    const wrist=kdRigQuat(r.hand);
    kdSolveTwoBone(r.upper,r.elbow,r.hand,kdRigPoint(r.hand).add(r.shift),V(side*.65,-.25,-.8),set);

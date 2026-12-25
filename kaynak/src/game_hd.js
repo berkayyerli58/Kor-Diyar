@@ -99,7 +99,7 @@ function kdHdPost(rt){
 }
 /* ---- ışık: daha güçlü güneş, daha sıcak akşam, daha mavi gece ---- */
 {const old=kdTickSky;kdTickSky=function(dt){old(dt);const s=Math.sin(kdDayPhase()*Math.PI*2);kdHd.day=sm((s+.18)/1.05);kdHd.dusk=(1-kdHd.day)*sm((s+.72)/.62)}}
-const kdHdSun=(o,day,dusk)=>{if(o.isHemisphereLight)o.intensity*=1+.95*(1-day);else o.intensity*=1.30+1.0*dusk+.45*(1-day)*(1-dusk)};
+const kdHdSun=(o,day,dusk)=>{if(o.isHemisphereLight)o.intensity*=1+.95*(1-day);else o.intensity*=1.20+.65*dusk+.35*(1-day)*(1-dusk)};
 
 /* =================== YAKIN DETAY ===================
    Tek 256 piksellik doku: RG kumaş dokuması, BA metal çiziği (eğim). Uzakta mip ortalaması sıfıra iner, titremez. */
@@ -114,10 +114,10 @@ function kdDetMap(){
 function kdPatch(m,key,fn){const p=m.onBeforeCompile,k=m.customProgramCacheKey.call(m);m.onBeforeCompile=(sh,r)=>{p?.call(m,sh,r);fn(sh)};m.customProgramCacheKey=()=>k+'|'+key;return m}
 const kdSub=(sh,part,a,b)=>{const s=sh[part];if(s.includes(a))sh[part]=s.replace(a,b)};
 // Göz merkezleri: karakter modelinin kendi koordinatında ölçüldü (metre).
-const KD_EYES={spirit:[-.027,.030,1.529,.070],mage:[-.030,.031,1.767,.075],warrior:[-.027,.031,1.511,.0686]};
+const KD_EYES={spirit:[-.027,.030,1.529,.070],mage:[-.030,.031,1.767,.075],warrior:[-.027,.031,1.511,.0686],ninja:[-.031,.031,1.611,.095]};
 function kdDetail(m){
  const kind=m?.userData?.kdKind;if(!kind||!Q.det||m.userData.kdDet||!m.isMeshStandardMaterial)return m;m.userData.kdDet=1;
- const head=m.userData.kdHead,E=KD_EYES[head],rep=(m.userData.kdRep||26).toFixed(1),H0=head?({spirit:1.39,mage:1.61,warrior:1.365})[head]:0;
+ const head=m.userData.kdHead,E=KD_EYES[head],rep=(m.userData.kdRep||26).toFixed(1),H0=head?({spirit:1.39,mage:1.61,warrior:1.365,ninja:1.46})[head]:0;
  return kdPatch(m,'det:'+kind+(head||'')+rep,sh=>{
   sh.uniforms.kdDT={value:kdDetMap()};sh.uniforms.kdWet=kdWet;
   if(E){kdSub(sh,'vertexShader','#include <common>','#include <common>\nvarying vec3 vKdP;');kdSub(sh,'vertexShader','#include <begin_vertex>','#include <begin_vertex>\nvKdP=position;')}
@@ -132,7 +132,7 @@ function kdDetail(m){
    kdWv=w;roughnessFactor=mix(roughnessFactor,.16,w*.9);diffuseColor.rgb*=1.-.34*w;normal=normalize(mix(normal,nonPerturbedNormal,w*.55*kdWet));}`;
   else f+=`vec4 d=(texture2D(kdDT,vNormalMapUv*${rep})-.502)*2.;float mt=smoothstep(.25,.7,metalnessFactor),k=(1.-kdSkin)*(1.-kdHair)*(1.-kdEye);vec2 g=mix(d.rg*.62,d.ba,mt)*k;
    normal=normalize(normal+(tbn[0]*g.x+tbn[1]*g.y)*mix(.42,.30,mt));diffuseColor.rgb*=1.+(g.x+g.y)*mix(.26,.16,mt);roughnessFactor=clamp(roughnessFactor+(abs(g.x)+abs(g.y))*.16*mt,.05,1.);
-   roughnessFactor=mix(roughnessFactor,.46,kdSkin*.75);roughnessFactor=mix(roughnessFactor,.44,kdHair*.6);roughnessFactor=mix(roughnessFactor,.07,kdEye);metalnessFactor*=1.-kdEye;}`;
+   roughnessFactor=mix(roughnessFactor,.62,kdSkin*.78);roughnessFactor=mix(roughnessFactor,.53,kdHair*.6);roughnessFactor=mix(roughnessFactor,.07,kdEye);metalnessFactor*=1.-kdEye;}`;
   kdSub(sh,'fragmentShader','#include <normal_fragment_maps>',f+'\n#endif');
   if(kind==='world')kdSub(sh,'fragmentShader','#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor=mix(material.specularColor,vec3(.15),kdWv*(.3+.7*kdWet));');
   if(kind==='char')kdSub(sh,'fragmentShader','#include <lights_fragment_end>',`#include <lights_fragment_end>

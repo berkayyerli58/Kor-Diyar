@@ -14,10 +14,9 @@ function kdMagicClass(c){return c==='mag'||c==='spi'}
 // Hazırlık süresi kliplerin kendi temposunda: darbe .25-.45 sn içinde gelir.
 const KD_MAGIC_TEMPO=.96;
 function kdMagicTempo(c=P.cls){return c==='spi'?1:KD_MAGIC_TEMPO}
-const KD_MAGIC_IDS=new Set(['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi']);
+const KD_MAGIC_IDS=new Set(['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi','golgepence','alevdarbe','runhalka']);
 function kdMagicClipName(s,c=P.cls){
  if(s.t==='weaponAura'&&s.id==='weapon_aura')return 'kd_magic_'+(c==='spi'?'goldspirit':'nightfire');
- if(s.id==='runhalka')return 'kd_magic_nightfire';if(s.id==='golgepence')return 'kd_magic_golgezincir';if(s.id==='alevdarbe')return 'kd_magic_yildirim';
  if(KD_MAGIC_IDS.has(s.id))return 'kd_magic_'+s.id;
  return 'kd_magic_'+(['weaponAura','buff','heal'].includes(s.t)?'guard':['zone','meteor','implode','holy','judge','nova','ground','drain'].includes(s.t)?'area':['breath','orb'].includes(s.t)?'channel':'bolt');
 }
@@ -142,6 +141,11 @@ function kdMagicFocus(actor,holder,weaponHand=false){
  }
  const b=actor.obj.getObjectByName('mixamorigRightHand');return b?b.getWorldPosition(new THREE.Vector3()):actor.obj.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,1.25,0));
 }
+function kdKaraPalm(actor){
+ const palm=actor?.obj&&kdRigBone(actor.obj,'LeftHand');if(!palm)return null;
+ const sc=Math.max(.00001,palm.getWorldScale(new THREE.Vector3()).y);
+ return palm.localToWorld(new THREE.Vector3(0,.065/sc,0));
+}
 function kdMagicSource(){
  if(!kdMagicClass(P.cls)||!me)return null;
  const p=kdMagicFocus(me,typeof wHold!=='undefined'?wHold:null);
@@ -218,9 +222,18 @@ function kdFanCastVfx(s,caster,focus){
  if(typeof later==='function')later(release,()=>{if(!alive())return;const g=focus();if(!g)return;kdSkillParticles({...s,col:glow},g.x,g.y,g.z,18,.42,.47,'burst',0,{priority:2,size:.82});lightBurst(g.x,g.y,g.z,glow,(7+4*p.rank)*(p.basic?.6:1),.16);if(s.t!=='blessing')kdImpactKick('hit')});
 }
 function kdMagicCast(s){
- const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,focus=()=>kdMagicFocus(caster,holder,P.cls==='spi'&&s.t==='weaponAura');
+ const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,palm=P.cls==='mag'&&['karakure','golgepence','alevdarbe','runhalka'].includes(s.id),focus=()=>palm&&typeof kdRigBone==='function'?(kdKaraPalm(caster)||kdMagicFocus(caster,holder)):kdMagicFocus(caster,holder,P.cls==='spi'&&s.t==='weaponAura');
  if(caster)kdMagicAnimate(s,caster);kdRankCastAccent(s);
  if(P.cls==='spi'){kdFanCastVfx(s,caster,focus);return}
+ // The Karanlık Küre has its own shader and release; no duplicate orb.
+ if(s.id==='karakure')return;
+ if(palm){
+  const pt=focus()||new THREE.Vector3(P.x,P.y+1.35,P.z),life=Math.max(.22,kdMagicRelease(s,.33)+.12);
+  kdMagicOrb(s,pt,s.id==='runhalka'?.76:.94,life,focus,{priority:2,power:.72});
+  if(s.id==='runhalka')kdSkillField(s,P.x,P.z,1.2,.62,true,{priority:2,power:.66});
+  else kdSkillParticles(s,pt.x,pt.y,pt.z,12,.36,life,'rise',0,{priority:2,size:.85});
+  return
+ }
  const night=P.cls==='mag'&&s.t==='weaponAura',x=P.x,z=P.z,y=P.y,point=focus()||new THREE.Vector3(x,y+1.4,z),heavy=['meteor','implode','judge','holy','weaponAura'].includes(s.t)||s.mp>=35,guard=['weaponAura','buff','heal'].includes(s.t),life=night?.95:(heavy?1.28:1.0)*1.15,r=(guard?1.86:1.25)*p.scale;
  // Charge is concentrated at the real weapon and the open left palm. The
  // ground sigil/columns are reserved for rituals and final impacts.
@@ -246,6 +259,13 @@ function kdMagicCast(s){
   });
  }
 }
+let KD_ICE_SHARD_GEO=null;
+function kdIceShatter(s,x,z,p){
+ KD_ICE_SHARD_GEO??=new THREE.ConeGeometry(.105,.48,5);
+ const y=gY(x,z)+.55,n=VQ()<.6?4:7;
+ for(let i=0;i<n;i++){const a=i*2.399963,dx=Math.cos(a),dz=Math.sin(a),v=.65+(i%3)*.17,m=new THREE.Mesh(KD_ICE_SHARD_GEO,new THREE.MeshBasicMaterial({color:i%2?p.hi:p.core,transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));m.name='kd_ice_fragment';
+  m.position.set(x,y,z);m.rotation.set(.65,a,.40);kdFxAdd(m,.48,false,(o,t)=>{o.position.set(x+dx*v*t,y+.80*t-.66*t*t,z+dz*v*t);o.rotation.x=.65+t*1.4;o.scale.setScalar((.8+.10*(i%3))*Math.min(1,p.scale)*(1-.68*t));o.material.opacity=.90*(1-t*t)}, {priority:1})}
+}
 function kdMagicImpact(s,x,z,r=2.2,power=1){
  const p=kdMagicProfile(s),rad=kdFxClamp(r*p.scale,.9,10),heavy=power>=1.2,life=(heavy?1.24:.94)*p.life,y=gY(x,z),high=p.mode==='holy'||p.mode==='storm';
  kdSkillField(s,x,z,rad,life,false,{priority:1,power:.92});
@@ -253,14 +273,28 @@ function kdMagicImpact(s,x,z,r=2.2,power=1){
  kdSkillParticles(s,x,y+.12,z,heavy?58:36,Math.min(rad,2.8),life,p.mode==='void'?'inward':'burst',0,{priority:1,size:1.25});
  kdMagicOrb(s,new THREE.Vector3(x,y+(high?1.65:.8),z),(heavy?3.45:2.25)*Math.min(1.45,rad*.70),life*.82,null,{priority:1});
  if(heavy||p.rank>=2)kdMagicCrown(s,new THREE.Vector3(x,y+.65,z),Math.min(rad*.85,3.4),life,null,{delay:.08,priority:1});
+ if(s.id==='buzmizrak'&&P.cls==='mag')kdIceShatter(s,x,z,p);
  lightBurst(x,y+.9,z,p.hi.getHex(),(heavy?24:15)*(p.basic?.6:1),.25);
 }
 {const old=kdSkillCastVfx;kdSkillCastVfx=function(s){return kdMagicClass(P.cls)?kdMagicCast(s):old(s)}}
 {const old=kdSkillImpactVfx;kdSkillImpactVfx=function(s,x,z,r,power){return kdMagicClass(P.cls)?kdMagicImpact(s,x,z,r,power):old(s,x,z,r,power)}}
+// Faceted lance: model is behind the collision tip. The projectile pool owns
+// the mesh and reuses it; no growing geometry per cast.
+let KD_ICE_LANCE_GEO=null,KD_ICE_LANCE_SHELL=null;
+function kdIceLance(p,m){
+ if(!KD_ICE_LANCE_GEO){KD_ICE_LANCE_GEO=new THREE.ConeGeometry(.135,1.24,6);KD_ICE_LANCE_GEO.rotateX(Math.PI/2);KD_ICE_LANCE_GEO.translate(0,0,-.62);
+  KD_ICE_LANCE_SHELL=new THREE.ConeGeometry(.24,.91,5);KD_ICE_LANCE_SHELL.rotateX(Math.PI/2);KD_ICE_LANCE_SHELL.translate(0,0,-.82)}
+ if(!p.ice){p.ice=new THREE.Group();p.ice.name='kd_ice_lance';
+  const core=new THREE.Mesh(KD_ICE_LANCE_GEO,new THREE.MeshBasicMaterial({color:0xe8faff,toneMapped:false}));
+  const shell=new THREE.Mesh(KD_ICE_LANCE_SHELL,new THREE.MeshBasicMaterial({color:0x79c9ff,transparent:true,opacity:.48,depthWrite:false,toneMapped:false}));p.ice.add(core,shell);p.g.add(p.ice)}
+ p.ice.children[0].material.color.copy(m.core);p.ice.children[1].material.color.copy(m.hi);
+ p.ice.scale.setScalar(Math.min(1.45,m.scale));p.ice.visible=true;p.m.visible=false;p.tail.material.opacity=.62;
+}
 function kdMagicShoot(s,...args){
  shoot(...args);if(!kdMagicClass(P.cls))return;
  const p=PJ[PJ.length-1];if(!p)return;const m=kdMagicProfile(s);p.kdMagic=m;
  p.m.scale.setScalar((m.mode==='frost'?1.20:1.55)*m.scale);p.m.material.color.copy(m.hi);p.tail.material.color.copy(m.base);p.tail.material.opacity=.88;
+ if(s.id==='buzmizrak')kdIceLance(p,m);
  const d=p.to.clone().sub(p.pos);if(d.lengthSq()>1e-8)kdAimProjectile(p,d.normalize());
 }
 // Give lightning/judgement a visible charged core and two short branches,

@@ -198,7 +198,7 @@ function kdPulseRidges(t){
  if(c.coat)kdLuminousRidge(ch.obj,c);
  if(c.coat&&c.model!=='kd_fox'){
   const tint=new THREE.Color(c.coat);
-  for(const m of ch.mats){m.color.multiply(tint);if(c.coat===0xfff6e8)m.color.multiplyScalar(1.6)}
+  for(const m of ch.mats){m.color.multiply(tint);if(c.coat===0xfff6e8)m.color.multiplyScalar(1.13)}
  }
  if(g.userData?.kdMeshyAnimal){ch.obj.scale.setScalar(c.size);return ch}
  if(!c.quad){ch.obj.scale.setScalar(c.size);return ch}
@@ -442,14 +442,36 @@ MATDEF.chest_kor={n:'Kor Sandığı',c:'#ffb45b',d:'Geliştirme taşı, akçe ve
  if(e.korKey||e.chief)spawnDrop({kind:'mat',id:'chest_kor',q:1},e.x+1,e.z);
 }}
 
+// Bounded spatial lookup once per frame; it only influences locally simulated
+// locomotion. Remote authoritative actors continue to use kdFollowHunt.
+const KD_MOB_GRID=6;let kdMobGridFrame=-1,kdMobGrid=new Map();
+function kdStarterNeighbors(e,x=e.x,z=e.z){
+ if(kdMobGridFrame!==frameN){
+  kdMobGridFrame=frameN;kdMobGrid=new Map();
+  for(const o of ents){if(!o.starter||o.dead||o.kind!=='mob')continue;const k=Math.floor(o.x/KD_MOB_GRID)+','+Math.floor(o.z/KD_MOB_GRID);
+   let cell=kdMobGrid.get(k);if(!cell)kdMobGrid.set(k,cell=[]);cell.push(o);}
+ }
+ const a=Math.floor(x/KD_MOB_GRID),b=Math.floor(z/KD_MOB_GRID),out=[];
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const o of kdMobGrid.get((a+i)+','+(b+j))||[])if(o!==e&&!o.dead)out.push(o);
+ return out;
+}
+function kdMobSteer(e,dx,dz,near){
+ let x=dx,z=dz;const radius=Math.max(1.2,sizeOf(e)*1.45);
+ for(const o of near){let ax=e.x-o.x,az=e.z-o.z,d=Math.hypot(ax,az),r=Math.max(1.8,radius+sizeOf(o)*1.05);
+  if(d>=r)continue;
+  if(d<.025){const a=(e.hx*17.2+e.hz*11.7+e.x*.71)%6.283;ax=Math.cos(a);az=Math.sin(a);d=.2;}
+  const k=Math.min(.68,(r-d)/r*.85);x+=ax/d*k;z+=az/d*k;
+ }
+ const l=Math.hypot(x,z);return l>.001?[x/l,z/l]:[dx,dz];
+}
 function starterMove(e,tx,tz,spd,dt){
  const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if(d<.4)return true;
- const s=Math.min(d,spd*dt),nx=e.x+dx/d*s,nz=e.z+dz/d*s;let moved=false;
- if((e.state==='idle'||e.state==='flee')&&ents.some(o=>o!==e&&o.starter&&!o.dead&&Math.hypot(o.x-nx,o.z-nz)<Math.max(2.1,(sizeOf(e)+sizeOf(o))*1.6))){e.blocked=(e.blocked||0)+dt;return false}
+ const s=Math.min(d,spd*dt),near=kdStarterNeighbors(e),dir=e.state==='chase'?kdMobSteer(e,dx/d,dz/d,near):[dx/d,dz/d],nx=e.x+dir[0]*s,nz=e.z+dir[1]*s;let moved=false;
+ if((e.state==='idle'||e.state==='flee')&&near.some(o=>o!==e&&o.starter&&!o.dead&&Math.hypot(o.x-nx,o.z-nz)<Math.max(2.1,(sizeOf(e)+sizeOf(o))*1.6))){e.blocked=(e.blocked||0)+dt;return false}
  if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz;moved=true}
  else if(Math.abs(dx)>.05&&moveOk(e.x,e.z,nx,e.z)){e.x=nx;moved=true}
  else if(Math.abs(dz)>.05&&moveOk(e.x,e.z,e.x,nz)){e.z=nz;moved=true}
- e.face=Math.atan2(dx,dz);e.moving=moved;e.blocked=moved?0:(e.blocked||0)+dt;
+ e.face=Math.atan2(dir[0],dir[1]);e.moving=moved;e.blocked=moved?0:(e.blocked||0)+dt;
  return d<=s+.4;
 }
 // Authored saber attacks do not use the generic attack timer. Strike only once
@@ -565,10 +587,10 @@ function kdSaberVisual(e,c,a,phase){
 }
 
 // Ayağın yere bastığı hız ile yürüme hızı eşitlenir; ayak kaymaz.
-function kdBeastGaitRate(e,c,walk){const g=STARTER_MODELS.get(e.type)?.userData?.kdGait;return g?Math.max(.7,Math.min(walk?1.5:1.6,c.spd*(walk?.3:1)/(g[walk?'walk':'run']*2.4*c.size))):0}
-function kdSaberGaitRate(c,walk){
+function kdBeastGaitRate(e,c,walk){const g=STARTER_MODELS.get(e.type)?.userData?.kdGait;return g?Math.max(.55,Math.min(walk?1.5:1.6,(e.kdMoveSpeed??c.spd*(walk?.34:1))/(g[walk?'walk':'run']*2.4*c.size))):0}
+function kdSaberGaitRate(c,walk,pace=null){
  const native=(walk?.40/.92/.60:.49/.68/.32)*2.4*c.size;
- return Math.max(.65,Math.min(1.55,c.spd*(walk?.34:1)/native));
+ return Math.max(.65,Math.min(1.55,(pace??c.spd*(walk?.34:1))/native));
 }
 function kdSaberRange(c){return Math.max(1.2,2.4*c.size*1.04+.30)}
 function kdSaberContact(a,c,x,z,px,pz){

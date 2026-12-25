@@ -102,7 +102,7 @@ test('staff gait uses the original moving shoulder/elbow, with a swinging hand-l
 
 test('each spell uses a separately authored full-body clip and weapon path; planted casts raise the staff and then strike the ground',async()=>{
  const moves=new Function('THREE','SkeletonUtils',code+';return {moves:KD_MAGIC_MOVES,build:kdMagicPoseClips}')(THREE,{clone});
- for(const [kind,file,height,names] of [['mag','mage',1.78,['volley1','volley2','volley3','atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','nightfire']]]){
+ for(const [kind,file,height,names] of [['mag','mage',1.78,['volley1','volley2','volley3','atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','nightfire','golgepence','alevdarbe','runhalka']]]){
   const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb'));assert.ok(fix(g));const weapon=await staff(kind),r=g.scene,bb=new THREE.Box3().setFromObject(r,true),s=height/(bb.max.y-bb.min.y);r.scale.multiplyScalar(s);r.position.y=-bb.min.y*s;const obj=new THREE.Group();obj.add(r);obj.updateMatrixWorld(true);
   const actor={obj,an:{cur:null}},mix=new THREE.AnimationMixer(r),holder=mount(actor,weapon,{plus:0},kind),signatures=[];
   for(const name of names){

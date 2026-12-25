@@ -66,13 +66,35 @@ function kdFitPhysique(g,cls,armor=false){
  retained; only body triangles are hidden while a fitted garment is present.
  The new mesh is driven by the same skeleton, not a second animator. */
 const KD_ARMOR_CACHE=new Map();
+// A small, physically raised set of clasps on upper-tier armour. Bind-space
+// surface probes and native skin indices/weights preserve the same deformation.
+function kdArmorClasp(src,d){
+ if(!(d.tier>=7))return null;
+ const geo=src.geometry,{position:pos,skinIndex:si,skinWeight:sw}=geo.attributes;
+ if(!pos||!si||!sw)return null;
+ const probeMat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),probe=new THREE.Mesh(geo,probeMat),ray=new THREE.Raycaster();
+ const parts=[],height=d.headMin-.25;
+ for(const [x,y,r] of [[0,height+.024,.021],[-.046,height-.018,.011],[.046,height-.018,.011]]){
+  ray.set(new THREE.Vector3(x,y,.65),new THREE.Vector3(0,0,-1));const h=ray.intersectObject(probe)[0];
+  if(!h?.face||h.point.z<.001)continue;
+  const n=h.face.normal.clone().normalize();if(n.z<0)n.negate();if(n.z<.45)continue;
+  const verts=[h.face.a,h.face.b,h.face.c],p=new THREE.Vector3();verts.sort((a,b)=>p.fromBufferAttribute(pos,a).distanceToSquared(h.point)-p.fromBufferAttribute(pos,b).distanceToSquared(h.point));const v=verts[0];
+  const g=new THREE.OctahedronGeometry(1).scale(r*(d.cls==='spi'?1.2:.86),r*(d.cls==='mag'?1.4:1),.0045);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),n));g.translate(...h.point.clone().addScaledVector(n,.003).toArray());
+  const c=g.attributes.position.count,j=new Uint16Array(c*4),w=new Float32Array(c*4);
+  for(let i=0;i<c;i++)for(let k=0;k<4;k++){j[i*4+k]=si.getComponent(v,k);w[i*4+k]=sw.getComponent(v,k);}
+  g.setAttribute('skinIndex',new THREE.BufferAttribute(j,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(w,4));parts.push(g);
+ }
+ probeMat.dispose();
+ if(!parts.length)return null;const g=mergeGeometries(parts);parts.forEach(p=>p.dispose());return g;
+}
 function kdArmorAsset(d){
  if(!KD_ARMOR_CACHE.has(d.model)){
   const task=kdLoadAsset(d.model,{profile:'humanoid'}).then(g=>{
    kdFitPhysique(g,d.cls,true);
    let skin=null;g.scene.traverse(o=>{if(o.isSkinnedMesh)skin=o});
    if(!skin)throw Error('Zırh iskeleti bulunamadı');
-   return skin;
+   skin.userData.kdClasp=kdArmorClasp(skin,d);return skin;
   });
   KD_ARMOR_CACHE.set(d.model,task);task.catch(()=>KD_ARMOR_CACHE.delete(d.model));
  }
@@ -136,7 +158,7 @@ function kdArmorDetach(actor){
  }
  a.body.geometry=original;a.body.updateMorphTargets();
  if(morph&&a.body.morphTargetInfluences)morph.forEach((v,i)=>a.body.morphTargetInfluences[i]=v);
- a.skin.removeFromParent();a.gloves.removeFromParent();
+ a.skin.removeFromParent();a.gloves.removeFromParent();if(a.clasp){a.clasp.removeFromParent();a.clasp.material.dispose()}
  a.head.dispose();if(activeHead!==a.head)activeHead.dispose();a.hands.dispose();if(a.gloves.geometry!==a.hands)a.gloves.geometry.dispose();
  if(a.skin.geometry!==a.sourceGeo)a.skin.geometry.dispose();a.skin.material.dispose();a.gloves.material.dispose();
  actor.kdArmor=null;
@@ -170,7 +192,10 @@ function kdArmorAttach(actor,src,d,isPreview){
  const gloves=kdArmorCloneSkin(body,hands,gloveMaterial,isPreview);gloves.name='KDArmorNativeGloves_'+d.cls;
  for(const k of ['kdIronGrip','kdSpiritGrip'])if(body.userData[k])gloves.userData[k]=true;
  const morph=body.morphTargetInfluences?.slice();if(morph&&gloves.morphTargetInfluences)morph.forEach((v,i)=>gloves.morphTargetInfluences[i]=v);
- actor.kdArmor={skin,body,original,head,hands,gloves,sourceGeo:src.geometry,model:d.model};
+ const claspGeo=src.userData?.kdClasp;
+ const clasp=claspGeo&&(isPreview||Q.det)?kdArmorCloneSkin(body,claspGeo,new THREE.MeshStandardMaterial({color:({war:0xb59860,mag:0x9284a2,spi:0xd8cdaa,nin:0x858e95})[d.cls],metalness:.71,roughness:.51}),isPreview):null;
+ if(clasp){clasp.name='KDArmorForgedClasp';clasp.castShadow=false;}
+ actor.kdArmor={skin,body,original,head,hands,gloves,clasp,sourceGeo:src.geometry,model:d.model};
  body.geometry=head;body.updateMorphTargets();if(morph&&body.morphTargetInfluences)morph.forEach((v,i)=>body.morphTargetInfluences[i]=v);
  // Retain the original native grip solvers.
  if(d.cls==='war'&&actor===me&&HAND){kdPrepareWarriorGrip(actor.obj,HAND);kdSetWarriorGrip(actor.obj,!!P.eq.silah)}

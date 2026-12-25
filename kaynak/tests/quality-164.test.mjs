@@ -26,7 +26,7 @@ test('Kor shatter hides all attached effects without touching separate loot or d
  for(const k of ['korGround','korBeam','korMist','korWarning']){obj.userData[k]=new THREE.Mesh();obj.add(obj.userData[k])}
  hide({obj});assert.equal(obj.visible,false);assert.ok(obj.children.every(m=>!m.visible));assert.equal(loot.visible,true);assert.equal(obj.children.length,4);
  assert.match(s,/if\(e\.dead\)\{kdKorHide\(e\);return\}/);
- assert.match(s,/const n=Q\.fxq===0\?8:Q\.fxq===1\?12:16/);
+ assert.match(s,/const n=Q\.fxq===0\?5:Q\.fxq===1\?8:12/);
 });
 test('remote pose cleanup occurs before the distance branch',()=>{
  const s=read('game_coop.js'),region=s.slice(s.indexOf('kdPeerMove=function'),s.indexOf('const kdEntKey'));

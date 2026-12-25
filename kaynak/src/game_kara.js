@@ -21,21 +21,26 @@ const KD_KURE_RENK=[[[.60,.16,.02],[1.,.55,.20],[1.,.92,.72],1.05,0],[[.42,.03,.
 let KD_KURE_GEO=null;
 function kdKureMat(lv=1){const q=KD_KURE_RENK[kdSkillRank(lv).index],V=a=>({value:new THREE.Vector3(...a)});return new THREE.ShaderMaterial({vertexShader:KD_KURE_VS,fragmentShader:KD_KURE_FS,uniforms:{uT:{value:0},uA:{value:1},uK:V(q[0]),uR:V(q[1]),uL:V(q[2]),uW:{value:q[4]}},transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false})}
 // Küre önce elin üstünde toplanır, sonra düz gider; arkasında sönen halkalar bırakır.
-function kdKureFx(s,x,y,z,fx,fz,len,sp,wait){
- KD_KURE_GEO??=new THREE.PlaneGeometry(2,2);const boy=KD_KURE_RENK[kdSkillRank(s.lv||1).index][3],total=wait+len/sp+.22,actor=me,holder=wHold,start=new THREE.Vector3(x,y,z),pos=new THREE.Vector3();
+function kdKureFx(s,x,y,z,fx,fz,len,sp,wait,follow=null){
+ KD_KURE_GEO??=new THREE.PlaneGeometry(2,2);const boy=KD_KURE_RENK[kdSkillRank(s.lv||1).index][3],flight=len/sp,total=wait+flight+.22,actor=me,holder=wHold,start=new THREE.Vector3(x,y,z),pos=new THREE.Vector3(),end=new THREE.Vector3(x+fx*len,gY(x+fx*len,z+fz*len)+1.25,z+fz*len);
+ let launch=null;
  for(let g=0;g<4;g++){const late=g*.035,m=new THREE.Mesh(KD_KURE_GEO,kdKureMat(s.lv));m.frustumCulled=false;m.renderOrder=8-g;m.name='kd_kure';
   kdFxAdd(m,total,false,(o,k)=>{const t=k*total-late,u=o.material.uniforms;
    if(t<=0||g&&t<wait){o.visible=false;return}
-   if(t<wait){const q=kdMagicFocus(actor,holder);pos.copy(q||start);pos.y+=.34;start.copy(pos)}
-   else{const d=Math.min(len,(t-wait)*sp),q=Math.min(1,(t-wait)/Math.max(.08,len/sp)),ex=x+fx*d,ez=z+fz*d;pos.set(start.x+(ex-start.x)*(d?1:0),0,start.z+(ez-start.z)*(d?1:0));pos.x=start.x+fx*d;pos.z=start.z+fz*d;pos.y=start.y+(gY(pos.x,pos.z)+1.25-start.y)*q}
-   o.position.copy(pos);o.quaternion.copy(camera.quaternion);const grow=t<wait?.35+.65*smoothstepMagic(t/wait):1,end=smoothstepMagic((total-late-t)/.26);
-   o.scale.setScalar((1-.12*g)*boy*grow*(1+.05*Math.sin(now*17))*(.6+.4*end));u.uT.value=now+g*.4;u.uA.value=end*(g?.42-.10*g:1)},{priority:2});
+   if(t<wait){const q=kdKaraPalm(actor)||kdMagicFocus(actor,holder);pos.copy(q||start);if(q)pos.y+=.14;start.copy(pos)}
+   else{
+    if(!launch){const q=kdKaraPalm(actor)||kdMagicFocus(actor,holder);launch=q?q.add(new THREE.Vector3(0,.14,0)):start.clone()}
+    const q=follow?.();if(q?.isVector3&&Number.isFinite(q.x+q.y+q.z))end.copy(q);
+    pos.copy(launch).lerp(end,Math.min(1,(t-wait)/Math.max(.001,flight)));
+   }
+   o.position.copy(pos);o.quaternion.copy(camera.quaternion);const grow=t<wait?.35+.65*smoothstepMagic(t/wait):1,fade=smoothstepMagic((total-late-t)/.22);
+   o.scale.setScalar((1-.12*g)*boy*grow*(1+.05*Math.sin(now*17))*(.6+.4*fade));u.uT.value=now+g*.4;u.uA.value=fade*(g?.42-.10*g:1)},{priority:2});
  }
 }
 // Seçili hedefe atılır; menzildeyken çıkar, hedef kımıldasa da ona çarpar ve çevresine sıçrar.
 function kdKaraKure(s,t){
  if(!t)return;const wait=kdMagicRelease(s,.25),sp=27,dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz)||1,fx=dx/d,fz=dz/d,x=P.x+fx*.6,z=P.z+fz*.6,len=Math.max(.8,d-.6),renk=kdCasterTone(s,'mag')?.hex||s.col;
- kdKureFx(s,x,P.y+2.1,z,fx,fz,len,sp,wait);later(wait,()=>{lightBurst(P.x+fx*1.5,P.y+1.6,P.z+fz*1.5,renk,18,.3)});
+ kdKureFx(s,x,P.y+2.1,z,fx,fz,len,sp,wait,()=>new THREE.Vector3(t.x,gY(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t)),t.z));later(wait,()=>{lightBurst(P.x+fx*1.5,P.y+1.6,P.z+fz*1.5,renk,18,.3)});
  later(wait+len/sp,()=>{if(t.dead||Math.hypot(t.x-P.x,t.z-P.z)>26){return}const r=s.radius;kdSkillImpactVfx(s,t.x,t.z,r,1.25);lightBurst(t.x,gY(t.x,t.z)+1.4,t.z,renk,22,.3);playSnd('sk_kure_v',t.x,t.z,.60);kdImpactKick(kdSkillRank(s.lv||1).shake);
   for(const e of inR(t.x,t.z,r))if(e!==t&&kdAttackable(e))skHit.call(s,e,s.mult*.55,{slow:.3,slowT:1.5});skHit.call(s,t,s.mult,{slow:.3,slowT:2})});
 }
@@ -47,7 +52,7 @@ function kdGolgePence(s,t){
   kdSkillArc(t.x+Math.sin(a)*.5,y+(1-h)*.18,t.z+Math.cos(a)*.5,face+[-.5,.5,0][h],1.5+.35*h,renk,.26,[-.9,.9,-1.35][h],1.9);kdSkillParticles(s,t.x,y-.3,t.z,son?26:14,.7,.4,'burst',0,{priority:1});if(son){lightBurst(t.x,y,t.z,renk,16,.22);kdImpactKick(kdSkillRank(s.lv||1).shake)}
   skHit.call(s,t,s.mult*(son?1.3:1),son?{bleed:s.bleed}:{})})}
 function kdAlevDarbe(s,t){
- later(kdMagicRelease(s,.33),()=>{if(t.dead)return;const [x,y,z]=handPos();kdMagicShoot(s,x,y,z,t.x,gY(t.x,t.z)+1.1,t.z,'fire',s.col,46,()=>{if(t.dead||d2(t)>26)return;kdSkillImpactVfx(s,t.x,t.z,2.7,1.45);decal(t.x,t.z,TX.crack,0x4a200c,3.2,1.8,.6);kdMagicColumns(s,t.x,t.z,1.5,.7,3,1,{priority:1});kdImpactKick(kdSkillRank(s.lv||1).shake);skHit.call(s,t,s.mult,{burn:s.burn})},t)})}
+ later(kdMagicRelease(s,.33),()=>{if(t.dead)return;const [x,y,z]=(kdKaraPalm(me)?.toArray()||handPos());kdMagicShoot(s,x,y,z,t.x,gY(t.x,t.z)+1.1,t.z,'fire',s.col,46,()=>{if(t.dead||d2(t)>26)return;kdSkillImpactVfx(s,t.x,t.z,2.7,1.45);decal(t.x,t.z,TX.crack,0x4a200c,3.2,1.8,.6);kdMagicColumns(s,t.x,t.z,1.5,.7,3,1,{priority:1});kdImpactKick(kdSkillRank(s.lv||1).shake);skHit.call(s,t,s.mult,{burn:s.burn})},t)})}
 
 /* ---- Rün Halkası: gövdenin iki yanında dönen ışıklı hilaller ---- */
 const KD_HALE_FS=`varying vec2 v;uniform float uT,uA;uniform vec3 uTop,uBot;
@@ -71,8 +76,8 @@ function kdRunHalka(s,i){
 function kdTickRunHalka(dt){
  const f=P.fx?.runHalka,on=f?.t>0&&P.cls==='mag'&&!dead&&!!me?.obj;let g=me?.kdRunHalka;
  if(!on){if(g){scene.remove(g);g.geometry.dispose();g.material.dispose();me.kdRunHalka=null;const j=KD_RUN_HALKA.indexOf(g);if(j>=0)KD_RUN_HALKA.splice(j,1)}return}
- if(!g){g=me.kdRunHalka=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({vertexShader:KD_KURE_VS,fragmentShader:KD_HALE_FS,uniforms:{uT:{value:0},uA:{value:0},uTop:{value:new THREE.Color(0x74e6ff)},uBot:{value:new THREE.Color(0x7a6cff)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));g.frustumCulled=false;g.renderOrder=7;g.userData.age=0;scene.add(g);KD_RUN_HALKA.push(g)}
- g.userData.age+=dt;g.userData.at=now;const t=g.userData.age,q=smoothstepMagic(t/.45);
+ if(!g){g=me.kdRunHalka=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({vertexShader:KD_KURE_VS,fragmentShader:KD_HALE_FS,uniforms:{uT:{value:0},uA:{value:0},uTop:{value:new THREE.Color(0x74e6ff)},uBot:{value:new THREE.Color(0x7a6cff)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));g.frustumCulled=false;g.renderOrder=7;g.userData.age=0;g.userData.warmup=me.an.cur?.getClip()?.name==='kd_magic_runhalka'?Math.max(0,kdMagicRelease({id:'runhalka',t:'guardRing'},.46)-(me.an.cur.time||0)*kdMagicTempo('mag')):0;scene.add(g);KD_RUN_HALKA.push(g)}
+ g.userData.age+=dt;g.userData.at=now;const t=Math.max(0,g.userData.age-g.userData.warmup),q=smoothstepMagic(t/.45);
  me.obj.getWorldPosition(g.position);g.position.y+=1.02+(mount?.9:0);g.rotation.set(0,Math.atan2(camera.position.x-g.position.x,camera.position.z-g.position.z),0);
  g.scale.set(1.02*(1.5-.5*q),1.24*(1.5-.5*q),1);g.material.uniforms.uT.value=t;g.material.uniforms.uA.value=q*Math.min(1,f.t/.6);
 }

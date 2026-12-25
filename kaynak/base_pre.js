@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.25.166';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.25.167';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -215,12 +215,12 @@ async function buildTrees(){say('Ağaçlar üretiliyor…');const kdKeep=kdHuntL
 const TREES=[];const TMATS={};const tUni={uT:{value:0}};
 function treeMat(src,leaf,preset){const key=preset+(leaf?'L':'B');if(TMATS[key])return TMATS[key];
  const m=new THREE.MeshStandardMaterial({map:src.map||null,normalMap:src.normalMap||null,color:src.color?src.color.clone():0xffffff,roughness:leaf?.75:.92,metalness:0,alphaTest:leaf?.5:0,side:leaf?THREE.DoubleSide:THREE.FrontSide,envMapIntensity:.55});
- if(m.map){m.map.colorSpace=THREE.SRGBColorSpace;m.map.anisotropy=ANISO}if(leaf){m.color.multiplyScalar(.72)}
- m.onBeforeCompile=sh=>{sh.uniforms.uT=tUni.uT;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>',`#include <begin_vertex>
-  vec3 ip=vec3(instanceMatrix[3][0],instanceMatrix[3][1],instanceMatrix[3][2]);float hh=max(0.,position.y);float ph=ip.x*.13+ip.z*.11;
+ if(m.map){m.map.colorSpace=THREE.SRGBColorSpace;m.map.anisotropy=ANISO}if(leaf){m.color.multiplyScalar(.72)}if(leaf)m.color.multiplyScalar(1.11);else if(!m.normalMap){m.normalMap=tex('bark_brown_02','nor',1);m.normalScale.set(.48,.48);}
+ m.onBeforeCompile=sh=>{sh.uniforms.uT=tUni.uT;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;\nvarying float kdTreeTint;').replace('#include <begin_vertex>',`#include <begin_vertex>
+  vec3 ip=vec3(instanceMatrix[3][0],instanceMatrix[3][1],instanceMatrix[3][2]);float hh=max(0.,position.y);float ph=ip.x*.13+ip.z*.11;kdTreeTint=fract(sin(dot(ip.xz,vec2(12.83,7.91)))*4217.37);
   float sw=(sin(uT*1.1+ph)*.6+sin(uT*2.3+ph*1.7)*.25)*hh*hh*${leaf?'0.0009':'0.0004'};transformed.x+=sw;transformed.z+=sw*.6;
-  ${leaf?'transformed+=vec3(sin(uT*4.+position.x*2.+ph),sin(uT*5.+position.z*2.),cos(uT*4.5+position.y*2.))*0.035*hh*.08;':''}`)};
- return TMATS[key]=m}
+  ${leaf?'transformed+=vec3(sin(uT*4.+position.x*2.+ph),sin(uT*5.+position.z*2.),cos(uT*4.5+position.y*2.))*0.035*hh*.08;':''}`);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float kdTreeTint;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(.86,.95,.87),vec3(1.07,1.01,.94),kdTreeTint);');};
+ m.customProgramCacheKey=()=>leaf?(/Aspen/.test(preset)?'kdTreeLeafAspen2':'kdTreeLeaf2'):'kdTreeBark2';return TMATS[key]=m}
 
 /* ---------------- Kayalar, uçurumlar, bitki örtüsü ---------------- */
 async function scatter(){say('Kayalar ve bitki örtüsü yerleştiriliyor…');
@@ -277,7 +277,7 @@ function stableWaterMaterial(fall=false){
  const flat=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1,THREE.RGBAFormat);flat.needsUpdate=true;
  const uniforms=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
   uTime:{value:0},uFall:{value:fall?1:0},uNormals:{value:flat},uDropZ:{value:FALL_END},
-  uDeep:{value:new THREE.Color('#344942')},uShallow:{value:new THREE.Color('#77765a')},
+  uDeep:{value:new THREE.Color('#325e61')},uShallow:{value:new THREE.Color('#849477')},
   uSky:{value:new THREE.Color('#a0b0b3')},uWhite:{value:new THREE.Color('#d6e0dc')},uSky3:{value:new THREE.Vector3(1,0,0)},uHd:{value:typeof Q!=='undefined'&&Q.det?1:0}
  }]);
  const m=new THREE.ShaderMaterial({uniforms,transparent:false,depthWrite:true,depthTest:true,side:THREE.DoubleSide,fog:true,
@@ -306,11 +306,11 @@ function stableWaterMaterial(fall=false){
    vec2 rotated=mat2(.80,-.60,.60,.80)*p;
    vec2 b=texture2D(uNormals,rotated*vec2(.126,.161)+vec2(-t*.015,-t*.04)).rg*2.-1.;
    vec2 swell=vec2(sin(dot(p,vec2(.31,.54))-t*.71),cos(dot(p,vec2(-.49,.23))-t*.57));
-   vec2 ripple=(a*.36+b*.20)+swell*.026;float wd=length(cameraPosition-vWaterWorld);
+   vec2 ripple=(a*.25+b*.17)+swell*.034;float wd=length(cameraPosition-vWaterWorld);
    if(uHd>.5){float nr=1.-smoothstep(10.,70.,wd);vec2 e=texture2D(uNormals,rotated*vec2(.43,.51)+vec2(t*.05,-t*.075)).rg*2.-1.,f=texture2D(uNormals,p*vec2(.97,.83)+vec2(-t*.07,-t*.11)).rg*2.-1.;ripple=(a*.13+b*.11+e*.11*nr+f*.08*nr)*mix(1.,.30,smoothstep(14.,110.,wd))*mix(.35,1.2,waterNoise(p*vec2(.045,.028)+vec2(t*.015,-t*.04)))+swell*.018;}
    vec3 N=normalize(vec3(ripple.x,1.,ripple.y));
    float face=max(dot(N,viewDir),0.);
-   float fresnel=.045+.86*pow(1.-face,4.);
+   float fresnel=.035+.68*pow(1.-face,4.);
    float edge=smoothstep(.64,.99,abs(vWaterUV.x*2.-1.));
    float depthTone=.5+.5*sin(dot(p,vec2(.12,.19))+a.x*.8+sin(p.y*.07));
    vec3 body=mix(uDeep*mix(.75,1.13,depthTone),uShallow,edge*.62);
@@ -321,12 +321,16 @@ function stableWaterMaterial(fall=false){
     vec3 g=mix(vec3(.50,.565,.58),vec3(.13,.215,.27),pow(smoothstep(0.,.75,ry),.55));g=mix(g,mix(vec3(.86,.42,.22),vec3(.12,.13,.27),smoothstep(0.,.5,ry)),du*.9);g=mix(g,mix(vec3(.030,.048,.10),vec3(.006,.012,.035),ry),nt);
     vec2 cp=reflected.xz/(ry+.22)*1.5;float cc=smoothstep(.46,.86,waterNoise(cp+t*.01)*.6+waterNoise(cp*2.3)*.4);g=mix(g,mix(vec3(.80,.83,.86),vec3(.75,.45,.32),du)*(1.-nt*.9),cc*.55);
     sky=mix(g,vec3(.34,.38,.42)*max(.2,max(dy,du)),uSky3.z*.6);fresnel=.03+.62*pow(1.-face,3.4);
-    float sig=smoothstep(.40,.97,abs(vWaterUV.x*2.-1.)+a.x*.05);body=mix(vec3(.016,.056,.054)*mix(.8,1.2,depthTone),vec3(.175,.165,.105),sig*.85)*max(.22,max(dy,du*.7))*1.25;}
+    float sig=smoothstep(.40,.97,abs(vWaterUV.x*2.-1.)+a.x*.05);body=mix(vec3(.025,.082,.091)*mix(.8,1.2,depthTone),vec3(.162,.205,.137),sig*.85)*max(.22,max(dy,du*.7))*1.25;}
    color=mix(body,sky,fresnel);
    vec3 lightDir=normalize(vec3(.55,.62,-.56));
-   float shine=pow(max(dot(N,normalize(lightDir+viewDir)),0.),70.)*.12;
-   color+=uWhite*shine;if(uHd>.5){float gl=pow(max(dot(N,normalize(lightDir+viewDir)),0.),420.);color+=mix(vec3(1.,.95,.85),vec3(1.,.62,.32),uSky3.y)*gl*1.9*(1.-uSky3.z)*max(uSky3.x,uSky3.y);
-    float sh=smoothstep(.86,.985,abs(vWaterUV.x*2.-1.))*(1.-uFall);color=mix(color,uWhite*.62*max(.25,max(uSky3.x,uSky3.y)),sh*smoothstep(.42,.68,waterNoise(p*1.7+vec2(t*.25,-t*.5))+a.x*.25)*.55);}
+   float shine=pow(max(dot(N,normalize(lightDir+viewDir)),0.),90.)*.075;
+   color+=uWhite*shine;if(uHd>.5){float gl=pow(max(dot(N,normalize(lightDir+viewDir)),0.),420.);color+=mix(vec3(1.,.95,.85),vec3(1.,.62,.32),uSky3.y)*gl*1.1*(1.-uSky3.z)*max(uSky3.x,uSky3.y);
+    }
+   // Sparse shore wash on all graphics tiers, derived from existing normals.
+   float sh=smoothstep(.83,.98,abs(vWaterUV.x*2.-1.))*(1.-uFall);
+   float wash=smoothstep(.12,.52,a.x+b.y*.68+swell.x*.12);
+   color=mix(color,uWhite*.71*max(.27,max(uSky3.x,uSky3.y)),sh*wash*.35);
    // Soft turbulent water only below the falls, never a uniform white shore line.
    float pool=smoothstep(uDropZ+1.,uDropZ+4.,vWaterWorld.z)*(1.-smoothstep(uDropZ+5.,uDropZ+18.,vWaterWorld.z));
    float bubbles=smoothstep(.08,.42,abs(a.x+b.y*.8))*pool*(1.-edge*.8);
@@ -453,10 +457,27 @@ async function buildVillage(){say('Köy inşa ediliyor…');
  // fener ve ocak ışıkları
  for(const [lx,lz] of [[0,0],[8,-20],[-10,-20],[46,8]]){const l=new THREE.PointLight(0xff9a4a,lx||lz?6:14,lx||lz?9:16,2);l.position.set(V.x+lx,H(V.x+lx,V.z+lz)+(lx||lz?1.4:1.2),V.z+lz);scene.add(l);FIRES.push(l)}}
 const FIRES=[];
-function mergeStatic(){scene.updateMatrixWorld(true);const by=new Map();const rm=[];
- scene.traverse(o=>{if(o.isMesh&&o.userData.st){let g=o.geometry.clone().applyMatrix4(o.matrixWorld);g.deleteAttribute('uv1');if(g.index)g=g.toNonIndexed();if(!g.attributes.uv){g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2))}
-  for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);(by.get(o.material)||by.set(o.material,[]).get(o.material)).push(g);rm.push(o)}});
- rm.forEach(o=>o.parent.remove(o));let n=0;for(const [m,gs] of by){const g=mergeGeometries(gs);g.computeBoundingSphere();const me=new THREE.Mesh(g,m);me.castShadow=me.receiveShadow=true;scene.add(me);n++}return n}
+// Keep the village's small batches compact. Outside town, spatial batches
+// have independent bounds, so bridge/gate/temple triangles are frustum culled
+// instead of forcing the same material's whole-world mesh into every view.
+function kdStaticChunk(x,z,V){
+ return Math.hypot(x-V.x,z-V.z)<V.r+24?'town':Math.floor(x/140)+','+Math.floor(z/140);
+}
+function mergeStatic(){scene.updateMatrixWorld(true);const by=new Map(),rm=[];
+ scene.traverse(o=>{if(o.isMesh&&o.userData.st){
+  let g=o.geometry.clone().applyMatrix4(o.matrixWorld);g.deleteAttribute('uv1');
+  if(g.index){const indexed=g;g=indexed.toNonIndexed();indexed.dispose()}
+  if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
+  for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
+  g.computeBoundingBox();const center=g.boundingBox.getCenter(new THREE.Vector3()),cell=kdStaticChunk(center.x,center.z,VILLAGE);
+  let chunks=by.get(o.material);if(!chunks)by.set(o.material,chunks=new Map());let list=chunks.get(cell);if(!list)chunks.set(cell,list=[]);list.push(g);rm.push(o);
+ }});
+ rm.forEach(o=>o.parent.remove(o));let n=0;
+ for(const [m,chunks] of by)for(const [cell,gs] of chunks){
+  const g=mergeGeometries(gs);gs.forEach(q=>q.dispose());if(!g)continue;
+  g.computeBoundingBox();g.computeBoundingSphere();const me=new THREE.Mesh(g,m);me.name='KDStatic_'+cell;
+  me.castShadow=me.receiveShadow=true;scene.add(me);n++;
+ }return n}
 
 /* ---------------- Zindan girişi ve savaş alanı ---------------- */
 async function buildBattle(){say('Savaş alanı ve zindan kuruluyor…');
@@ -738,8 +759,18 @@ const shieldFx=new THREE.Mesh(new THREE.SphereGeometry(1.25,32,16),fxMat(0x6ab8f
 const hitQ=[];const later=(t,fn)=>hitQ.push({t,fn});
 
 /* ---------- HASAR YAZILARI ---------- */
-const dmgs=[];const DL=$('#dmgs');
-function pop(x,y,z,txt,cls=''){if(P.ctl&&!P.ctl.dmgNums&&cls!=='me'&&cls!=='sk')return;const el=document.createElement('div');el.className='dmg '+cls;el.textContent=txt;DL.appendChild(el);dmgs.push({el,p:new THREE.Vector3(x+R(-.6,.6),y,z+R(-.6,.6)),t:0});if(dmgs.length>60){const d=dmgs.shift();d.el.remove()}}
+const dmgs=[],KD_DAMAGE_POOL=[];const DL=$('#dmgs');
+function kdDamageRecycle(d){d.el.remove();if(KD_DAMAGE_POOL.length<60)KD_DAMAGE_POOL.push(d.el)}
+function kdDamageMotion(t,critical){
+ const k=Math.min(1,t/.16),arrival=1-Math.pow(1-k,3),rise=1.12*(1-Math.exp(-2.65*t))+.22*t,scale=.86+.14*arrival+(critical?.18:.065)*Math.sin(k*Math.PI);
+ return {rise,scale,alpha:Math.max(0,Math.min(1,1-(t-.74)/.36))};
+}
+function pop(x,y,z,txt,cls=''){
+ if(P.ctl&&!P.ctl.dmgNums&&cls!=='me'&&cls!=='sk')return;
+ const el=KD_DAMAGE_POOL.pop()||document.createElement('div');el.className='dmg '+cls;el.textContent=txt;el.style.left=el.style.top='0px';el.style.opacity='1';el.style.display='none';DL.appendChild(el);
+ dmgs.push({el,p:new THREE.Vector3(x+R(-.48,.48),y,z+R(-.48,.48)),t:0,critical:cls==='cr'});
+ if(dmgs.length>60)kdDamageRecycle(dmgs.shift());
+}
 
 /* ---------- OYUN DURUMU ---------- */
 const keys={};let target=null,started=false,god=false;
@@ -980,11 +1011,14 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
    e.rT-=dt;if(e.rT<=0){const c=cfgOf(e);e.dead=false;e.obj.visible=true;e.hp=e.maxhp=Math.round(c.hp*(e.elite?2.5:1));e.flash=0;if(e.an){e.an.reset();e.an.loop('idle')}
     if(e.kind==='mob'){[e.x,e.z]=e.huntSlot?e.huntSlot.pos:zonePoint(c);e.hx=e.x;e.hz=e.z;e.state='idle';e.wp=null;e.fleeAfter=0;e.wait=R(1,3);e.blocked=0;e.kt=0;e.kdRecoilDuration=0;e.atkT=0}else if(e.kind==='stone'){[e.x,e.z]=e.korKey?[c.zx,c.zz]:zonePoint(c);e.waveDone=0;e.sT=c.sCd;e.obj.userData.crack=0}else{e.x=e.hx=c.x;e.z=e.hz=c.z;e.state='idle';e.sum1=e.sum2=e.enr=false;resetEm(e)}}continue}
   const d=d2(e);const far=d>230;e.obj.visible=!far;if(far&&e.state!=='chase')continue;
+  const prevX=e.x,prevZ=e.z;
   if(e.kind==='mob'){if(e.chief)kdBossSlam(e);if(!kdFollowHunt(e,dt))updMob(e,dt)}else if(e.kind==='boss')updBoss(e,dt);else updStone(e,dt);
   if(e.dead)continue;
   e.obj.position.set(e.x,H(e.x,e.z),e.z);
   if(e.kind!=='stone'){let r=e.face-e.obj.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));e.obj.rotation.y+=r*Math.min(1,dt*8);kdEgim(e,dt,d);
-   const c=cfgOf(e),walking=e.state==='idle';e.an.loop(e.moving?(walking?'walk':'run'):'idle',e.moving?(c.model==='kd_saber'?kdSaberGaitRate(c,walking):kdBeastGaitRate(e,c,walking)||(walking?1:Math.min(1.4,c.spd/6))):1,dt);
+   const c=cfgOf(e),walking=e.state==='idle';
+   if(d<40&&e.moving){const pace=Math.min(c.spd*1.5,Math.hypot(e.x-prevX,e.z-prevZ)/Math.max(.001,dt));e.kdMoveSpeed=(e.kdMoveSpeed??pace)+(pace-(e.kdMoveSpeed??pace))*Math.min(1,dt*9)}else e.kdMoveSpeed=undefined;
+   e.an.loop(e.moving?(walking?'walk':'run'):'idle',e.moving?(c.model==='kd_saber'?kdSaberGaitRate(c,walking,e.kdMoveSpeed):kdBeastGaitRate(e,c,walking)||(walking?1:Math.min(1.4,c.spd/6))):1,dt);
    // animasyon seviyesi: yakında her kare, uzakta seyrek
    const step=d<70?1:d<140?2:4;e.ac+=dt;if(frameN%step===0){e.an.update(e.ac);e.ac=0}}
   if(e.flash>0){e.flash-=dt;if(e.kind!=='stone')setEm(e,.45,.12,.06)}else if(e.flashOn!==false&&e.kind!=='stone'){resetEm(e)}}
@@ -997,8 +1031,8 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  camera.position.set(cx,cy,cz);camera.lookAt(tx,ty,tz);
  // yazılar
  const w=innerWidth,h=innerHeight;
- for(let i=dmgs.length-1;i>=0;i--){const d=dmgs[i];d.t+=dt;d.p.y+=dt*1.5;if(d.t>1.1){d.el.remove();dmgs.splice(i,1);continue}tv.copy(d.p).project(camera);
-  if(tv.z>1){d.el.style.display='none';continue}d.el.style.display='';d.el.style.left=(tv.x*.5+.5)*w+'px';d.el.style.top=(-tv.y*.5+.5)*h+'px';d.el.style.opacity=d.t>.75?(1.1-d.t)/.35:1}
+ for(let i=dmgs.length-1;i>=0;i--){const d=dmgs[i];d.t+=dt;if(d.t>1.1){kdDamageRecycle(d);dmgs.splice(i,1);continue}const m=kdDamageMotion(d.t,d.critical);tv.copy(d.p);tv.y+=m.rise;tv.project(camera);
+  if(tv.z>1||tv.z< -1||Math.abs(tv.x)>1.15||Math.abs(tv.y)>1.15){d.el.style.display='none';continue}d.el.style.display='';d.el.style.transform='translate3d('+((tv.x*.5+.5)*w).toFixed(1)+'px,'+((-tv.y*.5+.5)*h).toFixed(1)+'px,0) translate(-50%,-50%) scale('+m.scale.toFixed(3)+')';d.el.style.opacity=m.alpha}
  hudT-=dt;if(hudT<=0){hudT=.1;updHud()}mmT-=dt;if(mmT<=0){mmT=.15;drawMini()}
  tickDrops(dt);tickAutoLoot(dt);tickMarks(dt);tickHover(dt);tickNames();tickTrail(dt);tickVLight(dt);tickDashFx(dt);npcWatch();tickSteps(dt,moving);tickSafe(dt);tickFx(dt);tickNpcs(dt);if(frameN%10===0)renderFxBar();if(frameN%30===0)updWeapon();
  saveT-=dt;if(saveT<=0){saveT=8;save()}}

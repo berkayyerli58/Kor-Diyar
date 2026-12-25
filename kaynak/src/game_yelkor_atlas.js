@@ -62,9 +62,59 @@ const YELKOR_WAYMARKS=[
  {road:'forest',i:2,label:'ÇAM GEÇİDİ'},{road:'east',i:7,label:'GÜMÜŞ KIYI'},
  {road:'meadow',i:9,label:'SÖĞÜT OVASI'},{road:'north',i:4,label:'KUZEY SIRTLARI'}
 ];
-{const old=buildVillage;buildVillage=async function(){await old();for(const m of YELKOR_WAYMARKS){const r=YELKOR_ROADS.find(r=>r.id===m.road),a=r.points[m.i],b=r.points[m.i+1];if(!a||!b)continue;const dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz),cx=lerp(a[0],b[0],.3),cz=lerp(a[1],b[1],.3);if(d<2)continue;
+const YELKOR_GATE_POINTS=[];
+const kdGateRoads=new Set(['front','west','forest','east','meadow','north']);
+// No columns in the travel corridor: both footings and the full opening must
+// pass the existing navigation and terrain checks before creating geometry.
+function kdGateSite(r,i){
+ for(const k of [i,i-1,i+1,i-2,i+2]){const site=kdGateSegment(r,k);if(site)return site}return null;
+}
+function kdGateSegment(r,i){
+ const a=r.points[i],b=r.points[i+1];if(!a||!b)return null;
+ const dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz);if(d<10)return null;
+ const nx=dz/d,nz=-dx/d,half=r.width+3.2;
+ for(const u of [.48,.27,.70]){
+  const x=lerp(a[0],b[0],u),z=lerp(a[1],b[1],u),posts=[-1,1].map(k=>[x+k*nx*half,z+k*nz*half]);
+  if(!posts.every(([xx,zz])=>walkable(xx,zz)&&yelkorRoadClearance(xx,zz,2.55)&&!yelkorReserved(xx,zz,2)&&deckY(xx,zz)<-1e8&&Math.abs(H(xx+.8,zz)-H(xx-.8,zz))+Math.abs(H(xx,zz+.8)-H(xx,zz-.8))<1.5))continue;
+  if(![-.7,0,.7].every(k=>walkable(x+k*nx*r.width,z+k*nz*r.width)&&deckY(x+k*nx*r.width,z+k*nz*r.width)<-1e8))continue;
+  const top=Math.max(...[-1,-.5,0,.5,1].map(k=>H(x+k*nx*half,z+k*nz*half)));
+  const low=Math.min(...posts.map(([xx,zz])=>H(xx,zz)));if(top-low>3.8)continue;
+  return {x,z,half,ry:Math.atan2(dx,dz),posts,top};
+ }return null;
+}
+function kdRegionGate(site,label,tile){
+ const M=aMats(),g=new THREE.Group(),{x,z,half,ry,posts,top}=site;
+ g.position.set(x,top,z);g.rotation.y=ry;scene.add(g);
+ // Traditional frame, capped stone bases, carved brass diamond and layered roof.
+ for(const [i,k] of [-1,1].entries()){
+  const [xx,zz]=posts[i],yy=H(xx,zz)-top,px=k*half,h=6.05-yy;
+  mesh(uvBox(1.14,.52,1.14,1),M.stone,px,yy+.26,0,0,g);
+  mesh(uvBox(.62,h,.62,1.8),M.dark,px,yy+h/2,0,0,g);
+  for(const y of [yy+.64,4.6,5.65])mesh(uvBox(.77,.16,.77,1),M.bronze,px,y,0,0,g);
+  for(const sign of [-1,1]){const d=mesh(uvBox(.34,.34,.075,1),M.bronze,px,4.95,sign*.34,0,g);d.rotation.z=Math.PI/4;}
+  COL.push({x:xx,z:zz,r:.78});
+  YELKOR_SIGN_POINTS.push([xx,zz]);
+ }
+ mesh(uvBox(half*2+1.6,.48,.72,2),M.red,0,6.03,0,0,g);
+ mesh(uvBox(half*2+2.25,.20,.91,2),M.fascia,0,6.41,0,0,g);
+ roof3(g,half*2+1.8,1.45,6.52,1.02,.46,.32,tile,true,false);
+ const w=Math.min(half*1.45,6),h=.92;
+ mesh(uvBox(w+.23,h+.22,.20,1),M.dark,0,5.47,0,0,g);
+ const sign=canvasT(1024,256,(c,w,h)=>{c.fillStyle='#36271c';c.fillRect(0,0,w,h);c.strokeStyle='#b29057';c.lineWidth=9;c.strokeRect(15,15,w-30,h-30);c.strokeStyle='#73583a';c.lineWidth=3;c.strokeRect(30,30,w-60,h-60);c.fillStyle='#e9d9a5';c.textAlign='center';c.textBaseline='middle';c.font='bold 94px Georgia, serif';c.fillText(label,w/2,h/2,w-105);});
+ const mat=reg(new THREE.MeshStandardMaterial({map:sign,roughness:.86,metalness:0}));
+ for(const side of [-1,1])mesh(new THREE.PlaneGeometry(w,h),mat,0,5.47,side*.111,side<0?Math.PI:0,g);
+ YELKOR_GATE_POINTS.push({...site,label});
+}
+{const old=buildVillage;buildVillage=async function(){await old();YELKOR_GATE_POINTS.length=0;YELKOR_SIGN_POINTS.length=0;for(const m of YELKOR_WAYMARKS){const r=YELKOR_ROADS.find(r=>r.id===m.road),a=r.points[m.i],b=r.points[m.i+1];if(!a||!b)continue;const dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz),cx=lerp(a[0],b[0],.3),cz=lerp(a[1],b[1],.3);if(d<2)continue;
+ if(kdGateRoads.has(m.road)){const site=kdGateSite(r,m.i);if(site){const M=aMats();kdRegionGate(site,m.label,m.road==='forest'||m.road==='meadow'?M.tileG:m.road==='east'?M.tileB:M.tileD);continue}}
  for(const side of [-1,1]){const x=cx+side*dz/d*(r.width+4.3),z=cz-side*dx/d*(r.width+4.3),y=H(x,z);if(!walkable(x,z)||!yelkorRoadClearance(x,z,2.5)||yelkorReserved(x,z,3)||Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>.8)continue;yelkorSigns(x,z,m.label,Math.atan2(cx-x,cz-z));YELKOR_SIGN_POINTS.push([x,z]);break}}
 }}
+let kdLastGate=null;
+function kdGateBanner(){
+ if(kdLastGate&&Math.hypot(P.x-kdLastGate.x,P.z-kdLastGate.z)>18)kdLastGate=null;
+ const g=YELKOR_GATE_POINTS.find(g=>Math.hypot(P.x-g.x,P.z-g.z)<Math.min(g.half,6));
+ if(g&&g!==kdLastGate){kdLastGate=g;banner(g.label.toLocaleLowerCase('tr-TR').replace(/(^|\s)\S/g,c=>c.toLocaleUpperCase('tr-TR')))}
+}
 {const old=buildNpcs;buildNpcs=function(){old();atlasBuildings=COL.filter(c=>Math.hypot(c.x-VILLAGE.x,c.z-VILLAGE.z)<VILLAGE.r+3&&(c.hw!=null?c.hw>=.6&&c.hd>=.6:c.r>=2.2)).map(c=>({...c}))}}
 function atlasDrawBuildings(ctx,project,scale){for(const c of atlasBuildings){const [x,z]=project(c.x,c.z);if(x<-30||z<-30||x>ctx.canvas.width+30||z>ctx.canvas.height+30)continue;ctx.fillStyle='#4e4336';ctx.strokeStyle='#c7af82';ctx.lineWidth=.6;ctx.save();ctx.translate(x,z);if(c.hw!=null){ctx.rotate(-(c.ry||0));const w=c.hw*scale,h=c.hd*scale;ctx.fillRect(-w,-h,w*2,h*2);ctx.strokeRect(-w,-h,w*2,h*2)}else{ctx.beginPath();ctx.arc(0,0,c.r*scale,0,Math.PI*2);ctx.fill();ctx.stroke()}ctx.restore()}}
 
@@ -131,9 +181,9 @@ document.addEventListener('click',e=>{if(sysKind!=='atlas'||$('#wSys').hidden)re
  atlasDraw()
 });
 {const prev=update;update=function(dt){prev(dt);if(!started||dead||DGS.on||PAUSED||PAUSED_LD||!window.__ready)return;atlasT+=dt;if(atlasT<.4)return;atlasT=0;
- if(navRegion(P.x,P.z)==='yelkor'){let found=false;for(const f of YELKOR_ATLAS){if(atlasRecord(P,f)){found=true;log('Keşfedildi: '+f.name,'#d2c69a')}if(atlasNear(P,f)||P.yelkorVisits?.[f.id]){const q=YELKOR_EXPLORATION.find(q=>q.point===f.id);if(q&&P.q.act[q.id]===0){qEvent('visit',f.id);atlasWay=atlasPoint('koy');save()}}}
+ if(navRegion(P.x,P.z)==='yelkor'){kdGateBanner();let found=false;for(const f of YELKOR_ATLAS){if(atlasRecord(P,f)){found=true;log('Keşfedildi: '+f.name,'#d2c69a')}if(atlasNear(P,f)||P.yelkorVisits?.[f.id]){const q=YELKOR_EXPLORATION.find(q=>q.point===f.id);if(q&&P.q.act[q.id]===0){qEvent('visit',f.id);atlasWay=atlasPoint('koy');save()}}}
  if(found){save();if(sysKind==='atlas'&&!$('#wSys').hidden)atlasRenderSelection()}}
  if(!$('#wSys').hidden&&sysKind==='atlas')atlasDraw()
 }}
 {const prev=updHud;updHud=function(){prev();if(atlasWay&&navRegion(P.x,P.z)==='yelkor'&&!DGS.on){const d=Math.round(Math.hypot(atlasWay.x-P.x,atlasWay.z-P.z));$('#pos').textContent+=' · '+atlasWay.name+' '+d+' m'}}}
-{const prev=enterWorld;enterWorld=async function(...a){atlasWay=null;atlasSelected='koy';return prev.apply(this,a)}}
+{const prev=enterWorld;enterWorld=async function(...a){atlasWay=null;kdLastGate=null;atlasSelected='koy';return prev.apply(this,a)}}

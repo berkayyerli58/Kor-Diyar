@@ -39,3 +39,49 @@ ve kalan işler ayrı ayrı kaydedilerek güncellenir. Kısmi iş tam sayılmaz.
 - [x] Tam yerel test turu: 395 çalıştırma, 393 geçti; iki yinelenen eski metin kontrolü yeni ortak no-stretch kuralını tanımadı. Kontrol yeni kuralı ve ayrı jesti doğrulayacak şekilde güncellendi; hedefli test tekrar geçti. Tam CI yeniden doğrulaması yayın koşuludur.
 - [x] Chrome/WebGL seçim sahnesi: ilk dört sınıf turu, son Savaşçı/Kara Büyücü ekran görüntüleri; her iki turda 0 JS hatası.
 - [ ] Referans Windows GPU performans ölçümü, tüm oyun içi silah ve combat senaryoları.
+
+## Sürüm 167 — birleşik kalite paketi (çalışma kopyası)
+
+GitHub'da doğrulanan önceki canlı sürüm: 2026.12.25.166, main commit
+`e8b19cbe4180375e9cc4a09a7485bd0b7e9aaa5e`.
+167 şu anda yerel çalışma kopyasıdır; bu kayıt yayın onayı değildir.
+Amaç ara sürümler değil, gözle görülen ve test edilen tek birleşik paket.
+
+| Öncelik | 167 kaynak değişikliği ve doğrulama | Kalan / doğrulanmayan |
+| --- | --- | --- |
+| 1. Hareket | 164–166 gerçek iskelet gait ve ayak yerleştirme üzerine Ninja yay taşıma yerden açıklık sınırı ve silah geçişi; gerçek rig testleri. | Tüm açı, hız, eğim ve silah varyantlarında donanımlı canlı video. |
+| 2. Silah | Ninja yay/çift hançer geçişi eski ek ofseti kaldırır; Ay Işığı ve diğer gerçek silah meshleri için tutuş tabanı korunur. | Tüm saldırı kliplerinde penetrasyonun bire bir görsel kontrolü. |
+| 3. Combat | Temas anı yakın efektler, kısa bitirici geri tepme, ahşap için özgün üç ses varyasyonu; 60 elemanlı hasar yazısı havuzu. Hasar/ağ zamanlaması korunur. | Tam sesli çok oyunculu savaş turu ve profesyonel yeniden animasyon gerektiren klipler. |
+| 4. Model/yüz | Dört mevcut glTF üzerinde baş-boyun ağırlıklı ten materyali; göz kapatmaya özgü gerçek vertex deformasyonu ve doğal göz kırpma. Açık/kapalı göz offline görüntüsü doğrulandı. | Yeni yüz/saç modelleri, tam yüz rig/mimik, anatomik yeniden modelleme için özgün kaynak varlık. |
+| 5. Ekipman | Dört üst seviye özgün silaha gerçek yüzeyden raycast ile dövme kabartma; dört üst seviye zırha skin ağırlıklarıyla uyumlu göğüs süsü; çan motifi. 8 gerçek varlık test edildi. | Her kademedeki yeni geometri, tam kesişme ve pelerin kontrolü. |
+| 6. Kara Büyücü | Gölge Pençesi, Alev Darbesi, Run Halkası için ayrı gövde pozları; Karanlık Küre elden doğar ve hedefi hasar anına kadar takip eder; buz mızrağı ucu/isabeti, sınırlı parçacık, koruma hazırlığı. | Bütün beceriler ve hedef türleri için canlı görüntü ve ses turu. |
+| 7. Canavarlar | Yakın komşu grid, ayrışma ve yön düzeltme; ölçülen gerçek hızdan yürüyüş temposu; dört ayaklı doğal ritim, materyal yumuşatma. Mevcut server/av rotaları korunur. | Tür başına yeni özgün model, saldırı çeşitliliği ve kalabalık savaşın gerçek GPU testi. |
+| 8. Kor Taşı | Can azaldıkça belirginleşen çatlaklar, kontrollü son parıltı, 5/8/12 parça ve 1.18 sn temizlik; mevcut bağlı obje/gerçek ganimet ayrımı korunur. | Canlı istemcilerde kırılma/ganimet/ağ senkronu gösterimi. |
+| 9. Başlangıç | Tek batched, ortak düzensiz kenarlı eğim uyumlu taş döşeme; özgün 256px slate albedo/normal/roughness; ilk görüntüden sonra yosun ve derz azaltıldı. | Son dokunun normal donanımda görüntüsü. |
+| 10. Bitki örtüsü | Önceki %32 çiçek azaltma/LOD; gövde normal/roughness, yaprak renk varyasyonu ve mevcut rüzgâr. | Yeni özgün ağaç geometrileri ve gerçek FPS. |
+| 11. Su/köprü | Sığ bölgede sıcak renk geçişi, düşük parlaklık, ölçülü köpük; köprü korkuluk üst geometrisi, mevcut yürünebilir güverte değişmez. | Tüm kıyı/çarpışma rotalarının fiziksel QA turu. |
+| 12. Mimari | Tapınak yakınına güvenli yerde taş fener, özgün kapılar; mevcut yapıları koruma. | Bütün tapınak/çatılara yeni özgün modeller ve sahne yerleşim turu. |
+| 13. Tabela | Altı bölgeye Türkçe fiziksel ahşap/taş giriş, çatı, tabela, bronz motif; mevcut arazi ile açıklık testi, bölge isim bildirimi/histerezis. | Her girişten yürüyerek geçme ve okunabilirlik QA. |
+| 14. Seçim | Dört sınıf için 166 özgün karşılama klibi/kamera, 167 yüz ve materyal sistemi dahil. | Bütün ekipman/silah seçenekleri, uzun seçim ve gerçek donanım turu. |
+| 15. Atmosfer | Dengeli sıcak doğrudan ışık/serin ortam ışığı, düşük HD parlama, daha yumuşak materyaller. | Tüm harita/saat ayarlarının kontrollü görsel kıyası. |
+| 16. Performans | Statik meshleri bölgeye göre batch; ayrı culling sınırı, geçici geometri temizlik; hasar havuzu, AI yakınlık grid, parçacık sınırları, önceki bitki LOD. | GTX 1660 Ti/R5 5600 1080p karşılaştırmalı FPS, 1% low, GPU/CPU/bellek ve yoğun savaş ölçümü. Yazılım WebGL gerçek GPU ölçümü DEĞİLDİR. |
+| 17. QA | 410/410 otomatik test (son kapsamlı tur); son taş revizyonunun 10 hedefli testi; temiz paket derleme ve JS sözdizimi. Gerçek Chrome/WebGL ilk 167 dünya ve kapı sahnesi görüldü; son görsel tur devam ediyor. | Son kapsamlı fiziksel canlı test matrisi ve iki gerçek Windows istemcisi; son sürüm CI/paket yayını. |
+| 18. Disiplin | Değişiklikler tek sürümde birikiyor; sürüm/iş/takip kayıtlı; oyun mekaniği ve kullanıcıya ait varlıklar korunur. | Github yayını yalnız hedeflenen QA sonrasında; son bildirim. |
+
+Notlar:
+- 166 GitHub CI'da 395/395 başarılı ve güncelleyici manifesti 166 doğrulandı.
+- 167, `python build2.py` ve `node --check out/game.js` doğrulamasından geçti.
+- 167 kapsamlı 410/410 (25 Aralık; ~139 sn); son taş revizyonu için
+  `quality-world-167.test.mjs` ve `yelkor-decor.test.mjs` 10/10.
+- Kontrollü 60 FPS veya iki canlı istemci başarısı iddia edilmez.
+
+### 167 — son doğrulama (yayından önce)
+- Son değişikliğin ardından, ayrı tam test turu: **410/410**, 0 başarısız, 0 atlanan (143,4 sn; Node test concurrency=4).
+- Düşük detay Chrome/WebGL sahnesinde (yazılım GPU, kontrollü manuel adımlar): dünya yüklendi (32 canlı), yeni 13.632 üçgen tek taş döşemesi, altı gerçek fiziksel kapı (hepsinin ölçülen yol açıklığı uygun), Söğüt Ovası tabelası görüldü.
+- Dört mevcut glTF karakterin silahlı/silahsız walk klipleri çalıştı ve önden/yandan/arkadan 12 kare yakalandı; Ninja sol el yay/çift hançer değişimi işlendi.
+- Kara Büyücü: Karanlık Küre, Buz Mızrağı, Gölge Pençesi, Alev Darbesi ve Run Halkası çalıştı. Dört saldırı yeteneği hasar oluşturdu; Run Halkası koruma olduğundan hasar sıfırdı. Kor Taşı kırılma denemesinde ganimet oluştu, bağlı dekor/efekt kayboldu; ağlı canlı istemci bu testin kapsamı değildir.
+- Yüksek karakter/doku detayı (gölge/bitki/görüş sınırı düşük QA ayarıyla) Chrome/WebGL sahnesinde açıldı, gerçek Kara Büyücü mesh/doku/rig ve zemin görüldü. Her iki tarayıcı turunda **0 JS hatası**. Yüksek detayın düşük ayarlardan farklılaştırılması gerçek Ultra donanım benchmark'ı değildir.
+- Görsel örnekler tek kare / manuel kontrollü anlardan oluşur, tüm zaman aralığı ve tüm silah varyantları kamera/ses testi değildir.
+- Yerel sunucu odası veya gerçek internet istemcileri yerine yerel çevrimdışı test; çok oyunculu regresyonları Node testlerinde kontrol edildi.
+- Renderer manuel QA sayaçları birikimli olduğu için FPS/1% low/draw-call kıyasına alınmadı.
+- Bundan sonra GitHub Actions derleme, tam test ve güncelleyici manifesti başarı denetlenecek.

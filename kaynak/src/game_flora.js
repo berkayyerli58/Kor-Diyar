@@ -77,7 +77,7 @@ function kdFloraHazir(){
  // Düşmüş dal: eğri gövde ve iki yan sürgün
  const dal=[];for(const [bx,bz,a,u,r0] of [[0,0,0,1.5,.045],[.35,.02,.75,.62,.024],[-.2,.0,-.62,.5,.02]]){const P_=[];for(let i=0;i<5;i++){const q=i/4-(u>1?.5:0);P_.push(new THREE.Vector3(bx+Math.cos(a)*q*u,.05+.035*Math.sin(q*5+bx*9),bz+Math.sin(a)*q*u+.06*Math.sin(q*4)))}const cv_=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P_),6,r0,5,false);const pp=cv_.attributes.position,uu=cv_.attributes.uv;for(let i=0;i<pp.count;i++)uu.setXY(i,uu.getX(i)*u*1.6,uu.getY(i)*.4);dal.push(cv_)}KD_FL.dal=mergeGeometries(dal);KD_FL.dalMat=kdFlKabuk();
 }
-function kdFlKabuk(){const m=new THREE.MeshStandardMaterial({color:0x9a8a78,roughness:1});lazyTex('assets/tex/bark_brown_02_diff_1k.webp',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;m.map=t;m.color.set(0xffffff);m.needsUpdate=true});return reg(m)}
+function kdFlKabuk(){const m=pbr('bark_brown_02',1,{mat:{color:0xc8b09a,roughness:.94,metalness:0,normalScale:new THREE.Vector2(.7,.7)}});return reg(m)}
 // Ağaç yerleri: kök çevresi ayrı bitki alır.
 const KD_FL_AGAC=new Map();function kdFloraAgac(x,z,sc){const k=Math.floor(x/GCELL)+','+Math.floor(z/GCELL);let a=KD_FL_AGAC.get(k);if(!a)KD_FL_AGAC.set(k,a=[]);a.push([x,z,sc])}
 /* Bir noktanın bitki türü. Büyük ölçekli bölge gürültüsü çiçek türünü, küçük ölçekli gürültü kümeyi seçer. */

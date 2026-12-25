@@ -163,6 +163,14 @@ function kdRigSaber(g){
  return {scene,animations:clips,userData:{kdMeshyAnimal:true,kdSaber:true}};
 }
 
+// Four separated footfalls at a walk, diagonal trot at speed and paired
+// fore/hind contact for sitting/hopping species. Knees/hocks articulate in
+// their anatomically opposite directions.
+function kdAnimalLegPhase(j,gait,sit,original){
+ if(sit)return [0,0,Math.PI,Math.PI][j];
+ if(gait==='walk')return [0,Math.PI,Math.PI*.5,Math.PI*1.5][j];
+ return original;
+}
 function kdRigAnimal(g,opts={}){
  if(opts.profile==='saber')return kdRigSaber(g);
  if(opts.profile==='beast')return kdRigBeast(g,opts.id?opts:{...opts,id:Object.keys(KD_MESHY_ANIMALS).find(k=>KD_MESHY_ANIMALS[k]===opts)});
@@ -196,10 +204,10 @@ function kdRigAnimal(g,opts={}){
  const baseBody=body.position.clone(),baseRoot=root.position.clone(),quat=(x,y=0,z=0)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)).toArray();
  function make(name,d,fn,loop=false){
   const steps=Math.ceil(d*24),times=Array.from({length:steps+1},(_,i)=>d*i/steps),bodyPos=[],rootPos=[],trackBones=[root,body,head,tail,...legs.flatMap(l=>[l.upper,l.lower])],qs=trackBones.map(()=>[]);
-  for(const tm of times){const u=tm/d,k=fn(u),{lift=0,headYaw=0,forward=0,rootPitch=0,fall=0,lean=0,headPitch=0,tailSwing=0,phase=0,stride=0,kick=0}=k;
+  for(const tm of times){const u=tm/d,k=fn(u),{lift=0,headYaw=0,forward=0,rootPitch=0,fall=0,lean=0,headPitch=0,tailSwing=0,phase=0,stride=0,kick=0,gait=''}=k;
    bodyPos.push(baseBody.x,baseBody.y+lift,baseBody.z+forward);rootPos.push(baseRoot.x,baseRoot.y-(Math.abs(fall)*.15),baseRoot.z);
    qs[0].push(...quat(rootPitch,0,fall));qs[1].push(...quat(lean,0,Math.sin(phase)*stride*.035));qs[2].push(...quat(headPitch,headYaw,0));qs[3].push(...quat(0,tailSwing,.07*tailSwing));
-   legs.forEach((l,j)=>{const a=Math.sin(phase+l.phase),upper=a*stride+(j<2?kick:0),bend=Math.max(0,-a)*stride*.65;qs[4+j*2].push(...quat(upper));qs[5+j*2].push(...quat(bend));})
+   legs.forEach((l,j)=>{const a=Math.sin(phase+kdAnimalLegPhase(j,gait,opts.sit,l.phase)),upper=a*stride+(j<2?kick:0),bend=Math.max(0,-a)*stride*.60*(j<2?1:-1);qs[4+j*2].push(...quat(upper));qs[5+j*2].push(...quat(bend));})
   }
   const tracks=[new THREE.VectorKeyframeTrack(body.name+'.position',times,bodyPos),new THREE.VectorKeyframeTrack(root.name+'.position',times,rootPos),...trackBones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,qs[i]))];
   const clip=new THREE.AnimationClip(name,d,tracks);clip.userData={kdAnimal:true};clips.push(clip)
@@ -208,14 +216,19 @@ function kdRigAnimal(g,opts={}){
  const rampa=(u,a)=>THREE.MathUtils.smoothstep(u,0,a)*(1-THREE.MathUtils.smoothstep(u,1-a,1));
  make('idle_ot',5.6,u=>{const s=rampa(u,.16);return{lift:-.006*s,headPitch:(opts.sit?.24:.34)*s+.035*s*Math.sin(u*Math.PI*2*(opts.sit?17:9)),headYaw:.12*s*Math.sin(u*Math.PI*3),tailSwing:.10*Math.sin(u*Math.PI*6)}});
  make('idle_bak',5,u=>{const s=rampa(u,.14);return{lift:.006*Math.sin(u*Math.PI*6),headPitch:-.07*s,headYaw:.34*s*Math.sin(u*Math.PI*2),tailSwing:.09*Math.sin(u*Math.PI*6)}});
- for(const [name,d,amp] of [['walk',.72,.27],['run',.49,.53]])make(name,d,u=>{const p=u*Math.PI*2;return{phase:p,stride:opts.sit?amp*.47:amp,lift:opts.sit?Math.max(0,Math.sin(p))*.085:(1-Math.cos(p*2))*.018,lean:opts.sit?Math.sin(p)*.09:Math.sin(p*2)*.035,headPitch:-Math.sin(p*2)*.035,tailSwing:Math.sin(p)*.17}},true);
+ for(const [name,d,amp] of [['walk',.72,.27],['run',.49,.53]])make(name,d,u=>{const p=u*Math.PI*2;return{gait:name,phase:p,stride:opts.sit?amp*.47:amp,lift:opts.sit?Math.max(0,Math.sin(p))*.065:name==='walk'?(1-Math.cos(p*4))*.007:(1-Math.cos(p*2))*.018,lean:opts.sit?Math.sin(p)*.09:Math.sin(p*2)*.035,headPitch:-Math.sin(p*2)*.035,tailSwing:Math.sin(p)*.17}},true);
  for(const [name,d,amp] of [['atk1',.82,1],['atk2',.92,1.1],['atk3',1.16,1.4]])make(name,d,u=>{const w=Math.sin(Math.PI*u),hit=Math.sin(Math.PI*Math.min(1,Math.max(0,(u-.26)/.50)));return{forward:Math.max(0,hit)*.14*amp,lift:Math.max(0,hit)*.045,lean:Math.sin(Math.PI*2*u)*.13*amp,headPitch:-Math.sin(Math.PI*2*u)*.24*amp,kick:w*.26,tailSwing:w*.22}});
  make('hit',.38,u=>({lean:-.16*Math.sin(Math.PI*u),forward:-.055*Math.sin(Math.PI*u),headPitch:.13*Math.sin(Math.PI*u)}));
  make('roar',.9,u=>({headPitch:-.34*Math.sin(Math.PI*u),lift:.025*Math.sin(Math.PI*u),tailSwing:.15*Math.sin(Math.PI*u)}));
  make('death',1.1,u=>({fall:Math.PI*.49*THREE.MathUtils.smoothstep(u,0,1),headPitch:.08*u}));
  return {scene,animations:clips,userData:{kdMeshyAnimal:true}};
 }
-async function kdLoadAnimal(id){if(!KD_MESHY_RIGS.has(id)){const p=kdLoadMeshy(id).then(async g=>{if(!KD_MESHY_ANIMALS[id])throw Error('Tanımlanmamış anatomi: '+id);const rig=kdRigAnimal(g,KD_MESHY_ANIMALS[id]);if(typeof buildCharLOD==='function')await buildCharLOD(rig.scene);return rig});KD_MESHY_RIGS.set(id,p);p.catch(()=>KD_MESHY_RIGS.delete(id))}return KD_MESHY_RIGS.get(id)}
+function kdNaturalCreatureMaterial(m){
+ if(!m?.isMeshStandardMaterial)return m;
+ const n=m.clone();n.metalness=0;n.roughness=Math.max(.82,n.roughness);n.envMapIntensity=.52;n.emissiveIntensity=0;
+ if(n.normalScale)n.normalScale.multiplyScalar(.76);return n;
+}
+async function kdLoadAnimal(id){if(!KD_MESHY_RIGS.has(id)){const p=kdLoadMeshy(id).then(async g=>{if(!KD_MESHY_ANIMALS[id])throw Error('Tanımlanmamış anatomi: '+id);const rig=kdRigAnimal(g,KD_MESHY_ANIMALS[id]);rig.scene.traverse(o=>{if(o.isMesh)o.material=kdNaturalCreatureMaterial(o.material)});if(typeof buildCharLOD==='function')await buildCharLOD(rig.scene);return rig});KD_MESHY_RIGS.set(id,p);p.catch(()=>KD_MESHY_RIGS.delete(id))}return KD_MESHY_RIGS.get(id)}
 // Retired horses are no longer offered or loaded. Refund ownership once, before the normal character save.
 {const old=loadChar;loadChar=function(id){if(id.startsWith('kd_')&&KD_MESHY_ANIMALS[id.slice(3)])return kdLoadAnimal(id.slice(3));return old(id)}}
 function kdRetireHorses(p){

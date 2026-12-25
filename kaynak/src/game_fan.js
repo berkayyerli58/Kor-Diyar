@@ -120,6 +120,12 @@ function kdMakeFan(tier=0){
  part(new THREE.OctahedronGeometry(.024),jade,-.144);
  lathe([[0,.208],[.051,.24],[.082,.278],[.096,.38],[.114,.427],[.139,.46],[.132,.475],[.102,.445],[.076,.382],[.062,.285],[0,.259]],blue);
  for(const [r,y] of [[.079,.275],[.09,.323],[.114,.428],[.135,.466]])part(new THREE.TorusGeometry(r,.006,6,28),gold,y).rotation.x=Math.PI/2;
+ // A dark rolled bell lip and shallow stamped medallions, all within the
+ // measured blade/tip envelope. The geometry is genuinely dimensional.
+ lathe([[.119,.446],[.137,.453],[.143,.465],[.139,.475],[.131,.472]],blue);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,m=part(new THREE.OctahedronGeometry(.015),gold,.409);
+  m.position.set(Math.cos(a)*.109,.407,Math.sin(a)*.109);m.rotation.y=-a;m.scale.set(.50,1.6,.50);}
+
  part(new THREE.CylinderGeometry(.009,.009,.22,8),gold,.36);
  g.kdFanTipMesh=part(new THREE.OctahedronGeometry(.043),jade.clone(),.472);g.kdFanTipMesh.scale.y=1.46;g.kdFanTipMesh.userData.kdFanMetalTips=true;
  // Four forged crescent flanges with a silver bevel and a gold inner ridge.

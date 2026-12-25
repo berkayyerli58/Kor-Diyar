@@ -357,8 +357,65 @@ function kdYelkorPaving(V){
  Object.assign(mat,{vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const paving=new THREE.Mesh(geo,mat);paving.name='Yelkor_paving';paving.receiveShadow=true;paving.renderOrder=-2;scene.add(paving);
 }
+// Individual beveled flagstones share a jittered lattice: adjacent edges never overlap.
+function kdYelkorSlabData(V,height){
+ const pos=[],uv=[],col=[],ix=[],step=.96;
+ const hash=(i,j)=>{const n=Math.sin(i*127.1+j*311.7)*43758.5453;return n-Math.floor(n)};
+ const knot=(i,j)=>[i*step+(hash(i+41,j+23)-.5)*.42+(j%2)*.09,j*step+(hash(i+19,j+71)-.5)*.40];
+ for(let j=-17;j<17;j++)for(let i=-17;i<17;i++){
+  const x=(i+.5)*step,z=(j+.5)*step,r=Math.hypot(x,z);
+  if(r<4.8||r>15.05||Math.abs(r-12.05)<.83)continue;
+  const corners=[knot(i,j),knot(i,j+1),knot(i+1,j+1),knot(i+1,j)];
+  const c=corners.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]),ring=[];
+  for(let k=0;k<4;k++){const a=corners[k],b=corners[(k+1)%4],prev=corners[(k+3)%4];for(const q of [prev,b])ring.push([lerp(a[0],q[0],.13),lerp(a[1],q[1],.13)])}
+  const h=.018+.018*hash(i+109,j+33),tone=.86+.14*hash(i+5,j+55),moss=hash(i+3,j+3)*Math.max(0,(r-9)/9);
+  const tint=[tone*(1-moss*.12),tone*(.97+moss*.08),tone*(.90-moss*.12)];
+  const angle=hash(i+12,j+92)*Math.PI*2,cs=Math.cos(angle),sn=Math.sin(angle);
+  const start=pos.length/3;
+  function v(a,b,clear,shade){pos.push(V.x+a,height(V.x+a,V.z+b)+clear,V.z+b);uv.push((a*cs-b*sn)*.65,(a*sn+b*cs)*.65);col.push(...tint.map(t=>t*shade));}
+  for(const [a,b] of ring)v(lerp(c[0],a,.965),lerp(c[1],b,.965),.005,.76);
+  for(const [a,b] of ring)v(lerp(c[0],a,.91),lerp(c[1],b,.91),h,1);
+  v(c[0],c[1],h,1);
+  for(let k=0;k<8;k++){const n=(k+1)%8;ix.push(start+16,start+8+k,start+8+n,start+k,start+n,start+8+k,start+n,start+8+n,start+8+k)}
+ }
+ return {pos,uv,col,ix};
+}
+// Original stone surface (tileable mineral grain, pits, height-derived normal,
+// varied roughness). No pre-painted cobble/moss pattern on the individual slabs.
+function kdSlabTextureData(N=256){
+ const height=new Float32Array(N*N),a=new Uint8Array(N*N*4),normal=new Uint8Array(N*N*4),arm=new Uint8Array(N*N*4);
+ const rnd=(x,y,k)=>{const v=Math.sin(x*127.1+y*311.7+k*83.4)*43758.5453;return v-Math.floor(v)};
+ function noise(x,y,k){const fx=x*k/N,fy=y*k/N,i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,s=u*u*(3-2*u),t=v*v*(3-2*v),r=(a,b)=>rnd((a+k)%k,(b+k)%k,k);return lerp(lerp(r(i,j),r(i+1,j),s),lerp(r(i,j+1),r(i+1,j+1),s),t)}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const low=noise(x,y,4),mid=noise(x,y,13),fine=noise(x,y,43),grain=rnd(x,y,71),pit=Math.pow(Math.max(0,(.29-fine)/.29),3);
+  const h=.47*low+.28*mid+.15*fine+.05*grain-.12*pit;const i=y*N+x,b=i*4,c=(h-.5)*57;
+  height[i]=h;a.set([Math.round(180+c-12*pit),Math.round(171+c-10*pit),Math.round(155+c-7*pit),255],b);
+  arm.set([Math.round(243-40*pit),Math.round(205+31*mid),0,255],b);
+ }
+ const at=(x,y)=>height[((y+N)%N)*N+(x+N)%N];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const nx=(at(x-1,y)-at(x+1,y))*3.1,ny=(at(x,y+1)-at(x,y-1))*3.1,d=Math.hypot(nx,ny,1),i=(y*N+x)*4;
+  normal.set([Math.round(127.5+127.5*nx/d),Math.round(127.5+127.5*ny/d),Math.round(127.5+127.5/d),255],i);
+ }return {a,normal,arm};
+}
+let KD_SLAB_MAT=null;
+function kdSlabMaterial(){
+ if(KD_SLAB_MAT)return KD_SLAB_MAT;
+ const N=256,d=kdSlabTextureData(N),T=(data,srgb=false)=>{const t=new THREE.DataTexture(data,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=Math.min(8,typeof ANISO==='number'?ANISO:4);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
+ const arm=T(d.arm);return KD_SLAB_MAT=reg(new THREE.MeshStandardMaterial({map:T(d.a,true),normalMap:T(d.normal),roughnessMap:arm,aoMap:arm,roughness:.95,metalness:0,normalScale:new THREE.Vector2(.65,.65),vertexColors:true,color:0xf4e9d7}));
+}
+function kdYelkorSlabs(V){
+ const {pos,uv,col,ix}=kdYelkorSlabData(V,H),geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ geo.setIndex(ix);geo.computeVertexNormals();
+ const mat=kdSlabMaterial();
+ const slabs=new THREE.Mesh(geo,mat);slabs.name='Yelkor_flagstones';slabs.receiveShadow=true;scene.add(slabs);
+}
 function kdYelkorPlaza(V){
  kdYelkorPaving(V);
+ kdYelkorSlabs(V);
  const M=aMats();
  for(const [r,width,mat] of [[12.1,.10,M.bronze],[4.1,.14,M.bronze],[3.7,.25,M.stoneDark]]){
   const ring=new THREE.RingGeometry(r-width,r,96);ring.rotateX(-Math.PI/2);
@@ -383,6 +440,24 @@ function kdYelkorPlaza(V){
   fragmentShader:`void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.64,.91,1.,.73*(1.-smoothstep(.2,.5,d)));}`});
  const flow=new THREE.Points(geo,water);flow.position.copy(fountain.position);scene.add(flow);
 }
+// Monumental stone lanterns share the temple's palette. Their footprints
+// sit to either side of the existing entrance, not across it.
+function kdTempleApproach(x,z,ry){
+ if(typeof walkable!=='function')return;
+ const M=aMats(),c=Math.cos(ry),s=Math.sin(ry);
+ for(const side of [-1,1]){
+  const u=side*9.7,v=6.9,xx=x+c*u+s*v,zz=z-s*u+c*v,yy=H(xx,zz);
+  if(!walkable(xx,zz)||Math.abs(H(xx+.8,zz)-yy)+Math.abs(H(xx,zz+.8)-yy)>.55)continue;
+  const g=base3(xx,zz,ry);
+  mesh(uvBox(1.22,.33,1.22,1),M.stone,0,.16,0,0,g);
+  mesh(new THREE.CylinderGeometry(.23,.31,1.05,8),M.granite,0,.82,0,0,g);
+  mesh(uvBox(.70,.16,.70,1),M.stoneDark,0,1.40,0,0,g);
+  for(const a of [-1,1])for(const b of [-1,1])mesh(uvBox(.12,.65,.12,1),M.stone,a*.24,1.78,b*.24,0,g);
+  for(const a of [-1,1])mesh(uvBox(.45,.39,.045,1),M.fascia,0,1.78,a*.24,0,g);
+  roof3(g,.80,.80,2.12,.39,.22,.18,M.tileD,true,false);
+  COL.push({x:xx,z:zz,r:.68});
+ }
+}
 buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;await kdLoadYelkorDecor();
  MAT={stone:pbr('japanese_stone_wall'),bstone:pbr('mossy_rock'),wood:pbr('medieval_wood'),plaster:pbr('clay_plaster'),roof:pbr('grey_roof_tiles',1,{mat:{roughness:1}}),door:pbr('hinoki_planks'),
   dark:new THREE.MeshStandardMaterial({color:0x1d1611,roughness:.9}),ridge:new THREE.MeshStandardMaterial({color:0x26282a,roughness:.55,metalness:.2}),lacq:pbr('medieval_wood')};
@@ -391,6 +466,7 @@ buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;awa
  kdYelkorMarketLights();
  const [tx,tz]=ANG(44,5.1);
  if(!kdYelkorLot('jade',{x:tx,z:tz,ry:5.1+Math.PI},18,14,12))temple3(tx,tz,5.1+Math.PI);
+ kdTempleApproach(tx,tz,5.1+Math.PI);
  if(!kdYelkorShop('demirci',B.demirci))forge3(B.demirci);
  if(!kdYelkorShop('silah',B.silah))shop3(B.silah,{floors:2,sign:'SİLAHÇI',w:10,d:8});
  if(!kdYelkorShop('zirh',B.zirh))shop3(B.zirh,{floors:2,sign:'ZIRHÇI',w:10,d:8,tile:M.tileB});
@@ -440,7 +516,7 @@ function bridge3(b){const M=aMats();const g=base3(b.cx,b.z,b.rot||0);g.position.
  sh.lineTo(AR,AB);sh.absarc(0,AB,AR,0,Math.PI,false);sh.lineTo(-b.half-2,AB);
  const eg=new THREE.ExtrudeGeometry(sh,{depth:W,bevelEnabled:false,curveSegments:24});eg.translate(0,0,-W/2);const uv=eg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/3,uv.getY(i)/3);eg.computeVertexNormals();mesh(eg,(b.mat||M.wallStone),0,0,0,0,g);
  for(let i=0;i<n;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1];const L2=Math.hypot(x1-x0,y1-y0);const d=mesh(uvBox(L2+.05,.14,W-.2,2),M.cob,(x0+x1)/2,(y0+y1)/2+.02,0,0,g);d.rotation.z=Math.atan2(y1-y0,x1-x0);
-  for(const s of [-1,1]){const r=mesh(uvBox(L2+.05,.5,.35,1.5),M.stoneDark,(x0+x1)/2,(y0+y1)/2+.3,s*(W/2-.17),0,g);r.rotation.z=d.rotation.z}
+  for(const s of [-1,1]){const r=mesh(uvBox(L2+.05,.5,.35,1.5),M.stoneDark,(x0+x1)/2,(y0+y1)/2+.3,s*(W/2-.17),0,g);r.rotation.z=d.rotation.z;const cap=mesh(uvBox(L2+.05,.12,.46,1.5),M.stone,(x0+x1)/2,(y0+y1)/2+.60,s*(W/2-.17),0,g);cap.rotation.z=d.rotation.z}
   if(i%3===0)for(const s of [-1,1]){mesh(uvBox(.4,1.1,.4,1),M.red,x0,y0+.6,s*(W/2-.17),0,g);mesh(uvBox(.55,.18,.55,1),M.tileD,x0,y0+1.2,s*(W/2-.17),0,g)}}
  // Kemer örgüsü, kilit taşı, korkuluk altı silmesi ve suyla buluşan ıslak temel. Hepsi yüzde kabartmadır; geçiş ve çarpışma değişmez.
  const yas=M.yosun||(M.yosun=reg(Object.assign(M.wallStone.clone(),{color:new THREE.Color(0x6f7a5c),roughness:.72}))),hw=(b.half??0),yT=yelkorSuKopru(b);

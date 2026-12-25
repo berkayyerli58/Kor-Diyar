@@ -70,7 +70,7 @@ function kdKorMat(color){
    vec3 kA=texture2D(kTile,kUv*vec2(.5,.5)).rgb,kB=texture2D(kTile,kUv*vec2(.31,.43)+.37).rgb;
    float kPan=smoothstep(.45,.75,kP.y)*(1.-smoothstep(4.6,5.6,kP.y));
    float kRune=smoothstep(.25,.7,kA.r)*kPan*step(.5,fract(floor(kUv.x*2.)*.5+.25));
-   float kW=.045+.125*kDmg,kL=1.-smoothstep(kW*.25,kW,kB.g),kDeep=exp(-kB.g*7.)*(.25+kDmg);
+   float kW=.018+.156*kDmg,kL=(1.-smoothstep(kW*.24,kW,kB.g))*mix(.26,1.,smoothstep(.04,.8,kDmg)),kDeep=exp(-kB.g*7.)*(.12+kDmg);
    float kLum=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(vec3(kLum),diffuseColor.rgb,.35)*(.50+.55*kB.b)*mix(1.,.30,max(kRune,kL));`)
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    {vec3 kN=normalize(vNormal),kV=normalize(vViewPosition);float kF=pow(1.-clamp(abs(dot(kN,kV)),0.,1.),3.);
@@ -126,13 +126,13 @@ function kdKorHide(e){
 /* ---- kırılış: gövdeden kopan kayalar, toz ve son parlama ---- */
 let KD_KOR_CHIPS=null;const kdChips=()=>KD_KOR_CHIPS??=[1,2,3,4].map(i=>{const g=kdKorRock({h:.7,r:.34,sides:3+i,taper:.35,seed:60+i,cuts:7,nu:12,nv:9});g.translate(0,-.35,0);return g});
 {const old=sealShatter;sealShatter=function(e){
- const u=e.obj.userData;if(!u.body)return old(e);kdKorHide(e);if(u.wasDead)return;u.wasDead=true;const co=typeof kdDepth==='number';if(co)kdDepth++;try{const c=cfgOf(e),col=new THREE.Color(c.color),hex=col.getHex(),G=kdChips(),y0=H(e.x,e.z),mat=kdKorMat(c.color);mat.userData.kor.kDmg.value=.6;mat.transparent=true;const n=Q.fxq===0?8:Q.fxq===1?12:16;let left=n;
+ const u=e.obj.userData;if(!u.body)return old(e);kdKorHide(e);if(u.wasDead)return;u.wasDead=true;const co=typeof kdDepth==='number';if(co)kdDepth++;try{const c=cfgOf(e),col=new THREE.Color(c.color),hex=col.getHex(),G=kdChips(),y0=H(e.x,e.z),mat=kdKorMat(c.color);mat.userData.kor.kDmg.value=.6;mat.transparent=true;const n=Q.fxq===0?5:Q.fxq===1?8:12;let left=n;
  for(let i=0;i<n;i++){const m=new THREE.Mesh(G[i%4],mat),a=R(0,6.28),q=R(.1,1),s=R(.55,1.75)*(1.25-.5*q);m.position.set(e.x+Math.cos(a)*u.r*.6,y0+q*u.h,e.z+Math.sin(a)*u.r*.6);m.scale.setScalar(s);m.castShadow=false;
-  const v=new THREE.Vector3(Math.cos(a)*R(2.5,7),R(2,8.5),Math.sin(a)*R(2.5,7)),w=[R(-7,7),R(-7,7),R(-7,7)];
-  addFx(m,1.65,(f,k)=>{const dt=f.t-(f.prevT||0);f.prevT=f.t;m.position.addScaledVector(v,dt);v.y-=19*dt;const gy=H(m.position.x,m.position.z)+.16*s;if(m.position.y<gy){m.position.y=gy;v.x*=.45;v.z*=.45;v.y=Math.abs(v.y)*.28;w[0]*=.4;w[1]*=.4;w[2]*=.4}
+  const v=new THREE.Vector3(Math.cos(a)*R(1.6,4.8),R(1.4,5.5),Math.sin(a)*R(1.6,4.8)),w=[R(-7,7),R(-7,7),R(-7,7)];
+  addFx(m,1.18,(f,k)=>{const dt=f.t-(f.prevT||0);f.prevT=f.t;m.position.addScaledVector(v,dt);v.y-=19*dt;const gy=H(m.position.x,m.position.z)+.16*s;if(m.position.y<gy){m.position.y=gy;v.x*=.45;v.z*=.45;v.y=Math.abs(v.y)*.28;w[0]*=.4;w[1]*=.4;w[2]*=.4}
    m.rotation.x+=w[0]*dt;m.rotation.y+=w[1]*dt;m.rotation.z+=w[2]*dt;if(k>.75)m.scale.setScalar(s*(1-(k-.75)/.25));if(i===0)mat.userData.kor.kDmg.value=Math.max(0,.6-k);if(k>=1&&--left===0){const q=csmMats.indexOf(mat);if(q>=0)csmMats.splice(q,1);mat.dispose()}})}
  if(typeof kdHitFx==='function'){kdHitFx('meteor',18,e.x,y0+1.3,e.z,0,.95)}
- lightBurst(e.x,y0+2,e.z,hex,24,.45);decal(e.x,e.z,TX.crack,0x1c1412,9,7,.8);if(d2(e)<26)kdImpactKick('rankPerfect');playSnd('shatter',e.x,e.z,1);playSnd('stonehit',e.x,e.z,.9,.6)}finally{if(co)kdDepth--}}}
+ lightBurst(e.x,y0+2,e.z,hex,17,.31);decal(e.x,e.z,TX.crack,0x1c1412,9,7,.8);if(d2(e)<26)kdImpactKick('rankPerfect');playSnd('shatter',e.x,e.z,1);playSnd('stonehit',e.x,e.z,.9,.6)}finally{if(co)kdDepth--}}}
 {const old=update;update=function(dt){kdKorU.t.value+=dt;old(dt)}}
 window.__korPlan=()=>{let h=0;const n=v=>h=(h*31+Math.round(v*100))|0;for(const s of HUNT_SLOTS){n(s.pos[0]);n(s.pos[1])}const a=h;h=0;for(const p of KD_KOR_PLAN.values()){n(p[0]);n(p[1])}for(const p of KD_BOSS_POS.values())if(p){n(p[0]);n(p[1])}return [qk,HUNT_SLOTS.length,a,KD_KOR_PLAN.size,h]};
 window.__kor=(k=0)=>{const l=ents.filter(e=>e.korKey&&!(e.x>1150)).sort((a,b)=>cfgOf(a).lvl-cfgOf(b).lvl||a.korKey.localeCompare(b.korKey)),e=l[k];if(!e)return l.length;P.x=e.x+2.6;P.z=e.z-1.1;P.y=gY(P.x,P.z);yaw=.785;pitch=.24;distT=dist=10.5;return [e.korKey,cfgOf(e).name,cfgOf(e).lvl,l.length]};

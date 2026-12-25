@@ -47,8 +47,9 @@ cds.length=SKN;cds.fill(0);
 function refreshBooks(){SKILLS().forEach((s,i)=>MATDEF['book'+i]={n:'Kitap: '+s.n,c:'#f3c240',d:`${cls().n}. ${s.n} yeteneğini 1 kademe geliştirir.`,book:i,cls:P.cls})}
 
 /* ---- mermiler (oklar, ateş, ruh): havuzlu ---- */
-const PJ=[],PJP=[];const pjGeo=new THREE.PlaneGeometry(1,1);
+const PJ=[],PJP=[];const pjGeo=new THREE.PlaneGeometry(1,1),KD_PJ_FORWARD=new THREE.Vector3(0,0,1);
 function kdAimProjectile(p,d){
+ if(p.ice?.visible)p.ice.quaternion.setFromUnitVectors(KD_PJ_FORWARD,d);
  if(p.arrow?.visible){
   const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),d);
   p.arrow.quaternion.copy(q);
@@ -68,7 +69,7 @@ function kdAimProjectile(p,d){
  else p.tail.position.set(0,0,0);
 }
 function shoot(fx,fy,fz,tx,ty,tz,kind,col,spd,onHit,target){let p=PJP.pop();if(!p){const m=new THREE.Mesh(pjGeo,poolMat(TX.soft,0xffffff,1));const tail=new THREE.Mesh(pjGeo,poolMat(TX.arc,0xffffff,.8));const g=new THREE.Group();g.add(m,tail);p={g,m,tail}}
- const arrow=kind==='arrow';if(arrow&&!p.arrow){p.arrow=kdMakeArrow();p.g.add(p.arrow)}if(p.arrow)p.arrow.visible=arrow;
+ const arrow=kind==='arrow';if(arrow&&!p.arrow){p.arrow=kdMakeArrow();p.g.add(p.arrow)}if(p.arrow)p.arrow.visible=arrow;if(p.ice)p.ice.visible=false;
  p.m.visible=true;p.tail.material.color.set(col);p.m.material.color.set(col);if(arrow)p.m.material.color.lerp(new THREE.Color(0xfff2c8),.65);
  const tailMap=arrow?TX.soft:TX.arc;if(p.tail.material.map!==tailMap){p.tail.material.map=tailMap;p.tail.material.needsUpdate=true}
  p.tail.material.opacity=arrow?.85:.8;p.m.material.opacity=arrow?.72:1;
@@ -173,9 +174,53 @@ async function clsModel(c){
  return CLSP[c]=(async()=>{
   try{const g=await kdLoadAsset('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb',{profile:'humanoid',fresh:true});
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};kdFitPhysique(g,c);if(c==='war'){kdWarriorStrikeClips(g);kdWarriorSkillClips(g,CLASSES.war.h)}if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='spi')kdFanClips(g,CLASSES[c].h);if(typeof KD_VR!=='undefined'&&KD_VR[c]&&!kdVurusClips(g,CLASSES[c].h,c))throw Error('Vuruş hareketleri üretilemedi');if(c==='nin'&&!kdNinClips(g,CLASSES.nin.h))throw Error('Ninja hareketleri kurulamadı');if(c==='asn'){kdAssassinLocomotion(g);kdDualDaggerClips(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};kdFitPhysique(g,c);kdFaceWeight(g,c);if(c==='war'){kdWarriorStrikeClips(g);kdWarriorSkillClips(g,CLASSES.war.h)}if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='spi')kdFanClips(g,CLASSES[c].h);if(typeof KD_VR!=='undefined'&&KD_VR[c]&&!kdVurusClips(g,CLASSES[c].h,c))throw Error('Vuruş hareketleri üretilemedi');if(c==='nin'&&!kdNinClips(g,CLASSES.nin.h))throw Error('Ninja hareketleri kurulamadı');if(c==='asn'){kdAssassinLocomotion(g);kdDualDaggerClips(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
+}
+// Attribute based on the actual bind rig: only head and neck may receive the
+// skin polish. This also works for the Ninja, which has a different UV atlas.
+// Eye centres measured against each supplied textured bind mesh (metres).
+const KD_FACE_EYES={war:[-.027,.031,1.511,.0686],mag:[-.030,.031,1.767,.075],spi:[-.027,.030,1.529,.070],nin:[-.031,.031,1.611,.095]};
+function kdBlinkDelta(x,y,z,eye){
+ if(!eye)return 0;
+ const [left,right,cy,cz]=eye,dx=Math.min(Math.abs(x-left),Math.abs(x-right)),dy=y-cy,dz=z-cz;
+ const r=Math.hypot(dx/.024,dy/.020,dz/.028),w=1-THREE.MathUtils.smoothstep(r,.43,1);
+ return w*(-dy*.88-.0022);
+}
+function kdBlinkAmount(t,phase){
+ const cycle=4.5+(phase%1)*1.4,at=((t+phase*cycle)%cycle+cycle)%cycle;
+ // Fast closure, brief contact, softer reopening; occasional secondary blink.
+ const pulse=u=>u<0||u>.235?0:u<.085?THREE.MathUtils.smoothstep(u,0,.085):u<.113?1:1-THREE.MathUtils.smoothstep(u,.113,.235);
+ return Math.max(pulse(at),phase>.72?pulse(at-.31)*.85:0);
+}
+function kdFaceWeight(g,cls){
+ const eye=KD_FACE_EYES[cls];
+ let count=0;g.scene.traverse(o=>{if(!o.isSkinnedMesh)return;const a=o.geometry.attributes,si=a.skinIndex,sw=a.skinWeight;if(!si||!sw)return;
+  const masks=o.skeleton.bones.map(b=>/Head$/.test(b.name)?1:/Neck$/.test(b.name)?.62:0),out=new Float32Array(si.count),delta=new Float32Array(si.count),p=a.position;
+  for(let i=0;i<out.length;i++){let w=0;for(let j=0;j<4;j++)w+=sw.getComponent(i,j)*(masks[si.getComponent(i,j)]||0);out[i]=Math.min(1,w);if(w>.5){count++;if(p)delta[i]=kdBlinkDelta(p.getX(i),p.getY(i),p.getZ(i),eye)*out[i];}}
+  o.geometry.setAttribute('kdFaceWeight',new THREE.BufferAttribute(out,1));o.geometry.setAttribute('kdBlinkDelta',new THREE.BufferAttribute(delta,1));
+ });if(count)g.userData.kdFaceWeight=true;return count;
+}
+function kdNaturalFaceMaterial(material){
+ const previous=material.onBeforeCompile,key=material.customProgramCacheKey.call(material),clock={value:0},render=material.onBeforeRender;
+ material.onBeforeRender=function(renderer,scene,camera,geometry,object,...a){render?.call(this,renderer,scene,camera,geometry,object,...a);const phase=((object?.id||0)*.61803398875)%1;clock.value=kdBlinkAmount(performance.now()*.001,phase)};
+
+ material.onBeforeCompile=(sh,r)=>{
+  previous?.call(material,sh,r);sh.uniforms.kdBlinkClock=clock;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float kdFaceWeight,kdBlinkDelta;\nuniform float kdBlinkClock;\nvarying float vKdFaceWeight;').replace('#include <begin_vertex>','#include <begin_vertex>\nvKdFaceWeight=kdFaceWeight;transformed.y+=kdBlinkDelta*kdBlinkClock;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vKdFaceWeight;')
+   .replace('#include <map_fragment>',`#include <map_fragment>
+    vec3 kdFC=diffuseColor.rgb;
+    float kdFL=dot(kdFC,vec3(.299,.587,.114)),kdFR=kdFC.r/max(.001,kdFC.g);
+    float kdFaceSkin=vKdFaceWeight*smoothstep(.09,.20,kdFL)*smoothstep(1.08,1.22,kdFR)*(1.-smoothstep(2.1,2.6,kdFR))*smoothstep(.91,1.03,kdFC.g/max(.001,kdFC.b));
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.012,.993,.974),kdFaceSkin*.60);`)
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,max(roughnessFactor,.64),kdFaceSkin*.90);')
+   .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-kdFaceSkin*.85;')
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,kdFaceSkin*.38));');
+ };
+ material.customProgramCacheKey=()=>key+'|naturalFace2';
+ material.defaultAttributeValues={...(material.defaultAttributeValues||{}),kdFaceWeight:[0],kdBlinkDelta:[0]};return material;
 }
 // Keep face shading soft while preserving the armor's metal/normal PBR detail.
 function kdAssassinFaceMaterial(material){
@@ -221,7 +266,7 @@ function playerModelMaterial(c,g,m,preview=false){const n=m.clone();
  // Preserve GLTF material factors, normal scale and all authored texture channels.
  if(g.userData?.meshy){n.envMapIntensity=preview?.8:1;kdPbrMaterial(n)}
  else n.envMapIntensity=preview?.8:1;
- if(c==='asn'&&g.userData?.kdFaceRefined)kdAssassinFaceMaterial(n);
+ if(c==='asn'&&g.userData?.kdFaceRefined)kdAssassinFaceMaterial(n);else if(g.userData?.kdFaceWeight)kdNaturalFaceMaterial(n);
  return preview?n:reg(n);
 }
 function playerModelAnim(ch,g){const an=new Anim(ch);if(g.userData?.meshy){an.kdBlend=true;const once=an.once.bind(an);

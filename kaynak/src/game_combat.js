@@ -116,7 +116,7 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
 function kdStrikeSparks(t,y,s,heavy,step){
  if(typeof addFx!=='function'||typeof THREE==='undefined')return;
  const yaw=Math.atan2(t.x-P.x,t.z-P.z),dx=Math.sin(yaw),dz=Math.cos(yaw);
- const x=t.x-dx*.32*s,z=t.z-dz*.32*s,side=step===1?-1:1;
+ const rad=Math.max(.20,Math.min(1.35,kdBodyRadius(t)*.76)),x=t.x-dx*rad,z=t.z-dz*rad,side=step===1?-1:1;
  const stone=t.kind==='stone',color=t.kdCritical?0xffe294:stone?0xd9bf91:P.cls==='spi'?0xbceaff:0xffbc70;
  // Kor already has its own crack and dust effect. Limit duplicate particles,
  // especially when a high attack-speed combo hits several targets.
@@ -137,6 +137,10 @@ function kdStrikeSparks(t,y,s,heavy,step){
 const KD_DUZ_GUC=1.15;
 // Karakter ekranındaki sayı: hedefin savunması düşülmeden önceki sabit vuruş.
 const kdDuzVurus=(p,s)=>Math.round((s.atk||0)*KD_DUZ_GUC*(WPN_ARCH[p.cls]?.dmg||1)*(1+(s.ort||0)/100));
+// Finisher has a weighty flinch without throwing the enemy out of the
+// following combo. These are peak velocities; knock integrates to zero.
+const KD_FINISHER_RECOIL=Object.freeze({war:5.8,spi:4.0,mag:3.6,nin:2.4,asn:3.4});
+function kdMeleeRecoil(c,heavy){return heavy?(KD_FINISHER_RECOIL[c]||4.0):1.4}
 function landImpact(t,heavy,melee,opts={}){
  if(!kdAttackable(t))return false;
  hurtEnt(t,KD_DUZ_GUC*(WPN_ARCH[P.cls]?.dmg||1),opts.secondary?'secondary':heavy?'finisher':'normal');const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
@@ -153,7 +157,7 @@ function landImpact(t,heavy,melee,opts={}){
   t.an.lock=Math.min(t.an.lock,heavy?.30:.20);
  }
  if((melee||heavy)&&t.kind==='mob'&&(heavy||!t.kdSaberAtk)){
-  const d=Math.max(.1,d2(t)),dir=opts.dir??face,v=(heavy?P.cls==='nin'?2.4:9:1.4)*(opts.weight||1)*(t.elite?.45:1)*(opts.secondary?.72:1)*(melee?1:.6);
+  const d=Math.max(.1,d2(t)),dir=opts.dir??face,v=kdMeleeRecoil(P.cls,heavy)*(opts.weight||1)*(t.elite?.45:1)*(opts.secondary?.72:1)*(melee?1:.6);
   const dx=t.x-P.x,dz=t.z-P.z;
   t.kx=d2(t)<.1?Math.sin(dir)*v:dx/d*v;t.kz=d2(t)<.1?Math.cos(dir)*v:dz/d*v;t.kt=heavy?.30:.14;t.kdRecoilDuration=t.kt;
   // Ninja'nın bitirişi yere düşürür ama uzağa atmaz: yoksa yeni turun ilk dört vuruşu boşa gider.

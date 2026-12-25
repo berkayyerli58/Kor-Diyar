@@ -133,7 +133,7 @@ function skyTex(){return cvTex(2048,1024,(x,w,h)=>{const g=x.createLinearGradien
 {const _bl2=buildLighting;buildLighting=async function(){const r=await _bl2.apply(this,arguments);
   if(K_REAL_SKY)scene.background=K_REAL_SKY;scene.backgroundIntensity=.92;scene.backgroundBlurriness=.012;
   scene.fog.color.set(0xa6b7c1);scene.fog.density=Q.fog*.66;renderer.toneMappingExposure=.88;scene.environmentIntensity=.63;
-  scene.traverse(o=>{if(o.isHemisphereLight){o.intensity=.70;o.color.set(0xc4d8e5);o.groundColor.set(0x7a7658)}if(o.isDirectionalLight){o.color.set(0xffefd9);o.intensity=2.12}});return r}}
+  scene.traverse(o=>{if(o.isHemisphereLight){o.intensity=.82;o.color.set(0xd3e2e9);o.groundColor.set(0x887658)}if(o.isDirectionalLight){o.color.set(0xffebcf);o.intensity=2.05}});return r}}
 // ---- köy halkı ve muhafız modelleri (Mixamo: Castle Guard 01, Peasant Man, Peasant Girl) ----
 const NPCM={};const NPC_W=/Nergis|Melike|Nermin|Gül|Ayşe|Elif|Ece|İlay/;
 function npcModel(n){if(NPC_W.test(n.n||'')&&NPCM.woman)return NPCM.woman;return NPCM.man||WAR}
