@@ -10,7 +10,6 @@ async function kdVerify(m){try{if(typeof m?.b!=='string'||m.b.length>4000||typeo
  return await crypto.subtle.verify(KD_SG,kdAuth.pub,kdUn64(m.s),new TextEncoder().encode(m.b))?JSON.parse(m.b):null}catch(_){return null}}
 kdAuth.ready=(async()=>{
  try{const r=await fetch('/__kor_status__',{cache:'no-store'});kdAuth.managed=r.ok&&!!(await r.json()).updater}catch(_){}
- if(typeof KD_TEL!=='undefined'&&KD_TEL)kdAuth.managed=true;// telefonda yerel yönetici olmaz
  if(!kdAuth.managed)return;
  try{const c=await(await fetch('/__kor_oda__',{cache:'no-store'})).json();if(typeof c.admin==='string'&&c.admin){const k=await crypto.subtle.importKey('jwk',{...KD_ADMIN_PUB,d:c.admin},KD_EC,false,['sign']);const old=kdAuth.key;kdAuth.key=k;if(!await kdVerify(await kdSign({t:'deneme'})))kdAuth.key=old}}catch(_){}
  try{const m=JSON.parse(localStorage.getItem('kut_yetki')||'null'),o=m&&await kdVerify(m);if(o?.op==='role'&&o.to===kdMyId())kdAuth.role=o.v}catch(_){}

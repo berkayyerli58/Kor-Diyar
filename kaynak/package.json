@@ -13,7 +13,6 @@
     "@dgreenheck/ez-tree": "^1.1.0",
     "esbuild": "^0.24.0",
     "meshoptimizer": "^0.22.0",
-    "qrcode-generator": "^2.0.4",
     "three": "^0.170.0"
   }
 }

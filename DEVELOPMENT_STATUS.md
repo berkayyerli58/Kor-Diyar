@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.161 — Hesabını başka bilgisayarda aç
+- 161: Telefon sürümü tümüyle kaldırıldı (`game_mobil.js`, karekod kütüphanesi, telefon meta etiketleri, `KD_TEL`).
+- 161: `src/game_hesap.js`: hesap taşıma. Kanal anahtarı oda anahtarı + ad + şifreden PBKDF2 (600 bin) ile türetilir; veren taraf yalnız açık hesabı yollar. Kapalı bilgisayar için dosyaya kaydet / dosyadan yükle.
+- 161: İki tarayıcı penceresi ve taklit aktarıcıyla denendi; iki gerçek bilgisayarda denenmedi. İki yerde aynı anda oynanan karakter birleşmez.
+
 ## 2026.12.25.160 — Telefondan oyna
 - 160: Telefon sürümü `src/game_mobil.js` (aynı index.html, `KD_TEL` ile açılır). Yayın yeri GitHub Pages; depoda Pages'in "GitHub Actions" kaynağıyla açılması gerekir.
 - 160: Eşleşme karekodu oda anahtarı + bilgisayara özel aktarım kodu taşır (adresin # kısmı). Yönetici anahtarı karekoda girmez; telefonda `kdAuth.managed=true`, yerel yönetici olmaz.

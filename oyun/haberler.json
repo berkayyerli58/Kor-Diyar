@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.25.160",
+ "surum": "2026.12.25.161",
  "haberler": [
+  {
+   "tarih": "25 Aralık",
+   "baslik": "Hesabını başka bilgisayarda aç",
+   "maddeler": [
+    "Başka bir bilgisayarda kendi kullanıcı adın ve şifrenle girince karakterlerin öteki bilgisayardan gelir. Öteki bilgisayarda oyun açık olmalı.",
+    "Öteki bilgisayar kapalıysa hesabını dosyaya kaydedip yeni bilgisayarda yükleyebilirsin.",
+    "Üstüne yazmadan önce iki bilgisayardaki karakterler karşılaştırılır.",
+    "Telefon sürümü kaldırıldı."
+   ]
+  },
   {
    "tarih": "25 Aralık",
    "baslik": "Telefondan oyna",

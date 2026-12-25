@@ -8,20 +8,9 @@ import {CSM} from 'three/addons/csm/CSM.js';
 import {Tree} from '@dgreenheck/ez-tree';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import qrcode from 'qrcode-generator';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.25.160';window.__version=GAME_BUILD;
-// Telefon: ilk açılışta en hafif ayar yazılır; oyuncu sonra Grafik Ayarları'ndan değiştirebilir.
-const KD_TEL=(()=>{try{return /iPhone|iPod|iPad|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/[?&]telefon=1/.test(location.search)}catch(_){return false}})();
-let KD_YON=null;// dokunmatik hareket çubuğu: [sağ, ileri]
-if(KD_TEL){
- document.querySelector('meta[name=viewport]').content='width=1180,viewport-fit=cover,user-scalable=no';
- try{if(!localStorage.getItem('kut_gfx')){localStorage.setItem('kut_gfx','low');localStorage.setItem('kut_gx',JSON.stringify({shadow:0,grass:0,aa:0}))}}catch(_){}
- // Safari sekmesi belleği sınırlıdır: büyük dokular ekran kartına gitmeden küçültülür.
- const yukle=THREE.ImageLoader.prototype.load;THREE.ImageLoader.prototype.load=function(url,ok,ilerle,hata){return yukle.call(this,url,im=>ok?.(kdKucult(im)),ilerle,hata)};
-}
-function kdKucult(im,K=512){const m=Math.max(im.width,im.height);if(!KD_TEL||!(m>K))return im;const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*K/m));c.height=Math.max(1,Math.round(im.height*K/m));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
+const GAME_BUILD='2026.12.25.161';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -58,7 +47,7 @@ function toGLB(txt){const j=JSON.parse(txt);const parts=[];let off=0;const add=u
  const out=new Uint8Array(12+8+jsP.length+8+bin.length);const dv=new DataView(out.buffer);dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);
  dv.setUint32(12,jsP.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(jsP,20);dv.setUint32(20+jsP.length,bin.length,true);dv.setUint32(24+jsP.length,0x004E4942,true);out.set(bin,28+jsP.length);return out.buffer}
 async function blobTex(url){const r=await cachedFetch(url);const u=URL.createObjectURL(await r.blob());try{return await texL.loadAsync(u)}finally{URL.revokeObjectURL(u)}}
-function lazyTex(url,onL){const t=new THREE.Texture();cachedFetch(url).then(r=>r.blob()).then(b=>{const im=new Image();const u=URL.createObjectURL(b);im.onload=()=>{URL.revokeObjectURL(u);t.image=typeof kdKucult==='function'?kdKucult(im):im;t.needsUpdate=true;onL&&onL(t)};im.onerror=()=>URL.revokeObjectURL(u);im.src=u});return t}
+function lazyTex(url,onL){const t=new THREE.Texture();cachedFetch(url).then(r=>r.blob()).then(b=>{const im=new Image();const u=URL.createObjectURL(b);im.onload=()=>{URL.revokeObjectURL(u);t.image=im;t.needsUpdate=true;onL&&onL(t)};im.onerror=()=>URL.revokeObjectURL(u);im.src=u});return t}
 
 const MODEL={};
 async function loadModel(id){if(MODEL[id])return MODEL[id];return MODEL[id]=await kdLoadAsset('assets/models/'+id+'.json',{profile:'static'})}
@@ -115,8 +104,8 @@ async function buildTerrain(){
  g.setAttribute('sw0',new THREE.BufferAttribute(w0,4));g.setAttribute('sw1',new THREE.BufferAttribute(w1,4));
  // tek-hücre PBR doku dizileri
  const LAYERS=['aerial_grass_rock','forrest_ground_01','rocky_trail_02','mossy_rock','burned_ground_01','cobblestone_floor_08','brown_mud_leaves_01'];
-  async function arr(kind){const S0=Q.tex>1&&kind!=='arm'?2048:1024,S=KD_TEL?512:S0;const data=new Uint8Array(S*S*4*LAYERS.length);const oc=new OffscreenCanvas(S,S);const cx=oc.getContext('2d',{willReadFrequently:true});
-  for(let l=0;l<LAYERS.length;l++){const r=await cachedFetch(`assets/tex/${LAYERS[l]}_${kind}_${S0/1024}k.webp`);const bm=await _cib(await r.blob());cx.clearRect(0,0,S,S);cx.drawImage(bm,0,0,S,S);data.set(cx.getImageData(0,0,S,S).data,l*S*S*4)}
+  async function arr(kind){const S=Q.tex>1&&kind!=='arm'?2048:1024;const data=new Uint8Array(S*S*4*LAYERS.length);const oc=new OffscreenCanvas(S,S);const cx=oc.getContext('2d',{willReadFrequently:true});
+  for(let l=0;l<LAYERS.length;l++){const r=await cachedFetch(`assets/tex/${LAYERS[l]}_${kind}_${S/1024}k.webp`);const bm=await _cib(await r.blob());cx.clearRect(0,0,S,S);cx.drawImage(bm,0,0,S,S);data.set(cx.getImageData(0,0,S,S).data,l*S*S*4)}
   const t=new THREE.DataArrayTexture(data,S,S,LAYERS.length);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=ANISO;if(kind==='diff')t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;t.source.data={width:S,height:S,depth:LAYERS.length,data:null}};return t}
  say('Arazi dokuları hazırlanıyor…');const [TD,TN,TA]=await Promise.all([arr('diff'),arr('nor'),arr('arm')]);kdTerrainArr=[TD,TN,TA];
  const dummyN=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1);dummyN.needsUpdate=true;
@@ -956,7 +945,7 @@ const tv=new THREE.Vector3();
 let kdStartEase=.42;
 function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(dead){deadT-=dt;if(deadT<=0){dead=false;$('#dead').hidden=true;P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);P.hp=S.hp;P.mp=S.mp;if(me){me.an.reset();me.an.loop('idle')}log('Köyde dirildin','#9fd0ff')}}
- let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;if(KD_YON)[ix,iz]=KD_YON;
+ let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
  moving=false;
  if(!dead&&!(kdHold>0)){
   if(dash){const st=Math.min(dash.left,40*dt);for(let k=0;k<st;k+=.5){const nx=P.x+dash.dx*.5,nz=P.z+dash.dz*.5;if(!moveOk(P.x,P.z,nx,nz)){dash.left=0;break}P.x=nx;P.z=nz;inR(P.x,P.z,dash.s.radius).forEach(e=>dash.hit.add(e))}

@@ -63,8 +63,7 @@ const kdNet=(()=>{
   const rest=[];for(const p of peers.values())if(!post(p,m,s,fast))rest.push(p);if(!rest.length)return;if(fast){const t=performance.now();if(t-lastFast<95)return;lastFast=t}relay(rest.length===1?rest[0].id:0,m,fast)}
  function sweep(){const t=Date.now();for(const p of [...peers.values()])if(t-p.seen>(p.direct?20000:14000))drop(p.id);relay(0,card())}
  return{id:me_,peers,on,send,get live(){return live},get joined(){return joined},get relays(){return relays.filter(r=>r.up).length},
-  async config(){if(cfg)return cfg;if(looked)return null;looked=1;try{const r=await fetch('/__kor_oda__',{cache:'no-store'});const c=r.ok&&await r.json();if(c&&typeof c.key==='string'&&c.key.length>=16)cfg=c}catch(_){}
-   if(!cfg&&typeof KD_TEL!=='undefined'&&KD_TEL){const t=ls('kd_tel');if(typeof t?.k==='string'&&t.k.length>=16)cfg={key:t.k}}return cfg},
+  async config(){if(cfg)return cfg;if(looked)return null;looked=1;try{const r=await fetch('/__kor_oda__',{cache:'no-store'});const c=r.ok&&await r.json();if(c&&typeof c.key==='string'&&c.key.length>=16)cfg=c}catch(_){}return cfg},
   async start(n){if(live)return true;if(!await this.config())return false;name=n;joined=Date.now();const raw=te.encode('kor-diyar|'+cfg.key),dig=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s+cfg.key)));
    key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',raw),'AES-GCM',false,['encrypt','decrypt']);const topic='kordiyar/'+[...(await dig('oda|')).slice(0,14)].map(b=>b.toString(16).padStart(2,'0')).join('');
    live=true;relays=(cfg.relays||KD_RELAYS).map(u=>kdMqtt(u,topic,onRelay,()=>{relay(0,card());emit('path')}));timer=setInterval(sweep,4000);return true},
