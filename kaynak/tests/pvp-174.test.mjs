@@ -1,0 +1,24 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8'),src=read('../src/game_pvp.js');
+const {KD_PVP,kademe,sinir,izin,av}=new Function(src.slice(0,src.indexOf('const kdPvp={'))+';return {KD_PVP,kademe:kdPvpKademe,sinir:kdPvpSinir,izin:kdPvpIzin,av:kdPvpAv}')();
+const ad=n=>KD_PVP.derece[kademe(n)][1],o=(k=4,x={})=>({lvl:20,kademe:k,guild:'',party:false,...x}),ben={lvl:20,guild:'Kurt'};
+test('nine ranks cover the whole range with exact borders and clamped, finite scores',()=>{
+ for(const [n,a] of [[20000,'Şövalye'],[12000,'Şövalye'],[11999,'Asil'],[7999,'İyi'],[3999,'Arkadaşça'],[1000,'Arkadaşça'],[999,'Tarafsız'],[0,'Tarafsız'],[-1,'Agresif'],[-3999,'Agresif'],[-4000,'Hileli'],[-8000,'Kötü Niyetli'],[-12000,'Zalim'],[-20000,'Zalim']])assert.equal(ad(n),a,n);
+ assert.equal(sinir(-99999),-20000);assert.equal(sinir(1e9),20000);assert.equal(sinir(NaN),0);assert.equal(sinir('x'),0);
+});
+test('each mode attacks only its own targets; party members, low levels and unknown modes are always safe',()=>{
+ assert.equal(izin('baris',ben,o(8),false),false);assert.equal(izin('baris',ben,o(4),true),true,'self defence');
+ assert.equal(izin('dusman',ben,o(4),false),false);assert.equal(izin('dusman',ben,o(5),false),true);
+ assert.equal(izin('lonca',ben,o(4,{guild:'Kurt'}),false),false);assert.equal(izin('lonca',ben,o(4,{guild:'Ay'}),false),true);assert.equal(izin('lonca',{lvl:20,guild:''},o(),false),false);
+ assert.equal(izin('serbest',ben,o(4,{guild:'Kurt'}),false),true);
+ for(const m of ['baris','dusman','lonca','serbest','x']){assert.equal(izin(m,ben,o(8,{party:true}),true),false);assert.equal(izin(m,ben,o(8,{lvl:14}),true),false);assert.equal(izin(m,{lvl:14,guild:''},o(8),true),false)}
+ assert.equal(izin('x',ben,o(8),false),false);
+});
+test('hunting restores rank only near the own level, faster while negative',()=>{
+ assert.equal(av(0,20,30),0);assert.equal(av(0,20,10),0);assert.equal(av(0,20,20),2);assert.equal(av(0,20,12),1);assert.equal(av(-1,20,20),6);
+});
+test('incoming strikes re-check safe areas, protection, range and rate before any health is lost',()=>{
+ const ph=src.slice(src.indexOf('kdNet.on.ph='),src.indexOf('kdNet.on.pr=')),kabul=src.slice(src.indexOf('function kdPvpKabul'),src.indexOf('kdNet.on.ph='));
+ assert.ok(ph.indexOf('kdPvpKabul')<ph.indexOf('P.hp='));assert.match(ph,/w\.length>=24/);assert.match(kabul,/kdPvpAlan\(\).*god.*protT>0/s);assert.match(kabul,/KD_PVP\.menzil\|\|kdPvpGuven/);
+ assert.match(src,/kdPvpAlan=.*!DGS\.on.*!kdDuel\.id/);assert.match(read('../build2.py'),/src\/game_pvp\.js/);
+});

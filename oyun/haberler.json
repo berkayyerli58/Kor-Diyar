@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.25.163",
+ "surum": "2026.12.25.174",
  "haberler": [
+  {
+   "tarih": "25 Aralık",
+   "baslik": "PvP modu ve derece",
+   "maddeler": [
+    "Dört PvP modu geldi: Barış, Düşman, Lonca, Serbest. Sol üstteki PvP düğmesinden veya Oyun Ayarları'ndan seçilir.",
+    "Şehirlerde ve zindanda oyuncuya saldırılamaz; dışarıda moduna göre saldırabilirsin. Sistem Sv. 15 ile açılır.",
+    "Suçsuz bir oyuncuyu kesersen derecen 2.000 düşer. İsminin yanında Agresif, Hileli, Kötü Niyetli veya Zalim yazar ve adın kırmızı olur.",
+    "Düşman modundakiler kırmızı isimlileri derece kaybetmeden kesebilir. Sana önce saldırana karşılık vermek de dereceni düşürmez.",
+    "Avlanmak ve şehir dışında vakit geçirmek dereceni yükseltir: Arkadaşça, İyi, Asil, Şövalye."
+   ]
+  },
   {
    "tarih": "25 Aralık",
    "baslik": "Temiz zemin, taş köprü ve balık iskelesi",

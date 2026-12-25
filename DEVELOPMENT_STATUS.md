@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.174 — PvP modu ve derece
+- Yeni modül `kaynak/src/game_pvp.js`; başka oyun modülü değiştirilmedi (`build2.py` listesine eklendi, `ui.css` sonuna stil yazıldı). 164–173 değişikliklerine dokunulmadı.
+- İki ayrı oyun istemcisiyle yerel aktarıcı üzerinden denendi: modlar, karşılık hakkı, öldürme, derece kaybı, kırmızı isimliyi kesme, şehir koruması. Gerçek iki bilgisayar arasında denenmedi.
+- Sunucu yoktur; kurallar iki istemcide denetlenir, hileye karşı kesin güvenlik değildir.
+- Bilerek eklenmedi: eksi derecede ölünce eşya düşürme.
+
 ## 2026.12.25.173 — Ninja duruşu: dik gövde, sarkık kollar, ters tutuş
 
 - `game_ninja.js`: bekleme (`r`) ve savaş (`d`) duruşu yeniden ölçüldü: gövde dik ve hafif yan dönük, kollar gövdeden biraz açık, eller belin altında.
