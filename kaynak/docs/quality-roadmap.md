@@ -95,3 +95,27 @@ Notlar:
 - Önceki kapsamın kalanları: yeni özgün karakter ve hayvan modelleri/rigleri, tüm ekipmanların tüm açı/kliplerde gerçek görsel QA'sı, geniş mimari model üretimi, harita ve kalabalık savaşın gerçek Windows GPU performansı, iki fiziksel istemci. Tam bitmiş olarak işaretlenmez.
 - 168 tam yerel test: 415/415 (0 başarısız/atlanan; 183,5 sn). Derleme sonrası ses çarpanının iki kez uygulanmasını engellemek için build2 yaması kaldırıldı, son derleme/JS kontrolü ve 5/5 hedefli test başarılı.
 - 168 kısa gerçek Chrome/WebGL testi: Ninja test hesabı dünyaya girdi, 32/32 canlı; bir sıfırlanmış render sayacıyla 210 draw call ve 1.550.168 üçgen (düşük QA ayarı, tek kare). GPU timer extension bulundu ancak henüz tamamlanmış örnek yok, süre ölçülmedi. QA aramasında başlangıç çevresinde seçilen dar eğim kriterine uyan nokta bulunamadı; eğimdeki pozun gerçek dünya görüntüsü henüz doğrulanmadı. Eğim davranışı 4 gerçek modelin kontrollü ik testinde doğrulandı; bu iki kanıt karıştırılmasın.
+
+## Sürüm 169 — ilk gerçek ekran kartı turu (168 dahil)
+Ölçüm bilgisayarı: RTX 3060 Ti, Ryzen 7 5700X3D, 1080p, Chrome/D3D11. Hedef donanım (GTX 1660 Ti / R5 5600) DEĞİLDİR; orada ölçülmedi.
+
+**1. Hareket** (dört gerçek iskelet, `out/olc.mjs` ölçümü ve önce/sonra kareleri)
+- Basan bacaktaki diz bükülmesi yürüyüşte 22-38° idi, 18-33° oldu; kalça artık ters sarkaç gibi yükselir (1,6-2,9 cm yerine 3,8-5,2 cm).
+- Yürüyüş temposu saniyede 2,7-2,9 adımdan 2,1-2,3'e, koşu 3,9-4,2'den 3,2-3,5'e indi. Hareket hızı değişmedi, adım uzadı.
+- Koşuda gövde öne eğilir (Ninja eskiden geriye yaslanıyordu), dirsekler 70-85° bükülür (silahlı kol hariç).
+- `natural-gait` testindeki tempo sınırı doğal değerlere çekildi; çömelme ve geriye yatma için yeni test eklendi.
+
+**2-3. Silah ve savaş**
+- Düşük ayarda gövde, üç karede bir elindeki silahın gerisinde çiziliyordu (sürekli 5-6 cm, en çok 38 cm). Neden: gölge atlanan karede three.js iskelet dokusunu yenilemiyordu. Düzeltmeden sonra Düşük ve Orta ayarda ölçülen kayma 0.
+- `game_temas.js`: vuruş hedefin boyuna eğilir, son adım silahı hasar anında hedefe ulaştırır. Alçak hedefte silah 1,2-1,9 m yerine 0,4-1,0 m yükseklikte. Hasar, süre ve ağ mesajları değişmedi. Diğer oyuncunun ekranında eğilme görünmez.
+- Kalan: Ay Işığı 3. vuruşu hasar karesinde hedefe 17 cm uzakta, hemen ardından değiyor.
+- Her isabette bir kare görünen dev beyaz küpler giderildi; kıvılcımlar çizgi biçiminde ve FPS'ten bağımsız.
+
+**16. Performans** — asıl sorun ortalama FPS değil, takılmaydı
+- Neden: ekran kartı programları ilk görünüşte derleniyordu (162'deki bitki örtüsü dahil) ve her yaratık doğuşunda model ölçüsü bütün köşelerden yeniden hesaplanıyordu.
+- `game_hazirla.js` bunları yükleme ekranında bitirir; `kdModelOlcu` ölçüyü modele bir kez hesaplar.
+- İlk giriş, Yüksek ayar, tek tur: toplam donma 2,39 sn yerine 0,54 sn; en uzun kare 734 ms yerine 129 ms; yükleme süresi aynı (17,9 / 17,5 sn).
+
+**17. Test**: 423/423 otomatik test. Dört sınıfta hareket, üç yakın dövüş sınıfında kombo, üç sınıfta beşer yetenek, ölüm ve seçim ekranı, Sakura girişi gerçek ekran kartında 0 JS hatası.
+
+Hâlâ açık: hedef donanımda ölçüm, iki gerçek istemci, eğimli zeminde görüntü, Ninja sanat yetenekleri, ses dinleme, yeni model/yüz/saç, hayvan anatomisi, mimari. Gözle görülen zayıflar: meydan taşlarının kopuk kenarı, dokusu seçilmeyen beyaz köpekler, düz mavi nehir, kalın turuncu alan halkaları.

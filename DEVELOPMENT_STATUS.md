@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.169 — Doğal yürüyüş, hedefe değen vuruş, takılmasız oyun
+- 168 (eğimde ayak IK, konumlu darbe sesi, gerçek FPS sayacı) bu sürümle birlikte yayınlandı.
+- `game_mage_pose.js`, `game_ninja.js`: adım boyu, kalça yayı, gövde eğimi ve dirsekler yeniden ayarlandı.
+- `game_temas.js`: vuruş hedefin boyuna eğilir ve hasar anında yetişir; hasar ve süre aynı.
+- `game_hazirla.js`, `kdModelOlcu`: shader derleme ve yaratık doğurma takılmaları yükleme ekranına alındı.
+- Düşük ayarda silahın gövdeden kopuk çizilmesi giderildi. Ayrıntı ve ölçüler: `kaynak/docs/quality-roadmap.md`.
+
 ## 2026.12.25.163 — Temiz zemin, taş köprü ve balık iskelesi
 - `game_hd.js`: yarım çözünürlüklü köşe karartması derinliği piksel ortasından okur; düz zemindeki yatay çizgiler 1080p ekran görüntüsünde kayboldu.
 - `game_city3.js` köprü kabartmaları, `balik_npc.js` iskele ayrıntıları; geçiş ve çarpışma değişmedi.
