@@ -34,13 +34,17 @@ function makeRoom(clock=Date.now){
  const fights=new Map();
  const inWorld=(v,t)=>v.pose&&t-v.poseAt<4000;
  const near=(a,b,d)=>Math.hypot(a.x-b.x,a.z-b.z)<=d;
- function world(p,msg,t){
+ // Gönderenin güncel konumu, isteği değerlendirilmeden önce işlenir.
+ function konum(p,msg,t){
   const s=msg.pose;
-  if(!s||!['war','mag','spi','asn'].includes(s.cls)||![s.x,s.z,s.face].every(Number.isFinite)||Math.max(Math.abs(s.x),Math.abs(s.z))>4200){
-   p.pose=null;return null;
+  if(!s||!['war','mag','spi','nin','asn'].includes(s.cls)||![s.x,s.z,s.face].every(Number.isFinite)||Math.max(Math.abs(s.x),Math.abs(s.z))>4200){
+   p.pose=null;return false;
   }
   p.pose={hp:Number.isFinite(s.hp)?Math.min(1,Math.max(0,s.hp)):1,x:s.x,z:s.z,face:s.face,cls:s.cls,title:clean(s.title,28),gear:Array.isArray(s.gear)?s.gear.slice(0,5).map(n=>clean(n,48)):[],gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
-  p.poseAt=t;
+  p.poseAt=t;return true;
+ }
+ function world(p,msg,t){
+  const s=msg.pose;if(!konum(p,msg,t))return null;
   const peers=[...players.values()].filter(v=>v!==p&&!v.hidden&&inWorld(v,t)&&near(v.pose,s,145))
    .sort((a,b)=>Math.hypot(a.pose.x-s.x,a.pose.z-s.z)-Math.hypot(b.pose.x-s.x,b.pose.z-s.z)).slice(0,8)
    .map(v=>({id:v.id,name:v.name,...v.pose,party:!!p.party&&v.party===p.party,guild:v.guild?.name||''}));
@@ -189,7 +193,10 @@ function makeRoom(clock=Date.now){
   }
   if(k==='friend'){p.friends.add(o.id);o.friends.add(p.id)}
   else if(k==='duel'){
-   if(p.duel||o.duel||!inWorld(p,t)||!inWorld(o,t)||!near(p.pose,o.pose,6)||p.pose.dead||o.pose.dead)return 'Düello için yaklaşın.';
+   if(p.duel||o.duel)return 'Biriniz zaten düelloda. Bitmesini bekleyin.';
+   if(!inWorld(p,t)||!inWorld(o,t))return 'Rakibin konumu alınamadı. İkiniz de haritadayken yeniden deneyin.';
+   if(p.pose.dead||o.pose.dead)return 'Yenilmiş oyuncuyla düello yapılmaz.';
+   if(!near(p.pose,o.pose,14))return 'Düello için yaklaşın.';
    p.duel=o.duel={ids:[p.id,o.id],hp:{[p.id]:100,[o.id]:100},start:t+3000,end:t+183000};
   }else{
    if(p[k]||k==='guild'&&!o.guild||o[k]?.members.size>=(k==='party'?8:30))return fail;
@@ -233,6 +240,7 @@ function makeRoom(clock=Date.now){
   p.seen=t;
   let error=null;
   const other=msg.to?[...players.values()].find(x=>x.id===msg.to):null;
+  if(msg.pose)konum(p,msg,t);
   error=social(p,msg,other,t);
   if(msg.op==='mute'&&other){
    if(msg.mute){p.requests.delete(other.id);other.requests.delete(p.id)}

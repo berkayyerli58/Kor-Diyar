@@ -127,7 +127,7 @@ test('every class walks tall and leans into a run instead of crouching or leanin
    for(let i=0;i<40;i++){mix.setTime(c.duration*i/40);r.updateMatrixWorld(true);const f=i/40,k=p('LeftLeg'),t=p('Neck').sub(p('Hips')),a=deg(Math.atan2(t.z,t.y));lean+=a/40;back=Math.min(back,a);
     if(f>st*.35&&f<st*.65)knee=Math.max(knee,deg(k.clone().sub(p('LeftUpLeg')).angleTo(p('LeftFoot').sub(k))))}
    assert.ok(knee<(mode==='walk'?35:62),cls+' '+set+mode+' supporting knee '+knee);
-   assert.ok(back>-3&&(mode==='walk'?lean<8:lean>5&&lean<18),cls+' '+set+mode+' torso '+lean+' min '+back);
+   assert.ok(back>-3&&(mode==='walk'?lean<8:lean>5&&lean<(set==='kd_nin_d_'?26:18)),cls+' '+set+mode+' torso '+lean+' min '+back);
   }
  }
 });

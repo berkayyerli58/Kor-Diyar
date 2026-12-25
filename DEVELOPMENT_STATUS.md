@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.172 — Ninja kolları geride, düello düzeltmesi
+- Düello: `sohbet.js` sınıf listesinde Ninja yoktu; konumu siliniyor, her denemede "Düello için yaklaşın" deniyordu. Mesafe 6 yerine 14 m, red nedenleri ayrı yazılır; istekle gelen konum önce işlenir. Odayı barındıran oyuncunun da 172 olması gerekir.
+- Kullanıcının videosuna göre: kollar beklemede ve koşuda gövdenin gerisinde, bıçak kolun devamı olarak aşağı ve arkaya bakar; koşuda gövde öne yatar. Altı vuruşta vuran kol uzanır, öteki arkada gerili kalır.
+
 ## 2026.12.25.171 — Ninja düz tutuş
 - Kullanıcı kararı: hançerler ters değil düz tutulur; eller kalça hizasında, uçlar öne ve aşağı bakar. `KD_NIN_SAP` ağzın avuçtaki eğimi, `kdNinTutDuz` bilek çözücüsüdür.
 - Bekleme, savaş duruşu, yürüyüş, koşu, altı vuruş ve beş hançer yeteneğinin ağız yönleri buna göre yeniden yazıldı. Hasar, süre ve menzil aynı.
