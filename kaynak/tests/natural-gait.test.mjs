@@ -134,12 +134,17 @@ test('every class walks tall and leans into a run instead of crouching or leanin
 
 test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserve elbow and wrist alignment',async()=>{
  const nin=read('../src/game_ninja.js').toString(),n=nin.slice(nin.indexOf('const KD_NIN_ORTAK'),nin.indexOf('/* ---- silah modelleri ---- */'));
- const api=new Function('THREE','SkeletonUtils',code+n+';const KD_NIN_CEKBOY=.43,KCH_S=1.2;function kdNinTablo(){return {}}function kdVurusClips(){return true};return {gait:kdNaturalGait,ninja:kdNinClips,bone:kdRigBone}')(THREE,{clone});
+ const api=new Function('THREE','SkeletonUtils',code+n+';const KD_NIN_CEKBOY=.43,KCH_S=1.2;function kdNinTablo(){return {}}function kdVurusClips(){return true};return {gait:kdNaturalGait,ninja:kdNinClips,bone:kdRigBone,el:kdNinEl,T:KD_NIN_SAP_T}')(THREE,{clone});
  const g=await parse(read('../../oyun/assets/chars/meshy_ninja.glb')),h=1.778;
  assert.ok(api.gait(g,'nin',h));assert.ok(api.ninja(g,h));
  const root=g.scene,bb=new THREE.Box3().setFromObject(root,true);const scale=h/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
  const mix=new THREE.AnimationMixer(root),p=n=>api.bone(root,n).getWorldPosition(new THREE.Vector3());
  for(const k of ['unarmed_idle','d_idle','b_guard'])idleSlope(root,mix,g.animations.find(c=>c.name==='kd_nin_'+k),'nin '+k);
+ // Ters tutuş: ağız serçe tarafından çıkar, uç yere ve arkaya bakar, bilek ön kolun devamında kalır.
+ const E=['Right','Left'].map(s=>api.el(root,s)).map(e=>({e,v:e.across.clone().multiplyScalar(Math.cos(api.T)).addScaledVector(e.along,Math.sin(api.T))}));
+ for(const k of ['d_idle','d_guard','d_walk','d_run']){const c=g.animations.find(a=>a.name==='kd_nin_'+k);mix.stopAllAction();mix.clipAction(c).reset().play();
+  for(let i=0;i<16;i++){mix.setTime(c.duration*i/16);root.updateMatrixWorld(true);for(const {e,v} of E){const hq=e.hand.getWorldQuaternion(new THREE.Quaternion()),b=v.clone().applyQuaternion(hq),on=e.hand.getWorldPosition(new THREE.Vector3()).sub(e.elbow.getWorldPosition(new THREE.Vector3())),w=THREE.MathUtils.radToDeg(on.angleTo(e.along.clone().applyQuaternion(hq)));
+   assert.ok(b.y<-.15&&b.z<-.2,k+' '+e.side+' blade '+b.toArray().map(x=>x.toFixed(2)));assert.ok(w<20,k+' '+e.side+' wrist '+w.toFixed(1))}}}
  for(const kind of ['unarmed','d','b'])for(const mode of ['walk','run']){
   const name='kd_nin_'+kind+'_'+mode,c=g.animations.find(a=>a.name===name);
   assert.ok(c?.userData.kdBodyGait);assert.ok(c.userData.kdFootContacts?.length===2);

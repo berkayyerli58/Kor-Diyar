@@ -15,8 +15,8 @@ test('classic look leaves camera, field of view and interface untouched',()=>{
  const yeni=css.slice(css.indexOf('YENİ GÖRÜNÜM (170)')).replace(/\/\*[\s\S]*?\*\//g,'').split('}').map(x=>x.split('{').at(-2)?.trim()).filter(x=>x&&!x.startsWith('@')&&x.includes('.')||x?.includes('#'));
  for(const s of yeni)for(const p of s.split(','))assert.ok(p.includes('.kd-yeni'),'scoped '+p);
 });
-test('Ninja carries both daggers low and behind the body, with a deeper guard',()=>{
+test('Ninja stands upright with relaxed open arms and both blades reversed, tips down and slightly back',()=>{
  const T=new Function(n.slice(n.indexOf('const KD_NIN_ORTAK'),n.indexOf('const KD_NIN_SINIR'))+';return KD_NIN_DURUS')();
- assert.ok(T.r.onR<-15&&T.r.onL<-10&&T.r.yanR>=22&&T.r.yanL>=22,'arms open and slightly behind');assert.ok(T.r.acik>=36&&T.r.acik<=45&&T.d.diz>T.r.diz+8&&T.d.acik<50);
- const [,R]=new Function(n.slice(n.indexOf('const KD_NIN_AGIZ='),n.indexOf('// Sap avuçta'))+';return [KD_NIN_AGIZ,KD_NIN_AGIZ_R]')();for(const v of Object.values(R))assert.ok(v[2]<-.4&&v[1]<-.5,'points down and back');
+ for(const k of 'rd'){const c=T[k];assert.ok(c.egim<=10&&c.diz<=26,'upright '+k);assert.ok(c.don<=-15&&c.don>=-30,'slightly turned');for(const s of 'RL')assert.ok(c['yan'+s]>=18&&c['yan'+s]<=32&&Math.abs(c['on'+s])<=20&&c['dir'+s]<=36,'hanging open arm '+k+s)}
+ const A=new Function(n.slice(n.indexOf('const KD_NIN_AGIZ='),n.indexOf('// Sap avuçta'))+';return [KD_NIN_AGIZ,KD_NIN_AGIZ_R]')();for(const t of A)for(const v of Object.values(t))assert.ok(v[2]<-.4&&v[1]<-.5,'points down and back');
 });

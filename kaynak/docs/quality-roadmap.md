@@ -119,3 +119,12 @@ Notlar:
 **17. Test**: 423/423 otomatik test. Dört sınıfta hareket, üç yakın dövüş sınıfında kombo, üç sınıfta beşer yetenek, ölüm ve seçim ekranı, Sakura girişi gerçek ekran kartında 0 JS hatası.
 
 Hâlâ açık: hedef donanımda ölçüm, iki gerçek istemci, eğimli zeminde görüntü, Ninja sanat yetenekleri, ses dinleme, yeni model/yüz/saç, hayvan anatomisi, mimari. Gözle görülen zayıflar: meydan taşlarının kopuk kenarı, dokusu seçilmeyen beyaz köpekler, düz mavi nehir, kalın turuncu alan halkaları.
+
+## Sürüm 170–173 — görünüm, Ninja, düello
+- [x] 170: yeni ekran görünümü (`body.kd-yeni`), omuz kamerası, renk düzeni; Grafik Ayarları'nda Klasik seçeneği durur.
+- [x] 171–172: Ninja vuruşları düz tutuşla yeniden yazıldı; düelloda Ninja sınıfı odada tanınmıyordu, düzeltildi (oda testinde bütün sınıf çiftleri).
+- [x] 173: Ninja bekleme, yürüyüş ve koşuda dik gövde, sarkık kollar, ters tutuş; saldırı başında bıçak avuçta döner.
+- [ ] Yeni kameranın FPS etkisi ölçülmedi (çizim çağrısı %25–98 arttı).
+- [ ] Envanter, karakter ve beceri pencereleri hâlâ eski bronz görünümde.
+- [ ] Düello iki gerçek bilgisayarda denenmedi.
+- [ ] Köyde yan yana duran NPC isimleri üst üste biniyor.

@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.173 — Ninja duruşu: dik gövde, sarkık kollar, ters tutuş
+
+- `game_ninja.js`: bekleme (`r`) ve savaş (`d`) duruşu yeniden ölçüldü: gövde dik ve hafif yan dönük, kollar gövdeden biraz açık, eller belin altında.
+- Beklerken, yürürken ve koşarken iki hançer ters tutulur (`KD_NIN_SAP_T`), uçlar yere ve hafif arkaya bakar, bilek düz kalır.
+- Vuruş ve beceriler düz tutuşla yapılır. `kdNinCevir` bıçağı saldırının ilk 0,07 saniyesinde avuçta öne, toparlanırken geri çevirir; el yönü ikisinde aynıdır, dönerken iz çizilmez.
+- Yönetici poz kaydının anahtarı `kut_nin_poz3` oldu; eski kayıt yeni duruşu bozmasın diye okunmaz.
+- Testler gerçek iskelette ağız yönünü ve bilek açısını ölçer. İki gerçek bilgisayarla denenmedi.
+
 ## 2026.12.25.172 — Ninja kolları geride, düello düzeltmesi
 - Düello: `sohbet.js` sınıf listesinde Ninja yoktu; konumu siliniyor, her denemede "Düello için yaklaşın" deniyordu. Mesafe 6 yerine 14 m, red nedenleri ayrı yazılır; istekle gelen konum önce işlenir. Odayı barındıran oyuncunun da 172 olması gerekir.
 - Kullanıcının videosuna göre: kollar beklemede ve koşuda gövdenin gerisinde, bıçak kolun devamı olarak aşağı ve arkaya bakar; koşuda gövde öne yatar. Altı vuruşta vuran kol uzanır, öteki arkada gerili kalır.
