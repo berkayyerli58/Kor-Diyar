@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.176 — Ninja hançer görsel boyutu (yayın adayı)
+- Önceki 175 canlı kaynak değişiklikleri korundu. On dört mevcut hançerin kabza/siperlik bölgesi sabit kalır; yalnız ağız bölgesi en çok %28 uzar. Gerçek GLB sınırlarından hesaplanan boy 41,8–50,1 cm yerine 47,7–58,8 cm.
+- Mevcut el socket ölçeği, saldırı menzili/hasarı/süresi, yay, eşya kimlikleri ve varlık dosyaları değişmez. Deformasyon ilk yüklenirken hesaplanır; yeni üçgen yoktur.
+- 174 tabanındaki önceki adayın tam GitHub CI turu başarılı (51838758847). Blender gerçek h0 modelinde eş kamera karşılaştırması yapıldı; 176 birleşik CI ve canlı sahne/FPS henüz bekleniyor.
+
 ## 2026.12.25.175 — Seçim halkası, gövde çarpışması ve derece verme
 - Yeni modül `kaynak/src/game_secim.js` (gövde çarpışması, seçim halkası); derece satırı `game_pvp.js` içinde. Diğer oyun modülleri değiştirilmedi.
 - Yaratığa doğru koşu ve iki ayrı istemciyle oyuncuya doğru koşu denendi; en yakın uzaklık gövde sınırında kaldı. Halka yaratık, taş, dost ve düşman oyuncuda görüldü.

@@ -291,15 +291,54 @@ function kdNinClips(g,height,yalniz=false){
 
 /* ---- silah modelleri ---- */
 const KD_NIN_SILAH=new Map();
+// Hançer görsel boyu: kabza ve siperlik bölgesi sabit, yalnız ağız uzar.
+// Mevcut el ölçeği korunur; savaş menzili veya hasar hesabına dokunulmaz.
+const KD_NIN_BLADE_ROOT=.105;
+function kdNinBladeFactor(len,tip,tier){
+ if(!Number.isFinite(len)||!Number.isFinite(tip)||len<=0||tip<=KD_NIN_BLADE_ROOT)return 1;
+ const t=Math.max(0,Math.min(KD_GEAR_TIERS-1,tier|0));
+ const gripScale=Math.min(1,(.485+.0012*t)/len);
+ const target=.555+.0025*t;
+ return Math.max(1,Math.min(1.28,1+(target/gripScale-len)/(tip-KD_NIN_BLADE_ROOT)));
+}
+function kdNinBladeY(y,f){return y>KD_NIN_BLADE_ROOT?KD_NIN_BLADE_ROOT+(y-KD_NIN_BLADE_ROOT)*f:y}
+function kdNinStretchBlade(inner,f){
+ if(f===1)return;
+ inner.updateMatrixWorld(true);
+ inner.traverse(o=>{
+  if(!o.isMesh||o.isSkinnedMesh||!o.geometry?.attributes?.position)return;
+  // Static GLB mesh; convert to weapon-root coordinates for the deformation,
+  // then back to the original node. The cache is shared by all actors.
+  const m=o.matrixWorld.clone(),inv=m.clone().invert(),g=o.geometry.clone();
+  // Float attributes prevent normalized integer buffers from clipping expanded positions.
+  for(const name of ['position','normal','tangent']){
+   const a=g.getAttribute(name);if(!a)continue;
+   const v=new Float32Array(a.count*a.itemSize);
+   for(let i=0;i<a.count;i++){v[i*a.itemSize]=a.getX(i);v[i*a.itemSize+1]=a.getY(i);v[i*a.itemSize+2]=a.getZ(i);if(a.itemSize===4)v[i*a.itemSize+3]=a.getW(i)}
+   g.setAttribute(name,new THREE.BufferAttribute(v,a.itemSize));
+  }
+  g.applyMatrix4(m);
+  const p=g.getAttribute('position'),n=g.getAttribute('normal'),t=g.getAttribute('tangent'),v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){
+   const y=p.getY(i);if(y<=KD_NIN_BLADE_ROOT)continue;p.setY(i,kdNinBladeY(y,f));
+   if(n){v.set(n.getX(i),n.getY(i)/f,n.getZ(i)).normalize();n.setXYZ(i,v.x,v.y,v.z)}
+   if(t){v.set(t.getX(i),t.getY(i)*f,t.getZ(i)).normalize();t.setXYZ(i,v.x,v.y,v.z)}
+  }
+  p.needsUpdate=true;if(n)n.needsUpdate=true;if(t)t.needsUpdate=true;
+  g.applyMatrix4(inv);g.computeBoundingBox();g.computeBoundingSphere();o.geometry=g;
+ });
+}
+
 function kdNinSilah(yay,tier){
  const t=Math.max(0,Math.min(KD_GEAR_TIERS-1,tier|0)),key=(yay?'nin_y':'nin_h')+t;if(KD_NIN_SILAH.has(key))return KD_NIN_SILAH.get(key);KD_NIN_SILAH.set(key,null);
- kdLoadAsset('assets/silah/'+key+'.glb',{profile:'static'}).then(g=>{const inner=new THREE.Group();inner.name='kd_silah_'+(yay?'niny':'ninh')+t;inner.add(g.scene);const box=new THREE.Box3().setFromObject(inner);
+ kdLoadAsset('assets/silah/'+key+'.glb',{profile:'static'}).then(g=>{const inner=new THREE.Group();inner.name='kd_silah_'+(yay?'niny':'ninh')+t;inner.add(g.scene);const box=new THREE.Box3().setFromObject(inner),gripLen=box.max.y-box.min.y;
+  if(!yay){kdNinStretchBlade(inner,kdNinBladeFactor(gripLen,box.max.y,t));box.setFromObject(inner)}
   inner.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.material=reg(o.material.clone());o.material.side=THREE.DoubleSide;
    if(yay){ // çekilince bükülen kollar
     o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,d=new Float32Array(p.count*3),v=new THREE.Vector3(),L=KD_NIN_UC[t][1],inv=new THREE.Matrix3().setFromMatrix4(o.matrixWorld).invert();
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const u=Math.min(1.15,Math.max(0,Math.abs(v.y)/L-.14)/.86),dv=new THREE.Vector3(.105*u**1.8,-Math.sign(v.y)*.062*u**1.6,0).applyMatrix3(inv);d.set(dv.toArray(),i*3)}
     o.geometry=o.geometry.clone();o.geometry.morphTargetsRelative=true;const at=new THREE.BufferAttribute(d,3);at.name='kdCek';o.geometry.morphAttributes.position=[at];o.updateMorphTargets()}});
-  inner.userData={axis:new THREE.Vector3(0,1,0),len:box.max.y-box.min.y,bladeStart:.07,bladeEnd:box.max.y,box};
+  inner.userData={axis:new THREE.Vector3(0,1,0),len:gripLen,bladeStart:.07,bladeEnd:box.max.y,box};
   if(yay)inner.userData.uc=kdNinUc(t);else kdForgedRelief(inner,'nin',t,.07,box.max.y);KD_NIN_SILAH.set(key,inner);if(typeof updWeapon==='function'&&me)updWeapon();if(typeof preview!=='undefined'&&preview?.kdNinBekle){preview.kdPortraitKey='';kdSyncPortraitWeapon(preview,'nin');previewDirty=true}
  }).catch(e=>console.warn('Ninja silahı',key,e));return null;
 }
@@ -315,7 +354,7 @@ function kdNinTak(actor,it){
   h.position.copy(e.grip);const T=e.s<0?'R':'L',c=KD_NIN_C.d;
   const tut=(x,y)=>{x.addScaledVector(y,-x.dot(y)).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,x.clone().cross(y)))},sap=(c,a)=>tut(e.palm.clone().multiplyScalar(-1),e.across.clone().multiplyScalar(c*Math.cos(a)).addScaledVector(e.along,Math.sin(a)));
   if(it.yay)h.quaternion.copy(tut(e.along.clone().negate(),e.across.clone().negate()));else h.quaternion.copy(sap(1,KD_NIN_SAP_T));
-  let k=1;if(!it.yay){ // kısa savaş bıçağı: 44–50 cm; her elin kendi ince ayarı vardır
+  let k=1;if(!it.yay){ // Ölçek orijinal kabzaya göre; ağız uzunluğu yükleme sırasında ayrı ayarlanır.
    k=Math.min(1,(.485+.0012*(it.tier|0))/model.userData.len)*c.boy/100;inner.scale.setScalar(k);h.position.add(new THREE.Vector3(c['px'+T],c['py'+T],c['pz'+T]).multiplyScalar(.01/Math.max(1e-5,w)));const ek=new THREE.Quaternion().setFromEuler(new THREE.Euler(c['rx'+T]*Math.PI/180,c['ry'+T]*Math.PI/180,c['rz'+T]*Math.PI/180));h.quaternion.multiply(ek);h.kdTers=h.quaternion.clone();h.kdDuz=sap(-1,KD_NIN_SAP).multiply(ek);
    for(const [ad,y] of [['HandSocket',0],['DaggerGrip',0],['BladeBase',model.userData.bladeStart*k],['BladeTip',model.userData.bladeEnd*k]]){const n=new THREE.Object3D();n.name=e.side+ad;n.position.y=y;h.add(n)}
   }
