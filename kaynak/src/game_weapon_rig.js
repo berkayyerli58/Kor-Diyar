@@ -36,7 +36,7 @@ function kdBindWeaponSocket(actor,holder,side,profile){
  const r={side,profile,holder,hand,upper:kdRigBone(actor.obj,side+'Arm'),elbow:kdRigBone(actor.obj,side+'ForeArm'),pos:holder.position.clone(),rot:holder.quaternion.clone(),scale:holder.scale.clone(),shift:new THREE.Vector3()};
  // Sample the actual extent in socket metres, with a bounded number of points.
  const V=(x,y,z)=>new THREE.Vector3(x,y,z),u=holder.userData;
- if(profile==='fan')r.points=[V(0,.225,0),V(0,.37,0),V(0,u.bladeEnd,0),V(-.193,.518,0),V(.193,.518,0),V(0,.518,-.193),V(0,.518,.193)];
+ if(profile==='fan')r.points=[V(0,-.44,0),V(0,-.22,0),V(0,.24,0),V(0,.43,0),V(0,u.bladeEnd,0),V(-.18,.44,0),V(.18,.44,0),V(0,.44,-.18),V(0,.44,.18)];
  else if(profile==='bow'){const lo=u.kdAuraBow?.neg||.53,hi=u.kdAuraBow?.pos||.53;r.points=[V(0,.22,0),V(0,-.22,0),V(.12,hi,0),V(.12,-lo,0)]}
  else {const ax=(u.bladeAxis||V(0,1,0)).clone().normalize(),end=u.bladeEnd||.4,start=profile==='staff'?-(u.kdShaftLower||.70):.08;r.points=Array.from({length:6},(_,i)=>ax.clone().multiplyScalar(start+(end-start)*i/5))}
  sockets.set(side,r);return holder;
