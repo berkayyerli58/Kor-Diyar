@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.191 — Mini harita · beyaz FPS satırı
+Mini haritanın son satırı yalnızca düz beyaz (#fff) FPS gösterir. Görev kartındaki mesafe korunur. Yalnızca arayüz düzenlendi. Bölge dosyaları, rota hesapları ve harita işaretleri değişmedi. 24 hedefli test geçti.
+
 ## 2026.12.26.190 — Görev takibi · sarı başlık ve yönlendirmeler
 Yelkor Avı · 1 / 13 başlığı ile Muhtar’a git, Ava git ve Muhtar’a dön gibi rota eylemleri sarı (#ffda4d). Görev adı, açıklama, ödül ve mesafe düz beyaz (#fff). Siyah panel, mini harita ve rota mantığı değişmedi. Beş hedefli test geçti.
 
