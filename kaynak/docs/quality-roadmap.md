@@ -36,5 +36,6 @@ ve kalan işler ayrı ayrı kaydedilerek güncellenir. Kısmi iş tam sayılmaz.
 - [x] Seçim ekranına dört özgün karşılama klibi, taş kaide, kamera ve ışık; Kara Büyücü/Ay Işığı için küçük el efekti.
 - [x] 37 hedefli mevcut test ve 3 yeni gerçek rig/IK/hız testi geçti.
 - [x] Yerel derleme ve `node --check out/game.js` başarılı.
+- [x] Tam yerel test turu: 395 çalıştırma, 393 geçti; iki yinelenen eski metin kontrolü yeni ortak no-stretch kuralını tanımadı. Kontrol yeni kuralı ve ayrı jesti doğrulayacak şekilde güncellendi; hedefli test tekrar geçti. Tam CI yeniden doğrulaması yayın koşuludur.
 - [x] Chrome/WebGL seçim sahnesi: ilk dört sınıf turu, son Savaşçı/Kara Büyücü ekran görüntüleri; her iki turda 0 JS hatası.
 - [ ] Referans Windows GPU performans ölçümü, tüm oyun içi silah ve combat senaryoları.

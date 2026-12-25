@@ -163,7 +163,14 @@ test('assassin portrait polish is localized, keeps the skin rig, and has a separ
  mat.onBeforeCompile(sh,null);
  assert.ok(sh.vertexShader.includes('attribute float kdFaceMask'));
  assert.ok(sh.fragmentShader.includes('texture2D( map, kdEyeUv )')&&sh.fragmentShader.includes('normal=normalize(mix(normal,kdSkinNormal'));
- assert.ok(source.includes("preview.an.loop(preview.idleClip||'idle')")&&source.includes("if(preview.idleClip==='kd_select_idle'){preview.obj.scale.y="));
+ // The new menu applies the no-stretch rule to every class, not just the
+ // legacy assassin portrait. Guard the actual reset and separate gesture.
+ const menu=source.slice(source.indexOf('function kdPreviewGrade'),source.indexOf('window.__previewAudit'));
+ assert.ok(menu.includes("preview.an.loop(preview.idleClip||'idle')"));
+ assert.ok(menu.includes('preview.obj.scale.y=preview.obj.userData.idleBaseY;preview.obj.rotation.z=0;'));
+ assert.ok(!menu.includes('preview.obj.userData.idleBaseY*'),'selection must never stretch the body');
+ assert.ok(menu.includes('const clip=kdPreviewShowcase(preview,prevCls)')&&menu.includes('preview.an.once(clip,1,.22)'));
+
 });
 
 test('anatomical facial landmarks face forward with level eyes rather than following the misaligned head bone',async()=>{
