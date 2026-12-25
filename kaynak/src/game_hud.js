@@ -89,3 +89,33 @@ setTarget=(_s=>function(e){_s(e);$('#tf').hidden=true})(setTarget);
 // isim etiketleri: projeksiyondan önce kamera matrisi bu karenin konumuna güncellenir (yoksa bir kare geriden gelip kayıyordu)
 {const _tn=tickNames;tickNames=function(){camera.updateMatrixWorld();return _tn()}}
 {const _tp=tickNpcs;tickNpcs=function(dt){camera.updateMatrixWorld();return _tp(dt)}}
+
+// Only format the rendered inventory card. RPG values, sockets and prices stay in kdItemTip.
+function kdBellTipLayout(it,tip){
+ if(it.type!=='silah'||it.tier!==0||it.rod||it.yay||(it.gearClass||P.cls)!=='spi')return;
+ const card=tip.querySelector('.kd-tip');if(!card)return;
+ const rows=[...card.querySelectorAll(':scope > .ti')];
+ const need=rows.find(r=>r.textContent.startsWith('Seviye: '));
+ const status=rows.find(r=>r.textContent==='[ Giyilebilir ]');
+ if(!need||!status)return;
+ card.classList.add('kd-bell');
+ const cls=status.nextElementSibling,low=need.classList.contains('kir'),wrong=cls?.classList.contains('kir');
+ need.textContent='Ay Işığı · '+need.textContent.replace(': ',' ')+(low?' · Seviye yetersiz':wrong?' · Sınıf uyumsuz':'');
+ need.classList.add(low||wrong?'kir':'sol');
+ cls?.remove();status.remove();
+ for(const row of rows){
+  if(row===status||row===cls||row===need||row.children.length)continue;
+  const label=row.textContent,comparison=label.startsWith('Kuşanılana göre '),stat=label.startsWith('Büyülü saldırı değeri ');
+  if(!stat&&!comparison&&!row.classList.contains('efs'))continue;
+  const split=label.lastIndexOf(' ');if(split<1)continue;
+  const value=label.slice(split+1),num=document.createElement('b');
+  num.textContent=(comparison?(Number(value)>0?'↑ ':Number(value)<0?'↓ ':''):'')+value;
+  row.classList.add(stat?'kd-line':'kd-pair');row.replaceChildren(label.slice(0,split)+' ',num)
+ }
+ status.textContent=P.eq?.silah===it?'Kuşanıldı':wrong||low?'Kuşanılamaz':'Kuşanılabilir';
+ if(wrong||low)status.className='ti kir';
+ const sockets=card.querySelector('.ti-tas');
+ (sockets||need).after(status);
+ const compare=rows.find(r=>r.textContent.startsWith('Kuşanılana göre '));
+ if(compare)compare.after(status)
+}
