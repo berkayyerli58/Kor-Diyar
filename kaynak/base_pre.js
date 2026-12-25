@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.25.179';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.25.180';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1353,8 +1353,48 @@ function buildNpcs(){for(const n of NPCS){const ch=npcAppearance(n);ch.obj.posit
   scene.add(ch.obj);n.an=new Anim(ch);n.an.loop('idle',n.idleRate||1);n.an.c.mixer.update(Math.random()*3);
   const el=document.createElement('div');el.className='lt npc';el.innerHTML=`<b>${esc(n.n)}</b><small>${esc(n.r)}</small>`;el.onclick=e=>{e.stopPropagation();talk(n)};$('#lootL').appendChild(el);n.el=el;if(!n.patrol)COL.push({x:n.x,z:n.z,r:.8,npc:n.id})}}
 function talk(n){if(Math.hypot(P.x-n.x,P.z-n.z)>7){log(`${n.n} ile konuşmak için yaklaş.`,'#b9a98a');return}n.open();tone(440,.08,'sine',.03)}
-function tickNpcs(dt){const w=innerWidth,h=innerHeight;for(const n of NPCS){if(!n.an)continue;const d=Math.hypot(n.x-camera.position.x,n.z-camera.position.z);if(d<80)n.an.update(dt);
- if(d>40){n.el.style.display='none';continue}tv.set(n.x,gY(n.x,n.z)+(n.lookHeight||2.35),n.z).project(camera);if(tv.z>1){n.el.style.display='none';continue}n.el.style.display='';n.el.style.transform=`translate(${(tv.x*.5+.5)*w}px,${(-tv.y*.5+.5)*h}px) translate(-50%,-100%)`}}
+// NPC labels use their real screen-space rectangles. Nearer NPCs win overlapping
+// labels; labels remain anchored to their NPC (no false offsets or model changes).
+const KD_NPC_LABEL_MEASURE=new WeakMap();
+function kdNpcLabelLayout(candidates,w,h,gap=4){
+ const shown=[],rects=[];
+ for(const c of candidates.slice().sort((a,b)=>a.d-b.d||(a.id<b.id?-1:a.id>b.id?1:0))){
+  const left=c.x-c.w/2,right=c.x+c.w/2,top=c.y-c.h,bottom=c.y;
+  if(![left,right,top,bottom,c.d].every(Number.isFinite)||c.w<=0||c.h<=0||right<=0||left>=w||bottom<=0||top>=h)continue;
+  if(rects.some(r=>left<r.right+gap&&right>r.left-gap&&top<r.bottom+gap&&bottom>r.top-gap))continue;
+  rects.push({left,right,top,bottom});shown.push(c);
+ }
+ return shown;
+}
+function tickNpcs(dt){
+ const w=innerWidth,h=innerHeight,candidates=[];
+ const key=w+'x'+h+'|'+document.body.className+'|'+(document.fonts?.status||'');
+ for(const n of NPCS){
+  if(!n.an)continue;
+  const d=Math.hypot(n.x-camera.position.x,n.z-camera.position.z);
+  if(d<80)n.an.update(dt);
+  if(!n.el)continue;
+  if(d>40){n.el.style.display='none';continue}
+  tv.set(n.x,gY(n.x,n.z)+(n.lookHeight||2.35),n.z).project(camera);
+  if(!Number.isFinite(tv.x)||!Number.isFinite(tv.y)||!Number.isFinite(tv.z)||tv.z>1||tv.z<-1){n.el.style.display='none';continue}
+  const x=(tv.x*.5+.5)*w,y=(-tv.y*.5+.5)*h;
+  const cached=KD_NPC_LABEL_MEASURE.get(n.el);
+  const c={n,id:String(n.id),x,y,d:Math.hypot(P.x-n.x,P.z-n.z),cached};
+  if(cached?.key!==key||cached.text!==n.el.textContent){n.el.style.display='';c.cached=null}
+  candidates.push(c);
+ }
+ // Batch the rare size reads before writing final transforms; no layout reads on normal frames.
+ for(const c of candidates){
+  if(!c.cached){const el=c.n.el; c.cached={key,text:el.textContent,w:el.offsetWidth,h:el.offsetHeight};if(c.cached.w>0&&c.cached.h>0)KD_NPC_LABEL_MEASURE.set(el,c.cached)}
+  c.w=c.cached.w;c.h=c.cached.h;
+ }
+ const shown=new Set(kdNpcLabelLayout(candidates,w,h));
+ for(const c of candidates){
+  const el=c.n.el;
+  el.style.display=shown.has(c)?'':'none';
+  if(shown.has(c))el.style.transform=`translate(${c.x}px,${c.y}px) translate(-50%,-100%)`;
+ }
+}
 function talkNear(){const n=NPCS.slice().sort((a,b)=>Math.hypot(P.x-a.x,P.z-a.z)-Math.hypot(P.x-b.x,P.z-b.z))[0];if(n&&Math.hypot(P.x-n.x,P.z-n.z)<6)talk(n);else log('Yakında konuşulacak kimse yok.','#b9a98a')}
 
 /* =================== ÇOK AMAÇLI PENCERE: TÜCCAR, SİMYA, ÜRETİM, GÖREV, REHBER =================== */
