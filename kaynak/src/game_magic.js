@@ -459,9 +459,9 @@ const KD_BLESSING_FS=`
   float w=sin(a*11.+y*9.-t*1.3+sin(y*21.+a*3.-t*2.));
   float ripples=.5+.5*sin(y*31.-t*3.5+w*1.4+a*4.);
   float rim=pow(max(0.,edge),2.1);
-  float streak=pow(max(0.,w),6.)*smoothstep(.1,.68,edge);
+  float streak=pow(max(0.,w),6.)*smoothstep(.1,.68,edge)*smoothstep(.0,.21,min(y,1.-y));
   vec3 col=mix(vec3(.025,.14,.92),vec3(.13,.8,1.),streak*.68+rim*.26);
-  gl_FragColor=vec4(col,uFade*(.028+rim*(.32+.31*ripples)+streak*.46));
+  gl_FragColor=vec4(col,uFade*(.028+rim*(.25+.27*ripples)+streak*.46));
  }`;
 const KD_BLESS_FLOOR_FS=`
  varying vec2 vUv;uniform float uTime,uFade;
@@ -472,7 +472,7 @@ const KD_BLESS_FLOOR_FS=`
   float line=exp(-abs(d-.69)*49.)*f;
   gl_FragColor=vec4(vec3(.08,.45,1.),uFade*(glow+line*.65)*(1.-smoothstep(.84,1.,d)));
  }`;
-const KD_BLESS_DOT_VS='attribute vec3 aP;varying float vA;uniform float uTime;void main(){float k=fract(uTime*aP.z+aP.x);float a=aP.x*51.+uTime*(aP.y-.5)*1.6,r=.94*sqrt(max(.0,1.-pow(abs(k*2.-1.),2.)))+.05*sin(uTime*1.7+aP.x*30.);vA=smoothstep(0.,.15,k)*(1.-smoothstep(.6,1.,k));vec4 m=modelViewMatrix*vec4(cos(a)*r,.05+k*2.63,sin(a)*r,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((14.+22.*aP.y)/max(1.,-m.z)*2.6,2.,26.);}';
+const KD_BLESS_DOT_VS='attribute vec3 aP;varying float vA;uniform float uTime;void main(){float k=fract(uTime*aP.z+aP.x);float a=aP.x*51.+uTime*(aP.y-.5)*1.6,r=.97*sqrt(max(.0,1.-pow(abs(k*2.-1.),2.)))+.05*sin(uTime*1.7+aP.x*30.);vA=smoothstep(0.,.15,k)*(1.-smoothstep(.6,1.,k));vec4 m=modelViewMatrix*vec4(cos(a)*r,.05+k*2.49,sin(a)*r,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((14.+22.*aP.y)/max(1.,-m.z)*2.6,2.,26.);}';
 const KD_BLESS_DOT_FS='varying float vA;uniform float uFade;uniform vec3 uTint;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);float s=exp(-r*r*7.)+.75*exp(-abs(p.x)*13.-abs(p.y)*3.2)+.75*exp(-abs(p.y)*13.-abs(p.x)*3.2);if(r>1.)discard;gl_FragColor=vec4(mix(uTint,vec3(1.),exp(-r*r*12.)),s*vA*uFade);}';
 let kdBlessingAura=null;
 // Kutsama kademe kademe açılır: [ışık mızrakları, sis, yer halkası, kıvılcım]. Koruyucu kabuk her seviyede okunur.
@@ -494,7 +494,7 @@ function kdCreateBlessingAura(){
  const mat=(fs,vs=KD_FX_VS)=>new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uFade:{value:0},uTint:{value:new THREE.Color(0x83caff)}},vertexShader:vs,fragmentShader:fs,side:THREE.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending});
  const rays=new THREE.Mesh(kdBlessRays(),mat(KD_BLESS_RAY_FS,KD_BLESS_RAY_VS));rays.renderOrder=6;
  const shell=new THREE.Mesh(new THREE.SphereGeometry(1,36,24),mat(KD_BLESSING_FS,KD_BLESS_VS));
- shell.material.side=THREE.FrontSide;shell.scale.set(.99,1.42,.99);shell.position.y=1.28;shell.renderOrder=5;
+ shell.material.side=THREE.FrontSide;shell.scale.set(1.01,1.36,1.01);shell.position.y=1.22;shell.renderOrder=5;
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(2.55,2.55),mat(KD_BLESS_FLOOR_FS));ground.rotation.x=-Math.PI/2;ground.position.y=.12;ground.renderOrder=4;
  const g=new THREE.BufferGeometry(),n=16,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(i*.61803)%1;p[i*3+1]=(i*.41421)%1;p[i*3+2]=.16+.17*((i*.73205)%1)}
  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('aP',new THREE.BufferAttribute(p,3));
