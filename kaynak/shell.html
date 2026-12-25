@@ -42,41 +42,38 @@ body:has(#kdMap):has(.k-tut:not([hidden])) #qtrack{top:470px!important}
 #tip .kd-bell .kd-line b{color:#fff}#tip .kd-bell .ti-tas{margin:6px 0}
 #tip .kd-bell .ti.sat{color:#ffd49c;text-align:right}
 @media(max-height:800px){#tip .kd-tip.kd-bell{font-size:14px;line-height:1.23}}
-/* 188 · Sağdaki görev yazıları mini haritanın merkezini ve KSans renklerini izler. */
+/* 189 · Sağdaki görevlerde tek mürekkep rengi, düz zemin. Harita bağımsızdır. */
 body .k-track.k-tut,body #qtrack{
- right:1px!important;width:208px;max-width:48vw;padding:7px 8px;text-align:center;
- background:linear-gradient(90deg,transparent,#100e0bc9 15%,#100e0be8 50%,#100e0bc9 85%,transparent)!important;
- border:0!important;border-radius:0;box-shadow:none!important;
- font:500 15px/18px KSans,sans-serif;color:#f4f0e5;
- text-shadow:1px 0 #16120f,-1px 0 #16120f,0 1px #16120f,0 -1px #16120f;
- font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+ --kd-quest-ink:#f4f0e5;
+ right:13px!important;width:184px;max-width:48vw;padding:6px 7px 2px;text-align:center;
+ background:#000!important;border:0!important;border-radius:0;box-shadow:none!important;
+ font:500 14px/16px KSans,sans-serif;color:var(--kd-quest-ink)!important;
+ text-shadow:none;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
 }
-body .k-track.k-tut .k-tt,body .k-track.k-tut .k-st.cur b,body #qtrack b{
- font:700 16px/19px KSans,sans-serif!important;letter-spacing:0!important;text-transform:none!important;
- text-align:center;color:#ffd277!important;margin:0 0 2px
+body #qtrack,body .k-track.k-tut:not(:has([data-hunt-walk])){padding-bottom:6px}
+body .k-track.k-tut .k-tt,body .k-track.k-tut .k-st.cur b,body #qtrack b,body #qtrack .ok b{
+ font:700 15px/18px KSans,sans-serif!important;letter-spacing:0!important;text-transform:none!important;
+ text-align:center;color:var(--kd-quest-ink)!important;margin:0 0 1px
 }
-body .k-track.k-tut .k-tt{font:500 14px/17px KSans,sans-serif!important;color:#a8c6eb!important}
-body .k-track.k-tut .k-st.cur{padding:0;text-align:center}
+body #qtrack .ok b{text-decoration:line-through}
+body .k-track.k-tut .k-tt{font:500 14px/16px KSans,sans-serif!important}
+body .k-track.k-tut .k-st.cur{padding:0;text-align:center;color:inherit}
 body .k-track.k-tut .k-st.cur span,body .k-track.k-tut .kd-hunt-pay{
- font:500 15px/18px KSans,sans-serif!important;color:#f4f0e5!important;text-wrap:balance
+ font:500 14px/16px KSans,sans-serif!important;color:var(--kd-quest-ink)!important;text-wrap:balance
 }
-body .k-track.k-tut .kd-hunt-pay,body #qtrack .ok b{color:#a5de9b!important;margin:2px 0}
-body .k-track.k-tut .kd-hunt-meter{margin:4px auto;width:75%;height:3px}
-body .k-track.k-tut .kd-hunt-meter i{background:#78dde8}
+body .k-track.k-tut .kd-hunt-pay{margin:2px 0 0}
+body .k-track.k-tut .kd-hunt-meter{margin:4px auto;width:76%;height:2px;background:rgb(255 255 255 / 22%)}
+body .k-track.k-tut .kd-hunt-meter i{background:var(--kd-quest-ink)}
 body .k-track.k-tut [data-hunt-walk]{
- background:transparent!important;border:0!important;box-shadow:none!important;
- font:700 15px/18px KSans,sans-serif!important;color:#78dde8!important;
- padding:5px 0;min-height:28px;text-shadow:inherit;text-align:center;pointer-events:auto
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ font:700 14px/17px KSans,sans-serif!important;color:var(--kd-quest-ink)!important;
+ padding:3px 0;min-height:28px;text-shadow:none;text-align:center;pointer-events:auto;cursor:pointer
 }
-body .k-track.k-tut [data-hunt-walk] span{font-weight:500;font-variant-numeric:tabular-nums}
+body .k-track.k-tut [data-hunt-walk] span{font-weight:500;color:inherit;font-variant-numeric:tabular-nums}
 body .k-track.k-tut [data-hunt-walk]:is(:hover,:focus-visible){
- background:linear-gradient(90deg,transparent,#28657880,transparent)!important;
- color:#d9fff2!important;text-decoration:underline;text-underline-offset:3px
+ background:transparent!important;color:var(--kd-quest-ink)!important;text-decoration:underline;text-underline-offset:3px
 }
-@media(max-height:800px){
- body .k-track.k-tut{padding-block:4px}
- body .k-track.k-tut .k-st.cur span,body .k-track.k-tut .kd-hunt-pay{font-size:14px!important;line-height:16px!important}
-}
+body .k-track.k-tut [data-hunt-walk]:focus-visible{outline:1px solid currentColor;outline-offset:-2px}
 </style>
 </head>
 <body>
