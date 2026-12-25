@@ -169,10 +169,20 @@ async function kdGoPeer(id){const s=kdPeerSpot(id);if(!s){log('Oyuncunun yeri he
  let q=null;for(let i=0;i<24&&!q;i++){const x=s.x+(1.6+i*.12)*Math.cos(i*2.4),z=s.z+(1.6+i*.12)*Math.sin(i*2.4);if(walkable(x,z)||to!==navRegion(P.x,P.z)&&to==='sakura'&&sakuraWalk(x-SKO,z))q=[x,z]}if(!q)return;clearMoveState();skArrive(q[0],q[1],s.name);save()}
 /* ---- canlı güncelleme ---- */
 let kdBuildSeen=null,kdBuildT=0,kdReloadAt=0;
-async function kdCheckBuild(poke){try{const r=await fetch(poke?'/__kor_kontrol__':'/__kor_status__',{cache:'no-store'});if(!r.ok)return;const s=await r.json();if(!s.commit)return;kdBuildSeen??=s.commit;if(s.commit!==kdBuildSeen&&s.ready!==false&&!kdReloadAt){kdReloadAt=Date.now()+8000;banner('Yeni sürüm indirildi');log('Yeni sürüm indirildi. Oyun birkaç saniye içinde kaldığın yerden yenilenecek.','#ffd7aa')}}catch(_){}}
+// Use the package version, not just an initial commit snapshot. The launcher
+// may finish an update before the old page's first status poll.
+async function kdCheckBuild(poke){try{
+ const r=await fetch(poke?'/__kor_kontrol__':'/__kor_status__',{cache:'no-store'});if(!r.ok)return;
+ const s=await r.json();if(s.ready===false||s.phase==='guncelleniyor'||s.phase==='indiriliyor')return;
+ const version=typeof s.version==='string'&&/^\d+(?:\.\d+)+$/.test(s.version)?s.version:null;
+ const changed=version?version!==GAME_BUILD:!!s.commit&&kdBuildSeen!==null&&s.commit!==kdBuildSeen;
+ if(s.commit)kdBuildSeen=s.commit;
+ if(changed&&!kdReloadAt){kdReloadAt=Date.now()+8000;banner('Yeni sürüm indirildi');log('Yeni sürüm indirildi. Oyun birkaç saniye içinde kaldığın yerden yenilenecek.','#ffd7aa')}
+}catch(_){}}
 setInterval(()=>{if(++kdBuildT%3===0)kdCheckBuild(false);if(!kdReloadAt||Date.now()<kdReloadAt)return;
  const busy=started&&!dead&&(ents.some(e=>!e.dead&&e.state==='chase'&&d2(e)<20&&!kdMobState(e)?.claim)||now-lastHurt<4)&&Date.now()-kdReloadAt<90000;if(busy||enterBusy||PAUSED_LD)return;
  kdReloadAt=Infinity;kdReloadHere()},2000);
+kdCheckBuild(true);
 function kdReloadHere(){if(started){save();try{sessionStorage.setItem('kd_devam',JSON.stringify({u:ACC.user,s:selSlot,t:Date.now(),x:P.x,z:P.z}))}catch(_){}}location.reload()}
 kdResume=function(){let r=null;try{r=JSON.parse(sessionStorage.getItem('kd_devam'));sessionStorage.removeItem('kd_devam')}catch(_){}if(!r||Date.now()-r.t>120000||!accDB().users[r.u]||!slotsOf(r.u)[r.s])return false;ACC.user=r.u;selSlot=r.s;showMenu('select');
  enterWorld().then(()=>{if(started&&navRegion(r.x,r.z)==='yelkor'&&walkable(r.x,r.z)){P.x=r.x;P.z=r.z;P.y=gY(r.x,r.z);me.obj.position.set(P.x,P.y,P.z)}}).catch(e=>{console.warn(e);showMenu('select')});return true};
