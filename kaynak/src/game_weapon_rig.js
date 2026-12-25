@@ -111,6 +111,14 @@ function kdRigPenetration(r,caps){
    stance foot in world space across actual movement and direction changes;
    small, reversible corrections leave the authored heel/toe roll intact. */
 function kdWarriorFeetRestore(actor){kdRigUndo(actor?.kdFootLayer)}
+// Positive means the shoe needs to rise; negative means it can settle.
+function kdSoleGroundOffset(ankle,q,scale,edges,contact,terrain){
+ let correction=-Infinity;
+ for(const e of edges||[]){const v=new THREE.Vector3().fromArray(e).multiplyScalar(scale).applyQuaternion(q).add(ankle),h=terrain(v.x,v.z);
+  if(Number.isFinite(h))correction=Math.max(correction,h+.004*scale-v.y)}
+ if(!Number.isFinite(correction)){const h=terrain(contact.x,contact.z);if(Number.isFinite(h))correction=h-contact.y}
+ return Number.isFinite(correction)?THREE.MathUtils.clamp(correction,-.07*scale,.07*scale):0;
+}
 function kdWarriorPlantFeet(actor,dt,travel,terrain){
  const act=actor?.an?.cur,clip=act?.getClip(),u=clip?.userData;
  if(!actor?.meshy||actor.kdMounted||!u?.kdBodyGait||!u.kdFootContacts||travel<.00005||act.getEffectiveWeight()<.83){if(actor)actor.kdFootState=null;return}
@@ -127,9 +135,10 @@ function kdWarriorPlantFeet(actor,dt,travel,terrain){
   // Reset after discontinuities; do not drag the ankle across an obstacle.
   if(error.length()>.18){state.anchor.copy(contact);error.set(0,0,0)}
   const ramp=THREE.MathUtils.smoothstep(f/stance,0,.17)*(1-THREE.MathUtils.smoothstep(f/stance,.78,1));
-  // The authored foot contact includes toe roll. Add only the difference
-  // in local terrain height, not a second vertical animation.
-  if(typeof terrain==='function'){const rp=kdRigPoint(root),gy=terrain(contact.x,contact.z);if(Number.isFinite(gy+rp.y))error.y=clamp(gy-rp.y,-.07,.07)}
+  // The heel and toe have different ground heights on stairs and slopes.
+  // Compare the actual rolled sole with terrain, not the actor origin. This
+  // removes the doubled correction when visual root smoothing is active.
+  if(typeof terrain==='function')error.y=kdSoleGroundOffset(pos,q,scale,u.kdSoleEdges?.[i],contact,terrain);
   // Apply a damped correction in every class, including Ninja. This limits
   // ankle jolts at pavement edges while keeping the authored toe roll.
   state.height=(state.height||0)+(error.y-(state.height||0))*(1-Math.exp(-Math.max(0,Math.min(.08,dt))*25));

@@ -117,3 +117,36 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
   for(const t of c.tracks){const d=t.getValueSize();assert.ok(t.values.slice(0,d).every((v,i)=>Math.abs(v-t.values[t.values.length-d+i])<1e-5),name+' seam')}
  }
 });
+
+test('each real rig has a grounded, distinct, non-combat selection gesture',async()=>{
+ for(const [cls,file,h] of [['war','warrior',1.84],['mag','mage',1.78],['spi','spirit',1.74],['nin','ninja',1.778]]){
+  const g=await parse(read('../../oyun/assets/chars/meshy_'+file+'.glb'));assert.ok(gait(g,cls,h));
+  const r=g.scene,box=new THREE.Box3().setFromObject(r,true),s=h/(box.max.y-box.min.y);r.scale.multiplyScalar(s);r.position.y=-box.min.y*s;
+  const mix=new THREE.AnimationMixer(r),p=n=>r.getObjectByName('mixamorig'+n).getWorldPosition(new THREE.Vector3());
+  for(const mode of cls==='nin'?['unarmed']:['armed','unarmed']){
+   const c=g.animations.find(a=>a.name==='kd_showcase_'+mode);assert.ok(c?.userData.kdShowcase&&!c.userData.kdBodyGait&&!c.userData.kdContact);
+   mix.stopAllAction();mix.clipAction(c).reset().play();mix.setTime(0);r.updateMatrixWorld(true);const left=p('LeftHand'),right=p('RightHand'),l=p('LeftFoot'),rr=p('RightFoot');
+   let amp=0;for(let i=0;i<=24;i++){mix.setTime(c.duration*Math.min(.999,i/24));r.updateMatrixWorld(true);amp=Math.max(amp,left.distanceTo(p('LeftHand')),right.distanceTo(p('RightHand')));assert.ok(l.distanceTo(p('LeftFoot'))<.012&&rr.distanceTo(p('RightFoot'))<.012,'feet planted '+cls)}
+   assert.ok(amp>.17&&amp<.85,cls+' '+mode+' gesture amplitude '+amp);
+   assert.ok(left.distanceTo(p('LeftHand'))<.012&&right.distanceTo(p('RightHand'))<.012,'returns to neutral');
+  }
+ }
+});
+
+test('ground IK samples real sole edges instead of smoothed root; slope correction is bounded',()=>{
+ const f=new Function('THREE',read('../src/game_weapon_rig.js').toString()+';return kdSoleGroundOffset')(THREE);
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z),q=new THREE.Quaternion(),edges=[[0,-.10,-.08],[0,-.10,.18]],ankle=V(0,.105,0),mid=V(0,.005,.05);
+ assert.ok(Math.abs(f(ankle,q,1,edges,mid,()=>0)+.001)<1e-6);
+ assert.ok(f(ankle,q,1,edges,mid,(x,z)=>z*.10)>.014);
+ assert.ok(Math.abs(f(ankle,q,1,edges,mid,()=>4)-.07)<1e-6);
+ assert.ok(Math.abs(f(ankle,q,1,null,mid,()=>.04)-.035)<1e-6);
+ assert.equal(f(ankle,q,1,edges,mid,()=>NaN),0);
+});
+
+test('local pace resolves the actually equipped gait and follows measured travel without filtering twice',()=>{
+ const pre=read('../base_pre.js').toString(),Anim=new Function('THREE',pre.slice(pre.indexOf('class Anim{'),pre.indexOf('function tintMat'))+';return Anim')(THREE),mixer=new THREE.AnimationMixer(new THREE.Group());
+ const mk=(name,stride)=>{const c=new THREE.AnimationClip(name,1,[]);c.userData={kdBodyGait:true,kdStrideMeters:stride};return mixer.clipAction(c)},base=mk('walk',1),dagger=mk('kd_nin_d_walk',1.5),an=new Anim({mixer,acts:{walk:base,kd_nin_d_walk:dagger}});
+ an.kdResolveLoop=()=>dagger.getClip().name;an.kdMeasuredMotion=true;
+ assert.ok(Math.abs(rate({obj:{userData:{}},an},'walk',2,.5)-4/3)<1e-5);
+ an.loop('kd_nin_d_walk',1);an.loop('kd_nin_d_walk',2);assert.equal(dagger.getEffectiveTimeScale(),2);
+});

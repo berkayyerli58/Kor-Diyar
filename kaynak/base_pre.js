@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.25.165';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.25.166';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -677,7 +677,7 @@ class Anim{constructor(c){this.c=c;this.cur=null;this.lock=0}
     else {this.kdTransition=null;this.kdActive=new Set([a]);}
    }else a.crossFadeFrom(this.cur,fade,!authored);
   }a.play();this.cur=a;this.rate=ts;if(this.kdBlend&&!this.kdActive)this.kdActive=new Set([a])}
- loop(n,ts=1,dt=1/60){if(this.lock>0)return;const a=this.c.acts[n];if(!a)return;if(this.cur===a){if(a.getClip().userData?.kdWarriorGait&&a.getClip().userData?.kdBodyGait){this.rate=ts;a.setEffectiveTimeScale(ts)}else if(a.getClip().userData?.kdBodyGait){this.rate+=(ts-this.rate)*(1-Math.exp(-Math.max(0,Math.min(.1,dt))*11));a.setEffectiveTimeScale(this.rate)}else a.setEffectiveTimeScale(ts);return}this._go(a,false,.25,ts)}
+ loop(n,ts=1,dt=1/60){if(this.lock>0)return;const a=this.c.acts[n];if(!a)return;if(this.cur===a){if((this.kdMeasuredMotion||a.getClip().userData?.kdWarriorGait)&&a.getClip().userData?.kdBodyGait){this.rate=ts;a.setEffectiveTimeScale(ts)}else if(a.getClip().userData?.kdBodyGait){this.rate+=(ts-this.rate)*(1-Math.exp(-Math.max(0,Math.min(.1,dt))*11));a.setEffectiveTimeScale(this.rate)}else a.setEffectiveTimeScale(ts);return}this._go(a,false,.25,ts)}
  once(n,ts=1,fade=.1){const a=this.c.acts[n];if(!a)return 0;this._go(a,true,fade,ts);const d=a.getClip().duration/ts;this.lock=d*.9;return d}
  reset(){this.lock=0;this.cur=null;this.kdTransition=null;this.kdActive=null;this.c.mixer.stopAllAction()}
  update(dt){this.lock-=dt;const tr=this.kdTransition;if(tr){tr.time+=dt;const u=Math.min(1,tr.time/tr.duration),w=u*u*(3-2*u);for(const [old,weight] of tr.from)old.setEffectiveWeight(weight*(1-w));tr.to.setEffectiveWeight(tr.start+(1-tr.start)*w);if(u>=1){for(const old of tr.from.keys())old.stop();this.kdActive=new Set([tr.to]);this.kdTransition=null}}this.c.mixer.update(this.kdContactPause?kdContactTime(this,dt):dt)}}
@@ -967,7 +967,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(!dead){P.mp=Math.min(S.mp,P.mp+S.mp*.02*dt);if(now-lastHurt>5)P.hp=Math.min(S.hp,P.hp+S.hp*.03*dt)}
  if(typeof kdKorPush==='function')kdKorPush();
  // oyuncu modeli
- if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=!mount&&moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY,P.z);if(me.kdRideYaw!==undefined)me.obj.rotation.set(0,me.kdRideYaw,0,'YXZ');let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*Math.min(1,dt*12);
+ if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=!mount&&moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY,P.z);if(me.kdRideYaw!==undefined)me.obj.rotation.set(0,me.kdRideYaw,0,'YXZ');let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*(1-Math.exp(-dt*(moving?18:13)));
   // Koşarken dönüşün içine hafifçe yatar.
   if(!mount){const lean=moving?-Math.max(-.085,Math.min(.085,df*.20)):0;me.obj.rotation.z+=(lean-me.obj.rotation.z)*Math.min(1,dt*9)}
   if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight,travel=Math.hypot(P.x-hairPX,P.z-hairPZ),pace=travel/Math.max(.001,dt),mode=walk&&pace<CFG.player.walk*(P.cls==='nin'&&!mount?.96:1)*(1+S.mspd/100)*.5?'walk':'run',prefix='kd_'+P.cls+'_unarmed_',unarmed=(!P.eq.silah||P.eq.silah.rod)&&!!me.an.c.acts[prefix+'idle'],name=unarmed?prefix+mode:mode;if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving&&travel>.00001)me.an.loop(name,kdGaitRate(me,name,pace,mode==='walk'?1:Math.min(1.5,CFG.player.walk*(P.cls==='nin'&&!mount?.96:1)*(1+S.mspd/100)/9*1.05)),dt);else me.an.loop(unarmed?prefix+'idle':kdCombatIdle(me))}

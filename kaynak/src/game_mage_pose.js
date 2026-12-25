@@ -203,23 +203,24 @@ function kdNaturalGait(g,cls,height){
  }
  const profiles={
   idle:{dur:heavy?8.6:mage?9.4:8.2},select:{dur:heavy?8.0:mage?8.8:7.8},
-  walk:{dur:heavy?1.12:1.04,stance:heavy?.64:.62,front:(heavy?.27:.29)*unit,back:(heavy?.32:.30)*unit,lift:(heavy?.077:ninja?.059:spirit?.075:.090)*unit},
-  run:{dur:heavy?.78:.74,stance:heavy?.36:ninja?.31:.34,front:(heavy?.40:spirit?.39:ninja?.336:.415)*unit,back:(heavy?.47:spirit?.43:ninja?.442:.46)*unit,lift:(heavy?.168:ninja?.119:spirit?.173:.225)*unit}
+  walk:{dur:heavy?1.16:mage?1.12:spirit?1.10:1.00,stance:heavy?.66:mage?.65:spirit?.64:.61,front:(heavy?.27:mage?.265:spirit?.28:.29)*unit,back:(heavy?.32:mage?.315:spirit?.31:.30)*unit,lift:(heavy?.077:ninja?.059:spirit?.075:.090)*unit},
+  run:{dur:heavy?.80:mage?.78:spirit?.76:.72,stance:heavy?.36:ninja?.31:.34,front:(heavy?.40:spirit?.39:ninja?.336:.415)*unit,back:(heavy?.47:spirit?.43:ninja?.442:.46)*unit,lift:(heavy?.168:ninja?.119:spirit?.173:.225)*unit}
  };
  // Üst gövde payı: don göğüs dönüşü, yat omzun basan tarafa inişi, pul adım başına öne-arkaya
  // esneme, omz köprücük kemiğinin kola katılması. Her sınıfın yürüyüş karakteri buradan gelir.
  const GOVDE=heavy?{walk:{don:.205,yat:.056,pul:.074,omz:.085},run:{don:.230,yat:.050,pul:.082,omz:.105}}
   :mage?{walk:{don:.140,yat:.034,pul:.044,omz:.055},run:{don:.185,yat:.036,pul:.060,omz:.080}}
+  :spirit?{walk:{don:.145,yat:.035,pul:.042,omz:.048},run:{don:.185,yat:.038,pul:.054,omz:.056}}
   :{walk:{don:.175,yat:.050,pul:.054,omz:.050},run:{don:.215,yat:.044,pul:.066,omz:.060}};
  // Distinct armed / empty-hand animations, same measured lower-body stride.
- const variants=['idle','select','walk','run','guard'].map(mode=>({mode,empty:false}));
- if(heavy||spirit||mage)variants.push(...['idle','select','walk','run'].map(mode=>({mode,empty:true})));
+ const variants=['idle','select','walk','run','guard','showcase'].map(mode=>({mode,empty:false}));
+ if(heavy||spirit||mage)variants.push(...['idle','select','walk','run','showcase'].map(mode=>({mode,empty:true})));
  for(const {mode,empty} of variants){
-  const guard=mode==='guard',profile=guard?profiles.idle:profiles[mode],running=mode==='run',moving=running||mode==='walk',select=mode==='select',dur=profile.dur,Nframes=(spirit||ninja)&&moving?120:Math.ceil(dur*(moving?60:15)),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
+  const guard=mode==='guard',show=mode==='showcase',profile=show?{dur:2.8}:guard?profiles.idle:profiles[mode],running=mode==='run',moving=running||mode==='walk',select=mode==='select'||show,dur=profile.dur,Nframes=(spirit||ninja)&&moving?120:Math.ceil(dur*(moving?60:15)),times=Array.from({length:Nframes+1},(_,i)=>dur*i/Nframes),data=bones.map(()=>[]),hips=[];
   const stepLen=moving?(profile.front+profile.back)/profile.stance:0;
   function layout(i,hipY){
    for(const r of rest){r.b.position.copy(r.p);r.b.quaternion.copy(r.q)}root.updateMatrixWorld(true);
-   const phase=(i/Nframes)%1,k=phase*Math.PI*2,forward=Math.cos(k);
+   const phase=(i/Nframes)%1,k=phase*Math.PI*2,forward=Math.cos(k),gesture=show?smooth(phase/.28)*(1-smooth((phase-.62)/.38)):0;
    // Two breaths per idle loop. Inhale is shorter than exhale. The slower
    // balance cycle supports the feet independently of the rib cage.
    const cycle=2*k+.16*Math.sin(k),breath=moving?0:-Math.cos(cycle+.24*(1-Math.cos(cycle)))*(.91+.09*Math.sin(k))*1.75; // nefes uzaktan da seçilir
@@ -254,7 +255,7 @@ function kdNaturalGait(g,cls,height){
       const u=(f-stance)/(1-stance),e=smooth(u);
       // Continue a little backwards at toe-off, sweep ahead, then brake
       // before heel strike. The contact section itself is linear in time.
-      z=-back+(front+back)*e-(ninja?.56:1)*stepLen*(1-stance)*u*(1-u)*(1-2*u);
+      z=-back+(front+back)*e-(ninja?.52:spirit?.74:1)*stepLen*(1-stance)*u*(1-u)*(1-2*u);
       y=lift*Math.pow(Math.sin(Math.PI*u),spirit?2:running?1.25:1.65)*(ninja?1.44-.88*u:1.21-.42*u);
       angle=push*(1-e)+land*e+(running?(heavy?.13:spirit?.13:.19):.09)*Math.sin(2*Math.PI*u)*(spirit?Math.sin(Math.PI*u):1);
      }
@@ -266,7 +267,7 @@ function kdNaturalGait(g,cls,height){
     const width=moving?clamp(Math.abs(l.ankle.x-base.x)*(heavy?.80:.72),.092*unit,.145*unit):clamp(Math.abs(l.ankle.x-base.x)*(heavy?1.3:1), (heavy?.205:mage?.153:.132)*unit,(heavy?.252:mage?.183:.17)*unit);
     return {pt:V(base.x+l.sign*width,l.ankle.y+y+clearance,l.ankle.z+z),angle};
    });
-   return {feet,k,forward,breath,settle};
+   return {feet,k,forward,breath,settle,gesture};
   }
   // Support-leg reach sets a smooth ceiling for pelvis height. No
   // permanent deep crouch and no exaggerated vertical camera/body bounce.
@@ -304,7 +305,7 @@ function kdNaturalGait(g,cls,height){
    return Math.min(ceiling,avg,low+range);
   };
   for(let i=0;i<=Nframes;i++){
-   const {feet,k,forward,breath,settle}=layout(i,hipAt(i%Nframes));
+   const {feet,k,forward,breath,settle,gesture}=layout(i,hipAt(i%Nframes));
    for(let j=0;j<2;j++){
     const l=legs[j],f=feet[j];
     ik(l.a,l.b,l.c,f.pt,V(l.sign*.035,0,1));set(l.c,rot(f.angle,l.sign*(moving?.028:.07),0).multiply(l.footQ));
@@ -313,9 +314,10 @@ function kdNaturalGait(g,cls,height){
     const shoulder=p(l.arm),counter=-Math.cos(k-.19)*l.sign,armed=l.sign===-1;
     const sword=heavy&&armed&&!empty,free=empty;
     const swing=moving?counter*(running?(sword?.33:free?.47:armed?(mage?.43:.32):.48):(sword?.31:free?.40:armed?(mage?.33:.22):.36)):(armed&&!empty?(mage?.113:spirit?.07:.05):.045)+.018*breath+.021*l.sign*settle;
+    const flourish=show?(heavy?(armed?.68:.12):mage?(armed?.13:.96):spirit?(armed?.68:.22):armed?.62:.43)*gesture:0;
     const guardPitch=guard?(armed?(heavy?.13:mage?.07:.12):.13):0;
-    const upperPitch=swing+guardPitch+(moving&&heavy?(sword?.15:.06):0)+(running?.035:.005)+(moving?.027*l.sign*Math.sin(2*k-.35):0),bend=moving?(running?(sword?.60:free?.68:armed?(mage?1.05:.52):.90):(sword?.46:free?.21:armed?(mage?.92:.18):.26)):(armed&&!empty?(mage?1.055:spirit?.275:.52):heavy?.42:.34);
-    const flex=bend+(guard?(armed?(heavy?.20:mage?.21:.22):.43):0)+(moving?(running?(sword?.065:.12):.055)*(1-l.sign*Math.cos(k-.48)):.021*Math.sin(2*k-.62)+.009*settle);
+    const upperPitch=swing+guardPitch+flourish+(moving&&heavy?(sword?.15:.06):0)+(running?.035:.005)+(moving?.027*l.sign*Math.sin(2*k-.35):0),bend=moving?(running?(sword?.60:free?.68:armed?(mage?1.05:.52):.90):(sword?.46:free?.21:armed?(mage?.92:.18):.26)):(armed&&!empty?(mage?1.055:spirit?.275:.52):heavy?.42:.34);
+    const flex=bend+gesture*(heavy?.30:mage?(armed?.10:.45):spirit?.36:.25)+(guard?(armed?(heavy?.20:mage?.21:.22):.43):0)+(moving?(running?(sword?.065:.12):.055)*(1-l.sign*Math.cos(k-.48)):.021*Math.sin(2*k-.62)+.009*settle);
     const outward=armed&&!empty?(spirit?.535:heavy?(moving?.32:.40):.41):heavy?(moving?.26:.36):.17;
     const upper=V(l.sign*outward,-Math.cos(upperPitch),Math.sin(upperPitch)).normalize(),lower=V(l.sign*(armed&&spirit&&!empty?.07:.025),-Math.cos(upperPitch+flex),Math.sin(upperPitch+flex)).normalize();
     const wrist=shoulder.clone().addScaledVector(upper,l.upperLen*.995).addScaledVector(lower,l.foreLen*.995);
@@ -343,8 +345,8 @@ function kdNaturalGait(g,cls,height){
    hips.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const a=bones[j].quaternion.toArray(),v=data[j],n=v.length;if(n&&a.reduce((s,x,k)=>s+x*v[n-4+k],0)<0)for(let k=0;k<4;k++)a[k]*=-1;v.push(...a)}
   }
   const tracks=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,data[i]));tracks.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hips));
-  const name=empty?'kd_'+cls+'_unarmed_'+mode:select?'kd_select_idle':guard?'kd_guard_idle':mode,clip=new THREE.AnimationClip(name,dur,tracks);
-  clip.userData={kdBodyGait:moving,kdNaturalIdle:!moving,kdStrideMeters:stepLen,kdContactPhase:0,kdStance:profile.stance||0,kdGaitVersion:2,kdMageBalanced:mage,kdWarriorGait:heavy,kdSpiritGait:spirit,kdUnarmed:empty,kdFootContacts:legs.map(l=>l.heel.clone().add(l.tip).multiplyScalar(.5).applyQuaternion(l.footQ.clone().invert()).toArray())};
+  const name=show?(empty||ninja?'kd_showcase_unarmed':'kd_showcase_armed'):empty?'kd_'+cls+'_unarmed_'+mode:select?'kd_select_idle':guard?'kd_guard_idle':mode,clip=new THREE.AnimationClip(name,dur,tracks);
+  clip.userData={kdBodyGait:moving,kdNaturalIdle:!moving&&!show,kdShowcase:show,kdStrideMeters:stepLen,kdContactPhase:0,kdStance:profile.stance||0,kdGaitVersion:2,kdMageBalanced:mage,kdWarriorGait:heavy,kdSpiritGait:spirit,kdUnarmed:empty,kdFootContacts:legs.map(l=>l.heel.clone().add(l.tip).multiplyScalar(.5).applyQuaternion(l.footQ.clone().invert()).toArray()),kdSoleEdges:legs.map(l=>[l.heel,l.tip].map(v=>v.clone().applyQuaternion(l.footQ.clone().invert()).toArray()))};
   const at=g.animations.findIndex(a=>a.name===name);if(at>=0)g.animations[at]=clip;else g.animations.push(clip);
  }
  return true;
@@ -352,7 +354,7 @@ function kdNaturalGait(g,cls,height){
 // The game renders characters at 1.2x their authored height. Use the actual
 // visual scale in stride playback, otherwise the feet travel 20% too fast.
 function kdGaitRate(actor,name,speed,fallback=1){
- const clip=actor?.an?.c?.acts?.[name]?.getClip(),stride=clip?.userData?.kdStrideMeters;
+ const clip=actor?.an?.c?.acts?.[actor.an.kdResolveLoop?.(name)||name]?.getClip(),stride=clip?.userData?.kdStrideMeters;
  if(!stride||!Number.isFinite(speed))return fallback;
  const size=actor?.obj?.userData?.kdGaitScale||1;
  return THREE.MathUtils.clamp(speed*clip.duration/(stride*size),.20,2.5);

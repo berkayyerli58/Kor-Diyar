@@ -47,8 +47,8 @@ function kdContactTime(an,dt){
  return dt-hold+extra;
 }
 function kdMarkContact(actor,heavy,critical){
- if(actor?.kdNin||!actor?.an?.cur||actor.an.cur.getClip()?.name!==ATK.clip||P.ctl?.impactShake===false)return;
- const room=Math.max(0,ATK.end-now),T=kdKombo().dur,hold=Math.min(room*.22,(heavy?T[1]:T[0])+(critical?.008:0));
+ if(actor?.kdNin&&isRanged()||!actor?.an?.cur||actor.an.cur.getClip()?.name!==ATK.clip||P.ctl?.impactShake===false)return;
+ const room=Math.max(0,ATK.end-now),T=kdKombo().dur,hold=Math.min(room*(actor.kdNin?.12:.22),(heavy?T[1]:T[0])+(critical?.008:0));
  if(hold>.005)actor.an.kdContactPause={action:actor.an.cur,hold,debt:hold,rate:hold/(room*.82-hold)};
 }
 function kdFanAttackRequested(){return keys.Space||(kdQueuedActor===me&&now<=kdFanQueuedUntil)}
