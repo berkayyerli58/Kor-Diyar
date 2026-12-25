@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.25.182 — Sınıf değişiminde Kamuflaj
+- Başka sınıfla ilk girişten sonra Ninja seçilince saydam malzeme ve duman hazırlığı bir kez çalışır. Ortak efektler yeniden hazırlanmaz. Aktif gizlilik korunur, başarısız hazırlık sonraki girişte yeniden denenebilir.
+- Üç hedefli kontrol geçti. Gerçek ekran kartında ilk kullanım süresi ve ağlı savaş performansı ölçülmedi.
+
 ## 2026.12.25.181 — Ninja gölge sureti havuzu (yayın adayı)
 - `game_ninja_sanat.js`: zırh/kök değişiminde üç eski gölge suretinin tamamı ayrılır; yalnız klona ait shader ve iskelet GPU dokusu temizlenir. Paylaşılan karakter geometrisi korunur. Önceki gecikmeli efekt işlevi yeni sureti gizleyemez. Bone sayısı eşleşmezse özyineleme yerine efekt güvenle atlanır.
 - `game_armor.js`: zırh bağlama/ayırma ve mevcut karakter/uzak oyuncu temizliği yoluna suret havuzu temizliği eklendi. Efekt süresi, saldırı, hasar ve ekonomi değişmedi.
