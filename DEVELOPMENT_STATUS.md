@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.192 — Görev kartı · hafif şeffaf kenarlar
+Görev kartının siyah zemininde merkez %96 opak, iki yanda 14 piksel içinde %86 opaklığa geçer. Metin, gösterge ve düğmeler tam opak kalır. Panel boyu, FPS satırı ve rota davranışı korunur. Altı hedefli test geçti.
+
 ## 2026.12.26.191 — Mini harita · beyaz FPS satırı
 Mini haritanın son satırı yalnızca düz beyaz (#fff) FPS gösterir. Görev kartındaki mesafe korunur. Yalnızca arayüz düzenlendi. Bölge dosyaları, rota hesapları ve harita işaretleri değişmedi. 24 hedefli test geçti.
 
