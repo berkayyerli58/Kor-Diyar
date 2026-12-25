@@ -1,5 +1,5 @@
 /* +7, +8, +9 silah: silahı saran ışık yoktur. Renk canlanması game_gear.js'tedir; burada ağzın üzerinde
-   yerinde çakıp sönen silah tonunda seyrek yıldızlar çizilir. Renkli alev yalnız güçlendirme yeteneğiyle gelir (game_cls.js). */
+   yerinde çakıp sönen silah tonunda seyrek yıldızlar çizilir. Asa başlığı kısa ark ve kor kullanır. Güçlendirme alevi ayrıdır. */
 const KD_FORGE_LOOK={7:{c:0xfff0cf,h:0xffffff,n:4,size:.078},8:{c:0xfff0cf,h:0xffffff,n:7,size:.095},9:{c:0xfff0cf,h:0xffffff,n:11,size:.115}};
 const KD_STAR_VS=`attribute vec4 d;varying float vA;varying float vH;uniform float t,size,px;uniform vec3 ax,sd,nr;uniform vec4 span;
 void main(){float sp=.32+.30*d.y;float k=fract(t*sp+d.x);float a=d.z*6.283;float out_=span.z*(.25+.75*d.w);
@@ -123,6 +123,82 @@ function kdGearGlintTone(root,L){
  const c=new THREE.Color().setHSL(hsl.h,Math.min(.74,hsl.s),.65,THREE.SRGBColorSpace);
  return {...L,c,h:c.clone().lerp(new THREE.Color(0xffffff),.29)}
 }
+// Staff ornaments share one Points batch. The tip direction follows the hand
+// even when the caster swings sideways. No scene lights or per-frame mesh scans.
+const KD_STAFF_SPARK_VS=`
+attribute vec4 d;
+attribute float kind;
+uniform float t,px;
+uniform vec3 ax,sd,nr;
+varying vec2 vDir;
+varying float vKind,vPulse,vSeed;
+void main(){
+ vec3 side=sd*cos(d.z*6.28318)+nr*sin(d.z*6.28318);
+ float k=fract(t*(.85+.52*d.y)+d.x);
+ vec3 p=position;
+ vec3 direction=ax+side*(d.w-.5)*1.25;
+ float diameter=.058+.035*d.z;
+ float pulse=smoothstep(.0,.09,k)*(1.-smoothstep(.22,.66,k));
+ if(kind<.5){
+  p+=direction*(.045+.17*d.y)*k+side*.028*k*k;
+ }else if(kind<1.5){
+  diameter=.24+.055*d.y;
+  direction=ax*.55+side*.92;
+  pulse=smoothstep(.02,.065,k)*(1.-smoothstep(.095,.20,k));
+  p+=direction*.048;
+ }else{
+  diameter=.29+.045*d.y;
+  pulse=.58+.16*sin(t*6.7+d.z*19.)+.12*sin(t*11.3+d.x);
+  p+=direction*.067;
+ }
+ vec4 mv=modelViewMatrix*vec4(p,1.);
+ vec3 viewDir=mat3(modelViewMatrix)*direction;
+ vec2 projected=viewDir.xy*max(.01,-mv.z)+mv.xy*viewDir.z;
+ vDir=length(projected)>.0001?normalize(projected):vec2(0.,1.);
+ vPulse=pulse;vSeed=d.x;vKind=kind;
+ gl_Position=projectionMatrix*mv;
+ gl_PointSize=clamp(diameter*length(modelMatrix[0].xyz)*px/max(.6,-mv.z),1.,64.);
+}`;
+const KD_STAFF_SPARK_FS=`
+uniform vec3 c,h;
+uniform float t,f;
+varying vec2 vDir;
+varying float vKind,vPulse,vSeed;
+void main(){
+ vec2 p=vec2(gl_PointCoord.x-.5,.5-gl_PointCoord.y);
+ float x=dot(p,vec2(vDir.y,-vDir.x)),y=dot(p,vDir);
+ float core,halo;
+ if(vKind<.5){
+  core=exp(-125.*x*x-22.*y*y);
+  halo=.29*exp(-22.*dot(p,p));
+ }else if(vKind<1.5){
+  float phase=floor(t*14.)+vSeed*49.;
+  float u=(y+.5)*9.,j=floor(u);
+  float zig=mix(fract(sin(j*17.+phase)*713.),fract(sin((j+1.)*17.+phase)*713.),fract(u))-.5;
+  float dist=abs(x-.18*zig-.042*sin(8.*y+phase));
+  float endFade=1.-smoothstep(.23,.44,abs(y));
+  core=(1.-smoothstep(.009,.039,dist))*endFade;
+  halo=.32*exp(-dist*19.)*endFade;
+ }else{
+  float u=clamp((y+.32)/.74,0.,1.);
+  float bend=u*(.09*sin(10.*u-t*8.+vSeed*23.)+.04*sin(16.*u-t*12.));
+  float width=.014+.132*(1.-u);
+  float a=(x-bend)/width;
+  float fade=smoothstep(-.36,-.18,y)*(1.-smoothstep(.21,.43,y));
+  core=exp(-a*a*2.4)*fade;
+  halo=.46*exp(-a*a*.48)*fade;
+ }
+ float edge=1.-smoothstep(.4,.5,length(p));
+ gl_FragColor=vec4(mix(c,h,core*.85),min(1.,core+halo)*edge*vPulse*f);
+}`;
+function kdStaffSparkSurface(holder,g,n,ax,start,end,plus){
+ if(!kdBladeYildiz(holder,g,n,ax,start,end))return false;
+ const kinds=new Float32Array(n);
+ if(plus>=8)kinds[n-2]=1;
+ if(plus===9){kinds[n-5]=1;kinds[n-1]=2;kinds[n-3]=2}
+ g.setAttribute('kind',new THREE.BufferAttribute(kinds,1));
+ return true
+}
 function kdForgeGlowMake(holder,plus,cls){
  const L=KD_FORGE_LOOK[plus],u=holder.userData,bell=!!u.kdFan;let ax=(u.bladeAxis||u.axis)?.clone(),s=u.bladeStart??0,e=u.bladeEnd,r=.034;
  if(bell){ax=new THREE.Vector3(0,1,0);s=.20;e=.53;r=.05}if(!ax||!Number.isFinite(e)||e<=s)return null;ax.normalize();if(cls==='mag'){s=Math.max(s,e-.36);r=.09}
@@ -130,7 +206,8 @@ function kdForgeGlowMake(holder,plus,cls){
  const n=u.kdAuraBow?L.n*2:L.n,d=new Float32Array(n*4),q=i=>{const v=Math.sin(i*127.1+plus*31.7)*43758.5453;return v-Math.floor(v)};for(let i=0;i<n*4;i++)d[i]=q(i+1);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('d',new THREE.BufferAttribute(d,4));
  const yay=u.kdAuraBow&&kdYayYildiz(holder,g,n),surface=!u.kdAuraBow&&!bell&&(cls==='war'||cls==='asn'||cls==='nin')&&kdBladeYildiz(holder,g,n,ax,s,e);
- const stars=new THREE.Points(g,kdForgeMat((yay||surface)?KD_BOW_STAR_VS:KD_STAR_VS,KD_STAR_FS,kdWeaponGlintTone(holder,L),{pull:{value:0},size:{value:L.size*(bell?1.15:surface?.82:1)},px:{value:900},ax:{value:ax},sd:{value:sd},nr:{value:nr},span:{value:new THREE.Vector4(s,e,r,0)}}));stars.renderOrder=9;group.add(stars);
+ const staff=cls==='mag'&&!bell&&!u.kdAuraBow&&kdStaffSparkSurface(holder,g,n,ax,s,e,plus);
+ const stars=new THREE.Points(g,kdForgeMat(staff?KD_STAFF_SPARK_VS:(yay||surface)?KD_BOW_STAR_VS:KD_STAR_VS,staff?KD_STAFF_SPARK_FS:KD_STAR_FS,kdWeaponGlintTone(holder,L),{pull:{value:0},size:{value:L.size*(bell?1.15:surface?.82:1)},px:{value:900},ax:{value:ax},sd:{value:sd},nr:{value:nr},span:{value:new THREE.Vector4(s,e,r,0)}}));stars.renderOrder=9;group.add(stars);
  for(const o of group.children){o.frustumCulled=false;o.userData.kdWeaponFlame=true}
  holder.add(group);kdForgeLive.add(holder);return holder.userData.kdForgeGlow={plus,cls,group,age:0}}
 function kdForgeTickHolder(h,plus,dt){
