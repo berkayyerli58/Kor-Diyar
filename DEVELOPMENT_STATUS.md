@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.187 — Düz vuruşlarda gövde ve toparlanma
+Savaşçı, Kara Büyücü, Ay Işığı · yeni komboda 12 saldırı. Temas çevresinde poz geçişi %14 hızlanır. Kalça ile omuzun zaman farkı %26, çömelme farkı %18 azaltıldı. Kombo bırakılınca dönüş 420 ms → 340 ms. Temas zamanı, saldırı aralığı, hasar, menzil, ayak basma zamanları ve Ninja korunur. 36 hedefli test geçti. Yeni silahlarda temas anını ve iki uç pozu değiştirmeden bu zaman eğrisini kullan. Canlı çok oyunculu savaş doğrulanmadı.
+
 ## 2026.12.26.186 — Mini harita ve Ay Çanı açıklaması
 Yelkor, Sakura ve Ayaz rota eki ile FPS korundu. Bölge, yuvarlanmış X/Z, cihaz saati ve tarihi. 800 px ve altında tarih saat üzerine gelince görünür. KSans (paketli Alegreya Sans, SIL OFL 1.1), Türkçe glifler. Bakır çerçeve ve yön değiştiren açıklama yalnızca başlangıç Ay Çanı için. Düzenleme sadece arayüzdedir, game_rpg.js değişmedi. Chromium stüdyo ölçümleri 1366×768, 1920×1080, 2560×1440 ve 3440×1440. 10 hedefli test geçti. Canlı oyuncu ve kalabalık savaş doğrulanmadı.
 
