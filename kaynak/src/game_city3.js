@@ -237,19 +237,42 @@ function kdShopFront(g,key,z,M){
   }
  }
  if(key==='iksir'){
-  // Küçük kaplar, ahşap tezgâh ve askı altındaki gölge.
+  // Raised apothecary hutch on the left, open mixing counter on the right.
   const f=z-.56;
-  for(const s of [-1,1]){
-   const x=s*1.85;
+  for(const side of [-1,1]){
+   const x=side*1.85;
    for(const a of [-.53,.53])box(.11,1.03,.58,M.dark,x+a,.51,f);
    box(1.4,.11,.71,M.plank,x,1.02,f);
-   box(1.27,.18,.08,M.dark,x,.86,f+.27);
-   for(let k=-1;k<=1;k++){
-    const h=k===0?.53:.35,r=k===0?.18:.139;
-    const shape=[[0,0],[.8,0],[1,.53],[.86,.72],[.42,.82],[.46,1]].map(([u,v])=>new THREE.Vector2(u*r,v*h));
-    const px=x+k*.385,pz=f+.05*k;
-    mesh(new THREE.LatheGeometry(shape,10),k===0?M.bronze:M.tileD,px,1.075,pz,0,g);
-    mesh(new THREE.CylinderGeometry(r*.43,r*.38,.078,8),M.plank,px,1.088+h,pz,0,g)
+   for(let i=0;i<3;i++){
+    const u=x+(i-1)*.356;
+    box(.343,.22,.51,M.wood,u,.841,f);
+    box(.29,.16,.035,M.dark,u,.841,f+.265);
+    mesh(new THREE.SphereGeometry(.038,7,4),M.bronze,u,.841,f+.30,0,g)
+   }
+   box(1.15,.075,.54,M.dark,x,.24,f);
+   if(side<0){
+    box(1.34,1.28,.065,M.lattice,x,1.705,f-.297);
+    for(const d of [-.634,.634])box(.082,1.31,.4,M.dark,x+d,1.72,f-.139);
+    for(const y of [1.663,2.32])box(1.4,.074,.46,M.plank,x,y,f-.115);
+    box(1.5,.065,.51,M.dark,x,2.39,f-.115);
+   }
+   const bottle=(u,y,v,h,r,m,slim)=>{
+    const shape=[[0,0],[.76,0],[1,.20],[.94,slim?.49:.67],[.38,slim?.62:.83],[.35,.9],[.48,.92],[.48,1],[0,1]].map(([a,b])=>new THREE.Vector2(a*r,b*h));
+    mesh(new THREE.LatheGeometry(shape,12),m,u,y,v,0,g);
+    mesh(new THREE.CylinderGeometry(r*.36,r*.33,.06,8),M.plank,u,y+h+.025,v,0,g);
+    mesh(new THREE.CylinderGeometry(r*.43,r*.43,.025,10),M.bronze,u,y+h*.88,v,0,g)
+   };
+   if(side<0){
+    for(let j=0;j<2;j++)for(let k=0;k<3;k++){
+     const i=j*3+k;
+     bottle(x+(k-1)*.384,j?1.70:1.075,f-.10,.33+.064*(i*5%4),.125+.019*(i%3),[M.tileG,M.bronze,M.tileB,M.tileD][i%4],i%2)
+    }
+   }else{
+    bottle(x+.38,1.075,f-.07,.62,.178,M.tileG,true);
+    bottle(x+.04,1.075,f-.105,.354,.116,M.tileB,false);
+    const bowl=[[0,0],[.13,0],[.221,.226],[.18,.226],[.105,.065],[0,.065]].map(([a,b])=>new THREE.Vector2(a,b));
+    mesh(new THREE.LatheGeometry(bowl,14),M.granite,x-.327,1.075,f+.079,0,g);
+    mesh(new THREE.CylinderGeometry(.042,.06,.439,9),M.wood,x-.405,1.365,f+.079,0,g).rotation.z=.41
    }
   }
  }
@@ -404,6 +427,24 @@ function kdYelkorShop(key,b){
  if(key==='demirci'){
   const x=-3.9,f=d*.43;
   mesh(uvBox(2.3,1.15,1.4,1),M.stoneDark,x,.58,f,0,g);
+  // Banded masonry hearth and riveted hood. Keep front open over the coals.
+  const fit=(w,h,d,m,u,y,v)=>mesh(uvBox(w,h,d,1.6),m,x+u,y,f+v,0,g);
+  for(let row=0;row<3;row++){
+   const cuts=row%2?[-1.15,-.77,0,.77,1.15]:[-1.15,-.38,.38,1.15];
+   for(let i=1;i<cuts.length;i++)fit(cuts[i]-cuts[i-1]-.025,.318,.105,(row+i)%3?M.stone:M.granite,(cuts[i]+cuts[i-1])/2,.22+row*.348,.72)
+  }
+  fit(2.39,.115,1.56,M.iron,0,1.119,0);
+  for(const side of [-1,1]){
+   fit(.132,1.4,.156,M.iron,side*1.04,1.99,-.48);
+   fit(.11,.11,.95,M.iron,side*1.04,2.365,-.19).rotation.x=-.75
+  }
+  const hood=new THREE.CylinderGeometry(.46,1.72,.83,4,1,false,Math.PI/4);
+  hood.scale(1,1,.64);mesh(hood,M.iron,x,3.046,f,0,g);
+  fit(2.49,.115,1.62,M.dark,0,2.637,0);
+  fit(2.51,.047,1.636,M.bronze,0,2.69,0);
+  fit(.64,.85,.41,M.iron,0,3.864,0);
+  for(const y of [3.52,4.267])fit(.735,.093,.506,M.iron,0,y,0);
+  for(let i=-3;i<=3;i++)mesh(new THREE.SphereGeometry(.034,6,4),M.bronze,x+i*.29,2.633,f+.816,0,g);
   // Ocaktaki kor, yükseltilmiş ağız ve kömürlerin arasından görünür.
   mesh(uvBox(1.95,.08,1.15,1),new THREE.MeshBasicMaterial({color:0xf56726}),x,1.18,f,0,g);
   for(const s of [-1,1]){

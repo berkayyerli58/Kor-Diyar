@@ -1,3 +1,4 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url)),animal=read('../src/game_meshy_animals.js').toString();
@@ -31,7 +32,7 @@ test('build Yelkor with real uploaded meshes and check paths, counter signs and 
  const part=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert.ok(i>=0&&j>i,a);return s.slice(i,j)};
  const scene=new THREE.Scene(),COL=[],labels=[],VILLAGE={x:-70,z:30},material=new THREE.MeshStandardMaterial();
  const mock={
-  THREE,scene,COL,VILLAGE,kdLoadMeshy:model,H:()=>42,FIRES:[],EMB:[],tUni:{uT:{value:0}},
+  THREE,mergeGeometries,Q:{pr:1},scene,COL,VILLAGE,kdLoadMeshy:model,H:()=>42,FIRES:[],EMB:[],tUni:{uT:{value:0}},
   pbr:()=>material.clone(),reg:m=>m,aMats:()=>new Proxy({},{get:()=>material}),
   uvBox:(w,h,d)=>new THREE.BoxGeometry(w,h,d),
   mesh:(geo,m,x,y,z,ry=0,g=scene)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o},
@@ -48,6 +49,13 @@ test('build Yelkor with real uploaded meshes and check paths, counter signs and 
  ].join('\n');
  const {buildVillage,GATES,ANG,CITY}=new Function(...Object.keys(mock),source)(...Object.values(mock));
  await buildVillage();scene.updateMatrixWorld(true);
+ for(const k of ['depo','iksir','demirci']){
+  const front=scene.getObjectByName('KisDekor_'+k).parent;
+  assert.ok(front.getObjectByName('KisIsik_'+k));
+  const parts=front.children.filter(o=>o.isMesh);
+  if(k==='iksir')assert.ok(parts.filter(o=>o.geometry.type==='LatheGeometry').length>=9);
+  if(k==='demirci')assert.ok(parts.some(o=>o.geometry.type==='CylinderGeometry'&&o.position.y>3&&o.geometry.parameters.radialSegments===4));
+ }
  const count=id=>scene.children.filter(o=>o.name==='Yelkor_'+id).length;
  assert.equal(count('kapi'),4);assert.equal(count('spring'),1);assert.equal(count('jade'),2);
  assert.ok(count('pavilion')>=10&&count('moon')>=2&&count('timber')===2);

@@ -158,5 +158,5 @@ Gövdeye ait skin vertex örnekleme ve kemik takipli sırt yerleşimi, sabit koo
 
 
 ## 2026.12.26.194 — Yelkor · Çarşıda ilk kar
-Depo, iksirci ve demirci ön kirişlerine sıcak mikro ışıklar, direk diplerine az kar. Depo sandıklarında saksı çamı ve kardan adam figürü. Ocak yanı, yollar, NPC ve çarpışma kaydı korunur. Özgün Three.js geometrisi, ek harici varlık yok. Üç cephede toplam altı mesh, yeni dinamik ışık yok. Gerçek sahne görünümü ve GPU ölçümü bekleniyor.
+İksirciye kafes arkalıklı raf, çekmeceler, şişeler ve havan, demirciye örgü taş, perçinli davlumbaz ve baca. Depo, iksirci ve demirci ön kirişlerine sıcak mikro ışıklar, direk diplerine az kar. Depo sandıklarında saksı çamı ve kardan adam figürü. Ocak yanı, yollar, NPC ve çarpışma kaydı korunur. Özgün Three.js geometrisi, ek harici varlık yok. Üç cephede toplam altı mesh, yeni dinamik ışık yok. Gerçek sahne görünümü ve GPU ölçümü bekleniyor.
 

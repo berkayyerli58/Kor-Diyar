@@ -18,7 +18,7 @@
 # Geliştirme Durumu
 
 ## 2026.12.26.194 — Yelkor · Çarşıda ilk kar
-Depo, iksirci ve demirci ön kirişlerine sıcak mikro ışıklar, direk diplerine az kar. Depo sandıklarında saksı çamı ve kardan adam figürü. Ocak yanı, yollar, NPC ve çarpışma kaydı korunur. Özgün Three.js geometrisi, ek harici varlık yok. Üç cephede toplam altı mesh, yeni dinamik ışık yok. Gerçek sahne görünümü ve GPU ölçümü bekleniyor.
+İksirciye kafes arkalıklı raf, çekmeceler, şişeler ve havan, demirciye örgü taş, perçinli davlumbaz ve baca. Depo, iksirci ve demirci ön kirişlerine sıcak mikro ışıklar, direk diplerine az kar. Depo sandıklarında saksı çamı ve kardan adam figürü. Ocak yanı, yollar, NPC ve çarpışma kaydı korunur. Özgün Three.js geometrisi, ek harici varlık yok. Üç cephede toplam altı mesh, yeni dinamik ışık yok. Gerçek sahne görünümü ve GPU ölçümü bekleniyor.
 
 ## 2026.12.26.193 — Yelkor · andezit meydan, surlar ve çarşı cepheleri
 Çeşme çevresinde şaşırtmalı, değişken boylu döşeme, aşınmış pahlar ve andezit dokusu. Yol ek yerleri yumuşatıldı. Sur kaidesi ve kapakları ayrıldı. Depoya kapı demirleri, sandıklar ve kiriş düzeltmesi, iksirciye kaplar, demirciye kömürlü ocak. NPC konumları ve çarpışma kaydı değişmedi. Kaynak: kaynak/src/game_city3.js. Özgün, çalışma anında üretilen geometri ve doku, mevcut lisanslı yerel malzemeler. Döşeme dokusu Q.pr ≥ 1 için 512 px (Orta, Yüksek ve Ultra), daha düşük değerlerde 256 px. 28 hedefli test geçti. Yüksek ayarda sabit kamera stüdyosunda meydan 46 → 52, sur 13 → 13 çizim çağrısı. Gerçek GPU süresi, %1 düşük FPS ve kalabalık savaş doğrulanmadı.
