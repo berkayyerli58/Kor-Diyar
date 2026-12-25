@@ -212,6 +212,7 @@ function kdFanCastVfx(s,caster,focus){
   kdSkillParticles({...s,col:glow},point.x,point.y,point.z,16,.25,.65,'rise',0,{priority:2,size:.78,alive});
   return
  }
+ if(s.id==='aykutsama'&&s.t==='blessing'&&caster?.kdFan?.raised){kdBellPearlStart(caster);return}
  if(typeof kdFanSetCastGlow==='function')kdFanSetCastGlow(caster,glow);
  const faint=s.t==='blessing'&&p.basic;
  const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,.94*p.power*(faint?.45:1)));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;

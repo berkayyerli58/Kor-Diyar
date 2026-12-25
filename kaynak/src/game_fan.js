@@ -222,7 +222,44 @@ function kdFanSetCastGlow(actor,col){
  const holder=actor?.kdFan?.holder,l=holder?.kdFanLight;if(!l)return;
  l.cast={action:actor.an.cur,col,power:.18};kdFanRefreshTipLight(holder);
 }
+// Ay Çanı • Kutsama. Sadece kabul edilen kullanımda yarat, sonraki atışlarda yeniden kullan.
+function kdBellPearlStart(actor,power=VQ()){
+ const r=actor?.kdFan;if(!r?.raised)return;
+ if(r.pearl)r.pearl.group.visible=false;
+ if(!(power>0))return;
+ if(!r.pearl){
+  const group=new THREE.Group();group.name='ay_sedef';r.inner.add(group);
+  function arc(radius,tube,length,color){
+   const geometry=new THREE.TorusGeometry(radius,tube,5,40,length).rotateX(Math.PI/2);
+   const mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color,transparent:true,depthWrite:false,toneMapped:false}));
+   group.add(mesh);return mesh
+  }
+  const lip=arc(.147,.008,2.55,0xd9fff2),wrist=arc(.047,.006,3.9,0x47c8c4),wave=arc(.15,.005,5.82,0x90f3eb);
+  lip.position.y=wave.position.y=.468;
+  r.pearl={group,lip,wrist,wave};
+ }
+ Object.assign(r.pearl,{age:0,power:Math.min(1,power),action:actor.an.cur});
+ r.pearl.group.visible=true;kdBellPearlTick(actor,0)
+}
+function kdBellPearlTick(actor,dt){
+ const r=actor.kdFan,p=r.pearl;if(!p?.group.visible)return;
+ const t=p.age+=Math.max(0,dt),{group,lip,wrist,wave,power}=p;
+ if(t>=.72||!r.holder.parent||actor.an.cur!==p.action||(dead||mount)){
+  group.visible=false;return
+ }
+ const fade=1-THREE.MathUtils.smoothstep(t,.31,.72);
+ lip.rotation.y=6.28*t/.72;lip.material.opacity=power*fade;
+ wrist.visible=t<.36&&power>.45;
+ if(wrist.visible){
+  r.inner.worldToLocal(r.hand.getWorldPosition(wrist.position));
+  wrist.quaternion.copy(r.holder.quaternion).invert();
+  wrist.material.opacity=.94*power*Math.sin(Math.PI*t/.36)
+ }
+ wave.position.y=.468+.18*t;wave.rotation.y=-t*2;wave.scale.setScalar(1+1.32*(1-(1-t/.72)**2));
+ wave.material.opacity=.8*power*fade
+}
 function kdFanTipTick(actor,dt){
+ if(actor?.kdFan?.pearl)kdBellPearlTick(actor,dt);
  const holder=actor?.kdFan?.holder,l=holder?.kdFanLight;if(!l)return;l.clock+=Math.max(0,dt);
  if(l.cast){const a=actor.an.cur,c=a?.getClip();if(dead||!holder.parent||!a||a!==l.cast.action||!c?.name.startsWith('kd_magic_'))l.cast=null;
   else{const t=Math.max(0,a.time||0),d=c.duration,hit=c.userData?.hit??d*.43,fade=THREE.MathUtils.smoothstep(t,0,Math.max(.08,hit*.72))*(1-THREE.MathUtils.smoothstep(t,Math.min(d-.04,hit+.095),d));
