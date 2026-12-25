@@ -75,3 +75,23 @@ test('normal cast has fewer particles and visibly dimmer, smaller visual layers 
  assert.ok(nv.scale.y<mv.scale.y*.70);
  assert.ok(np.geometry.attributes.position.count<mp.geometry.attributes.position.count*.70);
 });
+
+test('Ninja signature casts preserve the same budget, with distinct paths and no impact override',()=>{
+ for(const quality of [.45,1]){
+  const c=make('asn',quality),paths=new Set();
+  for(const id of ['olumpence','katliam','okyagmur','other']){
+   const s={id,t:'cone',mp:22,lv:16};
+   c.kdSkillCastVfx(s);
+   assert.equal(c.KD_SPELL_FX.length,4);
+   const points=c.KD_SPELL_FX[2].obj,attr=points.geometry.attributes;
+   assert.equal(attr.position.count,Math.round(40*(1+.55/3)*quality));
+   assert.equal(points.material.uniforms.uSwirl.value,id==='other'?.95:.045);
+   for(const k of ['position','aVel','aSize','aSeed'])assert.ok(attr[k].array.every(Number.isFinite));
+   paths.add(JSON.stringify([...attr.position.array.slice(0,9)]));
+   c.tickKdSkillVfx(5);assert.equal(c.scene.children.length,0);
+   const impact=c.kdSkillParticles(s,0,0,0,20,1,.7,'burst');
+   assert.equal(impact.material.uniforms.uSwirl.value,.24);c.tickKdSkillVfx(5);
+  }
+  assert.equal(paths.size,4);
+ }
+});

@@ -130,10 +130,40 @@ const KD_PARTICLE_FS=`
  if(uForm>.5){float g=vSeed*31.+(1.-vFade)*2.;vec2 q=vec2(cos(g)*p.x+sin(g)*p.y,-sin(g)*p.x+cos(g)*p.y);if(uForm<1.5){float d=abs(q.x)*2.6+abs(q.y)*1.05;core=1.-smoothstep(.10,.34,d);halo*=.55;}else{float w=.17*(1.-pow(abs(q.y+.05)*2.4,2.));core=(1.-smoothstep(w*.75,w,abs(q.x+q.y*q.y*.6)))*step(abs(q.y+.05),.41)*(.55+.45*smoothstep(-.4,.4,q.y));halo*=.35;}}
  float a=(core*.76+halo*.24)*vFade*(1.-smoothstep(.26,.51,sd));vec3 c=mix(uBase,uHi,core*(.6+vSeed*.4));gl_FragColor=vec4(c,a);}
 `;
+// One cast batch, distributed along three claw marks, a pair of inward
+// spirals or five rising arrow lanes. Positions are local to the cast origin.
+function kdNinjaCastTrail(id,i,n,r,ps,vs){
+ const lanes=id==='olumpence'?3:id==='katliam'?2:5;
+ const lane=i%lanes,u=(Math.floor(i/lanes)+.5)/Math.ceil((n-lane)/lanes);
+ const scale=Math.min(r,1.65),yaw=typeof face==='number'?face:0;
+ let x,y,z,vx,vy,vz;
+ if(id==='olumpence'){
+  x=(u-.5)*1.5+(lane-1)*.31;y=.32+u*1.26;z=.68+.28*Math.sin(u*Math.PI);
+  vx=.55;vy=.55+.22*u;vz=.62+.16*lane;
+ }else if(id==='katliam'){
+  const a=lane*Math.PI+u*4.6,d=.62+.39*u;
+  x=Math.sin(a)*d;y=.08+u*.73;z=Math.cos(a)*d;
+  vx=-.78*x+.52*z;vy=1.14+.61*u;vz=-.78*z-.52*x;
+ }else{
+  const spread=lane-2;
+  x=spread*(.17+.09*u);y=.12+u*.9;z=.24+.37*u;
+  vx=spread*.26;vy=2.46+u*1.24;vz=.98+.48*u;
+ }
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ ps.push((x*c+z*s)*scale,y,(z*c-x*s)*scale);
+ vs.push(vx*c+vz*s,vy,vz*c-vx*s);
+}
 function kdSkillParticles(s,x,y,z,count=36,r=1,life=.75,mode='burst',dir=0,opts={}){
  if(![x,y,z,count,r,life].every(Number.isFinite)||life<=0)return;
  const q=VQ(),p=kdFxPalette(s),n=Math.max(6,Math.min(85,Math.round(count*q*(kdIsBasicSkillVfx(s)?.65:1)))),ps=[],vs=[],seed=[],size=[];
- for(let i=0;i<n;i++){const a=mode==='forward'?dir+(Math.random()-.5)*1.05:Math.random()*Math.PI*2;
+ const signature=mode==='rise'&&P.cls==='asn'&&['olumpence','katliam','okyagmur'].includes(s.id);
+ for(let i=0;i<n;i++){
+  if(signature){
+   kdNinjaCastTrail(s.id,i,n,r,ps,vs);
+   seed.push(Math.random());size.push((.108+Math.random()*.085)*(opts.size||1)*(kdIsBasicSkillVfx(s)?.82:1));
+   continue
+  }
+  const a=mode==='forward'?dir+(Math.random()-.5)*1.05:Math.random()*Math.PI*2;
   const d=mode==='rise'||mode==='inward'?r*(.45+Math.random()*.55):r*Math.random()*.23;
   ps.push(Math.sin(a)*d,Math.random()*.2,Math.cos(a)*d);
   const speed=(.8+Math.random()*2.6)*(mode==='forward'?1.8:1)*(mode==='inward'?-1:1);
@@ -141,7 +171,7 @@ function kdSkillParticles(s,x,y,z,count=36,r=1,life=.75,mode='burst',dir=0,opts=
   seed.push(Math.random());size.push((.08+Math.random()*.17)*(mode==='rise'?1.28:1.0)*(opts.size||1)*(kdIsBasicSkillVfx(s)?.82:1));
  }
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('aVel',new THREE.Float32BufferAttribute(vs,3));g.setAttribute('aSeed',new THREE.Float32BufferAttribute(seed,1));g.setAttribute('aSize',new THREE.Float32BufferAttribute(size,1));
- const m=kdFxMaterial(p,KD_PARTICLE_VS,KD_PARTICLE_FS,{uLife:{value:life},uPixels:{value:innerHeight*.8*(renderer.getPixelRatio?.()||1)},uGravity:{value:mode==='rise'||mode==='inward'?-.4:5.0},uSwirl:{value:mode==='rise'||mode==='inward'?.95:.24}});
+ const m=kdFxMaterial(p,KD_PARTICLE_VS,KD_PARTICLE_FS,{uLife:{value:life},uPixels:{value:innerHeight*.8*(renderer.getPixelRatio?.()||1)},uGravity:{value:mode==='rise'||mode==='inward'?-.4:5.0},uSwirl:{value:signature?.045:mode==='rise'||mode==='inward'?.95:.24}});
  const obj=new THREE.Points(g,m);obj.position.set(x,y,z);obj.frustumCulled=false;obj.renderOrder=6;return kdFxAdd(obj,life,true,null,opts);
 }
 const KD_ARC_FS=`

@@ -33,7 +33,7 @@ function stripImages(b){
 }
 test('real sword, axe and dagger GLBs use a single 9/15/24 particle batch',async()=>{
  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
- for(const [id,cls,start] of [['war_t3','war',.21],['war_t4','war',.55],['nin_h0','nin',.07]]){
+ for(const [id,cls,start] of [['war_t3','war',.21],['war_t4','war',.55],['nin_h0','nin',.07],['nin_h0','asn',.07]]){
   const b=stripImages(readFileSync(new URL('../../oyun/assets/silah/'+id+'.glb',import.meta.url)));
   const loaded=await new Promise((resolve,reject)=>loader.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'',resolve,reject));
   const holder=new THREE.Group();holder.add(loaded.scene);const end=new THREE.Box3().setFromObject(loaded.scene,true).max.y;
