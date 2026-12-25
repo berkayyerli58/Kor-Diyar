@@ -1,0 +1,75 @@
+import {byId,idOf as idOfKey,keyOf,lookup} from '../catalog/identity.js'
+import {effects,packKeyOf} from '../catalog/collection.js'
+import {filters as noFilters,queryCards,variations} from '../catalog/groups.js'
+import {ARCHETYPES,ROLES,TYPES,taxonomyOf} from '../catalog/taxonomy.js'
+import {toDoc} from '../core/document/adapter.js'
+import {forms} from '../core/forms.js'
+import {formOfVersion,versionsOf} from '../catalog/versions.js'
+import {contextTags,fitsContext,CONTEXT_FILTERS} from '../catalog/contextFilters.js'
+
+// Published presets behind the facade: stable keys from ids.lock.json (via
+// catalog/identity.js), taxonomy facets (spec §6) and compact index entries.
+export {byId,idOfKey,keyOf,lookup,ARCHETYPES as archetypes,ROLES as roles,TYPES as types}
+export const packOf=e=>packKeyOf(e)==='classic'?'classic':e.kind
+export const recordOf=id=>Number.isSafeInteger(id)?byId.get(id):undefined
+export const count=()=>effects.length
+
+export function facetsOf(e){
+  const t=taxonomyOf(e)
+  return {type:t.type,role:t.role,archetype:t.archetype,playback:t.playback,level:t.level,
+    element:t.element,scale:t.scale,collection:t.collection,family:t.family,tags:t.tags,summary:t.summary}
+}
+export const publishedDoc=e=>{
+  const t=taxonomyOf(e)
+  return toDoc(e,{key:keyOf(e.id),taxonomy:{type:t.type,role:t.role,playback:t.playback,family:t.family}})
+}
+
+export function entryOf(e){
+  const t=taxonomyOf(e)
+  return {
+    ref:'fx:'+e.id,id:e.id,key:keyOf(e.id),level:t.level,
+    name:e.short,description:e.name,summary:t.summary,action:contextTags(e).action,context:contextTags(e),
+    kind:e.kind,...(e.mods.length?{mods:e.mods}:{}),
+    type:t.type,role:t.role,archetype:t.archetype,element:t.element,
+    scale:t.scale,playback:t.playback,collection:t.collection,
+    family:t.family,tags:t.tags,palette:e.colors,
+    seconds:+(e.duration/e.energy).toFixed(3),variants:variations(e).length,
+    ...(versionsOf(e.id).length>1?{versions:versionsOf(e.id).slice(1).map(v=>({version:v,form:formOfVersion(e.id,v),seedDecides:forms[formOfVersion(e.id,v)]}))}:{}),
+    ...(e.form?{form:e.form,seedDecides:forms[e.form]}:{})
+  }
+}
+
+// Text and facet search over the published catalog. Text, group, theme,
+// technique and cue filters reuse the indexed library query; one card per
+// family unless filters.family lists the variants of one family.
+const passed=['group','cat','count','series','influence','cue','theme','technique','type','role','archetype','element','collection','level']
+const same=(a,b)=>a==null||String(a).toLowerCase()===String(b).toLowerCase()
+export function search(query='',f={},{limit=20,cursor}={}){
+  let list
+  if(f.family){
+    const first=effects.find(e=>taxonomyOf(e).family===f.family)
+    list=first?variations(first).filter(e=>taxonomyOf(e).family===f.family):[]
+  }else{
+    const legacy=noFilters()
+    for(const key of passed)if(f[key]!=null)legacy[key]=String(f[key])
+    if(f.scale!=null)legacy.size=String(f.scale)
+    if(f.playback!=null)legacy.mode=String(f.playback)
+    if(f.kind&&legacy.group==='all')legacy.group=f.kind
+    list=queryCards(legacy,String(query??''),new Set(),[],f.look||'cinematic')
+  }
+  const tag=f.tag?String(f.tag).toLowerCase():null
+  const context=Object.fromEntries(['action','weapon',...Object.keys(CONTEXT_FILTERS)].filter(k=>f[k]!=null).map(k=>[k,f[k]]))
+  if(f.kind||f.family||tag||Object.keys(context).length){
+    list=list.filter(e=>{
+      const t=taxonomyOf(e)
+      return same(f.kind,e.kind)&&same(f.type,t.type)&&same(f.role,t.role)&&
+        same(f.archetype,t.archetype)&&same(f.element,t.element)&&
+        same(f.scale,t.scale)&&same(f.playback,t.playback)&&
+        same(f.collection,t.collection)&&same(f.level,t.level)&&
+        (!tag||t.tags.includes(tag))&&fitsContext(e,context)
+    })
+  }
+  const size=Math.max(1,Math.min(200,Number(limit)||20)),start=Math.max(0,Number.parseInt(cursor??'0',10)||0)
+  const items=list.slice(start,start+size).map(entryOf)
+  return {items,total:list.length,next:start+size<list.length?String(start+size):null}
+}

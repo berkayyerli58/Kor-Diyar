@@ -1,0 +1,762 @@
+{
+ "tarih": "2026-12-25",
+ "durum": "Kaynak kütüphanesi. Oyuna bağlı değil.",
+ "modeller": [
+  {
+   "dosya": "silahlar/elven-dagger.glb",
+   "ad": "Elven Dagger",
+   "kaynak": "https://mint.gg/free-3d-models/elven-dagger",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19164,
+   "bayt": 1242744,
+   "sha256": "12268d75a5c62dcfe163b650d9a9050a207b1fe0d0cf0bda48b7f6bf5347630e"
+  },
+  {
+   "dosya": "silahlar/fantasy-orc-cleaver-sword.glb",
+   "ad": "Fantasy Orc Cleaver Sword",
+   "kaynak": "https://mint.gg/free-3d-models/fantasy-orc-cleaver-sword",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19088,
+   "bayt": 2112152,
+   "sha256": "d8e3056498b6357c0dd497685db5df95da29f150833d33082a6111cb930bd76a"
+  },
+  {
+   "dosya": "silahlar/flanged-mace.glb",
+   "ad": "Flanged Mace",
+   "kaynak": "https://mint.gg/free-3d-models/flanged-mace",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19222,
+   "bayt": 2102932,
+   "sha256": "3c3bc356fa030ce8578a567d778d72e3cb8ac3cbe758ecc497019b0492446ccb"
+  },
+  {
+   "dosya": "silahlar/katana-sword.glb",
+   "ad": "Katana Sword",
+   "kaynak": "https://mint.gg/free-3d-models/katana-sword",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 18592,
+   "bayt": 1545480,
+   "sha256": "447f0e323bd5fdcb2db09580459b20ec8cd4cd29278eb77e881cf22fcb6acd27"
+  },
+  {
+   "dosya": "silahlar/medieval-halberd.glb",
+   "ad": "Medieval Halberd",
+   "kaynak": "https://mint.gg/free-3d-models/medieval-halberd",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19380,
+   "bayt": 1626488,
+   "sha256": "8ff1180be2dd5b4e2a9837db8a84ab6848aefda79f6bedc168d2c1e9e00100db"
+  },
+  {
+   "dosya": "silahlar/medieval-pike-spear.glb",
+   "ad": "Medieval Pike Spear",
+   "kaynak": "https://mint.gg/free-3d-models/medieval-pike-spear",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19180,
+   "bayt": 1330444,
+   "sha256": "6c49523623ba54424694a46286bfdfa5a54018fe019ea764894419fe5206d2e2"
+  },
+  {
+   "dosya": "silahlar/medieval-spear.glb",
+   "ad": "Medieval Spear",
+   "kaynak": "https://mint.gg/free-3d-models/medieval-spear",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19620,
+   "bayt": 1635332,
+   "sha256": "42619f8b0b06efe5b59498ac1f1b4729905d01b5679dbfeeb47b00e978734572"
+  },
+  {
+   "dosya": "silahlar/pirate-cutlass-sword.glb",
+   "ad": "Pirate Cutlass Sword",
+   "kaynak": "https://mint.gg/free-3d-models/pirate-cutlass-sword",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19130,
+   "bayt": 1424528,
+   "sha256": "4e485740fb374c8dcc20a28b5240e2b5a0f7136f33bebbffc15cb44df04f35d6"
+  },
+  {
+   "dosya": "silahlar/rapier-sword.glb",
+   "ad": "Rapier Sword",
+   "kaynak": "https://mint.gg/free-3d-models/rapier-sword",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19338,
+   "bayt": 1654672,
+   "sha256": "170f692a97de22ac4caa52aa0d2979a760e46b1a2bc848394baebafc20e500d7"
+  },
+  {
+   "dosya": "silahlar/roman-gladius-sword.glb",
+   "ad": "Roman Gladius Sword",
+   "kaynak": "https://mint.gg/free-3d-models/roman-gladius-sword",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 18592,
+   "bayt": 1401576,
+   "sha256": "ec0f6e03885f337e73cd383ddd058c15b59f27133fcf960d37fb675306617baa"
+  },
+  {
+   "dosya": "silahlar/viking-battle-axe.glb",
+   "ad": "Viking Battle Axe",
+   "kaynak": "https://mint.gg/free-3d-models/viking-battle-axe",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19806,
+   "bayt": 1775184,
+   "sha256": "3ca4c096d9a63514015bfa5d74398e9e488b6e49ccdfad3284bafa81077b722e"
+  },
+  {
+   "dosya": "silahlar/archery-quiver.glb",
+   "ad": "Archery Quiver",
+   "kaynak": "https://mint.gg/free-3d-models/archery-quiver",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19022,
+   "bayt": 1807616,
+   "sha256": "599426281e2d8eae135714578e6ee8a9193de5753615ea81abbee13536630cd4"
+  },
+  {
+   "dosya": "silahlar/recurve-bow.glb",
+   "ad": "Recurve Bow",
+   "kaynak": "https://mint.gg/free-3d-models/recurve-bow",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19996,
+   "bayt": 1515024,
+   "sha256": "cd968016004ee6b6bbf04c0fc45dfe11cc493a5cd9aa46a9c52c430a74c1cf26"
+  },
+  {
+   "dosya": "silahlar/folding-hand-fan.glb",
+   "ad": "Folding Hand Fan",
+   "kaynak": "https://mint.gg/free-3d-models/folding-hand-fan",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19972,
+   "bayt": 1458092,
+   "sha256": "30335dcf54bcfcd861988a64b902768e30820e5b7f7c38dcf2b6b814f3560b5c"
+  },
+  {
+   "dosya": "silahlar/magic-wand.glb",
+   "ad": "Magic Wand",
+   "kaynak": "https://mint.gg/free-3d-models/magic-wand",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 18742,
+   "bayt": 1312836,
+   "sha256": "887e1e82968e028ca2df9d11b82e817c66e98248ae960931cb106dc021205467"
+  },
+  {
+   "dosya": "zirhlar/armored-gauntlet.glb",
+   "ad": "Armored Gauntlet",
+   "kaynak": "https://mint.gg/free-3d-models/armored-gauntlet",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19962,
+   "bayt": 1927156,
+   "sha256": "14835659564e9586988f5098a145550f1154f6a7ed6a04f7c659a2975e7388dc"
+  },
+  {
+   "dosya": "zirhlar/medieval-knight-armor.glb",
+   "ad": "Medieval Knight Armor",
+   "kaynak": "https://mint.gg/free-3d-models/medieval-knight-armor",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19478,
+   "bayt": 1850416,
+   "sha256": "5c25abe4526261286445f3d81cd5048d1ee3a361dd3ff7f0e334999b017a9541"
+  },
+  {
+   "dosya": "zirhlar/plate-armor-breastplate.glb",
+   "ad": "Plate Armor Breastplate",
+   "kaynak": "https://mint.gg/free-3d-models/plate-armor-breastplate",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19488,
+   "bayt": 1856596,
+   "sha256": "9b34310adf2b2119903af33d327d0da9f1efb909ff4e258ad2653f8fd2a4f4a6"
+  },
+  {
+   "dosya": "zirhlar/samurai-armor.glb",
+   "ad": "Samurai Armor",
+   "kaynak": "https://mint.gg/free-3d-models/samurai-armor",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19998,
+   "bayt": 2512568,
+   "sha256": "20449ecfc40d97691007856a0495d6a4c08c4da3a0620c41418d28d330a3a2cf"
+  },
+  {
+   "dosya": "zirhlar/samurai-helmet.glb",
+   "ad": "Samurai Helmet",
+   "kaynak": "https://mint.gg/free-3d-models/samurai-helmet",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19866,
+   "bayt": 2569552,
+   "sha256": "d0e30f3e432eacbd4c5a2fa96c2ae70179887692475274fb7af41bd79a03ac93"
+  },
+  {
+   "dosya": "zirhlar/viking-horned-helmet.glb",
+   "ad": "Viking Horned Helmet",
+   "kaynak": "https://mint.gg/free-3d-models/viking-horned-helmet",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19958,
+   "bayt": 1918132,
+   "sha256": "4a9bea5147d0dafa0b09d225dd3e38ec9fecf18247f379e38414ebb82219eed2"
+  },
+  {
+   "dosya": "binekler/pegasus-winged-horse.glb",
+   "ad": "Pegasus Winged Horse",
+   "kaynak": "https://mint.gg/free-3d-models/pegasus-winged-horse",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19258,
+   "bayt": 1629444,
+   "sha256": "e3d0da28ebf1ccfe5d053bd8a1ae3bff5d666d6f919ebdbe4148c0949db9e88c"
+  },
+  {
+   "dosya": "binekler/war-elephant.glb",
+   "ad": "War Elephant",
+   "kaynak": "https://mint.gg/free-3d-models/war-elephant",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19978,
+   "bayt": 2549904,
+   "sha256": "9f25a503a36937f32d2fe94b2bd87a7feb4a1a4a1a7cf63f98fa31e51084ee5c"
+  },
+  {
+   "dosya": "binekler/white-unicorn.glb",
+   "ad": "White Unicorn",
+   "kaynak": "https://mint.gg/free-3d-models/white-unicorn",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19982,
+   "bayt": 1490892,
+   "sha256": "f3591e955432b849d70249ff48a37114c3f5ac81ee3f4faac15fcb4d82621874"
+  },
+  {
+   "dosya": "binekler/dire-wolf.glb",
+   "ad": "Dire Wolf",
+   "kaynak": "https://mint.gg/free-3d-models/dire-wolf",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19462,
+   "bayt": 2360544,
+   "sha256": "cdebae7d276e45ed9e10ed29b217d19e4d515d7e942f7c26f32419e0509f8a82"
+  },
+  {
+   "dosya": "binekler/arabian-horse.glb",
+   "ad": "Arabian Horse",
+   "kaynak": "https://mint.gg/free-3d-models/arabian-horse",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19656,
+   "bayt": 1734412,
+   "sha256": "6df25f467227ab1fe5fd5815019cf9706cf4ca1a0040fa1986e3cbe331873e99"
+  },
+  {
+   "dosya": "binekler/black-stallion-horse.glb",
+   "ad": "Black Stallion Horse",
+   "kaynak": "https://mint.gg/free-3d-models/black-stallion-horse",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 18998,
+   "bayt": 1461364,
+   "sha256": "088177e40be910aab8710e5646620b1d09bd104c725530aa1fd5c18ab3919174"
+  },
+  {
+   "dosya": "binekler/friesian-horse.glb",
+   "ad": "Friesian Horse",
+   "kaynak": "https://mint.gg/free-3d-models/friesian-horse",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19668,
+   "bayt": 1525992,
+   "sha256": "01180161d7dfb640dda754653a321d8d69c3cbf464fbdcd5d3a50397040e8dc6"
+  },
+  {
+   "dosya": "binekler/saddled-riding-horse.glb",
+   "ad": "Saddled Riding Horse",
+   "kaynak": "https://mint.gg/free-3d-models/saddled-riding-horse",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19970,
+   "bayt": 1525764,
+   "sha256": "6cf26f26e5cfd33b8964ed21f214918768354a735daec0f229f1e0785f1cb143"
+  },
+  {
+   "dosya": "binekler/white-horse.glb",
+   "ad": "White Horse",
+   "kaynak": "https://mint.gg/free-3d-models/white-horse",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19156,
+   "bayt": 1379972,
+   "sha256": "3701ad4080c9e2c208151c025e608dbc44c2e4401266613bb795d07ec42a0249"
+  },
+  {
+   "dosya": "binekler/bactrian-camel.glb",
+   "ad": "Bactrian Camel",
+   "kaynak": "https://mint.gg/free-3d-models/bactrian-camel",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19968,
+   "bayt": 2715264,
+   "sha256": "af3ccda64ea095fa51cbf8fd22e0b4c49cdd0238415247cf8c9457b8b8b06781"
+  },
+  {
+   "dosya": "binekler/siberian-tiger.glb",
+   "ad": "Siberian Tiger",
+   "kaynak": "https://mint.gg/free-3d-models/siberian-tiger",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19400,
+   "bayt": 2311028,
+   "sha256": "4dfcd6fb84a9368d5dee1c047f09c6eab86ecc3f1213427fd77c4e29d6eb6a94"
+  },
+  {
+   "dosya": "binekler/arctic-wolf.glb",
+   "ad": "Arctic Wolf",
+   "kaynak": "https://mint.gg/free-3d-models/arctic-wolf",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 18856,
+   "bayt": 1799780,
+   "sha256": "51528c79fbd287566a65f5dfbe589270582759f27eec1b5ea6a9e10d82775e1d"
+  },
+  {
+   "dosya": "binekler/horse-saddle.glb",
+   "ad": "Horse Saddle",
+   "kaynak": "https://mint.gg/free-3d-models/horse-saddle",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19970,
+   "bayt": 1420248,
+   "sha256": "2b836f29c8a0948b45f5eb1140dd72fd3795dd9346afd9c4c2d47fd6613f2c4a"
+  },
+  {
+   "dosya": "petler/fire-phoenix-bird.glb",
+   "ad": "Fire Phoenix Bird",
+   "kaynak": "https://mint.gg/free-3d-models/fire-phoenix-bird",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19870,
+   "bayt": 1905960,
+   "sha256": "edd81833b31ffb6a0db5ca23e7299adecc3c09f36984cca70f201f5ff5ea8f0d"
+  },
+  {
+   "dosya": "petler/blue-ice-dragon.glb",
+   "ad": "Blue Ice Dragon",
+   "kaynak": "https://mint.gg/free-3d-models/blue-ice-dragon",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19060,
+   "bayt": 2363828,
+   "sha256": "f167c595b4d99b224821bf7710811b4d0e9a0d62f7c428ddf78264fed6520ad5"
+  },
+  {
+   "dosya": "petler/black-dragon.glb",
+   "ad": "Black Dragon",
+   "kaynak": "https://mint.gg/free-3d-models/black-dragon",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 18984,
+   "bayt": 1712580,
+   "sha256": "bb46b62d3276170ae7eba417c258dd8771ad28f07e9b2fce8a45f3298b232e46"
+  },
+  {
+   "dosya": "petler/red-winged-dragon.glb",
+   "ad": "Red Winged Dragon",
+   "kaynak": "https://mint.gg/free-3d-models/red-winged-dragon",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19644,
+   "bayt": 1482884,
+   "sha256": "3676c5eee2acb2f6ca903fb03dc99625094eca0710b345841be364afc7c17aaf"
+  },
+  {
+   "dosya": "petler/golden-eagle.glb",
+   "ad": "Golden Eagle",
+   "kaynak": "https://mint.gg/free-3d-models/golden-eagle",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19818,
+   "bayt": 1610056,
+   "sha256": "84aa2f3029c0bae47d89ee442be208aa8020c4c3b7bfa9d0812686f5d09bf7ba"
+  },
+  {
+   "dosya": "petler/snowy-owl.glb",
+   "ad": "Snowy Owl",
+   "kaynak": "https://mint.gg/free-3d-models/snowy-owl",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19432,
+   "bayt": 1777488,
+   "sha256": "42f89ba60d787a57fc8f6d0a9e556fb12d88ebedd7e0e746a9c214871eccbafb"
+  },
+  {
+   "dosya": "petler/peregrine-falcon.glb",
+   "ad": "Falcon",
+   "kaynak": "https://mint.gg/free-3d-models/peregrine-falcon",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 18998,
+   "bayt": 1723696,
+   "sha256": "a4925745dfd89c073c382fbe6893a320d20de8112e6b4cf3b4c8cb637504f7ed"
+  },
+  {
+   "dosya": "petler/red-fox.glb",
+   "ad": "Red Fox",
+   "kaynak": "https://mint.gg/free-3d-models/red-fox",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19718,
+   "bayt": 1714496,
+   "sha256": "e8f2ba85d8eab8d468e0c2e0adad13c6845276c60f52c43c887041303ba870ab"
+  },
+  {
+   "dosya": "petler/red-panda.glb",
+   "ad": "Red Panda",
+   "kaynak": "https://mint.gg/free-3d-models/red-panda",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19742,
+   "bayt": 1477248,
+   "sha256": "b4ccdffd0b73f114e74c07bebc008ede27ad42bd7d62b96380241179d899d3bd"
+  },
+  {
+   "dosya": "petler/giant-panda-cub.glb",
+   "ad": "Giant Panda Cub",
+   "kaynak": "https://mint.gg/free-3d-models/giant-panda-cub",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19910,
+   "bayt": 1488528,
+   "sha256": "a9d46eec5b43036eb8ba8cf883e0a71e0b2dbac48ebbb670c7452680056f749d"
+  },
+  {
+   "dosya": "petler/fox-cub.glb",
+   "ad": "Fox Cub",
+   "kaynak": "https://mint.gg/free-3d-models/fox-cub",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19826,
+   "bayt": 1674412,
+   "sha256": "0b30d63da6e1b9ffc621bfd6c21ba19aa69339ed3996f2af34b5c1d48e8e111e"
+  },
+  {
+   "dosya": "petler/kitsune-nine-tailed-fox.glb",
+   "ad": "Kitsune Nine-Tailed Fox",
+   "kaynak": "https://mint.gg/free-3d-models/kitsune-nine-tailed-fox",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19256,
+   "bayt": 1501528,
+   "sha256": "b98a0aa55ce226513a7434eaa8d759aa67f18c784c12af3fdd77412cb477c44a"
+  },
+  {
+   "dosya": "npcler/ancient-chinese-warrior.glb",
+   "ad": "Ancient Chinese Warrior",
+   "kaynak": "https://mint.gg/free-3d-models/ancient-chinese-warrior",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19664,
+   "bayt": 2249308,
+   "sha256": "df72cb2804ca113fe15091863dbd3ba5f66ca1a7ff6280a8fe1b27f38ddf2249"
+  },
+  {
+   "dosya": "npcler/barbarian-warrior-character.glb",
+   "ad": "Barbarian Warrior Character",
+   "kaynak": "https://mint.gg/free-3d-models/barbarian-warrior-character",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19772,
+   "bayt": 2378000,
+   "sha256": "89a7a20e87074be28df56cd319b7f02190839ee94340ac920730f87e36c67e21"
+  },
+  {
+   "dosya": "npcler/black-ninja-character.glb",
+   "ad": "Black Ninja Character",
+   "kaynak": "https://mint.gg/free-3d-models/black-ninja-character",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19472,
+   "bayt": 1160708,
+   "sha256": "d7ccb362a05ca904af6707b10b2bef3eeba3d2013bf19865f7da02142b622525"
+  },
+  {
+   "dosya": "npcler/dark-elf-warrior.glb",
+   "ad": "Dark Elf Warrior",
+   "kaynak": "https://mint.gg/free-3d-models/dark-elf-warrior",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19238,
+   "bayt": 2123996,
+   "sha256": "c6ccb67cd0e17862904df8e3fa11052fe4005fcdc5727ddea5d035cccebdf112"
+  },
+  {
+   "dosya": "npcler/female-ninja-character.glb",
+   "ad": "Female Ninja Character",
+   "kaynak": "https://mint.gg/free-3d-models/female-ninja-character",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19130,
+   "bayt": 1227680,
+   "sha256": "e20b8c8a110fa8f367685e9d08d85466da87f53b5edc7d19daad1787e4646ac0"
+  },
+  {
+   "dosya": "npcler/female-samurai-warrior.glb",
+   "ad": "Female Samurai Warrior",
+   "kaynak": "https://mint.gg/free-3d-models/female-samurai-warrior",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19718,
+   "bayt": 2830008,
+   "sha256": "e655f08895ed25791c2ecd941483550e8073bc913bf6acaf6f0ae542aa0c96b5"
+  },
+  {
+   "dosya": "npcler/goblin-shaman.glb",
+   "ad": "Goblin Shaman",
+   "kaynak": "https://mint.gg/free-3d-models/goblin-shaman",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 18780,
+   "bayt": 1671148,
+   "sha256": "61beafca23d2a29d360c2fc7a44c67d700ba5d18c32a5b07feefc0fd53ec16f4"
+  },
+  {
+   "dosya": "npcler/japanese-geisha-character.glb",
+   "ad": "Japanese Geisha Character",
+   "kaynak": "https://mint.gg/free-3d-models/japanese-geisha-character",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19420,
+   "bayt": 2543308,
+   "sha256": "f20e04d1a741fcd70626b37c9ec41cc5d131a0dbc2d1393c73b65c525b4a40ac"
+  },
+  {
+   "dosya": "npcler/lich-undead-sorcerer.glb",
+   "ad": "Lich Undead Sorcerer",
+   "kaynak": "https://mint.gg/free-3d-models/lich-undead-sorcerer",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19820,
+   "bayt": 1847516,
+   "sha256": "657322e9f2f7053523c76b4d9281bc2d692dfcd6d2fac384df7677ef17956b51"
+  },
+  {
+   "dosya": "npcler/martial-arts-monk-character.glb",
+   "ad": "Martial Arts Monk Character",
+   "kaynak": "https://mint.gg/free-3d-models/martial-arts-monk-character",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 18812,
+   "bayt": 1689684,
+   "sha256": "5cbe2489bf3846192b40ce80d1030ac5362a31ff4ad59ffe55ec8eb6247d0beb"
+  },
+  {
+   "dosya": "npcler/medieval-archer-character.glb",
+   "ad": "Medieval Archer Character",
+   "kaynak": "https://mint.gg/free-3d-models/medieval-archer-character",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19672,
+   "bayt": 1645620,
+   "sha256": "85015fefa73001cfc46b1407170f732b5630ba6867da5a2f359614cd076e514c"
+  },
+  {
+   "dosya": "npcler/medieval-blacksmith-character.glb",
+   "ad": "Medieval Blacksmith Character",
+   "kaynak": "https://mint.gg/free-3d-models/medieval-blacksmith-character",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19006,
+   "bayt": 1384804,
+   "sha256": "ae9a9b915156f5c2bd2710e26fee2517988161fb2129bae493c0990bc7445863"
+  },
+  {
+   "dosya": "npcler/medieval-monk-in-brown-robe.glb",
+   "ad": "Medieval Monk in Brown Robe",
+   "kaynak": "https://mint.gg/free-3d-models/medieval-monk-in-brown-robe",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19500,
+   "bayt": 2270632,
+   "sha256": "fccc4a461ca9afe862546101664bb871b3f90050ea2d9ba3488f5338972a2185"
+  },
+  {
+   "dosya": "npcler/medieval-peasant-farmer.glb",
+   "ad": "Medieval Peasant Farmer",
+   "kaynak": "https://mint.gg/free-3d-models/medieval-peasant-farmer",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19854,
+   "bayt": 1769216,
+   "sha256": "5b90be90aca468e5688b775b5b9b98384e6f8bc0463dbbc02436419b99ae7a7d"
+  },
+  {
+   "dosya": "npcler/medieval-peasant-woman.glb",
+   "ad": "Medieval Peasant Woman",
+   "kaynak": "https://mint.gg/free-3d-models/medieval-peasant-woman",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19054,
+   "bayt": 1906348,
+   "sha256": "4ed626494facfd7aaf1d02a7a6d3c0f3f680f08d0cf4e33df68274ea9e9c01ef"
+  },
+  {
+   "dosya": "npcler/samurai-warrior-character.glb",
+   "ad": "Samurai Warrior Character",
+   "kaynak": "https://mint.gg/free-3d-models/samurai-warrior-character",
+   "lisans": "CC0-1.0",
+   "uretici": "Mint (yapay zekâ ile üretilmiş)",
+   "ucgen": 19434,
+   "bayt": 2601364,
+   "sha256": "1939e90d63e15975aa0ce450466956587f66ebb7ee4e7c0789392a352373a60f"
+  },
+  {
+   "dosya": "polyhaven/antique_estoc/antique_estoc.gltf",
+   "ad": "antique_estoc",
+   "kaynak": "https://polyhaven.com/a/antique_estoc",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 2528092
+  },
+  {
+   "dosya": "polyhaven/antique_katana_01/antique_katana_01.gltf",
+   "ad": "antique_katana_01",
+   "kaynak": "https://polyhaven.com/a/antique_katana_01",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 647055
+  },
+  {
+   "dosya": "polyhaven/ornate_medieval_dagger/ornate_medieval_dagger.gltf",
+   "ad": "ornate_medieval_dagger",
+   "kaynak": "https://polyhaven.com/a/ornate_medieval_dagger",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 2136712
+  },
+  {
+   "dosya": "polyhaven/ornate_medieval_mace/ornate_medieval_mace.gltf",
+   "ad": "ornate_medieval_mace",
+   "kaynak": "https://polyhaven.com/a/ornate_medieval_mace",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 2762129
+  },
+  {
+   "dosya": "polyhaven/ornate_war_hammer/ornate_war_hammer.gltf",
+   "ad": "ornate_war_hammer",
+   "kaynak": "https://polyhaven.com/a/ornate_war_hammer",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 2089819
+  },
+  {
+   "dosya": "polyhaven/wooden_axe_03/wooden_axe_03.gltf",
+   "ad": "wooden_axe_03",
+   "kaynak": "https://polyhaven.com/a/wooden_axe_03",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 2267798
+  },
+  {
+   "dosya": "polyhaven/wooden_handle_saber/wooden_handle_saber.gltf",
+   "ad": "wooden_handle_saber",
+   "kaynak": "https://polyhaven.com/a/wooden_handle_saber",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 1820022
+  },
+  {
+   "dosya": "polyhaven/katana_stand_01/katana_stand_01.gltf",
+   "ad": "katana_stand_01",
+   "kaynak": "https://polyhaven.com/a/katana_stand_01",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 556992
+  },
+  {
+   "dosya": "polyhaven/horse_statue_01/horse_statue_01.gltf",
+   "ad": "horse_statue_01",
+   "kaynak": "https://polyhaven.com/a/horse_statue_01",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 1283596
+  },
+  {
+   "dosya": "polyhaven/wooden_lantern_01/wooden_lantern_01.gltf",
+   "ad": "wooden_lantern_01",
+   "kaynak": "https://polyhaven.com/a/wooden_lantern_01",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 3768780
+  },
+  {
+   "dosya": "polyhaven/wooden_crate_01/wooden_crate_01.gltf",
+   "ad": "wooden_crate_01",
+   "kaynak": "https://polyhaven.com/a/wooden_crate_01",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 2277087
+  },
+  {
+   "dosya": "polyhaven/wine_barrel_01/wine_barrel_01.gltf",
+   "ad": "wine_barrel_01",
+   "kaynak": "https://polyhaven.com/a/wine_barrel_01",
+   "lisans": "CC0-1.0",
+   "uretici": "Poly Haven",
+   "bayt": 924683
+  }
+ ],
+ "paketler": [
+  {
+   "klasor": "animasyonlar/{insan,at,dortayak,kus,ejderha}",
+   "kaynak": "https://github.com/Mesh2Motion/mesh2motion-app",
+   "commit": "342da14956893dab0d2a4687588c2ce09f423e01",
+   "lisans": "CC0-1.0 (varlıklar), MIT (kod)"
+  },
+  {
+   "klasor": "animasyonlar/quaternius-ual1",
+   "kaynak": "https://github.com/J-Ponzo/gltf-universal-animation-library",
+   "commit": "e24c23cf2a1323488a3faa226ea7ea21f644b73e",
+   "lisans": "CC0-1.0",
+   "uretici": "Quaternius"
+  },
+  {
+   "klasor": "karakterler",
+   "kaynak": "https://github.com/mintdotgg/free-animated-3d-characters",
+   "commit": "fb28f069e4cee4b20c0c071df1930257f87941f4",
+   "lisans": "CC0-1.0"
+  },
+  {
+   "klasor": "efektler/eteru",
+   "kaynak": "https://github.com/SunneV/Eteru-ThreeJS-VFX",
+   "commit": "a97ab4e24a1271d50e88bcffe0e766b4805c3331",
+   "lisans": "Apache-2.0",
+   "not_": "LICENSE ve NOTICE korunmalı. Ses dosyaları farklı lisanslı olduğu için alınmadı."
+  },
+  {
+   "klasor": "efektler/xsxb-slash",
+   "kaynak": "https://github.com/sparklecatta-lang/XSXB-Slash",
+   "commit": "d3c23c84676118ef3b02465c0965a965376e815f",
+   "lisans": "MIT"
+  },
+  {
+   "klasor": "efektler/three.quarks",
+   "kaynak": "https://github.com/Alchemist0823/three.quarks",
+   "surum": "0.16.0",
+   "lisans": "MIT"
+  }
+ ]
+}

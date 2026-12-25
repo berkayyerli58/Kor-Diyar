@@ -1,0 +1,193 @@
+<h1 align="center">
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?src=github">
+    <img src="docs/media/eteru-on-light.svg" width="360" alt="Eteru ThreeJS VFX">
+  </a>
+</h1>
+
+<p align="center">
+  <strong>5,016 presets</strong> · 561 minis · 59 blocks · 200 block parts · 39 attacks · 7 surface reactions · 2 duels · WebGL 2
+</p>
+
+<p align="center">
+  <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest"><img src="https://img.shields.io/github/v/release/SunneV/Eteru-ThreeJS-VFX?label=Release&amp;labelColor=202B38&amp;color=21776F" alt="Latest release"></a>
+  <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases"><img src="https://img.shields.io/github/downloads/SunneV/Eteru-ThreeJS-VFX/total?label=Downloads&amp;labelColor=202B38&amp;color=6356A4" alt="Total downloads of release assets"></a>
+  <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/stargazers"><img src="https://img.shields.io/github/stars/SunneV/Eteru-ThreeJS-VFX?style=flat&amp;label=Stars&amp;logo=github&amp;logoColor=white&amp;labelColor=202B38&amp;color=E2AB4C" alt="GitHub stars · View stargazers"></a>
+  <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/forks"><img src="https://img.shields.io/github/forks/SunneV/Eteru-ThreeJS-VFX?style=flat&amp;label=Forks&amp;labelColor=202B38&amp;color=4479AA" alt="GitHub forks"></a>
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?src=github"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsunnev.goatcounter.com%2Fcounter%2F%252FEteru-ThreeJS-VFX.json&amp;query=%24.count&amp;label=Studio%20visits&amp;labelColor=202B38&amp;color=288476&amp;cacheSeconds=120" alt="Studio visits"></a>
+  <a href="https://github.com/sponsors/SunneV"><img src="https://img.shields.io/badge/Sponsor-SunneV-DB4D84?style=flat&amp;logo=githubsponsors&amp;logoColor=FF82B4&amp;labelColor=202B38" alt="Sponsor SunneV on GitHub"></a>
+</p>
+
+<p align="center">
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?src=github"><strong>Open studio</strong></a> ·
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1"><strong>Play Survival</strong></a> ·
+  <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest">Download</a> ·
+  <a href="#whats-new">What’s new</a> ·
+  <a href="docs/STUDIO.md">Guide</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@SunneV"><img src="docs/media/youtube.svg" width="26" height="26" align="absmiddle" alt="YouTube"> <strong>@SunneV</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://x.com/_SunneV_"><img src="docs/media/x.svg" width="26" height="26" align="absmiddle" alt="X"> <strong>@_SunneV_</strong></a>
+</p>
+
+## Effect highlights
+
+**Carmine Florist** · Open a bloom to replay its seed. Mix petals, leaves and flame in **Colors**.
+
+| [Carmine · Seed 15](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=15&theme=carmine&view=cinema&repeat=1&src=github) | [Ice · Seed 4868](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=4868&theme=ice&view=cinema&repeat=1&src=github) | [Amber · Seed 2025](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=2025&theme=amber&view=cinema&repeat=1&src=github) |
+| :---: | :---: | :---: |
+| [<img src="docs/media/florist-carmine.gif" width="280" alt="Two crimson roses above emerald leaves and golden trails">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=15&theme=carmine&view=cinema&repeat=1&src=github) | [<img src="docs/media/florist-ice.gif" width="280" alt="Three icy roses in blue flame, mist and rising crystals">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=4868&theme=ice&view=cinema&repeat=1&src=github) | [<img src="docs/media/florist-amber.gif" width="280" alt="Four amber roses unfolding over a ring of fire">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=2025&theme=amber&view=cinema&repeat=1&src=github) |
+
+| [Angelic Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=special&variant=angelic&power=ultimate&seed=733&wingPitch=32&impact=launch&force=154&src=github) | [Fireball vs. Hex Dome](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true&src=github) | [Arrow through mist](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=130&mistGust=100&mistGlow=75&src=github) |
+| :---: | :---: | :---: |
+| [<img src="docs/media/angelic-strike.gif" width="280" alt="Feathered wings, a dive and four rising halos">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | [<img src="docs/media/combat-mist.webp" alt="A fireball breaks a hexagonal dome and pushes mist out in a ring" width="280">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true&src=github) | [<img src="docs/media/arrow-mist.webp" alt="An ice arrow parts the mist at flight height, then a weaker wave reaches the ground" width="280">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=130&mistGust=100&mistGlow=75&src=github) |
+| **[Heart of the Tide · #4767](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repeat=1&src=github)** | **[Judgment from Heaven · #4561](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4561&repeat=1&src=github)** | **[Cinder Sphere · #4773](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4773&repeat=1&src=github)** |
+| <img width="280" src="docs/media/spell-4767-heart-of-the-tide.gif" alt="Two koi spiral around a floating pearl"> | <img width="280" src="docs/media/spell-4561-judgment-from-heaven.gif" alt="A lance of light cracks the ground"> | <img width="280" src="docs/media/spell-4773-cinder-sphere.gif" alt="Sparks peel away from a molten sphere"> |
+| **[Summit Thunderstorm · #4785](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4785&repeat=1&src=github)** | **[Heart of the Asteroid · #4601](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4601&repeat=1&src=github)** | **[Firmament Cleaver · #4721](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4721&repeat=1&src=github)** |
+| <img width="280" src="docs/media/spell-4785-summit-thunderstorm.gif" alt="Lightning branches over the summit"> | <img width="280" src="docs/media/spell-4601-heart-of-the-asteroid.gif" alt="A tumbling meteor throws dust out of its crater"> | <img width="280" src="docs/media/spell-4721-firmament-cleaver.gif" alt="A blade opens a rift across the sky"> |
+
+| [Archmage Gothic Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) | [Meadow Aqueduct Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github) |
+| :---: | :---: |
+| ![Gold and blue beams collide in the cathedral nave](docs/media/duel-clash.gif) | ![Ivory ducks under a staff, their beams meet and a glass shield breaks](docs/media/duel-counter.gif) |
+
+[More effects](docs/SHOWCASE.md) · [Surface reactions](docs/REACTIONS.md)
+
+## What's new
+
+**v2026.12.24 · Happy New Year**
+
+Wave a flag made of nothing but sparks. The new category [Flags](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&cat=flags&src=github) has 51 countries, 45 of them from Europe: every flag climbs out of the grass, flies in the wind and breaks into fireworks of its own colours. Watch [Happy New Year](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=new-year&src=github), a scene with music, where a golden [clock](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4963&src=github) breaks at midnight and the new year catches fire. All wings of the library have weight now: the body moves first and the feathers are torn after it. Effects that were missing on phones show up again.
+
+**v2026.12.23 · Merry Christmas**
+
+Watch [Christmas Eve](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=christmas-eve&src=github), a scene with music: a tree grows out of the snow, a great star opens and ten gifts burst open, each with a living wonder inside. All of it is in the library as well: the [tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4961&src=github), the [gift](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4962&src=github) and ten new effects from a [black hole](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4951&src=github) to a [jellyfish of moonlight](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4955&src=github). Press **?** in any view to see what is where.
+
+**v2026.12.22 · A voice for every spell**
+
+Both duels sound new. Ice and glass ring high, lightning snaps, stone and fire carry the weight, and everything goes quiet for a moment before the great blows. A song from Eteru Survival plays under each fight. Open the [cathedral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) or the [meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github) and press the speaker button.
+
+**v2026.12.21 · Two duels, rebuilt**
+
+Watch two mages take down a [cathedral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) and a [meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github). Both fights have new places, new figures, heavier hits, fog and grass that move out of the way, and sound. Press the speaker button to hear them. Their spells are in the library as 20 new effects, starting with [Dawnlance](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4931&src=github).
+
+**v2026.12.20 · Phoenix in Roblox**
+
+Take the phoenix to [Roblox](docs/STUDIO.md#roblox) with burning feathers, streaming flames and a boiling sun, in real 3D. The export paints 12 images from your seed and colours, and you upload them once. Every other effect exports as a flipbook, now brighter, sharper and in its true size.
+
+**v2026.12.19 · Phoenix**
+
+Summon the new [phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419&src=github). It is born from a burning feather, climbs, bursts its own sun and dives. Roll the seed for another bird, or call it into a fight as a [special attack](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=special&variant=phoenix&src=github).
+
+**v2026.12.18 · Redrawn spells**
+
+See [Frost Nova](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=454&src=github), [Lightning Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=501&src=github), [Raise Skeleton](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=756&src=github) and 20 more spells in a new look. Fifteen others keep their original and offer the redraw as **V2** under the tool tabs. Each new seed builds another version of a redrawn spell.
+
+**v2026.12.17 · Survival on your phone, now smoother**
+
+Open [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1&src=github) on a phone and tap START. The left thumb runs. Swipe with the right thumb to dash, or tap a spot to land there. The round button casts your ultimate. Pinch to zoom, and turn the game upright or sideways with one button.
+
+**v2026.12.15 · Watercolor Grove**
+
+Grow a painted [tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4928&src=github), a [spreading tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4929&src=github) or a [bush](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4930&src=github). Whole boughs bend in the wind, leaves fall and every new seed grows another plant. Push the leaves with the pointer.
+
+The same trees and bushes now stand in [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1). They bend under blasts, meteors break them, and a crown that hides you or a foe folds away. Settings add an FPS counter.
+
+**v2026.12.14 · 16 languages**
+
+Use the studio and Eteru Survival in English, Polish, German, Japanese, Korean, Chinese, Spanish, European Portuguese, French, Turkish, Thai, Ukrainian, Italian, Czech, Hungarian or Russian. Pick a flag at the bottom of the start screen or switch inside any workspace. Your project and run stay as they are.
+
+The Crimson Wing Count now has 10,000 HP, outlined area attacks and a new arrival. The camera glides between heroes in the lobby.
+
+**v2026.12.13 · [Play Eteru Survival for free](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1)**
+
+A spell test grew into a single-player game inside the studio. Step through the gate as the Knight, survive six waves in Graveyard and find a rare ultimate. Recruit 15 heroes and unlock spells separately in the Forge. The game is still experimental and a strong build can quickly become overpowered.
+
+Aim with the mouse. Hold the left mouse button or Shift to preview a dash. Extra spells find targets automatically. On a phone the left thumb runs, the right thumb swipes or taps to dash. [Read the controls and see how gifts work.](docs/SURVIVAL.md)
+
+<p align="center">
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1"><img src="docs/media/survival-graveyard.webp" width="31%" alt="The Knight arrives through a rift in Graveyard"></a>
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1"><img src="docs/media/survival-wave.webp" width="31%" alt="Eteru Slash and homing spells disperse a wave in the grass"></a>
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1"><img src="docs/media/survival-dive.webp" width="31%" alt="Angel Strike drives a shock wave through the horde"></a>
+</p>
+
+[Angel Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4926&src=github) and [Dawn Pillar](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4927&src=github) bring two Survival ultimates to the VFX catalog. Choose **Ultimate level** from 1 to 5 to preview the reach and strength of each cast.
+
+<details>
+<summary>Previous releases</summary>
+
+**v2026.12.12 · [Volume Atlas](docs/VOLUME_ATLAS.md)** adds 100 volumetric presets and 561 standalone mini presets. Open **Creative → Library → Minis** and search for a material or spell. In Combat try **Crescent Furrows**, **Thunder Kiln**, **Glass Orchard** or **Arc Urchin**, or equip one of five new wards.
+
+Use **Seed** above the camera controls to replay and share a variation. [Carmine Florist](docs/VOLUME_ATLAS.md#carmine-florist) has independent petal, leaf and flame palettes. Combat supports ten opponents in an 80 × 40 m mist field, with a starting distance of 15 m.
+
+| Feature | v2026.12.11 | v2026.12.12 | Change |
+| :--- | ---: | ---: | ---: |
+| Playable presets | 4,825 | **4,925** | **+100** |
+| Library cards | 3,297 | **3,397** | **+100** |
+| Editable blocks | 46 | **46** | — |
+| Attack variants | 34 | **38** | **+4** |
+| Fight plans | 12 | **12** | — |
+| Surface reactions | 7 | **7** | — |
+
+**v2026.12.11** speeds up catalog searches as you type. The effect counts are unchanged from v2026.12.10.
+
+**v2026.12.9** · Arrows and bolts push mist sideways at flight height, with a delayed wave below. Switching attacks reuses GPU resources and recent previews. [Browse attacks](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github)
+
+| Feature | v2026.12.8 | v2026.12.9 | Change |
+| :--- | ---: | ---: | ---: |
+| Weapons with a descending arrow wake | 0 | **2** | **↑ 2** |
+| Mist demonstrations | 1 | **2** | **↑ 1** |
+| Playable presets | 4,812 | **4,812** | — |
+| Surface reactions | 7 | **7** | — |
+| Attack variants | 33 | **33** | — |
+
+<details>
+<summary>v2026.12.8 · Reactive Mist</summary>
+
+| Feature | v2026.12.7 | v2026.12.8 | Change |
+| :--- | ---: | ---: | ---: |
+| [Surface reactions](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=responses&src=github) | 0 | **7** | **↑ 7** |
+| [Visual action filters](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct&src=github) | 0 | **8** | **↑ 8** |
+| Presets tagged by visual action | 0 | **72** | **↑ 72** |
+| [GPU mist layers in Combat](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&mist=true&src=github) | 0 | **8** | **↑ 8** |
+| [Duels with reactive mist](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&t=5.85&src=github) | 0 | **2** | **↑ 2** |
+| Playable presets | 4,812 | **4,812** | — |
+| Library cards | 3,284 | **3,284** | — |
+| Attack variants | 33 | **33** | — |
+
+The seven reactions extend existing presets. Try [Charged Puddle #518](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=518&src=github) to see lightning follow the water around dry ground.
+
+</details>
+
+</details>
+
+## Features
+
+Choose one of 16 interface languages from the flag bar on the start screen or the flag button inside a workspace. The editor remembers the choice in this browser. See [Interface languages](docs/LOCALIZATION.md) for dictionary conventions and translation checks.
+
+| Workspace | Features |
+| --- | --- |
+| [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | 561 minis, 59 blocks, 200 block parts, editable paths, grouped tracks, camera keys and My FX version history |
+| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 5,016 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
+| [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 39 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
+| [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Two choreographed duels and a Christmas night, all with sound, shot selection and timeline scrubbing |
+| [Survival](docs/SURVIVAL.md) | 15 heroes, 19 spells, adaptive effects, a bestiary, the Forge and a three-phase boss |
+| [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal, models for Roblox |
+
+[Run locally](docs/STUDIO.md#run-locally) · [Build](docs/STUDIO.md#build-and-extend) · [License](LICENSE) · [Credits](THIRD_PARTY.md) · [SunneV](https://github.com/SunneV)
+
+## Inspiration and reuse
+
+| Source | Contribution |
+| --- | --- |
+| [00GameDevs](https://00gamedevs.com/en/) · [@00GameDevs on X](https://x.com/00GameDevs) | [Watercolor Rose](https://00gamedevs.com/en/effects/watercolor-rose/) inspired [Carmine Florist](#effect-highlights). The gallery inspired 99 studies in [Volume Atlas](docs/VOLUME_ATLAS.md). |
+| [Watercolor Tree 1](https://00gamedevs.com/en/objects/watercolor-tree/), [Watercolor Tree 2](https://00gamedevs.com/en/objects/watercolor-tree-v4/) and [Watercolor Bush](https://00gamedevs.com/en/objects/watercolor-bush/) by 00GameDevs (MIT) | Layout, shading and motion of the [Watercolor Grove](src/packs/grove/) presets |
+| [Shio VFX Lab by NourMtir0722](https://github.com/NourMtir0722/shio-vfx-lab/tree/6d145119fc4d87a97f531a712bac0d7eebbe893f) | Inspiration for nine [Arcane Forms](docs/STUDIO.md#arcane-forms) |
+| [TsubuNova by HarukiExplorer](https://github.com/HarukiExplorer/tsubunova) | Inspiration for six prismatic blocks |
+| [Nightglass Kestrel by Kevin Ngo](https://github.com/kevintngo/nightglass-kestrel/tree/ef3206a4ddedcd1707c52556d246a53dffc05e6f) | Pose curves and weapon motion reference |
+| [@Yandii01](https://x.com/Yandii01/status/2133815234880213404) and [@HoshiiiNooooo](https://x.com/HoshiiiNooooo/status/2134020667087667472) | Duel choreography references |
+| [Three.js and OrbitControls](https://github.com/mrdoob/three.js/tree/r187) · [NixieFX by Avetis Zakharyan](https://www.npmjs.com/package/nixie-fx/v/0.1.25) | Rendering, camera controls and particle math |
+| [Bree Serif by TypeTogether](https://github.com/google/fonts/tree/main/ofl/breeserif) · [Nunito Project](https://github.com/google/fonts/tree/main/ofl/nunito) | Fonts |
+
+**[Local MCP server](docs/MCP.md)** · 24 tools for live edits, variants, shader generation, GPU profiling, frame comparisons and MP4 export.

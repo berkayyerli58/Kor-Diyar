@@ -1,0 +1,62 @@
+import {lang,t} from '../i18n/runtime.js'
+import {escapeHtml as esc,translatedHtml as th} from './dom.js'
+import {npc,term} from './combatText.js'
+import {damageAt,initialHP} from '../combat/damage.js'
+import {equipmentIcon} from './equipment.js'
+
+function bar(label,totals=''){
+  return '<div class="cbHealth"><div><b>'+esc(label)+'</b><strong></strong>'+totals+'</div><progress></progress></div>'
+}
+export function combatMeters(root){
+  const host=document.createElement('div')
+  host.className='cbMeters paper'
+  root.append(host)
+  let actors,ward,previous,language,last=-1,collapsed=false
+  function mount(plan){
+    previous=plan;language=lang;last=-1
+    host.innerHTML='<button data-fold-health title="'+th('combat.toggleMeters')+'">'+equipmentIcon('shield')+'<span>'+th('combat.damage')+'</span></button>'+
+      (plan.groupWard?bar(t('combat.domeNpc',{index:plan.groupWard.caster+1})):'')+
+      '<div class="cbHPs">'+plan.enemies.map(o=>bar(npc(o.i+1),'<em></em>')).join('')+'</div>'
+    const elements=[...host.querySelectorAll('.cbHealth')].map(el=>({
+      el,amount:el.querySelector('strong'),value:el.querySelector('progress'),last:el.querySelector('em')}))
+    ward=plan.groupWard?elements.shift():null
+    actors=elements
+    const fold=host.querySelector('button')
+    const refresh=()=>{
+      fold.setAttribute('aria-expanded',String(!collapsed))
+      host.querySelector('.cbHPs').hidden=collapsed
+    }
+    fold.onclick=()=>{collapsed=!collapsed;refresh()}
+    refresh()
+  }
+  function paint(row,current,max,unit,flash){
+    row.el.style.setProperty('--flash',flash)
+    if(row.current===current&&row.max===max)return
+    row.current=current;row.max=max
+    row.value.max=max
+    row.value.value=current
+    const ratio=current+' / '+max
+    row.amount.textContent=unit==='hits'?t('combatTimeline.hits',{count:ratio},max):ratio+' '+term(unit)
+  }
+  return (plan,time)=>{
+    if(plan!==previous||language!==lang)mount(plan)
+    if(time===last)return
+    last=time
+    const info=damageAt(plan,time)
+    if(ward){
+      const w=info.ward
+      paint(ward,w.remaining,w.max,w.unit,w.flash)
+      if(w.broken&&ward.broken!==w.broken)ward.amount.textContent=t('combat.broken',{unit:term(w.unit)})
+      ward.broken=w.broken
+    }
+    for(const [i,row] of actors.entries()){
+      const a=info.enemies[i]
+      paint(row,a.hp,initialHP,'HP',a.flash)
+      const block=a.blocked&&a.flash>0
+      if(row.total===a.total&&row.hit===a.lastHit&&row.block===block)continue
+      row.total=a.total;row.hit=a.lastHit;row.block=block
+      row.last.textContent=block?t('combatTerms.reactionGuard'):a.total?'−'+a.total:''
+      row.el.title=t('combat.totals',{index:i+1,last:a.lastHit,total:a.total})
+    }
+  }
+}
