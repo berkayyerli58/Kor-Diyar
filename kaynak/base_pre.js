@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.26.190';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.26.191';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1708,10 +1708,10 @@ function updHud(){$('#lv').textContent=P.lvl;$('#hpb').style.width=P.hp/S.hp*100
  const els=$('#hot').children;for(let i=0;i<SKN&&els[i];i++){const ci=i;els[i].style.setProperty('--cd',cds[ci]>0?cds[ci]/skStat(ci).cd*100:0)}
  if(els[SKN])els[SKN].style.setProperty('--cd',potCd>0?potCd*100:0);if(target&&(target.dead||d2(target)>70))setTarget(null);if(target)updTF();
  kdMapReadout(zoneName(),P.x,P.z,fpsV)}
-// #pos remains the suffix target of the three regional waypoint renderers.
+// Harita modülleri her karede #pos alanına rota ekler. Eski metni sıfırla, FPS ayrı kalsın.
 function kdMapReadout(region,x,z,fps,nowMs=Date.now()){
  const set=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
- set('#kdArea',region);set('#kdXZ',Math.round(x)+', '+Math.round(z));set('#pos',fps+' FPS');
+ set('#kdArea',region);set('#kdXZ',Math.round(x)+', '+Math.round(z));set('#pos','');set('#kdFps',fps+' FPS');
  const clock=$('#kdTime'),sec=Math.floor(nowMs/1000);
  if(clock.kdSecond===sec)return;
  clock.kdSecond=sec;
