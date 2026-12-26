@@ -164,18 +164,20 @@ function kdNinTablo(o,c){
  const L=[w,.62*oa,c.onAyak*D_],R=[w,-.52*oa,c.arkaAyak*D_];
  // Hançerler önde, bilek yönü sabit. Kalça kısa bir dönüşle dirseğe öncülük eder.
  const frame=(t,s,turn,reach,side,free,weight)=>{
-  const active=[side,-.235,reach],other=[.135,-.26,free];
+  // Temasta alçal, kesişten sonra karşı eli bir sonraki vuruşa taşı.
+  const load=Math.max(0,(reach-.225)/.19);
+  const active=[side,-.29+load*.118,reach],other=[.18+.04*load,-.295,free];
   return [t,s>0?active:other,[-.15,-.98,-.09],s>0?other:active,
-   [.145,s*turn,o[14]*k,0,.53+s*weight],,[.15,-.98,-.09]]
+   [.145+.085*load,s*turn,o[14]*k+.03*load,0,.53+s*weight],,[.15,-.98,-.09]]
  };
- const ready=(t,s)=>frame(t,s,-.21,.225,.14,.32,-.055);
+ const ready=(t,s)=>frame(t,s,-.17,.225,.17,.32,-.055);
  function cut([d,hit],i){
   const s=i%2===0?1:-1,step=i===4?.084:i===2?.066:i===0?.077:0;
   return {d,hit,k:[ready(0,s),
-   frame(hit-.205,s,-.22,.22,.155,.32,-.055),
-   frame(hit-.105,s,-.11,.30,.155,.30,-.015),
-   frame(hit,s,.14,.415,.054,.255,.046),
-   frame(hit+.105,s,.245,.39,-.015,.225,.065),
+   frame(hit-.205,s,-.19,.22,.19,.32,-.055),
+   frame(hit-.105,s,-.09,.29,.185,.30,-.015),
+   frame(hit,s,.16,.415,.025,.235,.06),
+   frame(hit+.105,s,.225,.368,-.045,.225,.075),
    ready(1,-s)],L:[[.025,.46,w,L[1]+step,L[2]]],R:[[.46,.96,...R]]}
  }
  return {son:'kd_vr_nd',ad:i=>'kd_nin_d_atk'+(i+1),bekle:'kd_nin_d_guard',hz:96,dur:{L,R},veri:i=>({kdNin:'d_atk'+(i+1),kdReverse:true}),bilek:kdNinBilek,

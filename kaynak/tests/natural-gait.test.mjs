@@ -152,6 +152,7 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
   for(let i=0;i<32;i++){
    mix.setTime(c.duration*i/32);root.updateMatrixWorld(true);
    assert.ok(p('LeftFoot').distanceTo(p('RightFoot'))>.07,name);
+   if(kind==='d'){const r=p('RightHand'),l=p('LeftHand');assert.ok(r.y>l.y+.07,name+' sağ el yukarıda');assert.ok(r.x<l.x-.68,name+' açık tutuş')}
    for(const side of ['Right','Left']){
     const upper=p(side+'Arm'),elbow=p(side+'ForeArm'),hand=p(side+'Hand');
     const bend=THREE.MathUtils.radToDeg(elbow.clone().sub(upper).angleTo(hand.clone().sub(elbow)));
