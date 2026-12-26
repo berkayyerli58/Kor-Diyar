@@ -62,8 +62,9 @@ function kdPvpMod(m){
  const net=kdFast.get(id)?.netId;if(!net)return;
  const crit=Math.random()*100<S.crit,pierce=Math.random()*100<S.pierce;e.kdCritical=crit;let d=S.atk*kdZar(kind)*mult;if(crit)d*=2+(S.critDmg||0)/100;
  kdPvp.son=now;kdPvp.vur.set(id,now);if(!kdPvpTaze(kdPvp.once,id,KD_PVP.kin))kdPvp.ilk.set(id,now);
- kdNet.send(net,{t:'ph',n:++kdPvp.n,m:kdPvpP().mod,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1});
- kdImpactKick(crit?'critical':kind==='finisher'?'finisher':'hit');crit?sfx.crit():sfx.hit();if(kind!=='dot')sparkFx(e.x,gY(e.x,e.z)+1.2,e.z,crit?0xe5b15e:0xc4a17b,crit?5:3)}}
+ kdWaitImpact(e,++kdPvp.n,kind);
+ kdNet.send(net,{t:'ph',n:kdPvp.n,m:kdPvpP().mod,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1});
+}}
 function kdPvpKabul(p,mod){ // gelen saldırı benim kurallarıma göre de geçerli mi
  if(!kdPvpAlan()||god||protT>0)return null;const id=kdIdOf(p),f=kdFast.get(id)?.last,o=id&&kdPvpO(id);if(!f||!o)return null;
  if(Math.hypot(f.x-P.x,f.z-P.z)>KD_PVP.menzil||kdPvpGuven(f.x,f.z))return null;
@@ -76,12 +77,12 @@ kdNet.on.ph=(m,p)=>{
  let d=Math.min(m.d,1e6);if(!m.p)d=Math.max(1,d-S.def*.6);d*=1-Math.min(75,S.reduce||0)/100;if(shield>0)d*=1-SHIELD_R/100;
  d=Math.max(1,Math.round(Math.min(d*KD_DUEL_SCALE,S.hp*KD_DUEL_CAP)));P.hp=Math.max(0,P.hp-d);lastHurt=now;kdImpactKick(m.k===2?'elite':'hurt');pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
  if(typeof kdBlkIptal==='function')kdBlkIptal('Hasar aldın, balık tutmayı bıraktın.');
- kdNet.send(p.id,{t:'pr',d,c:m.c?1:0,h:Math.round(P.hp),m:S.hp});
+ kdNet.send(p.id,{t:'pr',n:m.n,d,c:m.c?1:0,h:Math.round(P.hp),m:S.hp});
  if(P.hp<=0){kdNet.send(p.id,{t:'po'});log(p.name+' seni yendi.','#ff7560');for(const x of [kdPvp.once,kdPvp.ilk])x.delete(id);kdPvp.son=-99;die();return}
  const dx=P.x-f.x,dz=P.z-f.z;
  if(m.k===3){if(now>=(kdPvp.sek||0)&&Math.hypot(dx,dz)<5){kdPvp.sek=now+.28;kdMePush(dx,dz,1.82,.22);hitReact('mob')}}
  else if(m.k===2){kdMePush(dx,dz,1.9,.30);if(!kdMeDown(1.25))hitReact('boss')}else if(m.k===1){kdMePush(dx,dz,.22,.12);hitReact('mob')}};
-kdNet.on.pr=(m,p)=>{const e=kdPvp.ent.get(kdIdOf(p));if(!e||!kdNum(m.d,m.h,m.m))return;e.maxhp=Math.max(1,m.m);e.hp=clamp(m.h,0,e.maxhp);e.kdCfg.hp=e.maxhp;e.kdHpT=now;pop(e.x,gY(e.x,e.z)+2.9,e.z,fmt(m.d),m.c?'cr':'');if(target===e)updTF()};
+kdNet.on.pr=(m,p)=>{const e=kdPvp.ent.get(kdIdOf(p));if(!e||!kdNum(m.d,m.h,m.m))return;if(!kdConfirmImpact(e,m))return;e.maxhp=Math.max(1,m.m);e.hp=clamp(m.h,0,e.maxhp);e.kdCfg.hp=e.maxhp;e.kdHpT=now;pop(e.x,gY(e.x,e.z)+2.9,e.z,fmt(m.d),m.c?'cr':'');if(target===e)updTF()};
 kdNet.on.ps=(m,p)=>{const w=kdPvp.gelen.get(kdIdOf(p));if(!kdNum(m.s,m.r,m.w,m.k)||!w?.length||performance.now()-w.at(-1)>3000||!kdPvpAlan()||god||protT>0)return; // yalnız az önce geçerli vuruş yapan tutabilir
  const h=clamp(Math.max(m.s,m.r),0,1.5);if(h>0&&now>kdPvp.tut){kdHold=Math.max(kdHold,h);kdPvp.tut=now+h+2.5;clearMoveState();log(m.s>0?'Sersemledin!':'Yerinde tutuldun!','#ff9a70')}if(m.w>0){kdSlowT=clamp(m.w,0,3);kdSlowK=1-clamp(m.k,0,.6)}};
 kdNet.on.po=(m,p)=>{ // yendiğim oyuncu bildirir; son 15 saniyede ona vurmuş olmalıyım

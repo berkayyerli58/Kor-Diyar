@@ -109,15 +109,17 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  const extra=ents.filter(e=>e.kind==='mob'&&!hit.includes(e)&&kdReachable(e,dir,arc,false,.2)).sort((a,b)=>d2(a)-d2(b));
  for(const e of extra){if(hit.length>=(nin4?6:3))break;hit.push(e)}
  if(ATK.fan&&typeof kdFanContactVfx==='function')kdFanContactVfx([0,1,0,2][step],dir,hit.length>0);
- for(let i=0;i<hit.length;i++)landImpact(hit[i],heavy,true,{dir,step,weight,secondary:i>0});
+ // Dört basamaklı genel tablo yerine altı kesişte de etkin eli izle.
+ const sparkStep=ATK.clip?.startsWith('kd_nin_d_atk')?ATK.adim%2:step;
+ for(let i=0;i<hit.length;i++)landImpact(hit[i],heavy,true,{dir,step:sparkStep,weight,secondary:i>0});
 }
 // A short spray from the near surface, with a different cutting direction
 // on the return stroke. Absolute time avoids frame-rate dependent travel.
-function kdStrikeSparks(t,y,s,heavy,step){
+function kdStrikeSparks(t,y,s,heavy,step,critical=t.kdCritical){
  if(typeof addFx!=='function'||typeof THREE==='undefined')return;
  const yaw=Math.atan2(t.x-P.x,t.z-P.z),dx=Math.sin(yaw),dz=Math.cos(yaw);
  const rad=Math.max(.20,Math.min(1.35,kdBodyRadius(t)*.76)),x=t.x-dx*rad,z=t.z-dz*rad,side=step===1?-1:1;
- const stone=t.kind==='stone',color=t.kdCritical?0xffe294:stone?0xd9bf91:P.cls==='spi'?0xbceaff:0xffbc70;
+ const stone=t.kind==='stone',color=critical?0xffe294:stone?0xd9bf91:P.cls==='spi'?0xbceaff:0xffbc70;
  // Kor already has its own crack and dust effect. Limit duplicate particles,
  // especially when a high attack-speed combo hits several targets.
  const quality=typeof Q==='undefined'?1:Q.fxq;
@@ -141,15 +143,48 @@ const kdDuzVurus=(p,s)=>Math.round((s.atk||0)*KD_DUZ_GUC*(WPN_ARCH[p.cls]?.dmg||
 // following combo. These are peak velocities; knock integrates to zero.
 const KD_FINISHER_RECOIL=Object.freeze({war:5.8,spi:4.0,mag:3.6,nin:2.4,asn:3.4});
 function kdMeleeRecoil(c,heavy){return heavy?(KD_FINISHER_RECOIL[c]||4.0):1.4}
-function landImpact(t,heavy,melee,opts={}){
- if(!kdAttackable(t))return false;
- hurtEnt(t,KD_DUZ_GUC*(WPN_ARCH[P.cls]?.dmg||1),opts.secondary?'secondary':heavy?'finisher':'normal');const s=sizeOf(t),hy=t.kind==='stone'?2:1.2*s,y=H(t.x,t.z)+hy;
+// Rakibin yanıtı gelene kadar temas işareti verme. Her sıra numarası yalnız bir kez tüketilir.
+function kdWaitImpact(e,n,kind){
+ const q=e.kdWaitingHits??=new Map();
+ if(q.size>=64)q.delete(q.keys().next().value);
+ q.set(n,{kind,time:performance.now(),actor:me,start:ATK.start,cut:e.kdPendingCut});
+}
+function kdConfirmImpact(e,m){
+ const q=e.kdWaitingHits;
+ // Eski istemciler yanıtlarında sıra numarasını geri göndermiyordu.
+ const n=m.n??q?.keys().next().value,h=q?.get(n);
+ if(!h||!(m.d>0))return false;
+ q.delete(n);
+ if(h.actor!==me||dead||e.dead||performance.now()-h.time>3000)return false;
+ const crit=!!m.c;
+ kdImpactKick(crit?'critical':h.kind==='finisher'?'finisher':'hit');
+ crit?sfx.crit():sfx.hit();
+ if(h.kind!=='dot')sparkFx(e.x,gY(e.x,e.z)+1.2,e.z,crit?0xe5b15e:0xc4a17b,crit?5:3);
+ if(h.cut&&h.start===ATK.start&&ATK.on){
+  const {heavy,melee,opts}=h.cut;
+  kdContactVisual(e,heavy,melee,opts,crit);
+ }
+ return true;
+}
+function kdContactVisual(t,heavy,melee,opts,critical){
+ const s=sizeOf(t),y=H(t.x,t.z)+(t.kind==='stone'?2:1.2*s);
  if(!opts.secondary&&melee&&P.cls==='nin'&&!isRanged()){
   const prev=me.kdHancerTemas;
   me.kdHancerTemas={t,at:now,n:prev?.t===t&&now-prev.at<.85?prev.n+1:1}
  }
- if(!opts.secondary&&melee){kdMarkContact(me,heavy,t.kdCritical);kdStrikeSparks(t,y,s,heavy,opts.step)}
+ if(!opts.secondary&&melee){kdMarkContact(me,heavy,critical);kdStrikeSparks(t,y,s,heavy,opts.step,critical)}
  if(heavy&&!opts.secondary){const col=P.cls==='spi'?0xadeaff:P.cls==='mag'?0xb787ff:0xe6ac6e;flash(t.x,y,t.z,col,.72,.11);lightBurst(t.x,y,t.z,col,4,.11)}
+}
+function landImpact(t,heavy,melee,opts={}){
+ if(!kdAttackable(t))return false;
+ const kind=opts.secondary?'secondary':heavy?'finisher':'normal',power=KD_DUZ_GUC*(WPN_ARCH[P.cls]?.dmg||1);
+ if(t.kdDuel||t.kdPvp){
+  t.kdPendingCut={heavy,melee,opts};
+  try{hurtEnt(t,power,kind)}finally{t.kdPendingCut=null}
+  return false;
+ }
+ hurtEnt(t,power,kind);
+ kdContactVisual(t,heavy,melee,opts,t.kdCritical);
  if(t.dead||!t.obj||t.kind==='stone')return true;
  // Var olan hit klibi yalnızca müsait yaratıkta oynatılır; saldırısı kesilmez, boss sersemletilmez.
  if(t.kind==='mob'&&t.an?.lock<=0&&t.ch?.acts?.hit){
