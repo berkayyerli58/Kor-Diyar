@@ -63,10 +63,10 @@ function kdMountedLowerPose(actor,mounted,dt,phase){
 }
 // Eyerde kılıç: kaldır, hedefe indir, atın yanından savur, taşıma duruşuna dön. Yönler binicinin önüne göredir (+Z ön, -X sağ).
 const KD_MOUNT_CUTS=[
- {up:[[-.45,.72,.42],[-.16,.97,.15]],hit:[[-.68,-.38,.66],[-.65,-.47,.61]],end:[[-.87,-.44,-.21],[-.78,-.52,-.48]],turn:-.49,yat:.39},
- {up:[[-.28,.60,.75],[-.48,.81,.32]],hit:[[.68,-.34,.74],[.69,-.46,.57]],end:[[.93,-.32,.22],[.90,-.37,-.26]],turn:.78,yat:-.46},
- {up:[[.33,.42,.85],[.51,.67,.55]],hit:[[-.69,-.29,.69],[-.73,-.39,.57]],end:[[-.97,-.17,-.14],[-.85,-.19,-.49]],turn:-.57,yat:.43},
- {up:[[-.19,.83,.47],[-.27,.94,-.26]],hit:[[.71,-.44,.59],[.67,-.62,.45]],end:[[.90,-.52,.16],[.80,-.59,-.18]],turn:.85,yat:-.52}];
+ {up:[-.45,.72,.42],hit:[-.68,-.38,.66],end:[-.87,-.44,-.21],turn:-.49,yat:.39},
+ {up:[-.28,.60,.75],hit:[.68,-.34,.74],end:[.93,-.32,.22],turn:.78,yat:-.46},
+ {up:[.33,.42,.85],hit:[-.69,-.29,.69],end:[-.97,-.17,-.14],turn:-.57,yat:.43},
+ {up:[-.19,.83,.47],hit:[.71,-.44,.59],end:[.90,-.52,.16],turn:.85,yat:-.52}];
 function kdRideBeat(actor,name){
  const a=actor.an.cur,clip=a.getClip(),d=clip.duration,beat=actor.kdRideBeat;
  const recorded=beat?.action===a,mark=recorded?beat.mark:clip.userData?.kdContact/d;
@@ -79,14 +79,11 @@ function kdMountedCutName(actor){
 }
 function kdMountedCut(actor,r,name,V,set){
  const {step,u,c}=kdRideBeat(actor,name),K=KD_MOUNT_CUTS[step],S=(p,q)=>THREE.MathUtils.smoothstep(u,p,q);
- const L=kdRigPoint(r.upper).distanceTo(kdRigPoint(r.elbow))+kdRigPoint(r.elbow).distanceTo(kdRigPoint(r.hand));
  const w1=S(0,c*.54),w2=S(c*.54,c),w3=S(c,c+(1-c)*.38),w4=S(c+(1-c)*.43,1);
- const mix=i=>{const carry=i?[-.05,.52,.85]:[-.42,-.80,.40],v=new THREE.Vector3(...carry);
-  v.lerp(new THREE.Vector3(...K.up[i]),w1);if(w2>0)v.lerp(new THREE.Vector3(...K.hit[i]),w2);if(w3>0)v.lerp(new THREE.Vector3(...K.end[i]),w3);if(w4>0){
-   v.lerp(new THREE.Vector3(...carry),w4);
-   // Raise the blade over the neck when returning from the opposite flank.
-   if(step%2){const arc=4*w4*(1-w4);v.y+=arc*(i?.76:.40);v.z+=arc*.48}
-  }return v.normalize()};
+ const carry=new THREE.Vector3(-.42,-.80,.40),h=carry.clone().lerp(new THREE.Vector3(...K.up),w1)
+  .lerp(new THREE.Vector3(...K.hit),w2).lerp(new THREE.Vector3(...K.end),w3).lerp(carry,w4);
+ if(step%2){const arc=4*w4*(1-w4);h.y+=arc*.40;h.z+=arc*.48}
+ h.normalize();
  // Gövde kesişe katılır; kalça eyerde kalır.
  // Bel önce, göğüs sonra döner; hazırlıkta geri çekilir, darbede vurulan yana eğilir.
  const sira=lead=>{
@@ -97,13 +94,23 @@ function kdMountedCut(actor,r,name,V,set){
  const twist=sira(0)[0],root=actor.obj,rq=kdRigQuat(root),axis=new THREE.Vector3(0,1,0).applyQuaternion(rq),fwd=new THREE.Vector3(1,0,0).applyQuaternion(rq),yan=new THREE.Vector3(0,0,1).applyQuaternion(rq);
  for(const [n,k,on] of [['Spine',.30,.060],['Spine1',.33,.030],['Spine2',.37,0]]){const b=kdRigBone(root,n);if(!b)continue;const [tw,lean,yt]=sira(on);set(b,new THREE.Quaternion().setFromAxisAngle(axis,tw*k).multiply(new THREE.Quaternion().setFromAxisAngle(fwd,lean*k)).multiply(new THREE.Quaternion().setFromAxisAngle(yan,yt*k)).multiply(kdRigQuat(b)));root.updateMatrixWorld(true)}
  const hd=kdRigBone(root,'Neck');if(hd){set(hd,new THREE.Quaternion().setFromAxisAngle(axis,-twist*.7).multiply(kdRigQuat(hd)));root.updateMatrixWorld(true)}
- const h=mix(0),b=mix(1),reach=.70+.22*(w1*(1-w2)*.3+w2)*(1-w4),old=kdRigQuat(r.hand);
- kdSolveTwoBone(r.upper,r.elbow,r.hand,kdRigPoint(r.upper).add(V(h.x,h.y,h.z).multiplyScalar(L*Math.min(.95,reach))),V(-.75,-.45,-.45),set);
- // Kılıcı istenen yöne çevir, sonra avucu ön kolla aynı hatta döndür: bilek kırılmaz.
- const aim=V(b.x,b.y,b.z),cur=(r.holder.userData.bladeAxis||new THREE.Vector3(0,1,0)).clone().applyQuaternion(r.rot).applyQuaternion(old).normalize(),q=new THREE.Quaternion().setFromUnitVectors(cur,aim).multiply(old);
- const arm=kdRigPoint(r.hand).sub(kdRigPoint(r.elbow)).normalize(),long=new THREE.Vector3(0,1,0).applyQuaternion(q),lat=arm.clone().addScaledVector(aim,-arm.dot(aim));
- if(lat.lengthSq()>.02){lat.normalize();long.addScaledVector(aim,-long.dot(aim)).normalize();q.premultiply(new THREE.Quaternion().setFromAxisAngle(aim,Math.atan2(aim.dot(long.clone().cross(lat)),long.dot(lat))))}
- set(r.hand,q);
+ const strike=w2*(1-w4),prep=w1*(1-w2);
+ const reach=.70+.22*(w1*(1-w2)*.3+w2)*(1-w4);
+ kdMountedSwordArm(r,V,set,h,reach,strike,prep,step%2);
+}
+function kdMountedSwordArm(r,V,set,h=new THREE.Vector3(-.42,-.80,.40),reach=.70,strike=0,prep=0,left=false){
+ const len=kdRigPoint(r.upper).distanceTo(kdRigPoint(r.elbow))+kdRigPoint(r.elbow).distanceTo(kdRigPoint(r.hand));
+ const target=kdRigPoint(r.upper).add(V(h.x,h.y,h.z).setLength(len*reach));
+ kdSolveTwoBone(r.upper,r.elbow,r.hand,target,V(-.75,-.45+(left?0:.95)*strike,-.45),set);
+ kdMountedWrist(r,set,.66-.78*prep+(left?-2.18:1.35)*strike,.09+.18*prep+.46*strike);
+}
+// Keep the grip rigid. Roll about the forearm shaft, then bend the hand
+// toward the little finger about a fixed hand-local axis. No projected pole.
+function kdMountedWrist(r,set,roll,bend){
+ const along=new THREE.Vector3(0,1,0),blade=(r.holder.userData.bladeAxis||along).clone().applyQuaternion(r.rot);
+ const fore=kdRigQuat(r.elbow).multiply(new THREE.Quaternion().setFromAxisAngle(along,roll));
+ set(r.elbow,fore);
+ set(r.hand,fore.clone().multiply(new THREE.Quaternion().setFromAxisAngle(blade.cross(along).normalize(),bend)));
 }
 function kdRigBody(actor){
  if(actor.kdBodyCapsules)return actor.kdBodyCapsules;
@@ -249,11 +256,13 @@ function kdWeaponRigAfterPose(actor,dt,mounted=false){
    const hip=kdRigBone(root,'Hips'),arm=kdRigBone(root,'LeftArm'),fore=kdRigBone(root,'LeftForeArm'),hand=kdRigBone(root,'LeftHand');
    if(hip&&arm&&fore&&hand)kdSolveTwoBone(arm,fore,hand,kdRigPoint(hip).add(V(.14,.13,.36)),V(.62,-.56,-.42),set);
   }
-  if(carry){
+  if(carry&&r.profile==='sword'){
+   kdMountedSwordArm(r,V,set);
+  }else if(carry){
    const aim=kdRigPoint(r.upper).add(V(side*.19,-.37,.18)),old=kdRigQuat(r.hand);
    kdSolveTwoBone(r.upper,r.elbow,r.hand,aim,V(side*.6,-.35,-.8),set);
    const localAxis=r.holder.userData.bladeAxis||new THREE.Vector3(0,1,0),actual=localAxis.clone().applyQuaternion(r.rot).applyQuaternion(old);
-   let direction=r.profile==='staff'?V(side*.15,.96,.20):r.profile==='sword'?V(side*.05,.52,.85):V(side*.68,-.61,.40);
+   let direction=r.profile==='staff'?V(side*.15,.96,.20):V(side*.68,-.61,.40);
    if(r.profile==='fan'){
     const along=kdRigPoint(r.hand).sub(kdRigPoint(r.elbow)).normalize(),inward=V(-side,0,0);
     const normal=inward.addScaledVector(along,-inward.dot(along)).normalize(),across=along.clone().cross(normal).normalize();

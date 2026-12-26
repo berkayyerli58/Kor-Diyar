@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.225 — Eyerde kılıç tutuşu
+
+- Savaşçının dördüncü kesişinde ön kol ile kılıç doğrultusu çakışırken avuç ters dönebiliyordu. Dönüş artık ön koldan geliyor. Bekleme ve kesiş aynı kabza tutuşunu kullanıyor. Sağ ve sol vuruş sırası, hasar ve süre değişmedi.
+- Gerçek Savaşçı iskeletinde her kesiş için 99 örnek kontrol ediliyor. Dördüncü kesişte ardışık örneklerin en büyük yerel bilek açı farkı 158°’den 1,3°’ye indi. Eyerli Eşek üzerinde dört kesiş tarayıcıda incelendi. Canlı çok oyunculu test yapılmadı.
+
 ## 2026.12.27.224 — Eyerde sağ ve sol kesişler
 
 - Eyerli Eşek düz koşarken boyun ve leğen kemiği arasındaki eksen yaklaşık −10° ile +13° arasında salınıyordu. Gövdeyi eyer etrafında dengeledik. 60 adım/sn örneğinde başın yatay hareket aralığı 59 cm’den 9,5 cm’ye düştü. Oyuncu rotası ve binek hızı değişmedi.
