@@ -110,6 +110,14 @@ function kdNinTutDuz(e,yon,{q,p,set},ters=false){
  const a=a0.applyQuaternion(new THREE.Quaternion().setFromAxisAngle(on,tw)),k=Math.max(-bk,Math.min(bk,Math.asin(d)-(ters?KD_NIN_SAP_T:KD_NIN_SAP))),B=a.clone().multiplyScalar(Math.cos(k)).addScaledVector(on,Math.sin(k)),al=on.clone().multiplyScalar(Math.cos(k)).addScaledVector(a,-Math.sin(k)),A=ters?B:B.negate();
  set(e.elbow,new THREE.Quaternion().setFromAxisAngle(on,tw*.62).multiply(q(e.elbow)));set(e.hand,new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(A,al,A.clone().cross(al))).multiply(e.fr));
 }
+// Son temasın ardından pozu bir an tut. Klip süresi ve olay saatleri sabit kalır.
+function kdNinSkillTime(m,t){
+ if(!m.skill||m.devir)return t;
+ const end=(m.hits?.at(-1)??m.hit)+(m.yay?.08:.02);
+ if(t<=end||end>=m.d)return t;
+ const u=(t-end)/(m.d-end);
+ return t-(m.d-end)*.56*u*(1-u)*(1-u)
+}
 function kdNinClips(g,height,yalniz=false){
  KD_NIN_SON={g,height};
  const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),sc=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(sc);root.position.y=-bb.min.y*sc;root.updateMatrixWorld(true);
@@ -264,7 +272,13 @@ function kdNinClips(g,height,yalniz=false){
  }
  // ---- saldırı ve yetenek hareketleri
  for(const [ad,m] of Object.entries(KD_NIN_MOVES)){const S_=m.yay?SY:SV,r2=S_.o;
-  kaydet((m.skill?'kd_wsk_nin_':'kd_nin_')+ad,m.d,Math.ceil(m.d*60),t=>{dizil();St=S_;const o=kdNinKare(m,t,r2);o[14]+=(m.yay?.035:.05)*Math.min(1,Math.min(t,m.d-t)/.12)*(1-Math.min(1,Math.max(0,o[16])/.05));if(m.yay&&m.skill){
+  kaydet((m.skill?'kd_wsk_nin_':'kd_nin_')+ad,m.d,Math.ceil(m.d*60),t=>{dizil();St=S_;const o=kdNinKare(m,kdNinSkillTime(m,t),r2);
+   if(m.skill&&!m.devir){
+    const peak=Math.sin(Math.PI*Math.min(1,t/m.hit))**2;
+    if(!m.yay){o[0]+=.055*peak;o[6]+=.052*peak;o[13]-=.11*peak;o[14]+=.036*peak}
+    else if(ad==='b_guclen'){o[1]+=.11*peak;o[7]+=.065*peak;o[15]-=.05*peak}
+   }
+   o[14]+=(m.yay?.035:.05)*Math.min(1,Math.min(t,m.d-t)/.12)*(1-Math.min(1,Math.max(0,o[16])/.05));if(m.yay&&m.skill){
     // Omuz çekişe karşı koyar. Her okta gövde kısa süre geri yaylanır.
     const pull=cekT(m,t),strong=ad==='b_ejder',rain=ad==='b_yagmur',series=ad==='b_seri';
     let kick=0;
@@ -273,7 +287,7 @@ function kdNinClips(g,height,yalniz=false){
      if(u>0&&u<1)kick=Math.sin(Math.PI*u)*(1-u)*1.6
     }
     const b=kick*(strong?1.4:series?.56:1);
-    o[12]-=.105*b+(rain?.08:.024)*pull;o[13]+=.16*b-.057*pull;
+    o[12]-=(m.skill?.135:.105)*b+(rain?.08:.024)*pull;o[13]+=.16*b-.057*pull;
     o[14]+=(strong?.05:.018)*pull-.032*b;o[15]+=.069*b-.032*pull;
     o[2]-=.12*b;o[0]+=.09*b;o[7]+=.046*b;o[17]+=.08*pull;
    }

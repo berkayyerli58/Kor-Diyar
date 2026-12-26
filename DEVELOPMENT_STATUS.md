@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.209 — Ninja yeteneklerinin hareketi ve sönüşü
+
+- Hançerde keskin çift yay, çapraz kesik ve incelen çizgiler. Okta iki kanatlı iz, yağmurda belirgin uçlar, zehirde ve kamuflajda hareketli duman. Kamuflaj dumanı yine sahibine özeldir.
+- Son temas sonrasında hareket kısa süre ağırlaşır. Çoklu dönüşün fiziksel evresi, okların varışı, hasar işaretleri, bekleme ve komut süreleri değişmez. Alan sınırı aynı sürede söner. Dikey ışık yayları %45, kesik parlaması %55 daha uzun sürer. Okun ışık izi varıştan sonra 235 ms içinde söner.
+- Kontrol için Bıçak Çevirme, Suikast ve Ok Yağmuru kullan. Kalabalık savaşta GPU maliyeti doğrulanmadı. Önceki sürüm 208.
+
 ## 2026.12.26.208 — Ninja çift hançer duruşu
 - Normal hançer kombosu altı temasta sağ ve sol eli sırayla kullanır. Ters tutuşu korur. Son iki vuruştaki çift indirme ve tam tur kaldırıldı. Zamanlar ile hasar hesabı korunur.
 
