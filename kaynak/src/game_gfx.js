@@ -17,11 +17,11 @@ kdFxP.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));kdFxP.quad.frustumCulled
 const kdFxM=(u,f)=>new THREE.ShaderMaterial({uniforms:Object.fromEntries(Object.entries(u).map(([k,v])=>[k,{value:v}])),depthTest:false,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;'+f});
 const kdFxBright=kdFxM({t:null,px:new THREE.Vector2()},`uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(float(i-(i/2)*2)*2.-1.,float(i/2)*2.-1.);c+=texture2D(t,u+o*px).rgb;}c*=.25;float l=max(c.r,max(c.g,c.b)),m=min(c.r,min(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.70,.98,l)*(.55+.45*smoothstep(0.,.35,l-m)),smoothstep(.62,.95,dot(c,vec3(.3,.59,.11))));}`);
 const kdFxBlur=kdFxM({t:null,d:new THREE.Vector2()},`uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,u)*.227;c+=(texture2D(t,u+d*1.385)+texture2D(t,u-d*1.385))*.316;c+=(texture2D(t,u+d*3.231)+texture2D(t,u-d*3.231))*.0703;gl_FragColor=c;}`);
-const kdFxRay=kdFxM({t:null,s:new THREE.Vector2(),k:0},`uniform sampler2D t;uniform vec2 s;uniform float k;void main(){vec2 p=u,d=(s-u)*(.82/24.);float w=1.,a=0.;for(int i=0;i<24;i++){p+=d;vec2 e=step(vec2(0.),p)*step(p,vec2(1.));a+=texture2D(t,p).a*w*e.x*e.y*smoothstep(.55,.0,length((p-s)*vec2(1.6,1.)));w*=.945;}gl_FragColor=vec4(vec3(a/11.*k),1.);}`);
-function kdFxSize(){if(!Q.fxq)return;const v=renderer.getDrawingBufferSize(new THREE.Vector2()),w=v.x,h=v.y;if(kdFxP.w===w&&kdFxP.h===h)return;kdFxFree();kdFxP.w=w;kdFxP.h=h;
+const kdFxRay=kdFxM({t:null,s:new THREE.Vector2(),k:0},`uniform sampler2D t;uniform vec2 s;uniform float k;void main(){vec2 p=u,d=(s-u)*(.82/24.);float w=1.,a=0.;for(int i=0;i<24;i++){p+=d;vec2 e=step(vec2(0.),p)*step(p,vec2(1.));a+=texture2D(t,p).a*w*e.x*e.y*(1.-smoothstep(0.,.55,length((p-s)*vec2(1.6,1.))));w*=.945;}gl_FragColor=vec4(vec3(a/11.*k),1.);}`);
+function kdFxSize(){if(!Q.fxq)return;const v=renderer.getDrawingBufferSize(kdFxP.size??=new THREE.Vector2()),w=v.x,h=v.y,rays=Q.fxq>1;if(kdFxP.w===w&&kdFxP.h===h&&!!kdFxP.rt[1]===rays)return;kdFxFree();kdFxP.w=w;kdFxP.h=h;
  const o={depthBuffer:false,stencilBuffer:false,generateMipmaps:false},W=Math.max(8,w>>2),H=Math.max(8,h>>2);
- kdFxP.rt=[new THREE.WebGLRenderTarget(W,H,o),new THREE.WebGLRenderTarget(W,H,o),new THREE.WebGLRenderTarget(W>>1,H>>1,o),new THREE.WebGLRenderTarget(W>>1,H>>1,o)]}
-function kdFxFree(){kdFxP.copy?.dispose();kdFxP.rt.forEach(r=>r.dispose());kdFxP.copy=null;kdFxP.rt=[];kdFxP.w=0}
+ kdFxP.rt=[new THREE.WebGLRenderTarget(W,H,o),rays?new THREE.WebGLRenderTarget(W,H,o):null,new THREE.WebGLRenderTarget(W>>1,H>>1,o),new THREE.WebGLRenderTarget(W>>1,H>>1,o)]}
+function kdFxFree(){kdFxP.copy?.dispose();kdFxP.rt.forEach(r=>r?.dispose());kdFxP.copy=null;kdFxP.rt=[];kdFxP.w=0}
 function kdFxDraw(m,to){kdFxP.quad.material=m;renderer.setRenderTarget(to);renderer.render(kdFxP.scene,kdFxP.cam)}
 
 /* ---- otomatik akıcılık: kare hızı düşünce önce çözünürlük, sonra ayrıntı azalır ---- */
