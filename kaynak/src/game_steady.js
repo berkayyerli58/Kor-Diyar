@@ -60,9 +60,9 @@ function kdWarmEffects(){
    ()=>mesh(kdMagicMat(kdMagicProfile(s),KD_FAN_LIGHT_FS,.5)),()=>mesh(kdMagicMat(kdMagicProfile(s),KD_MOON_FS,.5))])try{go();if(KD_SPELL_FX.length>26)flush()}catch(e){console.warn('Efekt hazırlığı',e.message)}
   if(me.kdArmor&&typeof kdArmorStarMake==='function'&&!me.kdArmor.stars)try{kdArmorStarMake(me.kdArmor,9)}catch(e){console.warn('Zırh yıldızı',e.message)}
   if(typeof kdKorGround==='function'){const q={x:P.x,z:P.z,obj:new THREE.Group()};q.obj.position.y=gY(P.x,P.z);kdKorGround(q,{color:'#ffffff'});for(const m of [q.obj.userData.korGround,q.obj.userData.korBeam]){q.obj.remove(m);m.frustumCulled=false;m.position.copy(at);scene.add(m);extra.push(m)}mesh(kdKorMat('#ffffff'))}
-  const b=kdCreateBlessingAura();b.position.copy(at);extra.push(...b.children);const arena=kdArena;if(!arena)kdArenaMake(P.x,P.z);
-  if(kdArena)kdArena.m.frustumCulled=false;show(b);flush();
-  scene.remove(b);if(!arena)kdArenaDrop();
+  const b=kdCreateBlessingAura();b.position.copy(at);extra.push(...b.children);
+  show(b);flush();
+  scene.remove(b);
  }catch(e){console.warn('Efekt hazırlığı',e)}finally{
   for(const o of extra){o.removeFromParent();if(o.geometry!==KD_MAGIC_ORB_GEO)o.geometry.dispose();o.material.dispose()}
   while(kdGlows.length)kdGlowEnd(kdGlows.pop());kdClearSkillVfx();kdDepth--;playSnd=ps;later=lt}

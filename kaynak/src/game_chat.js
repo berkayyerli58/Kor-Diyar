@@ -48,7 +48,7 @@ function kdPublicFrame(){
  const hits=[...kdStrikes.values()].slice(0,12);for(const h of hits)kdStrikes.delete(h.key);
  const units=[];
  for(const e of ents)if(!e.dead&&e.huntSlot&&kdFights.get(e.huntSlot.id)?.lead&&units.length<10)units.push({key:e.huntSlot.id,x:e.x,z:e.z});
- return {pose:{hp:Math.round(100*P.hp/Math.max(1,S.hp))/100,x:P.x,z:P.z,face,cls:P.cls,title:P.title,gear:P.eq?SLOTS.slice(0,5).map(k=>P.eq[k]?itemName(P.eq[k]):null):[],lvl:P.lvl,showGM:typeof MYNP!=='undefined'&&!!MYNP.querySelector('.kd-gm'),dead,clip:!dead&&P.fx?.gizli?.t>0?'kd_hide':typeof document!=='undefined'&&document.hidden?'idle':me.an.cur?.getClip()?.name||'idle'},hits,units};
+ return {round:kdDuel.key,duelHits:kdDuel.queue?.splice(0,24),pose:{forced:kdDuel.forced>now,atk:S.atk,interval:atkInterval()*1000,hp:Math.round(100*P.hp/Math.max(1,S.hp))/100,x:P.x,z:P.z,face,cls:P.cls,title:P.title,gear:P.eq?SLOTS.slice(0,5).map(k=>P.eq[k]?itemName(P.eq[k]):null):[],lvl:P.lvl,showGM:typeof MYNP!=='undefined'&&!!MYNP.querySelector('.kd-gm'),dead,clip:!dead&&P.fx?.gizli?.t>0?'kd_hide':typeof document!=='undefined'&&document.hidden?'idle':me.an.cur?.getClip()?.name||'idle'},hits,units};
 }
 function kdRemovePeer(id){
  const a=kdPeers.get(id);kdPeers.delete(id);
@@ -284,6 +284,7 @@ function kdStartChat(name){
    token=r.token;selfId=r.id;if(typeof kdRoomId!=='undefined')kdRoomId=current.net&&kdNet.live?r.id:'';players=r.players;cursor=r.cursor;
    kdWorldReply(r.world);syncHub(r,action);
    if(r.world)delay=document.hidden?1200:kdNearby||[...kdFights.values()].some(f=>f.hp>0)?(kdNearby?100:120):850;
+   if(state.duel)delay=100;
    if(joining&&remote&&!r.world&&kdInField())note.textContent='Bu oda yalnızca sohbet destekliyor. Sunucuyu güncelle.';
    status.textContent=(remote?'Oda':typeof kdNetState==='function'?kdNetState():'Yerel')+' · '+players.length+' kişi';status.title='Oda kimliğin #'+selfId.slice(0,5);
    if(r.error)note.textContent=r.error;
@@ -375,8 +376,8 @@ function kdStartChat(name){
    if(d){
     row('Düello · '+(who(d.id)?.name||'Rakip'),'h4');
      row(d.winner?'Kazanan · '+d.winner:d.wait>0?'Başlıyor · '+d.wait:'Dövüş sürüyor','small');
-    button('Bitir',()=>act({op:'quit',kind:'duel'}));
-    row('Normal vuruş ve bütün yetenekler geçerli. Süre 3 dakika, kimse ölmez.','small');
+    button('Bitir',()=>act({op:'quit',kind:'duel',round:d.key}));
+    row('Normal vuruş ve bütün yetenekler geçerli. Süre 3 dakika. Kaybeden yeniden doğar.','small');
    }
    row('Oda • '+players.length+' kişi','h4');
    if(state.party)button('Gruptan ayrıl',()=>act({op:'quit',kind:'party'}));
@@ -402,11 +403,13 @@ function kdStartChat(name){
  // Davet kartı: ekranda Kabul ve Ret düğmeleriyle durur.
  function inviteCards(list){
   document.getElementById('kd-davet')?.remove();if(!list.length)return;const w=document.createElement('div');w.id='kd-davet';
-  for(const q of list.slice(0,3)){const c=document.createElement('div'),t=document.createElement('p'),n=document.createElement('b');n.textContent=who(q.id)?.name||'Oyuncu';t.append(n,document.createTextNode(({duel:' seni düelloya çağırıyor',party:' seni gruba çağırıyor',guild:' seni loncaya çağırıyor',friend:' arkadaş olmak istiyor',summon:' seni yanına çağırıyor'})[q.kind]||' davet gönderdi'));c.append(t);
+  for(const q of list.slice(0,3)){const c=document.createElement('div'),t=document.createElement('p'),n=document.createElement('b');n.textContent=who(q.id)?.name||'Oyuncu';t.append(n,document.createTextNode(({duel:' sana '+(q.mode==='nohp'?'potsuz':'normal')+' düello teklif ediyor.',party:' seni gruba çağırıyor',guild:' seni loncaya çağırıyor',friend:' arkadaş olmak istiyor',summon:' seni yanına çağırıyor'})[q.kind]||' davet gönderdi'));c.append(t);
    for(const [cap,accept] of [['Kabul',true],['Ret',false]]){const b=document.createElement('button');b.type='button';b.className='k-btn';b.textContent=cap;b.onclick=()=>{if(pending||!token)return;submit({op:'answer',kind:q.kind,to:q.id,accept});c.remove();if(!w.childElementCount)w.remove()};c.append(b)}w.append(c)}
   document.body.append(w);try{playSnd('ui',undefined,undefined,.4)}catch(_){}}
  function syncHub(r,action){
-  state=r.social||{};kdRoomEvent=!!state.event;
+  state=r.social||{};
+  if(state.duelNews&&state.duelNews.key!==kdDuel.news){kdDuel.news=state.duelNews.key;log(state.duelNews.body,'#ffca77')}
+  kdRoomEvent=!!state.event;
   if(state.travel&&kdInField()&&!dead&&(action.op==='goto'&&state.moderator||action.op==='answer'&&action.kind==='summon'&&action.accept)){
    const {x,z}=state.travel;
    if(Number.isFinite(x)&&Number.isFinite(z)&&navRegion(x,z)){

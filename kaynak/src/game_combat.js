@@ -40,7 +40,7 @@ function kdCombatIdle(actor){
 function kdContactTime(an,dt){
  const p=an.kdContactPause;
  if(!p)return dt;
- if(p.action!==an.cur||!ATK.on||an.cur?.getClip()?.name!==ATK.clip){an.kdContactPause=null;return dt}
+ if(p.action!==an.cur||(!p.spin&&(!ATK.on||an.cur?.getClip()?.name!==ATK.clip))){an.kdContactPause=null;return dt}
  const hold=Math.min(dt,p.hold);p.hold-=hold;
  const extra=Math.min(p.debt,(dt-hold)*p.rate);p.debt-=extra;
  if(p.debt<1e-7)an.kdContactPause=null;

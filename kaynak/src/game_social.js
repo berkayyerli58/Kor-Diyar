@@ -10,7 +10,7 @@ kdPlayerMenu=function(id){
  const x=kdEl('button','kd-x','×');x.setAttribute('aria-label','Kapat');x.onclick=()=>w.remove();h.append(x);const row=kdEl('div','kd-row');
  const add=(cap,fn,off,why)=>{const q=kdEl('button','k-btn',cap);q.type='button';if(off){q.disabled=true;q.title=why||''}q.onclick=()=>{kdPing();if(fn()!==true)w.remove()};row.append(q)};
  const inv=kind=>kdRoomUI.act({op:'invite',kind,to:id}),lead=!kdParty||kdParty.leader===kdRoomUI.me();
- add('Sohbet et',()=>kdRoomUI.say(id));add('Ticaret',()=>kdTradeAsk(id));add('Düello',()=>inv('duel'),!!kdDuel.id,'Zaten bir düellodasın');
+ add('Sohbet et',()=>kdRoomUI.say(id));add('Ticaret',()=>kdTradeAsk(id));for(const [label,mode] of [['Normal düello','normal'],['Potsuz düello','nohp']])add(label,()=>kdRoomUI.act({op:'invite',kind:'duel',mode,to:id}),dead||!!kdDuel.id||kdSafeDuel(P.x,P.z),'Düello için hayatta ve meydan dışında olmalısın.');
  if(u.party){if(lead)add('Gruptan çıkar',()=>kdRoomUI.act({op:'pkick',to:id}))}else add('Gruba davet',()=>inv('party'),!lead,'Gruba yalnızca lider oyuncu alır');
  if(P.cls==='spi'){const i=SKILLS().findIndex(s=>s?.t==='blessing');if(i>=0)add('Kutsa',()=>{kdPicked.id=id;kdPicked.at=performance.now();if(!kdBlessTarget()){log('Kutsamak için oyuncuya yaklaş.','#ffbd84');return}skill(i)})}
  if(u.friend)add('Arkadaşlıktan çıkar',()=>kdRoomUI.act({op:'unfriend',to:id}));else add('Arkadaş ekle',()=>inv('friend'));

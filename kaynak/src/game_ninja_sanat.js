@@ -479,7 +479,7 @@ const KD_NIN_SANAT={
     const yol=Math.max(0,Math.min(1,(t-.12)/1.08))*5.46;
     while(!g.duvar&&g.yol<yol-1e-6){
      const d=Math.min(.12,yol-g.yol),x=P.x+g.dx*d,z=P.z+g.dz*d;
-     if(!moveOk(P.x,P.z,x,z)){g.duvar=true;break}
+     if(!moveOk(P.x,P.z,x,z)||typeof kdDuelBlocks==="function"&&kdDuelBlocks(P.x,P.z,x,z)){g.duvar=true;break}
      P.x=x;P.z=z;g.yol+=d
     }
     P.y=gY(P.x,P.z);me.obj.position.set(P.x,P.y,P.z)

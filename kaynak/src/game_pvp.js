@@ -63,7 +63,7 @@ function kdPvpMod(m){
  const crit=Math.random()*100<S.crit,pierce=Math.random()*100<S.pierce;e.kdCritical=crit;let d=S.atk*kdZar(kind)*mult;if(crit)d*=2+(S.critDmg||0)/100;
  kdPvp.son=now;kdPvp.vur.set(id,now);if(!kdPvpTaze(kdPvp.once,id,KD_PVP.kin))kdPvp.ilk.set(id,now);
  kdWaitImpact(e,++kdPvp.n,kind);
- kdNet.send(net,{t:'ph',n:kdPvp.n,m:kdPvpP().mod,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1});
+ kdNet.send(net,{t:'ph',basic:['normal','finisher','secondary'].includes(kind),n:kdPvp.n,m:kdPvpP().mod,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1});
 }}
 function kdPvpKabul(p,mod){ // gelen saldırı benim kurallarıma göre de geçerli mi
  if(!kdPvpAlan()||god||protT>0)return null;const id=kdIdOf(p),f=kdFast.get(id)?.last,o=id&&kdPvpO(id);if(!f||!o)return null;
@@ -75,7 +75,7 @@ kdNet.on.ph=(m,p)=>{
  const t=performance.now(),w=(kdPvp.gelen.get(id)||[]).filter(x=>t-x<1000);if(w.length>=24)return;w.push(t);kdPvp.gelen.set(id,w);
  kdPvp.son=now;if(!kdPvpTaze(kdPvp.ilk,id,KD_PVP.kin)){if(!kdPvpTaze(kdPvp.once,id,KD_PVP.kin)){log(p.name+' sana saldırıyor!','#ff7560');kdPvp.t=0}kdPvp.once.set(id,now)}
  let d=Math.min(m.d,1e6);if(!m.p)d=Math.max(1,d-S.def*.6);d*=1-Math.min(75,S.reduce||0)/100;if(shield>0)d*=1-SHIELD_R/100;
- d=Math.max(1,Math.round(Math.min(d*KD_DUEL_SCALE,S.hp*KD_DUEL_CAP)));P.hp=Math.max(0,P.hp-d);lastHurt=now;kdImpactKick(m.k===2?'elite':'hurt');pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
+ d=Math.max(1,Math.round(Math.min(d*(m.basic?kdFuryRisk():1)*KD_DUEL_SCALE,S.hp*KD_DUEL_CAP)));P.hp=Math.max(0,P.hp-d);lastHurt=now;kdImpactKick(m.k===2?'elite':'hurt');pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
  if(typeof kdBlkIptal==='function')kdBlkIptal('Hasar aldın, balık tutmayı bıraktın.');
  kdNet.send(p.id,{t:'pr',n:m.n,d,c:m.c?1:0,h:Math.round(P.hp),m:S.hp});
  if(P.hp<=0){kdNet.send(p.id,{t:'po'});log(p.name+' seni yendi.','#ff7560');for(const x of [kdPvp.once,kdPvp.ilk])x.delete(id);kdPvp.son=-99;die();return}
