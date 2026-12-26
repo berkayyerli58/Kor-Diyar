@@ -14,7 +14,8 @@ function frame(t){const realDt=Math.max(0,(t-last)/1000),dt=Math.min(realDt,star
  waterMats.forEach(m=>{if(m.uniforms?.uTime)m.uniforms.uTime.value=T%4096});
  if(WF.mist)WF.mist.children.forEach(s=>{s.position.y+=s.userData.v*dt;s.material.opacity=.22*(1-((s.position.y-1)/8));if(s.position.y>9){s.position.y=1}});
  tickFire(dt);
- if(csm)csm.update();else if(sun&&sun.castShadow){sun.target.position.set(P.x,0,P.z);sun.position.copy(sun.target.position).add(sunOff)}
+ if(csm)csm.update();else if(sun&&sun.castShadow){const texel=kdHdYel()?180/sun.shadow.mapSize.x:0;
+  sun.target.position.set(texel?Math.round(P.x/texel)*texel:P.x,0,texel?Math.round(P.z/texel)*texel:P.z);sun.position.copy(sun.target.position).add(sunOff)}
  if(started)correctWarriorGrip(dt);renderer.info.reset();try{renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);const original=camera.position.clone();try{const [sx,sy,sz]=kdImpactOffset(dt,!PAUSED&&!(P.cls==="spi"&&/^(walk|run)/.test(me?.an?.cur?.getClip()?.name||""))&&P.ctl?.impactShake!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches);if(sx||sy||sz){camera.translateX(sx);camera.translateY(sy);camera.translateZ(sz);}renderWorldFrame()}finally{camera.position.copy(original);camera.updateMatrixWorld(true)}}catch(err){console.error(err)}
  fpsAcc+=realDt;fpsN++;if(fpsAcc>.5){fpsV=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;window.__fps=fpsV}
  requestAnimationFrame(frame)}

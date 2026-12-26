@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.217 — Yelkor ışık, hava ve Kor Taşları
+
+216 tabanı. Gün batımında yarımküre ve yönlü ışığı aynı turuncuya çeviren kod, ikinci ışık çarpanı ve Yelkor'un üst üste renk filtreleri kaldırıldı. Güneş yönü, gök, mavi saat, sis ve yağış ortak atmosferi izler. Yağmurda tek instanced geometri, yakın çatı maskesi, ıslaklık, dalga ve rüzgâr. Kor Taşlarında Hudut/Kan, Ayaz, Kehribar/Tunç görsel aileleri. Oyun dengesi, kayıt, ağ, harita yerleşimi ve çarpışma ölçüleri korunur.
+
+Tam köyde oyunculu karşılaştırma, GPU, FPS ve 1% low ölçümü bekliyor. PMREM statik, sis yaklaşık, çatı maskesi CITY.b tanımlarıyla sınırlı.
+
 ## 2026.12.26.216 — Yelkor demirhanesi, dükkânlar ve hava
 
 - Başlangıç 983727ec (215, PR 64 dahil). Demirci binası hall, silahçı jade, kardan adam depo kolunda. Meydandaki usta ile dükkândaki çırak farklı konumlarda. Etkileşim, çarpışma ve kayıtlar korunur.

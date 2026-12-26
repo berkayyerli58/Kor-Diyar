@@ -45,45 +45,66 @@ function kdKorRock({h,r,sides=6,taper=.42,twist=0,lean=0,seed=1,cuts=12,nu=46,nv
 const KD_KOR_LOOK={ // numara: boy, yarıçap, köşe, burulma, tür
  8:[3.3,.92,5,.25,'dik'],1:[3.8,1.02,6,.35,'boynuz'],9:[4.0,1.04,4,.55,'dik'],2:[4.4,1.10,6,.15,'yarik'],10:[4.6,1.10,5,.8,'boynuz'],4:[4.9,1.20,7,.3,'tac'],11:[5.1,1.16,4,.35,'yarik'],3:[5.5,1.26,6,.6,'boynuz'],5:[6.0,1.34,5,.45,'tac'],6:[5.4,1.2,6,.7,'tac'],7:[5.6,1.22,5,.5,'yarik']};
 const kdKorNo=t=>+(/^kor(\d+)/.exec(t)?.[1]||1),KD_KOR_GEO=new Map();
+// Preserve the authored region colours and the collision envelope for each ID.
+function kdMineral(type){
+ const n=kdKorNo(type);
+ return n===3||n===11?1:n===5?2:n===1||n===9?3:0;
+}
 function kdKorGeo(type){
  if(KD_KOR_GEO.has(type))return KD_KOR_GEO.get(type);
- const no=kdKorNo(type),v=/a$/.test(type)?1:/b$/.test(type)?2:0,[h0,r0,n,tw,kind0]=KD_KOR_LOOK[no]||KD_KOR_LOOK[1],h=h0*1.12,r=r0*1.32,kind=v===1?'yarik':v===2?'tac':kind0,sd=no*7+v*3,p=[],c=[];
+ const no=kdKorNo(type),v=/a$/.test(type)?1:/b$/.test(type)?2:0,[h0,r0,n,tw,kind0]=KD_KOR_LOOK[no]||KD_KOR_LOOK[1],h=h0*1.12,r=r0*1.32,family=kdMineral(type),kind=v===1?'yarik':v===2?'tac':kind0,sd=no*7+v*3,p=[],c=[];
  const small=(H,R,a,D,le,i)=>p.push(kdKorRock({h:H,r:R,sides:4+i%3,taper:.62,lean:le,seed:sd+i+5,cuts:6,nu:20,nv:18,at:[Math.cos(a)*D,-.1,Math.sin(a)*D],rot:-a}));
- if(kind==='yarik'){p.push(kdKorRock({h,r:r*.74,sides:n,twist:tw,lean:-.055,seed:sd,flat:.86,at:[-r*.42,0,0]}),kdKorRock({h:h*.80,r:r*.60,sides:n,twist:-tw,lean:.13,seed:sd+1,flat:.9,at:[r*.52,0,.1]}))}
+ if(family===3){
+  // Two unequal pillars bend inward around an open mineral window.
+  for(const sign of [-1,1])p.push(kdKorRock({h:h*(sign===1?.87:1),r:r*.49,sides:5,twist:sign*.28,lean:-sign*.055,seed:sd+(sign+1),at:[sign*r*.63,0,0],nu:30,nv:36}));
+  p.push(kdKorRock({h:h*.23,r:r*.67,sides:6,flat:.68,seed:sd+24,at:[0,h*.68,0],nu:24,nv:14}));
+ }else if(family===2){
+  p.push(kdKorRock({h,r:r*.83,sides:6,taper:.19,twist:.08,lean:.045,seed:sd,cuts:7,tip:.77}));
+  for(let i=0;i<4;i++)small(h*(.50+.055*i),r*.29,i*1.57+.2,r*.91,.16,i+31);
+ }else if(family===1){
+  p.push(kdKorRock({h,r,sides:7,taper:.34,twist:tw,seed:sd,cuts:19,flat:.91}));
+  for(let i=0;i<3;i++)small(h*(.24+.09*i),r*.48,i*2.1,r*.87,.08,i+25);
+ }else if(kind==='yarik'){p.push(kdKorRock({h,r:r*.74,sides:n,twist:tw,lean:-.055,seed:sd,flat:.86,at:[-r*.42,0,0]}),kdKorRock({h:h*.80,r:r*.60,sides:n,twist:-tw,lean:.13,seed:sd+1,flat:.9,at:[r*.52,0,.1]}))}
  else p.push(kdKorRock({h,r,sides:n,twist:tw,lean:.03*(no%3-1),seed:sd,flat:.84}));
- if(kind==='boynuz')for(let i=0;i<3;i++)small(h*(.46-.08*i),r*.42,.6+i*2.2,r*1.02,.22,i);
- if(kind==='tac')for(let i=0;i<6;i++)small(h*(.30+.14*(i%2)),r*.34,i*1.047+.3,r*1.42,.30,i);
+ if(!family&&kind==='boynuz')for(let i=0;i<3;i++)small(h*(.46-.08*i),r*.42,.6+i*2.2,r*1.02,.22,i);
+ if((!family&&kind==='tac')||family===2)for(let i=0;i<6;i++)small(h*(.30+.14*(i%2)),r*.34,i*1.047+.3,r*1.42,.30,i);
  for(let i=0;i<7;i++)small(.35+.3*(i*37%10)/10,.26+.12*(i%3),i*.93+1.1,r*(1.25+.5*(i%2)),.12*(i%2),i+10);
  const m=5;for(let i=0;i<m;i++){const a=i/m*6.283+no,D=r*(1.35+.35*(i%3)),y=h*.38+(i*.618%1)*(h*.6);c.push(kdKorRock({h:.42+.32*(i*29%10)/10,r:.13+.05*(i%3),sides:4,taper:.55,seed:sd+i+30,cuts:5,nu:10,nv:8,at:[Math.cos(a)*D,y,Math.sin(a)*D],rot:a}))}
  // Yazıt yalnız ana gövdede: yan ve uçan parçaların dokusu yazıtsız sütuna sığdırılır.
- const plain=g=>{const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)%1.0001*.48);return g};p.slice(kind==='yarik'?2:1).forEach(plain);
+ const plain=g=>{const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)%1.0001*.48);return g};p.slice(family===3||(!family&&kind==='yarik')?2:1).forEach(plain);
  p.slice(-7).forEach(g=>{const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,-.02-u.getX(i))});// moloz: ışımaz
  c.forEach(plain);
  const out={body:mergeGeometries(p),orbit:mergeGeometries(c),h,r};p.forEach(g=>g.dispose());c.forEach(g=>g.dispose());KD_KOR_GEO.set(type,out);return out}
-function kdKorMat(color){
- const col=new THREE.Color(color),u={kDmg:{value:0},kFlash:{value:0},kTile:{value:kdKorTile()},kT:kdKorU.t};
- const m=new THREE.MeshStandardMaterial({map:tex('cliff_side','diff',1,true),normalMap:tex('cliff_side','nor',1),roughness:.62,metalness:.12,color:0x8f8b99,emissive:col,emissiveIntensity:1,envMapIntensity:1.15});m.normalScale.set(1.25,1.25);
+function kdKorMat(color,family=0){
+ const col=new THREE.Color(color),u={kFamily:{value:family},kDmg:{value:0},kFlash:{value:0},kTile:{value:kdKorTile()},kT:kdKorU.t};
+ const m=new THREE.MeshStandardMaterial({map:tex('cliff_side','diff',1,true),normalMap:tex('cliff_side','nor',1),roughness:[.62,.46,.32,.61][family],metalness:[.12,.08,.16,.24][family],color:[0x8f8b99,0x665956,0x648198,0xab9063][family],emissive:col,emissiveIntensity:1,envMapIntensity:1.15});m.normalScale.set(1.25,1.25);
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 kP;varying vec2 kUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nkP=position;kUv=uv;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 kP;varying vec2 kUv;uniform sampler2D kTile;uniform float kDmg,kFlash,kT;')
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 kP;varying vec2 kUv;uniform sampler2D kTile;uniform float kFamily,kDmg,kFlash,kT;')
   .replace('#include <map_fragment>',`#include <map_fragment>
    vec3 kA=texture2D(kTile,kUv*vec2(.5,.5)).rgb,kB=texture2D(kTile,kUv*vec2(.31,.43)+.37).rgb;
    float kPan=smoothstep(.45,.75,kP.y)*(1.-smoothstep(4.6,5.6,kP.y));
    float kRune=smoothstep(.25,.7,kA.r)*kPan*step(.5,fract(floor(kUv.x*2.)*.5+.25));
-   float kW=.018+.156*kDmg,kL=(1.-smoothstep(kW*.24,kW,kB.g))*mix(.26,1.,smoothstep(.04,.8,kDmg)),kDeep=exp(-kB.g*7.)*(.12+kDmg);
+   float kW=.018+.156*kDmg+.022*step(.5,kFamily),kL=(1.-smoothstep(kW*.24,kW,kB.g))*mix(.26,1.,smoothstep(.04,.8,kDmg)),kDeep=exp(-kB.g*7.)*(.12+kDmg);
+   if(kFamily>1.5&&kFamily<2.5){
+    float ice=smoothstep(.72,.97,kB.b+.11*sin(kP.y*17.+kA.b*2.));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.58,.68),ice*.48);
+   }
    float kLum=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(vec3(kLum),diffuseColor.rgb,.35)*(.50+.55*kB.b)*mix(1.,.30,max(kRune,kL));`)
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    {vec3 kN=normalize(vNormal),kV=normalize(vViewPosition);float kF=pow(1.-clamp(abs(dot(kN,kV)),0.,1.),3.);
    float kS=.5+.5*sin(kP.y*1.9-kT*1.7+kB.b*4.),kPulse=.5+.5*sin(kT*2.3+kP.x*2.);
    float kE=kRune*(.38+.72*kS*kS)+kL*(.18+.32*kS+(.62+.40*kPulse)*kDmg)+kDeep*(.05+.34*kDmg)+kF*(.10+.22*kDmg)+exp(-max(0.,kP.y)*2.3)*.07;
-   vec3 kC=mix(emissive,mix(emissive,vec3(1.),.62),clamp(kRune*kS*.55+kL*kDmg*.30,0.,1.));
+   if(kFamily>.5)kE+=kL*(.56+.22*kPulse)+kDeep*.23;
+   vec3 mineral=kFamily==1.?vec3(1.,.105,.012):kFamily==2.?vec3(.023,.65,1.):kFamily==3.?vec3(1.,.49,.065):emissive;
+   vec3 kC=mix(mineral,mix(emissive,vec3(1.),.62),clamp(kRune*kS*.55+kL*kDmg*.30,0.,1.));
    totalEmissiveRadiance=kC*kE*1.45*step(0.,kUv.x)+mix(emissive,vec3(1.),.4)*kFlash*(.22+kF);}`)};
  m.customProgramCacheKey=()=>'kd-kor-1';m.userData.kor=u;return reg(m)}
 {const old=buildStone;buildStone=function(c,type){
  if(!/^kor\d/.test(type||''))return old(c,type);
- const g=new THREE.Group(),geo=kdKorGeo(type),mat=kdKorMat(c.color),body=new THREE.Mesh(geo.body,mat),orbit=new THREE.Mesh(geo.orbit,mat);body.castShadow=body.receiveShadow=true;orbit.castShadow=true;body.name='kd_kor_govde';
+ const g=new THREE.Group(),geo=kdKorGeo(type),mat=kdKorMat(c.color,kdMineral(type)),body=new THREE.Mesh(geo.body,mat),orbit=new THREE.Mesh(geo.orbit,mat);body.castShadow=body.receiveShadow=true;orbit.castShadow=true;body.name='kd_kor_govde';
  g.add(body,orbit);const rune=new THREE.Mesh(new THREE.PlaneGeometry(.01,.01),new THREE.MeshBasicMaterial({transparent:true,opacity:0}));rune.visible=false;g.add(rune);
- g.userData={cr:orbit,rune,mat,mats:[mat],shape:'kor',body,kor:mat.userData.kor,h:geo.h,r:geo.r,kdPickBounds:[-geo.r*1.25,0,-geo.r*1.25,geo.r*1.25,geo.h,geo.r*1.25]};return g}}
+ g.userData={kdMineral:kdMineral(type),cr:orbit,rune,mat,mats:[mat],shape:'kor',body,kor:mat.userData.kor,h:geo.h,r:geo.r,kdPickBounds:[-geo.r*1.25,0,-geo.r*1.25,geo.r*1.25,geo.h,geo.r*1.25]};return g}}
 /* ---- zemin: yanık krater ve dönen yazıt halkası · gökyüzüne uzanan ışık ---- */
 const KD_KOR_GROUND_FS=`varying vec2 vP;uniform sampler2D kTile;uniform vec3 c;uniform float kT,d,f;
 void main(){float r=length(vP)/6.4,a=atan(vP.y,vP.x);if(r>1.)discard;vec3 A=texture2D(kTile,vP*.105+.2).rgb;float burn=(1.-smoothstep(.30,.92,r+(A.b-.5)*.34));
@@ -95,12 +116,12 @@ void main(){float r=length(vP)/6.4,a=atan(vP.y,vP.x);if(r>1.)discard;vec3 A=text
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
-const KD_KOR_BEAM_FS='varying vec2 vUv;uniform vec3 c;uniform float kT,f,d;void main(){float x=abs(vUv.x*2.-1.),y=vUv.y;float a=exp(-x*x*9.)*(1.-y)*(1.-y)*smoothstep(0.,.06,y);a*=.62+.38*sin(y*17.-kT*3.+x*3.);a+=exp(-x*x*90.)*pow(1.-y,3.)*.55;gl_FragColor=vec4(mix(c,vec3(1.),exp(-x*x*120.)*.5),a*f*(.17+.34*d));}';
+const KD_KOR_BEAM_FS='varying vec2 vUv;uniform vec3 c;uniform float kT,f,d,family;void main(){float x=abs(vUv.x*2.-1.),y=vUv.y;float a=exp(-x*x*9.)*(1.-y)*(1.-y)*smoothstep(0.,.06,y);a*=.62+.38*sin(y*17.-kT*3.+x*3.);a+=exp(-x*x*90.)*pow(1.-y,3.)*.55;if(family==1.){vec2 q=vec2(vUv.x*11.,(y-kT*.071)*30.);q.x+=.32*sin(q.y+kT);float b=fract(sin(dot(floor(q),vec2(13.5,31.7)))*4593.);a+=step(.79,b)*exp(-dot(fract(q)-.5,fract(q)-.5)*135.)*(1.-smoothstep(.15,.38,y))*2.4;}if(family==2.)a+=exp(-x*x*2.8-y*12.)*(.75+.35*sin(x*8.+kT));gl_FragColor=vec4(mix(c,vec3(1.),exp(-x*x*120.)*.5),a*f*(.17+.34*d));}';
 function kdKorGround(e,c){
  const u=e.obj.userData,P=[],V=[],I=[],n=56,m=9,H0=e.obj.position.y;
  for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const r=6.4*j/m,a=i/n*Math.PI*2,X=Math.cos(a)*r,Z=Math.sin(a)*r;P.push(X,H(e.x+X,e.z+Z)-H0+.09,Z);V.push(X,Z);if(i<n&&j<m){const k=j*(n+1)+i;I.push(k,k+1,k+n+1,k+1,k+n+2,k+n+1)}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(V,2));g.setIndex(I);
- const U=()=>({kT:kdKorU.t,kTile:{value:kdKorTile()},c:{value:new THREE.Color(c.color)},d:{value:0},f:{value:0}});
+ const U=()=>({family:{value:u.kdMineral||0},kT:kdKorU.t,kTile:{value:kdKorTile()},c:{value:new THREE.Color(c.color)},d:{value:0},f:{value:0}});
  u.korGround=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:U(),vertexShader:'varying vec2 vP;void main(){vP=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:KD_KOR_GROUND_FS,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}));u.korGround.renderOrder=1;
  u.korBeam=new THREE.Mesh(new THREE.PlaneGeometry(4.4,15),new THREE.ShaderMaterial({uniforms:U(),vertexShader:KD_FX_VS,fragmentShader:KD_KOR_BEAM_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));u.korBeam.position.y=7.4;u.korBeam.renderOrder=5;
  e.obj.add(u.korGround,u.korBeam)}
