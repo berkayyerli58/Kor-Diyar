@@ -151,13 +151,29 @@ function kdMagicSource(){
  const p=kdMagicFocus(me,typeof wHold!=='undefined'?wHold:null);
  return p&&[p.x,p.y,p.z].every(Number.isFinite)&&Math.hypot(p.x-P.x,p.z-P.z)<4?p.toArray():null;
 }
+// Keep the contact key and damage event on their original clocks. Ease only
+// the recovery of the five authored moon casts. A new action resets its rate.
+const KD_AY_RECOVERY=1.36;
+function kdAyRecovery(actor,a,clip){
+ const hit=clip.userData?.hit;
+ if(P.cls!=='spi'||!clip.userData?.kdFanCast||!Number.isFinite(hit)||hit<=0||hit>=clip.duration||
+    !['ilahidarbe','ruhmizrak','ejderyankisi','aykutsama','goldspirit'].includes(clip.userData.kdMagicPose)||
+    typeof later!=='function'||typeof a.warp!=='function')return 0;
+ const ramp=Math.min(.12,clip.duration-hit),token={};
+ actor.an.kdAyCast=token;
+ later(hit,()=>{
+  if(actor.an.kdAyCast!==token||actor.an.cur!==a||!a.isRunning())return;
+  a.warp(1,1/KD_AY_RECOVERY,ramp)
+ });
+ return (clip.duration-hit-ramp*.5)*(KD_AY_RECOVERY-1)
+}
 function kdMagicAnimate(s,actor){
  let name=kdMagicClipName(s),a=actor?.an?.c?.acts?.[name];
  if(!a){name=kdMagicClipName({...s,id:null});a=actor?.an?.c?.acts?.[name]}
  if(!a)return false;
  const old=actor.an.lock,clip=a.getClip(),authored=Number.isFinite(clip.userData?.hit),duration=(authored?clip.duration:Math.max(.76,Math.min(1.18,old>0?old/.9:clip.duration)))*kdMagicTempo();
  actor.an.once(name,clip.duration/duration,.10);
- actor.an.lock=duration*.98;return true;
+ actor.an.lock=(duration+kdAyRecovery(actor,a,clip))*.98;return true;
 }
 // Dry, short CC0 human attack recordings. One grunt per accepted cast,
 // timed to the physical effort instead of playing again on every damage tick.
@@ -300,11 +316,29 @@ function kdAyFire(p,name,point,spread,width,height,life,count,opts={}){
   const at=opts.follow?.();if(at)m.position.copy(at);
   m.position.y=(at||point).y+(opts.follow?0:.11*height*k*k)
  };
- move(o,0);return kdFxAdd(o,life,true,move,opts)
+ move(o,0);return kdFxAdd(o,life*KD_AY_RECOVERY,true,move,opts)
 }
+// Tek parçacık grubunda farklı anlarda parlayan küçük dört uçlu simler.
+const KD_AY_GLINT_FS=`
+ varying float vFade,vSeed;
+ uniform vec3 uHi,uBase;
+ uniform float uAge;
+ void main(){
+  vec2 p=gl_PointCoord*2.-1.;
+  float a=.46*sin(vSeed*31.+uAge*4.);
+  p=abs(mat2(cos(a),sin(a),-sin(a),cos(a))*p);
+  float d=length(p);
+  float blink=pow(max(0.,sin(vSeed*27.+uAge*10.)),4.);
+  float core=exp(-dot(p,p)*33.);
+  float rays=exp(-min(p.x,p.y)*19.)*(1.-smoothstep(.08,.93,d));
+  float light=core+.33*exp(-d*d*5.)+rays*(.2+blink);
+  vec3 c=mix(uHi,vec3(1.),.63*core);
+  gl_FragColor=vec4(c,vFade*min(1.,light)*(.36+.64*blink));
+ }`;
 function kdAySparks(s,p,at,n,r,life,opts={}){
- const sparks=kdSkillParticles(s,at.x,at.y+.12,at.z,n,r,life,'burst',0,{size:.67,...opts});
+ const sparks=kdSkillParticles(s,at.x,at.y+.12,at.z,n,r,life*1.18,opts.rise?'rise':'burst',0,{size:1.46,...opts});
  if(!sparks)return;
+ sparks.name='ay_sim';sparks.material.fragmentShader=KD_AY_GLINT_FS;
  const u=sparks.material.uniforms;u.uForm.value=0;u.uBase.value.copy(p.base);u.uHi.value.copy(p.hi)
 }
 // Ay Işığı • Oyuna özgü iki geçici ruh. Her model tek geometride çizilir.
@@ -389,7 +423,7 @@ function kdAySpirit(at,dragon,yaw,firePalette){
  const o=new THREE.Mesh(kdAySpiritGeometry(dragon,VQ()<.6),kdFxMaterial(p,KD_AY_SPIRIT_VS,KD_AY_SPIRIT_FS,{uCore:{value:p.core}}));
  o.name=dragon?'ay_gok_ejderi':'ay_mor_bekci';o.renderOrder=7;
  o.material.blending=THREE.NormalBlending;o.material.side=THREE.FrontSide;
- const life=dragon?1.14:.84;let jet=null;
+ const life=(dragon?1.14:.84)*KD_AY_RECOVERY;let jet=null;
  const move=(m,k)=>{
   const rise=smoothstepMagic(k/.29),reach=smoothstepMagic((k-.22)/.32),out=smoothstepMagic((k-.64)/.36);
   const d=dragon?-1.28+.64*reach:-.48+.62*reach;
@@ -402,7 +436,7 @@ function kdAySpirit(at,dragon,yaw,firePalette){
  if(!dragon)return;
  // Breath follows the open mouth. Its tip stays inside the existing area.
  // The effect queue ticks newest first. Resolve the nozzle after the head pose.
- jet=kdAyFire(p,'ay_nefes',at,.16,.71,3.15,.63,VQ()<.6?5:8,{priority:2,delay:.29,alive:()=>!!o.parent});
+ jet=kdAyFire(p,'ay_nefes',at,.16,.71,3.15,.63,VQ()<.6?5:8,{priority:2,delay:.29*KD_AY_RECOVERY,alive:()=>!!o.parent});
  if(jet)jet.rotation.set(2.24,yaw,0,'YXZ')
 }
 // Çanın üzerindeki buhar hareketli soketi izler. Dış çeper dağılırken tutuş açık kalır.
@@ -422,7 +456,7 @@ varying vec2 vUv;uniform float uAge;uniform vec3 uBase,uHi,uCore;
 function kdAyCloud(p,point,focus,alive,spirit=false){
  const m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(p,KD_AY_CLOUD_FS,1));
  m.name=spirit?'ay_sis':'ay_bulut';m.position.copy(point);m.renderOrder=7;
- kdFxAdd(m,spirit?.82:1.04,false,(o,t)=>{
+ kdFxAdd(m,(spirit?.82:1.04)*KD_AY_RECOVERY,false,(o,t)=>{
   const a=focus();if(a)o.position.copy(a);
   o.position.y+=.18+.25*t;if(typeof camera!=='undefined')o.quaternion.copy(camera.quaternion);
   o.scale.setScalar(1.46+1.89*smoothstepMagic(t/.42)+.41*t)
@@ -455,10 +489,15 @@ function kdFanCastVfx(s,caster,focus){
  if(s.t==='weaponAura'&&holder?.kdFanLight&&typeof tickWeaponAura==='function'){
   tickWeaponAura(0);
   kdAyCloud(p,point,focus,alive);
+  kdAySparks(s,p,point,15,.64,.68,{priority:1,rise:true,alive});
   kdAyFire(p,'ay_hale',point,.21,.32,1.12,.74,6,{priority:2,alive,follow:focus});
   return
  }
- if(s.id==='aykutsama'&&s.t==='blessing'&&caster?.kdFan?.raised){kdBellPearlStart(caster);return}
+ if(s.id==='aykutsama'&&s.t==='blessing'&&caster?.kdFan?.raised){
+  kdBellPearlStart(caster);
+  kdAySparks(s,p,caster.obj.getWorldPosition(new THREE.Vector3()),20,.92,.74,{priority:1,rise:true,alive});
+  return
+ }
  if(typeof kdFanSetCastGlow==='function')kdFanSetCastGlow(caster,glow);
  const faint=s.t==='blessing'&&p.basic;
  const orb=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(profile,KD_FAN_LIGHT_FS,.94*p.power*(faint?.45:1)));orb.name='kd_fan_light_'+(s.id||'light');orb.position.copy(point);orb.renderOrder=8;
