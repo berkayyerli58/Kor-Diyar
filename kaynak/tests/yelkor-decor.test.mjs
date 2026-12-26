@@ -18,13 +18,13 @@ test('Yelkor loads compact buildings and props and keeps all four gate approache
   assert.ok(geo.index.array.every(i=>i<geo.attributes.position.count));
   for(const v of Object.values(geo.attributes))assert.ok(v.array.every(Number.isFinite));
  }
- api.lights();assert.equal(scene.children[0].count,10);
+ api.lights();assert.equal(scene.children[0].count,8);
  for(const [r,t] of gates){
   const near=COL.filter(p=>Math.hypot(p.x-r*Math.sin(t),p.z-r*Math.cos(t))<8);
   assert.equal(near.length,2);for(const p of near)assert.ok(Math.abs(p.x*Math.cos(t)-p.z*Math.sin(t))-p.r>4);
  }
  for(const id of ['moon','pavilion','pavilion'])assert.ok(api.build(id,{x:30,z:20,ry:1},8,7,9));
- assert.equal(COL.length,13);assert.equal(scene.children[2].geometry,scene.children[3].geometry);
+ assert.equal(COL.length,11);assert.equal(scene.children[2].geometry,scene.children[3].geometry);
 });
 
 test('build Yelkor with real uploaded meshes and check paths, counter signs and arch clearances',async()=>{
@@ -60,8 +60,16 @@ test('build Yelkor with real uploaded meshes and check paths, counter signs and 
   if(k==='demirci')assert.ok(parts.some(o=>o.geometry.type==='CylinderGeometry'&&o.position.y>3&&o.geometry.parameters.radialSegments===4));
  }
  const count=id=>scene.children.filter(o=>o.name==='Yelkor_'+id).length;
+ const towers=scene.children.filter(o=>o.name==='Yelkor_Meydan_Feneri');
+ assert.equal(towers.length,4);
+ assert.equal(scene.getObjectByName('Yelkor_Kapi_Fenerleri').count,8);
+ for(const [i,j] of [[0,1],[2,3],[4,5],[7,8]]){
+  const [x,z]=ANG(19.5,.36+(i+j)*Math.PI/9);
+  assert.ok(towers.some(o=>Math.hypot(o.position.x-x,o.position.z-z)<.001));
+  assert.equal(COL.filter(c=>Math.hypot(c.x-x,c.z-z)<.01).length,1);
+ }
  assert.equal(count('Sur_Feneri'),4);assert.equal(count('Ejder_Dizisi'),4);
- for(const o of scene.children.filter(o=>['Yelkor_Sur_Feneri','Yelkor_Ejder_Dizisi'].includes(o.name))){
+ for(const o of scene.children.filter(o=>['Yelkor_Sur_Feneri','Yelkor_Meydan_Feneri','Yelkor_Ejder_Dizisi'].includes(o.name))){
   assert.equal(o.children.filter(x=>x.isMesh).length,3);
   assert.equal(o.children.find(x=>x.isPoints).geometry.attributes.position.count,o.name.endsWith('Feneri')?3:29);
  }
@@ -91,6 +99,7 @@ test('build Yelkor with real uploaded meshes and check paths, counter signs and 
   const dx=x-c.x,dz=z-c.z,s=Math.sin(c.ry||0),co=Math.cos(c.ry||0);
   return c.hw==null?Math.hypot(dx,dz)>c.r+.25:Math.abs(dx*co-dz*s)>c.hw+.25||Math.abs(dx*s+dz*co)>c.hd+.25;
  });
+ for(const t of [.39,3.53]){const [x,z]=ANG(19.5,t);assert.ok(!COL.some(c=>Math.hypot(c.x-x,c.z-z)<.01))}
  assert.ok(clear(VILLAGE.x,VILLAGE.z+7));assert.ok(!clear(VILLAGE.x,VILLAGE.z));
  for(const k of ['demirci','silah','zirh','iksir','depo','ahir'])assert.ok(clear(...CITY.b[k].door),k);
  for(const i of [0,1,2,3,4,5,7,8])assert.ok(clear(...ANG(14,.36+i*Math.PI*2/9)));

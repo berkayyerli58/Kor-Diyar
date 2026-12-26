@@ -299,7 +299,7 @@ function kdYelkorWatchtower(b){
 }
 function kdYelkorLanterns(){
  const asset=KD_YELKOR_DECOR.lantern;if(!asset)return;
- const spots=[ANG(19.5,.39),ANG(19.5,3.53)];
+ const spots=[];
  for(const [r,t] of GATES){
   const [x,z]=ANG(r-4.6,t);
   for(const d of [-4.75,4.75])spots.push([x+d*Math.cos(t),z-d*Math.sin(t),t]);
@@ -309,7 +309,7 @@ function kdYelkorLanterns(){
   const m=new THREE.Matrix4().makeRotationY(t).scale(new THREE.Vector3(2.85,2.85,2.85));
   batch.setMatrixAt(i,m.setPosition(x,H(x,z)-.04,z));COL.push({x,z,r:.46});
  });
- batch.computeBoundingSphere();scene.add(batch);
+ batch.name='Yelkor_Kapi_Fenerleri';batch.computeBoundingSphere();scene.add(batch);
 }
 // Shared meshes, independent footprints. +Z is the front of each uploaded building.
 function kdYelkorModel(id,b,w,d,h,offset=-.07){
@@ -524,9 +524,9 @@ function kdYelkorMarketLights(){
  const V=THREE.Vector3,brass=0xbf8240,wood=0x651d17,trim=0x42251c,slate=0x363334;
  const silk=[true,false].map(red=>{const map=kdSilkTexture(red);return new THREE.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.68,roughness:.91,metalness:0})});
  const frame=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.56,metalness:.22});
- function assemble(x,z,t,tower){
+ function assemble(x,z,t,tower,plaza=false){
   const g=base3(x,z,t),solid=[],cloth=[[],[]],lights=[],rgb=[];
-  g.name=tower?'Yelkor_Sur_Feneri':'Yelkor_Ejder_Dizisi';
+  g.name=plaza?'Yelkor_Meydan_Feneri':tower?'Yelkor_Sur_Feneri':'Yelkor_Ejder_Dizisi';
   function add(geo,k,u,y){
    const col=new THREE.Color(k),n=geo.attributes.position.count,arr=new Float32Array(n*3);
    for(let j=0;j<n;j++)col.toArray(arr,j*3);
@@ -595,6 +595,12 @@ function kdYelkorMarketLights(){
   g.add(glow)
  }
  for(const [,t] of GATES){const [x,z]=ANG(26,t);assemble(x,z,t,false)}
+ // game_yelkor.js: sekiz hizmet NPC'si dokuz açısal yuvaya dizilir, 6. indeks boştur.
+ // Her çiftin ortasında, 14 birimlik NPC halkasının arkasında bir fener.
+ for(const first of [0,2,4,7]){
+  const t=.36+(first+.5)*2*Math.PI/9;
+  const [x,z]=ANG(19.5,t);assemble(x,z,t,true,true)
+ }
  // Four interior wall bays. The north-east bay is beyond the stable paddock.
  for(const t of [4.22,4.22-Math.PI,2.36,5.51]){
   const [x,z]=ANG(86,t);assemble(x,z,t,true)
