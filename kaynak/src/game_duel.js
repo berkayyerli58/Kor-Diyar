@@ -33,7 +33,7 @@ function kdMeDown(dur=1.3){
 {const old=update;update=function(dt){
  kdHold=Math.max(0,kdHold-dt);if(kdSlowT>0){kdSlowT-=dt;if(kdSlowT<=0)kdSlowK=1}
  if(kdPush.t>0&&!dead){const s=Math.min(dt,kdPush.t),k=s*(2*kdPush.t-s)/(kdPush.T*kdPush.T),n=Math.max(1,Math.ceil(Math.hypot(kdPush.x,kdPush.z)*k/.1));kdPush.t-=s;
-  for(let i=0;i<n;i++){const x=P.x+kdPush.x*k/n,z=P.z+kdPush.z*k/n;if(!moveOk(P.x,P.z,x,z)||kdDuelBlocks(P.x,P.z,x,z)){kdPush.t=0;break}P.x=x;P.z=z}P.y=gY(P.x,P.z)}
+  for(let i=0;i<n;i++){const x=P.x+kdPush.x*k/n,z=P.z+kdPush.z*k/n;if(!moveOk(P.x,P.z,x,z)||kdDuelBlocks(P.x,P.z,x,z)||(kdDuel.on&&kdSafeDuel(x,z)&&!kdSafeDuel(P.x,P.z))){kdPush.t=0;break}P.x=x;P.z=z}P.y=gY(P.x,P.z)}
  kdDuelTick(dt);const x=P.x,z=P.z;old(dt);kdDuelMotion(x,z);
  if(kdDuel.on||kdRematch||kdDuel.done)kdDuelHUD()}}
 
@@ -71,6 +71,7 @@ function kdDuelHUD(){
  let ui=document.getElementById('kd-versus');
  const d=kdDuel,v=kdPeers.get(d.id)?.v,r=kdRematch;
  const again=!d.id&&r&&now>=r.at&&now<r.until&&!dead&&kdPeers.get(r.id)?.v&&!kdPeers.get(r.id).v.dead&&!kdFast.get(r.id)?.duelDead;
+ if(r&&now>=r.until)kdRematch=null;
  if(!again&&!d.on){ui?.remove();return}
  if(!ui){ui=document.createElement('div');ui.id='kd-versus';ui.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#170f0de6;border:1px solid #987445;padding:5px 12px;color:#ffda8e;text-align:center;font:14px sans-serif;z-index:30;pointer-events:none';document.body.append(ui)}
  if(again){
@@ -134,17 +135,19 @@ function kdDuelTick(dt){
  const radius=Math.hypot(P.x-VILLAGE.x,P.z-VILLAGE.z);
  if(radius>KD_PLAZA_R+3)kdDuel.warning=false;
  else if(!kdDuel.warning){kdDuel.warning=true;log('Meydana girersen düellodan çekilirsin.','#ffad75')}
- if(kdSafeDuel(P.x,P.z)&&kdDuel.forced>now)kdDuel.forced=now+.25;
+
  if(kdDuel.lost){kdDuelDrop();return}
  if(!a?.ch){kdDuelDrop();return} // bağlantı kısa süre koptuysa hedef korunur
  if(a.kdHidden||kdFast.get(kdDuel.id)?.hide){
   if(kdDuel.ent){kdDuel.ent.obj.visible=false;if(target===kdDuel.ent){cancelCmd();setTarget(null)}}
   kdDuel.aimed=true;return
  }
- const e=kdDuel.ent??=kdDuelEnt(a);e.obj.visible=true;e.hp=Math.max(.01,kdDuel.hp)*e.maxhp;if(e&&!kdDuel.aimed){kdDuel.aimed=true;if(d2(e)<=atkRange(e))setTarget(e)}
+ const e=kdDuel.ent??=kdDuelEnt(a);e.obj.visible=true;e.hp=Math.max(.01,kdDuel.hp)*e.maxhp;
  const p=a.ch.obj.position;e.x=p.x;e.z=p.z;e.hx=e.x;e.hz=e.z;e.face=a.ch.obj.rotation.y;e.kt=0;e.state='idle';e.moving=false;e.kdCfg.lvl=a.v.lvl||e.kdCfg.lvl;
+ e.obj.position.copy(p);
+ if(!kdDuel.aimed){kdDuel.aimed=true;if(d2(e)<=atkRange(e))setTarget(e)}
  // Yeteneklerin sersemletme, tutma ve yavaşlatması rakibin ekranına gider.
- if(e.stun>0||e.root>0||e.slowT>0){kdNet.send(kdDuelNet(),{t:'ds',round:kdDuel.key,s:kdR(Math.min(1.2,e.stun||0)),r:kdR(Math.min(1.5,e.root||0)),w:kdR(Math.min(3,e.slowT||0)),k:kdR(clamp(e.slow||0,0,.6))});e.stun=e.root=e.slowT=e.slow=0}}
+ if(kdDuelNet()&&(e.stun>0||e.root>0||e.slowT>0)){kdNet.send(kdDuelNet(),{t:'ds',round:kdDuel.key,s:kdR(Math.min(1.2,e.stun||0)),r:kdR(Math.min(1.5,e.root||0)),w:kdR(Math.min(3,e.slowT||0)),k:kdR(clamp(e.slow||0,0,.6))});e.stun=e.root=e.slowT=e.slow=0}}
 {const old=kdFollowHunt;kdFollowHunt=function(e,dt){return e.kdDuel?true:old(e,dt)}}
 {const old=hurtEnt;hurtEnt=function(e,mult,kind){
  if(!e?.kdDuel)return old(e,mult,kind);if(!kdDuel.on||e.dead||e!==kdDuel.ent)return;
@@ -167,7 +170,7 @@ function kdDuelReceive(m,p){
  const dx=P.x-f.x,dz=P.z-f.z;
  if(p.id)kdNet.send(p.id,{t:'dr',round:m.round,n:m.n,d,c:m.c,h:Math.round(P.hp),m:S.hp});
  if(P.hp<=0){kdDuelDeath=true;kdDuel.lost=true;kdDuelDrop();die();return}
- if(m.k)kdDuel.forced=now+.5;
+ if(m.k)kdDuel.forced=now+.3;
  if(m.k===3&&Math.hypot(dx,dz)<5&&now>=(kdDuel.sekAt||0)){
   kdDuel.sekAt=now+.28;kdMePush(dx,dz,1.82,.22);hitReact('mob')
  }else if(m.k===2){kdMePush(dx,dz,1.9,.30);if(!kdMeDown(1.25))hitReact('boss')}else if(m.k===1){kdMePush(dx,dz,.22,.12);hitReact('mob')}};

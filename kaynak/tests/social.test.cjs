@@ -108,7 +108,7 @@ test('every playable class, Ninja included, has a room position and can duel; re
  const cls=[...read('src/game_cls.js').match(/KD_PLAYABLE_CLASSES=Object\.freeze\(\[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map(m=>m[1]);assert.ok(cls.includes('nin'));
  for(const x of cls)for(const y of cls){
   let time=3000;const {handle}=makeRoom(()=>time),P=(c,z)=>({x:0,z,face:0,cls:c,lvl:10}),a=handle({op:'join',name:'Ay',pose:P(x,0)}),b=handle({op:'join',name:'Bora',pose:P(y,9)});
-  const go=(p,op,to,z,c,kind='duel',extra={})=>{time+=2500;return handle({op,token:p.token,to,kind,pose:P(c,z),...extra})};
+  const go=(p,op,to,z,c,kind='duel',extra={})=>{time+=1250;return handle({op,token:p.token,to,kind,pose:P(c,z),...extra})};
   assert.equal(go(a,'poll',undefined,0,x).world.peers.length,1,x+' sees '+y);
   assert.equal(go(a,'invite',b.id,0,x).error,null);assert.equal(go(b,'answer',a.id,9,y,'duel',{accept:true}).error,null,x+' vs '+y);
   assert.ok(go(a,'poll',undefined,0,x).social.duel);

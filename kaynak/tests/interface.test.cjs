@@ -38,7 +38,7 @@ test('the same movable sheet hosts stats, skills and paged quests',()=>{
  const els={};
  const el=key=>els[key]??={id:key.slice(1),dataset:{},style:{setProperty(k,v){this[k]=v}},setAttribute(){},hidden:true,scrollTop:0};
  const P={lvl:12,name:'Ada',exp:0,hp:100,mp:20,q:{act:{},done:[]},sp:3,ss:{},mats:{}},j={stats:[5,3,2,10,11,1]};
- const ctx=vm.createContext({P,S:{atk:25,def:10,hp:100,mp:30},started:true,$:k=>k==='#kpor'?null:el(k),kdJournal:()=>j,need:()=>200,fmtTR:String,esc:String,spec:()=>({n:'Ay Işığı'}),MIC:{},document:{querySelectorAll:()=>[]},renderSk:()=>el('#skBd').innerHTML='beceri',QUEST_DEF:Array.from({length:8},(_,id)=>({id,name:'Av '+id,d:'Yelkor',lvl:1,rw:{exp:15,gold:5}})),starterNext:()=>null,yelkorQuestPaused:()=>false,innerWidth:800,innerHeight:600,calc(){},save(){},refreshWins(){},updHud(){}});
+ const ctx=vm.createContext({kdDuelSheet:()=>'',P,S:{atk:25,def:10,hp:100,mp:30},started:true,$:k=>k==='#kpor'?null:el(k),kdJournal:()=>j,need:()=>200,fmtTR:String,esc:String,spec:()=>({n:'Ay Işığı'}),MIC:{},document:{querySelectorAll:()=>[]},renderSk:()=>el('#skBd').innerHTML='beceri',QUEST_DEF:Array.from({length:8},(_,id)=>({id,name:'Av '+id,d:'Yelkor',lvl:1,rw:{exp:15,gold:5}})),starterNext:()=>null,yelkorQuestPaused:()=>false,innerWidth:800,innerHeight:600,calc(){},save(){},refreshWins(){},updHud(){}});
  vm.runInContext(mod,ctx);
  const w=el('#wChar'),body=el('#kdCharBody');
  ctx.kdCharToggle('status');assert.equal(w.hidden,false);assert.match(body.innerHTML,/Kalan 1</);

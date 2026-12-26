@@ -84,7 +84,7 @@ const hpCode=pre.slice(pre.indexOf('function potion(){'),pre.indexOf('\nconst mo
 const potCode=pre.slice(pre.indexOf('function usePot(k)'),pre.indexOf('function tickFx'));
 const equipCode=pre.slice(pre.indexOf('function equipSel(){'),pre.indexOf('const W=$(\'#wInv\')'));
 const hero={hp:100,mp:100,pot:3,mats:{pot_hp_m:2,pot_mp_s:2},inv:[{type:'silah',u:1}],eq:{silah:{type:'silah',u:2}}};
-const hctx=vm.createContext({P:hero,S:{hp:100,mp:100},POT_DEF:{hp_m:{heal:.5,cd:1},mp_s:{mana:.4,cd:1}},dead:false,potCd:0,pcd2:0,log(){},pop(){},tone(){},fmt:String,save(){},refreshWins(){},calc(){},SLOTS:['silah'],INV_N:64,sel:{src:'inv',i:0},getSel(){return hctx.sel.src==='inv'?hero.inv[hctx.sel.i]:hero.eq[hctx.sel.slot]}});
+const hctx=vm.createContext({kdNoPot:()=>false,P:hero,S:{hp:100,mp:100},POT_DEF:{hp_m:{heal:.5,cd:1},mp_s:{mana:.4,cd:1}},dead:false,potCd:0,pcd2:0,log(){},pop(){},tone(){},fmt:String,save(){},refreshWins(){},calc(){},SLOTS:['silah'],INV_N:64,sel:{src:'inv',i:0},getSel(){return hctx.sel.src==='inv'?hero.inv[hctx.sel.i]:hero.eq[hctx.sel.slot]}});
 vm.runInContext(hpCode+'\n'+potCode+'\n'+equipCode,hctx);
 vm.runInContext("potion();usePot('hp_m');usePot('mp_s')",hctx);
 assert.deepEqual([hero.pot,hero.mats.pot_hp_m,hero.mats.pot_mp_s],[3,2,2]);
