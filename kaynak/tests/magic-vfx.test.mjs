@@ -86,7 +86,13 @@ test('dragon roar produces a unique rising crest, terrain field and bounded fini
  const c=make('spi');c.kdDragonRoarVfx({id:'ejderyankisi',t:'dragonRoar',lv:16,col:0xe9b05a},2,3,7.3);
  const crest=c.scene.getObjectByName('kd_dragon_roar_crest');assert.ok(crest);assert.ok(crest.geometry.attributes.position.count>100);assert.equal(c.KD_SPELL_FX.length,5);assert.ok(c.scene.getObjectByName('ay_sinir'));
  const head=c.scene.getObjectByName('ay_gok_ejderi'),jet=c.scene.getObjectByName('ay_nefes');
- assert.ok(head&&jet&&!jet.visible);assert.ok(head.geometry.attributes.aJaw.array.some(x=>x===1));
+ assert.ok(head&&jet&&!jet.visible);
+ for(const key of ['uBase','uHi','uCore']){
+  const fire=crest.material.uniforms[key].value;
+  assert.ok(fire.r>fire.b);
+  for(const part of [head,jet])assert.ok(part.material.uniforms[key].value.equals(fire));
+ }
+ assert.ok(head.geometry.attributes.aJaw.array.some(x=>x===1));
  c.tickKdSkillVfx(.32);assert.ok(jet.visible);assert.ok(head.position.y>2);
  const mouth=new THREE.Vector3(0,-.4,1.19).applyQuaternion(head.quaternion).multiplyScalar(head.scale.x).add(head.position);
  assert.ok(jet.position.distanceTo(mouth)<.001);
