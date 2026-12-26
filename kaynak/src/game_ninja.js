@@ -21,7 +21,7 @@ const KD_NIN_ORTAK={bas:0,cene:0,bilR:0,bilL:0,rxR:0,ryR:0,rzR:0,rxL:0,ryL:0,rzL
 // u: silahsız dik duruş · r: hançerler elde, rahat bekleme · d: hançerli savaş duruşu · b: yay
 const KD_NIN_DURUS=Object.freeze({
  u:{...KD_NIN_ORTAK,acik:33,onArka:10,onAyak:11,arkaAyak:20,diz:10,agirlik:52,egim:5,don:-6,yan:1.2,yatik:1.4,yanR:19,onR:-2,dirR:24,yanL:19,onL:1,dirL:25},
- r:{...KD_NIN_ORTAK,acik:36,onArka:18,onAyak:10,arkaAyak:32,diz:13,agirlik:51,egim:5,don:-20,cene:2,yan:1.0,yatik:1.0,yanR:24,onR:-14,dirR:14,yanL:22,onL:2,dirL:26},
+ r:{...KD_NIN_ORTAK,acik:36,onArka:18,onAyak:10,arkaAyak:32,diz:13,agirlik:51,egim:5,don:-20,cene:2,yan:1.0,yatik:1.0,yanR:28,onR:-45,dirR:14,yanL:23,onL:16,dirL:49},
  d:{...KD_NIN_ORTAK,acik:42,onArka:28,onAyak:8,arkaAyak:38,diz:24,agirlik:53,egim:9,don:-24,cene:3,yanR:28,onR:-18,dirR:18,yanL:26,onL:6,dirL:34},
  b:{...KD_NIN_ORTAK,acik:36,onArka:18,onAyak:8,arkaAyak:28,diz:15,agirlik:52,egim:6,don:-16,cene:2,yan:1.0,yatik:1.2,yanR:20,onR:-6,dirR:22,yanL:9,onL:19,dirL:31}});
 // Natural Ninja torso lean: avoid a 46-degree forward fold when sprinting with daggers.
@@ -31,8 +31,8 @@ const KD_NIN_SINIR={yan:[-8,8],yatik:[-8,8],acik:[18,80],onArka:[0,70],onAyak:[-
 for(const k of ['rx','ry','rz'])for(const s of 'RL')KD_NIN_SINIR[k+s]=[-90,90];for(const k of ['px','py','pz'])for(const s of 'RL')KD_NIN_SINIR[k+s]=[-8,8];
 function kdNinDurusOku(kay){const o={};for(const t in KD_NIN_DURUS){const d=kay?.[t],z=o[t]={...KD_NIN_DURUS[t]};for(const k in z){const v=Number(d?.[k]),[a,b]=KD_NIN_SINIR[k];if(d&&d[k]!=null&&Number.isFinite(v))z[k]=Math.max(a,Math.min(b,v))}}return o}
 let KD_NIN_C=kdNinDurusOku(typeof ls==='function'?ls('kut_nin_poz3'):null);// 173: duruşlar yenilendi, eski kayıt okunmaz
-// Beklerken ve taşırken ters tutuş: ağız serçe tarafından çıkar, uç yere ve hafif arkaya bakar (dışa, yukarı, ileri).
-const KD_NIN_AGIZ={R:[.16,-.58,-.80],L:[.22,-.84,-.50]},KD_NIN_AGIZ_R={R:[.14,-.64,-.76],L:[.18,-.86,-.48]};
+// Ters tutuş (dışa, yukarı, ileri). Rahat beklemede sol uç aşağıda, sağ uç arkada bilek sınırıyla yataya yakın.
+const KD_NIN_AGIZ={R:[.16,-.58,-.80],L:[.22,-.84,-.50]},KD_NIN_AGIZ_R={R:[.26,.22,-.94],L:[.14,-.99,-.055]};
 // Sap avuçta çapraz durur: ağız, parmak köklerine dik çizgiden parmak uçlarına doğru bu kadar yatar.
 const KD_NIN_SAP=.62,KD_NIN_SAP_T=.80;// düz ve ters tutuş
 const KD_NIN_YAYON=[.87,-.48,-.10];// yayın alt ucu: bel altında, önde ve doğal çapraz taşıma
