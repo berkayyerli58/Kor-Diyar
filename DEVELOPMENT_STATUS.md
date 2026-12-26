@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.227 — Ninja çift hançer düz vuruşları
+
+- İlk kesiş bel hizasından başlar. İkinci kesiş yüzün altından geçer. Üçüncüde iki kol daha az açılır. Tepeden bitiriş onaylı tutuşa döner.
+- Sol ön kolun 2 → 3 bağlantısındaki 35° farkı gidermek için klip üretiminde önceki son kol pozu devralınır. Toparlanma aynı kareden başlar. Yumuşatma yalnız klip üretiminde yapılır. Yürüyüş, kabza, yay, beceriler, temas zamanı ve hasar korunur.
+- 39 hedefli test geçti. Ninja ve nin_h6 ile sabit kamerada her sürüm için 28 poz karşılaştırıldı. Canlı çok oyunculu oturum ve donanım FPS ölçümü doğrulanmadı.
+
 ## 2026.12.27.226 — Portreli can ve mana göstergesi
 
 - Yeni ve Klasik görünümde sol üstte sınıf portresi, kırmızı can ve mavi mana çubukları ile seviye madalyonu yer alır. Mevcut deneyim küresi korunur. PvP düğmesi portrenin altına taşındı.
