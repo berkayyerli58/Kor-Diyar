@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.26.220",
+ "surum": "2026.12.26.221",
  "haberler": [
+  {
+   "tarih": "26 Aralık",
+   "baslik": "Ninja çift bıçak yenilendi",
+   "maddeler": [
+    "Ninja iki bıçağı da ters tutuyor, uçlar arkaya bakıyor. Sol el önde, sağ el geride.",
+    "Bıçak bekleme, yürüyüş, koşu ve normal vuruşta avuçta dönmüyor.",
+    "Bıçakla yürüyüş ve koşu yenilendi, kollar adımla doğal sallanıyor.",
+    "Normal saldırı dört vuruşa indi: sağ çapraz, sol çapraz, iki bıçak makas, iki bıçak tepeden.",
+    "Dördüncü vuruş rakibi geriye itip düşürüyor. Rakip art arda yerde tutulamıyor.",
+    "Bıçak izi ince ve çelik renginde, yalnız kesen bıçakta görünüyor."
+   ]
+  },
   {
    "tarih": "26 Aralık",
    "baslik": "Kara Büyücü baştan yenilendi",

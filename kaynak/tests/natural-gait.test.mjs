@@ -142,38 +142,40 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
  const root=g.scene,bb=new THREE.Box3().setFromObject(root,true);const scale=h/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
  const mix=new THREE.AnimationMixer(root),p=n=>api.bone(root,n).getWorldPosition(new THREE.Vector3());
  for(const k of ['unarmed_idle','d_idle','b_guard'])idleSlope(root,mix,g.animations.find(c=>c.name==='kd_nin_'+k),'nin '+k);
- // Bekleme ve gardda sağ uç arkada, sol uç aşağıda. Adımda sol uç geriye, sağ uç aşağı bakar.
+ // 221: ters tutuş. Beklerken ve savaşta iki uç da arkaya bakar; sol el önde, sağ el geride. Adımda uçlar öne dönmez.
  const E=['Right','Left'].map(s=>api.el(root,s)).map(e=>({e,v:e.across.clone().multiplyScalar(Math.cos(api.T)).addScaledVector(e.along,Math.sin(api.T))}));
  for(const k of ['d_idle','d_guard','d_walk','d_run']){const c=g.animations.find(a=>a.name==='kd_nin_'+k);mix.stopAllAction();mix.clipAction(c).reset().play();
   for(let i=0;i<16;i++){mix.setTime(c.duration*i/16);root.updateMatrixWorld(true);for(const {e,v} of E){const hq=e.hand.getWorldQuaternion(new THREE.Quaternion()),b=v.clone().applyQuaternion(hq),on=e.hand.getWorldPosition(new THREE.Vector3()).sub(e.elbow.getWorldPosition(new THREE.Vector3())),w=THREE.MathUtils.radToDeg(on.angleTo(e.along.clone().applyQuaternion(hq)));
-   const pose=k==='d_idle'||k==='d_guard';assert.ok(pose?(e.side==='Right'?b.z<-.82&&Math.abs(b.y)<.24:b.y<-.90&&Math.abs(b.z)<.22):(e.side==='Right'?b.y<-.84:b.z<-.55&&b.y<0),k+' '+e.side+' blade '+b.toArray().map(x=>x.toFixed(2)));assert.ok(w<20,k+' '+e.side+' wrist '+w.toFixed(1))}}}
+   const pose=k==='d_idle'||k==='d_guard';assert.ok(b.y<.05&&(pose?(e.side==='Right'?b.z<-.75:b.z<-.12):b.z<.45),k+' '+e.side+' blade '+b.toArray().map(x=>x.toFixed(2)));assert.ok(w<20,k+' '+e.side+' wrist '+w.toFixed(1))}}}
  // İki omuz da döner. Geçişi model merkezinden ölç.
- for(let j=1;j<=6;j++){
+ for(let j=1;j<=4;j++){
   const c=g.animations.find(a=>a.name==='kd_nin_d_atk'+j),hit=c.userData.hit/c.duration;
   mix.stopAllAction();mix.clipAction(c).reset().play();
-  const sign=j%2?-1:1;
   const sample=u=>{
    mix.setTime(c.duration*u);root.updateMatrixWorld(true);
-   const hands=E.map(({e,v})=>{
-    const hand=p(e.side+'Hand'),tip=v.clone().applyQuaternion(e.hand.getWorldQuaternion(new THREE.Quaternion())).multiplyScalar(.46).add(hand);
+   return E.map(({e,v})=>{
+    const hand=p(e.side+'Hand'),hq=e.hand.getWorldQuaternion(new THREE.Quaternion()),tip=v.clone().applyQuaternion(hq).multiplyScalar(.46).add(hand);
+    const on=hand.clone().sub(e.elbow.getWorldPosition(new THREE.Vector3())),w=THREE.MathUtils.radToDeg(on.angleTo(e.along.clone().applyQuaternion(hq)));
+    assert.ok(w<32,'bilek ters dönmez '+j+' '+e.side+' '+w.toFixed(1));
     return {hand,tip};
    });
-   assert.ok(hands[0].hand.distanceTo(hands[1].hand)>.42&&hands[0].tip.distanceTo(hands[1].tip)>.38,'hançer ayrımı '+j);
-   return hands[(j-1)%2].hand;
   };
-  for(let f=0;f<48;f++)sample(f/48);
-  const pre=sample(hit-.28),contact=sample(hit),post=sample(hit+.16),end=sample(.999);
-  assert.ok(sign*pre.x>.4&&Math.abs(contact.x)<.1&&contact.z>.43,'hedefe kesiş '+j);
-  assert.ok(sign*post.x<-.22&&sign*end.x>.28&&end.z<.31,'karşı yana geçiş ve geri çekme '+j);
+  for(let f=0;f<=48;f++){const h=sample(f/48);assert.ok(h[0].hand.distanceTo(h[1].hand)>.09,'eller iç içe girmez '+j+' '+f)}
+  const pre=sample(hit-.2),contact=sample(hit),post=sample(Math.min(1,hit+.14));
+  for(const k of [[0],[1],[0,1],[0,1]][j-1]){
+   assert.ok(contact[k].hand.z>.36&&contact[k].tip.z>.70,'kesen bıçak hedefe uzanır '+j+' '+contact[k].tip.toArray().map(x=>x.toFixed(2)));
+   assert.ok(pre[k].tip.distanceTo(post[k].tip)>.55,'geniş kesiş '+j);
+  }
  }
  for(const kind of ['unarmed','d','b'])for(const mode of ['walk','run']){
   const name='kd_nin_'+kind+'_'+mode,c=g.animations.find(a=>a.name===name);
   assert.ok(c?.userData.kdBodyGait);assert.ok(c.userData.kdFootContacts?.length===2);
+  const fark=[];
   mix.stopAllAction();mix.clipAction(c).reset().play();
   for(let i=0;i<32;i++){
    mix.setTime(c.duration*i/32);root.updateMatrixWorld(true);
    assert.ok(p('LeftFoot').distanceTo(p('RightFoot'))>.07,name);
-   if(kind==='d'){const r=p('RightHand'),l=p('LeftHand');if(mode==='walk')assert.ok(r.y>l.y+.025,'sağ hançer yürüyüşte yukarıda');assert.ok(l.z-r.z>.22,name+' sol el önde');assert.ok(r.x<l.x-.53,name+' açık tutuş')}
+   if(kind==='d'){const r=p('RightHand'),l=p('LeftHand');assert.ok(r.x<l.x-.36,name+' eller gövdeye yapışmaz');fark.push(l.z-r.z)}
    for(const side of ['Right','Left']){
     const upper=p(side+'Arm'),elbow=p(side+'ForeArm'),hand=p(side+'Hand');
     const bend=THREE.MathUtils.radToDeg(elbow.clone().sub(upper).angleTo(hand.clone().sub(elbow)));

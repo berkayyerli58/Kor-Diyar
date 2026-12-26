@@ -39,12 +39,12 @@ for(const mode of ['duel','pvp'])test(mode+' · reddedilen ve yinelenen vuruş t
  api.reply(ack);api.reply(ack);assert.deepEqual(events,['kick','sound','spark','pause','cut','damage']);
  api.hit();ATK.start++;api.reply({...ack,n:packets[1].n});assert.equal(events.filter(x=>x==='pause').length,1);
 });
-test('Ninja kıvılcımı altı kesişte etkin eli takip eder, ıskada tetiklenmez',()=>{
+test('Ninja kıvılcımı dört kesişte etkin eli takip eder, ıskada tetiklenmez',()=>{
  const seen=[],target={},ATK={t:target,heavy:false,clip:'kd_nin_d_atk1',step:0};
  const src=part(read('combat'),'function atkLand()', '// A short spray');
  const land=new Function('ATK','P','ents','kdReachable','landImpact',src+';return atkLand')(ATK,{cls:'nin'},[],t=>!!t,(t,h,m,o)=>seen.push(o.step));
- for(let i=0;i<6;i++){ATK.clip='kd_nin_d_atk'+(i+1);ATK.adim=i;ATK.heavy=i===5;ATK.step=ATK.heavy?3:i%3;land()}
- ATK.t=null;land();assert.deepEqual(seen,[0,1,0,1,0,1]);
+ for(let i=0;i<4;i++){ATK.clip='kd_nin_d_atk'+(i+1);ATK.adim=i;ATK.heavy=i===3;ATK.step=ATK.heavy?3:i%3;land()}
+ ATK.t=null;land();assert.deepEqual(seen,[0,1,0,1]);
 });
 
 test('Yelkor yüz ifadesi HD malzemenin yazdığı değişkeni salt okunur yapmaz',()=>{

@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.221 — Ninja çift bıçak yenilendi
+- Ters tutuş her yerde aynı (kdReverse); yalnız beceri klipleri kendi düz tutuşuna geçer.
+- KD_NIN_DURUS r/d, KD_NIN_AGIZ kullanıcının referans fotoğraflarına göre. Kayıtlı poz anahtarı kut_nin_poz4.
+- kdNinTablo dört vuruş; kdEl kesen eli, kdIz iz aralığını taşır. İzi kdNinIz çizer, öteki oyuncularda da görünür.
+- Vuruş süresi .36'dan .44'e, çarpan .587'den .717'ye: saniyelik hasar aynı.
+- Yay ve silahsız klipler sayısal karşılaştırmada birebir aynı kaldı.
+- İki istemcide duruş, koşu, kombo, PvP hasarı ve düşme görüldü. Gerçek FPS ölçülmedi.
+
 ## 2026.12.26.220 — Kara Büyücü baştan yenilendi
 
 - `src/game_karabuyu.js`: beceri değerleri (`kdAtesStats`, `kdKorumaStats`, `kdYavasSans`), altı hareket (`KD_MAGIC_MOVES` + `ek` kanalı), yörünge (`kdAtesYol`), koruma kabuğu, mermiler, alev duvarı, otomatik saldırı (`kdAtesHedef`), hasar paylaşımı (`kdKorumaPay`).

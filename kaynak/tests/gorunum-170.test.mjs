@@ -17,12 +17,9 @@ test('classic look leaves camera, field of view and interface untouched',()=>{
 });
 test('Ninja keeps the combat guard and staggers the relaxed dagger stance',()=>{
  const T=new Function(n.slice(n.indexOf('const KD_NIN_ORTAK'),n.indexOf('const KD_NIN_SINIR'))+';return KD_NIN_DURUS')();
- for(const k of 'rd'){const c=T[k];assert.ok(c.egim<=10&&c.diz<=26,'upright '+k);assert.ok(c.don<=-15&&c.don>=-30,'slightly turned');for(const s of 'RL')assert.ok(c['yan'+s]>=18&&c['yan'+s]<=32,'open arm '+k+s)}
- const {r,d}=T;
- for(const s of 'RL')assert.ok(Math.abs(d['on'+s])<=20&&d['dir'+s]<=36);
- assert.ok(r.onR>=-50&&r.onR<=-35&&r.dirR>=10&&r.dirR<=22);
- assert.ok(r.onL>=12&&r.onL<=21&&r.dirL>=40&&r.dirL<=55);
- const A=new Function(n.slice(n.indexOf('const KD_NIN_AGIZ='),n.indexOf('// Sap avuçta'))+';return [KD_NIN_AGIZ,KD_NIN_AGIZ_R]')();for(const v of Object.values(A[0]))assert.ok(v[2]<-.4&&v[1]<-.5,'guard down and back');
- const {R,L}=A[1];assert.ok(L[1]<-.93&&Math.abs(L[2])<.15,'left down');
- assert.ok(R[2]<-.88&&R[1]>0&&R[1]<.32,'right back with slight lift');
+ // 221: kullanıcının fotoğraflarındaki duruş. Dizler kırık, kollar yana açık, sol el önde, sağ el geride, iki uç arkada.
+ for(const k of 'rd'){const c=T[k];assert.ok(c.egim>=5&&c.egim<=12&&c.diz>=20&&c.diz<=38,'ready '+k);assert.ok(c.don<=-15&&c.don>=-30,'slightly turned');
+  for(const s of 'RL')assert.ok(c['yan'+s]>=20&&c['yan'+s]<=32&&c['dir'+s]<=36,'open, nearly straight arm '+k+s);assert.ok(c.onR<=-25&&c.onL>=10,'left hand forward, right hand behind '+k)}
+ const A=new Function(n.slice(n.indexOf('const KD_NIN_AGIZ='),n.indexOf('// Sap avuçta'))+';return [KD_NIN_AGIZ,KD_NIN_AGIZ_R]')();
+ for(const a of A)for(const v of Object.values(a))assert.ok(v[2]<-.8&&v[1]<-.1&&v[0]>0,'both blades point back');
 });

@@ -35,5 +35,5 @@ test('ice spear is a pooled faceted mesh, actual leading tip is the projectile p
 test('finisher still stronger, physical recoil reduced by class and no damage multiplier change',()=>{
  const f=new Function(combat.slice(combat.indexOf('const KD_FINISHER_RECOIL'),combat.indexOf('function landImpact'))+';return kdMeleeRecoil')();
  for(const c of ['war','spi','mag','nin'])assert.ok(f(c,true)>f(c,false)&&f(c,true)<9);
- assert.equal(f('nin',true),2.4);assert.equal(f('war',false),1.4);assert.match(combat,/KD_DUZ_GUC=1\.15/);
+ assert.equal(f('nin',true),3.3);assert.equal(f('war',false),1.4);assert.match(combat,/KD_DUZ_GUC=1\.15/);
 });

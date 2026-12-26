@@ -7,7 +7,7 @@ const WPN_ARCH={// sınıf + silah türü → saldırı aralığı (sn), menzil,
 // Shared 1-2-3 + finisher root-motion budget, independent of weapon/class.
 const KD_NORMAL_STRIDE=Object.freeze([.44,.58,.50,.80]);
 // Kombo: darbe başına süre payı (ortalaması 1, saniyelik hasar değişmez) ve temas duraklaması [normal, bitirici] sn.
-const KD_KOMBO={war:{pay:[.88,.82,1.0,1.30],dur:[.042,.066]},mag:{pay:[.90,.90,1.02,1.18],dur:[.026,.034]},spi:{pay:[.92,.90,1.04,1.14],dur:[.032,.052]},asn:{pay:[1,1,1,1],dur:[.02,.036]},nin:{pay:[.80,.74,.87,.87,1.11,1.61],dur:[.020,.038]},ninyay:{pay:[1.04,.86,1.0,1.10],dur:[.012,.020]}};
+const KD_KOMBO={war:{pay:[.88,.82,1.0,1.30],dur:[.042,.066]},mag:{pay:[.90,.90,1.02,1.18],dur:[.026,.034]},spi:{pay:[.92,.90,1.04,1.14],dur:[.032,.052]},asn:{pay:[1,1,1,1],dur:[.02,.036]},nin:{pay:[.86,.82,1.02,1.30],dur:[.024,.046]},ninyay:{pay:[1.04,.86,1.0,1.10],dur:[.012,.020]}};
 const kdKombo=()=>KD_KOMBO[P.cls==='nin'&&isRanged()?'ninyay':P.cls]||KD_KOMBO.war,KD_KOMBO_SURE=1.0;
 const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false,step:0,dir:0,weight:1,advance:0,advanceUsed:0,start:0,advanceEnd:0,chain:null};
 let isRanged=()=>!!(WPN_ARCH[P.cls]||WPN_ARCH.war).range;
@@ -17,7 +17,7 @@ pReach=atkRange;
 function kdWeaponWeight(){return P.cls==='war'&&Number(P.eq?.silah?.tier)>=3?1.03:1}
 function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;if(P.cls==='nin'){
   const bonus=Math.max(-50,S.aspd||0),hiz=bonus<=25?bonus:25+(bonus-25)*.40;
-  return Math.max(A.range?.46:.252,A.iv*(mount?.95:1)/(1+hiz/100))
+  return Math.max(A.range?.46:.308,A.iv*(mount?.95:1)/(1+hiz/100))
  }
  return Math.max(.24,A.iv*(typeof mount!=='undefined'&&mount?.95:1)*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
 function kdAttackable(e){return !!(e&&!e.dead&&e.obj?.visible!==false&&ents.includes(e))}
@@ -87,12 +87,14 @@ basicAttack=function(){if(P.cls==='nin'&&(kdNinKos||kdNinIlerle))return;if(dead|
  const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.37,.50][step]);
  // Bütün normal saldırılar aynı ileri adımı kullanır. Hedef zorunluluğu
  // menzilli sınıflarda korunur; binekler ve yetenekler ayrı çalışır.
- const advance=mount||nin&&ranged?0:nin?[.58,.52,.62,.54,.72,.89][adim]:KD_NORMAL_STRIDE[step];
+ const advance=mount||nin&&ranged?0:nin?[.50,.46,.72,.90][adim]:KD_NORMAL_STRIDE[step];
  // Keep a follow-through after contact, so a struck creature's recoil
  // can open space for the final part of the step instead of stopping cold.
  const advanceFor=nin&&!ranged?Math.min(activeDur*.86,contact+iv*.16):Math.min(activeDur*.96,Math.max(activeDur*.88,contact+iv*.22));
  Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance:vr&&!nin?advance*.62:advance,advanceUsed:0,adim,vr,advanceEnd:now+advanceFor,chain:null,fan:!!fan});
- if(!bow)playSnd('swing',undefined,undefined,heavy?.46:weight>1?.42:.32,(fan?1.14:weight>1?.85:1)*[1.04,.96,1.08,.82][step])};
+ if(!bow)playSnd('swing',undefined,undefined,heavy?.46:weight>1?.42:.32,(fan?1.14:weight>1?.85:nin&&!ranged?1.24+.05*Math.random():1)*[1.04,.96,1.08,.82][step]);
+ // Çift bıçak vuruşunda ikinci bıçağın sesi az sonra gelir.
+ if(nin&&!ranged&&adim>1)later(iv*.09,()=>playSnd('swing',undefined,undefined,.22,1.42))};
 function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){
   const C=cls(),[x,y,z]=handPos(),r=atkRange(null);if(me?.kdBow&&kdBowEquipped())playSnd('swing',undefined,undefined,.35,1.3);
@@ -104,12 +106,12 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  // Bir darbe: tek görsel yay, seçili hedef + en çok iki ön taraftaki normal yaratık.
  // Boşlukta da silah hareketi görünür; arkadaki, duvar arkasındaki, ölü hedefler hasar almaz.
  // Normal saldırıda beyaz yay ve kayma efekti yok; gerçek silah animasyonu kullanılır.
- const nin4=heavy&&P.cls==='nin',arc=nin4?Math.PI*2:heavy?(ATK.fan?Math.PI*1.45:Math.PI*1.05):Math.PI*.82,hit=[];
+ const nin4=heavy&&P.cls==='nin',arc=nin4?Math.PI*1.35:heavy?(ATK.fan?Math.PI*1.45:Math.PI*1.05):Math.PI*.82,hit=[];
  if(kdReachable(t,dir,arc,false,.75))hit.push(t);
  const extra=ents.filter(e=>e.kind==='mob'&&!hit.includes(e)&&kdReachable(e,dir,arc,false,.2)).sort((a,b)=>d2(a)-d2(b));
  for(const e of extra){if(hit.length>=(nin4?6:3))break;hit.push(e)}
  if(ATK.fan&&typeof kdFanContactVfx==='function')kdFanContactVfx([0,1,0,2][step],dir,hit.length>0);
- // Dört basamaklı genel tablo yerine altı kesişte de etkin eli izle.
+ // Kıvılcım, kesen elin yönünü izler: 1 sağ, 2 sol, 3 ve 4 iki el.
  const sparkStep=ATK.clip?.startsWith('kd_nin_d_atk')?ATK.adim%2:step;
  for(let i=0;i<hit.length;i++)landImpact(hit[i],heavy,true,{dir,step:sparkStep,weight,secondary:i>0});
 }
@@ -141,7 +143,7 @@ const KD_DUZ_GUC=1.15;
 const kdDuzVurus=(p,s)=>Math.round((s.atk||0)*KD_DUZ_GUC*(WPN_ARCH[p.cls]?.dmg||1)*(1+(s.ort||0)/100));
 // Finisher has a weighty flinch without throwing the enemy out of the
 // following combo. These are peak velocities; knock integrates to zero.
-const KD_FINISHER_RECOIL=Object.freeze({war:5.8,spi:4.0,mag:3.6,nin:2.4,asn:3.4});
+const KD_FINISHER_RECOIL=Object.freeze({war:5.8,spi:4.0,mag:3.6,nin:3.3,asn:3.4});
 function kdMeleeRecoil(c,heavy){return heavy?(KD_FINISHER_RECOIL[c]||4.0):1.4}
 // Rakibin yanıtı gelene kadar temas işareti verme. Her sıra numarası yalnız bir kez tüketilir.
 function kdWaitImpact(e,n,kind){
