@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.203 — Anka avlusu ve hesap ekranı
+
+Giriş ve kayıt formu, şifre görünürlüğü, çift gönderim koruması. Yelkor, Sakura, Ayaz görünümü yalnız önizlemeyi etkiler. Koyu yan gölgeler arka planda, karakter ve taş WebGL sahnesinde. Masaüstü ve dar ekran yerleşimi ayrı kontrol edilir. Canlı hesap aktarımı ve FPS doğrulanmadı.
+
 ## 2026.12.26.202 — Silahlarda ışıklı duman ve elektrik
 
 +7–9 çan, asa, kılıç, hançer ve yayda iki katmanlı renkli duman, kısa çatallı elektrik ve kıvılcım. Yay çekişi ve silah rengi korunur. Mevcut parçacık bütçesi kullanılır. Oyun içi görünüm ve FPS ölçümü bekliyor.

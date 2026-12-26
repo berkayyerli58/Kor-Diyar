@@ -319,14 +319,42 @@ function kdPutNewCharacter(u,s,name,c){
  const next=newChar(name,c);ls(key,next);const saved=ls(key);return !!saved&&saved.created===next.created&&saved.cls===c&&saved.name===name;
 }
 const fmtTime=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} sa ${m} dk`:`${m} dk`};
+const kdViews=[
+ ['yelkor','Yelkor','Hisar vadisi',0xffca8a],
+ ['sakura','Sakura','Çiçek geçidi',0xff9faf],
+ ['ayaz','Ayaz','Buz zirveleri',0x91ceff]
+];
+let kdViewIndex=0;
+function kdViewStrip(){
+ return `<div class="kdViews" role="group" aria-label="Arka plan bölgesi">${kdViews.map(([key,name,desc],i)=>`<button type="button" data-view="${i}" aria-pressed="${i===kdViewIndex}" title="${desc}"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#kd-${key}"/></svg>${name}</button>`).join('')}</div>`;
+}
+function kdSetView(i){
+ if(!Number.isInteger(i)||!kdViews[i])return;
+ kdViewIndex=i;
+ const [key,,,color]=kdViews[i];
+ document.body.dataset.kdview=key;
+ MENU.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.view===i)));
+ previewLights[2].color.setHex(color);
+ previewPlinth.userData.inlay.color.setHex(color);
+ previewDirty=true;
+}
+function kdPassword(id,title,reg){
+ return `<div class="kdField"><label for="${id}">${title}</label><div><input id="${id}" type="password" required minlength="4" maxlength="64" autocomplete="${reg?'new-password':'current-password'}" aria-describedby="aMsg"><button type="button" data-reveal="${id}" aria-controls="${id}" aria-pressed="false" aria-label="${title} göster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -1 22 12Q12 25 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4L20 20"/></svg></button></div></div>`;
+}
 function renderMenu(){const db=accDB();let h='';
  if(menuMode==='login'||menuMode==='register'){const reg=menuMode==='register';
-  h=`<div class="mlogo"><b>KOR DİYAR</b><small>Yedi Kat Göğün Altında</small></div><form class="mbox" id="accF"><h3>${reg?'Yeni hesap':'Giriş'}</h3>
-  <label>Kullanıcı adı<input id="aU" autocomplete="username" maxlength="20" value="${esc(db.last||'')}"></label><label>Şifre<input id="aP" type="password" autocomplete="${reg?'new-password':'current-password'}" maxlength="64"></label>
-  ${reg?'<label>Şifre tekrar<input id="aP2" type="password" autocomplete="new-password" maxlength="64"></label>':'<label class="chk"><input type="checkbox" id="aR" '+(db.remember?'checked':'')+'> Beni hatırla</label>'}
-  <div id="aMsg" class="amsg"></div><button class="mb big" type="submit">${reg?'Hesap oluştur':'Giriş yap'}</button>
-  <div class="mrow"><button type="button" class="mb" data-m="${reg?'login':'register'}">${reg?'Girişe dön':'Kayıt ol'}</button><button type="button" class="mb" data-m="gfx">Ayarlar</button><button type="button" class="mb" data-m="quit">Oyundan çık</button></div>
-  <p class="note local-note">Yerel oyuncu profili · Kayıtlar bu bilgisayarda saklanır.</p></form>`}
+  h=`<div class="kdBanner"><div class="kdTitle">KOR DİYAR</div><small>Yedi Kat Göğün Altında</small></div>
+  <form class="mbox" id="accF" aria-labelledby="kdAuthTitle">
+   <div class="kdSeal" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#kd-seal"/></svg></div>
+   <h3 id="kdAuthTitle">${reg?'Hesap oluştur':'Giriş yap'}</h3>
+   <label for="aU">Kullanıcı adı<input id="aU" required minlength="3" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" value="${reg?'':esc(db.last||'')}" aria-describedby="aMsg"></label>
+   ${kdPassword('aP','Şifre',reg)}
+   ${reg?kdPassword('aP2','Şifre tekrarı',true)+'<small>Şifren en az 4 karakter olmalı.</small>':'<label class="chk"><input type="checkbox" id="aR" '+(db.remember?'checked':'')+'> Beni hatırla</label>'}
+   <div id="aMsg" class="amsg" role="status" aria-live="polite"></div>
+   <button class="mb big" type="submit">${reg?'Hesap oluştur':'Giriş yap'}</button>
+   <button class="kdSwitch" type="button" data-m="${reg?'login':'register'}">${reg?'Zaten hesabın var mı? <b>Giriş yap</b>':'Hesabın yok mu? <b>Kayıt ol</b>'}</button>
+   <div class="mrow"><button type="button" class="mb" data-m="gfx">Ayarlar</button><button type="button" class="mb" data-m="quit">Oyundan çık</button></div>
+   <p class="note local-note">Kayıtlar bu bilgisayarda saklanır.</p></form>`}
  if(menuMode==='gfx')h=`<div class="mbox"><h3>Grafik ayarları</h3><div class="mrow">${Object.entries(PRESETS).map(([k,p])=>`<button class="mb ${k===qk?'on':''}" data-gq="${k}">${esc(p.name)}</button>`).join('')}</div><p class="note">Seçim kaydedilir ve oyun yeniden yüklenir.</p><button class="mb" data-m="login">Geri</button></div>`;
  if(menuMode==='quit')h=`<div class="mbox"><h3>Görüşmek üzere</h3><p class="note">Oyun kaydedildi. Bu sekmeyi kapatabilirsin.</p><button class="mb" data-m="login">Giriş ekranına dön</button></div>`;
  if(menuMode==='select'){const sl=slotsOf(ACC.user);const c=sl[selSlot];
@@ -341,7 +369,17 @@ function renderMenu(){const db=accDB();let h='';
   <h4>Yetenekler</h4><div class="skprev">${C.skills.map((s,i)=>`<button class="mb sm" data-prev="${i}">${esc(s.n)}</button>`).join('')}</div><p class="note" id="prevInfo">Bir yeteneğe tıklayarak önizle.</p>
   <p class="note">Bu modelde yüz, saç ve ten seçeneği yok; her sınıfın kendi gerçekçi modeli var.</p></div></div>`}
  if(menuMode==='del'){const c=slotsOf(ACC.user)[selSlot];if(!c){showMenu('select');return}h=`<div class="mbox"><h3>Karakteri sil</h3><p class="note">${esc(c.name)} kalıcı olarak silinecek. Onaylamak için adını yaz.</p><input id="dN"><div id="dMsg" class="amsg"></div><div class="mrow"><button class="mb" data-m="select">Vazgeç</button><button class="mb" data-m="delok">Sil</button></div></div>`}
- MENU.innerHTML=h+'<small class="menu-version">Sürüm '+GAME_BUILD+'</small>';const f=$('#accF');if(f)f.onsubmit=e=>{e.preventDefault();accSubmit()};
+ if(['login','register','select','create'].includes(menuMode))h+=kdViewStrip();
+ MENU.innerHTML=h+'<small class="menu-version">Sürüm '+GAME_BUILD+'</small>';const f=$('#accF');if(f)f.onsubmit=async e=>{
+  e.preventDefault();if(f.getAttribute('aria-busy')==='true')return;
+  const msg=f.querySelector('#aMsg');
+  if(!f.querySelector('#aU').value.trim()){msg.textContent='Kullanıcı adını yaz.';return}
+  if(menuMode==='register'&&f.querySelector('#aP').value!==f.querySelector('#aP2').value){msg.textContent='Şifreler eşleşmiyor.';f.querySelector('#aP2').focus();return}
+  f.setAttribute('aria-busy','true');
+  const buttons=f.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+  try{await accSubmit()}catch{msg.textContent='İşlem tamamlanamadı. Tekrar dene.'}
+  finally{f.removeAttribute('aria-busy');buttons.forEach(b=>b.disabled=false)}
+ };
  if(menuMode==='select'||menuMode==='create')showPreview()}
 async function accSubmit(){const u=($('#aU').value||'').trim(),pw=$('#aP').value||'',msg=$('#aMsg');const db=accDB();
  if(!/^[\wçğıöşüÇĞİÖŞÜ.\-]{3,20}$/.test(u)){msg.textContent='Kullanıcı adı 3-20 harf veya rakam olmalı.';return}if(pw.length<4){msg.textContent='Şifre en az 4 karakter olmalı.';return}
@@ -351,6 +389,13 @@ async function accSubmit(){const u=($('#aU').value||'').trim(),pw=$('#aP').value
   db.last=u;accSave(db);ACC.user=u;selSlot=0;showMenu('select');return}
  const a=db.users[u];if(!a){msg.textContent='Kullanıcı bulunamadı.';return}msg.textContent='Kontrol ediliyor…';if(await pwHash(pw,a.salt,a.iter)!==a.hash){msg.textContent='Şifre hatalı.';return}
  db.last=u;db.remember=$('#aR').checked?u:null;accSave(db);ACC.user=u;selSlot=Math.max(0,slotsOf(u).findIndex(x=>x));showMenu('select')}
+MENU.addEventListener('click',e=>{
+ const b=e.target.closest('[data-view],[data-reveal]');if(!b)return;
+ if(b.dataset.view!==undefined){kdSetView(Number(b.dataset.view));return}
+ const input=document.getElementById(b.dataset.reveal),show=input.type==='password';
+ input.type=show?'text':'password';b.setAttribute('aria-pressed',String(show));
+ b.setAttribute('aria-label',(input.id==='aP'?'Şifre':'Şifre tekrarı')+(show?' gizle':' göster'));
+});
 MENU.addEventListener('click',async e=>{const b=e.target.closest('[data-m],[data-slot],[data-cls],[data-gq],[data-prev]');if(!b)return;const d=b.dataset;
  if(d.slot!==undefined){selSlot=+d.slot;if(preview)preview.nextGesture=.35;renderMenu();return}if(d.cls){if(!kdClassAvailable(d.cls))return;if(preview)preview.nextGesture=.35;newCls=d.cls;const n=$('#cN')?$('#cN').value:'';renderMenu();if($('#cN'))$('#cN').value=n;return}
  if(d.gq){kdGfxWrite(d.gq,KD_GFX_BASE[d.gq]);location.reload();return}
@@ -388,7 +433,22 @@ const previewPlinth=(()=>{
  const g=new THREE.Group(),stone=pbr('japanese_stone_wall',1,{size:1,mat:{color:0x77746c,roughness:.94}}),trim=new THREE.MeshStandardMaterial({color:0x8a7049,roughness:.72,metalness:.48}),dark=pbr('japanese_stone_wall',1,{size:1,mat:{color:0x41413b,roughness:.96}});
  const ring=(r1,r2,h,y,mat)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,48),mat);m.position.y=y;g.add(m)};
  ring(.89,.96,.065,-.15,dark);ring(.83,.89,.065,-.085,stone);ring(.84,.84,.013,-.046,trim);ring(.82,.84,.038,-.027,stone);
- const inlay=new THREE.Mesh(new THREE.RingGeometry(.68,.691,48),trim);inlay.rotation.x=-Math.PI/2;inlay.position.y=-.006;g.add(inlay);
+ // A single engraved annulus with alternating spearheads around the stone.
+ const vertices=[];
+ const mark=(a,r,t)=>vertices.push(Math.cos(a)*r-Math.sin(a)*t,Math.sin(a)*r+Math.cos(a)*t,0);
+ for(let j=0;j<64;j++){
+  const a=j*Math.PI/32,b=(j+1)*Math.PI/32;
+  for(const r of [.612,.766]){
+   mark(a,r,0);mark(a,r+.008,0);mark(b,r+.008,0);
+   mark(b,r+.008,0);mark(b,r,0);mark(a,r,0)
+  }
+  const w=j%4===0?.033:.016;
+  mark(a,.69-w*2,0);mark(a,.69,w*-1);mark(a,.69+w*2,0);
+  mark(a,.69+w*2,0);mark(a,.69,w);mark(a,.69-w*2,0);
+ }
+ const engraving=new THREE.BufferGeometry();engraving.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+ g.userData.inlay=new THREE.MeshBasicMaterial({color:kdViews[0][3],side:THREE.DoubleSide});
+ const inlay=new THREE.Mesh(engraving,g.userData.inlay);inlay.rotation.x=-Math.PI/2;inlay.position.y=-.005;g.add(inlay);
  previewScene.add(g);return g;
 })();
 let previewView={yaw:.25,dist:1};
@@ -516,7 +576,7 @@ function menuCam(dt){
  // Orbit and zoom ease rather than snap.
  const orbitK=1-Math.exp(-dt*10);previewView.yaw+=Math.atan2(Math.sin(prevYaw-previewView.yaw),Math.cos(prevYaw-previewView.yaw))*orbitK;previewView.dist+=(prevDist-previewView.dist)*orbitK;
  if(prevFX){prevFX.t+=dt;const k=prevFX.t/.8;prevFX.mesh.scale.setScalar(1+k*5);prevFX.mesh.material.opacity=.8*Math.max(0,1-k);if(k>=1){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
- const mobile=innerWidth<=820,h=preview.height,span=h/(mobile?.37:.55);
+ const mobile=innerWidth<=820,h=preview.height,span=h/(mobile?.37:.60);
  const dist_=span/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)))*previewView.dist;
  const centerY=mobile?h*.5-span*.22:h*.56;
  previewCamera.position.set(Math.sin(previewView.yaw)*dist_,centerY+(prevCls==='asn'?.48:.11),Math.cos(previewView.yaw)*dist_);previewCamera.lookAt(0,centerY,0);
