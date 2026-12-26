@@ -49,3 +49,21 @@ for(const [id,h,rig] of data)test(id+' real mount surface keeps all three riders
 test('mount integration no longer uses a constant rider height or stale bind-pose yaw',()=>{
  assert.ok(!world.includes('D.seat-.85'));assert.ok(!world.includes('mount.ry+(D.ry||0)'));assert.match(pre,/tickMount\(dt,Math\.hypot\(P\.x-hairPX,P\.z-hairPZ\)\);kdMountedLowerPose\(me,!!mount,dt,mount\?\.phase\);if\(mount\)kdMountApplyRider/);
 });
+
+test('donkey keeps its chest aligned with travel through turns at 30/60/120 Hz',async()=>{
+ const g=await loadAnimal('donkey');
+ for(const fps of [30,60,120]){
+  const m=api.build(make(g,1.75),'donkey',{h:1.75});
+  const local=name=>m.obj.worldToLocal(point(m.obj.getObjectByName(name)));
+  for(let j=0;j<3*fps;j++){
+   const t=j/fps,yaw=t*2.8-3.2;
+   api.tick(m,1/fps,12,0,t*7,yaw,t<.5?2.6:8.1,8.1,t,{});
+   const axis=local('Neck_020').sub(local('Pelvis_02'));
+   assert.ok(Math.abs(Math.atan2(axis.x,axis.z))<.045);
+   assert.ok(Math.abs(m.seat.p.x)<.032);
+   assert.ok(api.read(m).p.distanceTo(m.seat.p)<1e-5);
+   assert.equal(m.obj.rotation.y,yaw);assert.equal(m.obj.position.x,12);
+  }
+  api.dispose(m);
+ }
+});

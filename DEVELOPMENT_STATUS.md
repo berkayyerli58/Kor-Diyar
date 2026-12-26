@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.224 — Eyerde sağ ve sol kesişler
+
+- Eyerli Eşek düz koşarken boyun ve leğen kemiği arasındaki eksen yaklaşık −10° ile +13° arasında salınıyordu. Gövdeyi eyer etrafında dengeledik. 60 adım/sn örneğinde başın yatay hareket aralığı 59 cm’den 9,5 cm’ye düştü. Oyuncu rotası ve binek hızı değişmedi.
+- Kılıçlı Savaşçı sağ, sol, sağ, sol kesiyor. Binici belden eğiliyor, boş el eyerin önünde kalıyor. İkinci ve son kesişte kılıç boynun üzerinden geri alınıyor. Hançer ve çan yakın saldırılarında yalnız gövde desteği eklendi. Yay, büyü ve yaya saldırı pozları korunuyor.
+- Kombo sırası ve temas işareti mevcut animasyon olayına eklendi. Menzil, hasar, bekleme ve hareket hâlinde saldırı kuralları aynı.
+- Araştırma: https://bop.unibe.ch/apd/article/download/7130/10230/27265 (atlı kılıç yönleri). Pozlar oyun iskeletinde özgün üretildi.
+- Test: mount-rig ve weapon-rig, 12 kontrol. Chromium yazılım WebGL ile Savaşçı + Eyerli Eşek dört temas karesi. Fiziksel GPU, canlı iki istemci ve bütün kostümlerde çakışma doğrulanmadı.
+
 ## 2026.12.26.223 — Kılıç Çevirme ışığı
 
 - Hedef, hareket ve hasarı değiştirmeden Master ve üstünde Hamle ve Öfke ile aynı kademe ölçeğinde, kılıca bağlı dolgun bir iz elde etmek.

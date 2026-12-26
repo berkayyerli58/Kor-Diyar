@@ -58,6 +58,17 @@ test('all original playable rigs retain calibrated hand sockets through gait, in
   const lower=['Hips','LeftUpLeg','LeftLeg','RightUpLeg','RightLeg'].map(n=>api.bone(a.obj,n));
   const ride=a.an.c.acts.ride.getClip(),atk=kind==='spi'?'kd_fan_atk1':'atk1';a.an.once(atk,1,.1);
   for(let i=0;i<25;i++){run(1/60,true);for(const b of lower){const tr=ride.tracks.find(t=>t.name===b.name+'.quaternion');if(!tr)continue;const expected=new THREE.Quaternion().fromArray(tr.createInterpolant().evaluate(a.kdSeat.time));assert.ok(b.quaternion.angleTo(expected)<.08,'mounted legs do not inherit standing attacks')}}
+  if(kind==='war')for(const step of [0,1,2,3]){
+   a.an.lock=0;a.an.once('atk1',1,.05);
+   a.kdRideBeat={step,action:a.an.cur,mark:.46};
+   const duration=a.an.cur.getClip().duration;
+   for(let j=0;j<23;j++)run(duration/50,true);
+   const hip=lower[0].getWorldPosition(V()),side=step%2?1:-1;
+   const head=api.bone(a.obj,'Head').getWorldPosition(V()).sub(hip);
+   const tip=holder.localToWorld(V(0,.85,0)).sub(hip);
+   assert.ok(side*head.x>.08,'waist leans toward the cut '+step);
+   assert.ok(side*tip.x>.65,'edge clears the flank '+step);
+  }
   a.an.lock=0;a.an.loop('idle');for(let i=0;i<35;i++)run(1/60,false);assert.ok(a.kdSeat.weight<.002);api.restore(a);api.fanDetach(a);api.mageDetach(a);api.unbind(a,holder);assert.equal(holder.parent,null);assert.equal(a.kdSockets.size,0);
  }
 });

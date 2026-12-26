@@ -105,7 +105,8 @@ const kdHome={x:0,z:0};
  if(!kdReplay&&started&&kdTogether()&&kdPeers.size&&n!=='death'){if(me&&this===me.an){if(!kdDepth){this.kdSaid=['o',n,kdR(ts),kdR(fade),0];kdEmit(this.kdSaid)}}else if(this.kdE&&!this.kdE.dead){const k=kdEntKey(this.kdE);if(k)kdEmit(['m',k,n,kdR(ts),kdR(fade)])}}return r}}
 {const old=addEnt;addEnt=function(e){const r=old(e);if(e.an)e.an.kdE=e;return r}}
 function kdEvent(a,e,age){
- if(e[0]==='o'){if(age<900&&Object.hasOwn(me.an.c.acts,e[1])){Anim.prototype.once.call(me.an,e[1],e[2],e[3]);if(e[4]>0)me.an.lock=e[4]}}
+ if(e[0]==='o'){if(age<900&&Object.hasOwn(me.an.c.acts,e[1])){Anim.prototype.once.call(me.an,e[1],e[2],e[3]);if(e[4]>0)me.an.lock=e[4];
+  me.kdRideBeat=mount&&Number.isInteger(e[5])&&e[5]>=0&&e[5]<4&&Number.isFinite(e[6])?{action:me.an.cur,step:e[5],mark:e[6]}:null}}
  else if(e[0]==='v'){if(age<900&&kdFX[e[1]])kdFX[e[1]](...e[2].map(v=>kdDec(v,a)))}
  else if(e[0]==='m'){const m=ents.find(q=>!q.dead&&kdEntKey(q)===e[1]);if(m?.an&&age<700){m.an.once(e[2],e[3],e[4]);if(e[5]>0)m.an.lock=e[5]}}
  else if(e[0]==='b'){const m=ents.find(q=>q.chief&&!q.dead&&kdEntKey(q)===e[1]);if(m)kdLocal(()=>later(1.25,()=>{if(!m.dead&&!dead&&canBeHit()&&!inSafe()&&Math.hypot(P.x-e[2],P.z-e[3])<=6)hurtMe(m.chief.atk*1.6,false,m,true)}))}}

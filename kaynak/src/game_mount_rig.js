@@ -59,8 +59,22 @@ function kdMountBuild(ch,id,definition){
  // Keep the saddle above the actual player coordinate, instead of offsetting
  // the rider toward the neck on rigs whose origin is at the rear pelvis.
  const rest=kdMountReadSeat(m);body.position.x-=rest.p.x;body.position.z-=rest.p.z;obj.updateMatrixWorld(true);m.rest=kdMountReadSeat(m);m.seat=m.rest;
+ // The donkey run clip swings its entire trunk. Measure the rest heading
+ // from pelvis to neck, independent of the ears, reins and tail.
+ if(id==='donkey'){
+  const neck=obj.getObjectByName('Neck_020'),hips=obj.getObjectByName('Pelvis_02');
+  if(neck&&hips){
+   m.axis={neck,hips,v:kdMountV(),base:body.rotation.y,x:body.position.x,z:body.position.z};
+   m.axis.rest=kdTrunkYaw(m.axis);
+  }
+ }
  if(definition.rig)kdMountRegalia(m,definition.rig);
  return m;
+}
+function kdTrunkYaw({neck,hips,v}){
+ v.setFromMatrixPosition(neck.matrixWorld);
+ v.x-=hips.matrixWorld.elements[12];v.z-=hips.matrixWorld.elements[14];
+ return Math.atan2(v.x,v.z);
 }
 function kdMountTick(m,dt,x,y,z,yaw,speed,fastSpeed,time,definition){
  const d=Math.max(0,Math.min(.1,dt));m.speed+=(speed-m.speed)*(1-Math.exp(-d*14));
@@ -75,7 +89,18 @@ function kdMountTick(m,dt,x,y,z,yaw,speed,fastSpeed,time,definition){
  m.alt+=(((definition.flyRun&&run)?definition.flyRun:0)-m.alt)*(1-Math.exp(-d*1.5));
  const fly=definition.fly?definition.fly+Math.sin(time*2)*.15:0;m.obj.position.set(x,y+fly+m.alt,z);m.obj.rotation.set(0,yaw,0);
  const a=m.an.cur;m.phase=a?(a.time/Math.max(.001,a.getClip().duration))%1:0;m.motion+=(Number(moving)-m.motion)*(1-Math.exp(-d*7));
+ const axis=m.axis;
+ if(axis){m.body.rotation.y=axis.base;m.body.position.x=axis.x;m.body.position.z=axis.z}
  m.seat=kdMountReadSeat(m);
+ if(axis){
+  // Correct the visual mesh about its saddle, never the player's steering.
+  const delta=kdTrunkYaw(axis)-yaw-axis.rest,turn=-.88*Math.atan2(Math.sin(delta),Math.cos(delta));
+  const p=m.seat.p,x=p.x*.20,z=p.z*.36,c=Math.cos(turn),s=Math.sin(turn);
+  m.body.rotation.y=axis.base+turn;
+  m.body.position.x=x+(axis.x-p.x)*c+(axis.z-p.z)*s;
+  m.body.position.z=z+(axis.z-p.z)*c-(axis.x-p.x)*s;
+  p.x=x;p.z=z;m.body.updateMatrixWorld(true);
+ }
 }
 function kdMountApplyRider(actor,m,dt){
  if(!actor?.obj||!m?.seat)return;
@@ -101,6 +126,16 @@ function kdMountApplyRider(actor,m,dt){
   const foot=center.add(kdMountV(sign*out,-drop,fore).applyQuaternion(o.quaternion)),pole=kdMountV(sign*.50,-.12,1).applyQuaternion(o.quaternion);
   kdSolveTwoBone(a,b,c,foot,pole,set);set(c,ankleQ);
  }
+ // Keep the authored two-handed dagger and bell poses. Add only a
+ // supported waist shift during melee basics, never a bow draw or cast.
+ if(/^kd_(nin_d|fan|dagger)_atk[1-4]$/.test(currentName)){
+  const beat=kdRideBeat(actor,currentName),u=beat.u,c=beat.c,side=beat.step%2?1:-1;
+  const roll=-side*.26*THREE.MathUtils.smoothstep(u,.06,c)*(1-THREE.MathUtils.smoothstep(u,c+.08,.98));
+  const axis=kdMountV(0,0,1).applyQuaternion(o.quaternion);
+  for(const [name,w] of [['Spine',.4],['Spine1',.32],['Spine2',.28],['Neck',-.55]]){
+   const b=kdRigBone(o,name);if(b)set(b,new THREE.Quaternion().setFromAxisAngle(axis,w*roll).multiply(kdRigQuat(b)));
+  }
+ }
  if(atRest){for(const [name,weight] of [['Spine',.40],['Spine1',.29],['Spine2',.17],['Neck',-.24]]){
    const b=kdRigBone(o,name);if(!b)continue;kdRigSave(layer,b);
    // World-aligned counter motion protects odd local axes in imported rigs.
@@ -110,7 +145,7 @@ function kdMountApplyRider(actor,m,dt){
  o.updateMatrixWorld(true);
 }
 function kdMountResetRider(actor){
- if(!actor)return;kdMountedRestore(actor);actor.kdSeat=null;actor.kdMounted=false;
+ if(!actor)return;actor.kdRideBeat=null;kdMountedRestore(actor);actor.kdSeat=null;actor.kdMounted=false;
  if(actor.kdRideYaw!==undefined){actor.obj.rotation.set(0,actor.kdRideYaw,0,'YXZ');delete actor.kdRideYaw}
 }
 // Yelkor tören koşumu. Yerel +Z ileri, kalıp eyer temasından ölçülür.
