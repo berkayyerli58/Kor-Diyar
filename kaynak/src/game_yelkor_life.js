@@ -106,6 +106,16 @@ async function kdStableBegin(){
   }catch(err){console.warn('Ahır bineği',id,err)}
  }
 }
+// Muhtarın bakışı sınırda ileri geri dönmesin. Baş hareketi selamı takip eder.
+function kdTolunGaze(n,distance,angle,dt,time){
+ const front=Math.cos(angle);
+ if(distance<6&&front>.32)n.kdLookUntil=time+.35;
+ else if(n.kdLookUntil&&distance<6.6&&front>.18&&time<n.kdLookUntil)n.kdLookUntil=time+.35;
+ const turn=time<(n.kdLookUntil||0)&&front>0?.068*Math.sin(angle)*Math.min(1,front*3):0;
+ const greeting=time-(n.nodStart??-10)<1.3;
+ const target=turn*(greeting?.5:1);
+ return (n.gaze||0)+(target-(n.gaze||0))*(1-Math.exp(-dt*(turn?4:2.8)));
+}
 function kdVillageMotion(dt){
  {const [sx,sz]=YELKOR_STABLE.center;if(!kdStableLoaded&&Math.hypot(P.x-sx,P.z-sz)<85)kdStableBegin()}
  for(const a of kdVillageAnimals){
@@ -137,7 +147,7 @@ function kdVillageMotion(dt){
    if(head&&dt>0){
     const angle=Math.atan2(P.x-n.x,P.z-n.z)-root.rotation.y;
     const target=distance<6&&Math.cos(angle)>.25?.38*Math.sin(angle):0;
-    n.gaze=(n.gaze||0)+(target-(n.gaze||0))*(1-Math.exp(-dt*4));
+    n.gaze=n.id==='muhtar'?kdTolunGaze(n,distance,angle,dt,now):(n.gaze||0)+(target-(n.gaze||0))*(1-Math.exp(-dt*4));
     if(Math.abs(n.gaze)<.0001)n.gaze=0;
     if(n.gaze)head.rotateY(n.gaze)
    }
