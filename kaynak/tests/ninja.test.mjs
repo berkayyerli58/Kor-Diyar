@@ -25,10 +25,13 @@ test('Hançer ritmi · yalnız bir el keser, altı temasta da tutuş ve süre ko
  assert.deepEqual(T.v.map(m=>[m.d,m.hit]),[[.36,.46],[.34,.45],[.38,.46],[.38,.46],[.48,.50],[.74,.56]]);
  T.v.forEach((m,i)=>{
   const p=read(m,m.hit),hand=i%2?3:0;
-  assert.ok(T.veri(i).kdReverse&&p[hand+2]>.44&&p[5-hand]<.1);
+  assert.ok(T.veri(i).kdReverse&&p[hand+2]-p[5-hand]>.14);
   for(let j=0;j<=50;j++){
    const a=read(m,j/50);assert.equal(a[15],0);assert.equal(a[13],0);
-   assert.ok(a[0]+a[3]>.18,'eller yanlarda');
+   assert.ok(a[0]+a[3]>.10,'eller ayrı');
+   assert.ok(a[2]>=.21&&a[5]>=.21&&Math.max(a[2],a[5])<.43,'iki el de omuzun önünde');
+   assert.ok(Math.abs(a[10])<.25&&a[12]===0,'sınırlı dönüş, yan yatma yok');
+   for(const k of [6,7,8,16,17,18])assert.ok(Math.abs(a[k]-p[k])<1e-8,'sabit hançer yönü');
   }
  });
 });

@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.210 — Ninja düz hançer vuruşu
+
+- Yalnız çift hançerin altı normal darbesi. Bel kısa dönüşle önden gider. Köprücük kemiğine ek kaldırma uygulanmaz. İki el de gövdenin önünde kalır ve sabit yön hedefi kullanır.
+- Temas saatleri, ayak adımları, menzil, hasar, bekleme pozu, yay ve yetenekler korunur. 209 geri dönüş noktasıdır.
+
 ## 2026.12.26.209 — Ninja yeteneklerinin hareketi ve sönüşü
 
 - Hançerde keskin çift yay, çapraz kesik ve incelen çizgiler. Okta iki kanatlı iz, yağmurda belirgin uçlar, zehirde ve kamuflajda hareketli duman. Kamuflaj dumanı yine sahibine özeldir.
