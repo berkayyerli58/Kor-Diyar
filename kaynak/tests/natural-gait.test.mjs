@@ -140,11 +140,11 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
  const root=g.scene,bb=new THREE.Box3().setFromObject(root,true);const scale=h/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
  const mix=new THREE.AnimationMixer(root),p=n=>api.bone(root,n).getWorldPosition(new THREE.Vector3());
  for(const k of ['unarmed_idle','d_idle','b_guard'])idleSlope(root,mix,g.animations.find(c=>c.name==='kd_nin_'+k),'nin '+k);
- // Ters tutuş: ağız serçe tarafından çıkar, uç yere ve arkaya bakar, bilek ön kolun devamında kalır.
+ // Bekleme ve gardda sağ uç arkada, sol uç aşağıda. Yürüyüş ve koşuda iki uç da arkaya bakar.
  const E=['Right','Left'].map(s=>api.el(root,s)).map(e=>({e,v:e.across.clone().multiplyScalar(Math.cos(api.T)).addScaledVector(e.along,Math.sin(api.T))}));
  for(const k of ['d_idle','d_guard','d_walk','d_run']){const c=g.animations.find(a=>a.name==='kd_nin_'+k);mix.stopAllAction();mix.clipAction(c).reset().play();
   for(let i=0;i<16;i++){mix.setTime(c.duration*i/16);root.updateMatrixWorld(true);for(const {e,v} of E){const hq=e.hand.getWorldQuaternion(new THREE.Quaternion()),b=v.clone().applyQuaternion(hq),on=e.hand.getWorldPosition(new THREE.Vector3()).sub(e.elbow.getWorldPosition(new THREE.Vector3())),w=THREE.MathUtils.radToDeg(on.angleTo(e.along.clone().applyQuaternion(hq)));
-   assert.ok(b.y<-.15&&b.z<-.2,k+' '+e.side+' blade '+b.toArray().map(x=>x.toFixed(2)));assert.ok(w<20,k+' '+e.side+' wrist '+w.toFixed(1))}}}
+   const pose=k==='d_idle'||k==='d_guard';assert.ok(pose?(e.side==='Right'?b.z<-.82&&Math.abs(b.y)<.24:b.y<-.90&&Math.abs(b.z)<.22):b.y<-.15&&b.z<-.2,k+' '+e.side+' blade '+b.toArray().map(x=>x.toFixed(2)));assert.ok(w<20,k+' '+e.side+' wrist '+w.toFixed(1))}}}
  for(const kind of ['unarmed','d','b'])for(const mode of ['walk','run']){
   const name='kd_nin_'+kind+'_'+mode,c=g.animations.find(a=>a.name===name);
   assert.ok(c?.userData.kdBodyGait);assert.ok(c.userData.kdFootContacts?.length===2);
