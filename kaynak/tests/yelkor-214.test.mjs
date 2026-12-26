@@ -46,3 +46,18 @@ test('Ninja kıvılcımı altı kesişte etkin eli takip eder, ıskada tetiklenm
  for(let i=0;i<6;i++){ATK.clip='kd_nin_d_atk'+(i+1);ATK.adim=i;ATK.heavy=i===5;ATK.step=ATK.heavy?3:i%3;land()}
  ATK.t=null;land();assert.deepEqual(seen,[0,1,0,1,0,1]);
 });
+
+test('Yelkor yüz ifadesi HD malzemenin yazdığı değişkeni salt okunur yapmaz',()=>{
+ const src=part(read('npc_identity'),'function kdNpcAuthenticAppearance','function npcAppearance');
+ const appearance=new Function('KD_NPC_MODELS','KD_NPC_READY','makeChar','reg','KCH_S','hash',src+';return kdNpcAuthenticAppearance')(
+  {muhtar:'a',tuccar:'b',depocu:'c'},new Map(['a','b','c'].map(k=>[k,{}])),
+  (_,h,make)=>make({clone:()=>({map:{}})}),m=>m,1,()=>0);
+ const hd=read('hd');
+ for(const id of ['muhtar','tuccar','depocu']){
+  const shader={uniforms:{},...THREE.ShaderLib.standard};
+  appearance({id},{h:2}).onBeforeCompile(shader);
+  const mask=shader.fragmentShader.match(/varying float (\w+);/)[1];
+  assert.ok(shader.vertexShader.includes('varying float '+mask+';'));
+  assert.doesNotMatch(hd,new RegExp('\\\\b'+mask+'\\\\b'));
+ }
+});

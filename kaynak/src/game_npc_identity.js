@@ -193,18 +193,18 @@ function kdNpcAuthenticAppearance(n,role){
   const k=m.clone();k.roughness=Math.max(.62,k.roughness||0);k.envMapIntensity=.52;
   if(k.map)k.map.anisotropy=Math.min(8,typeof ANISO==='number'?ANISO:4);
   if(brow&&k.map){
-   k.customProgramCacheKey=()=> 'yelkor-expression-206';
+   k.customProgramCacheKey=()=> 'yelkor-expression-215';
    k.onBeforeCompile=sh=>{
     sh.uniforms.kdTime=clock;sh.uniforms.kdBrow={value:brow};
-    sh.vertexShader='uniform float kdTime,kdBrow;varying float kdSkin;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    sh.vertexShader='uniform float kdTime,kdBrow;varying float vKdNpcBrowMask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
      vec2 q=vec2(abs(position.x)-.016,position.y-kdBrow);
-     kdSkin=(1.-smoothstep(.022,.053,length(q)))*smoothstep(-.01,.026,position.z);
+     vKdNpcBrowMask=(1.-smoothstep(.022,.053,length(q)))*smoothstep(-.01,.026,position.z);
      float arch=exp(-dot(q*vec2(62.,115.),q*vec2(62.,115.)));
-     transformed.y+=.0026*kdSkin*arch*sin(kdTime*2.1)*(.5+.5*sin(kdTime*.87+position.x*36.));`);
-    sh.fragmentShader='varying float kdSkin;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+     transformed.y+=.0026*vKdNpcBrowMask*arch*sin(kdTime*2.1)*(.5+.5*sin(kdTime*.87+position.x*36.));`);
+    sh.fragmentShader='varying float vKdNpcBrowMask;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
      #ifdef USE_MAP
       vec3 detail=diffuseColor.rgb-texture2D(map,vMapUv,1.25).rgb*diffuse;
-      diffuseColor.rgb=max(vec3(0.),diffuseColor.rgb+kdSkin*(.31*detail+vec3(.015,.007,.004)));
+      diffuseColor.rgb=max(vec3(0.),diffuseColor.rgb+vKdNpcBrowMask*(.31*detail+vec3(.015,.007,.004)));
      #endif`)
    }
   }
