@@ -13,7 +13,7 @@ function kdDevCharge(s,t){
 function clearKeysSoft(){moving=false}
 function kdDevIade(c,yazi){kdDevRush=null;P.mp=Math.min(S.mp,P.mp+(c.s.mp||0));if(c.i>=0)cds[c.i]=Math.min(cds[c.i],.6);if(yazi)log(yazi,'#ffbd84')}
 // Arada kaya ya da yamaç varsa yol bir kez aranır; koşu engelin çevresinden dolanır.
-function kdDevYol(c){c.arandi=true;const y=findPath(P.x,P.z,c.t.x,c.t.z);if(!y||!y.length)return;let u=0,x=P.x,z=P.z;for(const n of y){u+=Math.hypot(n[0]-x,n[1]-z);x=n[0];z=n[1]}if(u<48){c.yol=y;c.sik=0;c.son=1e9}}
+function kdDevYol(c){c.arandi=true;const y=findPath(P.x,P.z,c.t.x,c.t.z);if(!y||!y.length)return;let u=0,x=P.x,z=P.z;for(const n of y){u+=Math.hypot(n[0]-x,n[1]-z);x=n[0];z=n[1]}if(u<(c.yolMax||48)){c.yol=y;c.sik=0;c.son=1e9}}
 // Bir adım: önce dosdoğru, engel varsa gitgide açılan açılarla yanından.
 function kdDevAdim(yon,boy){for(const a of [0,.35,-.35,.75,-.75,1.15,-1.15,1.5,-1.5]){const x=P.x+Math.sin(yon+a)*boy,z=P.z+Math.cos(yon+a)*boy;if(moveOk(P.x,P.z,x,z)){P.x=x;P.z=z;return true}}return false}
 {const prev=update;update=function(dt){
@@ -26,19 +26,20 @@ function kdDevAdim(yon,boy){for(const a of [0,.35,-.35,.75,-.75,1.15,-1.15,1.5,-
  c.age+=dt;faceTo(c.t);const R=kdDevMenzil(c.t);
  if(!c.hit){
   if(!c.arandi&&!losOk(P.x,P.z,c.t.x,c.t.z))kdDevYol(c);
-  let d=d2(c.t),left=Math.min(KD_DEV.hiz*dt,d-R),ok=true;
+  const hiz=c.hiz?c.hiz(c.age):KD_DEV.hiz;let d=d2(c.t),left=Math.min(hiz*dt,d-R),ok=true;
   while(left>0&&(d=d2(c.t))>R){while(c.yol&&Math.hypot(c.yol[0][0]-P.x,c.yol[0][1]-P.z)<.3){c.yol.shift();if(!c.yol.length)c.yol=null}const h=c.yol?c.yol[0]:[c.t.x,c.t.z],s=Math.min(.12,left,d-R+.001);if(!kdDevAdim(Math.atan2(h[0]-P.x,h[1]-P.z),s)){ok=false;break}left-=s}
   for(const e of ents){if(e===c.t||e.kind!=='mob'||e.dead)continue;const q=d2(e),r=.5+kdBodyRadius(e)*.8;if(q<r){const a=q>.05?Math.atan2(e.x-P.x,e.z-P.z):face+1.57,x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(!e.chief&&moveOk(e.x,e.z,x,z)){e.x=x;e.z=z}}}
   d=d2(c.t);{const k=c.yol?Math.hypot(c.yol[0][0]-P.x,c.yol[0][1]-P.z)+c.yol.length*40:d;c.sik=ok&&k<(c.son??1e9)-.02?0:c.sik+dt;c.son=Math.min(c.son??1e9,k)}if(c.sik>.08&&!c.arandi)kdDevYol(c);
-  P.y=gY(P.x,P.z);me.obj.position.set(P.x,P.y,P.z);{const h=c.yol?c.yol[0]:[c.t.x,c.t.z];face=Math.atan2(h[0]-P.x,h[1]-P.z)}me.obj.rotation.y=face;me.an.loop('run',2.2);
-  if((c.iz-=dt)<=0){c.iz=.07;kdSkillParticles(c.s,P.x,P.y+.35,P.z,9,.55,.42,'rise')}
-  if(d<=R+.05||c.sik>.3&&d<=atkRange(c.t)+1.2){c.hit=true;c.age=0;faceTo(c.t);kdWarClip(me.an.c.acts.kd_wsk_exec?'wsk_exec':'atk3',.62);return}
-  if(c.sik>.45||c.age>KD_DEV.azami)kdDevIade(c,'Hedefe giden yol kapalı.');
+  P.y=gY(P.x,P.z);me.obj.position.set(P.x,P.y,P.z);{const h=c.yol?c.yol[0]:[c.t.x,c.t.z];face=Math.atan2(h[0]-P.x,h[1]-P.z)}me.obj.rotation.y=face;me.an.lock=0;me.an.loop(c.kos||'run',c.oran?Math.max(.8,c.oran(Math.max(5,hiz))):2.2,dt);me.an.lock=.12; // kilit: genel döngü araya bekleme duruşu sokmasın
+
+  if(c.izle){if(hiz>0)c.izle(c,dt)}else if((c.iz-=dt)<=0){c.iz=.07;kdSkillParticles(c.s,P.x,P.y+.35,P.z,9,.55,.42,'rise')}
+  if(d<=R+.05||c.sik>.3&&d<=atkRange(c.t)+1.2){c.hit=true;c.age=0;faceTo(c.t);c.klip?kdWarClip(...c.klip):kdWarClip(me.an.c.acts.kd_wsk_exec?'wsk_exec':'atk3',.62);return}
+  if(c.sik>.45||c.age>(c.azami||KD_DEV.azami))kdDevIade(c,'Hedefe giden yol kapalı.');
   return;
  }
  // savururken hedef kayarsa yanında kalır; darbe mutlaka iner
  const d=d2(c.t);if(d>R+.1)kdDevAdim(Math.atan2(c.t.x-P.x,c.t.z-P.z),Math.min(d-R,12*dt));P.y=gY(P.x,P.z);me.obj.position.set(P.x,P.y,P.z);
- if(c.age>=.25*KD_WAR_SKILL_TEMPO){kdDevRush=null;kdDevVur(c.s,c.t)}
+ if(c.age>=(c.vurAt||.25*KD_WAR_SKILL_TEMPO)){kdDevRush=null;(c.vur||kdDevVur)(c.s,c.t)}
 }}
 function kdDevVur(s,t){
  const lv=s.lv||1,x=t.x,z=t.z,boss=t.kind==='boss'||t.chief,sans=kdDevSans(lv)*(boss?.5:1),tutar=t.kind!=='stone'&&Math.random()*100<sans,sure=kdDevSure(lv)*(boss?.4:1);

@@ -139,6 +139,11 @@ def icon(f,k):
     H=gf(H,1.0); H=H*(1-m)+(H.mean()*0+6+hg*1.5)*m if False else H+hg*1.5; pl,ps,ri,gl=[C(c) for c in PAL[k]]
     D,sp=light(H,.55); t=(.45+.75*grain)[...,None]; vig=np.clip(1.08-.55*(x**2+y**2),.35,1)[...,None]
     base=(ps*(1-t)+pl*t)*vig; frame=ri*(.65+.5*grain[...,None]); w=(1-inner)[...,None]; col=base*(1-w)+frame*w
+    if hasattr(f,'enerji'): # bordo zemin ve arkadan yayılan kızıl ışık; çerçeve kademe rengini korur
+        ge=G();f.enerji(ge,k);em=np.clip(ge.a(),0,1)*np.clip((e-.115)/.05,0,1);r_=np.sqrt(x**2+(y+.03)**2);ic=np.clip((e-.105)/.03,0,1)
+        koyu=(C('1c0407')*(1-t)+C('5a0d12')*t)*vig;col=col*(1-ic[...,None])+koyu*ic[...,None];hale=np.exp(-(r_/(.30+.05*k))**2)*ic
+        renk=C('ffd27a')*np.clip(1.05-r_*2.3,0,1)[...,None]+C('ff6a1c')*np.clip(1.15-abs(r_-.45)*2.4,0,1)[...,None]*.75+C('b8140f')*np.clip(r_*1.5,0,1)[...,None]
+        col=col+renk*(gf(em,1.6)*(.50+.13*k)+gf(em,9)*(.30+.10*k))[...,None]+C('ff7a24')*(hale*(.42+.14*k))[...,None]
     sh=np.roll(np.roll(gf(m,6),7,0),6,1)*(1-m); col=col*(1-.72*sh[...,None]) # sembolün plakaya düşen gölgesi
     groove=np.clip(gf(m,2.2)*2,0,1)*(1-m); col=col*(1-.55*groove[...,None])
     gc=gl*(.80+.28*grain[...,None]); mm=gf(m,.7)[...,None]; col=col*(1-mm)+gc*mm
@@ -197,6 +202,49 @@ def nruzgar(g,k):
 def nkartal(g,k):
     t=np.linspace(-1,1,40);g.poly(np.concatenate([np.stack([t*.90,-.44*(1-t**2)+.05],1),np.stack([t*.90,.40*(1-t**2)+.05],1)[::-1]]));g.dot(0,.03,.33,True);g.dot(0,.03,.25);g.poly([(0,-.18),(.065,.03),(0,.24),(-.065,.03)],True);g.arc(0,.42,1.02,222,318,0,0,.12);k and [g.line((q*.60,.44),(q*.42,.86),.07,0) for q in (-1,1)];k>1 and g.line((0,.52),(0,.94),.07,0)
 M.update({f.__name__:f for f in (ngolge,nbicak,nkasirga,nnefes,ninis,nsongolge,ngizlen,nzehir,ndelici,nardisik,nyagmur,nalev,nzehirok,nejder,nruzgar,nkartal)})
+# Öfke: başını kaldırmış, kollarını açmış, kükreyen savaşçı. Arkasındaki kızıl enerji ayrı katmandır ve kademeyle çoğalır.
+def yumus(P,n=9,kapali=True):
+    """Noktalardan geçen yumuşak eğri (Catmull-Rom)."""
+    P=np.array(P,float);N=len(P);o=[]
+    for i in range(N if kapali else N-1):
+        a,b,c,d=(P[(i+j)%N] if kapali else P[min(N-1,max(0,i+j))] for j in (-1,0,1,2))
+        for t in np.linspace(0,1,n,endpoint=False): o.append(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
+    return np.array(o)
+def ofke(g,k):
+    iki=lambda P:[P,[(-x,y) for x,y in P]]
+    # gövde: boyun, omuz, açık kol, koltuk altı, kanat kası, bel, kalça
+    yan=[(.085,-.40),(.17,-.35),(.31,-.35),(.45,-.375),(.565,-.325),(.70,-.285),(.80,-.285),(.90,-.385),(1.00,-.52),(1.10,-.485),(1.075,-.36),(.97,-.20),(.86,-.095),(.74,-.075),(.60,-.085),(.485,-.04),(.455,.10),(.40,.28),(.315,.46),(.33,.60),(.43,.82),(.50,1.06),(.13,1.06),(.06,.86)]
+    g.poly(yumus(yan+[(0,.80)]+[(-x,y) for x,y in yan[::-1]]+[(0,-.36)],6))
+    # eller: solda kılıcı kavrayan yumruk, sağda açık parmaklar
+    g.dot(-1.06,-.54,.098);g.sword(-1.02,-.40,-101,.98 if k<3 else 1.06,.060)
+    g.dot(1.05,-.54,.085);[g.line((1.05,-.55),(1.05+.25*math.cos(math.radians(h)),-.55+.25*math.sin(math.radians(h))),.040,.022) for h in (-138,-106,-80,-54,-16)]
+    # baş: çene yukarıda, saçlar geriye savrulur
+    [g.taper(yumus(P,10,False),w,0) for P,w in (([(.02,-.76),(.16,-.90),(.36,-.93),(.56,-1.02)],.085),([(.08,-.70),(.25,-.79),(.44,-.78),(.62,-.86)],.075),([(.11,-.62),(.25,-.65),(.40,-.62),(.53,-.68)],.055),([(-.03,-.76),(.03,-.92),(.18,-1.02),(.34,-1.13)],.080),([(-.10,-.74),(-.09,-.88),(.02,-1.00),(.10,-1.12)],.065),([(-.14,-.66),(-.20,-.76),(-.17,-.88)],.045))]
+    g.poly(yumus([(-.155,-.70),(0,-.80),(.155,-.70),(.165,-.55),(.10,-.395),(0,-.355),(-.10,-.395),(-.165,-.55)],8))
+    # oyma çizgiler: kaş, göz, kükreyen ağız, göğüs, karın, omuz, kol
+    for q in (-1,1):
+        g.line((q*.035,-.625),(q*.135,-.690),.020,.010,cut=True) if False else g.taper(yumus([(q*.030,-.615),(q*.085,-.640),(q*.140,-.695)],8,False),.020,.008,cut=True)
+        g.poly([(q*.045,-.585),(q*.120,-.625),(q*.105,-.575)],True)
+        g.taper(yumus([(q*.035,.075),(q*.20,.125),(q*.345,.055),(q*.425,-.055)],8,False),.012,0,.024,True)
+        g.taper(yumus([(q*.335,-.345),(q*.375,-.20),(q*.445,-.085)],8,False),.012,0,.019,True)
+        g.taper(yumus([(q*.555,-.215),(q*.655,-.165),(q*.765,-.185)],8,False),.012,0,.016,True)
+        g.taper(yumus([(q*.86,-.29),(q*.925,-.30),(q*.985,-.40)],8,False),.010,0,.013,True)
+        g.taper(yumus([(q*.30,.17),(q*.235,.32),(q*.20,.50)],8,False),.012,0,.018,True)
+        for y in (.235,.345,.455): g.taper(yumus([(q*.020,y),(q*.10,y+.012),(q*.165,y-.018)],8,False),.012,0,.014,True)
+        g.taper(yumus([(q*.05,-.315),(q*.17,-.275),(q*.29,-.285)],8,False),.012,0,.014,True)
+        g.taper(yumus([(q*.12,.62),(q*.19,.82),(q*.23,1.04)],8,False),.012,0,.017,True)
+    g.poly(yumus([(-.066,-.525),(0,-.545),(.066,-.525),(.058,-.435),(0,-.400),(-.058,-.435)],8),True)
+    g.poly([(-.050,-.523),(-.030,-.527),(-.038,-.490)]);g.poly([(.050,-.523),(.030,-.527),(.038,-.490)])
+    g.taper([(0,y) for y in np.linspace(-.24,.52,20)],.012,0,.019,True);g.taper(yumus([(-.30,.575),(0,.625),(.30,.575)],10,False),.017,.017,cut=True)
+def ofke_enerji(g,k):
+    n=(9,13,17,21)[k];R=(.92,1.06,1.18,1.26)[k]
+    for i in range(n):
+        h=-90+(i-(n-1)/2)*(300/(n-1));u=R*(.72+.28*abs(math.sin(i*2.4+1)));c,s=math.cos(math.radians(h)),math.sin(math.radians(h));e=.10*(-1)**i
+        t=np.linspace(0,1,16);r=.22+(u-.22)*t;g.taper(np.stack([c*r-s*e*np.sin(t*4.2)*t,-.08+s*r+c*e*np.sin(t*4.2)*t],1),.115+.012*k,0)
+    if k>1: g.arc(0,-.08,1.12,150,390,0,0,.035)
+    if k>2: g.arc(0,-.08,.90,165,375,0,0,.028);[g.dot(1.17*math.cos(a),-.08+1.17*math.sin(a),.030) for a in np.linspace(2.9,6.5,9)]
+ofke.enerji=ofke_enerji
+M['warFury']=ofke
 if __name__=='__main__':
     done={}; rows=list(M.items()); uniq=[]; idx={}
     for n,f in rows:

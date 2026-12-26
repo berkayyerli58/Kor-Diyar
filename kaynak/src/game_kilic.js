@@ -26,17 +26,8 @@ function kdBladeTrail(dt,actor){
  if(P.cls==='nin'){const n=actor.an.cur?.getClip()?.name||'';actor.kdNin?.holders.forEach((h,i)=>kdBladeTrailCiz(dt,actor,h,'kdBladeTrail'+i,/^kd_nin_d_atk[1-6]$/.test(n)&&i===actor.an.cur.getClip().userData.kdVurus%2&&!h.userData.kdAuraBow,{a:.45,col:0x7f8fa0,hi:0xeef4fa,pow:.55,life:.13}));return}
  if(P.cls==='mag'){const n=actor.an.cur?.getClip()?.name||'';kdBladeTrailCiz(dt,actor,actor.kdMageStaff?.holder,'kdBladeTrail',/^kd_magic_volley[124]/.test(n)&&!KD_KOMBO_ESKI,{a:.62,col:0x4a1f86,hi:0xa273e6,pow:.75,life:.24,yavas:3});return}
  if(P.cls!=='war'||!wHold)return;
- const n=actor.an.cur?.getClip()?.name,f=P.fx?.fury;
- if(f?.t>0&&!dead&&now>=(actor.kdFuryAt||0)&&camera.position.distanceTo(actor.obj.position)<32){
-  actor.kdFuryAt=now+(f.lv>=25?.38:.7);
-  const h=actor.obj.position,side=Math.sin(now*5)>.0?1:-1;
-  sparkFx(h.x+.31*side*Math.cos(face),h.y+1.24,h.z-.31*side*Math.sin(face),f.lv>=34&&side>0?0xffb743:0xda3021,2)
- }
- if(n==='kd_wsk_spin'){
-  const i=kdSkillRank(actor.kdTurnLevel||1).index;
-  kdBladeTrailCiz(dt,actor,wHold,'kdBladeTrail',actor.an.cur.time>.24&&actor.an.cur.time<1.01,{a:.12,col:[0xa0adbd,0x518bde,0x6642c9,0xb379ed][i],hi:[0xffffff,0xd5f6ff,0x65bbff,0xffd05d][i],life:.26,pow:.84+i*.09});
-  return
- }
+ const n=actor.an.cur?.getClip()?.name;
+ if(n==='kd_wsk_spin'){kdBladeTrailCiz(dt,actor,wHold,'kdBladeTrail',false,{});return} // dönüşün katmanları: kdDonus (game_savasci.js)
  kdBladeTrailCiz(dt,actor,wHold,'kdBladeTrail',/^kd_wsk_(?!fury)|^kd_atk|^atk/.test(actor.an.cur?.getClip()?.name||''),{});
 }
 function kdBladeTrailCiz(dt,actor,hold,key,ac,o){

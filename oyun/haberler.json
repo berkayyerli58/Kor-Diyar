@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.25.175",
+ "surum": "2026.12.26.219",
  "haberler": [
+  {
+   "tarih": "26 Aralık",
+   "baslik": "Savaşçı becerileri yenilendi",
+   "maddeler": [
+    "Savaşçının beş becerisi: Hava Kılıcı, Öfke, Kılıç Çevirme, Hamle, Üç Yönlü Kesme. Beceri seviyelerin ve kitapların korunur.",
+    "Öfke: enerji göğse toplanır, kollar açıldığı anda patlar; süresince omuz ve kollarda kızıl enerji dolaşır. Yeni simgesi var.",
+    "Kılıç Çevirme: kılıç iki elle kavranıp bütün gövdeyle savrulur. Işık izleri kılıcın geçtiği yolda kalır, kademeyle çoğalır.",
+    "Hamle (eski Kıyamet Darbesi): 12 metreye kadar hedefe koşar, kılıç değdiği anda patlar, küçük yaratıkları geri iter."
+   ]
+  },
   {
    "tarih": "25 Aralık",
    "baslik": "Seçim halkası, gövde çarpışması ve derece verme",

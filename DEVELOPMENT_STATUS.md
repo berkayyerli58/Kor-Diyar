@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.219 — Savaşçı becerileri yenilendi
+
+- `src/game_savasci.js`: ortak kademe tablosu (`KD_SAVAS_KADEME`), Öfke hareketi/patlaması/aurası, `kdDonus` (kılıç yolunu bir kez kaydedip 2–5 katman okutur), Hamle koşusu ve teması.
+- Kayıt düzeni aynı: beceri indeksleri, kimlikler (`kiyamet` = Hamle) ve kitaplar değişmedi; yalnız liste sırası `KD_ACT_SIRA`. Hazır kısayol çubukları değişmez.
+- Hasar, bekleme ve MP değerleri değişmedi. Hamle menzili 12 m oldu, normal yaratıkları 0,7–1,35 m iter.
+- Dönüş isabeti kılıcın o anki yönünden hesaplanır (`KD_WSK_MOVES.spin.iki`: iki elle tutuş).
+- Doğrulandı: dört kademede ekran görüntüsü, ikinci oyuncunun ekranı (Öfke, dönüş, Hamle patlaması), yeni gölgelendirici derlenmediği, `tests/savasci-219.test.cjs`.
+- Doğrulanmadı: gerçek ekran kartında FPS, seslerin kulakla uyumu, kullanıcının referans görselleri (ulaşmadı).
+
 ## 2026.12.26.218 — Savaşçı ve düello
 
 - Kılıç Çevirme ilk yönü koruyarak 1,15 saniyede en çok 2,5 m ilerler. Yakın hedefleri 12 ile sınırlar. Öfke eski dördüncü beceri yuvasını kullanır.

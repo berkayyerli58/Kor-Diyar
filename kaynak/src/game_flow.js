@@ -33,24 +33,21 @@ function kdFlowReady(i){
 /* Savaşçının yeteneklerine özel gövde hareketleri: sıçrayıp indirme, dönerken açık kılıç,
    hamle ve göğe kaldırılan kılıç. Alanlar: zaman, sağ el, sol el, kılıç yönü, eğilme, dönme, çökme, yatma, sıçrama, adım. */
 const KD_WSK_REST=[.13,-.44,.12, .13,-.44,.10, -.10,-.35,.93, 0,0,.02,0, 0,0, 0];
-const KD_WSK_MOVES=Object.freeze({
+const KD_WSK_MOVES=({
  slam:{d:.98,hit:.44,k:[
   [.15,.16,-.26,-.22,.18,-.32,.16,-.05,.62,-.78,.26,-.18,.15,-.03,0,.10],
   [.30,.05,.44,-.04,.02,.42,.06,0,.40,-.92,-.24,.05,.0,.02,.44,.16],
   [.44,-.02,-.30,.43,.02,-.28,.40,.02,-.42,.91,.58,.04,.30,.02,0,.30],
   [.60,.00,-.33,.40,.06,-.30,.34,.02,-.40,.92,.52,.03,.27,.01,0,.30]]},
- // Kılıç Çevirme: kollar açılır, gövde kılıçla birlikte tam bir tur döner. Son sayı dönüş açısıdır.
- spin:{d:1.15,hit:.55,k:[
-  [.15,.38,-.18,-.32,.24,-.22,.28,-.70,.14,-.70,.24,-.57,.15,-.04,0,-.14,-.12],
-  [.35,.50,-.15,-.12,.31,-.12,.17,-.93,-.1,-.29,.19,-.38,.095,0,.035,.32,0],
-  [.50,.53,-.08,.12,.34,-.14,-.21,-.98,-.03,.19,.16,-.16,.07,.04,.04,.18,1.70],
-  [.65,.55,-.06,.16,.37,-.09,-.24,-.94,.02,.31,.17,.15,.11,.04,.06,-.24,4.08],
-  [.85,.39,-.20,.39,.36,-.18,-.19,-.64,-.19,.74,.27,.48,.14,.02,0,.31,6.2831853],
-  [1.01,.19,-.35,.26,.27,-.30,.06,-.42,-.63,.65,.15,.17,.05,0,0,.16,6.2831853]]},
- fury:{d:.9,hit:.68,k:[
-  [.19,.30,-.42,.12,.22,-.38,.12,-.46,-.88,.08,.22,-.1,.15,0,0,.22],
-  [.44,.38,-.35,-.16,.35,-.30,-.09,-.67,-.70,-.24,-.16,.05,.06,0,0,.28],
-  [.66,.38,-.34,-.12,.33,-.34,-.07,-.60,-.78,-.17,-.12,.06,.04,0,0,.23]]},
+ // Kılıç Çevirme: kabza iki elde (iki), kollar önde gergin; kılıcı kol değil bütün gövde döndürür. Son sayı dönüş açısıdır.
+ spin:{d:1.15,hit:.55,iki:.115,k:[
+  [.15,.08,-.27,.15,0,0,0,-.80,.04,-.58,.22,-.60,.17,-.04,0,-.14,-.14],
+  [.35,-.10,-.20,.37,0,0,0,-.82,-.02,.56,.17,-.34,.13,0,.02,.32,0],
+  [.50,-.16,-.16,.43,0,0,0,-.56,-.02,.82,.05,-.10,.10,.03,.03,.18,1.70],
+  [.65,-.17,-.15,.43,0,0,0,-.50,.02,.86,.04,.04,.12,.04,.04,-.24,4.08],
+  [.85,-.20,-.21,.40,0,0,0,-.10,-.08,.99,.22,.30,.17,.02,0,.31,6.2831853],
+  [1.01,-.08,-.31,.30,0,0,0,.18,-.25,.94,.14,.16,.06,0,0,.16,6.2831853]]},
+ // Öfke (fury, fury1–3) ve Hamle hareketleri game_savasci.js içinde, kademeye göre kurulur.
  exec:{d:.62,hit:.25,k:[
   [.10,.26,.26,-.22,.20,-.10,.34,-.25,.55,-.80,-.06,-.52,.04,-.05,.12,.10],
   [.25,-.08,-.10,.54,.34,-.30,-.18,.06,-.18,.98,.46,.46,.20,.05,0,.40],
@@ -136,6 +133,8 @@ function kdWskMotion(name,sec){
  const a=f[k-1],b=f[k],v=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))),strike=(m.hits||[m.hit]).some(h=>Math.abs(b[0]-h)<1e-6),u=strike?v*v*(1.6-.6*v):v*v*(3-2*v);
  return KD_WSK_REST.map((_,j)=>{const x=a[j+1]||0;return x+((b[j+1]||0)-x)*u});
 }
+// Baş eğimi, omuz kaldırma ve omzu öne alma: yalnız istenen harekette tanımlıdır.
+function kdWskBas(m,t){const L=m.bas;if(!L)return [0,0,0];let k=1;while(k<L.length-1&&L[k][0]<t)k++;const a=L[k-1],b=L[k],v=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))),u=Math.abs(b[0]-m.hit)<.02?v*v*(1.6-.6*v):v*v*(3-2*v);return [1,2,3].map(i=>a[i]+(b[i]-a[i])*u)}
 function kdWarriorSkillClips(g,height){
  const root=SkeletonUtils.clone(g.scene);root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root,true),sc=height/(bb.max.y-bb.min.y);root.scale.multiplyScalar(sc);root.position.y=-bb.min.y*sc;
  const idle=g.animations.find(c=>c.name==='idle');if(!idle)return false;const mix=new THREE.AnimationMixer(root);mix.clipAction(idle).play();mix.update(0);root.updateMatrixWorld(true);
@@ -148,17 +147,19 @@ function kdWarriorSkillClips(g,height){
  // Oyuncuya açık olmayan yeteneklerin klibi üretilmez; yetenek açılınca kendiliğinden gelir.
  const acik=n=>{if(typeof KD_WSK_KLIP==='undefined')return true;const t=Object.keys(KD_WSK_KLIP).find(k=>KD_WSK_KLIP[k][0]===n);return !t||SPECS[KD_FIXED_SPEC.war].act.some(s=>s.t===t)};
  for(const [name,m] of Object.entries(KD_WSK_MOVES)){
-  if(!acik(name))continue;
+  if(m.yalniz||!acik(name))continue;
   const n=Math.ceil(m.d*48),times=Array.from({length:n+1},(_,i)=>m.d*i/n),data=bones.map(()=>[]),hips=[];
   for(const time of times){
    for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
-   const [rx,ry,rz,lx,ly,lz,,,,lean,turn,drop,roll,hop,step,yaw]=kdWskMotion(name,time),w=m.chain?1:Math.min(1,Math.min(time,m.d-time)/.11),e=w*w*(3-2*w),[fh,fs,fm]=kdSira(t=>kdWskMotion(name,t),time),yuk=kdAgirlik(time,m.hit,m.d)*Math.min(1,Math.abs(step)/.2),on=Math.max(-1,Math.min(1,step/.2));
+   let kabza=null;const [rx,ry,rz,lx,ly,lz,bx,by,bz,lean,turn,drop,roll,hop,step,yaw]=kdWskMotion(name,time),w=m.chain?1:Math.min(1,Math.min(time,m.d-time)/.11),e=w*w*(3-2*w),[fh,fs,fm]=kdSira(t=>kdWskMotion(name,t),time),yuk=kdAgirlik(time,m.hit,m.d)*Math.min(1,Math.abs(step)/.2),on=Math.max(-1,Math.min(1,step/.2));
    pos(H,base.clone().add(V(.045*on*yuk*e,(hop-drop)*e,(Math.max(0,lean)*.16+.070*yuk)*e)));
-   turnTo(H,fh[9]*.34,fh[10]*.52,fh[12]*.4);turnTo(S,fs[9]*.62,fs[10]*.64,fs[12]*.6);turnTo(M,fm[9]*.82,fm[10]*.84,fm[12]*.8);turnTo(C,lean,turn,roll);turnTo(N,lean*.40,turn*.30,roll*.2);turnTo(F,lean*.20,turn*.12,0);
-   for(const l of legs){
+   turnTo(H,fh[9]*.34,fh[10]*.52,fh[12]*.4);turnTo(S,fs[9]*.62,fs[10]*.64,fs[12]*.6);turnTo(M,fm[9]*.82,fm[10]*.84,fm[12]*.8);turnTo(C,lean,turn,roll);const [bas,omuz,one]=kdWskBas(m,time);turnTo(N,lean*.40+bas*.45,turn*.30,roll*.2);turnTo(F,lean*.20+bas,turn*.12,0);
+   for(const l of m.iki?[legs[1],legs[0]]:legs){
     const foot=l.foot.clone().add(V(l.sign*Math.abs(step)*.22*e,hop*.86*e+(l.sign<0?hop*.52:hop*.12)*e,(l.sign>0?1:-.8)*step*.62*e-(l.sign<0?hop*.25:0)*e));
     ik(l.a,l.b,l.c,foot,V(l.sign*.16,0,1));set(l.c,l.footQ);
-    const h=l.sign<0?[rx,ry,rz]:[lx,ly,lz];kdOmuzKat(l,l.clav,h,e,{rot,set,q});const shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*h[0],h[1],h[2]));
+    const h=l.sign<0?[rx,ry,rz]:[lx,ly,lz];kdOmuzKat(l,l.clav,h,e,{rot,set,q});if(l.clav&&(omuz||one))set(l.clav,rot(0,-l.sign*one*e,l.sign*omuz*e).multiply(q(l.clav)));const shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*h[0],h[1],h[2]));
+    // İki elle tutuş: sol el, sağ elin hemen altında kabzayı kavrar.
+    if(m.iki){if(l.sign<0)kabza=target.clone().addScaledVector(V(bx,by,bz).normalize(),-m.iki);else target.lerp(kabza,e)}
     ik(l.arm,l.elbow,l.hand,l.wrist.clone().lerp(target,e),V(l.sign*.75,-.40,-.35));set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
    }
    if(yaw)set(H,rot(0,yaw,0).multiply(q(H)));
@@ -172,7 +173,7 @@ function kdWarriorSkillClips(g,height){
 // Kılıcın yönü elin içinde hesaplanır; bilek en çok doğal sınırına kadar bükülür.
 function kdWskBlade(actor,r,name,set,q){
  const a=actor.an.cur,f=kdWskMotion(name.slice(7),a.time);if(!f||!r.holder.userData.bladeAxis)return;
- const d=a.getClip().duration,chain=!!a.getClip().userData.kdContact,w=chain&&now-(actor.kdWskAt??-9)<.15?1:(chain?1:Math.max(0,Math.min(1,Math.min(a.time,d-a.time)/.12)))*a.getEffectiveWeight(),old=kdRigQuat(r.hand);if(chain&&w>.98)actor.kdWskAt=now;
+ const d=a.getClip().duration,chain=!!(a.getClip().userData.kdContact||a.getClip().userData.kdSurekli),w=chain&&now-(actor.kdWskAt??-9)<.15?1:(chain?1:Math.max(0,Math.min(1,Math.min(a.time,d-a.time)/.12)))*a.getEffectiveWeight(),old=kdRigQuat(r.hand);if(chain&&w>.98)actor.kdWskAt=now;
  const aim=new THREE.Vector3(f[6],f[7],f[8]).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),f[15]).applyQuaternion(q),blade=r.holder.userData.bladeAxis.clone().applyQuaternion(r.rot).applyQuaternion(old).normalize();
  const want=new THREE.Quaternion().setFromUnitVectors(blade,aim).multiply(old),arm=kdRigPoint(r.hand).sub(kdRigPoint(r.elbow)).normalize(),long=new THREE.Vector3(0,1,0).applyQuaternion(want);
  const lat=arm.clone().addScaledVector(aim,-arm.dot(aim));
