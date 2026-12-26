@@ -42,19 +42,47 @@ function yelkorLandmarks(){
  const b=CITY.b.demirci;if(b){const pts=[-2,2,-4,4].map(off=>[b.door[0]+Math.cos(b.ry)*off,b.door[1]-Math.sin(b.ry)*off]);const p=pts.find(p=>walkable(...p));if(p)NPCS.push({id:'ocak_ciragi',n:'Demirci Çırağı',r:'Atölye',x:p[0],z:p[1],f:b.ry,open:()=>log('Çırak: Demirci meydanda, ustam orada hizmet veriyor.','#c8b48a')})}old();navReset()}}
 /* Gökyüzü: doğal döngü ya da yöneticinin seçtiği hava ve saat. */
 const KD_WEATHER={acik:['Güneşli',{c:0,f:0,r:0,s:0}],bulut:['Bulutlu',{c:.75,f:.1,r:0,s:0}],yagmur:['Yağmurlu',{c:.85,f:.16,r:.9,s:0}],firtina:['Fırtınalı',{c:1,f:.24,r:1.5,s:1}],sis:['Sisli',{c:.5,f:1,r:0,s:0}]};
-const KD_HOURS={sabah:['Sabah',.06],ogle:['Öğle',.25],aksam:['Akşam',.52],gece:['Gece',.75]};
+const KD_HOURS={sabah:['Sabah',.06],ogle:['Öğle',.25],aksam:['Akşam',.485],mavi:['Mavi saat',.541],gece:['Gece',.75]};
 const kdSky={w:'',h:'',now:{c:0,f:0,r:0,s:0},grey:new THREE.Color(),bolt:0,flash:0,reduceFlash:typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches,next:9};
 function kdDayPhase(){return KD_HOURS[kdSky.h]?.[1]??((Date.now()+kdServerOffset)/1080000+.25)%1}
 function kdSetSky(w,h){kdSky.w=KD_WEATHER[w]?w:'';kdSky.h=KD_HOURS[h]?h:''}
+// Shared, bounded sun/sky state. All light colours are converted to linear by THREE.Color.
+const kdAir={day:1,dusk:0,blue:0,night:0,az:0,elevation:1,cloud:0,fog:0,rain:0,wind:0,
+ sun:new THREE.Color(),fill:new THREE.Color(),haze:new THREE.Color(),tmp:new THREE.Color()};
+function kdAirStep(a,b,x){const v=Math.max(0,Math.min(1,(x-a)/(b-a)));return v*v*(3-2*v)}
+function kdAtmosphere(phase,W){
+ const a=kdAir,k=kdAirStep,theta=phase*Math.PI*2,s=Math.sin(theta),evening=Math.cos(theta)<0;
+ const day=k(.015,.59,s),night=1-k(-.60,-.28,s);
+ const dusk=(1-day)*k(-.28,.018,s),blue=Math.max(0,1-day-night-dusk);
+ a.day=day;a.dusk=dusk;a.blue=blue;a.night=night;
+ a.az=theta-Math.PI*.25;a.elevation=.17+.64*Math.max(0,s)+.32*night;
+ a.cloud=Math.min(1,W.c);a.rain=W.r;a.fog=W.f;a.wind=.18+.3*W.c+.49*W.s;
+ a.sun.setHex(0xc4cfde).lerp(a.tmp.setHex(0xe2dedd),blue)
+  .lerp(a.tmp.setHex(evening?0xffca8e:0xffdfb5),dusk).lerp(a.tmp.setHex(0xfff3df),day)
+  .lerp(a.tmp.setHex(0xdce2e8),a.cloud*.66);
+ a.fill.setHex(0x9da9bd).lerp(a.tmp.setHex(0xaab9cc),blue).lerp(a.tmp.setHex(0xc5c7cc),dusk).lerp(a.tmp.setHex(0xcad4dc),day);
+ a.haze.setHex(0x394657).lerp(a.tmp.setHex(0x687991),blue).lerp(a.tmp.setHex(evening?0xb7abb0:0xc8c2b8),dusk).lerp(a.tmp.setHex(0xb9c9d4),day);
+ a.haze.lerp(a.tmp.setRGB(.47,.50,.53).multiplyScalar(.14+.86*day+.62*dusk+.29*blue),Math.min(.85,a.cloud*.55+W.f*.72));
+ return a;
+}
 function kdTickSky(dt){
- const to=KD_WEATHER[kdSky.w]?.[1],k=Math.min(1,dt*.55);for(const q in kdSky.now)kdSky.now[q]+=((to?.[q]||0)-kdSky.now[q])*k;
+ const to=KD_WEATHER[kdSky.w]?.[1],k=1-Math.exp(-Math.max(0,dt)*.55);
+ const t=to?0:((Date.now()+(typeof kdServerOffset==='number'?kdServerOffset:0))/1000)%600;
+ const auto=to?0:kdAirStep(452,472,t)*(1-kdAirStep(555,581,t));
+ const W=kdSky.now;
+ for(const q in W)W[q]+=((to?.[q]??(q==='r'?auto:q==='c'?.82*auto:q==='f'?.14*auto:0))-W[q])*k;
+ const target=kdDayPhase();
+ if(kdSky.phase==null)kdSky.phase=target;
+ kdSky.phase+=((target-kdSky.phase+1.5)%1-.5)*(1-Math.exp(-dt*1.55));
+ kdSky.phase=(kdSky.phase+1)%1;
+ kdAtmosphere(kdSky.phase,W);
  if(kdSky.now.s>.5&&(kdSky.next-=dt)<=0){kdSky.next=R(7,19);kdSky.bolt=.34;later(R(.7,2.2),()=>kdThunder())}
  // A single soft pulse, relative to the current weather. Restore on the final frame.
  if(kdSky.bolt>0){
   kdSky.bolt=Math.max(0,kdSky.bolt-dt);
   const gain=kdSky.bolt/.34;
   kdSky.flash=kdSky.reduceFlash?0:gain*gain;
-  if(kdSky.baseEnv!=null){
+  if(kdSky.baseEnv!=null&&(typeof kdHdYel!=='function'||kdHdYel())){
    scene.environmentIntensity=kdSky.baseEnv+.19*kdSky.flash;
    scene.backgroundIntensity=kdSky.baseBg+.28*kdSky.flash;
   }
@@ -62,18 +90,35 @@ function kdTickSky(dt){
 }
 /* A slow ambient daylight cycle, no extra lights or shader recompiles. */
 let yelkorLightT=0,yelkorLightBases=null;
-{const old=update;update=function(dt){old(dt);if(!started||!window.__ready)return;yelkorLightT+=dt;if(yelkorLightT<.3)return;yelkorLightT=0;
- for(const f of YELKOR_FLAGS){for(let i=0;i<f.b.count;i++){const x=f.b.getX(i),y=f.b.getY(i);f.b.setZ(i,Math.sin(now*1.45+f.phase+x*2.5+y*.8)*.13*f.scale*Math.min(1,Math.abs(y)/2)*Math.min(1,x))}f.b.needsUpdate=true}
+{const old=update;update=function(dt){old(dt);if(!started||!window.__ready)return;yelkorLightT+=dt;if(yelkorLightT>=.3){yelkorLightT=0;
+ for(const f of YELKOR_FLAGS){for(let i=0;i<f.b.count;i++){const x=f.b.getX(i),y=f.b.getY(i);f.b.setZ(i,(1+kdSky.now.s*.48)*Math.sin(now*1.45+f.phase+x*2.5+y*.8)*.13*f.scale*Math.min(1,Math.abs(y)/2)*Math.min(1,x))}f.b.needsUpdate=true}
+ }
+ if(!kdHdYel())return;
  if(!yelkorLightBases){yelkorLightBases=[];scene.traverse(o=>{if(o.isDirectionalLight||o.isHemisphereLight)yelkorLightBases.push([o,o.intensity,o.color.clone()])})}
- const s=Math.sin(kdDayPhase()*Math.PI*2),day=sm((s+.18)/1.05),dusk=(1-day)*sm((s+.72)/.62),W=kdSky.now;
- const warm=new THREE.Color(0xffa866),cool=new THREE.Color(0x7f9fdc),fogDay=new THREE.Color(0xb2c2cc),fogNight=new THREE.Color(0x41546b),fogDusk=new THREE.Color(0xb69486);
- for(const [o,intensity,base] of yelkorLightBases){o.intensity=intensity*(o.isHemisphereLight?.48+.52*day:(.26+.74*day)*(1-.77*W.c));o.color.copy(cool).lerp(warm,dusk).lerp(base,day);kdHdSun(o,day,dusk)}
- kdSky.baseBg=(.26+.66*day)*(1-.35*W.c);
- kdSky.baseEnv=(.47+.17*day)*(1-.09*W.c);
+ const a=kdAir,{day,dusk,blue,night,cloud}=a,W=kdSky.now;
+ const horiz=Math.sqrt(1-a.elevation*a.elevation);
+ sunOff.set(Math.cos(a.az)*horiz,a.elevation,-Math.sin(a.az)*horiz).multiplyScalar(200);
+ if(csm)csm.lightDirection.copy(sunOff).normalize().negate();
+ else if(sun&&!sun.castShadow)sun.position.copy(sun.target.position).add(sunOff);
+ for(const [o,intensity] of yelkorLightBases){
+  if(o.isHemisphereLight){
+   o.intensity=intensity*(.85+.35*day+.44*cloud+.21*dusk);
+   o.color.copy(a.fill);
+  }else{
+   o.intensity=intensity*((1.14*day+.80*dusk+.28*blue+.24*night)*(1-.82*cloud)+.39*kdSky.flash);
+   o.color.copy(a.sun);
+   if(o.shadow)o.shadow.intensity=1-.47*cloud-.12*dusk;
+  }
+ }
+ kdSky.baseBg=(.21+.70*day+.44*dusk+.19*blue)*(1-.32*cloud);
+ kdSky.baseEnv=(.37+.25*day+.15*dusk+.06*blue)*(1-.09*cloud);
  scene.backgroundIntensity=kdSky.baseBg+.28*kdSky.flash;
  scene.environmentIntensity=kdSky.baseEnv+.19*kdSky.flash;
- if(scene.fog){scene.fog.color.copy(fogNight).lerp(fogDusk,dusk).lerp(fogDay,day);scene.fog.density=Q.fog*(.66+.13*(1-day)+(kdRainLines?.visible?kdRainLines.material.opacity*.8:0))+.0135*W.f+.0016*W.c;scene.fog.color.lerp(kdSky.grey.setRGB(.50,.54,.58).multiplyScalar(.22+.78*day),Math.min(.85,W.c*.6+W.f*.7))}
- renderer.toneMappingExposure=.88+.24*(1-day);
+ if(scene.fog){
+  scene.fog.color.copy(a.haze);
+  scene.fog.density=Q.fog*(.66+.13*(1-day)+.22*Math.min(1,W.r))+.0098*W.f+.0015*cloud;
+ }
+ renderer.toneMappingExposure=.88+.08*dusk+.15*blue+.19*night+.035*cloud;
 }}
 {const old=renderSysBody;renderSysBody=function(){old();if(sysKind!=='guide'||$('#wSys').hidden)return;const el=$('#sysBd');el.insertAdjacentHTML('beforeend','<h4>Keşif rotaları</h4>'+YELKOR_LANDMARKS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Planlanan seviye '+f.lvl+(f.id==='magara'?' · şimdilik kapalı giriş':'')+'</small></div>').join('')+'<h4>Planlanan avlanma seviyeleri</h4>'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · '+f.lvl+'</small></div>').join(''))}}
 MATDEF.chest_explore={n:'Keşif Sandığı',c:'#d9b77b',d:'Yelkor keşif ödülü; 150 akçe ve iki MP iksiri.',chest:'explore'};
@@ -178,27 +223,70 @@ function kdVillageMotion(dt){
   sparkFx(x,gY(x,z)+1.32,z,0xffad42,5);
  }
 }
+// Ground contacts are refreshed only when a world tile wraps around the camera.
+function kdRainCovered(x,z,roofs){
+ for(const b of roofs){
+  const dx=x-b.x,dz=z-b.z;
+  if(Math.abs(dx)>b.w+b.d||Math.abs(dz)>b.w+b.d)continue;
+  const cs=Math.cos(b.ry||0),sn=Math.sin(b.ry||0);
+  if(Math.abs(dx*cs-dz*sn)<b.w*.5+.35&&Math.abs(dx*sn+dz*cs)<b.d*.5+.35)return true;
+ }
+ return false;
+}
+function kdRainBatch(n){
+ const geo=new THREE.InstancedBufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,1,0,0,-1,1,0,-.45,1,0,.45,1,0,1,1,0],3));
+ geo.setAttribute('seed',new THREE.InstancedBufferAttribute(new Float32Array(4*n),4).setUsage(THREE.DynamicDrawUsage));
+ geo.setDrawRange(0,qk==='low'?2:6);geo.instanceCount=n;
+ const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{clock:{value:0},wind:{value:new THREE.Vector2()},alpha:{value:0}},
+ vertexShader:`attribute vec4 seed;uniform float clock,alpha;uniform vec2 wind;varying float fade;
+ void main(){
+  float age=fract(clock*(.92+.14*seed.w)+seed.w*91.);
+  vec3 p=seed.xyz;
+  if(position.y<.5){
+   float y=16.*(1.-age)+position.x*.49;
+   p.y+=y;p.xz-=wind*y;fade=alpha*smoothstep(0.,.07,age);
+  }else{
+   float q=age*7.;
+   p.xz+=vec2(cos(seed.w*81.),sin(seed.w*81.))*position.x*(.035+.18*q);
+   p.y+=.03+q*max(0.,1.-q)*.42*abs(position.x);
+   fade=alpha*max(0.,1.-q);
+  }
+  if(seed.w<0.||fade<.001){gl_Position=vec4(2.,2.,2.,1.);return;}
+  fade*=1.-smoothstep(12.,17.,length(p.xz-cameraPosition.xz));
+  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+ }`,fragmentShader:`varying float fade;void main(){gl_FragColor=vec4(.55,.70,.83,fade);
+ #include <colorspace_fragment>
+ }`});
+ const lines=new THREE.LineSegments(geo,mat);lines.frustumCulled=false;return lines;
+}
+function kdRainMove(lines,rain){
+ const g=lines.geometry,b=g.attributes.seed,u=lines.material.uniforms;
+ lines.material.opacity=u.alpha.value=.35*Math.min(1,rain);
+ g.instanceCount=Math.floor(b.count*Math.min(1,.27+.73*rain));
+ u.clock.value=now;u.wind.value.set(.07+.20*kdAir.wind,.035+.13*kdAir.wind*Math.sin(now*.37));
+ const cx=Math.floor(camera.position.x/2)*2,cz=Math.floor(camera.position.z/2)*2;
+ if(lines.userData.cx===cx&&lines.userData.cz===cz)return;
+ Object.assign(lines.userData,{cx,cz});
+ const roofs=Object.values(CITY.b).filter(b=>b?.w>0&&b.d>0);
+ for(let i=0;i<b.count;i++){
+  const x=Math.floor((cx+18-i*13.731)/36)*36+i*13.731,z=Math.floor((cz+18-i*8.943)/36)*36+i*8.943;
+  if(b.getW(i)!==0&&Math.abs(b.getX(i)-x)<.001&&Math.abs(b.getZ(i)-z)<.001)continue;
+  b.setXYZW(i,x,gY(x,z)+.015,z,kdRainCovered(x,z,roofs)?-1:.01+(i*.618034)%.98);
+ }
+ b.needsUpdate=true;
+}
 function kdValleyWeather(dt){
  const local=navRegion(P.x,P.z)==='yelkor'&&!DGS.on;
- const t=((Date.now()+kdServerOffset)/1000)%600;
- const rain=kdSky.w?kdSky.now.r:local?sm((t-452)/20)*(1-sm((t-555)/26)):0;
+ const rain=local?kdAir.rain*(1-.09*kdSky.now.s*(1+Math.sin(now*.95))):0;
  if(!kdRainLines){
-  const geo=new THREE.BufferGeometry(),n=qk==='low'?160:qk==='medium'?420:760;
-  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3).setUsage(THREE.DynamicDrawUsage));
-  kdRainLines=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xc2dbee,transparent:true,depthWrite:false}));
-  kdRainLines.frustumCulled=false;scene.add(kdRainLines);
+  kdRainLines=kdRainBatch(qk==='low'?160:qk==='medium'?420:760);scene.add(kdRainLines);
   kdAutumn=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.08),new THREE.MeshBasicMaterial({color:0xd09b41}),qk==='low'?10:28);
   kdAutumn.frustumCulled=false;kdAutumn.userData.dummy=new THREE.Object3D();scene.add(kdAutumn);
  }
- kdRainLines.visible=rain>0;
- if(rain>0){
-  kdRainLines.material.opacity=.36*Math.min(1,rain);kdRainLines.geometry.setDrawRange(0,Math.min(1,.28+.72*Math.max(0,rain-.4))*kdRainLines.geometry.attributes.position.count&~1);
-  const pos=kdRainLines.geometry.attributes.position;
-  for(let i=0;i<pos.count;i+=2){
-   const x=Math.floor((P.x+16-i*11.318)/32)*32+i*11.318,z=Math.floor((P.z+16-i*7.741)/32)*32+i*7.741;
-   const y=P.y+14-((now*14+i*3.243)%18);pos.setXYZ(i,x,y,z);pos.setXYZ(i+1,x+.06,y-.46,z+.025);
-  }
-  pos.needsUpdate=true;
+ kdRainLines.visible=rain>.003;
+ if(kdRainLines.visible){
+  kdRainMove(kdRainLines,rain);
  }
  kdAutumn.visible=local&&rain<.2&&dVil(P.x,P.z)<360;
  if(kdAutumn.visible){
