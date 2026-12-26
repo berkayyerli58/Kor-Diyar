@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.212 — Ninja adımı ve dönüşlü kesişler
+
+- Çift hançerle yürürken sol el önde, sağ el kalçanın gerisinde. Dirsekler aşağıda ve adımla ters evrede. Koşuda kol hareketi büyür.
+- Altı düz kesişte kalça göğüsten önce döner. Omuzdan ölçülen el hedefleri göğüs dönüşüyle yay çizer. Yüksek ve alçak kesişler birbirini izler. Bitiş pozu sıradaki elin hazırlığıdır.
+- Denetim için yan kamerada yürü, koş, sonra önden altı düz vuruşu izle. Ayak çevrimi, temas zamanları, hasar, yay ve yetenek klipleri değişmedi. Fiziksel GPU ve çok oyunculu test doğrulanmadı. Geri dönüş 211 (270522e6).
+
 ## 2026.12.26.211 — Ninja çift hançer hareketleri
 
 - Yürüyüş ve koşuda sağ kol dışarı ve arkaya açılır, sol el alçaktan adımı izler. Sağ dirseğin yönü yalnızca bu iki klipte değişir. Ayak teması ve hareket hızı korunur.

@@ -26,7 +26,7 @@ const KD_NIN_DURUS=Object.freeze({
  b:{...KD_NIN_ORTAK,acik:36,onArka:18,onAyak:8,arkaAyak:28,diz:15,agirlik:52,egim:6,don:-16,cene:2,yan:1.0,yatik:1.2,yanR:20,onR:-6,dirR:22,yanL:9,onL:19,dirL:31}});
 // Natural Ninja torso lean: avoid a 46-degree forward fold when sprinting with daggers.
 // Keep the idle, arm, wrist and dagger grip paths independent of this correction.
-function kdNinLocomotionLean(run,dagger){return dagger?(run?.39:.215):run?.345:.150}
+function kdNinLocomotionLean(run,dagger){return dagger?(run?.355:.215):run?.345:.150}
 const KD_NIN_SINIR={yan:[-8,8],yatik:[-8,8],acik:[18,80],onArka:[0,70],onAyak:[-20,50],arkaAyak:[-10,70],diz:[5,75],kalca:[-12,12],agirlik:[30,70],egim:[-8,30],don:[-60,60],bas:[-45,45],cene:[-15,20],yanR:[5,70],onR:[-60,60],dirR:[4,110],bilR:[-40,40],yanL:[5,70],onL:[-60,60],dirL:[4,110],bilL:[-40,40],boy:[70,130],nefes:[0,250]};
 for(const k of ['rx','ry','rz'])for(const s of 'RL')KD_NIN_SINIR[k+s]=[-90,90];for(const k of ['px','py','pz'])for(const s of 'RL')KD_NIN_SINIR[k+s]=[-8,8];
 function kdNinDurusOku(kay){const o={};for(const t in KD_NIN_DURUS){const d=kay?.[t],z=o[t]={...KD_NIN_DURUS[t]};for(const k in z){const v=Number(d?.[k]),[a,b]=KD_NIN_SINIR[k];if(d&&d[k]!=null&&Number.isFinite(v))z[k]=Math.max(a,Math.min(b,v))}}return o}
@@ -192,19 +192,19 @@ function kdNinClips(g,height,yalniz=false){
   dizil();
   const arms=E.map(e=>{
    const bow=y==='b'&&e.s>0,right=e.s<0;
-   // Yay önde. Sağ hançer dışarı ve geriye açılır, sol el uyluğun yanında alçakta kalır.
+   // Yay önde. Sol dirsek önde, sol uç geriye bakar. Sağ el kalçanın arkasında, uç dik.
    const h=bow?[.036,run?-.32:-.36,.32]:
-    dagger?(right?[run?.35:.315,0,run?-.32:-.225]:[.126,0,run?-.125:.012]):
+    dagger?(right?[.16,0,run?-.27:-.23]:[.145,0,run?.16:.15]):
     run?[.112,-.408,.235]:[.113,-.466,.064];
    // Ön kolu bilekten çekme. İki kemiğin uzunluğundan doğal dirsek açısını çöz.
    if(!bow){
-    const U=e.U,F=e.F,angle=(dagger&&right?32:run?(dagger?20:76):18)*DG;
+    const U=e.U,F=e.F,angle=(dagger?(right?34:26):run?76:18)*DG;
     h[1]=-Math.sqrt(Math.max(.01,U*U+F*F+2*U*F*Math.cos(angle)-h[0]**2-h[2]**2))
    }
-   ik(e.upper,e.elbow,e.hand,el(e,h),dagger&&right?V(-.92,.55,.08):V(e.s*(dagger?.24:.19),-.18,-.95));
+   ik(e.upper,e.elbow,e.hand,el(e,h),dagger?(right?V(-.18,-.3,-1):V(.65,-.3,1.15)):V(e.s*.19,-.18,-.95));
    e.tw=undefined;
    if(bow)kavra(e,V(...KD_NIN_YAYON));
-   else if(dagger)hancer(e,yonu(e,right?[-.57,-.57,-.60]:[.48,-.71,-.52]),true);
+   else if(dagger)hancer(e,yonu(e,right?[.12,-1,-.05]:[.28,-.34,-.94]),true);
    else{set(e.hand,q(e.elbow).multiply(e.rel));parmak(e,run?.35:.18)}
    const grip=[];e.hand.traverse(b=>{if(b.isBone)grip.push([b,b.quaternion.clone()])});
    return {e,bow,grip,upper:q(e.upper),fore:e.elbow.quaternion.clone(),clav:q(e.clav),hinge:p(e.elbow).sub(p(e.upper)).cross(p(e.hand).sub(p(e.elbow))).normalize().applyQuaternion(q(e.elbow).invert())}
@@ -221,7 +221,7 @@ function kdNinClips(g,height,yalniz=false){
    hip.y-=dagger?(run?.003:.003):y==='b'?.012:0;pos(H,hip);
    // Belden omza gecikmeli dönüş. Başın yönü adımla savrulmaz.
    const yaw=(dagger?-.036:y==='b'?-.12:0);
-   const twist=(dagger?.105:y==='b'?.14:run?.205:.163);
+   const twist=(dagger?.085:y==='b'?.14:run?.205:.163);
    const breath=Math.sin(2*k-.85)*(run?.028:.018);
    // Bu iskeletin dinlenme duruşu geriye yaslanır; yürüyüş önce onu dikleştirir, koşu öne atılır.
    const lean=kdNinLocomotionLean(run,dagger)+.009*Math.sin(2*k-.3);
@@ -233,7 +233,7 @@ function kdNinClips(g,height,yalniz=false){
     ik(l.a,l.b,l.c,a.f,yon);set(l.c,rot(0,l.sign*(dagger?.042:.02),0).multiply(a.q))});
    for(const {e,bow,grip,upper,fore,clav,hinge} of arms){
     const o=e.s<0?sol:-sol,lag=-e.s*Math.cos(phase-.17);
-    const swing=bow?.083:dagger?(e.s<0?.085:.155):run?.60:.315;
+    const swing=bow?.083:dagger?(run?.17:.115):run?.60:.315;
     const bend=bow?.018:dagger?(run?.06:.046):run?.14:.066;
     // Köprücük göğüsle birlikte ilerler, omuz adımın yükünü alır.
     const reach=(bow?.095:twist+.035)*Math.cos(phase-.08);
