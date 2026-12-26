@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.215 — Muhtar Tolun ve Ninja hançerleri
+
+- Yüksek ayarda aynı model ve kamerayla yapılan WebGL denemesinde Muhtar iskeleti çalışırken HD yüzey ve kaş efekti kdSkin adında çakışıyordu. Kaş maskesi artık ayrı bir ad kullanıyor. Aynı gölgelendiriciyi Depocu ve Tüccar da kullanıyor. SwiftShader denemesinde önce boş kare ve 1282 hatası, sonra iki ayrı bekleme pozunda görünür model ve sıfır hata kaydedildi. Tam köy rotası ve fiziksel GPU doğrulanmadı.
+- Ninja çift hançer düz saldırısında iki alçalan, iki yükselen ve iki derin çapraz kesiş var. Bel dönüşü eli hazırlıyor, el alttan kendi yanına çekiliyor. Altı temas zamanı, yay, beceriler ve yürüyüş korundu. Gerçek iskelet testinde ayrım, hedef geçişi ve dönüş denetlendi.
+
 ## 2026.12.26.214 — Yelkor bakışları, ışık ve vuruş doğrulaması
 
 Başlangıç e02e99c3 (213). Ayrı kontroller ve geri alma noktaları:

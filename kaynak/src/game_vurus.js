@@ -170,13 +170,16 @@ function kdNinTablo(o,c){
  ];
  const ready=(t,s)=>frame(t,s,-.51,[.31,-.235,.015],[.255,-.255,.095],-.066,0);
  function cut([d,hit],i){
-  const s=i%2===0?1:-1,lift=[.045,-.03,-.045,.055,.075,-.02][i],step=i===4?.084:i===2?.066:i===0?.077:0;
+  const s=i%2===0?1:-1,slope=[.105,.095,-.106,-.11,.13,.145][i],step=i===4?.084:i===2?.066:i===0?.077:0;
   return {d,hit,k:[ready(0,s),
-   frame(hit-.28,s,-.79,[.395,-.17+lift,-.085],[.175,-.24,.26],-.095,.24),
-   frame(hit-.14,s,-.53,[.38,-.135+lift,.245],[.22,-.265,.165],-.05,.6),
-   frame(hit,s,.22,[-.075,-.13+lift*.55,.465],[.295,-.25,.02],.06,1),
-   frame(hit+.16,s,.91,[-.385,-.17-lift*.6,.265],[.32,-.19,-.105],.105,.8),
-   frame(hit+.26,s,.78,[-.13,-.245,.32],[.325,-.205,-.07],.09,.46),
+   // İlk çift yukarıdan, ikinci çift aşağıdan keser. Bel elden önce döner.
+   frame(hit-.28,s,-.80,[.409,-.165+slope,-.07],[.175,-.24,.26],-.099,.24),
+   frame(hit-.14,s,-.41,[.39,-.142+slope,.205],[.22,-.265,.165],-.023,.58),
+   frame(hit,s,.22,[-.075,-.129,.465],[.295,-.25,.02],.06,1),
+   frame(hit+.16,s,.91,[-.396,-.155-slope,.273],[.32,-.19,-.105],.105,.8),
+   // Alt yaydan geri çekil, diğer el hazırlanırken gövdenin ortasında bekleme.
+   frame(hit+.255,s,.74,[-.145,-.31-slope*.32,.325],[.325,-.205,-.07],.085,.46),
+   frame(hit+.35,s,.53,[.21,-.315,.178],[.294,-.218,-.01],.068,.14),
    ready(1,-s)],L:[[.025,.46,w,L[1]+step,L[2]]],R:[[.46,.96,...R]]}
  }
  return {son:'kd_vr_nd',ad:i=>'kd_nin_d_atk'+(i+1),bekle:'kd_nin_d_guard',hz:96,dur:{L,R},veri:i=>({kdNin:'d_atk'+(i+1),kdReverse:true}),bilek:kdNinBilek,

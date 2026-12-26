@@ -27,6 +27,7 @@ test('Hançer ritmi · yalnız bir el keser, altı temasta da tutuş ve süre ko
   const p=read(m,m.hit),hand=i%2?3:0;
   assert.ok(T.veri(i).kdReverse&&p[hand+2]-p[5-hand]>.14);
   const dir=i%2?-1:1,pre=read(m,m.hit-.27),post=read(m,m.hit+.16);
+  assert.ok((i===2||i===3?-1:1)*(pre[hand+1]-post[hand+1])>.15,"çapraz kesiş yönü "+i);
   assert.ok(dir*pre[10]<-.55&&dir*post[10]>.65,'sağ ve sol kesişlerde tam ağırlık aktarımı');
   assert.ok(pre[hand]-post[hand]>.75&&read(m,1)[hand]>.24,'el gövdeyle içeri keser');
   for(let j=0;j<=50;j++){
