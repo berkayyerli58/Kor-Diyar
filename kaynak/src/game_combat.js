@@ -85,6 +85,13 @@ basicAttack=function(){if(P.cls==='nin'&&(kdNinKos||kdNinIlerle))return;if(dead|
  const A=WPN_ARCH[P.cls]||WPN_ARCH.war;
  // Az farklı temas anları, üçüncü darbede daha uzun hazırlık; darbe sadece bir kez gerçekleşir.
  const marker=a?.getClip()?.userData?.kdContact;const contact=Number.isFinite(marker)?marker/ts:iv*(ranged?A.hit:[.36,.41,.37,.50][step]);
+ if(mount&&!ranged){
+  // Visual contact in normalized clip time. Never retime the damage event.
+  const mark=contact*ts/dur;
+  me.kdRideBeat={action:me.an.cur,step:adim,mark};
+  const packet=me.an.kdSaid;
+  if(packet&&packet[1]===clip){packet[5]=adim;packet[6]=mark}
+ }
  // Bütün normal saldırılar aynı ileri adımı kullanır. Hedef zorunluluğu
  // menzilli sınıflarda korunur; binekler ve yetenekler ayrı çalışır.
  const advance=mount||nin&&ranged?0:nin?[.50,.46,.72,.90][adim]:KD_NORMAL_STRIDE[step];
