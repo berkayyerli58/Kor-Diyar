@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.205 — Anka avlusu taş kaidesi
+
+Kaide kenarında siyah çift ejderha motifi ve bronz yansıma. Azaltılmış hareket tercihinde yansıma sabittir. Kamera, sürükleme ve dönüş korunur. Sakura ve Ayaz görsellerinde ton döndürme kaldırıldı. Yelkor arka planı korunur. Oyun içi FPS doğrulanmadı.
+
 ## 2026.12.26.204 — Ay Işığı büyüleri
 
 İlahi Darbe mor hayalet, Ay Yeli turkuaz alev, Kutsama mavi koruma, Ejderin Yankısı kızıl nefes ve Ay Halesi mavi bulut kullanır. Beş büyüde temas sonrası toparlanma yaklaşık 0,17–0,24 sn uzar. Simler büyünün rengini izler. Hasar, menzil ve bekleme değerleri korunur. Kalabalık savaş performansı doğrulanmadı.
