@@ -69,7 +69,7 @@ const KD_ARMOR_CACHE=new Map();
 // A small, physically raised set of clasps on upper-tier armour. Bind-space
 // surface probes and native skin indices/weights preserve the same deformation.
 function kdArmorClasp(src,d){
- if(!(d.tier>=7))return null;
+ if(!(d.tier>=7)||d.cls==='nin')return null;
  const geo=src.geometry,{position:pos,skinIndex:si,skinWeight:sw}=geo.attributes;
  if(!pos||!si||!sw)return null;
  const probeMat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),probe=new THREE.Mesh(geo,probeMat),ray=new THREE.Raycaster();

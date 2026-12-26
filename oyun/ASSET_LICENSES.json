@@ -809,8 +809,8 @@
  },
  "ninja_2026_12_24": {
   "meshy_ninja.glb": "Kullanıcının sağladığı Meshy modeli (Meshy_AI_Crimson_Shadow_Warrior_20261224_texture.glb). İskelet, ağırlık ve hareketler kaynak/tools/ninja ile eklendi. Ticari lisans bağımsız doğrulanmadı.",
-  "silahlar": "oyun/assets/silah/nin_h*.glb ve nin_y*.glb: kaynak/tools/ekipman/silah_nin.py ile üretildi, özgün.",
-  "zirhlar": "oyun/assets/armor/nin_armor_t*.glb: kaynak/tools/ekipman/zirh_nin.py ile üretildi, özgün.",
+  "silahlar": "oyun/assets/silah/nin_h*.glb ve nin_y*.glb: kaynak/tools/ekipman/silah_nin2.py ve nin_set.py ile üretildi (sürüm 222), özgün; dış model veya doku yok.",
+  "zirhlar": "oyun/assets/armor/nin_armor_t*.glb: kaynak/tools/ekipman/zirh_nin2.py ve nin_set.py ile üretildi (sürüm 222), özgün; dış model veya doku yok.",
   "simgeler": "nin_* ve yetenekler.webp eklemeleri: oyunun kendi modellerinden ve kaynak/tools/ikon ile üretildi, özgün."
  }
 }

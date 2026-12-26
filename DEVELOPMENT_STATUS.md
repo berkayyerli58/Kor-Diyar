@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.222 — Ninja: yeni hançer, yay ve zırh setleri
+- **222 (26.12.2026) Ninja ekipman yenilemesi:** 14 hançer + 14 yay + 14 zırh (`tools/ekipman/nin_set.py`, `silah_nin2.py`, `zirh_nin2.py`), 42 simge (`simge_nin.py`), 14 set ailesi (`src/game_ninja_set.js`, yalnız görünüş). Hançer becerileri ters tutuşta (`kdReverse`). Eşya kimliği, kademe, fiyat, hasar, savunma, menzil ve süreler değişmedi; yalnız görünen adlar aile adını aldı.
+- Sv. 10 için oyunda eşya kademesi yok; bu yüzden "Kızıl Pençe" yapılmadı. Sv. 5 teması Sv. 8 kademesinde.
+- Ölçüm: zırhlar 34–59 bin üçgenden 27–52 bine indi, çizim çağrısı parça başına yine 1. Işık dokusu her parçada bir doku ekler. Gerçek ekran kartında FPS ölçülmedi.
+
 ## 2026.12.26.221 — Ninja çift bıçak yenilendi
 - Ters tutuş her yerde aynı (kdReverse); yalnız beceri klipleri kendi düz tutuşuna geçer.
 - KD_NIN_DURUS r/d, KD_NIN_AGIZ kullanıcının referans fotoğraflarına göre. Kayıtlı poz anahtarı kut_nin_poz4.

@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.26.221",
+ "surum": "2026.12.26.222",
  "haberler": [
+  {
+   "tarih": "26 Aralık",
+   "baslik": "Ninja: yeni hançer, yay ve zırh setleri",
+   "maddeler": [
+    "Ninja'nın 14 hançeri, 14 yayı ve 14 zırhı baştan modellendi. Her kademede üçü aynı setin parçası.",
+    "Hançerlerin ağzı daha geniş, kabzası avuca oturuyor.",
+    "Hançer becerilerinin hepsi artık ters bıçak tutuşuyla oynuyor.",
+    "Artı bastıkça hançer, yay ve zırh kendi setinin rengiyle canlanıyor.",
+    "Ninja ekipmanının bütün simgeleri yenilendi.",
+    "Elindeki eşyalar yeni görünümü kendiliğinden alır. Hasar, savunma, fiyat ve artı basma oranları değişmedi."
+   ]
+  },
   {
    "tarih": "26 Aralık",
    "baslik": "Ninja çift bıçak yenilendi",
