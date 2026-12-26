@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.211 — Ninja çift hançer hareketleri
+
+- Yürüyüş ve koşuda sağ kol dışarı ve arkaya açılır, sol el alçaktan adımı izler. Sağ dirseğin yönü yalnızca bu iki klipte değişir. Ayak teması ve hareket hızı korunur.
+- Altı normal vuruşta öne ağırlık aktarımı, kısa çapraz kesiş ve diğer elle hazırlık. Temas saatleri, yay, yetenekler ve silah bağlantıları korunur.
+- 264 karelik kayıtta 0–62 ve 204–263 hareket, 146–195 arası kesiş referansı. Örtülü pozlar ve yavaş yürüyüş iskelete uyarlandı. Gerçek ekran kartında performans doğrulanmadı.
+- Kontrol için çift hançerle arkadan yürü, çapraz koş, sonra sabit hedefte düz saldırıyı basılı tut. Geri dönüş noktası 210 (d8b36eab).
+
 ## 2026.12.26.210 — Ninja düz hançer vuruşu
 
 - Yalnız çift hançerin altı normal darbesi. Bel kısa dönüşle önden gider. Köprücük kemiğine ek kaldırma uygulanmaz. İki el de gövdenin önünde kalır ve sabit yön hedefi kullanır.
