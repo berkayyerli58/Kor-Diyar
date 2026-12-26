@@ -35,7 +35,8 @@ function kdHitFx(id,lv,x,y,z,dir=0,k=1){
  const d=KD_HIT_FX[id];if(!d||![x,y,z].every(Number.isFinite))return;
  if(now-kdHitGate>.12||now<kdHitGate){kdHitGate=now;kdHitCount=0}if(++kdHitCount>7)return;
  const rank=kdSkillRank(lv||1),seed=d[0]===2?[.40,.87,.03][kdHitSeq++%3]:(kdHitSeq++*.618)%1,size=d[3]*(.86+.13*rank.index)*k;
- const m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdFxMaterial({base:new THREE.Color(d[1]),hi:new THREE.Color(d[2])},KD_FX_VS,KD_HIT_FS,{uKind:{value:d[0]},uSeed:{value:seed},uPower:{value:.92+.10*rank.index}}));
+ const spin=id==='celik'&&rank.index>0;
+ const m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdFxMaterial({base:new THREE.Color(spin?rank.base:d[1]),hi:new THREE.Color(spin?rank.hi:d[2])},KD_FX_VS,KD_HIT_FS,{uKind:{value:d[0]},uSeed:{value:seed},uPower:{value:.92+.10*rank.index}}));
  m.name='kd_hit_'+id;m.position.set(x,d[0]===4?y+.35:y,z);m.renderOrder=9;
  // Kameraya biraz yaklaşır; yaratığın gövdesi izi kapatmaz.
  const c=camera.position,L=Math.hypot(c.x-x,c.y-y,c.z-z)||1,o=Math.min(1.1,L*.2);m.position.x+=(c.x-x)/L*o;m.position.y+=(c.y-y)/L*o;m.position.z+=(c.z-z)/L*o;
