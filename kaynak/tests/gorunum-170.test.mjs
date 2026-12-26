@@ -15,8 +15,14 @@ test('classic look leaves camera, field of view and interface untouched',()=>{
  const yeni=css.slice(css.indexOf('YENİ GÖRÜNÜM (170)')).replace(/\/\*[\s\S]*?\*\//g,'').split('}').map(x=>x.split('{').at(-2)?.trim()).filter(x=>x&&!x.startsWith('@')&&x.includes('.')||x?.includes('#'));
  for(const s of yeni)for(const p of s.split(','))assert.ok(p.includes('.kd-yeni'),'scoped '+p);
 });
-test('Ninja stands upright with relaxed open arms and both blades reversed, tips down and slightly back',()=>{
+test('Ninja keeps the combat guard and staggers the relaxed dagger stance',()=>{
  const T=new Function(n.slice(n.indexOf('const KD_NIN_ORTAK'),n.indexOf('const KD_NIN_SINIR'))+';return KD_NIN_DURUS')();
- for(const k of 'rd'){const c=T[k];assert.ok(c.egim<=10&&c.diz<=26,'upright '+k);assert.ok(c.don<=-15&&c.don>=-30,'slightly turned');for(const s of 'RL')assert.ok(c['yan'+s]>=18&&c['yan'+s]<=32&&Math.abs(c['on'+s])<=20&&c['dir'+s]<=36,'hanging open arm '+k+s)}
- const A=new Function(n.slice(n.indexOf('const KD_NIN_AGIZ='),n.indexOf('// Sap avuçta'))+';return [KD_NIN_AGIZ,KD_NIN_AGIZ_R]')();for(const t of A)for(const v of Object.values(t))assert.ok(v[2]<-.4&&v[1]<-.5,'points down and back');
+ for(const k of 'rd'){const c=T[k];assert.ok(c.egim<=10&&c.diz<=26,'upright '+k);assert.ok(c.don<=-15&&c.don>=-30,'slightly turned');for(const s of 'RL')assert.ok(c['yan'+s]>=18&&c['yan'+s]<=32,'open arm '+k+s)}
+ const {r,d}=T;
+ for(const s of 'RL')assert.ok(Math.abs(d['on'+s])<=20&&d['dir'+s]<=36);
+ assert.ok(r.onR>=-50&&r.onR<=-35&&r.dirR>=10&&r.dirR<=22);
+ assert.ok(r.onL>=12&&r.onL<=21&&r.dirL>=40&&r.dirL<=55);
+ const A=new Function(n.slice(n.indexOf('const KD_NIN_AGIZ='),n.indexOf('// Sap avuçta'))+';return [KD_NIN_AGIZ,KD_NIN_AGIZ_R]')();for(const v of Object.values(A[0]))assert.ok(v[2]<-.4&&v[1]<-.5,'guard down and back');
+ const {R,L}=A[1];assert.ok(L[1]<-.93&&Math.abs(L[2])<.15,'left down');
+ assert.ok(R[2]<-.88&&R[1]>0&&R[1]<.32,'right back with slight lift');
 });

@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.208 — Ninja çift hançer duruşu
+- Normal hançer kombosu altı temasta sağ ve sol eli sırayla kullanır. Ters tutuşu korur. Son iki vuruştaki çift indirme ve tam tur kaldırıldı. Zamanlar ile hasar hesabı korunur.
+
+- Rahat bekleme ve aynı pozu kullanan seçim önizlemesinde sol dirsek bükülür, sol uç yere bakar. Sağ kol arkaya açılır, sağ uç yatayın biraz üzerinde kalır. Gard da aynı kol düzenini kullanır. Koşu ve yay korunur.
+- KD_NIN_DURUS.r kol açıklığını, KD_NIN_AGIZ_R hedef yönü belirler. Bilek sınırı ve mevcut kabza bağlantısı korundu. Kaydedilmiş kişisel poz ayarları önceliklidir.
+- Deneme için çift hançer kuşan, savaş gardı bittikten sonra kamerayı karakterin soluna çevir. Geri dönüş noktası 207.
+
 ## 2026.12.26.207 — Meydan fenerleri
 
 - İki eski meydan feneri ve çarpışma noktaları kaldırıldı. Sekiz hizmet NPC’sinin arkasında her çift için bir üç katlı ejder feneri yerleştirildi. Dört sur kulesi, kapı aydınlatması ve asma diziler korundu.

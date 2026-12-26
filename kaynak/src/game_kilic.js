@@ -23,7 +23,7 @@ const kdBladeShow=v=>Math.max(0,Math.min(1,(v-5)/9));
 function kdBladeTrail(dt,actor){
  if(!actor?.an||typeof scene==='undefined')return;
  // Ninja: iki hançerin ince gümüş izi. Büyücü: asa başının mor-siyah dumanı.
- if(P.cls==='nin'){const n=actor.an.cur?.getClip()?.name||'';actor.kdNin?.holders.forEach((h,i)=>kdBladeTrailCiz(dt,actor,h,'kdBladeTrail'+i,/^kd_nin_d_atk/.test(n)&&!h.userData.kdAuraBow,{a:.45,col:0x7f8fa0,hi:0xeef4fa,pow:/6$/.test(n)?.8:.55,life:.13}));return}
+ if(P.cls==='nin'){const n=actor.an.cur?.getClip()?.name||'';actor.kdNin?.holders.forEach((h,i)=>kdBladeTrailCiz(dt,actor,h,'kdBladeTrail'+i,/^kd_nin_d_atk[1-6]$/.test(n)&&i===actor.an.cur.getClip().userData.kdVurus%2&&!h.userData.kdAuraBow,{a:.45,col:0x7f8fa0,hi:0xeef4fa,pow:.55,life:.13}));return}
  if(P.cls==='mag'){const n=actor.an.cur?.getClip()?.name||'';kdBladeTrailCiz(dt,actor,actor.kdMageStaff?.holder,'kdBladeTrail',/^kd_magic_volley[124]/.test(n)&&!KD_KOMBO_ESKI,{a:.62,col:0x4a1f86,hi:0xa273e6,pow:.75,life:.24,yavas:3});return}
  if(P.cls!=='war'||!wHold)return;kdBladeTrailCiz(dt,actor,wHold,'kdBladeTrail',/^kd_wsk_|^kd_atk|^atk/.test(actor.an.cur?.getClip()?.name||''),{});
 }

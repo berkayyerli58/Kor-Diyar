@@ -18,3 +18,17 @@ test('Ninja kombosu: altı vuruş zincirlidir ve silah temas çevresinde en hız
  const T=new Function('kdNinBilek',src+";return {T:kdNinTablo([.2,-.4,-.15,.46,-.06,-.89,.22,-.4,.08,.8,-.34,-.49,.157,-.52,.09,0,0,.29,0,0],{acik:46,onArka:33,onAyak:6,arkaAyak:36}),oku:kdVrOku}")(0);assert.equal(T.T.v.length,6);
  T.T.v.forEach((m,i)=>{const e=T.oku(m,1),b=T.oku(T.T.v[(i+1)%6],0);assert.equal(e.length,19);for(let j=0;j<19;j++)if(j!==15)assert.ok(Math.abs(e[j]-b[j])<.02,i+':'+j);if(m.tur)return;const h=(a,c)=>{let L=0,p=T.oku(m,a);for(let u=a+.01;u<=c+1e-6;u+=.01){const y=T.oku(m,u);L+=Math.hypot(...[0,1,2,3,4,5].map(k=>p[k]-y[k]));p=y}return L/(c-a)};assert.ok(h(m.hit-.12,m.hit+.06)>1.1*h(0,.2),'vuruş '+(i+1))})});
 test('koşu ve yürüyüş kolları tek formülden, birbirinin tersi evrede üretilir',()=>{const n=S('game_ninja.js');assert.match(n,/const o=e\.s<0\?sol:-sol/);assert.doesNotMatch(S('../base_pre.js'),/kdFlowFree\(\)\);\n   if\(L>0/)});
+
+test('Hançer ritmi · yalnız bir el keser, altı temasta da tutuş ve süre korunur',()=>{
+ const v=S('game_vurus.js'),src=v.slice(v.indexOf('const KD_VR='),v.indexOf('// Eski silah katmanları'))+v.slice(v.indexOf('function kdNinTablo('),v.indexOf('function kdNinBilek('));
+ const {T,read}=new Function('kdNinBilek',src+';return {T:kdNinTablo([.2,-.32,-.36,.26,.22,-.94,.15,-.34,.36,.14,-.99,-.055,.157,-.42,.11],{acik:42,onArka:28,onAyak:8,arkaAyak:38}),read:kdVrOku}')(0);
+ assert.deepEqual(T.v.map(m=>[m.d,m.hit]),[[.36,.46],[.34,.45],[.38,.46],[.38,.46],[.48,.50],[.74,.56]]);
+ T.v.forEach((m,i)=>{
+  const p=read(m,m.hit),hand=i%2?3:0;
+  assert.ok(T.veri(i).kdReverse&&p[hand+2]>.44&&p[5-hand]<.1);
+  for(let j=0;j<=50;j++){
+   const a=read(m,j/50);assert.equal(a[15],0);assert.equal(a[13],0);
+   assert.ok(a[0]+a[3]>.18,'eller yanlarda');
+  }
+ });
+});

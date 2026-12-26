@@ -21,7 +21,7 @@ const KD_NIN_ORTAK={bas:0,cene:0,bilR:0,bilL:0,rxR:0,ryR:0,rzR:0,rxL:0,ryL:0,rzL
 // u: silahsız dik duruş · r: hançerler elde, rahat bekleme · d: hançerli savaş duruşu · b: yay
 const KD_NIN_DURUS=Object.freeze({
  u:{...KD_NIN_ORTAK,acik:33,onArka:10,onAyak:11,arkaAyak:20,diz:10,agirlik:52,egim:5,don:-6,yan:1.2,yatik:1.4,yanR:19,onR:-2,dirR:24,yanL:19,onL:1,dirL:25},
- r:{...KD_NIN_ORTAK,acik:36,onArka:18,onAyak:10,arkaAyak:32,diz:13,agirlik:51,egim:5,don:-20,cene:2,yan:1.0,yatik:1.0,yanR:24,onR:-14,dirR:14,yanL:22,onL:2,dirL:26},
+ r:{...KD_NIN_ORTAK,acik:36,onArka:18,onAyak:10,arkaAyak:32,diz:13,agirlik:51,egim:5,don:-20,cene:2,yan:1.0,yatik:1.0,yanR:28,onR:-45,dirR:14,yanL:23,onL:16,dirL:49},
  d:{...KD_NIN_ORTAK,acik:42,onArka:28,onAyak:8,arkaAyak:38,diz:24,agirlik:53,egim:9,don:-24,cene:3,yanR:28,onR:-18,dirR:18,yanL:26,onL:6,dirL:34},
  b:{...KD_NIN_ORTAK,acik:36,onArka:18,onAyak:8,arkaAyak:28,diz:15,agirlik:52,egim:6,don:-16,cene:2,yan:1.0,yatik:1.2,yanR:20,onR:-6,dirR:22,yanL:9,onL:19,dirL:31}});
 // Natural Ninja torso lean: avoid a 46-degree forward fold when sprinting with daggers.
@@ -31,8 +31,8 @@ const KD_NIN_SINIR={yan:[-8,8],yatik:[-8,8],acik:[18,80],onArka:[0,70],onAyak:[-
 for(const k of ['rx','ry','rz'])for(const s of 'RL')KD_NIN_SINIR[k+s]=[-90,90];for(const k of ['px','py','pz'])for(const s of 'RL')KD_NIN_SINIR[k+s]=[-8,8];
 function kdNinDurusOku(kay){const o={};for(const t in KD_NIN_DURUS){const d=kay?.[t],z=o[t]={...KD_NIN_DURUS[t]};for(const k in z){const v=Number(d?.[k]),[a,b]=KD_NIN_SINIR[k];if(d&&d[k]!=null&&Number.isFinite(v))z[k]=Math.max(a,Math.min(b,v))}}return o}
 let KD_NIN_C=kdNinDurusOku(typeof ls==='function'?ls('kut_nin_poz3'):null);// 173: duruşlar yenilendi, eski kayıt okunmaz
-// Beklerken ve taşırken ters tutuş: ağız serçe tarafından çıkar, uç yere ve hafif arkaya bakar (dışa, yukarı, ileri).
-const KD_NIN_AGIZ={R:[.16,-.58,-.80],L:[.22,-.84,-.50]},KD_NIN_AGIZ_R={R:[.14,-.64,-.76],L:[.18,-.86,-.48]};
+// Ters tutuş (dışa, yukarı, ileri). Rahat beklemede sol uç aşağıda, sağ uç arkada bilek sınırıyla yataya yakın.
+const KD_NIN_AGIZ={R:[.16,-.58,-.80],L:[.22,-.84,-.50]},KD_NIN_AGIZ_R={R:[.26,.22,-.94],L:[.14,-.99,-.055]};
 // Sap avuçta çapraz durur: ağız, parmak köklerine dik çizgiden parmak uçlarına doğru bu kadar yatar.
 const KD_NIN_SAP=.62,KD_NIN_SAP_T=.80;// düz ve ters tutuş
 const KD_NIN_YAYON=[.87,-.48,-.10];// yayın alt ucu: bel altında, önde ve doğal çapraz taşıma
@@ -145,7 +145,7 @@ function kdNinClips(g,height,yalniz=false){
  // Her duruşun ölçüleri bir kez çözülür: ayak yerleri, ön dizin açısından kalça alçalması, ellerin yeri.
  const durus=(tur,ucR,ucL)=>{const c=KD_NIN_C[tur],S0=c.onArka/114,yari=c.acik/200,l=legs[0],a=c.diz*DG,d2=l.l1*l.l1+l.l2*l.l2+2*l.l1*l.l2*Math.cos(a),dx=yari-Math.abs(l.hip.x-base.x),dz=.62*S0-.02,inis=Math.max(0,l.hip.y-l.foot.y-Math.sqrt(Math.max(.01,d2-dx*dx-dz*dz)))-c.kalca/100;
   return {tur,c,S0,yari,o:[...kolD(E[0],c,'R'),...ucR,...kolD(E[1],c,'L'),...ucL,c.egim*DG,c.don*DG,inis,0,0,S0,0,0]}};
- const SU=durus('u',[0,0,0],[0,0,0]),SD=durus('d',KD_NIN_AGIZ.R,KD_NIN_AGIZ.L),SR=durus('r',KD_NIN_AGIZ_R.R,KD_NIN_AGIZ_R.L),SY=durus('b',[0,0,0],KD_NIN_YAYON),SV={...SD,o:SD.o.slice()},D=SV.o,Y0=SY.o;let St=SD;
+ const SU=durus('u',[0,0,0],[0,0,0]),SD=durus('d',KD_NIN_AGIZ.R,KD_NIN_AGIZ.L),SR=durus('r',KD_NIN_AGIZ_R.R,KD_NIN_AGIZ_R.L),SY=durus('b',[0,0,0],KD_NIN_YAYON),SV={...SD,o:SD.o.slice()},D=SV.o,Y0=SY.o;const guard={...SD,o:[...SR.o.slice(0,12),...SD.o.slice(12)]};let St=SD;
  function basis(o,yan=.0,w=1){
   const [lean,turn,drop,roll,hop,step,yaw,takla]=o.slice(12),c0=St.c,S0=St.S0,yt=c0.yatik*DG;
   pos(H,base.clone().add(V(yan+c0.yan/100,hop-drop,Math.max(0,lean)*.06+.05*step+(c0.agirlik-50)/100*S0*.7)));const t=(b,x,y,z)=>set(b,rot(x,y,z).multiply(Bq.get(b)));
@@ -154,7 +154,7 @@ function kdNinClips(g,height,yalniz=false){
    ik(l.a,l.b,l.c,f,V(l.sign*(Math.sin(ac)+.10),0,Math.cos(ac)));set(l.c,rot(0,l.sign*ac,0).multiply(l.footQ))}
   if(yaw||takla){const d=rot(0,yaw,0).multiply(rot(takla||0,0,0));set(H,d.multiply(q(H)))}
  }
- // Vuruşlar düz tutuşla yapılır. El aynı kalır, bıçak avuçta döner: başlangıç yönü bekleyen elden okunur.
+ // Özel hareketlerin düz tutuşu. El aynı kalır, bıçak avuçta döner: başlangıç yönü bekleyen elden okunur.
  dizil();St=SD;for(const e of E)e.tw=undefined;basis(SD.o);kollar(SD.o,false,false,false,false,true);
  for(const e of E){const v=e.along.clone().multiplyScalar(Math.sin(KD_NIN_SAP)).addScaledVector(e.across,-Math.cos(KD_NIN_SAP)).applyQuaternion(q(e.hand));D.splice(e.s<0?3:9,3,e.s*v.x,v.y,v.z)}dizil();
  // Nefes göğüs ve omurgadan gelir; ağırlık iki ayak arasında yavaşça kayar, dizler buna uyar, tabanlar kıpırdamaz.
@@ -167,7 +167,7 @@ function kdNinClips(g,height,yalniz=false){
    y[13]+=.13*e;
   }basis(y,(bos?.011:.016)*dn*A);
   set(M,rot(-.010*nf*A,0,0).multiply(q(M)));set(C,rot(-.020*nf*A,.010*dn*A,.006*dn*A).multiply(q(C)));set(N,rot(.018*nf*A,-.008*dn*A,0).multiply(q(N)));set(F,rot(.012*nf*A,.030*Math.sin(k+.6)*A,-.006*dn*A).multiply(q(F)));kollar(y,yay,false,bos,false,true)},{kdNaturalIdle:!show,kdShowcase:show,kdGaitVersion:2,kdFootContacts:find('idle')?.userData?.kdFootContacts,kdSoleEdges:find('idle')?.userData?.kdSoleEdges});
- for(const [m,S_] of [['unarmed',SU],['d',SD],['b',SY]]){if(yalniz&&yalniz!==S_.tur)continue;const B_=m==='d'&&!yalniz?SR:S_;dur('kd_nin_'+m+'_idle',B_,5.4,0);if(!yalniz){dur('kd_nin_'+m+'_guard',S_,3.7,m==='unarmed'?0:1);dur('kd_nin_'+m+'_select',B_,5.8,0,true);dur('kd_nin_'+m+'_showcase',S_,2.8,0,true,true)}}
+ for(const [m,S_] of [['unarmed',SU],['d',SD],['b',SY]]){if(yalniz&&yalniz!==S_.tur)continue;const B_=m==='d'&&!yalniz?SR:S_;dur('kd_nin_'+m+'_idle',B_,5.4,0);if(!yalniz){dur('kd_nin_'+m+'_guard',m==='d'?guard:S_,3.7,m==='unarmed'?0:1);dur('kd_nin_'+m+'_select',B_,5.8,0,true);dur('kd_nin_'+m+'_showcase',S_,2.8,0,true,true)}}
  if(yalniz){mix.stopAllAction();return true}
  // ---- kuşanma ve bırakma: iki duruş arasında; ayaklar sırayla kalkıp yeni yerine basar, sürünmez
  const al=S_=>{dizil();St=S_;basis(S_.o);kollar(S_.o,S_===SY,false,S_===SU,false,true);return {q:bones.map(b=>b.quaternion.clone()),h:p(H),l:legs.map(l=>({f:p(l.c),q:q(l.c),d:p(l.b).sub(p(l.a).add(p(l.c)).multiplyScalar(.5)).normalize()}))}};
@@ -289,7 +289,7 @@ function kdNinClips(g,height,yalniz=false){
    // Nişanda yüz hedefe bakar: gövde yan döner, boyun yarı yolu, baş kalanını tamamlar.
    set(N,q(N).slerp(rot(o[12]*.4,o[13]*.30,0).multiply(Bq.get(N)),bak));set(F,q(F).slerp(rot(o[12]*.10+.05,0,-.05).multiply(Bq.get(F)),bak));if(normal)kirisEli(m,t);else tut(m,t);}},{kdContact:m.hit,hit:m.hit,kdNin:ad});
  }
- mix.stopAllAction();return kdVurusClips(g,height,kdNinTablo(D,SD.c));
+ mix.stopAllAction();return kdVurusClips(g,height,kdNinTablo(guard.o,SD.c));
 }
 
 /* ---- silah modelleri ---- */
@@ -446,7 +446,7 @@ function kdNinYayAn(actor){
 /* Beklerken ters, vururken düz tutuş: bıçak saldırının ilk anında avuçta öne döner, toparlanırken geri döner. */
 function kdNinCevir(a){
  const r=a.kdNin;if(!r||r.yay)return;const x=a.an?.cur,c=x?.getClip(),u=c?.userData,t=x?.time||0;
- const duz=!!u&&(u.kdNin?Number.isInteger(u.kdVurus)||t<c.duration-.16:/^kd_vr_nd/.test(c.name)&&t<.08);
+ const duz=!!u?.kdNin&&!u.kdReverse&&t<c.duration-.16;
  const s=performance.now()/1000,dt=Math.max(0,Math.min(.05,Math.max(s-(r.cevT||s),x===r.cevK?t-r.cevA:0)));r.cevT=s;r.cevK=x;r.cevA=t;const o=r.cev||0,n=r.cev=duz?Math.min(1,o+dt/.07):Math.max(0,o-dt/.17);
  if(n!==o||n)for(const h of r.holders)if(h.kdDuz)h.quaternion.copy(h.kdTers).slerp(h.kdDuz,n*n*(3-2*n));
 }
