@@ -54,17 +54,21 @@ addEventListener('keydown',e=>{if(e.code!=='Escape'||!started)return;e.stopImmed
 /* =================== ÖLÜM EKRANI =================== */
 const DEAD=document.createElement('div');DEAD.id='deathm';DEAD.className='k-overlay k-death';DEAD.hidden=true;document.body.appendChild(DEAD);
 let protT=0;
-die=(_d=>function(){_d();deadT=1e9;$('#dead').hidden=true;cancelCmd();setTarget(null);AIM=null;aoe.visible=false;if(mount)rideMount(null);
- const here=!DGS.on&&!(ents.some(e=>e.kind==='boss'&&!e.dead&&d2(e)<40));const fee=Math.max(100,Math.round(P.gold*.05));
+die=(_d=>function(){
+ if(dead)return;
+ kdDuelDeath=!!kdDuel.on;ATK.on=false;ATK.chain=null;kdWarSequence=null;kdDevRush=null;dash=null;castT=0;kdPush.t=0;KD_FLOW.i=-1;
+ if(P.fx?.fury){delete P.fx.fury;calc()}
+ _d();deadT=1e9;$('#dead').hidden=true;cancelCmd();setTarget(null);AIM=null;aoe.visible=false;if(mount)rideMount(null);
+ const here=kdDuelDeath||!DGS.on&&!(ents.some(e=>e.kind==='boss'&&!e.dead&&d2(e)<40));const fee=kdDuelDeath?0:Math.max(100,Math.round(P.gold*.05));
  DEAD.innerHTML=`<div class="k-panel k-dpan"><h2 class="k-h k-red">Yenildin</h2><div class="k-div"></div><p class="k-note k-center">Ruhun bedeninden ayrıldı. Nasıl dönmek istersin?</p>
-  <div class="k-list"><button class="k-mi" data-rv="town">${ico('gate')}<span>${DGS.on?'Zindan Girişinde Başla':'Şehirden Başla'}</span><em>Can ve mana tam</em></button>
-  <button class="k-mi" data-rv="here" ${here&&P.gold>=fee?'':'disabled'}>${ico('play')}<span>Bulunduğun Yerde Yeniden Doğ</span><em>${here?fmt(fee)+' akçe · can %50':'Bu bölgede kullanılamaz'}</em></button>
+  <div class="k-list"><button class="k-mi" data-rv="town">${ico('gate')}<span>${DGS.on?'Zindan Girişinde Başla':'Şehirden Yeniden Başla'}</span><em>Can ve mana tam</em></button>
+  <button class="k-mi" data-rv="here" ${here&&P.gold>=fee?'':'disabled'}>${ico('play')}<span>Buradan Yeniden Başla</span><em>${here?fmt(fee)+' akçe · can %50':'Bu bölgede kullanılamaz'}</em></button>
   <button class="k-mi" data-rv="char">${ico('mask')}<span>Karakter Seçimine Dön</span><em>İlerleme kaydedilir</em></button></div></div>`;
  setTimeout(()=>{DEAD.hidden=false},1400);save()})(die);
-function revive(mode){const fee=Math.max(100,Math.round(P.gold*.05));
+function revive(mode){const fee=kdDuelDeath?0:Math.max(100,Math.round(P.gold*.05));
  if(mode==='here'){P.gold-=fee;P.hp=Math.round(S.hp*.5);P.mp=Math.round(S.mp*.5)}
  else{if(DGS.on){P.x=DG.x;P.z=DG.z+DG.r-6}else{P.x=SPAWN.x;P.z=SPAWN.z}P.hp=S.hp;P.mp=S.mp}
- P.y=gY(P.x,P.z);dead=false;DEAD.hidden=true;protT=5;clearMoveState();if(me){me.an.reset();me.an.loop('idle')}for(const e of ents)if(e.state==='chase')e.state='return';
+ kdDuelDeath=false;P.y=gY(P.x,P.z);dead=false;DEAD.hidden=true;protT=5;clearMoveState();if(me){me.an.reset();me.an.loop('idle')}for(const e of ents)if(e.state==='chase')e.state='return';
  ringFx(P.x,P.y+.3,P.z,3,0xfff0c0,.8);pillarFx&&pillarFx(P.x,P.z,0xfff0c0);log('Yeniden doğdun. 5 saniye korunuyorsun.','#9fe8b0');save()}
 DEAD.addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b||b.disabled)return;const m=b.dataset.rv;if(m==='char'){P.hp=S.hp;dead=false;DEAD.hidden=true;backToSelect();return}revive(m)});
 hurtMe=(_h=>function(d,raw){if(protT>0)return 0;return _h.apply(this,arguments)})(hurtMe);

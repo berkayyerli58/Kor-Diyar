@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.26.217';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.26.218';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -909,7 +909,7 @@ function skill(i){if(dead||i>3)return;const s=skStat(i);if(cds[i]>0)return;if(P.
  if(i===1){const fx_=Math.sin(face),fz=Math.cos(face);dash={dx:fx_,dz:fz,left:s.dist,hit:new Set(),s};if(me)me.an.once('run',2.2,.05)}
  if(i===2){shield=s.dur;if(me)me.an.once('block',1);log(`${s.name}: ${s.dur} sn boyunca %${s.reduce} hasar azaltma`,'#9fd0ff')}
  if(i===3){const x=P.x,z=P.z;if(me)me.an.once('power',1.2);ringFx(x,P.y+.4,z,s.radius,0x9fd0ff,.6);later(.9,()=>{for(let k=0;k<8;k++){const a=R(0,6.28),r=R(0,s.radius);pillarFx(x+Math.cos(a)*r,z+Math.sin(a)*r,0xbfe0ff)}ringFx(x,H(x,z)+.4,z,s.radius,0xffffff,.5);inR(x,z,s.radius).forEach(e=>hurtEnt(e,s.mult))})}}
-function potion(){if(dead)return false;if(P.hp>=S.hp){log('Canın zaten dolu, iksir kullanmaya gerek yok.','#b9a98a');return false}if(potCd>0||pcd2>0)return false;if(P.pot<=0){log('Can iksiri kalmadı','#ff8a70');return false}P.pot--;potCd=1;const h=Math.min(Math.round(S.hp*.35),Math.ceil(S.hp-P.hp));P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl');tone(660,.15,'sine',.04);refreshWins();save();return true}
+function potion(){if(dead||kdNoPot())return false;if(P.hp>=S.hp){log('Canın zaten dolu, iksir kullanmaya gerek yok.','#b9a98a');return false}if(potCd>0||pcd2>0)return false;if(P.pot<=0){log('Can iksiri kalmadı','#ff8a70');return false}P.pot--;potCd=1;const h=Math.min(Math.round(S.hp*.35),Math.ceil(S.hp-P.hp));P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl');tone(660,.15,'sine',.04);refreshWins();save();return true}
 const mountSoon=()=>log('Binekler yeni grafik sistemine taşınıyor; bir sonraki güncellemede geliyor.','#f3d36a');
 
 /* ---------- GİRDİ ---------- */
@@ -938,7 +938,7 @@ const KD_MOB_TEMPO={min:1.45,max:1.8,dmg:.66};
 function mobAttack(e,c,m){e.atkT=1.6;const ua=e.an;const clip=m>1?'atk3':kdPickAttack(e);const mark=ua.c.acts[clip]?.getClip()?.userData?.kdHit,rate=mark?1.4:1.25,d=ua.once(clip,rate);
  if(m>1){pop(e.x,H(e.x,e.z)+sizeOf(e)*2.6+1.2,e.z,c.skill,'sk');ringFx(P.x,P.y+.3,P.z,2.5,0xff5040,.35)}
  const impact=mark?mark/rate:e.starter&&cfgOf(e).quad?({atk1:.39,atk2:.4,atk3:.52}[clip]/1.25):Math.min(.55,d*.45);
- later(impact,()=>{if(!e.dead&&canBeHit()&&!inSafe()&&d2(e)<reach(e)+(e.starter?.4:1)&&(!e.starter||moveOk(e.x,e.z,P.x,P.z)))hurtMe(c.atk*m*(e.starter?KD_MOB_TEMPO.dmg:1)*(e.elite?1.4:1)*R(.9,1.1),false,e,m>1)})}
+ later(impact,()=>{if(!e.dead&&canBeHit()&&!inSafe()&&d2(e)<reach(e)+(e.starter?.4:1)&&(!e.starter||moveOk(e.x,e.z,P.x,P.z)))hurtMe(c.atk*m*(m===1?kdFuryRisk():1)*(e.starter?KD_MOB_TEMPO.dmg:1)*(e.elite?1.4:1)*R(.9,1.1),false,e,m>1)})}
 function updMob(e,dt){const c=cfgOf(e);const d=d2(e);const hd=Math.hypot(e.x-e.hx,e.z-e.hz);e.moving=false;
  if(e.state==='idle'){if(!e.guard){if(e.wait>0)e.wait-=dt;else{if(!e.wp){const a=R(0,6.28),r=R(2,12);e.wp=[e.hx+Math.cos(a)*r,e.hz+Math.sin(a)*r]}if(stepTo(e,e.wp[0],e.wp[1],c.spd*.3,dt)){e.wp=null;e.wait=R(3,8)}}}
   if(d<c.aggro*(typeof kdNinGizK==='function'?kdNinGizK():1)&&canBeHit()&&!inSafe()){e.state='chase';if(Math.random()<.5)e.an.once('roar',1.4)}}
@@ -1028,8 +1028,8 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(dead){deadT-=dt;if(deadT<=0){dead=false;$('#dead').hidden=true;P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);P.hp=S.hp;P.mp=S.mp;if(me){me.an.reset();me.an.loop('idle')}log('Köyde dirildin','#9fd0ff')}}
  let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
  moving=false;
- if(!dead&&!(kdHold>0)){
-  if(dash){const st=Math.min(dash.left,40*dt);for(let k=0;k<st;k+=.5){const nx=P.x+dash.dx*.5,nz=P.z+dash.dz*.5;if(!moveOk(P.x,P.z,nx,nz)){dash.left=0;break}P.x=nx;P.z=nz;inR(P.x,P.z,dash.s.radius).forEach(e=>dash.hit.add(e))}
+ if(!dead&&!(kdHold>0)&&!kdWarSequence?.spin){
+  if(dash){const st=Math.min(dash.left,40*dt);for(let k=0;k<st;k+=.5){const nx=P.x+dash.dx*.5,nz=P.z+dash.dz*.5;if(!moveOk(P.x,P.z,nx,nz)||typeof kdDuelBlocks==="function"&&kdDuelBlocks(P.x,P.z,nx,nz)){dash.left=0;break}P.x=nx;P.z=nz;inR(P.x,P.z,dash.s.radius).forEach(e=>dash.hit.add(e))}
    dash.left-=st;face=Math.atan2(dash.dx,dash.dz);if(dash.left<=0){dash.hit.forEach(e=>hurtEnt(e,dash.s.mult));ringFx(P.x,gY(P.x,P.z)+.4,P.z,dash.s.radius,0xff9a50,.4);if(me&&!/^kd_wsk_dash/.test(kdFlowClip()))me.an.once('atk2',1.5);dashImpact(dash.s,dash.st||0);dash=null}}
   else{const fx_=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx_;let dx=fx_*iz+rx*ix,dz=fz*iz+rz*ix;
    // SPACE yalnız saldırı animasyonundaki kontrollü adımı üretir; normal koşu başlatmaz.
@@ -1331,6 +1331,7 @@ Object.assign(MATDEF,{luck:{n:'Kut Tılsımı',c:'#ffd88a',d:'Geliştirme başar
 P.fx=P.fx||{};P.opt=Object.assign({autoPot:false,autoPct:35},P.opt||{});
 let pcd2=0;
 function usePot(k){const p=POT_DEF[k],key='pot_'+k;if(!p||!(P.mats[key]>0)||dead)return;
+ if(p.heal&&kdNoPot())return false;
  if(p.heal||p.mana){if(p.heal&&P.hp>=S.hp){log('Canın zaten dolu, iksir kullanmaya gerek yok.','#b9a98a');return false}if(p.mana&&P.mp>=S.mp){log('SP zaten dolu, iksir kullanmaya gerek yok.','#b9a98a');return false}if(pcd2>0||potCd>0)return;pcd2=p.cd;if(p.heal){const h=Math.round(S.hp*p.heal);P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl')}else{P.mp=Math.min(S.mp,P.mp+S.mp*p.mana)}tone(660,.15,'sine',.04)}
  else if(p.fx){P.fx[p.fx]={v:p.v,t:p.t};calc();log(`${p.n}: ${p.d}`,p.c);[523,659].forEach((f,i)=>tone(f,.2,'sine',.04,i*.1))}
  else if(p.scroll==='town'){P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);setTarget(null);ringFx(P.x,P.y+.3,P.z,4,0x9fd0ff,.6);log('Kut Köyü\'ne döndün.','#9fd0ff')}

@@ -41,6 +41,9 @@ function makeRoom(clock=Date.now){
    p.pose=null;return false;
   }
   p.pose={hp:Number.isFinite(s.hp)?Math.min(1,Math.max(0,s.hp)):1,x:s.x,z:s.z,face:s.face,cls:s.cls,title:clean(s.title,28),gear:Array.isArray(s.gear)?s.gear.slice(0,5).map(n=>clean(n,48)):[],gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
+  p.forced=!!s.forced;
+  p.power=Math.max(1,Math.min(1e6,Number(s.atk)||1));
+  p.interval=Math.max(120,Math.min(1200,Number(s.interval)||530));
   p.poseAt=t;return true;
  }
  function world(p,msg,t){
@@ -120,6 +123,60 @@ function makeRoom(clock=Date.now){
   }
   players.delete(p.token);
  }
+ // Geometry shared with yelkor_terrain, navigation and the outer slab radius.
+ function region(q){
+  if(!q)return '';
+  if(Math.max(Math.abs(q.x),Math.abs(q.z))<=620)return 'yelkor';
+  if(Math.max(Math.abs(q.x-2000),Math.abs(q.z))<=738)return 'sakura';
+  if(Math.max(Math.abs(q.x+2200),Math.abs(q.z))<=738)return 'ayaz';
+  return ''
+ }
+ const plaza=q=>q&&Math.hypot(q.x+70,q.z-30)<=15.15;
+ function eligibility(a,b,t){
+  if(a.duel||b.duel)return 'Biriniz zaten düelloda.';
+  if(!inWorld(a,t)||!inWorld(b,t)||!region(a.pose)||region(a.pose)!==region(b.pose))return 'Aynı haritada olmalısınız.';
+  if(a.pose.dead||b.pose.dead)return 'Yenilmiş oyuncuyla düello yapılmaz.';
+  if(plaza(a.pose)||plaza(b.pose))return 'NPC meydanının dışına çıkın.';
+ }
+ function finish(d,loser,t){
+  if(!d||d.winner||d.draw)return;
+  const a=find(d.ids[0]),b=find(d.ids[1]);if(!a||!b)return;
+  const victor=a===loser?b:a;
+  d.draw=!loser;d.winner=loser?victor.name:'';d.winId=loser?victor.id:'';d.end=t+4000;
+  if(loser)for(const v of players.values())if(v!==a&&v!==b&&inWorld(v,t)&&near(v.pose,loser.pose,45))
+   v.duelNews={key:d.key,body:'⚔ '+victor.name+', '+loser.name+' adlı oyuncuyu düelloda mağlup etti.',until:t+4500};
+ }
+ function arbitrate(p,msg,t){
+  const d=p.duel;if(!d||d.winner||d.draw||!d.key)return;
+  const o=find(d.ids.find(id=>id!==p.id));
+  if(!o||o.duel!==d||!inWorld(o,t)||!inWorld(p,t)||region(p.pose)!==d.map||region(o.pose)!==d.map){
+   if(o?.duel===d)o.duel=null;p.duel=null;return
+  }
+  if(p.pose.dead){
+   if(t<d.start){o.duel=p.duel=null;return}
+   if(!d.fell){d.fell=p.id;d.at=t}
+   if(o.pose.dead)finish(d,null,t)
+  }
+  if(d.fell){if(t-d.at>=320)finish(d,find(d.fell),t);return}
+  if(plaza(p.pose)||plaza(o.pose)){
+   if(t<d.start){p.duel=o.duel=null;return}
+   if(plaza(p.pose)&&!p.forced)finish(d,p,t);
+   return
+  }
+  if(t<d.start||msg.round!==d.key||!Array.isArray(msg.duelHits))return;
+  // Admit each sequence once and only from the two live participants.
+  for(const h of msg.duelHits.slice(0,24)){
+   if(!h||!Number.isSafeInteger(h.n)||h.n<=(d.seq[p.id]||0)||!Number.isFinite(h.d)||h.d<=0)continue;
+   d.seq[p.id]=h.n;
+   const max=h.basic?(p.pose.cls==='war'?4:23):h.spin?3.5:34;
+   if(!Number.isFinite(h.range)||!near(p.pose,o.pose,Math.min(max,h.range+.55)))continue;
+   if(h.basic&&t<(d.next[p.id]||0)||h.spin&&(p.pose.cls!=='war'||t<(d.spin[p.id]||0)))continue;
+   if(h.basic)d.next[p.id]=t+Math.max(85,Math.min(650,p.interval*.55));
+   if(h.spin)d.spin[p.id]=t+14700;
+   if(d.inbox[o.id].length>=24)break;
+   d.inbox[o.id].push({round:d.key,n:h.n,d:Math.min(h.d,1e6,p.power*(h.basic?8:50)),c:h.c?1:0,p:h.p?1:0,k:[0,1,2,3].includes(h.k)?h.k:1,basic:!!h.basic,spin:!!h.spin,x:p.pose.x,z:p.pose.z});
+  }
+ }
  function social(p,m,o,t){
   if(!['invite','answer','quit','unfriend','guild','announce','event','silence','kick','strike','lose','pshare','pkick','hide','goto','summon','revive'].includes(m.op))return null;
   if(t<p.busyUntil)return 'Biraz bekle.';
@@ -161,28 +218,23 @@ function makeRoom(clock=Date.now){
   }
   if(m.op==='quit'){
    if(k==='party'||k==='guild')detach(p,k);
-   if(k==='duel'&&p.duel)p.duel.end=t;
+   if(k==='duel'&&p.duel&&m.round===p.duel.key)finish(p.duel,p,t);
    return null;
   }
   if(m.op==='pshare'){if(!p.party||p.party.leader!==p.id)return 'Paylaşımı yalnızca lider değiştirir.';p.party.share=m.v==='eq'?'eq':'lvl';return null}
   if(m.op==='pkick'){if(!o||o===p||!p.party||o.party!==p.party||p.party.leader!==p.id)return 'Gruptan yalnızca lider çıkarır.';detach(o,'party');return null}
-  if(m.op==='lose'){const d=p.duel;if(!d||d.winner||d.start>t)return null;const w=find(d.ids.find(id=>id!==p.id));d.winner=w?.name||'Rakip';d.hp[p.id]=0;d.end=t+4000;return null}
+  if(m.op==='lose'){if(p.duel&&m.round===p.duel.key&&p.duel.start<=t&&plaza(p.pose)&&!p.forced)finish(p.duel,p,t);return null}
   if(!o||p===o||o.kicked)return fail;
   if(m.op==='unfriend'){p.friends.delete(o.id);o.friends.delete(p.id);return null}
-  if(m.op==='strike'){
-   const d=p.duel;
-   if(!d||o.duel!==d||d.end<=t||d.start>t||d.winner||!inWorld(p,t)||!inWorld(o,t)||p.pose.dead||o.pose.dead||!near(p.pose,o.pose,6)||t<p.nextStrike)return fail;
-   p.nextStrike=t+1200;d.hp[o.id]-=20;
-   if(d.hp[o.id]<=0){d.winner=p.name;d.end=t+5000}
-   return null;
-  }
+  if(m.op==='strike')return fail;
   if((k==='summon'&&m.op!=='answer')||!['friend','party','guild','duel','summon'].includes(k)||o.muted.has(p.id)||p.muted.has(o.id))return fail;
   if(m.op==='invite'){
+   if(k==='duel'){const reason=eligibility(p,o,t);if(reason)return reason}
    if(t<p.nextInvite||o.requests.size>=6||o.requests.has(p.id))return 'Davet bekliyor veya çok hızlısın.';
    if(k==='guild'&&!p.guild)return 'Önce lonca kur.';
    if(k==='party'&&p.party&&p.party.leader!==p.id)return 'Gruba yalnızca lider oyuncu alır.';
    if(k==='party'&&o.party||k==='guild'&&o.guild||k==='friend'&&p.friends.has(o.id))return fail;
-   o.requests.set(p.id,{kind:k,end:t+30000});p.nextInvite=t+2000;return null;
+   o.requests.set(p.id,{kind:k,mode:k==='duel'&&m.mode==='nohp'?'nohp':'normal',end:t+30000});p.nextInvite=t+2000;return null;
   }
   const req=p.requests.get(o.id);
   if(!req||req.end<=t||req.kind!==k)return 'Davetin süresi doldu.';
@@ -193,11 +245,8 @@ function makeRoom(clock=Date.now){
   }
   if(k==='friend'){p.friends.add(o.id);o.friends.add(p.id)}
   else if(k==='duel'){
-   if(p.duel||o.duel)return 'Biriniz zaten düelloda. Bitmesini bekleyin.';
-   if(!inWorld(p,t)||!inWorld(o,t))return 'Rakibin konumu alınamadı. İkiniz de haritadayken yeniden deneyin.';
-   if(p.pose.dead||o.pose.dead)return 'Yenilmiş oyuncuyla düello yapılmaz.';
-   if(!near(p.pose,o.pose,14))return 'Düello için yaklaşın.';
-   p.duel=o.duel={ids:[p.id,o.id],hp:{[p.id]:100,[o.id]:100},start:t+3000,end:t+183000};
+   const reason=eligibility(p,o,t);if(reason)return reason;
+   p.duel=o.duel={key:crypto.randomUUID(),map:region(p.pose),mode:req.mode,ids:[p.id,o.id],seq:{},next:{},spin:{},inbox:{[p.id]:[],[o.id]:[]},start:t+3000,end:t+183000};
   }else{
    if(p[k]||k==='guild'&&!o.guild||o[k]?.members.size>=(k==='party'?8:30))return fail;
    if(k==='party'&&o.party&&o.party.leader!==o.id)return fail;
@@ -207,10 +256,10 @@ function makeRoom(clock=Date.now){
  }
  function details(p,t){
   const d=p.duel,travel=p.travel;p.travel=null;
-  return {travel,hidden:!!p.hidden,report:report?.until>t?report:null,moderator:p.moderator,guild:p.guild?.name||'',party:p.party?{leader:p.party.leader,share:p.party.share,members:[...p.party.members].map(find).filter(Boolean).map(v=>({id:v.id,name:v.name,cls:v.pose?.cls||'war',lvl:v.pose?.lvl||0,hp:v.pose?.hp??0,dead:!!v.pose?.dead,near:!!(p.pose&&v.pose&&inWorld(v,t)&&near(p.pose,v.pose,60))}))}:null,
+  return {travel,duelNews:p.duelNews?.until>t?p.duelNews:null,hidden:!!p.hidden,report:report?.until>t?report:null,moderator:p.moderator,guild:p.guild?.name||'',party:p.party?{leader:p.party.leader,share:p.party.share,members:[...p.party.members].map(find).filter(Boolean).map(v=>({id:v.id,name:v.name,cls:v.pose?.cls||'war',lvl:v.pose?.lvl||0,hp:v.pose?.hp??0,dead:!!v.pose?.dead,near:!!(p.pose&&v.pose&&inWorld(v,t)&&near(p.pose,v.pose,60))}))}:null,
    notice:notice?.until>t?notice:null,event:eventUntil>t,
-   invites:[...p.requests].map(([id,v])=>({id,kind:v.kind})),
-   duel:d?{id:d.ids.find(id=>id!==p.id),hp:d.hp,winner:d.winner,wait:Math.ceil((d.start-t)/1000),cool:Math.max(0,p.nextStrike-t)}:null};
+   invites:[...p.requests].map(([id,v])=>({id,kind:v.kind,...(v.kind==='duel'?{mode:v.mode}:{})})),
+   duel:d?{id:d.ids.find(id=>id!==p.id),key:d.key,foeHp:find(d.ids.find(id=>id!==p.id))?.pose?.hp,mode:d.mode,hits:d.inbox[p.id].splice(0),map:d.map,draw:d.draw,winId:d.winId,winner:d.winner,elapsed:Math.max(0,t-d.start),wait:Math.ceil((d.start-t)/1000)}:null};
  }
  function sweep(){
   const t=clock();
@@ -242,6 +291,7 @@ function makeRoom(clock=Date.now){
   const other=msg.to?[...players.values()].find(x=>x.id===msg.to):null;
   if(msg.pose)konum(p,msg,t);
   error=social(p,msg,other,t);
+  arbitrate(p,msg,t);
   if(msg.op==='mute'&&other){
    if(msg.mute){p.requests.delete(other.id);other.requests.delete(p.id)}
    if(msg.mute)p.muted.add(other.id);else p.muted.delete(other.id);

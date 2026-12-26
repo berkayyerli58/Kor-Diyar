@@ -210,11 +210,11 @@ function kdHydGrup(e){const s=e.huntSlot;if(!s)return;const Y=[];for(const o of 
 // Kovalamaya bir anda tam hızla fırlamaz; çeyrek saniyede hızlanır.
 {const _s=starterMove;starterMove=function(e,x,z,v,dt){if(e.state==='chase'&&KD_HYD_TIP.has(e.type)){if(now-(e.kosT||0)>.12)e.kosV=.3;e.kosT=now;e.kosV=Math.min(1,e.kosV+dt*3);v*=e.kosV}return _s(e,x,z,v,dt)}}
 function kdHydOkAt(e,c,m,yan=0){const y=e.ch.kdYay;if(!y||e.dead)return;const a=y.L.localToWorld(y.kb.clone()),tx=P.x+R(-.15,.15)+yan,tz=P.z+R(-.15,.15),ty=P.y+1.15;playSnd('hy_yay',e.x,e.z,.5,R(.94,1.06));
- kdHydOkUcur(a,new THREE.Vector3(tx,ty,tz),()=>{if(canBeHit()&&!inSafe()&&Math.hypot(P.x-tx,P.z-tz)<1.15&&moveOk(e.x,e.z,P.x,P.z))hurtMe(c.atk*m*KD_MOB_TEMPO.dmg*1.05*R(.9,1.1),false,e,m>1)})}
+ kdHydOkUcur(a,new THREE.Vector3(tx,ty,tz),()=>{if(canBeHit()&&!inSafe()&&Math.hypot(P.x-tx,P.z-tz)<1.15&&moveOk(e.x,e.z,P.x,P.z))hurtMe(c.atk*m*(m===1?kdFuryRisk():1)*KD_MOB_TEMPO.dmg*1.05*R(.9,1.1),false,e,m>1)})}
 const KD_OKLAR=[];function kdHydOkUcur(a,b,vur){const m=new THREE.Mesh(kdHydOk(),KD_OK_M);m.scale.setScalar(1.25);m.castShadow=false;scene.add(m);KD_OKLAR.push({m,a:a.clone(),b,t:0,s:Math.max(.08,a.distanceTo(b)/27),vur})}
 function kdHydVur(e,c,m){const tip=KD_HYD_TIP.get(e.type),T=KD_HYD[tip],clip=m>1?'atk3':kdPickAttack(e),u=e.an.c.acts[clip].getClip().userData,hz=T.agir?1.12:kdStil(tip)==='pence'||T.atilir?1.28:1.2,d=e.an.once(clip,hz,.14);e.an.lock=d*.96;
  if(m>1){pop(e.x,H(e.x,e.z)+T.boy+.9,e.z,c.skill,'sk')}
- const yakin=(oran=1)=>{if(e.dead||e.an.cur?.getClip()?.name!==clip)return;const men=reach(e)+(T.agir?.9:.45)+(m>1?.5:0),on=Math.cos(Math.atan2(P.x-e.x,P.z-e.z)-e.face)>.2;if(T.agir)kdHydSars(e,m);if(on&&canBeHit()&&!inSafe()&&d2(e)<men&&moveOk(e.x,e.z,P.x,P.z))hurtMe(c.atk*m*oran*KD_MOB_TEMPO.dmg*(T.agir?1.25:1)*(e.chief?1.1:1)*R(.9,1.1),false,e,m>1)};
+ const yakin=(oran=1)=>{if(e.dead||e.an.cur?.getClip()?.name!==clip)return;const men=reach(e)+(T.agir?.9:.45)+(m>1?.5:0),on=Math.cos(Math.atan2(P.x-e.x,P.z-e.z)-e.face)>.2;if(T.agir)kdHydSars(e,m);if(on&&canBeHit()&&!inSafe()&&d2(e)<men&&moveOk(e.x,e.z,P.x,P.z))hurtMe(c.atk*m*(m===1?kdFuryRisk():1)*oran*KD_MOB_TEMPO.dmg*(T.agir?1.25:1)*(e.chief?1.1:1)*R(.9,1.1),false,e,m>1)};
  kdHydSes(e,'vur',.75);if(T.yay){later(u.kdHit/hz,()=>{if(e.dead||e.an.cur?.getClip()?.name!==clip)return;kdHydOkAt(e,c,m);if(m>1&&tip==='maske')later(.12,()=>kdHydOkAt(e,c,m*.6,.25))});return}
  later(Math.max(.02,u.kdHit/hz-.14),()=>!e.dead&&playSnd(kdStil(tip)==='pence'?'hy_pencev':T.agir?'hy_agir':'hy_savur',e.x,e.z,.42,R(.92,1.08)));
  if(u.kdHit2){later(u.kdHit/hz,()=>yakin(.55));later(u.kdHit2/hz,()=>yakin(.55))}else later(u.kdHit/hz,()=>yakin())}

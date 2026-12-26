@@ -131,7 +131,7 @@ function kdRenderCharacter(force=false){
    const [base,war,hunt]=v.rows.map(r=>r[1]);
    body.innerHTML='<div class="kd-sheet">'+head+
    '<h4>Statü puanı <span>Kalan '+left+'<button type="button" class="kd-stat-sil" data-stat-reset title="Bütün puanları geri al">Sıfırla</button></span></h4><dl class="kd-plus">'+points+'</dl><div role="status" class="kd-stat-note">'+(left?'Artı: 1 puan · Shift ile 10 puan':max?'Tüm puanlar dağıtıldı':'Sonraki puan '+(P.lvl+1)+'. seviyede')+'</div>'+
-   '<h4>Özellikler</h4><dl class="kd-all">'+rows([...base,...war,...hunt])+'</dl></div>';
+   '<h4>Özellikler</h4><dl class="kd-all">'+rows([...base,...war,...hunt])+'</dl>'+kdDuelSheet()+'</div>';
   }
   kdCopyPortraits();
  }

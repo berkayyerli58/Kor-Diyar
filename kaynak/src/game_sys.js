@@ -38,6 +38,7 @@ Object.assign(MATDEF,{luck:{n:'Kut Tılsımı',c:'#ffd88a',d:'Geliştirme başar
 P.fx=P.fx||{};P.opt=Object.assign({autoPot:false,autoPct:35},P.opt||{});
 let pcd2=0;
 function usePot(k){const p=POT_DEF[k],key='pot_'+k;if(!p||!(P.mats[key]>0)||dead)return;
+ if(p.heal&&kdNoPot())return false;
  if(p.heal||p.mana){if(pcd2>0)return;pcd2=p.cd;if(p.heal){const h=Math.round(S.hp*p.heal);P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl')}else{P.mp=Math.min(S.mp,P.mp+S.mp*p.mana)}tone(660,.15,'sine',.04)}
  else if(p.fx){P.fx[p.fx]={v:p.v,t:p.t};calc();log(`${p.n}: ${p.d}`,p.c);[523,659].forEach((f,i)=>tone(f,.2,'sine',.04,i*.1))}
  else if(p.scroll==='town'){P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);setTarget(null);ringFx(P.x,P.y+.3,P.z,4,0x9fd0ff,.6);log('Kut Köyü\'ne döndün.','#9fd0ff')}

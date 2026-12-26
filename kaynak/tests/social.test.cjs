@@ -26,11 +26,10 @@ test('party bonus requires both to hit, guild remains separate, and solo party d
  tick();assert.match(a.do('guild',null,null,{name:'Yelkor'}).error,/Muhtar/);tick();assert.equal(a.do('guild',null,null,{name:'Yelkor',pose:{x:-82,z:37,face:0,cls:'war'}}).error,null);accept('guild');assert.equal(b.do().social.guild,'Yelkor');
  tick();b.do('quit',null,'party');assert.ok(!a.do().social.party);assert.equal(a.do().social.guild,'Yelkor');
 });
-test('duel starts with consent, uses independent health, cooldown and a winner',()=>{
+test('duel uses consent and rejects the obsolete fixed damage packet',()=>{
  const {a,b,c,tick,accept}=session();accept('duel');
  assert.ok(a.do('strike',b).error);tick(3100);assert.ok(c.do('strike',b).error);
- for(let i=0;i<5;i++){b.do();assert.equal(a.do('strike',b).error,null);tick(1250)}
- assert.equal(b.do().social.duel.winner,'Ay');tick(5000);assert.equal(b.do().social.duel,null);
+ assert.ok(a.do('strike',b).error);assert.ok(a.do().social.duel.key);
 });
 test('room GM moderation rejects ordinary users, mutes expire, events and announcements expire',()=>{
  const {a,b,c,tick}=session();for(const op of ['announce','kick','silence','event']){assert.ok(b.do(op,c,null,{body:'x',moderator:true}).error);tick()}
@@ -115,5 +114,5 @@ test('every playable class, Ninja included, has a room position and can duel; re
   assert.ok(go(a,'poll',undefined,0,x).social.duel);
  }
  let time=3000;const {handle}=makeRoom(()=>time),P=z=>({x:0,z,face:0,cls:'nin',lvl:10}),a=handle({op:'join',name:'Ay',pose:P(0)}),b=handle({op:'join',name:'Bora',pose:P(40)});
- time+=2500;handle({op:'invite',token:a.token,to:b.id,kind:'duel',pose:P(0)});time+=500;assert.match(handle({op:'answer',token:b.token,to:a.id,kind:'duel',accept:true,pose:P(40)}).error,/yaklaşın/);
+ time+=2500;handle({op:'invite',token:a.token,to:b.id,kind:'duel',pose:P(0)});time+=500;assert.ok(handle({op:'answer',token:b.token,to:a.id,kind:'duel',accept:true,pose:P(40)}).social.duel.key);
 });

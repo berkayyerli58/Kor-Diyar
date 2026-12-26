@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.218 — Savaşçı ve düello
+
+- Kılıç Çevirme ilk yönü koruyarak 1,15 saniyede en çok 2,5 m ilerler. Yakın hedefleri 12 ile sınırlar. Öfke eski dördüncü beceri yuvasını kullanır.
+- Yelkor merkez döşemesi (−70, 30 ve 15,15 m) dışında aynı haritada mesafe şartı kaldırıldı. Çember kaldırıldı. Normal ve potsuz teklif, geri sayım, hareket süpürmesi, ölüm, rövanş ve karakter geçmişi eklendi.
+- Oda sunucusu tur kimliği, konum, menzil, sıra ve sonuç kontrolleri yapar. Oda sahibi bir oyuncu olabilir. Can, hasar hesabı, pot ve süreler hâlâ istemci verisine bağlı. Tam sunucu yetkisi ve hile koruması sağlanmadı.
+- Hareket ve oda testleri tests/war-duel-218.test.cjs içinde. Fiziksel GPU, yoğun savaş, uzak ağ gecikmesi ve tüm sınıfların görsel uyumu doğrulanmadı.
+
 ## 2026.12.26.217 — Yelkor ışık, hava ve Kor Taşları
 
 216 tabanı. Gün batımında yarımküre ve yönlü ışığı aynı turuncuya çeviren kod, ikinci ışık çarpanı ve Yelkor'un üst üste renk filtreleri kaldırıldı. Güneş yönü, gök, mavi saat, sis ve yağış ortak atmosferi izler. Yağmurda tek instanced geometri, yakın çatı maskesi, ıslaklık, dalga ve rüzgâr. Kor Taşlarında Hudut/Kan, Ayaz, Kehribar/Tunç görsel aileleri. Oyun dengesi, kayıt, ağ, harita yerleşimi ve çarpışma ölçüleri korunur.

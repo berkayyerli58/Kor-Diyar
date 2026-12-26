@@ -21,7 +21,7 @@ function kdWith(a,fn){
   [P,me,HAND,SWORD0,wHold,wKey,FIT,mount,mSeq,auraWeapon,auraMaterials,auraFlames,auraPhase,kdForgeBatch,kdWingSeq,kdWingWanted,kdBlessingAura,KD_FAN_TRAIL,dead,moving,face,S,castT,pet,pSeq]=s}}
 const kdNewCtx=p=>[p,null,null,null,null,'',null,null,0,null,[],[],0,null,0,null,null,null,false,false,0,{mspd:0,hp:1,mp:1},0,null,0];
 const kdItem=(k,it)=>it&&typeof it==='object'&&Number.isInteger(it.tier)&&it.tier>=0&&it.tier<KD_GEAR_TIERS?{type:k,tier:it.tier,plus:clamp(it.plus|0,0,9),r:clamp(it.r|0,0,6),b:[],...(typeof it.gearClass==='string'?{gearClass:it.gearClass.slice(0,8)}:{}),...(it.yay?{yay:1}:{}),...Object.fromEntries(Object.entries(it).filter(([q,v])=>!['type','tier','plus','r','b','gearClass'].includes(q)&&['string','number','boolean'].includes(typeof v)).slice(0,8))}:null;
-function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='string'?l.spec.slice(0,24):null;p.eq={};for(const k of SLOTS){const it=kdItem(k,l.eq?.[k]);if(it)p.eq[k]=it}p.ride=MOUNTS[l.ride]?l.ride:null;p.pet=PETS[l.pet]?l.pet:null;p.petLv=clamp(l.petLv|0,1,100);p.petAd=p.pet?String(l.petAd||PETS[p.pet].n).replace(/[<>]/g,'').slice(0,16):'';p.fx={};for(const k of ['weaponAura','ayBlessing','runHalka','zehir','gizli','golge','ruzgar']){const f=l.fx?.[k];if(f&&f.t>0)p.fx[k]={v:+f.v||0,t:Math.min(3600,+f.t),cls:k==='ayBlessing'?'spi':p.cls,lv:f.lv,col:f.col}}}
+function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='string'?l.spec.slice(0,24):null;p.eq={};for(const k of SLOTS){const it=kdItem(k,l.eq?.[k]);if(it)p.eq[k]=it}p.ride=MOUNTS[l.ride]?l.ride:null;p.pet=PETS[l.pet]?l.pet:null;p.petLv=clamp(l.petLv|0,1,100);p.petAd=p.pet?String(l.petAd||PETS[p.pet].n).replace(/[<>]/g,'').slice(0,16):'';p.fx={};for(const k of ['fury','weaponAura','ayBlessing','runHalka','zehir','gizli','golge','ruzgar']){const f=l.fx?.[k];if(f&&f.t>0)p.fx[k]={v:+f.v||0,t:Math.min(3600,+f.t),cls:k==='ayBlessing'?'spi':p.cls,lv:f.lv,col:f.col}}}
 {const base=kdAddPeer;kdAddPeer=async function(v){
  if(!kdNet.live)return base(v);
  const a={v,net:true};kdPeers.set(v.id,a);
@@ -67,7 +67,7 @@ kdPeerMove=function(a,dt){
 me.an.update(dt);me.kdMounted=!!mount;
   if(mount){kdMountTick(mount,dt,P.x,P.y,P.z,o.rotation.y,travel/Math.max(.001,dt),CFG.player.walk*1.4,TIME,MOUNTS[mount.id]);mount.obj.visible=true}
   kdMountedLowerPose(me,!!mount,dt,mount?.phase);if(mount)kdMountApplyRider(me,mount,dt);if(!dead)kdWarriorPlantFeet(me,dt,travel,gY);else me.kdFootState=null;
-  me.secondaryMotion.apply(dt,dead?0:P.x-ox,dead?0:P.z-oz,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdDualDaggerPose(me);if(!dead)kdWeaponRigAfterPose(me,dt,!!mount);kdOltaPose(me,dt);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me);kdBladeTrail(dt,me);
+  me.secondaryMotion.apply(dt,dead?0:P.x-ox,dead?0:P.z-oz,!!mount);kdBowPose(me,dt);kdMageStaffPose(me,dt);kdFanPose(me);kdDualDaggerPose(me);if(!dead)kdWeaponRigAfterPose(me,dt,!!mount);kdOltaPose(me,dt);kdFanTipTick(me,dt);kdFanTrailUpdate(dt,me);me.kdTurnLevel=f.spin;kdBladeTrail(dt,me);
   tickWeaponAura(dt);kdTickBlessing(dt);kdTickRunHalka(dt);kdSyncWings(dt);if(pet){pet.gT=1e9;tickPet(dt)}});
  return true};
 /* ---- olaylar: hareket klipleri, efektler, sesler ---- */
@@ -129,7 +129,7 @@ function kdDrives(e){
 let kdWave=null;{const old=kdKorWaves;kdKorWaves=function(e){kdWave={e,n:{}};try{return old(e)}finally{kdWave=null}}}
 {const old=spawnMob;spawnMob=function(...a){const m=old(...a);if(m&&kdWave){const w=kdWave.e.waveDone,i=kdWave.n[w]=(kdWave.n[w]??-1)+1;m.kdKey='kg_'+kdWave.e.korKey+'_'+w+'_'+i}return m}}
 /* ---- gönderim ---- */
-function kdLook(){const f=k=>{const x=P.fx?.[k];return x?.t>0?{v:x.v,t:kdR(x.t,10),lv:x.lv,col:x.col}:undefined},eq={};for(const k of SLOTS)if(P.eq?.[k])eq[k]=kdItem(k,P.eq[k]);return{t:'l',r:kdRoomId,pid:kdMyId(),role:myRole(),title:P.title||'',cls:P.cls,name:P.name,lvl:P.lvl,spec:P.spec,eq,ride:mount?P.ride:null,pet:pet?P.pet:null,petLv:pet?.lvl||1,petAd:pet?kdPetName(P.pet):'',fx:{weaponAura:f('weaponAura'),ayBlessing:f('ayBlessing'),runHalka:f('runHalka'),zehir:f('zehir'),gizli:f('gizli'),golge:f('golge'),ruzgar:f('ruzgar')}}}
+function kdLook(){const f=k=>{const x=P.fx?.[k];return x?.t>0?{v:x.v,t:kdR(x.t,10),lv:x.lv,col:x.col}:undefined},eq={};for(const k of SLOTS)if(P.eq?.[k])eq[k]=kdItem(k,P.eq[k]);return{t:'l',r:kdRoomId,pid:kdMyId(),role:myRole(),title:P.title||'',cls:P.cls,name:P.name,lvl:P.lvl,spec:P.spec,eq,ride:mount?P.ride:null,pet:pet?P.pet:null,petLv:pet?.lvl||1,petAd:pet?kdPetName(P.pet):'',fx:{fury:f('fury'),weaponAura:f('weaponAura'),ayBlessing:f('ayBlessing'),runHalka:f('runHalka'),zehir:f('zehir'),gizli:f('gizli'),golge:f('golge'),ruzgar:f('ruzgar')}}}
 function kdShare(dt){
  if(!kdRoomId||!started||!me||!kdInField()){kdOut.length=0;return}
  kdHome.x=P.x;kdHome.z=P.z;kdSendT-=dt;kdMobT-=dt;kdLookT-=dt;
@@ -138,7 +138,7 @@ function kdShare(dt){
  const ts=kdR(kdMs(),10);
  if(P.fx?.gizli?.t>0)for(let i=kdOut.length-1;i>=0;i--)if(['v','o'].includes(kdOut[i][0]))kdOut.splice(i,1);
  if(kdOut.length){const ev=kdOut.splice(0);for(const e of ev)if(e[0]==='m'){const m=ents.find(q=>kdEntKey(q)===e[1]);e[5]=kdR(Math.max(0,m?.an?.lock||0))}kdNet.send(null,{t:'e',r:kdRoomId,ts,e:ev})}
- if(kdSendT<=0){kdSendT=Math.max(0,kdSendT+KD_SEND);const m={t:'f',r:kdRoomId,ts,hide:!dead&&P.fx?.gizli?.t>0?1:0,x:kdR(P.x),z:kdR(P.z),f:kdR(face),c:me.an.cur?.getClip()?.name||'idle',v:kdR(me.an.rate||1),m:moving||dash||CMD?1:0,l:me.an.lock>0?1:0,d:dead?1:0};
+ if(kdSendT<=0){kdSendT=Math.max(0,kdSendT+KD_SEND);const m={t:'f',r:kdRoomId,ts,spin:me.kdTurnLevel||1,hide:!dead&&P.fx?.gizli?.t>0?1:0,x:kdR(P.x),z:kdR(P.z),f:kdR(face),c:me.an.cur?.getClip()?.name||'idle',v:kdR(me.an.rate||1),m:moving||dash||CMD?1:0,l:me.an.lock>0?1:0,d:dead?1:0};
   if(kdTracks.size){m.k=[];const t=kdMs();for(const [id,q] of kdTracks){const p=t<q.end?q.fn():null;if(!p?.isVector3){kdTracks.delete(id);continue}m.k.push([id,...p.toArray().map(n=>kdR(n))])}}
   if(kdMobT<=0){kdMobT=KD_MOBSEND;const list=[],t=kdMs();for(const e of ents){if(e.kind!=='mob'||e.dead||!e.obj.visible)continue;const k=kdEntKey(e);if(!k||!kdDrives(e))continue;let near=false;for(const f of kdFast.values())if(f.last&&Math.hypot(f.last.x-e.x,f.last.z-e.z)<112){near=true;break}if(!near)continue;
     const st=e.state==='idle'?0:e.state==='chase'?1:2,sig=kdR(e.x,50)+'|'+kdR(e.z,50)+'|'+st+(e.kdClaim?1:0)+(e.moving?1:0)+kdR(e.face,10);if(sig===e.kdSig&&t-(e.kdSigT||0)<600)continue;e.kdSig=sig;e.kdSigT=t;list.push([k,kdR(e.x,100),kdR(e.z,100),kdR(e.face,100),st,e.moving?1:0,e.kdClaim?1:0]);if(list.length>=40)break}if(list.length)m.b=list}
@@ -153,7 +153,7 @@ function kdFlowOf(m,p){if(typeof m.r!=='string'||!m.r)return null;let f=kdFast.g
  f=new KDFlow();f.tr=new Map();if(look)f.look={...look,r:m.r};kdFast.set(m.r,f)}f.netId=p.id;f.peer=p;return f}
 kdNet.on.f=(m,p)=>{if(!kdNum(m.ts,m.x,m.z,m.f))return;const f=kdFlowOf(m,p);if(!f)return;f.clock(m.ts);
  if(m.ts>=(f.hideTs??-Infinity)){f.hideTs=m.ts;f.hide=!!m.hide&&!m.d}
- f.last={x:m.x,z:m.z,name:p.name};f.push({ts:m.ts,x:m.x,z:m.z,f:m.f,c:String(m.c||'idle').slice(0,60),r:clamp(+m.v||1,.05,6),m:m.m,l:m.l,d:m.d});
+ f.duelDead=!!m.d;f.spin=Math.min(34,Math.max(1,m.spin|0));f.last={x:m.x,z:m.z,name:p.name};f.push({ts:m.ts,x:m.x,z:m.z,f:m.f,c:String(m.c||'idle').slice(0,60),r:clamp(+m.v||1,.05,6),m:m.m,l:m.l,d:m.d});
  if(Array.isArray(m.k))for(const [id,x,y,z] of m.k)if(kdNum(x,y,z))f.tr.get(id)?.set(x,y,z);
  if(Array.isArray(m.b))for(const [k,x,z,fc,st,mv,cl] of m.b.slice(0,60)){if(typeof k!=='string'||!kdNum(x,z,fc))continue;let r=kdMobs.get(k);if(r&&r.id!==p.id&&kdMs()-r.at<900&&r.claim&&!cl)continue;if(!r||r.id!==p.id){r={id:p.id,flow:new KDFlow()};kdMobs.set(k,r)}r.room=m.r;r.at=kdMs();r.claim=!!cl;r.st=st;r.flow.push({ts:m.ts,x,z,f:fc,st,m:mv})}
  if(kdMobs.size>900)for(const [k,r] of kdMobs)if(kdMs()-r.at>5000)kdMobs.delete(k)};
