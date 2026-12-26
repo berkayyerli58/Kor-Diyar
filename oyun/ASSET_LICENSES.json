@@ -1,4 +1,5 @@
 {
+ "karabuyu_220": {"file":"assets/sfx/sk_{tas,vurus,hayalet,alev,koruma,ates}*.mp3, assets/ui/yetenekler.webp","source":"Sesler oyundaki CC0 kayıtlardan yeniden katmanlandı (kaynak/tools/ses_kara.py). Simgeler kodla çizildi (kaynak/tools/ikon/yetenek.py). 2026-12-26"},
  "twin_ink_205": {"file":"assets/ui/twin-ink.webp","source":"Kor Diyar için OpenAI ile üretilmiş özgün çift ejderha kaide motifi. 2026-12-26"},
  "anqa_gate_203": {"file":"assets/ui/anqa-gate.webp","source":"Kor Diyar için OpenAI ile üretilmiş özgün, karaktersiz avlu arka planı. 2026-12-26"},
  "updated": "2026-12-24",

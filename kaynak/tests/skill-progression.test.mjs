@@ -14,14 +14,14 @@ const make=(P={cls:'war',lvl:10,sp:0,mats:{}})=>{
 }
 test('level-five master lesson per class, unlock once, and no selectable legacy branch',()=>{
  for(const [cl,k] of Object.entries({war:'war_yikim',mag:'mag_element',spi:'spi_ilahi'})){
-  const {c,P}=make({cls:cl,lvl:4,sp:8,mats:{}});assert.equal(c.ensure(P),null);assert.equal(c.SKILLS().length,0);assert.equal(c.specsOf(cl).length,1);assert.equal(c.specsOf(cl)[0][0],k);assert.equal(c.ensure(P,true),null);P.lvl=5;assert.equal(c.ensure(P),null);c.ensure(P,true);assert.equal(P.spec,k);assert.equal(P.sp,8);assert.deepEqual(Array.from(P.ss[k].a),[1,1,1,1,1]);c.ensure(P);assert.equal(P.sp,8);assert.equal(c.SKILLS().length,5)
+  const {c,P}=make({cls:cl,lvl:4,sp:8,mats:{}});assert.equal(c.ensure(P),null);assert.equal(c.SKILLS().length,0);assert.equal(c.specsOf(cl).length,1);assert.equal(c.specsOf(cl)[0][0],k);assert.equal(c.ensure(P,true),null);P.lvl=5;assert.equal(c.ensure(P),null);c.ensure(P,true);assert.equal(P.spec,k);assert.equal(P.sp,8);assert.deepEqual(Array.from(P.ss[k].a),Array(cl==='mag'?6:5).fill(1));c.ensure(P);assert.equal(P.sp,8);assert.equal(c.SKILLS().length,cl==='mag'?6:5)
  }
  const {c}=make({cls:'asn',lvl:30,sp:5,mats:{}});assert.equal(c.specsOf('asn').length,0)
 });
 test('old branches retain invested levels, remap books and depot stacks once, without changing currency or gear',()=>{
  const P={cls:'mag',lvl:70,spec:'mag_karanlik',sp:11,specInit:1,mats:{book_mag_karanlik_0:3,book_mag_element_0:2,book_war_yikim_0:7},depotStacks:{mats:{book_mag_karanlik_3:5}},ss:{mag_karanlik:{a:[26,11,10,7,1],p:[2]},mag_element:{a:[4,3,1,9,1]}},gold:900,inv:[{id:7}]};
- const {c}=make(P);c.ensure(P);assert.equal(P.spec,'mag_element');assert.deepEqual(Array.from(P.ss.mag_element.a),[34,17,16,9,1]);assert.equal(P.sp,13);assert.equal(P.mats.book_mag_element_0,5);assert.equal(P.mats.book_war_yikim_0,7);assert.equal(P.depotStacks.mats.book_mag_element_3,5);assert.equal(P.gold,900);assert.equal(P.inv[0].id,7);assert.ok(P.kdLegacySkillBranches.mag_karanlik);
- c.ensure(P);assert.deepEqual(Array.from(P.ss.mag_element.a),[34,17,16,9,1]);assert.equal(P.sp,13);assert.equal(P.mats.book_mag_element_0,5)
+ const {c}=make(P);c.ensure(P);assert.equal(P.spec,'mag_element');assert.deepEqual(Array.from(P.ss.mag_element.a),[34,17,16,9,1,1]);assert.equal(P.sp,13);assert.equal(P.mats.book_mag_element_0,5);assert.equal(P.mats.book_war_yikim_0,7);assert.equal(P.depotStacks.mats.book_mag_element_3,5);assert.equal(P.gold,900);assert.equal(P.inv[0].id,7);assert.ok(P.kdLegacySkillBranches.mag_karanlik);
+ c.ensure(P);assert.deepEqual(Array.from(P.ss.mag_element.a),[34,17,16,9,1,1]);assert.equal(P.sp,13);assert.equal(P.mats.book_mag_element_0,5)
 });
 test('normal 15 to M1 with a point, nine books to G1, nine stones to P; invalid resources never consumed',()=>{
  const {c,P}=make({cls:'spi',lvl:60,sp:30,mats:{}});const st=c.ensure(P,true),id=c.bookId(0);st.a[0]=15;P.mats[id]=9;P.mats.grandstone=9;
@@ -73,10 +73,10 @@ test('EXP orb and its outer ring fit inside the reserved middle of the hotbar',(
  assert.match(css,/width:var\(--kd-orb-size\);height:var\(--kd-orb-size\)/);
 });
 
-test('mage keeps four attacks and one shield; the eight-skill layout folds into five with a full refund of the lower rank',()=>{
+test('mage keeps four attacks and one shield, Ateş Hayaleti opens as a sixth slot; the eight-skill layout folds into five with a full refund of the lower rank',()=>{
  const P={cls:'mag',lvl:60,sp:2,specInit:1,kdSkillRevision:2,spec:'mag_element',mats:{book_mag_element_5:2,book_mag_element_7:1},ss:{mag_element:{a:[20,5,1,3,12,34,10,4]}},quickSlots:[0,1,2,3,4,5,6,7].map(id=>({kind:'skill',id})).concat({kind:'pot',id:'hp'})};
- const {c}=make(P);c.ensure(P);assert.deepEqual(Array.from(P.ss.mag_element.a),[34,5,4,3,12]);
+ const {c}=make(P);c.ensure(P);assert.deepEqual(Array.from(P.ss.mag_element.a),[34,5,4,3,12,1]);
  assert.equal(P.sp,2+15+9);assert.equal(P.mats.book_mag_element_0,2+4);assert.equal(P.mats.book_mag_element_2,1);assert.equal(P.mats.book_mag_element_5,undefined);
  assert.deepEqual(Array.from(P.quickSlots,q=>q&&q.id),[0,1,2,3,4,null,null,null,'hp']);
- assert.deepEqual(Array.from(c.SKILLS(),s=>s.id),['karakure','buzmizrak','golgepence','alevdarbe','runhalka']);const n=P.sp;c.ensure(P);assert.equal(P.sp,n);
+ assert.deepEqual(Array.from(c.SKILLS(),s=>s.id),['karakure','buzmizrak','golgepence','alevdarbe','runhalka','ateshayalet']);const n=P.sp;c.ensure(P);assert.equal(P.sp,n);
 });

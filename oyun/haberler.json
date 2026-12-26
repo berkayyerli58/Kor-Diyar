@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.26.219",
+ "surum": "2026.12.26.220",
  "haberler": [
+  {
+   "tarih": "26 Aralık",
+   "baslik": "Kara Büyücü baştan yenilendi",
+   "maddeler": [
+    "Altı beceri: Karanlık Vuruş, Alev Vuruşu, Hayalet Vuruşu, Karanlık Taş, Ateş Hayaleti, Karanlık Koruma. Beceri seviyelerin ve kitapların korunur.",
+    "Ateş Hayaleti: ateş, göğe kaldırılan avuçta doğar, çevrende çapraz döner ve 4 saniyede bir kendiliğinden saldırır.",
+    "Karanlık Koruma: mor ve siyah enerji seni sarar. Hasarın üçte biri azalarak SP'den gider. İkisi aynı anda açık kalabilir.",
+    "Karanlık Taş diz çökerek fırlatılır, Alev Vuruşu çevrendeki herkesi yakar, Hayalet Vuruşu yavaşlatabilir. Bekleme süreleri uzadı, vuruşlar güçlendi."
+   ]
+  },
   {
    "tarih": "26 Aralık",
    "baslik": "Savaşçı becerileri yenilendi",

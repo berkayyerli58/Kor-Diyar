@@ -141,9 +141,10 @@ def icon(f,k):
     base=(ps*(1-t)+pl*t)*vig; frame=ri*(.65+.5*grain[...,None]); w=(1-inner)[...,None]; col=base*(1-w)+frame*w
     if hasattr(f,'enerji'): # bordo zemin ve arkadan yayılan kızıl ışık; çerçeve kademe rengini korur
         ge=G();f.enerji(ge,k);em=np.clip(ge.a(),0,1)*np.clip((e-.115)/.05,0,1);r_=np.sqrt(x**2+(y+.03)**2);ic=np.clip((e-.105)/.03,0,1)
-        koyu=(C('1c0407')*(1-t)+C('5a0d12')*t)*vig;col=col*(1-ic[...,None])+koyu*ic[...,None];hale=np.exp(-(r_/(.30+.05*k))**2)*ic
-        renk=C('ffd27a')*np.clip(1.05-r_*2.3,0,1)[...,None]+C('ff6a1c')*np.clip(1.15-abs(r_-.45)*2.4,0,1)[...,None]*.75+C('b8140f')*np.clip(r_*1.5,0,1)[...,None]
-        col=col+renk*(gf(em,1.6)*(.50+.13*k)+gf(em,9)*(.30+.10*k))[...,None]+C('ff7a24')*(hale*(.42+.14*k))[...,None]
+        rk=getattr(f,'renk',('1c0407','5a0d12','ffd27a','ff6a1c','b8140f','ff7a24'));koyu=(C(rk[0])*(1-t)+C(rk[1])*t)*vig;col=col*(1-ic[...,None])+koyu*ic[...,None];hale=np.exp(-(r_/(.30+.05*k))**2)*ic
+        renk=C(rk[2])*np.clip(1.05-r_*2.3,0,1)[...,None]+C(rk[3])*np.clip(1.15-abs(r_-.45)*2.4,0,1)[...,None]*.75+C(rk[4])*np.clip(r_*1.5,0,1)[...,None]
+        col=col+renk*(gf(em,1.6)*(.50+.13*k)+gf(em,9)*(.30+.10*k))[...,None]+C(rk[5])*(hale*(.42+.14*k))[...,None]
+    if hasattr(f,'oz'): col=col*(1-.93*np.clip((f.oz+.02-np.sqrt(x**2+y**2)*1.408*1.0)/.06,0,1)*(1-m))[...,None]
     sh=np.roll(np.roll(gf(m,6),7,0),6,1)*(1-m); col=col*(1-.72*sh[...,None]) # sembolün plakaya düşen gölgesi
     groove=np.clip(gf(m,2.2)*2,0,1)*(1-m); col=col*(1-.55*groove[...,None])
     gc=gl*(.80+.28*grain[...,None]); mm=gf(m,.7)[...,None]; col=col*(1-mm)+gc*mm
@@ -243,8 +244,80 @@ def ofke_enerji(g,k):
         t=np.linspace(0,1,16);r=.22+(u-.22)*t;g.taper(np.stack([c*r-s*e*np.sin(t*4.2)*t,-.08+s*r+c*e*np.sin(t*4.2)*t],1),.115+.012*k,0)
     if k>1: g.arc(0,-.08,1.12,150,390,0,0,.035)
     if k>2: g.arc(0,-.08,.90,165,375,0,0,.028);[g.dot(1.17*math.cos(a),-.08+1.17*math.sin(a),.030) for a in np.linspace(2.9,6.5,9)]
-ofke.enerji=ofke_enerji
 M['warFury']=ofke
+def E(g,P,w0,w1=0,n=10): g.taper(yumus(P,n,False),w0,w1)
+def cut(g,P,w,n=9): g.taper(yumus(P,n,False),.010,0,w,True)
+# Karanlık Vuruş: açık avuçtan fırlayan mor küre
+def karavurus(g,k):
+    E(g,[(-1.02,.98),(-.74,.72),(-.46,.42),(-.30,.24)],.27,.17);g.poly(yumus([(-.50,.30),(-.38,.08),(-.16,-.06),(.02,.02),(.06,.22),(-.06,.42),(-.28,.50)],8))
+    for P,w in (([(-.36,.10),(-.40,-.16),(-.34,-.40),(-.24,-.56)],.070),([(-.24,.00),(-.20,-.28),(-.08,-.50),(.02,-.60)],.074),([(-.08,.02),(.06,-.16),(.22,-.30),(.34,-.34)],.072),([(.00,.18),(.18,.10),(.36,.06),(.48,.08)],.064),([(-.10,.42),(.06,.50),(.22,.48),(.32,.40)],.070)): E(g,P,w,.034)
+    cut(g,[(-.34,.22),(-.20,.16),(-.06,.20)],.020);cut(g,[(-.30,.34),(-.18,.28),(-.06,.32)],.016);cut(g,[(-.80,.92),(-.60,.66),(-.44,.46)],.022)
+    for x,y in ((-.86,.62),(-.66,.44)): E(g,[(x,y),(x+.20,y+.26)],.040,.040,4)
+    r=(.20,.23,.26,.29)[k];g.dot(.50,-.52,r);g.dot(.50,-.52,r*.58,True);g.dot(.46,-.56,r*.22)
+def karavurus_e(g,k):
+    for i in range((7,10,13,17)[k]): h=i*2.399;u=.32+.38*((i*7)%5)/5+.06*k;g.line((.50+.16*math.cos(h),-.52+.16*math.sin(h)),(.50+u*math.cos(h),-.52+u*math.sin(h)),.060,0)
+    for i in range(3+k): q=(i-(2+k)/2)*.16;E(g,[(.40+q*.3,-.42+q),(.02+q,-.02+q),(-.50+q*1.4,.34+q*1.2)],.060+.010*k,0)
+karavurus.enerji=karavurus_e;karavurus.renk=('0c0418','2c1050','f0c8ff','a24cff','4a18a8','8a3cf0')
+# Alev Vuruşu: yarılan zeminden yükselen alevler
+def alevvurus(g,k):
+    for x,h,w,l in ((-.56,.80,.22,-.10),(.56,.84,.22,.10),(-.29,1.18,.25,-.05),(.31,1.24,.25,.05),(0,1.62,.32,.02))[0 if k else 0:]: g.flame(x,.52,h,w,l)
+    for x,h,w in ((0,.92,.13),(-.30,.62,.090),(.32,.66,.090)): 
+        t=np.linspace(0,1,24);q=np.sin(np.pi*t**.62)*(1-t)**.3;g.poly(np.concatenate([np.stack([x-w*q,.44-h*t],1),np.stack([x+w*q,.44-h*t],1)[::-1]]),True)
+    for P in ([(-1.0,.74),(-.62,.62),(-.24,.66),(0,.60)],[(1.0,.74),(.62,.62),(.24,.66),(0,.60)]): E(g,P,.030,.105)
+    for a,b in (((-.52,.68),(-.72,.98)),((-.10,.66),(-.20,1.02)),((.20,.66),(.34,1.0)),((.58,.68),(.84,.94))): g.line(a,b,.060,0)
+    k>1 and [g.shard(x,y,a,.26,.07) for x,y,a in ((-.80,.36,-122),(.80,.36,-58),(-.92,.02,-112),(.92,.0,-68))]
+def alevvurus_e(g,k):
+    for i in range((7,9,12,15)[k]): h=-90+(i-((7,9,12,15)[k]-1)/2)*(190/((7,9,12,15)[k]-1));u=(.95,1.05,1.15,1.22)[k]*(.74+.26*abs(math.sin(i*2.1)));c,s=math.cos(math.radians(h)),math.sin(math.radians(h));g.line((c*.2,.50+s*.2),(c*u,.50+s*u*1.35),.11+.012*k,0)
+alevvurus.enerji=alevvurus_e;alevvurus.renk=('1a0803','5a1c08','ffe08a','ff7a1c','c02408','ff8a2c')
+# Hayalet Vuruşu: kukuletalı ruh ve savrulan kuyruğu
+def hayaletvurus(g,k):
+    g.poly(yumus([(.30,-.92),(.62,-.80),(.78,-.50),(.72,-.16),(.52,.06),(.30,.22),(.06,.42),(-.24,.62),(-.62,.78),(-1.0,.84),(-.70,.60),(-.44,.38),(-.62,.36),(-.84,.38),(-.52,.14),(-.26,-.02),(-.14,-.22),(-.10,-.54),(.04,-.82)],7))
+    g.poly(yumus([(.30,-.72),(.50,-.62),(.58,-.40),(.52,-.16),(.34,-.02),(.18,-.10),(.10,-.32),(.14,-.58)],8),True)
+    for q in (-1,1): g.poly([(.345+q*.035,-.385),(.345+q*.085,-.475),(.345+q*.185,-.560),(.345+q*.165,-.420),(.345+q*.095,-.360)])
+    g.poly(yumus([(.265,-.27),(.345,-.31),(.425,-.27),(.40,-.12),(.345,-.03),(.29,-.12)],5))
+    E(g,[(.62,-.02),(.82,.02),(.98,-.10),(1.06,-.28)],.085,.020);[E(g,[(1.0+.0*i,-.14),(1.06+.05*i,-.30-.05*i)],.032,0,4) for i in (-1,0,1)]
+    cut(g,[(.10,.16),(-.16,.36),(-.52,.60)],.024);cut(g,[(-.04,-.02),(-.26,.16),(-.50,.26)],.020)
+    k>0 and E(g,[(.36,.40),(.10,.66),(-.26,.86),(-.60,.98)],.062,0);k>2 and E(g,[(.62,.32),(.42,.64),(.12,.88)],.050,0)
+def hayaletvurus_e(g,k):
+    for i in range(3+2*k): q=(i-(2+2*k)/2)/(1+k);E(g,[(.60,-.42+.30*q),(.10,-.02+.44*q),(-.46,.34+.52*q),(-1.05,.62+.56*q)],.10+.012*k,0)
+    g.arc(.34,-.40,.62,-170,70,0,0,.05+.012*k)
+hayaletvurus.enerji=hayaletvurus_e;hayaletvurus.renk=('060a1c','18204c','e4f4ff','8a7cff','3040b0','7a88ff')
+# Karanlık Taş: ortası kapkara çekirdek, çevresinde dönen büyü halkaları ve kopuk parçalar
+def karatas(g,k):
+    g.dot(0,0,.47);g.dot(0,0,.36,True);g.dot(-.11,-.13,.070)
+    for i in range(3+k): h=360*i/(3+k)-70;g.arc(0,0,.70,h,h+250/(3+k),0,0,.12)
+    for i in range(4+2*k): h=360*i/(4+2*k)+20;c,s=math.cos(math.radians(h)),math.sin(math.radians(h));g.shard(.86*c-.05*s,.86*s+.05*c,h+58,.30+.02*k,.085)
+    k>1 and g.ring(0,0,.565,.030);k>2 and [g.dot(.565*math.cos(a),.565*math.sin(a),.050) for a in np.linspace(0,6.283,9)[:-1]]
+def karatas_e(g,k):
+    n=(9,12,16,20)[k]
+    for i in range(n): h=6.283*i/n+.1;u=(.95,1.05,1.14,1.22)[k]*(.72+.28*abs(math.sin(i*1.9)));t=np.linspace(0,1,14);a=h+t*.7;r=.30+(u-.30)*t;g.taper(np.stack([np.cos(a)*r,np.sin(a)*r],1),.10+.012*k,0)
+karatas.enerji=karatas_e;karatas.renk=('010a05','06301a','d8ffc0','22e070','04803c','18d868')
+# Ateş Hayaleti: alev kuyruklu büyülü küre
+def ateshayalet(g,k):
+    for P,w in (([(.24,-.20),(-.22,-.02),(-.62,.36),(-.86,.86)],.34),([(.40,.10),(.02,.38),(-.30,.70),(-.42,1.02)],.20),([(.02,-.44),(-.40,-.38),(-.78,-.08),(-1.02,.32)],.19)): E(g,P,w,0)
+    g.dot(.34,-.32,.46);E(g,[(.56,-.70),(.74,-.86),(.80,-1.06)],.12,0);E(g,[(.20,-.74),(.22,-.92),(.12,-1.08)],.11,0);E(g,[(.78,-.30),(.98,-.34),(1.08,-.50)],.10,0)
+    g.poly(yumus([(.34,-.66),(.56,-.52),(.62,-.28),(.50,-.08),(.30,-.02),(.12,-.12),(.06,-.34),(.18,-.42),(.20,-.58)],8),True);g.poly(yumus([(.36,-.52),(.48,-.38),(.48,-.22),(.36,-.12),(.24,-.18),(.22,-.32),(.32,-.36)],7))
+    cut(g,[(-.02,-.02),(-.34,.22),(-.64,.62)],.034);cut(g,[(-.18,-.30),(-.52,-.12),(-.82,.18)],.022);cut(g,[(.14,.24),(-.12,.50),(-.30,.80)],.022)
+    k>1 and [g.dot(x,y,r) for x,y,r in ((-.92,-.42,.055),(-.60,-.66,.045),(.60,.44,.055),(.24,.80,.050))]
+def ateshayalet_e(g,k):
+    n=(8,11,14,18)[k]
+    for i in range(n): h=6.283*i/n;u=(.70,.80,.90,1.0)[k]*(.72+.28*abs(math.sin(i*2.3)));g.line((.34+.2*math.cos(h),-.32+.2*math.sin(h)),(.34+u*math.cos(h),-.32+u*math.sin(h)),.10,0)
+    for q in ((-.10,.10) if k<2 else (-.24,0,.24)): E(g,[(.30+q,-.20-q),(-.30+q,.20-q),(-.95+q,1.0-q)],.16+.02*k,0)
+ateshayalet.enerji=ateshayalet_e;ateshayalet.renk=('180603','521608','fff0b0','ff8420','c82a08','ffa040')
+# Karanlık Koruma: iki kolu havada, enerjiyle sarılı büyücü
+def koruma(g,k):
+    yan=[(.07,-.34),(.17,-.31),(.27,-.33),(.38,-.46),(.50,-.68),(.58,-.88),(.70,-.84),(.64,-.60),(.52,-.34),(.38,-.12),(.27,.02),(.25,.24),(.30,.50),(.42,.80),(.50,1.04),(.20,.98),(.08,1.06)]
+    g.poly(yumus(yan+[(-x,y) for x,y in yan[::-1]],6));g.poly(yumus([(-.15,-.56),(-.09,-.74),(0,-.84),(.09,-.74),(.15,-.56),(.09,-.38),(0,-.32),(-.09,-.38)],7));g.poly(yumus([(-.075,-.56),(0,-.65),(.075,-.56),(.05,-.43),(0,-.39),(-.05,-.43)],7),True)
+    g.line((-.64,-1.10),(-.64,.10),.036,.030);g.dot(-.64,-1.04,.085);[g.line((.64,-.88),(.64+.17*math.cos(math.radians(h)),-.88+.17*math.sin(math.radians(h))),.030,.014) for h in (-140,-112,-84,-56,-20)]
+    cut(g,[(0,-.24),(-.02,.30),(0,.98)],.024);cut(g,[(-.24,.10),(0,.17),(.24,.10)],.022);cut(g,[(-.10,.30),(-.16,.62),(-.24,.92)],.017);cut(g,[(.10,.30),(.16,.62),(.24,.92)],.017)
+    for q in (-1,1): g.arc(0,.05,1.0,90-q*28,90-q*(74+10*k),0,0,.075);k>0 and g.arc(0,.05,1.0,90-q*(88+8*k),90-q*(120+10*k),0,0,.060)
+def koruma_e(g,k):
+    n=(12,16,21,26)[k]
+    for i in range(n): h=6.283*i/n+.12;u=(.86,.94,1.02,1.08)[k]*(.70+.30*abs(math.sin(i*2.7)));g.line((.16*math.cos(h),.05+.16*math.sin(h)),(u*math.cos(h),.05+u*math.sin(h)),.085+.010*k,0)
+karatas.oz=.335
+koruma.enerji=koruma_e;koruma.renk=('08030f','221036','f4d0ff','b050ff','5a1ca8','9040e8')
+M.update({f.__name__:f for f in (karavurus,alevvurus,hayaletvurus,karatas,ateshayalet,koruma)})
+ofke.enerji=ofke_enerji
 if __name__=='__main__':
     done={}; rows=list(M.items()); uniq=[]; idx={}
     for n,f in rows:

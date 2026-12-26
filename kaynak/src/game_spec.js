@@ -60,10 +60,14 @@ const KD_AURA={
  spi:{n:'Ay Halesi',col:0xffbc58,ic:'ayhalesi'}
 };
 for(const sp of Object.values(SPECS)){const a=KD_AURA[sp.cls];sp.act.push({id:'weapon_aura',n:sp.cls==='war'?'Hava Kılıcı':a.n,t:'weaponAura',mp:18,cd:42,dur:30,anim:'cast',col:a.col,ic:a.ic})}
-// Kara Büyücü: dört saldırı, bir koruma. Karanlık Küre yalnız seçili hedefe gider.
-SPECS.mag_element.act=[{...SPECS.mag_karanlik.act[2],mult:2.5,len:20,radius:3.2,mp:24,cd:6.5,col:0xf257c8},SPECS.mag_element.act[1],{id:'golgepence',n:'Gölge Pençesi',t:'golge',mult:1.05,hits:3,bleed:.3,mp:18,cd:5.5,anim:'atk2',col:0xb45cff,ic:'claw'},
- {id:'alevdarbe',n:'Alev Darbesi',t:'alev',mult:3.5,burn:.4,mp:26,cd:8,anim:'atk3',col:0xff7a24,ic:'flame'},
- {id:'runhalka',n:'Rün Halkası',t:'guardRing',v:14,dur:14,mp:30,cd:28,anim:'cast',col:0x6fd8ff,ic:'runering'}];
+// Kara Büyücü: dört saldırı ve iki süreli beceri. Yuvalar ve kimlikler eski kayıtlarla aynıdır; altıncı yuva Ateş Hayaleti (game_karabuyu.js).
+SPECS.mag_element.d='Karanlık büyünün ustası: Karanlık Taş ile tek hedefi ezer, çevresini yakar; Ateş Hayaleti saldırırken Karanlık Koruma onu sarar.';SPECS.mag_element.n='Kara Büyü Ustası';
+SPECS.mag_element.act=[{id:'karakure',n:'Karanlık Taş',t:'karatas',mult:8,mp:34,cd:24,anim:'atk1',col:0x2fe07a,ic:'karatas'},
+ {id:'buzmizrak',n:'Hayalet Vuruşu',t:'hayalet',mult:4.6,slow:.5,slowT:4,mp:24,cd:12,anim:'atk1',col:0x8e8aff,ic:'hayaletvurus'},
+ {id:'golgepence',n:'Karanlık Vuruş',t:'karavur',mult:4,mp:18,cd:7,anim:'atk2',col:0x9a4cff,ic:'karavurus'},
+ {id:'alevdarbe',n:'Alev Vuruşu',t:'cevre',mult:4.6,burn:.4,radius:5,mp:28,cd:12,anim:'atk3',col:0xff7a24,ic:'alevvurus'},
+ {id:'runhalka',n:'Karanlık Koruma',t:'guardRing',v:3,dur:66,mp:21,cd:69,anim:'cast',col:0x9a4cf0,ic:'koruma'},
+ {id:'ateshayalet',n:'Ateş Hayaleti',t:'ates',mult:1.6,burn:.15,mp:21,cd:44,dur:41,anim:'cast',col:0xff8a30,ic:'ateshayalet'}];
 // Sekiz yetenekli eski düzen beşe iner: aynı yuvaya düşenlerin yükseği kalır, diğerine harcanan puan, kitap ve taş geri verilir.
 const KD_MAG_MAP=[0,1,2,3,4,0,4,2];
 function kdMageFive(p){
@@ -179,15 +183,17 @@ skStat=function(i){const b=SKILLS()[i];if(!b)return{cd:1,mp:0,mult:0,radius:0,n:
  if(b.t==='spin')return{...b,name:b.n,...visual,mult:b.mult*(1+.042*l),mp:Math.round(b.mp*(1+.03*l))};
  if(b.t==='blessing')return{...b,...kdBlessingStats(l+1),mp:Math.round(b.mp*(1+.02*l)),name:b.n,...visual};
  if(b.t==='weaponAura')return{...b,...kdAuraStats(l+1),mp:Math.round(b.mp*(1+.02*l)),name:b.n,...visual};
- if(b.t==='guardRing')return{...b,name:b.n,v:b.v+.45*l,dur:b.dur+.3*l,cd:b.cd,mp:Math.round(b.mp*(1+.02*l)),...visual};
+ if(b.t==='guardRing')return{...b,name:b.n,...kdKorumaStats(l+1),...visual};
+ if(b.t==='ates')return{...b,name:b.n,...kdAtesStats(l+1),mult:b.mult*(1+.042*l),...visual};
+ if(['karatas','hayalet','karavur','cevre'].includes(b.t))return{...b,name:b.n,mult:b.mult*(1+.042*l),radius:b.radius?b.radius*(1+.008*l):0,mp:Math.round(b.mp*(1+.03*l)),...(b.t==='hayalet'?{sans:kdYavasSans(l+1)}:{}),...visual};
  return{...b,name:b.n,mult:(b.mult||0)*(1+.042*l),radius:b.radius?b.radius*(1+.012*l):0,cd:b.cd*Math.max(.62,1-.012*l),mp:Math.round(b.mp*(1+.03*l)),dur:b.dur?b.dur*(1+.01*l):0,...visual}};
 for(const c in CLASSES)CLASSES[c].passives=[];
 SKN=8;cds.length=SKN;cds.fill(0);
-FXN.fury='Öfke';FXN.weaponAura='Silah Güçlendirme';FXN.ayBlessing='Kutsama';FXN.runHalka='Rün Halkası';
+FXN.fury='Öfke';FXN.weaponAura='Silah Güçlendirme';FXN.ayBlessing='Kutsama';FXN.runHalka='Karanlık Koruma';FXN.atesHayalet='Ateş Hayaleti';
 {const _c=calc;calc=function(){_c();if(!S||!P.cls)return;
  if(P.cls==='war'&&P.fx?.fury?.t>0){const f=kdFuryStats(P.fx.fury.lv||1);S.mspd=(100+(S.mspd||0))*(1+f.speed/100)-100;S.aspd=(100+(S.aspd||0))*(1+f.attack/100)-100}
  const a=P.fx?.weaponAura;if(a?.t>0&&a.cls===P.cls)S.atk=Math.round(S.atk*(1+Math.max(0,Math.min(kdAuraStats(ACT_MAX).v,a.v||0))/100));
- const g=P.fx?.runHalka;if(g?.t>0&&g.cls===P.cls)S.reduce=Math.min(75,(S.reduce||0)+Math.max(0,Math.min(30,g.v||0)));
+ const g=P.fx?.runHalka;if(g?.t>0&&P.cls==='mag')S.def=(S.def||0)+kdKorumaStats(g.lv||1).def; // zarar düşüşü SP payında: kdKorumaPay
  const b=P.fx?.ayBlessing;if(b?.t>0&&b.cls==='spi')S.reduce=Math.min(75,(S.reduce||0)+Math.max(0,Math.min(kdBlessingStats(ACT_MAX).v,b.v||0)));
  P.hp=Math.min(P.hp,S.hp);P.mp=Math.min(P.mp,S.mp)}}
 // menzil: uzmanlık ve pasif
@@ -232,7 +238,7 @@ function kdSkillPlay(name,speed=1.35,fade=.075){
 }
 let kdPendingSkill=null;
 function kdQueueSkill(i,t){cmdAttack(t);CMD.skillRange=Math.max(.8,kdCastReach(skStat(i),t)-.25);kdPendingSkill={i,t,age:0,cmd:CMD,actor:me}}
-function kdCastReach(s,t){if(s.id==='karakure'||s.t==='alev')return 16;if(s.t==='golge')return 13;if(kdHasBow()){if(s.t==='blast'||s.t==='snipe')return Math.min(22,(spec()?.range||17)+(S.xrange||0));if(s.t==='pierce')return Math.min(s.len||26,22);if(s.t==='rain')return 20}if(P.cls==='spi')return Math.min(16,s.t==='smite'?12:s.radius?s.radius*.82:s.len?s.len*.75:12);if(s.t==='execute')return 20;if(s.t==='slam'&&P.cls==='war')return kdHamleMenzil();if(['slam','flurry','poison'].includes(s.t))return atkRange(t)+.3;if(s.t==='step')return 12;return Math.max(2,Math.min(s.radius? s.radius*.72:s.len?s.len*.8:s.dist?s.dist*.8:(spec().range||6),18));}
+function kdCastReach(s,t){if(s.t==='karatas')return 15;if(s.t==='hayalet')return 14;if(s.t==='karavur')return 13;if(s.t==='cevre')return s.radius*.8;if(kdHasBow()){if(s.t==='blast'||s.t==='snipe')return Math.min(22,(spec()?.range||17)+(S.xrange||0));if(s.t==='pierce')return Math.min(s.len||26,22);if(s.t==='rain')return 20}if(P.cls==='spi')return Math.min(16,s.t==='smite'?12:s.radius?s.radius*.82:s.len?s.len*.75:12);if(s.t==='execute')return 20;if(s.t==='slam'&&P.cls==='war')return kdHamleMenzil();if(['slam','flurry','poison'].includes(s.t))return atkRange(t)+.3;if(s.t==='step')return 12;return Math.max(2,Math.min(s.radius? s.radius*.72:s.len?s.len*.8:s.dist?s.dist*.8:(spec().range||6),18));}
 skill=function(i){if(dead||PAUSED)return;if(!kdFlowReady(i))return;const base=SKILLS()[i];if(!base){log('5. seviyede Yetenek Ustası Doruk ile konuş.','#b9a98a');return}
  if(!skOpen(i)){log(`${base.n} henüz öğrenilmedi. Yetenek penceresinden (L) puan ver.`,'#b9a98a');return}
  const s=skStat(i);if(P.cls==='spi'&&!P.eq?.silah){log('Önce çanını kuşan.','#b9a98a');return}if(kdIsBowClass()&&!P.eq?.silah&&['pierce','blast','snipe','rain'].includes(s.t)){log('Önce yayını kuşan.','#b9a98a');return}if(cds[i]>0)return;if(P.mp<s.mp){log('Yeterli MP yok','#9fd0ff');return}
@@ -253,13 +259,13 @@ skill=function(i){if(dead||PAUSED)return;if(!kdFlowReady(i))return;const base=SK
  }
  if(s.t==='guardRing'){kdRunHalka(s,i);return}
  if(s.t==='fury')return kdFuryCast(i,s);
- if(s.id==='karakure'&&!kdAttackable(target)){log('Karanlık Küre için önce bir canavar ya da rakip seç.','#b9a98a');return}
+ if(s.t==='ates'){kdAtesHayaleti(s,i);return}
  if(P.cls==='spi'&&s.t!=='dragonRoar'){const tt=kdAttackable(target)?target:nearestAuto(Math.max(12,kdCastReach(s,null)+3));if(!kdAttackable(tt)){log('Önce bir hedef seç.','#b9a98a');return}setTarget(tt);if(d2(tt)>kdCastReach(s,tt)){kdQueueSkill(i,tt);return}faceTo(tt)}
  const R_=(s.radius||0),rng=(spec().range||6)+(S.xrange||0)+4;const st=stageOf(skLv(i));const col=s.col;const q=VQ();
  if(s.t!=='spin'&&s.t!=='dragonRoar'&&target&&!target.dead&&kdAttackable(target)){const reach=kdCastReach(s,target);if(d2(target)>reach){kdQueueSkill(i,target);return}faceTo(target);}
  // hedef gerektirenler
- const needT=['slam','execute','flurry','step','poison','smite','snipe','lance','chain','blast','golge','alev'].includes(s.t);let t=null;
- if(needT){t=(P.cls==='spi'||s.t==='slam')&&kdAttackable(target)?target:tgtOr(Math.max(rng,s.t==='step'?14:s.t==='execute'?22:s.t==='slam'?8:s.t==='flurry'||s.t==='poison'?5:rng));if(!t){log('Önce bir hedef seç.','#b9a98a');return}
+ const needT=['slam','execute','flurry','step','poison','smite','snipe','lance','chain','blast','karatas','hayalet','karavur'].includes(s.t);let t=null;
+ if(needT){t=(P.cls==='spi'||P.cls==='mag'||s.t==='slam')&&kdAttackable(target)?target:tgtOr(Math.max(rng,s.t==='step'?14:s.t==='execute'?22:s.t==='slam'?8:s.t==='flurry'||s.t==='poison'?5:rng));if(!t){log('Önce bir hedef seç.','#b9a98a');return}
   if(s.t==='slam'?d2(t)>kdCastReach(s,t):['flurry','poison'].includes(s.t)&&d2(t)>atkRange(t)+1.5){kdQueueSkill(i,t);return}faceTo(t)}
  if(s.t==='rain'||s.t==='zone'||s.t==='meteor'||s.t==='implode'||s.t==='judge'){if(P.cls==='spi'){const tt=kdAttackable(target)?target:nearestAuto(18);if(!tt||!kdAttackable(tt)){log('Önce bir hedef seç.','#b9a98a');return}if(d2(tt)>kdCastReach(s,tt)){kdQueueSkill(i,tt);return}setTarget(tt);faceTo(tt);castAim(i,tt.x,tt.z,false);return}
   const tt=target&&!target.dead?target:null;castAim(i,tt?tt.x:P.x+Math.sin(face)*7,tt?tt.z:P.z+Math.cos(face)*7,false);return}
@@ -290,16 +296,18 @@ skill=function(i){if(dead||PAUSED)return;if(!kdFlowReady(i))return;const base=SK
  case'lance':later(kdMagicRelease(s,.3),()=>{const [x,y,z]=handPos();kdMagicShoot(s,x,y,z,t.x,gy(t.x,t.z)+1.2,t.z,'orb',col,40,()=>{kdSkillImpactVfx(s,t.x,t.z,2.6,1.2);kdSkillField(s,t.x,t.z,2.2,1.65,true);skHit.call(s,t,s.mult,{slow:s.slow,slowT:s.slowT})},t)});break;
  case'chain':later(kdMagicRelease(s,.3),()=>{let cur=t,[px,py,pz]=handPos();const hit=new Set();for(let j=0;j<s.jumps&&cur;j++){const c=cur,from=[px,py,pz];later(j*.12,()=>{if(c.dead)return;const to=[c.x,gy(c.x,c.z)+1.1,c.z];kdSkillLink(s,from,to,.38,.075);kdSkillParticles(s,...to,30,.85,.78);if(j===0)kdSkillImpactVfx(s,c.x,c.z,2.4);skHit.call(s,c,s.mult*(1-j*.1),{root:s.root})});px=c.x;py=gy(c.x,c.z)+1.1;pz=c.z;hit.add(cur);cur=ents.filter(e=>!e.dead&&!hit.has(e)&&Math.hypot(e.x-c.x,e.z-c.z)<9).sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z))[0]}});break;
  case'drain':later(kdMagicRelease(s,.35),()=>{kdSkillImpactVfx(s,P.x,P.z,s.radius,1.3);inR(P.x,P.z,s.radius).forEach(e=>{skHit.call(s,e,s.mult,{leech:s.leech});shoot(e.x,gy(e.x,e.z)+1.2,e.z,P.x,P.y+1.2,P.z,'orb',0xd090ff,18)});lightBurst(P.x,P.y+1.5,P.z,col,24,.3)});break;
- case'golge':kdGolgePence(s,t);break;
- case'alev':kdAlevDarbe(s,t);break;
- case'orb':if(s.id==='karakure'){kdKaraKure(s,target);break}later(kdMagicRelease(s,.3),()=>{const [x,y,z]=handPos();const g=new THREE.Mesh(new THREE.SphereGeometry(.65,20,16),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.65}));g.position.set(x,y,z);scene.add(g);const sp=8;const follow=()=>g.parent?g.position.clone():null;kdMagicOrb(s,g.position.clone(),2.8,s.len/sp,follow,{priority:1});kdMagicCrown(s,g.position.clone(),1.48,s.len/sp,follow,{priority:1});
+ case'karatas':kdKaranlikTas(s,t);break;
+ case'hayalet':kdHayaletVurus(s,t);break;
+ case'karavur':kdKaraVurus(s,t);break;
+ case'cevre':kdAlevVurus(s);break;
+ case'orb':later(kdMagicRelease(s,.3),()=>{const [x,y,z]=handPos();const g=new THREE.Mesh(new THREE.SphereGeometry(.65,20,16),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.65}));g.position.set(x,y,z);scene.add(g);const sp=8;const follow=()=>g.parent?g.position.clone():null;kdMagicOrb(s,g.position.clone(),2.8,s.len/sp,follow,{priority:1});kdMagicCrown(s,g.position.clone(),1.48,s.len/sp,follow,{priority:1});
   CH.push({t:s.len/sp,k:0,tick:s.tick,x,z,dx:fx,dz:fz,v:sp,move:1,fn:c=>{g.position.set(c.x,gY(c.x,c.z)+1.3,c.z);g.scale.setScalar(1+Math.sin(now*8)*.12);kdSkillParticles(s,c.x,gY(c.x,c.z)+.8,c.z,20,.85,.68,'inward');inR(c.x,c.z,s.radius).forEach(e=>skHit.call(s,e,s.mult,{slow:.3,slowT:1}))},end:()=>{scene.remove(g);g.geometry.dispose();g.material.dispose();kdSkillImpactVfx(s,g.position.x,g.position.z,3)}});CH[CH.length-1].tick=s.tick;});break;
  case'smite':later(kdMagicRelease(s,.35),()=>{if(t.dead)return;kdSkillLink(s,[t.x,gy(t.x,t.z)+11,t.z],[t.x,gy(t.x,t.z)+.6,t.z],.5,.12);kdSkillImpactVfx(s,t.x,t.z,2.6,1.3);skHit.call(s,t,s.mult);const h=Math.round(S.hp*s.heal*(1+(S.healp||0)/100));P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl')});break;
  case'holy':later(kdMagicRelease(s,.35),()=>{kdSkillImpactVfx(s,P.x,P.z,s.radius,1.45);inR(P.x,P.z,s.radius).forEach(e=>skHit.call(s,e,s.mult));const h=Math.round(S.hp*s.heal*(1+(S.healp||0)/100));P.hp=Math.min(S.hp,P.hp+h);pop(P.x,P.y+2.6,P.z,'+'+fmt(h),'hl')});break;
  case'breath':{const release=kdMagicRelease(s,.25);CH.push({t:s.dur+release,k:release,tick:s.tick,follow:1,fn:c=>{const [ax,az]=fwd();kdSkillParticles(s,P.x+ax*1.6,P.y+1,P.z+az*1.6,38,1.2,.88,'forward',face);if(kdMagicClass(P.cls)&&Math.random()<.65)kdMagicCrown(s,new THREE.Vector3(P.x+ax*2.5,P.y+1.15,P.z+az*2.5),1.32,.68,null,{priority:0});inCone(P.x,P.z,s.radius,s.arc).forEach(e=>skHit.call(s,e,s.mult,{burn:s.burn*.3}))}});break}}
  castT=me?me.an.lock:0};
 // Her yeteneğin kendi sesi (tools/ses_yetenek.py): hazırlık ve darbe aynı kayıtta, darbe anına oturur.
-const KD_YETENEK_SES=Object.freeze({kiyamet:'sk_kiyamet',celik:'sk_celik',ofke:'sk_ofke',war_fury:'sk_dev',karakure:'sk_kure',buzmizrak:'sk_buz',golgepence:'sk_pence',alevdarbe:'sk_alev',runhalka:'sk_run',ilahidarbe:'sk_ilahi',ruhmizrak:'sk_yel',aykutsama:'sk_kutsa',ejderyankisi:'sk_ejder'});
+const KD_YETENEK_SES=Object.freeze({kiyamet:'sk_kiyamet',celik:'sk_celik',ofke:'sk_ofke',war_fury:'sk_dev',karakure:'sk_tas',buzmizrak:'sk_hayalet',golgepence:'sk_vurus',alevdarbe:'sk_alev_t',runhalka:'sk_koruma',ateshayalet:'sk_ates_c',ilahidarbe:'sk_ilahi',ruhmizrak:'sk_yel',aykutsama:'sk_kutsa',ejderyankisi:'sk_ejder'});
 function kdYetenekSes(s){const k=s.t==='weaponAura'?(P.cls==='spi'?'sk_hale':'sk_hava'):KD_YETENEK_SES[s.id];return !!k&&playSnd(k,undefined,undefined,.62,1)||playSnd(skSnd(s),undefined,undefined,kdMagicClass(P.cls)?.54:.68)}
 const skSnd=s=>({flame:'magic',crystal:'magic',bolt:'magic',meteor:'shatter',arrow:'swing',arrows:'swing',bomb:'shatter',hammer:'shatter',crack:'shatter'})[s.ic]||(/mag|spi/.test(P.cls)?'magic':'swing');
 castAim=function(i,x,z,direct){const s=skStat(i);if(!direct){if(cds[i]>0||P.mp<s.mp){AIM=null;aoe.visible=false;return}const d=Math.hypot(x-P.x,z-P.z),AR=22+(S.xrange||0);
@@ -352,9 +360,9 @@ function kdLesson(p,near){
  }
  const tree=SPECS[KD_FIXED_SPEC[P.cls]],learned=spec();
  const skills=tree.act.map(a=>'<li>'+esc(a.n)+'</li>').join('');
- const words={war:'Kılıcını savur, rakibine yaklaş ve kombonu güçlü bir darbeyle bitir.',mag:'Büyülerini uzaktan kullan ve düşmanın yaklaşmadan alanı kontrol et.',spi:'Çanının sesiyle ışığı yönlendir. Kutsama ile savunmanı güçlendir.'};
+ const words={war:'Kılıcını savur, rakibine yaklaş ve kombonu güçlü bir darbeyle bitir.',mag:'Ateş Hayaletini çağır, Karanlık Koruma ile sarın; düşmanı uzaktan ez.',spi:'Çanının sesiyle ışığı yönlendir. Kutsama ile savunmanı güçlendir.'};
  body.innerHTML=P.lvl<SPEC_LV&&!learned?'<p>Henüz hazır değilsin. 5. seviyeye ulaştığında yanıma dön.</p>':
- '<p class="k-note">'+(learned?'Bu yetenekleri kazandın, '+esc(P.name)+'!':'Eğitime hazırsın. Sana şu beş yeteneği öğreteceğim.')+'</p><ul>'+skills+'</ul><p>'+words[P.cls]+'</p>'+(learned?'<p>L ile yeteneklerini aç ve beceri çubuğuna sürükle. M1’den sonra beceri kitabı, G1’den sonra Yüce Ruh Taşı kullan.</p><button class="mb" data-kd-open-skills>Yeteneklerim</button>':'<button class="mb" data-kd-village="learn">Yeteneklerimi öğren</button>');
+ '<p class="k-note">'+(learned?'Bu yetenekleri kazandın, '+esc(P.name)+'!':'Eğitime hazırsın. Sana şu yetenekleri öğreteceğim.')+'</p><ul>'+skills+'</ul><p>'+words[P.cls]+'</p>'+(learned?'<p>L ile yeteneklerini aç ve beceri çubuğuna sürükle. M1’den sonra beceri kitabı, G1’den sonra Yüce Ruh Taşı kullan.</p><button class="mb" data-kd-open-skills>Yeteneklerim</button>':'<button class="mb" data-kd-village="learn">Yeteneklerimi öğren</button>');
 }}
 document.addEventListener('click',e=>{
  const op=e.target.closest('[data-kd-village]')?.dataset.kdVillage;
@@ -364,12 +372,12 @@ document.addEventListener('click',e=>{
   if(op==='guild')document.dispatchEvent(new CustomEvent('kd-create-guild'));
  }else if(op==='learn'&&sysKind==='master'&&kdLesson(P,nearNpc('ustasi'))){
   refreshBooks();calc();renderHot();qEvent('spec','*');refreshWins();save();
-  banner('Beş yetenek kazandın');log('Öğrendiğin yetenekler · '+spec().act.map(a=>a.n).join(' · '),'#ffd78a');
+  banner('Yeni yetenekler kazandın');log('Öğrendiğin yetenekler · '+spec().act.map(a=>a.n).join(' · '),'#ffd78a');
  }
 });
 document.addEventListener('click',e=>{if(e.target.closest('[data-kd-open-skills]')){closeAll();toggleWin('wSk')}});
 {const _e=enterWorld;enterWorld=async function(){await _e();kdEnsureSpec(P);cds.fill(0);renderHot();save()}}
-window.__spec=k=>{P.lvl=Math.max(P.lvl,10);kdEnsureSpec(P);const st=specState();if(!st)return 'unavailable';if(k&&k!==P.spec)return 'fixed';st.a=[1,1,1,1,1];calc();renderHot();return 'ok'};
+window.__spec=k=>{P.lvl=Math.max(P.lvl,10);kdEnsureSpec(P);const st=specState();if(!st)return 'unavailable';if(k&&k!==P.spec)return 'fixed';st.a=SKILLS().map(()=>1);calc();renderHot();return 'ok'};
 window.__sk=i=>{cds[i]=0;P.mp=S.mp;try{skill(i)}catch(e){return "ERR "+e.message};return JSON.stringify({cd:cds[i],t:SKILLS()[i]&&SKILLS()[i].t})};
 window.__prep=sp=>{P.ctl.aoeAim=false;window.__spec(sp);window.__fightSetup(false);window.__tgt.hp=window.__tgt.maxhp=1e6;setTarget(window.__tgt);return 'x'};
 window.__res=sp=>JSON.stringify({sp,dmg:Math.round(1e6-window.__tgt.hp),hits:window.__hits,mp:Math.round(P.mp)});

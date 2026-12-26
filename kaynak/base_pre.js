@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.26.219';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.26.220';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -889,7 +889,7 @@ function kill(e){const c=cfgOf(e);e.dead=true;if(e.an){e.an.once('death',1,.15);
  if(e.guard){e.rT=1e9;e.removeAfter=true}else e.rT=e.kind==='mob'?(e.huntSlot?c.respawn:14):c.respawn;
  if(target===e)setTarget(null);refreshWins()}
 function gainExp(x){P.exp+=x;while(P.lvl<100&&P.exp>=need(P.lvl)){P.exp-=need(P.lvl);P.lvl++;P.sp=(P.sp||0)+1;calc();P.hp=S.hp;P.mp=S.mp;banner(`Seviye ${P.lvl}!`);sfx.lvl();log(`Seviye atladın: ${P.lvl}`,'#f3d36a');ringFx(P.x,P.y+.3,P.z,6,0xffd24a,1);pillarFx(P.x,P.z,0xffd24a)}}
-function hurtMe(d,raw,source,heavy=false){if(god||dead||!Number.isFinite(d)||d<=0)return 0;if(raw)d*=1-(S.eres||0)/100;if(!raw)d=Math.max(1,d*.15,d-S.def*.6);d*=1-S.reduce/100;if(shield>0)d*=1-SHIELD_R/100;d=Math.min(P.hp,Math.max(0,Math.round(d)));
+function hurtMe(d,raw,source,heavy=false){if(god||dead||!Number.isFinite(d)||d<=0)return 0;if(raw)d*=1-(S.eres||0)/100;if(!raw)d=Math.max(1,d*.15,d-S.def*.6);d*=1-S.reduce/100;if(shield>0)d*=1-SHIELD_R/100;if(typeof kdKorumaPay==='function')d=kdKorumaPay(d,source);d=Math.min(P.hp,Math.max(0,Math.round(d)));
  if(!d||!Number.isFinite(d))return 0;
  const kind=source?.kind==='boss'?(heavy?'boss':'elite'):source?.elite||heavy||source?.kind==='stone'?'elite':'hurt';
  P.hp-=d;lastHurt=now;kdImpactKick(kind);pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');

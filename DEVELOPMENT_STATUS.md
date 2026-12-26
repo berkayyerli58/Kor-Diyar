@@ -17,6 +17,16 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.220 — Kara Büyücü baştan yenilendi
+
+- `src/game_karabuyu.js`: beceri değerleri (`kdAtesStats`, `kdKorumaStats`, `kdYavasSans`), altı hareket (`KD_MAGIC_MOVES` + `ek` kanalı), yörünge (`kdAtesYol`), koruma kabuğu, mermiler, alev duvarı, otomatik saldırı (`kdAtesHedef`), hasar paylaşımı (`kdKorumaPay`).
+- Kayıt: ilk beş yuvanın kimliği aynı (karakure=Karanlık Taş, buzmizrak=Hayalet Vuruşu, golgepence=Karanlık Vuruş, alevdarbe=Alev Vuruşu, runhalka=Karanlık Koruma). Altıncı yuva `ateshayalet`, 1. seviyeden başlar. Liste sırası `KD_ACT_SIRA.mag_element`.
+- Çizim: bütün oyuncuların ateşi tek nokta kümesi, koruması iki örnekli çizim. 50 büyücülük yükte çizim çağrısı artmadı, işlemci süresi ölçüm oynaklığı içinde kaldı.
+- Ağ: yalnız süre ve kademe gider (`kdLook`), yörünge her istemcide hesaplanır. Hasar, mana ve hedef seçimi önceki sistem gibi oyuncunun istemcisinde; tam sunucu doğrulaması YOK.
+- Saniyelik SP değerleri .35 ile ölçeklendi. Isı dalgalanması (ekran kırılması) performans için yapılmadı.
+- Doğrulandı: 24 görünüm, ikinci oyuncunun ekranı, 4 sn saldırı, 900 hasar = 600 HP + 75 SP, ölümde ve çıkışta temizlik, `tests/karabuyu-220.test.cjs`.
+- Doğrulanmadı: gerçek ekran kartında FPS, seslerin kulakla uyumu, gerçek iki oyuncuyla düello.
+
 ## 2026.12.26.219 — Savaşçı becerileri yenilendi
 
 - `src/game_savasci.js`: ortak kademe tablosu (`KD_SAVAS_KADEME`), Öfke hareketi/patlaması/aurası, `kdDonus` (kılıç yolunu bir kez kaydedip 2–5 katman okutur), Hamle koşusu ve teması.

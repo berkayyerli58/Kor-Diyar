@@ -21,7 +21,7 @@ async function kdYaratikIsit(){
   const ek=(g,m)=>{if(!g||!m)return;const o=new THREE.InstancedMesh(g,m,1);o.setMatrixAt(0,new THREE.Matrix4().makeScale(.2,.2,.2));o.receiveShadow=true;o.frustumCulled=false;G.add(o);gecici.push(o);return o};
   if(Q.grass&&typeof kdFloraHazir==='function'){kdFloraHazir();const o=ek(KD_FL.geo,KD_FL.mat);if(o)o.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array([.6,.3,0]),3);ek(KD_FL.tas,KD_FL.tasMat);ek(KD_FL.dal,KD_FL.dalMat)}
   if(typeof kdBladeTrailMake==='function'){const t=kdBladeTrailMake().mesh;t.visible=true;t.geometry.setDrawRange(0,6);G.add(t);atik.push(t)}
-  if(typeof kdSavasIsit==='function')try{for(const m of kdSavasIsit()){G.add(m);if(m.geometry!==KD_KARE_GEO&&m.geometry!==KD_SUTUN_GEO)atik.push(m)}}catch(e){console.warn('Beceri ısınması',e.message)}
+  if(typeof kdSavasIsit==='function')try{for(const m of kdSavasIsit()){G.add(m);if(!m.kdPaylas&&m.geometry!==KD_KARE_GEO&&m.geometry!==KD_SUTUN_GEO)atik.push(m)}}catch(e){console.warn('Beceri ısınması',e.message)}
   scene.add(G);G.updateMatrixWorld(true);
   try{renderer.compile(G,camera,scene)}catch(_){}
   await kdProgramBekle();

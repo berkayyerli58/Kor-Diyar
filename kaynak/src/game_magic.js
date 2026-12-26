@@ -2,6 +2,7 @@
    share the bounded VFX pool, but every spell has a different silhouette.
    No VFX routine applies damage, moves enemies, consumes MP or queues attacks. */
 const KD_MAGIC_MODES=Object.freeze({
+ karatas:'void',hayalet:'void',karavur:'void',cevre:'ember',ates:'ember',
  zone:'ember',lance:'frost',chain:'storm',meteor:'ember',drain:'void',orb:'void',implode:'void',
  smite:'holy',holy:'holy',judge:'holy',breath:'dragon',pierce:'holy',cone:'dragon',weaponAura:'aura',blessing:'frost',dragonRoar:'dragon',
  nova:'ember',line:'frost',multi:'storm',ground:'ember',heal:'holy',buff:'aura'
@@ -14,7 +15,7 @@ function kdMagicClass(c){return c==='mag'||c==='spi'}
 // Hazırlık süresi kliplerin kendi temposunda: darbe .25-.45 sn içinde gelir.
 const KD_MAGIC_TEMPO=.96;
 function kdMagicTempo(c=P.cls){return c==='spi'?1:KD_MAGIC_TEMPO}
-const KD_MAGIC_IDS=new Set(['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi','golgepence','alevdarbe','runhalka']);
+const KD_MAGIC_IDS=new Set(['atesfirt','buzmizrak','yildirim','meteor','ruhpatl','golgezincir','karakure','bosluk','ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','aykutsama','ejderyankisi','golgepence','alevdarbe','runhalka','ateshayalet']);
 function kdMagicClipName(s,c=P.cls){
  if(s.t==='weaponAura'&&s.id==='weapon_aura')return 'kd_magic_'+(c==='spi'?'goldspirit':'nightfire');
  if(KD_MAGIC_IDS.has(s.id))return 'kd_magic_'+s.id;
@@ -511,6 +512,7 @@ function kdFanCastVfx(s,caster,focus){
 function kdMagicCast(s){
  const p=kdMagicProfile(s),caster=typeof me!=='undefined'?me:null,holder=typeof wHold!=='undefined'?wHold:null,palm=P.cls==='mag'&&['karakure','golgepence','alevdarbe','runhalka'].includes(s.id),focus=()=>palm&&typeof kdRigBone==='function'?(kdKaraPalm(caster)||kdMagicFocus(caster,holder)):kdMagicFocus(caster,holder,P.cls==='spi'&&s.t==='weaponAura');
  if(caster)kdMagicAnimate(s,caster);
+ if(typeof kdKaraMi==='function'&&kdKaraMi(s)){kdKaraTopla(s);return} // Kara Büyücü: kendi hazırlığı
  // The shared rank effect adds the old floral floor and a second column.
  if(P.cls==='spi')kdImpactKick(kdSkillRank(s.lv||1).shake);else kdRankCastAccent(s);
  if(P.cls==='spi'){kdFanCastVfx(s,caster,focus);return}

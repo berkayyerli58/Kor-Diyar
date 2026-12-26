@@ -166,7 +166,7 @@ function kdDuelReceive(m,p){
  // Saniyede en fazla 24 vuruş kabul edilir.
  const t=performance.now();kdDuel.win=(kdDuel.win||[]).filter(q=>t-q<1000);if(kdDuel.win.length>=24)return;kdDuel.win.push(t);
  let d=Math.min(m.d,1e6);if(!m.p)d=Math.max(1,d-S.def*.6);d*=1-Math.min(75,S.reduce||0)/100;if(shield>0)d*=1-SHIELD_R/100;
- d=Math.max(1,Math.round(Math.min(d*(m.basic?kdFuryRisk():1)*KD_DUEL_SCALE,S.hp*KD_DUEL_CAP)));P.hp=Math.max(0,P.hp-d);lastHurt=now;kdImpactKick(m.k===2?'elite':'hurt');pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
+ d=Math.min(d*(m.basic?kdFuryRisk():1)*KD_DUEL_SCALE,S.hp*KD_DUEL_CAP);if(typeof kdKorumaPay==='function')d=kdKorumaPay(d,f);d=Math.max(1,Math.round(d));P.hp=Math.max(0,P.hp-d);lastHurt=now;kdImpactKick(m.k===2?'elite':'hurt');pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
  const dx=P.x-f.x,dz=P.z-f.z;
  if(p.id)kdNet.send(p.id,{t:'dr',round:m.round,n:m.n,d,c:m.c,h:Math.round(P.hp),m:S.hp});
  if(P.hp<=0){kdDuelDeath=true;kdDuel.lost=true;kdDuelDrop();die();return}

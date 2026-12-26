@@ -94,10 +94,10 @@ function kdOfkeBirik(lv,x,y,z){const k=kdSavasK(lv),i=kdSkillRank(lv||1).index,c
 }
 const KD_CEK_VS='attribute vec4 aK;uniform float uAge,uPix;varying float vA,vS;void main(){float t=clamp(uAge*1.18-aK.w*.18,0.,1.),e=t*t*(1.6-.6*t);float s=e*2.6+aK.z,c=cos(s),d=sin(s);vec3 q=position*(1.-e);q=vec3(q.x*c-q.z*d,q.y,q.x*d+q.z*c);vec4 m=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(aK.x*uPix/max(1.,-m.z)*(1.-.45*e),1.,40.);vA=smoothstep(0.,.2,t)*(1.-smoothstep(.93,1.,t));vS=aK.w;}';
 const KD_CEK_FS='uniform vec3 uBase,uHi;varying float vA,vS;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;float c=exp(-r*r*46.),h=exp(-r*r*13.);gl_FragColor=vec4(mix(uBase,uHi,c),(c*.8+h*.32)*vA);}';
-function kdCekFx(renk,x,y,z,n,r,om,gec=0){n=Math.max(8,Math.round(n*(VQ()<.6?.6:1)));const A=[],K=[];for(let i=0;i<n;i++){const a=Math.random()*6.283,u=Math.random()*1.5-.75,w=Math.sqrt(1-u*u),d=r*(.65+.5*Math.random());A.push(Math.sin(a)*w*d,u*d,Math.cos(a)*w*d);K.push(.06+.11*Math.random(),0,Math.random()*.5,Math.random())}
+function kdCekFx(renk,x,y,z,n,r,om,gec=0,izle=null){n=Math.max(8,Math.round(n*(VQ()<.6?.6:1)));const A=[],K=[];for(let i=0;i<n;i++){const a=Math.random()*6.283,u=Math.random()*1.5-.75,w=Math.sqrt(1-u*u),d=r*(.65+.5*Math.random());A.push(Math.sin(a)*w*d,u*d,Math.cos(a)*w*d);K.push(.06+.11*Math.random(),0,Math.random()*.5,Math.random())}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(K,4));
  const o=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{uAge:{value:0},uPix:{value:innerHeight*.9*(renderer.getPixelRatio?.()||1)},uBase:{value:new THREE.Color(renk[0])},uHi:{value:new THREE.Color(renk[1])}},vertexShader:KD_CEK_VS,fragmentShader:KD_CEK_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
- o.position.set(x,y,z);o.frustumCulled=false;o.renderOrder=7;kdFxAdd(o,om,true,null,{priority:2,delay:gec})}
+ o.position.set(x,y,z);o.frustumCulled=false;o.renderOrder=7;kdFxAdd(o,om,true,izle,{priority:2,delay:gec})}
 // Kolların tam açıldığı an: göğüsten patlama, yerden yükselen akım, dairesel basınç dalgası, toz.
 function kdOfkePatla(lv,x,y,z){
  const i=kdSkillRank(lv||1).index,k=kdSavasK(lv),A=KD_SAVAS_AYAR.ofke,c=KD_OFKE_RENK[i],yer=gY(x,z),r=A.r*k.boy;

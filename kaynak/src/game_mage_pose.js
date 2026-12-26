@@ -389,7 +389,7 @@ function kdSpiritGrip(root,on){root.traverse(o=>{if(o.userData.kdSpiritGrip&&o.m
 // r/l = [outward, up, forward], staff = [side, up, forward],
 // body = [forward lean, turn, knee bend, side lean].
 const KD_MAGIC_REST=[.165,-.43,.10,.13,-.43,.10,-.04,1,.17,0,0,0,0];
-const KD_MAGIC_MOVES=Object.freeze({
+const KD_MAGIC_MOVES=({
  // Three non-skill staff releases: outside thrust, backhand sweep, overhead drive.
  volley1:{d:.72,hit:.30,normal:true,k:[
   [.14,.27,-.22,-.14,.18,-.18,.24,-.40,.89,-.18,-.04,-.30,.038,-.03],
@@ -508,6 +508,8 @@ const KD_MAGIC_MOVES=Object.freeze({
   [.42,.34,.42,.12,.36,.38,.25,-.26,.94,.20,-.18,.16,.04,.025],
   [.68,.33,-.08,.24,.39,.12,.32,-.31,.93,.16,.06,.05,.025,.02]]}
 });
+// Adım, baş eğimi, baş yönü, omuz ve sol bilek: yalnız istenen harekette tanımlıdır.
+function kdMagicEk(m,t){const L=m.ek;if(!L)return null;let k=1;while(k<L.length-1&&L[k][0]<t)k++;const a=L[k-1],b=L[k],v=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))),u=v*v*(3-2*v);return [1,2,3,4,5].map(i=>a[i]+(b[i]-a[i])*u)}
 function kdMagicMotion(mode,seconds){
  const m=KD_MAGIC_MOVES[mode];if(!m)return null;
  const frames=[[0,...KD_MAGIC_REST],...m.k,[m.d,...KD_MAGIC_REST]],t=THREE.MathUtils.clamp(seconds,0,m.d);
@@ -564,12 +566,12 @@ function kdMagicPoseClips(g,height){
    const f=kdMagicMotion(name,time),[rx,ry,rz,lx,ly,lz,,, ,lean,turn,drop,roll]=f,w=Math.sin(Math.PI*time/profile.d),[fh,fs,fm]=kdSira(t=>kdMagicMotion(name,t),time),yuk=kdAgirlik(time,profile.hit||profile.d*.4,profile.d);
    pos(H,base.clone().add(V(-.035*w+.018*yuk,-drop,Math.max(0,lean)*.22+.030*yuk)));set(H,rot(fh[9]*.35,fh[10]*.42,fh[12]*.45).multiply(baseQ.get(H)));
    set(S,rot(fs[9]*.62,fs[10]*.56,fs[12]*.30).multiply(baseQ.get(S)));set(M,rot(fm[9]*.84,fm[10]*.80,fm[12]*.67).multiply(baseQ.get(M)));
-   set(C,rot(lean,turn,roll).multiply(baseQ.get(C)));set(N,rot(-lean*.30,-turn*.38,-roll*.28).multiply(baseQ.get(N)));set(F,rot(-lean*.43,-turn*.28,-roll*.35).multiply(baseQ.get(F)));
+   set(C,rot(lean,turn,roll).multiply(baseQ.get(C)));const ek=kdMagicEk(profile,time),[adim,bas,bak,omuz,bilek]=ek||[0,0,0,0,0];set(N,rot(-lean*.30+bas*.45,-turn*.38+bak*.5,-roll*.28).multiply(baseQ.get(N)));set(F,rot(-lean*.43+bas,-turn*.28+bak,-roll*.35).multiply(baseQ.get(F)));
    for(const l of legs){
-    const foot=l.foot.clone().add(V(l.sign*.035*w,0,l.sign*.06*w));ik(l.a,l.b,l.c,foot,V(l.sign*.13,0,1));set(l.c,l.footQ);
-    const hand=l.sign<0?[rx,ry,rz]:[lx,ly,lz];kdOmuzKat(l,l.clav,hand,Math.min(1,w*3.6),{rot,set,q});const shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*hand[0],hand[1],hand[2]));
+    const foot=l.foot.clone().add(ek?V(l.sign*Math.abs(adim)*.10,0,(l.sign>0?1:-.8)*adim*.62):V(l.sign*.035*w,0,l.sign*.06*w));ik(l.a,l.b,l.c,foot,V(l.sign*.13,0,1));set(l.c,l.footQ);
+    const hand=l.sign<0?[rx,ry,rz]:[lx,ly,lz];kdOmuzKat(l,l.clav,hand,Math.min(1,w*3.6),{rot,set,q});if(omuz&&l.clav)set(l.clav,rot(0,0,l.sign*omuz).multiply(q(l.clav)));const shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*hand[0],hand[1],hand[2]));
     const wrist=l.wrist.clone().lerp(target,Math.min(1,w*3.6));ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*.68,-.45,-.38));
-    set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));
+    set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));if(bilek&&l.sign>0)set(l.hand,rot(-bilek*.95,0,0).multiply(q(l.hand)));
    }
    hips.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const x=bones[j].quaternion.toArray(),v=data[j],k=v.length;if(k&&x.reduce((a,b,i)=>a+b*v[k-4+i],0)<0)for(let i=0;i<4;i++)x[i]*=-1;v.push(...x)}
   }

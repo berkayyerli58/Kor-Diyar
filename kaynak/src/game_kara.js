@@ -81,7 +81,8 @@ function kdTickRunHalka(dt){
  me.obj.getWorldPosition(g.position);g.position.y+=1.02+(mount?.9:0);g.rotation.set(0,Math.atan2(camera.position.x-g.position.x,camera.position.z-g.position.z),0);
  g.scale.set(1.02*(1.5-.5*q),1.24*(1.5-.5*q),1);g.material.uniforms.uT.value=t;g.material.uniforms.uA.value=q*Math.min(1,f.t/.6);
 }
-{const prev=update;update=function(dt){prev(dt);if(PAUSED)return;kdTickRunHalka(dt);
+{const prev=update;update=function(dt){prev(dt);if(PAUSED)return;kdTickRunHalka(dt); // çizim: game_karabuyu.js
+
  for(let i=KD_RUN_HALKA.length-1;i>=0;i--){const g=KD_RUN_HALKA[i];if(now-g.userData.at>1){scene.remove(g);KD_RUN_HALKA.splice(i,1)}}}}
 
 // sınama: kademeyi seçer, hedefsiz ve hedefli atışı ölçer

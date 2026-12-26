@@ -75,7 +75,7 @@ kdNet.on.ph=(m,p)=>{
  const t=performance.now(),w=(kdPvp.gelen.get(id)||[]).filter(x=>t-x<1000);if(w.length>=24)return;w.push(t);kdPvp.gelen.set(id,w);
  kdPvp.son=now;if(!kdPvpTaze(kdPvp.ilk,id,KD_PVP.kin)){if(!kdPvpTaze(kdPvp.once,id,KD_PVP.kin)){log(p.name+' sana saldırıyor!','#ff7560');kdPvp.t=0}kdPvp.once.set(id,now)}
  let d=Math.min(m.d,1e6);if(!m.p)d=Math.max(1,d-S.def*.6);d*=1-Math.min(75,S.reduce||0)/100;if(shield>0)d*=1-SHIELD_R/100;
- d=Math.max(1,Math.round(Math.min(d*(m.basic?kdFuryRisk():1)*KD_DUEL_SCALE,S.hp*KD_DUEL_CAP)));P.hp=Math.max(0,P.hp-d);lastHurt=now;kdImpactKick(m.k===2?'elite':'hurt');pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
+ d=Math.min(d*(m.basic?kdFuryRisk():1)*KD_DUEL_SCALE,S.hp*KD_DUEL_CAP);if(typeof kdKorumaPay==='function')d=kdKorumaPay(d,f);d=Math.max(1,Math.round(d));P.hp=Math.max(0,P.hp-d);lastHurt=now;kdImpactKick(m.k===2?'elite':'hurt');pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
  if(typeof kdBlkIptal==='function')kdBlkIptal('Hasar aldın, balık tutmayı bıraktın.');
  kdNet.send(p.id,{t:'pr',n:m.n,d,c:m.c?1:0,h:Math.round(P.hp),m:S.hp});
  if(P.hp<=0){kdNet.send(p.id,{t:'po'});log(p.name+' seni yendi.','#ff7560');for(const x of [kdPvp.once,kdPvp.ilk])x.delete(id);kdPvp.son=-99;die();return}
