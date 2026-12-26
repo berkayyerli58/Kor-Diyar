@@ -157,6 +157,9 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
     const hand=p(e.side+'Hand'),hq=e.hand.getWorldQuaternion(new THREE.Quaternion()),tip=v.clone().applyQuaternion(hq).multiplyScalar(.46).add(hand);
     const on=hand.clone().sub(e.elbow.getWorldPosition(new THREE.Vector3())),w=THREE.MathUtils.radToDeg(on.angleTo(e.along.clone().applyQuaternion(hq)));
     assert.ok(w<32,'bilek ters dönmez '+j+' '+e.side+' '+w.toFixed(1));
+    const dir=tip.clone().sub(hand).normalize();
+    assert.ok(dir.y<-.20&&dir.z<.35,'uç yukarı veya ileri dönmez '+j+' '+u+' '+e.side);
+    assert.ok(hand.y<p(e.side+'Arm').y,'el omuz altında kalır '+j+' '+u);
     return {hand,tip};
    });
   };
@@ -179,10 +182,18 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
    assert.ok(prep.hand.y<p('Spine2').y&&prep.tip.y<p('Head').y,'low first wind-up');
    assert.ok(sample(.29)[0].tip.x<-.25&&sample(.52)[0].tip.x>.08,'first cut crosses target');
   }
-  for(let f=0;f<=48;f++){const h=sample(f/48);assert.ok(h[0].hand.distanceTo(h[1].hand)>.09,'eller iç içe girmez '+j+' '+f)}
+  for(let f=0;f<=96;f++){
+   const h=sample(f/96);
+   assert.ok(h[0].hand.distanceTo(h[1].hand)>.09,'eller iç içe girmez '+j+' '+f);
+   const left=new THREE.Line3(h[1].hand,h[1].tip),near=new THREE.Vector3();
+   for(let r=0;r<=16;r++){
+    const point=h[0].hand.clone().lerp(h[0].tip,r/16);
+    assert.ok(left.closestPointToPoint(point,true,near).distanceTo(point)>.10,'hançerler ayrık '+j+' '+f);
+   }
+  }
   const pre=sample(hit-.2),contact=sample(hit),post=sample(Math.min(1,hit+.14));
   for(const k of [[0],[1],[0,1],[0,1]][j-1]){
-   assert.ok(contact[k].hand.z>.36&&contact[k].tip.z>.70,'kesen bıçak hedefe uzanır '+j+' '+contact[k].tip.toArray().map(x=>x.toFixed(2)));
+   assert.ok(contact[k].hand.z>.36&&contact[k].tip.z>.32&&contact[k].tip.y<contact[k].hand.y-.35,'kesen bıçak hedefe uzanır '+j+' '+contact[k].tip.toArray().map(x=>x.toFixed(2)));
    assert.ok(pre[k].tip.distanceTo(post[k].tip)>.55,'geniş kesiş '+j);
   }
  }
