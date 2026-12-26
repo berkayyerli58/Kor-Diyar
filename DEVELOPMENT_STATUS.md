@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.206 — Yelkor meydanı, fenerler ve köy yaşamı
+
+- Meydanın 12,1 birimdeki bronz kuşağı kaldırıldı. Kesintisiz, değişken boyda taşların pah ve renkleri sabit tohumla üretilir. Yol zemini ortak UV ve aşınma maskesini kullanır. Yürüyüş yüksekliği değişmedi.
+- Dört geçitte beşer ipek ejder feneri ve sur içinde dört üç katlı kule. Desen ve ışıklar oyun kodunda üretilir. İki ortak renk dokusu, ışık başına ayrı sahne lambası yok.
+- NPC adları ve hizmet satırları KSans ile piksele hizalanır. Köylülerin baş hareketi ve yakındaki oyuncuya bakışı yenilendi. Muhtar, depocu ve tüccarda modele göre kaş ve yüz ayrıntısı eklendi.
+- Seyis Aras'ta Sedef Geyiği ve Sancak Mandası, mevcut CC BY modellerinin omura takılan özgün koşumlu çeşitleridir. Orman Geyiği ve Kara Manda ile aynı seviye, hız, fiyat ve temel simge kullanılır. Kaynak ve sanatçı bilgisi binek ekranındadır.
+- Kontrol noktaları meydandan kapıya giden yol, dört sur içi, depo ve ahır. 205'e dönüş için bu değişikliği geri al. Alınmış yeni mühürleri içeren kayıtları önce yedekle. Tam harita GPU süresi ve yoğun çok oyunculu sahne doğrulanmadı.
+
 ## 2026.12.26.205 — Anka avlusu taş kaidesi
 
 Kaide kenarında siyah çift ejderha motifi ve bronz yansıma. Azaltılmış hareket tercihinde yansıma sabittir. Kamera, sürükleme ve dönüş korunur. Sakura ve Ayaz görsellerinde ton döndürme kaldırıldı. Yelkor arka planı korunur. Oyun içi FPS doğrulanmadı.

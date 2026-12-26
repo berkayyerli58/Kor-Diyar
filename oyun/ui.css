@@ -1213,3 +1213,13 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-yeni .k-np .k-nl,.kd-yeni .k-np .k-nl b{font-family:KSans,sans-serif!important}
 @media (prefers-reduced-motion:reduce){.kd-yeni #kd-chat .kc-head,.kd-yeni #kd-chat .kc-write{transition:none}}
 .kd-yeni #kd-pvp{left:14px;top:14px}.kd-yeni #kd-pvp-menu{left:14px;top:40px}
+
+/* Köylü adları ve hizmet satırı aynı ölçüde kalır. */
+#lootL .lt.npc{
+ background:linear-gradient(90deg,transparent,#110e0b99 22%,#110e0b99 78%,transparent)!important;
+ border:0!important;box-shadow:none!important;padding:2px 13px!important;text-align:center;
+ text-shadow:1px 0 #100b07,-1px 0 #100b07,0 1px #100b07,0 -1px #100b07,0 2px 3px #080603!important
+}
+#lootL .lt.npc b,#lootL .lt.npc small{display:block;letter-spacing:0!important;text-shadow:inherit!important}
+#lootL .lt.npc b{font:700 14px/17px KSans,sans-serif!important;color:#ffda82!important}
+#lootL .lt.npc small{font:500 12px/15px KSans,sans-serif!important;color:#fff!important}

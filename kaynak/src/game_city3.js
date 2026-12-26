@@ -498,31 +498,106 @@ function kdSehirKapisi(x,z,t){
 }
 let KD_KAPI_ISIK=null;const kdKapiIsik=()=>KD_KAPI_ISIK??=new THREE.MeshStandardMaterial({color:0xffb45a,emissive:0xff8a2a,emissiveIntensity:.85,roughness:.7});
 // Sagging cords above the four market entrances. Shared materials are batched by mergeStatic.
+// Yelkor • ipeğe işlenen kıvrık ejder, iki renk için tek desen.
+function kdSilkTexture(red){
+ const c=document.createElement('canvas');c.width=512;c.height=256;const a=c.getContext('2d');
+ const wash=a.createLinearGradient(0,0,0,256);
+ for(const [v,k] of [[0,red?'#681414':'#995015'],[.22,red?'#df2420':'#ffc13f'],[.5,red?'#ff5030':'#fff08b'],[.8,red?'#d51d1b':'#fca82a'],[1,'#782111']])wash.addColorStop(v,k);
+ a.fillStyle=wash;a.fillRect(0,0,512,256);
+ for(let i=0;i<256;i+=4){a.fillStyle='rgba(70,12,0,.14)';a.fillRect(0,i,512,1)}
+ for(let i=0;i<512;i+=32){
+  a.fillStyle='#570f0e55';a.fillRect(i,0,3,256);a.fillStyle='#ffe49766';a.fillRect(i+3,0,2,256)
+ }
+ for(const x of [128,384]){
+  a.save();a.translate(x,128);a.lineCap='round';a.lineJoin='round';
+  const stroke=(d,w,color)=>{a.lineWidth=w;a.strokeStyle=color;a.stroke(new Path2D(d))};
+  const ink=red?'#7a180e':'#a74213',gold=red?'#ffd375':'#ffeb87';
+  stroke('M-70 -20 A73 73 0 1 0 -30 -66',4,ink);
+  const curl='M-58 26 C-8 93 74 12 10 -1 C-46 -14 -37 -50 3 -45 L26 -37';
+  stroke(curl,17,ink);stroke(curl,5,gold);
+  for(const d of ['M-18 -42 L-43 -68 L-20 -59 L-11 -76 L-5 -52','M-29 17 L-12 27 L-18 39','M5 -49 L30 -60 L21 -47 L51 -36 L36 -27 L16 -30','M18 -34 Q67 -14 58 -58','M-20 -16 L-51 -20 L-62 -7'])stroke(d,6,ink);
+  stroke('M15 -44 L21 -42',4,gold);a.restore()
+ }
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t
+}
 function kdYelkorMarketLights(){
- const M=aMats();
- const silk=[0xcb3420,0xffac47].map(color=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.58,roughness:.76}));
- for(const [,t] of GATES){
-  const [x,z]=ANG(26,t),g=base3(x,z,t);
-  const sag=u=>6.25+.065*u*u;
-  for(const s of [-1,1]){
-   const u=s*4.2;
-   mesh(uvBox(.23,7.55,.23,1),M.red,u,3.76,0,0,g);
-   mesh(uvBox(.55,.78,.55,1),M.stoneDark,u,.39,0,0,g);
-   mesh(uvBox(.39,.22,.39,1),M.bronze,u,7.54,0,0,g);
-   COL.push({x:x+u*Math.cos(t),z:z-u*Math.sin(t),r:.32});
+ const V=THREE.Vector3,brass=0xbf8240,wood=0x651d17,trim=0x42251c,slate=0x363334;
+ const silk=[true,false].map(red=>{const map=kdSilkTexture(red);return new THREE.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.68,roughness:.91,metalness:0})});
+ const frame=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.56,metalness:.22});
+ function assemble(x,z,t,tower){
+  const g=base3(x,z,t),solid=[],cloth=[[],[]],lights=[],rgb=[];
+  g.name=tower?'Yelkor_Sur_Feneri':'Yelkor_Ejder_Dizisi';
+  function add(geo,k,u,y){
+   const col=new THREE.Color(k),n=geo.attributes.position.count,arr=new Float32Array(n*3);
+   for(let j=0;j<n;j++)col.toArray(arr,j*3);
+   geo.setAttribute('color',new THREE.BufferAttribute(arr,3));if(!geo.index)geo.setIndex(Array.from({length:geo.attributes.position.count},(_,i)=>i));solid.push(geo.translate(u,y,0))
   }
-  const path=new THREE.CatmullRomCurve3(Array.from({length:9},(_,i)=>{
-   const u=(i-4)*1.05;return new THREE.Vector3(u,sag(u),0)
-  }));
-  mesh(new THREE.TubeGeometry(path,24,.033,5,false),M.dark,0,0,0,0,g);
-  for(let i=-2;i<=2;i++){
-   const u=i*1.46,y=sag(u)-.54;
-   mesh(new THREE.CylinderGeometry(.025,.025,.24,5),M.dark,u,y+.44,0,0,g);
-   const body=new THREE.SphereGeometry(.34,12,9);body.scale(1,1.18,1);
-   mesh(body,silk[Math.abs(i)%2],u,y,0,0,g);
-   for(const s of [-1,1])mesh(new THREE.CylinderGeometry(.185,.185,.115,10),M.bronze,u,y+.35*s,0,0,g);
-   mesh(new THREE.CylinderGeometry(.025,.062,.25,6),M.red,u,y-.52,0,0,g);
+  const disk=(u,y,r,h,k,r2=r,n=8)=>add(new THREE.CylinderGeometry(r,r2,h,n),k,u,y);
+  function crown(u,y,r){
+   disk(u,y,r*.82,.075,brass,r);
+   disk(u,y+r*.23,r*.31,r*.46,slate,r);
+   disk(u,y+r*.52,r*.12,r*.22,brass,r*.32);
+   add(new THREE.OctahedronGeometry(r*.18),brass,u,y+r*.77)
   }
+  function lantern(u,y,r,h,j){
+   const profile=[[-1,.52],[-.89,.79],[-.66,.95],[-.42,1],[.42,1],[.66,.95],[.89,.79],[1,.52]];
+   const shape=new THREE.LatheGeometry(profile.map(([v,b])=>new THREE.Vector2(b*r,v*h)),20);
+   cloth[j].push(shape.rotateY(Math.PI/2).translate(u,y,0));
+   for(const s of [-1,1]){
+    disk(u,y+s*h,r*.65,.087,trim);disk(u,y+s*(h-.055),r*.76,.03,brass);
+   }
+   if(!tower){
+    disk(u,y-h-.12,.013,.18,brass);
+    add(new THREE.TorusGeometry(.079,.016,4,4),brass,u,y-h-.19);
+    disk(u,y-h-.39,.035,.25,wood,.079);disk(u,y-h-.29,.052,.047,brass)
+   }
+   lights.push(u,y,0);new THREE.Color(j?0xffba30:0xff3311).toArray(rgb,rgb.length)
+  }
+  if(tower){
+   disk(0,.19,.67,.52,slate,.81);disk(0,.51,.54,.17,brass,.68);disk(0,.85,.37,.62,wood,.51);
+   for(let i=0;i<3;i++){
+    const y=1.82+i*1.48,r=.57-i*.047;
+    disk(0,y-.68,r*1.26,.14,trim,r);lantern(0,y,r,.61,i%2);
+    for(let k=0;k<6;k++){const a=k*Math.PI/3;add(new THREE.CylinderGeometry(.036,.044,1.34,6).translate(r*Math.sin(a),0,r*Math.cos(a)),wood,0,y)}
+    crown(0,y+.65,r*1.48)
+   }
+   COL.push({x,z,r:.79})
+  }else{
+   const sag=u=>6.25+.065*u*u;
+   for(const u of [-4.2,4.2]){
+    disk(u,3.76,.117,7.55,wood,.157);disk(u,.39,.27,.83,slate,.38);
+    for(const h of [.84,1,6.94,7.28])disk(u,h,.17,.078,brass);
+    crown(u,7.52,.405);COL.push({x:x+u*Math.cos(t),z:z-u*Math.sin(t),r:.32})
+   }
+   const path=new THREE.CatmullRomCurve3(Array.from({length:9},(_,i)=>{const u=(i-4)*1.05;return new V(u,sag(u),0)}));
+   add(new THREE.TubeGeometry(path,24,.035,5,false),trim,0,0);
+   for(let i=-2;i<=2;i++){
+    const u=i*1.46,y=sag(u),h=i?.51:.64;
+    disk(u,y-.15,.021,.30,trim);lantern(u,y-h-.30,i?.39:.47,h,Math.abs(i)%2);
+    if(i<2)for(let k=1;k<7;k++){const a=u+1.46*k/7;lights.push(a,sag(a)-.046,0);new THREE.Color(k%2?0xffb641:0xff3012).toArray(rgb,rgb.length)}
+   }
+  }
+  for(const [pieces,mat] of [[solid,frame],[cloth[0],silk[0]],[cloth[1],silk[1]]]){
+   const o=new THREE.Mesh(mergeGeometries(pieces),mat);o.receiveShadow=true;g.add(o);for(const q of pieces)q.dispose()
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(lights,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
+  const glow=new THREE.Points(geo,new THREE.ShaderMaterial({
+   uniforms:{t:{value:0},night:{value:0},px:{value:720}},depthWrite:false,transparent:true,blending:THREE.AdditiveBlending,
+   vertexShader:`attribute vec3 color;varying vec3 tint;varying float bulb;uniform float t,px;void main(){
+    vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;
+    bulb=step(.1,abs(position.x/1.46-floor(position.x/1.46+.5)));
+    gl_PointSize=clamp(mix(2.25,.24,bulb)*px/max(1.,-v.z),2.,182.);
+    tint=color*(.9+.1*sin(t*2.+position.x*3.+position.y));}`,
+   fragmentShader:`varying vec3 tint;varying float bulb;uniform float night;void main(){
+    vec2 p=gl_PointCoord*2.-1.;float d=dot(p,p);float a=mix((.115+night*.24)*exp(-4.*d),exp(-4.*d)*.83+exp(-35.*d),bulb);
+    gl_FragColor=vec4(tint,a*(1.-smoothstep(.64,1.,d)));}`}));
+  glow.onBeforeRender=r=>{const u=glow.material.uniforms;u.t.value=now;u.night.value=1-THREE.MathUtils.smoothstep(Math.sin(kdDayPhase()*6.283),-.18,.87);u.px.value=r.domElement.height};
+  g.add(glow)
+ }
+ for(const [,t] of GATES){const [x,z]=ANG(26,t);assemble(x,z,t,false)}
+ // Four interior wall bays. The north-east bay is beyond the stable paddock.
+ for(const t of [4.22,4.22-Math.PI,2.36,5.51]){
+  const [x,z]=ANG(86,t);assemble(x,z,t,true)
  }
 }
 // One continuous sheet of paving, with a common stone scale at every junction.
@@ -537,7 +612,7 @@ function kdYelkorPaving(V){
   for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){
    const x=i*step,z=j*step,u=x*c-z*s,v=x*s+z*c;
    const d=Math.hypot(u,Math.max(start-v,0,v-end));if(d>pad)continue;
-   const grain=.19*Math.sin(x*1.4+z*.73)+.11*Math.sin(z*2.9-x*2.2)+.075*Math.sin(x*9.1+z*6.3);
+   const grain=.33*Math.sin(x*1.4+z*.73)+.11*Math.sin(z*2.9-x*2.2)+.075*Math.sin(x*9.1+z*6.3);
    const edge=1-smooth(d+grain,radius-feather,radius+feather);
    const cap=fade?smooth(v+grain,start-1,start+2)*(1-smooth(v+grain,end-fade,end+.9)):1;
    const k=(mid+j)*stride+mid+i;
@@ -545,7 +620,7 @@ function kdYelkorPaving(V){
   }
  }
  stamp(0,0,0,16.6,1.35,0,.94);
- for(const [r,t] of GATES)stamp(t,11,r+4,2.28,1.04,6,.9);
+ for(const [r,t] of GATES)stamp(t,11,r+4,2.32,1.31,6,.9);
  for(const key of Object.keys(KD_YELKOR_SHOPS)){
   const b=CITY.b[key],a=b.ry-Math.PI,end=Math.hypot(b.x-V.x,b.z-V.z)-b.d/2;
   stamp(a,11,end,1.49,.84,key==='ahir'?5:3.5,key==='ahir'?.56:.76);
@@ -554,11 +629,14 @@ function kdYelkorPaving(V){
  function point(k){
   if(ids[k])return ids[k]-1;
   const x=(k%stride-mid)*step,z=(Math.floor(k/stride)-mid)*step;
-  vertices.push(V.x+x,H(V.x+x,V.z+z),V.z+z);uv.push((x+.065*Math.sin(z*.84)+.16*Math.sin(x*.36))/3.23,(-z+.09*Math.sin(x*.65)+.13*Math.sin(z*.46))/2.63);
+  vertices.push(V.x+x,H(V.x+x,V.z+z),V.z+z);const u=x+.19*Math.sin(z*.67)+.43*Math.sin(x*.42+z*.16);
+  const v=-z+.21*Math.sin(x*.69)+.38*Math.sin(z*.5-x*.18);
+  uv.push((u+.18*v)/4.28,(v-.18*u)/3.59);
   // Low-frequency stone patina plus moss close to the feathered edge.
   const grain=.5+.25*Math.sin(x*.57+z*.24)+.18*Math.sin(z*.83-x*.31);
   const moss=(1-mask[k]/255)*Math.max(0,Math.sin(x*.93+z*.66)*Math.cos(z*.4-x*.29))*.16;
-  colors.push(Math.round(250-35*grain-50*moss),Math.round(249-29*grain+6*moss),Math.round(245-32*grain-55*moss),mask[k]);ids[k]=vertices.length/3;return ids[k]-1;
+  const wear=Math.max(0,Math.sin(.76*x+.19*z)+.66*Math.cos(.64*z-.47*x)-.48)*.39;
+  colors.push(Math.round(250-35*grain-50*moss),Math.round(249-29*grain+6*moss),Math.round(245-32*grain-55*moss),Math.round(mask[k]*(1-wear*(1-.85*smooth(mask[k],155,225)))));ids[k]=vertices.length/3;return ids[k]-1;
  }
  for(let k=0;k<mask.length-stride-1;k++){
   if(!(mask[k]|mask[k+1]|mask[k+stride]|mask[k+stride+1]))continue;
@@ -581,30 +659,22 @@ function kdYelkorSlabData(V,height){
  const pos=[],uv=[],col=[],ix=[];
  const hash=(i,j)=>{const n=Math.sin(i*127.1+j*311.7)*43758.5453;return n-Math.floor(n)};
  const ca=Math.cos(.23),sa=Math.sin(.23);
- const row=j=>j*.83+(hash(j,7)-.5)*.22;
+ const row=j=>j*.86+(hash(j,7)-.5)*.39;
  const shadeSet=[[.91,.89,.84],[.72,.76,.80],[.85,.84,.79],[.69,.69,.65],[.83,.78,.71]];
  for(let j=-20;j<20;j++){
   const lo=row(j),hi=row(j+1);
   let x=-17-hash(j,49)*1.5;
   for(let i=1;x<17;i++){
-   const left=x;x+=.83+hash(i+7,j)*.88;
-   const end=(k,u,z)=>[u+(hash(k,j+1)-.5)*.16+(z-lo)*(hash(k+67,j)-.5)*.15,z];
+   const left=x;x+=.76+hash(i+7,j)*1.23;
+   const end=(k,u,z)=>[u+(hash(k,j+1)-.5)*.22+(z-lo)*(hash(k+67,j)-.5)*.15,z];
    const corners=[end(i,left,lo),end(i,left,hi),end(i+1,x,hi),end(i+1,x,lo)];
    const cx=corners.reduce((s,p)=>s+p[0],0)/4,cz=(lo+hi)/2,r=Math.hypot(cx,cz);
    if(r<4.95||r>15.15||corners.some(([a,b])=>Math.hypot(a,b)<4.1))continue;
-   // Halkayı delme. En uzak köşe ile kenarın merkeze en yakın noktası arasını denetle.
-   if(Math.abs(r-12.05)<1.4){
-    const nearest=Math.min(...corners.map(([a,b],k)=>{
-     const [x,z]=corners[(k+1)%4],u=x-a,v=z-b,t=Math.max(0,Math.min(1,-(a*u+b*v)/(u*u+v*v)));
-     return Math.hypot(a+t*u,b+t*v)
-    }));
-    if(nearest<12.14&&corners.some(([a,b])=>Math.hypot(a,b)>11.96))continue
-   }
    const ring=[];
    for(let k=0;k<4;k++){
     const a=corners[k];
     for(const n of [3,1]){
-     const b=corners[(k+n)%4],t=(.032+.095*hash(i*11+k,j*7+n))/Math.hypot(b[0]-a[0],b[1]-a[1]);
+     const b=corners[(k+n)%4],t=(.04+.145*hash(i*11+k,j*7+n))/Math.hypot(b[0]-a[0],b[1]-a[1]);
      ring.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)])
     }
    }
@@ -617,7 +687,7 @@ function kdYelkorSlabData(V,height){
     for(const v of tint)col.push(Math.min(1,v*tone*shade))
    }
    for(let band=0;band<2;band++)ring.forEach(([a,b],k)=>{
-    const wear=hash(i*8+k,j+31),inset=band ? .056+.036*wear : .021;
+    const wear=hash(i*8+k,j+31),inset=band ? .065+.047*wear : .021;
     vertex(lerp(a,cx,inset),lerp(b,cz,inset),band?h-.004*wear:.0055,band ? .89+.13*wear : .48)
    });
    vertex(cx,cz,h+.005,1.03);
@@ -675,7 +745,7 @@ function kdYelkorPlaza(V){
  kdYelkorPaving(V);
  kdYelkorSlabs(V);
  const M=aMats();
- for(const [r,width,mat] of [[12.1,.10,M.bronze],[4.1,.14,M.bronze],[3.7,.25,M.stoneDark]]){
+ for(const [r,width,mat] of [[4.1,.14,M.bronze],[3.7,.25,M.stoneDark]]){
   const ring=new THREE.RingGeometry(r-width,r,96);ring.rotateX(-Math.PI/2);
   mesh(ring,mat,V.x,H(V.x,V.z)+.003,V.z);
  }

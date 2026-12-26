@@ -21,10 +21,12 @@ function tickPet(dt){if(!pet)return;const D=PETS[pet.id];const tx=P.x-Math.sin(f
  if(D.autoGold){pet.gT=(pet.gT||0)-dt;if(pet.gT<=0){pet.gT=.5;for(const o of DROPS){if(o.d&&o.d.kind==='gold'&&Math.hypot(o.x-P.x,o.z-P.z)<9){pickDrop(o);break}}}}}
 
 /* ---- binekler: Sketchfab CC-BY modelleri indirilince MOUNTS listesine eklenir ---- */
-const MOUNTS={// her biri ayrı bir model (renk değişimiyle üretilmiş binek yok)
+const MOUNTS={// rig, tören koşumunun kullandığı temel iskelet
  donkey:{n:'Eyerli Eşek',model:'mnt_donkey',h:1.75,spd:30,price:8000,lvl:5,seat:1.15,ry:Math.PI/2},
  bear:{n:'Boz Ayı',model:'mnt_bear',h:1.55,spd:40,price:40000,lvl:20,seat:1.3,ry:0},
  buffalo:{n:'Kara Manda',model:'mnt_buffalo',h:1.75,spd:42,price:60000,lvl:25,seat:1.5,ry:0},
+ sedef:{n:'Sedef Geyiği',model:'mnt_deer',rig:'deer',h:1.9,spd:48,price:25000,lvl:15,seat:1.25,ry:0},
+ sancak:{n:'Sancak Mandası',model:'mnt_buffalo',rig:'buffalo',h:1.75,spd:42,price:60000,lvl:25,seat:1.5,ry:0},
  deer:{n:'Orman Geyiği',model:'mnt_deer',h:1.9,spd:48,price:25000,lvl:15,seat:1.25,ry:0},
  phoenix:{n:'Kor Anka (uçan)',model:'mnt_phoenix',h:2.2,spd:60,price:150000,lvl:35,seat:1.1,ry:0,fly:2.2},
  dragon:{n:'Kızıl Ejder (koşarken uçar)',model:'mnt_dragon',h:2.6,spd:80,price:400000,lvl:45,seat:1.75,ry:0,flyRun:5}};
