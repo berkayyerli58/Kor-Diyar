@@ -1176,19 +1176,34 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 #lootL .lt.npc b{font:700 14px/17px KSans,sans-serif!important;color:#ffda82!important}
 #lootL .lt.npc small{font:500 12px/15px KSans,sans-serif!important;color:#fff!important}
 
+#hud #kd-pvp{left:20px;top:124px}#hud #kd-pvp-menu{left:20px;top:150px;max-width:calc(100vw - 42px)}
+/* Yelkor • twin gauges and a split bronze collar */
+#kpl{left:12px;top:8px;width:382px;height:112px;transform-origin:top left;pointer-events:none;--bronze:linear-gradient(#ffedb7,#8d683d 16%,#382115 35%,#ebbe7a 60%,#684020 83%,#d29c56)}
+#kpl .k-por{width:112px;height:112px;pointer-events:auto}
+#kpl .k-porf{inset:5px;border-radius:50%;background:conic-gradient(#342014,#cf9a58 9%,#56402c 16%,#f6d48e 28%,#804027 38%,#ffd88b 55%,#562b16 68%,#f8c971 84%,#392317);box-shadow:0 2px 5px #000,0 0 0 2px #1a100a,inset 0 0 0 1px #fee1a870}
+#kpl #kpor{inset:9px;width:94px;height:94px;z-index:1;box-shadow:0 0 0 2px #221207;pointer-events:none}
+.kd-coals{position:absolute;inset:0;width:100%;z-index:2;filter:drop-shadow(0 0 3px #ff5600);pointer-events:none}
+#kpl .k-bars{box-sizing:border-box;position:absolute;left:84px;top:26px;margin:0;width:277px;height:60px;padding:9px 24px 9px 32px;border:3px solid transparent;border-radius:0 21px 21px 0;background:linear-gradient(#261a14,#0e0908 18%,#19110f 72%,#090706) padding-box,var(--bronze) border-box!important;box-shadow:0 0 0 2px #1c120d,0 3px 6px #000a}
+#kpl .k-bars:before,#kpl .k-bars:after{display:none}
+#kpl .k-name{position:absolute;left:31px;top:-23px;max-width:236px;white-space:nowrap;text-shadow:0 1px 3px black,0 0 3px black}
+#kpl .k-name span{font:600 14px/18px KSans,sans-serif;color:#ffe5b4}
+#kpl .k-name small{color:#f5e3c9;overflow:hidden;text-overflow:ellipsis}
+#kpl .k-bar{height:15px;margin:0 0 5px;border-radius:9px;border:1px solid #a27c50;background:#110e0e;box-shadow:0 0 0 1px #000,inset 0 1px 3px #000}
+#kpl .k-bar i{box-shadow:inset 0 1px 1px #ffffff65,inset 0 -1px 2px #0009}
+#khp{background:linear-gradient(#67130f,#cd3825 30%,#952013 55%,#580807 88%,#ab3723)}
+#kmp{background:linear-gradient(#0c3858,#237fbc 30%,#105489 55%,#062848 88%,#1f6590)}
+#kpl .k-bar span{font:600 12px/15px KSans,sans-serif;color:#fff2d7;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000,1px 0 2px #000,-1px 0 2px #000}
+#kpl .k-medal{left:340px;top:36px;width:40px;height:40px;background:radial-gradient(circle,#15100e 47%,#976332 49%,#ffdfa4 51%,#281b13 55%,#664329 60%,#c89a60 64%,#211711 68%,transparent 70%);filter:drop-shadow(0 2px 2px #000)}
+#kpl .k-medal b{font:700 15px Georgia,serif;color:#ffe2a5}
+#kpl .k-medal:before{content:"";position:absolute;top:-13px;width:15px;height:15px;transform:rotate(45deg);background:linear-gradient(135deg,#fff0bb,#986134 47%,#56331e 50%,#c29662);box-shadow:0 0 0 1px #21150e,6px -6px 0 -3px #b28857,-6px 6px 0 -3px #b28857}
+#kpl #kfx{position:absolute;left:30px;top:58px;flex-wrap:wrap;width:225px;pointer-events:auto}
+@media(max-width:1180px){#kpl{transform:scale(.86)}}
+@media(max-width:1100px){#kpl{transform:scale(.73)}#ktf{top:106px}}
+@media(max-width:540px){#kpl{transform:scale(.62);left:3px;top:3px}}
+
 /* =================== YENİ GÖRÜNÜM (170) ===================
    body.kd-yeni: çerçevesiz, hafif ve ekranın kenarında kalan arayüz. */
 .kd-yeni{--y-ic:rgba(12,15,20,.66);--y-cz:rgba(255,255,255,.13);--y-yz:#f3f5f7;--y-sn:rgba(243,245,247,.62);--y-vr:#ffb45c}
-.kd-yeni #kpl{left:50%!important;top:auto!important;bottom:92px!important;width:452px!important;height:34px!important;transform:translateX(-50%)!important;background:none!important;border:0!important}
-.kd-yeni #kpl .k-por{display:none!important}
-.kd-yeni #kpl .k-bars{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important}
-.kd-yeni #kpl .k-bars::before,.kd-yeni #kpl .k-bars::after,.kd-yeni #kpl::before,.kd-yeni #kpl::after{display:none!important}
-.kd-yeni #kpl .k-name{display:none!important}
-.kd-yeni #kpl .k-bar{position:absolute!important;left:0!important;right:0!important;width:auto!important;margin:0!important;border:0!important;border-radius:3px!important;background:rgba(8,10,14,.58)!important;box-shadow:0 1px 6px rgba(0,0,0,.35)!important;overflow:hidden!important}
-.kd-yeni #kpl .k-bar.hp{top:8px!important;height:14px!important}
-.kd-yeni #kpl .k-bar.mp{top:25px!important;height:6px!important}
-.kd-yeni #kpl .k-bar.mp *:not(i){font-size:0!important}
-.kd-yeni #kpl .k-bar.hp b,.kd-yeni #kpl .k-bar.hp span{font:600 11px/14px KSans,sans-serif!important;letter-spacing:.02em;text-shadow:0 1px 2px #000b!important}
 .kd-yeni #kbar{background:none!important;border:0!important;box-shadow:none!important;bottom:18px!important}
 .kd-yeni #kbar::before,.kd-yeni #kbar::after{display:none!important}
 .kd-yeni #kbar .k-slot{border:1px solid var(--y-cz)!important;border-radius:9px!important;background:var(--y-ic)!important;box-shadow:0 2px 10px rgba(0,0,0,.28)!important;outline:0!important}
@@ -1222,4 +1237,3 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-yeni .k-np .k-staff{zoom:.46;margin-bottom:0!important;opacity:.9}
 .kd-yeni .k-np .k-nl,.kd-yeni .k-np .k-nl b{font-family:KSans,sans-serif!important}
 @media (prefers-reduced-motion:reduce){.kd-yeni #kd-chat .kc-head,.kd-yeni #kd-chat .kc-write{transition:none}}
-.kd-yeni #kd-pvp{left:14px;top:14px}.kd-yeni #kd-pvp-menu{left:14px;top:40px}

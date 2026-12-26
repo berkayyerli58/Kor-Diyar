@@ -12,7 +12,12 @@ const kdIcoStage=l=>l>=34?3:l>=25?2:l>=16?1:0;
 function icoPos(k,sz=46,lv=0){const n=KD_ICO.idx[k];if(n!==undefined)return`background-image:url(assets/ui/yetenekler.webp);background-position:${-kdIcoStage(lv)*sz}px ${-n*sz}px;background-size:${4*sz}px auto`;const i=ICN.idx[k];if(i===undefined)return'';const sc=sz/ICN.size;return`background-position:${-(i%ICN.cols)*sz}px ${-Math.floor(i/ICN.cols)*sz}px;background-size:${ICN.cols*sz}px auto`}
 const fmtTR=n=>Math.round(n).toLocaleString('tr-TR');
 const HUD=document.createElement('div');HUD.id='khud';HUD.innerHTML=`
-<div id="kpl" class="k-unit"><div class="k-por" data-w="wChar" title="Karakter bilgileri (C)"><canvas id="kpor" width="96" height="96"></canvas><i class="k-porf"></i><div class="k-medal"><b id="klv">1</b></div></div>
+<div id="kpl" class="k-unit"><div class="k-por" data-w="wChar" title="Karakter bilgileri (C)"><canvas id="kpor" width="224" height="224"></canvas><i class="k-porf"></i>
+ <svg class="kd-coals" viewBox="0 0 112 112" aria-hidden="true">
+  <defs><linearGradient id="kdHeat" x2="0" y2="1"><stop stop-color="#a42309"/><stop offset=".48" stop-color="#ff882f"/><stop offset=".73" stop-color="#fff3ae"/><stop offset="1" stop-color="#fe6012"/></linearGradient>
+  <path id="kdFlame" d="M6 69 Q1 58 8 41 L8 48 Q11 30 29 19 Q16 30 15 39 L19 35 Q9 49 10 57 L8 54 Z"/></defs>
+  <g fill="url(#kdHeat)"><use href="#kdFlame"/><use href="#kdFlame" transform="rotate(180 56 56)"/><use href="#kdFlame" transform="rotate(-68 56 56)"/></g>
+ </svg><div class="k-medal"><b id="klv">1</b></div></div>
  <div class="k-bars"><div class="k-name"><span id="kname"></span><small id="kspec"></small></div>
   <div class="k-bar hp"><i id="khp"></i><em id="khpd"></em><span id="khpt"></span></div><div class="k-bar mp"><i id="kmp"></i><span id="kmpt"></span></div>
   <div class="k-fx" id="kfx"></div></div></div>
@@ -54,7 +59,7 @@ let hpShow=1,tShow=1,bShow=1,lastLv=-1,porDone='';
 function tickHud(dt){if(!started||!S)return;const hpF=clamp(P.hp/S.hp,0,1),mpF=clamp(P.mp/S.mp,0,1);
  $('#khp').style.width=hpF*100+'%';hpShow=hpShow>hpF?Math.max(hpF,hpShow-dt*.45):hpF;$('#khpd').style.width=hpShow*100+'%';
  $('#khpt').textContent=`${fmtTR(P.hp)} / ${fmtTR(S.hp)}`;$('#kmp').style.width=mpF*100+'%';$('#kmpt').textContent=`${fmtTR(P.mp)} / ${fmtTR(S.mp)}`;
- if(P.lvl!==lastLv){lastLv=P.lvl;$('#klv').textContent=P.lvl;$('#kname').textContent=P.name;renderHot()}$('#kspec').textContent=spec()?spec().n:cls().n;
+ if(P.lvl!==lastLv||$('#kname').textContent!==P.name){lastLv=P.lvl;$('#klv').textContent=P.lvl;$('#kname').textContent=P.name;renderHot()}$('#kspec').textContent=spec()?spec().n:cls().n;
  kdTickExperience(dt);kdRenderCharacter();kdTickInventoryMoney();
  $('#kgold').innerHTML=`<b>${fmtTR(P.gold)}</b> akçe`;kdTickQuick();
  // güçlendirmeler ve etkiler
@@ -68,13 +73,46 @@ function tickHud(dt){if(!started||!S)return;const hpF=clamp(P.hp/S.hp,0,1),mpF=c
    const tf=[t.stun>0?'<i class="k-st stun">Sersem</i>':'',t.slow?'<i class="k-st slow">Yavaş</i>':'',t.root>0?'<i class="k-st root">Kök</i>':'',t.dots&&t.dots.length?'<i class="k-st dot">Süreli hasar</i>':''].join('');if($('#ktfx').innerHTML!==tf)$('#ktfx').innerHTML=tf}}
  if(porDone!==P.cls+(me?me.obj.uuid:''))drawPortrait()}
 {const _u=update;let hudElapsed=0;update=function(dt){_u(dt);hudElapsed+=dt;if(hudElapsed>=.05){const elapsed=hudElapsed;hudElapsed=0;tickHud(elapsed)}}}
-// portre: oyuncunun yüzünü sahneden ayrı bir kamerayla çiz
-const porCam=new THREE.PerspectiveCamera(22,1,.05,20);let porRT=null;
-function drawPortrait(){if(!me)return;let head=null;me.obj.traverse(o=>{if(!head&&o.isBone&&/Head$/.test(o.name))head=o});if(!head)return;me.obj.updateMatrixWorld(true);
- const hp=head.getWorldPosition(new THREE.Vector3());const f=new THREE.Vector3(Math.sin(me.obj.rotation.y),0,Math.cos(me.obj.rotation.y));porCam.position.copy(hp).addScaledVector(f,.85).add(new THREE.Vector3(0,.06,0));porCam.lookAt(hp.x,hp.y+.02,hp.z);
- if(!porRT)porRT=new THREE.WebGLRenderTarget(96,96);const prev=renderer.getRenderTarget();const nf=scene.fog;scene.fog=null;renderer.setRenderTarget(porRT);renderer.render(scene,porCam);renderer.setRenderTarget(prev);scene.fog=nf;
- const px=new Uint8Array(96*96*4);renderer.readRenderTargetPixels(porRT,0,0,96,96,px);const cv=$('#kpor'),cx=cv.getContext('2d'),im=cx.createImageData(96,96);for(let y=0;y<96;y++)im.data.set(px.subarray((95-y)*384,(96-y)*384),y*384);cx.putImageData(im,0,0);porDone=P.cls+me.obj.uuid;kdCopyPortraits()}
-
+// Render a class bust once, without weather, weapons or other world objects.
+const kdHudFaces=new Map();
+function drawPortrait(){
+ if(!me)return;
+ const c=P.cls,g=CLSG[c],cv=$('#kpor'),size=cv.width,cx=cv.getContext('2d');
+ if(!g)return;
+ const cached=kdHudFaces.get(c);
+ if(cached)cx.putImageData(cached,0,0);
+ else{
+  const stage=new THREE.Scene(),cam=new THREE.PerspectiveCamera(23,1,.05,4);
+  const ch=makeChar(g,CLASSES[c].h,m=>{
+   const portrait=playerModelMaterial(c,g,m,true);
+   // Keep blink weight at zero for the cached still.
+   if(g.userData?.kdFaceWeight)portrait.onBeforeRender=THREE.Material.prototype.onBeforeRender;
+   return portrait;
+  });
+  const previous=renderer.getRenderTarget(),rt=new THREE.WebGLRenderTarget(size,size,{samples:2});
+  rt.texture.colorSpace=THREE.SRGBColorSpace;
+  try{
+   stage.add(ch.obj);ch.obj.updateMatrixWorld(true);
+   const head=kdRigBone(ch.obj,'Head'),focus=head?kdRigPoint(head):new THREE.Vector3(0,CLASSES[c].h*.90,0);
+   focus.y+=.015;
+   cam.position.copy(focus).add(new THREE.Vector3(-.135,.035,1.03));cam.lookAt(focus);
+   stage.background=new THREE.Color(0x211819);
+   const key=new THREE.DirectionalLight(0xffe2c3,2.35),rim=new THREE.DirectionalLight(0xffac52,3.2);
+   key.position.set(-2,3,4);rim.position.set(3,2,-2);
+   stage.add(key,rim,new THREE.HemisphereLight(0xfff5ed,0x9daacc,1.45));
+   renderer.setRenderTarget(rt);renderer.render(stage,cam);
+   const px=new Uint8Array(size*size*4),im=cx.createImageData(size,size),stride=size*4;
+   renderer.readRenderTargetPixels(rt,0,0,size,size,px);
+   for(let y=0;y<size;y++)im.data.set(px.subarray((size-y-1)*stride,(size-y)*stride),y*stride);
+   cx.putImageData(im,0,0);kdHudFaces.set(c,im);
+  }finally{
+   renderer.setRenderTarget(previous);rt.dispose();
+   for(const m of ch.mats)m.dispose();
+   const rigs=new Set();ch.obj.traverse(o=>{if(o.skeleton)rigs.add(o.skeleton)});for(const rig of rigs)rig.dispose();
+  }
+ }
+ porDone=c+me.obj.uuid;kdCopyPortraits();
+}
 /* ---- isim plakaları: seviye arması + tür rengi; oyuncunun kendi plakası ---- */
 const MYNP=document.createElement('div');MYNP.className='k-np me';MYNP.innerHTML='<small class="k-title"></small><div class="k-nl"><span class="k-lv2"></span><b></b></div>';$('#hud').appendChild(MYNP);
 tickNames=function(){const w=innerWidth,h=innerHeight,hunt=starterVisible()?starterNext():null;let k=0;

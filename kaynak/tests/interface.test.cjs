@@ -82,3 +82,11 @@ test('one point updates both combat attributes including fractional percentages 
  const values=c.kdCharacterValues(saved,s,200).rows[1][1].map(r=>r[1]);
  for(const label of ['%0,2','%5,15','%0,03','%0,05','%0,1'])assert.ok(values.includes(label),label);
 });
+test('portrait HUD shares two live gauges across modes and keeps the separate XP orb',()=>{
+ const unit=hud.slice(hud.indexOf('<div id="kpl"'),hud.indexOf('<div id="ktf"'));
+ assert.equal(unit.match(/class="k-bar /g).length,2);
+ for(const id of ['kpor','khp','khpd','khpt','kmp','kmpt','klv','kfx'])assert.ok(unit.includes('id="'+id+'"'));
+ assert.doesNotMatch(unit,/kxp|kd-exp-orb/);
+ assert.doesNotMatch(css,/\.kd-yeni #kpl \.k-por\s*\{display:none/);
+ assert.match(hud,/kdHudFaces\.get\(c\)/);
+});

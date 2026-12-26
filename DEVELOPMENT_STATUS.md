@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.226 — Portreli can ve mana göstergesi
+
+- Yeni ve Klasik görünümde sol üstte sınıf portresi, kırmızı can ve mavi mana çubukları ile seviye madalyonu yer alır. Mevcut deneyim küresi korunur. PvP düğmesi portrenin altına taşındı.
+- Portre, oyunun sınıf modelinden ayrı ışıkla bir kez çizilir ve sınıfa göre önbelleğe alınır. Kuşanılan eşyaları göstermez. Çerçeve ve kor ayrıntıları özgün CSS/SVG çizimidir. Yeni dış varlık yok.
+- Dört model tarayıcıda ayrı arayüz sahnesinde incelendi. Karşılaştırma görselindeki değerler örnektir. Gerçek ekran kartı performansı ve canlı oturum doğrulanmadı.
+
 ## 2026.12.27.225 — Eyerde kılıç tutuşu
 
 - Savaşçının dördüncü kesişinde ön kol ile kılıç doğrultusu çakışırken avuç ters dönebiliyordu. Dönüş artık ön koldan geliyor. Bekleme ve kesiş aynı kabza tutuşunu kullanıyor. Sağ ve sol vuruş sırası, hasar ve süre değişmedi.
