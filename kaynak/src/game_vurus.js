@@ -129,14 +129,14 @@ function kdVurusClips(g,height,cls){
  const coz=(m,u,bas,wrist)=>{
   for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
   // İlk karede önceki vuruşun bitişini aynen devral, ardından kalçadan omuza doğru dön.
-  const d=m.d,lead=T.son==='kd_vr_nd'?.7*yum(u/.16):m.akici?.74*yum(u/.16):1;
+  const d=m.d,lead=T.son==='kd_vr_nd'?.45*yum(u/.16):m.akici?.74*yum(u/.16):1;
   const f=kdVrOku(m,u),fh=kdVrOku(m,u+.070*lead/d),fs=kdVrOku(m,u+.045*lead/d),fm=kdVrOku(m,u+.022*lead/d),L_=ayak(m,'L',u,bas.L),R_=ayak(m,'R',u,bas.R),ag=T.son==='kd_vr_nd'?.54+(fh[14]-.54)*.60:fh[14],hop=f[13],yaw=f[15],
    gx=(L_[0]*ag-R_[0]*(1-ag))*.62*olc,gz=(L_[1]*ag+R_[1]*(1-ag))*.62*olc;
   // Ağırlık basan ayağa geçer; kalça iki ayağın arasından o yana kayar.
   // Çöküşü sınıfın kendi bekleme yüksekliğine yaklaştır. Sıçrama ve ayak izi korunur.
   const baseDrop=T.v[0].k[0][4][2],drop=baseDrop+(fs[11]-baseDrop)*(m.akici?.82:T.son==='kd_vr_nd'?.38:1);
   pos(H,V(bh.x+gx,bh.y+(hop-drop)*olc,bh.z+gz+Math.max(0,f[9])*.05));
-  const t=(b,x,y,z)=>set(b,rot(x,y,z).multiply(bq.get(b))),kt=fh[10]*(T.son==='kd_vr_nd'?.82:.56),la=(L_[1]-R_[1])*.10;
+  const t=(b,x,y,z)=>set(b,rot(x,y,z).multiply(bq.get(b))),kt=fh[10]*(T.son==='kd_vr_nd'?.68:.56),la=(L_[1]-R_[1])*.10;
   t(H,fh[9]*.30,kt,fh[12]*.35+(ag-.5)*-.07);t(S,fs[9]*.55,kt*.55+fs[10]*.32,fs[12]*.55);t(M,fm[9]*.80,kt*.2+fm[10]*.70,fm[12]*.8);t(C,f[9],f[10],f[12]);t(N,f[9]*.42,f[10]*.40,f[12]*.25);t(F,f[9]*.10+.03,f[10]*.13,f[12]*.05);
   for(const l of legs){const a=l.sign>0?L_:R_,yer=l.sign>0?ag:1-ag,ac=l.sign*a[2],top=(1-a[3])*yum((.42-yer)/.42)*(a[1]<0?1:.25),ft=V(bh.x+l.sign*a[0]*olc,l.foot.y+(a[3]*(T.son==='kd_vr_nd'?(m.tur?.086:.038):.075)+top*.052+hop*(l.sign<0?1.25:1))*olc,l.foot.z+a[1]*olc+top*.02);
    ik(l.a,l.b,l.c,ft,V(l.sign*.12+Math.sin(ac),0,Math.cos(ac)));set(l.c,rot(0,ac,0).multiply(rot(top*.42+a[3]*(T.son==='kd_vr_nd'?.115:.24),0,0)).multiply(l.footQ));
@@ -162,22 +162,22 @@ function kdVurusClips(g,height,cls){
 function kdNinTablo(o,c){
  const k=1.84/1.778,w=c.acik/200*k,oa=c.onArka/114*k,D_=Math.PI/180;
  const L=[w,.62*oa,c.onAyak*D_],R=[w,-.52*oa,c.arkaAyak*D_];
- // Hançerler önde, bilek yönü sabit. Kalça kısa bir dönüşle dirseğe öncülük eder.
- const frame=(t,s,turn,reach,side,free,weight)=>{
-  // Temasta alçal, kesişten sonra karşı eli bir sonraki vuruşa taşı.
-  const load=Math.max(0,(reach-.225)/.19);
-  const active=[side,-.29+load*.118,reach],other=[.18+.04*load,-.295,free];
+ // Kalça önce döner. El hedefleri göğüsle yay çizer, bilek kendi başına savrulmaz.
+ const frame=(t,s,turn,reach,side,free,weight,load,lift=0)=>{
+  const a=turn*.84,c=Math.cos(a),sn=Math.sin(a);
+  const active=[side*c-reach*sn,-.27+load*.085+lift,reach*c+side*sn];
+  const other=[.165*c+free*sn,-.27,free*c-.165*sn];
   return [t,s>0?active:other,[-.15,-.98,-.09],s>0?other:active,
-   [.145+.085*load,s*turn,o[14]*k+.03*load,0,.53+s*weight],,[.15,-.98,-.09]]
+   [.16+.035*load,s*turn,o[14]*k+.032*load,0,.51+s*weight],,[.15,-.98,-.09]]
  };
- const ready=(t,s)=>frame(t,s,-.17,.225,.17,.32,-.055);
+ const ready=(t,s)=>frame(t,s,-.52,.215,.165,.34,-.075,0);
  function cut([d,hit],i){
-  const s=i%2===0?1:-1,step=i===4?.084:i===2?.066:i===0?.077:0;
+  const s=i%2===0?1:-1,lift=[.045,-.03,-.045,.055,.075,-.02][i],step=i===4?.084:i===2?.066:i===0?.077:0;
   return {d,hit,k:[ready(0,s),
-   frame(hit-.205,s,-.19,.22,.19,.32,-.055),
-   frame(hit-.105,s,-.09,.29,.185,.30,-.015),
-   frame(hit,s,.16,.415,.025,.235,.06),
-   frame(hit+.105,s,.225,.368,-.045,.225,.075),
+   frame(hit-.27,s,-.61,.198,.195,.325,-.085,.25),
+   frame(hit-.125,s,-.32,.32,.205,.285,-.03,.6,lift),
+   frame(hit,s,.35,.426,.095,.22,.064,1,lift*.55),
+   frame(hit+.16,s,.71,.375,.075,.205,.095,.78,-lift*.6),
    ready(1,-s)],L:[[.025,.46,w,L[1]+step,L[2]]],R:[[.46,.96,...R]]}
  }
  return {son:'kd_vr_nd',ad:i=>'kd_nin_d_atk'+(i+1),bekle:'kd_nin_d_guard',hz:96,dur:{L,R},veri:i=>({kdNin:'d_atk'+(i+1),kdReverse:true}),bilek:kdNinBilek,
