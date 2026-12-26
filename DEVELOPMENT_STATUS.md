@@ -20,7 +20,7 @@
 ## 2026.12.26.223 — Kılıç Çevirme ışığı
 
 - Hedef, hareket ve hasarı değiştirmeden Master ve üstünde Hamle ve Öfke ile aynı kademe ölçeğinde, kılıca bağlı dolgun bir iz elde etmek.
-- Mavi, mor ve altın katmanlar kılıç hızındaki kısa düşüşlerde yumuşayarak söner. Yakında uçta bir ışık vurgusu oluşur. Düşük ayarda Grand Master zemin izi korunur. Uzakta süs parçacıkları üretilmez.
+- Üç Yönlü Kesme ile aynı renk tablosundan gelen mavi, güneş altını ve kızıl-turuncu katmanlar kılıç hızındaki kısa düşüşlerde yumuşayarak söner. Yakında uçta bir ışık vurgusu oluşur. Grand Master ve Perfect Master üç kez parçacık saçar. Perfect Master ilk savuruşta ek korlar yayar. Düşük ayarda Grand Master zemin izi korunur. Uzakta süs parçacıkları üretilmez.
 - 222'de 120 adım/sn denemesinde 132 satırlık iz alanı doldu. Kapasite 208'e çıktı. Mevcut shader ve beş katman sınırı korundu.
 - Kontrol: tests/spin-fx-223.test.cjs, savasci-219 ve war-duel-218. Chromium yazılım çiziminde gerçek Savaşçı ve başlangıç kılıcıyla sabit açıda karşılaştırıldı. Kalabalık meydan, fiziksel GPU ve ağ doğrulanmadı.
 

@@ -171,29 +171,43 @@ const KD_DON_FS=`uniform vec3 uKoyu,uAcik,uUc;uniform float uGuc,uTur,uEnerji;va
    if(uTur>.5)a*=smoothstep(0.,.095,k);
   }
   a*=son*son*bas*uGuc;if(a<.004)discard;vec3 c=mix(uKoyu,uAcik,clamp(b+.25,0.,1.));c=mix(c,uUc,clamp(b*b*(1.-k)*.9,0.,1.));gl_FragColor=vec4(c,min(a,.92));}`;
-// Katman: tür, iç-dış oran (kılıç boyuna göre), açılma m, ömür sn, güç, koyu, açık, uç rengi, yerde mi, yükseklik, yükselme
+// Katman: tür, iç/dış oran, açılma, ömür, güç, zemin, yükseklik, yükselme.
+// Üç Yönlü Kesme ile aynı kdSkillRank paletini kullan. Normal iz gümüş kalır.
 const KD_DON_KAT=Object.freeze([
- [[0,.24,1.02,.10,.24,.80,0x8fa2b8,0xe4eef8,0xffffff],[1,.62,1.16,.35,.34,.34,0x7f97ad,0xd5e6f2,0xffffff]],
- [[0,.16,1.09,.16,.35,1.06,0x3a62d8,0x8fd0ff,0xffffff],[1,.44,1.38,.68,.52,.91,0x3450c8,0x52d8ee,0xe8fbff],[2,.62,1.60,.60,.48,.52,0x3a5ab8,0x9ad4ff,0xffffff,1,.13]],
- [[0,.16,1.10,.16,.38,1.0,0x5a34d0,0xa88cff,0xffffff],[1,.46,1.48,.94,.65,1.06,0x5024c4,0x4fb4ff,0xf0eaff],[1,.34,.86,.42,.50,.62,0xb06a10,0xffd070,0xfff6d8],[2,.70,1.80,1.0,.62,.56,0x4a2cb8,0x8fb4ff,0xffffff,1,.13]],
- [[0,.14,1.14,.18,.50,1.22,0x7a3ce8,0xffe2a0,0xffffff],[1,.53,1.59,1.20,.90,1.15,0x5a1ed0,0xb07cff,0xffffff],[1,.92,1.36,1.60,1.05,.90,0x0a8cc0,0x54f0e8,0xeaffff,0,0,.42],[1,.32,.92,.52,.70,.95,0xc4480c,0xffbe4c,0xfff4d0],[2,.66,2.05,1.35,1.0,.88,0x4a22cc,0x5cc8ff,0xfff0c8,1,.13]]]);
+ [[0,.24,1.02,.10,.24,.80],[1,.62,1.16,.35,.34,.34]],
+ [[0,.16,1.09,.16,.35,1.06],[1,.44,1.38,.68,.52,.91],[2,.62,1.60,.60,.48,.52,1,.13]],
+ [[0,.16,1.10,.16,.38,1],[1,.46,1.48,.94,.65,1.06],[1,.34,.86,.42,.50,.62],[2,.70,1.80,1,.62,.56,1,.13]],
+ [[0,.14,1.14,.18,.50,1.22],[1,.53,1.59,1.20,.90,1.15],[1,.92,1.36,1.60,1.05,.90,0,0,.42],[1,.32,.92,.52,.70,.95],[2,.66,2.05,1.35,1,.88,1,.13]]]);
 function kdDonKur(){
  const n=KD_DON_SIRA,g=new THREE.BufferGeometry(),I=[];for(const [k,c] of [['position',3],['aUc',3],['aOrta',3],['aB',4]])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(n*2*c),c).setUsage(THREE.DynamicDrawUsage));
  for(let i=0;i<n-1;i++){const j=i*2;I.push(j,j+1,j+2,j+1,j+3,j+2)}g.setIndex(I);g.setDrawRange(0,0);
  return{g,n:0,t:0,yol:0,son:null,kat:-1,M:Array.from({length:5},()=>{const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{uT:{value:0},uOmur:{value:1},uAc:{value:0},uYer:{value:0},uH:{value:0},uYuk:{value:0},uS:{value:new THREE.Vector2(0,1)},uKoyu:{value:new THREE.Color()},uAcik:{value:new THREE.Color()},uUc:{value:new THREE.Color()},uGuc:{value:1},uTur:{value:0},uEnerji:{value:0}},vertexShader:KD_DON_VS,fragmentShader:KD_DON_FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));m.frustumCulled=false;m.visible=false;m.renderOrder=6;m.name='kd_donus';return m})};
 }
-const KD_DON_SPARK=[null,[0x286be6,0xbffaff],[0x703dee,0xd6ecff],[0xde6815,0xffeb8a]];
 const kdDonV=Array.from({length:3},()=>new THREE.Vector3());
 function kdDonus(dt,actor,hold,lv){
  let d=actor.kdDon;const c=actor.an.cur?.getClip()?.name==='kd_wsk_spin'&&actor.an.lock>0,tm=c?actor.an.cur.time:0,on=c&&tm>.30&&tm<1.0&&!dead&&hold?.userData?.bladeAxis;
  if(!d){if(!on)return;d=actor.kdDon=kdDonKur()}
  d.t+=dt;d.gor=now;
  if(on&&!d.acik){d.acik=true;d.n=0;d.t=0;d.yol=0;d.son=null;d.kiv=0;d.parladi=false;
-  const rank=kdSkillRank(lv||1).index,L=KD_DON_KAT[rank],az=VQ()<.6||camera.position.distanceTo(actor.obj.position)>26;
+  const art=kdSkillRank(lv||1),rank=art.index,L=KD_DON_KAT[rank],az=VQ()<.6||camera.position.distanceTo(actor.obj.position)>26;
   d.rank=rank;d.near=camera.position.distanceTo(actor.obj.position)<=26;
-  const power=rank?KD_SAVAS_KADEME[rank].guc:0;
-  d.omur=0;d.M.forEach((m,i)=>{const k=az&&L.length>3&&i===L.length-2?null:L[i];m.userData.ac=!!k;if(!k)return;const u=m.material.uniforms;u.uTur.value=k[0];u.uS.value.set(k[1],k[2]);u.uAc.value=k[3];u.uOmur.value=k[4];u.uEnerji.value=power*(i<=1?1:.45);
-   u.uGuc.value=k[5]*(1+power*(i===1?(rank===3?.21:.32):.14));u.uKoyu.value.setHex(k[6]);u.uAcik.value.setHex(k[7]);u.uUc.value.setHex(k[8]);u.uYer.value=k[9]||0;u.uH.value=k[10]||0;u.uYuk.value=k[11]||0;d.omur=Math.max(d.omur,k[4])})}
+  const power=rank?art.power:0;
+  d.omur=0;d.colors=[art.base,art.hi];d.pulse=0;
+  d.M.forEach((m,i)=>{
+   const k=az&&L.length>3&&i===L.length-2?null:L[i];
+   m.userData.ac=!!k;if(!k)return;
+   const u=m.material.uniforms;
+   u.uTur.value=k[0];u.uS.value.set(k[1],k[2]);u.uAc.value=k[3];u.uOmur.value=k[4];
+   u.uEnerji.value=Math.min(power,1.2)*(i<=1?1:.45);
+   u.uGuc.value=k[5]*(1+power*(i===1?.22:.10));
+   u.uKoyu.value.setHex(rank?art.base:i?0x7f97ad:0x8fa2b8);
+   u.uAcik.value.setHex(rank?art.hi:i?0xd5e6f2:0xe4eef8);
+   u.uUc.value.setHex(rank?art.core:0xffffff);
+   u.uYer.value=k[6]||0;u.uH.value=k[7]||0;u.uYuk.value=k[8]||0;
+   d.omur=Math.max(d.omur,k[4])
+  });
+  if(rank&&d.near)kdRankGlow({t:'spin',lv})
+ }
  if(!on)d.acik=false;
  if(on&&dt>0){
   const u=hold.userData,o=actor.obj.position,[a,b]=kdDonV;hold.localToWorld(a.copy(u.bladeAxis).multiplyScalar(u.bladeEnd*.10));hold.localToWorld(b.copy(u.bladeAxis).multiplyScalar(u.bladeEnd));
@@ -210,11 +224,18 @@ function kdDonus(dt,actor,hold,lv){
   const i=d.rank;
   if(d.near&&i&&!d.parladi&&d.son.g>.55){
    d.parladi=true;
-   kdYildizFx(KD_DON_KAT[i][0][7],b.x,b.y,b.z,1.55*KD_SAVAS_KADEME[i].boy,.23);
+   kdYildizFx(d.colors[1],b.x,b.y,b.z,1.55*KD_SAVAS_KADEME[i].boy,.23);
+  }
+  // Her istemci kendi kılıç örneğini çizer. İkinci bir ağ olayı gönderme.
+  if(d.near&&i>=2&&d.pulse<3&&tm>=.38+.17*d.pulse){
+   d.pulse++;
+   kdFX.parts({t:'cone',lv},b.x,b.y,b.z,22,.65,.55,'forward',
+    Math.atan2(b.x-o.x,b.z-o.z),{priority:1,size:1.25});
+   if(i===3&&d.pulse===1)kdFX.parts({t:'spin',lv},o.x,o.y+.15,o.z,72,2.9,1.25,'burst',0,{priority:2,size:1.55});
   }
   if((d.kiv-=dt)<=0&&d.son.g>.6&&d.near){
    d.kiv=VQ()<.6?.16:.11;
-   if(i)kdFisFx(KD_DON_SPARK[i],b.x,b.y,b.z,Math.round(10*KD_SAVAS_KADEME[i].adet),.85+.22*i,.44,Math.atan2(b.x-o.x,b.z-o.z));
+   if(i)kdFisFx(d.colors,b.x,b.y,b.z,Math.round(10*KD_SAVAS_KADEME[i].adet),.85+.22*i,.44,Math.atan2(b.x-o.x,b.z-o.z));
    if((d.tz=!d.tz))kdTozFx(o.x+(b.x-o.x)*.8,gY(b.x,b.z),o.z+(b.z-o.z)*.8,2+i,.6+.12*i,.55)
   }
  }
@@ -222,7 +243,11 @@ function kdDonus(dt,actor,hold,lv){
  for(const m of d.M){const v=gor&&m.userData.ac;if(v){m.material.uniforms.uT.value=d.t;if(!m.parent)scene.add(m)}else if(m.parent)m.removeFromParent();m.visible=v}
 }
 // Kılıç hedefe değdiği an: kısa ve güçlü kıvılcım.
-function kdDonusTemas(lv,x,y,z,dir){const i=kdSkillRank(lv||1).index,k=kdSavasK(lv);kdFisFx([[0x8a7050,0xfff0d0],[0x3a70d8,0xe0f6ff],[0xa86a18,0xffe6a0],[0xc85a14,0xfff0b8]][i],x,y,z,Math.round(KD_SAVAS_AYAR.donus.temas*k.adet),.9+.8*k.boy,.42,dir);if(i>1)kdYildizFx(i===3?0xffc870:0xb89aff,x,y,z,1.2+.35*i,.20)}
+function kdDonusTemas(lv,x,y,z,dir){
+ const art=kdSkillRank(lv||1),k=kdSavasK(lv);
+ kdFisFx(art.index?[art.base,art.core]:[0x8a7050,0xfff0d0],x,y,z,Math.round(KD_SAVAS_AYAR.donus.temas*k.adet),.9+.8*k.boy,.42,dir);
+ if(art.index>1)kdYildizFx(art.hi,x,y,z,1.2+.35*art.index,.20)
+}
 kdDonusTemas=kdWrap('dtemas',kdDonusTemas);
 {const o=kdBladeTrail;kdBladeTrail=function(dt,actor){o(dt,actor);if(!actor?.an||typeof scene==='undefined'||P.cls!=='war')return;kdDonus(dt,actor,wHold,actor.kdTurnLevel);kdOfkeAura(dt,actor)}}
 // Ayrılan oyuncunun ve değişen karakterin çizimleri bırakılır.
