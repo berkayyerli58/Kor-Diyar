@@ -1,48 +1,29 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-
-const src=readFileSync(new URL('../src/game_ninja.js',import.meta.url),'utf8');
-const section=src.slice(src.indexOf('const KD_NIN_BLADE_ROOT='),src.indexOf('function kdNinSilah('));
-const api=new Function('THREE','KD_GEAR_TIERS',section+';return {root:KD_NIN_BLADE_ROOT,factor:kdNinBladeFactor,y:kdNinBladeY,stretch:kdNinStretchBlade}')(THREE,14);
-test('48 cm grip scale remains unchanged and only the blade grows within a bounded factor',()=>{
- for(let tier=0;tier<14;tier++)for(const len of [.40,.49,.58,.65]){
-  const tip=len-.09,f=api.factor(len,tip,tier),k=Math.min(1,(.485+.0012*tier)/len);
-  assert.ok(f>=1&&f<=1.28);
-  for(const y of [-.1,0,.07,.105])assert.equal(api.y(y,f),y);
-  assert.ok(api.y(tip,f)>tip);
-  assert.ok((api.y(tip,f)+.09)*k<=.555+.0025*tier+1e-9);
- }
- assert.equal(api.factor(0,.3,0),1);
- assert.equal(api.factor(NaN,.3,0),1);
-});
-function noImages(b){
- const j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12))),bin=b.subarray(28+b.readUInt32LE(12));
- for(const m of j.meshes)for(const p of m.primitives)delete p.material;
- for(const k of ['images','textures','samplers','materials'])delete j[k];
- let data=Buffer.from(JSON.stringify(j));data=Buffer.concat([data,Buffer.alloc((4-data.length%4)%4,32)]);
- const h=Buffer.alloc(20),bh=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+data.length+bin.length,8);h.writeUInt32LE(data.length,12);h.writeUInt32LE(0x4e4f534a,16);bh.writeUInt32LE(bin.length,0);bh.writeUInt32LE(0x004e4942,4);return Buffer.concat([h,data,bh,bin]);
-}
-const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-test('all 14 real dagger GLBs retain grip vertices, vertex/triangle counts and blade-tip consistency',async()=>{
- for(let tier=0;tier<14;tier++){
-  const raw=noImages(readFileSync(new URL('../../oyun/assets/silah/nin_h'+tier+'.glb',import.meta.url)));
-  const loaded=await new Promise((resolve,reject)=>loader.parse(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'',resolve,reject));
-  const inner=new THREE.Group();inner.add(loaded.scene);inner.updateMatrixWorld(true);
-  const before=new THREE.Box3().setFromObject(inner,true),len=before.max.y-before.min.y,f=api.factor(len,before.max.y,tier),records=[];
-  inner.traverse(o=>{if(o.isMesh){const attr=o.geometry.attributes.position,v=new THREE.Vector3(),samples=[];for(let i=0;i<attr.count;i++){v.fromBufferAttribute(attr,i).applyMatrix4(o.matrixWorld);if(v.y<=api.root+.000001||i%19===0)samples.push([i,v.clone()])}records.push({o,samples,count:attr.count,index:o.geometry.index?.count,original:o.geometry})}});
-  assert.ok(f>1,'tier '+tier);
-  api.stretch(inner,f);inner.updateMatrixWorld(true);
-  for(const {o,samples,count,index,original} of records){
-   assert.equal(o.geometry.attributes.position.count,count);assert.equal(o.geometry.index?.count,index);assert.notEqual(o.geometry,original);
-   const v=new THREE.Vector3();
-   for(const [i,p] of samples){v.fromBufferAttribute(o.geometry.attributes.position,i).applyMatrix4(o.matrixWorld);assert.ok(Math.abs(v.x-p.x)<2e-5&&Math.abs(v.z-p.z)<2e-5&&Math.abs(v.y-api.y(p.y,f))<2e-5,'tier '+tier+' vertex '+i)}
-  }
-  const after=new THREE.Box3().setFromObject(inner,true);
-  assert.ok(Math.abs(after.max.y-api.y(before.max.y,f))<2e-5);
-  assert.ok(Math.abs(after.min.y-before.min.y)<2e-5);
- }
-});
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const S=f=>readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),A=f=>readFileSync(new URL('../../oyun/assets/'+f,import.meta.url));
+function oku(b){const n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n)),bin=b.subarray(28+n),p=j.meshes[0].primitives[0],a=j.accessors[p.attributes.POSITION],v=j.bufferViews[a.bufferView],P=[];
+ assert.equal(a.componentType,5126);const o=(v.byteOffset||0)+(a.byteOffset||0),st=v.byteStride||12;for(let i=0;i<a.count;i++)P.push([0,4,8].map(k=>bin.readFloatLE(o+i*st+k)));return {j,p,P,tri:j.accessors[p.indices].count/3}}
+const T=[...Array(14).keys()],kutu=P=>[0,1,2].map(k=>[Math.min(...P.map(p=>p[k])),Math.max(...P.map(p=>p[k]))]);
+test('14 hançer: geniş ağız, avuca oturan kabza, kısa kılıca dönüşmeyen boy, her biri ayrı çizgi',()=>{
+ const iz=new Set();for(const t of T){const {j,p,P,tri}=oku(A('silah/nin_h'+t+'.glb')),b=kutu(P),en=b[0][1]-b[0][0],boy=b[1][1]-b[1][0];
+  assert.ok(boy>.53&&boy<.67,'boy '+t+' '+boy);assert.ok(en>(t<2?.09:.14)&&en<.32,'en '+t+' '+en);
+  for(const q of P)/* yumruğun dışına (6 cm+) taşan boynuz uçları serbest */if(Math.abs(q[1])<.022&&Math.abs(q[0])<.060)assert.ok(Math.abs(q[0])<.024&&Math.abs(q[2])<.024,'kabza '+t+' '+q);
+  assert.ok(tri<9500);assert.ok(p.attributes.TEXCOORD_0!==undefined&&j.materials[0].normalTexture);if(t>=2)assert.ok(j.materials[0].emissiveTexture,'ışık '+t);
+  const d=Array(24).fill(0);for(const q of P){const k=Math.min(23,Math.floor((q[1]-b[1][0])/boy*24));d[k]=Math.max(d[k],Math.abs(q[0]))}iz.add(d.map(x=>Math.round(x*200)).join())}
+ assert.equal(iz.size,14)});
+test('14 yay: iki ucu kirişe yetişir, kol ok yolunu kapatmaz, her biri ayrı çizgi',()=>{
+ const n=S('game_ninja.js'),UC=JSON.parse(n.match(/const KD_NIN_UC=(\[\[.*?\]\])/)[1]);assert.equal(UC.length,14);const iz=new Set();
+ for(const t of T){const {P,tri}=oku(A('silah/nin_y'+t+'.glb')),b=kutu(P),[x,y]=UC[t];
+  for(const s of [1,-1])assert.ok(Math.min(...P.map(q=>Math.hypot(q[0]-x,q[1]-s*y)))<.025,'uç '+t);
+  for(const q of P)if(Math.abs(q[1])<.03)assert.ok(q[0]<.045,'ok yolu '+t);
+  assert.ok(tri<22000);assert.ok(Math.abs(b[1][0]+b[1][1])<.01);iz.add([b[0][0],b[0][1],b[1][1],tri].map(v=>Math.round(v*500)).join())}
+ assert.equal(iz.size,14)});
+test('14 zırh: oyuncunun iskeletini kullanır, geometrileri ayrıdır, ağırlıkları tamdır',()=>{
+ const iz=new Set(),g=oku(A('chars/meshy_ninja.glb')).j,ad=j=>j.skins[0].joints.map(i=>j.nodes[i].name).join();
+ for(const t of T){const {j,p,P,tri}=oku(A('armor/nin_armor_t'+t+'.glb'));assert.equal(ad(j),ad(g));assert.ok(tri<56000,'üçgen '+t+' '+tri);assert.ok(P.length<65535);if(t!==1)assert.ok(p.attributes._KUMAS!==undefined,'kumaş '+t);iz.add(P.length+':'+tri);assert.ok(j.materials[0].normalTexture)}
+ assert.equal(iz.size,14)});
+test('Set yalnız görünüştür ve her kademede üç parça aynı aileden adlanır',()=>{
+ const items=S('game_items.js'),set=S('game_ninja_set.js'),adlar=[...set.matchAll(/\{id:'\w+',ad:'([^']+)'/g)].map(m=>m[1]);assert.equal(adlar.length,14);
+ for(const t of T){const L=[...items.matchAll(new RegExp("\\{cls:'nin',type:'\\w+',tier:"+t+",name:'([^']+)'",'g'))].map(m=>m[1]);assert.equal(L.length,3);for(const n of L)assert.ok(n.startsWith(adlar[t]),n)}
+ assert.doesNotMatch(set,/\bS\.(atk|def|crit|aspd|hp|mspd)\s*[+*-]?=|P\.gold|\.dmg/)});
+test('Hançerin bütün hareketleri ters tutuşta; avuçta döndüren kod kalmadı',()=>{
+ const n=S('game_ninja.js');assert.doesNotMatch(n,/kdNinCevir|kdDuz/);assert.match(n,/kdNin:ad,\.\.\.\(m\.yay\?\{\}:\{kdReverse:true\}\)/);assert.match(n,/,false,normal,!m\.yay\)/)});
