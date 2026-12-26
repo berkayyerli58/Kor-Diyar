@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.207 — Meydan fenerleri
+
+- İki eski meydan feneri ve çarpışma noktaları kaldırıldı. Sekiz hizmet NPC’sinin arkasında her çift için bir üç katlı ejder feneri yerleştirildi. Dört sur kulesi, kapı aydınlatması ve asma diziler korundu.
+- Yerleşim, game_yelkor.js içindeki dokuz yuvanın boş bırakılan altıncı indeksini hesaba katar. NPC konumları değişirse dört çiftin açılarını da kontrol et. Geri dönüş noktası 206.
+
 ## 2026.12.26.206 — Yelkor meydanı, fenerler ve köy yaşamı
 
 - Meydanın 12,1 birimdeki bronz kuşağı kaldırıldı. Kesintisiz, değişken boyda taşların pah ve renkleri sabit tohumla üretilir. Yol zemini ortak UV ve aşınma maskesini kullanır. Yürüyüş yüksekliği değişmedi.
