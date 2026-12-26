@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.216 — Yelkor demirhanesi, dükkânlar ve hava
+
+- Başlangıç 983727ec (215, PR 64 dahil). Demirci binası hall, silahçı jade, kardan adam depo kolunda. Meydandaki usta ile dükkândaki çırak farklı konumlarda. Etkileşim, çarpışma ve kayıtlar korunur.
+- Ocak karşılaştırması. Chromium SwiftShader, yüksek, 640×360, piksel oranı 1, 42° görüş, sabit ışık, aynı hall modeli, oyuncusuz ve son işlem kapalı. Kamera (-36.289,41.94,40.207) ve (-40.093,43.64,36.588). 215’te ayrı parlak toplar ve düz turuncu yüzey görülüyordu. 216’da alt yüzleri korlu opak kömürler, ağız yönünde altı kısa alev ve dört kıvılcım var. Mevcut 40 nokta ve tek ışık kullanılıyor. Yakın karede 13 → 13 çizim ve 13.793 → 13.997 üçgen. Tam köy FPS, fiziksel GPU, kalabalık ve çevrim içi oyun doğrulanmadı.
+- Görsel kaynak ve geri alma. Özgün prosedürel geometri game_city3.js, kömür maskesi kdCoalBed, parçacıklar base_pre.js içindeki kdHearthPoints ve buildFire/tickFire. Ocak değişikliklerini birlikte geri al. Sundurma ve sandıklar kdShopFront, sıkıştırılmış kar kdWinterShop. Var olan dokular kullanıldı, yeni harici varlık yok.
+- Hava ayrı olarak game_hd.js ve game_yelkor_life.js içinde. Açık havada ıslaklık sıfıra iner. Mimari ahşap su birikintisi maskesinden muaftır. Bulut güneş parlamasını azaltır. Şimşek mevcut aydınlatmaya göre sönerek biter, azaltılmış hareket tercihinde devre dışıdır. Demircinin baş dönüşü kdVillageMotion içinde ayrı olarak geri alınabilir. Yeni tam ekran geçiş veya gölge haritası eklenmedi.
+
 ## 2026.12.26.215 — Muhtar Tolun ve Ninja hançerleri
 
 - Yüksek ayarda aynı model ve kamerayla yapılan WebGL denemesinde Muhtar iskeleti çalışırken HD yüzey ve kaş efekti kdSkin adında çakışıyordu. Kaş maskesi artık ayrı bir ad kullanıyor. Aynı gölgelendiriciyi Depocu ve Tüccar da kullanıyor. SwiftShader denemesinde önce boş kare ve 1282 hatası, sonra iki ayrı bekleme pozunda görünür model ve sıfır hata kaydedildi. Tam köy rotası ve fiziksel GPU doğrulanmadı.
