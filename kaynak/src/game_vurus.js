@@ -144,7 +144,38 @@ function kdVurusClips(g,height,cls){
    ik(l.arm,l.elbow,l.hand,hd,compact?V(l.sign*(.55+.35*yuk),-.62+.40*yuk,-.52):V(l.sign*(.72+.25*yuk),-.42+.30*yuk,-.42-.15*yuk));set(l.hand,q(l.elbow).multiply(l.hq));if(wrist)wrist(l,f)}
   if(yaw)set(H,rot(0,yaw,0).multiply(q(H)));
  };
+ const previousArm=new Map();
  const yaz=(ad,dur,n,fn,data)=>{wrist?.bas?.();const times=Array.from({length:n+1},(_,i)=>dur*i/n),D=bones.map(()=>[]),hp=[];for(let i=0;i<=n;i++){fn(i/n);hp.push(...H.position.toArray());for(let j=0;j<bones.length;j++){const x=bones[j].quaternion.toArray(),v=D[j],k=v.length;if(k&&x[0]*v[k-4]+x[1]*v[k-3]+x[2]*v[k-2]+x[3]*v[k-1]<0)for(let r=0;r<4;r++)x[r]*=-1;v.push(...x)}}
+  if(T.son==='kd_vr_nd'&&Number.isInteger(data.kdVurus)){
+   // Bake continuous local arm rotations. Keep blade sockets, feet and hit markers untouched.
+   for(const l of legs)for(const bone of [l.clav,l.arm,l.elbow,l.hand]){
+    if(!bone)continue;
+    const j=bones.indexOf(bone),values=D[j],pose=i=>new THREE.Quaternion().fromArray(values,4*i);
+    const step=data.kdVurus,neutral=rest[j].q;
+    if(step===0){
+     const end=Math.round(.18*n),up=pose(end);
+     for(let i=0;i<end;i++)neutral.clone().slerp(up,yum(i/end)).toArray(values,4*i);
+    }else{
+     const start=previousArm.get(bone),end=Math.round(.16*n);
+     for(let i=0;i<end;i++)start.clone().slerp(pose(i),yum(i/end)).toArray(values,4*i);
+    }
+    if(T.v[step].bit){
+     const from=Math.round(.75*n),low=pose(from);
+     for(let i=from+1;i<=n;i++)low.clone().slerp(neutral,yum((i-from)/(n-from))).toArray(values,4*i);
+    }
+    // Symmetric smoothing avoids phase lag at contact. Keep both shared endpoints exact.
+    const keys=Array.from({length:n+1},(_,i)=>pose(i));
+    for(let i=1;i<n;i++){
+     const smoothed=keys[i].clone();
+     for(let r=1;r<=Math.min(3,i,n-i);r++){
+      const mid=keys[i-r].clone().slerp(keys[i+r],.5);
+      smoothed.slerp(mid,[0,.60,.28,.125][r]);
+     }
+     smoothed.toArray(values,4*i);
+    }
+    previousArm.set(bone,pose(n));
+   }
+  }
   const tr=bones.map((b,i)=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,D[i]));tr.push(new THREE.VectorKeyframeTrack(H.name+'.position',times,hp));const c=new THREE.AnimationClip(ad,dur,tr);c.userData=data;const at=g.animations.findIndex(a=>a.name===ad);if(at>=0){if(!T.son)Object.defineProperty(c,'kdEski',{value:g.animations[at].kdEski||g.animations[at]});g.animations[at]=c}else g.animations.push(c)};
  // Toparlanma: vuruşun bittiği duruştan silahlı beklemeye; ayaklar sırayla kalkıp basar.
  const al=()=>({q:bones.map(b=>b.quaternion.clone()),h:p(H),l:legs.map(l=>({f:p(l.c),q:q(l.c),d:p(l.b).sub(p(l.a).add(p(l.c)).multiplyScalar(.5)).normalize()}))});
@@ -153,7 +184,9 @@ function kdVurusClips(g,height,cls){
   yaz(ad,m.d,Math.ceil(m.d*(T.hz||60)),u=>coz(m,u,bas,wrist),{...(T.son?{kdSonAd:T.son}:{}),...T.veri?.(i,m),hit:m.hit*m.d,kdContact:m.hit*m.d,kdVurus:i,kdAyak:{L:pen('L'),R:pen('R')}});
   ay={L:ayak(m,'L',1,bas.L).slice(0,3),R:ayak(m,'R',1,bas.R).slice(0,3)};
   if(m.bit)ay={L:T.dur.L.slice(),R:T.dur.R.slice()};
-  coz(m,1,bas,wrist);const A=al();yaz((T.son||'kd_vr_son')+i,m.akici?.34:.42,26,u=>{const w=yum(u);bones.forEach((b,j)=>b.quaternion.copy(A.q[j]).slerp(B.q[j],w));root.updateMatrixWorld(true);pos(H,A.h.clone().lerp(B.h,w));legs.forEach((l,j)=>{const z=j?yum((u-.42)/.52):yum((u-.04)/.52),a=A.l[j],b=B.l[j],ft=a.f.clone().lerp(b.f,z);ft.y+=(T.son==='kd_vr_nd'?.012:.05)*Math.sin(Math.PI*z);ik(l.a,l.b,l.c,ft,a.d.clone().lerp(b.d,z));set(l.c,a.q.clone().slerp(b.q,z))})},{kdSon:true,kdGaitVersion:2});
+  if(previousArm.size){for(const [bone,rotation] of previousArm)bone.quaternion.copy(rotation);root.updateMatrixWorld(true)}
+  else coz(m,1,bas,wrist);
+  const A=al();yaz((T.son||'kd_vr_son')+i,m.akici?.34:.42,26,u=>{const w=yum(u);bones.forEach((b,j)=>b.quaternion.copy(A.q[j]).slerp(B.q[j],w));root.updateMatrixWorld(true);pos(H,A.h.clone().lerp(B.h,w));legs.forEach((l,j)=>{const z=j?yum((u-.42)/.52):yum((u-.04)/.52),a=A.l[j],b=B.l[j],ft=a.f.clone().lerp(b.f,z);ft.y+=(T.son==='kd_vr_nd'?.012:.05)*Math.sin(Math.PI*z);ik(l.a,l.b,l.c,ft,a.d.clone().lerp(b.d,z));set(l.c,a.q.clone().slerp(b.q,z))})},{kdSon:true,kdGaitVersion:2});
  });
  mix.stopAllAction();return true;
 }
@@ -166,34 +199,34 @@ function kdNinTablo(o,c){
  const F=(t,rh,rd,lh,ld,[egim,don,cok,yat,ag],hop=0)=>[t,rh,rd,lh,[egim,don,o[14]*k+cok,yat,ag],[hop,0],ld];
  const G=t=>F(t,o.slice(0,3).map(x=>x*k),o.slice(3,6),o.slice(6,9).map(x=>x*k),o.slice(9,12),[o[12],o[13],0,0,.52]);
  const E1=t=>F(t,[-.17,-.31,.27],[-.62,-.02,.78],[.36,-.28,-.06],[.50,-.10,.80],[.15,.58,.03,.02,.68]);
- const E2=t=>F(t,[.35,-.08,-.08],[.50,.72,.10],[-.14,-.02,.30],[-.52,.62,.58],[.07,-.50,.01,-.02,.50]);
+ const E2=t=>F(t,[.35,-.27,-.08],[.65,-.31,-.55],[-.15,-.14,.30],[-.62,.06,.78],[.07,-.50,.01,-.02,.50]);
  const E3=t=>F(t,[-.09,-.23,.29],[-.52,.18,.83],[.00,-.33,.31],[-.40,.30,.86],[.15,.12,.05,0,.66]);
  return {son:'kd_vr_nd',ad:i=>'kd_nin_d_atk'+(i+1),bekle:'kd_nin_d_guard',hz:96,dur:{L,R},veri:i=>({kdNin:'d_atk'+(i+1),kdReverse:true,kdEl:[1,2,3,3][i],kdIz:[[.24,.62],[.24,.62],[.36,.70],[.36,.64]][i]}),bilek:kdNinBilek,v:[
   {d:.38,hit:.42,k:[G(0),
-   F(.17,[.36,.06,-.05],[.34,.92,.08],[.15,-.24,.33],[-.42,.40,.80],[.06,-.56,.02,-.02,.36]),
-   F(.29,[.33,.13,.16],[.22,.72,.65],[.18,-.25,.27],[-.30,.38,.86],[.08,-.34,.03,-.01,.48]),
-   F(.42,[.02,-.05,.50],[-.22,.06,.97],[.26,-.27,.12],[.10,.26,.95],[.17,.10,.05,.01,.70]),
-   F(.54,[-.26,-.24,.38],[-.80,-.30,.52],[.32,-.27,.01],[.36,.08,.92],[.19,.46,.06,.02,.76]),
-   F(.76,[-.27,-.32,.27],[-.80,-.22,.55],[.36,-.27,-.06],[.48,-.05,.86],[.17,.62,.045,.02,.72]),E1(1)],
+   F(.17,[.40,-.27,-.08],[.70,-.38,-.62],[.15,-.24,.33],[-.42,.40,.80],[.06,-.56,.02,-.02,.36]),
+   F(.29,[.38,-.08,.21],[.72,.02,.67],[.18,-.25,.27],[-.30,.38,.86],[.08,-.34,.03,-.01,.48]),
+   F(.42,[-.10,-.12,.50],[-.18,-.06,.98],[.30,-.27,-.02],[.48,-.10,.83],[.17,.10,.05,.01,.70]),
+   F(.54,[-.32,-.32,.34],[-.88,-.18,.43],[.34,-.29,-.08],[.52,-.12,.82],[.19,.46,.06,.02,.76]),
+   F(.76,[-.32,-.33,.23],[-.80,-.22,.55],[.36,-.27,-.06],[.48,-.05,.86],[.17,.62,.045,.02,.72]),E1(1)],
    L:[[.05,.40,w,L[1]+.07,L[2]]],R:[[.46,.86,...R]]},
   {d:.36,hit:.42,k:[E1(0),
    F(.18,[-.03,-.33,.25],[-.44,.10,.89],[.38,-.32,-.05],[.56,-.36,.74],[.18,.62,.055,.03,.62]),
    F(.29,[.10,-.33,.18],[-.20,.16,.95],[.33,-.28,.18],[.34,-.20,.92],[.17,.34,.055,.02,.62]),
    F(.42,[.23,-.30,.06],[.08,.32,.94],[.02,-.10,.50],[-.22,.10,.97],[.13,-.08,.04,0,.62]),
-   F(.54,[.31,-.22,-.03],[.30,.50,.80],[-.24,.06,.38],[-.78,.42,.46],[.09,-.42,.02,-.02,.56]),
-   F(.76,[.36,-.13,-.09],[.46,.66,.40],[-.24,.04,.29],[-.72,.56,.40],[.06,-.58,.01,-.025,.50]),E2(1)],
+   F(.54,[.31,-.28,-.03],[.60,-.20,.65],[-.27,-.055,.38],[-.80,.10,.52],[.09,-.42,.02,-.02,.56]),
+   F(.76,[.36,-.30,-.09],[.68,-.36,-.12],[-.27,-.09,.30],[-.81,.10,.44],[.06,-.58,.01,-.025,.50]),E2(1)],
    L:[[.06,.42,w,L[1]+.10,L[2]]],R:[[.46,.86,w,R[1]+.04,R[2]]]},
   {d:.46,hit:.52,k:[E2(0),
-   F(.18,[.41,.04,-.07],[.62,.76,.06],[.20,.04,.20],[.06,.84,.54],[.0,-.26,.03,-.01,.36]),
-   F(.35,[.44,.10,-.04],[.66,.72,.14],[.44,.08,-.02],[.66,.72,.14],[-.09,-.10,.05,0,.28]),
-   F(.52,[.0,-.05,.51],[-.24,.0,.97],[.05,-.14,.48],[-.22,-.05,.97],[.24,.14,.13,0,.80]),
-   F(.62,[-.21,-.18,.41],[-.80,-.22,.55],[-.12,-.32,.36],[-.76,-.30,.57],[.31,.24,.16,.01,.88]),
+   F(.18,[.41,-.19,.03],[.78,-.08,.40],[.20,-.15,.23],[.08,.06,.91],[.0,-.26,.03,-.01,.36]),
+   F(.35,[.39,-.16,.13],[.84,.12,.52],[.39,-.18,.14],[.84,.09,.52],[-.09,-.10,.05,0,.28]),
+   F(.52,[-.06,-.05,.51],[-.24,.0,.97],[-.04,-.21,.48],[-.22,-.05,.97],[.24,.14,.13,0,.80]),
+   F(.62,[-.31,-.16,.38],[-.80,-.22,.55],[-.30,-.36,.31],[-.76,-.30,.57],[.31,.24,.16,.01,.88]),
    F(.80,[-.17,-.22,.33],[-.70,-.05,.71],[-.07,-.35,.32],[-.60,-.02,.80],[.25,.20,.12,.005,.80]),E3(1)],
    L:[[.14,.50,w+.01,L[1]+.17,L[2]]],R:[[.50,.88,w,R[1]+.08,R[2]]]},
   {d:.60,hit:.50,bit:1,k:[E3(0),
    F(.15,[.14,-.16,.22],[-.10,.62,.78],[.14,-.18,.24],[-.10,.64,.76],[.17,-.08,.11,0,.52]),
-   F(.34,[.19,.42,-.02],[.06,.86,-.50],[.18,.41,.0],[.06,.86,-.50],[-.20,-.26,.0,-.02,.26],.05),
-   F(.42,[.13,.30,.30],[.0,.72,.69],[.13,.28,.30],[.0,.72,.69],[.04,-.12,.06,-.01,.48],.035),
+   F(.34,[.25,.36,.12],[.06,.86,-.50],[.24,.36,.13],[.06,.86,-.50],[-.20,-.26,.0,-.02,.26],.05),
+   F(.42,[.18,.29,.32],[.0,.72,.69],[.18,.28,.32],[.0,.72,.69],[.04,-.12,.06,-.01,.48],.035),
    F(.50,[.05,-.08,.50],[-.08,-.02,1],[.06,-.13,.48],[-.06,-.06,1],[.34,.08,.20,.01,.84]),
    F(.59,[-.02,-.40,.38],[-.14,-.60,.78],[.10,-.42,.34],[.06,-.60,.80],[.46,.18,.25,.02,.90]),
    F(.74,[.0,-.40,.35],[-.14,-.50,.85],[.12,-.41,.32],[.06,-.50,.86],[.40,.12,.21,.015,.84]),G(1)],

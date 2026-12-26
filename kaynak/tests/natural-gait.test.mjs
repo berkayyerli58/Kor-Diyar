@@ -160,6 +160,25 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
     return {hand,tip};
    });
   };
+  // Use the stored final key, not a looping mixer's wrap to frame zero.
+  const rotation=(clip,side,joint,last=false)=>{
+   const track=clip.tracks.find(t=>t.name===api.bone(root,side+joint).name+'.quaternion');
+   return new THREE.Quaternion().fromArray(track.values,last?track.values.length-4:0).normalize();
+  };
+  const clip=name=>g.animations.find(a=>a.name==='kd_nin_d_'+name);
+  for(const side of ['Left','Right'])for(const joint of ['Arm','ForeArm','Hand']){
+   const before=rotation(clip(j===1?'guard':'atk'+(j-1)),side,joint,j>1);
+   assert.ok(before.angleTo(rotation(c,side,joint))<.001,'continuous entry '+j+side+joint);
+   const end=rotation(c,side,joint,true);
+   if(j===4)assert.ok(end.angleTo(rotation(clip('guard'),side,joint))<.001,'return to guard');
+   const recovery=g.animations.find(a=>a.name==='kd_vr_nd'+(j-1));
+   assert.ok(end.angleTo(rotation(recovery,side,joint))<.001,'continuous recovery');
+  }
+  if(j===1){
+   const prep=sample(.18)[0];
+   assert.ok(prep.hand.y<p('Spine2').y&&prep.tip.y<p('Head').y,'low first wind-up');
+   assert.ok(sample(.29)[0].tip.x<-.25&&sample(.52)[0].tip.x>.08,'first cut crosses target');
+  }
   for(let f=0;f<=48;f++){const h=sample(f/48);assert.ok(h[0].hand.distanceTo(h[1].hand)>.09,'eller iç içe girmez '+j+' '+f)}
   const pre=sample(hit-.2),contact=sample(hit),post=sample(Math.min(1,hit+.14));
   for(const k of [[0],[1],[0,1],[0,1]][j-1]){
