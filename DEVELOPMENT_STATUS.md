@@ -17,6 +17,22 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.204 — Ay Işığı büyüleri
+
+İlahi Darbe mor hayalet, Ay Yeli turkuaz alev, Kutsama mavi koruma, Ejderin Yankısı kızıl nefes ve Ay Halesi mavi bulut kullanır. Beş büyüde temas sonrası toparlanma yaklaşık 0,17–0,24 sn uzar. Simler büyünün rengini izler. Hasar, menzil ve bekleme değerleri korunur. Kalabalık savaş performansı doğrulanmadı.
+
+## 2026.12.26.203 — Anka avlusu ve hesap ekranı
+
+Giriş ve kayıt formu, şifre görünürlüğü, çift gönderim koruması. Yelkor, Sakura, Ayaz görünümü yalnız önizlemeyi etkiler. Koyu yan gölgeler arka planda, karakter ve taş WebGL sahnesinde. Masaüstü ve dar ekran yerleşimi ayrı kontrol edilir. Canlı hesap aktarımı ve FPS doğrulanmadı.
+
+## 2026.12.26.202 — Silahlarda ışıklı duman ve elektrik
+
++7–9 çan, asa, kılıç, hançer ve yayda iki katmanlı renkli duman, kısa çatallı elektrik ve kıvılcım. Yay çekişi ve silah rengi korunur. Mevcut parçacık bütçesi kullanılır. Oyun içi görünüm ve FPS ölçümü bekliyor.
+
+## 2026.12.26.201 — Ay Işığı çan efektleri
+
+Çan dudağındaki ışıklar genişletildi. +7/+8/+9 için 12/18/26 parçacık, yükselen ince buhar ve alev, +8 ve +9 için kısa elektrik arkları. Tek Points grubu, yeni dinamik ışık yok. Görsel kontrol ve FPS ölçümü bekliyor.
+
 ## 2026.12.26.200 — Ay Işığı uzun saplı çanlar
 
 Tüm kademelerde aşağı açılan metal çan, tokmak, işlemeli kemer ve uzun karşı ağırlık. Bekleme, yürüyüş ve koşuda dik taşıma. Saldırı ve büyüde mevcut temas zamanlaması korunur. Parıltı çan gövdesini takip eder. Oyun içi görsel kontrol ve FPS ölçümü bekliyor.

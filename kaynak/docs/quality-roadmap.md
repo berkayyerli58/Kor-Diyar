@@ -185,3 +185,13 @@ Silah ve zırh aynı renk örneklemesini kullanır. Altın, mor, mavi ve yeşil 
 
 Tüm kademelerde aşağı açılan metal çan, tokmak, işlemeli kemer ve uzun karşı ağırlık. Bekleme, yürüyüş ve koşuda dik taşıma. Saldırı ve büyüde mevcut temas zamanlaması korunur. Parıltı çan gövdesini takip eder. Oyun içi görsel kontrol ve FPS ölçümü bekliyor.
 
+
+## 2026.12.26.201 — Ay Işığı çan efektleri
+
+Çan dudağındaki ışıklar genişletildi. +7/+8/+9 için 12/18/26 parçacık, yükselen ince buhar ve alev, +8 ve +9 için kısa elektrik arkları. Tek Points grubu, yeni dinamik ışık yok. Görsel kontrol ve FPS ölçümü bekliyor.
+
+
+## 2026.12.26.202 — Silahlarda ışıklı duman ve elektrik
+
++7–9 çan, asa, kılıç, hançer ve yayda iki katmanlı renkli duman, kısa çatallı elektrik ve kıvılcım. Yay çekişi ve silah rengi korunur. Mevcut parçacık bütçesi kullanılır. Oyun içi görünüm ve FPS ölçümü bekliyor.
+

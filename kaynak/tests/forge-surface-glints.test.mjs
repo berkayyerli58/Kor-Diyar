@@ -40,7 +40,10 @@ test('real sword, axe and dagger GLBs use a single 4/7/11 particle batch',async(
   holder.userData={bladeAxis:V(0,1,0),bladeStart:start,bladeEnd:end};
   for(const [plus,n] of [[7,4],[8,7],[9,11]]){
    const fx=api.make(holder,plus,cls),p=fx.group.children[0].geometry.attributes.position;
-   assert.equal(fx.group.children.length,1);assert.equal(p.count,n);assert.equal(fx.group.children[0].material.vertexShader,api.shader);
+   assert.equal(fx.group.children.length,1);assert.equal(p.count,n);
+   const mat=fx.group.children[0].material;
+   assert.ok(mat.uniforms.mistSize.value>.35);
+   assert.ok(mat.fragmentShader.includes('vec4 kdStorm('));assert.equal(fx.group.children[0].material.vertexShader,api.shader);
    for(let i=0;i<n;i++)assert.ok(p.getY(i)>=start-.003&&p.getY(i)<=end+.003,id);
    api.drop(holder);assert.equal(holder.children.length,1);
   }
@@ -71,7 +74,7 @@ test('textured blade reads a saturated accent only once and ignores gray texels'
  const pixels=new Uint8ClampedArray(24*24*4);
  for(let i=0;i<576;i++)pixels.set(i<70?[145,51,215,255]:[120,120,120,255],i*4);
  const document={createElement:()=>({getContext:()=>({drawImage(){},getImageData(){reads++;return {data:pixels}}})})};
- const tone=Function('THREE','document',src.slice(src.indexOf('const kdGlintMaps'),src.indexOf('function kdForgeGlowMake'))+';return kdWeaponGlintTone')(THREE,document);
+ const tone=Function('THREE','document',src.slice(src.indexOf('const kdGlintMaps'),src.indexOf('const KD_STAFF_SPARK_VS'))+';return kdWeaponGlintTone')(THREE,document);
  const holder=new THREE.Group();
  holder.add(new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial({map:new THREE.Texture({width:64,height:64})})));
  for(let i=0;i<2;i++){const {c}=tone(holder,{});assert.ok(c.b>c.r&&c.r>c.g)}
@@ -79,7 +82,7 @@ test('textured blade reads a saturated accent only once and ignores gray texels'
 });
 
 test('armor glints follow the equipped skin across gold, violet, blue and green, preserving low intensity',()=>{
- const tone=Function('THREE',src.slice(src.indexOf('const kdGlintMaps'),src.indexOf('function kdForgeGlowMake'))+';return kdGearGlintTone')(THREE);
+ const tone=Function('THREE',src.slice(src.indexOf('const kdGlintMaps'),src.indexOf('const KD_STAFF_SPARK_VS'))+';return kdGearGlintTone')(THREE);
  const skin=new THREE.SkinnedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial());
  for(const hex of [0xe7b525,0x9338df,0x2166b9,0x219b60]){
   skin.material.color.setHex(hex);
@@ -110,6 +113,8 @@ test('13 staff models · tip-bound sparks, short arcs and embers in one batch',a
    const fx=api.make(holder,plus,'mag'),points=fx.group.children[0];
    assert.equal(fx.group.children.length,1);assert.ok(points.isPoints);
    const {position,kind}=points.geometry.attributes;
+   assert.equal(kind.array.filter(k=>k===3).length,plus-6);
+   assert.ok(points.material.uniforms.mistSize.value>.63);
    assert.ok(kind,'staff '+tier);assert.equal(position.count,count);
    assert.equal(kind.array.filter(k=>k===1).length,arcs);
    assert.equal(kind.array.filter(k=>k===2).length,flames);
@@ -119,6 +124,31 @@ test('13 staff models · tip-bound sparks, short arcs and embers in one batch',a
    }
    assert.equal(points.material.depthWrite,false);
    api.drop(holder);assert.equal(holder.children.length,1)
+  }
+ }
+});
+
+test('Ay Işığı bell FX stay on the crown in one disposable batch',()=>{
+ const fan=readFileSync(new URL('../src/game_fan.js',import.meta.url),'utf8');
+ const make=new Function('THREE',fan.slice(fan.indexOf('const KD_FAN_RADIUS='),fan.indexOf('function kdFanMount('))+';return kdMakeFan')(THREE);
+ for(let tier=0;tier<=13;tier++){
+  const holder=new THREE.Group(),inner=make(tier);holder.add(inner);
+  holder.userData={kdFan:true,kdBell:true,bladeStart:.35,bladeEnd:.735};
+  holder.rotation.set(.2,-.3,.65);
+  for(const [plus,count,arcs,fire,mist] of [[7,12,0,1,2],[8,18,1,2,3],[9,26,3,3,4]]){
+   const fx=api.make(holder,plus,'spi'),points=fx.group.children[0];
+   assert.equal(fx.group.children.length,1);assert.ok(points.isPoints);
+   const {position,kind}=points.geometry.attributes;
+   assert.equal(position.count,count);
+   for(const [i,num] of [count-arcs-fire-mist,arcs,fire,mist].entries())assert.equal(kind.array.filter(k=>k===i).length,num);
+   for(let i=0;i<count;i++)assert.ok(position.getY(i)>.347&&position.getY(i)<.739);
+   assert.ok(points.material.uniforms.bellScale.value>1.3);
+   assert.ok(points.material.uniforms.mistSize.value>.63);
+   assert.ok(points.material.fragmentShader.includes('vec4 kdStorm('));
+   assert.ok(points.material.vertexShader.includes('if(bellScale>0.)'));
+   assert.ok(points.material.fragmentShader.includes('vKind>2.5'));
+   assert.equal(points.material.depthWrite,false);
+   api.drop(holder);assert.equal(holder.children.length,1);
   }
  }
 });
