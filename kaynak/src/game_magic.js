@@ -243,11 +243,7 @@ const KD_AY_FIRE_VS=`
   vNear=smoothstep(.1,1.1,delta.z);
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
  }`;
-const KD_AY_FIRE=`
-varying float vNear;
-varying vec2 vUv;
-uniform float uAge;
-uniform vec3 uBase,uHi,uCore;
+const KD_AY_NOISE=`
 float hash21(vec2 p){
  vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
  q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);
@@ -257,6 +253,9 @@ float noise2(vec2 p){
  return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),f.x),
  mix(hash21(i+vec2(0.,1.)),hash21(i+1.),f.x),f.y);
 }
+`;
+const KD_AY_FIRE=KD_AY_NOISE+`
+varying float vNear;varying vec2 vUv;uniform float uAge;uniform vec3 uBase,uHi,uCore;
 void main(){
  float t=uAge,y=vUv.y,x=fract(vUv.x)*2.-1.;
  float seed=floor(vUv.x)*13.1;
@@ -299,7 +298,7 @@ function kdAyFire(p,name,point,spread,width,height,life,count,opts={}){
   const f=smoothstepMagic(k/.29),r=.48+.52*f+.22*k;
   m.scale.set(r,(.3+.7*f)*(1-.52*k*k),r);
   const at=opts.follow?.();if(at)m.position.copy(at);
-  m.position.y=(at||point).y+.18*height*k*k
+  m.position.y=(at||point).y+(opts.follow?0:.11*height*k*k)
  };
  move(o,0);return kdFxAdd(o,life,true,move,opts)
 }
@@ -308,10 +307,136 @@ function kdAySparks(s,p,at,n,r,life,opts={}){
  if(!sparks)return;
  const u=sparks.material.uniforms;u.uForm.value=0;u.uBase.value.copy(p.base);u.uHi.value.copy(p.hi)
 }
+// Ay Işığı • Oyuna özgü iki geçici ruh. Her model tek geometride çizilir.
+// Halkalar [x,y,z,en,yükseklik] kesitleridir. Yerel +Z yüzün baktığı yöndür.
+function kdAySpiritGeometry(dragon,low){
+ const pos=[],ink=[],jaw=[],idx=[],sides=low?6:10;
+ function loft(rows,tone,lower=0,n=sides){
+  let last=-1;
+  for(const [x,y,z,w,h] of rows){
+   const b=pos.length/3;
+   for(let i=0;i<n;i++){
+    const a=i*Math.PI*2/n;
+    pos.push(x+w*Math.cos(a),y+h*Math.sin(a),z);
+    ink.push(tone);jaw.push(lower);
+    if(last>=0){const j=(i+1)%n;idx.push(last+i,last+j,b+i,b+i,last+j,b+j)}
+   }
+   last=b
+  }
+ }
+ const nose=dragon?1.31:.75;
+ // Tapered neck, brow, upper muzzle and independent lower jaw.
+ loft([[0,-1.94,-1.32,.11,.09],[0,-1.36,-1.23,.44,.6],[0,-.68,-1,.52,.79],[0,-.18,-.69,.59,.64],[0,.04,-.33,.67,.58],[0,0,.17,.62,.53],[0,-.08,.49,.42,.31],[0,-.09,nose-.12,.33,.21],[0,-.11,nose,.29,.13],[0,-.14,nose+.04,0,0]],.25);
+ loft([[0,-.31,-.14,.32,.17],[0,-.43,.31,.4,.15],[0,-.48,nose-.08,.29,.11],[0,-.43,nose,0,0]],.42,1);
+ loft([[0,-.31,.18,.26,.04],[0,-.31,nose-.21,.22,.035],[0,-.32,nose-.12,0,0]],1.12,1);
+ for(const s of [-1,1]){
+  const side=(rows,c,j=0)=>loft(rows.map(([x,...r])=>[s*x,...r]),c,j,6);
+  side([[.4,.32,.02,.23,.24],[.58,.61,-.32,.16,.17],[.72,.79,-.75,.1,.12],[dragon?.91:.58,dragon?.91:1.28,-1.12,0,0]],.68);
+  side([[.29,.14,.52,.09,.06],[.49,.25,.25,.18,.11],[.76,.42,-.28,0,0]],.73);
+  side([[.29,.018,.55,0,0],[.465,.061,.423,.111,.058],[.614,.141,.15,.036,.04],[.69,.18,.09,0,0]],1.5);
+  side([[.39,-.28,.42,.08,.09],[.59,-.25,.1,.145,.22],[.92,.08,-.52,0,0]],.48);
+  side([[.25,-.19,nose-.15,.075,.08],[.245,-.44,nose-.11,.045,.045],[.21,dragon?-.56:-.71,nose-.04,0,0]],1.02);
+  side([[.22,-.02,nose+.01,.048,.035],[.24,.078,nose-.17,.079,.048],[.24,.04,nose-.27,0,0]],.06);
+  if(dragon){
+   for(let k=0;k<3;k++)side([[.5,-.07-k*.16,-.2,.14,.18],[.84,.04-k*.16,-.53,.1,.16],[1.15-k*.12,.33-k*.27,-1.14,0,0]],.49+k*.09);
+   side([[.27,-.13,1.04,.035,.036],[.66,-.25,.81,.026,.031],[.96,-.13,.48,.021,.021],[1.19,.18,.13,0,0]],1);
+  }else side([[.39,.21,-.07,.24,.16],[.68,.54,-.21,.17,.13],[.99,.88,-.22,0,0]],.44);
+ }
+ for(let i=0;i<(dragon?5:2);i++){
+  const z=.29-i*.31,y=.34-.075*i*i;
+  loft([[0,y,z,.13,.16],[0,y+.19,z-.2,.1,.18],[0,y+.42,z-.56,0,0]],.76,0,6)
+ }
+ const g=new THREE.BufferGeometry();
+ for(const [k,a,d] of [['position',pos,3],['aInk',ink,1],['aJaw',jaw,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,d));
+ g.setIndex(idx);g.computeVertexNormals();return g
+}
+const KD_AY_SPIRIT_VS=`
+ attribute float aInk,aJaw;uniform float uAge;
+ varying vec3 vP,vN,vEye;varying float vInk;
+ void main(){
+  vec3 q=position;
+  float vapor=(.036+.18*smoothstep(.54,1.,uAge))*(1.-smoothstep(.96,1.32,aInk));
+  q.x+=vapor*sin(q.y*6.+q.z*3.-uAge*10.);
+  q.y+=vapor*(.5+sin(q.x*8.+q.z*6.+uAge*8.));
+  q.y-=aJaw*max(q.z,0.)*.34*smoothstep(.09,.35,uAge)*(1.-smoothstep(.57,.89,uAge));
+  vP=q;vN=normalMatrix*normal;vInk=aInk;
+  vec4 eye=modelViewMatrix*vec4(q,1.);vEye=-eye.xyz;gl_Position=projectionMatrix*eye;
+ }`;
+const KD_AY_SPIRIT_FS=KD_AY_NOISE+`
+ varying vec3 vP,vN,vEye;varying float vInk;
+ uniform vec3 uBase,uHi,uCore;uniform float uAge;
+ void main(){
+  float t=uAge;
+  vec2 q=vec2(vP.x*2.9+vP.z*1.48,vP.y*1.72-t*3.4);
+  float drift=noise2(q+vec2(3.,-t*1.7));
+  float n=.52*drift+.34*noise2(q*2.1+drift*2.)+.14*noise2(q*5.3+drift);
+  float rim=pow(1.-min(1.,abs(dot(normalize(vN),normalize(vEye)))),1.55);
+  float eye=smoothstep(1.27,1.45,vInk);
+  float lines=sin(vP.y*31.+abs(vP.x)*17.+vP.z*13.+n*21.-t*14.);
+  float filaments=smoothstep(.76,1.,lines)*smoothstep(.32,.72,n);
+  float density=smoothstep(.18,.75,n+.17*rim);
+  float fade=smoothstep(.03,.23,t)*(1.-smoothstep(.48,1.,t+.34*(.5-n)));
+  float mask=fade*smoothstep(-1.65,-.22,vP.y+n*.34);
+  float glow=clamp(.38*vInk+rim*.74+filaments*.49,0.,1.);
+  vec3 c=mix(uBase*.68,uHi,glow);
+  c=mix(c,uCore,clamp(rim*.30+filaments*.22+eye*.97,0.,1.));
+  float alpha=.095+.36*density+.23*rim+.13*filaments;
+  gl_FragColor=vec4(c,mask*mix(alpha,.93,eye));
+ }`;
+function kdAySpirit(at,dragon,yaw){
+ const p=dragon?{base:new THREE.Color(0x11287a),hi:new THREE.Color(0x42caff),core:new THREE.Color(0xb3ffff)}:
+ {base:new THREE.Color(0x400d7e),hi:new THREE.Color(0xbc71ff),core:new THREE.Color(0xe4cfff)};
+ const o=new THREE.Mesh(kdAySpiritGeometry(dragon,VQ()<.6),kdFxMaterial(p,KD_AY_SPIRIT_VS,KD_AY_SPIRIT_FS,{uCore:{value:p.core}}));
+ o.name=dragon?'ay_gok_ejderi':'ay_mor_bekci';o.renderOrder=7;
+ o.material.blending=THREE.NormalBlending;o.material.side=THREE.FrontSide;
+ const life=dragon?1.14:.84;let jet=null;
+ const move=(m,k)=>{
+  const rise=smoothstepMagic(k/.29),reach=smoothstepMagic((k-.22)/.32),out=smoothstepMagic((k-.64)/.36);
+  const d=dragon?-1.28+.64*reach:-.48+.62*reach;
+  m.position.set(at.x+Math.sin(yaw)*d,at.y+.14+rise*(dragon?2.82:2.32)-reach*.22+out*.44,at.z+Math.cos(yaw)*d);
+  m.rotation.set(-.32+.45*rise+(dragon?.18:.03)*reach,yaw-.21*(1-rise),0,'YXZ');
+  m.scale.setScalar((dragon?.94:.77)*(.47+.53*rise-.18*out));
+  if(jet?.parent)jet.position.set(0,-.4,1.19).applyQuaternion(m.quaternion).multiplyScalar(m.scale.x).add(m.position)
+ };
+ move(o,0);kdFxAdd(o,life,true,move,{priority:2});
+ if(!dragon)return;
+ // Breath follows the open mouth. Its tip stays inside the existing area.
+ // The effect queue ticks newest first. Resolve the nozzle after the head pose.
+ jet=kdAyFire(p,'ay_nefes',at,.16,.71,3.15,.63,VQ()<.6?5:8,{priority:2,delay:.29,alive:()=>!!o.parent});
+ if(jet)jet.rotation.set(2.24,yaw,0,'YXZ')
+}
+// Çanın üzerindeki buhar hareketli soketi izler. Dış çeper dağılırken tutuş açık kalır.
+const KD_AY_CLOUD_FS=KD_AY_NOISE+`
+varying vec2 vUv;uniform float uAge;uniform vec3 uBase,uHi,uCore;
+ void main(){
+  vec2 p=vUv*2.-1.;float t=uAge;
+  float d=length(p);if(d>1.)discard;
+  vec2 q=mat2(cos(t*3.),sin(t*3.),-sin(t*3.),cos(t*3.))*p;
+  float smoke=noise2(q*3.+vec2(t,-t*1.6));
+  float f=smoke*.55+noise2(p*6.+smoke*2.6-t*2.)*.3+noise2(q*13.+smoke*3.)*.15;
+  float a=smoothstep(.23,.75,f+.19-d*.37)*(1.-smoothstep(.55,1.,d))*smoothstep(.04,.26,d);
+  float fade=smoothstep(.0,.14,t)*(1.-smoothstep(.49,1.,t));
+  vec3 c=mix(uBase*.48+uHi*.24,uCore,smoothstep(.47,.83,f));
+  gl_FragColor=vec4(c,a*fade*.88);
+ }`;
+function kdAyCloud(p,point,focus,alive,spirit=false){
+ const m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdMagicMat(p,KD_AY_CLOUD_FS,1));
+ m.name=spirit?'ay_sis':'ay_bulut';m.position.copy(point);m.renderOrder=7;
+ kdFxAdd(m,spirit?.82:1.04,false,(o,t)=>{
+  const a=focus();if(a)o.position.copy(a);
+  o.position.y+=.18+.25*t;if(typeof camera!=='undefined')o.quaternion.copy(camera.quaternion);
+  o.scale.setScalar(1.46+1.89*smoothstepMagic(t/.42)+.41*t)
+ },{priority:2,alive})
+}
 function kdMoonImpact(s,p,x,y,z){
  const sun=s.id==='ilahidarbe',at=new THREE.Vector3(x,y+.04,z);
- kdAyFire(p,sun?'ay_ilahi':'ay_yel',at,sun?.45:.26,sun?.53:.42,sun?1.72:1.23,sun?.57:.39,sun?7:5,{priority:2});
- kdAySparks(s,p,at,sun?15:9,sun?.92:.65,.49,{priority:1})
+ kdAyFire(p,sun?'ay_ilahi':'ay_yel',at,sun?.79:.55,sun?.87:.78,sun?4.26:3.38,sun?.79:.62,sun?10:8,{priority:2});
+ if(sun){
+  const smoke=at.clone();smoke.y+=1.48;
+  kdAyCloud(p,smoke,()=>smoke,null,true);
+  kdAySpirit(at,false,Math.atan2(x-P.x,z-P.z))
+ }
+ kdAySparks(s,p,at,sun?28:18,sun?1.54:1.15,.64,{priority:1})
 }
 function kdMoonWind(p,m,d){
  const yaw=Math.atan2(d.x,d.z);
@@ -329,7 +454,8 @@ function kdFanCastVfx(s,caster,focus){
  // over immediately, rather than drawing a second large cast orb.
  if(s.t==='weaponAura'&&holder?.kdFanLight&&typeof tickWeaponAura==='function'){
   tickWeaponAura(0);
-  kdAyFire(p,'ay_hale',point,.12,.19,.67,.49,4,{priority:2,alive,follow:focus});
+  kdAyCloud(p,point,focus,alive);
+  kdAyFire(p,'ay_hale',point,.21,.32,1.12,.74,6,{priority:2,alive,follow:focus});
   return
  }
  if(s.id==='aykutsama'&&s.t==='blessing'&&caster?.kdFan?.raised){kdBellPearlStart(caster);return}
@@ -540,7 +666,8 @@ function kdDragonRoarVfx(s,x,z,r){
  const p=kdMagicProfile(s),at=new THREE.Vector3(x,gY(x,z)+.04,z);
  const field=kdSkillField(s,x,z,r,.68,true,{priority:2});
  if(field){field.name='ay_sinir';field.material.fragmentShader=KD_AY_SHOCK}
- kdAyFire(p,'kd_dragon_roar_crest',at,1.36,.67,2.08,.66,14,{priority:2});
- kdAySparks(s,p,at,28,1.66,.71,{priority:1});
+ kdAySpirit(at,true,typeof face==='number'?face:0);
+ kdAyFire(p,'kd_dragon_roar_crest',at,1.76,.95,3.72,.86,14,{priority:2});
+ kdAySparks(s,p,at,36,2.15,.82,{priority:1});
  kdImpactKick(kdSkillRank(s.lv||1).shake);
 }
