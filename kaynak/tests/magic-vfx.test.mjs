@@ -84,7 +84,13 @@ test('lunar blessing follows the player while active and its four meshes dispose
 });
 test('dragon roar produces a unique rising crest, terrain field and bounded finite effects',()=>{
  const c=make('spi');c.kdDragonRoarVfx({id:'ejderyankisi',t:'dragonRoar',lv:16,col:0xe9b05a},2,3,7.3);
- const crest=c.scene.getObjectByName('kd_dragon_roar_crest');assert.ok(crest);assert.ok(crest.geometry.attributes.position.count>100);assert.equal(c.KD_SPELL_FX.length,3);assert.ok(c.scene.getObjectByName('ay_sinir'));
+ const crest=c.scene.getObjectByName('kd_dragon_roar_crest');assert.ok(crest);assert.ok(crest.geometry.attributes.position.count>100);assert.equal(c.KD_SPELL_FX.length,5);assert.ok(c.scene.getObjectByName('ay_sinir'));
+ const head=c.scene.getObjectByName('ay_gok_ejderi'),jet=c.scene.getObjectByName('ay_nefes');
+ assert.ok(head&&jet&&!jet.visible);assert.ok(head.geometry.attributes.aJaw.array.some(x=>x===1));
+ c.tickKdSkillVfx(.32);assert.ok(jet.visible);assert.ok(head.position.y>2);
+ const mouth=new THREE.Vector3(0,-.4,1.19).applyQuaternion(head.quaternion).multiplyScalar(head.scale.x).add(head.position);
+ assert.ok(jet.position.distanceTo(mouth)<.001);
+ 
  for(const e of c.KD_SPELL_FX)assert.ok(Array.from(e.obj.geometry.attributes.position.array).every(Number.isFinite));
  c.tickKdSkillVfx(3);assert.equal(c.scene.children.length,0);
 });
@@ -92,15 +98,34 @@ test('dragon roar produces a unique rising crest, terrain field and bounded fini
 test('Ay Işığı • iki darbe ayrı silüet taşır ve önceki etkiyi geride bırakmaz',()=>{
  for(const quality of [.45,1]){
   const c=make('spi',quality);
-  for(const [id,t,forms] of [['ilahidarbe','smite',['ay_ilahi']],['ruhmizrak','pierce',['ay_yel']]]){
+  for(const [id,t,forms] of [['ilahidarbe','smite',['ay_ilahi','ay_sis','ay_mor_bekci']],['ruhmizrak','pierce',['ay_yel']]]){
    const s={id,t,lv:16};
    if(t==='smite')c.kdSkillLink(s,[1,12,3],[1,.6,3],.5,.12);
    c.kdMagicImpact(s,1,3,2.6,1.3);
    assert.deepEqual(c.scene.children.map(o=>o.name).filter(n=>n.startsWith('ay_')),forms);
-   assert.equal(c.KD_SPELL_FX.length,2);assert.equal(c.scene.children[1].material.uniforms.uForm.value,0);
+   assert.equal(c.KD_SPELL_FX.length,forms.length+1);assert.equal(c.scene.children.at(-1).material.uniforms.uForm.value,0);
+   const fire=c.scene.children[0];fire.geometry.computeBoundingBox();
+   assert.ok(fire.geometry.boundingBox.max.y>2.5);
    c.tickKdSkillVfx(.19);
    for(const o of c.scene.children)assert.ok(Array.from(o.geometry.attributes.position.array).every(Number.isFinite));
    c.tickKdSkillVfx(.7);assert.equal(c.scene.children.length,0);
   }
+ }
+});
+
+test('Ay Işığı • hayaletler yükselir, hasar alanı korunur ve görsel nesneler temizlenir',()=>{
+ for(const quality of [.45,1]){
+  const c=make('spi',quality);
+  c.kdMagicImpact({id:'ilahidarbe',t:'smite',lv:34},3,5,2.6,1.3);
+  const shade=c.scene.getObjectByName('ay_mor_bekci');
+  const y=shade.position.y;
+  assert.equal(shade.material.depthWrite,false);assert.ok(shade.material.transparent);
+  c.tickKdSkillVfx(.26);assert.ok(shade.position.y>y+1.7);
+  c.tickKdSkillVfx(1);assert.equal(c.scene.children.length,0);
+  c.kdDragonRoarVfx({id:'ejderyankisi',t:'dragonRoar',lv:34},3,5,8);
+  const field=c.scene.getObjectByName('ay_sinir');
+  field.geometry.computeBoundingBox();assert.equal(field.geometry.boundingBox.max.x,8);
+  c.tickKdSkillVfx(.39);assert.equal(c.scene.getObjectByName('ay_nefes').visible,true);
+  c.tickKdSkillVfx(1);assert.equal(c.KD_SPELL_FX.length,0);
  }
 });
