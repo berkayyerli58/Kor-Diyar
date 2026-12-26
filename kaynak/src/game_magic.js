@@ -383,8 +383,8 @@ const KD_AY_SPIRIT_FS=KD_AY_NOISE+`
   float alpha=.095+.36*density+.23*rim+.13*filaments;
   gl_FragColor=vec4(c,mask*mix(alpha,.93,eye));
  }`;
-function kdAySpirit(at,dragon,yaw){
- const p=dragon?{base:new THREE.Color(0x11287a),hi:new THREE.Color(0x42caff),core:new THREE.Color(0xb3ffff)}:
+function kdAySpirit(at,dragon,yaw,firePalette){
+ const p=dragon?firePalette:
  {base:new THREE.Color(0x400d7e),hi:new THREE.Color(0xbc71ff),core:new THREE.Color(0xe4cfff)};
  const o=new THREE.Mesh(kdAySpiritGeometry(dragon,VQ()<.6),kdFxMaterial(p,KD_AY_SPIRIT_VS,KD_AY_SPIRIT_FS,{uCore:{value:p.core}}));
  o.name=dragon?'ay_gok_ejderi':'ay_mor_bekci';o.renderOrder=7;
@@ -666,7 +666,7 @@ function kdDragonRoarVfx(s,x,z,r){
  const p=kdMagicProfile(s),at=new THREE.Vector3(x,gY(x,z)+.04,z);
  const field=kdSkillField(s,x,z,r,.68,true,{priority:2});
  if(field){field.name='ay_sinir';field.material.fragmentShader=KD_AY_SHOCK}
- kdAySpirit(at,true,typeof face==='number'?face:0);
+ kdAySpirit(at,true,typeof face==='number'?face:0,p);
  kdAyFire(p,'kd_dragon_roar_crest',at,1.76,.95,3.72,.86,14,{priority:2});
  kdAySparks(s,p,at,36,2.15,.82,{priority:1});
  kdImpactKick(kdSkillRank(s.lv||1).shake);
