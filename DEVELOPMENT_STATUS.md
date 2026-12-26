@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.228 — Ninja ters tutuşla kesiş
+
+- Çift hançer normal saldırılarında el kesişe önderlik eder. Sağ ve sol yatay kesişten sonra eller makas gibi kapanır, son darbede iki yana açılır. Tepeden kaldırma kaldırıldı. Beceri, yay, yürüyüş, hasar ve temas saatleri korunur.
+- Önceki testler ileri bakan uç istiyordu. Yeni test her vuruşta 97 örnekte uç yönünü, el yüksekliğini ve 46 cm temsili bıçak eksenlerinin açıklığını ölçer. Gerçek Ninja ve nin_h6 ile sabit kamerada 28 poz incelendi. Canlı çok oyunculu oturum ve fiziksel GPU performansı doğrulanmadı.
+
 ## 2026.12.27.227 — Ninja çift hançer düz vuruşları
 
 - İlk kesiş bel hizasından başlar. İkinci kesiş yüzün altından geçer. Üçüncüde iki kol daha az açılır. Tepeden bitiriş onaylı tutuşa döner.
