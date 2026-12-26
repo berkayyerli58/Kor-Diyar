@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.213 — Ninja geniş kesiş ve geri çekiş
+
+- Yalnızca çift hançerli yürüyüşte sağ dirsek biraz daha bükülür. El yaklaşık 3 cm yükselir. Sol el, bekleme, koşu ve yetenekler korunur.
+- Altı düz vuruş kendi yanından açılır, mevcut temas saatinde hedefin önünden geçer, karşı yana uzanır ve geri çekilir. Boştaki el geride yer açar. Menzil ve hasar değişmez.
+- Kontrol için çift hançerle yandan yürü, önden tek vuruşu ve basılı saldırıyı karşılaştır. Gerçek iskelette el konumu ve 46 cm örnek bıçak uçları izlenir. Fiziksel GPU performansı doğrulanmadı. Geri dönüş 212 (fc8b0616).
+
 ## 2026.12.26.212 — Ninja adımı ve dönüşlü kesişler
 
 - Çift hançerle yürürken sol el önde, sağ el kalçanın gerisinde. Dirsekler aşağıda ve adımla ters evrede. Koşuda kol hareketi büyür.

@@ -134,7 +134,9 @@ test('every class walks tall and leans into a run instead of crouching or leanin
 
 test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserve elbow and wrist alignment',async()=>{
  const nin=read('../src/game_ninja.js').toString(),n=nin.slice(nin.indexOf('const KD_NIN_ORTAK'),nin.indexOf('/* ---- silah modelleri ---- */'));
- const api=new Function('THREE','SkeletonUtils',code+n+';const KD_NIN_CEKBOY=.43,KCH_S=1.2;function kdNinTablo(){return {}}function kdVurusClips(){return true};return {gait:kdNaturalGait,ninja:kdNinClips,bone:kdRigBone,el:kdNinEl,T:KD_NIN_SAP_T}')(THREE,{clone});
+ const vr=read('../src/game_vurus.js').toString();
+ const part=vr.slice(vr.indexOf('const KD_VR='),vr.indexOf('// Eski silah katmanları'))+vr.slice(vr.indexOf('function kdVurusClips('),vr.indexOf('/* ---- oyunda ayak kilidi'));
+ const api=new Function('THREE','SkeletonUtils',code+n+part+';const KD_NIN_CEKBOY=.43,KCH_S=1.2;return {gait:kdNaturalGait,ninja:kdNinClips,bone:kdRigBone,el:kdNinEl,T:KD_NIN_SAP_T}')(THREE,{clone});
  const g=await parse(read('../../oyun/assets/chars/meshy_ninja.glb')),h=1.778;
  assert.ok(api.gait(g,'nin',h));assert.ok(api.ninja(g,h));
  const root=g.scene,bb=new THREE.Box3().setFromObject(root,true);const scale=h/(bb.max.y-bb.min.y);root.scale.multiplyScalar(scale);root.position.y=-bb.min.y*scale;root.updateMatrixWorld(true);
@@ -145,6 +147,25 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
  for(const k of ['d_idle','d_guard','d_walk','d_run']){const c=g.animations.find(a=>a.name==='kd_nin_'+k);mix.stopAllAction();mix.clipAction(c).reset().play();
   for(let i=0;i<16;i++){mix.setTime(c.duration*i/16);root.updateMatrixWorld(true);for(const {e,v} of E){const hq=e.hand.getWorldQuaternion(new THREE.Quaternion()),b=v.clone().applyQuaternion(hq),on=e.hand.getWorldPosition(new THREE.Vector3()).sub(e.elbow.getWorldPosition(new THREE.Vector3())),w=THREE.MathUtils.radToDeg(on.angleTo(e.along.clone().applyQuaternion(hq)));
    const pose=k==='d_idle'||k==='d_guard';assert.ok(pose?(e.side==='Right'?b.z<-.82&&Math.abs(b.y)<.24:b.y<-.90&&Math.abs(b.z)<.22):(e.side==='Right'?b.y<-.84:b.z<-.55&&b.y<0),k+' '+e.side+' blade '+b.toArray().map(x=>x.toFixed(2)));assert.ok(w<20,k+' '+e.side+' wrist '+w.toFixed(1))}}}
+ // İki omuz da döner. Geçişi model merkezinden ölç.
+ for(let j=1;j<=6;j++){
+  const c=g.animations.find(a=>a.name==='kd_nin_d_atk'+j),hit=c.userData.hit/c.duration;
+  mix.stopAllAction();mix.clipAction(c).reset().play();
+  const sign=j%2?-1:1;
+  const sample=u=>{
+   mix.setTime(c.duration*u);root.updateMatrixWorld(true);
+   const hands=E.map(({e,v})=>{
+    const hand=p(e.side+'Hand'),tip=v.clone().applyQuaternion(e.hand.getWorldQuaternion(new THREE.Quaternion())).multiplyScalar(.46).add(hand);
+    return {hand,tip};
+   });
+   assert.ok(hands[0].hand.distanceTo(hands[1].hand)>.42&&hands[0].tip.distanceTo(hands[1].tip)>.38,'hançer ayrımı '+j);
+   return hands[(j-1)%2].hand;
+  };
+  for(let f=0;f<48;f++)sample(f/48);
+  const pre=sample(hit-.28),contact=sample(hit),post=sample(hit+.16),end=sample(.999);
+  assert.ok(sign*pre.x>.4&&Math.abs(contact.x)<.1&&contact.z>.43,'hedefe kesiş '+j);
+  assert.ok(sign*post.x<-.22&&sign*end.x>.28&&end.z<.31,'karşı yana geçiş ve geri çekme '+j);
+ }
  for(const kind of ['unarmed','d','b'])for(const mode of ['walk','run']){
   const name='kd_nin_'+kind+'_'+mode,c=g.animations.find(a=>a.name===name);
   assert.ok(c?.userData.kdBodyGait);assert.ok(c.userData.kdFootContacts?.length===2);
@@ -152,7 +173,7 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
   for(let i=0;i<32;i++){
    mix.setTime(c.duration*i/32);root.updateMatrixWorld(true);
    assert.ok(p('LeftFoot').distanceTo(p('RightFoot'))>.07,name);
-   if(kind==='d'){const r=p('RightHand'),l=p('LeftHand');assert.ok(l.z-r.z>.22,name+' sol el önde');assert.ok(r.x<l.x-.53,name+' açık tutuş')}
+   if(kind==='d'){const r=p('RightHand'),l=p('LeftHand');if(mode==='walk')assert.ok(r.y>l.y+.025,'sağ hançer yürüyüşte yukarıda');assert.ok(l.z-r.z>.22,name+' sol el önde');assert.ok(r.x<l.x-.53,name+' açık tutuş')}
    for(const side of ['Right','Left']){
     const upper=p(side+'Arm'),elbow=p(side+'ForeArm'),hand=p(side+'Hand');
     const bend=THREE.MathUtils.radToDeg(elbow.clone().sub(upper).angleTo(hand.clone().sub(elbow)));
