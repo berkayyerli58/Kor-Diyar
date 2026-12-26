@@ -321,8 +321,8 @@ function kdPutNewCharacter(u,s,name,c){
 const fmtTime=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} sa ${m} dk`:`${m} dk`};
 const kdViews=[
  ['yelkor','Yelkor','Hisar vadisi',0xffca8a],
- ['sakura','Sakura','Çiçek geçidi',0xff9faf],
- ['ayaz','Ayaz','Buz zirveleri',0x91ceff]
+ ['sakura','Sakura','Çiçek geçidi',0xffd6b2],
+ ['ayaz','Ayaz','Buz zirveleri',0xd7e4ed]
 ];
 let kdViewIndex=0;
 function kdViewStrip(){
@@ -336,6 +336,7 @@ function kdSetView(i){
  MENU.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.view===i)));
  previewLights[2].color.setHex(color);
  previewPlinth.userData.inlay.color.setHex(color);
+ previewPlinth.userData.relief?.metal.value.setHex([0xc69a58,0xc09c72,0xa7abb0][i]);
  previewDirty=true;
 }
 function kdPassword(id,title,reg){
@@ -429,6 +430,51 @@ function ensurePreviewEnvironment(){
 // Lightweight contact shadow: no costly realtime shadow-map or world render.
 const previewShadow=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,2,64,64,62);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(.45,'rgba(0,0,0,.27)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.83),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=-.004;previewScene.add(m);return m})();
 // Original ceremonial plinth: a grounded, restrained selection stage.
+// The relief is fixed to the stone. Only the reflected highlight changes.
+function kdDragonBand(mask){
+ const geo=new THREE.CylinderGeometry(.846,.942,.121,96,1,true);
+ const material=new THREE.ShaderMaterial({
+  uniforms:{inkMap:{value:mask},metal:{value:new THREE.Color(0xc69a58)},phase:{value:0}},
+  vertexShader:`
+  varying vec2 bandUV;
+  varying vec3 viewN;
+  void main(){
+   bandUV=vec2(uv.x*7.+.5,uv.y);
+   viewN=normalMatrix*normal;
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  }`,
+  fragmentShader:`
+  uniform sampler2D inkMap;
+  uniform float phase;
+  uniform vec3 metal;
+  varying vec2 bandUV;
+  varying vec3 viewN;
+  void main(){
+   vec2 p=bandUV;
+   float y=p.y;
+   vec2 st=vec2(p.x,clamp((y-.08)/.84,0.,1.));
+   float field=texture2D(inkMap,st).r;
+   float edge=texture2D(inkMap,st+vec2(-.002,.012)).r-texture2D(inkMap,st-vec2(-.002,.012)).r;
+   vec3 n=normalize(viewN);
+   float key=.43+.57*max(0.,dot(n,normalize(vec3(-.42,.8,.58))));
+   float groove=min(y,1.-y);
+   float bevel=smoothstep(.01,.06,groove)*(1.-smoothstep(.06,.095,groove));
+   float grain=.96+.025*sin(137.*p.x+29.*y)+.015*cos(91.*y-42.*p.x);
+   float streak=sin(phase)*.78;
+   float spec=exp(-32.*(n.x-streak)*(n.x-streak));
+   vec3 bronze=metal*(.58+.19*y+.10*sin(6.28318*p.x))*grain;
+   vec3 relief=mix(vec3(.009,.008,.007),bronze,smoothstep(.06,.96,field));
+   relief+=metal*(.34*edge+.55*bevel);
+   relief*=mix(.36,1.,smoothstep(.0,.035,groove));
+   relief+=metal*spec*(.24*field+.42*bevel+.32*abs(edge));
+   gl_FragColor=vec4(max(vec3(.003),relief*key),1.);
+   #include <colorspace_fragment>
+  }`
+ });
+ const band=new THREE.Mesh(geo,material);
+ band.position.y=-.101;band.name='kd_twin_dragon_relief';
+ return band;
+}
 const previewPlinth=(()=>{
  const g=new THREE.Group(),stone=pbr('japanese_stone_wall',1,{size:1,mat:{color:0x77746c,roughness:.94}}),trim=new THREE.MeshStandardMaterial({color:0x8a7049,roughness:.72,metalness:.48}),dark=pbr('japanese_stone_wall',1,{size:1,mat:{color:0x41413b,roughness:.96}});
  const ring=(r1,r2,h,y,mat)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,48),mat);m.position.y=y;g.add(m)};
@@ -449,6 +495,13 @@ const previewPlinth=(()=>{
  const engraving=new THREE.BufferGeometry();engraving.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
  g.userData.inlay=new THREE.MeshBasicMaterial({color:kdViews[0][3],side:THREE.DoubleSide});
  const inlay=new THREE.Mesh(engraving,g.userData.inlay);inlay.rotation.x=-Math.PI/2;inlay.position.y=-.005;g.add(inlay);
+ const mask=new THREE.TextureLoader().load('assets/ui/twin-ink.webp',()=>{
+  mask.wrapS=THREE.RepeatWrapping;mask.anisotropy=2;mask.needsUpdate=true;
+  band.visible=true;
+ });
+ const band=kdDragonBand(mask);band.visible=false;g.add(band);
+ g.userData.relief=band.material.uniforms;
+ g.userData.still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  previewScene.add(g);return g;
 })();
 let previewView={yaw:.25,dist:1};
@@ -580,6 +633,7 @@ function menuCam(dt){
  const dist_=span/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)))*previewView.dist;
  const centerY=mobile?h*.5-span*.22:h*.56;
  previewCamera.position.set(Math.sin(previewView.yaw)*dist_,centerY+(prevCls==='asn'?.48:.11),Math.cos(previewView.yaw)*dist_);previewCamera.lookAt(0,centerY,0);
+ if(!previewPlinth.userData.still)previewPlinth.userData.relief.phase.value+=Math.min(dt,.05)*.68;
  kdPreviewSpell(preview,prevCls);renderer.info.reset();renderer.render(previewScene,previewCamera);previewDirty=false;
 }
 window.__previewAudit=()=>({active:previewModeActive,pixelRatio:renderer.getPixelRatio(),worldReady:window.__ready,shadow:renderer.shadowMap.enabled,preview:!!preview,gesture:preview?.an.cur?.getClip().name,gestureCount:preview?.gestureIndex||0,stage:previewPlinth.visible,meshy:preview?.meshy,environment:!!previewScene.environment,pbr:!!preview?.mats.some(m=>m.normalMap&&m.roughnessMap&&m.metalnessMap)});

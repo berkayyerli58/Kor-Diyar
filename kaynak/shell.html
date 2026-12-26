@@ -368,16 +368,16 @@ body:has(#kdMap):has(.k-tut.kd-hunt:not([hidden])) #qtrack{top:508px!important}
 
 <style>
 body{--kd-tint:#e9bc78;--kd-wash:#35170926}
-body[data-kdview=sakura]{--kd-tint:#ffc6c9;--kd-wash:#a03a6036}
-body[data-kdview=ayaz]{--kd-tint:#bfeaff;--kd-wash:#0c498750}
+body[data-kdview=sakura]{--kd-tint:#f4d5b2;--kd-wash:#1613133d}
+body[data-kdview=ayaz]{--kd-tint:#d9e6ec;--kd-wash:#0e172142}
 #menuBack::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#020307d9,transparent 34% 66%,#020307d9),linear-gradient(0deg,#04060ce8,transparent 29% 77%,#08091180),var(--kd-wash)}
 body #menuBack img.menu-select{object-position:50% 50%;filter:brightness(.62) saturate(.85)}
-body[data-kdview=ayaz] #menuBack img.menu-art{filter:saturate(.35) brightness(.69) hue-rotate(165deg)}
-body[data-kdview=sakura] #menuBack img.menu-art{filter:brightness(.7) hue-rotate(-30deg)}
+body[data-kdview=ayaz] #menuBack img.menu-art{filter:brightness(.59) saturate(.51)}
+body[data-kdview=sakura] #menuBack img.menu-art{filter:brightness(.58) saturate(.64)}
 body #menuBack img.menu-login{filter:brightness(.83)}
 #menuBack .kdAir{position:absolute;inset:0;overflow:hidden}
 .kdAir i{position:absolute;top:-5%;left:var(--x);width:3px;height:3px;background:var(--kd-tint);border-radius:50%;box-shadow:0 0 6px var(--kd-tint);animation:kdFall var(--speed) linear var(--delay) infinite;opacity:.74}
-[data-kdview=sakura] .kdAir i{width:10px;height:6px;border-radius:100% 0 100% 0}
+[data-kdview=sakura] .kdAir i{background:#f3c1bc;box-shadow:0 0 5px #e3a49a65;width:10px;height:6px;border-radius:100% 0 100% 0}
 [data-kdview=ayaz] .kdAir i{width:5px;height:5px;background:#fff}
 @keyframes kdFall{0%{transform:translate(0,0)}45%{transform:translate(5vw,49vh) rotate(155deg)}100%{transform:translate(-2vw,110vh) rotate(350deg)}}
 @media(prefers-reduced-motion:reduce){.kdAir{display:none}}
