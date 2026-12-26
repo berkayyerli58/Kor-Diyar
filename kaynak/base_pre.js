@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.26.215';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.26.216';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -500,14 +500,49 @@ async function buildBattle(){say('Savaş alanı ve zindan kuruluyor…');
 const EMB=[];
 /* ateş ve duman parçacıkları */
 let fireSys=null;
+// Six tapered tongues share the existing point pool. Four tips detach as sparks.
+function kdHearthPoints(p,size,start,e,t){
+ const fade=Math.max(0,Math.min(1,(35-camera.position.distanceTo(e))/15));
+ const {c,s}=e.kdHearth;
+ for(let k=0;k<6;k++){
+  const phase=t*(5+k*.37)+k*9.76;
+  const h=.39+.12*Math.sin(phase)+.07*Math.sin(phase*1.8);
+  for(let j=0;j<6;j++){
+   const u=1-(1-j/5)**1.36,i=start+k*6+j;
+   const x=(k-2.5)*.24+u*(.08*Math.sin(phase-u*3)+.04),z=.14*Math.cos(k*5)+.05*u*Math.sin(phase);
+   p.setXYZ(i,e.x+c*x+s*z,e.y+.054+h*u,e.z+c*z-s*x);
+   size.setX(i,fade*(.69-.46*u)*(.9+.1*Math.cos(phase+u)));
+  }
+ }
+ for(let k=0;k<4;k++){
+  const u=(t*(.61+k*.075)+k*.38)%1,i=start+36+k;
+  p.setXYZ(i,e.x+.39*Math.cos(7*k+u),e.y+u*1.23,e.z+.19*Math.sin(k+u));
+  size.setX(i,fade*.073*(1-u));
+ }
+}
 function buildFire(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,1,32,32,32);r.addColorStop(0,'rgba(255,240,200,1)');r.addColorStop(.35,'rgba(255,140,40,.8)');r.addColorStop(1,'rgba(120,20,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
  const ft=new THREE.CanvasTexture(c);const N=EMB.length*40;const geo=new THREE.BufferGeometry();const p=new Float32Array(N*3),life=new Float32Array(N);
  for(let i=0;i<N;i++){life[i]=Math.random()}geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setAttribute('life',new THREE.BufferAttribute(life,1));
  const m=new THREE.PointsMaterial({map:ft,size:1.1,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffb060,sizeAttenuation:true});
+ if(EMB.some(e=>e.kdHearth)){
+  geo.setAttribute('kdFlameScale',new THREE.BufferAttribute(new Float32Array(N).fill(1),1));
+  m.onBeforeCompile=sh=>{sh.vertexShader='attribute float kdFlameScale; varying float vKdFlame;\n'+sh.vertexShader.replace('gl_PointSize = size;',`vKdFlame=kdFlameScale; gl_PointSize = size * kdFlameScale;
+   if(kdFlameScale<=0.)gl_Position=vec4(2.,2.,2.,1.);`);
+   sh.fragmentShader='varying float vKdFlame;\n'+sh.fragmentShader.replace('#include <map_particle_fragment>',`#include <map_particle_fragment>
+    if(vKdFlame<.99 && vKdFlame>.08){
+     diffuseColor.rgb*=vec3(1.,.40+.49*vKdFlame,.12);
+     diffuseColor.a*=.46;
+    }`);
+  };
+ }
  fireSys=new THREE.Points(geo,m);fireSys.frustumCulled=false;scene.add(fireSys);fireSys.userData.seed=Float32Array.from({length:N},()=>Math.random())}
 function tickFire(dt){if(!fireSys)return;const p=fireSys.geometry.attributes.position,l=fireSys.geometry.attributes.life,sd=fireSys.userData.seed;
- for(let i=0;i<l.count;i++){let v=l.getX(i)+dt*(.7+sd[i]*.6);if(v>1)v-=1;l.setX(i,v);const e=EMB[Math.floor(i/40)];const a=sd[i]*40;p.setXYZ(i,e.x+Math.sin(a+v*3)*.35*(1-v),e.y+v*2.4,e.z+Math.cos(a+v*2)*.35*(1-v))}
- p.needsUpdate=true;l.needsUpdate=true;FIRES.forEach((f,i)=>f.intensity=(f.userData.b??=f.intensity)*(.85+Math.sin(TIME*13+i*7)*.08+Math.sin(TIME*23+i)*.06))}
+ const scales=fireSys.geometry.attributes.kdFlameScale;
+ for(let i=0;i<l.count;i++){
+  if(i%40===0&&EMB[i/40].kdHearth){kdHearthPoints(p,scales,i,EMB[i/40],TIME);i+=39;continue}
+  let v=l.getX(i)+dt*(.7+sd[i]*.6);if(v>1)v-=1;l.setX(i,v);const e=EMB[Math.floor(i/40)];const a=sd[i]*40;p.setXYZ(i,e.x+Math.sin(a+v*3)*.35*(1-v),e.y+v*2.4,e.z+Math.cos(a+v*2)*.35*(1-v))}
+ if(scales)scales.needsUpdate=true;
+ p.needsUpdate=true;l.needsUpdate=true;FIRES.forEach((f,i)=>f.intensity=(f.userData.b??=f.intensity)*(f.userData.kdHearth?.96+.04*Math.sin(TIME*7):.85+Math.sin(TIME*13+i*7)*.08+Math.sin(TIME*23+i)*.06))}
 
 /* ---------------- Son işleme: SMAA/MSAA, minimum bloom, kontrollü keskinlik, ACES ---------------- */
 let worldFrameIndex=0;

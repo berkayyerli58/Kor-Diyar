@@ -43,13 +43,22 @@ function yelkorLandmarks(){
 /* Gökyüzü: doğal döngü ya da yöneticinin seçtiği hava ve saat. */
 const KD_WEATHER={acik:['Güneşli',{c:0,f:0,r:0,s:0}],bulut:['Bulutlu',{c:.75,f:.1,r:0,s:0}],yagmur:['Yağmurlu',{c:.85,f:.16,r:.9,s:0}],firtina:['Fırtınalı',{c:1,f:.24,r:1.5,s:1}],sis:['Sisli',{c:.5,f:1,r:0,s:0}]};
 const KD_HOURS={sabah:['Sabah',.06],ogle:['Öğle',.25],aksam:['Akşam',.52],gece:['Gece',.75]};
-const kdSky={w:'',h:'',now:{c:0,f:0,r:0,s:0},grey:new THREE.Color(),bolt:0,next:9};
+const kdSky={w:'',h:'',now:{c:0,f:0,r:0,s:0},grey:new THREE.Color(),bolt:0,flash:0,reduceFlash:typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches,next:9};
 function kdDayPhase(){return KD_HOURS[kdSky.h]?.[1]??((Date.now()+kdServerOffset)/1080000+.25)%1}
 function kdSetSky(w,h){kdSky.w=KD_WEATHER[w]?w:'';kdSky.h=KD_HOURS[h]?h:''}
 function kdTickSky(dt){
  const to=KD_WEATHER[kdSky.w]?.[1],k=Math.min(1,dt*.55);for(const q in kdSky.now)kdSky.now[q]+=((to?.[q]||0)-kdSky.now[q])*k;
  if(kdSky.now.s>.5&&(kdSky.next-=dt)<=0){kdSky.next=R(7,19);kdSky.bolt=.34;later(R(.7,2.2),()=>kdThunder())}
- if(kdSky.bolt>0){kdSky.bolt-=dt;const f=kdSky.bolt>.22||kdSky.bolt<.13&&kdSky.bolt>0?1:0;if(f){scene.environmentIntensity=1.5;scene.backgroundIntensity=1.5}else yelkorLightT=1}
+ // A single soft pulse, relative to the current weather. Restore on the final frame.
+ if(kdSky.bolt>0){
+  kdSky.bolt=Math.max(0,kdSky.bolt-dt);
+  const gain=kdSky.bolt/.34;
+  kdSky.flash=kdSky.reduceFlash?0:gain*gain;
+  if(kdSky.baseEnv!=null){
+   scene.environmentIntensity=kdSky.baseEnv+.19*kdSky.flash;
+   scene.backgroundIntensity=kdSky.baseBg+.28*kdSky.flash;
+  }
+ }
 }
 /* A slow ambient daylight cycle, no extra lights or shader recompiles. */
 let yelkorLightT=0,yelkorLightBases=null;
@@ -57,9 +66,12 @@ let yelkorLightT=0,yelkorLightBases=null;
  for(const f of YELKOR_FLAGS){for(let i=0;i<f.b.count;i++){const x=f.b.getX(i),y=f.b.getY(i);f.b.setZ(i,Math.sin(now*1.45+f.phase+x*2.5+y*.8)*.13*f.scale*Math.min(1,Math.abs(y)/2)*Math.min(1,x))}f.b.needsUpdate=true}
  if(!yelkorLightBases){yelkorLightBases=[];scene.traverse(o=>{if(o.isDirectionalLight||o.isHemisphereLight)yelkorLightBases.push([o,o.intensity,o.color.clone()])})}
  const s=Math.sin(kdDayPhase()*Math.PI*2),day=sm((s+.18)/1.05),dusk=(1-day)*sm((s+.72)/.62),W=kdSky.now;
- const warm=new THREE.Color(0xffa866),cool=new THREE.Color(0x7f9fdc),fogDay=new THREE.Color(0xa6b7c1),fogNight=new THREE.Color(0x41546b),fogDusk=new THREE.Color(0xb48a76);
- for(const [o,intensity,base] of yelkorLightBases){o.intensity=intensity*(o.isHemisphereLight?.48+.52*day:(.26+.74*day)*(1-.65*W.c));o.color.copy(cool).lerp(warm,dusk).lerp(base,day);kdHdSun(o,day,dusk)}
- scene.backgroundIntensity=(.26+.66*day)*(1-.42*W.c);scene.environmentIntensity=(.47+.17*day)*(1-.16*W.c);
+ const warm=new THREE.Color(0xffa866),cool=new THREE.Color(0x7f9fdc),fogDay=new THREE.Color(0xb2c2cc),fogNight=new THREE.Color(0x41546b),fogDusk=new THREE.Color(0xb69486);
+ for(const [o,intensity,base] of yelkorLightBases){o.intensity=intensity*(o.isHemisphereLight?.48+.52*day:(.26+.74*day)*(1-.77*W.c));o.color.copy(cool).lerp(warm,dusk).lerp(base,day);kdHdSun(o,day,dusk)}
+ kdSky.baseBg=(.26+.66*day)*(1-.35*W.c);
+ kdSky.baseEnv=(.47+.17*day)*(1-.09*W.c);
+ scene.backgroundIntensity=kdSky.baseBg+.28*kdSky.flash;
+ scene.environmentIntensity=kdSky.baseEnv+.19*kdSky.flash;
  if(scene.fog){scene.fog.color.copy(fogNight).lerp(fogDusk,dusk).lerp(fogDay,day);scene.fog.density=Q.fog*(.66+.13*(1-day)+(kdRainLines?.visible?kdRainLines.material.opacity*.8:0))+.0135*W.f+.0016*W.c;scene.fog.color.lerp(kdSky.grey.setRGB(.50,.54,.58).multiplyScalar(.22+.78*day),Math.min(.85,W.c*.6+W.f*.7))}
  renderer.toneMappingExposure=.88+.24*(1-day);
 }}
@@ -147,7 +159,7 @@ function kdVillageMotion(dt){
    if(head&&dt>0){
     const angle=Math.atan2(P.x-n.x,P.z-n.z)-root.rotation.y;
     const target=distance<6&&Math.cos(angle)>.25?.38*Math.sin(angle):0;
-    n.gaze=n.id==='muhtar'?kdTolunGaze(n,distance,angle,dt,now):(n.gaze||0)+(target-(n.gaze||0))*(1-Math.exp(-dt*4));
+    n.gaze=(n.id==='muhtar'||n.id==='demirci')?kdTolunGaze(n,distance,angle,dt,now):(n.gaze||0)+(target-(n.gaze||0))*(1-Math.exp(-dt*4));
     if(Math.abs(n.gaze)<.0001)n.gaze=0;
     if(n.gaze)head.rotateY(n.gaze)
    }
@@ -157,7 +169,7 @@ function kdVillageMotion(dt){
    n.nodBone=n.an.c.obj.getObjectByName('KD_NPC_Chest');
   }
   n.kdNear=close;
-  if(n.nodBone&&now-n.nodStart<1.3)n.nodBone.rotation.x+=.13*Math.sin((now-n.nodStart)*Math.PI/1.3);
+  if(dt>0&&n.nodBone&&now-n.nodStart<1.3)n.nodBone.rotation.x+=.13*Math.sin((now-n.nodStart)*Math.PI/1.3);
  }
  const b=CITY.b.demirci;
  if(b&&now>kdForgeAt&&Math.hypot(P.x-b.x,P.z-b.z)<36){

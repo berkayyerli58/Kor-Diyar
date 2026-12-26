@@ -48,10 +48,10 @@ const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(
  float uz(vec4 s){return(s.b*255.+s.a)/255.*200.;}
  // Gökyüzü: ufukta açık, tepede derin; ince bulutlar güneşe bakan yüzde ısınır.
  vec3 gok(vec3 d,vec3 c){float y=max(0.,d.y),m=pow(max(0.,dot(d,cw*sv)),6.);
-  vec3 g=mix(vec3(.70,.80,.88),vec3(.22,.42,.70),pow(smoothstep(0.,.62,y),.62));
-  g=mix(g,mix(vec3(.95,.66,.48),vec3(.34,.40,.62),smoothstep(0.,.40,y)),dusk*.90);
+  vec3 g=mix(vec3(.77,.83,.88),vec3(.30,.49,.72),pow(smoothstep(0.,.62,y),.62));
+  g=mix(g,mix(vec3(.93,.71,.57),vec3(.37,.44,.63),smoothstep(0.,.40,y)),dusk*.90);
   vec3 ng=mix(vec3(.17,.23,.35),vec3(.035,.06,.14),smoothstep(0.,.5,y));float nt=1.-clamp(day+dusk,0.,1.);g=mix(g,ng,nt);
-  g+=mix(vec3(.30,.24,.14),vec3(.42,.20,.06),dusk)*m*(1.-nt);
+  g+=mix(vec3(.30,.24,.14),vec3(.42,.20,.06),dusk)*m*(1.-nt)*(1.-.86*cl);
   if(y>.015){vec2 p=d.xz/(y+.16)*.62+vec2(tm*.0032,tm*.0011);float q=fb(p),q2=fb(p+(cw*sv).xz*.10),k=smoothstep(.43-.22*cl,.74-.20*cl,q)*smoothstep(.015,.16,y);
    vec3 cc=mix(vec3(.95,.96,.97),vec3(.66,.71,.78),clamp((q2-q)*3.+.42+.35*cl,0.,1.));cc=mix(cc,mix(vec3(1.,.70,.50),vec3(.50,.42,.52),clamp((q2-q)*3.+.5,0.,1.)),dusk);cc=mix(cc,vec3(.13,.17,.25),nt);g=mix(g,cc,k*.86);
    if(nt>.2){vec2 s=floor(d.xz/(y+.3)*150.);g+=step(.9965,h2(s))*nt*(1.-k)*smoothstep(.06,.3,y)*(.35+.65*h2(s+9.));}}
@@ -125,7 +125,7 @@ function kdDetail(m){
  const kind=m?.userData?.kdKind;if(!kind||!Q.det||m.userData.kdDet||!m.isMeshStandardMaterial)return m;m.userData.kdDet=1;
  const head=m.userData.kdHead,E=KD_EYES[head],rep=(m.userData.kdRep||26).toFixed(1),H0=head?({spirit:1.39,mage:1.61,warrior:1.365,ninja:1.46})[head]:0;
  return kdPatch(m,'det:'+kind+(head||'')+rep,sh=>{
-  sh.uniforms.kdDT={value:kdDetMap()};sh.uniforms.kdWet=kdWet;
+  sh.uniforms.kdDT={value:kdDetMap()};sh.uniforms.kdWet=m.userData.kdDryTimber?{value:0}:kdWet;
   if(E){kdSub(sh,'vertexShader','#include <common>','#include <common>\nvarying vec3 vKdP;');kdSub(sh,'vertexShader','#include <begin_vertex>','#include <begin_vertex>\nvKdP=position;')}
   if(kind==='world'){kdSub(sh,'vertexShader','#include <common>','#include <common>\nvarying vec3 vKdW;');kdSub(sh,'vertexShader','#include <project_vertex>','#include <project_vertex>\nvec4 kdw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nkdw=instanceMatrix*kdw;\n#endif\nvKdW=(modelMatrix*kdw).xyz;')}
   kdSub(sh,'fragmentShader','#include <common>','#include <common>\nuniform sampler2D kdDT;uniform float kdWet;float kdSkin=0.,kdHair=0.,kdEye=0.,kdWv=0.;'+(E?'varying vec3 vKdP;':'')+(kind==='world'?'varying vec3 vKdW;float kdVN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}':''));
@@ -134,7 +134,7 @@ function kdDetail(m){
    kdSkin=smoothstep(.13,.24,L)*smoothstep(1.12,1.26,rg)*(1.-smoothstep(2.3,2.9,rg))*smoothstep(.92,1.02,gb)*(1.-smoothstep(1.55,1.95,gb))*(1.-smoothstep(.1,.35,metalnessFactor));`;
   if(E)f+=`if(vKdP.y>${H0.toFixed(3)}){kdHair=(1.-smoothstep(.035,.085,L))*(1.-smoothstep(.2,.5,metalnessFactor));vec3 q=vec3(min(abs(vKdP.x-(${E[0]})),abs(vKdP.x-${E[1]})),vKdP.y-${E[2]},vKdP.z-${E[3]});kdEye=1.-smoothstep(.75,1.05,length(q/vec3(.0135,.0062,.020)));kdHair*=1.-kdEye;kdSkin*=1.-kdEye;}else kdSkin*=step(.0,1.);`;
   if(kind==='world')f+=`vec4 d=(texture2D(kdDT,vNormalMapUv*5.3)-.502)*2.;vec2 g=d.ba*.9+d.rg*.12;normal=normalize(normal+(tbn[0]*g.x+tbn[1]*g.y)*.34);diffuseColor.rgb*=1.+(g.x+g.y)*.22;
-   vec3 wn=inverseTransformDirection(normal,viewMatrix);float up=smoothstep(.55,.95,wn.y),pn=kdVN(vKdW.xz*.33)*.65+kdVN(vKdW.xz*1.7)*.35,w=up*smoothstep(.56-.42*kdWet,.86-.42*kdWet,pn)*(.38+.62*kdWet);
+   vec3 wn=inverseTransformDirection(normal,viewMatrix);float up=smoothstep(.55,.95,wn.y),pn=kdVN(vKdW.xz*.33)*.65+kdVN(vKdW.xz*1.7)*.35,w=up*smoothstep(.56-.42*kdWet,.86-.42*kdWet,pn)*kdWet;
    kdWv=w;roughnessFactor=mix(roughnessFactor,.16,w*.9);diffuseColor.rgb*=1.-.34*w;normal=normalize(mix(normal,nonPerturbedNormal,w*.55*kdWet));}`;
   else f+=`vec4 d=(texture2D(kdDT,vNormalMapUv*${rep})-.502)*2.;float mt=smoothstep(.25,.7,metalnessFactor),k=(1.-kdSkin)*(1.-kdHair)*(1.-kdEye);vec2 g=mix(d.rg*.62,d.ba,mt)*k;
    normal=normalize(normal+(tbn[0]*g.x+tbn[1]*g.y)*mix(.42,.30,mt));diffuseColor.rgb*=1.+(g.x+g.y)*mix(.26,.16,mt);roughnessFactor=clamp(roughnessFactor+(abs(g.x)+abs(g.y))*.16*mt,.05,1.);

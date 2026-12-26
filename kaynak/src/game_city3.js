@@ -18,7 +18,10 @@ function tileSet(base,dark,light){const S=512,C=10,R=8;const cw=S/C,rh=S/R;
  const T=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;return t};const at=T(alb);at.colorSpace=THREE.SRGBColorSpace;return{map:at,normalMap:T(nrm)}}
 function canvasT(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
 let AM=null;function aMats(){if(AM)return AM;
- const P=(id,col,o={})=>{const m=pbr(id,1,{mat:o});if(col!=null)m.color=new THREE.Color(col);return reg(m)};
+ const P=(id,col,o={})=>{const m=pbr(id,1,{mat:o});
+  // Roofed beams and planks must not use the outdoor puddle mask.
+  if(id==='hinoki_planks'||id==='medieval_wood')m.userData.kdDryTimber=true;
+  if(col!=null)m.color=new THREE.Color(col);return reg(m)};
  const tG=tileSet(0x2f4a45,0x101816,0x6f8c84),tB=tileSet(0x2c3a52,0x0e1420,0x6a7c98),tD=tileSet(0x343839,0x151718,0x67665f);
  const TM=t=>reg(new THREE.MeshStandardMaterial({map:t.map,normalMap:t.normalMap,roughness:.62,metalness:.05,normalScale:new THREE.Vector2(1.4,1.4)}));
  const lattice=canvasT(256,256,(c,w,h)=>{c.fillStyle='#120c08';c.fillRect(0,0,w,h);c.strokeStyle='#704832';c.lineWidth=7;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(i*32,0);c.lineTo(i*32,h);c.stroke();c.beginPath();c.moveTo(0,i*32);c.lineTo(w,i*32);c.stroke()}
@@ -224,11 +227,34 @@ function kdShopFront(g,key,z,M){
   box(.12,.27,.075,M.iron,s*1.89,4.23,z+.226);
   mesh(new THREE.SphereGeometry(.052,7,4),M.bronze,s*1.89,4.22,z+.275,0,g)
  }
+ if(key==='silah'){
+  // Existing posts carry a shallow, sloped canopy. The display stays above the lintel sides.
+  box(6.04,.115,1.34,M.plank,0,4.57,z+.18).rotation.x=.15;
+  box(6.1,.14,.115,M.dark,0,4.49,z+.84);
+  for(const s of [-1,1]){
+   box(.14,.16,1.37,M.dark,s*2.65,4.42,z+.18).rotation.x=.15;
+   box(.115,.12,1.04,M.dark,s*2.65,4.01,z+.38).rotation.x=-.72;
+   const x=s*2.65;
+   for(const y of [1.42,2.45])box(.69,.095,.21,M.dark,x,y,z+.19);
+   for(const k of [-1,1]){
+    const u=x+k*.169;
+    box(.086,1.34,.052,M.iron,u,1.98,z+.26);
+    box(.21,.045,.069,M.bronze,u,2.64,z+.26);
+    box(.076,.33,.072,M.dark,u,2.82,z+.26);
+    box(.091,.062,.081,M.bronze,u,3,z+.26)
+   }
+  }
+ }
  if(key==='depo'){
   // Kapının iki yanında ağır, demir kuşaklı yük sandıkları.
   for(const [x,y,w] of [[-4.78,.48,1.45],[-3.48,.46,1.02],[-4.62,1.35,.95],[4.66,.48,1.3]]){
    const f=z-.88;
-   box(w,.84,.78,M.plank,x,y,f);
+   box(w,.84,.73,M.dark,x,y,f);
+   for(let b=0;b<4;b++){
+    const panel=box(w-.018,.195,.04,M.plank,x,y+(b-1.5)*.206,f+.374);
+    const uv=panel.geometry.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)+.13*b,uv.getY(i)+.24*b)
+   }
    for(const s of [-1,1]){
     box(.062,.88,.82,M.iron,x+s*w*.36,y,f);
     box(w+.03,.075,.82,M.dark,x,y+s*.36,f)
@@ -374,8 +400,15 @@ function kdWinterShop(g,key,z,full){
  if(key==='depo'){
   // Small handmade snowman on the left top crate (1.35 + .84/2).
   const x=-4.62,f=z-.88;
-  oval(x,1.965,f,.248,.221,.226,snow);
-  oval(x,2.266,f,.175,.161,.165,0xf2f2e9);
+  const packed=new THREE.SphereGeometry(1,full?12:8,full?8:6);
+  const pos=packed.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const u=pos.getX(i),v=pos.getY(i),w=pos.getZ(i),r=1+.043*Math.sin(u*6+v*4)*Math.cos(w*5);
+   pos.setXYZ(i,.255*u*r,Math.max(-.195,.221*v*r),.233*w*r)
+  }
+  packed.computeVertexNormals();
+  add(packed,0xcbd8df,x,1.965,f);
+  oval(x+.009,2.266,f,.179,.163,.168,0xe5ecee);
   oval(x,2.137,f,.196,.052,.18,0x8e3025);
   oval(x+.109,2.045,f+.176,.053,.14,.028,0x9d3826);
   for(const s of [-1,1])oval(x+s*.063,2.29,f+.15,.018,.021,.018,0x312620);
@@ -405,6 +438,35 @@ function kdWinterShop(g,key,z,full){
   o.name=name+'_'+key;o.receiveShadow=parts===solid;g.add(o);
   for(const part of parts)part.dispose()
  }
+}
+// One opaque batch. The ember mask lives on lower facets, leaving the crust unlit.
+function kdCoalBed(g,x,f){
+ const parts=[];
+ for(let i=0;i<32;i++){
+  const row=i>>3,k=i%8,r=.136+.035*Math.sin(i*13.2);
+  const geo=new THREE.DodecahedronGeometry(r).scale(1.14,.66,1).rotateY(i*2.4);
+  const pos=geo.attributes.position,colors=[],mask=[];
+  for(let j=0;j<pos.count;j++){
+   const heat=Math.max(0,.35-pos.getY(j)*9)*(.54+.38*Math.sin(11*i+pos.getX(j)*18));
+   const ash=.032+.055*Math.max(0,Math.cos(i*7+Math.floor(j/3)));
+   colors.push(ash,ash*.92,ash*.85);mask.push(heat);
+  }
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geo.setAttribute('kdEmber',new THREE.Float32BufferAttribute(mask,1));
+  parts.push(geo.translate((k-3.5)*.239+.024*Math.sin(i),.055+.029*Math.cos(i*4),(row-1.5)*.271));
+ }
+ const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.97});
+ mat.customProgramCacheKey=()=> 'kd-hearth-216';
+ mat.onBeforeCompile=sh=>{
+  sh.uniforms.kdCoalTime=tUni.uT;
+  sh.vertexShader='attribute float kdEmber; varying float vKdCoal; uniform float kdCoalTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vKdCoal=kdEmber*(.92+.08*sin(kdCoalTime*3.6+position.x*6.+position.z*5.));`);
+  sh.fragmentShader='varying float vKdCoal;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    totalEmissiveRadiance+=vec3(2.9,.32*vKdCoal,.034*vKdCoal*vKdCoal)*vKdCoal;`);
+ };
+ const bed=new THREE.Mesh(mergeGeometries(parts),reg(mat));
+ bed.position.set(x,1.165,f);bed.name='YelkorKoz';g.add(bed);
+ for(const geom of parts)geom.dispose();
 }
 function kdYelkorShop(key,b){
  const [id,w,d,h,title,color]=KD_YELKOR_SHOPS[key];
@@ -446,17 +508,13 @@ function kdYelkorShop(key,b){
   for(const y of [3.52,4.267])fit(.735,.093,.506,M.iron,0,y,0);
   for(let i=-3;i<=3;i++)mesh(new THREE.SphereGeometry(.034,6,4),M.bronze,x+i*.29,2.633,f+.816,0,g);
   // Ocaktaki kor, yükseltilmiş ağız ve kömürlerin arasından görünür.
-  mesh(uvBox(1.95,.08,1.15,1),new THREE.MeshBasicMaterial({color:0xf56726}),x,1.18,f,0,g);
+  kdCoalBed(g,x,f);
   for(const s of [-1,1]){
    mesh(uvBox(2.3,.22,.14,1),M.iron,x,1.22,f+s*.64,0,g);
    mesh(uvBox(.16,.22,1.18,1),M.iron,x+s*1.065,1.22,f,0,g)
   }
-  for(let i=0;i<26;i++){
-   const lump=mesh(new THREE.DodecahedronGeometry(.13+(i%5)*.019),M.iron,x-.82+(i%7)*.27,1.22,f-.42+Math.floor(i/7)*.27+.045*Math.cos(i*4),i*.79,g);
-   lump.scale.y=.52+(i%4)*.14
-  }
-  const p=g.localToWorld(new THREE.Vector3(x,1.24,f));EMB.push(p);
-  const light=new THREE.PointLight(0xff792b,9,9,2);light.position.copy(p);light.position.y+=.9;scene.add(light);FIRES.push(light);
+  const p=g.localToWorld(new THREE.Vector3(x,1.24,f));p.kdHearth={c:Math.cos(b.ry),s:Math.sin(b.ry)};EMB.push(p);
+  const light=new THREE.PointLight(0xff8437,5.4,4.3,2);light.userData.kdHearth=true;light.position.copy(p);light.position.y+=.55;scene.add(light);FIRES.push(light);
  }
  return true;
 }
