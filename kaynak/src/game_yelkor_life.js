@@ -82,7 +82,7 @@ function kdTickSky(dt){
   kdSky.bolt=Math.max(0,kdSky.bolt-dt);
   const gain=kdSky.bolt/.34;
   kdSky.flash=kdSky.reduceFlash?0:gain*gain;
-  if(kdSky.baseEnv!=null){
+  if(kdSky.baseEnv!=null&&(typeof kdHdYel!=='function'||kdHdYel())){
    scene.environmentIntensity=kdSky.baseEnv+.19*kdSky.flash;
    scene.backgroundIntensity=kdSky.baseBg+.28*kdSky.flash;
   }
@@ -284,8 +284,8 @@ function kdValleyWeather(dt){
   kdAutumn=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.08),new THREE.MeshBasicMaterial({color:0xd09b41}),qk==='low'?10:28);
   kdAutumn.frustumCulled=false;kdAutumn.userData.dummy=new THREE.Object3D();scene.add(kdAutumn);
  }
- kdRainLines.visible=rain>0;
- if(rain>0){
+ kdRainLines.visible=rain>.003;
+ if(kdRainLines.visible){
   kdRainMove(kdRainLines,rain);
  }
  kdAutumn.visible=local&&rain<.2&&dVil(P.x,P.z)<360;

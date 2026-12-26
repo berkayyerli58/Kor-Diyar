@@ -6,9 +6,9 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const read=n=>readFileSync(new URL('../src/game_'+n+'.js',import.meta.url),'utf8');
 function cut(s,a,b){let i=s.indexOf(a),j=s.indexOf(b,i+1);assert.ok(i>=0&&j>i,a);return s.slice(i,j)}
 const life=read('yelkor_life'),hd=read('hd'),kor=read('kor');
-const sky=cut(life,'const KD_WEATHER','/* A slow ambient');
+const skySource=cut(life,'const KD_WEATHER','/* A slow ambient');
 test('Yelkor • solar states stay continuous and neutral skylight survives golden hour',()=>{
- const {sample,sky,set,tick}=Function('THREE','kdServerOffset',sky+';return {sample:kdAtmosphere,sky:kdSky,set:kdSetSky,tick:kdTickSky}')(THREE,0);
+ const {sample,sky,set,tick}=Function('THREE','kdServerOffset',skySource+';return {sample:kdAtmosphere,sky:kdSky,set:kdSetSky,tick:kdTickSky}')(THREE,0);
  let prev;
  for(let i=0;i<=1440;i++){
   const a=sample(i/1440,sky.now);
@@ -50,4 +50,19 @@ test('Kor mineral geometry • three families, original contact envelope and cac
   const a=geo(key);assert.equal(geo(key),a);assert.equal(a.h,h*1.12);assert.equal(a.r,r*1.32);
   for(const mesh of [a.body,a.orbit])assert.ok(mesh.attributes.position.array.every(Number.isFinite));
  }
+});
+
+test('Yelkor • lighting writes match the sky across profiles and stop outside the valley',()=>{
+ const scene=new THREE.Scene(),sun=new THREE.DirectionalLight(0xfff0d8,2.4),fill=new THREE.HemisphereLight(0xb9c6cf,0x3b3427,.25);
+ scene.add(sun,fill);scene.fog=new THREE.FogExp2();
+ const renderer={},sunOff=new THREE.Vector3();
+ const body=cut(life,'let yelkorLightT','{const old=renderSysBody');
+ let local=true;
+ const api=Function('THREE','scene','renderer','sun','sunOff','kdHdYel',
+ 'let update=()=>{},started=true,window={__ready:true},csm=null,Q={fog:.004},YELKOR_FLAGS=[],kdRainLines=null;'+skySource+body+
+ ';return (p,c)=>{kdAtmosphere(p,{c,r:0,f:0,s:0});update(.4)}')(THREE,scene,renderer,sun,sunOff,()=>local);
+ api(.485,0);assert.ok(sun.color.r>sun.color.b&&fill.color.b>=fill.color.r);
+ const height=sunOff.y;api(.25,0);assert.ok(sunOff.y>height&&Math.abs(sunOff.length()-200)<.01);
+ const clear=sun.intensity;api(.25,1);assert.ok(sun.intensity<clear*.25);
+ local=false;renderer.toneMappingExposure=.321;api(.75,0);assert.equal(renderer.toneMappingExposure,.321);
 });
