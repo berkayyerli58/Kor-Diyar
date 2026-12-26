@@ -198,7 +198,7 @@ function kdNinClips(g,height,yalniz=false){
     run?[.112,-.408,.235]:[.113,-.466,.064];
    // Ön kolu bilekten çekme. İki kemiğin uzunluğundan doğal dirsek açısını çöz.
    if(!bow){
-    const U=e.U,F=e.F,angle=(dagger?(right?34:26):run?76:18)*DG;
+    const U=e.U,F=e.F,angle=(dagger?(right?(run?34:50):26):run?76:18)*DG;
     h[1]=-Math.sqrt(Math.max(.01,U*U+F*F+2*U*F*Math.cos(angle)-h[0]**2-h[2]**2))
    }
    ik(e.upper,e.elbow,e.hand,el(e,h),dagger?(right?V(-.18,-.3,-1):V(.65,-.3,1.15)):V(e.s*.19,-.18,-.95));

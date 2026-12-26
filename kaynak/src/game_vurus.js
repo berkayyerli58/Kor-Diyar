@@ -157,27 +157,26 @@ function kdVurusClips(g,height,cls){
  });
  mix.stopAllAction();return true;
 }
-/* Ninja: sağ ve sol sırayla keser. Her el kendi yanında kalır.
+/* Ninja: sağ ve sol sırayla keser. Her el karşı yana geçip kendi yanına çekilir.
    Zamanlar savaş sisteminin altı temas işaretidir. */
 function kdNinTablo(o,c){
  const k=1.84/1.778,w=c.acik/200*k,oa=c.onArka/114*k,D_=Math.PI/180;
  const L=[w,.62*oa,c.onAyak*D_],R=[w,-.52*oa,c.arkaAyak*D_];
- // Kalça önce döner. El hedefleri göğüsle yay çizer, bilek kendi başına savrulmaz.
- const frame=(t,s,turn,reach,side,free,weight,load,lift=0)=>{
-  const a=turn*.84,c=Math.cos(a),sn=Math.sin(a);
-  const active=[side*c-reach*sn,-.27+load*.085+lift,reach*c+side*sn];
-  const other=[.165*c+free*sn,-.27,free*c-.165*sn];
-  return [t,s>0?active:other,[-.15,-.98,-.09],s>0?other:active,
-   [.16+.035*load,s*turn,o[14]*k+.032*load,0,.51+s*weight],,[.15,-.98,-.09]]
- };
- const ready=(t,s)=>frame(t,s,-.52,.215,.165,.34,-.075,0);
+ // Omuzdan ölçülen hedefler. Kesici el önden geçerken boş el geriye açılır.
+ // Kesişten sonra iki el ayrılır ve sonraki vuruş kendi yanından başlar.
+ const frame=(t,s,turn,active,other,weight,load)=>[
+  t,s>0?active:other,[-.15,-.98,-.09],s>0?other:active,
+  [.16+.035*load,s*turn,o[14]*k+.032*load,0,.51+s*weight],,[.15,-.98,-.09]
+ ];
+ const ready=(t,s)=>frame(t,s,-.51,[.31,-.235,.015],[.255,-.255,.095],-.066,0);
  function cut([d,hit],i){
   const s=i%2===0?1:-1,lift=[.045,-.03,-.045,.055,.075,-.02][i],step=i===4?.084:i===2?.066:i===0?.077:0;
   return {d,hit,k:[ready(0,s),
-   frame(hit-.27,s,-.61,.198,.195,.325,-.085,.25),
-   frame(hit-.125,s,-.32,.32,.205,.285,-.03,.6,lift),
-   frame(hit,s,.35,.426,.095,.22,.064,1,lift*.55),
-   frame(hit+.16,s,.71,.375,.075,.205,.095,.78,-lift*.6),
+   frame(hit-.28,s,-.79,[.395,-.17+lift,-.085],[.175,-.24,.26],-.095,.24),
+   frame(hit-.14,s,-.53,[.38,-.135+lift,.245],[.22,-.265,.165],-.05,.6),
+   frame(hit,s,.22,[-.075,-.13+lift*.55,.465],[.295,-.25,.02],.06,1),
+   frame(hit+.16,s,.91,[-.385,-.17-lift*.6,.265],[.32,-.19,-.105],.105,.8),
+   frame(hit+.26,s,.78,[-.13,-.245,.32],[.325,-.205,-.07],.09,.46),
    ready(1,-s)],L:[[.025,.46,w,L[1]+step,L[2]]],R:[[.46,.96,...R]]}
  }
  return {son:'kd_vr_nd',ad:i=>'kd_nin_d_atk'+(i+1),bekle:'kd_nin_d_guard',hz:96,dur:{L,R},veri:i=>({kdNin:'d_atk'+(i+1),kdReverse:true}),bilek:kdNinBilek,
