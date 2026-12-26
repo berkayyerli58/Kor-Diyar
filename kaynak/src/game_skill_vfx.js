@@ -43,10 +43,12 @@ const KD_CAST_TIMING=Object.freeze({
 });
 function kdCastTiming(s){return s.t==='weaponAura'?KD_CAST_TIMING.aura:s.mp>=29?KD_CAST_TIMING.heavy:KD_CAST_TIMING.normal}
 // Büyücü ile Ay Işığı ayrı dil konuşur. Büyücü: keskin rün yıldızı, köşeli kıvılcım, her büyünün kendi elementi.
-// Ay Işığı: nilüfer, uçuşan taç yaprağı ve hilal; altın, yeşim ve pembe inci. Aşama yalnız parlaklığı artırır.
+// Ay Işığı: tek alev darbesi, hilal ve mavi koruma kabuğu. Aşama yalnız parlaklığı artırır.
 const KD_CASTER_TONE=Object.freeze({
  mag:{atesfirt:[0xb52f06,0xff8f2e,0xffe6a0],meteor:[0x9c2204,0xff6a24,0xffd78a],buzmizrak:[0x1c62b4,0x79dcff,0xeafcff],yildirim:[0x4a22c4,0xa586ff,0xf3edff],weapon_aura:[0x4b1fa8,0xa066ff,0xf0dcff],karakure:[[0x8c3206,0xff9a3c,0xfff0cc],[0x5c0a66,0xe24cf0,0xffdcff],[0x101f96,0x5a86ff,0xe2ecff],[0x8c0606,0xff2a1c,0xffd2c0]],runhalka:[0x3a48c8,0x74dcff,0xe8fbff],golgepence:[0x3a0f6e,0xb45cff,0xf0dcff],alevdarbe:[0x9c2204,0xff7a24,0xffe0a0],_:[0x4a22c4,0xa586ff,0xf3edff]},
- spi:{ilahidarbe:[0xb07a1e,0xffd976,0xfffbe8],ruhmizrak:[0x128a6c,0x7ff5c8,0xf0fff8],aykutsama:[0xb8597f,0xffbcd6,0xfff4f8],ejderyankisi:[0xb0521a,0xffb84e,0xfff0c8],weapon_aura:[0xa86f1c,0xffcf6a,0xfff6da],_:[0xb07a1e,0xffd976,0xfffbe8]}
+ spi:{ilahidarbe:[0x47209b,0x9572ff,0xe6edff],ruhmizrak:[0x005674,0x22cabb,0xc7fff2],
+ aykutsama:[0x14398a,0x429bff,0xa3f5ff],ejderyankisi:[0x9e1027,0xff4e23,0xffd3a1],
+ weapon_aura:[0x343990,0x739aff,0xc4f6ff],_:[0xb07a1e,0xffd976,0xfffbe8]}
 });
 const kdCasterForm=()=>P?.cls==='mag'?1:P?.cls==='spi'?2:0;
 function kdCasterTone(s,c=P?.cls){const t=KD_CASTER_TONE[c];if(!t||!Number.isFinite(s?.lv))return null;const k=kdSkillRank(s.lv).index,q=t[s.id]||t._,v=Array.isArray(q[0])?q[k]:q,w=new THREE.Color(1,1,1);return {base:new THREE.Color(v[0]).lerp(new THREE.Color(v[1]),.10*k),hi:new THREE.Color(v[1]).lerp(w,.05*k),core:new THREE.Color(v[2]),hex:v[1]}}

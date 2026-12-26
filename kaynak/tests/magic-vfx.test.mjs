@@ -71,17 +71,84 @@ test('Ay Işığı casts retain distinct round lights, Ay Halesi uses the right 
 test('lunar blessing follows the player while active and its four meshes dispose on expiry',()=>{
  const c=make('spi');c.P.fx={ayBlessing:{cls:'spi',v:25,t:35,lv:34}};c.kdTickBlessing(.6);
  const g=c.scene.getObjectByName('kd_lunar_blessing');assert.ok(g);assert.equal(g.children.length,4);
+ const shell=g.children[1];assert.equal(shell.geometry.type,'SphereGeometry');
+ assert.ok(shell.position.y+shell.scale.y>2.5&&shell.position.y-shell.scale.y<=0);
+ assert.equal(shell.material.depthWrite,false);
  c.actor.obj.position.set(4,.5,-3);c.kdTickBlessing(.25);assert.deepEqual(g.position.toArray(),[4,.5,-3]);
  assert.ok(g.children[0].material.uniforms.uFade.value>.9);
  // 1. seviyede ışık mızrakları kapalı, halka çok hafif; Master'da belirginleşir.
- c.P.fx.ayBlessing.lv=1;c.kdTickBlessing(.05);assert.equal(g.children[0].visible,false);const low=g.children[2].material.uniforms.uFade.value;assert.ok(low<.15);
+ c.P.fx.ayBlessing.lv=1;c.kdTickBlessing(.05);assert.equal(g.children[0].visible,false);assert.ok(shell.material.uniforms.uFade.value>.6);const low=g.children[2].material.uniforms.uFade.value;assert.ok(low<.15);
  c.P.fx.ayBlessing.lv=16;c.kdTickBlessing(.05);assert.equal(g.children[0].visible,true);assert.ok(g.children[2].material.uniforms.uFade.value>low*3);
  let disposed=0;g.children.forEach(o=>o.geometry.addEventListener('dispose',()=>disposed++));
  delete c.P.fx.ayBlessing;c.kdTickBlessing(.1);assert.equal(c.scene.children.length,0);assert.equal(disposed,4);
 });
 test('dragon roar produces a unique rising crest, terrain field and bounded finite effects',()=>{
  const c=make('spi');c.kdDragonRoarVfx({id:'ejderyankisi',t:'dragonRoar',lv:16,col:0xe9b05a},2,3,7.3);
- const crest=c.scene.getObjectByName('kd_dragon_roar_crest');assert.ok(crest);assert.ok(crest.geometry.attributes.position.count>100);assert.ok(c.KD_SPELL_FX.length===5);
+ const crest=c.scene.getObjectByName('kd_dragon_roar_crest');assert.ok(crest);assert.ok(crest.geometry.attributes.position.count>100);assert.equal(c.KD_SPELL_FX.length,5);assert.ok(c.scene.getObjectByName('ay_sinir'));
+ const head=c.scene.getObjectByName('ay_gok_ejderi'),jet=c.scene.getObjectByName('ay_nefes');
+ assert.ok(head&&jet&&!jet.visible);
+ for(const key of ['uBase','uHi','uCore']){
+  const fire=crest.material.uniforms[key].value;
+  assert.ok(fire.r>fire.b);
+  for(const part of [head,jet])assert.ok(part.material.uniforms[key].value.equals(fire));
+ }
+ assert.ok(head.geometry.attributes.aJaw.array.some(x=>x===1));
+ c.tickKdSkillVfx(.41);assert.ok(jet.visible);assert.ok(head.position.y>2);
+ const mouth=new THREE.Vector3(0,-.4,1.19).applyQuaternion(head.quaternion).multiplyScalar(head.scale.x).add(head.position);
+ assert.ok(jet.position.distanceTo(mouth)<.001);
+ 
  for(const e of c.KD_SPELL_FX)assert.ok(Array.from(e.obj.geometry.attributes.position.array).every(Number.isFinite));
  c.tickKdSkillVfx(3);assert.equal(c.scene.children.length,0);
+});
+
+test('Ay Işığı • iki darbe ayrı silüet taşır ve önceki etkiyi geride bırakmaz',()=>{
+ for(const quality of [.45,1]){
+  const c=make('spi',quality);
+  for(const [id,t,forms] of [['ilahidarbe','smite',['ay_ilahi','ay_sis','ay_mor_bekci']],['ruhmizrak','pierce',['ay_yel']]]){
+   const s={id,t,lv:16};
+   if(t==='smite')c.kdSkillLink(s,[1,12,3],[1,.6,3],.5,.12);
+   c.kdMagicImpact(s,1,3,2.6,1.3);
+   assert.deepEqual(c.scene.children.map(o=>o.name).filter(n=>n.startsWith('ay_')&&n!=='ay_sim'),forms);
+   assert.equal(c.KD_SPELL_FX.length,forms.length+1);assert.equal(c.scene.children.at(-1).material.uniforms.uForm.value,0);
+   const fire=c.scene.children[0];fire.geometry.computeBoundingBox();
+   assert.ok(fire.geometry.boundingBox.max.y>2.5);
+   c.tickKdSkillVfx(.19);
+   for(const o of c.scene.children)assert.ok(Array.from(o.geometry.attributes.position.array).every(Number.isFinite));
+   if(t==='smite'){c.tickKdSkillVfx(.72);assert.ok(c.scene.getObjectByName('ay_mor_bekci'))}
+   c.tickKdSkillVfx(1);assert.equal(c.scene.children.length,0);
+  }
+ }
+});
+
+test('Ay Işığı • hayaletler yükselir, hasar alanı korunur ve görsel nesneler temizlenir',()=>{
+ for(const quality of [.45,1]){
+  const c=make('spi',quality);
+  c.kdMagicImpact({id:'ilahidarbe',t:'smite',lv:34},3,5,2.6,1.3);
+  const shade=c.scene.getObjectByName('ay_mor_bekci');
+  const y=shade.position.y;
+  assert.equal(shade.material.depthWrite,false);assert.ok(shade.material.transparent);
+  c.tickKdSkillVfx(.26);assert.ok(shade.position.y>y+1.7);
+  c.tickKdSkillVfx(1);assert.equal(c.scene.children.length,0);
+  c.kdDragonRoarVfx({id:'ejderyankisi',t:'dragonRoar',lv:34},3,5,8);
+  const field=c.scene.getObjectByName('ay_sinir');
+  field.geometry.computeBoundingBox();assert.equal(field.geometry.boundingBox.max.x,8);
+  c.tickKdSkillVfx(.41);assert.equal(c.scene.getObjectByName('ay_nefes').visible,true);
+  c.tickKdSkillVfx(1.2);assert.equal(c.KD_SPELL_FX.length,0);
+ }
+});
+
+test('Ay Işığı • beş büyüde temas öncesi hız korunur, toparlanma yumuşar, kesilen hamle yeni eyleme taşınmaz',()=>{
+ const P={cls:'spi'},queue=[];
+ const recover=new Function('P','later',magic.slice(magic.indexOf('const KD_AY_RECOVERY'),magic.indexOf('function kdMagicAnimate'))+';return kdAyRecovery')(P,(t,fn)=>queue.push({t,fn}));
+ for(const id of ['ilahidarbe','ruhmizrak','ejderyankisi','aykutsama','goldspirit']){
+  const mixer=new THREE.AnimationMixer(new THREE.Group()),clip=new THREE.AnimationClip(id,1.2,[]);
+  clip.userData={kdMagicPose:id,kdFanCast:true,hit:.4};
+  const a=mixer.clipAction(clip).play(),actor={an:{cur:a}};
+  const extra=recover(actor,a,clip);assert.ok(extra>.2&&extra<.3);
+  const event=queue.shift();assert.equal(event.t,.4);mixer.update(.4);assert.equal(a.time,.4);
+  event.fn();mixer.update(.13);assert.ok(a.getEffectiveTimeScale()<.76);
+  a.reset().setEffectiveTimeScale(1).play();recover(actor,a,clip);actor.an.cur=null;queue.shift().fn();
+  mixer.update(.17);assert.equal(a.getEffectiveTimeScale(),1);
+  P.cls='mag';assert.equal(recover(actor,a,clip),0);P.cls='spi';
+ }
 });
