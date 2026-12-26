@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.214 — Yelkor bakışları, ışık ve vuruş doğrulaması
+
+Başlangıç e02e99c3 (213). Ayrı kontroller ve geri alma noktaları:
+
+- Karakter seçimi ve Muhtar Tolun. Yeni karakterin boş bölge alanı seçim ekranında Kut Köyü yazıyordu. Kayıtlı konumu koruyarak varsayılanı Yelkor yaptık. Muhtarın 60° yanında 5,99 / 6,01 m arasında bakış hedefi yaklaşık 19° ile 0° arasında değişiyordu. Muhtara özel 6 / 6,6 m eşikleri, kısa gecikme ve 4° altı dönüş uygulandı. Ninja seçiminde tek yüz ağı ve iki göz bölgesinde hareket saptandı. Yüz deformasyonu değiştirilmedi.
+- HD ışık. Huzme gücü 0 ile 0,01 arasındayken huzme çizilmiyor fakat bulanık parlama dokusu ışık olarak tekrar okunuyordu. Bu aralıkta katkı sıfırlandı. Ters smoothstep düzeltildi. Standart parlamada yalnız huzme için kullanılan dördüncü ara hedef ayrılmıyor. Grafik ayarını açıp kapat ve kamerayı güneşin kenarından geçir.
+- Savaş. Denetimde reddedilen PvP darbesi duraklama ve kıvılcım üretti. PvP ve düelloda karşı istemcinin hasar cevabını sıra numarasıyla eşleştir. Eski istemcinin numarasız cevabında sıradaki kayıt kullanılır. Bu görsel teyit sunucu yetkisi sağlamaz. Canavar hasarı, saldırı zamanları ve yetenek klipleri korunur. Altı hançer kesişinde kıvılcım yönü etkin ele göre değişir.
+- Doğrulama: tests/yelkor-214.test.mjs içindeki beş kontrol. Fiziksel GPU, kalabalık rota ve iki canlı istemci doğrulanmadı.
+
 ## 2026.12.26.213 — Ninja geniş kesiş ve geri çekiş
 
 - Yalnızca çift hançerli yürüyüşte sağ dirsek biraz daha bükülür. El yaklaşık 3 cm yükselir. Sol el, bekleme, koşu ve yetenekler korunur.

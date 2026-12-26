@@ -82,7 +82,7 @@ const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(
 kdHd.out=kdHdOut;let kdHdAoM=null,kdHdAoQ=0;
 const kdHdOut_=()=>!(typeof znOn!=='undefined'&&znOn),kdHdYel=()=>kdHdOut_()&&!(typeof skBase!=='undefined'&&skBase.on)&&!(typeof ayBase!=='undefined'&&ayBase.on);
 function kdHdPost(rt){
- kdFxSize(true);const [a,b,c,d]=kdFxP.rt,auto=renderer.autoClear,su=renderer.shadowMap.needsUpdate,{w,h}=kdHd,px=[1/w,1/h];renderer.autoClear=false;
+ kdFxSize();const [a,b,c,d]=kdFxP.rt,auto=renderer.autoClear,su=renderer.shadowMap.needsUpdate,{w,h}=kdHd,px=[1/w,1/h];renderer.autoClear=false;
  const ty=Math.tan(camera.fov*Math.PI/360),pj=[ty*camera.aspect,ty,camera.near,camera.far],out=kdHdOut_(),L=csm?csm.lights[0]:sun;
  const sv=kdHd.sun.copy(csm?csm.lightDirection:sunOff).normalize();if(csm)sv.negate();const wsun=kdHd.v.copy(sv);sv.transformDirection(camera.matrixWorldInverse);
  const O=kdHdOut.uniforms,sunK=out&&L?clamp(L.intensity/2.2,0,1):0;
@@ -97,7 +97,7 @@ function kdHdPost(rt){
   const U=kdFxBlur.uniforms,bl=(s,t,x,y)=>{U.t.value=s.texture;U.d.value.set(x/s.width,y/s.height);kdFxDraw(kdFxBlur,t)};bl(a,c,1,0);bl(c,d,0,1);bl(d,c,1.7,0);bl(c,d,0,1.7);
   if(Q.fxq>1&&out&&L){const v=wsun,f=camera.getWorldDirection(kdHd.v2??=new THREE.Vector3()).dot(v);
    if(f>.05&&L.intensity>.25){v.multiplyScalar(500).add(camera.position).project(camera);const off=Math.max(Math.abs(v.x),Math.abs(v.y));rk=clamp((1.9-off)/.9,0,1)*clamp((f-.05)*2.4,0,1)*clamp(L.intensity/2.4,.2,1)*.62;
-    if(rk>.01){kdFxRay.uniforms.t.value=a.texture;kdFxRay.uniforms.s.value.set(v.x*.5+.5,v.y*.5+.5);kdFxRay.uniforms.k.value=1;kdFxDraw(kdFxRay,b);bl(b,c,1,0)}}}}
+    if(rk>.01){kdFxRay.uniforms.t.value=a.texture;kdFxRay.uniforms.s.value.set(v.x*.5+.5,v.y*.5+.5);kdFxRay.uniforms.k.value=1;kdFxDraw(kdFxRay,b);bl(b,c,1,0)}else rk=0}}}
  O.t.value=rt.texture;O.b.value=d?.texture||null;O.r.value=c?.texture||null;O.dep.value=rt.depthTexture;O.pj.value.set(...pj);O.px.value.set(...px);if(L)O.rc.value.copy(L.color);O.rk.value=rk;O.bk.value=Q.fxq?(Q.fxq>1?.58:.42):0;O.rich.value=Q.fxq>1?1:.75;
  O.sv.value.copy(sv);O.cw.value.setFromMatrix4(camera.matrixWorld);O.cy.value=camera.position.y;O.gy.value=P.y||0;O.fd.value=scene.fog?.density||0;if(scene.fog)O.fc.value.copy(scene.fog.color).convertLinearToSRGB();
  const W=typeof kdSky!=='undefined'?kdSky.now:{c:0,f:0},yel=kdHdYel();O.sky.value=yel?1:0;O.day.value=kdHd.day;O.dusk.value=kdHd.dusk;O.cl.value=Math.min(1,W.c+W.f*.6);O.tm.value=now%10000;O.sk.value=sunK*(1-.8*W.c);O.hz.value=out&&Q.fxq?(yel?1:.6)*(1-.5*W.f):0;
