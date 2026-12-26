@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.26.223 — Kılıç Çevirme ışığı
+
+- Hedef, hareket ve hasarı değiştirmeden Master ve üstünde Hamle ve Öfke ile aynı kademe ölçeğinde, kılıca bağlı dolgun bir iz elde etmek.
+- Mavi, mor ve altın katmanlar kılıç hızındaki kısa düşüşlerde yumuşayarak söner. Yakında uçta bir ışık vurgusu oluşur. Düşük ayarda Grand Master zemin izi korunur. Uzakta süs parçacıkları üretilmez.
+- 222'de 120 adım/sn denemesinde 132 satırlık iz alanı doldu. Kapasite 208'e çıktı. Mevcut shader ve beş katman sınırı korundu.
+- Kontrol: tests/spin-fx-223.test.cjs, savasci-219 ve war-duel-218. Chromium yazılım çiziminde gerçek Savaşçı ve başlangıç kılıcıyla sabit açıda karşılaştırıldı. Kalabalık meydan, fiziksel GPU ve ağ doğrulanmadı.
+
 ## 2026.12.26.222 — Ninja: yeni hançer, yay ve zırh setleri
 - **222 (26.12.2026) Ninja ekipman yenilemesi:** 14 hançer + 14 yay + 14 zırh (`tools/ekipman/nin_set.py`, `silah_nin2.py`, `zirh_nin2.py`), 42 simge (`simge_nin.py`), 14 set ailesi (`src/game_ninja_set.js`, yalnız görünüş). Hançer becerileri ters tutuşta (`kdReverse`). Eşya kimliği, kademe, fiyat, hasar, savunma, menzil ve süreler değişmedi; yalnız görünen adlar aile adını aldı.
 - Sv. 10 için oyunda eşya kademesi yok; bu yüzden "Kızıl Pençe" yapılmadı. Sv. 5 teması Sv. 8 kademesinde.
