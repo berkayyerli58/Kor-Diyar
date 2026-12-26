@@ -103,3 +103,19 @@ models/                                   (eski stilize modeller — kaldırıla
 - [ ] WebP dokular, doğru renk uzayı
 - [ ] Gölge veriyor ve alıyor, CSM ile `reg()` üzerinden kayıtlı
 - [ ] Test sahnesinde Yüksek ayarda ölçüm turu yapıldı, FPS düşüşü kaydedildi
+
+## Üç Yönlü renk standardı · 223
+
+Oyuncu “Üç Yönlü renk standardını uygula” dediğinde seçtiği beceriye aşağıdaki sırayı uygula. Bu tercih başka becerileri topluca değiştirmez. Biçim, silah yolu, animasyon, hasar ve zamanlama beceriye özel kalır.
+
+| Kademe | Seviye | Kesik tabanı → parlak kenar → çekirdek | Güç / boyut / ömür çarpanı | Karakter ışığı / zemin / yıldız | Işık gücü / yıldız adedi |
+|---|---|---|---|---|---|
+| Normal | 1–15 | #B0A7BF → #FFF0ED → #FFFFFF | 0,52 / 0,66 / 0,84 | #DFEAFF / #9FC0FF / #FFFFFF | 0,62 / 5 |
+| Master | 16–24 | #586DDB → #A3CAFF → #E7FAFF | 1,00 / 1,04 / 1,04 | #B565FF / #6F6BFF / #FFD27A | 0,80 / 7 |
+| Grand Master | 25–33 | #C48422 → #FFCE58 → #FFF4BF | 1,19 / 1,25 / 1,12 | #4FE07A / #3F8DFF / #F4FFD0 | 0,86 / 9 |
+| Perfect Master | 34 | #DB4824 → #FF976B → #FFF4B5 | 1,58 / 1,70 / 1,30 | #FF5A3A / #FFB347 / #8FE6FF | 0,95 / 13 |
+
+- Ana renk sırası sedef, buz mavisi, güneş altını, kızıl-turuncudur. Zümrüt yeşili Grand Master'ın bedene yakın ikincil ışığıdır. Perfect Master'ın en parlak noktası açık altındır.
+- Renkleri doğrudan proje kökündeki `kaynak/src/game_skill_vfx.js` içindeki `kdSkillRank` ve `game_rank_glow.js` içindeki `KD_RANK_GLOW` üzerinden al. Yeni renk tablosu türetme.
+- Üç Yönlü Kesme referansı `game_spec.js` içindeki `kdWarWave`. Dalga sayısı 2/2/2/3, boyut çarpanı en çok 1,45. Dalga başına 22 parçacık, 0,55 sn ve 1,25 boyut. Perfect Master açılışında ayrıca 72 parçacık, 1,25 sn ve 1,55 boyut. Ekrandaki yoğunluğu kaliteye göre ölçekle.
+- Kılıç Çevirme uyarlaması `game_savasci.js` içindeki `kdDonus`. Normal gümüş iz korunur. Grand Master ve Perfect Master kılıç ucundan üç kez parçacık yayar. Uzakta ve düşük ayarlarda dekoru azalt. Aynı kamera ve ışıkta karşılaştır. Karakter, hedef ve tehlike işareti okunur kalsın.
