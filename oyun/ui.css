@@ -1166,6 +1166,16 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-pvp-ac{font:14px/1.35 var(--k-t);color:var(--k-ink);margin:8px 0 4px}.kd-pvp-der{font:14px var(--k-t);color:var(--k-dim);margin:0}.kd-pvp-der b{color:var(--k-ink)}.kd-pvp-der span{float:right}
 #kd-pvp-menu .k-btn{font:600 14px var(--k-t)!important;letter-spacing:0;text-transform:none}
 
+/* Köylü adları ve hizmet satırı aynı ölçüde kalır. */
+#lootL .lt.npc{
+ background:linear-gradient(90deg,transparent,#110e0b99 22%,#110e0b99 78%,transparent)!important;
+ border:0!important;box-shadow:none!important;padding:2px 13px!important;text-align:center;
+ text-shadow:1px 0 #100b07,-1px 0 #100b07,0 1px #100b07,0 -1px #100b07,0 2px 3px #080603!important
+}
+#lootL .lt.npc b,#lootL .lt.npc small{display:block;letter-spacing:0!important;text-shadow:inherit!important}
+#lootL .lt.npc b{font:700 14px/17px KSans,sans-serif!important;color:#ffda82!important}
+#lootL .lt.npc small{font:500 12px/15px KSans,sans-serif!important;color:#fff!important}
+
 /* =================== YENİ GÖRÜNÜM (170) ===================
    body.kd-yeni: çerçevesiz, hafif ve ekranın kenarında kalan arayüz. */
 .kd-yeni{--y-ic:rgba(12,15,20,.66);--y-cz:rgba(255,255,255,.13);--y-yz:#f3f5f7;--y-sn:rgba(243,245,247,.62);--y-vr:#ffb45c}

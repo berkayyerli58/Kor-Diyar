@@ -43,7 +43,7 @@ function kdMountBuild(ch,id,definition){
  // Several imported mounts (especially the donkey) turn/translate their
  // skeleton on frame zero. Measuring the untouched bind pose was incorrect.
  body.rotation.y=headYaw(body);obj.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(obj,true);body.position.y-=box.min.y;obj.updateMatrixWorld(true);
- const profile={...(KD_MOUNT_PROFILES[id]||{side:.37,drop:.56,fore:.17,probe:.1}),height:definition.h*.80};
+ const profile={...(KD_MOUNT_PROFILES[definition.rig||id]||{side:.37,drop:.56,fore:.17,probe:.1}),height:definition.h*.80};
  const bone=profile.bone&&obj.getObjectByName(profile.bone),anchor=bone?obj.worldToLocal(bone.getWorldPosition(kdMountV())):kdMountV(box.getCenter(kdMountV()).x,profile.height,0);
  anchor.z+=profile.dz||0;const meshes=[];obj.traverse(o=>{if(o.isMesh&&(!profile.mesh||(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.name===profile.mesh)))meshes.push(o)});
  const s=profile.probe,make=(x,z)=>({x:anchor.x+x,z:anchor.z+z,minY:anchor.y+.015,maxY:anchor.y+definition.h*.56});
@@ -59,6 +59,7 @@ function kdMountBuild(ch,id,definition){
  // Keep the saddle above the actual player coordinate, instead of offsetting
  // the rider toward the neck on rigs whose origin is at the rear pelvis.
  const rest=kdMountReadSeat(m);body.position.x-=rest.p.x;body.position.z-=rest.p.z;obj.updateMatrixWorld(true);m.rest=kdMountReadSeat(m);m.seat=m.rest;
+ if(definition.rig)kdMountRegalia(m,definition.rig);
  return m;
 }
 function kdMountTick(m,dt,x,y,z,yaw,speed,fastSpeed,time,definition){
@@ -112,6 +113,43 @@ function kdMountResetRider(actor){
  if(!actor)return;kdMountedRestore(actor);actor.kdSeat=null;actor.kdMounted=false;
  if(actor.kdRideYaw!==undefined){actor.obj.rotation.set(0,actor.kdRideYaw,0,'YXZ');delete actor.kdRideYaw}
 }
+// Yelkor tören koşumu. Yerel +Z ileri, kalıp eyer temasından ölçülür.
+// İki yan tek geometri olur ve omurla birlikte hareket eder.
+function kdMountRegalia(m,rig){
+ const deer=rig==='deer',bone=m.obj.getObjectByName(m.profile.bone);if(!bone)return;
+ const w=deer?.266:.60,h=m.rest.p.y,L=deer?.43:.70,d=deer?.39:.61;
+ const silk=deer?0x136168:0x841d29,rim=deer?0x93dfce:0xe59942,brass=0xc28a45;
+ const v=[],c=[],V=(...p)=>new THREE.Vector3(...p);
+ function tri(a,b,e,color){
+  const tint=new THREE.Color(color);
+  for(const q of [a,b,e]){v.push(q.x,q.y,q.z);c.push(...tint.toArray())}
+ }
+ function band(fn,a,b,color,n=14){
+  for(let i=0;i<n;i++){
+   const x=i/n,y=(i+1)/n,A=fn(x,a),B=fn(x,b),C=fn(y,b),D=fn(y,a);
+   tri(A,B,C,color);tri(A,C,D,color)
+  }
+ }
+ for(const sign of [-1,1]){
+  function cloth(t,u){
+   const z=2*t-1,k=Math.min(1,u*1.55)*Math.PI/2;
+   return V(sign*(w*Math.sin(k)+u*.024),h+.012-d*(.63*(1-Math.cos(k))+Math.max(0,u-.645)*(1.39-.58*Math.abs(z)))-z*z*.024,z*L-.085)
+  }
+  for(let j=0;j<10;j++)band(cloth,j/10,(j+1)/10,j===9?brass:j===8?rim:j===7?0x30202a:silk);
+  for(const z of [-.67,0,.67]){
+   const p=cloth((1+z)/2,1);
+   const ornament=(t,u)=>V(p.x+sign*.012,p.y+.122+d*u*Math.cos(t*2*Math.PI),p.z+d*u*Math.sin(t*2*Math.PI)*.74);
+   band(ornament,.12,.18,brass,deer?12:4);band(ornament,0,.077,rim,4);
+   const fringe=(t,u)=>V(p.x,p.y-u,p.z+(2*t-1)*(.014+u*.12));
+   band(fringe,0,.044,brass,1);band(fringe,.044,.135,silk,1);band(fringe,.135,.156,rim,1)
+  }
+  for(const t of [.03,.96,.45,.54])band((x,u)=>cloth(t+u,x),0,.018,brass,10)
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));geo.computeVertexNormals();
+ const o=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({side:THREE.DoubleSide,vertexColors:true,roughness:.74}));
+ o.name='Yelkor_koşum';o.userData.kdTack=true;o.receiveShadow=true;m.obj.add(o);bone.attach(o)
+}
 function kdMountDispose(m){
- if(!m)return;m.an.reset();m.obj.removeFromParent();const materials=new Set(),skeletons=new Set();m.obj.traverse(o=>{if(o.isSkinnedMesh)skeletons.add(o.skeleton);if(o.isMesh)for(const mat of Array.isArray(o.material)?o.material:[o.material])materials.add(mat)});for(const sk of skeletons)sk.dispose();for(const mat of materials){if(typeof csmMats!=='undefined'){const i=csmMats.indexOf(mat);if(i>=0)csmMats.splice(i,1)}if(typeof csm!=='undefined')csm?.shaders?.delete(mat);mat.dispose()}
+ if(!m)return;m.an.reset();m.obj.removeFromParent();const materials=new Set(),skeletons=new Set();m.obj.traverse(o=>{if(o.userData.kdTack)o.geometry.dispose();if(o.isSkinnedMesh)skeletons.add(o.skeleton);if(o.isMesh)for(const mat of Array.isArray(o.material)?o.material:[o.material])materials.add(mat)});for(const sk of skeletons)sk.dispose();for(const mat of materials){if(typeof csmMats!=='undefined'){const i=csmMats.indexOf(mat);if(i>=0)csmMats.splice(i,1)}if(typeof csm!=='undefined')csm?.shaders?.delete(mat);mat.dispose()}
 }

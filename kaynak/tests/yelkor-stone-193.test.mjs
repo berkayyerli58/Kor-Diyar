@@ -5,10 +5,10 @@ import * as THREE from 'three';
 const src=readFileSync(new URL('../src/game_city3.js',import.meta.url),'utf8');
 const part=(a,b)=>src.slice(src.indexOf('function '+a+'('),src.indexOf('function '+b+'('));
 const {slabs,texture}=new Function('lerp',part('kdYelkorSlabData','kdSlabMaterial')+';return {slabs:kdYelkorSlabData,texture:kdSlabTextureData}')((a,b,t)=>a+(b-a)*t);
-test('Meydan · değişen taş boyu, dairesel metal şerit boşluğu, üçgen bütçesi',()=>{
+test('Meydan · değişen taş boyu, kesintisiz döşeme, üçgen bütçesi',()=>{
  const g=slabs({x:0,z:0},()=>0);
  assert.equal(g.pos.length%51,0);
- const lengths=[];
+ const lengths=[];let across=0;
  for(let j=0;j<g.pos.length;j+=51){
   const r=[],p=[];
   for(let k=0;k<8;k++){
@@ -16,12 +16,10 @@ test('Meydan · değişen taş boyu, dairesel metal şerit boşluğu, üçgen b�
    r.push(Math.hypot(x,z));p.push([x,z])
   }
   lengths.push(Math.hypot(p[4][0]-p[0][0],p[4][1]-p[0][1]));
-  if(Math.max(...r)<12)continue;
-  for(let k=0;k<8;k++){
-   const [a,b]=p[k],[x,z]=p[(k+1)%8],u=x-a,v=z-b,t=Math.max(0,Math.min(1,-(a*u+b*v)/(u*u+v*v)));
-   assert.ok(Math.hypot(a+t*u,b+t*v)>12.1)
-  }
+  if(Math.min(...r)<12.1&&Math.max(...r)>12.1)across++;
  }
+ assert.ok(across>45);
+ assert.ok(!src.includes('[12.1,.10,M.bronze]'));
  assert.ok(Math.max(...lengths)-Math.min(...lengths)>.6);
  assert.ok(g.ix.length/3<14000);
  assert.ok(g.col.every(n=>n>=0&&n<=1))

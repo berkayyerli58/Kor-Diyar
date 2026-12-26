@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.26.205';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.26.206';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1392,7 +1392,7 @@ function tickNpcs(dt){
  for(const c of candidates){
   const el=c.n.el;
   el.style.display=shown.has(c)?'':'none';
-  if(shown.has(c))el.style.transform=`translate(${c.x}px,${c.y}px) translate(-50%,-100%)`;
+  if(shown.has(c))el.style.transform=`translate(${Math.round(c.x-c.w/2)}px,${Math.round(c.y-c.h)}px)`;
  }
 }
 function talkNear(){const n=NPCS.slice().sort((a,b)=>Math.hypot(P.x-a.x,P.z-a.z)-Math.hypot(P.x-b.x,P.z-b.z))[0];if(n&&Math.hypot(P.x-n.x,P.z-n.z)<6)talk(n);else log('Yakında konuşulacak kimse yok.','#b9a98a')}

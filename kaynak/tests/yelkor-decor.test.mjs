@@ -32,6 +32,9 @@ test('build Yelkor with real uploaded meshes and check paths, counter signs and 
  const part=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert.ok(i>=0&&j>i,a);return s.slice(i,j)};
  const scene=new THREE.Scene(),COL=[],labels=[],VILLAGE={x:-70,z:30},material=new THREE.MeshStandardMaterial();
  const mock={
+  Path2D:class {},document:{createElement:()=>({getContext:()=>({
+   createLinearGradient:()=>({addColorStop(){}}),fillRect(){},save(){},restore(){},translate(){},stroke(){}
+  })})},
   THREE,mergeGeometries,Q:{pr:1},scene,COL,VILLAGE,kdLoadMeshy:model,H:()=>42,FIRES:[],EMB:[],tUni:{uT:{value:0}},
   pbr:()=>material.clone(),reg:m=>m,aMats:()=>new Proxy({},{get:()=>material}),
   uvBox:(w,h,d)=>new THREE.BoxGeometry(w,h,d),
@@ -57,6 +60,11 @@ test('build Yelkor with real uploaded meshes and check paths, counter signs and 
   if(k==='demirci')assert.ok(parts.some(o=>o.geometry.type==='CylinderGeometry'&&o.position.y>3&&o.geometry.parameters.radialSegments===4));
  }
  const count=id=>scene.children.filter(o=>o.name==='Yelkor_'+id).length;
+ assert.equal(count('Sur_Feneri'),4);assert.equal(count('Ejder_Dizisi'),4);
+ for(const o of scene.children.filter(o=>['Yelkor_Sur_Feneri','Yelkor_Ejder_Dizisi'].includes(o.name))){
+  assert.equal(o.children.filter(x=>x.isMesh).length,3);
+  assert.equal(o.children.find(x=>x.isPoints).geometry.attributes.position.count,o.name.endsWith('Feneri')?3:29);
+ }
  assert.equal(count('kapi'),4);assert.equal(count('spring'),1);assert.equal(count('jade'),2);
  assert.ok(count('pavilion')>=10&&count('moon')>=2&&count('timber')===2);
  assert.equal(count('storehouse'),1);assert.equal(count('watchtower'),1);

@@ -92,15 +92,15 @@ async function kdVillageBegin(){
  }
 }
 // Ahırda bütün binekler dolaşır. Yön, binişte kullanılan ölçümle bulunur; hayvan her zaman başının baktığı yere yürür.
-const KD_STABLE_SPOTS={donkey:[8,-10],deer:[1,-10],phoenix:[-6,-1],bear:[8,1],buffalo:[1,-1],dragon:[0,8]};
+const KD_STABLE_SPOTS={sedef:[-7,-10],sancak:[-8,7],donkey:[8,-10],deer:[1,-10],phoenix:[-6,-1],bear:[8,1],buffalo:[1,-1],dragon:[0,8]};
 let kdStableLoaded=false;
 async function kdStableBegin(){
  if(kdStableLoaded)return;kdStableLoaded=true;
  for(const [id,D] of Object.entries(MOUNTS)){
   try{
    const g=await loadChar(D.model),[u,v]=KD_STABLE_SPOTS[id]||[R(-6,6),R(-8,6)],home=yelkorStablePoint(u,v);
-   const ch=makeChar(g,D.h,m=>reg(m.clone())),an=new Anim(ch),obj=new THREE.Group();an.kdBlend=true;an.loop(ch.acts.idle?'idle':Object.keys(ch.acts)[0]);an.update(0);
-   obj.add(ch.obj);ch.obj.rotation.y=headYaw(ch.obj);obj.updateMatrixWorld(true);ch.obj.position.y-=new THREE.Box3().setFromObject(ch.obj,true).min.y;
+   const ch=makeChar(g,D.h,m=>reg(m.clone())),mount=D.rig?kdMountBuild(ch,id,D):null,an=mount?.an||new Anim(ch),obj=mount?.obj||new THREE.Group();if(!mount){an.kdBlend=true;an.loop(ch.acts.idle?'idle':Object.keys(ch.acts)[0]);an.update(0);
+   obj.add(ch.obj);ch.obj.rotation.y=headYaw(ch.obj);obj.updateMatrixWorld(true);ch.obj.position.y-=new THREE.Box3().setFromObject(ch.obj,true).min.y}
    obj.name='kd_ahir_'+id;obj.position.set(home[0],gY(...home),home[1]);obj.rotation.y=R(0,6.28);await kdHazirEkle(obj);
    kdVillageAnimals.push({ch:{obj,acts:ch.acts},an,home,r:4.2,yaw:0,speed:id==='dragon'?1.0:1.35,wait:R(0,2),stable:id,lift:D.fly?.35:0});
   }catch(err){console.warn('Ahır bineği',id,err)}
@@ -130,7 +130,18 @@ function kdVillageMotion(dt){
  }
  for(const n of NPCS){
   if(!n.an||n.patrol||n.guard)continue;
-  const close=Math.hypot(P.x-n.x,P.z-n.z)<4;
+  const distance=Math.hypot(P.x-n.x,P.z-n.z),close=distance<4;
+  if(n.face)n.face.value=distance<10?now:0;
+  if(distance<7||n.gaze){
+   const root=n.an.c.obj,head=n.headBone??=root.getObjectByName('KD_NPC_Head');
+   if(head&&dt>0){
+    const angle=Math.atan2(P.x-n.x,P.z-n.z)-root.rotation.y;
+    const target=distance<6&&Math.cos(angle)>.25?.38*Math.sin(angle):0;
+    n.gaze=(n.gaze||0)+(target-(n.gaze||0))*(1-Math.exp(-dt*4));
+    if(Math.abs(n.gaze)<.0001)n.gaze=0;
+    if(n.gaze)head.rotateY(n.gaze)
+   }
+  }
   if(close&&!n.kdNear&&now>(n.nextGreeting||0)){
    n.nextGreeting=now+12;n.nodStart=now;
    n.nodBone=n.an.c.obj.getObjectByName('KD_NPC_Chest');

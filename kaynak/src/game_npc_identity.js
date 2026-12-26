@@ -168,9 +168,9 @@ function kdVillageNpcRig(g,id){
  const mesh=new THREE.SkinnedMesh(geo,source.material);mesh.name=id;mesh.add(base);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.frustumCulled=false;
  const scene=new THREE.Group();scene.add(mesh);
  // Bekleme: nefes, ağırlığın bir bacaktan ötekine geçmesi ve başın iki yana bakması. Ayaklar yerinde kalır.
- const D=12,times=Array.from({length:49},(_,i)=>D*i/48),TAU=Math.PI*2,sm=THREE.MathUtils.smoothstep,cp=[],cq=[],hq=[],eu=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)).toArray();
+ const glance=id.length%2?1:-1,D=12,times=Array.from({length:49},(_,i)=>D*i/48),TAU=Math.PI*2,sm=THREE.MathUtils.smoothstep,cp=[],cq=[],hq=[],eu=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z)).toArray();
  for(const t of times){const u=t/D,nefes=Math.sin(u*TAU*3),kay=Math.sin(u*TAU),l=sm(u,.10,.18)*(1-sm(u,.34,.44)),r=sm(u,.56,.66)*(1-sm(u,.80,.92));
-  cp.push(.006*kay,.54+.0022*nefes,0);cq.push(...eu(-.006*nefes,.035*(l-r),-.012*kay));hq.push(...eu(.018*nefes*.5+.03*(l+r),.24*l-.28*r,.012*kay+.02*(l-r)))}
+  cp.push(.006*kay,.54+.0022*nefes,0);cq.push(...eu(-.006*nefes,.035*(l-r),-.012*kay));hq.push(...eu(.009*nefes+.03*(l+r)+.046*sm(u,.42,.47)*(1-sm(u,.47,.52)),glance*(.24*l-.28*r),.012*kay+.02*(l-r)))}
  const idle=new THREE.AnimationClip('idle',D,[
    new THREE.VectorKeyframeTrack('KD_NPC_Chest.position',times,cp),
    new THREE.QuaternionKeyframeTrack('KD_NPC_Chest.quaternion',times,cq),
@@ -186,7 +186,30 @@ async function kdLoadVillageNpcs(){
 }
 function kdNpcAuthenticAppearance(n,role){
  const id=KD_NPC_MODELS[n.id]||(n.guard?'npc_dark_knight':''),g=KD_NPC_READY.get(id);if(!g)return null;
- const ch=makeChar(g,role.h,m=>{const k=m.clone();k.roughness=Math.max(.55,k.roughness||0);k.envMapIntensity=.65;return reg(k)});
+ // Kaş çizgisi modelin normalize edilmiş yüzünden alınır. Miğferlerde uygulanmaz.
+ const brow={muhtar:.944,depocu:.919,tuccar:.917}[n.id];
+ const clock=n.face={value:0};
+ const ch=makeChar(g,role.h,m=>{
+  const k=m.clone();k.roughness=Math.max(.62,k.roughness||0);k.envMapIntensity=.52;
+  if(k.map)k.map.anisotropy=Math.min(8,typeof ANISO==='number'?ANISO:4);
+  if(brow&&k.map){
+   k.customProgramCacheKey=()=> 'yelkor-expression-206';
+   k.onBeforeCompile=sh=>{
+    sh.uniforms.kdTime=clock;sh.uniforms.kdBrow={value:brow};
+    sh.vertexShader='uniform float kdTime,kdBrow;varying float kdSkin;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+     vec2 q=vec2(abs(position.x)-.016,position.y-kdBrow);
+     kdSkin=(1.-smoothstep(.022,.053,length(q)))*smoothstep(-.01,.026,position.z);
+     float arch=exp(-dot(q*vec2(62.,115.),q*vec2(62.,115.)));
+     transformed.y+=.0026*kdSkin*arch*sin(kdTime*2.1)*(.5+.5*sin(kdTime*.87+position.x*36.));`);
+    sh.fragmentShader='varying float kdSkin;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+     #ifdef USE_MAP
+      vec3 detail=diffuseColor.rgb-texture2D(map,vMapUv,1.25).rgb*diffuse;
+      diffuseColor.rgb=max(vec3(0.),diffuseColor.rgb+kdSkin*(.31*detail+vec3(.015,.007,.004)));
+     #endif`)
+   }
+  }
+  return reg(k)
+ });
  n.lookHeight=role.h*KCH_S+.18;n.identity=id;n.idleRate=.85+hash(n.id.length,n.id.charCodeAt(0))*.24;
  return ch;
 }
