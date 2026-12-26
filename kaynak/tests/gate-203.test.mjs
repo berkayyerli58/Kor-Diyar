@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -5,14 +6,14 @@ const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const src=read('../src/game_cls.js'),shell=read('../shell.html');
 const views=src.slice(src.indexOf('const kdViews='),src.indexOf('async function accSubmit'));
 test('regional preview controls change only menu and preview accents',()=>{
- const document={body:{dataset:{}}},colors=[],buttons=[0,1,2].map(i=>({dataset:{view:String(i)},setAttribute(k,v){this[k]=v}}));
- const menu={querySelectorAll:()=>buttons},color={setHex:v=>colors.push(v)};
- const api=Function('document','MENU','previewLights','previewPlinth','let previewDirty=false;'+views+';return {set:kdSetView,strip:kdViewStrip}')(document,menu,[0,0,{color}],{userData:{inlay:color}});
+ const document={body:{dataset:{}}},light=new THREE.DirectionalLight(),inlay=new THREE.MeshBasicMaterial(),colors=[],buttons=[0,1,2].map(i=>({dataset:{view:String(i)},setAttribute(k,v){this[k]=v}}));
+ const menu={querySelectorAll:()=>buttons};
+ const api=Function('document','MENU','previewLights','previewPlinth','let previewDirty=false;'+views+';return {set:kdSetView,strip:kdViewStrip}')(document,menu,[0,0,light],{userData:{inlay}});
  for(const [i,k] of ['yelkor','sakura','ayaz'].entries()){
   api.set(i);assert.equal(document.body.dataset.kdview,k);
   assert.equal(buttons.filter(b=>b['aria-pressed']==='true').length,1);
   assert.equal(buttons[i]['aria-pressed'],'true');
-  assert.equal(colors.at(-1),colors.at(-2));assert.ok(shell.includes('id="kd-'+k+'"'));
+  colors.push(inlay.color.getHex());assert.equal(light.color.getHex(),inlay.color.getHex());assert.ok(shell.includes('id="kd-'+k+'"'));
  }
  api.set(9);assert.equal(document.body.dataset.kdview,'ayaz');
  assert.equal(new Set(colors).size,3);
