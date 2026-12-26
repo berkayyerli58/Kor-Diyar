@@ -123,27 +123,47 @@ const KD_NIN_RENK=[[0x2f74e8,0xcfeaff],[0x2aa636,0xd2ffb4],[0xd23a8e,0xffd0ee],[
 const kdNinKad=lv=>kdSkillRank(lv||1).index;
 const kdNinMalz=(renk,fs,extra={},vs=KD_FX_VS)=>kdDevMalz({base:new THREE.Color(renk[0]),hi:new THREE.Color(renk[1])},vs,fs,extra);
 const KD_NIN_HALKA_FS=`varying vec2 vUv;uniform float uAge,uPower,uDon;uniform vec3 uBase,uHi;${KD_DEV_GURULTU}
- void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x);if(r>1.)discard;float k=uAge,sp=a+r*2.6-k*uDon,ot=n2(vec2(sp*5.,r*7.))*.55+n2(vec2(sp*13.,r*16.+k*4.))*.45;
- float ac=smoothstep(0.,.16,k),kenar=exp(-pow((r-.80*(.72+.28*ac))/.115,2.)),ic=smoothstep(.22,.80,r)*smoothstep(.98,.80,r)*pow(ot,1.7)*1.5;
- float ucus=smoothstep(.82,1.,r)*0.;float g=(kenar*(.35+.95*ot)+ic+ucus)*ac*(1.-smoothstep(.55,1.,k));g=clamp(g*uPower,0.,1.);gl_FragColor=vec4(mix(uBase,uHi,clamp(kenar*ot*1.1+ic*.35-.1,0.,1.))*g,g*.55);}`;
+ void main(){
+  vec2 p=(vUv-.5)*2.; float r=length(p);if(r>1.)discard;
+  float k=uAge,a=atan(p.y,p.x)-uDon*(k-.42*k*k)*.68;
+  float run=smoothstep(0.,.34,k), arc=.5+.5*cos(2.*a+3.*r);
+  float height=.45+.33*run+.055*sin(2.*a);
+  float dust=n2(p*8.+vec2(k*1.7,-k*2.));
+  float rim=exp(-abs(r-height)*47.)*smoothstep(.10,.52,arc);
+  float sweep=exp(-abs(r-height+.085)*11.)*arc*arc*(.4+dust);
+  float echo=exp(-abs(r-height+.19)*63.)*smoothstep(.5,.9,1.-arc);
+  float g=(rim*1.6+sweep+echo*.69)*uPower*smoothstep(0.,.085,k)*(1.-smoothstep(.42,1.,k));
+  gl_FragColor=vec4(mix(uBase,uHi,min(1.,rim+echo))*min(1.4,g),min(.72,g));
+ }`;
 // Araziyi izleyen yüzey: yatay halkalar yamaçta toprağa girip kesilmez.
 function kdNinSerili(x,z,r){const n=VQ()<.6?12:20,P3=[],U=[],I=[];for(let a=0;a<=n;a++)for(let b=0;b<=n;b++){const u=b/n,v=a/n,px=(u*2-1)*r,pz=(v*2-1)*r;P3.push(px,gY(x+px,z+pz),pz);U.push(u,v);if(a<n&&b<n){const k=a*(n+1)+b;I.push(k,k+n+1,k+1,k+1,k+n+1,k+n+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P3,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g}
 // Dikey ışık halkası: dönen hançerin savurduğu ışık, savaşçıyı çevreler.
 function kdNinHalka(lv,x,y,z,yon,r,sure,yatay=0){
  if(![x,y,z,yon,r,sure].every(Number.isFinite))return;const i=kdNinKad(lv);
- const ek=(renk,b,g,don,gec)=>{const m=new THREE.Mesh(yatay?kdNinSerili(x,z,r*b):GEO.plane,kdNinMalz(renk,KD_NIN_HALKA_FS,{uPower:{value:g},uDon:{value:don}}));if(yatay)m.position.set(x,y-gY(x,z),z);else{m.position.set(x,y,z);m.rotation.set(0,yon+Math.PI/2,0);m.scale.setScalar(r*2*b)}m.renderOrder=6;kdFxAdd(m,sure,!!yatay,null,{priority:2,delay:gec})};
+ const ek=(renk,b,g,don,gec)=>{const m=new THREE.Mesh(yatay?kdNinSerili(x,z,r*b):GEO.plane,kdNinMalz(renk,KD_NIN_HALKA_FS,{uPower:{value:g},uDon:{value:don}}));if(yatay)m.position.set(x,y-gY(x,z),z);else{m.position.set(x,y,z);m.rotation.set(0,yon+Math.PI/2,0);m.scale.setScalar(r*2*b)}m.renderOrder=6;kdFxAdd(m,yatay?sure:sure*1.45,!!yatay,null,{priority:2,delay:gec})};
  ek(KD_NIN_RENK[i],1,1.05+.10*i,9,0);if(i===3)ek([0xb02a5a,0xffd0c8],1.14,.42,-7,.04);else if(i===2)ek([0xff7a2a,0xffe0b0],.74,.4,-8,.05);
 }
 const KD_NIN_ISIN_FS=`varying vec2 vUv;uniform float uAge,uPower;uniform vec3 uBase,uHi;${KD_DEV_GURULTU}
- void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x);if(r>1.)discard;float k=uAge,f=n2(vec2(a*9.55,3.7))*.6+n2(vec2(a*25.5,9.1))*.4,boy=(.30+.75*f)*(.55+.45*smoothstep(0.,.25,k));
- float isin=smoothstep(boy,boy*.15,r)*pow(f,1.8)*2.0,cek=exp(-r*r*(26.+60.*k))*1.7,g=(isin+cek)*smoothstep(0.,.05,k)*(1.-smoothstep(.30,1.,k));g=clamp(g*uPower,0.,1.);gl_FragColor=vec4(mix(uBase,uHi,clamp(cek+isin*.45*(1.-r),0.,1.))*g,g*.45);}`;
+ void main(){
+  vec2 p=(vUv-.5)*2.;float k=uAge,r=length(p);if(r>1.)discard;
+  float reach=.23+.62*smoothstep(0.,.45,k);
+  // Birbirini izleyen iki eğik kesik, ardından yukarı süzülen kıvılcımlar.
+  vec2 q=vec2(p.x*.76+p.y*.65,p.y*.76-p.x*.65);
+  float a=exp(-abs(q.y+.15*q.x*q.x)*43.)*(1.-smoothstep(.05,reach,abs(q.x)));
+  float b=exp(-abs(q.x-.11*q.y*q.y)*68.)*(1.-smoothstep(.03,reach*.76,abs(q.y)))*smoothstep(.04,.21,k);
+  vec2 uv=(p-vec2(.12*k,.48*k))*vec2(17.,9.);
+  float dust=step(.81,n2(floor(uv)*2.7))*exp(-length(fract(uv)-.5)*8.)*(1.-smoothstep(.13,.78,r));
+  float glow=exp(-r*7.)*(1.-smoothstep(.06,.44,k));
+  float g=(a+b+glow+2.5*dust)*uPower*(1.-smoothstep(.2,1.,k));
+  gl_FragColor=vec4(mix(uBase,uHi,min(1.,a+b+glow))*min(1.5,g),min(.78,g));
+ }`;
 function kdNinIsin(lv,x,y,z,r,sure=.42,ton=-1){
  if(![x,y,z,r,sure].every(Number.isFinite))return;const i=ton>=0?ton:kdNinKad(lv),R_=[[0xd8701a,0xfff0cc],[0xd89a1a,0xffffff],[0xc8309a,0xffffff],[0x1a9a78,0xffffff],[0x5a22c8,0xf0e2ff],[0xe0480e,0xffe9b0]][i];
- const m=new THREE.Mesh(GEO.plane,kdNinMalz(R_,KD_NIN_ISIN_FS,{uPower:{value:1.05}}));m.position.set(x,y,z);m.scale.setScalar(r*2);m.renderOrder=8;m.rotation.order='YXZ';kdFxAdd(m,sure,false,o=>{o.quaternion.copy(camera.quaternion)},{priority:2});lightBurst(x,y,z,R_[1],10+4*Math.min(3,i),.22);
+ const m=new THREE.Mesh(GEO.plane,kdNinMalz(R_,KD_NIN_ISIN_FS,{uPower:{value:1.05}}));m.position.set(x,y,z);m.scale.setScalar(r*2);m.renderOrder=8;m.rotation.order='YXZ';kdFxAdd(m,sure*1.55,false,o=>{o.quaternion.copy(camera.quaternion)},{priority:2});lightBurst(x,y,z,R_[1],10+4*Math.min(3,i),.22);
 }
 const KD_NIN_BUHAR_FS=`varying vec2 vUv;uniform float uAge,uPower,uSeed;uniform vec3 uBase,uHi;${KD_DEV_GURULTU}
- void main(){vec2 p=(vUv-.5)*2.;float r=length(p);if(r>1.)discard;float k=uAge,n=n2(p*2.1+uSeed+vec2(0.,-k*1.4))*.6+n2(p*5.3-uSeed+vec2(k,0.))*.4,g=smoothstep(1.,.10,r+(n-.5)*.75)*smoothstep(.22,.75,n)*smoothstep(0.,.14,k)*(1.-smoothstep(.42,1.,k));g=clamp(g*uPower,0.,1.);gl_FragColor=vec4(mix(uBase,uHi,smoothstep(.45,.95,n)*(1.-r*.6))*g,g*.80);}`;
-function kdNinPuf(renk,x,y,z,r0,r1,sure,vx,vy,vz,guc,gec=0){const m=new THREE.Mesh(GEO.plane,kdNinMalz(renk,KD_NIN_BUHAR_FS,{uPower:{value:guc},uSeed:{value:Math.random()*40}}));m.renderOrder=7;const don=Math.random()*6.28;m.position.set(x,y,z);kdFxAdd(m,sure,false,(o,k)=>{const e=1-(1-k)**2;o.position.set(x+vx*e,y+vy*e,z+vz*e);o.quaternion.copy(camera.quaternion);o.rotateZ(don+k*.6);o.scale.setScalar(2*(r0+(r1-r0)*e))},{priority:1,delay:gec})}
+ void main(){vec2 p=(vUv-.5)*2.;float r=length(p);if(r>1.)discard;float k=uAge,n=n2(p*2.1+uSeed+vec2(0.,-k*1.4))*.6+n2(p*5.3-uSeed+vec2(k,0.))*.4,g=(1.-smoothstep(.10,1.,r+(n-.5)*.66))*smoothstep(.28,.74,n)*(.62+.62*exp(-abs(n-.56)*18.))*smoothstep(0.,.14,k)*(1.-smoothstep(.42,1.,k));g=clamp(g*uPower,0.,1.);gl_FragColor=vec4(mix(uBase,uHi,smoothstep(.45,.95,n)*(1.-r*.6))*g,g*.80);}`;
+function kdNinPuf(renk,x,y,z,r0,r1,sure,vx,vy,vz,guc,gec=0){const m=new THREE.Mesh(GEO.plane,kdNinMalz(renk,KD_NIN_BUHAR_FS,{uPower:{value:guc},uSeed:{value:Math.random()*40}}));m.renderOrder=7;const don=Math.random()*6.28;m.position.set(x,y,z);kdFxAdd(m,sure*1.24,false,(o,k)=>{const e=1-(1-k)**2;o.position.set(x+vx*e,y+vy*e,z+vz*e);o.quaternion.copy(camera.quaternion);o.rotateZ(don+k*.6);o.scale.setScalar(2*(r0+(r1-r0)*e))},{priority:1,delay:gec})}
 const KD_NIN_YESIL=[0x1c7a26,0xb8ff6a];
 function kdNinBuhar(x,y,z,r){if(![x,y,z,r].every(Number.isFinite))return;for(let i=0;i<3;i++)kdNinPuf(KD_NIN_YESIL,x+R(-.2,.2),y+R(-.2,.2),z+R(-.2,.2),r*.3,r,.7,0,.5,0,.8,i*.05)}
 const KD_NIN_CATLAK_FS=`varying vec2 vUv;uniform float uAge,uPower;uniform vec3 uBase,uHi;${KD_DEV_GURULTU}
@@ -197,19 +217,19 @@ function kdNinSuret(sure=.6){
 }
 /* Enerji oku: parlak uç, dönen kuyruk ve ışık bulutu. tur: 0 delici, 1 alev, 2 zehir, 3 seri */
 const KD_NIN_OK_FS=`varying vec2 vUv;uniform float uAge,uT,uPower;uniform vec3 uBase,uHi,uUc;${KD_DEV_GURULTU}
- void main(){float u=vUv.x,v=(vUv.y-.5)*2.,n=n2(vec2(u*9.+uT*16.,v*2.2))*.6+n2(vec2(u*23.+uT*30.,v*5.))*.4,en=mix(.10,.92,pow(u,1.6))*(.70+.6*n);float bul=smoothstep(en,en*.1,abs(v))*(.30+.70*n)*smoothstep(0.,.55,u);
- float oz=exp(-v*v*170.)*smoothstep(0.,.45,u),bas=exp(-pow((u-.90)/.055,2.)-v*v*8.5)*1.6;float g=(bul*.85+oz+bas)*(1.-smoothstep(.97,1.,u))*(1.-uAge);g=clamp(g*uPower,0.,1.);gl_FragColor=vec4(mix(mix(uUc,uBase,smoothstep(.25,.7,u)),uHi,clamp(oz*.8+bas,0.,1.))*g,g*.45);}`;
+ void main(){float u=vUv.x,v=(vUv.y-.5)*2.,n=n2(vec2(u*9.+uT*16.,v*2.2))*.6+n2(vec2(u*23.+uT*30.,v*5.))*.4,en=mix(.10,.92,pow(u,1.6))*(.70+.6*n);float bul=(1.-smoothstep(en*.1,en,abs(v)))*(.30+.70*n)*smoothstep(0.,.55,u);
+ float oz=exp(-v*v*170.)*smoothstep(0.,.45,u),bas=exp(-pow(abs(u-.90)/.055,2.)-v*v*8.5)*1.6;float fin=exp(-abs(abs(v)-(.4-.27*u+.065*sin(13.*u-uT*12.)))*22.)*sin(u*3.14159);float g=(bul*.52+fin*.85+oz+bas)*(1.-smoothstep(.97,1.,u))*(1.-uAge);g=clamp(g*uPower,0.,1.);gl_FragColor=vec4(mix(mix(uUc,uBase,smoothstep(.25,.7,u)),uHi,clamp(oz*.8+bas,0.,1.))*g,g*.45);}`;
 const KD_NIN_OKRENK=[null,[0xe04a0a,0xfff0c0,0xa01c10],[0x2a9a24,0xeaffb0,0x7ab020],null];
 function kdNinOk(tur,lv,x,y,z,tx,ty,tz,hiz){
  if(![tur,x,y,z,tx,ty,tz,hiz].every(Number.isFinite))return;const i=kdNinKad(lv),r=KD_NIN_OKRENK[tur]||[[0x2a9a3a,0xe6ffd0,0xa8c040],[0xe0801a,0xfff6d0,0x30a0b0],[0x4a5ad8,0xffe0f0,0x40c060],[0x28b040,0xffffff,0xe03424]][i],a=new THREE.Vector3(x,y,z),d=new THREE.Vector3(tx,ty,tz).sub(a),L=d.length();if(L<.05)return;d.divideScalar(L);
  const boy=(tur===3?2.0:3.4)+.3*i,en=(tur===3?.34:tur?.72:.52)*(1+.10*i),T=L/hiz,g=new THREE.Group(),mt=kdNinMalz([r[0],r[1]],KD_NIN_OK_FS,{uT:{value:0},uPower:{value:1.1},uUc:{value:new THREE.Color(r[2])}}),m=new THREE.Mesh(GEO.plane,mt);m.renderOrder=7;g.add(m);const ok=kdMakeArrow();g.add(ok);
  ok.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d);g.material={uniforms:{uAge:{value:0}},dispose(){mt.dispose()}};
- kdFxAdd(g,T+.10,false,(o,k)=>{const t=Math.min(1,k*(T+.10)/T),yol=L*t,b=Math.min(boy,yol+.35);o.position.copy(a).addScaledVector(d,yol);ok.visible=t<1;ok.position.copy(d).multiplyScalar(-KD_ARROW_LENGTH);mt.uniforms.uT.value=k*T;mt.uniforms.uAge.value=t<1?0:.6;
+ const tail=.235;kdFxAdd(g,T+tail,false,(o,k)=>{const elapsed=k*(T+tail),t=Math.min(1,elapsed/T),yol=L*t,b=Math.min(boy,yol+.35);o.position.copy(a).addScaledVector(d,yol);ok.visible=t<1;ok.position.copy(d).multiplyScalar(-KD_ARROW_LENGTH);mt.uniforms.uT.value=elapsed;mt.uniforms.uAge.value=THREE.MathUtils.smoothstep(elapsed,T,T+tail);
   m.position.copy(d).multiplyScalar(-b*.40);const gz=camera.position.clone().sub(o.position).normalize(),yan=new THREE.Vector3().crossVectors(gz,d);if(yan.lengthSq()<1e-4)yan.set(0,1,0);yan.normalize();m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(d,yan,d.clone().cross(yan)));m.scale.set(b,en*2,1)},{priority:2});
 }
 /* Gökten yağan oklar: tek örneklenmiş örgü, her ok kendi zamanında düşer. */
 const KD_NIN_YAG_VS=`attribute vec4 d;varying vec2 vUv;varying float vA;uniform float uAge;void main(){vUv=uv;float t=clamp((uAge*1.12-d.w)/.13,0.,1.);float h=mix(15.,0.,t*t*.35+t*.65);vec3 c=vec3(d.x+h*.13,d.y+h,d.z-h*.10);vA=step(.001,t)*(t<1.?1.:max(0.,1.-(uAge*1.12-d.w-.13)*6.));vec3 up=normalize(vec3(.13,1.,-.10));vec4 w=modelMatrix*vec4(c,1.);vec3 g=normalize(cameraPosition-w.xyz),s=normalize(cross(up,g));w.xyz+=up*(position.y+.5)*(t<1.?2.5:1.05)+s*position.x*.17;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const KD_NIN_YAG_FS=`varying vec2 vUv;varying float vA;uniform vec3 uBase,uHi;void main(){float v=(vUv.x-.5)*2.,o=exp(-v*v*30.),b=exp(-v*v*4.)*.45,u=1.-vUv.y;float g=(o+b)*pow(u,1.3)*vA;gl_FragColor=vec4(mix(uBase,uHi,o*u)*g,g*.35);}`;
+const KD_NIN_YAG_FS=`varying vec2 vUv;varying float vA;uniform vec3 uBase,uHi;void main(){float v=(vUv.x-.5)*2.,o=exp(-v*v*30.),b=exp(-v*v*4.)*.45,u=1.-vUv.y;float g=(o+b+.43*exp(-abs(abs(v)-.48*u)*16.))*pow(u,1.1)*vA;gl_FragColor=vec4(mix(uBase,uHi,o*u)*g,g*.35);}`;
 function kdNinYagmur(lv,x,z,r,sure){
  if(![x,z,r,sure].every(Number.isFinite))return;const i=kdNinKad(lv),n=Math.round((46+16*i)*Math.max(.55,VQ())),g=new THREE.InstancedBufferGeometry(),p=GEO.plane;g.index=p.index;g.setAttribute('position',p.attributes.position);g.setAttribute('uv',p.attributes.uv);const d=new Float32Array(n*4);
  for(let k=0;k<n;k++){const a=Math.random()*6.283,q=Math.sqrt(Math.random())*r,dx=Math.cos(a)*q,dz=Math.sin(a)*q;d.set([dx,gY(x+dx,z+dz)-gY(x,z),dz,Math.random()*.86],k*4)}g.setAttribute('d',new THREE.InstancedBufferAttribute(d,4));g.instanceCount=n;
@@ -235,7 +255,7 @@ function kdNinEjder(lv,x,y,z,tx,ty,tz,hiz){
 }
 // Güçlendirme anı: ayak altından yükselen ışık; tur 0 rüzgâr, 3 gölge
 function kdNinGuclen(tur,lv,x,y,z){if(![tur,x,y,z].every(Number.isFinite))return;const r=[[0x3aa8b0,0xe8ffff],[0xc8902a,0xfff4c8],KD_NIN_YESIL,KD_NIN_MOR][tur]||KD_NIN_MOR;
- const m=new THREE.Mesh(GEO.plane,kdNinMalz(r,KD_NIN_HALKA_FS,{uPower:{value:1},uDon:{value:7}}));m.rotation.x=-Math.PI/2;m.position.set(x,y+.12,z);m.renderOrder=5;kdFxAdd(m,1.05,false,(o,k)=>{o.scale.setScalar(3.4*(.5+.6*k));o.position.y=y+.12+k*1.5},{priority:2});
+ const m=new THREE.Mesh(GEO.plane,kdNinMalz(r,KD_NIN_HALKA_FS,{uPower:{value:1},uDon:{value:7}}));m.rotation.x=-Math.PI/2;m.position.set(x,y+.12,z);m.renderOrder=5;kdFxAdd(m,1.36,false,(o,k)=>{o.scale.setScalar(3.4*(.5+.6*k));o.position.y=y+.12+k*1.5},{priority:2});
  for(let i=0;i<9;i++){const a=i*.698;kdNinPuf(r,x+Math.sin(a)*.55,y+.25,z+Math.cos(a)*.55,.18,.62,.95,Math.cos(a)*.4,1.5,-Math.sin(a)*.4,tur===3?.95:.6,i*.045)}
 }
 
@@ -322,14 +342,19 @@ function kdNinSicraYol(t){
 }
 // Birbirine paralel, merkezleri beyaz ve uçları incelen izler.
 const KD_NIN_CIZGI_FS=`varying vec2 vUv;uniform float uAge;uniform vec3 uBase,uHi;
- void main(){vec2 p=abs(vUv*2.-1.);float w=(1.-smoothstep(.0,1.,p.x))*exp(-6.*p.y*p.y)*(1.-uAge);
- gl_FragColor=vec4(mix(uBase,uHi,exp(-65.*p.y*p.y))*w*1.8,w);}`;
+ void main(){
+  vec2 p=vUv*2.-1.;float k=uAge;
+  float y=p.y+.52*(p.x*p.x-.42)+.25*k;
+  float edge=exp(-abs(y)*8.),veil=exp(-abs(y+.2)*3.);
+  float g=(edge*.87+.22*veil)*(1.-smoothstep(.2,1.,abs(p.x)))*(1.-smoothstep(.12,1.,k));
+  gl_FragColor=vec4(mix(uBase,uHi,edge*.85)*g,min(.82,g));
+ }`;
 function kdNinCizgi(lv,x,y,z,X,Y,Z,dik=0){
  if(![x,y,z,X,Y,Z].every(Number.isFinite))return;
  const d=new THREE.Vector3(X-x,Y-y,Z-z),L=d.length();if(L<.01||L>24)return;
  d.normalize();const side=new THREE.Vector3(d.z,0,-d.x).normalize(),i=kdNinKad(lv);
  const renk=dik?[[0xe27223,0xfffabc],[0xffac31,0xffffff],[0xc735aa,0xffffff],[0x36ed9e,0xffffff]][i]:KD_NIN_RENK[i];
- const n=VQ()<.6?6:12;
+ const n=VQ()<.6?4:7;
  for(let j=0;j<n;j++){
   const h=j/n-.5,w=Math.sin(j*4.1),v=d.clone();
   const m=new THREE.Mesh(GEO.plane,kdNinMalz(j%4===0?[0xb5eaff,0xffffff]:renk,KD_NIN_CIZGI_FS));
@@ -337,7 +362,7 @@ function kdNinCizgi(lv,x,y,z,X,Y,Z,dik=0){
   if(dik){v.x+=w*.48;v.z+=Math.cos(j*4.1)*.48;v.normalize()}
   else{m.position.y+=h*1.36;m.position.addScaledVector(side,.44*w)}
   m.position.addScaledVector(v,L*(.42+.12*w));m.renderOrder=7;
-  kdFxAdd(m,dik?.34:.23,false,(o,k)=>{
+  kdFxAdd(m,dik?.54:.39,false,(o,k)=>{
    const z0=camera.position.clone().sub(o.position),b=z0.cross(v).normalize();
    o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(v,b,v.clone().cross(b)));
    o.scale.set(L*(1+.38*k+.26*w),(.10+.05*w)*(dik?3:1)*(1-.6*k),1)
@@ -367,7 +392,7 @@ function kdNinDevir(g,n){
 const kdNinSes=(k,v=.5,r=1)=>playSnd(k,undefined,undefined,v,r);
 const KD_NIN_SANAT={
  sicra(s,t,a){
-  kdNinSes('sk_yel',.45,1.25);kdNinSuret(.42);
+  kdNinSes('sk_yel',.45,1.25);kdNinSuret(.56);
   kdNinKos={s,t,a,age:0,sik:0,iz:0,son:1e9,bit(){
    const h=kdNinKlip('d_sicra',.84);
    later(.31,()=>{if(me===a&&!dead&&a.an.cur?.getClip()?.name==='kd_wsk_nin_d_sicra'){kdNida(true,.24);kdNinSes('swing',.34,.88)}});
@@ -384,7 +409,7 @@ const KD_NIN_SANAT={
  },
  hayalet(s,t,a){
   const q=kdNinSicraYol(t);if(!q)return;
-  kdNinSuret(.21);kdNinSes('sk_yel',.48,1.38);
+  kdNinSuret(.34);kdNinSes('sk_yel',.48,1.38);
   kdNinCizgi(s.lv,P.x-Math.sin(face)*.72,P.y+1.12,P.z-Math.cos(face)*.72,t.x,kdNinBoy(t),t.z);
   P.x=q.x;P.z=q.z;P.y=gY(q.x,q.z);a.obj.position.set(P.x,P.y,P.z);faceTo(t);a.obj.rotation.y=face;
   const h=kdNinKlip('d_hayalet',.48);
@@ -468,7 +493,7 @@ const KD_NIN_SANAT={
  if(!kdAttackable(c.t))return iade();P.x=ox;P.z=oz;c.age+=dt;const R_=c.t.korKey?kdNinTasMenzil(c.t)-.44:Math.min(kdDevMenzil(c.t),Math.max(1.12,kdBodyRadius(c.t)+.42));if(!c.arandi&&!losOk(P.x,P.z,c.t.x,c.t.z))kdDevYol(c);
  let d=d2(c.t),left=Math.min(30*dt,d-R_),ok=true;while(left>0&&(d=d2(c.t))>R_){while(c.yol&&Math.hypot(c.yol[0][0]-P.x,c.yol[0][1]-P.z)<.3){c.yol.shift();if(!c.yol.length)c.yol=null}const h=c.yol?c.yol[0]:[c.t.x,c.t.z],s=Math.min(.12,left,d-R_+.001);if(!kdDevAdim(Math.atan2(h[0]-P.x,h[1]-P.z),s)){ok=false;break}left-=s}
  for(const e of ents){if(e===c.t||e.kind!=='mob'||e.dead||e.chief)continue;const q=d2(e),r=.5+kdBodyRadius(e)*.8;if(q<r){const a=q>.05?Math.atan2(e.x-P.x,e.z-P.z):face+1.57,x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(moveOk(e.x,e.z,x,z)){e.x=x;e.z=z}}}
- d=d2(c.t);c.sik=ok?0:c.sik+dt;if(c.sik>.08&&!c.arandi)kdDevYol(c);P.y=gY(P.x,P.z);faceTo(c.t);me.obj.position.set(P.x,P.y,P.z);me.obj.rotation.y=face;me.an.loop('run',2.4);if((c.iz-=dt)<=0){c.iz=.085;kdNinSuret(.42);kdNinPuf(KD_NIN_MOR,P.x,P.y+.8,P.z,.3,.95,.5,0,.3,0,.8)}
+ d=d2(c.t);c.sik=ok?0:c.sik+dt;if(c.sik>.08&&!c.arandi)kdDevYol(c);P.y=gY(P.x,P.z);faceTo(c.t);me.obj.position.set(P.x,P.y,P.z);me.obj.rotation.y=face;me.an.loop('run',2.4);if((c.iz-=dt)<=0){c.iz=.085;kdNinSuret(.56);kdNinPuf(KD_NIN_MOR,P.x,P.y+.8,P.z,.3,.95,.5,0,.3,0,.8)}
  if(d<=R_+.06||c.sik>.3&&d<=atkRange(c.t)+1.2){kdNinKos=null;c.bit();return}if(c.sik>.45||c.age>2.4)iade('Hedefe giden yol kapalı.')}}
 
 /* ---- dal seçimi: Yetenek Ustası Doruk ---- */
