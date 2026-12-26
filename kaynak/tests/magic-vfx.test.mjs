@@ -93,7 +93,7 @@ test('dragon roar produces a unique rising crest, terrain field and bounded fini
   for(const part of [head,jet])assert.ok(part.material.uniforms[key].value.equals(fire));
  }
  assert.ok(head.geometry.attributes.aJaw.array.some(x=>x===1));
- c.tickKdSkillVfx(.32);assert.ok(jet.visible);assert.ok(head.position.y>2);
+ c.tickKdSkillVfx(.41);assert.ok(jet.visible);assert.ok(head.position.y>2);
  const mouth=new THREE.Vector3(0,-.4,1.19).applyQuaternion(head.quaternion).multiplyScalar(head.scale.x).add(head.position);
  assert.ok(jet.position.distanceTo(mouth)<.001);
  
@@ -108,13 +108,14 @@ test('Ay Işığı • iki darbe ayrı silüet taşır ve önceki etkiyi geride 
    const s={id,t,lv:16};
    if(t==='smite')c.kdSkillLink(s,[1,12,3],[1,.6,3],.5,.12);
    c.kdMagicImpact(s,1,3,2.6,1.3);
-   assert.deepEqual(c.scene.children.map(o=>o.name).filter(n=>n.startsWith('ay_')),forms);
+   assert.deepEqual(c.scene.children.map(o=>o.name).filter(n=>n.startsWith('ay_')&&n!=='ay_sim'),forms);
    assert.equal(c.KD_SPELL_FX.length,forms.length+1);assert.equal(c.scene.children.at(-1).material.uniforms.uForm.value,0);
    const fire=c.scene.children[0];fire.geometry.computeBoundingBox();
    assert.ok(fire.geometry.boundingBox.max.y>2.5);
    c.tickKdSkillVfx(.19);
    for(const o of c.scene.children)assert.ok(Array.from(o.geometry.attributes.position.array).every(Number.isFinite));
-   c.tickKdSkillVfx(.7);assert.equal(c.scene.children.length,0);
+   if(t==='smite'){c.tickKdSkillVfx(.72);assert.ok(c.scene.getObjectByName('ay_mor_bekci'))}
+   c.tickKdSkillVfx(1);assert.equal(c.scene.children.length,0);
   }
  }
 });
@@ -131,7 +132,23 @@ test('Ay Işığı • hayaletler yükselir, hasar alanı korunur ve görsel nes
   c.kdDragonRoarVfx({id:'ejderyankisi',t:'dragonRoar',lv:34},3,5,8);
   const field=c.scene.getObjectByName('ay_sinir');
   field.geometry.computeBoundingBox();assert.equal(field.geometry.boundingBox.max.x,8);
-  c.tickKdSkillVfx(.39);assert.equal(c.scene.getObjectByName('ay_nefes').visible,true);
-  c.tickKdSkillVfx(1);assert.equal(c.KD_SPELL_FX.length,0);
+  c.tickKdSkillVfx(.41);assert.equal(c.scene.getObjectByName('ay_nefes').visible,true);
+  c.tickKdSkillVfx(1.2);assert.equal(c.KD_SPELL_FX.length,0);
+ }
+});
+
+test('Ay Işığı • beş büyüde temas öncesi hız korunur, toparlanma yumuşar, kesilen hamle yeni eyleme taşınmaz',()=>{
+ const P={cls:'spi'},queue=[];
+ const recover=new Function('P','later',magic.slice(magic.indexOf('const KD_AY_RECOVERY'),magic.indexOf('function kdMagicAnimate'))+';return kdAyRecovery')(P,(t,fn)=>queue.push({t,fn}));
+ for(const id of ['ilahidarbe','ruhmizrak','ejderyankisi','aykutsama','goldspirit']){
+  const mixer=new THREE.AnimationMixer(new THREE.Group()),clip=new THREE.AnimationClip(id,1.2,[]);
+  clip.userData={kdMagicPose:id,kdFanCast:true,hit:.4};
+  const a=mixer.clipAction(clip).play(),actor={an:{cur:a}};
+  const extra=recover(actor,a,clip);assert.ok(extra>.2&&extra<.3);
+  const event=queue.shift();assert.equal(event.t,.4);mixer.update(.4);assert.equal(a.time,.4);
+  event.fn();mixer.update(.13);assert.ok(a.getEffectiveTimeScale()<.76);
+  a.reset().setEffectiveTimeScale(1).play();recover(actor,a,clip);actor.an.cur=null;queue.shift().fn();
+  mixer.update(.17);assert.equal(a.getEffectiveTimeScale(),1);
+  P.cls='mag';assert.equal(recover(actor,a,clip),0);P.cls='spi';
  }
 });
