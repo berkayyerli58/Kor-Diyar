@@ -1156,3 +1156,11 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Tüccar Ayaz'a Pazar Paketi, çantaya ve Oyuncular menüsüne Oyuncu Pazarı düğmesi eklendi. Meydanda ilk ilanda paket kullanılır. Alıcı için paket gerekmez.
 - Akçe ile satış, isimli tezgâh, arama, birim fiyat, ilan iptali ve çevrimdışı kazanç tahsili. Han mühürleri ayrı kaldı.
 - İki Chromium sekmesinde 350 akçelik Demir Kılıç +2 satışı ve tahsilat denendi. SQLite odasında çevrimdışı satış ile yeniden başlatma ayrı sınandı. Üretim sunucusu ve fiziksel GPU doğrulanmadı. Geliştirme sınırları kaynak içindeki docs/pazar-239.md dosyasında.
+
+## 2026.12.28.240 · Çanta, tezgâh ve koruma halkası
+
+Hedefler, pazar adının kesilmemesi, gerçek çantadan sürükleme, tüccar ve balıkçıda aynı on sütun, çok hücreli silah ve zırh, Demir İrade süresince kademe renginde koruma halkası. Eski çantaların eşya sınırını ve kayıt sırasını koru. Sayfa sonundaki uzun silahı bölme. Satıştan önce nesne ve adedi yeniden doğrula.
+
+- Pazar Paketi önce ad ve süreyi sorar. Devam ile gerçek envanter açılır. Silah ve olta üç, zırh iki hücre kaplar. Ekipman sayısı sınırı değişmez.
+- Chromium denemesinde Demir Kılıç +2 fareyle taşındı ve 350 akçeye ilana kondu. Balıkçıda on hamur için 250 akçe ödendi. Silahçıdaki 72 ve zırhçıdaki 98 ürünün son satırına ulaşıldı. Dört dükkân 1366×768, 1920×1080, 2560×1440 ve 2560×1080 ölçülerinde on sütun gösterdi.
+- Koruma halkası mevcut kdSkillRank renklerini ve irade zamanlayıcısını izler. 1, 16, 25 ve 34 seviyelerinde renk ve süre sonunda sahneden ayrılma kontrol edildi. Donanım FPS ölçümü ve uzak oyuncu görünümü doğrulanmadı.
