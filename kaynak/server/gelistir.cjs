@@ -17,5 +17,5 @@ for(const [i,name] of [...new Set(names)].entries()){
 }
 db.close();
 const child=require('node:child_process').spawn(process.execPath,[path.resolve(__dirname,'../../oyun/sohbet.js')],{
- env:{...process.env,KD_LEDGER:file,KD_CHAT_KEY:room,PORT:'8766',HOST:'127.0.0.1'},stdio:['ignore','ignore','inherit']});
+ env:{...process.env,KD_TEST_BAZAAR:"1",KD_LEDGER:file,KD_CHAT_KEY:room,PORT:'8766',HOST:'127.0.0.1'},stdio:['ignore','ignore','inherit']});
 child.on('exit',code=>{process.exitCode=code||0});

@@ -1150,3 +1150,9 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - İsteğe bağlı kalıcı oda, kişisel anahtar, dört unvan mührü, çevrimdışı satış, işlem geçmişi, lonca üyeliği ve iki sıralama eklendi. Deneme kurulumu ve sınırlar kaynak altındaki docs/han-233.md belgesinde.
 - Hedefin soru işaretinde temel savaş değerleri, malzeme açıklamaları ve ganimet bir arada. Beklerken sınıfa göre baş ve göğüs hareketi, kritik temasta iki yana saçılan kıvılcımlar eklendi. Hasar değerleri aynı kaldı.
 - İki Chromium oturumunda bağımsız pazar bileşeni ve gerçek yerel oda ile 30 han akçelik çevrimdışı satış denendi. Tam sahne, fiziksel GPU, internet gecikmesi ve canlı sunucu doğrulanmadı.
+
+## 2026.12.27.239 · Yelkor oyuncu pazarı
+
+- Tüccar Ayaz'a Pazar Paketi, çantaya ve Oyuncular menüsüne Oyuncu Pazarı düğmesi eklendi. Meydanda ilk ilanda paket kullanılır. Alıcı için paket gerekmez.
+- Akçe ile satış, isimli tezgâh, arama, birim fiyat, ilan iptali ve çevrimdışı kazanç tahsili. Han mühürleri ayrı kaldı.
+- İki Chromium sekmesinde 350 akçelik Demir Kılıç +2 satışı ve tahsilat denendi. SQLite odasında çevrimdışı satış ile yeniden başlatma ayrı sınandı. Üretim sunucusu ve fiziksel GPU doğrulanmadı. Geliştirme sınırları kaynak içindeki docs/pazar-239.md dosyasında.

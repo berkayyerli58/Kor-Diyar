@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.27.237';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.27.239';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1173,6 +1173,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
 
 // beceri kitapları, sandıklar, malzemeler: tek bir merkezi tanım
 const MATDEF={
+ pazar:{n:'Pazar Paketi',c:'#ffd47e',d:'Yelkor meydanında bir tezgâh açar. İlk ilanda tüketilir.',act:'Tezgâh kur'},
  change:{n:'Efsun Değiştirme',c:'#9fd0ff',d:'Eşyanın efsunlarını yeniden belirler.'},
  add:{n:'Efsun Ekleme',c:'#9fd0ff',d:'Boş yuvaya yeni efsun ekler.'},
  protect:{n:'Koruma Tılsımı',c:'#f3d36a',d:'Geliştirmede eşyanın yanmasını önler.'},
@@ -1320,7 +1321,7 @@ function skillUp(i,useBook){const l=skLv(i);if(l>=SKMAX){log('Bu yetenek zaten A
   if(me){me.an.once('cast',1.1)}playSnd('book');qEvent('book','*');[392,494,587].forEach((f,j)=>tone(f,.3,'sine',.04,j*.12))}
  P.sk[i]=l+1;const st=STAGES[stageOf(l+1)];const up=stageOf(l+1)!==stageOf(l);
  if(up){banner(`${SKILLS()[i].n}: ${st.n} kademesi!`);sfx.lvl()}log(`${SKILLS()[i].n} seviye ${l+1} (${st.n})`,st.c);pillarFx(P.x,P.z,0xffd24a);renderHot();refreshWins();save()}
-function useMat(id){const m=MATDEF[id];if(!m||!(P.mats[id]>0))return;
+function useMat(id){if(id==='pazar')return kdBazOpen('sell');const m=MATDEF[id];if(!m||!(P.mats[id]>0))return;
  if(m.book!==undefined){skillUp(m.book,true);return}
  if(m.chest){openChest(m.chest);return}
  if(m.pot){usePot(m.pot);return}}
