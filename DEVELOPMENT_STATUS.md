@@ -1117,3 +1117,9 @@ Oyun içinde test edildi (swiftshader; görüntüler + öldürme/düşüş testi
 - Sekiz uzmanlıkta pasif beceriler çıkarıldı, dört saldırı + bir sınıfa özgü aktif silah güçlendirmesi kaldı. Eski pasif puanları bir defa iade edilir. 10. seviyede uzmanlıkla gelen güçlendirme 1. kademede 30 sn, her kademe +4 sn (26. kademe 130 sn); saldırı +%12 → +%32. Bekleme süresi etkiden 12 sn uzun. Beşinci beceri için kısayol, beceri kitabı ve süre göstergesi mevcut.
 - Mevcut kılıç, yay/hançer, asa ve mızrak üzerinde sınıfa özgü renkli emissive + ince siluet parlaması; süre bitince orijinal + seviyesinin malzemesi geri gelir. Yeni silah modeli eklenmedi.
 - 27 Node, 9 güncelleyici testi ve paket derlemesi başarılı. Shader görünümü ve sarsıntı şiddeti gerçek GPU'da kullanıcı tarafından kontrol edilmelidir.
+
+## 2026.12.27.233 · Yelkor Hanı geliştirme sürümü
+
+- İsteğe bağlı kalıcı oda, kişisel anahtar, dört unvan mührü, çevrimdışı satış, işlem geçmişi, lonca üyeliği ve iki sıralama eklendi. Deneme kurulumu ve sınırlar kaynak altındaki docs/han-233.md belgesinde.
+- Hedefin soru işaretinde temel savaş değerleri, malzeme açıklamaları ve ganimet bir arada. Beklerken sınıfa göre baş ve göğüs hareketi, kritik temasta iki yana saçılan kıvılcımlar eklendi. Hasar değerleri aynı kaldı.
+- İki Chromium oturumunda bağımsız pazar bileşeni ve gerçek yerel oda ile 30 han akçelik çevrimdışı satış denendi. Tam sahne, fiziksel GPU, internet gecikmesi ve canlı sunucu doğrulanmadı.

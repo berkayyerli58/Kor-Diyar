@@ -59,7 +59,7 @@ let hpShow=1,tShow=1,bShow=1,lastLv=-1,porDone='';
 // Read-only target preview. Never call rollTable/newItem here (pity, UID and RNG).
 function kdLootGroups(e){
  const src=srcOf(e),out=[],lv=src.lvl;
- const mat=id=>MATDEF[id]&&[MATDEF[id].n,kdMatIcon(id)];
+ const mat=id=>MATDEF[id]&&[MATDEF[id].n,kdMatIcon(id),MATDEF[id].d];
  const gear=(type,level,gearClass=P.cls)=>{
   const it={type,gearClass,tier:Math.min(kdTierOf(level),(TYPES[type]?.base?.length||KD_GEAR_TIERS)-1),plus:0};
   return [kdGearName(it),kdItemArt(it)];
@@ -103,9 +103,16 @@ function kdLootGroups(e){
 function kdLootMarkup(e){
  const list=kdLootGroups(e);
  return list.map(({label,rows,meta})=>{
-  const line=([name,art])=>'<div class="kd-loot-row"><span>'+art+'</span><span>'+esc(name)+'</span>'+(label?'':'<small>'+esc(meta)+'</small>')+'</div>';
+  const line=([name,art,hint])=>'<div class="kd-loot-row"'+(hint?' title="'+esc(hint)+'"':'')+'><span>'+art+'</span><span>'+esc(name)+'</span>'+(label?'':'<small>'+esc(meta)+'</small>')+'</div>';
   return label?'<details open><summary>'+esc(label)+'<small>'+esc(meta)+'</small></summary>'+rows.map(line).join('')+'</details>':rows.map(line).join('');
  }).join('')||'<p>Listelenecek eşya yok.</p>';
+}
+function kdTargetStats(e){
+ const c=cfgOf(e);
+ const fields=[['Azami can',e.maxhp],['Temel TP',c.exp],['Saldırı',c.atk],['Savunma',c.def]];
+ return '<div class="kd-loot-stats"><strong>'+esc(c.name)+' · Sv. '+esc(String(c.lvl))+'</strong>'+
+  fields.filter(([,v])=>Number.isFinite(v)).map(([k,v])=>'<span>'+k+'<b>'+fmtTR(v)+'</b></span>').join('')+
+  (c.skill?'<strong>'+esc(c.skill)+'</strong>':'')+'</div>'
 }
 const kdTargetLoot=(()=>{
  const panel=document.createElement('section');
@@ -117,10 +124,10 @@ const kdTargetLoot=(()=>{
   panel.hidden=true;active?.setAttribute('aria-expanded','false');active=null;
  }
  function refresh(e){
-  const s=srcOf(e),stamp=JSON.stringify([P.cls,P.spec,s,loot().tables[s.tab],loot().pity,CFG.ozel]);
+  const s=srcOf(e),c=cfgOf(e),stamp=JSON.stringify([c.name,e.maxhp,c.exp,c.atk,c.def,c.skill,P.cls,P.spec,s,loot().tables[s.tab],loot().pity,CFG.ozel]);
   if(stamp===key)return;
   const y=list.scrollTop,fold=[...list.querySelectorAll('details:not([open]) summary')].map(a=>a.firstChild.textContent);
-  list.innerHTML=kdLootMarkup(e);
+  list.innerHTML=kdTargetStats(e)+kdLootMarkup(e);
   for(const d of list.querySelectorAll('details'))if(fold.includes(d.querySelector('summary').firstChild.textContent))d.open=false;
   list.scrollTop=y;key=stamp;
  }

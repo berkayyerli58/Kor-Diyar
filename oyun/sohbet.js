@@ -18,7 +18,7 @@ function kdHerdLevel(band,camp,slot){
 }
 // Karanlık Ağ Zindanı: oda numarasına göre [seviye, adet] (game_zindan.js ZN_MOBS ile aynı)
 const KD_ZN=[[30,34],[32,32],[34,30],[36,28],[38,26],[40,26],[42,24],[44,22],[47,20],[50,14]];
-function makeRoom(clock=Date.now){
+function makeRoom(clock=Date.now,han=null){
  const players=new Map(),history=[];
  let seq=0;
  const clean=(v,n)=>typeof v==='string'?v.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/gu,' ').replace(/\s+/gu,' ').trim().slice(0,n):'';
@@ -143,6 +143,7 @@ function makeRoom(clock=Date.now){
   const a=find(d.ids[0]),b=find(d.ids[1]);if(!a||!b)return;
   const victor=a===loser?b:a;
   d.draw=!loser;d.winner=loser?victor.name:'';d.winId=loser?victor.id:'';d.end=t+4000;
+  if(han&&loser&&d.fell===loser.id&&t>=d.start&&d.seq[victor.id])han.win(d.key,victor.hero,loser.hero);
   if(loser)for(const v of players.values())if(v!==a&&v!==b&&inWorld(v,t)&&near(v.pose,loser.pose,45))
    v.duelNews={key:d.key,body:'⚔ '+victor.name+', '+loser.name+' adlı oyuncuyu düelloda mağlup etti.',until:t+4500};
  }
@@ -214,9 +215,11 @@ function makeRoom(clock=Date.now){
    if(!m.pose||![m.pose.x,m.pose.z].every(Number.isFinite)||!near(m.pose,headman,6))return 'Lonca kurmak için Muhtar Tolun’a yaklaş.';
    const name=clean(m.name,18);
    if(!name||p.guild||[...players.values()].some(v=>v.guild?.name===name))return fail;
+   if(han)try{han.guild(p.hero,"create",name)}catch{return fail}
    p.guild={name,members:new Set([p.id])};return null;
   }
   if(m.op==='quit'){
+   if(han&&k==='guild')try{han.guild(p.hero,'leave')}catch{return fail}
    if(k==='party'||k==='guild')detach(p,k);
    if(k==='duel'&&p.duel&&m.round===p.duel.key)finish(p.duel,p,t);
    return null;
@@ -250,6 +253,7 @@ function makeRoom(clock=Date.now){
   }else{
    if(p[k]||k==='guild'&&!o.guild||o[k]?.members.size>=(k==='party'?8:30))return fail;
    if(k==='party'&&o.party&&o.party.leader!==o.id)return fail;
+   if(han&&k==='guild')try{han.guild(p.hero,'join',o.guild.name)}catch{return fail}
    o[k]??={members:new Set([o.id]),leader:o.id,share:'lvl'};p[k]=o[k];p[k].members.add(p.id);
   }
   return null;
@@ -281,6 +285,15 @@ function makeRoom(clock=Date.now){
    if(players.size>=100)return {error:'Sohbet odası dolu.'};
    const token=crypto.randomUUID();
    p={moderator:moderator===true,requests:new Map(),friends:new Set(),canShowGM:canShowGM===true,id:crypto.randomUUID(),name,seen:t,token,last:[],muted:new Set()};
+   if(han){
+    const h=han.login(name,msg.pass);
+    if(!h||[...players.values()].some(q=>q.hero===h.id))return {error:'Han anahtarı geçersiz veya karakter zaten bağlı.'};
+    p.hero=h.id;p.title=han.title(h.id);
+    if(h.guild){
+     p.guild=[...players.values()].find(q=>q.guild?.name===h.guild)?.guild||{name:h.guild,members:new Set()};
+     p.guild.members.add(p.id);
+    }
+   }
    players.set(token,p);
   }
   if(!p)return {expired:true};
@@ -311,7 +324,18 @@ function makeRoom(clock=Date.now){
   }
   const since=Number.isSafeInteger(msg.since)?msg.since:0;
   const messages=history.filter(m=>m.seq>since&&!p.muted.has(m.id)&&(!m.to||m.id===p.id||m.to===p.id)).slice(-100);
-  return {world:world(p,msg,t),social:details(p,t),id:p.id,token:p.token,cursor:seq,messages,error,players:[...players.values()].map(v=>({id:v.id,name:v.name,muted:p.muted.has(v.id),friend:p.friends.has(v.id),party:!!p.party&&v.party===p.party,guild:v.guild?.name||'',lvl:v.pose?.lvl||0}))};
+  let market;
+  if(han&&msg.op==='han'){
+   if(t<p.marketAt)error='Biraz bekle.';
+   else{
+    p.marketAt=t+250;
+    try{
+     if(msg.mode!=='view')han.trade(p.hero,msg);
+     p.title=han.title(p.hero);market=han.snapshot(p.hero);
+    }catch{error='İşlem gerçekleşmedi. İlanı, fiyatı ve bakiyeyi kontrol et.'}
+   }
+  }
+  return {...(han?{persistent:true,market}:{}),world:world(p,msg,t),social:details(p,t),id:p.id,token:p.token,cursor:seq,messages,error,players:[...players.values()].map(v=>({id:v.id,name:v.name,title:v.title,muted:p.muted.has(v.id),friend:p.friends.has(v.id),party:!!p.party&&v.party===p.party,guild:v.guild?.name||'',lvl:v.pose?.lvl||0}))};
  }
  return {handle,sweep};
 }
@@ -321,7 +345,8 @@ if(typeof module!=='undefined'&&module.exports){
   const http=require('node:http'),{randomBytes}=require('node:crypto'),os=require('node:os');
   const gmKey=randomBytes(24).toString('hex');
   const key=process.env.KD_CHAT_KEY||randomBytes(20).toString('hex');
-  const room=makeRoom(),port=Number(process.env.PORT||8766);
+  const han=process.env.KD_LEDGER?require('../kaynak/server/han.cjs').openHan(process.env.KD_LEDGER):null;
+  const room=makeRoom(Date.now,han),port=Number(process.env.PORT||8766);
   const attempts=new Map();
   setInterval(()=>{room.sweep();attempts.clear()},60000).unref();
   const server=http.createServer((req,res)=>{

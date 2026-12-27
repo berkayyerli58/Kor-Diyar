@@ -13,7 +13,7 @@ function kdChatLink(invite){
  async function request(payload,closing=false){
   if(invite){
    const r=await fetch(invite.url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',keepalive:closing,signal:AbortSignal.timeout(8000),
-    headers:{'Content-Type':'application/json',Authorization:'Bearer '+invite.key},body:JSON.stringify(payload)});
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+invite.key},body:JSON.stringify(payload.op==='join'&&invite.pass?{...payload,pass:invite.pass}:payload)});
    const data=await r.json();if(!r.ok)throw Error(data.error||'Bağlantı reddedildi.');return data;
   }
   if(!worker)throw Error('Yerel sohbet desteklenmiyor. Odaya katıl.');
@@ -215,7 +215,7 @@ function kdStartChat(name){
  const box=document.createElement('section');box.id='kd-chat';
  box.innerHTML=`<div class="kc-panel">
   <header class="kc-head"><nav class="kc-tabs"><button type="button" data-kc="all" class="active">Tümü</button><button type="button" data-kc="gen">Genel</button><button type="button" data-kc="ozel">Özel</button><button type="button" data-kc="sis">Sistem</button></nav><span class="kc-status"></span><button type="button" class="kc-ic kc-people" title="Oyuncular" aria-label="Oyuncular"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.4-4 3-6 6.500-6s6.100 2 6.500 6M16 5.200a3.200 3.200 0 0 1 0 6M18 14.500c2.200.8 3.300 2.700 3.500 5.500"/></svg></button><button type="button" class="kc-ic kc-room" title="Oda" aria-label="Oda"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button><button type="button" class="kc-ic kc-close" title="Sohbeti kapat" aria-label="Sohbeti kapat"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></header>
-  <form class="kc-connect" hidden><small>Konum, sınıf ve av bilgisi odadakilerle paylaşılır. Başka bir odaya katılmak için güvendiğin kişinin davetini gir.</small><input type="password" maxlength="400" autocomplete="off" aria-label="Oda daveti" placeholder="Oda daveti"><button>Katıl</button><button type="button" class="kc-local">Kendi odam</button></form>
+  <form class="kc-connect" hidden><small>Konum, sınıf ve av bilgisi odadakilerle paylaşılır. Başka bir odaya katılmak için güvendiğin kişinin davetini gir.</small><input type="password" maxlength="400" autocomplete="off" aria-label="Oda daveti" placeholder="Oda daveti veya kişisel Han daveti"><button>Katıl</button><button type="button" class="kc-local">Kendi odam</button></form>
   <div class="kc-feed" role="log" aria-live="polite"></div>
   <div class="kc-notice" role="status"></div>
   <form class="kc-write"><select aria-label="Kime"></select><input maxlength="240" autocomplete="off" aria-label="Mesaj" placeholder="Yazmak için Enter"><button type="button" class="kc-mute" hidden>Sustur</button><button class="kc-send" aria-label="Gönder" title="Gönder"><svg viewBox="0 0 24 24"><path d="M20 5v8H6M10 8.500 5.500 13l4.500 4.500"/></svg></button></form>
@@ -268,7 +268,8 @@ function kdStartChat(name){
  }
  function open(){active=true;box.classList.add('kc-on');unseen.delete(to);refresh();feed.scrollTop=feed.scrollHeight;input.focus()}
  function minimize(){active=false;box.classList.remove('kc-on');connect.hidden=true;document.activeElement?.blur();refresh();feed.scrollTop=feed.scrollHeight}
- function disconnect(){hideHub();state={};kdDuelState?.(null);kdPartyState?.(null);document.getElementById('kd-davet')?.remove();kdRoomEvent=false;kdStopWorld();clearTimeout(timer);link?.close(token);link=null;token=''}
+ let persistent=false;
+ function disconnect(){persistent=false;document.getElementById("kdHan")?.remove();hideHub();state={};kdDuelState?.(null);kdPartyState?.(null);document.getElementById('kd-davet')?.remove();kdRoomEvent=false;kdStopWorld();clearTimeout(timer);link?.close(token);link=null;token=''}
  async function run(action={op:'poll'}){
   if(!link||busy)return;
   clearTimeout(timer);busy=true;
@@ -282,6 +283,11 @@ function kdStartChat(name){
    const joining=!token;if(joining||status.textContent==='Bağlantı yok')note.textContent='';
    if(joining){lastWinner='';messages=[];unseen.clear();names.clear();to='';known='';drafts.clear()}
    token=r.token;selfId=r.id;if(typeof kdRoomId!=='undefined')kdRoomId=current.net&&kdNet.live?r.id:'';players=r.players;cursor=r.cursor;
+   persistent=remote&&r.persistent===true;
+   if(action.op==='han'){
+    if(r.error){log(r.error);if(!document.getElementById('kdHan'))view='';}
+    else if(r.market&&persistent&&view==='han')kdHanPanel(r.market,act,()=>{view='';});
+   }
    kdWorldReply(r.world);syncHub(r,action);
    if(r.world)delay=document.hidden?1200:kdNearby||[...kdFights.values()].some(f=>f.hp>0)?(kdNearby?100:120):850;
    if(state.duel)delay=100;
@@ -328,7 +334,7 @@ function kdStartChat(name){
  const kinds={summon:'GM yanına ışınlan',friend:'Arkadaşlık',party:'Grup',guild:'Lonca',duel:'Düello'};
  let state={},view='',selected='',signature='',lastNotice='',lastReport='',lastInvite='',lastWinner='';
  const who=id=>players.find(x=>x.id===id);
- function hideHub(){view='';hub.hidden=true;hub.replaceChildren()}
+ function hideHub(){document.getElementById("kdHan")?.remove();view='';hub.hidden=true;hub.replaceChildren()}
  function showHub(tab='room',id='',x=16,y=innerHeight-530){
   view=tab;selected=id;hub.hidden=false;hub.style.left=Math.max(6,Math.min(x,innerWidth-366))+'px';
   hub.style.top=Math.max(8,Math.min(y,innerHeight-480))+'px';renderHub();
@@ -367,6 +373,7 @@ function kdStartChat(name){
    if(v?.gear?.length)SLOTS.forEach((s,i)=>row(TYPES[s].n+' · '+(v.gear[i]||'—')));
    else row('İncelemek için oyuncuya yaklaş.');
   }else{
+   if(persistent)button('✦  Oyuncu Pazarı  ·  Lonca ve Sıralama',()=>{if(pending||!token)return;hideHub();view='han';act({op:'han',mode:'view'})});
    if(state.event)row('Etkinlik · Av TP +%50 · Ganimet şansı +%25','h4');
    for(const req of state.invites||[]){
     const d=row((who(req.id)?.name||'Oyuncu')+' · '+kinds[req.kind]);
@@ -391,10 +398,10 @@ function kdStartChat(name){
      const it=makeItem(k,P.lvl,3,0);P.inv.push(it);kdTagClassGear(P);admLog('Test eşyası '+itemName(it));commit();
     });
    }
-   row('Arkadaşlık, grup ve lonca bu oda oturumu boyunca geçerli. Grupça aynı ava vurursanız +%10 TP.','small');
+   row(persistent?'Han kayıtları ve lonca üyeliği kalıcıdır.':'Arkadaşlık, grup ve lonca bu oda oturumu boyunca geçerli. Grupça aynı ava vurursanız +%10 TP.','small');
    row('Seviye sıralaması','h4');
    [...players].sort((a,b)=>b.lvl-a.lvl).forEach((u,i)=>{
-    const b=button((i+1)+'. '+(u.friend?'★ ':'')+label(u.id,u.name)+' · Lv. '+(u.lvl||'—')+(u.party?' · Grup':'')+(u.guild?' · '+u.guild:''),()=>showHub('peer',u.id),hub,u.id===selfId);
+    const b=button((i+1)+'. '+(u.friend?'★ ':'')+label(u.id,u.name)+(u.title?'  ✦ '+u.title:'')+' · Lv. '+(u.lvl||'—')+(u.party?' · Grup':'')+(u.guild?' · '+u.guild:''),()=>showHub('peer',u.id),hub,u.id===selfId);
     b.style.width='98%';
    });
   }
@@ -457,7 +464,9 @@ function kdStartChat(name){
  el('.kc-tabs').onclick=e=>{const b=e.target.closest('[data-kc]');if(!b)return;tabKey=b.dataset.kc;for(const q of el('.kc-tabs').children)q.classList.toggle('active',q===b);if(tabKey==='ozel'){const k=[...unseen.keys()].find(Boolean);if(k){open();choose(k)}}draw()};
  input.addEventListener('focus',()=>{if(!active)open()});
  el('.kc-local').onclick=()=>start(null);
- connect.onsubmit=e=>{e.preventDefault();try{start(kdChatInvite(inviteBox.value))}catch(err){note.textContent=err.message}};
+ connect.onsubmit=e=>{e.preventDefault();try{const [url,pass,...more]=inviteBox.value.trim().split('|'),a=kdChatInvite(url);
+  if(more.length||pass!==undefined&&(!/^[0-9a-f]{64}$/.test(pass)||!/^https:|^http:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(a.url)))throw Error('Han için HTTPS veya yerel sunucu ve kişisel anahtar gerekli.');
+  start({...a,pass})}catch(err){note.textContent=err.message}};
  select.onchange=()=>choose(select.value);
  mute.onclick=()=>{if(peer())submit({op:'mute',to,mute:!peer().muted})};
  write.onsubmit=e=>{e.preventDefault();if(!input.value.trim()){minimize();return}
@@ -488,4 +497,73 @@ function kdStartChat(name){
   if(started&&P?.name&&!stop){stop=kdStartChat(P.name);const back=kdRetireOld(P);if(kdJournal(P).iade){delete kdJournal(P).iade;calc();save();log('Saldırını artık INT artırıyor. STR ve SP puanların geri verildi, C ile yeniden dağıt.','#9fe08a')}if(back){log('Akçe kasası kaldırıldı. '+fmtTR(back)+' akçe kesene eklendi.','#ffd88b');refreshWins()}updHud();save()}
  };
  backToSelect=function(...args){stop?.();stop=null;return exit.apply(this,args)};
+}
+
+function kdHanPanel(data,send,done){
+ const prev=document.getElementById('kdHan'),page=prev?.dataset.page,query=prev?.querySelector('input[type=search]')?.value||'';
+ prev?.remove();
+ const d=document.createElement('dialog');d.id='kdHan';document.body.append(d);
+ const make=(root,tag,text)=>{const e=document.createElement(tag);e.textContent=text??'';root.append(e);return e};
+ function button(parent,label,cb){const b=make(parent,'button',label);b.onclick=cb;return b}
+ const head=make(d,'header','✦  Yelkor Hanı');
+ make(head,'span',data.hero.coins.toLocaleString('tr-TR')+' han akçesi');
+ button(head,'×',()=>d.close()).ariaLabel='Kapat';
+ const nav=make(d,'nav'),body=make(d,'section');
+ const menu=['Pazar','Mühürlerim','Hesap','Lonca','Sıralama'];
+ const action=(mode,item,price)=>send({op:'han',mode,item,price,nonce:crypto.randomUUID()});
+ function line(parent,name,detail,kind){
+  const r=make(parent,'article');
+  if(kind!=null){
+   const i=make(r,'i',['✹','☽','❖','♞'][kind]);
+   i.style.color=['#ff8661','#71e9df','#c7a4fa','#ffd687'][kind]
+  }
+  const cell=make(r,'div',name);make(cell,'small',detail);return r
+ }
+ function draw(tab){
+  d.dataset.page=tab;body.replaceChildren();
+  for(const b of nav.children)b.classList.toggle('chosen',b.textContent===tab);
+  if(tab===menu[0]){
+   const q=make(body,'input');q.type='search';q.placeholder='Mühür veya satıcı ara';q.value=query;
+   const list=make(body,'div');
+   q.oninput=()=>{
+    list.replaceChildren();
+    for(const s of data.shop){
+     const title=data.catalog[s.kind];
+     if(!(title+' '+s.name).toLocaleLowerCase('tr').includes(q.value.trim().toLocaleLowerCase('tr')))continue;
+     const r=line(list,title,s.name+' · '+s.price.toLocaleString('tr-TR')+' han akçesi',s.kind);
+     button(r,s.mine?'Geri çek':'Satın al',()=>{
+      if(s.mine||confirm(title+' mührü '+s.price+' han akçesine alınsın mı?'))action(s.mine?'cancel':'buy',s.id,s.price)
+     }).disabled=!s.mine&&s.price>data.hero.coins;
+    }
+    if(!list.childElementCount)make(list,'p','Uygun ilan yok. Mühürlerim bölümünden satışa çıkabilirsin.')
+   };q.oninput()
+  }else if(tab===menu[1]){
+   make(body,'p','Mührün oyuncu listesinde görünür. Satışa çıkardığında ilanda kalır, oyun kapalıyken de satılabilir.');
+   for(const s of data.bag){
+    const name=data.catalog[s.kind],r=line(body,name,'Unvan mührü',s.kind);
+    button(r,data.hero.active===s.id?'Takılı':'Tak',()=>action('wear',s.id)).disabled=data.hero.active===s.id;
+    const q=make(r,'input');q.type='number';q.min=1;q.max=1000000;q.required=true;q.placeholder='Fiyat';q.ariaLabel=name+' satış fiyatı';
+    button(r,'Sat',()=>{if(q.reportValidity()&&confirm(name+' mührü '+q.valueAsNumber+' han akçesine ilana verilsin mi?'))action('sell',s.id,q.valueAsNumber)})
+   }
+  }else if(tab===menu[2]){
+   make(body,'p','Son 12 işlem · Han akçesi çantadaki akçeden ayrıdır.');
+   for(const s of data.history)line(body,data.catalog[s.kind],(s.sold?'Satıldı  +':'Alındı  −')+s.price,s.kind);
+   if(!data.history.length)make(body,'p','Henüz alışveriş yapmadın.')
+  }else if(tab===menu[3]){
+   make(body,'h3',data.hero.guild||'Lonca kurmak için Muhtar Tolun’a git.');
+   for(const h of data.roster)line(body,h.name,h.lead?'Lonca başkanı':'Üye')
+  }else{
+   for(const [label,rows,unit] of [['Düellolar',data.ranks,'zafer'],['Loncalar',data.guilds,'üye']]){
+    make(body,'h3',label);
+    if(!rows.length)make(body,'p','Henüz kayıt yok.');
+    rows.forEach((r,i)=>line(body,(i+1)+'.  '+r.name,r.score+' '+unit))
+   }
+   make(body,'p','Aynı rakibe karşı günde bir zafer sayılır. Gün UTC ile yenilenir.')
+  }
+ }
+ for(const t of menu)button(nav,t,()=>draw(t));
+ button(nav,'↻',()=>action('view')).ariaLabel='Yenile';
+ d.onclose=()=>{if(d.isConnected){d.remove();done()}};
+ for(const type of ['keydown','pointerdown','wheel','click'])d.addEventListener(type,e=>e.stopPropagation());
+ draw(menu.includes(page)?page:menu[0]);d.showModal()
 }
