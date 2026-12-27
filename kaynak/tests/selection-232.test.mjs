@@ -16,6 +16,8 @@ test('Selection effects follow menu clips only, reuse buffers and clear on idle'
    const mesh=scene.children[0];
    if(!mesh?.visible)continue;
    const g=mesh.geometry;
+   assert.equal(g.attributes.color.itemSize,4);
+   assert.equal(mesh.material.blending,THREE.NormalBlending);
    assert.ok(g.drawRange.count<=g.attributes.position.count);
    for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite));
   }

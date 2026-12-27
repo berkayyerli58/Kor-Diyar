@@ -514,8 +514,8 @@ function kdPreviewShowcase(actor,c){
 let kdCeremony;
 function kdCeremonyMesh(){
  const geometry=new THREE.BufferGeometry(),n=2600;
- for(const key of ['position','color'])geometry.setAttribute(key,new THREE.BufferAttribute(new Float32Array(3*n),3).setUsage(THREE.DynamicDrawUsage));
- const mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+ for(const [key,size] of [['position',3],['color',4]])geometry.setAttribute(key,new THREE.BufferAttribute(new Float32Array(size*n),size).setUsage(THREE.DynamicDrawUsage));
+ const mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
  mesh.frustumCulled=false;mesh.renderOrder=5;mesh.visible=false;previewScene.add(mesh);
  const colors={war:[0xff6021,0xffdc77],mag:[0x7330f5,0xe1baff],nin:[0x00b9ad,0xbaffee],spi:[0x41d6ff,0xfff1be]};
  for(const c in colors)colors[c]=colors[c].map(v=>new THREE.Color(v));
@@ -532,7 +532,7 @@ function kdCeremonyTick(actor,c){
  const power=beat(.08,hit,.91),tau=Math.PI*2;
  let count=0;
  function vertex(x,y,z,color,v){
-  p.setXYZ(count,x,y,z);col.setXYZ(count++,color.r*v*scale,color.g*v*scale,color.b*v*scale);
+  p.setXYZ(count,x,y,z);col.setXYZW(count++,color.r,color.g,color.b,v*scale);
  }
  // Each arc has a tapered luminous edge and a soft falloff on both sides.
  function ribbon(alpha,width,curve){
