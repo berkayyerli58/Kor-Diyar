@@ -49,7 +49,21 @@ function kdWarDalHtml(){
 document.addEventListener('click',e=>{const k=e.target.closest('[data-war-dal]')?.dataset.warDal;if(k&&!dead&&sysKind==='master'&&nearNpc('ustasi')&&kdWarDalSec(k))openSys('master')});
 
 /* ---- görünüş: ortak parçalar ---- */
-const kdCeRenk=lv=>{const r=kdSkillRank(lv||1);return {i:r.index,b:new THREE.Color(r.base),h:new THREE.Color(r.hi),c:new THREE.Color(r.core),r2:[r.base,r.hi],k:KD_SAVAS_KADEME[r.index]}};
+// Rank envelopes are shared with the other warrior skills. Palettes stay local.
+const KD_ZH_TINT={
+ irade:[0xbdfaff,0xf055d9,0x68fa39,0xff7338],
+ sarsinti:[0x94f7e3,0x405aff,0xff7923,0x25f4e7],
+ gok:[0xb7eaff,0xffbc44,0x58dcff,0xb080ff],
+ yaran:[0xffda57,0x498aff,0xd44bff,0x408cff],
+ ruh:[0xb1eaff,0xffad22,0x48deff,0x922df4],
+ muhur:[0xf8b975,0xff9b30,0xd76336,0xf54925]
+};
+function kdZhPalette(lv,ad){
+ const r=kdSkillRank(lv||1),i=r.index,k=KD_SAVAS_KADEME[i];
+ const base=KD_ZH_TINT[ad]?.[i]??r.base;
+ const hi=({irade:[0xffffff,0xffad44,0xeaffab,0xffed65],sarsinti:[0xe5ffff,0x9cbfff,0x4bbfff,0xffe575],ruh:[0xffffff,0xffed72,0xffd561,0xff65ef],yaran:[0xe6ffff,0xffdc4c,0x64ddff,0xff5129]})[ad]?.[i]??r.hi;
+ return {i,k,b:new THREE.Color(base),h:new THREE.Color(hi),c:new THREE.Color(r.core),r2:[base,hi]};
+}
 const kdCeMalz=(R_,fs,u={},vs=KD_FX_VS)=>{const m=kdDevMalz({base:R_.b.clone(),hi:R_.h.clone()},vs,fs,{uCore:{value:R_.c.clone()},...u});m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-12;return m};
 const KD_CE_GLSL=`${KD_DEV_GURULTU}
  float kir(float x,float s){float i=floor(x);return mix(h2(vec2(i,s)),h2(vec2(i+1.,s)),fract(x));}
@@ -119,8 +133,8 @@ function kdCeBekci(R_,x,y,z,boy,om,gec=0){const m=new THREE.Mesh(KD_SUTUN_GEO,kd
 /* Ruh Parçalayan: kesen kenarı parlak, arkası lif lif kopan üç boyutlu hilal. */
 const KD_CE_HILAL_GEO=(()=>{const P3=[],U=[],I=[],n=36,m=6;for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const u=i/n,v=j/m,a=(u-.5)*2.5,kal=Math.cos((u-.5)*Math.PI)**.65,R_=1.75-v*1.15*kal;P3.push(Math.sin(a)*R_,.34*Math.sin(v*Math.PI)*kal-.10*v,Math.cos(a)*R_-1.1);U.push(u,v);if(i<n&&j<m){const k=i*(m+1)+j;I.push(k,k+1,k+m+1,k+1,k+m+2,k+m+1)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P3,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g})();
 const KD_CE_HILAL_FS=`varying vec2 vUv;uniform float uAge,uGuc,uSeed;uniform vec3 uBase,uHi,uCore;${KD_DEV_GURULTU}
- void main(){float u=vUv.x,v=vUv.y,k=uAge,uc=sin(3.14159*u);float lif=n2(vec2(u*34.+uSeed,v*2.2-k*5.))*.6+n2(vec2(u*78.,v*4.-k*9.+uSeed))*.4;float on=exp(-pow(v/.15,2.)),cek=exp(-pow((v-.12)/.07,2.)),kuy=pow(1.-v,1.3)*smoothstep(.30,.85,lif+.28*(1.-v));
-  float er=smoothstep(.55,1.,k),g=(on*.95+cek*.9+kuy*.72)*pow(uc,.55)*(1.-smoothstep(.0,.55,er+(lif-.5)*.8))*smoothstep(0.,.08,k)*uGuc;vec3 c=mix(uBase,uHi,clamp(kuy*.5+on,0.,1.));c=mix(c,uCore,clamp(on*.75+cek*.8,0.,1.));gl_FragColor=vec4(c*min(1.12,g*.86),min(.72,g*.45));}`;
+ void main(){float u=vUv.x,v=vUv.y,k=uAge,uc=sin(3.14159*u);float lif=n2(vec2(u*34.+uSeed,v*2.2-k*5.))*.6+n2(vec2(u*78.,v*4.-k*9.+uSeed))*.4;float on=exp(-pow(v/.15,2.)),cek=exp(-pow(abs(v-.12)/.07,2.)),kuy=pow(1.-v,1.3)*smoothstep(.30,.85,lif+.28*(1.-v));
+  float er=smoothstep(.55,1.,k),g=(on*.95+cek*.9+kuy*.72)*pow(max(uc,0.),.55)*(1.-smoothstep(.0,.55,er+(lif-.5)*.8))*smoothstep(0.,.08,k)*uGuc;vec3 c=mix(uBase,uHi,clamp(kuy*.5+on,0.,1.));c=mix(c,uCore,clamp(on*.75+cek*.8,0.,1.));gl_FragColor=vec4(c*min(1.12,g*.86),min(.72,g*.45));}`;
 function kdCeHilal(R_,x,y,z,dir,L,hiz,boy,yat=.34,guc=1,gec=0){const om=L/hiz+.20,m=new THREE.Mesh(KD_CE_HILAL_GEO,kdCeMalz(R_,KD_CE_HILAL_FS,{uSeed:{value:Math.random()*20},uGuc:{value:guc*(.72+.36*R_.k.guc)}})),sx=Math.sin(dir),sz=Math.cos(dir);m.rotation.set(0,dir,yat,'YXZ');m.frustumCulled=false;m.renderOrder=7;m.position.set(x,y,z);
  kdFxAdd(m,om,false,(o,k)=>{const d=Math.min(L,k*om*hiz),e=boy*(.62+.45*Math.min(1,k*2.2)),X=x+sx*d,Z=z+sz*d;o.position.set(X,Math.max(gY(X,Z)+.75,y+(gY(X,Z)-gY(x,z))),Z);o.scale.set(e,e,e)},{priority:4,delay:gec})}
 /* Gök Darbesi: silah ağzı biçiminde uçan enerji; ucu dolu, kenarı parçalı, arkasında ince kuyruk. */
@@ -150,46 +164,75 @@ function kdIradeAura(dt,actor){
  a.son=now;a.guc=Math.max(0,Math.min(1,a.guc+(ac?dt*2.2:-dt*2)));if(a.guc<=0){a.o.removeFromParent();return}if(!a.o.parent)scene.add(a.o);if(f)a.lv=f.lv;const r=kdSkillRank(a.lv||1),n=Math.round(KD_IRADE_N[r.index]*(VQ()<.6?.6:1)),A=a.o.geometry.attributes,u=a.o.material.uniforms,v=kdOfkeV[0];
  for(let j=0;j<n;j++){const q=a.z[j];q.t+=dt/q.om;if(q.t>=1){if(!ac){A.aYas.setX(j,1);continue}q.t=q.t>1.9?Math.random():0;q.om=.9+.7*Math.random();a.K[j%6].getWorldPosition(v);const h=Math.random()*6.283,w=.09+.06*Math.random();A.position.setXYZ(j,v.x+Math.sin(h)*w,v.y+.02,v.z+Math.cos(h)*w);q.h=h;q.v=.22+.22*Math.random();A.aBoy.setX(j,.075+.06*Math.random()+.014*r.index)}
   A.position.setXYZ(j,A.position.getX(j)+Math.sin(q.h+q.t*3)*.05*dt,A.position.getY(j)+q.v*dt,A.position.getZ(j)+Math.cos(q.h+q.t*3)*.05*dt);A.aYas.setX(j,q.t)}
- a.o.geometry.setDrawRange(0,n);for(const k in A)A[k].needsUpdate=true;u.uPix.value=innerHeight*.9*(renderer.getPixelRatio?.()||1);u.uGuc.value=a.guc*(.62+.12*r.index);u.uBase.value.setHex(r.base);u.uHi.value.setHex(r.hi)}
+ a.o.geometry.setDrawRange(0,n);for(const k in A)A[k].needsUpdate=true;u.uPix.value=innerHeight*.9*(renderer.getPixelRatio?.()||1);u.uGuc.value=a.guc*(.62+.12*r.index);u.uBase.value.setHex(KD_ZH_TINT.irade[r.index]);u.uHi.value.setHex(r.index===3?0x77ecff:0xeeffff)}
 {const o=update;let t=0;update=function(dt){o(dt);if((t+=dt)<1)return;t=0;for(let i=KD_IRADE_AURALAR.length-1;i>=0;i--){const [a,c]=KD_IRADE_AURALAR[i];if(now-a.son>1.5){a.o.removeFromParent();a.o.geometry.dispose();a.o.material.dispose();c.kdIradeAura=null;KD_IRADE_AURALAR.splice(i,1)}}}}
 
 /* ---- her becerinin görünüşü: tek olay, bütün istemcilerde aynı çizilir ---- */
 const kdCeBas=(a,k=.7)=>{const h=a?.kdCe?.h;return h?h.localToWorld(new THREE.Vector3(0,h.userData.bladeStart+(h.userData.bladeEnd-h.userData.bladeStart)*k,0)):new THREE.Vector3(P.x,P.y+1.2,P.z)};
 const KD_GOK_HIZ=23;
+const KD_ZH_RING_FS=`varying vec2 vUv;uniform float uAge,uGuc;uniform vec3 uBase,uHi;
+ void main(){vec2 p=(vUv-.5)*2.;float d=length(p),a=atan(p.y,p.x);
+ float v=exp(-abs(d-.74)*24.)+.42*exp(-abs(d-.65)*52.);
+ float f=smoothstep(0.,.06,uAge)*(1.-smoothstep(.58,1.,uAge));
+ gl_FragColor=vec4(mix(uBase,uHi,.5+.45*sin(a*6.-uAge*12.)),min(.91,v*f*uGuc));}`;
+const KD_ZH_RAYS_FS=`varying vec2 vUv;uniform float uAge,uGuc;uniform vec3 uBase,uHi;
+ void main(){vec2 p=(vUv-.5)*2.;float d=length(p),a=atan(p.y,p.x);
+ float r=.18+.8*(1.-pow(1.-uAge,3.));
+ float fan=pow(.5+.5*cos(12.*a),3.)*smoothstep(.1,.52,d)*(1.-smoothstep(r-.26,r,d));
+ gl_FragColor=vec4(mix(uBase,uHi,smoothstep(.3,.84,d)),fan*(1.-uAge)*uGuc);}`;
 function kdCeFx(ad,lv,x,y,z,dir=0,a=0,b=0){
- if(![lv,x,y,z,dir,a,b].every(Number.isFinite))return;const R_=kdCeRenk(lv),i=R_.i,k=R_.k,ben=me,sx=Math.sin(dir),sz=Math.cos(dir);if(ben)ben.kdCeLv=lv;
+ if(![lv,x,y,z,dir,a,b].every(Number.isFinite))return;const R_=kdZhPalette(lv,ad),i=R_.i,k=R_.k,ben=me,sx=Math.sin(dir),sz=Math.cos(dir);if(ben)ben.kdCeLv=lv;
  if(ad==='topla'){ // enerji silahın ağzında birikir; silahla birlikte hareket eder
   const n=Math.round((14+10*i)*k.adet),iz=o=>{if(ben?.kdCe)o.position.copy(kdCeBas(ben))};kdCekFx(R_.r2,x,y,z,n,.75+.18*i,a||.34,0,iz);if(i>1)kdCekFx([R_.r2[0],kdSkillRank(lv).core],x,y,z,Math.round(n*.6),1.3+.2*i,(a||.34)*.9,.06,iz);return}
  if(ad==='irade'){
-  const s=1.85*k.boy,m=new THREE.Mesh(KD_KARE_GEO,kdCeMalz(R_,KD_CE_ARMA_FS,{uGuc:{value:.8+.35*i*.6},uKad:{value:i}}));m.scale.setScalar(s);m.frustumCulled=false;m.renderOrder=5;m.position.set(x-sx*.62,y+1.45,z-sz*.62);m.rotation.set(0,dir,0);kdFxAdd(m,1.25+.12*i,false,(o,q)=>{const p=ben?.obj?.position;if(p)o.position.set(p.x-sx*.62,p.y+1.45+.10*q,p.z-sz*.62)},{priority:4});
-  for(let j=0;j<(i>1?2:1);j++){const c=new THREE.Mesh(KD_CE_AKIM_GEO,kdCeMalz(R_,KD_CE_AKIM_FS,{uGuc:{value:(j?.6:1)*(.7+.3*k.guc)}}));c.position.set(x,y,z);c.rotation.y=j*.45;c.scale.setScalar(j?1.22:1);c.renderOrder=6;kdFxAdd(c,.85+.1*j,false,null,{priority:2,delay:j*.12})}
-  kdCeDalga(R_,x,z,1.5+.55*i,.55,.02,.72);kdTozFx(x,y,z,4+i,.8,.6);if(i>0)kdFisFx(R_.r2,x,y+1.35,z,Math.round(16*k.adet),1.0+.2*i,.6);
-  if(i===3){for(let q=0;q<3;q++){const h=dir+Math.PI+(q-1)*.62;kdSutun(q===1?0xffe0a0:0xff9a50,x+Math.sin(h)*.9,z+Math.cos(h)*.9,.62,3.1-.35*Math.abs(q-1),.75,.06*q)}kdYildizFx(0xffc070,x,y+1.45,z,2.1,.34);kdFisFx([0xc05a10,0xffe09a],x,y+.5,z,22,2.2,1.05)}
-  lightBurst(x,y+1.4,z,kdSkillRank(lv).hi,5+3*i,.26);return}
+  const cool=kdZhPalette(lv,'irade');cool.b.setHex(0x432aff);cool.h.setHex(0x7bcaff);
+  const ring=new THREE.Mesh(kdCeSerili(x,z,1.36),kdCeMalz(cool,KD_ZH_RING_FS,{uGuc:{value:k.guc}}));
+  ring.position.set(x,.075,z);ring.renderOrder=4;kdFxAdd(ring,1.35,true,null,{priority:4});
+  const heart=y+1.31;
+  kdCeFiskin(R_,x,z,1.02+.11*i,2.08,.78,0,.82);
+  kdYildizFx(R_.r2[1],x,heart,z,1.45*k.boy,.35);
+  for(let j=0;j<2+i;j++){
+   const h=dir+j*6.283185/(2+i)+.65;
+   kdYildizFx(i===3?0x69ddff:0xedffff,x+Math.cos(h)*.77,y+.58+(j%3)*.35,z+Math.sin(h)*.77,.38+.10*i,.52,.035*j);
+  }
+  if(i>0)kdFisFx(R_.r2,x,heart,z,Math.round(18*k.adet),1.1,.63);
+  if(i===3)kdYildizFx(0x8cffff,x,heart+.08,z,2.6,.26,.07);
+  lightBurst(x,heart,z,R_.r2[1],4+2*i,.22);return}
  if(ad==='sarsinti'){
-  const r=a*(.82+.10*i);kdCeCatlak(R_,x,z,r*.86,1.35+.25*i,0,1);kdCeDalga(R_,x,z,r*1.18,.52+.05*i,0,1);kdTozFx(x,y,z,7+2*i,r*.45,.95);kdCeTas(R_,x,z,10+9*i,r*.62,.8+.12*i);
-  if(i>0)kdFisFx(R_.r2,x,y+.25,z,Math.round(26*k.adet),r*.42,.55);if(i>1){kdCeDalga(R_,x,z,r*1.42,.72,.13,.62);for(let q=0;q<4+i;q++){const h=q*2.4+dir,d=r*(.30+.11*(q%4));kdCeFiskin(R_,x+Math.sin(h)*d,z+Math.cos(h)*d,.42+.1*(q%2),.95+.35*(q%3),.48,.04+.035*q)}}
-  if(i===3){kdCeCatlak(R_,x,z,r*1.25,1.9,.10,.75);kdCeTas(R_,x,z,20,r*.95,1.25,.12);for(let q=0;q<5;q++){const h=q*1.257+.4+dir;kdSutun(q%2?0xffb060:0xff7038,x+Math.sin(h)*r*.55,z+Math.cos(h)*r*.55,.8,2.0+.4*(q%3),.55,.05+.05*q)}}
-  lightBurst(x,y+.8,z,kdSkillRank(lv).hi,7+4*i,.24);return}
+  const r=a;kdCeDalga(R_,x,z,r,.56,0,1.15);kdTozFx(x,y,z,5+i,r*.38,.65);
+  kdCeFiskin(R_,x,z,1.2,1.05+.32*i,.44,0,.84);
+  if(i>0)kdFisFx(R_.r2,x,y+.18,z,Math.round(24*k.adet),r*.42,.48);
+  if(i>1){
+   kdCeDalga(R_,x,z,r,.63,.09,.72);
+   const rays=new THREE.Mesh(kdCeSerili(x,z,r),kdCeMalz(R_,KD_ZH_RAYS_FS,{uGuc:{value:k.guc}}));
+   rays.position.set(x,.08,z);rays.renderOrder=4;kdFxAdd(rays,.66,true,null,{priority:3});
+  }
+  if(i===3)kdYildizFx(0x95ffff,x,y+.29,z,2.8,.32);
+  lightBurst(x,y+.8,z,R_.r2[0],6+2*i,.24);return}
  if(ad==='gok'){ // a,b: hedef; dir burada hedef yüksekliği taşır
   kdCeMermi(R_,x,y,z,a,dir,b,KD_GOK_HIZ,2.35*k.boy+.35);const yon=Math.atan2(a-x,b-z);kdFisFx(R_.r2,x,y,z,Math.round(16*k.adet),.9+.25*i,.32,yon);kdYildizFx(kdSkillRank(lv).hi,x,y,z,.9+.3*i,.18);if(i>1)kdYildizFx(kdSkillRank(lv).core,x,y,z,1.5+.3*i,.14,.03);return}
  if(ad==='gokvur'){
-  kdYildizFx(kdSkillRank(lv).core,x,y,z,1.35+.45*i,.26);kdFisFx(R_.r2,x,y,z,Math.round((22+6*i)*k.adet),1.2+.35*i,.5);kdCeDalga(R_,x,z,1.5+.42*i,.42,0,.8);kdTozFx(x,gY(x,z),z,4+i,.7,.6);if(i>1)kdCeCatlak(R_,x,z,1.5+.3*i,1.1,0,.8);if(i===3){kdCeTas(R_,x,z,12,1.1,1,.02);kdYildizFx(0xffd890,x,y+.1,z,3.1,.34,.05);kdCeDalga(R_,x,z,3.3,.6,.08,.7)}lightBurst(x,y,z,kdSkillRank(lv).hi,6+3*i,.2);return}
- if(ad==='yaran'){ // a: uzunluk, b: genişlik
-  const T=a/22;kdCeYarik(R_,x,z,dir,a,b*(1.0+.14*i),1.6+.25*i);kdYildizFx(kdSkillRank(lv).core,x,y+.35,z,1.3+.35*i,.22);kdTozFx(x,y,z,6+i,1,.8);kdCeTas(R_,x,z,14+10*i,b*.42,.85+.1*i,0,dir,a*.92);const n=6+2*i;
-  for(let q=0;q<n;q++){const u=(q+.6)/n,X=x+sx*a*u,Z=z+sz*a*u,o=((q*.618)%1-.5)*b*.35;kdCeFiskin(R_,X+sz*o,Z-sx*o,.72+.10*i,(1.15+.42*i)*(1-.30*u)*(1+.35*(q%2)),.50+.05*i,u*T);if(q%2)kdTozFx(X,gY(X,Z),Z,3,.7,.7)}
-  if(i>1)for(const q of [-1,1])kdCeYarik(R_,x+sx*a*.24,z+sz*a*.24,dir+q*.52,a*.40,b*.55,1.4,T*.3);if(i===3)for(let q=0;q<4;q++){const u=.25+.2*q;kdSutun(q%2?0xffd080:0xff7a3a,x+sx*a*u,z+sz*a*u,1.0,2.9-.3*q,.5,u*T)}
-  lightBurst(x,y+.8,z,kdSkillRank(lv).hi,7+4*i,.22);return}
+  kdYildizFx(kdSkillRank(lv).core,x,y,z,1.35+.45*i,.26);kdFisFx(R_.r2,x,y,z,Math.round((22+6*i)*k.adet),1.2+.35*i,.5);kdCeDalga(R_,x,z,1.5+.42*i,.42,0,.8);kdTozFx(x,gY(x,z),z,4+i,.7,.6);if(i>1)kdCeCatlak(R_,x,z,1.5+.3*i,1.1,0,.8);if(i===3){kdCeTas(R_,x,z,12,1.1,1,.02);kdYildizFx(0xabecff,x,y+.1,z,3.1,.34,.05);kdCeDalga(R_,x,z,3.3,.6,.08,.7)}lightBurst(x,y,z,kdSkillRank(lv).hi,6+3*i,.2);return}
+ if(ad==='yaran'){
+  kdCeYarik(R_,x,z,dir,a,b*.78,.87);
+  for(let j=0;j<3;j++){
+   const d=a*(.09+.40*j),X=x+sx*d,Z=z+sz*d,delay=d/22;
+   kdCeDalga(R_,X,Z,b*.51,.46,delay,.9);
+   kdCeFiskin(R_,X,Z,b*.56,1.4+.44*i+.29*j,.56,delay,1);
+   kdSutun(R_.r2[1],X,Z,.6+.10*i,2+.37*i+.34*j,.49,delay+.03);
+   if(i>1)kdYildizFx(R_.r2[0],X,gY(X,Z)+.38,Z,1.35*k.boy,.28,delay);
+  }
+  kdTozFx(x,y,z,5+i,1,.65);lightBurst(x,y+.8,z,R_.r2[0],6+2*i,.22);return}
  if(ad==='ruh'){ // a: uzunluk
-  const Y=y+1.18;kdCeHilal(R_,x+sx*.7,Y,z+sz*.7,dir,a,22,1.38*k.boy+.16,.42,1.1);kdFisFx(R_.r2,x+sx*1.3,Y,z+sz*1.3,Math.round((20+8*i)*k.adet),1.6+.3*i,.45,dir);if(i>0)kdCeHilal(R_,x+sx*.4,Y-.1,z+sz*.4,dir,a*.9,19,1.10*k.boy,.86,.65,.03);
-  if(i>1){kdCeHilal(R_,x+sx*.3,Y+.15,z+sz*.3,dir,a*1.05,25,1.55*k.boy,-.20,.6,.05);kdCeSerit&&kdCeYarik(R_,x+sx*.8,z+sz*.8,dir,a*.85,1.3,1.1,.03);kdCeTas(R_,x+sx*.8,z+sz*.8,10+4*i,1.1,.8,.02,dir,a*.8)}
-  if(i===3){kdCeBekci(R_,x-sx*1.1,y-.1,z-sz*1.1,5.4,.85);kdYildizFx(0xffd890,x+sx*1.5,Y,z+sz*1.5,2.6,.26);kdCeDalga(R_,x+sx*1.4,z+sz*1.4,3.6,.5,.02,.6)}
+  const Y=y+1.18;kdCeHilal(R_,x+sx*.7,Y,z+sz*.7,dir,a,22,1.68*k.boy+.16,.16,1.12);kdFisFx(R_.r2,x+sx*1.3,Y,z+sz*1.3,Math.round((20+8*i)*k.adet),1.6+.3*i,.45,dir);if(i>0)kdCeHilal(R_,x+sx*.4,Y-.1,z+sz*.4,dir,a*.9,19,1.25*k.boy,.58,.81,.03);
+  if(i>1){kdCeHilal(R_,x+sx*.3,Y+.15,z+sz*.3,dir,a*1.05,25,1.59*k.boy,-.35,.82,.05);kdCeYarik(R_,x+sx*.8,z+sz*.8,dir,a*.85,1.3,1.1,.03);kdCeTas(R_,x+sx*.8,z+sz*.8,10+4*i,1.1,.8,.02,dir,a*.8)}
+  if(i===3){kdCeHilal(R_,x+sx*.6,Y,z+sz*.6,dir,a,25,1.65,-.65,.72,.02);kdYildizFx(0x90ecff,x+sx*1.5,Y,z+sz*1.5,2.6,.26);kdCeDalga(R_,x+sx*1.4,z+sz*1.4,3.6,.5,.02,.6)}
   kdTozFx(x+sx,y,z+sz,5+i,1,.7);lightBurst(x+sx*1.6,Y,z+sz*1.6,kdSkillRank(lv).hi,9+4*i,.22);return}
  if(ad==='muhurkur'){kdCeMuhur(R_,x,z,a*(.86+.05*i),1.75,0,.40);return}
  if(ad==='muhur'){
   const r=a;kdCeCatlak(R_,x,z,r*(.86+.05*i),1.7+.25*i,0,1.1);kdCeDalga(R_,x,z,r*1.12,.62,0,1.1);kdTozFx(x,y,z,9+2*i,r*.36,1);kdCeTas(R_,x,z,16+10*i,r*.6,1+.12*i);kdYildizFx(kdSkillRank(lv).core,x,y+.5,z,1.7+.5*i,.26);
   const n=3+2*i;for(let q=0;q<n;q++){const h=q*2.399+dir,d=r*(.26+.12*(q%5));kdCeFiskin(R_,x+Math.sin(h)*d,z+Math.cos(h)*d,.62+.16*(q%3)+.06*i,1.5+.5*i*.7+.55*(q%3),.62+.05*i,.05+.055*q)}
-  if(i>0)kdFisFx(R_.r2,x,y+.4,z,Math.round(34*k.adet),r*.42,.7);if(i>1)kdCeDalga(R_,x,z,r*1.32,.85,.20,.75);if(i===3){kdCeBekci(R_,x-sx*2.4,y-.2,z-sz*2.4,7.6,1.15,.02);kdCeTas(R_,x,z,24,r*.9,1.45,.22);kdCeDalga(R_,x,z,r*1.5,1.0,.40,.8);for(let q=0;q<6;q++){const h=q*1.047+.3;kdSutun(q%2?0xffd080:0xff6a30,x+Math.sin(h)*r*.62,z+Math.cos(h)*r*.62,1.1,3.2+.5*(q%2),.6,.10+.04*q)}}
+  if(i>0)kdFisFx(R_.r2,x,y+.4,z,Math.round(34*k.adet),r*.42,.7);if(i>1)kdCeDalga(R_,x,z,r*1.32,.85,.20,.75);if(i===3){kdCeBekci(R_,x-sx*2.4,y-.2,z-sz*2.4,7.6,1.15,.02);kdCeTas(R_,x,z,16,r*.9,1.45,.22);kdCeDalga(R_,x,z,r*1.5,1.0,.40,.8);for(let q=0;q<6;q++){const h=q*1.047+.3;kdSutun(q%2?0xffeb8c:0xff5522,x+Math.sin(h)*r*.62,z+Math.cos(h)*r*.62,1.1,3.2+.5*(q%2),.6,.10+.04*q)}}
   lightBurst(x,y+1.1,z,kdSkillRank(lv).hi,10+5*i,.3);return}
  if(ad==='temas'){kdFisFx(R_.r2,x,y,z,Math.round((12+4*i)*k.adet),.9+.2*i,.36,dir);kdYildizFx(kdSkillRank(lv).hi,x,y,z,.95+.28*i,.18)}
 }
@@ -223,7 +266,7 @@ function kdZihinSkill(i){
   if(t){const r=kdCastReach(s,t);if(d2(t)>(s.alan?s.radius*.8:r)){kdQueueSkill(i,t);return}if(s.zh==='gok'&&!t.korKey&&!losOk(P.x,P.z,t.x,t.z)){log('Hedefin önü kapalı.','#ffbd84');return}faceTo(t)}}
  if(s.lv>=34)kdBekciTex();P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;kdPendingSkill=null;cancelCmd();pop(P.x,P.y+3,P.z,s.n,'sk');a.obj.rotation.y=face;a.an.once(klip,1,.10);a.an.lock=m.d+.02;castT=a.an.lock;
  const h=m.d*m.hit,ok=()=>!dead&&me===a&&a.an.cur?.getClip()?.name===klip;playSnd(KD_ZIHIN_SES[s.zh],undefined,undefined,.66,1);
- later(.10,()=>{if(!ok())return;kdNida(false,.17,'sessiz');const p=kdCeBas(a);if(s.zh!=='sarsinti')kdCeFx('topla',s.lv,p.x,p.y,p.z,0,Math.max(.25,h-.14))});
+ later(.10,()=>{if(!ok())return;kdNida(false,.17,'sessiz');const p=kdCeBas(a);if(s.zh==='irade')kdCekFx(kdZhPalette(s.lv,'irade').r2,P.x,P.y+1.24,P.z,18,.94,h-.13,0);else if(s.zh!=='sarsinti')kdCeFx('topla',s.lv,p.x,p.y,p.z,0,Math.max(.25,h-.14))});
  if(s.zh==='muhur')later(.22,()=>{if(!ok())return;const x=P.x+Math.sin(face)*1.7,z=P.z+Math.cos(face)*1.7;kdCeFx('muhurkur',s.lv,x,gY(x,z),z,face,s.radius)});
  later(Math.max(.05,h-.16),()=>{if(ok()){kdNida(true,.30+.03*s.rank);playSnd('ce_savur',undefined,undefined,.40,s.zh==='muhur'?.86:.95)}});
  later(h,()=>{if(ok())KD_ZIHIN[s.zh](s,t,a)});renderHot();refreshWins();
