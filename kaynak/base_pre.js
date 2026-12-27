@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.27.236';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.27.237';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -935,10 +935,92 @@ function stepTo(e,tx,tz,spd,dt){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if
 function kdPickAttack(e){const A=e.an.c.acts,all=['atk1','atk2','atk4','atk5'].filter(n=>A[n]),l=all.filter(n=>n!==e.kdLastAtk);return e.kdLastAtk=(l.length?l:all)[Math.floor(Math.random()*(l.length||all.length))]||'atk1'}
 // Vuruşlar ara vermeden gelir: iki saldırı arası en az-en çok saniye. dmg, sıklaşan vuruşun toplam hasarını eski düzeyde tutar.
 const KD_MOB_TEMPO={min:1.45,max:1.8,dmg:.66};
+// Commit once to the target line. Only the local AI owns this stride.
+// Progress uses the combat clock, including the final partial frame at kdHit.
+function kdRushStart(e,c,hit,duration,heavy,weapon=null,lastHit=hit){
+ const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz),size=sizeOf(e);
+ const small=/fox|rabbit/.test(c.model),brute=weapon?.agir||/bear|bison|forest_ox/.test(c.model);
+ const stop=weapon?(brute?1.72:weapon.atilir?1.14:1.34):
+  e.type?.startsWith('zn_')?Math.min(2.1,.4+size):c.quad?Math.max(.66,Math.min(2.25,.39+size*(small?1.15:1.36))):1.28;
+ const face=d>.001?Math.atan2(dx,dz):e.face||0;
+ const a=e.kdRush={face,x:Math.sin(face),z:Math.cos(face),start:now,hit:Math.max(.01,hit),
+  lastHit,end:Math.max(lastHit+.04,duration*.86),action:e.an.cur,stop,heavy,brute,weapon,small,
+  distance:Math.max(0,Math.min(d-stop,small?1.94:2.05)),done:0,back:0,
+  height:weapon?1.1:Math.min(1.25,Math.max(.36,size*1.42))};
+ e.face=face;e.moving=false;
+ return a
+}
+function kdRushLive(e,a){
+ return a===e.kdRush&&!e.dead&&e.state==='chase'&&e.an.cur===a.action&&!(e.stun>0||e.kt>0)&&canBeHit()&&!inSafe()
+}
+function kdRushStep(e,a,travel){
+ if(!travel||e.root>0)return 0;
+ const n=Math.ceil(Math.abs(travel)/.11),ds=travel/n;
+ const near=e.starter?kdStarterNeighbors(e):null;
+ let moved=0;
+ for(let i=0;i<n;i++){
+  const dx=P.x-e.x,dz=P.z-e.z,f=dx*a.x+dz*a.z;
+  const step=ds>0?Math.min(ds,f-a.stop):ds;
+  if(ds>0&&step<=.00001)break;
+  const x=e.x+step*a.x,z=e.z+step*a.z;
+  if(!moveOk(e.x,e.z,x,z))break;
+  let blocked=false;
+  if(near)for(const o of near){
+   const gap=Math.min(1.38,.50*(sizeOf(e)+sizeOf(o))+.19);
+   if(Math.hypot(o.x-x,o.z-z)<gap&&(o.x-e.x)*step*a.x+(o.z-e.z)*step*a.z>0){blocked=true;break}
+  }
+  if(blocked)break;
+  e.x=x;e.z=z;moved+=step
+ }
+ return moved
+}
+function kdRushTick(e,a,t=now-a.start){
+ if(!kdRushLive(e,a)){if(e.kdRush===a)e.kdRush=null;return false}
+ e.face=a.face;e.moving=false;
+ const prep=a.brute?.44:a.small?.30:.37;
+ const u=Math.max(0,Math.min(1,(t/a.hit-prep)/(1-prep)));
+ const target=a.distance*u*u*(3-2*u);
+ if(target>a.done&&!a.stopped){
+  const delta=target-a.done,step=kdRushStep(e,a,delta);
+  a.done+=step;if(step<delta-.0001)a.stopped=true;
+  if(!a.dust&&step>0){
+   a.dust=true;
+   if(VQ()>=.6&&camera.position.distanceTo(e.obj.position)<22){
+    kdSaberDebris(e.x,H(e.x,e.z)+.04,e.z,a.face+Math.PI,a.small?.42:a.brute?.93:.63,false,false)
+   }
+  }
+ }
+ if(t>a.lastHit){
+  // Set the lead foot back only partially. Stay in pursuit, never snap home.
+  const p=Math.max(0,Math.min(1,((t-a.lastHit)/(a.end-a.lastHit)-.2)/.8));
+  const back=Math.min(a.done,a.brute?.36:.48)*p*p*(3-2*p);
+  if(back>a.back){kdRushStep(e,a,a.back-back);a.back=back}
+ }
+ if(t>=a.end)e.kdRush=null;
+ return true
+}
+function kdRushContact(e,a){
+ if(!kdRushLive(e,a))return false;
+ if(!a.contact){kdRushTick(e,a,a.hit);a.contact=true}
+ const dx=P.x-e.x,dz=P.z-e.z,f=dx*a.x+dz*a.z;
+ return f>=0&&Math.abs(dx*a.z-dz*a.x)<(a.small?.57:a.brute?.98:.78)
+  &&Math.hypot(dx,dz)<=a.stop+(a.weapon?.48:.34)&&moveOk(e.x,e.z,P.x,P.z)
+}
+function kdRushImpact(e,a){
+ const x=P.x-a.x*.23,z=P.z-a.z*.23,y=P.y+a.height;
+ kdSaberDebris(x,y,z,a.face,a.small?.48:a.brute?.96:.70,true,a.heavy&&VQ()>=.6);
+ flash(x,y,z,a.weapon?0xffdfa0:0xffb477,a.heavy?.62:.39,.09)
+}
 function mobAttack(e,c,m){e.atkT=1.6;const ua=e.an;const clip=m>1?'atk3':kdPickAttack(e);const mark=ua.c.acts[clip]?.getClip()?.userData?.kdHit,rate=mark?1.4:1.25,d=ua.once(clip,rate);
  if(m>1){pop(e.x,H(e.x,e.z)+sizeOf(e)*2.6+1.2,e.z,c.skill,'sk');ringFx(P.x,P.y+.3,P.z,2.5,0xff5040,.35)}
  const impact=mark?mark/rate:e.starter&&cfgOf(e).quad?({atk1:.39,atk2:.4,atk3:.52}[clip]/1.25):Math.min(.55,d*.45);
- later(impact,()=>{if(!e.dead&&canBeHit()&&!inSafe()&&d2(e)<reach(e)+(e.starter?.4:1)&&(!e.starter||moveOk(e.x,e.z,P.x,P.z)))hurtMe(c.atk*m*(m===1?kdFuryRisk():1)*(e.starter?KD_MOB_TEMPO.dmg:1)*(e.elite?1.4:1)*R(.9,1.1),false,e,m>1)})}
+ const a=kdRushStart(e,c,impact,d,m>1);
+ later(impact,()=>{
+  if(!kdRushContact(e,a))return;
+  const damage=hurtMe(c.atk*m*(m===1?kdFuryRisk():1)*(e.starter?KD_MOB_TEMPO.dmg:1)*(e.elite?1.4:1)*R(.9,1.1),false,e,m>1);
+  if(damage>0)kdRushImpact(e,a)
+ })
+}
 function updMob(e,dt){const c=cfgOf(e);const d=d2(e);const hd=Math.hypot(e.x-e.hx,e.z-e.hz);e.moving=false;
  if(e.state==='idle'){if(!e.guard){if(e.wait>0)e.wait-=dt;else{if(!e.wp){const a=R(0,6.28),r=R(2,12);e.wp=[e.hx+Math.cos(a)*r,e.hz+Math.sin(a)*r]}if(stepTo(e,e.wp[0],e.wp[1],c.spd*.3,dt)){e.wp=null;e.wait=R(3,8)}}}
   if(d<c.aggro*(typeof kdNinGizK==='function'?kdNinGizK():1)&&canBeHit()&&!inSafe()){e.state='chase';if(Math.random()<.5)e.an.once('roar',1.4)}}
@@ -1056,12 +1138,12 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  shieldFx.visible=shield>0;if(shield>0){shieldFx.position.set(P.x,P.y+1.2,P.z);shieldFx.material.opacity=.1+.06*Math.sin(now*6)}
  // varlıklar
  for(const e of ents.slice()){
-  if(e.dead){if(e.dyingT>0){e.dyingT-=dt;if(e.an)e.an.update(dt);if(e.dyingT<=0){e.obj.visible=false;if(e.removeAfter){removeEnt(e);continue}}}
+  if(e.dead){e.kdRush=null;if(e.dyingT>0){e.dyingT-=dt;if(e.an)e.an.update(dt);if(e.dyingT<=0){e.obj.visible=false;if(e.removeAfter){removeEnt(e);continue}}}
    e.rT-=dt;if(e.rT<=0){const c=cfgOf(e);e.dead=false;e.obj.visible=true;e.hp=e.maxhp=Math.round(c.hp*(e.elite?2.5:1));e.flash=0;if(e.an){e.an.reset();e.an.loop('idle')}
     if(e.kind==='mob'){[e.x,e.z]=e.huntSlot?e.huntSlot.pos:zonePoint(c);e.hx=e.x;e.hz=e.z;e.state='idle';e.wp=null;e.fleeAfter=0;e.wait=R(1,3);e.blocked=0;e.kt=0;e.kdRecoilDuration=0;e.atkT=0}else if(e.kind==='stone'){[e.x,e.z]=e.korKey?[c.zx,c.zz]:zonePoint(c);e.waveDone=0;e.sT=c.sCd;e.obj.userData.crack=0}else{e.x=e.hx=c.x;e.z=e.hz=c.z;e.state='idle';e.sum1=e.sum2=e.enr=false;resetEm(e)}}continue}
   const d=d2(e);const far=d>230;e.obj.visible=!far;if(far&&e.state!=='chase')continue;
   const prevX=e.x,prevZ=e.z;
-  if(e.kind==='mob'){if(e.chief)kdBossSlam(e);if(!kdFollowHunt(e,dt))updMob(e,dt)}else if(e.kind==='boss')updBoss(e,dt);else updStone(e,dt);
+  if(e.kind==='mob'){if(e.chief)kdBossSlam(e);if(!kdFollowHunt(e,dt))updMob(e,dt);else e.kdRush=null;if(e.kdRush)kdRushTick(e,e.kdRush)}else if(e.kind==='boss')updBoss(e,dt);else updStone(e,dt);
   if(e.dead)continue;
   e.obj.position.set(e.x,H(e.x,e.z),e.z);
   if(e.kind!=='stone'){let r=e.face-e.obj.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));e.obj.rotation.y+=r*Math.min(1,dt*8);kdEgim(e,dt,d);

@@ -11,5 +11,9 @@ const rotation=vm.runInContext('MDX=100;MDY=20;tickCameraInput(1/60);const first
 assert.ok(rotation[0]<0&&rotation[0]>-.6&&Math.abs(rotation[1]+.6)<.001&&Math.abs(rotation[2]-.76)<.001,rotation);
 vm.runInContext('ents.push({x:0,z:0,kx:2,kz:0,kt:.18},{x:.95,z:0,kx:2,kz:0,kt:.18},{x:0,z:0,kx:2,kz:0,kt:.18,dead:true});tickKnock(.1);tickKnock(.1)',ctx);
 assert.ok(Math.abs(ctx.ents[0].x-.36)<.00001);assert.equal(ctx.ents[1].x,.95);assert.equal(ctx.ents[2].x,0);assert.equal(ctx.ents[2].kt,0);
-assert.ok(pre.includes('!e.starter||moveOk(e.x,e.z,P.x,P.z)')&&pre.includes('!inSafe()&&d2(e)<reach(e)'));
+// Physical contact now uses the target line and model reach at the hit marker.
+const contact=pre.slice(pre.indexOf('function kdRushContact('),pre.indexOf('function kdRushImpact('));
+assert.ok(contact.includes('kdRushLive(e,a)')&&contact.includes('moveOk(e.x,e.z,P.x,P.z)'));
+assert.ok(contact.includes('Math.hypot(dx,dz)<=a.stop')&&pre.includes('canBeHit()&&!inSafe()'));
+assert.match(pre,/later\(impact,[^]*?if\(!kdRushContact\(e,a\)\)return;\s*const damage=hurtMe/);
 console.log('PASS: camera migration, FOV, right-drag damping, bounded collision-safe recoil and monster impact guards');

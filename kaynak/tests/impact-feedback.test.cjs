@@ -34,12 +34,12 @@ test('real animal hits trigger incoming feedback while prevented damage does not
  assert.equal(c.damage(10,false),0);
 });
 test('animal attack only has feedback at a contact marker and not through water, obstacles, safe zone or range',()=>{
- const pending=[],hits=[];const e={starter:true,kind:'mob',x:0,z:0,dead:false,an:{once:()=>1,c:{acts:{atk1:{getClip:()=>({})}}}},elite:false};
- const ctx=vm.createContext({kdFuryRisk:()=>1,P:{x:0,y:0,z:0},later:(t,f)=>pending.push([t,f]),H:()=>0,sizeOf:()=>1,pop(){},ringFx(){},cfgOf:()=>({quad:true}),R:()=>1,canBeHit:()=>true,inSafe:()=>false,d2:()=>1,reach:()=>2,moveOk:()=>true,hurtMe:(...a)=>hits.push(a)});
+ const pending=[],hits=[];const e={state:'chase',starter:true,kind:'mob',x:0,z:0,dead:false,an:{once:()=>1,c:{acts:{atk1:{getClip:()=>({})}}}},elite:false};
+ const ctx=vm.createContext({now:0,kdSaberDebris(){},flash(){},kdStarterNeighbors:()=>[],VQ:()=>.45,kdFuryRisk:()=>1,P:{x:0,y:0,z:1},later:(t,f)=>pending.push([t,f]),H:()=>0,sizeOf:()=>1,pop(){},ringFx(){},cfgOf:()=>({quad:true}),R:()=>1,canBeHit:()=>true,inSafe:()=>false,d2:()=>1,reach:()=>2,moveOk:()=>true,hurtMe:(...a)=>hits.push(a)});
  vm.runInContext(slice(pre,'function kdPickAttack(','function updMob(')+';this.attack=mobAttack;',ctx);
  const attack=()=>{ctx.attack(e,{atk:10,skill:'test'},1);const [t,f]=pending.shift();assert.ok(t>.25&&t<.35);return f};
  const contact=attack();assert.equal(hits.length,0);contact();assert.ok(Math.abs(hits[0][0]-6.6)<1e-9);assert.equal(hits[0][2],e);
- ctx.moveOk=()=>false;attack()();ctx.moveOk=()=>true;ctx.inSafe=()=>true;attack()();ctx.inSafe=()=>false;ctx.d2=()=>15;attack()();ctx.d2=()=>1;e.dead=true;attack()();assert.equal(hits.length,1);
+ ctx.moveOk=()=>false;attack()();ctx.moveOk=()=>true;ctx.inSafe=()=>true;attack()();ctx.inSafe=()=>false;ctx.d2=()=>15;ctx.P.z=15;attack()();ctx.d2=()=>1;ctx.P.z=1;e.dead=true;attack()();assert.equal(hits.length,1);
 });
 test('idle player flinch is short and rate limited; never interrupts movement, mount or normal combo',()=>{
  const events=[];const ctx=vm.createContext({P:{},me:{an:{lock:0,c:{acts:{hit:{getClip:()=>({duration:.8})}}},once(name,ts){events.push([name,ts]);this.lock=.8}}},dead:false,moving:false,mount:null,ATK:{on:false},now:1,log(){}});
@@ -54,4 +54,52 @@ test('damage source is forwarded through all damage wrappers and cooldown or dod
  for(const f of files){const re=/^(?:\{const _h\w*=hurtMe;hurtMe=|hurtMe=\(_h=>).*$/gm;for(const [line] of f.matchAll(re))vm.runInContext(line,ctx)}
  const e={kind:'boss',dead:false};assert.equal(ctx.hurtMe(12,true,e,true),12);assert.equal(ctx.damageCalls[0][2],e);assert.equal(ctx.damageCalls[0][3],true);assert.equal(ctx.rage,4);assert.equal(ctx.voices[0],e);
  ctx.protT=1;assert.equal(ctx.hurtMe(10,false,e),0);ctx.protT=0;ctx.S.dodge=100;assert.equal(ctx.hurtMe(10,false,e),0);assert.equal(ctx.rage,4);assert.equal(ctx.damageCalls.length,1);
+});
+
+function rushFixture(){
+ const e={state:'chase',type:'vadi_tilki',kind:'mob',starter:true,x:0,z:0,an:{cur:{},once:()=>.8,c:{acts:{atk1:{getClip:()=>({userData:{kdHit:.308}})}}}}};
+ const c={model:'kd_fox',quad:true,atk:10};
+ const w={now:0,P:{x:0,y:0,z:2.25},sizeOf:()=>.391,canBeHit:()=>true,inSafe:()=>false,moveOk:()=>true,
+  kdStarterNeighbors:()=>[],VQ:()=>.45,kdFuryRisk:()=>1,R:()=>1,hits:0,fx:0,pending:[],
+  later(t,f){w.pending.push(f)},hurtMe(){w.hits++;return w.damage??4},kdSaberDebris(){w.fx++},flash(){}};
+ vm.createContext(w);vm.runInContext(slice(pre,'function kdPickAttack(','function updMob('),w);
+ const cast=()=>w.mobAttack(e,c,1);
+ cast();return {w,e,c,cast,hit:()=>w.pending.shift()()}
+}
+test('Fox plants, closes the actual gap at the marker and stays close across frame rates',()=>{
+ for(const hz of [15,30,60,120]){
+  const {w,e,hit}=rushFixture(),a=e.kdRush;
+  w.kdRushTick(e,a,.05);assert.equal(e.z,0);
+  for(let i=1;i/hz<a.hit;i++)w.kdRushTick(e,a,i/hz);
+  assert.equal(w.hits,0);hit();assert.equal(w.hits,1);assert.equal(w.fx,1);
+  assert.ok(Math.abs(w.P.z-e.z-a.stop)<1e-6);assert.ok(e.z>1.3);
+  w.kdRushTick(e,a,a.end);assert.ok(e.z>.8);assert.equal(e.kdRush,null)
+ }
+});
+test('A committed attack can miss, be interrupted or blocked, with no impact on a dodge',()=>{
+ for(const block of [({w})=>w.P.x=1.2,({w})=>w.P.z=4,({e})=>e.stun=.2,({e})=>e.kt=.2,
+  ({e})=>e.root=.5,({e})=>e.an.cur={},({e})=>e.kdRush=null,({e})=>e.state='return',
+  ({w})=>w.moveOk=(_x,z,_nx,nz)=>!(z<.6&&nz>=.6),({w})=>w.kdStarterNeighbors=()=>[{x:0,z:.95}]]){
+  const f=rushFixture();block(f);f.hit();assert.equal(f.w.hits,0);assert.equal(f.w.fx,0);assert.equal(f.e.x,0)
+ }
+ const {w,hit,cast}=rushFixture();cast();hit();assert.equal(w.hits,0);
+ w.damage=0;hit();assert.equal(w.hits,1);assert.equal(w.fx,0)
+});
+test('Moving closer does not let the stride cross the body or turn behind the player',()=>{
+ const {w,e,hit}=rushFixture();w.P.z=1.2;hit();assert.ok(w.P.z-e.z>=.83);assert.equal(w.hits,1);
+ const f=rushFixture();f.w.P.z=-.4;f.hit();assert.equal(f.w.hits,0);assert.equal(f.e.z,0)
+});
+test('Two-cut bandits hold their ground through both contacts, archers keep ranged attacks',()=>{
+ const hyd=fs.readFileSync(__dirname+'/../src/game_haydut.js','utf8');
+ for(const bow of [false,true]){
+  const {w,e,c}=rushFixture();w.pending=[];e.starter=false;e.type='test';e.kdRush=null;
+  Object.assign(w,{KD_HYD_TIP:new Map([['test','test']]),KD_HYD:{test:{yay:bow}},kdStil:()=>'',kdHydSes(){},playSnd(){},kdHydOkAt:()=>w.arrows++,arrows:0});
+  e.an.c.acts.atk1.getClip=()=>({name:'atk1',userData:{kdHit:.36,kdHit2:.60}});
+  e.an.cur=e.an.c.acts.atk1;
+  vm.runInContext(slice(hyd,'function kdHydVur(','function kdHydSars('),w);
+  w.kdHydVur(e,c,1);
+  if(bow){assert.equal(e.kdRush,null);w.pending[0]();assert.equal(w.arrows,1);continue}
+  w.pending[1]();const z=e.z;assert.ok(z>0);
+  w.kdRushTick(e,e.kdRush,.49);assert.equal(e.z,z);w.pending[2]();assert.equal(w.hits,2)
+ }
 });
