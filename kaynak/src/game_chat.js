@@ -269,7 +269,14 @@ function kdStartChat(name){
  function open(){active=true;box.classList.add('kc-on');unseen.delete(to);refresh();feed.scrollTop=feed.scrollHeight;input.focus()}
  function minimize(){active=false;box.classList.remove('kc-on');connect.hidden=true;document.activeElement?.blur();refresh();feed.scrollTop=feed.scrollHeight}
  let persistent=false;
- function disconnect(){persistent=false;document.getElementById("kdHan")?.remove();hideHub();state={};kdDuelState?.(null);kdPartyState?.(null);document.getElementById('kd-davet')?.remove();kdRoomEvent=false;kdStopWorld();clearTimeout(timer);link?.close(token);link=null;token=''}
+ kdBazLink=()=>remote&&link&&persistent&&kdBazRoom?{id:kdBazRoom,request:async command=>{
+  if(!token||!kdBazRoom)throw Error('Bu oda akçe pazarına bağlı değil.');
+  const r=await link.request({op:'bazaar',token,command});
+  if(!r.board)throw Error(r.error||'Odaya yeniden bağlan.');
+  return r.board;
+ }}:null;
+
+ function disconnect(){kdBazRoom='';persistent=false;document.getElementById("kdHan")?.remove();hideHub();state={};kdDuelState?.(null);kdPartyState?.(null);document.getElementById('kd-davet')?.remove();kdRoomEvent=false;kdStopWorld();clearTimeout(timer);link?.close(token);link=null;token=''}
  async function run(action={op:'poll'}){
   if(!link||busy)return;
   clearTimeout(timer);busy=true;
@@ -284,6 +291,7 @@ function kdStartChat(name){
    if(joining){lastWinner='';messages=[];unseen.clear();names.clear();to='';known='';drafts.clear()}
    token=r.token;selfId=r.id;if(typeof kdRoomId!=='undefined')kdRoomId=current.net&&kdNet.live?r.id:'';players=r.players;cursor=r.cursor;
    persistent=remote&&r.persistent===true;
+   kdBazRoom=persistent&&r.bazaarId||'';
    if(action.op==='han'){
     if(r.error){
      log(r.error);
@@ -382,7 +390,8 @@ function kdStartChat(name){
    if(v?.gear?.length)SLOTS.forEach((s,i)=>row(TYPES[s].n+' · '+(v.gear[i]||'—')));
    else row('İncelemek için oyuncuya yaklaş.');
   }else{
-   if(persistent)button('✦  Oyuncu Pazarı  ·  Lonca ve Sıralama',()=>{if(pending||!token)return;hideHub();view='han';act({op:'han',mode:'view'})});
+   button('Oyuncu Pazarı',()=>{hideHub();kdBazOpen()});
+   if(persistent)button('✦  Han Mühürleri  ·  Lonca ve Sıralama',()=>{if(pending||!token)return;hideHub();view='han';act({op:'han',mode:'view'})});
    if(state.event)row('Etkinlik · Av TP +%50 · Ganimet şansı +%25','h4');
    for(const req of state.invites||[]){
     const d=row((who(req.id)?.name||'Oyuncu')+' · '+kinds[req.kind]);

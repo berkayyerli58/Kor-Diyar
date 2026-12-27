@@ -739,7 +739,7 @@ async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||!kdClassAv
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
  resetWorldFramebuffer();started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
  }finally{enterBusy=false;L_.hidden=true;$('#menuProgress').hidden=true;L_.classList.remove('transition-load')}}
-function backToSelect(){save();kdClearSkillVfx();kdClearWeaponAura();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj){kdReleasePlayerWeapons(me);scene.remove(me.obj)}me=null;showMenu('select')}
+function backToSelect(){kdBazWin?.close();kdBazClear();kdBazNext=0;save();kdClearSkillVfx();kdClearWeaponAura();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj){kdReleasePlayerWeapons(me);scene.remove(me.obj)}me=null;showMenu('select')}
 
 /* ---- canavar aileleri: farklı modeller ---- */
 let WROK=null,ZOMB=null;const MOBMODEL={domuz:'wrok',kemik:'zomb'};const BOSSMODEL={tepegoz:'wrok'};

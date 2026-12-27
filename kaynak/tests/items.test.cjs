@@ -17,7 +17,7 @@ assert.match(run("kdMatIcon('chest_alkarisi')"),/--kx:100%;--ky:40%/);
 assert.match(run("kdMatIcon('book_test_0')"),/--kx:40%;--ky:40%/);
 assert.match(run("kdMatIcon('pot_mp_s')"),/--kx:60%;--ky:0%/);
 // Tüccar iksir, binek ve kanat; zırhçı zırh ve takı; silahçı silah satar.
-assert.deepEqual(Array.from(new Set(run('kdShopRows().map(r=>r.row)'))),['pot','scroll','wing']);
+assert.deepEqual(Array.from(new Set(run('kdShopRows().map(r=>r.row)'))),['tezgah','pot','scroll','wing']);
 run("kdShopTab='al';kdShopQty=10;kdBuy('pot:mp_s');kdBuy('hp')");assert.equal(P.mats.pot_mp_s,12);assert.equal(P.pot,30);assert.equal(P.gold,1700);P.pot=20;P.mats.pot_mp_s=2;P.gold=3000;
 run("kdShopQty=1;kdBuy('gear:zirh:0:war')");assert.equal(P.inv.length,0);assert.equal(P.gold,3000);
 state.SHOPF='a';P.cls='war';

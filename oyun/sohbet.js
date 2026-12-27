@@ -298,6 +298,11 @@ function makeRoom(clock=Date.now,han=null){
   }
   if(!p)return {expired:true};
   if(p.kicked){remove(p);return {kicked:true}}
+  if(msg.op==='bazaar'&&han?.bazaarId){
+   if(t<p.bazAt)return {error:'Kısa bir süre bekle.'};
+   p.bazAt=t+120;
+   try{return {board:han.bazaar(p.hero,msg.command)}}catch{return {error:'Pazar işlemi doğrulanamadı.'}}
+  }
   if(msg.op==='leave'){remove(p);return {left:true}}
   p.seen=t;
   let error=null;
@@ -335,7 +340,7 @@ function makeRoom(clock=Date.now,han=null){
     }catch{error='İşlem gerçekleşmedi. İlanı, fiyatı ve bakiyeyi kontrol et.'}
    }
   }
-  return {...(han?{persistent:true,market}:{}),world:world(p,msg,t),social:details(p,t),id:p.id,token:p.token,cursor:seq,messages,error,players:[...players.values()].map(v=>({id:v.id,name:v.name,title:v.title,muted:p.muted.has(v.id),friend:p.friends.has(v.id),party:!!p.party&&v.party===p.party,guild:v.guild?.name||'',lvl:v.pose?.lvl||0}))};
+  return {...(han?{persistent:true,market,...(han.bazaarId?{bazaarId:han.bazaarId+'-'+p.hero}:{})}:{}),world:world(p,msg,t),social:details(p,t),id:p.id,token:p.token,cursor:seq,messages,error,players:[...players.values()].map(v=>({id:v.id,name:v.name,title:v.title,muted:p.muted.has(v.id),friend:p.friends.has(v.id),party:!!p.party&&v.party===p.party,guild:v.guild?.name||'',lvl:v.pose?.lvl||0}))};
  }
  return {handle,sweep};
 }

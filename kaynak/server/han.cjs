@@ -99,7 +99,21 @@ function openHan(path,clock=Date.now){
    run('UPDATE hero SET guild=? WHERE id=?',name,id)
   })
  }
- return {issue,login,snapshot,trade,guild,close:()=>db.close(),
+ const bazaarId=process.env.KD_TEST_BAZAAR==='1'?transaction(()=>{
+  db.exec('CREATE TABLE IF NOT EXISTS bazaar(id INTEGER PRIMARY KEY, room TEXT, data TEXT)');
+  run("INSERT OR IGNORE INTO bazaar VALUES(1,?,'{}')",randomBytes(12).toString('hex'));
+  return one('SELECT room FROM bazaar WHERE id=1').room
+ }):null;
+ function bazaar(actor,cmd){
+  if(!bazaarId)throw Error('Pazar kapalı.');
+  return transaction(()=>{
+   const state=JSON.parse(one('SELECT data FROM bazaar WHERE id=1').data);
+   const out=require('../src/bazaar.cjs')(state,String(actor),one('SELECT name FROM hero WHERE id=?',actor).name,cmd,clock());
+   if(cmd.op!=='view')run('UPDATE bazaar SET data=? WHERE id=1',JSON.stringify(state));
+   return out;
+  })
+ }
+ return {bazaar,bazaarId,issue,login,snapshot,trade,guild,close:()=>db.close(),
  title:id=>catalog[one('SELECT kind FROM hero JOIN seal ON seal.id=active AND owner=hero.id WHERE hero.id=?',id)?.kind]||'',
  win:(round,w,l)=>{if(w&&l&&w!==l)run("INSERT OR IGNORE INTO wins VALUES(?,?,?,date('now'))",round,w,l)}}
 }
