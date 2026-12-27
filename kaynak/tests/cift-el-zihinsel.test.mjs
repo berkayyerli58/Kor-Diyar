@@ -41,4 +41,18 @@ test('Eski kayıtta Gök Darbesi’nin puanı, kitabı ve taşı iade edilir; ö
  assert.deepEqual(P.ss.war_zihin.a,[34,17,12,20,9]);assert.deepEqual(P.ss.war_yikim.a,[17,9,8,25,4]);assert.equal(P.sp,3+15);assert.equal(P.mats.grandstone,1+2);assert.deepEqual([2,3,4,5].map(i=>P.mats['book_war_zihin_'+i]),[4+2+9,1,7,undefined]);assert.equal(P.depotStacks.mats.book_war_zihin_4,2);
  assert.deepEqual(P.quickSlots,[{kind:'skill',id:0},null,{kind:'skill',id:4},{kind:'pot',id:'hp'},null]);assert.equal(P.warQuick.war_yikim[0].id,4);assert.deepEqual(P.warCd.war_zihin.c,[1,2,4,5,6]);const bir=JSON.stringify(P);goc(P);assert.equal(JSON.stringify(P),bir)});
 test('Kılıç yolundaki ve öbür sınıflardaki kayda dokunulmaz',()=>{const P={cls:'war',sp:1,ss:{war_yikim:{a:[1,2,3,4,5]}},quickSlots:[{kind:'skill',id:4}]};goc(P);assert.deepEqual([P.sp,P.ss.war_yikim.a,P.quickSlots[0].id],[1,[1,2,3,4,5],4]);const N={cls:'nin',ss:{}};goc(N);assert.ok(!('kdZihinRev' in N))});
-test('Her beceri dört kademede farklı renk taşır; üç patlama 0 / 130 / 260 ms',()=>{const R=new Function('return '+/KD_ZH_RENK=Object\.freeze\((\{[\s\S]*?\})\);/.exec(Z)[1])();assert.equal(Object.keys(R).length,5);for(const k in R){assert.equal(R[k].length,4);assert.equal(new Set(R[k].map(String)).size,4)}assert.ok(Z.includes('KD_ZH_PATLA=[[.05,0],[.47,.13],[.89,.26]]'))});
+test('Beş zihinsel beceri Üç Yönlü Kesme ile aynı renk ve güç eşiklerini kullanır',()=>{
+ const fx=S('game_skill_vfx.js'),war=S('game_savasci.js');
+ const art=fx.slice(fx.indexOf('const KD_SKILL_RANK_ART='),fx.indexOf('// Unranked'));
+ const levels=war.slice(war.indexOf('const KD_SAVAS_KADEME='),war.indexOf('const KD_SAVAS_AYAR='));
+ const zh=Z.slice(Z.indexOf('const KD_ZH_SIRA='),Z.indexOf('const KD_ZH_BAS='));
+ const [rank,get,names]=new Function(art+levels+zh+';return [kdSkillRank,kdZhRenk,KD_ZH_SIRA]')();
+ assert.deepEqual(names,['irade','sarsinti','yaran','ruh','muhur']);
+ for(const [lv,i] of [[1,0],[15,0],[16,1],[24,1],[25,2],[33,2],[34,3]]){
+  const r=rank(lv),p=get(lv);
+  assert.equal(p.i,i);assert.deepEqual(p.r.slice(0,3),[r.core,r.base,r.hi]);
+  assert.deepEqual(p.r2,[r.base,r.core]);assert.equal(p.k.guc,r.power);assert.equal(p.life,r.life);assert.equal(p.k.boy,Math.min(1.45,r.size));
+  assert.equal(p,get(lv));
+ }
+ assert.ok(Z.includes('KD_ZH_PATLA=[[.05,0],[.47,.13],[.89,.26]]'))
+});

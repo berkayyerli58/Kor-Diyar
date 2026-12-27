@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.236 — Zihinsel Savaşçı efektleri
+
+- Demir İrade, Yer Sarsıntısı, Dağ Yaran, Ruh Parçalayan ve Kıyamet Mührü artık Üç Yönlü Kesme ile aynı kademe renklerini ve ışık gücünü kullanıyor. Sedef, buz mavisi, güneş altını ve kızıl turuncu sırası korunuyor.
+- Eski Yer Sarsıntısı görüntüsünde düz sarı ışınlar ve turkuaz merkez baskındı. Yer dalgaları yumuşatıldı, silah izi ve enerji kenarları kademeye bağlandı. 234'teki animasyonlar, temas anları, hasar ve ses değişmedi.
+- Karşılaştırma için Yelkor'da çift el silahıyla Yer Sarsıntısı'nı Perfect Master, Ruh Parçalayan'ı Grand Master olarak kullan. Ayrıntılar GRAPHICS.md içinde. Önceki görünüm için 235'teki game_zihin.js ile eşleşen testi birlikte geri al.
+
 ## 2026.12.27.235 — Yelkor dükkânları ve süreli tezgâhlar
 
 - Silahçı, zırhçı ve tüccarda kategori seçimi, sol raf ve sağ çanta (800 pikselden itibaren), toplam fiyat ve kalan akçe onayı. Çantadan rafa ekipman bırakınca satış onayı açılır. Ctrl + tık ile ayrı model üzerinde silah ve zırh denemesi yapılır. Yönetimde Dükkânlar sekmesi yerel fiyatları ve görünürlüğü değiştirir. Binek fiyatı kendi sisteminde kalır.
