@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.234 — Zihinsel Savaşçı: yeni beceri hareketleri ve efektleri
+- **234 (27.12.2026) Zihinsel Savaşçı becerileri yeniden yapıldı:** Beş beceri var; Gök Darbesi kaldırıldı. `kdZihinBes` (`src/game_spec.js`) eski kaydı bir kez taşır: puanı, taşı ve kullanılan kitabın karşılığını geri verir, arkadaki becerileri bir yuva öne kaydırır.
+- Hareketler `KD_CE_M` tablosunda; yeni `B`, `T`, `S` kanalları `docs/weapon-rig.md` içinde anlatılır. 231'de Demir İrade kollarını oyunda sonradan kaldıran ek kaldırıldı, hareket artık klibin içinde.
+- Efekt renkleri `KD_ZH_RENK` (beceri × kademe), yoğunluk ortak `KD_SAVAS_KADEME`. Yer katmanları tek ızgarada, tek gölgelendiricide. Programlar yükleme ekranında derlenir (`kdSavasIsit`). 24 m'den uzakta ikinci katman ve parçacık, 70 m'den sonra hiçbir şey çizilmez.
+- Dağ Yaran'ın üç patlaması 0/130/260 ms; her düşman en yakın patlamada bir kez hasar alır. Ruh Parçalayan sıradan düşmanı yere düşürür. Hasar çarpanları, menzil ve bekleme değişmedi.
+- Beceri simgeleri 48–52. satır; kabartmalar `tools/ikon/figur`, çizim `tools/ikon/yetenek.py`. Sesler `tools/ses_cift.py`.
+- `game_vurus.js` ayak kilidi: çift el becerisi başlarken önceki klibin basış noktası bırakılır.
+- Ölçülen (yazılım ekran kartı, gerçek FPS değil): bir beceride en çok 12 efekt nesnesi; 12 tur sonunda efekt birikmedi; iki istemcide beş beceri ve PvP hasarı görüldü.
+
 ## 2026.12.27.232 — Karakter seçiminde sınıf gösterileri
 
 - Savaşçı savuruş ve kor serpintisi, Ninja ardışık turkuaz kesişler, Kara Büyücü avuca akan mor sarmal, Ay Işığı sedef hilal ve dalgalar kullanır. Çift elde iki avuç aynı sapı izler. Seçimi yinelemek gösteriyi yeniden başlatır.

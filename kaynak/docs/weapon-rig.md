@@ -75,3 +75,15 @@ binek saldırılarında sabit socket'i, IK'nın sonlu değerlerini ve
 ekipman temizliğini doğrular. Kapsüller yalnız aktif oyuncuda, az örnekle
 çalışır; oyuncu dışındaki yaratıklara yük getirmez. FPS ölçümü gerçek oyun
 ve donanım ile ayrıca yapılmalıdır.
+
+
+## Çift el becerileri: ek kanallar (234)
+
+`KD_CE_M` tablosunda bir beceri şu kanalları taşıyabilir; hepsi klibe pişirilir, oyunda kare başına ek çözüm yoktur.
+
+- `B`: baş, kalça eğimi, kalçayı öne alma, omuz kaldırma. Gövdenin tek parça dönmesini önler.
+- `T`: tek ayağın kendi yolu (yan, ileri, dönme, yükseklik, burun, hızlanma). Yer Sarsıntısı'nın diz çekişi.
+- `S`: destek elinin saptan ayrılması ve serbest avucun yolu. Klip `userData.kdSol` içinde bırakma ağırlığını ve
+  sağ elin yerel çerçevesinde sap yönünü taşır; `kdCiftPoz` serbestken silahı yalnız sağ avuca bağlar.
+
+Ölçüm: `node --test tests/cift-el-zihinsel.test.mjs`.

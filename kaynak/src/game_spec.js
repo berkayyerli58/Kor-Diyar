@@ -79,6 +79,19 @@ function kdMageFive(p){
  for(const m of [p.mats,p.depotStacks?.mats])if(m)for(const i of [5,6,7]){const k='book_mag_element_'+i,to='book_mag_element_'+KD_MAG_MAP[i];if(m[k]>0)m[to]=(m[to]||0)+m[k];delete m[k]}
  if(Array.isArray(p.quickSlots)){const var_=new Set();p.quickSlots=p.quickSlots.map(q=>{if(q?.kind!=='skill')return q;const id=KD_MAG_MAP[q.id]??q.id;if(var_.has(id))return null;var_.add(id);return {kind:'skill',id}})}
  if(p.fx)delete p.fx.weaponAura}
+// 234: Zihinsel Savaşçı'dan Gök Darbesi (2. yuva) kalktı. Puanı, kitabı ve taşı geri verilir; arkasındaki becerilerin
+// kademeleri, kitapları, kısayolları ve beklemeleri bir yuva öne kayar. Kayıt başına bir kez çalışır.
+const KD_ZIHIN_MAP=[0,1,-1,2,3,4];
+function kdZihinBes(p){
+ if(p.cls!=='war'||p.kdZihinRev===5)return;p.kdZihinRev=5;const st=p.ss?.war_zihin,K='book_war_zihin_';p.mats=p.mats||{};
+ // Okunmamış Gök Darbesi kitapları ve kullanılan kitapların karşılığı, yerini alan Dağ Yaran'a yazılır.
+ for(const m of [p.mats,p.depotStacks?.mats])if(m)for(let i=2;i<6;i++){const to=i===2?2:i-1,v=m[K+i];if(i===2)continue;delete m[K+i];if(v>0)m[K+to]=(m[K+to]||0)+v}
+ if(Array.isArray(st?.a)&&st.a.length>5){const l=Math.max(0,Math.min(34,Math.floor(Number(st.a[2])||0))),kt=Math.max(0,Math.min(9,l-16)),t=Math.max(0,Math.min(9,l-25));
+  if(l>1){p.sp=(Number(p.sp)||0)+Math.min(l,16)-1;if(kt)p.mats[K+2]=(p.mats[K+2]||0)+kt;if(t)p.mats[KD_GRAND_STONE]=(p.mats[KD_GRAND_STONE]||0)+t}st.a.splice(2,1)}
+ const tus=L=>Array.isArray(L)?L.map(q=>{if(q?.kind!=='skill')return q;const id=KD_ZIHIN_MAP[q.id];return id===undefined?q:id<0?null:{...q,id}}):L;
+ if(p.warDal==='war_zihin')p.quickSlots=tus(p.quickSlots);if(p.warQuick&&typeof p.warQuick==='object'&&p.warQuick.war_zihin)p.warQuick.war_zihin=tus(p.warQuick.war_zihin);
+ const c=p.warCd?.war_zihin?.c;if(Array.isArray(c))c.splice(2,1);
+}
 // Ninja iki daldan seçtiğini, diğer sınıflar tek uzmanlığını kullanır.
 const kdDalOf=p=>p?.cls==='nin'?(SPECS[p.ninDal]?.cls==='nin'?p.ninDal:null):p?.cls==='war'&&p.warDal==='war_zihin'&&SPECS.war_zihin?'war_zihin':KD_FIXED_SPEC[p?.cls]||null;
 const kdBookSlot=()=>RI(0,(SPECS[P.spec]?.act.length||5)-1);
@@ -98,6 +111,7 @@ function kdMigratePassive(p){
 // retained as the equivalent advanced ranks. Alternative branches migrate
 // by slot (identical abilities retain their slot) and are archived once.
 function kdEnsureSpec(p,lesson=false){
+ kdZihinBes(p);
  const canonical=kdDalOf(p);if(!canonical){if(p.cls==='nin'){p.ss=p.ss||{};p.spec=null}return null}
  p.ss=p.ss||{};
  if(p.kdSkillRevision!==2){

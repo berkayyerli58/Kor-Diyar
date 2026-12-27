@@ -1,7 +1,7 @@
 {
  "zihinsel_savasci_230": {
-  "file": "assets/silah/war_c*.glb, assets/ui/war_cift_t*.webp, assets/ui/kd_bekci.webp, assets/ui/yetenekler.webp (son altı satır), assets/sfx/ce_*.mp3",
-  "source": "Kor Diyar özgün üretim: silahlar ve simgeler kodla modellendi (kaynak/tools/ekipman/silah_cift.py, simge_cift.py, kaynak/tools/ikon/yetenek.py). Bekçi sureti oyunun kendi karakterinin görüntüsünden çıkarıldı. Sesler oyundaki kayıtlardan yeniden katmanlandı (kaynak/tools/ses_cift.py); kaynak kayıtların koşulları kendi maddelerinde. 2026-12-27"
+  "file": "assets/silah/war_c*.glb, assets/ui/war_cift_t*.webp, assets/ui/yetenekler.webp (son beş satır), assets/sfx/ce_*.mp3",
+  "source": "Kor Diyar özgün üretim: silahlar ve simgeler kodla modellendi (kaynak/tools/ekipman/silah_cift.py, simge_cift.py, kaynak/tools/ikon/yetenek.py). Beceri simgelerindeki savaşçı kabartmaları oyunun kendi karakterinin beceri duruşlarından alındı (kaynak/tools/ikon/figur). Sesler oyundaki kayıtlardan yeniden katmanlandı (kaynak/tools/ses_cift.py); kaynak kayıtların koşulları kendi maddelerinde. 2026-12-27"
  },
  "karabuyu_220": {
   "file": "assets/sfx/sk_{tas,vurus,hayalet,alev,koruma,ates}*.mp3, assets/ui/yetenekler.webp",

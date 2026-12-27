@@ -240,7 +240,10 @@ function kdVurusAyak(actor,dt){
  const act=actor?.an?.cur,c=act?.getClip(),A=c?.userData?.kdAyak;if(!A||actor.kdMounted||act.getEffectiveWeight()<.2){if(actor?.kdVA){actor.kdVA=null}return}
  const nin=!!c.userData.kdNin;
 
- let S_=actor.kdVA;if(!S_)S_=actor.kdVA={L:{},R:{}};const root=actor.obj,layer=kdRigLayer(actor,'kdVurusLayer'),set=(b,q)=>{kdRigSave(layer,b);kdRigSetWorld(b,q)},sc=root.userData.kdGaitScale||1;
+ let S_=actor.kdVA;if(!S_)S_=actor.kdVA={L:{},R:{}};
+ // Çift el becerisi yeni bir yöne dönerek başlar; önceki klipten kalan basış noktası taşınmaz.
+ if(c.userData.kdCift&&c.userData.kdFanCast&&(S_.act!==act||act.time<(S_.t||0)))for(const k of 'LR'){S_[k].a=null;S_[k].o?.set(0,0,0)}S_.act=act;S_.t=act.time;
+const root=actor.obj,layer=kdRigLayer(actor,'kdVurusLayer'),set=(b,q)=>{kdRigSave(layer,b);kdRigSetWorld(b,q)},sc=root.userData.kdGaitScale||1;
  for(const k of 'LR'){const s=S_[k],side=k==='L'?'Left':'Right',hip=kdRigBone(root,side+'UpLeg'),knee=kdRigBone(root,side+'Leg'),foot=kdRigBone(root,side+'Foot');if(!foot)continue;
   const pt=kdRigPoint(foot),t=act.time,bas=A[k].some(([a,b])=>t>=a-1e-4&&t<=b+1e-4);if(!s.o)s.o=new THREE.Vector3();
   if(bas){if(!s.a){s.a=pt.clone().add(s.o)}s.o.copy(s.a).sub(pt);s.o.y=0;const L=s.o.length();const cap=(nin?.13:.62)*sc;if(L>cap){s.o.multiplyScalar(cap/L);s.a.copy(pt).add(s.o)}}else{s.a=null;s.o.multiplyScalar(Math.exp(-dt*(nin?32:13)))}

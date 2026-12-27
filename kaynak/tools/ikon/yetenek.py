@@ -132,6 +132,20 @@ PAL=[('7a6236','2c2011','a98a50','eadcb4'),('8a4e1f','33190a','c08445','f1d5a4')
 y,x=np.mgrid[0:Z,0:Z]/(Z-1)*2-1; octo=np.maximum(np.maximum(np.abs(x),np.abs(y)),(np.abs(x)+np.abs(y))/1.52)
 def noise(c): n=rng.random((c,c)).astype(np.float32); return np.asarray(Image.fromarray(n).resize((Z,Z),Image.BICUBIC))
 def light(H,k): gx=np.gradient(H,axis=1)*k;gy=np.gradient(H,axis=0)*k; n=np.sqrt(gx*gx+gy*gy+1); L=np.array([-.45,-.68,.58]);L/=np.linalg.norm(L); d=(-gx*L[0]-gy*L[1]+L[2])/n; h=np.array([-.24,-.37,.9]);h/=np.linalg.norm(h); s=np.clip((-gx*h[0]-gy*h[1]+h[2])/n,0,1); return np.clip(d,0,1),s
+def figurlu(f,k,out,e):
+    """Oyunun kendi savaşçısının beceri duruşundan alınan ışıklı kabartma; arkada ve önde o becerinin enerjisi."""
+    im=np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'figur',f.resim+'.png')).convert('RGBA').resize((Z,Z),Image.LANCZOS)).astype(np.float32)/255
+    ic=np.clip((e-.108)/.03,0,1);a=im[...,3]*ic;l=np.clip((im[...,0]-.05)/.80,0,1);R=[C(c) for c in f.renkler[k]];r_=np.sqrt(x**2+y**2)
+    def kat(ad):
+        g=G();getattr(f,ad)(g,k);m=np.clip(g.a(),0,1)*ic;return m
+    ar=kat('arka');gu=.62+.16*k;koyu=(C('0b0806')*.75+R[1]*.045)*np.clip(1.15-.5*r_**2,.3,1)[...,None];out=out*(1-ic[...,None]*.90)+koyu*ic[...,None]*.90
+    mx,my,mr=getattr(f,'merkez',(0,.5,9));u=np.clip(np.sqrt((x*1.408-mx)**2+(y*1.408-my)**2)/mr-.35,0,1)[...,None];Rk=R[1]*(1-u)+R[2]*u # öz çevresi gövde rengi, dışa doğru ikinci renk
+    out=out+(Rk*(gf(ar,14)*.95+gf(ar,5)*.70+gf(ar,1.6)*.65)[...,None]+R[0]*(gf(ar,.8)**3*.26*(1-u[...,0]*.6))[...,None])*gu
+    gol=np.roll(np.roll(gf(a,7),8,0),5,1)*(1-a);out=out*(1-.55*gol[...,None]*ic[...,None])
+    ken=np.clip(a-gf(a,3.0),0,1)*2.0;ton=C('2a1c10')*(1-l[...,None])**1.5+C('d9b277')*(l[...,None]**1.15)*1.30+C('fff2d0')*(np.clip(l-.62,0,1)[...,None]**1.4)*2.1
+    fig=ton+R[1]*(ken*(.55+.22*k))[...,None]+R[2]*(gf(ar,16)*.55)[...,None]*C('c89a5a');out=out*(1-a[...,None])+fig*a[...,None]
+    if hasattr(f,'on'): o=kat('on');out=out+(R[1]*(gf(o,8)*.9+gf(o,3)*.6)[...,None]+R[1]*(gf(o,1.6)*.45)[...,None]+R[0]*(gf(o,.7)**2*.55)[...,None])*gu
+    return out
 def icon(f,k):
     g=G(); f(g,k); m=np.clip(g.a(),0,1); d=edt(m>.5); bev=9.; hg=np.minimum(d,bev)/bev; hg=np.sqrt(1-(1-hg)**2)*9; hg=gf(hg,1.3)
     grain=.6*noise(28)+.4*noise(90); fine=gf(rng.random((Z,Z)).astype(np.float32),.8); brush=gf(rng.random((Z,Z)).astype(np.float32),(.7,14)); brush=(brush-brush.mean())/brush.std()*.16+.5
@@ -151,6 +165,7 @@ def icon(f,k):
     out=col*(.22+1.18*D[...,None])+(.05*(1-mm)+.34*mm+(.34*w+.10*(1-w)*(1-mm)))*(sp**18)[...,None]*np.array([1,.93,.78])
     if k==3: out+=C('ff8a2a')*(gf(m,9)*(1-m))[...,None]*.55
     if k==2: out+=C('c23a1c')*(gf(m,8)*(1-m))[...,None]*.20
+    if hasattr(f,'resim'): out=figurlu(f,k,out,e)
     A=np.clip((.985-octo)/.012,0,1)[...,None]; out=np.clip(out,0,1)**(1/2.2); out=out*A+np.array([.055,.045,.04])*(1-A)
     return Image.fromarray((np.clip(out,0,1)*255+.5).astype(np.uint8)).resize((S,S),Image.LANCZOS)
 def runhalka(g,k): # koruyan iki hilal, içinde rün
@@ -321,49 +336,32 @@ ofke.enerji=ofke_enerji
 # ---- Zihinsel Savaşçı (229): bronz zemin, kehribar enerji; altı ayrı sembol
 def isin(g,x,y,n,r0,r1,w,a0=0,a1=360,dal=.28):
     for i in range(n): h=math.radians(a0+(a1-a0)*(i+.5)/n);u=r0+(r1-r0)*(1-dal+dal*abs(math.sin(i*2.1+.6)));g.line((x+r0*math.cos(h),y+r0*math.sin(h)),(x+u*math.cos(h),y+u*math.sin(h)),w,0)
-def zirade(g,k): # göğüs zırhı, kırık halka, ortada kor dikişi
-    yan=[(.13,-.66),(.30,-.74),(.50,-.62),(.60,-.40),(.52,-.18),(.50,.06),(.44,.34),(.30,.56),(.0,.72)];g.poly(yumus(yan+[(-x,y) for x,y in yan[-2::-1]]+[(0,-.50)],7))
-    cut(g,[(0,-.44),(0,.10),(0,.62)],.045);[cut(g,[(q*.05,-.02),(q*.22,.06),(q*.42,-.06)],.030) for q in (-1,1)];[cut(g,[(q*.05,y),(q*.20,y+.05),(q*.38-(y-.2)*q*.2,y-.03)],.020) for q in (-1,1) for y in (.24,.42)]
-    [g.taper(yumus([(q*.28,-.70),(q*.52,-.66),(q*.70,-.48),(q*.70,-.26)],8,False),.05,.02,.095) for q in (-1,1)]
-    for a,b in ((-62,52),(74,106),(128,242)): g.arc(0,0,.98,a,b,0,0,.085)
-    k>0 and [g.shard(q*.98,.0,90-q*0,.0001,.0001) for q in (1,)];k>1 and g.arc(0,0,.82,150,210,0,0,.040);k>1 and g.arc(0,0,.82,-30,30,0,0,.040);k>2 and [g.shard(math.cos(h)*.90,math.sin(h)*.90,math.degrees(h),.28,.060) for h in np.radians([-120,-60,60,120])]
-def zirade_e(g,k): isin(g,0,0,(10,14,18,24)[k],.05,(.86,.96,1.06,1.18)[k],.085+.012*k);g.line((0,-.60),(0,.70),.10,.05)
-def zsarsinti(g,k): # taşı yaran zırhlı çizme
-    g.poly(yumus([(-.36,-1.04),(.22,-1.04),(.24,-.60),(.20,-.18),(.34,.02),(.72,.12),(.92,.30),(.90,.44),(-.44,.44),(-.50,.16),(-.40,-.30)],7))
-    cut(g,[(-.40,-.74),(-.08,-.66),(.23,-.74)],.040);cut(g,[(-.42,-.34),(-.10,-.24),(.22,-.32)],.036);cut(g,[(-.48,.02),(-.10,.12),(.28,.00)],.034);cut(g,[(-.44,.30),(.20,.33),(.90,.31)],.030);g.taper(yumus([(-.10,-1.0),(-.06,-.80)],6,False),.03,.03)
-    for P in ([(-.98,.62),(-.50,.54),(-.10,.60),(.30,.54),(.98,.62)],): E(g,P,.055,.055)
-    B=[((-.30,.62),(-.44,.80),(-.36,1.06)),((.14,.62),(.24,.82),(.12,1.08)),((.52,.60),(.70,.78),(.92,.86)),((-.62,.60),(-.80,.76),(-1.02,.78))]
-    for b in B[:2+min(2,k)]: g.bolt(b,.080)
-    k>0 and [g.shard(x,y,a,.24,.075) for x,y,a in ((-.72,.40,-120),(1.0,.36,-62))[:2]];k>1 and [g.shard(x,y,a,.20,.06) for x,y,a in ((-.94,.10,-112),(-.66,-.02,-96))];k>2 and g.shard(1.02,-.02,-84,.26,.065)
-def zsarsinti_e(g,k): isin(g,.10,.52,(9,12,16,20)[k],.08,(.90,1.02,1.14,1.26)[k],.10+.012*k,180,360);g.line((-1.0,.58),(1.0,.58),0,0,.12)
-def zgok(g,k): # alçalan ışık ağzı, iki köşeli hız çizgisi
-    d=np.array([math.cos(math.radians(128)),math.sin(math.radians(128))]);n=np.array([-d[1],d[0]]);o=np.array([-.52,.80]);f=lambda u,v:o-d*u+n*v
-    g.poly([f(0,0),f(.42,.27),f(.60,.20),f(.74,.34),f(.92,.13),f(1.86,.035),f(1.86,-.035),f(.92,-.13),f(.74,-.34),f(.60,-.20),f(.42,-.27)]);g.poly([f(.24,0),f(.46,.075),f(1.04,.022),f(1.04,-.022),f(.46,-.075)],True)
-    for q in (-1,1): g.poly([f(.62,q*.50),f(1.02,q*.44),f(1.70,q*.50),f(1.06,q*.58)])
-    k>0 and [g.poly([f(1.02,q*.74),f(1.24,q*.70),f(1.72,q*.76),f(1.26,q*.80)]) for q in (-1,1)];k>1 and [g.shard(*f(-.02,q*.18),128+q*52,.34,.055) for q in (-1,1)];k>2 and [g.shard(*f(.20,q*.42),128+q*66,.30,.050) for q in (-1,1)]
-def zgok_e(g,k):
-    isin(g,-.46,.72,(8,11,14,18)[k],.05,(.55,.66,.78,.9)[k],.08)
-    for i in range(5+2*k): q=(i-(4+2*k)/2)*.14;g.line((-.50+q*.5,.78+q*.4),(.72+q*1.3,-.86+q*1.0),.055+.008*k,0)
-def zyaran(g,k): # dikey enerjiyle ikiye ayrılan dağ
-    g.poly([(-.10,-.84),(-.20,-.54),(-.12,-.30),(-.28,.02),(-.18,.34),(-.34,.76),(-1.06,.76),(-.78,.34),(-.66,.38),(-.48,-.14),(-.38,-.10)]);g.poly([(.18,-.70),(.08,-.42),(.18,-.16),(.02,.14),(.14,.44),(-.02,.76),(1.06,.76),(.82,.28),(.70,.34),(.50,-.20),(.40,-.14)])
-    cut(g,[(-.44,.02),(-.56,.36),(-.72,.64)],.026);cut(g,[(-.30,.20),(-.40,.46),(-.44,.70)],.020);cut(g,[(.42,.0),(.50,.34),(.66,.62)],.026);cut(g,[(.24,.24),(.30,.50),(.28,.70)],.020)
-    g.line((.03,-1.10),(-.16,.98),.018,.046) if k else g.line((.0,-.98),(-.14,.86),.012,.036);k>1 and [g.shard(x,y,a,.24,.062) for x,y,a in ((-.42,-.62,-128),(.52,-.56,-48))];k>2 and [g.shard(x,y,a,.22,.055) for x,y,a in ((-.70,-.26,-140),(.78,-.20,-36))];k>0 and E(g,[(-1.04,.92),(-.4,.88),(.3,.93),(1.04,.90)],.030,.030)
-def zyaran_e(g,k): g.line((.05,-1.2),(-.16,1.1),.10+.02*k,.17+.03*k);isin(g,-.04,.0,(8,12,16,20)[k],.06,(.7,.85,1.0,1.15)[k],.075+.01*k,-160,-20)
-def zruh(g,k): # tamamlanmamış halkayı kesen ruh ağzı
-    g.arc(0,.02,.74,-28,112,0,0,.125);g.arc(0,.02,.74,152,292,0,0,.125)
-    g.poly(yumus([(-1.02,.96),(-.66,.42),(-.16,-.10),(.40,-.62),(1.04,-1.02),(.74,-.42),(.28,.14),(-.30,.62)],9));cut(g,[(-.70,.68),(-.10,.10),(.44,-.42),(.80,-.80)],.040)
-    k>0 and E(g,[(-.62,.98),(-.02,.62),(.52,.06),(.86,-.42)],.045,0);k>1 and E(g,[(-1.04,.58),(-.62,.0),(-.10,-.50),(.44,-.88)],.040,0);k>2 and [g.shard(x,y,a,.28,.060) for x,y,a in ((.60,.60,45),(-.60,-.56,225),(.86,.30,20),(-.30,-.84,250))]
-def zruh_e(g,k):
-    for i in range(5+3*k): q=(i-(4+3*k)/2)*.13;E(g,[(-1.0+q*.8,.92+q*.7),(0+q*.9,.0+q*.9),(1.0+q*.7,-.98+q*.8)],.012,0) if i%2 else g.line((-.9+q,.84+q),(.94+q,-.92+q),0,0,.085+.012*k)
-    isin(g,.02,-.02,(8,12,16,20)[k],.05,(.66,.78,.92,1.08)[k],.08)
-def zmuhur(g,k): # kırık mühür çemberine saplanmış ağır silah
-    for a,b in ((-52,-8),(8,58),(76,104),(122,172),(188,232)): g.arc(0,.34,.80,a,b,0,0,.090) if False else g.taper(np.stack([.92*np.cos(np.radians(np.linspace(a,b,24))),.52+.42*np.sin(np.radians(np.linspace(a,b,24)))],1),0,0,.085)
-    g.poly([(0,.70),(-.26,.30),(-.18,.22),(-.30,-.02),(-.15,-.12),(-.13,-.24),(.13,-.24),(.15,-.12),(.30,-.02),(.18,.22),(.26,.30)]);g.line((0,-.20),(0,-1.04),.060,.060);g.poly([(-.36,-.18),(-.12,-.30),(.12,-.30),(.36,-.18),(.13,-.20),(-.13,-.20)]);g.shard(0,-.96,-90,.22,.085);g.poly([(0,.52),(-.09,.24),(0,-.08),(.09,.24)],True)
-    B=[((.10,.66),(.30,.72),(.52,.64)),((-.10,.66),(-.30,.74),(-.54,.66)),((.06,.74),(.14,.88),(.06,1.06)),((-.08,.74),(-.24,.90),(-.30,1.06))]
-    for b in B[:2+min(2,k)]: g.bolt(b,.060)
-    k>0 and [g.shard(q*.62,.16,-90+q*16,.42,.060) for q in (-1,1)];k>1 and [g.shard(q*.90,.18,-90+q*22,.34,.050) for q in (-1,1)];k>2 and [g.shard(q*.38,-.30,-90+q*12,.46,.055) for q in (-1,1)]
-def zmuhur_e(g,k): isin(g,0,.56,(9,13,17,22)[k],.06,(.90,1.05,1.2,1.38)[k],.095+.012*k,-178,-2);g.taper(np.stack([.92*np.cos(np.linspace(0,6.28,40)),.52+.42*np.sin(np.linspace(0,6.28,40))],1),.05,.05)
-for _f,_e in ((zirade,zirade_e),(zsarsinti,zsarsinti_e),(zgok,zgok_e),(zyaran,zyaran_e),(zruh,zruh_e),(zmuhur,zmuhur_e)): _f.enerji=_e;_f.renk=('120a05','3a2412','fff0c0','ff9c34','a84c12','ffac50');M[_f.__name__]=_f
+bos=lambda g,k:None
+def egri(P,n=26): P=np.array(P,float);t=np.linspace(0,1,n)[:,None];return (1-t)**2*P[0]+2*t*(1-t)*P[1]+t*t*P[2]
+def zirade(g,k): pass # kollarını V biçiminde kaldıran savaşçı, göğsünde savunma enerjisi
+def zirade_a(g,k): isin(g,-.02,.46,(9,13,18,24)[k],.10,(1.05,1.25,1.45,1.6)[k],.060+.012*k);[g.arc(-.02,1.18,(.92,1.10,1.22)[i],200,340,0,0,.050) for i in range(1+min(2,k))]
+def zirade_o(g,k): x,y=-.02,.46;g.dot(x,y,.075+.022*k);[g.line((x,y),(x+math.cos(h)*L,y+math.sin(h)*L),.045,0) for h,L in ((-1.571,.34+.10*k),(1.571,.26+.08*k),(0,.40+.12*k),(3.1416,.40+.12*k))];k>1 and [g.line((x,y),(x+math.cos(h)*.36,y+math.sin(h)*.36),.028,0) for h in np.radians([45,135,225,315])];[(g.line((q*.80-.10,-.10),(q*.80+.10,-.10),0,0,.030),g.line((q*.80,-.22),(q*.80,.02),0,0,.030)) for q in ((-1,1) if k>2 else ())]
+def zsarsinti(g,k): pass # zemine inen savaşçı ayağı
+def zsarsinti_a(g,k): isin(g,.36,.86,(9,13,17,23)[k],.10,(.90,1.15,1.4,1.7)[k],.075+.012*k,180,360)
+def zsarsinti_o(g,k):
+    for i in range(1+k): r=.42+.26*i;t=np.linspace(math.pi*1.02,math.pi*1.98,30) if False else np.linspace(0,2*math.pi,44);g.taper(np.stack([.36+r*np.cos(t),.86+r*.26*np.sin(t)],1),.022,.022)
+    [g.bolt([(.36,.90),(.36+q*.30,.96),(.36+q*.55,.90+.05*q),(.36+q*.95,1.0)],.060) for q in (-1,1)[:1+min(1,k)]];k>1 and [g.shard(x,y,a,.22,.055) for x,y,a in ((-.30,.62,-120),(.86,.50,-60),(-.62,.72,-140),(.02,.58,-100))[:k+1]]
+def sutunla(g,x,y,h,w): g.poly(yumus([(x-w,y),(x-w*.55,y-h*.45),(x-w*.42,y-h*.80),(x,y-h),(x+w*.42,y-h*.80),(x+w*.55,y-h*.45),(x+w,y)],6));
+def zyaran(g,k): pass # silahını toprağa indiren savaşçı, ileri koşan üç enerji
+def zyaran_a(g,k): [sutunla(g,x,.86,h*(1+.13*k),.085+.020*k) for x,h in ((.26,.95),(.62,1.25),(.95,1.55))];k and [g.line((x-.13,.80),(x-.17,.80-h),.030,0) for x,h in ((.26,.7),(.62,.95),(.95,1.2))];k>1 and [g.line((x+.12,.80),(x+.17,.80-h),.030,0) for x,h in ((.26,.8),(.62,1.05))]
+def zyaran_o(g,k): g.line((-.05,.88),(1.10,.90),0,0,.050+.012*k);[g.taper(np.stack([x+.26*np.cos(t),.87+.075*np.sin(t)],1),.018,.018) for x in (.26,.62,.95)[:1+k] for t in [np.linspace(0,6.283,30)]];k>1 and [g.shard(x,.72,a,.24,.045) for x,a in ((.10,-115),(.44,-75),(.80,-100))]
+def zruh(g,k): pass # geniş savuruş ve çapraz ruh dalgası
+def zruh_a(g,k):
+    L=[((-1.05,-.62),(.55,-.55),(1.05,.70)),((-1.08,.62),(.10,.98),(1.08,-.42)),((-1.02,-.30),(.30,.10),(.80,1.05)),((-.90,-1.0),(.95,-.95),(1.10,.20))]
+    for i,P in enumerate(L[:1+k]): g.taper(egri(P),0,0,.135-.022*i)
+def zruh_o(g,k): g.taper(egri(((-1.06,.40),(.05,1.02),(1.08,.02))),0,0,.055+.012*k);k>0 and g.taper(egri(((-1.0,.72),(.15,1.10),(1.05,.36))),0,0,.034+.008*k);k>1 and [g.shard(x,y,a,.24,.045) for x,y,a in ((.62,.40,-30),(-.70,.86,150),(.88,-.30,-60))[:k]]
+def halka(g,r,b,w,ar): [g.taper(np.stack([r*np.cos(t),.56+b*np.sin(t)],1),0,0,w) for p,q in ar for t in [np.radians(np.linspace(p,q,22))]]
+def zmuhur(g,k): pass # toprağa saplanan ağır silah, çevresinde parçalanan çember
+def zmuhur_a(g,k): isin(g,0,.60,(9,13,18,24)[k],.08,(.95,1.2,1.45,1.7)[k],.075+.012*k,182,358);halka(g,.96,.34,.075,((186,232),(240,300),(308,354)))
+def zmuhur_o(g,k): halka(g,.96,.34,.080,((8,52),(60,118),(126,174)));k>0 and halka(g,.62,.21,.050,((12,80),(98,168)));[g.bolt(b,.060) for b in (((.05,.66),(.34,.74),(.62,.70),(.92,.80)),((-.05,.66),(-.32,.76),(-.60,.72),(-.94,.84)),((0,.70),(.08,.88),(-.02,1.06)))[:1+min(2,k)]];g.dot(0,.62,.05+.018*k);k>1 and [g.shard(q*.74,.30,-90+q*20,.34,.055) for q in (-1,1)];k>2 and [g.shard(q*.44,.12,-90+q*12,.42,.055) for q in (-1,1)]
+# Oyundaki kademe renkleriyle aynı aile: öz, gövde, dış (src/game_zihin.js, KD_ZH_RENK)
+_R=dict(zirade=('ffffff a6dcff dff4ff','ffe9ff d64bea ffa63c','f6ffb8 35e23c caff62','fff6d2 ff5a1e 7fdcff'),zsarsinti=('ffffff c9f7e4 9fe8b8','d8ecff 3f7dff d2f04a','d9f0ff 3a86ff ff7a1e','f2ffff 18e6dc ffc22e'),zyaran=('ffffff ffe08a a6dcff','fff7cf ffc62e 35b8ff','ffe6ff e04bff 5a7bff','ffffff 4aa2ff ff4a1c'),zruh=('ffffff a9dcff e6f6ff','fffbe0 ffb01e ffe27a','f2ffff 2ad4ea ffc23a','eaf6ff 8a2bff ff4fc8'),zmuhur=('ffffff fff0b0 ffe07a','fff4c4 ffb320 ff7a1c','ffe0b8 ff4a22 b03cff','fff8d0 ffb41e ff2a18'))
+for _f,_a,_o in ((zirade,zirade_a,zirade_o),(zsarsinti,zsarsinti_a,zsarsinti_o),(zyaran,zyaran_a,zyaran_o),(zruh,zruh_a,zruh_o),(zmuhur,zmuhur_a,zmuhur_o)): _f.arka=_a;_f.on=_o;_f.resim=_f.__name__;_f.merkez=dict(zirade=(-.02,.46,.85),zsarsinti=(.36,.86,.80),zyaran=(.6,.95,.95),zruh=(.3,.3,1.5),zmuhur=(0,.6,.95))[_f.__name__];_f.renkler=[v.split() for v in _R[_f.__name__]];M[_f.__name__]=_f
 if __name__=='__main__':
     done={}; rows=list(M.items()); uniq=[]; idx={}
     for n,f in rows:
