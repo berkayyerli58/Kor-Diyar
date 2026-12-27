@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.235 — Yelkor dükkânları ve süreli tezgâhlar
+
+- Silahçı, zırhçı ve tüccarda kategori seçimi, sol raf ve sağ çanta (800 pikselden itibaren), toplam fiyat ve kalan akçe onayı. Çantadan rafa ekipman bırakınca satış onayı açılır. Ctrl + tık ile ayrı model üzerinde silah ve zırh denemesi yapılır. Yönetimde Dükkânlar sekmesi yerel fiyatları ve görünürlüğü değiştirir. Binek fiyatı kendi sisteminde kalır.
+- Geliştirme odasında isimli süreli ilanlar, fiyat filtresi, sıralama ve Han akçesiyle unvan mührü alımı. Sunucu fiyatı ve süreyi doğrular. Çantadaki yerel ekipman ile Han kayıtları ayrı kalır. Kurulum kaynak/docs/han-233.md içinde.
+- Silahçı Kerem 1366×768 düşük ayarda yazılımsal Chromium ile karşılaştırıldı. Eski orta pencere yerine iki yanda paneller, ortada Demir Kılıç önizlemesi görüldü. Donanım FPS ve tüm sınıf kombinasyonları doğrulanmadı.
+
 ## 2026.12.27.234 — Zihinsel Savaşçı: yeni beceri hareketleri ve efektleri
 - **234 (27.12.2026) Zihinsel Savaşçı becerileri yeniden yapıldı:** Beş beceri var; Gök Darbesi kaldırıldı. `kdZihinBes` (`src/game_spec.js`) eski kaydı bir kez taşır: puanı, taşı ve kullanılan kitabın karşılığını geri verir, arkadaki becerileri bir yuva öne kaydırır.
 - Hareketler `KD_CE_M` tablosunda; yeni `B`, `T`, `S` kanalları `docs/weapon-rig.md` içinde anlatılır. 231'de Demir İrade kollarını oyunda sonradan kaldıran ek kaldırıldı, hareket artık klibin içinde.

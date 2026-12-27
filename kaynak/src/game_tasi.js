@@ -33,9 +33,9 @@ function kdTasiTeklif(t,q){const T=kdTrade;if(!T||T.busy)return false;if(t.akce)
 document.addEventListener('dragstart',e=>{const el=e.target.closest?.('#wInv [data-kd-akce],#wInv [data-i],#wInv [data-eq],#wInv [data-kd-stack],#kd-ticaret .canta .kd-tcell');if(!el||dead||e.defaultPrevented)return;const d=el.dataset;
  kdTasi=d.kdAkce!==undefined?{akce:1}:d.kdStack?{id:d.kdStack}:d.i!==undefined?{it:P.inv[+d.i]}:d.eq?{it:P.eq[d.eq],giyili:1}:el.kdItem?{it:el.kdItem}:el.kdMat?{id:el.kdMat}:null;if(!kdTasi||!kdTasi.it&&!kdTasi.id&&!kdTasi.akce){kdTasi=null;return}
  if(!d.kdStack&&d.i===undefined&&!d.eq)e.dataTransfer.setData('text/plain','Kor Diyar eşya');e.dataTransfer.effectAllowed='copyMove';$('#tip').hidden=true});
-const kdTasiYer=e=>!kdTasi?'':e.target.closest?.('#kd-ticaret')?'ticaret':kdTasiBos(e)?'yer':'';
+const kdTasiYer=e=>!kdTasi?'':kdTasi.it&&!kdTasi.giyili&&e.target.closest?.('#wSys .kd-dk')?'dukkan':e.target.closest?.('#kd-ticaret')?'ticaret':kdTasiBos(e)?'yer':'';
 document.addEventListener('dragover',e=>{const y=kdTasiYer(e);document.getElementById('kd-ticaret')?.classList.toggle('kd-al',y==='ticaret');if(!y||e.defaultPrevented)return;e.preventDefault();e.dataTransfer.dropEffect=e.dataTransfer.effectAllowed==='copy'?'copy':'move'});
-document.addEventListener('drop',e=>{const y=kdTasiYer(e),t=kdTasi,once=e.defaultPrevented;kdTasi=null;document.getElementById('kd-ticaret')?.classList.remove('kd-al');if(!y||!t||once)return;e.preventDefault();
+document.addEventListener('drop',e=>{const y=kdTasiYer(e),t=kdTasi,once=e.defaultPrevented;kdTasi=null;document.getElementById('kd-ticaret')?.classList.remove('kd-al');if(!y||!t||once)return;e.preventDefault();if(y==='dukkan'){kdCounterSell(P.inv.indexOf(t.it));return}
  if(y==='ticaret'){kdTasiTeklif(t);return}
  if(t.giyili){log('Giyili eşya bırakılamaz. Önce çıkar.','#ff8a70');return}
  const id=kdTasiOyuncu(e.clientX,e.clientY);if(id){kdTasiBekle={...t,oyuncu:id,at:performance.now()};if(kdTrade?.id===id)kdTasiTeklif(t);else kdTradeAsk(id);return}

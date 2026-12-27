@@ -285,7 +285,16 @@ function kdStartChat(name){
    token=r.token;selfId=r.id;if(typeof kdRoomId!=='undefined')kdRoomId=current.net&&kdNet.live?r.id:'';players=r.players;cursor=r.cursor;
    persistent=remote&&r.persistent===true;
    if(action.op==='han'){
-    if(r.error){log(r.error);if(!document.getElementById('kdHan'))view='';}
+    if(r.error){
+     log(r.error);
+     const section=document.querySelector('#kdHan section');
+     if(!section)view='';
+     else{
+      section.querySelector('[role=alert]')?.remove();
+      const notice=document.createElement('p');notice.setAttribute('role','alert');
+      notice.textContent=r.error;notice.style.color='#ffad91';section.prepend(notice);section.scrollTop=0
+     }
+    }
     else if(r.market&&persistent&&view==='han')kdHanPanel(r.market,act,()=>{view='';});
    }
    kdWorldReply(r.world);syncHub(r,action);
@@ -509,8 +518,18 @@ function kdHanPanel(data,send,done){
  make(head,'span',data.hero.coins.toLocaleString('tr-TR')+' han akçesi');
  button(head,'×',()=>d.close()).ariaLabel='Kapat';
  const nav=make(d,'nav'),body=make(d,'section');
- const menu=['Pazar','Mühürlerim','Hesap','Lonca','Sıralama'];
- const action=(mode,item,price)=>send({op:'han',mode,item,price,nonce:crypto.randomUUID()});
+ const menu=['Pazar','Tezgâhım','Hesap','Lonca','Sıralama','Nesne Market'];
+ const action=(mode,item,price,more={})=>send({op:'han',mode,item,price,...more,nonce:crypto.randomUUID()});
+ function confirmHan(name,price,verb,fn){
+  const old=body.querySelector('.hanConfirm');old?.remove();
+  const box=make(body,'article');box.className='hanConfirm';
+  const info=make(box,'div',name);make(info,'small',price.toLocaleString('tr-TR')+' han akçesi');
+  button(box,verb,()=>{box.remove();fn()});button(box,'Vazgeç',()=>box.remove());body.prepend(box);body.scrollTop=0
+ }
+ function left(s){
+  const minutes=Math.ceil((s.expires-data.now)/60000);
+  return !s.expires?'':Math.floor(minutes/60)+' sa '+minutes%60+' dk'
+ }
  function line(parent,name,detail,kind){
   const r=make(parent,'article');
   if(kind!=null){
@@ -523,35 +542,65 @@ function kdHanPanel(data,send,done){
   d.dataset.page=tab;body.replaceChildren();
   for(const b of nav.children)b.classList.toggle('chosen',b.textContent===tab);
   if(tab===menu[0]){
-   const q=make(body,'input');q.type='search';q.placeholder='Mühür veya satıcı ara';q.value=query;
+   const q=make(body,'input');q.type='search';q.placeholder='Mühür, tezgâh veya satıcı ara';q.value=query;
+   const controls=make(body,'nav');
+   const min=make(controls,'input'),max=make(controls,'input'),order=make(controls,'select');
+   for(const [el,label] of [[min,'En az'],[max,'En çok']]){el.type='number';el.placeholder=label;el.min=0;el.ariaLabel=label+' han akçesi';el.oninput=()=>q.oninput()}
+   for(const name of ['Ucuzdan pahalıya','Pahalıdan ucuza','Yeni ilanlar'])make(order,'option',name);
+   order.onchange=()=>q.oninput();order.ariaLabel='Sıralama';
    const list=make(body,'div');
    q.oninput=()=>{
     list.replaceChildren();
-    for(const s of data.shop){
+    body.querySelector('.hanConfirm')?.remove();
+    const filtered=data.shop.filter(s=>s.price>=(min.valueAsNumber||0)&&s.price<=(max.valueAsNumber>=0?max.valueAsNumber:Infinity));
+    filtered.sort((a,b)=>order.selectedIndex===2?b.id-a.id:order.selectedIndex===1?b.price-a.price:a.price-b.price);
+    for(const s of filtered){
      const title=data.catalog[s.kind];
-     if(!(title+' '+s.name).toLocaleLowerCase('tr').includes(q.value.trim().toLocaleLowerCase('tr')))continue;
-     const r=line(list,title,s.name+' · '+s.price.toLocaleString('tr-TR')+' han akçesi',s.kind);
+     if(!(title+' '+s.name+' '+(s.stall||'')).toLocaleLowerCase('tr').includes(q.value.trim().toLocaleLowerCase('tr')))continue;
+     const r=line(list,title,[s.name,s.stall,left(s)].filter(Boolean).join(' · '),s.kind);
+     make(r,'b',s.price.toLocaleString('tr-TR')).style.color=s.price>data.hero.coins&&!s.mine?'#ff8271':'#ffda86';
      button(r,s.mine?'Geri çek':'Satın al',()=>{
-      if(s.mine||confirm(title+' mührü '+s.price+' han akçesine alınsın mı?'))action(s.mine?'cancel':'buy',s.id,s.price)
+      confirmHan(title+' · '+s.name,s.price,s.mine?'İlanı kaldır':'Alımı onayla',()=>action(s.mine?'cancel':'buy',s.id,s.price))
      }).disabled=!s.mine&&s.price>data.hero.coins;
     }
-    if(!list.childElementCount)make(list,'p','Uygun ilan yok. Mühürlerim bölümünden satışa çıkabilirsin.')
+    if(!list.childElementCount)make(list,'p','Uygun ilan yok. Tezgâhım bölümünden satışa çıkabilirsin.')
    };q.oninput()
   }else if(tab===menu[1]){
    make(body,'p','Mührün oyuncu listesinde görünür. Satışa çıkardığında ilanda kalır, oyun kapalıyken de satılabilir.');
+   const options=make(body,'nav'),stall=make(options,'input'),duration=make(options,'select');
+   stall.maxLength=24;stall.placeholder='Tezgâh adı';stall.ariaLabel=stall.placeholder;
+   stall.value=data.shop.find(v=>v.mine)?.stall||'';
+   for(const h of data.hours||[24])make(duration,'option',h+' saat').value=h;
+   duration.value='24';duration.ariaLabel='Satış süresi';
+   for(const s of data.shop.filter(v=>v.mine)){
+    const r=line(body,data.catalog[s.kind],[s.stall,left(s),s.price+' han akçesi'].filter(Boolean).join(' · '),s.kind);
+    button(r,'Geri çek',()=>action('cancel',s.id,s.price))
+   }
+   make(body,'h3','Mühürlerim · '+data.bag.length);
    for(const s of data.bag){
     const name=data.catalog[s.kind],r=line(body,name,'Unvan mührü',s.kind);
     button(r,data.hero.active===s.id?'Takılı':'Tak',()=>action('wear',s.id)).disabled=data.hero.active===s.id;
     const q=make(r,'input');q.type='number';q.min=1;q.max=1000000;q.required=true;q.placeholder='Fiyat';q.ariaLabel=name+' satış fiyatı';
-    button(r,'Sat',()=>{if(q.reportValidity()&&confirm(name+' mührü '+q.valueAsNumber+' han akçesine ilana verilsin mi?'))action('sell',s.id,q.valueAsNumber)})
+    button(r,'Sat',()=>{if(!q.reportValidity())return;
+     const price=q.valueAsNumber,more={stall:stall.value.trim(),duration:+duration.value};
+     confirmHan(name+' · '+more.duration+' saat',price,'İlanı aç',()=>action('sell',s.id,price,more))})
    }
   }else if(tab===menu[2]){
    make(body,'p','Son 12 işlem · Han akçesi çantadaki akçeden ayrıdır.');
    for(const s of data.history)line(body,data.catalog[s.kind],(s.sold?'Satıldı  +':'Alındı  −')+s.price,s.kind);
+   if(data.expired?.length){make(body,'h3','Süresi dolan son ilanlar');for(const s of data.expired)line(body,data.catalog[s.kind],'Satış olmadı · '+s.price,s.kind)}
    if(!data.history.length)make(body,'p','Henüz alışveriş yapmadın.')
   }else if(tab===menu[3]){
    make(body,'h3',data.hero.guild||'Lonca kurmak için Muhtar Tolun’a git.');
    for(const h of data.roster)line(body,h.name,h.lead?'Lonca başkanı':'Üye')
+  }else if(tab===menu[5]){
+   make(body,'h3','Han koleksiyonu');
+   make(body,'p','Unvan mühürleri · Han akçesiyle alınır. Savaş gücünü değiştirmez.');
+   const grid=make(body,'div');grid.className='hanStore';
+   (data.stock||[]).forEach((price,k)=>{
+    const name=data.catalog[k],r=line(grid,name,'Kalıcı unvan',k);
+    button(r,price+' han akçesi',()=>confirmHan(name,price,'Satın al',()=>action('store',k+1,price))).disabled=price>data.hero.coins
+   })
   }else{
    for(const [label,rows,unit] of [['Düellolar',data.ranks,'zafer'],['Loncalar',data.guilds,'üye']]){
     make(body,'h3',label);
