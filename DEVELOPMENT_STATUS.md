@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.237 — Yakın dövüşte canavar hamlesi
+
+- Genel yakın dövüş saldırıları, yakın dövüşçü haydutlar ve normal zindan örümcekleri artık saldırı başında yön seçip gerçek konumlarından öne adım atıyor. Hareketin mesafesi modele göre sınırlı. Hasar işaretinde yön, mesafe, engel ve saldırının hâlâ geçerli olması denetleniyor. İsabette küçük kıvılcım, orta ve yüksek ayarlarda yakında kalkış tozu var. Hasar katsayıları ve saldırı saatleri korunuyor.
+- Özel kılıç dişli saldırısı, oklar, örümcek tükürüğü ve bossların özel hareketleri eski yollarında kalıyor. İkinci vuruşu olan haydutlar son darbeden sonra geri adım atıyor. Başka oyuncudan konum alan canavara ikinci yerel hamle uygulanmıyor.
+- Yelkor’da Kızıl Tilki atk1, aynı deneme noktası ve kamera, 900×540 düşük, Chromium yazılım çizimi. Başlangıç uzaklığı 2,252 m. 0,22 s isabetinde eski uzaklık 2,252 m, yeni uzaklık 0,910 m. Hava ve çevredeki diğer yaratıklar sabitlenmedi. Temas, engel, yana kaçış, kesilme ve farklı zaman adımları için impact-feedback.test.cjs kullanılır. Çok oyunculu gecikme ve fiziksel GPU doğrulanmadı.
+
 ## 2026.12.27.236 — Zihinsel Savaşçı efektleri
 
 - Demir İrade, Yer Sarsıntısı, Dağ Yaran, Ruh Parçalayan ve Kıyamet Mührü artık Üç Yönlü Kesme ile aynı kademe renklerini ve ışık gücünü kullanıyor. Sedef, buz mavisi, güneş altını ve kızıl turuncu sırası korunuyor.

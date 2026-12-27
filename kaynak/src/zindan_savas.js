@@ -88,7 +88,12 @@ function znUyan(e){e.state='chase';e.wp=null;e.blocked=0;e.atkT=R(0,.35);const k
 const znHasar=(c,k)=>{const d=c.atk*R(.9,1.1);return Math.max(d*.15,d-S.def*.6)*k/(1-Math.min(90,S.eres||0)/100)};
 function znVur(e,c){const H=znHar(e),agir=e.sT<=0,A=e.an.c.acts;let clip;if(agir){e.sT=R(5,8);clip='atk3'}else{clip=kdPickAttack(e);if(H.puskur===clip&&znTur(e).tuk)clip='atk1'}
  e.face=Math.atan2(P.x-e.x,P.z-e.z);const u=A[clip].getClip().userData,hiz=1.95-.30*clamp(sizeOf(e)-.8,0,1),d=e.an.once(clip,hiz,.07);e.atkT=d*.90+R(.0,.10);
- later(u.kdHit/hiz,()=>{if(e.dead||!canBeHit()||inSafe()||d2(e)>reach(e)+.6||!moveOk(e.x,e.z,P.x,P.z))return;const h=hurtMe(znHasar(c,.13*(agir?1.7:1)),true,e,agir&&sizeOf(e)>1.1);znSac(P.x,P.y+1.2,P.z,3,0,2.2,{boy:.6});if(h>0)znZehirle(znTur(e).z*(agir?1.8:1))})}
+ const stride=kdRushStart(e,c,u.kdHit/hiz,d,agir);
+ later(u.kdHit/hiz,()=>{
+  if(!kdRushContact(e,stride))return;
+  const h=hurtMe(znHasar(c,.13*(agir?1.7:1)),true,e,agir&&sizeOf(e)>1.1);
+  if(h>0){kdRushImpact(e,stride);znZehirle(znTur(e).z*(agir?1.8:1))}
+ })}
 const znAgiz=e=>{const s=sizeOf(e),f=e.obj.rotation.y;return [e.x+Math.sin(f)*s*.95,znYer(e.x-ZNO,e.z)+s*.80,e.z+Math.cos(f)*s*.95]};
 function znTukur(e,c){const T=znTur(e).tuk,clip=znHar(e).puskur;e.znTuk=R(...T);if(!clip)return;e.face=Math.atan2(P.x-e.x,P.z-e.z);const u=e.an.c.acts[clip].getClip().userData,hiz=1.35,d=e.an.once(clip,hiz,.08);e.atkT=Math.max(e.atkT,d*.85);
  later(u.kdHit/hiz,()=>{if(e.dead||!ents.includes(e))return;const [x,y,z]=znAgiz(e),q=moving?.22:0,tx=P.x+Math.sin(face)*q*4,tz=P.z+Math.cos(face)*q*4,b=.13+.07*sizeOf(e);znTop(x,y,z,tx,tz,{b,vur:()=>{if(canBeHit()&&!inSafe()){hurtMe(znHasar(c,.11),true,e);znZehirle(1)}}});if(kdSharing())kdEmit(['v','znTop',[kdR(x),kdR(y),kdR(z),kdR(tx),kdR(tz),kdR(b),0]])})}
