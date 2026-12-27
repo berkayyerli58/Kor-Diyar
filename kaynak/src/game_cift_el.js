@@ -219,6 +219,16 @@ function kdCiftClips(g,height,dis=null){
  durus('kd_ce_guard',kdCeG,3.2);
  durus('kd_ce_idle',t=>[t,[-.165,-.42,.225],[-108,-19],[.08,-.42,.085,0,.47]],4.0);
  durus('kd_ce_select',t=>[t,[-.165,-.41,.235],[-102,-18],[.05,-.28,.06,0,.48]],4.0);
+ // Portrait only. Let the two-hand solver carry both grips through the lift and stop.
+ const salute={d:2.8,k:[0,1],K:[
+  [0,[-.165,-.41,.235],[-102,-18],[.05,-.28,.06,0,.48]],
+  [.18,[-.19,-.42,.23],[-112,-20],[.12,-.42,.10,0,.37]],
+  [.38,[-.10,-.23,.32],[-82,29],[.01,-.20,.05,-.02,.52]],
+  [.53,[-.09,-.43,.32],[-62,-25],[.23,.16,.15,.02,.70]],
+  [.64,[-.10,-.40,.30],[-66,-22],[.19,.12,.12,.01,.67]],
+  [1,[-.165,-.41,.235],[-102,-18],[.05,-.28,.06,0,.48]]
+ ].map(kdCeSatir)};
+ kaydet('kd_ce_salute',salute.d,84,u=>coz(salute,u,KD_CE_DUR),{kdShowcase:true,kdCift:true});
  // Yürüyüş ve koşu: bacaklar oyunun ölçülmüş adımından, gövde ve kollar ağır silahtan gelir.
  for(const [ad,src,B_,D_,P_] of [['kd_ce_walk','walk',[.10,-.32],[-112,-16],[-.165,-.40,.23]],['kd_ce_run','run',[.24,-.34],[-118,-10],[-.17,-.36,.235]]]){
   const kos=bul(src);if(!kos)return false;const act=mix.clipAction(kos);mix.stopAllAction();act.reset().play();const n=Math.max(16,Math.ceil(kos.duration*48)),k=src==='run'?1:.55;

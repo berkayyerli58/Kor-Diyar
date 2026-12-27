@@ -165,11 +165,14 @@ function kdNinClips(g,height,yalniz=false){
  // Nefes göğüs ve omurgadan gelir; ağırlık iki ayak arasında yavaşça kayar, dizler buna uyar, tabanlar kıpırdamaz.
  const dur=(ad,S_,sure,derin,kadraj,show=false)=>kaydet(ad,sure,Math.ceil(sure*15),t=>{dizil();St=S_;const o=S_.o,yay=S_===SY,bos=S_===SU,A=S_.c.nefes/100*(bos?1.25:1),k=t/sure*Math.PI*2,nf=Math.sin(2*k),dn=Math.sin(k-.5)+.28*Math.sin(3*k+.8),y=o.slice();y[12]+=derin*.03;y[13]+=.022*dn*A;y[14]+=derin*.022+.004*A*Math.sin(k+1.1);if(kadraj)y[13]*=.75;
   for(const i of [1,7]){const g=i>6?.6:0;y[i]+=.006*A*Math.sin(2*k-.5-g);y[i-1]+=.004*A*Math.sin(2*k-.3);y[i+1]+=.008*A*Math.sin(k+.4+g)}
-  if(show){const v=t/sure,e=THREE.MathUtils.smoothstep(v,0,.28)*(1-THREE.MathUtils.smoothstep(v,.62,1));
-   if(bos){y[0]+=.04*e;y[1]+=.34*e;y[2]+=.21*e;y[7]+=.18*e;y[8]+=.19*e}
-   else if(yay){y[7]+=.14*e;y[8]+=.12*e;y[1]+=.13*e;y[2]+=.12*e}
-   else{y[1]+=.28*e;y[2]+=.17*e;y[7]+=.15*e;y[8]+=.12*e;y[3]+=.15*e;y[4]+=.28*e;y[9]+=.13*e}
-   y[13]+=.13*e;
+  if(show){
+   const v=t/sure,beat=(start,peak,end)=>THREE.MathUtils.smoothstep(v,start,peak)*(1-THREE.MathUtils.smoothstep(v,peak,end));
+   const e=yay?beat(.04,.53,.78):beat(.03,.32,.54),second=beat(.27,.53,.81);
+   y[13]+=(yay?.12*e:.21*(e-second));
+   if(bos){y[0]+=.04*e;y[1]+=.34*e;y[2]+=.21*e;y[7]+=.26*second;y[8]+=.21*second}
+   else if(yay){y[7]+=.23*e;y[8]+=.16*e;y[1]+=.19*e;y[2]-=.07*e}
+   else{y[1]+=.18*e;y[2]+=.20*e;y[7]+=.20*second;y[8]+=.16*second;y[3]+=.12*e;y[9]+=.12*second}
+
   }basis(y,(bos?.011:.016)*dn*A);
   set(M,rot(-.010*nf*A,0,0).multiply(q(M)));set(C,rot(-.020*nf*A,.010*dn*A,.006*dn*A).multiply(q(C)));set(N,rot(.018*nf*A,-.008*dn*A,0).multiply(q(N)));set(F,rot(.012*nf*A,.030*Math.sin(k+.6)*A,-.006*dn*A).multiply(q(F)));kollar(y,yay,false,bos,false,true)},{kdNaturalIdle:!show,kdShowcase:show,kdGaitVersion:2,kdFootContacts:find('idle')?.userData?.kdFootContacts,kdSoleEdges:find('idle')?.userData?.kdSoleEdges});
  for(const [m,S_] of [['unarmed',SU],['d',SD],['b',SY]]){if(yalniz&&yalniz!==S_.tur)continue;const B_=m==='d'&&!yalniz?SR:S_;dur('kd_nin_'+m+'_idle',B_,5.4,0);if(!yalniz){dur('kd_nin_'+m+'_guard',m==='d'?guard:S_,3.7,m==='unarmed'?0:1);dur('kd_nin_'+m+'_select',B_,5.8,0,true);dur('kd_nin_'+m+'_showcase',S_,2.8,0,true,true)}}

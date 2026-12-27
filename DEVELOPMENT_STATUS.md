@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.232 — Karakter seçiminde sınıf gösterileri
+
+- Savaşçı savuruş ve kor serpintisi, Ninja ardışık turkuaz kesişler, Kara Büyücü avuca akan mor sarmal, Ay Işığı sedef hilal ve dalgalar kullanır. Çift elde iki avuç aynı sapı izler. Seçimi yinelemek gösteriyi yeniden başlatır.
+- Yalnızca menüde çalışan efektler tek geometriyi paylaşır. Azaltılmış harekette yakınlaşma kapanır. Dünya savaş olayları, hasar ve ekipman istatistikleri değişmez.
+- Çift el için 85 örnekte avuç aralığı 34 cm, en düşük uç yüksekliği 16 cm ölçüldü. Fiziksel GPU performansı doğrulanmadı.
+
 ## 2026.12.27.230 — Savaşçı: çift el silah ve Zihinsel Savaşçı
 - **230 (27.12.2026) Çift el silah ve Zihinsel Savaşçı:** Savaşçının ikinci yolu `war_zihin` (`src/game_zihin.js`), silah ailesi `gearClass:'war'+yay:1` (`src/game_cift_el.js`). Tutuş klipleri açılışta iki avuç sapın üstünde kalacak şekilde çözülür; `tests/cift-lab.mjs` ölçer. Yeni klip ya da silah eklenince `node --test tests/cift-el-zihinsel.test.mjs` çalıştır.
 - Yol `P.warDal` ile seçilir (yoksa kılıç yolu). Kademeler `P.ss[yol]`, kısayollar `P.warQuick`, beceri beklemeleri `P.warCd` içinde ayrı durur. Geçiş ücretsizdir; savaşta, düelloda, beceri sırasında ve ölüyken kapalıdır.
