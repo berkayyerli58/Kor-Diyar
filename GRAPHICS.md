@@ -119,3 +119,9 @@ Oyuncu “Üç Yönlü renk standardını uygula” dediğinde seçtiği beceriy
 - Renkleri doğrudan proje kökündeki `kaynak/src/game_skill_vfx.js` içindeki `kdSkillRank` ve `game_rank_glow.js` içindeki `KD_RANK_GLOW` üzerinden al. Yeni renk tablosu türetme.
 - Üç Yönlü Kesme referansı `game_spec.js` içindeki `kdWarWave`. Dalga sayısı 2/2/2/3, boyut çarpanı en çok 1,45. Dalga başına 22 parçacık, 0,55 sn ve 1,25 boyut. Perfect Master açılışında ayrıca 72 parçacık, 1,25 sn ve 1,55 boyut. Ekrandaki yoğunluğu kaliteye göre ölçekle.
 - Kılıç Çevirme uyarlaması `game_savasci.js` içindeki `kdDonus`. Normal gümüş iz korunur. Grand Master ve Perfect Master kılıç ucundan üç kez parçacık yayar. Uzakta ve düşük ayarlarda dekoru azalt. Aynı kamera ve ışıkta karşılaştır. Karakter, hedef ve tehlike işareti okunur kalsın.
+
+### 236 · Zihinsel Savaşçı
+
+Beş zihinsel beceri de Üç Yönlü Kesme'nin kademe tablosunu kullanır. `kdZhRenk`, `kdSkillRank` üzerinden taban, kenar, çekirdek ve gücü okur. Temas parıltısının boyutu en çok 1,45 katına çıkar. Silah izinin sönmesi kademe ömrünü izler. Parçacık bütçesi `KD_SAVAS_KADEME` içinde kalır. Hasar alanı ve darbe saati bu ölçeklerden bağımsızdır.
+
+Yer Sarsıntısı ve Kıyamet Mührü'nde ışığın yönü uzaklıkla kırılır. Dağ Yaran'ın yükselen damarları ve Ruh Parçalayan'ın ince ön kenarı çekirdek rengini taşır. Yakında, orta ve yüksek ayarlarda saldırı açılışında `kdRankGlow` kullanılır. Demir İrade kendi halkasını korur ve yıldızları `KD_RANK_GLOW` tablosundan alır. Düşük ayarda ikinci bir açılış katmanı eklenmez.
