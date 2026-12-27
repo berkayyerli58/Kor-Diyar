@@ -126,7 +126,22 @@ const KD_GEAR_MODELS=Object.freeze([
  {cls:'nin',type:'zirh',tier:10,name:'Karanlık Hükümdar Zırhı',icon:'nin_zirh_t10.webp',model:'assets/armor/nin_armor_t10.glb',price:552500,headMin:1.492},
  {cls:'nin',type:'zirh',tier:11,name:'Göksel Pençe Zırhı',icon:'nin_zirh_t11.webp',model:'assets/armor/nin_armor_t11.glb',price:765000,headMin:1.492},
  {cls:'nin',type:'zirh',tier:12,name:'Ejderha İmparatoru Zırhı',icon:'nin_zirh_t12.webp',model:'assets/armor/nin_armor_t12.glb',price:1275000,headMin:1.492},
- {cls:'nin',type:'zirh',tier:13,name:'Kadim Kor Hükümdarı Zırhı',icon:'nin_zirh_t13.webp',model:'assets/armor/nin_armor_t13.glb',price:2550000,headMin:1.492}
+ {cls:'nin',type:'zirh',tier:13,name:'Kadim Kor Hükümdarı Zırhı',icon:'nin_zirh_t13.webp',model:'assets/armor/nin_armor_t13.glb',price:2550000,headMin:1.492},
+ // Zihinsel Savaşçı'nın çift el silahları: yay:1 sınıfın ikinci silah ailesidir. Fiyatlar aynı kademedeki kılıçla eşittir.
+ {cls:'war',type:'silah',tier:0,name:'Acemi Kargısı',icon:'war_cift_t0.webp',price:300,yay:1},
+ {cls:'war',type:'silah',tier:1,name:'Kır Demiri',icon:'war_cift_t1.webp',price:1500,yay:1},
+ {cls:'war',type:'silah',tier:2,name:'Bozkır Dişi',icon:'war_cift_t2.webp',price:6000,yay:1},
+ {cls:'war',type:'silah',tier:3,name:'Kara Nöbet',icon:'war_cift_t3.webp',price:20000,yay:1},
+ {cls:'war',type:'silah',tier:4,name:'Kurt Kıran',icon:'war_cift_t4.webp',price:45000,yay:1},
+ {cls:'war',type:'silah',tier:5,name:'Kızıl Hilal',icon:'war_cift_t5.webp',price:85000,yay:1},
+ {cls:'war',type:'silah',tier:6,name:'Gece Yaran',icon:'war_cift_t6.webp',price:140000,yay:1},
+ {cls:'war',type:'silah',tier:7,name:'Fırtına Dişi',icon:'war_cift_t7.webp',price:210000,yay:1},
+ {cls:'war',type:'silah',tier:8,name:'Altın Hüküm',icon:'war_cift_t8.webp',price:310000,yay:1},
+ {cls:'war',type:'silah',tier:9,name:'Ejder Ocağı',icon:'war_cift_t9.webp',price:450000,yay:1},
+ {cls:'war',type:'silah',tier:10,name:'Ay Demiri',icon:'war_cift_t10.webp',price:650000,yay:1},
+ {cls:'war',type:'silah',tier:11,name:'Gök Muhafızı',icon:'war_cift_t11.webp',price:900000,yay:1},
+ {cls:'war',type:'silah',tier:12,name:'Kıyamet Baltası',icon:'war_cift_t12.webp',price:1500000,yay:1},
+ {cls:'war',type:'silah',tier:13,name:'Kor İmparatoru',icon:'war_cift_t13.webp',price:3000000,yay:1}
 ]);
 function kdGearDefinition(it,c=P.cls){if(!it||it.rod)return null;return KD_GEAR_MODELS.find(d=>d.cls===(it.gearClass||c)&&d.type===it.type&&d.tier===it.tier&&!!d.yay===!!it.yay)||null}
 function kdGearName(it,c=P.cls){return it.rod?BLK_OLTA[Math.max(0,Math.min(9,it.plus|0))]:kdGearDefinition(it,c)?.name||TYPES[it.type].tiers[it.tier]}
@@ -250,7 +265,7 @@ const KD_SHOP_KIND=()=>SHOPF==='w'?'w':SHOPF==='a'?'a':'';
 function kdCatalog(){
  const kind=KD_SHOP_KIND(),gear=[],pot=[],scroll=[],wings=[],mounts=[],cls=KD_PLAYABLE_CLASSES.includes(P.cls)?P.cls:'war';
  if(kind)for(const type of kind==='w'?['silah']:SLOTS.filter(t=>!['silah','kanat','pelerin'].includes(t))){const T=TYPES[type];if(!T)continue;const own=['silah','zirh'].includes(type);
-  for(const c of own?[cls,...KD_PLAYABLE_CLASSES.filter(c=>c!==cls)]:[null])for(const yay of c==='nin'&&type==='silah'?[0,1]:[0])for(let t=0;t<T.tiers.length;t++){const d=c?KD_GEAR_MODELS.find(d=>d.cls===c&&d.type===type&&d.tier===t&&!!d.yay===!!yay):null;if(own&&(!d||KD_TIER_LV[t]>KD_DUSME_LV))continue;
+  for(const c of own?[cls,...KD_PLAYABLE_CLASSES.filter(c=>c!==cls)]:[null])for(const yay of (c==='nin'||c==='war')&&type==='silah'?[0,1]:[0])for(let t=0;t<T.tiers.length;t++){const d=c?KD_GEAR_MODELS.find(d=>d.cls===c&&d.type===type&&d.tier===t&&!!d.yay===!!yay):null;if(own&&(!d||KD_TIER_LV[t]>KD_DUSME_LV))continue;
    gear.push({sku:'gear:'+type+':'+t+(c?':'+c:'')+(yay?':yay':''),name:d?.name||T.tiers[t],price:d?.price??Math.max(40,Math.round(KD_SHOP_PRICE[t]*(KD_SHOP_K[type]||.6)/10)*10),art:()=>kdItemIcon({type,tier:t,gearClass:c||undefined,yay}),type,t,yay,lvl:KD_TIER_LV[t],row:type+(c||'')+(yay?'yay':''),w:type==='silah'?3:type==='zirh'?2:1,gearClass:c||undefined})}}
  if(!kind){
   pot.push({sku:'hp',st:'hp',name:kdHp.name,price:KD_HP_PRICE,art:()=>kdSprite(0),row:'pot'});

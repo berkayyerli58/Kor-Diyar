@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.26.222",
+ "surum": "2026.12.27.230",
  "haberler": [
+  {
+   "tarih": "27 Aralık",
+   "baslik": "Savaşçı: çift el silah ve Zihinsel Savaşçı",
+   "maddeler": [
+    "Savaşçıya ikinci yol geldi: Zihinsel Savaşçı. Yetenek Ustası Doruk’tan ücretsiz seçilir.",
+    "14 yeni çift el silahı Silahçı Kerem’de ve ganimette. Artı bastıkça kendi rengiyle canlanır.",
+    "Çift el için ayrı duruş, yürüyüş, koşu ve dört vuruşlu kombo.",
+    "Altı yeni beceri: Demir İrade, Yer Sarsıntısı, Gök Darbesi, Dağ Yaran, Ruh Parçalayan, Kıyamet Mührü.",
+    "Her becerinin görünüşü Normal, Master, Grand Master ve Perfect Master’da değişir.",
+    "Kılıç yolunun becerileri ve kademeleri aynı kaldı. İki yol ayrı saklanır, geçişte hiçbir şey kaybolmaz."
+   ]
+  },
   {
    "tarih": "26 Aralık",
    "baslik": "Ninja: yeni hançer, yay ve zırh setleri",

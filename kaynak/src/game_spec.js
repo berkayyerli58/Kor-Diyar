@@ -80,10 +80,10 @@ function kdMageFive(p){
  if(Array.isArray(p.quickSlots)){const var_=new Set();p.quickSlots=p.quickSlots.map(q=>{if(q?.kind!=='skill')return q;const id=KD_MAG_MAP[q.id]??q.id;if(var_.has(id))return null;var_.add(id);return {kind:'skill',id}})}
  if(p.fx)delete p.fx.weaponAura}
 // Ninja iki daldan seçtiğini, diğer sınıflar tek uzmanlığını kullanır.
-const kdDalOf=p=>p?.cls==='nin'?(SPECS[p.ninDal]?.cls==='nin'?p.ninDal:null):KD_FIXED_SPEC[p?.cls]||null;
+const kdDalOf=p=>p?.cls==='nin'?(SPECS[p.ninDal]?.cls==='nin'?p.ninDal:null):p?.cls==='war'&&p.warDal==='war_zihin'&&SPECS.war_zihin?'war_zihin':KD_FIXED_SPEC[p?.cls]||null;
 const kdBookSlot=()=>RI(0,(SPECS[P.spec]?.act.length||5)-1);
 for(const [c,k] of Object.entries(KD_FIXED_SPEC))CLASSES[c].skills=SPECS[k].act.map(s=>({...s,lvl:1}));
-const spec=()=>P.spec&&(P.spec===KD_FIXED_SPEC[P.cls]||P.cls==='nin'&&SPECS[P.spec]?.cls==='nin')?SPECS[P.spec]:null;
+const spec=()=>P.spec&&(P.spec===KD_FIXED_SPEC[P.cls]||(P.cls==='nin'||P.cls==='war'&&P.spec==='war_zihin')&&SPECS[P.spec]?.cls===P.cls)?SPECS[P.spec]:null;
 const specsOf=c=>c==='nin'?Object.entries(SPECS).filter(([,s])=>s.cls==='nin'):kdClassAvailable(c)&&KD_FIXED_SPEC[c]?[[KD_FIXED_SPEC[c],SPECS[KD_FIXED_SPEC[c]]]]:[];
 function kdMigratePassive(p){
  let refund=0;
@@ -114,7 +114,7 @@ function kdEnsureSpec(p,lesson=false){
  if(!p.specInit&&(!lesson||p.lvl<SPEC_LV)){p.spec=null;return null}
  p.spec=canonical;
  if(!p.specInit){p.specInit=1;p.ss[canonical]={a:SPECS[canonical].act.map(()=>1)}}
- p.ss[canonical]??={a:p.cls==='nin'?SPECS[canonical].act.map(()=>1):[1,0,0,0,1]};
+ p.ss[canonical]??={a:p.cls==='nin'||canonical==='war_zihin'?SPECS[canonical].act.map(()=>1):[1,0,0,0,1]};
  kdMageFive(p);const kdA=p.ss[canonical].a;while(kdA.length<SPECS[canonical].act.length)kdA.push(1);
  return p.ss[canonical]
 }
