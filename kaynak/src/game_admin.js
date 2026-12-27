@@ -8,7 +8,8 @@ const PERMS={
  tl:['panel','tp','spawn','spawnboss','inspect','test','invis','perf','coords','collision','event','drop','exp','gmlog','map','boss','stone'],
  admin:['*']};
 // yönetim paneli sekmesi → gereken yetki
-const TABPERM={gfx:'panel',mon:'spawn',stone:'stone',loot:'drop',boss:'boss',skill:'skills',efsun:'economy',up:'economy',mount:'economy',act:'tp',cfg:'config',roles:'roles',log:'gmlog',perf:'perf',model:'inspect',skilltest:'test'};
+TABS.push(['dukkan','Dükkânlar']);
+const TABPERM={dukkan:'economy',gfx:'panel',mon:'spawn',stone:'stone',loot:'drop',boss:'boss',skill:'skills',efsun:'economy',up:'economy',mount:'economy',act:'tp',cfg:'config',roles:'roles',log:'gmlog',perf:'perf',model:'inspect',skilltest:'test'};
 function myRole(){try{const u=ACC.user&&accDB().users[ACC.user];return (u&&ROLES[u.role])?u.role:'player'}catch(_){return 'player'}}
 staffCan=function(perm){const r=myRole();if(r==='player')return false;const l=PERMS[r];return l.includes('*')||l.includes(perm)};
 // sahipsiz kayıtlarda ilk hesap ADMIN olur (tek kişilik yerel oyun). Sonraki hesaplar Oyuncu başlar.
@@ -24,8 +25,9 @@ function applyRoleUI(){const r=myRole();document.body.dataset.role=r;if(r==='pla
 TABS.push(['roles','Hesap ve Yetki'],['log','Yönetici Kayıtları'],['perf','Performans'],['model','3D Model Lab'],['skilltest','Yetenek Testi']);
 {const _ra=renderAdm;renderAdm=function(){if(!staffCan('panel'))return;if(!staffCan(TABPERM[tab]||'*'))tab='gfx';
   const keep=TABS.slice();TABS.length=0;keep.forEach(t=>{if(staffCan(TABPERM[t[0]]||'*'))TABS.push(t)});
-  try{if(tab==='roles'||tab==='log'||tab==='perf'||tab==='model'||tab==='skilltest'){$('#admTabs').innerHTML=TABS.map(([k,l])=>`<button class="mb ${k===tab?'on':''}" data-tab="${k}">${l}</button>`).join('');$('#admBd').innerHTML=admExtra(tab)}else _ra()}finally{TABS.length=0;keep.forEach(t=>TABS.push(t))}}}
+  try{if(tab==='dukkan'||tab==='roles'||tab==='log'||tab==='perf'||tab==='model'||tab==='skilltest'){$('#admTabs').innerHTML=TABS.map(([k,l])=>`<button class="mb ${k===tab?'on':''}" data-tab="${k}">${l}</button>`).join('');$('#admBd').innerHTML=admExtra(tab)}else _ra()}finally{TABS.length=0;keep.forEach(t=>TABS.push(t))}}}
 function admExtra(t){const r=myRole();
+ if(t==='dukkan')return kdVendorSettings();
  if(t==='roles'){const d=accDB();return `<p class="note">Rolün: <b>${ROLES[r].n}</b>. Yetkiler yerel hesap kaydında tutulur; bu çevrimdışı bir yönetim sistemidir, sunucu güvenliği değildir.</p>
   <table class="k-tbl"><tr><th>Hesap</th><th>Rol</th></tr>${Object.keys(d.users).map(u=>`<tr><td>${esc(u)}${u===ACC.user?' (sen)':''}</td><td><select data-role="${esc(u)}" ${staffCan('roles')&&u!==ACC.user?'':'disabled'}>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${(d.users[u].role||'player')===k?'selected':''}>${v.n}</option>`).join('')}</select></td></tr>`).join('')}</table>
   <p class="note">Kendi rolünü düşüremezsin; son ADMIN hesabı korunur.</p>`}
@@ -95,3 +97,25 @@ document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.opt
 window.__npcMat=()=>{const n=NPCS.find(q=>q.an);const out=[];n.an.c.mixer.getRoot().traverse(o=>{if(o.isMesh){const m=o.material;out.push([o.name,m.type,!!m.map,m.map&&m.map.image&&(m.map.image.width||m.map.image.data&&'data'),m.color.getHexString(),m.metalness,m.roughness,!!m.metalnessMap,m.emissive&&m.emissive.getHexString(),o.visible])}});return JSON.stringify(out)};
 
 window.__tp2=(x,z)=>{P.x=x;P.z=z;P.y=gY(x,z);return 'ok'};
+
+let kdAdmVendor='w';
+function kdVendorSettings(){
+ const rows=Object.values(kdCatalog(kdAdmVendor,true)).flat();
+ return '<p class="note">Yerel NPC satış fiyatları · Boş bırakınca ilk fiyat geçerlidir. Han pazarı ayrı yönetilir.</p>'+
+ '<select id="kdAdmVendor">'+[['w','Silahçı'],['a','Zırhçı'],['','Tüccar']].map(([v,n])=>'<option value="'+v+'" '+(kdAdmVendor===v?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
+ '<table class="k-tbl"><tr><th>Eşya</th><th>Akçe</th><th>Rafta</th></tr>'+rows.map(v=>{
+  const rule=CFG.shop234?.[v.sku];
+  return '<tr data-stock-key="'+esc(v.sku)+'"><td>'+esc(v.name)+'</td><td>'+(v.mount?fmt(v.price):'<input type="number" style="width:100px" min="1" max="1000000000" placeholder="'+v.price+'" value="'+(Number.isSafeInteger(rule?.price)?rule.price:'')+'">')+'</td><td><input type="checkbox" '+(rule?.hidden?'':'checked')+'></td></tr>'
+ }).join('')+'</table>'
+}
+document.addEventListener('change',e=>{
+ if(tab!=='dukkan'||!staffCan('economy'))return;
+ if(e.target.id==='kdAdmVendor'){kdAdmVendor=e.target.value;renderAdm();return}
+ const row=e.target.closest?.('#admBd [data-stock-key]');if(!row)return;
+ const input=row.querySelector('[type=number]');if(input&&!input.reportValidity())return;
+ const key=row.dataset.stockKey,hidden=!row.querySelector('[type=checkbox]').checked;
+ CFG.shop234??={};
+ if(!hidden&&!input?.value)delete CFG.shop234[key];
+ else CFG.shop234[key]={hidden,price:input?.valueAsNumber||null};
+ saveCfg();if(sysKind==='shop'&&!$('#wSys').hidden)kdRenderShop()
+});
