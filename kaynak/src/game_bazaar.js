@@ -119,9 +119,9 @@ function kdBazOpen(tab='browse',stall=0){
  kdBazWin?.close();
  const d=document.createElement('dialog');kdBazWin=d;d.id='kdBaz';
  d.innerHTML=`<style>
- #kdBaz{width:min(610px,93vw);max-height:86vh;margin:auto;padding:12px;color:#f6ebd2;background:linear-gradient(120deg,#28221d,#110f10 70%);border:1px solid #a88752;box-shadow:0 5px 30px #000c,inset 0 0 0 3px #120e0b;font:13px/1.4 var(--k-t,Arial);overflow:auto;pointer-events:auto}
+ #kdBaz{position:fixed;inset:0;z-index:1200;width:min(530px,93vw);box-sizing:border-box;max-height:86vh;margin:auto;padding:12px;color:#f6ebd2;background:linear-gradient(120deg,#28221d,#110f10 70%);border:1px solid #a88752;box-shadow:0 5px 30px #000c,inset 0 0 0 3px #120e0b;font:13px/1.4 var(--k-t,Arial);overflow:auto;pointer-events:auto}
  #kdBaz::backdrop{background:#05040444}
- #kdBaz header,#kdBaz nav,#kdBaz article,#kdBaz .bar{display:flex;align-items:center;gap:7px;margin:4px 0;flex-wrap:wrap}
+ #kdBaz header,#kdBaz nav,#kdBaz article,#kdBaz .bazLine{display:flex;align-items:center;gap:7px;margin:4px 0;flex-wrap:wrap}
  #kdBaz header{justify-content:space-between;border-bottom:1px solid #755c38;padding:0 0 7px}
  #kdBaz b,#kdBaz strong{color:#ffdc90}#kdBaz strong{font: bold 18px Georgia}
  #kdBaz button,#kdBaz input,#kdBaz select{background:#171414;border:1px solid #6b543a;color:#f4e9d7;padding:6px;font:inherit;max-width:100%}
@@ -132,20 +132,39 @@ function kdBazOpen(tab='browse',stall=0){
  #kdBaz article div{flex:1;min-width:126px}
  #kdBaz .icon{display:inline-grid;place-items:center;width:40px;height:42px;position:relative;overflow:hidden;background:#100e0d;border:1px solid #765b3b}
  #kdBaz .icon img,#kdBaz .icon svg{max-width:100%;max-height:100%}
- #kdBaz .bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(49px,1fr));gap:3px;max-height:185px;overflow:auto}
- #kdBaz .bag button{padding:2px;min-width:0}
+ #kdBaz[data-sale]{width:min(394px,94vw)}
+ #kdBaz[data-step="name"] nav,#kdBaz[data-step="name"]>small{display:none}
+ #kdBaz[data-step="drop"]{left:12px;right:auto;top:12vh;bottom:auto;margin:0;max-height:80vh;width:min(420px,calc(100vw - 410px))}
+ #kdBaz .bazLine{height:auto;overflow:visible}
+ #kdBaz .bazLine input{flex:1;min-width:72px}
+ #kdBaz .target{display:flex;gap:9px;align-items:center;justify-content:center;min-height:76px;background:#100e0c;text-align:center}
+ #kdBaz .target.over{background:#533519;border-color:#ffde86}
+ body:has(#kdBaz[open][data-step="drop"]) #wInv{left:auto!important;right:10px!important;top:12px!important;transform:none!important;max-height:calc(100vh - 28px)!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
+ body:has(#kdBaz[open][data-step="drop"]) #wInv :is(#eqs,#invAct,#mats){display:none!important}
+ @media(max-width:740px){#kdBaz[data-step="drop"]{width:calc(100vw - 16px);left:8px;top:6px;max-height:43vh}body:has(#kdBaz[open][data-step="drop"]) #wInv{top:45vh!important;max-height:52vh!important;overflow-y:auto!important}}
  #kdBaz .target{border:1px dashed #ae8959;padding:10px;margin:8px 0;color:#efd6a6}
  #kdBaz .notice{color:#ffaa8c}#kdBaz input{user-select:text}#kdBaz input[type=number]{width:115px}
  </style><header><strong>Oyuncu Pazarı</strong><b></b><button aria-label="Kapat">×</button></header><nav></nav><small></small><p class="notice" role="status"></p><section></section>`;
- document.body.append(d);d.showModal();
+ document.body.append(d);d.show();
  const root=d.querySelector('section'),nav=d.querySelector('nav'),note=d.querySelector('.notice');
  const make=(p,t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p.append(e);return e};
  const btn=(p,x,fn)=>{const e=make(p,'button',x);e.onclick=fn;return e};
  const field=(p,t,tip,val='')=>{const e=make(p,'input');e.type=t;e.ariaLabel=e.placeholder=tip;e.value=val;return e};
  const icon=(p,c)=>{const e=make(p,'span');e.className='icon';e.innerHTML=kdBazArt(c)};
- let query='',sort=0;
+ let query='',sort=0,draft=null;
+ const header=d.querySelector('strong');
+ let resetBag;
+ function dockBag(){
+  const inv=$('#wInv');
+  if(!resetBag){
+   const pos=inv.style.cssText;
+   for(const k of ['left','right','top','bottom','transform','zoom'])inv.style.removeProperty(k);
+   resetBag=()=>{inv.style.cssText=pos;resetBag=null};
+  }
+  inv.hidden=false;renderInv();kdFitWindow(inv)
+ }
  d.querySelector('header button').onclick=()=>d.close();
- d.onclose=()=>{d.remove();if(kdBazWin===d)kdBazWin=null};
+ d.onclose=()=>{resetBag?.();d.remove();if(kdBazWin===d)kdBazWin=null};
  d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')d.close()});
  async function sync(cmd,ref){
   if(kdBazBusy){note.textContent='İşlem sürüyor.';return}
@@ -157,6 +176,9 @@ function kdBazOpen(tab='browse',stall=0){
   const b=kdBazBoard,live=b.list.filter(l=>!l.closed),own=live.find(l=>l.mine);
   d.querySelector('header b').textContent=fmt(P.gold)+' akçe';
   d.querySelector('small').textContent=(b.route.startsWith('local-')?'Yerel pazar · Aynı tarayıcı profilindeki karakterler':'Geliştirme odası · Ortak pazar')+' · '+live.length+' ilan';
+  if(tab!=='sell')resetBag?.();
+  d.toggleAttribute('data-sale',tab==='sell');d.dataset.step='browse';
+  header.textContent='Oyuncu Pazarı';
   root.replaceChildren();nav.replaceChildren();note.textContent='';
   for(const [key,label] of [['browse','Pazar'],['sell','Tezgâh kur'],['own','Tezgâhım'],['cash','Kazanç']]){
    const a=btn(nav,label,()=>{tab=key;stall=0;draw()});if(key===tab)a.className='active'
@@ -167,19 +189,27 @@ function kdBazOpen(tab='browse',stall=0){
    if(b.cash)btn(root,'Akçeyi çantaya aktar',()=>sync({op:'collect'}));return
   }
   if(tab==='sell'){
-   if(!own)make(root,'p','Yelkor meydanında ilk ilan için 1 Pazar Paketi gerekir. Tüccar → Pazar Paketi. Çantanda '+(P.mats.pazar||0)+' paket var.');
-   else make(root,'p',own.title+' · Yeni ilan aynı tezgâha eklenir.');
-   const bar=make(root,'div');bar.className='bar';
-   const title=field(bar,'text','Tezgâh adı',own?.title||P.name+' Pazarı');title.maxLength=24;title.disabled=!!own;
-   const hours=make(bar,'select');hours.ariaLabel='Süre';
-   for(const h of [6,12,24,48,72])hours.add(new Option(h+' saat',h,false,h===24));
-   hours.hidden=!!own;
-   make(root,'b','Çantam');
-   const bag=make(root,'div');bag.className='bag';
-   const target=make(root,'div','Satmak istediğin eşyayı buraya sürükle veya üzerine tıkla.');target.className='target';
-   const form=make(root,'div');form.className='bar';
-   const entries=[...P.inv.map(it=>({it,qty:1})),...kdStacks().filter(s=>s.count>0&&s.group!=='beast').map(s=>({id:s.id,qty:s.count}))].filter(kdBazValid);
-   let dragging;
+   if(own)draft={title:own.title,hours:24};
+   if(!draft){
+    d.dataset.step='name';header.textContent='Tezgâh adı';
+    const bar=make(root,'div');bar.className='bazLine';
+    const title=field(bar,'text','Tezgâh adı',P.name+' Pazarı');title.maxLength=24;
+    const hours=make(bar,'select');hours.ariaLabel='Süre';
+    for(const h of [6,12,24,48,72])hours.add(new Option(h+' saat',h,false,h===24));
+    make(root,'p','İlk ilanda 1 Pazar Paketi kullanılır. Çantanda '+(P.mats.pazar||0)+' paket var.');
+    const next=()=>{
+     const name=title.value.trim();
+     if(!/^[-\p{L}\p{N} .]{1,24}$/u.test(name)){note.textContent='1–24 karakterlik bir ad yaz.';return}
+     if(!(P.mats.pazar>0)){note.textContent='Tüccar Ayaz’dan Pazar Paketi al.';return}
+     draft={title:name,hours:+hours.value};draw()
+    };
+    btn(root,'Devam',next);title.onkeydown=e=>{if(e.key==='Enter')next()};title.focus();title.select();return
+   }
+   d.dataset.step='drop';header.textContent=draft.title;
+   if(!own)btn(root,'Adı değiştir',()=>{resetBag?.();draft=null;draw()});
+   dockBag();
+   const target=make(root,'div','Envanterden bir eşyayı buraya sürükle.');target.className='target';
+   const form=make(root,'div');form.className='bazLine';
    function choose(c){
     target.replaceChildren();form.replaceChildren();icon(target,c);make(target,'b',kdBazLabel(c));
     const copy=structuredClone(c);
@@ -189,18 +219,22 @@ function kdBazOpen(tab='browse',stall=0){
      const n=+qty.value,v=+price.value;
      if(!Number.isSafeInteger(v)||v<1||v>1e9||!Number.isInteger(n)||n<1||n>c.qty){note.textContent='Geçerli adet ve toplam fiyat gir.';return}
      const cargo={...copy,qty:n};
-     const cmd={op:'sell',cargo,price:v,title:title.value.trim(),hours:+hours.value};
+     const cmd={op:'sell',cargo,price:v,...draft};
      confirmSale(kdBazLabel(cargo)+' · '+fmt(v)+' akçe'+(own?'':' · 1 paket'),()=>sync(cmd,c.it))
     })
    }
-   for(const c of entries){
-    const el=btn(bag,'',()=>choose(c));icon(el,c);el.ariaLabel=el.title=kdBazLabel(c);el.draggable=true;
-    el.ondragstart=e=>{dragging=c;e.dataTransfer.setData('text/plain',el.title)};el.ondragend=()=>dragging=null
-   }
-   target.ondragover=e=>e.preventDefault();target.ondrop=e=>{e.preventDefault();if(dragging)choose(dragging)};
-   if(!entries.length)make(root,'p','Çantanda satışa uygun eşya yok.');return
+   target.ondragover=e=>{e.preventDefault();target.classList.add('over')};
+   target.ondragleave=()=>target.classList.remove('over');
+   target.ondrop=e=>{
+    e.preventDefault();target.classList.remove('over');
+    const t=kdTasi;
+    const c=t?.it&&!t.giyili&&P.inv.includes(t.it)?{it:t.it,qty:1}:t?.id?{id:t.id,qty:kdTasiSay(t)}:null;
+    if(!kdBazValid(c)){note.textContent='Satışa uygun bir çanta eşyası seç.';return}
+    note.textContent='';choose(c)
+   };
+   return
   }
-  const bar=make(root,'div');bar.className='bar';
+  const bar=make(root,'div');bar.className='bazLine';
   const search=field(bar,'search','Eşya veya satıcı ara',query),order=make(bar,'select');
   for(const t of ['En yeni','Ucuzdan pahalıya','Pahalıdan ucuza','Birim fiyat'])order.add(new Option(t));
   order.selectedIndex=sort;

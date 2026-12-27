@@ -456,8 +456,8 @@ body[data-kmenu] :is(#lootL,#rareN,#banner,#hud,#fxbar,#qtrack,#dgq,.win:not(#kd
 .kd-bag-head span{font-size:11px;color:#a99779}
 #kdBagNav .kd-tabs{gap:4px;margin:5px 0}
 #kdBagNav .kd-tab{flex:1;padding:5px 3px;font-size:11px}
-.kd-page-tabs{display:flex;gap:4px;margin:4px 0}
-.kd-page-tabs .kd-tab{flex:1}
+.kd-page-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.kd-page-tabs .kd-tab{flex:1 0 28px}
 #grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px;flex:none}
 #grid .kd-bag-cell{position:relative;display:block;aspect-ratio:1;min-width:0;width:100%;height:auto;max-width:none;background:#120d09;border:1px solid #82633b;border-radius:4px;padding:3px!important;overflow:hidden;cursor:pointer}
 #grid .kd-bag-cell.kd-blank{opacity:.65;cursor:default;background:#100c09;border-color:#4f3a23}
@@ -1257,6 +1257,22 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-loot-row>span:first-child{display:grid;place-items:center;position:relative;flex:0 0 30px;height:30px;background:#100d09;border:1px solid #554228}
 .kd-loot-row svg{width:100%;height:100%}
 @media(max-width:540px){#khud #ktf{max-width:calc(100vw - 60px)}.kd-loot-list{max-height:min(38vh,calc(100vh - 325px))}}
+
+/* Yelkor 240 · anchor long items to the same vertical cells as vendor stock. */
+#wInv #grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:6/8;height:auto!important;min-height:0;width:100%;gap:4px;align-items:stretch}
+#wInv #grid .kd-bag-cell{aspect-ratio:auto!important;height:100%!important;min-height:0!important;box-sizing:border-box;overflow:hidden}
+#wInv #grid .kd-bag-cell :is(img,.kd-arti){width:100%;height:100%;object-fit:contain}
+#wInv #grid .kd-span3:not(.kd-straight) img{transform:rotate(-45deg) scale(1.95)}
+#wInv #grid .kd-span2 img{transform:scale(1.72)}
+#wSys:has(#sysBd .kd-dk){--tile:clamp(26px,min(4.85vw,calc((100vh - 260px)/10)),48px);width:min(calc(10 * var(--tile) + 62px),96vw)!important;top:3vh!important;max-height:94vh!important}
+#wSys:has(.kd-dk) #sysBd{max-height:calc(94vh - 50px);overflow:auto;overscroll-behavior:contain}
+#wSys .kd-dk{--c:min(var(--tile),calc((96vw - 56px)/10));grid-template-columns:repeat(10,var(--c));width:calc(10 * var(--c) + 14px);box-sizing:border-box;min-height:0;max-height:calc(10 * var(--c) + 2px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#aa824d #19130f}
+#wSys .kd-dk::-webkit-scrollbar{width:10px}
+#wSys .kd-dk::-webkit-scrollbar-thumb{background:#906a39;border:2px solid #1c150e}
+#wSys .kd-dk-es img.blk-im{width:100%;height:100%;object-fit:contain}
+#wSys .kd-dk-adet{flex-wrap:wrap}
+#wSys .kd-dk-alt{min-width:0;flex-wrap:wrap}
+@media(max-height:560px){#wSys .kd-dk{max-height:52vh}}
 
 /* =================== YENİ GÖRÜNÜM (170) ===================
    body.kd-yeni: çerçevesiz, hafif ve ekranın kenarında kalan arayüz. */

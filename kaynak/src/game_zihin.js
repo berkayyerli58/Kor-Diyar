@@ -188,6 +188,55 @@ function kdCeTas(C,x,z,n,r,guc=1,gec=0,dir=null,L=0){
  const om=1.5,ton=/ayaz/i.test(typeof kdMapOf==='function'?String(kdMapOf(x,z)):'')?0x8a97a2:0x7a6a56,m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{uAge:{value:0},uOm:{value:om},uBase:{value:new THREE.Color(C.r[1])},uHi:{value:new THREE.Color(C.r[2])},uTas:{value:new THREE.Color(ton)},uIsik:{value:.35+.65*Math.max(0,Math.min(1,(typeof sun!=='undefined'&&sun?.intensity||2)/2.5))}},vertexShader:KD_CE_TAS_VS,fragmentShader:KD_CE_TAS_FS}));
  m.position.set(x,y0,z);m.frustumCulled=false;kdFxAdd(m,om,true,null,{priority:1,delay:gec})}
 /* Demir İrade sürerken omuz ve göğüs çevresinde ağır ağır yükselen kıvılcım. Bir oyuncu = bir çizim. */
+// Persistent protection mark. One reusable draw, independent of the weapon rig.
+let kdWard=null;
+function kdWardTick(){
+ const f=P.fx?.irade;
+ if(!f||!(f.t>0)||dead||P.cls!=='war'||!me?.obj?.visible){
+  kdWard?.removeFromParent();return
+ }
+ if(!kdWard){
+  const geometry=new THREE.PlaneGeometry(2,2,8,8);
+  geometry.rotateX(-Math.PI/2);
+  const material=new THREE.ShaderMaterial({
+   uniforms:{wardBase:{value:new THREE.Color()},wardEdge:{value:new THREE.Color()},wardTime:{value:0},wardRank:{value:0},wardAlpha:{value:0}},
+   transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
+   vertexShader:`varying vec2 wardUv;
+    void main(){wardUv=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`varying vec2 wardUv;
+    uniform vec3 wardBase,wardEdge;uniform float wardTime,wardRank,wardAlpha;
+    float band(float d,float w,float aa){return 1.-smoothstep(w,w+aa,abs(d));}
+    void main(){
+     float r=length(wardUv),aa=max(.006,fwidth(r));
+     float a=atan(wardUv.y,wardUv.x+.00001)-wardTime*.38;
+     float seam=1.-smoothstep(.018,.075,abs(sin(a*.5)));
+     float rim=band(r-.845,.013,aa);
+     float inner=band(r-.736,.006,aa)*( .4+.6*smoothstep(-.7,.4,cos(6.*a)));
+     float glow=exp(-abs(r-.84)*18.)*(.78+.16*sin(3.*a+wardTime*2.));
+     float flecks=band(r-.79,.025,aa)*smoothstep(.94,1.,cos(16.*a))*.18*wardRank;
+     float light=(rim*.75+inner*.55+glow*.58+flecks)*(1.-seam*.85);
+     vec3 col=mix(wardBase,wardEdge,.32*rim+.22*inner+.36*flecks);
+     gl_FragColor=vec4(col,clamp(light,0.,1.)*wardAlpha);
+     #include <colorspace_fragment>
+    }`
+  });
+  kdWard=new THREE.Mesh(geometry,material);kdWard.name='kd_irade_guard';kdWard.renderOrder=1;
+ }
+ if(!kdWard.parent)scene.add(kdWard);
+ const rank=kdSkillRank(f.lv||1),u=kdWard.material.uniforms,pos=me.obj.position;
+ u.wardBase.value.setHex(rank.base);u.wardEdge.value.setHex(rank.hi);
+ u.wardRank.value=rank.index;u.wardTime.value=now;
+ u.wardAlpha.value=(.65+.10*rank.index)*Math.min(1,f.t*4);
+ const radius=1.04+.075*rank.index;
+ kdWard.scale.set(radius,1,radius);
+ const last=kdWard.position;
+ if(last.x!==pos.x||last.z!==pos.z||last.y===0||kdWard.userData.rank!==rank.index){
+  const h=gY(pos.x,pos.z),p=kdWard.geometry.attributes.position;
+  last.set(pos.x,h+.045,pos.z);kdWard.userData.rank=rank.index;
+  for(let i=0;i<p.count;i++)p.setY(i,clamp(gY(pos.x+p.getX(i)*radius,pos.z+p.getZ(i)*radius)-h,-.5,.5));
+  p.needsUpdate=true
+ }
+}
 const KD_IRADE_AURALAR=[],KD_IRADE_N=[10,16,24,34];
 function kdIradeAura(dt,actor){
  let a=actor.kdIradeAura;const f=P.fx?.irade,ac=f?.t>0&&!dead&&P.cls==='war'&&actor.obj.visible&&camera.position.distanceTo(actor.obj.position)<34;
@@ -197,7 +246,7 @@ function kdIradeAura(dt,actor){
  for(let j=0;j<n;j++){const q=a.z[j];q.t+=dt/q.om;if(q.t>=1){if(!ac){A.aYas.setX(j,1);continue}q.t=q.t>1.9?Math.random():0;q.om=.9+.7*Math.random();a.K[j%6].getWorldPosition(v);const h=Math.random()*6.283,w=.09+.06*Math.random();A.position.setXYZ(j,v.x+Math.sin(h)*w,v.y+.02,v.z+Math.cos(h)*w);q.h=h;q.v=.22+.22*Math.random();A.aBoy.setX(j,.075+.06*Math.random()+.014*r.index)}
   A.position.setXYZ(j,A.position.getX(j)+Math.sin(q.h+q.t*3)*.05*dt,A.position.getY(j)+q.v*dt,A.position.getZ(j)+Math.cos(q.h+q.t*3)*.05*dt);A.aYas.setX(j,q.t)}
  a.o.geometry.setDrawRange(0,n);for(const k in A)A[k].needsUpdate=true;u.uPix.value=innerHeight*.9*(renderer.getPixelRatio?.()||1);u.uGuc.value=a.guc*(.62+.12*r.index);u.uBase.value.setHex(r.base);u.uHi.value.setHex(r.hi)}
-{const o=update;let t=0;update=function(dt){o(dt);if((t+=dt)<1)return;t=0;for(let i=KD_IRADE_AURALAR.length-1;i>=0;i--){const [a,c]=KD_IRADE_AURALAR[i];if(now-a.son>1.5){a.o.removeFromParent();a.o.geometry.dispose();a.o.material.dispose();c.kdIradeAura=null;KD_IRADE_AURALAR.splice(i,1)}}}}
+{const o=update;let t=0;update=function(dt){o(dt);kdWardTick();if((t+=dt)<1)return;t=0;for(let i=KD_IRADE_AURALAR.length-1;i>=0;i--){const [a,c]=KD_IRADE_AURALAR[i];if(now-a.son>1.5){a.o.removeFromParent();a.o.geometry.dispose();a.o.material.dispose();c.kdIradeAura=null;KD_IRADE_AURALAR.splice(i,1)}}}}
 
 
 /* ---- her becerinin görünüşü: tek olay, bütün istemcilerde aynı çizilir ---- */
