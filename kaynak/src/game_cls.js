@@ -506,9 +506,100 @@ const previewPlinth=(()=>{
 })();
 let previewView={yaw:.25,dist:1};
 function kdPreviewShowcase(actor,c){
+ if(c==='war'&&actor.kdCe&&actor.an.c.acts.kd_ce_salute)return 'kd_ce_salute';
  if(c==='nin')return 'kd_nin_'+(actor.kdNinMod||'unarmed')+'_showcase';
  return 'kd_showcase_'+(actor.kdSockets?.size?'armed':'unarmed');
 }
+// Menu-only ribbons. One reusable dynamic mesh, no world effects or combat events.
+let kdCeremony;
+function kdCeremonyMesh(){
+ const geometry=new THREE.BufferGeometry(),n=2600;
+ for(const [key,size] of [['position',3],['color',4]])geometry.setAttribute(key,new THREE.BufferAttribute(new Float32Array(size*n),size).setUsage(THREE.DynamicDrawUsage));
+ const mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+ mesh.frustumCulled=false;mesh.renderOrder=5;mesh.visible=false;previewScene.add(mesh);
+ const colors={war:[0xff6021,0xffdc77],mag:[0x7330f5,0xe1baff],nin:[0x00b9ad,0xbaffee],spi:[0x41d6ff,0xfff1be]};
+ for(const c in colors)colors[c]=colors[c].map(v=>new THREE.Color(v));
+ return {mesh,colors,hand:new THREE.Vector3()};
+}
+function kdCeremonyTick(actor,c){
+ const a=actor.an.cur,clip=a?.getClip(),t=clip?a.time/clip.duration:0;
+ if(kdCeremony)kdCeremony.mesh.visible=false;
+ if(!clip?.userData?.kdShowcase||!['war','mag','nin','spi'].includes(c)||t<=.06||t>=.94||prevFX)return 0;
+ const {mesh,colors,hand}=kdCeremony??=kdCeremonyMesh(),g=mesh.geometry,p=g.attributes.position,col=g.attributes.color;
+ const [edge,core]=colors[c],still=previewPlinth.userData.still,scale=still?.35:1;
+ const smooth=THREE.MathUtils.smoothstep,beat=(s,m,e)=>smooth(t,s,m)*(1-smooth(t,m,e));
+ const hit=actor.kdCe?.53:c==='war'?.47:c==='nin'?.32:c==='mag'?.58:.45;
+ const power=beat(.08,hit,.91),tau=Math.PI*2;
+ let count=0;
+ function vertex(x,y,z,color,v){
+  p.setXYZ(count,x,y,z);col.setXYZW(count++,color.r,color.g,color.b,v*scale);
+ }
+ // Each arc has a tapered luminous edge and a soft falloff on both sides.
+ function ribbon(alpha,width,curve){
+  if(alpha<.001)return;
+  let X,Y,Z,W,A;
+  for(let i=0;i<=32;i++){
+   const u=i/32,[x,y,z]=curve(u),v=Math.sin(Math.PI*u),w=width*Math.sqrt(v),b=v*alpha;
+   if(i)for(const d of [-1,1]){
+    const k=d<0?.28:1;
+    const mid=.32*d*k;
+    vertex(X,Y,Z,core,A);vertex(X,Y+W*mid,Z,edge,A*.82);vertex(x,y,z,core,b);
+    vertex(x,y,z,core,b);vertex(X,Y+W*mid,Z,edge,A*.82);vertex(x,y+w*mid,z,edge,b*.82);
+    vertex(X,Y+W*mid,Z,edge,A*.82);vertex(X,Y+W*d*k,Z,edge,0);vertex(x,y+w*mid,z,edge,b*.82);
+    vertex(x,y+w*mid,z,edge,b*.82);vertex(X,Y+W*d*k,Z,edge,0);vertex(x,y+w*d*k,z,edge,0);
+   }
+   X=x;Y=y;Z=z;A=b;W=w;
+  }
+ }
+ const bone=kdRigBone(actor.obj,c==='mag'?'LeftHand':'RightHand');
+ if(!bone)return 0;
+ bone.getWorldPosition(hand);
+ if(c==='war'){
+  const f=smooth(t,hit-.14,hit+.11);
+  ribbon(beat(hit-.17,hit,hit+.15),.14,u=>{
+   const ang=-2.1+f*3.9-u*2.4;
+   return [Math.sin(ang)*.95,.88+.37*(u-f)+.29*Math.sin(u*3),Math.cos(ang)*.84];
+  });
+  const r=.18+smooth(t,hit,hit+.27)*.91;
+  for(const d of [-1,1])ribbon(beat(hit,hit+.06,hit+.28),.075,u=>[d*r*Math.cos(u*2.94),.045,d*r*Math.sin(u*2.94)]);
+ }else if(c==='nin'){
+  const bow=actor.kdNinMod==='b';
+  for(const d of [-1,1]){
+   const peak=bow?.53:d===1?.32:.53,f=smooth(t,peak-.12,peak+.1);
+   ribbon(beat(peak-.12,peak,peak+.14),.062,u=>bow?
+    [d*(1-u)*.45,1.28-.15*(1-u),.4+u*.55+f*.45]:
+    [d*(1.55*f-.86-u*.83),1.08+.48*(u-f),.6+.15*Math.sin(u*Math.PI)]);
+  }
+ }else if(c==='mag'){
+  for(const d of [-1,1])ribbon(power,.08,u=>{
+   const ang=9*u-9*t,r=(1-u)*.69+.052;
+   return [hand.x*u+d*Math.cos(ang)*r,.07+hand.y*u,d*r*Math.sin(ang)+hand.z*u];
+  });
+  ribbon(beat(.48,.59,.8),.055,u=>[hand.x+.32*Math.cos(tau*u),hand.y+.075+.32*Math.sin(tau*u),hand.z-.05]);
+ }else{
+  // An open pearl crescent rises behind the shoulders. Ripples originate at the bell hand.
+  ribbon(power,.19,u=>[.76*Math.cos(4.8*u+1.65),1.16+.76*Math.sin(4.8*u+1.65),-.46]);
+  for(const start of [.26,.42]){
+   const r=.05+.59*smooth(t,start,start+.42);
+   ribbon(beat(start,start+.14,start+.43),.052,u=>[hand.x+r*Math.cos(tau*u),hand.y+.08+.17*r*Math.sin(tau*u),hand.z+r*Math.sin(tau*u)]);
+  }
+ }
+ const n=qk==='low'?16:48;
+ for(let i=0;i<n;i++){
+  const u=(i*.618034)%1,v=(i*.3817)%1,ang=2.4*i+t*2;
+  const f=(t*(c==='war'?2.7:1.38)+v)%1,r=.26+u*.67,w=.005+.009*v;
+  let x=r*Math.cos(ang),y=.04+1.86*f,z=r*Math.sin(ang);
+  if(c==='war'){const b=Math.max(0,(t-hit)*3.1);x*=1.6*b;y=.05+u*3*b*(1-b);z*=1.6*b;if(b<=0||b>=1)continue}
+  if(c==='mag'){x+=hand.x*f;z+=hand.z*f;y*=.82}
+  if(c==='nin'){x+=(i%2?1:-1)*.45*f;y=.52+.88*u}
+  const b=Math.sin(f*Math.PI)*power;
+  vertex(x-w,y,z,edge,b);vertex(x+w,y,z,core,b);vertex(x+.012,y+w*4,z,edge,0);
+ }
+ g.setDrawRange(0,count);p.needsUpdate=true;col.needsUpdate=true;mesh.visible=count>0;
+ previewLights[2].intensity+=power*scale*.9;
+ return still?0:power;
+}
+
 let previewSpell=null;
 function kdPreviewSpell(actor,c){
  const a=actor.an.cur,clip=a?.getClip(),on=clip?.userData?.kdShowcase&&(c==='mag'||c==='spi');
@@ -558,7 +649,7 @@ async function kdSyncPortraitWeapon(actor,c){
  actor.idleClip=actor.an.c.acts[relaxed]?relaxed:'kd_select_idle';
  actor.an.loop(actor.idleClip);
  if(c==='nin'){actor.an.kdSahip=actor;if(menuMode==='create')it=null;actor.kdNinBekle=!!it&&!kdNinSilah(it.yay,it.tier);kdNinKur(actor,it);actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip);actor.gestureReady=true;previewDirty=true;return}
- actor.kdCiftBekle=false;if(c==='war'&&it&&kdCiftEl(it)){if(!kdCiftModel(it.tier)){actor.kdCiftBekle=true;return}if(kdCiftTak(actor,it)){actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip)}actor.gestureReady=true;previewDirty=true;return}
+ actor.kdCiftBekle=false;if(c==='war'&&it&&kdCiftEl(it,c)){if(!kdCiftModel(it.tier)){actor.kdCiftBekle=true;return}if(kdCiftTak(actor,it)){actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip)}actor.gestureReady=true;previewDirty=true;return}
  if(!it){actor.gestureReady=true;return}
  try{
   const own=await kdTierWeaponReady(c,it.tier);const model=own||(c==='war'?await kdPortraitSword(it.tier):c==='mag'?await clsWeapon(c):null);
@@ -585,7 +676,7 @@ async function showPreview(){const c=wantedPreview();if(!c||!CLASSES[c]){hidePre
  kdSyncPreviewArmor(preview,c);prevCls=c;prevYaw=({war:.25,mag:.12,spi:.16,nin:.22,asn:.085})[c]||0;prevDist=1;previewDirty=true;
  previewView.yaw=prevYaw-.32;previewView.dist=1.12;
  }catch(e){console.warn('Karakter önizlemesi',e)}finally{if(token===previewToken){prevBusy=false;pendingPreviewClass=null}}}
-function dropPreview(){previewAnimating=false;if(preview){kdClearPortraitWeapon(preview);kdArmorDetach(preview);preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
+function dropPreview(){if(kdCeremony)kdCeremony.mesh.visible=false;if(previewSpell)previewSpell.visible=false;previewAnimating=false;if(preview){kdClearPortraitWeapon(preview);kdArmorDetach(preview);preview.an.reset();previewScene.remove(preview.obj);for(const m of preview.mats)m.dispose();preview=null;prevCls=null}previewDirty=true}
 function hidePreview(){previewToken++;prevBusy=false;pendingPreviewClass=null;dropPreview();if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
 function previewSkill(i){const C=CLASSES[newCls],s=C.skills[i];if(!s)return;
  if(preview){previewDirty=true;preview.an.once(kdMagicClass(newCls)&&preview.an.c.acts[kdMagicClipName(s,newCls)]?kdMagicClipName(s,newCls):s.anim||'atk1',kdMagicClass(newCls)?.78:1.0);if(prevFX){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose()}const m=new THREE.Mesh(new THREE.RingGeometry(.23,.29,64),new THREE.MeshBasicMaterial({color:s.col||0xffc56b,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.04;previewScene.add(m);prevFX={mesh:m,t:0}}
@@ -613,7 +704,7 @@ function menuCam(dt){
  const grade={war:0xffbc84,mag:0xb3a0e5,spi:0xb6d7ea,nin:0xb7c7ec};previewLights[2].color.setHex(grade[prevCls]||0xffca8a);
  kdWeaponRigRestore(preview);kdMageRestore(preview);kdFanRestore(preview);preview.an.update(dt);preview.an.loop(preview.idleClip||'idle');kdMageStaffPose(preview,dt);kdFanPose(preview);kdWeaponRigAfterPose(preview,dt);
  // The natural idle stays planted. A dedicated, non-combat class gesture
- // plays once when selected, then periodically after a long quiet pause.
+ // plays once when selected, and can be replayed by selecting again.
  preview.obj.scale.y=preview.obj.userData.idleBaseY;preview.obj.rotation.z=0;
  if(!prevFX&&preview.gestureReady&&preview.an.lock<=0){
   preview.nextGesture-=dt;
@@ -621,7 +712,7 @@ function menuCam(dt){
    const clip=kdPreviewShowcase(preview,prevCls);
    if(preview.an.c.acts[clip]){
     preview.an.once(clip,1,.22);preview.an.lock=preview.an.c.acts[clip].getClip().duration-.12;
-    preview.gestureIndex++;preview.nextGesture=14+(preview.gestureIndex%3)*3;
+    preview.gestureIndex++;preview.nextGesture=Infinity;
    }else preview.nextGesture=Infinity;
   }
  }
@@ -630,8 +721,9 @@ function menuCam(dt){
  // Orbit and zoom ease rather than snap.
  const orbitK=1-Math.exp(-dt*10);previewView.yaw+=Math.atan2(Math.sin(prevYaw-previewView.yaw),Math.cos(prevYaw-previewView.yaw))*orbitK;previewView.dist+=(prevDist-previewView.dist)*orbitK;
  if(prevFX){prevFX.t+=dt;const k=prevFX.t/.8;prevFX.mesh.scale.setScalar(1+k*5);prevFX.mesh.material.opacity=.8*Math.max(0,1-k);if(k>=1){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
+ const emphasis=kdCeremonyTick(preview,prevCls);
  const mobile=innerWidth<=820,h=preview.height,span=h/(mobile?.37:.60);
- const dist_=span/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)))*previewView.dist;
+ const dist_=span/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)))*previewView.dist*(1-.052*emphasis);
  const centerY=mobile?h*.5-span*.22:h*.56;
  previewCamera.position.set(Math.sin(previewView.yaw)*dist_,centerY+(prevCls==='asn'?.48:.11),Math.cos(previewView.yaw)*dist_);previewCamera.lookAt(0,centerY,0);
  if(!previewPlinth.userData.still)previewPlinth.userData.relief.phase.value+=Math.min(dt,.05)*.68;
