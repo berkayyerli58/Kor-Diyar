@@ -1202,6 +1202,24 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 @media(max-width:540px){#kpl{transform:scale(.62);left:3px;top:3px}}
 
 /* 229 · Seçili hedefin ganimeti */
+/* Yelkor Hanı */
+#kdHan{width:min(500px,92vw);max-height:85vh;padding:0;color:#f9f1df;border:1px solid #b79255;background:linear-gradient(120deg,#281f19,#111317 68%);box-shadow:0 14px 55px #000a,inset 0 0 0 3px #141110;font:14px/1.4 var(--k-t);font-variant-numeric:tabular-nums;pointer-events:auto}
+#kdHan::backdrop{background:#09060355}
+#kdHan header,#kdHan article,#kdHan nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#kdHan header{color:#ffda91;font:bold 18px Georgia;padding:12px 14px;background:linear-gradient(#4e3723,#221912);border-bottom:1px solid #946136}
+#kdHan header span{margin-left:auto;font:14px var(--k-t)}
+#kdHan nav{padding:10px 12px;gap:4px}
+#kdHan section{padding:0 16px 16px;max-height:55vh;overflow:auto;min-height:180px}
+#kdHan article{border-bottom:1px solid #be996032;padding:9px 0}
+#kdHan article div{flex:1;min-width:100px;overflow-wrap:anywhere}
+#kdHan small{display:block;color:#d6c5a8;font-size:13px}
+#kdHan i{width:36px;text-align:center;font:26px/36px Georgia;border-radius:50%;border:1px solid #896c43;background:radial-gradient(#4b382b,#120f11);text-shadow:0 0 9px currentColor}
+#kdHan button,#kdHan input{background:#181411;border:1px solid #775d3d;color:#fff0cc;padding:5px 8px;font:inherit;border-radius:2px}
+#kdHan button{cursor:pointer}#kdHan button:is(:hover,.chosen){background:#54351c;color:#ffd98d;border-color:#d59c50}#kdHan button:disabled{opacity:.55}
+#kdHan input{user-select:text;width:88px}#kdHan input[type=search]{width:100%}
+.kd-loot-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;color:#e4d8be;background:#0003;padding:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.kd-loot-stats b{color:#fff;float:right}.kd-loot-stats strong{grid-column:1/-1;color:#ffda89}
+
 #khud .kd-loot-toggle,#kd-target-loot button{background:radial-gradient(circle at 45% 25%,#553d22,#1b120d 80%);color:#ffe1a1;border:1px solid #b49358;box-shadow:0 0 0 2px #0d0906,inset 0 0 0 2px #291e12;border-radius:50%;font:bold 16px/1 Georgia,serif;padding:0;width:23px;height:23px;cursor:pointer}
 #khud .kd-loot-toggle{position:absolute;top:50%;right:0;transform:translate(60%,-50%)}
 #khud .kd-loot-toggle:is(:hover,:focus-visible,[aria-expanded=true]),#kd-target-loot button:hover{color:white;border-color:#ffe4a0;box-shadow:0 0 6px #c7893c}

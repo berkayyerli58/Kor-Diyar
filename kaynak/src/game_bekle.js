@@ -19,3 +19,37 @@ function kdEgim(e,dt,d){
  e.egT=(e.egT||0)-dt;if(e.egT<=0){e.egT=d<30?.08:.3;const s=Math.max(.5,sizeOf(e)*1.2),a=Math.sin(r.y),b=Math.cos(r.y),h=(x,z)=>H(e.x+x,e.z+z);
   e.egX=clamp(-Math.atan2(h(a*s,b*s)-h(-a*s,-b*s),2*s)*.92,-.55,.55);e.egZ=clamp(Math.atan2(h(b*s*.4,-a*s*.4)-h(-b*s*.4,a*s*.4),.8*s)*.8,-.4,.4)}
  const k=Math.min(1,dt*7);r.x+=(e.egX-r.x)*k;r.z+=(e.egZ-r.z)*k}
+
+// A removable upper-body layer. No root movement or weapon socket edits.
+const kdRestMedia=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+function kdRestUndo(a){
+ const q=a.kdRest;
+ if(q?.active){for(const b of q.bones)b.node.quaternion.copy(b.base);q.active=false}
+}
+function kdRestTick(a,cls,dt,free){
+ if(!free||kdRestMedia?.matches||a.an.lock>0||!/idle$/i.test(a.an.cur?.getClip()?.name||'')){
+  if(a.kdRest)a.kdRest.t=0;
+  return
+ }
+ let q=a.kdRest;
+ if(!q){
+  q=a.kdRest={t:0,phase:a.obj.id%17*.37,bones:[]};
+  for(const name of ['Spine2','Head']){
+   const node=kdRigBone(a.obj,name);
+   if(node)q.bones.push({node,base:node.quaternion.clone(),head:name==='Head'})
+  }
+ }
+ q.t+=dt;
+ const t=q.t,p=(t+q.phase)%16,fade=Math.min(1,t/.6);
+ const gesture=p>8&&p<11?Math.sin((p-8)*Math.PI/3)**2*fade:0;
+ const breath=fade*Math.sin(t*1.85+q.phase)*.012;
+ // Warrior checks his guard, Ninja glances sideways, Mage looks down, Moon lifts her chin.
+ const yaw=cls==='nin'?-.23:cls==='war'?.13:cls==='mag'?-.09:.105;
+ const nod=cls==='mag'?.16:cls==='spi'?-.105:cls==='war'?.09:.025;
+ for(const b of q.bones){
+  b.base.copy(b.node.quaternion);
+  b.node.rotateY(yaw*gesture*(b.head?.76:.24));
+  b.node.rotateX(b.head?nod*gesture-breath*.55:breath);
+ }
+ q.active=true
+}

@@ -127,20 +127,20 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
 function kdStrikeSparks(t,y,s,heavy,step,critical=t.kdCritical){
  if(typeof addFx!=='function'||typeof THREE==='undefined')return;
  const yaw=Math.atan2(t.x-P.x,t.z-P.z),dx=Math.sin(yaw),dz=Math.cos(yaw);
- const rad=Math.max(.20,Math.min(1.35,kdBodyRadius(t)*.76)),x=t.x-dx*rad,z=t.z-dz*rad,side=step===1?-1:1;
+ const rad=Math.max(.20,Math.min(1.35,kdBodyRadius(t)*.76)),x=t.x-dx*rad,z=t.z-dz*rad,side=step%2===1?-1:1;
  const stone=t.kind==='stone',color=critical?0xffe294:stone?0xd9bf91:P.cls==='spi'?0xbceaff:0xffbc70;
  // Kor already has its own crack and dust effect. Limit duplicate particles,
  // especially when a high attack-speed combo hits several targets.
  const quality=typeof Q==='undefined'?1:Q.fxq;
  const count=stone?(heavy?3:2):quality===0?(heavy?3:2):heavy?6:3;
  for(let i=0;i<count;i++){
-  const v=(i+1)/count,across=side*(.16+.37*v),out=.06+.06*(i%3);
+  const v=(i+1)/count,across=(critical&&i%2?-side:side)*(.16+.37*v)*(critical?1.2:1),out=.06+.06*(i%3);
   const vx=dz*across+dx*out,vz=-dx*across+dz*out,vy=(heavy?.48:.29)*Math.sin(2.4*i+.7)+.16;
   const m=new THREE.Mesh(G.b,fxMat(color,.9));
   m.position.set(x,y,z);m.lookAt(x+vx,y+vy,z+vz);
-  addFx(m,.13+.06*v,(_,k)=>{
+  addFx(m,(critical?.19:.13)+.06*v,(_,k)=>{
    const d=k*(2-k);m.position.set(x+vx*d,y+vy*d-.14*k*k,z+vz*d);
-   m.scale.set(.018,.018,(.09+.09*v)*(1-k));m.material.opacity=.9*(1-k);
+   m.scale.set(.018,.018,(critical?.21+.12*v:.09+.09*v)*(1-k));m.material.opacity=.9*(1-k);
   });
  }
 }
