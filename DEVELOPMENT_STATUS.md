@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.229 — Hedefte ganimet listesi
+
+- Canavar, elit, Kor taşı ve patronun can çubuğundaki ? simgesiyle liste açılır. Adlar ve görseller envanterden gelir. Oranlar deneme başına temel grup şansıdır. Kişisel bonuslar ve telafi sayacı sonucu değiştirebilir.
+- Açık liste etkin CFG.loot ayarını ve özel kaynakları izler. Yönetim → Ganimet bölümüne elit tablosu eklendi. Önizleme gerçek ganimet üretmez. Yerel ayarların başka istemcilere dağıtımı eklenmedi.
+- 1366×768 Chromium arayüz testinde yaratık, mühür, patron ve yönetim alanı değişimi kontrol edildi. Donanım FPS ve çok oyunculu oturum doğrulanmadı.
+
 ## 2026.12.27.228 — Ninja ters tutuşla kesiş
 
 - Çift hançer normal saldırılarında el kesişe önderlik eder. Sağ ve sol yatay kesişten sonra eller makas gibi kapanır, son darbede iki yana açılır. Tepeden kaldırma kaldırıldı. Beceri, yay, yürüyüş, hasar ve temas saatleri korunur.

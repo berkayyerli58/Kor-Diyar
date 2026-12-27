@@ -1237,3 +1237,19 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-yeni .k-np .k-staff{zoom:.46;margin-bottom:0!important;opacity:.9}
 .kd-yeni .k-np .k-nl,.kd-yeni .k-np .k-nl b{font-family:KSans,sans-serif!important}
 @media (prefers-reduced-motion:reduce){.kd-yeni #kd-chat .kc-head,.kd-yeni #kd-chat .kc-write{transition:none}}
+
+/* 229 · Seçili hedefin ganimeti */
+#khud .kd-loot-toggle,#kd-target-loot button{background:radial-gradient(circle at 45% 25%,#553d22,#1b120d 80%);color:#ffe1a1;border:1px solid #b49358;box-shadow:0 0 0 2px #0d0906,inset 0 0 0 2px #291e12;border-radius:50%;font:bold 16px/1 Georgia,serif;padding:0;width:23px;height:23px;cursor:pointer}
+#khud .kd-loot-toggle{position:absolute;top:50%;right:0;transform:translate(60%,-50%)}
+#khud .kd-loot-toggle:is(:hover,:focus-visible,[aria-expanded=true]),#kd-target-loot button:hover{color:white;border-color:#ffe4a0;box-shadow:0 0 6px #c7893c}
+#kd-target-loot{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);width:min(298px,92vw);box-sizing:border-box;background:linear-gradient(115deg,#211a12f5,#0e0d0bf2);border:1px solid #987846;box-shadow:0 0 0 2px #100d09,inset 0 0 0 3px #392b19,0 6px 17px #0008;color:#fff7e7;font:14px/1.3 var(--k-t);letter-spacing:normal;text-align:left;text-shadow:0 1px 2px #000;padding:4px;z-index:3}
+#kd-target-loot header{display:flex;align-items:center;justify-content:space-between;font-weight:600;color:#ffda89;padding:7px 9px;border-bottom:1px solid #755630;background:linear-gradient(90deg,#48341f92,transparent)}
+#kd-target-loot footer{padding:6px 10px;color:#cec2ac;border-top:1px solid #614828;font-size:12px}
+.kd-loot-list{max-height:min(332px,41vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#997747 #18120c;padding:0 6px}
+.kd-loot-list summary{padding:6px 4px;font-weight:600;color:#f8ce81;cursor:pointer;background:#ae824613}
+.kd-loot-list small{float:right;margin-left:auto;font:12px/1.5 var(--k-t);font-variant-numeric:tabular-nums;white-space:nowrap;color:#dbcca8}
+.kd-loot-row{display:flex;align-items:center;gap:9px;min-height:36px;padding:2px 4px;border-bottom:1px solid #ac864521;overflow-wrap:anywhere}
+.kd-loot-row:hover{background:#c6a16615}
+.kd-loot-row>span:first-child{display:grid;place-items:center;position:relative;flex:0 0 30px;height:30px;background:#100d09;border:1px solid #554228}
+.kd-loot-row svg{width:100%;height:100%}
+@media(max-width:540px){#khud #ktf{max-width:calc(100vw - 60px)}.kd-loot-list{max-height:min(38vh,calc(100vh - 325px))}}
