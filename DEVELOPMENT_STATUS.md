@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.27.230 — Savaşçı: çift el silah ve Zihinsel Savaşçı
+- **230 (27.12.2026) Çift el silah ve Zihinsel Savaşçı:** Savaşçının ikinci yolu `war_zihin` (`src/game_zihin.js`), silah ailesi `gearClass:'war'+yay:1` (`src/game_cift_el.js`). Tutuş klipleri açılışta iki avuç sapın üstünde kalacak şekilde çözülür; `tests/cift-lab.mjs` ölçer. Yeni klip ya da silah eklenince `node --test tests/cift-el-zihinsel.test.mjs` çalıştır.
+- Yol `P.warDal` ile seçilir (yoksa kılıç yolu). Kademeler `P.ss[yol]`, kısayollar `P.warQuick`, beceri beklemeleri `P.warCd` içinde ayrı durur. Geçiş ücretsizdir; savaşta, düelloda, beceri sırasında ve ölüyken kapalıdır.
+- Bütün beceri görünüşleri tek `kdCeFx(ad, kademe, …)` çağrısından geçer ve `kdWrap` ile diğer oyunculara gider. Kademe rengi `kdSkillRank`, yoğunluk `KD_SAVAS_KADEME`.
+- 14 silah `tools/ekipman/silah_cift.py`, simgeleri `simge_cift.py`; beceri simgeleri 48–53. satır; sesler `tools/ses_cift.py`. `KD_CE_META`, üreticinin yazdığı `cift.json` ile aynı olmalı.
+- Ölçülen (yazılım ekran kartı, gerçek FPS değil): çift el tek hedefte kılıcın %95–100'ü hasar verir; vuruş aralığı 30/60/120 karede .653/.638/.638 sn; 12 tur beceri sonunda sahne ve geometri sayısı artmadı; iki istemcide duruş, kombo, altı beceri, silah değişimi ve PvP hasarı görüldü.
+- Sv. 5 ve Sv. 10 eşya kademesi yok; Yaban Baltası bu yüzden yapılmadı, Kır Demiri Sv. 8 kademesinde. Beş ve altı vuruşlu kombo yapılmadı.
+
 ## 2026.12.27.229 — Hedefte ganimet listesi
 
 - Canavar, elit, Kor taşı ve patronun can çubuğundaki ? simgesiyle liste açılır. Adlar ve görseller envanterden gelir. Oranlar deneme başına temel grup şansıdır. Kişisel bonuslar ve telafi sayacı sonucu değiştirebilir.

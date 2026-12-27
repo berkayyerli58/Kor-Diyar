@@ -4,7 +4,7 @@
    sol el sapın arkasını tutar; oyunda gövde düzeltmelerinden sonra sol el sapa yeniden oturtulur.
    Kayıtta çift el silah, sınıfın ikinci silah ailesidir: gearClass 'war' + yay:1 (Ninja'da aynı alan yaydır). */
 const kdCiftEl=(it=P.eq?.silah,c=P.cls)=>!!it?.yay&&!it.rod&&(it.gearClass||c)==='war';
-const KD_CE={iv:.62,hit:.46,range:0,dmg:1.07,aralik:.34,boy:1.60,pay:[.84,.90,1.0,1.26]};
+const KD_CE={iv:.62,hit:.46,range:0,dmg:1.06,aralik:.34,boy:1.60,pay:[.84,.90,1.0,1.26]};
 // Sağ avucun ölçülmüş kabza çerçevesi game_iron_sword.js'tedir; sol avuç onun aynasıdır (el kemiği kayması ölçüldü).
 const kdCeAyna=v=>new THREE.Vector3(-v.x,v.y,v.z);
 const KD_CE_SOL={axis:kdCeAyna(KD_GRIP_AXIS),across:kdCeAyna(KD_GRIP_ACROSS),normal:kdCeAyna(KD_GRIP_NORMAL),origin:kdCeAyna(KD_GRIP_ORIGIN).add(new THREE.Vector3(.55,0,0))};
@@ -293,6 +293,12 @@ const KD_CE_CEVIR={idle:'kd_ce_idle',kd_guard_idle:'kd_ce_guard',kd_select_idle:
  const eski=an.kdResolveLoop,cev=n=>an.kdCift&&KD_CE_CEVIR[n]||eski?.(n)||n,lp=an.loop.bind(an),on=an.once.bind(an);an.kdResolveLoop=cev;
  an.loop=(n,ts,dt)=>{const y=cev(n);if(an.kdCift&&an.lock<=0&&/^kd_ce_(idle|guard)$/.test(y)){const c=an.cur?.getClip(),u=c?.userData;if(u?.kdSon&&u.kdCift&&an.cur.time<c.duration-.02)return;if(u?.kdCift&&Number.isInteger(u.kdVurus)){an._go(an.c.acts['kd_ce_son'+u.kdVurus],true,.09,1);return}}return lp(y,ts,dt)};
  an.once=(n,ts,f)=>on(an.kdCift&&n==='hit'?'kd_ce_hit':n,ts,f);return an}}
+// Yükseltme ışığı ağzın kendi oymalarını izler: enerji haritası parlar, +5'ten sonra dalga akar, +6'dan sonra kenar ışır.
+const KD_CE_ENER=[0xcfd6da,0xd8c8a8,0xffc070,0x6fb8ff,0x58d8d0,0xff4a30,0x6a8cff,0x48e0ff,0xffc850,0xff7a28,0xa8e4ff,0x58f0c8,0xff3020,0xffa030];
+{const o=kdGearLook;kdGearLook=function(root,plus,armor=false){let t=-1;root?.traverse?.(q=>{const m=/^kd_silah_cift(\d+)$/.exec(q.name);if(m)t=+m[1]});if(t<0)return o(root,plus,armor);
+ const p=Math.max(0,Math.min(9,plus|0)),L=[];root.traverse(q=>{if(q.isMesh&&q.material?.isMeshStandardMaterial&&!q.material.transparent){kdNinSetMalz(q.material,t,'cift');q.material.userData.kdSet.kdSe.value.setHex(KD_CE_ENER[t]);L.push(q.material)}});
+ o(root,plus,armor);for(const m of L){const g=m.userData.kdGear,u=m.userData.kdSet;if(g){g.kdSat.value=.96+.018*p;g.kdGain.value=.94+.014*p;g.kdRough.value=1.10-.028*p;g.kdRim.value=0;g.kdFlow.value=0;g.kdVein.value=0;g.kdMetal.value=0}
+  m.envMapIntensity=(m.userData.kdEnv??1)*(1.12+.05*p);u.kdSb.value=Math.max(KD_NIN_ISIK.baz[p],t>=9?.56:t>=5?.42:0);u.kdSd.value=KD_NIN_ISIK.dal[p];u.kdSk.value=KD_NIN_ISIK.kenar[p];if(m.emissiveMap){m.emissive.setHex(0xffffff);m.emissiveIntensity=1}}}}
 /* Karede: sap iki avucun arasından geçen doğrudur. Arazi yükselirse silah kalkar ve sol el yeniden çözülür. */
 function kdCiftPoz(a,dt,binekte){
  const r=a.kdCe;if(!r?.h.parent)return;const c=a.an?.cur,cl=c?.getClip(),u=cl?.userData,ac=!binekte&&!dead&&u?.kdCift;r.w+=((ac?1:0)-r.w)*(1-Math.exp(-Math.max(.001,dt)*26));if(ac&&r.w>.985)r.w=1;if(!ac&&r.w<.01)r.w=0;

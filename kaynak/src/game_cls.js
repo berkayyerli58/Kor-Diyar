@@ -528,7 +528,7 @@ function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='crea
 // Keep the portrait independent of the active player's global weapon slot.
 function kdClearPortraitWeapon(actor){
  actor.kdPortraitKey=null;
- kdWeaponRigRestore(actor);kdMageDetach(actor);kdFanDetach(actor);if(actor.kdNin)kdNinBirak(actor);
+ kdWeaponRigRestore(actor);kdMageDetach(actor);kdFanDetach(actor);if(actor.kdNin)kdNinBirak(actor);kdCiftBirak(actor);
  if(actor.kdPortraitSword){
   kdUnbindWeaponSocket(actor,actor.kdPortraitSword);actor.kdPortraitSword=null;
   kdSetWarriorGrip(actor.obj,false);
@@ -551,13 +551,14 @@ async function kdPortraitSword(tier){
 async function kdSyncPortraitWeapon(actor,c){
  if(!actor.meshy||!KD_PLAYABLE_CLASSES.includes(c))return;
  let it=menuMode==='create'?{tier:0,plus:0}:slotsOf(ACC.user)[selSlot]?.eq?.silah;if(it?.rod)it=null;
- const key=it?[c,it.tier,it.plus||0].join('/'):'empty';
+ const key=it?[c,it.tier,it.plus||0,...(it.yay?['yay']:[])].join('/'):'empty';
  if(actor.kdPortraitKey===key)return;
  actor.gestureReady=false;kdClearPortraitWeapon(actor);actor.kdPortraitKey=key;
  const relaxed='kd_'+c+'_unarmed_select';
  actor.idleClip=actor.an.c.acts[relaxed]?relaxed:'kd_select_idle';
  actor.an.loop(actor.idleClip);
  if(c==='nin'){actor.an.kdSahip=actor;if(menuMode==='create')it=null;actor.kdNinBekle=!!it&&!kdNinSilah(it.yay,it.tier);kdNinKur(actor,it);actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip);actor.gestureReady=true;previewDirty=true;return}
+ actor.kdCiftBekle=false;if(c==='war'&&it&&kdCiftEl(it)){if(!kdCiftModel(it.tier)){actor.kdCiftBekle=true;return}if(kdCiftTak(actor,it)){actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip)}actor.gestureReady=true;previewDirty=true;return}
  if(!it){actor.gestureReady=true;return}
  try{
   const own=await kdTierWeaponReady(c,it.tier);const model=own||(c==='war'?await kdPortraitSword(it.tier):c==='mag'?await clsWeapon(c):null);

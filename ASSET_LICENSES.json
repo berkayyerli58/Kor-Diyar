@@ -1,7 +1,20 @@
 {
- "karabuyu_220": {"file":"assets/sfx/sk_{tas,vurus,hayalet,alev,koruma,ates}*.mp3, assets/ui/yetenekler.webp","source":"Sesler oyundaki CC0 kayıtlardan yeniden katmanlandı (kaynak/tools/ses_kara.py). Simgeler kodla çizildi (kaynak/tools/ikon/yetenek.py). 2026-12-26"},
- "twin_ink_205": {"file":"assets/ui/twin-ink.webp","source":"Kor Diyar için OpenAI ile üretilmiş özgün çift ejderha kaide motifi. 2026-12-26"},
- "anqa_gate_203": {"file":"assets/ui/anqa-gate.webp","source":"Kor Diyar için OpenAI ile üretilmiş özgün, karaktersiz avlu arka planı. 2026-12-26"},
+ "zihinsel_savasci_230": {
+  "file": "assets/silah/war_c*.glb, assets/ui/war_cift_t*.webp, assets/ui/kd_bekci.webp, assets/ui/yetenekler.webp (son altı satır), assets/sfx/ce_*.mp3",
+  "source": "Kor Diyar özgün üretim: silahlar ve simgeler kodla modellendi (kaynak/tools/ekipman/silah_cift.py, simge_cift.py, kaynak/tools/ikon/yetenek.py). Bekçi sureti oyunun kendi karakterinin görüntüsünden çıkarıldı. Sesler oyundaki kayıtlardan yeniden katmanlandı (kaynak/tools/ses_cift.py); kaynak kayıtların koşulları kendi maddelerinde. 2026-12-27"
+ },
+ "karabuyu_220": {
+  "file": "assets/sfx/sk_{tas,vurus,hayalet,alev,koruma,ates}*.mp3, assets/ui/yetenekler.webp",
+  "source": "Sesler oyundaki CC0 kayıtlardan yeniden katmanlandı (kaynak/tools/ses_kara.py). Simgeler kodla çizildi (kaynak/tools/ikon/yetenek.py). 2026-12-26"
+ },
+ "twin_ink_205": {
+  "file": "assets/ui/twin-ink.webp",
+  "source": "Kor Diyar için OpenAI ile üretilmiş özgün çift ejderha kaide motifi. 2026-12-26"
+ },
+ "anqa_gate_203": {
+  "file": "assets/ui/anqa-gate.webp",
+  "source": "Kor Diyar için OpenAI ile üretilmiş özgün, karaktersiz avlu arka planı. 2026-12-26"
+ },
  "updated": "2026-12-24",
  "rule": "Yalnızca lisansı doğrulanmış ücretsiz assetler. Başka oyunlardan çıkarılmış dosya yok. Ücretli asset yok.",
  "sources": {

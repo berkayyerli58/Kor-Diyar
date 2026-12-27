@@ -37,7 +37,7 @@ function kdWarDalSec(k,sessiz=false){
  log(SPECS[k].n+' · '+SPECS[k].act.map(a=>a.n).join(' · '),'#ffd78a');if(k==='war_zihin'&&!kdCiftEl())log('Bu yol çift el silah ister. Silahçı Kerem’de bulabilirsin.','#ffbd84');return true;
 }
 let kdWarCdSon=[];
-{const o=update;update=function(dt){o(dt);if(P.cls==='war')kdWarCdSon=Array.from(cds)}}
+{const o=update;update=function(dt){o(dt);if(P.cls!=='war')return;kdWarCdSon=Array.from(cds);if(dead&&P.fx?.irade){delete P.fx.irade;calc()}}}
 // Kısayollar: Zihinsel Savaşçı'nın ilk açılışında altı beceri sırayla dizilir.
 {const o=kdQuickSlots;kdQuickSlots=function(){if(kdZihinMi()&&!Array.isArray(P.quickSlots)){P.quickSlots=KD_KEYS.map((_,i)=>i<6?{kind:'skill',id:i}:i===8?{kind:'pot',id:'hp'}:null);P.kdAuraQuick=1}return o()}}
 function kdWarDalHtml(){
@@ -120,7 +120,7 @@ function kdCeBekci(R_,x,y,z,boy,om,gec=0){const m=new THREE.Mesh(KD_SUTUN_GEO,kd
 const KD_CE_HILAL_GEO=(()=>{const P3=[],U=[],I=[],n=36,m=6;for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const u=i/n,v=j/m,a=(u-.5)*2.5,kal=Math.cos((u-.5)*Math.PI)**.65,R_=1.75-v*1.15*kal;P3.push(Math.sin(a)*R_,.34*Math.sin(v*Math.PI)*kal-.10*v,Math.cos(a)*R_-1.1);U.push(u,v);if(i<n&&j<m){const k=i*(m+1)+j;I.push(k,k+1,k+m+1,k+1,k+m+2,k+m+1)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P3,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g})();
 const KD_CE_HILAL_FS=`varying vec2 vUv;uniform float uAge,uGuc,uSeed;uniform vec3 uBase,uHi,uCore;${KD_DEV_GURULTU}
  void main(){float u=vUv.x,v=vUv.y,k=uAge,uc=sin(3.14159*u);float lif=n2(vec2(u*34.+uSeed,v*2.2-k*5.))*.6+n2(vec2(u*78.,v*4.-k*9.+uSeed))*.4;float on=exp(-pow(v/.15,2.)),cek=exp(-pow((v-.12)/.07,2.)),kuy=pow(1.-v,1.3)*smoothstep(.30,.85,lif+.28*(1.-v));
-  float er=smoothstep(.55,1.,k),g=(on*.95+cek*.9+kuy*.72)*pow(uc,.55)*(1.-smoothstep(.0,.55,er+(lif-.5)*.8))*smoothstep(0.,.08,k)*uGuc;vec3 c=mix(uBase,uHi,clamp(kuy*.5+on,0.,1.));c=mix(c,uCore,clamp(on*.75+cek*.8,0.,1.));gl_FragColor=vec4(c*min(1.6,g),min(.72,g*.45));}`;
+  float er=smoothstep(.55,1.,k),g=(on*.95+cek*.9+kuy*.72)*pow(uc,.55)*(1.-smoothstep(.0,.55,er+(lif-.5)*.8))*smoothstep(0.,.08,k)*uGuc;vec3 c=mix(uBase,uHi,clamp(kuy*.5+on,0.,1.));c=mix(c,uCore,clamp(on*.75+cek*.8,0.,1.));gl_FragColor=vec4(c*min(1.12,g*.86),min(.72,g*.45));}`;
 function kdCeHilal(R_,x,y,z,dir,L,hiz,boy,yat=.34,guc=1,gec=0){const om=L/hiz+.20,m=new THREE.Mesh(KD_CE_HILAL_GEO,kdCeMalz(R_,KD_CE_HILAL_FS,{uSeed:{value:Math.random()*20},uGuc:{value:guc*(.72+.36*R_.k.guc)}})),sx=Math.sin(dir),sz=Math.cos(dir);m.rotation.set(0,dir,yat,'YXZ');m.frustumCulled=false;m.renderOrder=7;m.position.set(x,y,z);
  kdFxAdd(m,om,false,(o,k)=>{const d=Math.min(L,k*om*hiz),e=boy*(.62+.45*Math.min(1,k*2.2)),X=x+sx*d,Z=z+sz*d;o.position.set(X,Math.max(gY(X,Z)+.75,y+(gY(X,Z)-gY(x,z))),Z);o.scale.set(e,e,e)},{priority:4,delay:gec})}
 /* Gök Darbesi: silah ağzı biçiminde uçan enerji; ucu dolu, kenarı parçalı, arkasında ince kuyruk. */
@@ -241,3 +241,4 @@ if(typeof kdContactVisual==='function'){const o=kdContactVisual;kdContactVisual=
 // Geliştirme
 window.__zihin=(lv=1)=>{P.cls==='war'&&(P.lvl=Math.max(P.lvl,30));kdWarDalSec('war_zihin',true);P.ss.war_zihin.a=SPECS.war_zihin.act.map(()=>lv);P.fx={};calc();P.hp=S.hp;P.mp=S.mp;cds.fill(0);renderHot();return P.spec};
 window.__zihinBak=(i,lv,t,yw=.6,p=.22,d=8,u=2.4)=>{__zihin(lv);const e=__ninHedef(u,window.__na??null);KD_SPELL_FX.splice(0).forEach(kdFxRemove);kdSkillRank(lv);skill(i);for(let q=0;q<Math.round(t/.033)-1;q++)window.__fast(1,33);window.__cam(face+yw,p,d);window.__step(1,33);return SKILLS()[i].n+' '+t+' '+kdFlowClip()+' '+e?.hp};
+window.__zihinTest={hesap:()=>calc(),npc:id=>{const n=NPCS.find(n=>n.id===id);return [n.x+1.4,n.z+1.4]},silahci:()=>'silahci',ac:k=>openSys(k),kapat:()=>closeAll(),dukkan(){openSys('shop');SHOPF='w';kdRenderShop();return kdShopTab},hedef(e){setTarget(e||null);return e?"pvp":"yok"},neden:()=>[kdWarDalNeden(),castT,lastHurt,now].join("|"),sec:k=>kdWarDalSec(k),S:()=>S,savas(){kdZihinSonVurus=now},sakin(){kdZihinSonVurus=-99;lastHurt=-99},cd(){cds.fill(0);castT=0;if(me){me.an.lock=0}ATK.on=false;kdPendingSkill=null},cds:i=>cds[i],fx:()=>KD_SPELL_FX.length,dus(){kdHold=0;kdUpSafe=0;kdMeDown(.01);const r=kdHold>0;kdHold=0;kdUpSafe=0;return r}};
