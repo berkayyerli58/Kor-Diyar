@@ -56,6 +56,103 @@ renderSk=function(){const B=$('#skBd');const sp=spec();
 
 /* ---- canlı güncelleme ---- */
 let hpShow=1,tShow=1,bShow=1,lastLv=-1,porDone='';
+// Read-only target preview. Never call rollTable/newItem here (pity, UID and RNG).
+function kdLootGroups(e){
+ const src=srcOf(e),out=[],lv=src.lvl;
+ const mat=id=>MATDEF[id]&&[MATDEF[id].n,kdMatIcon(id)];
+ const gear=(type,level,gearClass=P.cls)=>{
+  const it={type,gearClass,tier:Math.min(kdTierOf(level),(TYPES[type]?.base?.length||KD_GEAR_TIERS)-1),plus:0};
+  return [kdGearName(it),kdItemArt(it)];
+ };
+ function group(label,items,meta=''){
+  const rows=items.filter(Boolean);
+  if(rows.length)out.push({label,rows,meta});
+ }
+ const extra=[];
+ if(e.korKey||e.chief)extra.push(mat('chest_kor'));
+ if(e.korKey){
+  const rank=Math.ceil(lv/5);
+  extra.push(mat(ZT[Math.min(ZT.length,rank)-1]));
+  const weights=KD_GEM_DROP.find(([cap])=>lv<=cap)?.[1]||[];
+  const max=weights.findLastIndex(w=>w>0);
+  if(max>=0)group('Silah ve zırh taşları',Object.keys(KD_GEM).map(k=>[KD_GEM[k].n+' +0–'+max,kdMatIcon('gem_'+k+'_0')]));
+ }
+ // The injected lower bound enumerates every positive special-material branch.
+ for(const [id] of kdOzDusen(e,()=>0))extra.push(mat(id));
+ group('Özel ganimet',extra);
+ if(e.chief&&KD_HYD_TIP.get(e.type)==='daigo'&&KD_OS_SANS>0)
+  group('Özel silah', [...new Set([...KD_PLAYABLE_CLASSES.slice(0,3),P.cls])].filter(c=>KD_PLAYABLE_CLASSES.includes(c)).map(c=>gear('silah',KD_OS_LV,c)));
+ if(e.kind==='stone'&&KD_GRAND_DROP>0)group('Geliştirme',[mat(KD_GRAND_STONE)]);
+ for(const r of loot().tables[src.tab]?.rolls||[]){
+  if(!(r.ch>0)&&!(r.pity&&loot().pity.on&&loot().pity.maxPct>0&&loot().pity.stepPct>0))continue;
+  let rows=[],label='',qty=r.min||1,hi=r.max||1;
+  switch(r.cat){
+   case 'equip': label='Ekipman';rows=SLOTS.slice(0,7).map(t=>gear(t,Math.min(lv,KD_DUSME_LV)));qty=hi=1;break;
+   case 'potion': label='İksir';rows=[[kdHp.name,kdHp.art()],mat(lv>=20?'pot_mp_l':'pot_mp_s')];break;
+   case 'zmat': rows=[mat(src.zmat||'claw')];break;
+   case 'mat': rows=[mat(r.id)];break;
+   case 'chest': if(src.chest)rows=[mat('chest_'+src.chest)];qty=hi=1;break;
+   case 'book': label=P.spec?'Beceri kitabı':'';rows=P.spec?(SPECS[P.spec]?.act||[]).map((_,i)=>mat(bookId(i))):[mat('change')];qty=hi=1;break;
+   case 'cry': label='Simya kristali';rows=Object.keys(CRY).flatMap(k=>(lv<10?[1]:lv<22?[1,2]:[2,3]).map(n=>[cryName(k+'_'+n),kdCryIcon(k+'_'+n)]));break;
+  }
+  const count=hi!==qty?' ×'+qty+'–'+hi:qty>1?' ×'+qty:'';
+  group(label,rows,(r.n>1?r.n+' deneme · ':'')+'%'+String(r.ch).replace('.',',')+count);
+ }
+ return out;
+}
+function kdLootMarkup(e){
+ const list=kdLootGroups(e);
+ return list.map(({label,rows,meta})=>{
+  const line=([name,art])=>'<div class="kd-loot-row"><span>'+art+'</span><span>'+esc(name)+'</span>'+(label?'':'<small>'+esc(meta)+'</small>')+'</div>';
+  return label?'<details open><summary>'+esc(label)+'<small>'+esc(meta)+'</small></summary>'+rows.map(line).join('')+'</details>':rows.map(line).join('');
+ }).join('')||'<p>Listelenecek eşya yok.</p>';
+}
+const kdTargetLoot=(()=>{
+ const panel=document.createElement('section');
+ panel.id='kd-target-loot';panel.hidden=true;
+ panel.innerHTML='<header>Düşebilecek Eşyalar<button type="button" aria-label="Ganimet listesini kapat">×</button></header><div class="kd-loot-list" tabindex="0"></div><footer>Yüzdeler deneme başına temel şanstır.<br>Oran, grubun tamamı için geçerlidir.</footer>';
+ const list=panel.querySelector('.kd-loot-list');
+ let current=null,active=null,next=0,key='';
+ function close(){
+  panel.hidden=true;active?.setAttribute('aria-expanded','false');active=null;
+ }
+ function refresh(e){
+  const s=srcOf(e),stamp=JSON.stringify([P.cls,P.spec,s,loot().tables[s.tab],loot().pity,CFG.ozel]);
+  if(stamp===key)return;
+  const y=list.scrollTop,fold=[...list.querySelectorAll('details:not([open]) summary')].map(a=>a.firstChild.textContent);
+  list.innerHTML=kdLootMarkup(e);
+  for(const d of list.querySelectorAll('details'))if(fold.includes(d.querySelector('summary').firstChild.textContent))d.open=false;
+  list.scrollTop=y;key=stamp;
+ }
+ const buttons=['ktf','kboss'].map(id=>{
+  const parent=document.getElementById(id),b=document.createElement('button');
+  b.type='button';b.className='kd-loot-toggle';b.textContent='?';b.hidden=true;
+  b.title='Düşebilecek eşyalar';b.setAttribute('aria-label',b.title);b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false');
+  b.onclick=ev=>{
+   ev.stopPropagation();
+   if(active||!current||current!==target||current.dead){close();return}
+   parent.append(panel);active=b;b.setAttribute('aria-expanded','true');
+   list.replaceChildren();key='';refresh(current);panel.hidden=false;
+  };
+  parent.append(b);return b;
+ });
+ panel.querySelector('button').onclick=close;
+ for(const el of [...buttons,panel])for(const name of ['pointerdown','mousedown','touchstart','wheel','click'])el.addEventListener(name,ev=>ev.stopPropagation());
+ window.addEventListener('keydown',ev=>{
+  if(active&&ev.key==='Escape'&&!ev.target.closest?.('input,textarea,select')){
+   ev.preventDefault();ev.stopImmediatePropagation();close();
+  }
+ },true);
+ return (e,dt)=>{
+  if(current!==e){
+   close();current=e;
+   const ok=!!e&&!e.kdDuel&&!e.kdPvp&&['mob','stone','boss'].includes(e.kind);
+   for(const b of buttons)b.hidden=!ok;
+  }
+  if(active&&(next-=dt)<=0){next=.3;refresh(e)}
+ };
+})();
+
 function tickHud(dt){if(!started||!S)return;const hpF=clamp(P.hp/S.hp,0,1),mpF=clamp(P.mp/S.mp,0,1);
  $('#khp').style.width=hpF*100+'%';hpShow=hpShow>hpF?Math.max(hpF,hpShow-dt*.45):hpF;$('#khpd').style.width=hpShow*100+'%';
  $('#khpt').textContent=`${fmtTR(P.hp)} / ${fmtTR(S.hp)}`;$('#kmp').style.width=mpF*100+'%';$('#kmpt').textContent=`${fmtTR(P.mp)} / ${fmtTR(S.mp)}`;
@@ -67,6 +164,7 @@ function tickHud(dt){if(!started||!S)return;const hpF=clamp(P.hp/S.hp,0,1),mpF=c
  const fh=fx.join('');if($('#kfx').innerHTML!==fh)$('#kfx').innerHTML=fh;
  // hedef ve patron çerçeveleri
  const t=target&&!target.dead?target:null;const isB=!!t&&t.kind==='boss';const hideTarget=!t||isB||!!t.kdDuel&&!t.kdPvp,hideBoss=!isB;if($('#ktf').hidden!==hideTarget)$('#ktf').hidden=hideTarget;if($('#kboss').hidden!==hideBoss)$('#kboss').hidden=hideBoss;
+ kdTargetLoot(t,dt);
  if(t){const c=cfgOf(t);const f=clamp(t.hp/t.maxhp,0,1);if(isB){$('#kbn').textContent=c.name+` · Sv. ${c.lvl}`;$('#kbb').style.width=f*100+'%';bShow=bShow>f?Math.max(f,bShow-dt*.3):f;$('#kbd').style.width=bShow*100+'%';$('#kbh').textContent=`${fmtTR(Math.max(0,t.hp))} / ${fmtTR(t.maxhp)}`}
   else{$('#ktlv').textContent=c.lvl;$('#ktn').textContent=(t.elite?'Elit ':'')+c.name;$('#kts').textContent=t.kind==='stone'?'Kadim Mühür':t.elite?'Elit':t.passive?'Sakin':'Saldırgan';$('#ktf').className='k-tf '+(t.kind==='stone'?'seal':t.elite?'elite':t.passive?'pas':'aggr');
    $('#ktb').style.width=f*100+'%';tShow=tShow>f?Math.max(f,tShow-dt*.4):f;$('#ktd').style.width=tShow*100+'%';$('#kth').textContent=`${fmtTR(Math.max(0,t.hp))} / ${fmtTR(t.maxhp)}`;
