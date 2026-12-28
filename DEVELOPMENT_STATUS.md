@@ -1214,3 +1214,6 @@ Hedef ve regresyon: İki dal altışar yuva, Ejderha Yardımı aynı yerde. İyi
 
 ## 251 · İyileştirme yuva düzeltmesi
 Hedef ve regresyon: 5. yuvada Çabukluk yerine Yıldırım Halkası, 6. yuvada yeniden Saldırı+. Seviye, kitap, kısayol ve bekleme kayıtlarını yuvada koru. Eski Çabukluk süresi dolabilir, yeni ağ desteği yalnız geçerli becerilerden alınır. Ejderha Gücü ve kademe efektleri aynı kalır.
+
+## 252 · Büyülü Silah ve Bıçakçı
+Hedef ve regresyon: Keskinlik boyunca ağza bağlı elektrik, daha geniş Dehşet, zırh ve saldırı efektleri, hançer savuruşlarında belirgin izler. Ortak kademe renkleri, menziller, hasar, zamanlama, yay ve kamuflaj gizliliği korunmalı. Aynı sahnede WebGL karşılaştırması ve tam test.
