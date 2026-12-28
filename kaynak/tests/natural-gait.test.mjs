@@ -168,6 +168,8 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
  for(let j=1;j<=4;j++){
   const c=g.animations.find(a=>a.name==='kd_nin_d_atk'+j),hit=c.userData.hit/c.duration;
   mix.stopAllAction();mix.clipAction(c).reset().play();
+  const active=(j-1)%2,free=1-active;
+  assert.equal(c.userData.kdEl,1<<active,'single cutting hand '+j);
   const sample=u=>{
    mix.setTime(c.duration*u);root.updateMatrixWorld(true);
    return E.map(({e,v})=>{
@@ -175,7 +177,9 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
     const on=hand.clone().sub(e.elbow.getWorldPosition(new THREE.Vector3())),w=THREE.MathUtils.radToDeg(on.angleTo(e.along.clone().applyQuaternion(hq)));
     assert.ok(w<32,'bilek ters dönmez '+j+' '+e.side+' '+w.toFixed(1));
     const dir=tip.clone().sub(hand).normalize();
-    assert.ok(dir.y<-.20&&dir.z<.35,'uç yukarı veya ileri dönmez '+j+' '+u+' '+e.side);
+    // The free blade may trail horizontally. Keep the cutting edge down through contact.
+    const cutting=e===E[active].e&&Math.abs(u-hit)<.10;
+    assert.ok(dir.y<(cutting?-.20:.10)&&dir.z<.09,'uç yönü ' +j+' '+u+' '+e.side);
     assert.ok(hand.y<p(e.side+'Arm').y,'el omuz altında kalır '+j+' '+u);
     return {hand,tip};
    });
@@ -205,9 +209,9 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
    for(const b of blades)assert.ok(b.end.z-b.start.z<.04,'blade pitch '+j+' '+f);
    for(let i=0;i<=32;i++){
     const a=blades[0].at(i/32,new THREE.Vector3());
-    assert.ok(blades[1].closestPointToPoint(a,true,new THREE.Vector3()).distanceTo(a)>.11,'edge separation '+j+' '+f);
+    assert.ok(blades[1].closestPointToPoint(a,true,new THREE.Vector3()).distanceTo(a)>.55,'edge separation '+j+' '+f);
    }
-   if(j<=2&&f===96)assert.ok(blades[j-1].start.x*(j===1?-1:1)>.10,'return to own side '+j);
+   if(f===96)assert.ok(blades[active].start.x*(active?1:-1)>.10,'return to own side '+j);
    assert.ok(h[0].hand.distanceTo(h[1].hand)>.09,'eller iç içe girmez '+j+' '+f);
    const left=new THREE.Line3(h[1].hand,h[1].tip),near=new THREE.Vector3();
    for(let r=0;r<=16;r++){
@@ -215,11 +219,14 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
     assert.ok(left.closestPointToPoint(point,true,near).distanceTo(point)>.10,'hançerler ayrık '+j+' '+f);
    }
   }
-  const pre=sample(hit-.2),contact=sample(hit),post=sample(Math.min(1,hit+.14));
-  for(const k of [[0],[1],[0,1],[0,1]][j-1]){
-   assert.ok(contact[k].hand.z>.36&&contact[k].tip.z>.32&&contact[k].tip.y<contact[k].hand.y-.35,'kesen bıçak hedefe uzanır '+j+' '+contact[k].tip.toArray().map(x=>x.toFixed(2)));
-   assert.ok(pre[k].tip.distanceTo(post[k].tip)>.55,'geniş kesiş '+j);
-  }
+  const pre=sample(hit-.2),post=sample(Math.min(1,hit+.14)),contact=sample(hit);
+  const blades=grips(),k=active;
+  assert.ok(blades[k].start.z-blades[free].start.z>.60,'free arm stays back '+j);
+  assert.ok(Math.abs(blades[k].end.x)<.12,'edge crosses target on hit '+j);
+  assert.ok(blades[free].end.z<blades[free].start.z-.35,'off hand trails '+j);
+  assert.ok((post[k].tip.x-pre[k].tip.x)*(k?-1:1)>.55,'alternating lateral cut '+j);
+  assert.ok(contact[k].hand.z>.36&&contact[k].tip.z>.32&&contact[k].tip.y<contact[k].hand.y-.35,'kesen bıçak hedefe uzanır '+j+' '+contact[k].tip.toArray().map(x=>x.toFixed(2)));
+
  }
  for(const kind of ['unarmed','d','b'])for(const mode of ['walk','run']){
   const name='kd_nin_'+kind+'_'+mode,c=g.animations.find(a=>a.name===name);
