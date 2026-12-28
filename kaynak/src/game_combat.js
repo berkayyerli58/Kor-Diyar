@@ -118,7 +118,7 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  const extra=ents.filter(e=>e.kind==='mob'&&!hit.includes(e)&&kdReachable(e,dir,arc,false,.2)).sort((a,b)=>d2(a)-d2(b));
  for(const e of extra){if(hit.length>=(nin4?6:3))break;hit.push(e)}
  if(ATK.fan&&typeof kdFanContactVfx==='function')kdFanContactVfx([0,1,0,2][step],dir,hit.length>0);
- // Kıvılcım, kesen elin yönünü izler: 1 sağ, 2 sol, 3 ve 4 iki el.
+ // Kıvılcım, kesen elin yönünü izler: sağ, sol, sağ, sol.
  const sparkStep=ATK.clip?.startsWith('kd_nin_d_atk')?ATK.adim%2:step;
  for(let i=0;i<hit.length;i++)landImpact(hit[i],heavy,true,{dir,step:sparkStep,weight,secondary:i>0});
 }
@@ -204,9 +204,15 @@ function landImpact(t,heavy,melee,opts={}){
   const d=Math.max(.1,d2(t)),dir=opts.dir??face,v=kdMeleeRecoil(P.cls,heavy)*(opts.weight||1)*(t.elite?.45:1)*(opts.secondary?.72:1)*(melee?1:.6);
   const dx=t.x-P.x,dz=t.z-P.z;
   t.kx=d2(t)<.1?Math.sin(dir)*v:dx/d*v;t.kz=d2(t)<.1?Math.cos(dir)*v:dz/d*v;t.kt=heavy?.30:.14;t.kdRecoilDuration=t.kt;
-  // Ninja'nın bitirişi yere düşürür ama uzağa atmaz: yoksa yeni turun ilk dört vuruşu boşa gider.
+  // Only a confirmed dagger knockdown receives extra recoil.
   // Dördüncü, ağır darbe: hedef geriye savrulur ve yere düşer.
-  if(heavy&&typeof kdKnockDown==='function')kdKnockDown(t,dir);
+  if(heavy&&typeof kdKnockDown==='function'){
+   const launch=melee&&!mount&&ATK.clip==='kd_nin_d_atk4';
+   if(kdKnockDown(t,dir,launch)&&launch){
+    // Keep collision substeps and use the same horizontal decay as other hits.
+    t.kx*=1.38;t.kz*=1.38;t.kdRush=null;
+   }
+  }
  }
  return true
 }

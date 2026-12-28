@@ -58,7 +58,7 @@ kdPeerMove=function(a,dt){
   while(f.ev.length&&f.ev[0].ts<=t){const e=f.ev.shift();try{kdEvent(a,e.e,t-e.ts)}catch(x){console.warn('Efekt',e.e?.[0],e.e?.[1],x)}}
   for(const k in P.fx){P.fx[k].t-=dt;if(P.fx[k].t<=0||dead)delete P.fx[k]}
   const vy=!mount&&moving&&Math.abs(o.position.y-P.y)<.45&&travel<1?o.position.y+(P.y-o.position.y)*(1-Math.exp(-dt*22)):P.y;
-  o.position.set(P.x,vy,P.z);if(me.kdRideYaw!==undefined)o.rotation.set(0,me.kdRideYaw,0,'YXZ');const df=Math.atan2(Math.sin(face-o.rotation.y),Math.cos(face-o.rotation.y));o.rotation.y+=df*Math.min(1,dt*16);
+  o.position.set(P.x,vy+kdDownLift(me.an),P.z);if(me.kdRideYaw!==undefined)o.rotation.set(0,me.kdRideYaw,0,'YXZ');const df=Math.atan2(Math.sin(face-o.rotation.y),Math.cos(face-o.rotation.y));o.rotation.y+=df*Math.min(1,dt*16);
   if(dead&&!was){me.an.reset();me.an.once('death',1);me.an.lock=99}else if(!dead){if(was){me.an.reset();me.an.loop('idle')}if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(!s.l||me.an.lock<=0){if(!s.l&&me.an.lock>0&&s.c!==f.oc)me.an.lock=0;me.an.loop(Object.hasOwn(me.an.c.acts,s.c)&&s.c!=='ride'?s.c:'idle',s.r||1,dt)}}
   // Undo reversible near-field pose layers even when crossing beyond 75 m.
   kdOltaRestore(me);kdWarriorFeetRestore(me);kdWeaponRigRestore(me);kdRigEditRestore(me);kdDualDaggerRestore(me);kdBowRestore(me);kdMageRestore(me);kdFanRestore(me);kdMountedRestore(me);me.secondaryMotion?.restore();
@@ -102,10 +102,10 @@ kdFX.bow=(d,r,p)=>kdBowStart(d,r,p);{const old=kdBowStart;kdBowStart=function(d,
 {const old=later;later=(t,fn)=>{const a=kdReplay?kdCur:null,d=kdDepth;return old(t,a?()=>{if(kdPeers.get(a.v.id)===a)kdWith(a,fn)}:d?()=>{kdDepth++;try{fn()}finally{kdDepth--}}:fn)}}
 const kdHome={x:0,z:0};
 {const old=Anim.prototype.once;Anim.prototype.once=function(n,ts=1,fade=.1){const r=old.call(this,n,ts,fade);
- if(!kdReplay&&started&&kdTogether()&&kdPeers.size&&n!=='death'){if(me&&this===me.an){if(!kdDepth){this.kdSaid=['o',n,kdR(ts),kdR(fade),0];kdEmit(this.kdSaid)}}else if(this.kdE&&!this.kdE.dead){const k=kdEntKey(this.kdE);if(k)kdEmit(['m',k,n,kdR(ts),kdR(fade)])}}return r}}
+ if(!kdReplay&&started&&kdTogether()&&kdPeers.size&&n!=='death'){if(me&&this===me.an){if(!kdDepth){this.kdSaid=['o',n,kdR(ts),kdR(fade),0];if(n.startsWith('kd_wsk_nin_d_'))this.kdSaid[7]=me.kdNinSkillLv||1;kdEmit(this.kdSaid)}}else if(this.kdE&&!this.kdE.dead){const k=kdEntKey(this.kdE);if(k)kdEmit(['m',k,n,kdR(ts),kdR(fade)])}}return r}}
 {const old=addEnt;addEnt=function(e){const r=old(e);if(e.an)e.an.kdE=e;return r}}
 function kdEvent(a,e,age){
- if(e[0]==='o'){if(age<900&&Object.hasOwn(me.an.c.acts,e[1])){Anim.prototype.once.call(me.an,e[1],e[2],e[3]);if(e[4]>0)me.an.lock=e[4];
+ if(e[0]==='o'){if(age<900&&Object.hasOwn(me.an.c.acts,e[1])){if(e[1].startsWith('kd_wsk_nin_d_'))me.kdNinSkillLv=Number(e[7])||1;Anim.prototype.once.call(me.an,e[1],e[2],e[3]);if(e[4]>0)me.an.lock=e[4];
   me.kdRideBeat=mount&&Number.isInteger(e[5])&&e[5]>=0&&e[5]<4&&Number.isFinite(e[6])?{action:me.an.cur,step:e[5],mark:e[6]}:null}}
  else if(e[0]==='v'){if(age<900&&kdFX[e[1]])kdFX[e[1]](...e[2].map(v=>kdDec(v,a)))}
  else if(e[0]==='m'){const m=ents.find(q=>!q.dead&&kdEntKey(q)===e[1]);if(m?.an&&age<700){m.an.once(e[2],e[3],e[4]);if(e[5]>0)m.an.lock=e[5]}}
@@ -154,7 +154,7 @@ function kdFlowOf(m,p){if(typeof m.r!=='string'||!m.r)return null;let f=kdFast.g
  f=new KDFlow();f.tr=new Map();if(look)f.look={...look,r:m.r};kdFast.set(m.r,f)}f.netId=p.id;f.peer=p;return f}
 kdNet.on.f=(m,p)=>{if(!kdNum(m.ts,m.x,m.z,m.f))return;const f=kdFlowOf(m,p);if(!f)return;f.clock(m.ts);
  if(m.ts>=(f.hideTs??-Infinity)){f.hideTs=m.ts;f.hide=!!m.hide&&!m.d}
- f.duelDead=!!m.d;f.spin=Math.min(34,Math.max(1,m.spin|0));f.last={x:m.x,z:m.z,name:p.name};f.push({ts:m.ts,x:m.x,z:m.z,f:m.f,c:String(m.c||'idle').slice(0,60),r:clamp(+m.v||1,.05,6),m:m.m,l:m.l,d:m.d});
+ f.duelDead=!!m.d;f.spin=Math.min(34,Math.max(1,m.spin|0));f.last={x:m.x,z:m.z,name:p.name,c:String(m.c||'idle').slice(0,60)};f.push({ts:m.ts,x:m.x,z:m.z,f:m.f,c:String(m.c||'idle').slice(0,60),r:clamp(+m.v||1,.05,6),m:m.m,l:m.l,d:m.d});
  if(Array.isArray(m.k))for(const [id,x,y,z] of m.k)if(kdNum(x,y,z))f.tr.get(id)?.set(x,y,z);
  if(Array.isArray(m.b))for(const [k,x,z,fc,st,mv,cl] of m.b.slice(0,60)){if(typeof k!=='string'||!kdNum(x,z,fc))continue;let r=kdMobs.get(k);if(r&&r.id!==p.id&&kdMs()-r.at<900&&r.claim&&!cl)continue;if(!r||r.id!==p.id){r={id:p.id,flow:new KDFlow()};kdMobs.set(k,r)}r.room=m.r;r.at=kdMs();r.claim=!!cl;r.st=st;r.flow.push({ts:m.ts,x,z,f:fc,st,m:mv})}
  if(kdMobs.size>900)for(const [k,r] of kdMobs)if(kdMs()-r.at>5000)kdMobs.delete(k)};
