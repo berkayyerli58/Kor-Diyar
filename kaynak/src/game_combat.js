@@ -182,7 +182,8 @@ function kdContactVisual(t,heavy,melee,opts,critical){
   me.kdHancerTemas={t,at:now,n:prev?.t===t&&now-prev.at<.85?prev.n+1:1}
  }
  if(!opts.secondary&&melee){kdMarkContact(me,heavy,critical);kdStrikeSparks(t,y,s,heavy,opts.step,critical)}
- if(heavy&&!opts.secondary){const col=P.cls==='spi'?0xadeaff:P.cls==='mag'?0xb787ff:0xe6ac6e;flash(t.x,y,t.z,col,.72,.11);lightBurst(t.x,y,t.z,col,4,.11)}
+ const bell=melee&&!opts.secondary&&P.cls==='spi'&&!mount&&typeof kdAyBellContact==='function'?kdAyBellContact(t,y,heavy,critical):null;
+ if(heavy&&!opts.secondary){const col=bell??(P.cls==='spi'?0xadeaff:P.cls==='mag'?0xb787ff:0xe6ac6e);flash(t.x,y,t.z,col,.72,.11);lightBurst(t.x,y,t.z,col,4,.11)}
 }
 function landImpact(t,heavy,melee,opts={}){
  if(!kdAttackable(t))return false;

@@ -149,9 +149,21 @@ function kdAyYanTik(dt){for(const e of KD_AY_YAN){const y=e.kdAyYan;if(!y||e.dea
 function kdAyVur(s,e,oran,dir,yer){
  if(!kdAttackable(e))return false;const h=e.hp,o={};if(s.yavas&&e.kind!=='stone'&&kdAySans(e,s.yavas)){o.slow=KD_AY_AYAR.yavas.oran[s.rank];o.slowT=KD_AY_AYAR.yavas.sure}if(s.sersem&&e.kind!=='stone'&&kdAySans(e,s.sersem))o.stun=KD_AY_AYAR.sersem.sure;
  skHit.call(s,e,s.mult*oran*kdAyStat(s.st),o);kdZihinSonVurus=now;const vurdu=e.hp<h||e.kdDuel||e.kdPvp;if(!vurdu)return false;
+ if(e.hp<h&&!e.kdDuel&&!e.kdPvp)kdAyTok(s,e);
  if(s.yak)kdAyYak(e,s);if(o.stun)kdAyFx('sersem',s.lv,e.x,gY(e.x,e.z)+2*sizeOf(e),e.z);if(yer&&e.kind==='mob'&&!e.dead&&typeof kdKnockDown==='function')kdKnockDown(e,dir);return true}
 const kdAyYakin=(x,z,r,t,n)=>{const L=inR(x,z,r).filter(e=>kdAttackable(e)&&(e===t||e.korKey||losOk(x,z,e.x,e.z))).sort((a,b)=>(b===t)-(a===t)||Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));return L.slice(0,n)};
-function kdAyTok(n){if(!n)return;kdImpactKick(n>2?'skill':'hit')}
+// One confirmed pulse per short cluster, including chained lightning and dragon sweeps.
+function kdAyTok(s,e){
+ if(kdReplay||!throttle('ayEcho',.18))return;
+ kdAyFx('echo',s.lv,e.x,gY(e.x,e.z)+(e.kind==='stone'?2:1.05*sizeOf(e)),e.z,0,1.16);
+ if(!kdAySakin())kdImpactKick(kdSkillRank(s.lv).shake)
+}
+function kdAyBellContact(t,y,heavy,critical){
+ const f=P.fx?.aySaldiri,b=P.fx?.ayYardim;
+ const lv=Math.max(f?.t>0?f.lv:1,b?.t>0?b.lv:1)||1;
+ kdAyFx('echo',lv,t.x,y,t.z,0,heavy?1:critical?.86:.68);
+ return kdSkillRank(lv).hi
+}
 
 /* ---- hedef: dost ---- */
 const kdAyDusman=id=>typeof kdPvp!=='undefined'&&kdPvp.ent.has(id)||typeof kdDuel!=='undefined'&&kdDuel.id===id;
@@ -194,17 +206,17 @@ const kdAyAgiz=a=>kdAySilah(a)?.agiz(a)||kdAyEl(a);
 function kdAyAtis(s,t,a,cik,ad){
  const x0=P.x,z0=P.z,D=Math.max(.6,Math.hypot(t.x-x0,t.z-z0)),sx=(t.x-x0)/D,sz=(t.z-z0)/D,acik=t.korKey||losOk(x0,z0,t.x,t.z),L=acik?D:Math.max(.5,Math.min(D,kdZihinYol(x0,z0,sx,sz,D))),x=x0+sx*L,z=z0+sz*L,T=Math.max(.06,L/KD_AY_HIZ[ad]);
  kdAyFx(ad,s.lv,cik.x,cik.y,cik.z,T,x,z);
- later(T,()=>{if(dead||me!==a)return;kdAyFx(ad+'vur',s.lv,x,gY(x,z)+1.05,z,face,s.alan);if(!acik)return;let n=0;for(const e of kdAyYakin(x,z,s.alan+(t.dead?0:Math.min(1.2,Math.hypot(t.x-x,t.z-z))),t,s.en))if(kdAyVur(s,e,e===t?1:.55,face))n++;kdAyTok(n)})}
+ later(T,()=>{if(dead||me!==a)return;kdAyFx(ad+'vur',s.lv,x,gY(x,z)+1.05,z,face,s.alan);if(!acik)return;for(const e of kdAyYakin(x,z,s.alan+(t.dead?0:Math.min(1.2,Math.hypot(t.x-x,t.z-z))),t,s.en))kdAyVur(s,e,e===t?1:.55,face)})}
 const KD_AY_IS={
  tilsim(s,t,a){kdAyAtis(s,t,a,kdAyEl(a),'tilsim')},
  at(s,t,a){kdAyAtis(s,t,a,kdAyAgiz(a),'at')},
  darbe(s,t,a){const dir=face,sx=Math.sin(dir),sz=Math.cos(dir),x=P.x,z=P.z,L=Math.max(2,kdZihinYol(x,z,sx,sz,s.len)),T=L/KD_AY_HIZ.darbe,c=kdAyAgiz(a),vur=new Set();kdAyFx('darbe',s.lv,c.x,c.y,c.z,dir,L,T);kdImpactKick('castHeavy');let g=0;
-  const adim=()=>{if(dead||me!==a)return;g=Math.min(L,g+KD_AY_HIZ.darbe*.05);for(const e of ents){if(vur.size>=s.en)break;if(vur.has(e)||!kdAttackable(e))continue;const X=e.x-x,Z=e.z-z,u=X*sx+Z*sz,r=sizeOf(e)*.5;if(u<-.4||u>g+r||u<g-3.2||Math.abs(X*sz-Z*sx)>s.w/2+r||!(e.korKey||losOk(x,z,e.x,e.z)))continue;vur.add(e);if(kdAyVur(s,e,1,dir)){kdAyFx('isirdi',s.lv,e.x,gY(e.x,e.z)+.95*sizeOf(e),e.z,dir);if(vur.size===1)kdAyTok(3);kdZihinIt(e,P.x,P.z,2.2,.18)}}if(g<L)later(.05,adim)};later(.05,adim)},
- kukreme(s,t,a){const x=t.x,z=t.z;kdAyFx('kukreme',s.lv,x,gY(x,z),z,Math.atan2(x-P.x,z-P.z),s.radius);later(.22,()=>{if(dead||me!==a)return;kdImpactKick('hava');let n=0;for(const e of kdAyYakin(x,z,s.radius,t,s.en))if(kdAyVur(s,e,1,Math.atan2(e.x-x,e.z-z),true))n++;kdAyTok(n)})},
- cagir(s,t,a){const x=a.kdAyNokta?.[0]??t.x,z=a.kdAyNokta?.[1]??t.z;a.kdAyNokta=null;kdAyFx('cagir',s.lv,x,gY(x,z),z,face,s.radius);kdImpactKick('hava');let n=0;for(const e of kdAyYakin(x,z,s.radius,t,s.en))if(kdAyVur(s,e,1,Math.atan2(e.x-x,e.z-z)))n++;kdAyTok(n)},
+  const adim=()=>{if(dead||me!==a)return;g=Math.min(L,g+KD_AY_HIZ.darbe*.05);for(const e of ents){if(vur.size>=s.en)break;if(vur.has(e)||!kdAttackable(e))continue;const X=e.x-x,Z=e.z-z,u=X*sx+Z*sz,r=sizeOf(e)*.5;if(u<-.4||u>g+r||u<g-3.2||Math.abs(X*sz-Z*sx)>s.w/2+r||!(e.korKey||losOk(x,z,e.x,e.z)))continue;vur.add(e);if(kdAyVur(s,e,1,dir)){kdAyFx('isirdi',s.lv,e.x,gY(e.x,e.z)+.95*sizeOf(e),e.z,dir);kdZihinIt(e,P.x,P.z,2.2,.18)}}if(g<L)later(.05,adim)};later(.05,adim)},
+ kukreme(s,t,a){const x=t.x,z=t.z;kdAyFx('kukreme',s.lv,x,gY(x,z),z,Math.atan2(x-P.x,z-P.z),s.radius);later(.22,()=>{if(dead||me!==a)return;for(const e of kdAyYakin(x,z,s.radius,t,s.en))kdAyVur(s,e,1,Math.atan2(e.x-x,e.z-z),true)})},
+ cagir(s,t,a){const x=a.kdAyNokta?.[0]??t.x,z=a.kdAyNokta?.[1]??t.z;a.kdAyNokta=null;kdAyFx('cagir',s.lv,x,gY(x,z),z,face,s.radius);for(const e of kdAyYakin(x,z,s.radius,t,s.en))kdAyVur(s,e,1,Math.atan2(e.x-x,e.z-z))},
  // Zincir: sırası uzaklığa göre bellidir, her düşman bir kez; halkalar .09 sn arayla ilerler.
  pence(s,t,a){const L=[t],c=kdAyEl(a);while(L.length<s.en){const q=L.at(-1),e=ents.filter(e=>!L.includes(e)&&kdAttackable(e)&&Math.hypot(e.x-q.x,e.z-q.z)<=s.sicra&&losOk(q.x,q.z,e.x,e.z)).sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z)||a.x-b.x)[0];if(!e)break;L.push(e)}
-  if(!(t.korKey||losOk(P.x,P.z,t.x,t.z)))return;L.forEach((e,j)=>{const q=L[j-1];later(j*.09,()=>{if(dead||me!==a||e.dead)return;const p=q?new THREE.Vector3(q.x,gY(q.x,q.z)+1.05,q.z):c;kdAyFx('pence',s.lv,p.x,p.y,p.z,j,e.x,e.z);if(kdAyVur(s,e,1-.08*j,Math.atan2(e.x-p.x,e.z-p.z))&&!j)kdAyTok(2)})})}
+  if(!(t.korKey||losOk(P.x,P.z,t.x,t.z)))return;L.forEach((e,j)=>{const q=L[j-1];later(j*.09,()=>{if(dead||me!==a||e.dead)return;const p=q?new THREE.Vector3(q.x,gY(q.x,q.z)+1.05,q.z):c;kdAyFx('pence',s.lv,p.x,p.y,p.z,j,e.x,e.z);kdAyVur(s,e,1-.08*j,Math.atan2(e.x-p.x,e.z-p.z))})})}
 };
 for(const k of KD_AY_DESTEK)KD_AY_IS[k]=s=>kdAyDestekYap(s);
 function kdAySkill(i){

@@ -103,9 +103,41 @@ const kdAyIz=(a,f)=>o=>{if(a?.obj?.parent)o.position.copy(f(a))};
 const kdAyKare=(C,fs,p,en,om,o={})=>kdZhKare(C,fs,p.x,p.y,p.z,en,o.boy||en,om,o.gec||0,o.u||{},o.iz||null,!!o.dik,o.on??3);
 const kdAyYer=(C,fs,x,z,r,om,o={})=>kdZhYer(C,fs,x,z,r,om,o.gec||0,{uVurgu:{value:new THREE.Color(o.vurgu??C.r[2])},uIk:{value:o.ik||0},...(o.u||{})},o.on??4);
 
+// One camera-facing wave. Inward at the bell during preparation, outward on contact.
+const KD_AY_ECHO_FS=`
+uniform float uInward;
+void main(){
+ vec2 p=(vUv-.5)*2.;
+ float r=length(p);if(r>1.)discard;
+ float t=clamp(uAge,0.,1.);
+ float u=mix(t,1.-t,uInward);
+ float arc=atan(p.y,p.x+.00001);
+ float R=.085+.79*(1.-(1.-u)*(1.-u));
+ float d=abs(r-R);
+ float edge=1.-smoothstep(.012,.045+fwidth(r),d);
+ float lobes=.62+.38*cos(6.*arc-5.*u+uSeed);
+ float haze=exp(-d*12.)*lobes;
+ float echo=smoothstep(0.,3.,uKat)*exp(-abs(r-.68*R)*48.)*(1.-lobes);
+ vec2 q=abs(p);
+ float rays=exp(-min(q.x,q.y)*53.)*exp(-r*3.);
+ float pulse=exp(-r*7.)+rays;
+ float fade=(1.-smoothstep(.16,1.,u))*mix(1.,smoothstep(0.,.26,t)*.66,uInward);
+ vec3 c=uBase*(1.55*haze+echo)+uHi*(edge*lobes+.52*echo)+uCore*pulse;
+ float energy=fade*yak()*uGuc;
+ gl_FragColor=vec4(c*energy,min(.48,(haze+edge*lobes+pulse)*energy*.35));
+}`;
 const KD_AY_CIZ={
+ echo(C,x,y,z,dir,strength,b,uz){
+  if(uz>1||kdAySakin())return;
+  const width=(.85+.86*C.k.boy)*clamp(strength,.45,1.25);
+  kdZhKare(C,KD_AY_ECHO_FS,x,y,z,width,width,.32*C.life,0,{uInward:{value:0}},null,false,4)
+ },
  // Dökümün hazırlığı: güç, becerinin çıkacağı gerçek yere toplanır. a: becerinin sırası, b: bırakmaya kalan süre
  hazir(C,x,y,z,dir,a,b,uz){const ben=me,ad=KD_AY_SIRA[a|0],el=['tilsim','pence'].includes(ad),f=ad==='sifa'||ad==='saldiri'||ad==='yansitma'?()=>kdAyKemik(ben,'LeftHand').lerp(kdAyKemik(ben,'RightHand'),.5):el?()=>kdAyEl(ben):()=>kdAyAgiz(ben),p=f(),i=C.i,n=Math.round((12+8*i)*C.k.adet),om=Math.max(.2,b-.04);if(ben)ben.kdCeLv=C.lv;
+  if(uz<2&&!kdAySakin()){
+   const width=.62+.58*C.k.boy;
+   kdZhKare(C,KD_AY_ECHO_FS,p.x,p.y,p.z,width,width,om,0,{uInward:{value:1}},kdAyIz(ben,f),false,3)
+  }
   kdCekFx(C.r2,p.x,p.y,p.z,n,(ad==='kukreme'||ad==='cagir'?1.2:.72)+.14*i,om,0,kdAyIz(ben,f));if(i>1&&!uz)kdCekFx([C.r[2],C.r[0]],p.x,p.y,p.z,Math.round(12*C.k.adet),1.0+.2*i,om*.85,om*.12,kdAyIz(ben,f));
   if(ad==='at'||ad==='cagir'||ad==='pence')for(let q=0;q<2+i;q++){const v=new THREE.Vector3(Math.random()-.5,Math.random()-.3,Math.random()-.5).normalize().multiplyScalar(.30+.08*i);kdAySimsek(C,p,p.clone().add(v),.16,{w:.030,sap:.22,hiz:12,gec:om*(.25+.65*q/(2+i)),on:2,iz:kdAyIz(ben,f)})}
   if(!uz&&(ad==='darbe'||ad==='kukreme'))kdZhZerre(C,x,y+.05,z,12+4*i,{hiz:.45,yukari:ad==='kukreme'?1.9:1.1,dus:-.1,r:.7,om:om+.15,dag:.4})},
