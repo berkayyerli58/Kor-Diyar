@@ -50,7 +50,7 @@ function kdItemTip(it,yalin=false,eski=null){
  if(it.type==='zirh')h+=kdTipRow('Maks. can +'+fmt(kdArmorHp(it)),yk);
  h+=kdOsSatir(it);for(const b of it.b||[])h+=kdTipRow(esc(bText(b)),'efs');const bos=CFG.efsun.max-(it.b?.length||0);if(bos>0)h+=kdTipRow(bos+' efsun yuvası boş','sol');
  h+=kdTipRow('[ Giyilebilir ]','gri')+kdTipRow(KD_CLS_TR[cls]||'Bütün sınıflar',cls&&cls!==P.cls?'kir':'');
- if(kdCiftEl(it))h+=kdTipRow('Çift el · Zihinsel Savaşçı becerileri','gri');
+ if(kdCiftEl(it))h+=kdTipRow('Çift el · Zihinsel Savaşçı becerileri','gri');if(typeof kdBsKilicMi==='function'&&kdBsKilicMi(it,P.cls))h+=kdTipRow('Tek el · Büyülü Silah Ustası','gri');
  if(it.type==='silah'||it.type==='zirh'){h+='<div class="ti-tas">';for(let i=0;i<KD_SOCKETS;i++){const g=kdGemOf(it.s?.[i]);h+='<div><i>'+(g?kdGemArt(g):'')+'</i>'+(g?'<span><b style="color:'+g.c+'">'+kdGemName(g)+'</b><em>'+kdGemEffect(g)+'</em></span>':'<span class="bos">Boş taş yuvası</span>')+'</div>'}h+='</div>'}
  const eq=P.eq?.[it.type];if(!yalin&&eq&&eq!==it&&(!cls||cls===P.cls)){const d=v-itemStat(eq);h+=kdTipRow('Kuşanılana göre '+(d>0?'+':'')+d,d>0?'efs':d<0?'kir':'sol')}
  return '<div class="kd-tip">'+h+(yalin?'':it.fiyat?kdTipFiyat(it.fiyat,1):kdTipRow('Satış: '+fmt(sellPrice(it))+' akçe','sat'))+'</div>'}

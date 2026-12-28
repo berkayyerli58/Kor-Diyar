@@ -174,7 +174,7 @@ async function clsModel(c){
  return CLSP[c]=(async()=>{
   try{const g=await kdLoadAsset('assets/chars/meshy_'+MESHY_MODELS[c]+'.glb',{profile:'humanoid',fresh:true});
    if(!['idle','walk','run','atk1','cast','death','ride'].every(n=>g.animations.some(a=>a.name===n)))throw new Error('Eksik hareket klibi');
-   g.userData={...(g.userData||{}),meshy:true};kdFitPhysique(g,c);kdFaceWeight(g,c);if(c==='war'){kdWarriorStrikeClips(g);kdWarriorSkillClips(g,CLASSES.war.h)}if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='spi')kdFanClips(g,CLASSES[c].h);if(typeof KD_VR!=='undefined'&&KD_VR[c]&&!kdVurusClips(g,CLASSES[c].h,c))throw Error('Vuruş hareketleri üretilemedi');if(c==='war'&&typeof kdCiftClips==='function'&&!kdCiftClips(g,CLASSES.war.h))console.warn('Çift el hareketleri kurulamadı');if(c==='nin'&&!kdNinClips(g,CLASSES.nin.h))throw Error('Ninja hareketleri kurulamadı');if(c==='asn'){kdAssassinLocomotion(g);kdDualDaggerClips(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
+   g.userData={...(g.userData||{}),meshy:true};kdFitPhysique(g,c);kdFaceWeight(g,c);if(c==='war'){kdWarriorStrikeClips(g);kdWarriorSkillClips(g,CLASSES.war.h)}if(kdClassAvailable(c)&&!kdNaturalGait(g,c,CLASSES[c].h))throw Error('Karakter kemik sistemi eksik');if(c==='mag'||c==='spi')kdMagicPoseClips(g,CLASSES[c].h);if(c==='mag'&&!kdBsClips(g,CLASSES[c].h))throw Error('Kılıçlı büyücü hareketleri üretilemedi');if(c==='spi')kdFanClips(g,CLASSES[c].h);if(typeof KD_VR!=='undefined'&&KD_VR[c]&&!kdVurusClips(g,CLASSES[c].h,c))throw Error('Vuruş hareketleri üretilemedi');if(c==='war'&&typeof kdCiftClips==='function'&&!kdCiftClips(g,CLASSES.war.h))console.warn('Çift el hareketleri kurulamadı');if(c==='nin'&&!kdNinClips(g,CLASSES.nin.h))throw Error('Ninja hareketleri kurulamadı');if(c==='asn'){kdAssassinLocomotion(g);kdDualDaggerClips(g);const idle=g.animations.find(a=>a.name==='idle');if(idle){const bow=idle.clone();bow.name='kd_bow_atk';g.animations.push(bow)}}return CLSG[c]=g;
   }catch(e){console.warn('Yeni karakter yüklenemedi; güvenli eski model:',c,e);return CLSG[c]=await loadChar(CLASSES[c].model)}
  })().finally(()=>delete CLSP[c]);
 }
@@ -506,7 +506,7 @@ const previewPlinth=(()=>{
 })();
 let previewView={yaw:.25,dist:1};
 function kdPreviewShowcase(actor,c){
- if(c==='war'&&actor.kdCe&&actor.an.c.acts.kd_ce_salute)return 'kd_ce_salute';
+ if(c==='war'&&actor.kdCe&&actor.an.c.acts.kd_ce_salute)return 'kd_ce_salute';if(c==='mag'&&actor.kdBs)return 'kd_magic_bskeskin';
  if(c==='nin')return 'kd_nin_'+(actor.kdNinMod||'unarmed')+'_showcase';
  return 'kd_showcase_'+(actor.kdSockets?.size?'armed':'unarmed');
 }
@@ -619,7 +619,7 @@ function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='crea
 // Keep the portrait independent of the active player's global weapon slot.
 function kdClearPortraitWeapon(actor){
  actor.kdPortraitKey=null;
- kdWeaponRigRestore(actor);kdMageDetach(actor);kdFanDetach(actor);if(actor.kdNin)kdNinBirak(actor);kdCiftBirak(actor);
+ kdWeaponRigRestore(actor);kdMageDetach(actor);kdFanDetach(actor);if(actor.kdNin)kdNinBirak(actor);kdCiftBirak(actor);kdBsBirak(actor);
  if(actor.kdPortraitSword){
   kdUnbindWeaponSocket(actor,actor.kdPortraitSword);actor.kdPortraitSword=null;
   kdSetWarriorGrip(actor.obj,false);
@@ -650,6 +650,7 @@ async function kdSyncPortraitWeapon(actor,c,trial=null){
  actor.an.loop(actor.idleClip);
  if(c==='nin'){actor.an.kdSahip=actor;if(!trial&&menuMode==='create')it=null;actor.kdNinBekle=!!it&&!kdNinSilah(it.yay,it.tier);kdNinKur(actor,it);actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip);actor.gestureReady=true;previewDirty=true;return}
  actor.kdCiftBekle=false;if(c==='war'&&it&&kdCiftEl(it,c)){if(!kdCiftModel(it.tier)){actor.kdCiftBekle=true;return}if(kdCiftTak(actor,it)){actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip)}actor.gestureReady=true;previewDirty=true;return}
+ if(c==='mag'&&kdBsKilicMi(it,c)){for(let i=0;i<120&&!kdBsModel(it.tier);i++)await new Promise(r=>setTimeout(r,125));if((trial?!trial.live():actor!==preview)||key!==actor.kdPortraitKey)return;if(kdBsTak(actor,it)){actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip)}actor.gestureReady=true;previewDirty=true;return}
  if(!it){actor.gestureReady=true;return}
  try{
   const own=await kdTierWeaponReady(c,it.tier);const model=own||(c==='war'?await kdPortraitSword(it.tier):c==='mag'?await clsWeapon(c):null);

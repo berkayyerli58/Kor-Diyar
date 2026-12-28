@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.250 — Kara Büyücü'nün ikinci yolu: Büyülü Silah Ustası
+- Yeni yol `mag_silah`; `mag_element` değişmedi, `mag_karanlik` uykuda kaldı. Ayrıntı ve denge farkları: `kaynak/docs/buyulu-silah-250.md`.
+- Dosyalar: `game_bs_hareket.js`, `game_bs.js`, `game_bs_fx.js`; diğer dosyalarda yalnız küçük bağlantılar.
+- Sınama: birim ve gerçek iskelet testleri, oyun içi 30/60/120 kare, iki istemci (görünüm, PvP, can emme, yansıtma, çözme). Ekran kartında FPS, düello ve üç kişilik grup ölçülmedi.
+
 ## 2026.12.28.245 — Ay Işığı: Ejderha Gücü ve İyileştirme
 - İki yol, on iki beceri: `src/game_ay.js`, `src/game_ay_hareket.js`, `src/game_ay_fx.js`. Sayılar ve yetki kuralları `kaynak/docs/ay-isigi-245.md` içinde.
 - Eski `spi_ilahi` tanımı yalnız kayıt taşımak için duruyor; `kdAyGoc` bir kez çalışır, eski hâli `kdAyArsiv`e yazar.
@@ -1207,5 +1212,5 @@ Hedef: Beş sütun, on sıra, dört sayfa. Tüm yığınlar ve balıklar birlikt
 ## 249 · Ay Işığı ve ustalık
 Hedef ve regresyon: İki dal altışar yuva, Ejderha Yardımı aynı yerde. İyileştirme son yuvada Saldırı+ yerine Yıldırım Halkası, eski puan ve kitap anahtarları aynı. Kükreme hedefsiz ve tek hasar dalgası, dört ejderha. Beceri puanında sütun yok, yalnız gerçek kademe geçişinde arma. Kayıt, hedefli büyüler ve kademe sınırlarını sınayın.
 
-## 250 · İyileştirme yuva düzeltmesi
+## 251 · İyileştirme yuva düzeltmesi
 Hedef ve regresyon: 5. yuvada Çabukluk yerine Yıldırım Halkası, 6. yuvada yeniden Saldırı+. Seviye, kitap, kısayol ve bekleme kayıtlarını yuvada koru. Eski Çabukluk süresi dolabilir, yeni ağ desteği yalnız geçerli becerilerden alınır. Ejderha Gücü ve kademe efektleri aynı kalır.

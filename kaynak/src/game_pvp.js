@@ -63,7 +63,7 @@ function kdPvpMod(m){
  const crit=Math.random()*100<S.crit,pierce=Math.random()*100<S.pierce;e.kdCritical=crit;let d=S.atk*kdZar(kind)*mult;if(crit)d*=2+(S.critDmg||0)/100;
  kdPvp.son=now;kdPvp.vur.set(id,now);if(!kdPvpTaze(kdPvp.once,id,KD_PVP.kin))kdPvp.ilk.set(id,now);
  kdWaitImpact(e,++kdPvp.n,kind);
- kdNet.send(net,{t:'ph',basic:['normal','finisher','secondary'].includes(kind),n:kdPvp.n,m:kdPvpP().mod,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1});
+ kdNet.send(net,{t:'ph',...(e.kdBsEk||{}),basic:['normal','finisher','secondary'].includes(kind),n:kdPvp.n,m:kdPvpP().mod,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1});
 }}
 function kdPvpKabul(p,mod){ // gelen saldırı benim kurallarıma göre de geçerli mi
  if(!kdPvpAlan()||god||protT>0)return null;const id=kdIdOf(p),f=kdFast.get(id)?.last,o=id&&kdPvpO(id);if(!f||!o)return null;

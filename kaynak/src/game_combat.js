@@ -8,7 +8,7 @@ const WPN_ARCH={// sınıf + silah türü → saldırı aralığı (sn), menzil,
 const KD_NORMAL_STRIDE=Object.freeze([.44,.58,.50,.80]);
 // Kombo: darbe başına süre payı (ortalaması 1, saniyelik hasar değişmez) ve temas duraklaması [normal, bitirici] sn.
 const KD_KOMBO={war:{pay:[.88,.82,1.0,1.30],dur:[.042,.066]},mag:{pay:[.90,.90,1.02,1.18],dur:[.026,.034]},spi:{pay:[.92,.90,1.04,1.14],dur:[.032,.052]},asn:{pay:[1,1,1,1],dur:[.02,.036]},nin:{pay:[.86,.82,1.02,1.30],dur:[.024,.046]},ninyay:{pay:[1.04,.86,1.0,1.10],dur:[.012,.020]}};
-const kdKombo=()=>KD_KOMBO[P.cls==='nin'&&isRanged()?'ninyay':P.cls==='war'&&typeof kdCiftEl==='function'&&kdCiftEl()?'warcift':P.cls]||KD_KOMBO.war,KD_KOMBO_SURE=1.0;
+const kdKombo=()=>KD_KOMBO[P.cls==='nin'&&isRanged()?'ninyay':P.cls==='war'&&typeof kdCiftEl==='function'&&kdCiftEl()?'warcift':P.cls==='mag'&&typeof kdBsKilic==='function'&&kdBsKilic()?'magkilic':P.cls]||KD_KOMBO.war,KD_KOMBO_SURE=1.0;
 const ATK={on:false,t:null,hitAt:0,end:0,done:false,heavy:false,ranged:false,step:0,dir:0,weight:1,advance:0,advanceUsed:0,start:0,advanceEnd:0,chain:null};
 let isRanged=()=>!!(WPN_ARCH[P.cls]||WPN_ARCH.war).range;
 let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.range:P.cls==='spi'?1.8+(e?sizeOf(e):1)*.9:1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)};
@@ -68,12 +68,13 @@ basicAttack=function(){if(P.cls==='nin'&&(kdNinKos||kdNinIlerle))return;if(dead|
  }
  if(P.cls==='nin')kdNinAcigaCik();
  if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
- if(P.cls!=='war'&&P.cls!=='spi'&&P.cls!=='nin'&&!t)return;
+ const bs=P.cls==='mag'&&typeof kdBsKilic==='function'&&kdBsKilic()&&!!me.an.c.acts.kd_bs_atk1;// Büyülü Silah Ustası: kılıçla yakın dövüş
+ if(P.cls!=='war'&&P.cls!=='spi'&&P.cls!=='nin'&&!bs&&!t)return;
  if(t)faceTo(t);else if(kdGirdiYon!==null)face=kdGirdiYon;const KM=kdKombo(),ns=KM.pay.length,iv0=atkInterval();if(now-comboT>iv0*Math.max(...KM.pay)+KD_KOMBO_SURE)combo=0;
  const adim=combo%ns,heavy=adim===ns-1,step=heavy?3:Math.min(2,adim%3),iv=iv0*KM.pay[adim];atkCd=iv;const weight=kdWeaponWeight();
  const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk2','atk3']:P.cls==='spi'&&me.an.c.acts.kd_fan_atk4?['atk1','atk2','atk4','atk3']:['atk1','atk2','atk1','atk3'])[step];
- const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah?'kd_magic_volley'+(me.an.c.acts.kd_magic_volley4&&!me.an.c.kdEskiKip?[1,2,3,4]:[1,2,1,3])[step]:null;
- const cift=P.cls==='war'&&typeof kdCiftEl==='function'&&kdCiftEl();const blow=cift&&!mount&&me.kdCe?'kd_ce_atk'+(adim+1):P.cls==='war'&&!mount&&P.eq?.silah&&me.an.c.acts['kd_wsk_k'+(step+1)]?'kd_wsk_k'+(step+1):null;
+ const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah&&!bs?'kd_magic_volley'+(me.an.c.acts.kd_magic_volley4&&!me.an.c.kdEskiKip?[1,2,3,4]:[1,2,1,3])[step]:null;
+ const cift=P.cls==='war'&&typeof kdCiftEl==='function'&&kdCiftEl();const blow=bs?'kd_bs_atk'+(adim+1):cift&&!mount&&me.kdCe?'kd_ce_atk'+(adim+1):P.cls==='war'&&!mount&&P.eq?.silah&&me.an.c.acts['kd_wsk_k'+(step+1)]?'kd_wsk_k'+(step+1):null;
  const nin=P.cls==='nin'&&typeof kdNinKombo==='function'?kdNinKombo(adim):null;
  const clip=nin||blow||(volley&&me.an.c.acts[volley]?volley:fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip);
  combo++;comboT=now;kdFanQueuedUntil=-Infinity;kdQueuedActor=null;

@@ -161,7 +161,7 @@ function kdDuelTick(dt){
  let d=S.atk*kdZar(kind)*mult;if(crit)d*=2+(S.critDmg||0)/100;
  kdWaitImpact(e,++kdDuel.seq,kind);
  const basic=['normal','finisher','secondary'].includes(kind),spin=!!(kdDuel.key&&kind==='skill'&&kdWarSequence?.spin);
- const hit={basic,spin,range:kdDuel.key?(basic?atkRange(e)+.35:spin?3:34):0,t:'dh',n:kdDuel.seq,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1,x:kdR(P.x),z:kdR(P.z)};
+ const hit={...(e.kdBsEk||{}),basic,spin,range:kdDuel.key?(basic?atkRange(e)+.35:spin?3:34):0,t:'dh',n:kdDuel.seq,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1,x:kdR(P.x),z:kdR(P.z)};
  if(!kdDuel.key)return kdNet.send(kdDuelNet(),hit);
  if(!kdSafeDuel(P.x,P.z)&&!kdSafeDuel(e.x,e.z)&&kdDuel.queue.length<24&&d2(e)<=hit.range+.25)kdDuel.queue.push(hit);
 }}
