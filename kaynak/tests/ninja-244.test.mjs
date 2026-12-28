@@ -24,6 +24,7 @@ test('Dagger four launches once, falls, then gets up. Resistant targets do not l
  const api=new Function('THREE',between(pre,'class Anim{','function tintMat')+
   'const now=10,kdTogether=()=>false,later=()=>{},P={x:0,z:0,cls:"nin"},ATK={},mount=null,face=0,kdAttackable=e=>!e.dead,d2=()=>1,kdContactVisual=()=>{},hurtEnt=()=>{},WPN_ARCH={war:{}},KD_DUZ_GUC=1;'+
   between(duel,'function kdDownLift','function kdDust(')+
+  "const KD_HYD={},KD_HYD_TIP=new Map(),ayHk=()=>false;"+read("src/ayaz_mob.js").split("\n").find(l=>l.startsWith("{const _k=kdKnockDown;"))+
   between(combat,'const KD_FINISHER_RECOIL','function kdWaitImpact')+
   between(combat,'function landImpact','function kdBodyRadius')+
   'return {Anim,ATK,kdDownLift,kdKnockDown,landImpact}')(THREE);
