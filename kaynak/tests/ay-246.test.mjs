@@ -33,3 +33,14 @@ test('Bell inherits active offensive buff colour, returns to pearl after expiry'
   if(lv===34)f.ayYardim.t=0;else f.aySaldiri.t=0;
  }
 });
+test('Healing spiral and ground wave inherit the rank instead of a fixed green accent',()=>{
+ const src=read('ay_fx'),c=setup(),tones=[];
+ Object.assign(c,{me:null,kdAyIz:()=>null,kdAyAyak(){},KD_AY_DALGA_FS:'',
+ kdAySarmal:(...a)=>tones.push(a.at(-1).vurgu),kdAyYer:(...a)=>tones.push(a.at(-1).vurgu)});
+ vm.runInContext('const draw={'+src.slice(src.indexOf(' sifa(C,'),src.indexOf(' cabuk(C,'))+'};',c);
+ for(const lv of [1,16,25,34]){
+  const art=c.kdSkillRank(lv);c.art=art;
+  vm.runInContext('draw.sifa({i:art.index,r:[art.core,art.base,art.hi]},0,0,0,0,0,0,2)',c);
+  assert.deepEqual(tones.splice(0),[art.base,art.base]);
+ }
+});
