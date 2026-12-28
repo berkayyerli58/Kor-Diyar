@@ -10,7 +10,7 @@ function fixture(clone=SkeletonUtils.clone){
  const root=new THREE.Group(),mesh=new THREE.SkinnedMesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial()),bone=new THREE.Bone();
  mesh.add(bone);mesh.bind(new THREE.Skeleton([bone]));root.add(mesh);
  const scene=new THREE.Scene(),me={obj:root},callbacks=[];
- const ctx=vm.createContext({THREE,SkeletonUtils:{clone},me,scene,KD_NIN_SURET_VS:'',KD_NIN_SURET_FS:'',addFx:(_,dur,fn)=>callbacks.push(fn)});
+ const ctx=vm.createContext({THREE,kdNinArt:()=>({base:0xb0a7bf,hi:0xfff0ed}),SkeletonUtils:{clone},me,scene,KD_NIN_SURET_VS:'',KD_NIN_SURET_FS:'',addFx:(_,dur,fn)=>callbacks.push(fn)});
  vm.runInContext(body+'\nthis.ghost=kdNinSuret;this.clear=kdNinSuretTemizle;',ctx);
  return {ctx,scene,me,mesh,callbacks};
 }

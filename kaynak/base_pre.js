@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.28.243';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.28.244';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1129,7 +1129,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(!dead){P.mp=Math.min(S.mp,P.mp+S.mp*.02*dt);if(now-lastHurt>5)P.hp=Math.min(S.hp,P.hp+S.hp*.03*dt)}
  if(typeof kdKorPush==='function')kdKorPush();
  // oyuncu modeli
- if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=!mount&&moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY,P.z);if(me.kdRideYaw!==undefined)me.obj.rotation.set(0,me.kdRideYaw,0,'YXZ');let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*(1-Math.exp(-dt*(moving?18:13)));
+ if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=!mount&&moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY+kdDownLift(me.an),P.z);if(me.kdRideYaw!==undefined)me.obj.rotation.set(0,me.kdRideYaw,0,'YXZ');let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*(1-Math.exp(-dt*(moving?18:13)));
   // Koşarken dönüşün içine hafifçe yatar.
   if(!mount){const lean=moving?-Math.max(-.085,Math.min(.085,df*.20)):0;me.obj.rotation.z+=(lean-me.obj.rotation.z)*Math.min(1,dt*9)}
   if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight,travel=Math.hypot(P.x-hairPX,P.z-hairPZ),pace=travel/Math.max(.001,dt),mode=walk&&pace<CFG.player.walk*(P.cls==='nin'&&!mount?.96:1)*(1+S.mspd/100)*.5?'walk':'run',prefix='kd_'+P.cls+'_unarmed_',unarmed=(!P.eq.silah||P.eq.silah.rod)&&!!me.an.c.acts[prefix+'idle'],name=unarmed?prefix+mode:mode;if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving&&travel>.00001)me.an.loop(name,kdGaitRate(me,name,pace,mode==='walk'?1:Math.min(1.5,CFG.player.walk*(P.cls==='nin'&&!mount?.96:1)*(1+S.mspd/100)/9*1.05)),dt);else me.an.loop(unarmed?prefix+'idle':kdCombatIdle(me))}
@@ -1145,7 +1145,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
   const prevX=e.x,prevZ=e.z;
   if(e.kind==='mob'){if(e.chief)kdBossSlam(e);if(!kdFollowHunt(e,dt))updMob(e,dt);else e.kdRush=null;if(e.kdRush)kdRushTick(e,e.kdRush)}else if(e.kind==='boss')updBoss(e,dt);else updStone(e,dt);
   if(e.dead)continue;
-  e.obj.position.set(e.x,H(e.x,e.z),e.z);
+  e.obj.position.set(e.x,H(e.x,e.z)+kdDownLift(e.an),e.z);
   if(e.kind!=='stone'){let r=e.face-e.obj.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));e.obj.rotation.y+=r*Math.min(1,dt*8);kdEgim(e,dt,d);
    const c=cfgOf(e),walking=e.state==='idle';
    if(d<40&&e.moving){const pace=Math.min(c.spd*1.5,Math.hypot(e.x-prevX,e.z-prevZ)/Math.max(.001,dt));e.kdMoveSpeed=(e.kdMoveSpeed??pace)+(pace-(e.kdMoveSpeed??pace))*Math.min(1,dt*9)}else e.kdMoveSpeed=undefined;

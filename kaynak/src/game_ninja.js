@@ -406,8 +406,11 @@ function kdNinIz(actor){
  for(let zi=0;zi<r.iz.length;zi++){
   const z=r.iz[zi],a=z.m.material.uniforms,ac=duzVur?kdNinIzAcik(actor.an.cur,zi):vur;
   // Normal vuruş: yalnız kesen bıçakta, yalnız kesiş anında, dar çelik iz. Beceriler kendi renginde kalır.
-  if(ac){a.uA.value.setHex(duzVur?0x76859a:0x7a35e0);a.uB.value.setHex(duzVur?0xf2f6fb:0xe9dcff);z.guc=duzVur?.8:1}
-  if(ac){z.h.updateWorldMatrix(true,false);const e=z.h.userData.bladeEnd,A=z.h.localToWorld(new THREE.Vector3(0,e*(duzVur?.62:.42),0)),B=z.h.localToWorld(new THREE.Vector3(0,e*1.02,0)),s=z.s[0];if(!s||s.B.distanceTo(B)>.004){if(s&&s.B.distanceTo(B)>3)z.s.length=0;z.s.unshift({A,B,t:now})}}
+  if(ac){
+   const art=duzVur?null:kdNinArt(actor.kdNinSkillLv),finish=cl.name==='kd_nin_d_atk4';
+   a.uA.value.setHex(art?.base??0x76859a);a.uB.value.setHex(art?.hi??0xf2f6fb);z.guc=art?.power??(finish?1.2:.8)
+  }
+  if(ac){z.h.updateWorldMatrix(true,false);const e=z.h.userData.bladeEnd,A=z.h.localToWorld(new THREE.Vector3(0,e*(duzVur&&cl.name!=='kd_nin_d_atk4'?.62:.42),0)),B=z.h.localToWorld(new THREE.Vector3(0,e*1.02,0)),s=z.s[0];if(!s||s.B.distanceTo(B)>.004){if(s&&s.B.distanceTo(B)>3)z.s.length=0;z.s.unshift({A,B,t:now})}}
   while(z.s.length&&(now-z.s[z.s.length-1].t>.17||z.s.length>KD_NIN_IZ.n))z.s.pop();
   z.m.visible=z.s.length>2;if(!z.m.visible)continue;if(!z.m.parent)scene.add(z.m);const p=z.m.geometry.attributes.position,y=z.m.geometry.attributes.yas,n=z.s.length;let yol=0;for(let i=1;i<n;i++)yol+=z.s[i].B.distanceTo(z.s[i-1].B);a.uG.value=Math.min(1,yol/.55)*(z.guc||1);
   // Örnekler arası yumuşak eğriyle doldurulur: düşük karede de iz köşeli görünmez.
@@ -433,6 +436,6 @@ function kdNinNisan(a){
 function kdNinYayUcu(){const r=me?.kdNin;if(P.cls!=='nin'||!r?.yay)return null;const h=r.holders[0];if(r.cikis&&Math.hypot(r.cikis[0]-P.x,r.cikis[2]-P.z)<3)return r.cikis.slice();return h.localToWorld(new THREE.Vector3(-.10,.012,0)).toArray()}
 
 // Düşen bedenin yere değme sesi. Kalkan rakip art arda her bitirişte yeniden düşmez: sürekli yerde tutulamaz.
-if(typeof kdKnockDown==='function'){const o=kdKnockDown;kdKnockDown=function(e,dir){const r=o(e,dir);if(r&&P.cls==='nin'&&!kdReplay){e.kdUpAt+=1.7;later(.42,()=>{if(!e.dead)playSnd('hy_yer',e.x,e.z,.24,1.25)})}return r}}
+if(typeof kdKnockDown==='function'){const o=kdKnockDown;kdKnockDown=function(e,dir,launch){const r=o(e,dir,launch);if(r&&P.cls==='nin'&&!kdReplay){e.kdUpAt+=1.7;later(.42,()=>{if(!e.dead)playSnd('hy_yer',e.x,e.z,.24,1.25)})}return r}}
 /* ---- normal saldırı ---- */
 function kdNinKombo(step){const a=me?.an?.c?.acts;if(!a)return null;const n=(kdNinYay()?'kd_nin_b_atk':'kd_nin_d_atk')+(step+1);return a[n]?n:null}

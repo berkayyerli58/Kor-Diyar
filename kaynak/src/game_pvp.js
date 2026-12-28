@@ -81,7 +81,7 @@ kdNet.on.ph=(m,p)=>{
  if(P.hp<=0){kdNet.send(p.id,{t:'po'});log(p.name+' seni yendi.','#ff7560');for(const x of [kdPvp.once,kdPvp.ilk])x.delete(id);kdPvp.son=-99;die();return}
  const dx=P.x-f.x,dz=P.z-f.z;
  if(m.k===3){if(now>=(kdPvp.sek||0)&&Math.hypot(dx,dz)<5){kdPvp.sek=now+.28;kdMePush(dx,dz,1.82,.22);hitReact('mob')}}
- else if(m.k===2){kdMePush(dx,dz,1.9,.30);if(!kdMeDown(1.25))hitReact('boss')}else if(m.k===1){kdMePush(dx,dz,.22,.12);hitReact('mob')}};
+ else if(m.k===2){kdMePush(dx,dz,1.9,.30);if(!kdMeDown(1.25,!!m.basic&&f.c==='kd_nin_d_atk4'))hitReact('boss')}else if(m.k===1){kdMePush(dx,dz,.22,.12);hitReact('mob')}};
 kdNet.on.pr=(m,p)=>{const e=kdPvp.ent.get(kdIdOf(p));if(!e||!kdNum(m.d,m.h,m.m))return;if(!kdConfirmImpact(e,m))return;e.maxhp=Math.max(1,m.m);e.hp=clamp(m.h,0,e.maxhp);e.kdCfg.hp=e.maxhp;e.kdHpT=now;pop(e.x,gY(e.x,e.z)+2.9,e.z,fmt(m.d),m.c?'cr':'');if(target===e)updTF()};
 kdNet.on.ps=(m,p)=>{const w=kdPvp.gelen.get(kdIdOf(p));if(!kdNum(m.s,m.r,m.w,m.k)||!w?.length||performance.now()-w.at(-1)>3000||!kdPvpAlan()||god||protT>0)return; // yalnız az önce geçerli vuruş yapan tutabilir
  const h=clamp(Math.max(m.s,m.r),0,1.5);if(h>0&&now>kdPvp.tut){kdHold=Math.max(kdHold,h);kdPvp.tut=now+h+2.5;clearMoveState();log(m.s>0?'Sersemledin!':'Yerinde tutuldun!','#ff9a70')}if(m.w>0){kdSlowT=clamp(m.w,0,3);kdSlowK=1-clamp(m.k,0,.6)}};

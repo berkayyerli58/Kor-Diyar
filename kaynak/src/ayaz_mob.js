@@ -154,7 +154,7 @@ function ayKayaAt(e,x,z,bekle,sure){later(bekle,()=>{if(e.dead)return;const m=ne
 {const _p=kdPatronOzel;kdPatronOzel=function(e){return KD_HYD[KD_HYD_TIP.get(e.type)]?.ayaz?ayPatronOzel(e):_p(e)}}
 /* ---- türe özgü güçlü vuruşlar ---- */
 // Ayı, mamut, yeti, golem ve baltacı yere serilmez; seri vuruşa rağmen karşılık verir.
-{const _k=kdKnockDown;kdKnockDown=function(e,d){const T=e&&KD_HYD[KD_HYD_TIP.get(e.type)];return T?.ayaz&&T.agir||ayHk(e?.type)?false:_k(e,d)}}
+{const _k=kdKnockDown;kdKnockDown=function(e,d,launch){const T=e&&KD_HYD[KD_HYD_TIP.get(e.type)];return T?.ayaz&&T.agir||ayHk(e?.type)?false:_k(e,d,launch)}}
 {const _v=kdHydVur;kdHydVur=function(e,c,m){const tip=KD_HYD_TIP.get(e.type);_v(e,c,m);if(m<=1||!KD_HYD[tip]?.ayaz||e.chief)return;const u=e.an.cur?.getClip()?.userData?.kdHit||.8,t=u/1.12,ad=e.an.cur?.getClip()?.name,ok=()=>!e.dead&&e.an.cur?.getClip()?.name===ad;
  if(['yeti','yavrumamut','okuz','geyik'].includes(tip))later(t+.02,()=>{if(ok()&&canBeHit()&&!inSafe()&&d2(e)<reach(e)+1.2)ayIt(e,tip==='yeti'?4.5:3)});
  else if(['golem','trol','agacdev','buzdevi','zirhlidev'].includes(tip)){const x=e.x,z=e.z;const rr=tip==='golem'?4.6:6;ayTehlike(x,z,rr,t,0x2f9cff,()=>{if(ok())hurtMe(c.atk*.8*KD_MOB_TEMPO.dmg,false,e,true)});later(t,()=>{if(ok())for(let i=0;i<4;i++){const a=e.face+(i-1.5)*.6;ayBuzCik(x+Math.sin(a)*3.4,z+Math.cos(a)*3.4,.62)}})}

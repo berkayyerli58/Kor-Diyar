@@ -2,32 +2,38 @@
    Düşme: karakterin kendi düşüş klibi ileri oynar, yerde bekler, tersine sarılıp kalkar.
    Düello: rakip, savaş sistemine hedef olarak eklenir; normal vuruş ve bütün yetenekler çalışır.
    Hasarı vurulan taraf kendi zırhıyla hesaplar ve sonucu geri bildirir: iki ekran aynı canı görür. */
-function kdDownStart(an,dur=1.3){
+// Purely visual arc. Never write height back into collision or network coordinates.
+function kdDownLift(an){
+ const d=an?.kdDown;if(!d?.launch||an.cur!==d.a)return 0;
+ const u=Math.min(1,d.t/(d.dur*.32));
+ return .24*4*u*(1-u)
+}
+function kdDownStart(an,dur=1.3,launch=false){
  const a=an?.c?.acts?.death;if(!a)return false;const len=a.getClip().duration;an.lock=0;an.kdDown=null;
- Anim.prototype.once.call(an,'death',len/(dur*.34),.07);an.kdDown={t:0,dur,a,up:false};an.lock=dur+.05;return true}
+ Anim.prototype.once.call(an,'death',len/(dur*.34),.07);an.kdDown={t:0,dur,a,up:false,launch};an.lock=dur+.05;return true}
 {const old=Anim.prototype.once;Anim.prototype.once=function(n,ts,fade){if(n!=='death')this.kdDown=null;else if(this.kdDown)this.kdDown=null;return old.call(this,n,ts,fade)}}
 {const old=Anim.prototype.update;Anim.prototype.update=function(dt){
  const d=this.kdDown;if(d){d.t+=dt;if(this.cur!==d.a)this.kdDown=null;
   else if(!d.up&&d.t>=d.dur*.62){d.up=true;const len=d.a.getClip().duration;d.a.paused=false;d.a.enabled=true;d.a.time=Math.min(d.a.time,len*.98);d.a.setEffectiveTimeScale(-len/(d.dur*.42))}
   else if(d.t>=d.dur){this.kdDown=null;this.lock=0}}
  return old.call(this,dt)}}
-function kdKnockDown(e,dir){
+function kdKnockDown(e,dir,launch=false){
  if(!e||e.dead||e.kdDuel||e.kind!=='mob'||e.chief||e.elite||now<(e.kdUpAt||0))return false;
- e.kdSaberAtk=null;const dur=1.35;if(!kdDownStart(e.an,dur))return false;e.kdUpAt=now+dur+.5;e.atkT=Math.max(e.atkT||0,dur*.4);
- if(kdTogether()&&kdPeers.size&&!kdReplay){const k=kdEntKey(e);if(k)kdEmit(['kd',k,dur])}
+ e.kdSaberAtk=null;const dur=1.35;if(!kdDownStart(e.an,dur,launch))return false;e.kdUpAt=now+dur+.5;e.atkT=Math.max(e.atkT||0,dur*.4);
+ if(kdTogether()&&kdPeers.size&&!kdReplay){const k=kdEntKey(e);if(k)kdEmit(['kd',k,dur,+launch])}
  later(dur*.30,()=>{if(!e.dead)kdDust(e.x,e.z)});return true}
 function kdDust(x,z){const y=gY(x,z);ringFx(x,y+.12,z,1.5,0xb9a688,.42);sparkFx(x,y+.25,z,0x9c8a70,5)}
 {const old=kdEvent;kdEvent=function(a,e,age){
- if(e[0]==='kd'){if(age<900){const m=ents.find(q=>!q.dead&&kdEntKey(q)===e[1]);if(m?.an)kdDownStart(m.an,clamp(+e[2]||1.3,.5,2.5))}return}
- if(e[0]==='kp'){if(age<900)kdDownStart(me.an,clamp(+e[1]||1.3,.5,2.5));return}
+ if(e[0]==='kd'){if(age<900){const m=ents.find(q=>!q.dead&&kdEntKey(q)===e[1]);if(m?.an)kdDownStart(m.an,clamp(+e[2]||1.3,.5,2.5),e[3]===1)}return}
+ if(e[0]==='kp'){if(age<900)kdDownStart(me.an,clamp(+e[1]||1.3,.5,2.5),e[2]===1);return}
  return old(a,e,age)}}
 
 /* ---- bana etki eden tutma, yavaşlatma, itilme ---- */
 const kdPush={x:0,z:0,t:0,T:1};let kdUpSafe=0;
 function kdMePush(dx,dz,dist,t){const l=Math.hypot(dx,dz)||1;kdPush.x=dx/l*dist;kdPush.z=dz/l*dist;kdPush.t=kdPush.T=t}
-function kdMeDown(dur=1.3){
- if(!me||dead||mount||now<kdUpSafe)return false;clearMoveState();if(!kdDownStart(me.an,dur))return false;kdHold=Math.max(kdHold,dur);kdUpSafe=now+dur+3.2;castT=0;
- if(kdSharing())kdEmit(['kp',dur]);later(dur*.30,()=>kdDust(P.x,P.z));return true}
+function kdMeDown(dur=1.3,launch=false){
+ if(!me||dead||mount||now<kdUpSafe)return false;clearMoveState();if(!kdDownStart(me.an,dur,launch))return false;kdHold=Math.max(kdHold,dur);kdUpSafe=now+dur+3.2;castT=0;
+ if(kdSharing())kdEmit(['kp',dur,+launch]);later(dur*.30,()=>kdDust(P.x,P.z));return true}
 {const old=skill;skill=function(i){if(kdHold>0)return;return old(i)}}
 {const old=basicAttack;basicAttack=function(){if(kdHold>0)return;return old()}}
 {const old=update;update=function(dt){
@@ -173,7 +179,7 @@ function kdDuelReceive(m,p){
  if(m.k)kdDuel.forced=now+.3;
  if(m.k===3&&Math.hypot(dx,dz)<5&&now>=(kdDuel.sekAt||0)){
   kdDuel.sekAt=now+.28;kdMePush(dx,dz,1.82,.22);hitReact('mob')
- }else if(m.k===2){kdMePush(dx,dz,1.9,.30);if(!kdMeDown(1.25))hitReact('boss')}else if(m.k===1){kdMePush(dx,dz,.22,.12);hitReact('mob')}};
+ }else if(m.k===2){kdMePush(dx,dz,1.9,.30);if(!kdMeDown(1.25,!!m.basic&&f.c==='kd_nin_d_atk4'))hitReact('boss')}else if(m.k===1){kdMePush(dx,dz,.22,.12);hitReact('mob')}};
 kdNet.on.dr=(m,p)=>{const e=kdDuel.ent;if(m.round!==kdDuel.key||!e||kdDuelNet()!==p.id||!kdNum(m.d,m.h,m.m))return;if(!kdConfirmImpact(e,m))return;e.maxhp=Math.max(1,m.m);e.hp=clamp(m.h,0,e.maxhp);e.kdCfg.hp=e.maxhp;pop(e.x,gY(e.x,e.z)+2.9,e.z,fmt(m.d),m.c?'cr':'');if(target===e)updTF()};
 kdNet.on.ds=(m,p)=>{if(m.round!==kdDuel.key||kdSafeDuel(P.x,P.z)||!kdFoe(p)||!kdNum(m.s,m.r,m.w,m.k))return;const h=clamp(Math.max(m.s,m.r),0,1.5);if(h>0&&now>(kdDuel.held||0)){kdHold=Math.max(kdHold,h);kdDuel.held=now+h+2.5;clearMoveState();log(m.s>0?'Sersemledin!':'Yerinde tutuldun!','#ff9a70')}if(m.w>0){kdSlowT=clamp(m.w,0,3);kdSlowK=1-clamp(m.k,0,.6)}};
 window.__duel={s:kdDuel,act:a=>kdRoomAct?.(a),down:kdMeDown,knock:kdKnockDown,push:kdMePush,hold:()=>kdHold};

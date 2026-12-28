@@ -16,7 +16,7 @@ function kdIradeStats(lv){const u=Math.min(1,Math.max(0,((lv||1)-1)/33)),dur=Mat
 {const o=kdCastReach;kdCastReach=function(s,t){return s?.t==='zihin'?(s.menzil||2)+(t&&!s.alan?Math.min(1.2,kdBodyRadius(t)*.6):0):o(s,t)}}
 {const o=calc;calc=function(){o();const f=P.fx?.irade;if(!S||P.cls!=='war'||!(f?.t>0))return;const k=kdIradeStats(f.lv||1);S.def=Math.round((S.def||0)*(1+k.v/100));S.mspd=(100+(S.mspd||0))*(1-k.yavas/100)-100}}
 // Düşme direnci yalnız oyuncunun yere serilmesini etkiler; itilme, tutulma ve hasar aynen sürer.
-{const o=kdMeDown;kdMeDown=function(dur){const f=P.fx?.irade;if(f?.t>0&&P.cls==='war'&&Math.random()*100<kdIradeStats(f.lv).direnc){pop(P.x,P.y+2.7,P.z,'Sarsılmadı','hl');return false}return o(dur)}}
+{const o=kdMeDown;kdMeDown=function(dur,launch){const f=P.fx?.irade;if(f?.t>0&&P.cls==='war'&&Math.random()*100<kdIradeStats(f.lv).direnc){pop(P.x,P.y+2.7,P.z,'Sarsılmadı','hl');return false}return o(dur,launch)}}
 
 /* ---- yol seçimi ve kayıt ---- */
 const kdSavasta=()=>now-lastHurt<5||now-(kdZihinSonVurus||-99)<4;let kdZihinSonVurus=-99;

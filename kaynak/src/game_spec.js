@@ -224,7 +224,9 @@ function tickStatus(dt){for(const e of ents){if(e.dead)continue;if(e.stun>0)e.st
 let SKHIT=false;const KD_SKILL_DMG=.66;// yetenekler normal vuruşu ezmez
 function skHit(e,mult,o={}){if(!e||e.dead)return;if(this?.id&&this.t!=='spin'&&typeof kdHitFx==='function')kdHitFx(this.id,this.lv||1,e.x,gY(e.x,e.z)+(e.kind==='stone'?1.7:1.05*sizeOf(e)),e.z,face,e.kind==='boss'?1.5:1);SKHIT=true;let m=mult*KD_SKILL_DMG*(1+(S.skillp||0)/100);if(S.pen&&e.kind!=='stone')m*=1+S.pen/220;if(o.execute&&e.hp/e.maxhp<o.execute)m*=2.4;if(o.exec2&&e.kind==='boss')m*=1.5;
  if(S.spellCrit&&Math.random()*100<S.spellCrit)m*=1.6+(S.critDmg||0)/100;if(S.rageDmg&&RAGE.v>=100)m*=1+S.rageDmg/100;const h0=e.hp;hurtEnt(e,m,'skill');SKHIT=false;
- const dealt=Math.max(0,h0-e.hp);if(o.leech||S.leech){const h=dealt*((o.leech||0)+(S.leech||0)/100);if(h>=1){P.hp=Math.min(S.hp,P.hp+h)}}
+ const dealt=Math.max(0,h0-e.hp);
+ if(dealt>0&&this?.t==='nin'&&!e.kdDuel&&!e.kdPvp)kdNinImpact(this,e);
+ if(o.leech||S.leech){const h=dealt*((o.leech||0)+(S.leech||0)/100);if(h>=1){P.hp=Math.min(S.hp,P.hp+h)}}
  if(o.stun)e.stun=Math.max(e.stun||0,e.kind==='boss'?o.stun*.35:o.stun);if(o.slow){e.slow=o.slow;e.slowT=o.slowT||3}if(o.root)e.root=e.kind==='boss'?o.root*.3:o.root;
  if(o.burn)addDot(e,KD_SKILL_DMG*o.burn*(1+(S.burnM||0)/100),4*(1+(S.burnM||0)/100),0xff7a2a);if(o.poison)addDot(e,KD_SKILL_DMG*o.poison*(1+(S.poisonM||0)/100),o.poisonT||6,0x7aff5a);if(o.bleed)addDot(e,KD_SKILL_DMG*o.bleed,4,0xff3040)}
 // Öfke yalnızca Yıkım Ustası'nın aktif Öfke Patlaması için bir kaynak.
