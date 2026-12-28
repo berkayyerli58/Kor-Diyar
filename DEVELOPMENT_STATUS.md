@@ -1217,3 +1217,6 @@ Hedef ve regresyon: 5. yuvada Çabukluk yerine Yıldırım Halkası, 6. yuvada y
 
 ## 252 · Büyülü Silah ve Bıçakçı
 Hedef ve regresyon: Keskinlik boyunca ağza bağlı elektrik, daha geniş Dehşet, zırh ve saldırı efektleri, hançer savuruşlarında belirgin izler. Ortak kademe renkleri, menziller, hasar, zamanlama, yay ve kamuflaj gizliliği korunmalı. Aynı sahnede WebGL karşılaştırması ve tam test.
+
+## 252 · Başlatıcı haberleri
+Hedef ve regresyon: 250'de kalan haberleri 252 ve 251 duyurularıyla eşleştir. Önceki haberleri koru. Başlatıcıdaki ilk üç haber ile oyun sürümünü doğrula. Oyun derlemesi değişmez.
