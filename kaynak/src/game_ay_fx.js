@@ -2,7 +2,6 @@
    Tek giriş: kdAyFx(ad, kademe, x,y,z, yön, a, b). Hasar vermez; karşı oyuncuda da aynı çağrı çizilir. Renkler yalnız ortak
    beceri kademesinden (kdSkillRank → kdZhRenk) gelir. Kademe arttıkça katman, geometri ve zamanlama zenginleşir. */
 const kdAySakin=(()=>{try{const q=matchMedia('(prefers-reduced-motion: reduce)');return()=>q.matches}catch(_){return()=>false}})(); // az hareket ayarında gök parlaması çizilmez
-const KD_AY_SIFA_RENK=0x74e6bd; // şifanın tek özel vurgusu; ana renk yine kademeden
 const kdAyMalz=(C,fs,vs,u={},o={})=>{const m=kdZhMalz(C,fs,u,vs,o.yer);if(o.kati){m.blending=THREE.NormalBlending;m.depthWrite=true;m.side=THREE.FrontSide}return m};
 const KD_AY_V=()=>new THREE.Vector3();
 
@@ -103,9 +102,41 @@ const kdAyIz=(a,f)=>o=>{if(a?.obj?.parent)o.position.copy(f(a))};
 const kdAyKare=(C,fs,p,en,om,o={})=>kdZhKare(C,fs,p.x,p.y,p.z,en,o.boy||en,om,o.gec||0,o.u||{},o.iz||null,!!o.dik,o.on??3);
 const kdAyYer=(C,fs,x,z,r,om,o={})=>kdZhYer(C,fs,x,z,r,om,o.gec||0,{uVurgu:{value:new THREE.Color(o.vurgu??C.r[2])},uIk:{value:o.ik||0},...(o.u||{})},o.on??4);
 
+// One camera-facing wave. Inward at the bell during preparation, outward on contact.
+const KD_AY_ECHO_FS=`
+uniform float uInward;
+void main(){
+ vec2 p=(vUv-.5)*2.;
+ float r=length(p);if(r>1.)discard;
+ float t=clamp(uAge,0.,1.);
+ float u=mix(t,1.-t,uInward);
+ float arc=atan(p.y,p.x+.00001);
+ float R=.085+.79*(1.-(1.-u)*(1.-u));
+ float d=abs(r-R);
+ float edge=1.-smoothstep(.012,.045+fwidth(r),d);
+ float lobes=.62+.38*cos(6.*arc-5.*u+uSeed);
+ float haze=exp(-d*12.)*lobes;
+ float echo=smoothstep(0.,3.,uKat)*exp(-abs(r-.68*R)*48.)*(1.-lobes);
+ vec2 q=abs(p);
+ float rays=exp(-min(q.x,q.y)*53.)*exp(-r*3.);
+ float pulse=exp(-r*7.)+rays;
+ float fade=(1.-smoothstep(.16,1.,u))*mix(1.,smoothstep(0.,.26,t)*.66,uInward);
+ vec3 c=uBase*(1.55*haze+echo)+uHi*(edge*lobes+.52*echo)+uCore*pulse;
+ float energy=fade*yak()*uGuc;
+ gl_FragColor=vec4(c*energy,min(.48,(haze+edge*lobes+pulse)*energy*.35));
+}`;
 const KD_AY_CIZ={
+ echo(C,x,y,z,dir,strength,b,uz){
+  if(uz>1||kdAySakin())return;
+  const width=(.85+.86*C.k.boy)*clamp(strength,.45,1.25);
+  kdZhKare(C,KD_AY_ECHO_FS,x,y,z,width,width,.32*C.life,0,{uInward:{value:0}},null,false,4)
+ },
  // Dökümün hazırlığı: güç, becerinin çıkacağı gerçek yere toplanır. a: becerinin sırası, b: bırakmaya kalan süre
  hazir(C,x,y,z,dir,a,b,uz){const ben=me,ad=KD_AY_SIRA[a|0],el=['tilsim','pence'].includes(ad),f=ad==='sifa'||ad==='saldiri'||ad==='yansitma'?()=>kdAyKemik(ben,'LeftHand').lerp(kdAyKemik(ben,'RightHand'),.5):el?()=>kdAyEl(ben):()=>kdAyAgiz(ben),p=f(),i=C.i,n=Math.round((12+8*i)*C.k.adet),om=Math.max(.2,b-.04);if(ben)ben.kdCeLv=C.lv;
+  if(uz<2&&!kdAySakin()){
+   const width=.62+.58*C.k.boy;
+   kdZhKare(C,KD_AY_ECHO_FS,p.x,p.y,p.z,width,width,om,0,{uInward:{value:1}},kdAyIz(ben,f),false,3)
+  }
   kdCekFx(C.r2,p.x,p.y,p.z,n,(ad==='kukreme'||ad==='cagir'?1.2:.72)+.14*i,om,0,kdAyIz(ben,f));if(i>1&&!uz)kdCekFx([C.r[2],C.r[0]],p.x,p.y,p.z,Math.round(12*C.k.adet),1.0+.2*i,om*.85,om*.12,kdAyIz(ben,f));
   if(ad==='at'||ad==='cagir'||ad==='pence')for(let q=0;q<2+i;q++){const v=new THREE.Vector3(Math.random()-.5,Math.random()-.3,Math.random()-.5).normalize().multiplyScalar(.30+.08*i);kdAySimsek(C,p,p.clone().add(v),.16,{w:.030,sap:.22,hiz:12,gec:om*(.25+.65*q/(2+i)),on:2,iz:kdAyIz(ben,f)})}
   if(!uz&&(ad==='darbe'||ad==='kukreme'))kdZhZerre(C,x,y+.05,z,12+4*i,{hiz:.45,yukari:ad==='kukreme'?1.9:1.1,dus:-.1,r:.7,om:om+.15,dag:.4})},
@@ -157,8 +188,8 @@ const KD_AY_CIZ={
  // a: halka sırası; ilki el → hedef, sonrakiler düşmandan düşmana
  pence(C,x,y,z,j,tx,tz,uz){const i=C.i,p=new THREE.Vector3(tx,gY(tx,tz)+1.1,tz),a=new THREE.Vector3(x,y,z),eg=[-.55,.5,-.2,.75,-.8][(j|0)%5];kdAySimsek(C,a,p,.20,{w:j?.085:.06,sap:.12,dal:uz?0:1+i,dalBoy:.2,hiz:12,on:5});kdAyKare(C,KD_AY_PENCE_FS,p,(2.2+.18*i)*(1-.05*j),.42+.03*i,{on:7,gec:.02,u:{uEgim:{value:eg}}});if(i>1&&!uz)kdAyKare({...C,r:[C.r[0],C.r[2],C.r[1],C.r[3]]},KD_AY_PENCE_FS,p,2.3,.36,{on:4,gec:.07,u:{uEgim:{value:eg+.9},uGuc:{value:.7*C.k.guc}}});if(uz>1)return;if(!uz)kdZhZerre(C,p.x,p.y,p.z,9,{hiz:1.5,yukari:.4,dus:1,r:.1,om:.4});kdAyYer(C,KD_AY_YERAKIM_FS,tx,tz,1.1+.1*i,.34,{on:2});if(!j)lightBurst(tx,p.y,tz,C.r[1],6+2*i,.16);playSnd('ai_pencevur',tx,tz,.34,1+.05*j)},
  sersem(C,x,y,z,dir,a,b,uz){if(uz>1)return;for(let q=0;q<3;q++){const h=q*2.1,p=new THREE.Vector3(x+Math.sin(h)*.32,y,z+Math.cos(h)*.32),r=new THREE.Vector3(x+Math.sin(h+1.9)*.32,y+.08,z+Math.cos(h+1.9)*.32);kdAySimsek(C,p,r,.30,{w:.035,sap:.25,hiz:9,gec:.12*q,on:2})}},
- sifa(C,x,y,z,dir,a,b,uz){const i=C.i,ben=me,iz=kdAyIz(ben,kdAyAyak),V=KD_AY_SIFA_RENK;kdAySarmal(C,x,y,z,1.35+.08*i,{r0:.75,r1:.46,boy:2.15+.1*i,tur:.62,don:.32,say:2+i,en:.125+.012*i,ik:.75,vurgu:V,iz,on:6});kdAyYer(C,KD_AY_DALGA_FS,x,z,2.1+.35*i,1.05,{ik:.8,vurgu:V,on:5});if(uz>1)return;
-  if(i>0&&!uz)kdAySarmal(C,x,y,z,1.15,{r0:.35,r1:.62,boy:1.7,tur:-.5,don:-.28,say:2,en:.045,ik:.3,vurgu:V,iz,gec:.12});if(!uz){kdZhZerre(C,x,y+.1,z,24,{hiz:.35,yukari:1.75,dus:-.25,r:.6,om:1.25,dag:.4,renk:V});kdZhZerre(C,x,y+.3,z,12,{hiz:.3,yukari:1.3,dus:-.2,r:.45,om:1.1,dag:.3})}lightBurst(x,y+1.1,z,V,4+2*i,.28)},
+ sifa(C,x,y,z,dir,a,b,uz){const i=C.i,ben=me,iz=kdAyIz(ben,kdAyAyak),V=C.r[1];kdAySarmal(C,x,y,z,1.35+.08*i,{r0:.75,r1:.46,boy:2.15+.1*i,tur:.62,don:.32,say:2+i,en:.125+.012*i,ik:.75,vurgu:V,iz,on:6});kdAyYer(C,KD_AY_DALGA_FS,x,z,2.1+.35*i,1.05,{ik:.8,vurgu:V,on:5});if(uz>1)return;
+  if(i>0&&!uz)kdAySarmal(C,x,y,z,1.15,{r0:.35,r1:.62,boy:1.7,tur:-.5,don:-.28,say:2,en:.045,ik:.3,vurgu:V,iz,gec:.12});if(!uz){kdZhZerre(C,x,y+.1,z,24,{hiz:.35,yukari:1.75,dus:-.25,r:.6,om:1.25,dag:.4,renk:V});kdZhZerre(C,x,y+.3,z,12,{hiz:.3,yukari:1.3,dus:-.2,r:.45,om:1.1,dag:.3})}lightBurst(x,y+1.1,z,C.r[2],4+2*i,.28)},
  cabuk(C,x,y,z,dir,a,b,uz){const i=C.i,ben=me,iz=kdAyIz(ben,kdAyAyak);kdAySarmal(C,x,y,z,.85+.05*i,{r0:.34,r1:1.15+.08*i,boy:.95+.12*i,tur:1.15,don:1.5,say:3+Math.min(2,i),en:.105,iz,on:6,y0:.06});kdAyYer(C,KD_AY_RUZGAR_FS,x,z,1.9+.2*i,.75,{on:4});if(uz>1)return;if(i>1&&!uz)kdAySarmal(C,x,y,z,.75,{r0:.9,r1:.5,boy:2.0,tur:.9,don:1.9,say:2,en:.04,iz,gec:.10});kdTozFx(x,y,z,5+i,.9,.7);if(!uz)kdZhZerre(C,x,y+.2,z,16,{hiz:1.5,yukari:.7,dus:.1,r:.3,om:.6});lightBurst(x,y+.6,z,C.r[1],4+2*i,.2)},
  saldiri(C,x,y,z,dir,a,b,uz){const i=C.i,ben=me,w=ben?.kdFan?.holder||(typeof wHold!=='undefined'?wHold:null),R=()=>kdAyKemik(ben,'RightHand',1.1),L=()=>kdAyKemik(ben,'LeftHand',1.1);if(w?.parent){const A=()=>w.localToWorld(new THREE.Vector3(0,-(w.userData.kdShaftLower||.2),0)),B=()=>w.localToWorld((w.userData.bladeAxis||new THREE.Vector3(0,1,0)).clone().normalize().multiplyScalar(w.userData.bladeEnd||1)),m=new THREE.Mesh(KD_SUTUN_GEO,kdAyMalz(C,KD_AY_SILAH_FS,KD_FX_VS));m.frustumCulled=false;m.renderOrder=8;const X=KD_AY_V(),Y=KD_AY_V(),Z=KD_AY_V(),M=new THREE.Matrix4();kdFxAdd(m,.80+.06*i,false,o=>{const p=A(),q=B();Y.copy(q).sub(p);const D=Y.length()||1;Y.divideScalar(D);Z.copy(camera.position).sub(p).normalize();X.copy(Y).cross(Z).normalize();Z.copy(X).cross(Y);o.quaternion.setFromRotationMatrix(M.makeBasis(X,Y,Z));o.position.copy(p).addScaledVector(Z,.16);o.scale.set(.62+.06*i,D*1.08,1)},{priority:6})}
   if(uz<2)for(const [f,g] of [[R,0],[L,.05]])kdAyKare(C,KD_AY_BILEK_FS,f(),.66+.07*i,.75,{on:5,gec:g,iz:kdAyIz(ben,f)});if(uz>1)return;kdAySarmal(C,x,y,z,.95,{r0:.62,r1:.30,boy:1.9,tur:.35,don:.55,say:1+i,en:.045,iz:kdAyIz(ben,kdAyAyak),gec:.05});if(!uz)kdZhZerre(C,x,y+.8,z,16,{hiz:.4,yukari:1.5,dus:-.1,r:.4,om:.8});lightBurst(x,y+1.3,z,C.r[1],5+2*i,.22)}
