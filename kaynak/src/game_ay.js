@@ -28,17 +28,17 @@ SPECS.spi_sifa={cls:'spi',n:'İyileştirme',d:'Gökyüzünün yıldırım gücü
  {id:'simsekcagir',n:'Şimşek Çağırma',t:'ay',ay:'cagir',mult:3.7,cd:10,en:16,menzil:12,radius:5,sersem:[3,10,14,20],sps:[65,200,296,425],st:[4,0],ic:'simsekcagir',d:'Hedefin üstünde bulut toplanır, gökten kalın bir yıldırım iner. Alandaki düşmanları sersemletebilir.'},
  {id:'simsekpence',n:'Şimşek Pençesi',t:'ay',ay:'pence',mult:3,cd:9,en:5,menzil:11,sicra:7,yavas:[10.3,30.5,44.9,64.3],sps:[50,130,204,290],st:[4,0],ic:'simsekpence',d:'Üç şimşek pençesi hedefi yarar ve yakındaki düşmanlara sıçrar. Her düşmana bir kez vurur, yavaşlatabilir.'},
  {id:'aysifa',n:'Şifa',t:'ay',ay:'sifa',buff:1,cd:10,v:[1065,1775,2280,2959],arin:[24,60,85,100],sps:[52,165,204,290],st:[4],ic:'aysifa',d:'Seni ve yakındaki grubunu iyileştirir. Zehir ve yavaşlama etkisini temizleyebilir. Düşman gerekmez.'},
- {id:'aycabuk',n:'Çabukluk',t:'ay',ay:'cabuk',buff:1,cd:10,v:[19,35,46,61],v2:[4,19,30,44],sure:[65,110,142,185],sps:[66,120,158,210],st:[5],ic:'aycabuk',d:'Seni ve yakındaki grubunu hızlandırır. Büyü hızı Ay Işığı becerilerinde geçerlidir.'},
- {id:'aysaldiri',n:'Yıldırım Halkası',t:'ay',ay:'halka',sound:'pence',self:true,cd:10,mult:3.2,radius:4.8,en:9,sps:[67,135,183,247],st:[4,0],ic:'aysaldiri',d:'Çanından yayılan yıldırım halkası çevrendeki düşmanlara bir kez vurur. Hedef seçmen gerekmez.'}]};
+ {id:'aycabuk',n:'Yıldırım Halkası',t:'ay',ay:'halka',sound:'pence',self:true,cd:10,mult:3.2,radius:4.8,en:9,sps:[67,135,183,247],st:[4,0],ic:'aycabuk',d:'Çanından yayılan yıldırım halkası çevrendeki düşmanlara bir kez vurur. Hedef seçmen gerekmez.'},
+ {id:'aysaldiri',n:'Saldırı+',t:'ay',ay:'saldiri',buff:1,cd:10,v:[4.9,22,34.2,50.5],sure:[65,110,142,185],sps:[67,135,183,247],st:[4,0],ic:'aysaldiri',d:'Senin ve yakındaki grubunun saldırı değerini artırır. Silah parlaklığını ve diğer güçlendirmeleri bozmaz.'}]};
 const KD_AY_RENK=0xffce9a;for(const k of KD_AY_DAL)for(const b of SPECS[k].act)b.col=KD_AY_RENK;
 CLASSES.spi.skills=SPECS.spi_ejderha.act.map(s=>({...s,lvl:1}));
 // Destek becerileri: ağdaki numara → beceri, P.fx anahtarı.
-const KD_AY_DESTEK=['kutsama','yansitma','yardim','sifa','cabuk','saldiri'];
+const KD_AY_DESTEK=['kutsama','yansitma','yardim','sifa',null,'saldiri'];
 const KD_AY_FX={kutsama:'ayBlessing',yansitma:'ayYansit',yardim:'ayYardim',cabuk:'ayCabuk',saldiri:'aySaldiri'},KD_AY_FXK=Object.fromEntries(Object.entries(KD_AY_FX).map(([a,b])=>[b,a]));
 Object.assign(FXN,{ayBlessing:'Kutsama',ayYansit:'Yansıtma',ayYardim:'Ejderha Yardımı',ayCabuk:'Çabukluk',aySaldiri:'Saldırı+'});
 const kdAyTanim=Object.fromEntries(KD_AY_DAL.flatMap(k=>SPECS[k].act.map(b=>[b.ay,b])));
-// Read pre-249 effects until expiry. No longer a learnable or network-cast buff.
-kdAyTanim.saldiri={id:'aysaldiri',n:'Saldırı+',t:'ay',ay:'saldiri',buff:1,cd:10,v:[4.9,22,34.2,50.5],sure:[65,110,142,185],sps:[67,135,183,247],st:[4,0],ic:'aysaldiri',d:'Senin ve yakındaki grubunun saldırı değerini artırır. Silah parlaklığını ve diğer güçlendirmeleri bozmaz.'};
+// Retain only the stats needed to restore an unexpired pre-250 speed buff.
+kdAyTanim.cabuk={id:'aycabuk',n:'Çabukluk',t:'ay',ay:'cabuk',buff:1,cd:10,v:[19,35,46,61],v2:[4,19,30,44],sure:[65,110,142,185],sps:[66,120,158,210],st:[5],ic:'aycabuk',d:'Seni ve yakındaki grubunu hızlandırır. Büyü hızı Ay Işığı becerilerinde geçerlidir.'};
 /* İleride gelecek yelpaze için tek değişim noktası. Bugün tek silah çandır; iki yol da çanla çalışır. */
 const KD_AY_SILAH=Object.freeze({can:{bak:a=>!!a?.kdFan?.holder?.parent,agiz:a=>a.kdFan.holder.localToWorld(new THREE.Vector3(0,.42,0))}});
 const kdAySilah=a=>Object.values(KD_AY_SILAH).find(s=>s.bak(a))||null;
@@ -186,7 +186,7 @@ function kdAyDestekYap(s){
  kdAyFx(s.ay,s.lv,P.x,P.y,P.z,face,1);
  for(const t of hepsi)kdNet.send(t.net,{t:'ky',k,lv:s.lv,g:s.ay==='sifa'?guc:kat,n});if(secili)kdPicked.id='';if(hepsi.length)log(s.n+' · '+hepsi.map(t=>t.name).join(', '),'#ffd8a8');save()}
 function kdAyAl(m,p){ // başka oyuncudan gelen destek
- if(!started||dead||!P||!Number.isInteger(m.k)||m.k<0||m.k>4||!kdNum(m.lv,m.g,m.n))return;const id=kdIdOf(p),f=kdFast.get(id),l=f?.look,ad=KD_AY_DESTEK[m.k],dal=m.k<3?'spi_ejderha':'spi_sifa';
+ if(!started||dead||!P||!Number.isInteger(m.k)||!KD_AY_DESTEK[m.k]||!kdNum(m.lv,m.g,m.n))return;const id=kdIdOf(p),f=kdFast.get(id),l=f?.look,ad=KD_AY_DESTEK[m.k],dal=m.k<3?'spi_ejderha':'spi_sifa';
  if(!id||l?.cls!=='spi'||m.v2!==1&&l.spec!==dal||!f.last||Math.hypot(f.last.x-P.x,f.last.z-P.z)>KD_AY_AYAR.kabul||kdAyDusman(id))return;
  const an=id+':'+m.k,t=performance.now(),e=KD_AY_GELEN.get(an);if(e&&(t-e.t<KD_AY_AYAR.ara*1000||e.n===m.n))return;KD_AY_GELEN.set(an,{t,n:m.n});if(KD_AY_GELEN.size>200)KD_AY_GELEN.delete(KD_AY_GELEN.keys().next().value);
  const lv=clamp(Math.floor(m.lv),1,ACT_MAX),h=ad==='sifa'?kdAySifa(lv,m.g,p.name):kdAyVer(ad,{lv,kat:m.g,by:id,kimden:p.name,n:m.n})?1:-1;
@@ -221,7 +221,7 @@ const KD_AY_IS={
  pence(s,t,a){const L=[t],c=kdAyEl(a);while(L.length<s.en){const q=L.at(-1),e=ents.filter(e=>!L.includes(e)&&kdAttackable(e)&&Math.hypot(e.x-q.x,e.z-q.z)<=s.sicra&&losOk(q.x,q.z,e.x,e.z)).sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z)||a.x-b.x)[0];if(!e)break;L.push(e)}
   if(!(t.korKey||losOk(P.x,P.z,t.x,t.z)))return;L.forEach((e,j)=>{const q=L[j-1];later(j*.09,()=>{if(dead||me!==a||e.dead)return;const p=q?new THREE.Vector3(q.x,gY(q.x,q.z)+1.05,q.z):c;kdAyFx('pence',s.lv,p.x,p.y,p.z,j,e.x,e.z);kdAyVur(s,e,1-.08*j,Math.atan2(e.x-p.x,e.z-p.z))})})}
 };
-for(const k of KD_AY_DESTEK)KD_AY_IS[k]=s=>kdAyDestekYap(s);
+for(const k of KD_AY_DESTEK)if(k)KD_AY_IS[k]=s=>kdAyDestekYap(s);
 // Lock the ground origin at release. Four visible dragons share one hit.
 function kdAyPulse(s,a,roar){
  const {x,z}=P,cast=a.kdAyDokum;

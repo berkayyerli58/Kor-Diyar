@@ -18,7 +18,7 @@ const eski=()=>({cls:'spi',lvl:60,spec:'spi_ilahi',specInit:1,kdSkillRevision:2,
 
 test('iki yol, altışar beceri; isimler, açıklamalar, simgeler ve klipler eksiksiz ve benzersiz',()=>{
  const {c}=kur({cls:'spi',lvl:4,sp:3,mats:{}}),L=c.DAL.flatMap(k=>c.SP[k].act);assert.equal(c.DAL.length,2);for(const k of c.DAL)assert.equal(c.SP[k].act.length,6);
- assert.equal(c.SP.spi_ejderha.act.map(a=>a.n).join(),'Uçan Tılsım,Ejderha Darbesi,Ejderha Kükremesi,Kutsama,Yansıtma,Ejderha Yardımı');assert.equal(c.SP.spi_sifa.act.map(a=>a.n).join(),'Şimşek Atma,Şimşek Çağırma,Şimşek Pençesi,Şifa,Çabukluk,Yıldırım Halkası');
+ assert.equal(c.SP.spi_ejderha.act.map(a=>a.n).join(),'Uçan Tılsım,Ejderha Darbesi,Ejderha Kükremesi,Kutsama,Yansıtma,Ejderha Yardımı');assert.equal(c.SP.spi_sifa.act.map(a=>a.n).join(),'Şimşek Atma,Şimşek Çağırma,Şimşek Pençesi,Şifa,Yıldırım Halkası,Saldırı+');
  const M=new Function(hareket+';return KD_AY_MOVES')(),ik=JSON.parse(read('../../oyun/assets/ui/yetenekler.json')).idx,ses=JSON.parse(read('../../oyun/assets/sfx/index.json')),imza=new Set();
  for(const a of L){assert.ok(M[a.id],a.id);assert.ok(a.d.length>30);assert.ok(Number.isInteger(ik[a.ic]),a.ic);assert.ok(ses['ai_'+(a.sound||a.ay)]?.length);imza.add(JSON.stringify(M[a.id].k))}assert.equal(imza.size,12);
  assert.equal(new Set(L.map(a=>a.id)).size,12);
@@ -96,4 +96,16 @@ test('249 · Yalnız üç kademe geçişinde arma',()=>{
  const seen=[],{c}=kur({},{MYNP:{querySelector(){},append(e){seen.push(e.textContent)}},document:{createElement(){return {style:{},append(){},prepend(){},animate(){return {}}}}}});
  for(let l=0;l<34;l++)c.kdRankCrest(l,l+1);
  assert.deepEqual(seen,['MASTER','GRAND MASTER','PERFECT MASTER'])
+});
+
+test('250 · Slot keys stay stable, Saldırı+ returns and Çabukluk cannot be sent',()=>{
+ const {c}=kur({cls:'spi',lvl:60,mats:{}});
+ const L=c.SP.spi_sifa.act;
+ assert.deepEqual(Array.from(L.slice(4),b=>[b.id,b.ay,!!b.buff]),[['aycabuk','halka',false],['aysaldiri','saldiri',true]]);
+ assert.equal(c.sayi(L[5],34).v,50.5);
+ assert.equal(c.sayi(L[5],34).dur,185);
+ assert.equal(c.MATDEF.book_spi_sifa_4.n,'Kitap: Yıldırım Halkası');
+ assert.equal(c.MATDEF.book_spi_sifa_5.n,'Kitap: Saldırı+');
+ assert.equal(vm.runInContext('KD_AY_DESTEK.indexOf("saldiri")',c),5);
+ assert.equal(vm.runInContext('KD_AY_DESTEK[4]',c),null)
 });
