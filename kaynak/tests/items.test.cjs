@@ -32,12 +32,12 @@ state.SHOPF='a';state.nearNpc=()=>false;run("kdBuy('gear:ayak:0')");assert.equal
 run("kdShopTab='sat';kdBuy('gear:ayak:0')");assert.equal(P.gold,1060,'Sat açıkken alınmaz');
 // Değerli eşya sorulmadan satılmaz.
 state.sellPrice=()=>60;P.inv[0].plus=5;let kac=P.inv.length;run('kdSellClick(0)');assert.equal(P.inv.length,kac);run('kdSellClick(0)');assert.equal(P.inv.length,kac-1);assert.equal(P.gold,1120);
-run("kdBagTab='loot';renderInv()");assert.match(els['#grid'].innerHTML,/Alkarısı Sandığı/);assert.match(els['#grid'].innerHTML,/Beceri Kitabı/);assert.match(els['#grid'].innerHTML,/Buz Kristali/);assert.ok(!els['#grid'].innerHTML.includes('Can İksiri'));
+run('renderInv()');assert.match(els['#grid'].innerHTML,/Alkarısı Sandığı/);assert.match(els['#grid'].innerHTML,/Beceri Kitabı/);assert.match(els['#grid'].innerHTML,/Buz Kristali/);assert.match(els['#grid'].innerHTML,/Can İksiri/);
 run("kdSelected='chest_alkarisi';renderInv()");assert.match(els['#mats'].innerHTML,/data-use="chest_alkarisi"/);
-run("kdBagTab='pot';renderInv()");assert.match(els['#grid'].innerHTML,/SP İksiri/);assert.ok(!els['#grid'].innerHTML.includes('Alkarısı Sandığı'));
+run('renderInv()');assert.match(els['#grid'].innerHTML,/SP İksiri/);assert.doesNotMatch(els['#kdBagNav'].innerHTML,/data-kd-bag=/);assert.equal(els['#kdBagNav'].innerHTML.match(/data-kd-page=/g).length,4);
 state.SHOPF='';P.gold=260;run("kdShopTab='al';kdRenderShop()");assert.match(els['#sysBd'].innerHTML,/data-kd-buy="wing:0"/);assert.match(els['#sysBd'].innerHTML,/pot:mp_s/);assert.doesNotMatch(els['#sysBd'].innerHTML,/gear:zirh/);
 assert.deepEqual(Array.from(run("QUEST_DEF.map(q=>q.lvl)")),[5,10,10,12,12,16,18,20]);
-console.log('PASS: icon routing, inventory categories and counts, chest action, market stock separation, equipment prices, funds and distance checks, level 1–20 quest order.');
+console.log('PASS: icon routing, unified inventory and counts, chest action, market stock separation, equipment prices, funds and distance checks, level 1–20 quest order.');
 assert.match(run('kdSprite(51)'),/items-atlas2\.webp/);
 assert.doesNotMatch(run('kdSprite(0)'),/<img/);
 assert.match(run('kdSprite(0)'),/background-size:600% 600%/);
@@ -122,3 +122,23 @@ for(const [cls,armor,weapon] of [['war','Bronz Muhafız Zırhı','Demir Kılıç
  assert.ok(run('kdGearAllowed(P.inv[0])'));assert.ok(!run("kdGearAllowed({type:'zirh',tier:0,gearClass:'asn'})"));
 }
 console.log('PASS: class-based starter stock, real armor icons, correct item identity and purchase prices.');
+// A full legacy bag must still expose all original indices and all stack types.
+{
+ const before=P.inv, fish=state.blkYiginlar;
+ state.blkYiginlar=()=>[{id:'blk:fish',name:'Balık',count:2,group:'balik',art:()=>''}];
+ P.inv=[];
+ run('kdBagPage=0;renderInv()');
+ assert.match(els['#grid'].innerHTML,/data-kd-stack="blk:fish"/);
+ assert.equal((els['#grid'].innerHTML.match(/kd-bag-cell/g)||[]).length,50);
+ P.inv=Array.from({length:180},()=>({type:'silah',tier:0,plus:0,r:0,b:[],gearClass:'war'}));
+ const found=[];
+ for(let i=0;i<4;i++){
+  run('kdBagPage='+i+';renderInv()');
+  assert.equal(els['#kdBagNav'].innerHTML.match(/data-kd-page=/g).length,4);
+  const html=els['#grid'].innerHTML;
+  assert.ok(html.includes('grid-row:span 3'));
+  found.push(...Array.from(html.matchAll(/data-i="(\d+)"/g),m=>Number(m[1])));
+ }
+ assert.deepEqual(found,Array.from({length:180},(_,i)=>i));
+ P.inv=before;state.blkYiginlar=fish;run('kdBagPage=0');
+}
