@@ -433,6 +433,59 @@ def aycabuk(g,k): # rüzgârla atılan adım
     if k>1: cizgi([(-.86,-.72),(-.40,-.84),(-.10,-.80)],.050)
 def aycabuk_e(g,k): [akim(g,[(-1.1,y),(0,y-.14),(1.05,y-.04)],0,0,.13+.03*k) for y in (-.5,-.06,.34)];k>1 and akim(g,[(-1,.72),(0,.62),(.8,.8)],0,0,.10)
 for _f,_e in ((aykutsama,aykutsama_e),(ayyansitma,ayyansitma_e),(simsekat,simsekat_e),(simsekcagir,simsekcagir_e),(simsekpence,simsekpence_e),(aysifa,aysifa_e),(aycabuk,aycabuk_e)): _f.enerji=_e;_f.renk=_AYR;M[_f.__name__]=_f
+# ---- Büyülü Silah Ustası (250) ---- altı özgün simge; renkler aynı kademe paletinden
+def _dn(P,a,s=1.,x=0,y=0): a=math.radians(a);return [(x+s*(p[0]*math.cos(a)-p[1]*math.sin(a)),y+s*(p[0]*math.sin(a)+p[1]*math.cos(a))) for p in P]
+def _kilic(g,a,s=1.,x=0,y=0,cut=0): # uç yukarı (-y)
+    g.poly(_dn([(0,-1.12),(.105,-.92),(.12,.38),(-.12,.38),(-.105,-.92)],a,s,x,y));g.poly(yumus(_dn([(-.42,.30),(-.14,.36),(.14,.36),(.42,.30),(.36,.48),(.10,.52),(-.10,.52),(-.36,.48)],a,s,x,y),3));g.poly(_dn([(-.065,.50),(.065,.50),(.06,.92),(-.06,.92)],a,s,x,y));c=_dn([(0,1.0)],a,s,x,y)[0];g.dot(c[0],c[1],.115*s)
+    if cut: q=_dn([(0,-.86),(0,.26)],a,s,x,y);g.taper([np.array(q[0])+(np.array(q[1])-np.array(q[0]))*t for t in np.linspace(0,1,10)],.012,.030,None,True)
+def bsparmak(g,k): # hedefi delen iki parmak
+    a=-38;x,y=-.16,.16
+    g.poly(yumus(_dn([(-1.10,-.20),(-.62,-.24),(-.30,-.34),(.02,-.33),(.12,-.25),(.92,-.17),(1.0,-.09),(.92,-.01),(.20,-.01),(.92,.03),(.98,.11),(.90,.18),(.16,.22),(.20,.32),(.08,.40),(-.02,.42),(-.12,.48),(-.30,.44),(-.60,.28),(-1.10,.26)],a,.92,x,y),4))
+    g.taper(np.array(_dn([(.10,.00),(.45,.005),(.86,.01)],a,.92,x,y)),.010,.018,None,True);[g.taper(np.array(_dn([(-.10,v),(.02,v+.01),(.13,v)],a,.92,x,y)),.014,.014,None,True) for v in (.13,.27)]
+    if k: [g.line(*_dn([(-.95+.22*i,.44+.07*i),(-.35+.22*i,.56+.07*i)],a,.92,x,y),.045,0) for i in range(min(2,k))]
+    if k>1: [g.shard(.74+.30*math.cos(q),-.62+.30*math.sin(q),math.degrees(q),.20,.07) for q in (-2.2,-.9,.5)]
+def bsparmak_e(g,k): isin(g,.62,-.52,(10,14,19,25)[k],.06,(.55,.72,.88,1.05)[k],.070+.013*k);g.dot(.62,-.52,.13+.03*k);k>1 and akim(g,[(-1.05,.95),(-.3,.5),(.62,-.52)],0,0,.16)
+def bsdonus(g,k): # kılıcın çevresinde dönen üç pençe kolu
+    def kol(b,r0,r1,tur,w):
+        t=np.linspace(0,1,44);A=np.radians(b+tur*t);R=r0+(r1-r0)*t;P=np.stack([R*np.cos(A),R*np.sin(A)],1);T=np.gradient(P,axis=0);T/=np.linalg.norm(T,axis=1)[:,None]+1e-9;N=np.stack([-T[:,1],T[:,0]],1);W=w*np.sin(np.pi*t**.75)**.8;g.poly([tuple(q) for q in np.concatenate([P+N*W[:,None],(P-N*W[:,None]*.35)[::-1]])])
+    for i in range(3): kol(-60+120*i,.30,1.02,168,.20)
+    if k>1:
+        for i in range(3): kol(0+120*i,.62,1.02,70,.075)
+    for d in (-1,1): g.taper(np.array(_dn([(d*.17,-.98),(d*.19,.30)],38,.94,0,.0)),.045,.045,None,True)
+    _kilic(g,38,.94,0,0)
+def bsdonus_e(g,k): g.ring(0,0,.70,.16+.05*k);isin(g,0,0,(9,12,16,22)[k],.55,(.95,1.08,1.2,1.35)[k],.055+.011*k)
+def bscozme(g,k): # kırılan büyü çemberi
+    for a0,a1 in ((-78,24),(44,138),(160,262)): g.arc(0,0,.86,a0,a1,.095,.095)
+    for a0,a1 in ((-40,52),(80,172),(200,292)): g.arc(0,0,.56,a0,a1,.050,.050)
+    g.dot(0,0,.25);g.taper(np.array([(-.20,-.16),(-.02,-.02),(-.08,.06),(.16,.20)]),.030,.012,None,True)
+    zikzak(g,[(.40,-1.02),(.22,-.52),(.36,-.42),(.10,-.10)],.075);zikzak(g,[(-.46,1.0),(-.26,.52),(-.38,.40),(-.10,.10)],.070)
+    if k: [g.dot(.71*math.cos(q),.71*math.sin(q),.050) for q in (.35,2.45,4.55)]
+    if k>1: [g.shard(1.0*math.cos(q),1.0*math.sin(q),math.degrees(q)+20,.24,.09) for q in (-1.0,1.1,2.9)]
+def bscozme_e(g,k): g.ring(0,0,.71,.13+.035*k);isin(g,0,0,(9,13,18,24)[k],.12,(.7,.9,1.1,1.3)[k],.060+.012*k)
+def bskeskin(g,k): # alevle bilenen ağız
+    _kilic(g,42,1.0,0,.02,1)
+    A=lambda P,w:akim(g,_dn(P,42,1.0,0,.02),0,0,w);A([(.22,.24),(.34,-.10),(.20,-.42),(.32,-.80)],.085);A([(-.22,.20),(-.33,-.18),(-.19,-.52),(-.30,-.92)],.080)
+    if k: A([(.42,.10),(.52,-.24),(.40,-.56)],.060)
+    if k>1: A([(-.42,.06),(-.52,-.30),(-.40,-.64)],.060)
+    if k>2: [g.dot(*_dn([(q*.60,-.72-.1*q)],42)[0],.050) for q in (-1,1)]
+def bskeskin_e(g,k): q=_dn([(0,.36),(0,-1.2)],42,1.0,0,.02);g.line(q[0],q[1],.26+.05*k,.10+.02*k);[akim(g,_dn([(d*.24,.22),(d*.42,-.3),(d*.22,-1.0)],42),0,0,.12+.03*k) for d in (-1,1)]
+def bsdehset(g,k): # çığlık atan karanlık yüz
+    yan=[(.0,-.90),(.26,-.84),(.48,-.62),(.54,-.30),(.48,-.06),(.40,.10),(.36,.40),(.28,.66),(.16,.90),(.0,.96)];g.poly(yumus(yan+[(-x,y) for x,y in yan[::-1][1:-1]],6))
+    for q in (-1,1):
+        g.poly(yumus([(q*.09,-.16),(q*.20,-.34),(q*.42,-.46),(q*.41,-.24),(q*.24,-.12)],4),True);g.poly([(q*.02,-.02),(q*.09,.13),(q*.02,.12)],True)
+        g.line((q*.19,-.235),(q*.36,-.33),.030,.012);akim(g,[(q*.58,-.62),(q*.80,-.30),(q*.66,.10),(q*.86,.56)],0,0,.105)
+        if k: akim(g,[(q*.36,-.88),(q*.62,-1.0),(q*.90,-.78)],0,0,.075)
+        if k>1: akim(g,[(q*.48,.42),(q*.56,.70),(q*.42,1.02)],0,0,.075)
+    g.poly(yumus([(0,.24),(.13,.30),(.17,.50),(.10,.74),(0,.80),(-.10,.74),(-.17,.50),(-.13,.30)],4),True)
+def bsdehset_e(g,k): isin(g,0,-.05,(9,13,18,24)[k],.4,(.9,1.05,1.2,1.4)[k],.080+.014*k);[g.dot(q*.27,-.28,.10+.02*k) for q in (-1,1)]
+def bszirh(g,k): # çatlaklarından güç sızan göğüslük
+    yan=[(.0,-.60),(.16,-.70),(.30,-.86),(.56,-.74),(.66,-.50),(.52,-.26),(.54,.10),(.42,.44),(.44,.78),(.20,.92),(.0,.96)];g.poly(yumus(yan+[(-x,y) for x,y in yan[::-1][1:-1]],5))
+    for P,w in (([(0,-.44),(.06,-.16),(-.06,.06),(.05,.34),(-.02,.72)],.034),([(.04,-.14),(.24,-.26),(.38,-.20)],.026),([(-.05,.08),(-.26,.02),(-.38,.16)],.026),([(.04,.34),(.20,.44),(.30,.38)],.022)): g.taper(np.array(P),w,w*.4,None,True)
+    [g.arc(0,.06,.98,a,a+66,0,0,.080) for a in ((-33,147) if k<2 else (-33,147,57,-123))]
+    if k: [g.shard(q*.84,-.72,-90+q*46,.26,.09) for q in (-1,1)]
+    if k>2: [g.dot(q*.82,.74,.055) for q in (-1,1)]
+def bszirh_e(g,k): g.dot(0,0,.24+.05*k);isin(g,0,.0,(8,12,16,22)[k],.2,(.9,1.05,1.2,1.4)[k],.055+.012*k);g.ring(0,.06,.98,.09+.03*k)
+for _f,_e in ((bsparmak,bsparmak_e),(bsdonus,bsdonus_e),(bscozme,bscozme_e),(bskeskin,bskeskin_e),(bsdehset,bsdehset_e),(bszirh,bszirh_e)): _f.enerji=_e;_f.renk=_AYR;M[_f.__name__]=_f
 if __name__=='__main__':
     done={}; rows=list(M.items()); uniq=[]; idx={}
     for n,f in rows:
