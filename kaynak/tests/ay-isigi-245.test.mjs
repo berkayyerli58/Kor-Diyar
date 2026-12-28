@@ -18,9 +18,9 @@ const eski=()=>({cls:'spi',lvl:60,spec:'spi_ilahi',specInit:1,kdSkillRevision:2,
 
 test('iki yol, altışar beceri; isimler, açıklamalar, simgeler ve klipler eksiksiz ve benzersiz',()=>{
  const {c}=kur({cls:'spi',lvl:4,sp:3,mats:{}}),L=c.DAL.flatMap(k=>c.SP[k].act);assert.equal(c.DAL.length,2);for(const k of c.DAL)assert.equal(c.SP[k].act.length,6);
- assert.equal(c.SP.spi_ejderha.act.map(a=>a.n).join(),'Uçan Tılsım,Ejderha Darbesi,Ejderha Kükremesi,Kutsama,Yansıtma,Ejderha Yardımı');assert.equal(c.SP.spi_sifa.act.map(a=>a.n).join(),'Şimşek Atma,Şimşek Çağırma,Şimşek Pençesi,Şifa,Çabukluk,Saldırı+');
+ assert.equal(c.SP.spi_ejderha.act.map(a=>a.n).join(),'Uçan Tılsım,Ejderha Darbesi,Ejderha Kükremesi,Kutsama,Yansıtma,Ejderha Yardımı');assert.equal(c.SP.spi_sifa.act.map(a=>a.n).join(),'Şimşek Atma,Şimşek Çağırma,Şimşek Pençesi,Şifa,Çabukluk,Yıldırım Halkası');
  const M=new Function(hareket+';return KD_AY_MOVES')(),ik=JSON.parse(read('../../oyun/assets/ui/yetenekler.json')).idx,ses=JSON.parse(read('../../oyun/assets/sfx/index.json')),imza=new Set();
- for(const a of L){assert.ok(M[a.id],a.id);assert.ok(a.d.length>30);assert.ok(Number.isInteger(ik[a.ic]),a.ic);assert.ok(ses['ai_'+a.ay]?.length);imza.add(JSON.stringify(M[a.id].k))}assert.equal(imza.size,12);
+ for(const a of L){assert.ok(M[a.id],a.id);assert.ok(a.d.length>30);assert.ok(Number.isInteger(ik[a.ic]),a.ic);assert.ok(ses['ai_'+(a.sound||a.ay)]?.length);imza.add(JSON.stringify(M[a.id].k))}assert.equal(imza.size,12);
  assert.equal(new Set(L.map(a=>a.id)).size,12);
  const sure={aytilsim:[.88,.38],aydarbe:[1.18,.52],aykukreme:[1.48,.80],aykutsama:[1.24,.62],ayyansitma:[1.08,.51],ayyardim:[1.32,.70],simsekat:[.82,.34],simsekcagir:[1.35,.78],simsekpence:[1.02,.46],aysifa:[1.08,.52],aycabuk:[.96,.48],aysaldiri:[1.18,.56]};for(const k in sure)assert.deepEqual([M[k].d,M[k].hit],sure[k])});
 
@@ -74,3 +74,26 @@ test('görünüş: renk tek kaynaktan gelir, ejderha dosyası iki ayrıntı düz
  const fx=read('../src/game_ay_fx.js');assert.ok(!/PointLight|SpotLight/.test(fx));assert.ok(fx.includes('...kdZhRenk(lv)'));for(const h of ['586ddb','c48422','db4824','a3caff'])assert.ok(!fx.includes(h)&&!ay.includes(h),'kademe rengi kopyalanmaz '+h);
  const oku=new Function('THREE',fx.slice(fx.indexOf('function kdAyEjderOku'),fx.indexOf('function kdAyEjderYukle'))+';return kdAyEjderOku')(THREE),b=fs.readFileSync(new URL('../../oyun/assets/vfx/ay_ejder.bin',import.meta.url)),L=oku(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));
  assert.equal(L.length,2);assert.ok(L[0].index.count/3<18000&&L[1].index.count/3<6500);for(const g of L){const p=g.attributes.position,a=g.attributes.aBil,ton=new Set();let on=0,ar=0,ce=0;for(let i=0;i<p.count;i++){on=Math.max(on,p.getZ(i));ar=Math.min(ar,p.getZ(i));ce+=a.getY(i)>.5;ton.add(a.getZ(i))}assert.ok(on>1.5&&ar<-9);assert.ok(ce>100,'çene ayrı oynar');assert.equal(ton.size,6);for(let i=0;i<g.index.count;i++)assert.ok(g.index.getX(i)<p.count)}});
+
+test('249 · İki destek, dört saldırı, hedefsiz tek darbe ve iptal',()=>{
+ const {c,q,fx,P}=kur({x:2,z:3}),hits=[];
+ const L=c.SP.spi_sifa.act;
+ assert.equal(L.filter(s=>s.buff).length,2);
+ assert.equal(L.filter(s=>s.mult).length,4);
+ assert.equal(c.SP.spi_ejderha.act[5].ay,'yardim');
+ const r=c.tanim.kukreme,h=c.tanim.halka;
+ assert.ok(r.self&&h.self&&r.radius>5.2);
+ c.me={kdAyDokum:7};
+ c.losOk=()=>true;c.inR=(x,z,r)=>{assert.deepEqual([x,z],[2,3]);assert.ok(r>0);return [{x:1,z:3},{x:4,z:5}]};
+ c.kdAyVur=(s,e,m,d,down)=>hits.push([e.x,down]);
+ vm.runInContext(ay.slice(ay.indexOf('function kdAyPulse'),ay.indexOf('function kdAySkill(i)')),c);
+ c.kdAyPulse(r,c.me,true);assert.equal(hits.length,0);P.x=9;q.shift()();assert.deepEqual(hits,[[1,true],[4,true]]);
+ P.x=2;c.kdAyPulse(h,c.me,false);assert.equal(hits.length,4);
+ c.kdAyPulse(r,c.me,true);c.me.kdAyDokum++;q.shift()();assert.equal(hits.length,4);
+ assert.deepEqual(fx.map(a=>a[0]),['kukreme','halka','kukreme'])
+});
+test('249 · Yalnız üç kademe geçişinde arma',()=>{
+ const seen=[],{c}=kur({},{MYNP:{querySelector(){},append(e){seen.push(e.textContent)}},document:{createElement(){return {style:{},append(){},prepend(){},animate(){return {}}}}}});
+ for(let l=0;l<34;l++)c.kdRankCrest(l,l+1);
+ assert.deepEqual(seen,['MASTER','GRAND MASTER','PERFECT MASTER'])
+});

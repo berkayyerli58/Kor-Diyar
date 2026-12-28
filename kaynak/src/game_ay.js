@@ -19,7 +19,7 @@ const KD_AY_AYAR=Object.freeze({
 SPECS.spi_ejderha={cls:'spi',n:'Ejderha Gücü',d:'Ejderhanın kadim gücünü kullanarak düşmanlarını alevlerle kuşatır. Müttefiklerine koruma, yansıtma ve kritik vuruş gücü kazandırır.',col:'#ffb070',act:[
  {id:'aytilsim',n:'Uçan Tılsım',t:'ay',ay:'tilsim',mult:3.3,cd:9,en:5,menzil:13,alan:2.4,yavas:[3.5,31.8,52,79.1],sps:[40,130,194,280],st:[4,0],ic:'aytilsim',d:'Mühürlü bir tılsım fırlatırsın. Hedefte patlar, çevresindekilere azalan hasar verir ve yavaşlatabilir.'},
  {id:'aydarbe',n:'Ejderha Darbesi',t:'ay',ay:'darbe',mult:3.4,cd:10,en:10,menzil:9,len:13,w:2.6,yak:[12,32,46,66],sps:[64,190,279,400],st:[4,5],ic:'aydarbe',d:'Çanından çıkan ejderha yerde kıvrılarak ilerler. Yolundaki her düşmana bir kez hasar verir, yakabilir.'},
- {id:'aykukreme',n:'Ejderha Kükremesi',t:'ay',ay:'kukreme',mult:4,cd:12,en:15,menzil:12,radius:5.2,yak:[12,32,46,66],sps:[89,260,381,545],st:[4,0],ic:'aykukreme',d:'Hedefin altından dev bir ejderha başı çıkar. Alandaki sıradan düşmanlar yere düşer, yakabilir.'},
+ {id:'aykukreme',n:'Ejderha Kükremesi',t:'ay',ay:'kukreme',mult:4,cd:12,en:15,self:true,radius:7.5,yak:[12,32,46,66],sps:[89,260,381,545],st:[4,0],ic:'aykukreme',d:'Hedef seçmeden çevrende dört ejderha yükseltirsin. Alandaki sıradan düşmanlar yere düşer, yakabilir.'},
  {id:'aykutsama',n:'Kutsama',t:'ay',ay:'kutsama',buff:1,cd:10,v:[19.7,26.8,30.6,34.6],sure:[54,90,115,150],sps:[49,135,195,277],st:[4,5],ic:'aykutsama',d:'Seni ve yakındaki grubunu korur. Yakın dövüşteki normal vuruşların hasarı azalır.'},
  {id:'ayyansitma',n:'Yansıtma',t:'ay',ay:'yansitma',buff:1,cd:10,v:[6,14.8,21.1,29.5],sure:[70,160,224,310],sps:[72,180,256,360],st:[4,0],ic:'ayyansitma',d:'Seni ve yakındaki grubunu saran ayna parçaları, alınan yakın dövüş hasarının bir bölümünü geri çevirebilir.'},
  {id:'ayyardim',n:'Ejderha Yardımı',t:'ay',ay:'yardim',buff:1,cd:10,v:[1,9.1,13.7,18.8],sure:[65,112,145,185],sps:[59,140,197,275],st:[4],ic:'ayyardim',d:'Küçük bir ejderha çevrende döner ve silahına siner. Senin ve yakındaki grubunun kritik şansı artar.'}]};
@@ -29,7 +29,7 @@ SPECS.spi_sifa={cls:'spi',n:'İyileştirme',d:'Gökyüzünün yıldırım gücü
  {id:'simsekpence',n:'Şimşek Pençesi',t:'ay',ay:'pence',mult:3,cd:9,en:5,menzil:11,sicra:7,yavas:[10.3,30.5,44.9,64.3],sps:[50,130,204,290],st:[4,0],ic:'simsekpence',d:'Üç şimşek pençesi hedefi yarar ve yakındaki düşmanlara sıçrar. Her düşmana bir kez vurur, yavaşlatabilir.'},
  {id:'aysifa',n:'Şifa',t:'ay',ay:'sifa',buff:1,cd:10,v:[1065,1775,2280,2959],arin:[24,60,85,100],sps:[52,165,204,290],st:[4],ic:'aysifa',d:'Seni ve yakındaki grubunu iyileştirir. Zehir ve yavaşlama etkisini temizleyebilir. Düşman gerekmez.'},
  {id:'aycabuk',n:'Çabukluk',t:'ay',ay:'cabuk',buff:1,cd:10,v:[19,35,46,61],v2:[4,19,30,44],sure:[65,110,142,185],sps:[66,120,158,210],st:[5],ic:'aycabuk',d:'Seni ve yakındaki grubunu hızlandırır. Büyü hızı Ay Işığı becerilerinde geçerlidir.'},
- {id:'aysaldiri',n:'Saldırı+',t:'ay',ay:'saldiri',buff:1,cd:10,v:[4.9,22,34.2,50.5],sure:[65,110,142,185],sps:[67,135,183,247],st:[4,0],ic:'aysaldiri',d:'Senin ve yakındaki grubunun saldırı değerini artırır. Silah parlaklığını ve diğer güçlendirmeleri bozmaz.'}]};
+ {id:'aysaldiri',n:'Yıldırım Halkası',t:'ay',ay:'halka',sound:'pence',self:true,cd:10,mult:3.2,radius:4.8,en:9,sps:[67,135,183,247],st:[4,0],ic:'aysaldiri',d:'Çanından yayılan yıldırım halkası çevrendeki düşmanlara bir kez vurur. Hedef seçmen gerekmez.'}]};
 const KD_AY_RENK=0xffce9a;for(const k of KD_AY_DAL)for(const b of SPECS[k].act)b.col=KD_AY_RENK;
 CLASSES.spi.skills=SPECS.spi_ejderha.act.map(s=>({...s,lvl:1}));
 // Destek becerileri: ağdaki numara → beceri, P.fx anahtarı.
@@ -37,6 +37,8 @@ const KD_AY_DESTEK=['kutsama','yansitma','yardim','sifa','cabuk','saldiri'];
 const KD_AY_FX={kutsama:'ayBlessing',yansitma:'ayYansit',yardim:'ayYardim',cabuk:'ayCabuk',saldiri:'aySaldiri'},KD_AY_FXK=Object.fromEntries(Object.entries(KD_AY_FX).map(([a,b])=>[b,a]));
 Object.assign(FXN,{ayBlessing:'Kutsama',ayYansit:'Yansıtma',ayYardim:'Ejderha Yardımı',ayCabuk:'Çabukluk',aySaldiri:'Saldırı+'});
 const kdAyTanim=Object.fromEntries(KD_AY_DAL.flatMap(k=>SPECS[k].act.map(b=>[b.ay,b])));
+// Read pre-249 effects until expiry. No longer a learnable or network-cast buff.
+kdAyTanim.saldiri={id:'aysaldiri',n:'Saldırı+',t:'ay',ay:'saldiri',buff:1,cd:10,v:[4.9,22,34.2,50.5],sure:[65,110,142,185],sps:[67,135,183,247],st:[4,0],ic:'aysaldiri',d:'Senin ve yakındaki grubunun saldırı değerini artırır. Silah parlaklığını ve diğer güçlendirmeleri bozmaz.'};
 /* İleride gelecek yelpaze için tek değişim noktası. Bugün tek silah çandır; iki yol da çanla çalışır. */
 const KD_AY_SILAH=Object.freeze({can:{bak:a=>!!a?.kdFan?.holder?.parent,agiz:a=>a.kdFan.holder.localToWorld(new THREE.Vector3(0,.42,0))}});
 const kdAySilah=a=>Object.values(KD_AY_SILAH).find(s=>s.bak(a))||null;
@@ -184,7 +186,7 @@ function kdAyDestekYap(s){
  kdAyFx(s.ay,s.lv,P.x,P.y,P.z,face,1);
  for(const t of hepsi)kdNet.send(t.net,{t:'ky',k,lv:s.lv,g:s.ay==='sifa'?guc:kat,n});if(secili)kdPicked.id='';if(hepsi.length)log(s.n+' · '+hepsi.map(t=>t.name).join(', '),'#ffd8a8');save()}
 function kdAyAl(m,p){ // başka oyuncudan gelen destek
- if(!started||dead||!P||!Number.isInteger(m.k)||m.k<0||m.k>5||!kdNum(m.lv,m.g,m.n))return;const id=kdIdOf(p),f=kdFast.get(id),l=f?.look,ad=KD_AY_DESTEK[m.k],dal=m.k<3?'spi_ejderha':'spi_sifa';
+ if(!started||dead||!P||!Number.isInteger(m.k)||m.k<0||m.k>4||!kdNum(m.lv,m.g,m.n))return;const id=kdIdOf(p),f=kdFast.get(id),l=f?.look,ad=KD_AY_DESTEK[m.k],dal=m.k<3?'spi_ejderha':'spi_sifa';
  if(!id||l?.cls!=='spi'||m.v2!==1&&l.spec!==dal||!f.last||Math.hypot(f.last.x-P.x,f.last.z-P.z)>KD_AY_AYAR.kabul||kdAyDusman(id))return;
  const an=id+':'+m.k,t=performance.now(),e=KD_AY_GELEN.get(an);if(e&&(t-e.t<KD_AY_AYAR.ara*1000||e.n===m.n))return;KD_AY_GELEN.set(an,{t,n:m.n});if(KD_AY_GELEN.size>200)KD_AY_GELEN.delete(KD_AY_GELEN.keys().next().value);
  const lv=clamp(Math.floor(m.lv),1,ACT_MAX),h=ad==='sifa'?kdAySifa(lv,m.g,p.name):kdAyVer(ad,{lv,kat:m.g,by:id,kimden:p.name,n:m.n})?1:-1;
@@ -212,25 +214,36 @@ const KD_AY_IS={
  at(s,t,a){kdAyAtis(s,t,a,kdAyAgiz(a),'at')},
  darbe(s,t,a){const dir=face,sx=Math.sin(dir),sz=Math.cos(dir),x=P.x,z=P.z,L=Math.max(2,kdZihinYol(x,z,sx,sz,s.len)),T=L/KD_AY_HIZ.darbe,c=kdAyAgiz(a),vur=new Set();kdAyFx('darbe',s.lv,c.x,c.y,c.z,dir,L,T);kdImpactKick('castHeavy');let g=0;
   const adim=()=>{if(dead||me!==a)return;g=Math.min(L,g+KD_AY_HIZ.darbe*.05);for(const e of ents){if(vur.size>=s.en)break;if(vur.has(e)||!kdAttackable(e))continue;const X=e.x-x,Z=e.z-z,u=X*sx+Z*sz,r=sizeOf(e)*.5;if(u<-.4||u>g+r||u<g-3.2||Math.abs(X*sz-Z*sx)>s.w/2+r||!(e.korKey||losOk(x,z,e.x,e.z)))continue;vur.add(e);if(kdAyVur(s,e,1,dir)){kdAyFx('isirdi',s.lv,e.x,gY(e.x,e.z)+.95*sizeOf(e),e.z,dir);kdZihinIt(e,P.x,P.z,2.2,.18)}}if(g<L)later(.05,adim)};later(.05,adim)},
- kukreme(s,t,a){const x=t.x,z=t.z;kdAyFx('kukreme',s.lv,x,gY(x,z),z,Math.atan2(x-P.x,z-P.z),s.radius);later(.22,()=>{if(dead||me!==a)return;for(const e of kdAyYakin(x,z,s.radius,t,s.en))kdAyVur(s,e,1,Math.atan2(e.x-x,e.z-z),true)})},
+ kukreme(s,t,a){kdAyPulse(s,a,true)},
+ halka(s,t,a){kdAyPulse(s,a,false)},
  cagir(s,t,a){const x=a.kdAyNokta?.[0]??t.x,z=a.kdAyNokta?.[1]??t.z;a.kdAyNokta=null;kdAyFx('cagir',s.lv,x,gY(x,z),z,face,s.radius);for(const e of kdAyYakin(x,z,s.radius,t,s.en))kdAyVur(s,e,1,Math.atan2(e.x-x,e.z-z))},
  // Zincir: sırası uzaklığa göre bellidir, her düşman bir kez; halkalar .09 sn arayla ilerler.
  pence(s,t,a){const L=[t],c=kdAyEl(a);while(L.length<s.en){const q=L.at(-1),e=ents.filter(e=>!L.includes(e)&&kdAttackable(e)&&Math.hypot(e.x-q.x,e.z-q.z)<=s.sicra&&losOk(q.x,q.z,e.x,e.z)).sort((a,b)=>Math.hypot(a.x-q.x,a.z-q.z)-Math.hypot(b.x-q.x,b.z-q.z)||a.x-b.x)[0];if(!e)break;L.push(e)}
   if(!(t.korKey||losOk(P.x,P.z,t.x,t.z)))return;L.forEach((e,j)=>{const q=L[j-1];later(j*.09,()=>{if(dead||me!==a||e.dead)return;const p=q?new THREE.Vector3(q.x,gY(q.x,q.z)+1.05,q.z):c;kdAyFx('pence',s.lv,p.x,p.y,p.z,j,e.x,e.z);kdAyVur(s,e,1-.08*j,Math.atan2(e.x-p.x,e.z-p.z))})})}
 };
 for(const k of KD_AY_DESTEK)KD_AY_IS[k]=s=>kdAyDestekYap(s);
+// Lock the ground origin at release. Four visible dragons share one hit.
+function kdAyPulse(s,a,roar){
+ const {x,z}=P,cast=a.kdAyDokum;
+ kdAyFx(s.ay,s.lv,x,gY(x,z),z,face,s.radius);
+ const hit=()=>{
+  if(dead||me!==a||cast!==a.kdAyDokum)return;
+  for(const e of kdAyYakin(x,z,s.radius,null,s.en))kdAyVur(s,e,1,Math.atan2(e.x-x,e.z-z),roar)
+ };
+ if(roar)later(.16,hit);else hit()
+}
 function kdAySkill(i){
  const s=skStat(i),a=me,m=KD_AY_MOVES[s.id],klip='kd_magic_'+s.id;if(!a||!m)return;if(!P.eq?.silah||P.eq.silah.rod||!kdAySilah(a)){log('Önce çanını kuşan.','#b9a98a');return}
  if(cds[i]>0)return;if(P.mp<s.mp){log('Yeterli SP yok','#9fd0ff');return}let t=null;
- if(!s.buff){t=kdAttackable(target)?target:nearestAuto(s.menzil+3);if(!kdAttackable(t)){log('Önce bir hedef seç.','#b9a98a');return}if(t!==target)setTarget(t);if(d2(t)>s.menzil+Math.min(1.2,kdBodyRadius(t)*.6)){kdQueueSkill(i,t);return}faceTo(t)}
- else{const {secili,hepsi}=kdAyAlicilar(),b=P.fx?.[KD_AY_FX[s.ay]];if(!hepsi.length&&b?.ay&&b.t>0&&b.v>kdAyDeger(s.ay,s.lv,kdAyStat(s.st),true)+.05){log('Üzerinde daha güçlü '+s.n+' sürüyor.','#b9a98a');return}if(secili)faceTo(secili)}
+ if(!s.buff&&!s.self){t=kdAttackable(target)?target:nearestAuto(s.menzil+3);if(!kdAttackable(t)){log('Önce bir hedef seç.','#b9a98a');return}if(t!==target)setTarget(t);if(d2(t)>s.menzil+Math.min(1.2,kdBodyRadius(t)*.6)){kdQueueSkill(i,t);return}faceTo(t)}
+ else if(s.buff){const {secili,hepsi}=kdAyAlicilar(),b=P.fx?.[KD_AY_FX[s.ay]];if(!hepsi.length&&b?.ay&&b.t>0&&b.v>kdAyDeger(s.ay,s.lv,kdAyStat(s.st),true)+.05){log('Üzerinde daha güçlü '+s.n+' sürüyor.','#b9a98a');return}if(secili)faceTo(secili)}
  const hiz=1+Math.min(50,S.kdBuyu||0)/100,h=m.hit/hiz,n=++kdAySira;P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;kdPendingSkill=null;cancelCmd();pop(P.x,P.y+3,P.z,s.n,'sk');
- a.obj.rotation.y=face;a.an.once(klip,hiz,.10);a.an.lock=m.d/hiz-.02;castT=a.an.lock;a.kdAyDokum=n;kdCastVoice(s);playSnd('ai_'+s.ay,undefined,undefined,.60,hiz);
+ a.obj.rotation.y=face;a.an.once(klip,hiz,.10);a.an.lock=m.d/hiz-.02;castT=a.an.lock;a.kdAyDokum=n;kdCastVoice(s);playSnd('ai_'+(s.sound||s.ay),undefined,undefined,.60,hiz);
  const ok=()=>!dead&&me===a&&a.kdAyDokum===n&&a.an.cur?.getClip()?.name===klip;
  kdAyFx('hazir',s.lv,P.x,P.y,P.z,face,KD_AY_SIRA.indexOf(s.ay),h);
  if(s.ay==='cagir')later(.22/hiz,()=>{if(!ok()||!kdAttackable(t))return;a.kdAyNokta=[t.x,t.z];kdAyFx('bulut',s.lv,t.x,gY(t.x,t.z),t.z,face,s.radius,h-.22/hiz)});
- later(h,()=>{if(!ok())return;if(!s.buff&&!kdAttackable(t)&&s.ay!=='darbe'){a.kdAyNokta=null;return}KD_AY_IS[s.ay](s,t,a)});renderHot();refreshWins()}
-const KD_AY_SIRA=['tilsim','darbe','kukreme','kutsama','yansitma','yardim','at','cagir','pence','sifa','cabuk','saldiri'];
+ later(h,()=>{if(!ok())return;if(!s.buff&&!s.self&&!kdAttackable(t)&&s.ay!=='darbe'){a.kdAyNokta=null;return}KD_AY_IS[s.ay](s,t,a)});renderHot();refreshWins()}
+const KD_AY_SIRA=['tilsim','darbe','kukreme','kutsama','yansitma','yardim','at','cagir','pence','sifa','cabuk','saldiri','halka'];
 {const o=skill;skill=function(i){const b=SKILLS()[i];if(P?.cls!=='spi'||b?.t!=='ay')return o.apply(this,arguments);if(dead||PAUSED||kdHold>0)return;
  if(typeof blkOltaVar==='function'&&blkOltaVar())return blkUyar('Elinde olta varken yetenek kullanamazsın. Silahını kuşan.');if(mount){kdUyar('by','Binek üzerinde yetenek kullanılamaz. Ctrl+G ile in.');return}
  if(!skOpen(i)){log(`${b.n} henüz öğrenilmedi. Yetenek penceresinden (L) puan ver.`,'#b9a98a');return}if(!kdFlowReady(i))return;kdAySkill(i)}}
@@ -238,7 +251,7 @@ const KD_AY_SIRA=['tilsim','darbe','kukreme','kutsama','yansitma','yardim','at',
 /* ---- arayüz metinleri ---- */
 function kdAySatir(s){return [s.mult?'Hasar ×'+s.mult.toFixed(2).replace('.',','):'',s.ay==='sifa'?'Can +'+fmt(Math.round(s.v*kdAySifaGuc()))+' · Arındırma şansı %'+kdTrSayi(s.arin):s.buff?kdAyEtki(s.ay,s).replace(/^./,c=>c.toLocaleUpperCase('tr')):'',s.dur?'Süre '+kdAySure(s.dur):'',s.yak?'Yakma şansı %'+kdTrSayi(s.yak):'',s.yavas?'Yavaşlatma şansı %'+kdTrSayi(s.yavas):'',s.sersem?'Sersemletme şansı %'+kdTrSayi(s.sersem):''].filter(Boolean)}
 function kdAyBilgi(i,duz=false){
- const b=SKILLS()[i],l=Math.max(1,skLv(i)),s=skStat(i),L=[...kdAySatir(s),s.en?'En çok '+s.en+' hedef':'',s.radius?'Alan '+String(s.radius).replace('.',',')+' m':'',s.buff?'Kendin, seçili dost ve '+KD_AY_AYAR.menzil+' m içindeki grubun':'Menzil '+s.menzil+' m','SP '+s.mp,'Bekleme '+s.cd+' sn'].filter(Boolean),
+ const b=SKILLS()[i],l=Math.max(1,skLv(i)),s=skStat(i),L=[...kdAySatir(s),s.en?'En çok '+s.en+' hedef':'',s.radius?'Alan '+String(s.radius).replace('.',',')+' m':'',s.self?'Kendi çevrende':s.buff?'Kendin, seçili dost ve '+KD_AY_AYAR.menzil+' m içindeki grubun':'Menzil '+s.menzil+' m','SP '+s.mp,'Bekleme '+s.cd+' sn'].filter(Boolean),
  x=l<ACT_MAX&&skLv(i)>0?{...b,...kdAySayi(b,l+1)}:null,A=x?kdAySatir(s):[],N=x?kdAySatir(x).filter((q,j)=>q!==A[j]):[];
  if(duz)return b.n+' · '+kdRankLabel(l)+'\n'+b.d+'\n'+L.join(' · ')+(N.length?'\nSonraki kademe ('+kdRankLabel(l+1)+'): '+N.join(' · '):'');
  return esc(b.d)+'<br>'+esc(L.join(' · '))+(N.length?'<br><span class="kd-ay-sonra">Sonraki kademe ('+kdRankLabel(l+1)+'): '+esc(N.join(' · '))+' · SP '+x.mp+'</span>':'')}
