@@ -7,11 +7,13 @@
 const KD_TEMAS=Object.freeze({
  war:[[1.29,1.48,.98],[1.64,1.94,1.58],[1.63,1.60,1.53],[1.62,1.26,1.60]],
  spi:[[1.35,1.37,1.05],[1.23,1.72,1.02],[1.04,1.36,.69],[1.40,1.21,1.17]],
+ // Point 34 cm along the blade on the Ninja rig at contact, upright and at full lean.
+ dagger:[[0.917,0.974,0.616],[0.871,0.967,0.559],[0.989,0.905,0.658],[1.076,0.940,0.786]],
  nin:[[.67,1.39,.67],[.71,1.39,.59],[.64,.88,.51],[.57,1.50,.49],[.51,1.23,.51],[.55,1.44,.41]]});
 const KD_TEMAS_ACI=.66,KD_TEMAS_ADIM=.62,KD_TEMAS_BATIS=.08;
 function kdTemasOlcu(cls,adim,uzak,yaricap,orta,ilerleme){
  const o=KD_TEMAS[cls]?.[adim];if(!o||![uzak,yaricap,orta,ilerleme].every(Number.isFinite))return {aci:0,ek:0};
- const [erim,boy,egik]=o,kol=cls==='nin'?.95:1.35,aci=Math.max(0,Math.min(KD_TEMAS_ACI,Math.asin(Math.max(0,Math.min(.95,(boy-orta-.12)/kol)))));
+ const [erim,boy,egik]=o,kol=cls==='dagger'?.70:cls==='nin'?.95:1.35,aci=Math.max(0,Math.min(KD_TEMAS_ACI,Math.asin(Math.max(0,Math.min(.95,(boy-orta-.12)/kol)))));
  return {aci,ek:Math.max(0,Math.min(KD_TEMAS_ADIM,uzak-yaricap-(erim+(egik-erim)*aci/KD_TEMAS_ACI)+KD_TEMAS_BATIS-ilerleme))};
 }
 // Hedefin orta yüksekliği: ölçülmüş gövde kutusu, oyuncunun bastığı zemine göre.
@@ -22,7 +24,7 @@ function kdTemasOrta(e){
 {const o=basicAttack;basicAttack=function(){
  const once=ATK.start;o.apply(this,arguments);if(ATK.start===once||!ATK.on)return;ATK.temas=null;
  const t=ATK.t;if(ATK.ranged||mount||ATK.actor!==me||!kdAttackable(t)||t.kind==='boss'&&sizeOf(t)>2.2)return;
- const p=Math.max(0,Math.min(1,(ATK.hitAt-ATK.start)/Math.max(.03,ATK.advanceEnd-ATK.start))),m=kdTemasOlcu(P.cls,ATK.adim,d2(t),kdBodyRadius(t),kdTemasOrta(t),ATK.advance*p*p*(3-2*p));
+ const p=Math.max(0,Math.min(1,(ATK.hitAt-ATK.start)/Math.max(.03,ATK.advanceEnd-ATK.start))),m=kdTemasOlcu(P.cls==='nin'&&/^kd_nin_d_atk[1-4]$/.test(ATK.clip)?'dagger':P.cls,ATK.adim,d2(t),kdBodyRadius(t),kdTemasOrta(t),ATK.advance*p*p*(3-2*p));
  ATK.temas={...m,gitti:0,clip:ATK.clip};
 }}
 {const o=tickAttackAdvance;tickAttackAdvance=function(){

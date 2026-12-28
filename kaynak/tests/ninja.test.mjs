@@ -26,7 +26,7 @@ test('Hançer ritmi · sağ, sol, alttan sağ, çapraz sol; tutuş avuçta hiç 
  assert.deepEqual(T.v.map((m,i)=>T.veri(i).kdEl),[1,2,1,2]);
  T.v.forEach((m,i)=>{
   const el=T.veri(i).kdEl,[a,b]=T.veri(i).kdIz,p=read(m,m.hit);assert.ok(T.veri(i).kdReverse&&a<m.hit&&b>m.hit&&b-a<.4,'iz yalnız kesişte');
-  if(el&1)assert.ok(p[2]>.4&&p[7]<-.6&&p[8]<0,'sağ uç aşağı');if(el&2)assert.ok(p[5]>.30&&p[17]<-.6&&p[18]<0,'sol uç aşağı');
+  if(el&1)assert.ok(p[2]<.38&&p[7]<0&&p[8]>.7,'sağ ağız önde');if(el&2)assert.ok(p[5]<.38&&p[17]<0&&p[18]>.7,'sol ağız önde');
   for(let j=0;j<=50;j++){const q=read(m,j/50);assert.ok(q.every(Number.isFinite));assert.ok(Math.abs(q[10])<.75,'pervane gibi dönmez')}
  });
  const h=i=>[read(T.v[i],T.v[i].hit-.13),read(T.v[i],T.v[i].hit+.12)];
