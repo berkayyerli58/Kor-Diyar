@@ -349,7 +349,23 @@ skillUp=function(i,source){const st=specState();if(!st||!SKILLS()[i])return fals
  if(source===true)source='book';if(source&&source!==mode){log('Bu kademede '+(mode==='point'?'beceri puanı':mode==='book'?'beceri kitabı':'Yüce Ruh Taşı')+' gerekir.','#ff8a70');return false}
  if(mode==='point'){if(P.sp<=0){log('Beceri puanın yok. Seviye atlayınca kazanırsın.','#ff8a70');return false}P.sp--}
  else{const k=mode==='book'?bookId(i):KD_GRAND_STONE;if(!(P.mats[k]>0)){log((MATDEF[k]?.n||k)+' gerekiyor.','#ff8a70');return false}P.mats[k]--;if(me&&!me.an.lock)me.an.once('cast',1.1);playSnd('book');if(mode==='book')qEvent('book','*')}
- st.a[i]=l+1;const rank=kdSkillRank(l+1);log(SKILLS()[i].n+' · '+kdRankLabel(l+1),rank.css);if(l===0)banner(SKILLS()[i].n);pillarFx(P.x,P.z,rank.hi);renderHot();refreshWins();save();return true};
+ st.a[i]=l+1;const rank=kdSkillRank(l+1);log(SKILLS()[i].n+' · '+kdRankLabel(l+1),rank.css);if(l===0)banner(SKILLS()[i].n);kdRankCrest(l,l+1);renderHot();refreshWins();save();return true};
+function kdRankCrest(before,after){
+ const r=kdSkillRank(after);
+ if(r.index<=kdSkillRank(before).index||typeof MYNP==='undefined')return;
+ const el=document.createElement('div');
+ el.className='kd-rank-crest';
+ el.textContent=['','MASTER','GRAND MASTER','PERFECT MASTER'][r.index];
+ el.style.cssText='position:absolute;bottom:100%;left:50%;white-space:nowrap;pointer-events:none;font:900 23px/1.6 KCinzel,Georgia,serif;letter-spacing:1.5px;color:'+r.css+';text-shadow:0 2px 2px #160803,0 0 4px #000,0 0 11px '+r.css+';background:linear-gradient(90deg,transparent,#1b0c09bc 28% 72%,transparent)';
+ for(const side of [-1,1]){
+  const wing=document.createElement('i');
+  wing.style.cssText='display:inline-block;vertical-align:middle;margin:0 7px;width:32px;height:15px;background:linear-gradient(#a46629,#fff5bf,#bd792f);clip-path:polygon(0 0,78% 25%,88% 0,100% 50%,88% 100%,78% 75%,30% 94%,62% 58%);transform:scaleX('+side+')';
+  if(side===1)el.prepend(wing);else el.append(wing)
+ }
+ MYNP.querySelector('.kd-rank-crest')?.remove();MYNP.append(el);
+ const key=(opacity,y,k)=>({opacity,transform:'translate(-50%,'+y+'px) scale('+k+')'});
+ el.animate([key(0,5,.75),{...key(1,-6,1.05),offset:.14},{...key(1,-10,1),offset:.72},key(0,-27,.98)],2200).onfinish=()=>el.remove()
+}
 const bookId=i=>'book_'+P.spec+'_'+i;
 MATDEF[KD_GRAND_STONE]={n:'Yüce Ruh Taşı',c:'#ffce58',d:'Kadim mühürlerden düşer. Grand Master yeteneğini bir kademe yükseltir; G9 sonrasında Perfect Master olur.',grand:true};
 refreshBooks=function(){for(const [k,s] of Object.entries(SPECS))s.act.forEach((a,i)=>{MATDEF['book_'+k+'_'+i]={n:'Kitap: '+a.n,c:'#a3caff',d:`${s.n} beceri kitabı. Master yeteneğini bir kademe yükseltir.`,book:i,spec:k}})};refreshBooks();

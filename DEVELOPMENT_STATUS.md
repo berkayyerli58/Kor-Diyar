@@ -1203,3 +1203,6 @@ Hedef: Kara Büyü Ustası ve Karanlık Ruh için ortak Üç Yönlü kademeleri.
 ### 248 · Kompakt envanter
 Hedef: Beş sütun, on sıra, dört sayfa. Tüm yığınlar ve balıklar birlikte. Üç hücrelik silahlar, sayfa sınırları, taşan eski kayıtlar, pazar sürükleme ve seçim kontrollerini koru.
 - Çanta 218 piksel genişliğe indi. 1366×768 tarayıcı kontrolünde otomatik ölçekle yaklaşık 193 piksel ölçüldü. Normal görünümde kaydırma yok. Dördüncü sayfa, çok hücreli ekipmanlar sığmazsa eski kayıtlardaki eşyalara erişim için kaydırılabilir. Kayıt ve eşya sınırı değişmedi.
+
+## 249 · Ay Işığı ve ustalık
+Hedef ve regresyon: İki dal altışar yuva, Ejderha Yardımı aynı yerde. İyileştirme son yuvada Saldırı+ yerine Yıldırım Halkası, eski puan ve kitap anahtarları aynı. Kükreme hedefsiz ve tek hasar dalgası, dört ejderha. Beceri puanında sütun yok, yalnız gerçek kademe geçişinde arma. Kayıt, hedefli büyüler ve kademe sınırlarını sınayın.
