@@ -155,7 +155,7 @@ def icon(f,k):
     base=(ps*(1-t)+pl*t)*vig; frame=ri*(.65+.5*grain[...,None]); w=(1-inner)[...,None]; col=base*(1-w)+frame*w
     if hasattr(f,'enerji'): # bordo zemin ve arkadan yayılan kızıl ışık; çerçeve kademe rengini korur
         ge=G();f.enerji(ge,k);em=np.clip(ge.a(),0,1)*np.clip((e-.115)/.05,0,1);r_=np.sqrt(x**2+(y+.03)**2);ic=np.clip((e-.105)/.03,0,1)
-        rk=getattr(f,'renk',('1c0407','5a0d12','ffd27a','ff6a1c','b8140f','ff7a24'));koyu=(C(rk[0])*(1-t)+C(rk[1])*t)*vig;col=col*(1-ic[...,None])+koyu*ic[...,None];hale=np.exp(-(r_/(.30+.05*k))**2)*ic
+        rk=getattr(f,'renk',('1c0407','5a0d12','ffd27a','ff6a1c','b8140f','ff7a24'));rk=rk[k] if isinstance(rk,list) else rk;koyu=(C(rk[0])*(1-t)+C(rk[1])*t)*vig;col=col*(1-ic[...,None])+koyu*ic[...,None];hale=np.exp(-(r_/(.30+.05*k))**2)*ic
         renk=C(rk[2])*np.clip(1.05-r_*2.3,0,1)[...,None]+C(rk[3])*np.clip(1.15-abs(r_-.45)*2.4,0,1)[...,None]*.75+C(rk[4])*np.clip(r_*1.5,0,1)[...,None]
         col=col+renk*(gf(em,1.6)*(.50+.13*k)+gf(em,9)*(.30+.10*k))[...,None]+C(rk[5])*(hale*(.42+.14*k))[...,None]
     if hasattr(f,'oz'): col=col*(1-.93*np.clip((f.oz+.02-np.sqrt(x**2+y**2)*1.408*1.0)/.06,0,1)*(1-m))[...,None]
@@ -362,6 +362,77 @@ def zmuhur_o(g,k): halka(g,.96,.34,.080,((8,52),(60,118),(126,174)));k>0 and hal
 # Oyundaki kademe renkleriyle aynı aile: öz, gövde, dış (src/game_zihin.js, KD_ZH_RENK)
 _R=dict(zirade=('ffffff a6dcff dff4ff','ffe9ff d64bea ffa63c','f6ffb8 35e23c caff62','fff6d2 ff5a1e 7fdcff'),zsarsinti=('ffffff c9f7e4 9fe8b8','d8ecff 3f7dff d2f04a','d9f0ff 3a86ff ff7a1e','f2ffff 18e6dc ffc22e'),zyaran=('ffffff ffe08a a6dcff','fff7cf ffc62e 35b8ff','ffe6ff e04bff 5a7bff','ffffff 4aa2ff ff4a1c'),zruh=('ffffff a9dcff e6f6ff','fffbe0 ffb01e ffe27a','f2ffff 2ad4ea ffc23a','eaf6ff 8a2bff ff4fc8'),zmuhur=('ffffff fff0b0 ffe07a','fff4c4 ffb320 ff7a1c','ffe0b8 ff4a22 b03cff','fff8d0 ffb41e ff2a18'))
 for _f,_a,_o in ((zirade,zirade_a,zirade_o),(zsarsinti,zsarsinti_a,zsarsinti_o),(zyaran,zyaran_a,zyaran_o),(zruh,zruh_a,zruh_o),(zmuhur,zmuhur_a,zmuhur_o)): _f.arka=_a;_f.on=_o;_f.resim=_f.__name__;_f.merkez=dict(zirade=(-.02,.46,.85),zsarsinti=(.36,.86,.80),zyaran=(.6,.95,.95),zruh=(.3,.3,1.5),zmuhur=(0,.6,.95))[_f.__name__];_f.renkler=[v.split() for v in _R[_f.__name__]];M[_f.__name__]=_f
+# ---- Ay Işığı'nın iki yolu (245). Işık renkleri oyundaki ortak kademe renkleridir (kdSkillRank).
+_AY=['ffffff fff0ed b0a7bf'.split(),'e7faff a3caff 586ddb'.split(),'fff4bf ffce58 c48422'.split(),'fff4b5 ff976b db4824'.split()]
+_AYR=[('0a0810','241c2e','ffffff','d8cfe8','6f6590','a89cc8'),('050816','141c48','ffffff','a3caff','3a4fc8','586ddb'),('100904','3a2408','fffbe0','ffce58','a86410','e09a28'),('140503','46100a','fff4b5','ff976b','c03010','f0602c')]
+def yumus_acik(P,n=30):
+    P=np.array(P,float);o=[]
+    for i in range(len(P)-1):
+        a=P[max(0,i-1)];b=P[i];c=P[i+1];e=P[min(len(P)-1,i+2)]
+        for t in np.linspace(0,1,n//(len(P)-1),endpoint=False): o.append(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-e)*t*t+(3*b-a-3*c+e)*t**3))
+    return np.array(o+[P[-1]])
+def akim(g,P,w0,w1=0,mid=None): g.taper(yumus_acik(P),w0,w1,mid)
+def aytilsim(g,k): pass # parlayan mühür kâğıdı
+def aytilsim_a(g,k): isin(g,.05,0,(10,14,18,24)[k],.12,(1.0,1.2,1.4,1.6)[k],.07+.012*k);[akim(g,[(-.55,.75+.12*i),(-.95,.60+.2*i),(-1.25,.95+.1*i)],.09,0) for i in range(1+min(2,k))]
+def aytilsim_o(g,k): [g.arc(.05,0,.86+.16*i,-62+20*i,8+20*i,0,0,.045) for i in range(1+min(2,k))];k>1 and [g.shard(x,y,a,.26,.05) for x,y,a in ((.72,-.62,-40),(-.70,.72,140),(.80,.30,20))[:k]]
+def aydarbe(g,k): pass # öne atılan ejderha
+def aydarbe_a(g,k): isin(g,.0,.55,(9,13,17,22)[k],.1,(1.0,1.25,1.45,1.65)[k],.075+.012*k,170,370);akim(g,[(1.1,.95),(.3,1.02),(-.6,.92),(-1.15,.98)],0,0,.08+.02*k)
+def aydarbe_o(g,k): [g.flame(x,.98,h*(1+.12*k),.085,-.10) for x,h in ((-.55,.42),(.05,.36),(.60,.46))[:1+min(2,k)]]
+def aykukreme(g,k): pass # açık çeneler
+def aykukreme_a(g,k): isin(g,-.66,.46,(10,14,19,25)[k],.03,(1.0,1.3,1.5,1.75)[k],.075+.012*k)
+def aykukreme_o(g,k): [g.arc(-.52,.36,.50+.20*i,128,214,0,0,.045+.006*k) for i in range(1+min(2,k))];k>1 and [g.shard(-.72,.40,a,.34,.05) for a in (170,150,195)[:k]]
+def ayyardim(g,k): pass # ışıklı silaha dolanan ejderha
+def ayyardim_a(g,k): isin(g,0,-.42,(9,12,16,20)[k],.1,(1.0,1.15,1.3,1.45)[k],.050+.008*k);g.line((0,1.0),(0,-1.0),.08,.08)
+def ayyardim_o(g,k): k>1 and [g.shard(q*.62,-.55,-90+q*18,.34,.05) for q in (-1,1)]
+def aysaldiri(g,k): pass # güçlenen silah, yükselen enerji
+def aysaldiri_a(g,k): isin(g,.42,-.55,(10,14,19,25)[k],.12,(1.0,1.25,1.45,1.65)[k],.070+.012*k);[g.line((x,1.0),(x,1.0-h*(1+.12*k)),.060,0) for x,h in ((-.72,.9),(-.36,1.25),(.0,1.0),(.36,1.2),(.70,.8))[:2+k]]
+def aysaldiri_o(g,k): [g.poly([(x-.16,y+.10),(x,y-.10),(x+.16,y+.10),(x+.16,y+.22),(x,y+.02),(x-.16,y+.22)]) for x,y in ((.62,.42),(.62,.12),(-.66,-.30))[:1+min(2,k)]]
+for _f,_a,_o,_m in ((aytilsim,aytilsim_a,aytilsim_o,(.05,0,1.2)),(aydarbe,aydarbe_a,aydarbe_o,(0,.6,1.2)),(aykukreme,aykukreme_a,aykukreme_o,(-.6,.4,1.2)),(ayyardim,ayyardim_a,ayyardim_o,(0,-.4,1.2)),(aysaldiri,aysaldiri_a,aysaldiri_o,(.4,-.5,1.2))): _f.arka=_a;_f.on=_o;_f.resim=_f.__name__;_f.merkez=_m;_f.renkler=_AY;M[_f.__name__]=_f
+def aykutsama(g,k): # bedeni saran eğri koruma
+    yan=[(.0,-.66),(.12,-.60),(.13,-.44),(.07,-.34),(.22,-.27),(.30,-.10),(.27,.24),(.19,.26),(.17,.02),(.16,.40),(.20,.86),(.0,.86)];g.poly(yumus(yan+[(-x,y) for x,y in yan[::-1][1:-1]],6))
+    for q in (-1,1): g.arc(0,.06,.92,90-q*22,90-q*158,0,0,.105+.008*k)
+    if k: [g.arc(0,.06,.66,90-q*40,90-q*140,0,0,.050) for q in (-1,1)]
+    if k>1: [g.shard(q*.92,.06,90-q*90,.22,.10) for q in (-1,1)]
+def aykutsama_e(g,k): g.ring(0,.06,.80,.12+.03*k);isin(g,0,.06,(10,14,18,24)[k],.5,(.95,1.1,1.25,1.4)[k],.06+.012*k)
+def ayyansitma(g,k): # kırılan ayna
+    P=[[(-.62,-.74),(-.02,-.92),(-.10,-.20)],[(.10,-.90),(.66,-.66),(.12,-.16)],[(.74,-.52),(.80,.24),(.18,-.02)],[(-.72,-.60),(-.20,-.08),(-.82,.18)],[(-.78,.34),(-.16,.08),(-.40,.88)],[(-.04,.14),(.34,.90),(-.26,.94)],[(.18,.16),(.76,.40),(.48,.86)]]
+    for i,p in enumerate(P): c=np.mean(p,0);r=1.0+.055*k;g.poly([tuple(c*r+(np.array(q)-c)*.96) for q in p])
+    for a,b in (((-.44,-.62),(-.20,-.44)),((.40,-.62),(.28,-.40)),((.62,-.16),(.46,.04)),((-.56,.44),(-.40,.60)),((.50,.44),(.56,.60))): g.taper([np.array(a)+(np.array(b)-np.array(a))*t for t in np.linspace(0,1,10)],0,0,.030,True)
+def ayyansitma_e(g,k): isin(g,0,.02,(8,12,17,22)[k],.05,(.9,1.1,1.3,1.5)[k],.07+.014*k);[g.line((0,.02),(math.cos(a)*1.1,math.sin(a)*1.1),.05,0) for a in (.5,2.2,3.9,5.4)]
+def zikzak(g,P,w): # dolu şimşek gövdesi
+    P=np.array(P,float);n=len(P);W=np.array([w*(1-.86*i/(n-1)) for i in range(n)]);L=[];R=[]
+    for i in range(n): d=(P[min(n-1,i+1)]-P[max(0,i-1)]);d/=np.linalg.norm(d);q=np.array([-d[1],d[0]]);L.append(P[i]+q*W[i]);R.append(P[i]-q*W[i])
+    g.poly([tuple(p) for p in L+R[::-1]])
+def simsekat(g,k): # ileri fırlayan şimşek
+    zikzak(g,[(.98,-.92),(.36,-.44),(.50,-.24),(-.10,.12),(.04,.32),(-.92,.92)],.17)
+    if k: g.bolt([(.40,-.30),(.76,.02),(.66,.20),(.98,.46)],.060);g.bolt([(-.02,.16),(-.46,-.02),(-.42,-.24),(-.84,-.36)],.060)
+    if k>1: g.bolt([(.10,.24),(.34,.52),(.24,.66),(.46,.92)],.055);g.bolt([(.62,-.62),(.30,-.76),(.10,-.98)],.050)
+def simsekat_e(g,k): akim(g,[(1.1,-1.0),(.2,-.1),(-1.0,1.0)],.02,.22+.05*k);isin(g,-.86,.86,(8,12,16,20)[k],.05,(.6,.8,.95,1.1)[k],.07+.012*k)
+def simsekcagir(g,k): # buluttan inen yıldırım
+    for x,y,r in ((-.58,-.52,.27),(-.22,-.70,.35),(.22,-.66,.33),(.60,-.50,.26),(0,-.46,.30)): g.dot(x,y,r)
+    g.poly([(-.80,-.50),(.82,-.50),(.72,-.26),(-.72,-.26)]);zikzak(g,[(.14,-.20),(-.16,.16),(.08,.22),(-.12,.98)],.17)
+    if k: [g.bolt([(q*.06,.24),(q*.40,.42),(q*.34,.56),(q*.70,.86)],.060) for q in (-1,1)[:1+(k>1)]]
+    if k>2: [g.bolt([(q*.42,-.18),(q*.56,.10),(q*.48,.18),(q*.66,.44)],.050) for q in (-1,1)]
+def simsekcagir_e(g,k): isin(g,-.10,.92,(9,13,17,22)[k],.1,(.8,1.0,1.2,1.4)[k],.08+.014*k,180,360);g.line((0,-.2),(-.1,.95),.16+.03*k,.10)
+def simsekpence(g,k): # üç şimşek pençesi
+    for i in (-1,0,1): akim(g,[(.62+i*.36,-.94+abs(i)*.10),(.36+i*.36,-.30),(-.06+i*.36,.30),(-.66+i*.30,.92-abs(i)*.12)],0,0,.135)
+    if k: [g.bolt([(.30+i*.36,-.10),(.52+i*.36,.06),(.46+i*.36,.20)],.045) for i in (-1,0,1)[:k]]
+def simsekpence_e(g,k):
+    for i in (-1,0,1): akim(g,[(.72+i*.36,-1.05),(.36+i*.36,-.30),(-.06+i*.36,.30),(-.80+i*.30,1.05)],0,0,.24+.05*k)
+def aysifa(g,k): # iyileştiren eller
+    for q in (-1,1):
+        g.poly(yumus([(q*.06,.94),(q*.10,.62),(q*.30,.40),(q*.40,.10),(q*.50,.02),(q*.56,.12),(q*.52,.30),(q*.66,.08),(q*.78,-.02),(q*.84,.08),(q*.74,.36),(q*.90,.26),(q*.96,.36),(q*.78,.66),(q*.50,.92),(q*.30,1.04)],6))
+    g.poly(yumus([(0,-.92),(.13,-.62),(.42,-.46),(.13,-.32),(0,-.02),(-.13,-.32),(-.42,-.46),(-.13,-.62)],3))
+    if k: [g.dot(q*.52,-.62,.055) for q in (-1,1)]
+    if k>1: [g.dot(q*.30,-.86,.045) for q in (-1,1)]
+def aysifa_e(g,k): isin(g,0,-.46,(10,14,19,25)[k],.1,(.8,1.0,1.2,1.4)[k],.07+.013*k);g.dot(0,-.46,.20+.04*k)
+def aycabuk(g,k): # rüzgârla atılan adım
+    def cizgi(P,w): akim(g,P,0,0,w)
+    cizgi([(-.98,-.42),(-.30,-.62),(.38,-.56),(.62,-.80),(.40,-.98),(.18,-.84)],.095);cizgi([(-1.0,-.04),(-.20,-.20),(.60,-.12),(.94,-.34),(.74,-.58)],.115);cizgi([(-.92,.34),(-.20,.20),(.46,.30),(.72,.56),(.48,.78),(.26,.62)],.105)
+    if k: cizgi([(-.70,.66),(-.20,.56),(.06,.76),(-.10,.94)],.065)
+    if k>1: cizgi([(-.86,-.72),(-.40,-.84),(-.10,-.80)],.050)
+def aycabuk_e(g,k): [akim(g,[(-1.1,y),(0,y-.14),(1.05,y-.04)],0,0,.13+.03*k) for y in (-.5,-.06,.34)];k>1 and akim(g,[(-1,.72),(0,.62),(.8,.8)],0,0,.10)
+for _f,_e in ((aykutsama,aykutsama_e),(ayyansitma,ayyansitma_e),(simsekat,simsekat_e),(simsekcagir,simsekcagir_e),(simsekpence,simsekpence_e),(aysifa,aysifa_e),(aycabuk,aycabuk_e)): _f.enerji=_e;_f.renk=_AYR;M[_f.__name__]=_f
 if __name__=='__main__':
     done={}; rows=list(M.items()); uniq=[]; idx={}
     for n,f in rows:

@@ -93,11 +93,11 @@ function kdZihinBes(p){
  const c=p.warCd?.war_zihin?.c;if(Array.isArray(c))c.splice(2,1);
 }
 // Ninja iki daldan seçtiğini, diğer sınıflar tek uzmanlığını kullanır.
-const kdDalOf=p=>p?.cls==='nin'?(SPECS[p.ninDal]?.cls==='nin'?p.ninDal:null):p?.cls==='war'&&p.warDal==='war_zihin'&&SPECS.war_zihin?'war_zihin':KD_FIXED_SPEC[p?.cls]||null;
+const kdDalOf=p=>p?.cls==='spi'&&typeof kdAyDalOf==='function'?kdAyDalOf(p):p?.cls==='nin'?(SPECS[p.ninDal]?.cls==='nin'?p.ninDal:null):p?.cls==='war'&&p.warDal==='war_zihin'&&SPECS.war_zihin?'war_zihin':KD_FIXED_SPEC[p?.cls]||null;
 const kdBookSlot=()=>RI(0,(SPECS[P.spec]?.act.length||5)-1);
 for(const [c,k] of Object.entries(KD_FIXED_SPEC))CLASSES[c].skills=SPECS[k].act.map(s=>({...s,lvl:1}));
-const spec=()=>P.spec&&(P.spec===KD_FIXED_SPEC[P.cls]||(P.cls==='nin'||P.cls==='war'&&P.spec==='war_zihin')&&SPECS[P.spec]?.cls===P.cls)?SPECS[P.spec]:null;
-const specsOf=c=>c==='nin'?Object.entries(SPECS).filter(([,s])=>s.cls==='nin'):kdClassAvailable(c)&&KD_FIXED_SPEC[c]?[[KD_FIXED_SPEC[c],SPECS[KD_FIXED_SPEC[c]]]]:[];
+const spec=()=>P.spec&&(P.spec===KD_FIXED_SPEC[P.cls]||(P.cls==='nin'||P.cls==='war'&&P.spec==='war_zihin'||typeof KD_AY_DAL==='object'&&KD_AY_DAL.includes(P.spec))&&SPECS[P.spec]?.cls===P.cls)?SPECS[P.spec]:null;
+const specsOf=c=>c==='spi'&&typeof KD_AY_DAL==='object'?KD_AY_DAL.map(k=>[k,SPECS[k]]):c==='nin'?Object.entries(SPECS).filter(([,s])=>s.cls==='nin'):kdClassAvailable(c)&&KD_FIXED_SPEC[c]?[[KD_FIXED_SPEC[c],SPECS[KD_FIXED_SPEC[c]]]]:[];
 function kdMigratePassive(p){
  let refund=0;
  for(const [k,st] of Object.entries(p.ss||{})){if(!st||typeof st!=='object')continue;
@@ -111,8 +111,8 @@ function kdMigratePassive(p){
 // retained as the equivalent advanced ranks. Alternative branches migrate
 // by slot (identical abilities retain their slot) and are archived once.
 function kdEnsureSpec(p,lesson=false){
- kdZihinBes(p);
- const canonical=kdDalOf(p);if(!canonical){if(p.cls==='nin'){p.ss=p.ss||{};p.spec=null}return null}
+ kdZihinBes(p);if(typeof kdAyGoc==='function')kdAyGoc(p);
+ const canonical=kdDalOf(p);if(!canonical){if(p.cls==='nin'||p.cls==='spi'){p.ss=p.ss||{};p.spec=null}return null}
  p.ss=p.ss||{};
  if(p.kdSkillRevision!==2){
   kdMigratePassive(p);
@@ -128,7 +128,7 @@ function kdEnsureSpec(p,lesson=false){
  if(!p.specInit&&(!lesson||p.lvl<SPEC_LV)){p.spec=null;return null}
  p.spec=canonical;
  if(!p.specInit){p.specInit=1;p.ss[canonical]={a:SPECS[canonical].act.map(()=>1)}}
- p.ss[canonical]??={a:p.cls==='nin'||canonical==='war_zihin'?SPECS[canonical].act.map(()=>1):[1,0,0,0,1]};
+ p.ss[canonical]??={a:p.cls==='nin'||canonical==='war_zihin'||typeof KD_AY_DAL==='object'&&KD_AY_DAL.includes(canonical)?SPECS[canonical].act.map(()=>1):[1,0,0,0,1]};
  kdMageFive(p);const kdA=p.ss[canonical].a;while(kdA.length<SPECS[canonical].act.length)kdA.push(1);
  return p.ss[canonical]
 }
@@ -208,7 +208,7 @@ FXN.fury='Öfke';FXN.weaponAura='Silah Güçlendirme';FXN.ayBlessing='Kutsama';F
  if(P.cls==='war'&&P.fx?.fury?.t>0){const f=kdFuryStats(P.fx.fury.lv||1);S.mspd=(100+(S.mspd||0))*(1+f.speed/100)-100;S.aspd=(100+(S.aspd||0))*(1+f.attack/100)-100}
  const a=P.fx?.weaponAura;if(a?.t>0&&a.cls===P.cls)S.atk=Math.round(S.atk*(1+Math.max(0,Math.min(kdAuraStats(ACT_MAX).v,a.v||0))/100));
  const g=P.fx?.runHalka;if(g?.t>0&&P.cls==='mag')S.def=(S.def||0)+kdKorumaStats(g.lv||1).def; // zarar düşüşü SP payında: kdKorumaPay
- const b=P.fx?.ayBlessing;if(b?.t>0&&b.cls==='spi')S.reduce=Math.min(75,(S.reduce||0)+Math.max(0,Math.min(kdBlessingStats(ACT_MAX).v,b.v||0)));
+ const b=P.fx?.ayBlessing;if(b?.t>0&&b.cls==='spi'&&!b.ay)S.reduce=Math.min(75,(S.reduce||0)+Math.max(0,Math.min(kdBlessingStats(ACT_MAX).v,b.v||0)));
  P.hp=Math.min(P.hp,S.hp);P.mp=Math.min(P.mp,S.mp)}}
 // menzil: uzmanlık ve pasif
 {const _r=atkRange;atkRange=e=>{const sp=spec();if(sp&&sp.range!==undefined){const base=sp.range?sp.range+(S.xrange||0):1.9+(e?sizeOf(e):1)*.9;return base+(mount?.9:0)}return _r(e)};pReach=atkRange}

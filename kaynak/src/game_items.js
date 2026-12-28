@@ -250,7 +250,7 @@ function kdRenderQuick(){
  $('#kslots').innerHTML='<div class="k-slot basic" data-sk="b" title="Normal saldırı"><i class="sk-ic" style="'+icoPos('basic')+'"></i><b class="k-key">Boşluk</b><s class="k-cd"></s></div>'+q.map((a,i)=>{
  const s=a?.kind==='skill'?skills[a.id]:null,pot=a?.kind==='pot',lock=a?.kind==='skill'&&(!s||!skOpen(a.id)),name=pot?(a.id==='hp'?kdHp.name:MATDEF[a.id]?.n):a?.kind==='olta'?'Olta: tak / çıkar':s?.n,rank=s?skLv(a.id):0;
  const art=a?.kind==='olta'?blkResim('olta_'+Math.max(0,...blkOltaSay().map(i=>i.plus|0))):pot?(a.id==='hp'?kdSprite(0):kdMatIcon(a.id)):s?'<i class="sk-ic" style="'+icoPos(s.ic,46,rank)+'"></i>':'';
- return '<div class="k-slot kd-quick '+(lock?'lock ':'')+(pot?'kd-quick-pot':'')+kdRankClass(rank)+'" data-qslot="'+i+'" draggable="'+!!a+'" role="button" tabindex="0" title="'+esc(name||'Boş kısayol')+' · Sürükleyerek değiştir, sağ tıkla kaldır">'+art+kdRankBadge(rank)+'<b class="k-key">'+KD_KEYS[i]+'</b><s class="k-cd"></s><u class="k-cdt"></u><u class="k-cnt">'+(pot?fmt(kdQuickCount(a.id)):'')+'</u></div>'}).join('');
+ return '<div class="k-slot kd-quick '+(lock?'lock ':'')+(pot?'kd-quick-pot':'')+kdRankClass(rank)+'" data-qslot="'+i+'" draggable="'+!!a+'" role="button" tabindex="0" title="'+esc(s?.t==='ay'&&!lock?kdAyBilgi(a.id,true):name||'Boş kısayol')+' · Sürükleyerek değiştir, sağ tıkla kaldır">'+art+kdRankBadge(rank)+'<b class="k-key">'+KD_KEYS[i]+'</b><s class="k-cd"></s><u class="k-cdt"></u><u class="k-cnt">'+(pot?fmt(kdQuickCount(a.id)):'')+'</u></div>'}).join('');
 }
 function kdTickQuick(){
  const els=$('#kslots').children;if(els[0])els[0].style.setProperty('--cd',atkCd>0?atkCd/atkInterval()*100:0);

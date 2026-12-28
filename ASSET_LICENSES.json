@@ -1,4 +1,13 @@
 {
+ "ay_isigi_245": {
+  "note": "Ay Işığı iki yol: ejderha modeli tools/ay/ejderha.py ile sıfırdan üretildi; simgeler tools/ay/figur.py ve tools/ikon/yetenek.py, efektler gölgelendirici kodu. Sesler oyunda zaten bulunan ücretsiz kayıtlardan tools/ses_ay.py ile katmanlandı. Dışarıdan yeni dosya alınmadı.",
+  "files": [
+   "oyun/assets/vfx/ay_ejder.bin",
+   "oyun/assets/sfx/ai_*.mp3",
+   "oyun/assets/ui/yetenekler.webp"
+  ],
+  "license": "Özgün (proje)"
+ },
  "zihinsel_savasci_230": {
   "file": "assets/silah/war_c*.glb, assets/ui/war_cift_t*.webp, assets/ui/yetenekler.webp (son beş satır), assets/sfx/ce_*.mp3",
   "source": "Kor Diyar özgün üretim: silahlar ve simgeler kodla modellendi (kaynak/tools/ekipman/silah_cift.py, simge_cift.py, kaynak/tools/ikon/yetenek.py). Beceri simgelerindeki savaşçı kabartmaları oyunun kendi karakterinin beceri duruşlarından alındı (kaynak/tools/ikon/figur). Sesler oyundaki kayıtlardan yeniden katmanlandı (kaynak/tools/ses_cift.py); kaynak kayıtların koşulları kendi maddelerinde. 2026-12-27"
