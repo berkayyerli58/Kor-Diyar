@@ -156,7 +156,7 @@ function kdMeleeRecoil(c,heavy){return heavy?(KD_FINISHER_RECOIL[c]||4.0):1.4}
 function kdWaitImpact(e,n,kind){
  const q=e.kdWaitingHits??=new Map();
  if(q.size>=64)q.delete(q.keys().next().value);
- q.set(n,{kind,time:performance.now(),actor:me,start:ATK.start,cut:e.kdPendingCut});
+ q.set(n,{kind,time:performance.now(),actor:me,start:ATK.start,cut:e.kdPendingCut,mage:e.kdPendingMage});
 }
 function kdConfirmImpact(e,m){
  const q=e.kdWaitingHits;
@@ -166,7 +166,8 @@ function kdConfirmImpact(e,m){
  q.delete(n);
  if(h.actor!==me||dead||e.dead||performance.now()-h.time>3000)return false;
  const crit=!!m.c;
- kdImpactKick(crit?'critical':h.kind==='finisher'?'finisher':'hit');
+ if(h.mage)kdMageContact(h.mage,e);
+ else kdImpactKick(crit?'critical':h.kind==='finisher'?'finisher':'hit');
  crit?sfx.crit():sfx.hit();
  if(h.kind!=='dot')sparkFx(e.x,gY(e.x,e.z)+1.2,e.z,crit?0xe5b15e:0xc4a17b,crit?5:3);
  if(h.cut&&h.start===ATK.start&&ATK.on){
@@ -183,7 +184,13 @@ function kdContactVisual(t,heavy,melee,opts,critical){
  }
  if(!opts.secondary&&melee){kdMarkContact(me,heavy,critical);kdStrikeSparks(t,y,s,heavy,opts.step,critical)}
  const bell=melee&&!opts.secondary&&P.cls==='spi'&&!mount&&typeof kdAyBellContact==='function'?kdAyBellContact(t,y,heavy,critical):null;
- if(heavy&&!opts.secondary){const col=bell??(P.cls==='spi'?0xadeaff:P.cls==='mag'?0xb787ff:0xe6ac6e);flash(t.x,y,t.z,col,.72,.11);lightBurst(t.x,y,t.z,col,4,.11)}
+ let staff;
+ if(P.cls==='mag'&&!melee&&!opts.secondary&&!mount){
+  const f=P.fx?.atesHayalet,g=P.fx?.runHalka,lv=Math.max(1,f?.t>0?f.lv||1:1,g?.t>0?g.lv||1:1);
+  staff=kdSkillRank(lv).hi;
+  kdHitFx('mageStaff',lv,t.x,y,t.z,0,heavy?1.2:critical?.94:.72)
+ }
+ if(heavy&&!opts.secondary){const col=bell??staff??(P.cls==='spi'?0xadeaff:P.cls==='mag'?0xb787ff:0xe6ac6e);flash(t.x,y,t.z,col,.72,.11);lightBurst(t.x,y,t.z,col,4,.11)}
 }
 function landImpact(t,heavy,melee,opts={}){
  if(!kdAttackable(t))return false;

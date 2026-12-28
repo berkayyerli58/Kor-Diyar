@@ -1195,3 +1195,6 @@ Hedef: dördüncü hançer kesişinde ağırlık, kısa sekme ve düşüş. Üç
 ### 246 · Ay Işığı yankısı
 Hedef: İki dalda ortak kademe renklerini hazırlık ve isabet anında okunur kıl. Çan temasında saldırı güçlendirmesini yansıt. Regresyon: 12 beceri, 4 kademe, ıskalama, çoklu hedef, güçlendirme bitişi, mevcut hasar ve süreler.
 - Yelkor denemesinde Şifa zemininde sabit yeşil baskındı. Dalga ve sarmal kademe ana rengini, kısa ışık aynı kademenin parlak tonunu kullanır. Hazırlık ve isabet halkaları ortak gölgelendiriciyi paylaşır. Çan, Saldırı+ ve Ejderha Yardımı arasından en yüksek etkin kademeyi alır. Ek beceri yankısı yerelde canı azalan PvE hedeflerinde 180 ms arayla sınırlıdır. Canlı PvP doğrulanmadı.
+
+### 247 · Kara Büyücü
+Hedef: Kara Büyü Ustası ve Karanlık Ruh için ortak Üç Yönlü kademeleri. Hazırlık, mermi, isabet, koruma, hayalet ve asa bitirişini kontrol et. Dal seçimi, hasar, süreler ve kayıtlar değişmez. Karanlık Ruh mevcut sürümde seçime kapalı.

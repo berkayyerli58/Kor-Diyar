@@ -1,5 +1,12 @@
 /* Her yeteneğin kendi darbe izi. Vurulan her hedefte tek, kısa ömürlü bir düzlem çizilir;
    şekil yeteneğe, büyüklük ve parlaklık yeteneğin aşamasına bağlıdır. Hasarı etkilemez. */
+// Shapes and dimensions only. Colour, intensity and lifetime come from the shared rank.
+const KD_MAGE_MARK=Object.freeze({
+ karakure:[7,0,0,2.5,.34],buzmizrak:[9,0,0,2.6,.40],golgepence:[2,0,0,2.25,.28],
+ alevdarbe:[4,0,0,1.9,.36],ateshayalet_mermi:[4,0,0,1.35,.23],
+ ruhpatl:[10,0,0,2.3,.37],golgezincir:[6,0,0,2.1,.28],bosluk:[7,0,0,3.2,.43],
+ mageStaff:[8,0,0,1.65,.27]
+});
 const KD_HIT_FX=Object.freeze({// tür, koyu, açık, boy (m), süre (sn)
  kiyamet:[0,0x9a5a24,0xffc27a,3.5,.46],yeryuzu:[0,0x8a4a20,0xffa860,3.2,.44],
  celik:[1,0x3f86b8,0xcdf0ff,2.7,.30],hilal:[1,0x3f86b8,0xd9f2ff,3.0,.32],
@@ -32,11 +39,11 @@ const KD_HIT_FS=`
 `;
 let kdHitGate=0,kdHitCount=0,kdHitSeq=0;
 function kdHitFx(id,lv,x,y,z,dir=0,k=1){
- const d=KD_HIT_FX[id];if(!d||![x,y,z].every(Number.isFinite))return;
+ const mage=Object.hasOwn(KD_MAGE_MARK,id),d=mage?KD_MAGE_MARK[id]:KD_HIT_FX[id];if(!d||![x,y,z].every(Number.isFinite))return;
  if(now-kdHitGate>.12||now<kdHitGate){kdHitGate=now;kdHitCount=0}if(++kdHitCount>7)return;
  const rank=kdSkillRank(lv||1),seed=d[0]===2?[.40,.87,.03][kdHitSeq++%3]:(kdHitSeq++*.618)%1,size=d[3]*(.86+.13*rank.index)*k;
- const spin=id==='celik'&&rank.index>0;
- const m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdFxMaterial({base:new THREE.Color(spin?rank.base:d[1]),hi:new THREE.Color(spin?rank.hi:d[2])},KD_FX_VS,KD_HIT_FS,{uKind:{value:d[0]},uSeed:{value:seed},uPower:{value:.92+.10*rank.index}}));
+ const spin=mage||id==='celik'&&rank.index>0;
+ const m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdFxMaterial({base:new THREE.Color(spin?rank.base:d[1]),hi:new THREE.Color(spin?rank.hi:d[2])},KD_FX_VS,KD_HIT_FS,{uKind:{value:d[0]},uSeed:{value:seed},uPower:{value:mage?rank.power:.92+.10*rank.index}}));
  m.name='kd_hit_'+id;m.position.set(x,d[0]===4?y+.35:y,z);m.renderOrder=9;
  // Kameraya biraz yaklaşır; yaratığın gövdesi izi kapatmaz.
  const c=camera.position,L=Math.hypot(c.x-x,c.y-y,c.z-z)||1,o=Math.min(1.1,L*.2);m.position.x+=(c.x-x)/L*o;m.position.y+=(c.y-y)/L*o;m.position.z+=(c.z-z)/L*o;

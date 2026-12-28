@@ -59,13 +59,8 @@ Object.assign(KD_MAGIC_MOVES,{
 });
 
 /* ---- Renkler: [koyu, ana, açık] × kademe ---- */
-const KD_KARA_RENK={
- tas:[[0x3a2404,0xe6a41c,0xffeeb0],[0x36063c,0xe04cd8,0xffd0f4],[0x02302e,0x1cc4b0,0xb8fff2],[0x011a0a,0x14e25c,0xd4ffd8]],
- vur:[[0x1a0a2e,0x7038b4,0xc8a8f4],[0x200840,0x8e3cee,0xe0c0ff],[0x10031c,0x7a22d6,0xd09cff],[0x0a0214,0xa844ff,0xfae4ff]],
- hay:[[0x141c3c,0x5c70c8,0xccd8ff],[0x161a4a,0x6c80f0,0xd8e6ff],[0x160c46,0x7c62f6,0xcff0ff],[0x100634,0x8e66ff,0xe2f8ff]],
- ates:[[0xb03008,0xff9420,0xffe9a0],[0xb42408,0xff7c1c,0xffeaa8],[0x9c0c10,0xff5a18,0xffd890],[0x8c0610,0xffa028,0xfffbe8]],
- kor:[[0x160824,0x5c2c8c,0xa67cd4],[0x180630,0x7a34c0,0xc898f4],[0x0c0218,0x8a30d8,0xd49cff],[0x050108,0xb044f4,0xf4c4ff]]};
-const kdKaraRenk=(tur,lv)=>KD_KARA_RENK[tur][kdSkillRank(lv||1).index];
+const KD_KARA_RENK=KD_SKILL_RANK_ART.map(a=>[a.base,a.hi,a.core]);
+const kdKaraRenk=(_tur,lv)=>KD_KARA_RENK[kdSkillRank(lv||1).index];
 const kdPix=()=>innerHeight*.9*(renderer.getPixelRatio?.()||1);
 const KD_GURULTU='float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}float fb(vec2 p){return n(p)*.55+n(p*2.1+3.7)*.30+n(p*4.3-1.9)*.15;}';
 const kdOnMalz=(u,vs,fs,ek)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,toneMapped:false,...ek});
@@ -88,7 +83,7 @@ const KD_ATES_FS=`uniform float uT;uniform vec3 uK[4],uO[4],uC[4];varying vec4 v
 let KD_ATES_N=null;
 function kdAtesKume(){
  if(KD_ATES_N)return KD_ATES_N;const g=new THREE.BufferGeometry();for(const [k,c] of [['position',3],['aB',4],['aS',1],['aA',1]])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(KD_ATES_TAVAN*c),c).setUsage(THREE.DynamicDrawUsage));
- const R=j=>({value:KD_KARA_RENK.ates.map(q=>new THREE.Color(q[j]))}),o=new THREE.Points(g,kdOnMalz({uT:{value:0},uPix:{value:1},uK:R(0),uO:R(1),uC:R(2)},KD_ATES_VS,KD_ATES_FS));o.name='kd_ates_kume';o.frustumCulled=false;o.renderOrder=9;o.visible=false;return KD_ATES_N={o,g,n:0}
+ const R=j=>({value:KD_KARA_RENK.map(q=>new THREE.Color(q[j]))}),o=new THREE.Points(g,kdOnMalz({uT:{value:0},uPix:{value:1},uK:R(0),uO:R(1),uC:R(2)},KD_ATES_VS,KD_ATES_FS));o.name='kd_ates_kume';o.frustumCulled=false;o.renderOrder=9;o.visible=false;return KD_ATES_N={o,g,n:0}
 }
 function kdNokta(x,y,z,tur,kad,yas,toh,boy,alfa){const K=KD_ATES_N,i=K.n;if(i>=KD_ATES_TAVAN)return;const a=K.g.attributes;a.position.setXYZ(i,x,y,z);a.aB.setXYZW(i,tur,kad,yas,toh);a.aS.setX(i,boy);a.aA.setX(i,alfa);K.n++}
 
@@ -162,7 +157,7 @@ let KD_KOR_N=null;
 function kdKorKume(){
  if(KD_KOR_N)return KD_KOR_N;const s=new THREE.SphereGeometry(1,30,20),g=new THREE.InstancedBufferGeometry();g.index=s.index;g.setAttribute('position',s.attributes.position);
  for(const k of ['aM','aQ','aH'])g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(KD_KOR_TAVAN*4),4).setUsage(THREE.DynamicDrawUsage));g.instanceCount=0;
- const R=j=>({value:KD_KARA_RENK.kor.map(q=>new THREE.Color(q[j]))}),u={uT:{value:0},uK:R(0),uO:R(1),uC:R(2)},M=(fs,side,ro)=>{const m=new THREE.Mesh(g,kdOnMalz({...u,uArka:{value:side===THREE.BackSide?1:0}},KD_KOR_VS,fs,{side}));m.frustumCulled=false;m.renderOrder=ro;m.visible=false;m.name='kd_koruma';return m};
+ const R=j=>({value:KD_KARA_RENK.map(q=>new THREE.Color(q[j]))}),u={uT:{value:0},uK:R(0),uO:R(1),uC:R(2)},M=(fs,side,ro)=>{const m=new THREE.Mesh(g,kdOnMalz({...u,uArka:{value:side===THREE.BackSide?1:0}},KD_KOR_VS,fs,{side}));m.frustumCulled=false;m.renderOrder=ro;m.visible=false;m.name='kd_koruma';return m};
  return KD_KOR_N={g,u,n:0,M:[M(KD_KOR_ARKA,THREE.BackSide,4),M(KD_KOR_ON,THREE.FrontSide,7)]}
 }
 function kdKorTik(dt,actor,d,f){
@@ -259,12 +254,12 @@ const kdMerY=e=>{try{return kdGovdeY(e)}catch(_){return gY(e.x,e.z)+1.05}};
 kdKaraMermi=kdWrap('kmermi',kdKaraMermi);
 
 /* ---- Karanlık ışın patlaması: merkezden dışa siyah ve renkli çizgiler ---- */
-const KD_ISIN_FS=`varying vec2 vUv;uniform float uAge,uSeed,uKad;uniform vec3 uK,uO,uC;${KD_GURULTU}
+const KD_ISIN_FS=`varying vec2 vUv;uniform float uAge,uSeed,uKad,uRankPower;uniform vec3 uK,uO,uC;${KD_GURULTU}
  void main(){vec2 q=vUv*2.-1.;float r=length(q);if(r>1.)discard;vec2 u=q/max(.001,r);float k=uAge,e=1.-pow(1.-k,3.);float a=n(u*5.+uSeed)*n(u*13.-uSeed),kar=smoothstep(.36,.52,n(u*9.+uSeed*2.)*1.05*(.7+.3*n(u*23.)));
   float bas=smoothstep(e*.55-.12,e*.55+.05,r),uc=1.-smoothstep(e*.80,e*1.02,r);float cz=bas*uc;float son=1.-smoothstep(.35,1.,k);
   float hal=exp(-pow((r-e*.86)/(.05+.05*k),2.))*.6;float mer=exp(-r*r*(10.+30.*k))*(1.-k);
-  vec3 c=uO*a*cz*(1.5+.5*uKad)+uC*mer*1.3+uO*mer+mix(uO,uC,.3)*hal*(.4+.6*n(u*8.+uSeed));float al=kar*cz*(.40+.14*uKad)+mer*.5+hal*.25;gl_FragColor=vec4(c*son,min(.92,al)*son);}`;
-function kdIsinFx(tur,lv,x,y,z,boy,om,gec=0){const q=kdKaraRenk(tur,lv),i=kdSkillRank(lv||1).index,o=new THREE.Mesh(KD_KARE_GEO,kdOnMalz({uAge:{value:0},uSeed:{value:Math.random()*40},uKad:{value:i},uK:{value:new THREE.Color(q[0])},uO:{value:new THREE.Color(q[1])},uC:{value:new THREE.Color(q[2])}},KD_FX_VS,KD_ISIN_FS,{side:THREE.DoubleSide}));o.position.set(x,y,z);o.scale.setScalar(boy);o.frustumCulled=false;o.renderOrder=6;kdFxAdd(o,om,false,o=>o.quaternion.copy(camera.quaternion),{priority:2,delay:gec})}
+  vec3 c=uO*a*cz*(1.5+.5*uKad)+uC*mer*1.3+uO*mer+mix(uO,uC,.3)*hal*(.4+.6*n(u*8.+uSeed));float al=kar*cz*(.40+.14*uKad)+mer*.5+hal*.25;gl_FragColor=vec4(c*son*uRankPower,min(.92,al)*son);}`;
+function kdIsinFx(tur,lv,x,y,z,boy,om,gec=0){const q=kdKaraRenk(tur,lv),i=kdSkillRank(lv||1).index,o=new THREE.Mesh(KD_KARE_GEO,kdOnMalz({uAge:{value:0},uSeed:{value:Math.random()*40},uKad:{value:i},uRankPower:{value:kdSkillRank(lv).power},uK:{value:new THREE.Color(q[0])},uO:{value:new THREE.Color(q[1])},uC:{value:new THREE.Color(q[2])}},KD_FX_VS,KD_ISIN_FS,{side:THREE.DoubleSide}));o.position.set(x,y,z);o.scale.setScalar(boy);o.frustumCulled=false;o.renderOrder=6;kdFxAdd(o,om*kdSkillRank(lv).life,false,o=>o.quaternion.copy(camera.quaternion),{priority:2,delay:gec})}
 // Temas patlaması
 function kdKaraPatla(tur,lv,x,y,z){
  const i=kdSkillRank(lv||1).index,k=kdSavasK(lv),q=kdKaraRenk(tur,lv),yer=gY(x,z);
@@ -292,8 +287,8 @@ function kdAlevPatla(lv,x,z,R){
  const i=kdSkillRank(lv||1).index,k=kdSavasK(lv),q=kdKaraRenk('ates',lv),y=gY(x,z);
  kdYerDalga([q[0],q[1]],x,z,R*1.10,.92*k.guc,.75+.06*i,0,.7+.15*i);kdAlevDuvar(lv,x,z,R,1.15+.28*i,.74+.07*i);kdAlevHalka(lv,x,z,R*.94,[12,18,26,34][i],.72+.07*i,.02,.7+.12*i);kdYildizFx(q[1],x,y+.35,z,1.8+.6*i,.28);
  if(i>1){kdAlevDuvar(lv,x,z,R*.66,1.5+.25*(i-2),.80,.12);kdFisFx([q[0],q[2]],x,y+.3,z,Math.round(40*k.adet),R*.62,.8)}else kdFisFx([q[0],q[2]],x,y+.3,z,14+10*i,R*.5,.6);
- if(i===3)kdYerDalga([0x8c1a04,0xffe08a],x,z,R*1.35,.60,.95,.14,0);
- kdTozFx(x,y,z,8+3*i,R*.6,.85);decal(x,z,TX.crack,0x2a1208,R*1.25,1.5,.55);lightBurst(x,y+.8,z,0xff7a2a,9+5*i,.30);
+ if(i===3)kdYerDalga([q[0],q[2]],x,z,R*1.35,.60,.95,.14,0);
+ kdTozFx(x,y,z,8+3*i,R*.6,.85);decal(x,z,TX.crack,0x2a1208,R*1.25,1.5,.55);lightBurst(x,y+.8,z,q[1],9+5*i,.30);
 }
 kdAlevPatla=kdWrap('kalev',kdAlevPatla);
 
@@ -306,32 +301,42 @@ kdBagFx=kdWrap('kbag',kdBagFx);
 function kdKaraTopla(s){
  const lv=s.lv||1,i=kdSkillRank(lv).index,k=kdSavasK(lv),a=me,avuc=o=>{const e=kdKaraPalm(a);if(e)o.position.copy(e)},T=kdMagicTempo('mag'),e=kdKaraPalm(a)||new THREE.Vector3(P.x,P.y+1.4,P.z);
  if(s.id==='ateshayalet'){const q=kdKaraRenk('ates',lv);kdCekFx([q[1],q[2]],e.x,e.y+.8,e.z,Math.round(30*k.adet)+8,.75+.12*i,.52,.16,avuc);
-  later(.75*T,()=>{const p=KD_KARA_AKTOR.get(a)?.ates?.pos||kdKaraPalm(a);if(!p||dead)return;kdYildizFx(q[1],p.x,p.y,p.z,1.5+.55*i,.30);kdFisFx([q[0],q[2]],p.x,p.y,p.z,Math.round(26*k.adet)+6,.9+.30*i,.55);if(i>1)kdYerDalga([q[0],q[1]],P.x,P.z,1.6+.3*i,.55,.7,0,.35);lightBurst(p.x,p.y,p.z,0xffa040,6+3*i,.25)});return}
+  later(.75*T,()=>{const p=KD_KARA_AKTOR.get(a)?.ates?.pos||kdKaraPalm(a);if(!p||dead)return;kdYildizFx(q[1],p.x,p.y,p.z,1.5+.55*i,.30);kdFisFx([q[0],q[2]],p.x,p.y,p.z,Math.round(26*k.adet)+6,.9+.30*i,.55);if(i>1)kdYerDalga([q[0],q[1]],P.x,P.z,1.6+.3*i,.55,.7,0,.35);lightBurst(p.x,p.y,p.z,q[1],6+3*i,.25)});return}
  if(s.id==='runhalka'){const q=kdKaraRenk('kor',lv);kdYerDalga([q[0],q[1]],P.x,P.z,1.15+.15*i,.55*k.guc,.60,0,1.1);kdCekFx([q[1],q[2]],P.x,P.y+1.1,P.z,Math.round(26*k.adet)+6,1.3,.44,.06);
-  later(.52*T,()=>{if(dead)return;const y=P.y+1.05;kdIsinFx('kor',lv,P.x,y,P.z,3.2+.7*i,.62);kdYerDalga([q[0],q[1]],P.x,P.z,1.9+.45*i,.80*k.guc,.85,0,1.0+.15*i);kdFisFx([q[1],q[2]],P.x,y,P.z,Math.round(30*k.adet)+6,1.6+.35*i,.75);if(i>1)kdYerDalga([q[0],q[1]],P.x,P.z,2.6+.55*i,.55,1.0,.12,0);if(i===3)for(let n=0;n<5;n++){const h=n*1.257+.4;kdSutun(0xa040f0,P.x+Math.sin(h)*1.25,P.z+Math.cos(h)*1.25,.8,2.2+.3*(n%2),.55,.02*n)}lightBurst(P.x,y,P.z,q[1],6+3*i,.28)});return}
+  later(.52*T,()=>{if(dead)return;const y=P.y+1.05;kdIsinFx('kor',lv,P.x,y,P.z,3.2+.7*i,.62);kdYerDalga([q[0],q[1]],P.x,P.z,1.9+.45*i,.80*k.guc,.85,0,1.0+.15*i);kdFisFx([q[1],q[2]],P.x,y,P.z,Math.round(30*k.adet)+6,1.6+.35*i,.75);if(i>1)kdYerDalga([q[0],q[1]],P.x,P.z,2.6+.55*i,.55,1.0,.12,0);if(i===3)for(let n=0;n<5;n++){const h=n*1.257+.4;kdSutun(q[0],P.x+Math.sin(h)*1.25,P.z+Math.cos(h)*1.25,.8,2.2+.3*(n%2),.55,.02*n)}lightBurst(P.x,y,P.z,q[1],6+3*i,.28)});return}
  if(s.id==='alevdarbe'){const q=kdKaraRenk('ates',lv);kdCekFx([q[1],q[2]],P.x,P.y+.35,P.z,Math.round(30*k.adet)+8,1.5+.15*i,.40,.02);return}
  const tur={karakure:'tas',buzmizrak:'hay',golgepence:'vur'}[s.id],q=kdKaraRenk(tur,lv);kdCekFx([q[1],q[2]],e.x,e.y,e.z,Math.round((tur==='vur'?14:28)*k.adet)+5,tur==='tas'?1.1+.12*i:.65,Math.max(.18,kdMagicRelease(s)-.04),.02,avuc);
  if(tur==='tas'){kdIsinFx('tas',lv,e.x,e.y,e.z,.75+.16*i,.46,.16);if(i>0)kdYerDalga([q[0],q[1]],P.x,P.z,1.2+.25*i,.45,.6,.1,.4)}
 }
 
 /* ---- Kullanım ---- */
+// One camera impulse per cluster. Passive shots and repeated orb ticks stay quiet.
+function kdMageContact(s,e){
+ if(kdReplay)return;
+ const art=kdSkillRank(s.lv||1);
+ kdHitFx(s.id,s.lv||1,e.x,kdGovdeY(e),e.z,face,e.kind==='boss'?1.5:1);
+ if(s.t==='ates'||s.t==='orb'||!throttle('mageContact',.18))return;
+ kdImpactKick(art.shake);
+ if(s.t==='karatas'&&me?.an?.cur&&me.an.cur.getClip().name==='kd_magic_karakure')
+  me.an.kdContactPause={action:me.an.cur,spin:true,hold:.045,debt:.045,rate:.16};
+}
 function kdKaraAt(s,t,tur,hiz,vur){
  const bek=kdMagicRelease(s),d=Math.max(.5,Math.hypot(t.x-P.x,t.z-P.z)-.5),sure=d/hiz,e=kdKaraPalm(me)||new THREE.Vector3(P.x,P.y+1.3,P.z),ben=me;kdKaraMermi(tur,s.lv,t,e.x,e.y,e.z,sure,bek);
  later(bek+sure,()=>{if(t.dead||me!==ben||Math.hypot(t.x-P.x,t.z-P.z)>28)return;kdKaraPatla(tur,s.lv,t.x,kdGovdeY(t),t.z);vur()})
 }
-function kdKaraVurus(s,t){kdKaraAt(s,t,'vur',30,()=>{playSnd('sk_vurus_v',t.x,t.z,.42,1);kdImpactKick('hit');skHit.call(s,t,s.mult)})}
-function kdHayaletVurus(s,t){kdKaraAt(s,t,'hay',17,()=>{playSnd('sk_hayalet_v',t.x,t.z,.42,1);kdImpactKick(kdSkillRank(s.lv).shake);const yav=Math.random()*100<s.sans;if(yav&&t.kind!=='stone'){kdBagFx(s.lv,t.x,t.z,Math.max(.8,kdBodyRadius(t)*1.9),2.2);pop(t.x,gY(t.x,t.z)+2.2*sizeOf(t),t.z,'Yavaşladı','sk')}skHit.call(s,t,s.mult,yav?{slow:s.slow,slowT:s.slowT}:{})})}
+function kdKaraVurus(s,t){kdKaraAt(s,t,'vur',30,()=>{playSnd('sk_vurus_v',t.x,t.z,.42,1);skHit.call(s,t,s.mult)})}
+function kdHayaletVurus(s,t){kdKaraAt(s,t,'hay',17,()=>{playSnd('sk_hayalet_v',t.x,t.z,.42,1);const yav=Math.random()*100<s.sans;if(yav&&t.kind!=='stone'){kdBagFx(s.lv,t.x,t.z,Math.max(.8,kdBodyRadius(t)*1.9),2.2);pop(t.x,gY(t.x,t.z)+2.2*sizeOf(t),t.z,'Yavaşladı','sk')}skHit.call(s,t,s.mult,yav?{slow:s.slow,slowT:s.slowT}:{})})}
 function kdKaranlikTas(s,t){const ben=me;later(kdMagicRelease(s),()=>{if(me===ben&&!dead)playSnd('swing',P.x,P.z,.55,.8)});
- kdKaraAt(s,t,'tas',24,()=>{playSnd('sk_tas_v',t.x,t.z,.60,1);kdImpactKick(kdSkillRank(s.lv).shake);if(me?.an.cur)me.an.kdContactPause={action:me.an.cur,spin:true,hold:.045,debt:.045,rate:.16};skHit.call(s,t,s.mult)})}
-function kdAlevVurus(s){const ben=me;later(kdMagicRelease(s),()=>{if(dead||me!==ben)return;const x=P.x,z=P.z;kdAlevPatla(s.lv,x,z,s.radius);playSnd('sk_alev_v',x,z,.58,1);kdImpactKick(kdSkillRank(s.lv).shake);for(const e of inR(x,z,s.radius))if(kdAttackable(e)&&losOk(x,z,e.x,e.z))skHit.call(s,e,s.mult,{burn:s.burn})})}
+ kdKaraAt(s,t,'tas',24,()=>{playSnd('sk_tas_v',t.x,t.z,.60,1);skHit.call(s,t,s.mult)})}
+function kdAlevVurus(s){const ben=me;later(kdMagicRelease(s),()=>{if(dead||me!==ben)return;const x=P.x,z=P.z;kdAlevPatla(s.lv,x,z,s.radius);playSnd('sk_alev_v',x,z,.58,1);for(const e of inR(x,z,s.radius))if(kdAttackable(e)&&losOk(x,z,e.x,e.z))skHit.call(s,e,s.mult,{burn:s.burn})})}
 function kdSureli(s,i,ad,ver,yazi){
  if(P.fx?.[ad]?.t>0){log(s.n+' zaten etkin.','#b9a98a');return}
  P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;kdSkillCastVfx(s);if(me)castT=me.an.lock;P.fx=P.fx||{};P.fx[ad]=ver;calc();
  later(ad==='atesHayalet'?.34:.12,()=>{if(!dead)kdNida(false,.17,'sessiz')});if(ad==='runHalka')later(.40,()=>{if(!dead&&P.opt?.nida!==false)kdNida(true,.20)});kdYetenekSes(s);
  log(yazi,'#c9a2ff');renderHot();refreshWins();save()
 }
-kdRunHalka=function(s,i){kdSureli(s,i,'runHalka',{v:s.v,t:s.dur,cls:'mag',lv:s.lv,col:0x9a4cf0},s.n+': savunma +'+s.def+' · hasarın üçte biri SP\'den, %'+s.v+' azalarak · '+s.dur+' sn')};
-function kdAtesHayaleti(s,i){kdSureli(s,i,'atesHayalet',{v:s.mult,t:s.dur,cls:'mag',lv:s.lv,col:0xff8a30,vur:1.6},s.n+': her 4 saniyede bir saldırır · '+s.dur+' sn')}
+kdRunHalka=function(s,i){kdSureli(s,i,'runHalka',{v:s.v,t:s.dur,cls:'mag',lv:s.lv,col:kdSkillRank(s.lv).hi},s.n+': savunma +'+s.def+' · hasarın üçte biri SP\'den, %'+s.v+' azalarak · '+s.dur+' sn')};
+function kdAtesHayaleti(s,i){kdSureli(s,i,'atesHayalet',{v:s.mult,t:s.dur,cls:'mag',lv:s.lv,col:kdSkillRank(s.lv).hi,vur:1.6},s.n+': her 4 saniyede bir saldırır · '+s.dur+' sn')}
 
 /* ---- Yükleme ekranında derlenecek örnekler ---- */
 {const o=kdSavasIsit;kdSavasIsit=function(){const L=o(),ek=new Set(KD_SPELL_FX),x=P?.x??camera.position.x,z=P?.z??camera.position.z,y=gY(x,z),h={x,z};
