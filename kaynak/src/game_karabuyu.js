@@ -258,7 +258,7 @@ const KD_ISIN_FS=`varying vec2 vUv;uniform float uAge,uSeed,uKad,uRankPower;unif
  void main(){vec2 q=vUv*2.-1.;float r=length(q);if(r>1.)discard;vec2 u=q/max(.001,r);float k=uAge,e=1.-pow(1.-k,3.);float a=n(u*5.+uSeed)*n(u*13.-uSeed),kar=smoothstep(.36,.52,n(u*9.+uSeed*2.)*1.05*(.7+.3*n(u*23.)));
   float bas=smoothstep(e*.55-.12,e*.55+.05,r),uc=1.-smoothstep(e*.80,e*1.02,r);float cz=bas*uc;float son=1.-smoothstep(.35,1.,k);
   float hal=exp(-pow((r-e*.86)/(.05+.05*k),2.))*.6;float mer=exp(-r*r*(10.+30.*k))*(1.-k);
-  vec3 c=uO*a*cz*(1.5+.5*uKad)+uC*mer*1.3+uO*mer+mix(uO,uC,.3)*hal*(.4+.6*n(u*8.+uSeed));float al=kar*cz*(.40+.14*uKad)+mer*.5+hal*.25;gl_FragColor=vec4(c*son*uRankPower,min(.92,al)*son);}`;
+  vec3 c=mix(uK,uO,.34)*a*cz*(1.25+.22*uKad)+uC*mer*mer*.54+uK*mer*.72+mix(uK,uO,.65)*hal*(.4+.6*n(u*8.+uSeed));float al=kar*cz*(.40+.14*uKad)+mer*.5+hal*.25;gl_FragColor=vec4(c*son*uRankPower,min(.92,al)*son);}`;
 function kdIsinFx(tur,lv,x,y,z,boy,om,gec=0){const q=kdKaraRenk(tur,lv),i=kdSkillRank(lv||1).index,o=new THREE.Mesh(KD_KARE_GEO,kdOnMalz({uAge:{value:0},uSeed:{value:Math.random()*40},uKad:{value:i},uRankPower:{value:kdSkillRank(lv).power},uK:{value:new THREE.Color(q[0])},uO:{value:new THREE.Color(q[1])},uC:{value:new THREE.Color(q[2])}},KD_FX_VS,KD_ISIN_FS,{side:THREE.DoubleSide}));o.position.set(x,y,z);o.scale.setScalar(boy);o.frustumCulled=false;o.renderOrder=6;kdFxAdd(o,om*kdSkillRank(lv).life,false,o=>o.quaternion.copy(camera.quaternion),{priority:2,delay:gec})}
 // Temas patlaması
 function kdKaraPatla(tur,lv,x,y,z){
@@ -267,8 +267,8 @@ function kdKaraPatla(tur,lv,x,y,z){
  if(tur==='vur'){kdIsinFx('vur',lv,x,y,z,1.9+.55*i,.40);kdYildizFx(q[1],x,y,z,1.2+.35*i,.22);kdFisFx([q[1],q[2]],x,y,z,Math.round(20*k.adet),1.1+.35*i,.48);if(i>1)kdYerDalga([q[0],q[1]],x,z,1.5+.3*i,.62,.6,0,0);return}
  if(tur==='hay'){kdIsinFx('hay',lv,x,y,z,2.1+.5*i,.55);kdYildizFx(q[1],x,y,z,1.3+.3*i,.26);kdFisFx([q[1],q[2]],x,y,z,Math.round(24*k.adet),1.4+.3*i,.72);if(i>0)kdYerDalga([q[0],q[1]],x,z,1.7+.35*i,.58,.8,0,.5);return}
  // Karanlık Taş
- kdIsinFx('tas',lv,x,y,z,2.8+.75*i,.62);kdYildizFx(q[2],x,y,z,2.0+.55*i,.32);kdYerDalga([q[0],q[1]],x,z,2.1+.5*i,.85*k.guc,.80+.06*i,0,.8+.1*i);
- if(i>0)kdYerDalga([q[0],q[1]],x,z,2.9+.6*i,.48*k.guc,.95,.10,0);if(i>1)kdIsinFx('tas',lv,x,y,z,3.6+.6*i,.55,.08);
+ kdIsinFx('tas',lv,x,y,z,2.8+.75*i,.62);kdYildizFx(q[1],x,y,z,1.45+.28*i,.23);kdYerDalga([q[0],q[1]],x,z,2.1+.5*i,.85*k.guc,.80+.06*i,0,.8+.1*i);
+ if(i>0)kdYerDalga([q[0],q[1]],x,z,2.9+.6*i,.48*k.guc,.95,.10,0);if(i>1)kdIsinFx('tas',lv,x,y,z,3.6+.6*i,.45,.21);
  kdFisFx([q[1],q[2]],x,y,z,Math.round(42*k.adet),1.7+.5*i,.75);kdTozFx(x,yer,z,7+3*i,1.3+.25*i,.8);decal(x,z,TX.crack,0x20242a,3+.4*i,1.6,.6);lightBurst(x,y,z,q[1],8+4*i,.28);
 }
 kdKaraPatla=kdWrap('kpatla',kdKaraPatla);

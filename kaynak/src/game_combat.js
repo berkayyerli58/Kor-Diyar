@@ -185,8 +185,8 @@ function kdContactVisual(t,heavy,melee,opts,critical){
  if(!opts.secondary&&melee){kdMarkContact(me,heavy,critical);kdStrikeSparks(t,y,s,heavy,opts.step,critical)}
  const bell=melee&&!opts.secondary&&P.cls==='spi'&&!mount&&typeof kdAyBellContact==='function'?kdAyBellContact(t,y,heavy,critical):null;
  let staff;
- if(P.cls==='mag'&&!melee&&!opts.secondary&&!mount){
-  const f=P.fx?.atesHayalet,g=P.fx?.runHalka,lv=Math.max(1,f?.t>0?f.lv||1:1,g?.t>0?g.lv||1:1);
+ if(P.cls==='mag'&&!melee&&!opts.secondary&&!mount&&typeof kdHitFx==='function'&&typeof kdSkillRank==='function'){
+  const f=P.fx?.atesHayalet,g=P.fx?.runHalka,w=P.fx?.weaponAura,lv=Math.max(1,f?.t>0?f.lv||1:1,g?.t>0?g.lv||1:1,w?.t>0?w.lv||1:1);
   staff=kdSkillRank(lv).hi;
   kdHitFx('mageStaff',lv,t.x,y,t.z,0,heavy?1.2:critical?.94:.72)
  }

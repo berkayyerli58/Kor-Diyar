@@ -28,7 +28,7 @@ test('Both mage sets, projectiles and persistent buffs share the Three Way rank 
  for(const lv of [1,15,16,24,25,33,34]){
   const a=c.kdSkillRank(lv);
   for(const tur of ['kor','tas','ates','vur','hay'])assert.deepEqual([...c.palette(tur,lv)],[a.base,a.hi,a.core]);
-  for(const id of ['karakure','buzmizrak','golgepence','alevdarbe','runhalka','ateshayalet','ruhpatl','golgezincir','bosluk']){
+  for(const id of ['karakure','buzmizrak','golgepence','alevdarbe','runhalka','ateshayalet','ruhpatl','golgezincir','bosluk','weapon_aura']){
    const p=c.kdCasterTone({id,lv});assert.deepEqual([p.base.getHex(),p.hi.getHex(),p.core.getHex()],[a.base,a.hi,a.core]);
   }
  }
@@ -50,4 +50,15 @@ test('Duel and PvP marks wait for acknowledgement, ignore duplicates and preserv
   assert.equal(c.kdConfirmImpact(e,{n:7,d:2}),false);
   assert.deepEqual(c.kicks,['rankGrand']);assert.equal(c.hits.length,1);
  }
+});
+test('Staff marks follow the strongest active rank and skip secondary hits',()=>{
+ const c=setup();
+ Object.assign(c,{mount:null,H:()=>0,flash(){},lightBurst(){}});
+ vm.runInContext(part('combat','function kdContactVisual','function landImpact'),c);
+ c.P.fx={atesHayalet:{t:10,lv:16},runHalka:{t:5,lv:25},weaponAura:{t:0,lv:34}};
+ c.kdContactVisual({},true,false,{},false);
+ c.P.fx.runHalka.t=0;
+ c.kdContactVisual({},false,false,{},false);
+ c.kdContactVisual({},true,false,{secondary:true},false);
+ assert.deepEqual(c.hits.map(x=>x.slice(0,2)),[['mageStaff',25],['mageStaff',16]]);
 });
