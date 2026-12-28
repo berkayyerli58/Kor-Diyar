@@ -222,13 +222,18 @@ function tickStatus(dt){for(const e of ents){if(e.dead)continue;if(e.stun>0)e.st
 {const _b=updBoss;updBoss=function(e,dt){if(e.stun>0){e.moving=false;e.stun-=dt*.5;return}_b(e,e.slow?dt*(1-e.slow*.5):dt)}}
 // yetenek hasarı: bonuslar, nüfuz, kritik, can emme
 let SKHIT=false;const KD_SKILL_DMG=.66;// yetenekler normal vuruşu ezmez
-function skHit(e,mult,o={}){if(!e||e.dead)return;if(this?.id&&this.t!=='spin'&&typeof kdHitFx==='function')kdHitFx(this.id,this.lv||1,e.x,gY(e.x,e.z)+(e.kind==='stone'?1.7:1.05*sizeOf(e)),e.z,face,e.kind==='boss'?1.5:1);SKHIT=true;let m=mult*KD_SKILL_DMG*(1+(S.skillp||0)/100);if(S.pen&&e.kind!=='stone')m*=1+S.pen/220;if(o.execute&&e.hp/e.maxhp<o.execute)m*=2.4;if(o.exec2&&e.kind==='boss')m*=1.5;
- if(S.spellCrit&&Math.random()*100<S.spellCrit)m*=1.6+(S.critDmg||0)/100;if(S.rageDmg&&RAGE.v>=100)m*=1+S.rageDmg/100;const h0=e.hp;hurtEnt(e,m,'skill');SKHIT=false;
+function skHit(e,mult,o={}){if(!e||e.dead)return;const mage=P.cls==='mag'&&typeof KD_MAGE_MARK!=='undefined'&&Object.hasOwn(KD_MAGE_MARK,this?.id);if(!mage&&this?.id&&this.t!=='spin'&&typeof kdHitFx==='function')kdHitFx(this.id,this.lv||1,e.x,gY(e.x,e.z)+(e.kind==='stone'?1.7:1.05*sizeOf(e)),e.z,face,e.kind==='boss'?1.5:1);SKHIT=true;let m=mult*KD_SKILL_DMG*(1+(S.skillp||0)/100);if(S.pen&&e.kind!=='stone')m*=1+S.pen/220;if(o.execute&&e.hp/e.maxhp<o.execute)m*=2.4;if(o.exec2&&e.kind==='boss')m*=1.5;
+ if(S.spellCrit&&Math.random()*100<S.spellCrit)m*=1.6+(S.critDmg||0)/100;if(S.rageDmg&&RAGE.v>=100)m*=1+S.rageDmg/100;const h0=e.hp;
+ if(mage&&(e.kdDuel||e.kdPvp)){
+  e.kdPendingMage={id:this.id,t:this.t,lv:this.lv};
+  try{hurtEnt(e,m,'skill')}finally{delete e.kdPendingMage;SKHIT=false}
+ }else{hurtEnt(e,m,'skill');SKHIT=false}
  const dealt=Math.max(0,h0-e.hp);
+ if(mage&&dealt>0&&!e.kdDuel&&!e.kdPvp)kdMageContact(this,e);
  if(dealt>0&&this?.t==='nin'&&!e.kdDuel&&!e.kdPvp)kdNinImpact(this,e);
  if(o.leech||S.leech){const h=dealt*((o.leech||0)+(S.leech||0)/100);if(h>=1){P.hp=Math.min(S.hp,P.hp+h)}}
  if(o.stun)e.stun=Math.max(e.stun||0,e.kind==='boss'?o.stun*.35:o.stun);if(o.slow){e.slow=o.slow;e.slowT=o.slowT||3}if(o.root)e.root=e.kind==='boss'?o.root*.3:o.root;
- if(o.burn)addDot(e,KD_SKILL_DMG*o.burn*(1+(S.burnM||0)/100),4*(1+(S.burnM||0)/100),0xff7a2a);if(o.poison)addDot(e,KD_SKILL_DMG*o.poison*(1+(S.poisonM||0)/100),o.poisonT||6,0x7aff5a);if(o.bleed)addDot(e,KD_SKILL_DMG*o.bleed,4,0xff3040)}
+ if(o.burn)addDot(e,KD_SKILL_DMG*o.burn*(1+(S.burnM||0)/100),4*(1+(S.burnM||0)/100),mage?kdSkillRank(this.lv||1).hi:0xff7a2a);if(o.poison)addDot(e,KD_SKILL_DMG*o.poison*(1+(S.poisonM||0)/100),o.poisonT||6,0x7aff5a);if(o.bleed)addDot(e,KD_SKILL_DMG*o.bleed,4,0xff3040)}
 // Öfke yalnızca Yıkım Ustası'nın aktif Öfke Patlaması için bir kaynak.
 {const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(hit&&!opts.secondary)RAGE.add(6);return hit}}
 {const _h=hurtMe;hurtMe=function(d,raw){if(god||dead)return 0;if(S.dodge&&Math.random()*100<S.dodge){pop(P.x,P.y+2.6,P.z,'Kaçındı','hl');return 0}const damage=_h.apply(this,arguments);if(damage>0)RAGE.add(4);return damage}}
@@ -311,7 +316,7 @@ skill=function(i){if(dead||PAUSED)return;if(!kdFlowReady(i))return;const base=SK
  case'snipe':if(me&&!kdBowEquipped())kdSkillPlay('draw',1);later(.75,()=>{if(t.dead)return;if(me&&!kdBowEquipped())me.an.once('atk3',1.6);const [x,y,z]=handPos();shoot(x,y,z,t.x,gy(t.x,t.z)+1.2,t.z,'arrow',col,70,()=>{kdSkillImpactVfx(s,t.x,t.z,2.6,1.35);const c0=S.crit;S.crit+=s.crit;skHit.call(s,t,s.mult);S.crit=c0;t.kx=(t.x-P.x)/Math.max(1,d2(t))*1.2;t.kz=(t.z-P.z)/Math.max(1,d2(t))*1.2;t.kt=.2},t)});break;
  case'lance':later(kdMagicRelease(s,.3),()=>{const [x,y,z]=handPos();kdMagicShoot(s,x,y,z,t.x,gy(t.x,t.z)+1.2,t.z,'orb',col,40,()=>{kdSkillImpactVfx(s,t.x,t.z,2.6,1.2);kdSkillField(s,t.x,t.z,2.2,1.65,true);skHit.call(s,t,s.mult,{slow:s.slow,slowT:s.slowT})},t)});break;
  case'chain':later(kdMagicRelease(s,.3),()=>{let cur=t,[px,py,pz]=handPos();const hit=new Set();for(let j=0;j<s.jumps&&cur;j++){const c=cur,from=[px,py,pz];later(j*.12,()=>{if(c.dead)return;const to=[c.x,gy(c.x,c.z)+1.1,c.z];kdSkillLink(s,from,to,.38,.075);kdSkillParticles(s,...to,30,.85,.78);if(j===0)kdSkillImpactVfx(s,c.x,c.z,2.4);skHit.call(s,c,s.mult*(1-j*.1),{root:s.root})});px=c.x;py=gy(c.x,c.z)+1.1;pz=c.z;hit.add(cur);cur=ents.filter(e=>!e.dead&&!hit.has(e)&&Math.hypot(e.x-c.x,e.z-c.z)<9).sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z))[0]}});break;
- case'drain':later(kdMagicRelease(s,.35),()=>{kdSkillImpactVfx(s,P.x,P.z,s.radius,1.3);inR(P.x,P.z,s.radius).forEach(e=>{skHit.call(s,e,s.mult,{leech:s.leech});shoot(e.x,gy(e.x,e.z)+1.2,e.z,P.x,P.y+1.2,P.z,'orb',0xd090ff,18)});lightBurst(P.x,P.y+1.5,P.z,col,24,.3)});break;
+ case'drain':later(kdMagicRelease(s,.35),()=>{kdSkillImpactVfx(s,P.x,P.z,s.radius,1.3);inR(P.x,P.z,s.radius).forEach(e=>{skHit.call(s,e,s.mult,{leech:s.leech});shoot(e.x,gy(e.x,e.z)+1.2,e.z,P.x,P.y+1.2,P.z,'orb',col,18)});lightBurst(P.x,P.y+1.5,P.z,col,24,.3)});break;
  case'karatas':kdKaranlikTas(s,t);break;
  case'hayalet':kdHayaletVurus(s,t);break;
  case'karavur':kdKaraVurus(s,t);break;

@@ -1,5 +1,12 @@
 /* Her yeteneğin kendi darbe izi. Vurulan her hedefte tek, kısa ömürlü bir düzlem çizilir;
    şekil yeteneğe, büyüklük ve parlaklık yeteneğin aşamasına bağlıdır. Hasarı etkilemez. */
+// Shapes and dimensions only. Colour, intensity and lifetime come from the shared rank.
+const KD_MAGE_MARK=Object.freeze({
+ karakure:[7,0,0,2.5,.34],buzmizrak:[9,0,0,2.6,.40],golgepence:[2,0,0,2.25,.28],
+ alevdarbe:[4,0,0,1.9,.36],ateshayalet_mermi:[4,0,0,1.35,.23],
+ ruhpatl:[10,0,0,2.3,.37],golgezincir:[6,0,0,2.1,.28],bosluk:[7,0,0,3.2,.43],
+ mageStaff:[8,0,0,1.65,.27]
+});
 const KD_HIT_FX=Object.freeze({// tür, koyu, açık, boy (m), süre (sn)
  kiyamet:[0,0x9a5a24,0xffc27a,3.5,.46],yeryuzu:[0,0x8a4a20,0xffa860,3.2,.44],
  celik:[1,0x3f86b8,0xcdf0ff,2.7,.30],hilal:[1,0x3f86b8,0xd9f2ff,3.0,.32],
@@ -10,7 +17,7 @@ const KD_HIT_FX=Object.freeze({// tür, koyu, açık, boy (m), süre (sn)
  ejderalev:[4,0xb0381a,0xffa24a,2.4,.36],ruhpence:[10,0xa03a2a,0xffb070,3.0,.36]
 });
 const KD_HIT_FS=`
- varying vec2 vUv;uniform float uAge,uKind,uSeed,uPower;uniform vec3 uBase,uHi;
+ varying vec2 vUv;uniform float uAge,uKind,uSeed,uPower;uniform vec3 uBase,uHi,uHitCore;
  float h1(float n){return fract(sin(n*91.7)*43758.5);}
  float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h1(i.x+i.y*57.),b=h1(i.x+1.+i.y*57.),c=h1(i.x+i.y*57.+57.),d=h1(i.x+i.y*57.+58.);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
  float cut(vec2 p,float a,float len,float w){float c=cos(a),s=sin(a);p=vec2(c*p.x+s*p.y,-s*p.x+c*p.y);p.y+=.16*p.x*p.x;float t=1.-smoothstep(len*.35,len,abs(p.x));return exp(-pow(p.y/max(.004,w*t),2.))*t;}
@@ -27,16 +34,16 @@ const KD_HIT_FS=`
  else if(uKind<9.5){for(int i=0;i<3;i++){float A=mod(a*-1.+s+t*5.+float(i)*2.094+r*2.6,6.2832)/6.2832;v+=exp(-pow((r-(.22+.62*e)*(.55+.45*A))/(.016+.05*A),2.))*A*smoothstep(1.,.9,A);}k=v*v*.45;}
  else{for(int i=0;i<3;i++){float o=(float(i)-1.)*.27;vec2 z=p+vec2(o*.8,-o*.35);float c=cut(z,-.95+.12*(uSeed-.5),.25+.62*e,.055*(1.-t*.55));v+=c;k+=cut(z,-.95+.12*(uSeed-.5),.25+.6*e,.016);}v+=exp(-pow((r-.82*e)/.05,2.))*.35*n2(p*6.+s);}
  float f=smoothstep(0.,.05,t)*(1.-smoothstep(.45,1.,t))*(1.-smoothstep(.86,1.,r));
- vec3 c=mix(uBase,uHi,clamp(v*.85,0.,1.));c=mix(c,vec3(1.),clamp(k*.75,0.,.9));
+ vec3 c=mix(uBase,uHi,clamp(v*.85,0.,1.));c=mix(c,uHitCore,clamp(k*.75,0.,.9));
  gl_FragColor=vec4(c,min(.96,(v+k*.6)*f*uPower));}
 `;
 let kdHitGate=0,kdHitCount=0,kdHitSeq=0;
 function kdHitFx(id,lv,x,y,z,dir=0,k=1){
- const d=KD_HIT_FX[id];if(!d||![x,y,z].every(Number.isFinite))return;
+ const mage=Object.hasOwn(KD_MAGE_MARK,id),d=mage?KD_MAGE_MARK[id]:KD_HIT_FX[id];if(!d||![x,y,z].every(Number.isFinite))return;
  if(now-kdHitGate>.12||now<kdHitGate){kdHitGate=now;kdHitCount=0}if(++kdHitCount>7)return;
  const rank=kdSkillRank(lv||1),seed=d[0]===2?[.40,.87,.03][kdHitSeq++%3]:(kdHitSeq++*.618)%1,size=d[3]*(.86+.13*rank.index)*k;
- const spin=id==='celik'&&rank.index>0;
- const m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdFxMaterial({base:new THREE.Color(spin?rank.base:d[1]),hi:new THREE.Color(spin?rank.hi:d[2])},KD_FX_VS,KD_HIT_FS,{uKind:{value:d[0]},uSeed:{value:seed},uPower:{value:.92+.10*rank.index}}));
+ const spin=mage||id==='celik'&&rank.index>0;
+ const m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdFxMaterial({base:new THREE.Color(spin?rank.base:d[1]),hi:new THREE.Color(spin?rank.hi:d[2])},KD_FX_VS,KD_HIT_FS,{uHitCore:{value:new THREE.Color(mage?rank.core:0xffffff)},uKind:{value:d[0]},uSeed:{value:seed},uPower:{value:mage?rank.power:.92+.10*rank.index}}));
  m.name='kd_hit_'+id;m.position.set(x,d[0]===4?y+.35:y,z);m.renderOrder=9;
  // Kameraya biraz yaklaşır; yaratığın gövdesi izi kapatmaz.
  const c=camera.position,L=Math.hypot(c.x-x,c.y-y,c.z-z)||1,o=Math.min(1.1,L*.2);m.position.x+=(c.x-x)/L*o;m.position.y+=(c.y-y)/L*o;m.position.z+=(c.z-z)/L*o;
