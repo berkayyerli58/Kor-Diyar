@@ -144,8 +144,9 @@ function kdNinSerili(x,z,r){const n=VQ()<.6?12:20,P3=[],U=[],I=[];for(let a=0;a<
 function kdNinHalka(lv,x,y,z,yon,r,sure,yatay=0){
  if(![x,y,z,yon,r,sure].every(Number.isFinite))return;const art=kdNinArt(lv),i=art.index;
  const ek=(renk,b,g,don,gec)=>{const m=new THREE.Mesh(yatay?kdNinSerili(x,z,r*b):GEO.plane,kdNinMalz(renk,KD_NIN_HALKA_FS,{uPower:{value:g},uDon:{value:don}}));if(yatay)m.position.set(x,y-gY(x,z),z);else{m.position.set(x,y,z);m.rotation.set(0,yon+Math.PI/2,0);m.scale.setScalar(r*2*b)}m.renderOrder=6;kdFxAdd(m,yatay?sure:sure*1.45,!!yatay,null,{priority:2,delay:gec})};
- ek(art.edge,1,art.power,9,0);
- if(i>=2&&VQ()>=.6)ek(art.spark,i===3?1.10:.80,.32*art.power,-7,.04);
+ if(!yatay){r*=1.24;sure*=1.17}
+ ek(art.edge,1,art.power*(yatay?1:1.42),9,0);
+ if(i>=2&&VQ()>=.6)ek(art.spark,i===3?1.10:.80,(yatay?.32:.54)*art.power,-7,.04);
 }
 const KD_NIN_ISIN_FS=`varying vec2 vUv;uniform float uAge,uPower;uniform vec3 uBase,uHi,uCore;${KD_DEV_GURULTU}
  void main(){
@@ -375,10 +376,10 @@ function kdNinCizgi(lv,x,y,z,X,Y,Z,dik=0){
   if(dik){v.x+=w*.48;v.z+=Math.cos(j*4.1)*.48;v.normalize()}
   else{m.position.y+=h*1.36;m.position.addScaledVector(side,.44*w)}
   m.position.addScaledVector(v,L*(.42+.12*w));m.renderOrder=7;
-  kdFxAdd(m,(dik?.54:.39)*art.life,false,(o,k)=>{
+  kdFxAdd(m,(dik?.65:.49)*art.life,false,(o,k)=>{
    const z0=camera.position.clone().sub(o.position),b=z0.cross(v).normalize();
    o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(v,b,v.clone().cross(b)));
-   o.scale.set(L*(1+.38*k+.26*w),(.10+.05*w)*art.width*(dik?3:1)*(1-.6*k),1)
+   o.scale.set(L*(1+.38*k+.26*w),(.165+.072*w)*art.width*(dik?3:1)*(1-.6*k),1)
   },{priority:2,delay:.009*(j%5)})
  }
 }
@@ -386,8 +387,8 @@ function kdNinDevir(g,n){
  const {s,dx,dz,yon}=g;
  kdNinSes('swing',.52,1+.09*n);
  kdNinHalka(s.lv,P.x,P.y+1.26,P.z,yon,1.85,.35);
- kdNinHalka(s.lv,P.x,P.y+1.26,P.z,yon+.34,1.66,.28);
- kdNinIsin(s.lv,P.x,P.y+.18,P.z,1.28,.23,0);
+ kdNinHalka(s.lv,P.x,P.y+1.26,P.z,yon+.66,1.66,.32);
+ kdNinIsin(s.lv,P.x,P.y+.18,P.z,1.58,.30,0);
  for(const e of inR(P.x,P.z,Math.min(s.radius,2.65))){
   if(!kdAttackable(e)||!losOk(P.x,P.z,e.x,e.z))continue;
   const sek=g.sek===e&&n<2;
@@ -413,7 +414,8 @@ const KD_NIN_SANAT={
    later(h,()=>{
     if(!kdNinCan(t,a)||a.an.cur?.getClip()?.name!=='kd_wsk_nin_d_sicra'||d2(t)>atkRange(t)+1.2||!losOk(P.x,P.z,t.x,t.z))return;
     const y=kdNinBoy(t);
-    kdNinIsin(s.lv,t.x,y,t.z,2.8,.39,kdNinKad(s.lv));
+    kdNinIsin(s.lv,t.x,y,t.z,3.25,.46,kdNinKad(s.lv));
+    kdNinHalka(s.lv,t.x,y,t.z,face+.78,1.56,.34);
     kdNinCizgi(s.lv,t.x,y-.27,t.z,t.x,y+2.6,t.z,1);
     kdNinSes('sk_pence',.55,1.08);skHit.call(s,t,s.mult)
    })
@@ -428,7 +430,8 @@ const KD_NIN_SANAT={
   const h=kdNinKlip('d_hayalet',.48);
   later(h,()=>{
    if(!kdNinCan(t,a)||d2(t)>atkRange(t)+.65||!losOk(P.x,P.z,t.x,t.z))return;
-   kdNinIsin(s.lv,t.x,kdNinBoy(t),t.z,1.88,.26);
+   kdNinHalka(s.lv,t.x,kdNinBoy(t),t.z,face-.84,1.63,.36);
+   kdNinIsin(s.lv,t.x,kdNinBoy(t),t.z,2.34,.34);
    kdNinSes('sk_pence',.46,1.26);skHit.call(s,t,s.mult)
   })
  },
@@ -446,11 +449,12 @@ const KD_NIN_SANAT={
    const x=t.x,z=t.z,y=kdNinBoy(t),dx=x-v.x,dz=z-v.z,dy=y-v.y;
    for(let j=0;j<10;j++){
     const u=j/10;
-    kdNinPuf(kdNinArt(s.lv).edge,v.x+dx*u,v.y+dy*u,v.z+dz*u,.08+.21*u,.32+.77*u,.44,dx*.1,.11+dy*.1,dz*.1,.94,.024*j)
+    kdNinPuf(kdNinArt(s.lv).edge,v.x+dx*u,v.y+dy*u,v.z+dz*u,.10+.27*u,.45+.89*u,.53,dx*.1,.11+dy*.1,dz*.1,.94,.024*j)
    }
    later(.24,()=>{
     if(dead||me!==a)return;
     kdNinBuhar(x,y,z,s.radius,s.lv);
+    kdNinHalka(s.lv,x,gY(x,z)+.10,z,0,s.radius*1.15,.84,1);
     for(const e of inR(x,z,s.radius))if(kdAttackable(e)){
      const poison=e.kind!=='stone'&&Math.random()*100<s.sans;
      skHit.call(s,e,s.mult,poison?{poison:s.dot,poisonT:s.dotT}:{})
@@ -464,7 +468,7 @@ const KD_NIN_SANAT={
    // Kamuflajın dumanı yalnız sahibine görünür.
    kdReplay++;try{for(let i=0;i<8;i++){
     const r=i*Math.PI/4,x=Math.cos(r),z=Math.sin(r);
-    kdNinPuf(kdNinArt(s.lv).edge,P.x+x*.16,P.y+.38,P.z+z*.16,.16,.65,.56,x*.65,.64,z*.65,.62,.018*i)
+    kdNinPuf(kdNinArt(s.lv).edge,P.x+x*.16,P.y+.38,P.z+z*.16,.19,.86,.68,x*.81,.88,z*.81,.85,.018*i)
    }}finally{kdReplay--}
   });
   P.fx.gizli={v:s.v,t:s.dur,lv:s.lv};kdLookT=kdSendT=0;
