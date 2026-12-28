@@ -147,6 +147,23 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
  for(const k of ['d_idle','d_guard','d_walk','d_run']){const c=g.animations.find(a=>a.name==='kd_nin_'+k);mix.stopAllAction();mix.clipAction(c).reset().play();
   for(let i=0;i<16;i++){mix.setTime(c.duration*i/16);root.updateMatrixWorld(true);for(const {e,v} of E){const hq=e.hand.getWorldQuaternion(new THREE.Quaternion()),b=v.clone().applyQuaternion(hq),on=e.hand.getWorldPosition(new THREE.Vector3()).sub(e.elbow.getWorldPosition(new THREE.Vector3())),w=THREE.MathUtils.radToDeg(on.angleTo(e.along.clone().applyQuaternion(hq)));
    const pose=k==='d_idle'||k==='d_guard';assert.ok(b.y<.05&&(pose?(e.side==='Right'?b.z<-.75:b.z<-.12):b.z<.45),k+' '+e.side+' blade '+b.toArray().map(x=>x.toFixed(2)));assert.ok(w<20,k+' '+e.side+' wrist '+w.toFixed(1))}}}
+ // Sample the socket, not just the wrist. A hand can be on the right
+ // side of the body while the actual cutting edge still points ahead.
+ const grips=()=>E.map(({e,v})=>{
+  const start=e.hand.localToWorld(e.grip.clone());
+  const axis=v.clone().applyQuaternion(e.hand.getWorldQuaternion(new THREE.Quaternion()));
+  return new THREE.Line3(start,start.clone().addScaledVector(axis,.53));
+ });
+ for(const mode of ['walk','run']){
+  const c=g.animations.find(a=>a.name==='kd_nin_d_'+mode);
+  mix.stopAllAction();mix.clipAction(c).reset().play();
+  for(let i=0;i<64;i++){
+   mix.setTime(c.duration*i/64);root.updateMatrixWorld(true);
+   const [r,l]=grips();
+   assert.ok(l.start.z-r.start.z>.12,mode+' lead hand '+i);
+   for(const blade of [r,l])assert.ok(blade.end.z<blade.start.z-.05,mode+' reverse grip '+i);
+  }
+ }
  // İki omuz da döner. Geçişi model merkezinden ölç.
  for(let j=1;j<=4;j++){
   const c=g.animations.find(a=>a.name==='kd_nin_d_atk'+j),hit=c.userData.hit/c.duration;
@@ -183,7 +200,14 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
    assert.ok(sample(.29)[0].tip.x<-.25&&sample(.52)[0].tip.x>.08,'first cut crosses target');
   }
   for(let f=0;f<=96;f++){
-   const h=sample(f/96);
+   const h=sample(Math.min(f/96,.99999));
+   const blades=grips();
+   for(const b of blades)assert.ok(b.end.z-b.start.z<.04,'blade pitch '+j+' '+f);
+   for(let i=0;i<=32;i++){
+    const a=blades[0].at(i/32,new THREE.Vector3());
+    assert.ok(blades[1].closestPointToPoint(a,true,new THREE.Vector3()).distanceTo(a)>.11,'edge separation '+j+' '+f);
+   }
+   if(j<=2&&f===96)assert.ok(blades[j-1].start.x*(j===1?-1:1)>.10,'return to own side '+j);
    assert.ok(h[0].hand.distanceTo(h[1].hand)>.09,'eller iç içe girmez '+j+' '+f);
    const left=new THREE.Line3(h[1].hand,h[1].tip),near=new THREE.Vector3();
    for(let r=0;r<=16;r++){

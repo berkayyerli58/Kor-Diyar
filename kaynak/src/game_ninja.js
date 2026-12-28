@@ -192,19 +192,19 @@ function kdNinClips(g,height,yalniz=false){
   dizil();
   const arms=E.map(e=>{
    const bow=y==='b'&&e.s>0,right=e.s<0;
-   // Yay önde. Sol dirsek önde, sol uç geriye bakar. Sağ el kalçanın arkasında, uç dik.
+   // Yay önde. Sol dirsek önde, sol uç geriye bakar. Sağ el kalçanın arkasında, uç daha yatay.
    const h=bow?[.036,run?-.32:-.36,.32]:
-    dagger?[run?.19:.165,0,right?(run?-.02:-.06):(run?.12:.09)]:
+    dagger?[run?.19:.165,0,right?(run?-.145:-.16):(run?.18:.15)]:
     run?[.112,-.408,.235]:[.113,-.466,.064];
    // Ön kolu bilekten çekme. İki kemiğin uzunluğundan doğal dirsek açısını çöz.
    if(!bow){
-    const U=e.U,F=e.F,angle=(dagger?(run?58:34):run?76:18)*DG;
+    const U=e.U,F=e.F,angle=(dagger?(run?47:30):run?76:18)*DG;
     h[1]=-Math.sqrt(Math.max(.01,U*U+F*F+2*U*F*Math.cos(angle)-h[0]**2-h[2]**2))
    }
    ik(e.upper,e.elbow,e.hand,el(e,h),dagger?V(e.s*.34,-.20,-.92):V(e.s*.19,-.18,-.95));
    e.tw=undefined;
    if(bow)kavra(e,V(...KD_NIN_YAYON));
-   else if(dagger)hancer(e,yonu(e,right?[.16,-.36,-.92]:[.28,-.44,-.85]),true);
+   else if(dagger)hancer(e,yonu(e,right?[.19,-.26,-.95]:[.32,-.39,-.86]),true);
    else{set(e.hand,q(e.elbow).multiply(e.rel));parmak(e,run?.35:.18)}
    const grip=[];e.hand.traverse(b=>{if(b.isBone)grip.push([b,b.quaternion.clone()])});
    return {e,bow,grip,upper:q(e.upper),fore:e.elbow.quaternion.clone(),clav:q(e.clav),hinge:p(e.elbow).sub(p(e.upper)).cross(p(e.hand).sub(p(e.elbow))).normalize().applyQuaternion(q(e.elbow).invert())}
@@ -233,8 +233,8 @@ function kdNinClips(g,height,yalniz=false){
     ik(l.a,l.b,l.c,a.f,yon);set(l.c,rot(0,l.sign*(dagger?.042:.02),0).multiply(a.q))});
    for(const {e,bow,grip,upper,fore,clav,hinge} of arms){
     const o=e.s<0?sol:-sol,lag=-e.s*Math.cos(phase-.17);
-    const swing=bow?.083:dagger?(run?.47:.27):run?.60:.315;
-    const bend=bow?.018:dagger?(run?.12:.060):run?.14:.066;
+    const swing=bow?.083:dagger?(run?.22:.155):run?.60:.315;
+    const bend=bow?.018:dagger?(run?.08:.045):run?.14:.066;
     // Köprücük göğüsle birlikte ilerler, omuz adımın yükünü alır.
     const reach=(bow?.095:twist+.035)*Math.cos(phase-.08);
     set(e.clav,rot(breath,reach,-roll+e.s*.019*Math.sin(2*k-.42)).multiply(clav));
