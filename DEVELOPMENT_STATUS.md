@@ -1164,3 +1164,8 @@ Hedefler, pazar adının kesilmemesi, gerçek çantadan sürükleme, tüccar ve 
 - Pazar Paketi önce ad ve süreyi sorar. Devam ile gerçek envanter açılır. Silah ve olta üç, zırh iki hücre kaplar. Ekipman sayısı sınırı değişmez.
 - Chromium denemesinde Demir Kılıç +2 fareyle taşındı ve 350 akçeye ilana kondu. Balıkçıda on hamur için 250 akçe ödendi. Silahçıdaki 72 ve zırhçıdaki 98 ürünün son satırına ulaşıldı. Dört dükkân 1366×768, 1920×1080, 2560×1440 ve 2560×1080 ölçülerinde on sütun gösterdi.
 - Koruma halkası mevcut kdSkillRank renklerini ve irade zamanlayıcısını izler. 1, 16, 25 ve 34 seviyelerinde renk ve süre sonunda sahneden ayrılma kontrol edildi. Donanım FPS ölçümü ve uzak oyuncu görünümü doğrulanmadı.
+
+### 241 · Ninja çift hançer
+Hedef: yürürken sol elin önde kalması, kesişlerde ters tutuş ve akıcı geri çekiş. Regresyon: gerçek Ninja iskeletinde iki ağız, dört temas, gard geçişleri, yay ve beceri klipleri.
+- .240'ta adım sırasında sağ kabza solun önüne geçebiliyor, ilk iki kesişi yapan el diğer tarafta kalıyor ve makas sırasında ağızlar ileri yatıyordu. Yalnız hançerli hareketlerde kol salınımı, dirsek yönü, kesiş ve geri çekiş anahtarları değişti. Kullanıcının sağladığı düello kaydı hareket referansıdır. Yeni görsel dosya yok.
+- .241 gerçek iskelet kontrolü her adım döngüsünde 64 örnekte sol kabzanın önde olmasını ve her kesişte 97 örnekte iki ağız ekseninin açıklığını denetler. 36 odaklı test geçti. Önceki 54 kliple iz karşılaştırmasında sadece hançer yürüyüşü, koşu, dört normal saldırı ve üç toparlanma değişti. Yay, beceri, bekleme ve gard izleri aynı. Hasar, kombo süresi ve temas olayları korunuyor.
