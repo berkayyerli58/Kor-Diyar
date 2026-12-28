@@ -937,7 +937,6 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-yuva :is(button,i){width:32px;height:32px;padding:2px;background:#0e0b09;border:1px solid #6b5638;border-radius:3px}
 .kd-yuva button{cursor:pointer}.kd-yuva button:hover{border-color:#ff9b7a;box-shadow:0 0 6px #ff6a4a66}
 /* ---------- Uzun çanta ---------- */
-#wInv{width:min(372px,calc(100vw - 24px))!important}
 #wInv .kd-eq-anatomy{aspect-ratio:2.35!important}
 #wInv .kd-eq-outline{opacity:.35}
 #wInv .kd-tabs .kd-tab{padding:6px 7px;font-size:12.5px;white-space:nowrap}
@@ -1259,7 +1258,32 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 @media(max-width:540px){#khud #ktf{max-width:calc(100vw - 60px)}.kd-loot-list{max-height:min(38vh,calc(100vh - 325px))}}
 
 /* Yelkor 240 · anchor long items to the same vertical cells as vendor stock. */
-#wInv #grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:6/8;height:auto!important;min-height:0;width:100%;gap:4px;align-items:stretch}
+/* Compact inventory. The same five tracks are used by the vertical packer. */
+#wInv{width:min(218px,calc(100vw - 24px))!important}
+#wInv .bd{gap:3px}
+#wInv #eqs{padding:2px}
+#wInv .kd-eq-beden{height:184px}
+#wInv .kd-eq-beden .kd-eq-cell{width:36px!important;height:36px!important}
+#wInv .kd-eq-beden .kd-eq-icon{inset:2px!important}
+#wInv .kd-bag-head{padding:0 0 2px}
+#wInv .kd-bag-head span{font-size:11px}
+#wInv .kd-page-tabs{margin:0;gap:2px}
+#wInv .kd-tab{font-size:13px;line-height:18px;min-height:22px;padding:1px 6px}
+#wInv .kd-bag-head .kd-tab{font-size:12px;color:#ffdc84}
+#wInv .kd-page-tabs .on{color:#fff0bb;background:linear-gradient(#82532c,#472511);border-color:#d5a253}
+#wInv #grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(10,calc((100% - 18px)/10));grid-auto-rows:calc((100% - 18px)/10);aspect-ratio:5/10;height:auto!important;min-height:0;width:100%;gap:2px;align-items:stretch;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#wInv #grid .kd-bag-cell{border-radius:3px!important;padding:1px!important}
+#wInv .kd-count{font-size:10px;line-height:12px;padding:0 2px}
+#wInv #kdBagMoney{padding:3px 6px}
+#wInv #kdBagMoney b{font-size:14px}
+#wInv #invAct .mb{min-height:24px!important;padding:2px!important}
+#wInv .kd-detail{display:flex;flex-wrap:wrap;gap:4px;padding:4px;font-size:12px;overflow-wrap:anywhere}
+#wInv .kd-detail>.kd-tile{width:30px;height:30px}
+#wInv .kd-detail>div:nth-child(2){flex:1 1 120px;min-width:0}
+#wInv .kd-detail small{font-size:11px}
+@media(min-width:620px){
+ #wInv:not([data-kd-moved]) #mats:not(:empty){position:absolute;right:calc(100% + 6px);bottom:0;width:216px}
+}
 #wInv #grid .kd-bag-cell{aspect-ratio:auto!important;height:100%!important;min-height:0!important;box-sizing:border-box;overflow:hidden}
 #wInv #grid .kd-bag-cell :is(img,.kd-arti){width:100%;height:100%;object-fit:contain}
 #wInv #grid .kd-span3:not(.kd-straight) img{transform:rotate(-45deg) scale(1.95)}

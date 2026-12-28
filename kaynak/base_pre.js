@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.29.247';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.29.248';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1871,6 +1871,14 @@ W.addEventListener('dblclick',e=>{if(e.button!==0)return;const s=e.target.closes
 let tipMarkup='',tipW=0,tipH=0,tipVW=0,tipVH=0;
 function tipOn(it,e){if(!it){if(!tip.hidden)tip.hidden=true;return}const markup=tipHTML(it),changed=markup!==tipMarkup;if(changed){tip.innerHTML=markup;kdBellTipLayout(it,tip);tipMarkup=markup}if(tip.hidden){tip.hidden=false;tipW=0}if(changed||!tipW||tipVW!==innerWidth||tipVH!==innerHeight){const r=tip.getBoundingClientRect();tipW=r.width;tipH=r.height;tipVW=innerWidth;tipVH=innerHeight}tipMove(e)}
 function tipMove(e){
+ const bag=e.target?.closest?.('#wInv');
+ if(bag){
+  const r=bag.getBoundingClientRect();
+  const x=r.left>=tipW+12?r.left-tipW-6:r.right+6;
+  tip.style.left=Math.max(4,Math.min(innerWidth-tipW-4,x))+'px';
+  tip.style.top=Math.max(4,Math.min(innerHeight-tipH-4,e.clientY-tipH*.5))+'px';
+  return
+ }
  if(tip.firstElementChild?.classList.contains('kd-bell')){
   const x=e.clientX+16+tipW>innerWidth-8?e.clientX-tipW-16:e.clientX+16;
   const y=e.clientY+12+tipH>innerHeight-8?e.clientY-tipH-12:e.clientY+12;
