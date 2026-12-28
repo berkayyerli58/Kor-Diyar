@@ -1206,3 +1206,6 @@ Hedef: Beş sütun, on sıra, dört sayfa. Tüm yığınlar ve balıklar birlikt
 
 ## 249 · Ay Işığı ve ustalık
 Hedef ve regresyon: İki dal altışar yuva, Ejderha Yardımı aynı yerde. İyileştirme son yuvada Saldırı+ yerine Yıldırım Halkası, eski puan ve kitap anahtarları aynı. Kükreme hedefsiz ve tek hasar dalgası, dört ejderha. Beceri puanında sütun yok, yalnız gerçek kademe geçişinde arma. Kayıt, hedefli büyüler ve kademe sınırlarını sınayın.
+
+## 250 · İyileştirme yuva düzeltmesi
+Hedef ve regresyon: 5. yuvada Çabukluk yerine Yıldırım Halkası, 6. yuvada yeniden Saldırı+. Seviye, kitap, kısayol ve bekleme kayıtlarını yuvada koru. Eski Çabukluk süresi dolabilir, yeni ağ desteği yalnız geçerli becerilerden alınır. Ejderha Gücü ve kademe efektleri aynı kalır.
