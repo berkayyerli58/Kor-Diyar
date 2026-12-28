@@ -274,7 +274,7 @@ function kdWeaponRigAfterPose(actor,dt,mounted=false){
   // Correct only actual body penetration, not normal arm swing or authored
   // skill timing. Bound the correction, and ease back to the original pose.
   r.holder.updateWorldMatrix(true,true);const push=kdRigPenetration(r,caps);
-  const groundedCarry=!mounted&&!actor.kdPortrait&&/^(idle|walk|run|kd_guard_idle|kd_select_idle|kd_nin_[db]_(idle|walk|run|guard|select))$/.test(name);
+  const groundedCarry=!mounted&&!actor.kdPortrait&&/^(idle|walk|run|kd_guard_idle|kd_select_idle|kd_nin_[db]_(idle|walk|run|guard|select)|kd_bs_(idle|walk|run|guard|select))$/.test(name);
   const lift=groundedCarry&&typeof gY==='function'?kdRigGroundLift(r,gY):0;
   if(r.profile==='bow'&&actor.kdNin)push.set(0,0,0);
   const gripCarry=ninCarry||r.profile==='fan'&&/^(idle|run|walk|kd_guard_idle|kd_select_idle)$/.test(name);

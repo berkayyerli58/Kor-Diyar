@@ -93,10 +93,10 @@ function kdZihinBes(p){
  const c=p.warCd?.war_zihin?.c;if(Array.isArray(c))c.splice(2,1);
 }
 // Ninja iki daldan seçtiğini, diğer sınıflar tek uzmanlığını kullanır.
-const kdDalOf=p=>p?.cls==='spi'&&typeof kdAyDalOf==='function'?kdAyDalOf(p):p?.cls==='nin'?(SPECS[p.ninDal]?.cls==='nin'?p.ninDal:null):p?.cls==='war'&&p.warDal==='war_zihin'&&SPECS.war_zihin?'war_zihin':KD_FIXED_SPEC[p?.cls]||null;
+const kdDalOf=p=>p?.cls==='spi'&&typeof kdAyDalOf==='function'?kdAyDalOf(p):p?.cls==='nin'?(SPECS[p.ninDal]?.cls==='nin'?p.ninDal:null):p?.cls==='war'&&p.warDal==='war_zihin'&&SPECS.war_zihin?'war_zihin':p?.cls==='mag'&&p.magDal==='mag_silah'&&SPECS.mag_silah?'mag_silah':KD_FIXED_SPEC[p?.cls]||null;
 const kdBookSlot=()=>RI(0,(SPECS[P.spec]?.act.length||5)-1);
 for(const [c,k] of Object.entries(KD_FIXED_SPEC))CLASSES[c].skills=SPECS[k].act.map(s=>({...s,lvl:1}));
-const spec=()=>P.spec&&(P.spec===KD_FIXED_SPEC[P.cls]||(P.cls==='nin'||P.cls==='war'&&P.spec==='war_zihin'||typeof KD_AY_DAL==='object'&&KD_AY_DAL.includes(P.spec))&&SPECS[P.spec]?.cls===P.cls)?SPECS[P.spec]:null;
+const spec=()=>P.spec&&(P.spec===KD_FIXED_SPEC[P.cls]||(P.cls==='nin'||P.cls==='war'&&P.spec==='war_zihin'||P.spec==='mag_silah'||typeof KD_AY_DAL==='object'&&KD_AY_DAL.includes(P.spec))&&SPECS[P.spec]?.cls===P.cls)?SPECS[P.spec]:null;
 const specsOf=c=>c==='spi'&&typeof KD_AY_DAL==='object'?KD_AY_DAL.map(k=>[k,SPECS[k]]):c==='nin'?Object.entries(SPECS).filter(([,s])=>s.cls==='nin'):kdClassAvailable(c)&&KD_FIXED_SPEC[c]?[[KD_FIXED_SPEC[c],SPECS[KD_FIXED_SPEC[c]]]]:[];
 function kdMigratePassive(p){
  let refund=0;
@@ -128,7 +128,7 @@ function kdEnsureSpec(p,lesson=false){
  if(!p.specInit&&(!lesson||p.lvl<SPEC_LV)){p.spec=null;return null}
  p.spec=canonical;
  if(!p.specInit){p.specInit=1;p.ss[canonical]={a:SPECS[canonical].act.map(()=>1)}}
- p.ss[canonical]??={a:p.cls==='nin'||canonical==='war_zihin'||typeof KD_AY_DAL==='object'&&KD_AY_DAL.includes(canonical)?SPECS[canonical].act.map(()=>1):[1,0,0,0,1]};
+ p.ss[canonical]??={a:p.cls==='nin'||canonical==='war_zihin'||canonical==='mag_silah'||typeof KD_AY_DAL==='object'&&KD_AY_DAL.includes(canonical)?SPECS[canonical].act.map(()=>1):[1,0,0,0,1]};
  kdMageFive(p);const kdA=p.ss[canonical].a;while(kdA.length<SPECS[canonical].act.length)kdA.push(1);
  return p.ss[canonical]
 }
