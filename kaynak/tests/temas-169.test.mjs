@@ -2,8 +2,8 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8'),temas=read('../src/game_temas.js'),pre=read('../base_pre.js');
 const {olcu,agirlik}=new Function('basicAttack','tickAttackAdvance','kdWeaponRigAfterPose','kdWeaponRigRestore',temas+';return {olcu:kdTemasOlcu,agirlik:kdTemasAgirlik}')(()=>{},()=>{},()=>{},()=>{});
 test('low targets lower the weapon, tall targets keep the authored swing, and the lunge closes only a real gap',()=>{
- for(const cls of ['war','spi','nin'])for(let i=0;i<(cls==='nin'?6:4);i++){
-  const uzak=cls==='nin'?1.3:2.1,alcak=olcu(cls,i,uzak,.28,.3,.2),uzun=olcu(cls,i,uzak,.4,1.9,.2),dip=olcu(cls,i,.9,.5,.3,.2);
+ for(const cls of ['war','spi','nin','dagger'])for(let i=0;i<(cls==='nin'?6:4);i++){
+  const uzak=cls==='nin'||cls==='dagger'?1.3:2.1,alcak=olcu(cls,i,uzak,.28,.3,.2),uzun=olcu(cls,i,uzak,.4,1.9,.2),dip=olcu(cls,i,.9,.5,.3,.2);
   assert.ok(alcak.aci>.25&&alcak.aci<=.66,cls+i+' leans '+alcak.aci);assert.equal(uzun.aci,0,cls+i+' tall target');
   assert.ok(alcak.ek>=0&&alcak.ek<=.62);assert.equal(dip.ek,0,cls+i+' already in reach');
  }
