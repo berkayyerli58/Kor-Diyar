@@ -192,7 +192,7 @@ kbd{font:600 11px var(--k-t);padding:2px 6px;background:#0a0907;border:1px solid
 .k-sp{text-align:center;font:500 11px var(--k-h);letter-spacing:.1em;color:var(--k-dim);text-transform:uppercase}.k-sp b{display:block;font:700 24px var(--k-h);color:var(--k-gold2)}
 .k-skr{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #241d14}
 .k-skr b{font:700 14px var(--k-h);letter-spacing:.03em}.k-skr small{display:block;font-size:12px}.k-skr p{margin:2px 0 0;font-size:12px;color:var(--k-dim)}
-.k-skr.off .sk-ic{filter:grayscale(1) brightness(.4)}
+.k-skr.off .sk-ic{filter:grayscale(1) brightness(.4)}.k-skr .kd-ay-sonra{color:#d9b277}
 .k-empty{text-align:center;padding:24px 10px}.k-empty h3{font:700 18px var(--k-h);color:var(--k-gold2)}.k-empty p{color:var(--k-dim)}
 
 /* ---------- Giriş / karakter ekranları ---------- */

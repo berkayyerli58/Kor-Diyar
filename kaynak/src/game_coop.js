@@ -27,7 +27,7 @@ function kdSetLook(p,l){p.lvl=clamp(l.lvl|0,1,100);p.spec=typeof l.spec==='strin
  const a={v,net:true};kdPeers.set(v.id,a);
  try{
   const g=await clsModel(v.cls);await clsWeapon(v.cls).catch(()=>null);if(kdPeers.get(v.id)!==a)return;
-  const p={name:v.name,cls:v.cls,lvl:v.lvl||1,x:v.x,z:v.z,y:gY(v.x,v.z),hp:1,mp:1,eq:{},fx:{},mats:{},inv:[],spec:KD_FIXED_SPEC[v.cls],sk:[],ctl:{dmgNums:true}},look=kdFast.get(v.id)?.look;if(look)kdSetLook(p,look);
+  const p={name:v.name,cls:v.cls,lvl:v.lvl||1,x:v.x,z:v.z,y:gY(v.x,v.z),hp:1,mp:1,eq:{},fx:{},mats:{},inv:[],spec:v.cls==='spi'?null:KD_FIXED_SPEC[v.cls],sk:[],ctl:{dmgNums:true}},look=kdFast.get(v.id)?.look;if(look)kdSetLook(p,look);
   const ch=makeChar(g,CLASSES[v.cls].h,m=>playerModelMaterial(v.cls,g,m)),an=playerModelAnim(ch,g),m={obj:ch.obj,an,meshy:!!g.userData?.meshy};if(v.cls==='nin')an.kdSahip=m;m.kdPeer=fn=>kdWith(a,fn);ch.obj.userData.kdGaitScale=KCH_S;ch.obj.position.set(v.x,p.y,v.z);ch.obj.rotation.y=v.face;scene.add(ch.obj);an.loop('idle');
   a.p=p;a.ctx=kdNewCtx(p);a.ctx[1]=m;
   kdWith(a,()=>{if(FITM){ch.obj.updateMatrixWorld(true);ch.obj.traverse(o=>{if(o.isBone&&/RightHand$/.test(o.name))HAND=o;if(o.isBone&&/LeftHand$/.test(o.name))me.leftHand=o});if(HAND){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FIT={dir:FITM.dir.clone(),grip:FITM.grip.clone().divideScalar(ws.x),len:FITM.len/ws.x}}}if(v.cls==='war'&&me.meshy&&HAND)me.kdIronGrip=kdPrepareWarriorGrip(me.obj,HAND)});

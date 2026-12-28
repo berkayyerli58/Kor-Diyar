@@ -371,7 +371,7 @@ function kdStartChat(name){
    row(label(u.id,u.name)+' · '+(v?CLASSES[v.cls].n+' · Lv. '+u.lvl:'Odada'),'h4');
    if(u.guild)row('Lonca · '+u.guild,'small');
    if(kdNet.live)button('Yanına ışınlan',()=>{hideHub();kdGoPeer(u.id)});
-   if(P.cls==='spi'){const i=SKILLS().findIndex(s=>s?.t==='blessing');if(i>=0)button('Kutsa',()=>{kdPicked.id=u.id;kdPicked.at=performance.now();if(!kdBlessTarget())log('Kutsamak için oyuncuya yaklaş.','#ffbd84');else skill(i)})}
+   if(typeof kdAyMenu==='function')for(const [n,f] of kdAyMenu(u.id))button(n,()=>{hideHub();f()});
    button('Özel mesaj',()=>{hideHub();open();choose(u.id)});
    for(const [kind,title] of Object.entries(kinds)){
     if(kind==='summon')continue;

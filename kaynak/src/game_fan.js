@@ -58,11 +58,11 @@ const KD_FAN_MOVES=Object.freeze({
   [.40,.44,.13,.14,.42,.06,.11,-.94,.27,.18,.05,.38,.045,.06],
   [.67,.26,.19,.34,.33,.23,.27,-.28,.72,.63,.03,-.24,.024,-.03],
   [.94,.23,-.19,.27,.23,-.25,.12,-.40,-.24,.88,.05,.10,.02,.012]]},
- aykutsama:{d:1.16,hit:.62,k:[ // yükselir, ellerini göğe açar, yavaşça döner
+ ...(typeof KD_AY_MOVES==='object'?KD_AY_MOVES:{aykutsama:{d:1.16,hit:.62,k:[
   [.22,.10,-.12,.36,.10,-.12,.36,-.10,.55,.82,.10,0,.05,0],
   [.46,.20,.40,.16,.20,.40,.16,-.10,.96,.20,-.10,0,0,0],
   [.66,.28,.45,.02,.28,.45,.02,0,1,0,-.16,0,0,0],
-  [.92,.46,.05,.10,.46,.05,.10,-.60,.60,.40,-.03,0,0,0]]},
+  [.92,.46,.05,.10,.46,.05,.10,-.60,.60,.40,-.03,0,0,0]]}}),
  ejderyankisi:{d:1.36,hit:.68,k:[ // kendi ekseninde tam tur, sonra yere çöküp vurur
   [.16,.46,.02,-.08,-.10,.05,.36,-.98,.10,-.10,.02,-.55,.04,.03],
   [.46,.52,.12,.06,.50,.10,.04,-.98,.15,.05,-.04,.10,.0,0],
@@ -96,7 +96,8 @@ const KD_FAN_BODY=Object.freeze({
  ruhmizrak:(t,S)=>({up:0,z:(-.12*S(t,.02,.18)+.46*S(t,.19,.35))*(1-S(t,.60,1.0)),yaw:0,lunge:.52*S(t,.17,.34)*(1-S(t,.62,1.0))}),
  aykutsama:(t,S)=>({up:.26*S(t,.16,.55)*(1-S(t,.80,1.12)),z:0,yaw:-S(t,.14,1.02),hang:S(t,.18,.5)*(1-S(t,.80,1.10))}),
  ejderyankisi:(t,S)=>({up:.16*Math.sin(Math.PI*Math.max(0,Math.min(1,(t-.30)/.34))),z:0,yaw:-S(t,.10,.58),open:.20*S(t,.50,.68)*(1-S(t,.98,1.34))}),
- goldspirit:(t,S)=>({up:0,z:0,yaw:0,kneel:S(t,.04,.24)*(1-S(t,.46,.68))})
+ goldspirit:(t,S)=>({up:0,z:0,yaw:0,kneel:S(t,.04,.24)*(1-S(t,.46,.68))}),
+ ...(typeof KD_AY_BODY==='object'?KD_AY_BODY:{})
 });
 function kdFanSpin(t){
  // A 360-degree step-turn; accelerated through the cut, ending forward.
@@ -307,6 +308,7 @@ function kdFanClips(g,height){
  const bones=[];root.traverse(b=>{if(b.isBone)bones.push(b)});const rest=bones.map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()})),base=p(H),baseQ=new Map([H,S,M,C,N,F].map(b=>[b,q(b)]));
  for(const l of legs){l.foot=p(l.c);l.footQ=q(l.c);l.wrist=p(l.hand);l.wristQ=q(l.hand);l.foreQ=q(l.elbow)}
  for(const [name,m] of Object.entries(KD_FAN_MOVES)){
+  if(typeof KD_AY_ESKI_KLIP==='object'&&KD_AY_ESKI_KLIP.has(name))continue;
   const melee=name.startsWith('atk'),n=Math.ceil(m.d*48),times=Array.from({length:n+1},(_,i)=>m.d*i/n),data=bones.map(()=>[]),hips=[];
   for(const time of times){
    for(const a of rest){a.b.position.copy(a.p);a.b.quaternion.copy(a.q)}root.updateMatrixWorld(true);
@@ -321,7 +323,7 @@ function kdFanClips(g,height){
      const spin=name==='atk3',u=time/m.d,shift=THREE.MathUtils.clamp(turn*.32,-.15,.15);
      const lift=spin?(l.sign<0?.07*Math.sin(Math.PI*THREE.MathUtils.clamp((time-.14)/.30,0,1)):.065*Math.sin(Math.PI*THREE.MathUtils.clamp((time-.42)/.34,0,1))):lead?.075*Math.sin(Math.PI*u)**3:.032*Math.sin(Math.PI*THREE.MathUtils.clamp((u-.48)/.52,0,1))**2;
      foot=l.foot.clone().add(V(l.sign*.025*effort,lift,l.sign*shift+(lead?(spin?.15:.23):-.12)*step));
-    }else {foot=l.foot.clone().add(V(l.sign*.025*w,0,l.sign*.045*w));if(B){foot.add(V(l.sign*(B.open||0),B.up+(B.tuck||0)*(l.sign>0?1:.55),B.z*(l.sign>0?1:.15)+(l.sign>0?B.lunge||0:-(B.lunge||0)*.42)));if(B.hang)foot.add(V(-l.sign*.05*B.hang,(l.sign<0?.10:.0)*B.hang,-(l.sign<0?.12:.03)*B.hang));if(B.kneel&&l.sign<0)foot.add(V(0,.05*B.kneel,-.34*B.kneel));if(B.kneel&&l.sign>0)foot.add(V(.02*B.kneel,0,.16*B.kneel))}}
+    }else {foot=l.foot.clone().add(V(l.sign*.025*w,0,l.sign*.045*w));if(B){foot.add(V(l.sign*(B.open||0),B.up+(B.tuck||0)*(l.sign>0?1:.55),B.sol?0:B.z*(l.sign>0?1:.15)+(l.sign>0?B.lunge||0:-(B.lunge||0)*.42)));if(B.sol)foot.add(V(...(l.sign>0?B.sol:B.sag)));if(B.hang)foot.add(V(-l.sign*.05*B.hang,(l.sign<0?.10:.0)*B.hang,-(l.sign<0?.12:.03)*B.hang));if(B.kneel&&l.sign<0)foot.add(V(0,.05*B.kneel,-.34*B.kneel));if(B.kneel&&l.sign>0)foot.add(V(.02*B.kneel,0,.16*B.kneel))}}
     ik(l.a,l.b,l.c,foot,V(l.sign*.12,0,1));set(l.c,l.footQ);
     const a=l.sign<0?[rx,ry,rz]:[lx,ly,lz];kdOmuzKat(l,l.clav,a,Math.min(1,(melee?effort:w)*4)*(melee?1:.45),{rot,set,q});const shoulder=p(l.arm),target=shoulder.clone().add(V(l.sign*a[0],a[1],a[2]));
     ik(l.arm,l.elbow,l.hand,l.wrist.clone().lerp(target,melee?Math.min(1,effort*4):Math.min(1,w*4)),V(l.sign*.60,-.42,-.48));set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.wristQ));

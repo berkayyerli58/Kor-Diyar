@@ -12,7 +12,7 @@ kdPlayerMenu=function(id){
  const inv=kind=>kdRoomUI.act({op:'invite',kind,to:id}),lead=!kdParty||kdParty.leader===kdRoomUI.me();
  add('Sohbet et',()=>kdRoomUI.say(id));add('Ticaret',()=>kdTradeAsk(id));for(const [label,mode] of [['Normal düello','normal'],['Potsuz düello','nohp']])add(label,()=>kdRoomUI.act({op:'invite',kind:'duel',mode,to:id}),dead||!!kdDuel.id||kdSafeDuel(P.x,P.z),'Düello için hayatta ve meydan dışında olmalısın.');
  if(u.party){if(lead)add('Gruptan çıkar',()=>kdRoomUI.act({op:'pkick',to:id}))}else add('Gruba davet',()=>inv('party'),!lead,'Gruba yalnızca lider oyuncu alır');
- if(P.cls==='spi'){const i=SKILLS().findIndex(s=>s?.t==='blessing');if(i>=0)add('Kutsa',()=>{kdPicked.id=id;kdPicked.at=performance.now();if(!kdBlessTarget()){log('Kutsamak için oyuncuya yaklaş.','#ffbd84');return}skill(i)})}
+ if(typeof kdAyMenu==='function')for(const [n,f] of kdAyMenu(id))add(n,f);
  if(u.friend)add('Arkadaşlıktan çıkar',()=>kdRoomUI.act({op:'unfriend',to:id}));else add('Arkadaş ekle',()=>inv('friend'));
  if(kdRoomUI.state().guild&&!u.guild)add('Loncaya davet',()=>inv('guild'));
  add('Ekipmanına bak',()=>kdRoomUI.look(id,innerWidth/2-180,90));if(staffCan('players')&&kdNet.live)add('Yanına git',()=>{kdGoPeer(id)});

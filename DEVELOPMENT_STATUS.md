@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.28.245 — Ay Işığı: Ejderha Gücü ve İyileştirme
+- İki yol, on iki beceri: `src/game_ay.js`, `src/game_ay_hareket.js`, `src/game_ay_fx.js`. Sayılar ve yetki kuralları `kaynak/docs/ay-isigi-245.md` içinde.
+- Eski `spi_ilahi` tanımı yalnız kayıt taşımak için duruyor; `kdAyGoc` bir kez çalışır, eski hâli `kdAyArsiv`e yazar.
+- Kutsama artık bütün hasarı değil, yalnız yakın dövüşteki normal vuruşu azaltır. Yansıtma tek kez döner. hurtMe, PvP ve düello `kdAyAlinan` kapısından geçer.
+- Oyun içinde denendi (swiftshader, düşük ayar): on iki beceri, isabet sayısı, zincir, alan sınırı, yanık, şifa, yarıda kesme, yol değiştirme, ölüm, 30/60/120 kare hızı. İki istemcide destek, uzaktan görünüm, PvP ve yansıtma denendi.
+- Doğrulanmadı: fiziksel ekran kartında FPS, yüksek ayarda görüntü, gerçek grup (parti) ile üç ve daha çok oyuncu, düelloda Yansıtma, bağlantı kopup geri gelme.
+
 ## 2026.12.27.237 — Yakın dövüşte canavar hamlesi
 
 - Genel yakın dövüş saldırıları, yakın dövüşçü haydutlar ve normal zindan örümcekleri artık saldırı başında yön seçip gerçek konumlarından öne adım atıyor. Hareketin mesafesi modele göre sınırlı. Hasar işaretinde yön, mesafe, engel ve saldırının hâlâ geçerli olması denetleniyor. İsabette küçük kıvılcım, orta ve yüksek ayarlarda yakında kalkış tozu var. Hasar katsayıları ve saldırı saatleri korunuyor.
