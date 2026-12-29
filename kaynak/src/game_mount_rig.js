@@ -116,7 +116,7 @@ function kdMountApplyRider(actor,m,dt){
  const clearance=clamp(.15*size,.12,.19),target=m.obj.localToWorld(seat.p.clone()).addScaledVector(up,clearance);
  o.position.add(target.sub(hip.getWorldPosition(kdMountV())));o.updateMatrixWorld(true);
  const set=(b,q)=>{kdRigSave(layer,b);kdRigSetWorld(b,q)};
- const currentName=actor.an?.cur?.getClip()?.name||'',atRest=currentName==='ride'||currentName==='idle';
+ const currentName=actor.an?.cur?.getClip()?.name||'',atRest=currentName==='ride'||currentName==='idle'||typeof kdBvTur==='function'&&!!kdBvTur(actor);
  // Slack in the knee and ankle is solved against each mount's actual flank
  // width. This avoids the legs making the rider appear inside the animal.
  for(const [side,sign] of [['Left',1],['Right',-1]]){
@@ -125,16 +125,6 @@ function kdMountApplyRider(actor,m,dt){
   const drop=m.profile.drop*size,fore=m.profile.fore+.018*w*Math.cos(t*2),out=m.profile.side+.018*w*Math.sin(t)*sign;
   const foot=center.add(kdMountV(sign*out,-drop,fore).applyQuaternion(o.quaternion)),pole=kdMountV(sign*.50,-.12,1).applyQuaternion(o.quaternion);
   kdSolveTwoBone(a,b,c,foot,pole,set);set(c,ankleQ);
- }
- // Keep the authored two-handed dagger and bell poses. Add only a
- // supported waist shift during melee basics, never a bow draw or cast.
- if(/^kd_(nin_d|fan|dagger)_atk[1-4]$/.test(currentName)){
-  const beat=kdRideBeat(actor,currentName),u=beat.u,c=beat.c,side=beat.step%2?1:-1;
-  const roll=-side*.26*THREE.MathUtils.smoothstep(u,.06,c)*(1-THREE.MathUtils.smoothstep(u,c+.08,.98));
-  const axis=kdMountV(0,0,1).applyQuaternion(o.quaternion);
-  for(const [name,w] of [['Spine',.4],['Spine1',.32],['Spine2',.28],['Neck',-.55]]){
-   const b=kdRigBone(o,name);if(b)set(b,new THREE.Quaternion().setFromAxisAngle(axis,w*roll).multiply(kdRigQuat(b)));
-  }
  }
  if(atRest){for(const [name,weight] of [['Spine',.40],['Spine1',.29],['Spine2',.17],['Neck',-.24]]){
    const b=kdRigBone(o,name);if(!b)continue;kdRigSave(layer,b);
@@ -145,7 +135,7 @@ function kdMountApplyRider(actor,m,dt){
  o.updateMatrixWorld(true);
 }
 function kdMountResetRider(actor){
- if(!actor)return;actor.kdRideBeat=null;kdMountedRestore(actor);actor.kdSeat=null;actor.kdMounted=false;
+ if(!actor)return;kdMountedRestore(actor);actor.kdSeat=null;actor.kdMounted=false;
  if(actor.kdRideYaw!==undefined){actor.obj.rotation.set(0,actor.kdRideYaw,0,'YXZ');delete actor.kdRideYaw}
 }
 // Yelkor tören koşumu. Yerel +Z ileri, kalıp eyer temasından ölçülür.

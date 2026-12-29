@@ -54,55 +54,19 @@ function kdMountedLowerPose(actor,mounted,dt,phase){
  if(mounted){if(Number.isFinite(phase)){state.weight=1;state.time=(phase%1)*clip.duration}else state.time=(state.time+dt)%clip.duration}
  const layer=kdRigLayer(actor,'kdSeatLayer'),w=state.weight;
  for(const t of state.tracks){kdRigSave(layer,t.b);t.value.fromArray(t.sample.evaluate(state.time));if(t.prop==='position')t.b.position.lerp(t.value,w);else t.b.quaternion.slerp(t.value,w)}
- // Yerde çekilmiş vuruşun gövdesi eyere uymaz: kılıçlı binicinin gövdesi biniş duruşunda kalır, kesiş kdMountedCut ile yapılır.
- if(mounted&&kdMountedCutName(actor)){
+ // Yerde çekilmiş vuruşun gövdesi eyere uymaz: yakın dövüşte üst beden hep biniş duruşundan başlar, üstüne tek çözüm (game_binek_savas.js) gelir.
+ if(mounted&&typeof kdBvTur==='function'&&kdBvTur(actor)){
   if(!state.upper){state.upper=[];for(const t of clip.tracks){const m=t.name.match(/^(.*)\.quaternion$/);if(!m||/(Hips|UpLeg|Leg|Foot|ToeBase|Toe_End)$/.test(m[1])||/Hand(Index|Middle|Ring|Pinky|Thumb)/.test(m[1]))continue;const b=kdRigBone(actor.obj,m[1].replace(/^mixamorig\d*:?/,''));if(b)state.upper.push({b,sample:t.createInterpolant(),value:new THREE.Quaternion()})}}
   for(const t of state.upper){kdRigSave(layer,t.b);t.b.quaternion.copy(t.value.fromArray(t.sample.evaluate(state.time)))}
  }
  actor.obj.updateMatrixWorld(true);
 }
-// Eyerde kılıç: kaldır, hedefe indir, atın yanından savur, taşıma duruşuna dön. Yönler binicinin önüne göredir (+Z ön, -X sağ).
-const KD_MOUNT_CUTS=[
- {up:[-.45,.72,.42],hit:[-.68,-.38,.66],end:[-.87,-.44,-.21],turn:-.49,yat:.39},
- {up:[-.28,.60,.75],hit:[.68,-.34,.74],end:[.93,-.32,.22],turn:.78,yat:-.46},
- {up:[.33,.42,.85],hit:[-.69,-.29,.69],end:[-.97,-.17,-.14],turn:-.57,yat:.43},
- {up:[-.19,.83,.47],hit:[.71,-.44,.59],end:[.90,-.52,.16],turn:.85,yat:-.52}];
-function kdRideBeat(actor,name){
- const a=actor.an.cur,clip=a.getClip(),d=clip.duration,beat=actor.kdRideBeat;
- const recorded=beat?.action===a,mark=recorded?beat.mark:clip.userData?.kdContact/d;
- return {step:recorded?beat.step%4:/[1-4]$/.test(name)?Number(name.slice(-1))-1:0,
-  u:THREE.MathUtils.clamp(a.time/d,0,1),c:THREE.MathUtils.clamp(Number.isFinite(mark)?mark:.42,.22,.7)};
-}
-function kdMountedCutName(actor){
- const n=actor?.an?.cur?.getClip()?.name||'';if(!/atk|wsk/.test(n)||/bow|fan|dagger|volley/.test(n))return null;
- for(const r of actor.kdSockets?.values()||[])if(r.profile==='sword'&&r.side==='Right')return n;return null;
-}
-function kdMountedCut(actor,r,name,V,set){
- const {step,u,c}=kdRideBeat(actor,name),K=KD_MOUNT_CUTS[step],S=(p,q)=>THREE.MathUtils.smoothstep(u,p,q);
- const w1=S(0,c*.54),w2=S(c*.54,c),w3=S(c,c+(1-c)*.38),w4=S(c+(1-c)*.43,1);
- const carry=new THREE.Vector3(-.42,-.80,.40),h=carry.clone().lerp(new THREE.Vector3(...K.up),w1)
-  .lerp(new THREE.Vector3(...K.hit),w2).lerp(new THREE.Vector3(...K.end),w3).lerp(carry,w4);
- if(step%2){const arc=4*w4*(1-w4);h.y+=arc*.40;h.z+=arc*.48}
- h.normalize();
- // Gövde kesişe katılır; kalça eyerde kalır.
- // Bel önce, göğüs sonra döner; hazırlıkta geri çekilir, darbede vurulan yana eğilir.
- const sira=lead=>{
-  const x=u+lead*Math.sin(Math.PI*u),prep=THREE.MathUtils.smoothstep(x,0,c*.46),
-   hit=THREE.MathUtils.smoothstep(x,c*.32,c),release=1-THREE.MathUtils.smoothstep(x,c+.06,1);
-  return [K.turn*(hit-.35*prep*(1-hit))*release,(.25*hit-.07*prep*(1-hit))*release,K.yat*hit*release]
- };
- const twist=sira(0)[0],root=actor.obj,rq=kdRigQuat(root),axis=new THREE.Vector3(0,1,0).applyQuaternion(rq),fwd=new THREE.Vector3(1,0,0).applyQuaternion(rq),yan=new THREE.Vector3(0,0,1).applyQuaternion(rq);
- for(const [n,k,on] of [['Spine',.30,.060],['Spine1',.33,.030],['Spine2',.37,0]]){const b=kdRigBone(root,n);if(!b)continue;const [tw,lean,yt]=sira(on);set(b,new THREE.Quaternion().setFromAxisAngle(axis,tw*k).multiply(new THREE.Quaternion().setFromAxisAngle(fwd,lean*k)).multiply(new THREE.Quaternion().setFromAxisAngle(yan,yt*k)).multiply(kdRigQuat(b)));root.updateMatrixWorld(true)}
- const hd=kdRigBone(root,'Neck');if(hd){set(hd,new THREE.Quaternion().setFromAxisAngle(axis,-twist*.7).multiply(kdRigQuat(hd)));root.updateMatrixWorld(true)}
- const strike=w2*(1-w4),prep=w1*(1-w2);
- const reach=.70+.22*(w1*(1-w2)*.3+w2)*(1-w4);
- kdMountedSwordArm(r,V,set,h,reach,strike,prep,step%2);
-}
-function kdMountedSwordArm(r,V,set,h=new THREE.Vector3(-.42,-.80,.40),reach=.70,strike=0,prep=0,left=false){
+// Biniş klibinin durağan taşıma duruşu (model denetim odası). Oyunda binici game_binek_savas.js ile çözülür.
+function kdMountedSwordArm(r,V,set,h=new THREE.Vector3(-.42,-.80,.40),reach=.70){
  const len=kdRigPoint(r.upper).distanceTo(kdRigPoint(r.elbow))+kdRigPoint(r.elbow).distanceTo(kdRigPoint(r.hand));
  const target=kdRigPoint(r.upper).add(V(h.x,h.y,h.z).setLength(len*reach));
- kdSolveTwoBone(r.upper,r.elbow,r.hand,target,V(-.75,-.45+(left?0:.95)*strike,-.45),set);
- kdMountedWrist(r,set,.66-.78*prep+(left?-2.18:1.35)*strike,.09+.18*prep+.46*strike);
+ kdSolveTwoBone(r.upper,r.elbow,r.hand,target,V(-.75,-.45,-.45),set);
+ kdMountedWrist(r,set,.66,.09);
 }
 // Keep the grip rigid. Roll about the forearm shaft, then bend the hand
 // toward the little finger about a fixed hand-local axis. No projected pole.
@@ -250,9 +214,8 @@ function kdWeaponRigAfterPose(actor,dt,mounted=false){
    }
   }
   if(!mounted&&r.profile==='sword'&&r.side==='Right'&&name.startsWith('kd_wsk_'))kdWskBlade(actor,r,name,set,q);
-  const cut=mounted&&r.profile==='sword'&&r.side==='Right'&&kdMountedCutName(actor);if(cut)kdMountedCut(actor,r,cut,V,set);
   // The free hand stays low in front of the saddle instead of swinging with the cut.
-  if((cut||carry)&&r.profile==='sword'&&r.side==='Right'){
+  if(carry&&r.profile==='sword'&&r.side==='Right'){
    const hip=kdRigBone(root,'Hips'),arm=kdRigBone(root,'LeftArm'),fore=kdRigBone(root,'LeftForeArm'),hand=kdRigBone(root,'LeftHand');
    if(hip&&arm&&fore&&hand)kdSolveTwoBone(arm,fore,hand,kdRigPoint(hip).add(V(.14,.13,.36)),V(.62,-.56,-.42),set);
   }

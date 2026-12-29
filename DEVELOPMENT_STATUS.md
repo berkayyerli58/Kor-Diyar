@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.262 — Binek üzerinde kesintisiz kılıç
+- Yeni modül `game_binek_savas.js`; eski `KD_MOUNT_CUTS/kdMountedCut/kdRideBeat` kaldırıldı. Kapalı iki evreli eğriler, eklem açılı bilek, menteşe dirsek (`kdBvDirsek`), eylemsizlik geçişi.
+- Ölçüm (tarayıcı, 60 kare/sn): sağ ön kol kare başına en çok 22°, bilek en çok 49°, çift elde sol avuç saptan en çok 5 cm sapar. Hasar kesiş başına bir kez; tempo 0,51 sn (kılıç).
+- 7 binekte duruş ve temas pozu görüntüyle denetlendi. Referans videolar mesajda yoktu; yazılı kare tarifleri esas alındı.
+- Denenmedi: gerçek ekran kartında FPS, iki gerçek istemci arasında görünüm.
+
 ## 2026.12.29.261 — Dehşet düzeltmesi
 - Kök neden: `actor.once` 1,25 sn'den uzun klipleri hızlandırıyordu; Dehşet (1,55 sn) klibi 1,24 kat hızlı oynarken etki zamanlayıcısı gerçek sürede (0,85 sn) kalıyordu. `kdFlowFree` 0,79 sn'de serbest bırakınca Space/sıradaki beceri klibi değiştiriyor, `ok()` düşüyor ve etki hiç açılmıyordu.
 - Düzeltme: `kdBsCast` klipleri hızlandırmadan muaf. Asa modeli yenilenirse beceri iptal olmaz.
