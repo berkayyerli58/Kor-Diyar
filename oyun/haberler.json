@@ -1,6 +1,20 @@
 {
- "surum": "2026.12.29.262",
+ "surum": "2026.12.29.263",
  "haberler": [
+  {
+   "tarih": "29 Aralık",
+   "baslik": "Envanter, binek yuvası ve ticaret",
+   "maddeler": [
+    "Eşyalar gerçek boyuyla görünür: zırh, tek el kılıç, yay, hançer ve çan iki kutu; çift el silah ve asa üç kutu. Çanta, giyilenler, dükkân, depo, ticaret ve demirci aynı ölçüyü kullanır.",
+    "Eşyayı çantada istediğin kutuya, başka sayfaya ya da başka eşyanın yerine sürükleyebilirsin. Bırakacağın yer önceden gösterilir.",
+    "Silah, zırh ve binek simgeleri modellerden yeniden çizildi; takı ve beceri simgeleri büyütülüp netleştirildi.",
+    "+7, +8 ve +9 parlamaları geri geldi: karakterin üzerinde eski yıldızlar, çantada eşyanın metalinden çıkan hareketli ışık.",
+    "Binek artık ekipman gibi kuşanılır: sağ tık ya da sürükleme ile yuvasına girer, Ctrl+G ile binip inersin. Binek penceresi kaldırıldı. Eski bineklerin çantanda duruyor.",
+    "Alt çubukta beceri simgeleri büyüdü; bekleme süresi, hazır olma ve süren etki daha belirgin. M, G ve P rozetleri küçüldü.",
+    "Ticaret sadeleşti: alttaki eşya bölümü kalktı, kutular 24'e çıktı. Eşyayı çantandan sürükleyip bırakırsın, akçeyi kendi kutusuna yazarsın.",
+    "Ticarette adet ya da akçe penceresinin arkaya düşüp \"Ekle\" düğmesinin çalışmaması düzeltildi."
+   ]
+  },
   {
    "tarih": "29 Aralık",
    "baslik": "Binek üzerinde kesintisiz kılıç",

@@ -902,11 +902,10 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 #kd-grup footer{display:flex;gap:4px}#kd-grup footer button{flex:1;padding:5px 6px;font:600 12px KSans,sans-serif;color:#eadbbd;background:#1b1611e0;border:1px solid #6d5434;border-radius:4px;cursor:pointer}#kd-grup footer button:last-child{flex:0 0 58px}#kd-grup footer button:hover:not(:disabled){border-color:#d2a869;background:#3a2c1c}#kd-grup footer button:disabled{cursor:default;color:#b8a88c}
 #kd-ticaret{position:fixed!important;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8850;width:min(620px,96vw);padding:12px 14px!important}
 .kd-tcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kd-tyan{padding:8px;border:1px solid #5b472e;border-radius:4px;background:#0d0b0999}.kd-tyan.onay{border-color:#7fbf5c;box-shadow:inset 0 0 16px #4f9a3340}
-#kd-ticaret h4{margin:0 0 6px;font:700 14px KSans,sans-serif;color:#f0d9a4}.kd-tgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.kd-tgrid.canta{grid-template-columns:repeat(12,1fr);max-height:140px;overflow:auto}
+#kd-ticaret h4{margin:0 0 6px;font:700 14px KSans,sans-serif;color:#f0d9a4}.kd-tgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .kd-tcell{position:relative;aspect-ratio:1;padding:2px;background:#1a1510;border:1px solid #5c4830;border-radius:3px;overflow:hidden;display:grid;place-items:center}button.kd-tcell{cursor:pointer}button.kd-tcell:hover{border-color:#e3bd7c}.kd-tcell.bos{opacity:.45}.kd-tcell>*:first-child{max-width:100%;max-height:100%}
 .kd-tcell .kd-count{position:absolute;right:2px;bottom:1px;font:700 11px KSans,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000}
 .kd-tgold{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;font:600 13px KSans,sans-serif;color:#d9c79f}.kd-tgold input{width:130px;padding:5px 7px;font:600 14px KSans,sans-serif;color:#ffe9b0;background:#0b0907;border:1px solid #6d5434;border-radius:3px;text-align:right}.kd-tgold b{color:#ffe08a;font-size:15px}
-.kd-tbag{margin-top:10px}.kd-ttab{display:flex;gap:5px;margin-bottom:6px}#kd-ticaret .kd-ttab .on{border-color:#e3bd7c!important;color:#ffe6ac!important}
 #kd-ticaret footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}#kd-ticaret footer small{color:#c4b493;font:500 12px KSans,sans-serif}#kd-ticaret .kd-onay{min-width:130px;color:#ffeab5!important}
 #kd-ticaret .note{grid-column:1/-1;margin:6px 2px}
 .kd-takce{min-width:130px;padding:5px 10px;text-align:right;background:#0b0907;border:1px solid #6d5434;border-radius:3px;cursor:pointer}.kd-takce:hover:not(:disabled){border-color:#e3bd7c}.kd-takce:disabled{opacity:.5}#kdBagMoney[draggable=true]{cursor:grab}
@@ -995,10 +994,6 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 #wInv [data-eq=kanat]{left:15%;top:20%}#wInv [data-eq=kolye]{left:85%;top:20%}#wInv [data-eq=silah]{left:15%;top:54%}#wInv [data-eq=kalkan]{left:85%;top:54%}#wInv [data-eq=bilezik]{left:15%;top:86%}#wInv .kd-eq-pet{left:85%;top:86%}
 .kd-pet-tag{position:fixed;left:0;top:0;pointer-events:none;white-space:nowrap;font:600 13px/1 var(--k-t);text-shadow:0 1px 2px #000,0 0 3px #000,0 0 5px #000;will-change:transform}
 .kd-pet-tag b{color:#ffe08a;font-weight:700}
-/* ---------- +7 / +8 / +9 yıldızları (çanta) ---------- */
-.kd-yildiz{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:2}
-.kd-yildiz i{position:absolute;width:15px;height:15px;margin:-7px;background:radial-gradient(circle,#fff 0 9%,transparent 14%),linear-gradient(90deg,transparent 8%,var(--yc) 42%,#fff 50%,var(--yc) 58%,transparent 92%) 50% 50%/100% 1.6px no-repeat,linear-gradient(transparent 8%,var(--yc) 42%,#fff 50%,var(--yc) 58%,transparent 92%) 50% 50%/1.6px 100% no-repeat;filter:drop-shadow(0 0 3px var(--yc));animation:kd-yildiz 2.3s ease-in-out infinite}
-@keyframes kd-yildiz{0%,100%{transform:scale(.15);opacity:0}45%{transform:scale(1);opacity:1}70%{transform:scale(.5);opacity:.5}}
 /* ---------- Etkinlik ---------- */
 .kd-ev-kart{position:relative;margin:7px 2px;padding:9px 14px 8px;border:1px solid #b98b45;border-radius:4px;background:linear-gradient(100deg,#3a2612f2,#1a120bf2 60%,#2c1d10f2);box-shadow:inset 0 0 0 1px #00000080,0 0 12px #e6a04a2e;text-shadow:0 1px 2px #000;max-width:300px}
 .kd-ev-kart b{display:block;text-align:center;font:700 16px/1.25 KCinzel,Georgia,serif;color:#ffd98c;letter-spacing:.03em;padding-bottom:5px;margin-bottom:5px;background:linear-gradient(90deg,transparent,#c8964c 50%,transparent) bottom/100% 1px no-repeat}
@@ -1035,7 +1030,7 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 .kd-dk-es{position:relative;padding:2px;margin:1px 0 0 1px;border:0;background:none;cursor:pointer;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;font:12px KSans,Georgia,serif;color:#f6e2ae}
 .kd-dk-es img,.kd-dk-es .kd-icon{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000c)}
 .kd-dk-es .kd-icon{aspect-ratio:1;height:auto}
-.kd-dk-es{overflow:hidden}.kd-dk-es.zirh img{transform:scale(1.72)}.kd-dk-es.silah img{transform:rotate(-45deg) scale(1.95)}.kd-dk-es.silah.can img{transform:scale(1.02)}
+.kd-dk-es{overflow:hidden}
 .kd-dk-es:hover,.kd-dk-es.on{background:#e8b65526;box-shadow:inset 0 0 0 1px #e8bd62,inset 0 0 14px #e8a93a66}
 .kd-dk-es:active{transform:translateY(1px)}
 .kd-dk-es:focus-visible{outline:2px solid #ffd98a;outline-offset:-2px}
@@ -1286,8 +1281,6 @@ label.chk input[type=range]{flex:0 1 170px;width:170px}
 }
 #wInv #grid .kd-bag-cell{aspect-ratio:auto!important;height:100%!important;min-height:0!important;box-sizing:border-box;overflow:hidden}
 #wInv #grid .kd-bag-cell :is(img,.kd-arti){width:100%;height:100%;object-fit:contain}
-#wInv #grid .kd-span3:not(.kd-straight) img{transform:rotate(-45deg) scale(1.95)}
-#wInv #grid .kd-span2 img{transform:scale(1.72)}
 #wSys:has(#sysBd .kd-dk){--tile:clamp(26px,min(4.85vw,calc((100vh - 260px)/10)),48px);width:min(calc(10 * var(--tile) + 62px),96vw)!important;top:3vh!important;max-height:94vh!important}
 #wSys:has(.kd-dk) #sysBd{max-height:calc(94vh - 50px);overflow:auto;overscroll-behavior:contain}
 #wSys .kd-dk{--c:min(var(--tile),calc((96vw - 56px)/10));grid-template-columns:repeat(10,var(--c));width:calc(10 * var(--c) + 14px);box-sizing:border-box;min-height:0;max-height:calc(10 * var(--c) + 2px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#aa824d #19130f}

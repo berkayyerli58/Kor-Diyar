@@ -104,7 +104,7 @@ assert.match(run('kdEquipCabinet()'),/class="kd-eq-siluet"/);
 for(const s of SLOTS)assert.match(run('kdEquipCabinet()'),new RegExp('data-eq="'+s+'"'));
 const css=fs.readFileSync(path.join(__dirname,'../../oyun/ui.css'),'utf8');
 assert.doesNotMatch(run('kdEquipCabinet()'),/kd-eq-head|Seviye/);
-for(const [slot,pos] of [['kask','left:50%;top:11%'],['zirh','left:50%;top:36%'],['silah','left:15%;top:54%'],['kalkan','left:85%;top:54%'],['ayak','left:50%;top:89%']])assert.ok(css.includes('#wInv [data-eq='+slot+']{'+pos));
+const css263=fs.readFileSync(path.join(__dirname,'../arayuz.css'),'utf8');for(const [slot,yer] of [['kask','1/2'],['zirh','2/2/4/3'],['silah','2/1/5/2'],['kalkan','2/3'],['ayak','5/2']])assert.ok(css263.includes('#wInv [data-eq='+slot+']{grid-area:'+yer+'}'));
 P.inv=[{type:'silah',u:701}];P.eq={silah:{type:'silah',u:702}};state.sel=null;state.getSel=()=>state.sel?.src==='inv'?P.inv[state.sel.i]:P.eq[state.sel?.slot];state.calc=()=>{};vm.runInContext(equipCode,state);
 const drop=P.inv[0];assert.equal(run("kdEquipDrop(P.inv[0],'kask')"),false);assert.equal(P.inv[0],drop);assert.equal(P.eq.silah.u,702);
 assert.equal(run("kdEquipDrop(P.inv[0],'silah')"),true);assert.equal(P.eq.silah,drop);assert.equal(P.inv[0].u,702);
@@ -136,7 +136,7 @@ console.log('PASS: class-based starter stock, real armor icons, correct item ide
   run('kdBagPage='+i+';renderInv()');
   assert.equal(els['#kdBagNav'].innerHTML.match(/data-kd-page=/g).length,4);
   const html=els['#grid'].innerHTML;
-  assert.ok(html.includes('grid-row:span 3'));
+  assert.ok(/grid-area:\d+\/\d+\/span 2/.test(html));
   found.push(...Array.from(html.matchAll(/data-i="(\d+)"/g),m=>Number(m[1])));
  }
  assert.deepEqual(found,Array.from({length:180},(_,i)=>i));

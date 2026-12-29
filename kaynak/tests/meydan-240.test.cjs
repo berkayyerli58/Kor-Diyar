@@ -4,7 +4,7 @@ test('Vertical items never straddle inventory pages or hide other gear',()=>{
  const src=read('game_items');
  const pack=Function(src.slice(src.indexOf('function kdCellSpan'),src.indexOf('function kdBagEntries'))+';return kdPackCells')();
  for(const [cols,page] of [[5,50],[10,100]]){
-  const items=Array.from({length:180},(_,i)=>({it:{type:['silah','zirh','kask','silah'][i%4]},i}));
+  const items=Array.from({length:180},(_,i)=>({it:{type:['silah','zirh','kask','silah'][i%4],gearClass:'mag'},i}));
   const cells=pack(items,cols,page);
   const seen=new Set();
   for(const [j,v] of cells.entries()){

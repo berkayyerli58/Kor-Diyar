@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.263 — Envanter, binek yuvası ve ticaret
+- Yeni modül `game_envanter.js` (`P.canta` hücre yerleri, `P.binek` kuşanılı binek), `game_isilti_veri.js`; tek boyut kaynağı `kdCellSpan`. `wBinek` penceresi ve B tuşu kaldırıldı.
+- Parlama neden sönmüştü: 197. sürüm (052009c) yıldız sayısını, boyunu ve gücünü düşürmüştü. 177 değerleri geri alındı; renk eşyanın tonunda kalır. İlgili test sayıları buna göre güncellendi.
+- Simge araçları: `tools/ekipman/simge_yuva.py`, `tools/ikon/netlestir.py` (özgün dosyada bir kez çalıştırılır), `tools/ikon/isilti_nokta.py`.
+- Ticaret teklifi 6 × 4 kutu; karşı taraf eski sürümdeyse 12 eşyada durur.
+- Olta listede yoktu, üç kutu olarak kaldı.
+- Tarayıcıda gerçek fareyle denendi: taşıma, sayfa değiştirme, kuşanma, binme, bırakma, silme, ticarete sürükleme.
+- Denenmedi: gerçek ekran kartında FPS, iki gerçek oyuncu arasında ticaret ve binek görünümü.
+
 ## 2026.12.29.262 — Binek üzerinde kesintisiz kılıç
 - Yeni modül `game_binek_savas.js`; eski `KD_MOUNT_CUTS/kdMountedCut/kdRideBeat` kaldırıldı. Kapalı iki evreli eğriler, eklem açılı bilek, menteşe dirsek (`kdBvDirsek`), eylemsizlik geçişi.
 - Ölçüm (tarayıcı, 60 kare/sn): sağ ön kol kare başına en çok 22°, bilek en çok 49°, çift elde sol avuç saptan en çok 5 cm sapar. Hasar kesiş başına bir kez; tempo 0,51 sn (kılıç).

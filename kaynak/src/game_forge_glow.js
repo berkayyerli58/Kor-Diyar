@@ -1,6 +1,7 @@
 /* +7, +8, +9 silah: silahı saran ışık yoktur. Renk canlanması game_gear.js'tedir; burada ağzın üzerinde
    yerinde çakıp sönen silah tonunda seyrek yıldızlar çizilir. Asa başlığı kısa ark ve kor kullanır. Güçlendirme alevi ayrıdır. */
-const KD_FORGE_LOOK={7:{c:0xfff0cf,h:0xffffff,n:4,size:.078},8:{c:0xfff0cf,h:0xffffff,n:7,size:.095},9:{c:0xfff0cf,h:0xffffff,n:11,size:.115}};
+// 263: yıldız sayısı, boyu ve gücü 177. sürümdeki beğenilen değerlere döndü (197'de seyreltilmişti).
+const KD_FORGE_LOOK={7:{c:0xfff0cf,h:0xffffff,n:9,size:.105},8:{c:0xfff0cf,h:0xffffff,n:15,size:.125},9:{c:0xfff0cf,h:0xffffff,n:24,size:.150}};
 const KD_STAR_VS=`attribute vec4 d;varying float vA;varying float vH;uniform float t,size,px;uniform vec3 ax,sd,nr;uniform vec4 span;
 void main(){float sp=.32+.30*d.y;float k=fract(t*sp+d.x);float a=d.z*6.283;float out_=span.z*(.25+.75*d.w);
  vec3 p=ax*(span.x+(span.y-span.x)*fract(d.w*7.31+d.x*3.7))+(sd*cos(a)+nr*sin(a))*out_;
@@ -57,7 +58,7 @@ void main(){
  float sweep=pow(.5+.5*cos(7.*p.y-t*4.),3.);
  vH=d.y;vA=(.24+.76*sin(3.14159*k))*(.32+.68*sweep);
  vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;
- vMist=mod(float(gl_VertexID),5.)==1.0 ? 1.0 : 0.0;
+ vMist=mod(float(gl_VertexID),5.)==1.0&&gl_VertexID<15 ? 1.0 : 0.0;
  vAge=fract(t*(.49+.18*d.y)+d.x);
  float width=size*(.56+.75*d.z)*(.58+.52*vA)*1.26;
  if(vMist>.5){
@@ -167,8 +168,9 @@ function kdGearGlintTone(root,L){
  const best=bins.reduce((a,b)=>a.weight>=b.weight?a:b);
  if(best.weight<.003)return {...L,c:0xc8cdd4,h:0xf2f3f5};
  best.color.multiplyScalar(1/best.weight).getHSL(hsl,THREE.SRGBColorSpace);
- const c=new THREE.Color().setHSL(hsl.h,Math.min(.74,hsl.s),.65,THREE.SRGBColorSpace);
- return {...L,c,h:c.clone().lerp(new THREE.Color(0xffffff),.29)}
+ // eşyanın kendi tonu, eski parlaklığa yakın açıklıkta; yıldızın ortası beyaza yakındır
+ const c=new THREE.Color().setHSL(hsl.h,Math.min(.74,hsl.s),.76,THREE.SRGBColorSpace);
+ return {...L,c,h:new THREE.Color().setHSL(hsl.h,Math.min(.9,hsl.s),.93,THREE.SRGBColorSpace)}
 }
 // Staff ornaments share one Points batch. The tip direction follows the hand
 // even when the caster swings sideways. No scene lights or per-frame mesh scans.
@@ -268,7 +270,7 @@ function kdForgeGlowMake(holder,plus,cls){
  if(bell){ax=new THREE.Vector3(0,1,0);s=u.bladeStart??.35;e=u.bladeEnd??.735;r=.08}if(!ax||!Number.isFinite(e)||e<=s)return null;ax.normalize();if(cls==='mag'){s=Math.max(s,e-.36);r=.09}
  const sd=new THREE.Vector3(Math.abs(ax.y)<.9?0:1,Math.abs(ax.y)<.9?1:0,0).cross(ax).normalize(),nr=ax.clone().cross(sd),group=new THREE.Group();group.name='kd_forge_glow';
  const chime=bell&&u.kdBell;
- const n=chime?L.n*2+4:u.kdAuraBow?L.n*2:L.n,d=new Float32Array(n*4),q=i=>{const v=Math.sin(i*127.1+plus*31.7)*43758.5453;return v-Math.floor(v)};for(let i=0;i<n*4;i++)d[i]=q(i+1);
+ const n=chime?L.n+4:u.kdAuraBow?L.n*2:L.n,d=new Float32Array(n*4),q=i=>{const v=Math.sin(i*127.1+plus*31.7)*43758.5453;return v-Math.floor(v)};for(let i=0;i<n*4;i++)d[i]=q(i+1);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('d',new THREE.BufferAttribute(d,4));
  const yay=u.kdAuraBow&&kdYayYildiz(holder,g,n),surface=!u.kdAuraBow&&(bell||cls==='war'||cls==='asn'||cls==='nin')&&kdBladeYildiz(holder,g,n,ax,s,e);
  // Distribute wisps, flame tongues and brief discharges across the bell.
@@ -287,7 +289,7 @@ function kdForgeGlowMake(holder,plus,cls){
  holder.add(group);kdForgeLive.add(holder);return holder.userData.kdForgeGlow={plus,cls,group,age:0}}
 function kdForgeTickHolder(h,plus,dt){
  if(h?.userData){const g=h.userData.kdForgeGlow;if(g&&(g.plus!==plus||g.cls!==P.cls||dead))kdForgeGlowDrop(h);
-  if(!dead&&plus>=7&&h.parent){const q=h.userData.kdForgeGlow||kdForgeGlowMake(h,plus,P.cls);if(q){q.age+=dt;const buff=P.fx?.weaponAura?.t>0?.7:1;for(const o of q.group.children){const u=o.material.uniforms;u.t.value=q.age;if(u.pull)u.pull.value=h.userData.kdBowPull||0;u.f.value=Math.min(1,q.age*2)*buff*.68;if(u.px)u.px.value=innerHeight*.95}}}}
+  if(!dead&&plus>=7&&h.parent){const q=h.userData.kdForgeGlow||kdForgeGlowMake(h,plus,P.cls);if(q){q.age+=dt;const buff=P.fx?.weaponAura?.t>0?.7:1;for(const o of q.group.children){const u=o.material.uniforms;u.t.value=q.age;if(u.pull)u.pull.value=h.userData.kdBowPull||0;u.f.value=Math.min(1,q.age*2)*buff;if(u.px)u.px.value=innerHeight*.95}}}}
 }
 {const old=tickWeaponAura;tickWeaponAura=function(dt){old(dt);
  const plus=Math.min(9,P.eq?.silah?.plus||0),left=kdSecondBlade();

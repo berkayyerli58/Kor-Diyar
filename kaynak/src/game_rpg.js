@@ -57,7 +57,7 @@ function kdItemTip(it,yalin=false,eski=null){
 function kdStackTip(st){
  const pt=/^pet_(.+)$/.exec(st.id),mt=/^mnt_(.+)$/.exec(st.id),g=kdGemOf(st.id);let h='<div class="ti-ad" style="color:'+st.color+'">'+esc(st.name)+'</div>';
  if(pt&&PETS[pt[1]]){const d=kdPetData(pt[1]);h+=kdTipRow(KD_PET_EVRE[kdPetStage(d.lvl)][1]+' · Seviye '+d.lvl);for(const b of PETS[pt[1]].b)h+=kdTipRow(esc(b[1])+' +%'+kdPetVal(b,d.lvl).toLocaleString('tr-TR'),'efs');h+=kdTipRow('Sağ tık: çağır ya da geri gönder','sol')}
- else if(mt&&MOUNTS[mt[1]]){const m=MOUNTS[mt[1]];h+=kdTipRow('Seviye: '+m.lvl,P.lvl<m.lvl?'kir':'')+kdTipRow('Hareket hızı +%'+m.spd,'efs')+kdTipRow('Sağ tık: bin ya da in','sol')}
+ else if(mt&&MOUNTS[mt[1]]){const m=MOUNTS[mt[1]];h+=kdTipRow('Binek','gri')+kdTipRow('Gerekli Seviye: '+m.lvl,P.lvl<m.lvl?'kir':'')+kdTipRow('Hareket Hızı: +%'+m.spd,'efs')+kdTipRow('Kullanım Süresi: Süresiz')+(st.fiyat?'':kdTipRow(st.kusanili?'Sağ tık ile çıkar.':'Sağ tık ile kuşan.','sol')+(st.kusanili?kdTipRow('CTRL + G ile bin veya in.','sol'):''))}
  else if(g)h+=kdTipRow(kdGemEffect(g),'efs')+kdTipRow(g.t==='silah'?'Silaha basılır':'Zırha basılır')+kdTipRow('Sürükleyip çantandaki eşyanın üstüne bırak','sol')+kdTipRow(g.p<4?'Aynısından 3 tane birleşir':'En yüksek kademe','sol')+kdTipRow('Adet: '+fmt(st.count),'sat');
  else h+=kdTipRow(esc(st.desc||''),'acik')+(st.action?kdTipRow('Sağ tık: '+st.action.toLocaleLowerCase('tr-TR'),'sol'):'')+kdTipRow('Adet: '+fmt(st.count),'sat');
  if(st.fiyat)h+=kdTipFiyat(st.fiyat,st.adet);
@@ -66,6 +66,7 @@ tipHTML=function(it){if(it.bos)return '<div class="kd-tip"><div class="ti-ad">'+
 // Fare hangi hücredeyse onun eşyası; çanta, kuşanılanlar, market, depo ve geliştirme penceresi.
 function kdTipTarget(t){
  const bl=t?.closest?.('[data-blk-tip],[data-blk-olta]');if(bl){if(bl.dataset.blkOlta!==undefined)return [P.eq.silah,...P.inv].filter(i=>i?.rod)[+bl.dataset.blkOlta]||null;const k=bl.dataset.blkTip,st=kdStBul(k);return st?{kdStack:st}:null}
+ const bk=t?.closest?.('[data-binek]');if(bk)return kdBinekIpucu();
  const s=t?.closest?.('[data-eq],[data-i],[data-tipsel],[data-kd-stack],[data-tipshop],[data-tipinv],[data-kd-storage-pick]');if(!s)return null;const d=s.dataset;
  if(d.tipsel!==undefined)return getSel();if(d.eq)return P.eq[d.eq]||{bos:d.eq};if(d.i!==undefined)return P.inv[+d.i];if(d.tipinv!==undefined)return P.inv[+d.tipinv];
  if(d.kdStack){const st=kdStBul(d.kdStack);return st?{kdStack:st}:null}
@@ -78,17 +79,17 @@ document.addEventListener('contextmenu',e=>{
  if(d.kdStack){kdUseStack(d.kdStack);return}sel=d.eq?{src:'eq',slot:d.eq}:{src:'inv',i:+d.i};kdSelected=null;if(getSel())equipSel();else sel=null});
 function kdUseStack(id){const st=kdStacks().find(x=>x.id===id);if(!st?.action)return;if(id==='hp')potion();else useMat(id)}
 {const old=useMat;useMat=function(id){const m=MATDEF[id];if(m&&P.mats[id]>0){if(m.mount){kdMountCall(m.mount);return}if(m.pet){kdPetToggle(m.pet);return}if(m.gem){kdGemUse(id);return}}return old(id)}}
-/* ---- binek mühürleri: R yerine eşya ---- */
-for(const [id,m] of Object.entries(MOUNTS))MATDEF['mnt_'+id]={n:'Binek Mührü: '+m.n,c:'#ffd27a',d:'Sağ tıkla: bin ya da in. Hareket hızı +%'+m.spd+'.',mount:id,img:'ic_mnt_'+(m.rig||id)+'.webp',act:'Bin · İn',group:'beast'};
+/* ---- binekler çantada eşyadır; kuşanma ve binme game_envanter.js'te ---- */
+for(const [id,m] of Object.entries(MOUNTS))MATDEF['mnt_'+id]={n:m.n,c:'#ffd27a',d:'Binek. Hareket hızı +%'+m.spd+'. Kuşanıp Ctrl+G ile binersin.',mount:id,img:'ic_mnt_'+id+'.webp',act:'Kuşan',group:'beast'};
 const kdMountOwn=id=>!!MOUNTS[id]&&(P.mats?.['mnt_'+id]||0)>0;
-function kdMountCall(id){if(!started||dead)return;if(mount){const same=mount.id===id;ringFx(P.x,P.y+.2,P.z,2.4,0xffd27a,.5);rideMount(null);if(same)return}
- const D=MOUNTS[id];if(!kdMountOwn(id))return;if(P.lvl<D.lvl){log(D.n+' için seviye '+D.lvl+' gerekir.','#ff8a70');return}P.mnt=id;kdPetPuff(P.x,P.y,P.z,0xffc56a,1,1.5);rideMount(id)}
+// kısayoldaki binek: kuşanılıysa bin ya da in, değilse kuşan
+function kdMountCall(id){if(!MOUNTS[id]||!started||dead)return;if(P.binek===id)kdBinekTusu();else kdBinekKusan(id)}
 {const old=migrateP;migrateP=function(){old();for(const id of Array.isArray(P.mounts)?P.mounts:[])if(MOUNTS[id])P.mats['mnt_'+id]=1;P.mounts=[]}}
-function kdMountBuy(id){const m=MOUNTS[id];if(!m||kdMountOwn(id)||P.gold<m.price||P.lvl<m.lvl||dead)return false;P.gold-=m.price;P.mats['mnt_'+id]=1;log('Binek mührü çantanda: '+m.n+'. Sağ tıkla ya da kısayola sürükle.','#ffd27a');tone(990,.06,'sine',.03);refreshWins();save();return true}
+function kdMountBuy(id){const m=MOUNTS[id];if(!m||kdMountHas(id)||P.gold<m.price||P.lvl<m.lvl||dead)return false;if(!kdCantaBos()){log('Envanterinde yeterli boş alan yok.','#ff8a70');return false}P.gold-=m.price;P.mats['mnt_'+id]=(P.mats['mnt_'+id]||0)+1;log(m.n+' çantanda. Sağ tıkla kuşan, Ctrl+G ile bin.','#ffd27a');tone(990,.06,'sine',.03);refreshWins();save();return true}
 {const old=renderSysBody;renderSysBody=function(){if(sysKind!=='stable')return old();if($('#wSys').hidden)return;$('#sysT').textContent='Ahır';
- $('#sysBd').innerHTML='<div class="kd-market-head"><b>'+fmt(P.gold)+' akçe</b><span>Mühre çantadan sağ tıkla: bin ya da in</span></div><div class="kd-pet-pazar">'+Object.entries(MOUNTS).map(([id,m])=>'<article style="--pc:#ffd27a"><img src="assets/ui/ic_mnt_'+(m.rig||id)+'.webp" alt=""><div><b>'+esc(m.n)+'</b><small>Sv. '+m.lvl+'+</small><p>Hareket hızı +%'+m.spd+'</p></div>'+(kdMountOwn(id)?'<button class="mb" data-mntgo="'+id+'">'+(mount?.id===id?'İn':'Bin')+'</button>':'<button class="mb" data-mntal="'+id+'" '+(P.lvl<m.lvl||P.gold<m.price?'disabled':'')+'>'+fmt(m.price)+' akçe</button>')+'</article>').join('')+'</div><p class="note">Modeller (CC BY 4.0): Eşek, Ayı: WildMesh 3D; Afrika Mandası ve Sancak Mandası: voltairevillela; Anka: norberto3d; Orman Geyiği ve Sedef Geyiği: chemchamroeun1988 (Sketchfab).</p>'}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mntal],[data-mntgo],[data-kd-gem-out],[data-kd-gem-merge],[data-stat-reset]');if(!b)return;const d=b.dataset;
- if(d.mntal&&sysKind==='stable')kdMountBuy(d.mntal);if(d.mntgo)kdMountCall(d.mntgo);if(d.kdGemOut!==undefined)kdGemOut(+d.kdGemOut);if(d.kdGemMerge)kdGemMerge(d.kdGemMerge);if(d.statReset!==undefined)kdStatReset()});
+ $('#sysBd').innerHTML='<div class="kd-market-head"><b>'+fmt(P.gold)+' akçe</b><span>Çantadan sağ tıkla kuşan, Ctrl+G ile bin</span></div><div class="kd-pet-pazar">'+Object.entries(MOUNTS).map(([id,m])=>'<article style="--pc:#ffd27a"><img src="assets/ui/ic_mnt_'+id+'.webp" alt=""><div><b>'+esc(m.n)+'</b><small>Sv. '+m.lvl+'+</small><p>Hareket hızı +%'+m.spd+'</p></div>'+(kdMountHas(id)?'<button class="mb" disabled>'+(P.binek===id?'Kuşanılı':'Sende var')+'</button>':'<button class="mb" data-mntal="'+id+'" '+(P.lvl<m.lvl||P.gold<m.price?'disabled':'')+'>'+fmt(m.price)+' akçe</button>')+'</article>').join('')+'</div><p class="note">Modeller (CC BY 4.0): Eşek, Ayı: WildMesh 3D; Afrika Mandası ve Sancak Mandası: voltairevillela; Anka: norberto3d; Orman Geyiği ve Sedef Geyiği: chemchamroeun1988 (Sketchfab).</p>'}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mntal],[data-kd-gem-out],[data-kd-gem-merge],[data-stat-reset]');if(!b)return;const d=b.dataset;
+ if(d.mntal&&sysKind==='stable')kdMountBuy(d.mntal);if(d.kdGemOut!==undefined)kdGemOut(+d.kdGemOut);if(d.kdGemMerge)kdGemMerge(d.kdGemMerge);if(d.statReset!==undefined)kdStatReset()});
 /* ---- statü puanları ---- */
 function kdStatCost(p=P){return p.lvl*300}
 let kdStatAsk=0;

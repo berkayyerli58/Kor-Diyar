@@ -40,7 +40,7 @@ kdBlessParty=function(s){
 
 /* ---- ticaret ----
    İki taraf da aynı teklifi onaylamadan eşya el değiştirmez. Değişim tek numarayla yapılır, iki kez uygulanamaz. */
-const KD_TR_MAX=12;let kdTrade=null;const kdTrAsk=new Map();
+const KD_TR_MAX=24;let kdTrade=null;const kdTrAsk=new Map();
 const kdNetOf=id=>kdFast.get(id)?.netId,kdIdOf=p=>[...kdFast].find(([,f])=>f.netId===p.id)?.[0]||'';
 const kdTrNear=id=>{const l=kdFast.get(id)?.last;return !!l&&Math.hypot(l.x-P.x,l.z-P.z)<=9};
 const kdTrDone=()=>{try{return JSON.parse(localStorage.getItem('kd_ticaret')||'[]')}catch(_){return[]}};
@@ -53,7 +53,7 @@ kdNet.on.tq=(m,p)=>{const id=kdIdOf(p);if(!started||!id||typeof m.n!=='string'||
 kdNet.on.ta=(m,p)=>{const id=kdIdOf(p),a=kdTrAsk.get(id);if(!a||a.n!==m.n||performance.now()-a.at>30000)return;kdTrAsk.delete(id);if(!m.ok){log(p.name+' ticareti kabul etmedi.','#ffbd84');return}if(!kdTrade)kdTradeOpen(id,m.n,p.name)};
 function kdTradeOpen(id,n,name){
  clearMoveState();document.getElementById('kd-oyuncu')?.remove();const w=kdEl('section','k-panel');w.id='kd-ticaret';document.body.append(w);
- kdTrade={id,n,name,w,rev:1,my:{gold:0,it:[],mt:{}},his:{rev:0,gold:0,it:[],mt:{}},ok:0,hisOk:0,tab:'gear',busy:false};kdTradeSend();kdTradeDraw()}
+ kdTrade={id,n,name,w,rev:1,my:{gold:0,it:[],mt:{}},his:{rev:0,gold:0,it:[],mt:{}},ok:0,hisOk:0,busy:false};kdTradeSend();kdTradeDraw()}
 function kdTradeClose(msg,tell=true){const t=kdTrade;if(!t)return;kdTrade=null;clearInterval(t.iv);t.w.remove();if(tell)kdNet.send(kdNetOf(t.id),{t:'tx',n:t.n});if(msg)log(msg,'#ffd27a')}
 const kdTrPack=o=>({gold:o.gold,it:o.it.map(i=>JSON.parse(JSON.stringify(i))),mt:o.mt});
 function kdTradeSend(){const t=kdTrade;t.ok=0;t.hisOk=0;kdNet.send(kdNetOf(t.id),{t:'to',n:t.n,r:t.rev,o:kdTrPack(t.my)})}
@@ -90,22 +90,22 @@ function kdAkceSor(){const T=kdTrade;if(!T||T.busy)return false;if(!(P.gold>0)){
  const d=kdSor({baslik:'Akçe Ver',sinif:'dar kd-akce',evet:'Teklife koy',hayir:'Vazgeç',html:'<label class="kd-adet"><span>Miktar</span><input type="text" inputmode="numeric" autocomplete="off" maxlength="16" value="'+(v?fmt(v):'')+'" placeholder="0"></label><div class="kd-akce-hiz">'+K.map(k=>'<button type="button" class="k-btn" data-a="'+k+'">+'+fmt(k)+'</button>').join('')+'<button type="button" class="k-btn" data-a="hep">Hepsi</button><button type="button" class="k-btn" data-a="0">Sıfırla</button></div><p class="kd-kucuk">Üzerinde '+fmt(top)+' akçe var.</p>',ok:()=>{if(kdTrade===T)kdTradeEdit(o=>o.gold=Math.min(v,Math.floor(P.gold)))}});
  const i=d.querySelector('input'),yaz=n=>{v=clamp(n,0,top);i.value=v?fmt(v):''};i.addEventListener('input',()=>yaz(oku()));i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')d.querySelector('[data-sor=e]').click();if(e.key==='Escape')kdSorKapat()});
  d.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;yaz(a==='hep'?top:a==='0'?0:v+ +a);i.focus()});i.focus();i.select();return true}
-const kdTrMat=(k,...a)=>{const c=kdTrCell(...a);c.kdMat=k;return c};
+// Teklif 6 × 4 kutudur; eşya çantadaki gerçek boyuyla yerleşir. Eşya yalnız çantadan sürüklenerek konur, tıklanınca geri alınır.
+const KD_TR_SUT=6,kdTrYer=o=>kdPackCells([...o.it.map(it=>({it})),...Object.entries(o.mt).map(([id,q])=>({st:{id,q}}))],KD_TR_SUT,KD_TR_MAX*8),kdTrSigar=(o,it)=>kdTrYer(it?{it:[...o.it,it],mt:o.mt}:{it:o.it,mt:{...o.mt,' ':1}}).length<=KD_TR_MAX;
 function kdTradeDraw(){
  const t=kdTrade;if(!t)return;const w=t.w;w.replaceChildren();const h=kdEl('header');h.append(kdEl('b','','Ticaret · '+t.name));const x=kdEl('button','kd-x','×');x.setAttribute('aria-label','Ticareti kapat');x.onclick=()=>{if(!t.busy)kdTradeClose('Ticaret iptal edildi.')};h.append(x);w.append(h);
  const cols=kdEl('div','kd-tcols');
  for(const [me,o,ok,cap] of [[1,t.my,t.ok,'Senin teklifin'],[0,t.his,t.hisOk,t.name]]){
-  const s=kdEl('div','kd-tyan'+(ok?' onay':''));s.append(kdEl('h4','',cap+(ok?' · Onayladı':'')));const g=kdEl('div','kd-tgrid');
-  for(const i of o.it){const c=kdTrCell(kdItemIcon(i),itemName(i),i.plus?'+'+i.plus:'',me?()=>kdTradeEdit(q=>q.it=q.it.filter(z=>z!==i)):null);c.kdItem=i;g.append(c)}
-  for(const [k,v] of Object.entries(o.mt))g.append(kdTrCell(k==='hp'?kdSprite(0):kdMatIcon(k),k==='hp'?kdHp.name:MATDEF[k].n,v,me?()=>kdTradeEdit(q=>{delete q.mt[k]}):null));
-  while(g.childElementCount<KD_TR_MAX)g.append(kdEl('div','kd-tcell bos'));s.append(g);const l=kdEl('div','kd-tgold');l.append(kdEl('span','','Akçe'));
+  const s=kdEl('div','kd-tyan'+(ok?' onay':''));s.append(kdEl('h4','',cap+(ok?' · Onayladı':'')));const g=kdEl('div','kd-tgrid'),Y=kdTrYer(o);
+  for(let k=0;k<Math.max(KD_TR_MAX,Math.ceil(Y.length/KD_TR_SUT)*KD_TR_SUT);k++){const e=Y[k];if(e===true)continue;let c;
+   if(!e)c=kdEl('div','kd-tcell bos');
+   else if(e.it){const i=e.it;c=kdTrCell(kdItemIcon(i),itemName(i),i.type==='kanat'?'':'+'+(i.plus||0),me?()=>kdTradeEdit(q=>q.it=q.it.filter(z=>z!==i)):null);c.kdItem=i}
+   else{const id=e.st.id;c=kdTrCell(id==='hp'?kdSprite(0):kdMatIcon(id),id==='hp'?kdHp.name:MATDEF[id].n,e.st.q,me?()=>kdTradeEdit(q=>{delete q.mt[id]}):null)}
+   c.style.gridArea=(1+Math.floor(k/KD_TR_SUT))+'/'+(1+k%KD_TR_SUT)+'/span '+(e?.span||1);g.append(c)}
+  s.append(g);const l=kdEl('div','kd-tgold');l.append(kdEl('span','','Akçe'));
   if(me){const q=kdEl('button','kd-takce');q.type='button';q.disabled=!!t.busy;q.title='Tıkla ya da çantadaki akçeyi buraya sürükle';q.append(kdEl('b','',o.gold?fmt(o.gold):'Akçe ekle'));q.onclick=()=>kdAkceSor();l.append(q)}else l.append(kdEl('b','',fmt(o.gold)));s.append(l);cols.append(s)}
- w.append(cols);const bag=kdEl('div','kd-tbag'),tb=kdEl('div','kd-ttab');for(const [k,n] of [['gear','Ekipman'],['mat','İksir ve malzeme']]){const q=kdEl('button','k-btn'+(t.tab===k?' on':''),n);q.type='button';q.onclick=()=>{t.tab=k;kdTradeDraw()};tb.append(q)}bag.append(tb);
- const g=kdEl('div','kd-tgrid canta'),used=t.my.it.length+Object.keys(t.my.mt).length;
- if(t.tab==='gear')for(const i of P.inv){if(t.my.it.includes(i))continue;const c=kdTrCell(kdItemIcon(i),itemName(i),i.plus?'+'+i.plus:'',()=>{if(used<KD_TR_MAX)kdTradeEdit(q=>q.it.push(i))});c.kdItem=i;g.append(c)}
- else for(const [k,have] of [['hp',P.pot||0],...Object.entries(P.mats||{}).filter(([k,v])=>v>0&&MATDEF[k])]){const left=have-(t.my.mt[k]||0);if(left<1)continue;g.append(kdTrMat(k,k==='hp'?kdSprite(0):kdMatIcon(k),(k==='hp'?kdHp.name:MATDEF[k].n)+' · her tıklamada 1, Shift ile hepsi',left,e=>{if(!t.my.mt[k]&&used>=KD_TR_MAX)return;const all=event?.shiftKey;kdTradeEdit(q=>q.mt[k]=(q.mt[k]||0)+(all?left:1))}))}
- if(!g.childElementCount)g.append(kdEl('p','note','Burada verilecek bir şey yok.'));bag.append(g);w.append(bag);
- const f=kdEl('footer'),r=kdEl('button','k-btn kd-onay',t.busy?'Tamamlanıyor':t.ok?'Onayı geri al':'Onayla');r.type='button';r.disabled=t.busy;r.onclick=kdTradeReady;f.append(kdEl('small','','İki taraf da onaylayınca eşyalar değişir. Teklif değişirse onay düşer.'),r);w.append(f)}
+ w.append(cols);
+ const f=kdEl('footer'),r=kdEl('button','k-btn kd-onay',t.busy?'Tamamlanıyor':t.ok?'Onayı geri al':'Onayla');r.type='button';r.disabled=t.busy;r.onclick=kdTradeReady;f.append(kdEl('small','','Eşyayı çantandan sürükleyip teklifine bırak, geri almak için tıkla. İki taraf da onaylayınca değişim olur.'),r);w.append(f)}
 document.addEventListener('pointerover',e=>{const c=e.target.closest?.('#kd-ticaret .kd-tcell');if(c?.kdItem)tipOn(c.kdItem,e)});
 {const old=update;update=function(dt){old(dt);const t=kdTrade;if(t&&!t.busy&&(dead||kdDuel.id||!kdNetOf(t.id)||!kdTrNear(t.id)&&(t.far=(t.far||0)+dt)>2))kdTradeClose('Ticaret kapandı: oyuncu uzaklaştı.');else if(t&&kdTrNear(t.id))t.far=0}}
 {const old=backToSelect;backToSelect=function(...a){kdTradeClose('');document.getElementById('kd-oyuncu')?.remove();return old.apply(this,a)}}
