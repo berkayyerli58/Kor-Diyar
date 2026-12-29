@@ -17,6 +17,9 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.264 — Binekte belden eğilerek vuruş
+- `game_binek_savas.js`: yeni el, gövde ve bilek eğrileri; kalça-boyun ölçüsünde yana eğim 26-29° (ninja 32°), omuz inişi 16-17 cm. Eğilme derinliği (`KD_BV_BOY`) kalçanın gerçek yüksekliğinden, silahın ölçülen iniş payından ve hedef boyundan hesaplanır; ağ paketinde aynı alanla gider.\n- Saç hatasının nedeni: yerdeki ikincil hareket altı kemiğe aynı açıyı ekliyordu, yüksek hızda 120° üstünde birikiyordu. Binekte `kdSacBinek` yay-sönüm zinciri çalışır, yerdeki hareket değişmedi.\n- Kara Büyücü'nün binek vuruşu, ninja yayı ve yerdeki kombolar değişmedi.\n- Öne eğim kalça-boyun ölçüsünde 5-8° kaldı (göğüste daha fazla). Denenmedi: gerçek ekran kartında FPS, iki gerçek oyuncu arasında görünüm.
+
 ## 2026.12.29.263 — Envanter, binek yuvası ve ticaret
 - Yeni modül `game_envanter.js` (`P.canta` hücre yerleri, `P.binek` kuşanılı binek), `game_isilti_veri.js`; tek boyut kaynağı `kdCellSpan`. `wBinek` penceresi ve B tuşu kaldırıldı.
 - Parlama neden sönmüştü: 197. sürüm (052009c) yıldız sayısını, boyunu ve gücünü düşürmüştü. 177 değerleri geri alındı; renk eşyanın tonunda kalır. İlgili test sayıları buna göre güncellendi.

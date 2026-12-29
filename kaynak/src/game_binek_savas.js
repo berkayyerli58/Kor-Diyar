@@ -1,6 +1,6 @@
 /* =================== BİNEK ÜZERİNDE YAKIN DÖVÜŞ (262) ===================
    İki yönlü tek döngü: SAĞA KESİŞ (0-1) → SOLA KESİŞ (1-2) → başa. Duruşlar kapalı bir eğridedir; bir kesişin sonu ötekinin
-   hazırlığıdır, arada bekleme duruşu ve hız sıfırlaması yoktur. Kılıç ucu iki yanda iner, ortada yükselir (yatık sekiz).
+   hazırlığıdır, arada bekleme duruşu ve hız sıfırlaması yoktur. Binici vurduğu yana belinden eğilir, silah bineğin yanından aşağı iner, ortadan geçerken yükselir (yatık sekiz).
    Zaman gerçek saldırı aralığından gelir. Bekleme ↔ saldırı geçişi eylemsizlik aktarımıdır: önceki duruşun yeri ve hızı söner.
    Kapsam: savaşçı (tek/çift el), ninja (çift hançer), Ay Işığı (çan). Kara Büyücü'nün asası ve ninjanın yayı kendi yollarında kalır.
    Eksenler binicinin önüne göredir: +Z ön, +X sol, +Y yukarı. El yeri omuzdan, kol boyu birimiyle ölçülür. */
@@ -8,56 +8,56 @@ const KD_BV_TEMAS=.42;// gerçek hasar anı: saldırı aralığının bu oranın
 const KD_BV_N=24;// el 3 · bilek 3 (dönüş, açılma, boş) · dirsek 3 · gövde (dönüş, öne, sağa) ×3 gecikme · baş 3 · iki el payı · sol el katkısı ×2
 // [zaman, el(3), dirsek yönü(3)]
 const KD_BV_KILIC=[
- [0.00, -.44,.56,.10,  -.90,-.10,.40],
- [0.20, -.52,.46,.34,  -.88,-.20,.30],
- [0.42, -.44,-.12,.74,  -.82,-.55,-.05],
- [0.56, -.40,-.46,.60,  -.80,-.58,-.15],
- [0.74, -.08,-.24,.62,  -.78,-.60,.10],
- [0.88, .32,.08,.56,  -.66,-.45,.55],
- [1.00, .56,.27,.42,  -.55,-.30,.78],
- [1.20, .58,.27,.50,  -.55,-.34,.76],
- [1.42, .36,-.14,.76,  -.62,-.62,.48],
- [1.55, .26,-.44,.62,  -.68,-.70,.20],
- [1.70, -.08,-.24,.68,  -.75,-.66,.05],
- [1.84, -.36,.18,.58,  -.86,-.38,.20],
- [2.00, -.44,.56,.10,  -.90,-.10,.40]];
+ [0.00, -0.40,0.34,0.38,  -0.88,-0.25,0.40],
+ [0.20, -0.66,0.20,0.24,  -0.90,-0.30,0.10],
+ [0.42, -0.54,-0.68,0.32,  -0.80,-0.05,-0.55],
+ [0.56, -0.52,-0.80,0.04,  -0.80,-0.05,-0.55],
+ [0.74, -0.58,-0.30,0.36,  -0.86,-0.35,-0.20],
+ [0.88, -0.18,0.14,0.62,  -0.76,-0.55,0.25],
+ [1.00, 0.22,0.32,0.58,  -0.60,-0.55,0.55],
+ [1.20, 0.54,0.24,0.50,  -0.45,-0.50,0.72],
+ [1.42, 0.66,-0.50,0.42,  -0.25,-0.55,0.78],
+ [1.55, 0.62,-0.62,0.24,  -0.35,-0.60,0.72],
+ [1.70, 0.50,-0.14,0.62,  -0.50,-0.66,0.55],
+ [1.84, 0.06,0.22,0.64,  -0.76,-0.52,0.35],
+ [2.00, -0.40,0.34,0.38,  -0.88,-0.25,0.40]];
 // Çift el: iki elin de sapa yetiştiği daha dar yol; genişliği gövde ve uzun sap verir.
 const KD_BV_CIFT=[
- [0.00, -.14,.42,.46,  -.92,-.24,.20],
- [0.20, -.15,.36,.58,  -.90,-.30,.20],
- [0.42, -.20,-.14,.76,  -.82,-.55,-.05],
- [0.56, -.24,-.44,.64,  -.80,-.58,-.15],
- [0.74, -.05,-.22,.68,  -.80,-.60,.02],
- [0.88, .16,.12,.62,  -.78,-.50,.25],
- [1.00, .28,.34,.50,  -.74,-.42,.45],
- [1.20, .32,.34,.54,  -.72,-.44,.48],
- [1.42, .22,-.14,.78,  -.70,-.62,.30],
- [1.55, .14,-.44,.66,  -.72,-.68,.10],
- [1.70, -.04,-.20,.72,  -.80,-.60,.05],
- [1.84, -.12,.18,.62,  -.88,-.40,.12],
- [2.00, -.14,.42,.46,  -.92,-.24,.20]];
+ [0.00, -0.18,0.26,0.54,  -0.92,-0.30,0.20],
+ [0.20, -0.34,0.24,0.46,  -0.92,-0.34,0.10],
+ [0.42, -0.44,-0.60,0.46,  -0.86,-0.30,-0.35],
+ [0.56, -0.44,-0.72,0.24,  -0.86,-0.25,-0.42],
+ [0.74, -0.42,-0.28,0.50,  -0.86,-0.45,-0.05],
+ [0.88, -0.06,0.10,0.62,  -0.80,-0.55,0.20],
+ [1.00, 0.20,0.24,0.56,  -0.74,-0.50,0.42],
+ [1.20, 0.42,0.18,0.52,  -0.70,-0.50,0.50],
+ [1.42, 0.50,-0.50,0.52,  -0.55,-0.60,0.55],
+ [1.55, 0.46,-0.62,0.36,  -0.58,-0.62,0.50],
+ [1.70, 0.36,-0.14,0.62,  -0.66,-0.62,0.40],
+ [1.84, 0.08,0.16,0.62,  -0.82,-0.48,0.25],
+ [2.00, -0.18,0.26,0.54,  -0.92,-0.30,0.20]];
 // Hançer: her el kendi yanında döner; sol el bir vuruş sonra aynı yolun aynasıdır.
 const KD_BV_HANCER=[
- [0.00, -.42,.44,.10,  -.92,-.10,.30],
- [0.20, -.46,.40,.42,  -.90,-.25,.25],
- [0.42, -.26,-.14,.84,  -.82,-.55,.05],
- [0.56, -.02,-.42,.70,  -.80,-.60,-.05],
- [0.76, .02,-.52,.44,  -.80,-.58,-.15],
- [1.05, -.22,-.50,.30,  -.80,-.50,-.30],
- [1.45, -.38,-.30,.26,  -.84,-.42,-.32],
- [1.75, -.42,.10,.16,  -.90,-.25,-.05],
- [2.00, -.42,.44,.10,  -.92,-.10,.30]];
+ [0.00, -.46,.04,.34,  -.92,-.20,-.20],
+ [0.20, -.60,.18,.30,  -.88,-.25,-.35],
+ [0.42, -.54,-.74,.28,  -.74,.05,-.66],
+ [0.56, -.46,-.84,.00,  -.78,.05,-.60],
+ [0.76, -.50,-.70,-.10,  -.84,-.10,-.52],
+ [1.05, -.54,-.58,-.08,  -.86,-.20,-.46],
+ [1.45, -.66,-.36,-.10,  -.80,-.35,-.48],
+ [1.75, -.56,-.16,.14,  -.90,-.28,-.32],
+ [2.00, -.46,.04,.34,  -.92,-.20,-.20]];
 // [zaman, dönüş (+ sola), öne, sağa yatış]
 const KD_BV_GOVDE=[
- [0.00, -.36,-.03,.03],[0.20, -.30,.08,.13],[0.42, -.10,.24,.28],[0.58, .02,.23,.24],[0.78, .20,.09,.03],
- [1.00, .38,-.02,-.05],[1.20, .37,.10,-.19],[1.42, .24,.24,-.28],[1.58, .09,.22,-.23],[1.78, -.16,.08,-.02],[2.00, -.36,-.03,.03]];
+ [0.00, -.18,.10,.08],[0.20, -.42,.28,.41],[0.42, -.56,.46,.66],[0.58, -.46,.43,.60],[0.78, -.15,.22,.23],
+ [1.00, .18,.10,-.08],[1.20, .48,.28,-.43],[1.42, .68,.46,-.68],[1.58, .56,.43,-.62],[1.78, .17,.22,-.24],[2.00, -.18,.10,.08]];
 /* Bilek eklem açısıyla yazılır: [zaman, ön kol dönüşü, bilek açılması]. Ağız yönü bundan doğar; bu yüzden hiçbir karede ters dönemez.
    Dönüş, tutuşun kendi dinlenme duruşundan ölçülür; sol elde işareti değişir. */
 const KD_BV_BILEK={
- tek:[[0,2.30,-.72],[.20,2.62,-.66],[.42,3.15,-.80],[.56,3.45,-.66],[.74,3.26,.05],[.88,2.76,.30],[1,2.02,-.30],[1.20,1.84,-.66],[1.42,2.95,-.80],[1.55,3.60,-.70],[1.70,3.66,-.34],[1.84,3.02,-.46],[2,2.30,-.72]],
- cift:[[0,2.30,-.48],[.20,2.78,-.80],[.42,3.30,-.84],[.56,3.55,-.80],[.74,3.24,-.74],[.88,2.90,-.70],[1,2.00,-.74],[1.20,2.55,-.82],[1.42,3.35,-.84],[1.55,4.00,-.84],[1.70,3.62,-.84],[1.84,3.10,-.78],[2,2.30,-.48]],
- hancer:[[0,-1.40,-.35],[.20,-1.22,-.24],[.42,-.78,-.45],[.56,-.20,-.46],[.76,-.52,-.42],[1.05,-1.72,.05],[1.45,-1.72,.12],[1.75,-1.50,-.30],[2,-1.40,-.35]],
- can:[[0,2.00,-.10],[.20,2.28,.04],[.42,2.70,-.10],[.56,3.05,.12],[.74,2.88,.58],[.88,2.38,.60],[1,1.72,.50],[1.20,1.56,.24],[1.42,2.72,-.08],[1.55,3.40,-.10],[1.70,3.36,.20],[1.84,2.72,.08],[2,2.00,-.10]]};
+ tek:[[0,3.40,-0.80],[0.2,3.05,-0.74],[0.42,3.50,-0.86],[0.56,4.00,-0.80],[0.74,3.20,-0.80],[0.88,3.30,-0.70],[1,3.10,-0.76],[1.2,2.35,-0.82],[1.42,3.60,-0.86],[1.55,4.30,-0.86],[1.7,3.45,-0.80],[1.84,3.48,-0.74],[2,3.40,-0.80]],
+ cift:[[0,3.05,-0.80],[0.2,2.65,-0.40],[0.42,4.10,-0.86],[0.56,4.40,-0.84],[0.74,3.40,-0.84],[0.88,3.25,-0.82],[1,3.00,-0.84],[1.2,2.35,-0.86],[1.42,4.10,-0.86],[1.55,4.40,-0.86],[1.7,3.45,-0.86],[1.84,3.30,-0.84],[2,3.05,-0.80]],
+ hancer:[[0,0.26,0.55],[0.2,0.14,0.56],[0.42,0.95,0.08],[0.56,0.98,0.24],[0.76,0.97,0.44],[1.05,0.88,0.56],[1.45,0.50,0.60],[1.75,0.46,0.58],[2,0.26,0.55]],
+ can:[[0,3.30,-0.10],[0.2,2.45,0.14],[0.42,3.10,-0.24],[0.56,3.70,0.12],[0.74,2.80,0.00],[0.88,2.95,0.14],[1,2.70,0.07],[1.2,1.55,0.00],[1.42,3.30,-0.26],[1.55,4.10,-0.20],[1.7,3.00,-0.04],[1.84,3.10,0.10],[2,3.30,-0.10]]};
 /* Kapalı eğri: düğüm eğimleri zamana göre merkezî farktır; hız ve yön her düğümde sürer. */
 function kdBvEgri(K){
  const n=K.length-1,m=K[0].length-1,E=[];for(let i=0;i<=n;i++){const a=K[i?i-1:n-1],b=K[i<n?i+1:1],t0=i?a[0]:a[0]-2,t1=i<n?b[0]:b[0]+2,e=new Float32Array(m);for(let j=0;j<m;j++)e[j]=(b[j+1]-a[j+1])/(t1-t0);E.push(e)}
@@ -65,7 +65,10 @@ function kdBvEgri(K){
   for(let j=0;j<m;j++)o[at+j]=(ayna&&j%3===0?-1:1)*(h0*a[j+1]+h1*h*E[i][j]+h2*b[j+1]+h3*h*E[i+1][j])}}
 const kdBvKilic=kdBvEgri(KD_BV_KILIC),kdBvHancer=kdBvEgri(KD_BV_HANCER),kdBvCift=kdBvEgri(KD_BV_CIFT),kdBvGovde=kdBvEgri(KD_BV_GOVDE),kdBvBilek=Object.fromEntries(Object.entries(KD_BV_BILEK).map(([k,t])=>[k,kdBvEgri(t)]));
 /* Silaha göre: el yolunun genişliği, gövde katılımı, ağız gecikmesi (önce bel, sonra göğüs, omuz, kol, en son ağız). */
-const KD_BV_TUR={tek:{x:1,g:1,gec:.030},cift:{x:1,g:1.28,gec:.040},can:{x:1.04,g:.92,gec:.036},hancer:{x:1,g:1.05,gec:.018}};
+const KD_BV_TUR={tek:{x:1,g:1,gec:.030},cift:{x:1,g:1.04,gec:.036},can:{x:1.02,g:1,gec:.032},hancer:{x:1,g:1.06,gec:.018}};
+/* Hedefin boyuna uyum. Kesici bölümün ağırlık merkezi, temas anında kalçadan şu kadar aşağıdadır (düz, derin farkı): ölçüldü.
+   derin = -1 az eğilme (iri yaratık, Kor Taşı), +1 en derin eğilme (küçük yaratık). Eyer yüksekliği kalçanın gerçek yerinden okunur. */
+const KD_BV_BOY={tek:[.37,.18],cift:[.88,.22],can:[.36,.18],hancer:[.39,.17]};
 function kdBvTur(a){
  if(!a?.kdMounted||a.kdOlta)return null;if(a.kdCe)return 'cift';if(a.kdFan)return 'can';if(a.kdNin)return a.kdNin.yay?null:'hancer';
  for(const r of a.kdSockets?.values()||[])if(r.profile==='sword'&&r.side==='Right')return 'tek';return null}
@@ -74,12 +77,13 @@ function kdBvDur(tur,T,o,sol){
  const n=Math.sin(T*1.55),w=Math.sin(T*.47+.6);
  if(tur==='cift'){o[0]=-.26;o[1]=-.50+.008*n;o[2]=.50;o[3]=2.00;o[4]=.02}
  else if(tur==='can'){o[0]=-.30;o[1]=-.56+.008*n;o[2]=.48;o[3]=1.63;o[4]=.45}
- else if(tur==='hancer'){o[0]=-.26;o[1]=-.66+.008*n;o[2]=.42;o[3]=-1.30;o[4]=.24}
+ else if(tur==='hancer'){o[0]=-.50;o[1]=-.70+.008*n;o[2]=.05;o[3]=.62;o[4]=.58}
  else{o[0]=-.36;o[1]=-.62+.010*n;o[2]=.42;o[3]=2.13;o[4]=-.06}
  o[5]=0;o[6]=-.84;o[7]=-.42;o[8]=-.34;
  for(let i=0;i<3;i++){o[9+i*3]=-.03+.014*w;o[10+i*3]=.045+.012*n;o[11+i*3]=.018*w}
- o[18]=.02-.02*w;o[19]=-.03-.008*n;o[20]=-.012*w;o[21]=0;o[22]=n;o[23]=0;
- if(sol){sol[0]=.26;sol[1]=-.66+.008*n;sol[2]=.42;sol[3]=1.30;sol[4]=.24;sol[5]=0;sol[6]=.84;sol[7]=-.42;sol[8]=-.34}
+ if(sol){o[6]=-.62;o[7]=-.10;o[8]=-.78;for(let i=0;i<3;i++)o[10+i*3]=.15+.012*n}// ninja: öne eğik, dirsek arkada, eller uylukların dışında
+ o[18]=.02-.02*w;o[19]=(sol?-.13:-.03)-.008*n;o[20]=-.012*w;o[21]=0;o[22]=n;o[23]=0;
+ if(sol){sol[0]=.50;sol[1]=-.70+.008*n;sol[2]=.05;sol[3]=-.58;sol[4]=.58;sol[5]=0;sol[6]=.62;sol[7]=-.10;sol[8]=-.78}
 }
 const kdBvG=new Float32Array(3);
 function kdBvPoz(tur,s,b,o,sol){
@@ -87,22 +91,25 @@ function kdBvPoz(tur,s,b,o,sol){
  const bil=kdBvBilek[tur],yaz=(L,q,ayna)=>{yol(q+.012,kdBvAra,0,ayna);bil(q-A.gec,kdBvG,0);L[0]=kdBvAra[0]*A.x;L[1]=kdBvAra[1];L[2]=kdBvAra[2];L[3]=ayna?-kdBvG[0]:kdBvG[0];L[4]=kdBvG[1];L[5]=0;for(let i=3;i<6;i++)L[i+3]=kdBvAra[i]};
  yaz(o,s,false);if(sol)yaz(sol,s+1,true);
  // bel → göğüs → omuz: her halka bir öncekini izler
- for(let i=0;i<3;i++){kdBvGovde(s+[.085,.055,.025][i],kdBvG,0);o[9+i*3]=kdBvG[0]*A.g;o[10+i*3]=kdBvG[1]*A.g;o[11+i*3]=kdBvG[2]*A.g}
- kdBvGovde(s-.05,kdBvG,0);o[18]=-kdBvG[0]*A.g*.72;o[19]=-kdBvG[1]*.55;o[20]=-kdBvG[2]*.55;o[21]=tur==='cift'||tur==='can'?1:0;o[22]=0;o[23]=vur;
+ const der=b.egim,G=A.g*(1+.16*der);for(let i=0;i<3;i++){kdBvGovde(s+[.045,.022,0][i],kdBvG,0);o[9+i*3]=kdBvG[0]*A.g;o[10+i*3]=kdBvG[1]*G;o[11+i*3]=kdBvG[2]*G}
+ // baş gövdeyi izler ama düzleşir: bakış vurulan yere, 8-15 derece aşağı
+ kdBvGovde(s-.05,kdBvG,0);o[18]=-kdBvG[0]*A.g*.30;o[19]=-kdBvG[1]*.38;o[20]=-kdBvG[2]*.62;o[21]=tur==='cift'||tur==='can'?1:0;o[22]=0;o[23]=vur;
  // hedefe uyum: yalnız kesiş anında ve eklem sınırı içinde
- const y=b.yon*vur,e=b.egim*vur;if(y||e){const c=Math.cos(y*.6),q=Math.sin(y*.6);for(const L of sol?[o,sol]:[o]){const x=L[0],z=L[2];L[0]=x*c+z*q;L[2]=z*c-x*q;L[1]+=e*.5}
-  for(let i=0;i<3;i++){o[9+i*3]+=y*.35;o[10+i*3]-=e*.22}o[18]+=y*.4}
+ const y=b.yon*vur;if(y||der){const c=Math.cos(y*.6),q=Math.sin(y*.6),k=1/(1+Math.exp(-((((s%1)+1)%1)-.30)*22))*(1-1/(1+Math.exp(-((((s%1)+1)%1)-.74)*22)));for(const L of sol?[(s%2+2)%2<1?o:sol]:[o]){const x=L[0],z=L[2];L[0]=x*c+z*q;L[2]=z*c-x*q;L[1]-=der*.20*k}
+  for(let i=0;i<3;i++)o[9+i*3]+=y*.35;o[18]+=y*.4}
 }
 const kdBvAra=new Float32Array(6);
 const kdBvYeni=()=>({acik:false,adim:0,t:0,sure:.5,temas:.21,yon:0,egim:0,T:Math.random()*20,tut:0,borc:0,son:-9,v:new Float32Array(KD_BV_N+9),h:new Float32Array(KD_BV_N+9),f:new Float32Array(KD_BV_N+9),fh:new Float32Array(KD_BV_N+9),ft:9,lam:16,ilk:true,tur:null,hedef:new Float32Array(KD_BV_N+9)});
 /* Yeni kesiş. Bilgi ağdan da aynı biçimde gelir; hasar burada uygulanmaz. */
 function kdBvBasla(a,adim,sure,temas,yon=0,egim=0){
- const b=a.kdBv||(a.kdBv=kdBvYeni());b.zincir=b.acik&&b.t>=b.sure*.96&&(adim&1)!==b.adim;b.acik=true;b.adim=adim&1;b.t=0;b.sure=Math.max(.12,sure);b.temas=temas;b.yon=Math.max(-.6,Math.min(.6,yon||0));b.egim=Math.max(-.6,Math.min(.6,egim||0));b.tut=b.borc=0;b.gecis=Math.max(24,7/b.sure);return b}
+ const b=a.kdBv||(a.kdBv=kdBvYeni());b.zincir=b.acik&&b.t>=b.sure*.96&&(adim&1)!==b.adim;b.acik=true;b.adim=adim&1;b.t=0;b.sure=Math.max(.12,sure);b.temas=temas;b.yon=Math.max(-.6,Math.min(.6,yon||0));b.egim=Math.max(-1,Math.min(1,egim||0));b.tut=b.borc=0;b.gecis=Math.max(24,7/b.sure);return b}
 const kdBvBitir=a=>{if(a)a.kdBv=null};
-// Hedefin yönü ve yüksekliği: kesiş başında bir kez okunur, vuruş sürerken değişmez.
+// Hedefin yönü ve eğilme derinliği: kesiş başında bir kez okunur, vuruş sürerken değişmez. Hedef yoksa ortalama bir düşman boyu alınır.
 function kdBvNisan(t){
- if(!t)return [0,0];const y=Math.atan2(t.x-P.x,t.z-P.z)-face,d=Math.max(1,Math.hypot(t.x-P.x,t.z-P.z)),h=gY(t.x,t.z)+(t.kind==='stone'?1.6:Math.min(3.2,1.0*sizeOf(t)))-(P.y+1.55);
- return [Math.atan2(Math.sin(y),Math.cos(y)),Math.atan2(h,d)]}
+ const K=KD_BV_BOY[kdBvTur(me)]||KD_BV_BOY.tek,kal=me?.kdBv?.kal?.getWorldPosition(KD_BV_V[0]).y??P.y+1.35;
+ const boy=!t?.x&&t?.x!==0?.85:t.kind==='stone'?1.25:t.kind==='mob'||t.kind==='boss'?Math.max(.35,Math.min(2.4,.62*sizeOf(t)*(t.kdBoy||1.35))):1.20,yer=t?gY(t.x,t.z):gY(P.x,P.z);
+ const derin=Math.max(-1,Math.min(1,(kal-K[0]-yer-boy)/K[1]));if(!t)return [0,derin];
+ const y=Math.atan2(t.x-P.x,t.z-P.z)-face;return [Math.atan2(Math.sin(y),Math.cos(y)),derin]}
 /* Kesişin ilerleyişi: temas her zaman gerçek hasar anına, eğrideki temas pozuna denk gelir. */
 function kdBvFaz(b){
  const u=b.t/b.sure,c=b.temas/b.sure;if(Math.abs(c-KD_BV_TEMAS)<.004)return b.adim+u;
@@ -155,6 +162,7 @@ function kdBvKol(L,v,at,rq,set){
  // tutuşun avuç içindeki yönü ve elin dinlenme duruşu
  const g=L.agiz.copy(L.r.holder.userData.bladeAxis||KD_BV_Y).applyQuaternion(L.r.holder.quaternion).normalize(),alfa=Math.acos(Math.max(-1,Math.min(1,g.y)));
  N.copy(g).applyQuaternion(KD_BV_Q[3].copy(eq).multiply(L.rel));N.addScaledVector(F,-N.dot(F)).normalize();
+
  N.applyQuaternion(KD_BV_Q[4].setFromAxisAngle(F,tau));
  const d=Math.max(-.86,Math.min(.62,v[at+4])),t1=Math.max(0,alfa+d);
  B.copy(F).multiplyScalar(Math.cos(t1)).addScaledVector(N,Math.sin(t1));Yh.copy(F).multiplyScalar(Math.cos(t1-alfa)).addScaledVector(N,Math.sin(t1-alfa));
@@ -170,11 +178,12 @@ function kdBvKollar(a,b){
 function kdBvUygula(a,tur,dt){
  const b=kdBvIlerle(a,tur,dt),v=b.v,kol=kdBvKollar(a,b),root=a.obj,layer=kdRigLayer(a,'kdWeaponLayer'),rq=root.getWorldQuaternion(KD_BV_Q[5]),set=(n,q)=>{kdRigSave(layer,n);kdRigSetWorld(n,q)},ax=KD_BV_V[8],Q=KD_BV_Q[6],q=KD_BV_Q[7];
  const don=(n,tw,on,ya)=>{if(!n)return;n.getWorldQuaternion(Q);Q.premultiply(q.setFromAxisAngle(ax.copy(KD_BV_Z).applyQuaternion(rq),ya)).premultiply(q.setFromAxisAngle(ax.copy(KD_BV_X).applyQuaternion(rq),on)).premultiply(q.setFromAxisAngle(ax.copy(KD_BV_Y).applyQuaternion(rq),tw));set(n,Q)};
- const pay=[.32,.33,.35];for(let i=0;i<3;i++)don(b.om[i],v[9+i*3]*pay[i],v[10+i*3]*pay[i],v[11+i*3]*pay[i]);
+ const pay=[.31,.35,.34];don(b.kal,0,v[10]*.05,v[11]*.10);// kalça en çok 4 derece katılır, yeri değişmez
+ for(let i=0;i<3;i++)don(b.om[i],v[9+i*3]*pay[i],v[10+i*3]*pay[i],v[11+i*3]*pay[i]);
  don(b.boy,v[18]*.5,v[19]*.5,v[20]*.5);don(b.bas,v[18]*.5,v[19]*.5,v[20]*.5);
  // köprücük: el yükselince omuz da kalkar; vuran omuz iner
- const kalk=Math.max(-.10,Math.min(.26,(v[1]+.25)*.30));don(b.sag,Math.max(0,v[0])*.34,0,-kalk);
- if(tur==='hancer'){const kl=Math.max(-.10,Math.min(.26,(v[KD_BV_N+1]+.25)*.30));don(b.solOm,Math.min(0,v[KD_BV_N])*.34,0,kl)}
+ const kalk=Math.max(-.20,Math.min(.26,(v[1]+.22)*.34));don(b.sag,Math.max(0,v[0])*.34,0,-kalk);
+ if(tur==='hancer'){const kl=Math.max(-.20,Math.min(.26,(v[KD_BV_N+1]+.22)*.34));don(b.solOm,Math.min(0,v[KD_BV_N])*.34,0,kl)}
  const can=a.kdFan;if(can)can.holder.quaternion.copy(can.localFrame);if(kol.Right)kdBvKol(kol.Right,v,0,rq,set);
  // çan beklerken dik durur; kesişte yerdeki vuruşun tutuşuna döner
  if(can&&v[21]<.995)can.holder.quaternion.copy(can.hand.getWorldQuaternion(q)).invert().multiply(rq).multiply(Q.setFromUnitVectors(KD_BV_Y,ax.set(-.16,.94,.30).normalize())).slerp(can.localFrame,Math.max(0,Math.min(1,v[21]))).normalize();
@@ -215,7 +224,7 @@ function kdBinekBoyun(m){
  const b=m.kdBinici?.kdBv,h=1-m.motion,d=Math.max(0,Math.min(.1,dt)),k=1-Math.exp(-d/.085),T=Number.isFinite(time)?time:0;
  // birinci dereceden gecikme ≈ 85 ms
  c.r+=((b?.acik?b.v[11]:0)-c.r)*k;c.d+=((b?.acik?b.v[23]:0)-c.d)*k;
- const agir=.0055*h*Math.sin(T*.53)*Math.sin(T*.19+1);m.obj.rotation.z=Math.max(-.022,Math.min(.022,.085*c.r))*h+agir;m.obj.position.y-=.016*c.d*h;
+ const agir=.0055*h*Math.sin(T*.53)*Math.sin(T*.19+1);m.obj.rotation.z=Math.max(-.020,Math.min(.020,.045*c.r))*h+agir;m.obj.position.y-=.016*c.d*h;
  if(c.b){c.q.copy(c.b.quaternion);c.on=true;const w=m.obj.getWorldQuaternion(KD_BV_Q[6]),e=(.012*Math.sin(T*.9)+.018*Math.sin(T*.37+.8))*h+.042*c.d*h,s=.022*Math.sin(T*.31)*h-.05*c.r*h,q=c.b.getWorldQuaternion(KD_BV_Q[7]);
   q.premultiply(KD_BV_Q[0].setFromAxisAngle(KD_BV_V[8].copy(KD_BV_X).applyQuaternion(w),e)).premultiply(KD_BV_Q[0].setFromAxisAngle(KD_BV_V[8].copy(KD_BV_Y).applyQuaternion(w),s));kdRigSetWorld(c.b,q)}
 }}
@@ -227,5 +236,41 @@ function kdBinekBoyun(m){
  const tur=a?.kdMounted&&a.kdBv?kdBvTur(a):null;if(!tur)return o(dt,a);if(tur==='can')return;// çanın kendi enerji izi zaten gerçek ucu izler
  const b=a.kdBv,L=[...a.kdSockets.values()],u=b.acik?b.t/b.sure:0,ac=b.acik&&u>.12&&u<.86;
  L.forEach((r,i)=>{const kes=tur!=='hancer'||(b.adim?'Left':'Right')===r.side;kdBladeTrailCiz(dt,a,r.holder,tur==='hancer'?'kdBladeTrail'+(r.side==='Left'?1:0):'kdBladeTrail',ac&&kes,{a:tur==='hancer'?.45:.40,col:0x9db4cc,hi:0xf6faff,pow:.74,life:tur==='cift'?.12:.11})})}}
+/* ---- binekte at kuyruğu: kökü kafaya bağlı, yer çekimiyle sarkan sönümlü zincir ----
+   Yerdeki saç hareketi her kemiğe aynı açıyı ekler; altı kemikte toplanınca hızlı binekte kuyruk yukarı kıvrılıyordu.
+   Burada her parçanın dünya yönü ayrı bir yaydır: dönüş birikmez, yukarı kalkamaz, sırtın ve omzun içine giremez. */
+const KD_SAC_V=Array.from({length:12},()=>new THREE.Vector3()),KD_SAC_Q=Array.from({length:3},()=>new THREE.Quaternion());
+function kdSacKur(a){
+ const L=[];a.obj.traverse(b=>{if(b.isBone&&/ponytail/i.test(b.name))L.push(b)});if(L.length<3)return a.kdSac={L:[]};
+ L.sort((x,y)=>{let n=0,m=0;for(let q=x;q.parent;q=q.parent)n++;for(let q=y;q.parent;q=q.parent)m++;return n-m});
+ return a.kdSac={L,bas:kdRigBone(a.obj,'Head'),boy:kdRigBone(a.obj,'Neck'),sirt:kdRigBone(a.obj,'Spine1'),d:L.map(()=>new THREE.Vector3()),h:L.map(()=>new THREE.Vector3()),kok:new THREE.Vector3(),hiz:new THREE.Vector3(),on:false}}
+function kdSacBinek(a,dt){
+ const c=a.kdSac||kdSacKur(a),n=c.L.length;if(!n)return;const [K,E,R,T,W,N,U,X,Pn,Bo,dv,Z]=KD_SAC_V,[q,w]=KD_SAC_Q,layer=kdRigLayer(a,'kdSeatLayer');
+ a.obj.updateWorldMatrix(true,true);c.L[0].getWorldPosition(K);const ilk=!c.on;if(ilk){c.kok.copy(K);c.hiz.set(0,0,0);c.on=true}
+ const adim=Math.max(1e-3,Math.min(.1,dt));W.subVectors(K,c.kok).divideScalar(adim);c.kok.copy(K);if(W.lengthSq()>3600)W.set(0,0,0);dv.subVectors(W,c.hiz);if(ilk||dv.lengthSq()>900)dv.set(0,0,0);c.hiz.copy(W);
+ const hiz=Math.hypot(W.x,W.z),ruz=.95*hiz/(hiz+9);W.y*=.25;W.multiplyScalar(hiz>.05?-ruz/hiz:0);
+ // sırtın dış yüzü: eğilen gövdeyle birlikte döner
+ a.obj.getWorldQuaternion(w);X.set(1,0,0).applyQuaternion(w);c.boy.getWorldPosition(Bo);U.subVectors(Bo,c.sirt.getWorldPosition(N)).normalize();N.crossVectors(U,X).normalize();if(N.dot(Z.set(0,0,-1).applyQuaternion(w))<0)N.negate();
+ Pn.copy(K);const parca=Math.max(1,Math.ceil(adim/.0125)),h=adim/parca;
+ for(let i=0;i<n;i++){
+  const b=c.L[i],v=c.d[i],g=c.h[i],u=i/(n-1);
+  if(i<n-1)R.subVectors(c.L[i+1].getWorldPosition(E),b.getWorldPosition(T));else R.subVectors(b.getWorldPosition(E),c.L[i-1].getWorldPosition(T));
+  const boy=R.length();R.divideScalar(boy||1);
+  // kök kısmı topuzun kendi yönünde kalır, uca doğru yer çekimi ve rüzgâr belirler
+  const tut=i===0?1:.80-.62*u;T.set(0,-1,0).addScaledVector(W,.35+.65*u).addScaledVector(N,.10).multiplyScalar(1-tut).addScaledVector(R,tut).normalize();
+  if(ilk||v.lengthSq()<.5){v.copy(T);g.set(0,0,0)}
+  if(i>0){g.addScaledVector(dv,-(.10+.34*u));const y=150-85*u,z=2*.62*Math.sqrt(y);
+   for(let k=0;k<parca;k++){g.addScaledVector(Z.subVectors(T,v),y*h).multiplyScalar(Math.exp(-z*h));v.addScaledVector(g,h)}v.normalize();g.addScaledVector(v,-g.dot(v));
+   const al=v.dot(T);if(al<.62){v.lerp(T,.5).normalize();g.multiplyScalar(.5)}// açısal sınır
+   if(v.y>-.22){v.y=-.22;v.normalize();if(g.y>0)g.y=0}// yatay ve sert hâle gelmez, yukarı kıvrılmaz
+  }else v.copy(T);
+  // sırta ve omza girmesin: uç noktası sırtın dış yüzünün dışında tutulur
+  E.copy(Pn).addScaledVector(v,boy);const der=Z.subVectors(E,Bo).dot(N),en=E.y<Bo.y+.04?.115:.095;if(i>0&&der<en){E.addScaledVector(N,en-der);v.subVectors(E,Pn).normalize();const ic=g.dot(N);if(ic<0)g.addScaledVector(N,-ic)}
+  Pn.addScaledVector(v,boy);
+  // kemiğin şu anki dünya yönü istenen yöne en kısa dönüşle getirilir
+  if(i<n-1)R.subVectors(c.L[i+1].getWorldPosition(E),b.getWorldPosition(T)).normalize();else R.copy(R).applyQuaternion(q.identity());
+  kdRigSave(layer,b);if(i<n-1){b.getWorldQuaternion(w);kdRigSetWorld(b,w.premultiply(q.setFromUnitVectors(R,v)))}
+ }}
+{const o=kdWeaponRigAfterPose;kdWeaponRigAfterPose=function(a,dt,m){const r=o.apply(this,arguments);if(m&&!dead&&a?.obj)kdSacBinek(a,dt);else if(a?.kdSac)a.kdSac.on=false;return r}}
 // Denetim: tarayıcı testleri bu durumu okur.
 window.__bvDur=()=>{const b=me?.kdBv;return b?{tur:b.tur,acik:b.acik,adim:b.adim,t:+b.t.toFixed(3),sure:+b.sure.toFixed(3),kavra:b.kavra,sol:b.solTau}:null};

@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.29.263",
+ "surum": "2026.12.29.264",
  "haberler": [
+  {
+   "tarih": "29 Aralık",
+   "baslik": "Binekte belden eğilerek vuruş",
+   "maddeler": [
+    "Binek üzerinde vuruş yeniden yapıldı: karakter belinden sağa eğilip aşağı keser, doğrulur, sola eğilip keser. Döngü hiç durmaz, kalça eyerde kalır.",
+    "Vuruş yüksekliği hedefe ve bineğe göre değişir: küçük canavarda daha derin, iri canavarda daha az eğilir. Hasar, menzil ve hız aynı.",
+    "Kılıç, çift el silah, çan ve hançer artık bineğin yanından aşağıya iner; binek boynunun üstünden geçerken yükselir.",
+    "Ninja binekte hançerlerini ters tutar: uçlar arkaya bakar, eller uylukların yanındadır, gövde öne eğiktir. Sağa sağ, sola sol hançerle vurur.",
+    "Ninja'nın at kuyruğu düzeltildi: hızlı binekte yukarı kıvrılmaz, arkaya ve aşağı sarkar, koşarken ve vuruşta gecikmeli salınır."
+   ]
+  },
   {
    "tarih": "29 Aralık",
    "baslik": "Envanter, binek yuvası ve ticaret",
