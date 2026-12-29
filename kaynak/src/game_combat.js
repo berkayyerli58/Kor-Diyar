@@ -48,7 +48,12 @@ function kdContactTime(an,dt){
 }
 function kdMarkContact(actor,heavy,critical){
  if(actor?.kdNin&&isRanged()||!actor?.an?.cur||actor.an.cur.getClip()?.name!==ATK.clip||P.ctl?.impactShake===false)return;
- const room=Math.max(0,ATK.end-now),T=kdKombo().dur,hold=Math.min(room*(actor.kdNin?.12:.22),(heavy?T[1]:T[0])+(critical?.008:0));
+ const room=Math.max(0,ATK.end-now),T=kdKombo().dur;
+ // Only the pose pauses. Repay the held frames before recovery ends.
+ const blade=actor.kdNin&&!mount&&/^kd_nin_d_atk[1-4]$/.test(ATK.clip);
+ const cap=blade?(heavy?.25:.18):actor.kdNin?.12:.22;
+ const beat=blade?(heavy?.052:.026):(heavy?T[1]:T[0])+(critical?.008:0);
+ const hold=Math.min(room*cap,beat);
  if(hold>.005)actor.an.kdContactPause={action:actor.an.cur,hold,debt:hold,rate:hold/(room*.82-hold)};
 }
 function kdFanAttackRequested(){return keys.Space||(kdQueuedActor===me&&now<=kdFanQueuedUntil)}
@@ -181,6 +186,8 @@ function kdContactVisual(t,heavy,melee,opts,critical){
  const s=sizeOf(t),y=H(t.x,t.z)+(t.kind==='stone'?2:1.2*s);
  if(!opts.secondary&&melee&&P.cls==='nin'&&!isRanged()){
   const prev=me.kdHancerTemas;
+  if(me.kdNin&&!mount&&/^kd_nin_d_atk[1-4]$/.test(ATK.clip)&&typeof kdNinBladeContact==='function')
+   kdNinBladeContact(me,t,y,heavy,critical,opts.step);
   me.kdHancerTemas={t,at:now,n:prev?.t===t&&now-prev.at<.85?prev.n+1:1}
  }
  if(!opts.secondary&&melee){kdMarkContact(me,heavy,critical);kdStrikeSparks(t,y,s,heavy,opts.step,critical)}

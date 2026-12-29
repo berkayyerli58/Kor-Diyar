@@ -400,22 +400,35 @@ function kdNinKusak(actor){
 }
 const KD_NIN_IZ={n:40,vs:`attribute float yas;varying float vY;varying float vK;attribute float ken;void main(){vY=yas;vK=ken;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fs:`varying float vY;varying float vK;uniform vec3 uA,uB;uniform float uG;void main(){float u=1.-vY;float g=pow(u,1.5)*smoothstep(0.,.62,vK)*(.30+.70*smoothstep(.70,1.,vK));gl_FragColor=vec4(mix(uA,uB,smoothstep(.78,1.,vK)*u)*g*uG,g*uG*.55);}`};
+// Receives a confirmed primary hit only. The combat layer already handles camera impulse.
+function kdNinBladeContact(actor,t,y,finish,critical,hand){
+ if(kdAySakin()||actor.kdNin.yay)return;
+ const h=actor.kdNin.holders[hand];
+ if(!h?.parent||!Number.isFinite(h.userData.bladeEnd))return;
+ const tip=h.localToWorld(new THREE.Vector3(0,h.userData.bladeEnd,0));
+ flash(tip.x,tip.y,tip.z,0xd9efff,finish?.59:.30,finish?.13:.09);
+ kdAyFx('echo',1,t.x,y,t.z,0,finish?1.04:critical?.76:.56)
+}
 function kdNinIz(actor){
  const r=actor.kdNin;if(!r||r.yay)return;const cl=actor.an?.cur?.getClip(),duzVur=/^kd_nin_d_atk/.test(cl?.name||''),vur=duzVur||/^kd_wsk_nin_d_/.test(cl?.name||'');
  if(!r.iz){if(!vur)return;r.iz=r.holders.map(h=>{const n=KD_NIN_IZ.n,g=new THREE.BufferGeometry(),I=[];for(const [k,s] of [['position',3],['yas',1],['ken',1]])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(n*2*s),s));for(let i=0;i<n*2;i++)g.attributes.ken.array[i]=i%2;for(let i=0;i<n-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(I);const m=new THREE.Mesh(g,new THREE.ShaderMaterial({vertexShader:KD_NIN_IZ.vs,fragmentShader:KD_NIN_IZ.fs,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{uA:{value:new THREE.Color(0x7a35e0)},uB:{value:new THREE.Color(0xe9dcff)},uG:{value:1}}}));m.frustumCulled=false;m.renderOrder=6;m.visible=false;scene.add(m);return {m,h,s:[]}})}
  for(let zi=0;zi<r.iz.length;zi++){
   const z=r.iz[zi],a=z.m.material.uniforms,ac=duzVur?kdNinIzAcik(actor.an.cur,zi):vur;
-  // Normal vuruş: yalnız kesen bıçakta, yalnız kesiş anında, dar çelik iz. Beceriler kendi renginde kalır.
+  // Normal vuruş: yalnız kesen bıçakta, yalnız kesiş anında, çelik iz. Beceriler kendi renginde kalır.
   if(ac){
    const art=duzVur?null:kdNinArt(actor.kdNinSkillLv),finish=cl.name==='kd_nin_d_atk4';
-   a.uA.value.setHex(art?.base??0x76859a);a.uB.value.setHex(art?.hi??0xf2f6fb);z.guc=art?.power??(finish?1.2:.8)
+   const blade=duzVur&&!mount;
+   a.uA.value.setHex(art?.base??(blade?0x8dbbdf:0x76859a));a.uB.value.setHex(art?.hi??0xf2f6fb);
+   z.guc=art?.power??(blade?(finish?1.74:1.15):(finish?1.2:.8));
+   z.life=blade?(finish?.225:.18):.17;
+   z.start=blade?(finish?.26:.46):(duzVur&&!finish?.62:.42)
   }
-  if(ac){z.h.updateWorldMatrix(true,false);const e=z.h.userData.bladeEnd,A=z.h.localToWorld(new THREE.Vector3(0,e*(duzVur&&cl.name!=='kd_nin_d_atk4'?.62:.42),0)),B=z.h.localToWorld(new THREE.Vector3(0,e*1.02,0)),s=z.s[0];if(!s||s.B.distanceTo(B)>.004){if(s&&s.B.distanceTo(B)>3)z.s.length=0;z.s.unshift({A,B,t:now})}}
-  while(z.s.length&&(now-z.s[z.s.length-1].t>.17||z.s.length>KD_NIN_IZ.n))z.s.pop();
-  z.m.visible=z.s.length>2;if(!z.m.visible)continue;if(!z.m.parent)scene.add(z.m);const p=z.m.geometry.attributes.position,y=z.m.geometry.attributes.yas,n=z.s.length;let yol=0;for(let i=1;i<n;i++)yol+=z.s[i].B.distanceTo(z.s[i-1].B);a.uG.value=Math.min(1,yol/.55)*(z.guc||1);
+  if(ac){z.h.updateWorldMatrix(true,false);const e=z.h.userData.bladeEnd,A=z.h.localToWorld(new THREE.Vector3(0,e*z.start,0)),B=z.h.localToWorld(new THREE.Vector3(0,e*1.02,0)),s=z.s[0];if(!s||s.B.distanceTo(B)>.004){if(s&&s.B.distanceTo(B)>3)z.s.length=0;z.s.unshift({A,B,t:now})}}
+  while(z.s.length&&(now-z.s[z.s.length-1].t>z.life||z.s.length>KD_NIN_IZ.n))z.s.pop();
+  z.m.visible=z.s.length>2||(duzVur&&z.s.length===2);if(!z.m.visible)continue;if(!z.m.parent)scene.add(z.m);const p=z.m.geometry.attributes.position,y=z.m.geometry.attributes.yas,n=z.s.length;let yol=0;for(let i=1;i<n;i++)yol+=z.s[i].B.distanceTo(z.s[i-1].B);a.uG.value=Math.min(1,yol/.55)*(z.guc||1);
   // Örnekler arası yumuşak eğriyle doldurulur: düşük karede de iz köşeli görünmez.
   const N=KD_NIN_IZ.n,al=(k,u,q)=>{const c=i=>z.s[Math.max(0,Math.min(n-1,i))][k],a=c(q-1),b=c(q),d=c(q+1),e=c(q+2),u2=u*u,u3=u2*u,h=j=>.5*(2*b[j]+(d[j]-a[j])*u+(2*a[j]-5*b[j]+4*d[j]-e[j])*u2+(3*b[j]-a[j]-3*d[j]+e[j])*u3);return [h('x'),h('y'),h('z')]};
-  for(let i=0;i<N;i++){const f=i/(N-1)*(n-1),q=Math.min(n-2,Math.floor(f)),u=f-q,t=z.s[q].t+(z.s[q+1].t-z.s[q].t)*u,v=Math.min(1,Math.max((now-t)/.17,f/(n-1)));p.setXYZ(i*2,...al('A',u,q));p.setXYZ(i*2+1,...al('B',u,q));y.array[i*2]=y.array[i*2+1]=v}p.needsUpdate=y.needsUpdate=true;
+  for(let i=0;i<N;i++){const f=i/(N-1)*(n-1),q=Math.min(n-2,Math.floor(f)),u=f-q,t=z.s[q].t+(z.s[q+1].t-z.s[q].t)*u,v=Math.min(1,Math.max((now-t)/z.life,f/(n-1)));p.setXYZ(i*2,...al('A',u,q));p.setXYZ(i*2+1,...al('B',u,q));y.array[i*2]=y.array[i*2+1]=v}p.needsUpdate=y.needsUpdate=true;
  }
 }
 function kdNinYayAn(actor){
