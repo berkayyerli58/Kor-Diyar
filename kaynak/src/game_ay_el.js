@@ -16,7 +16,7 @@ void main(){vec2 p=(vUv-.5)*2.*uPa;float rr=length(p);if(rr>uPa)discard;p/=uBoy;
    float al=clamp((s1*1.25+s2*.8+si*(.85+.14*uKat))*st,0.,.9);
    em+=T*st*(uMor*si*(.75+.16*uKat)+uOrta*s1*(1.10+.06*uKat)+mix(uOrta,uHi,.45)*s2*(.72+.08*uKat)+uHi*dm*(1.5+.55*uKat));em+=T*uKoyu*al*.6;T*=1.-al*.80;}}
  // sıcak çekirdek: düzensiz, yumuşak nabız
- float na=.80+.34*(N(vec3(t*.115,.2,.7)).x-.5)*2.+.10*sin(t*3.6+sin(t*1.3)*1.4),ck=exp(-r*r*mix(46.,20.,uMod)),hl=exp(-r*r*mix(9.,5.,uMod));
+ float na=.80+.34*(N(vec3(t*.115,.2,.7)).x-.5)*2.+.10*sin(t*3.6+sin(t*1.3)*1.4),ck=exp(-r*r*mix(66.,20.,uMod)),hl=exp(-r*r*mix(11.5,5.,uMod));
  vec3 is=(uSic*ck*1.15+uCore*ck*ck*.55+mix(uOrta,uSic,.40)*hl*(.22+.02*uKat))*na*(1.+.5*uVur);
  // kısa ömürlü arklar: avuçtan dışa, yüzey boyunca ve bileğe
  float g=0.,px=fwidth(p.x)*.7;
@@ -59,7 +59,7 @@ function kdElTick(dt){
  if(!ac&&hz<0&&s.g<=0&&s.hz<.01){kdElBirak(a);return}
  const o=a.obj.position,uz=kdZhUzak(o.x,o.z),d=camera.position.distanceTo(o),gor=!!a.obj.visible&&uz<3&&d<60;if(!s.G.parent)scene.add(s.G);s.G.visible=gor;s.T.value=(s.T.value+dt)%1024;if(!gor){s.yeni=true;return}
  camera.matrixWorld.extractBasis(s.E[0].value,s.E[1].value,s.E[2].value);const q=kdSkillRank(s.lv),i=q.index,c=s.el.position,eu=s.el.material.uniforms;s.sic.value.setHex(KD_EL_SICAK[i]);for(const k of KD_EL_PARCA)s[k].visible=false;
- if(!kdElAvuc(s,a,c,eu.uBil.value))return;const g=Math.max(s.g,s.hz),R=.108+.009*i,dusuk=VQ()<.6,vur=hz>=0?S_(.44,.56,hz)*(1-S_(.60,.95,hz)):0;
+ if(!kdElAvuc(s,a,c,eu.uBil.value))return;const g=Math.max(s.g,s.hz),R=(.108+.009*i)*1.22,dusuk=VQ()<.6,vur=hz>=0?S_(.44,.56,hz)*(1-S_(.60,.95,hz)):0;
  // hızlı harekette 0,1 saniyelik iz: enerji elde kalır, yalnız gölgesi uzar
  if(s.yeni){s.on.copy(c);s.yeni=false}else s.on.lerp(c,1-Math.exp(-dt/.055));s.kay.subVectors(c,s.on);if(s.kay.lengthSq()>.0784)s.kay.setLength(.28);
  kdElRenk(s.el,s,q);s.el.visible=g>.01;s.el.quaternion.copy(camera.quaternion);s.el.scale.setScalar(2*1.85*R);eu.uG.value=Math.min(1,g*1.15);eu.uBoy.value=.45+.55*S_(0,1,g)+.12*vur;eu.uVur.value=vur;eu.uAd.value=d<9?(dusuk?9:12):d<20?8:5;
@@ -74,3 +74,15 @@ const kdElNabiz=t=>Math.max(0,1-Math.abs(t-.57)/.13);
 {const o=update;let t=0;update=function(dt){o(dt);if((t+=dt)<1)return;t=0;for(const s of [...KD_EL_HEPSI])if(now-s.son>1.5||now<s.son)kdElBirak(s.a)}}
 // Programlar öteki Ay Işığı efektleriyle birlikte yükleme ekranında derlenir.
 {const o=kdAyOrnekler;let ek=null;kdAyOrnekler=function(){const L=o();if(!ek){const s=kdElKur(null);ek=KD_EL_PARCA.filter(k=>k!=='bas').map(k=>{const m=s[k];m.visible=true;m.removeFromParent();m.kdPaylas=true;return m});L.push(...ek)}return L}}
+/* ---- geniş etekli zırhlar: duran ve yürüyen Ay Işığı'nın sol eli etekten çıkar ----
+   Düzeltme her karede klibin kendi pozu üstüne kurulur ve bir sonraki kareden önce geri alınır; birikmez. Saldırı ve becerilerde ağırlığı sıfıra iner. */
+const KD_AY_ETEK={10:.36},KD_AY_KOL_W={idle:1,kd_guard_idle:1,kd_select_idle:1,walk:.8,run:.35},KD_AY_KOL_T=[0,1,2,3].map(()=>new THREE.Quaternion()),KD_AY_KOL_X=new THREE.Vector3();
+function kdAyKolGeri(a){const s=a?.kdAyKol;if(!s?.on)return;s.on=false;s.ust.quaternion.copy(s.q0);s.on_.quaternion.copy(s.q1)}
+function kdAyKolAc(a,dt){
+ const ek=KD_AY_ETEK[+(/spi_armor_t(\d+)/.exec(a?.kdArmor?.model||'')?.[1]??-1)]||0;let s=a?.kdAyKol;if(!ek&&!s)return;
+ if(!s||s.obj!==a.obj){const u=kdRigBone(a.obj,'LeftArm'),o=kdRigBone(a.obj,'LeftForeArm');if(!u||!o)return;s=a.kdAyKol={obj:a.obj,ust:u,on_:o,q0:new THREE.Quaternion(),q1:new THREE.Quaternion(),w:0,on:false}}
+ const h=ek*(KD_AY_KOL_W[a.an?.cur?.getClip().name]||0);s.w+=(h-s.w)*(1-Math.exp(-Math.min(.1,dt)*13));if(s.w<.004)return;kdAyKolGeri(a);s.q0.copy(s.ust.quaternion);s.q1.copy(s.on_.quaternion);s.on=true;
+ const [F,D,W,K]=KD_AY_KOL_T;a.obj.getWorldQuaternion(F);KD_AY_KOL_X.set(0,0,1).applyQuaternion(F);
+ for(const [b,k] of [[s.ust,s.w],[s.on_,-s.w*.30]]){D.setFromAxisAngle(KD_AY_KOL_X,k);b.getWorldQuaternion(W).premultiply(D);b.parent.getWorldQuaternion(K).invert();b.quaternion.copy(K.multiply(W));b.updateWorldMatrix(false,true)}}
+{const o=kdFanRestore;kdFanRestore=function(a){kdAyKolGeri(a);return o.apply(this,arguments)}}
+{const o=kdFanPose;let t=new WeakMap();kdFanPose=function(a){const r=o.apply(this,arguments);if(a?.kdFan||a?.kdAyKol){const n=performance.now(),e=t.get(a)??n;t.set(a,n);kdAyKolAc(a,Math.max(.001,(n-e)/1000))}return r}}

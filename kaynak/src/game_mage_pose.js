@@ -330,9 +330,11 @@ function kdNaturalGait(g,cls,height){
     const guardPitch=guard?(armed?(heavy?.13:mage?.07:.12):.13):0;
     const upperPitch=swing+guardPitch+flourish+(moving&&heavy?(sword?.15:.06):0)+(running?(free||!armed?-.10:.035):.005)+(moving?.027*l.sign*Math.sin(2*k-.35):0),bend=moving?(running?(sword?.62:free?1.22:armed?(mage?1.05:.52):1.22):(sword?.46:free?.21:armed?(mage?.92:.18):.26)):(armed&&!empty?(mage?1.055:spirit?.275:.52):heavy?.42:.34);
     const flex=bend+gesture*(heavy?.30:mage?(armed?.10:.45):spirit?.36:.25)+(guard?(armed?(heavy?.20:mage?.21:.22):.43):0)+(moving?(running?(sword?.065:.12):.055)*(1-l.sign*Math.cos(k-.48)):.021*Math.sin(2*k-.62)+.009*settle);
-    const outward=armed&&!empty?(spirit?.535:heavy?(moving?.32:.40):.41):heavy?(moving?.26:.36):.17;
+    // Ay Işığı'nın sol eli geniş eteğe girmesin: kol omuzdan açılır, dirsekte hafifçe içe döner; koşuda salınım serbest kalır.
+    const acik=spirit&&!armed?(running?.09:moving?.17:.25):0,on_=acik*.62;
+    const outward=acik+(armed&&!empty?(spirit?.535:heavy?(moving?.32:.40):.41):heavy?(moving?.26:.36):.17);
     const arc=show?(heavy&&armed?.22*Math.sin(gesture*3):spirit?.25*gesture:mage&&!armed?.12*gesture:0):0;
-    const upper=V(l.sign*(outward+arc),-Math.cos(upperPitch),Math.sin(upperPitch)).normalize(),lower=V(l.sign*(armed&&spirit&&!empty?.07:.025),-Math.cos(upperPitch+flex),Math.sin(upperPitch+flex)).normalize();
+    const upper=V(l.sign*(outward+arc),-Math.cos(upperPitch),Math.sin(upperPitch)).normalize(),lower=V(l.sign*((armed&&spirit&&!empty?.07:.025)+on_),-Math.cos(upperPitch+flex),Math.sin(upperPitch+flex)).normalize();
     const wrist=shoulder.clone().addScaledVector(upper,l.upperLen*.995).addScaledVector(lower,l.foreLen*.995);
     ik(l.arm,l.elbow,l.hand,wrist,V(l.sign*(heavy&&!moving?.55:.14),0,-1));
     set(l.hand,q(l.elbow).multiply(l.foreQ.clone().invert()).multiply(l.handQ));

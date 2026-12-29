@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.29.259",
+ "surum": "2026.12.29.260",
  "haberler": [
+  {
+   "tarih": "29 Aralık",
+   "baslik": "Dehşet yeniden doğdu, Ay Işığı'nın kolu açıldı",
+   "maddeler": [
+    "Dehşet baştan tasarlandı: ayaklarının altında kaynayan büyü havuzu, çevrenden yükselen karanlık ve başının üstünde yanan ruh tek bir büyü gibi akar.",
+    "Kurukafanın yüzü yenilendi: çekik öfkeli gözler, sıkılı dişler. Keskin değil; yumuşak, yarı saydam ve mor alevlerin içinde.",
+    "Üç bölüm de Dehşet sürdükçe kalır, bitince birlikte söner. Hasar, süre, bekleme ve SP aynıdır.",
+    "Ay Işığı'nın sol kolu omuzdan hafifçe açıldı; el artık eteğin içine girmiyor.",
+    "Saldırı+ büyüsü sol elde yaklaşık %22 büyüdü."
+   ]
+  },
   {
    "tarih": "29 Aralık",
    "baslik": "Saldırı+ büyüsü artık sol elde",

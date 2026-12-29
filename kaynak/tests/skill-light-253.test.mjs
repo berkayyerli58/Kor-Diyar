@@ -6,7 +6,7 @@ const src=readFileSync(new URL('../src/game_bs_fx.js',import.meta.url),'utf8');
 const part=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 const ruh=readFileSync(new URL('../src/game_bs_ruh.js',import.meta.url),'utf8');
 const make=new Function('THREE','KD_FX_VS','KD_KARE_GEO','KD_BS_SERIT_GEO','KD_BS_SERIT_VS','KD_DEV_GURULTU',
- ruh+part('const KD_BS_NOKTA_GEO=', 'const kdBsBedenler=')+part('function kdBsSpirit(', 'const KD_BS_HAZ=')+
+ ruh+readFileSync(new URL('../src/game_bs_dehset.js',import.meta.url),'utf8')+part('const KD_BS_NOKTA_GEO=', 'const kdBsBedenler=')+part('function kdBsSpirit(', 'const KD_BS_HAZ=')+
  'return {create:kdBsIsikKur,orbit:kdBsOrbit,show:kdBsSpirit}')(
  THREE,'',new THREE.PlaneGeometry(),new THREE.PlaneGeometry(),'','');
 test('One skull at waist height follows a moving wearer through a full orbit',()=>{

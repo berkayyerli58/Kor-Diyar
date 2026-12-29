@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.260 — Dehşet yeniden doğdu, Ay Işığı'nın kolu açıldı
+- `src/game_bs_dehset.js`: havuz (araziye serilen örgü), yükselen hale (ışın-silindir taraması, 4-10 adım), kor, ruhsal alev, yumuşak yüz. Yüz ayrı model: `ruh_yuz*` (`tools/ruh/kafa.py`); Büyülü Zırh'ın koruyucu ruhu `ruh_kafa*` ile aynı kaldı.
+- Etki anı 0,853 sn ve hareket 1,55 sn değişmedi. Ömür `P.fx.bsDehset`.
+- Ay Işığı sol kol: `kdNaturalGait` içinde (`acik`), kabarık etekli kademe 10 için `KD_AY_ETEK` ek düzeltmesi (`game_ay_el.js`).
+- Doğrulandı (düşük ayar): dört kademe, hazırlık, bitiş, üç güçlendirme birlikte, gece; 14 zırhın hepsinde kol.
+- Denenmedi: gerçek kartta FPS, yüksek ayar, iki istemci, dik yamaç ve merdiven. Kademe 12'nin geniş kol ağzı eli yer yer örter.
+
 ## 2026.12.29.259 — Saldırı+ büyüsü artık sol elde
 - `src/game_ay_el.js`: sol avuçta hacim taraması (kart içinde 5-13 adım), ortak gürültü ve kademe renkleri `game_bs_ruh.js`'ten. Ömür yalnız `P.fx.aySaldiri`'dan okunur; ek ağ iletisi, ışık ve sayaç yok.
 - Hareket süresi 1,18 sn ve etki anı 0,56 sn korunur; yalnız pozlar değişti. `game_ay_fx.js`'teki eski bilek halkası, çan ışığı ve bilek kurdelesi Saldırı+ için kaldırıldı.
