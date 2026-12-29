@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.255 — Yelkor kapıları ve yer döşemesi
+- Döşeme araziyle birebir aynı yükseklikteydi (yaklaşık 4.400 m²); `KD_DOSEME_PAY` ile 1,2 cm kaldırıldı, meydan plakalarının altında kalır.
+- Kapı geçidindeki kemer taşları duvarla aynı düzlemdeydi, 4 cm öne alındı. Orta geçidin kanatları kaldırıldı, çarpışma kutusu buna göre daraltıldı.
+- Üst üste binen yüzeyler oyun içinde üçgen taramasıyla ölçüldü: döşeme-arazi ve kapı taşı-duvar çakışması sıfır. Fiziksel ekran kartında bakılmadı.
+
 ## 2026.12.29.250 — Kara Büyücü'nün ikinci yolu: Büyülü Silah Ustası
 - Yeni yol `mag_silah`; `mag_element` değişmedi, `mag_karanlik` uykuda kaldı. Ayrıntı ve denge farkları: `kaynak/docs/buyulu-silah-250.md`.
 - Dosyalar: `game_bs_hareket.js`, `game_bs.js`, `game_bs_fx.js`; diğer dosyalarda yalnız küçük bağlantılar.

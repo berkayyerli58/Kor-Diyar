@@ -520,8 +520,8 @@ function kdYelkorShop(key,b){
 }
 /* Şehir kapısı: üç kemerli, aşağı doğru genişleyen taş gövde; tek tek kemer taşları, korkuluk, iki katlı köşk ve iki yan köşk. */
 function kdKemerTas(g,cx,cy,r,z,M,n=13){// kemeri çevreleyen ayrı taşlar ve kilit taşı
- const orta=(n-1)/2;for(let i=0;i<n;i++){const a=Math.PI*(i+.5)/n,k=i===orta,h=k?1.02:.70,q=uvBox(Math.PI*(r+.35)/n-.045,h,k?.50:.36,1.2);q.translate(0,r+h/2-.02,0);q.rotateZ(a-Math.PI/2);q.translate(cx,cy,z);mesh(q,k?M.stone:i%2?M.stoneDark:M.granite,0,0,0,0,g)}
- for(const s of [-1,1])for(let k=0;k<Math.floor(cy/.62);k++)mesh(uvBox(k%2?.62:.44,.58,k%2?.40:.34,1.2),k%2?M.granite:M.stoneDark,cx+s*(r+(k%2?.31:.22)),.31+k*.62,z,0,g)}
+ const orta=(n-1)/2;for(let i=0;i<n;i++){const a=Math.PI*(i+.5)/n,k=i===orta,h=k?1.02:.70,q=uvBox(Math.PI*(r+.35)/n-.045,h,k?.50:.36,1.2);q.translate(0,r+h/2-.05,0);q.rotateZ(a-Math.PI/2);q.translate(cx,cy,z);mesh(q,k?M.stone:i%2?M.stoneDark:M.granite,0,0,0,0,g)}
+ for(const s of [-1,1])for(let k=0;k<Math.floor(cy/.62);k++)mesh(uvBox(k%2?.62:.44,.58,k%2?.40:.34,1.2),k%2?M.granite:M.stoneDark,cx+s*(r+(k%2?.27:.185)),.31+k*.62,z,0,g)}
 function kdKorkuluk(g,w,d,y,M,bos=[]){// taş babalar arasında delikli korkuluk
  const n=Math.round(w/1.75);for(const zz of [d/2,-d/2]){for(let i=0;i<=n;i++){const x=-w/2+w*i/n;mesh(uvBox(.34,1.18,.34,1),M.stone,x,y+.59,zz,0,g);mesh(uvBox(.46,.13,.46,1),M.stoneDark,x,y+1.22,zz,0,g);mesh(new THREE.SphereGeometry(.15,10,7),M.stone,x,y+1.40,zz,0,g);
    if(i<n){const c=x+w/n/2,L=w/n-.3;mesh(uvBox(L,.15,.22,1),M.stoneDark,c,y+.95,zz,0,g);mesh(uvBox(L,.20,.24,1),M.stone,c,y+.12,zz,0,g);for(let b=0;b<4;b++)mesh(new THREE.CylinderGeometry(.075,.10,.66,8),M.stone,x+.17+L*(b+.5)/4,y+.55,zz,0,g)}}}
@@ -541,11 +541,11 @@ function kdSehirKapisi(x,z,t){
  for(const c of [-W/2+1.55,-(ow+(ux-yw-ow)/2),ow+(ux-yw-ow)/2,W/2-1.55])for(const s of [-1,1]){const b=uvBox(.92,Hh-.9,.7,2),q=b.attributes.position;for(let i=0;i<q.count;i++)if(q.getY(i)<0)q.setZ(i,q.getZ(i)+s*.55);b.computeVertexNormals();mesh(b,M.stone,c,(Hh-.9)/2,s*(D/2+.18),0,g);mesh(uvBox(1.12,.2,.95,1),M.stoneDark,c,Hh-.88,s*(D/2+.2),0,g)}
  for(const s of [-1,1]){const f=(D/2+.40);kdKemerTas(g,0,oh,ow,s*f,M,15);for(const c of [-ux,ux])kdKemerTas(g,c,yh,yw,s*f,M,13)}
  mesh(uvBox(ow*2+.2,.16,D+2.2,2),gmat('cobblestone_floor_08','#a8a49c'),0,.02,0,0,g);
- // orta kapı: açık, tunç çivili iki kanat · yanlar: inik demir parmaklık
- for(const s of [-1,1]){mesh(uvBox(.20,oh+1.2,2.5,1.4),M.red,s*(ow-.14),(oh+1.2)/2,-.35,0,g);for(const y of [.55,2.05,3.55])mesh(uvBox(.26,.20,2.54,1),M.iron,s*(ow-.15),y,-.35,0,g);for(let a=0;a<5;a++)for(let b=0;b<6;b++)mesh(new THREE.SphereGeometry(.065,7,5),M.bronze,s*(ow-.26),.35+b*.62,-1.4+a*.52,0,g);
+ // orta geçit açık ve kapısız · yanlar: inik demir parmaklık
+ for(const s of [-1,1]){
   const u=s*ux;for(let k=-5;k<=5;k++){const X=k*.42,H_=yh+Math.sqrt(Math.max(0,yw*yw-X*X))-.05;mesh(new THREE.CylinderGeometry(.062,.062,H_,8),M.iron,u+X,H_/2,0,0,g);const tip=new THREE.ConeGeometry(.10,.26,8);tip.rotateX(Math.PI);mesh(tip,M.iron,u+X,.10,0,0,g)}
   for(const y of [.75,1.65,2.55,3.45]){const L=2*Math.sqrt(Math.max(.2,yw*yw-Math.max(0,y-yh)**2))-.1;mesh(uvBox(L,.13,.17,1),M.iron,u,y,0,0,g);for(let k=-5;k<=5;k++)if(Math.abs(k*.42)<L/2)mesh(new THREE.SphereGeometry(.095,7,5),M.bronze,u+k*.42,y,.05,0,g)}
-  const mid=s*(W/2+ow-.4)/2;COL.push({x:x+Math.cos(t)*mid,z:z-Math.sin(t)*mid,hw:(W/2-ow+.4)/2,hd:D/2+.35,ry:t})}
+  const mid=s*(W/2+ow-.1)/2;COL.push({x:x+Math.cos(t)*mid,z:z-Math.sin(t)*mid,hw:(W/2-ow+.1)/2,hd:D/2+.35,ry:t})}
  kdKorkuluk(g,W+.3,D+.35,Hh+.18,M);
  // köşkler
  let y=storey(g,9.4,4.6,Hh+.0,2.5,M,{door:1,wallM:M.red});roof3(g,9.4,4.6,y-.05,1.15,1.7,.70,M.tileD,true,false);y=storey(g,7.4,3.2,y+.62,1.55,M,{wallM:M.red});roof3(g,7.4,3.2,y-.05,2.15,1.75,1.05,M.tileD,true,true);
@@ -666,6 +666,8 @@ function kdYelkorMarketLights(){
 }
 // One continuous sheet of paving, with a common stone scale at every junction.
 // Rasterize only the nearby cells at load time. No per-frame path queries.
+// Döşeme arazinin tam üstüne çizilirse yürürken iki doku titreşir. Pay, meydan plakalarının (en az 1,7 cm) altında kalmalı.
+const KD_DOSEME_PAY=.012;
 function kdYelkorPaving(V){
  const step=.5,stride=401,mid=200,mask=new Uint8Array(stride*stride);
  const smooth=THREE.MathUtils.smoothstep;
@@ -693,7 +695,7 @@ function kdYelkorPaving(V){
  function point(k){
   if(ids[k])return ids[k]-1;
   const x=(k%stride-mid)*step,z=(Math.floor(k/stride)-mid)*step;
-  vertices.push(V.x+x,H(V.x+x,V.z+z),V.z+z);const u=x+.19*Math.sin(z*.67)+.43*Math.sin(x*.42+z*.16);
+  vertices.push(V.x+x,H(V.x+x,V.z+z)+KD_DOSEME_PAY,V.z+z);const u=x+.19*Math.sin(z*.67)+.43*Math.sin(x*.42+z*.16);
   const v=-z+.21*Math.sin(x*.69)+.38*Math.sin(z*.5-x*.18);
   uv.push((u+.18*v)/4.28,(v-.18*u)/3.59);
   // Low-frequency stone patina plus moss close to the feathered edge.
