@@ -270,7 +270,7 @@ function playerModelMaterial(c,g,m,preview=false){const n=m.clone();
  return preview?n:reg(n);
 }
 function playerModelAnim(ch,g){const an=new Anim(ch);if(g.userData?.meshy){an.kdBlend=true;const once=an.once.bind(an);
- an.once=(n,ts=1,fade=.1)=>{if(!ch.acts[n])n=({dodge:'run',block:'cast',draw:'cast'})[n]||n;const a=ch.acts[n];if(a&&n!=='death'&&!a.getClip().userData?.kdFanCast&&!a.getClip().userData?.kdFanStrike&&!a.getClip().userData?.kdShowcase)ts=Math.max(ts,a.getClip().duration/(n==='hit'?.45:1.25));return once(n,ts,fade)}
+ an.once=(n,ts=1,fade=.1)=>{if(!ch.acts[n])n=({dodge:'run',block:'cast',draw:'cast'})[n]||n;const a=ch.acts[n];if(a&&n!=='death'&&!a.getClip().userData?.kdBsCast&&!a.getClip().userData?.kdFanCast&&!a.getClip().userData?.kdFanStrike&&!a.getClip().userData?.kdShowcase)ts=Math.max(ts,a.getClip().duration/(n==='hit'?.45:1.25));return once(n,ts,fade)}
  }return an;}
 let FITM=null;// Paladin kılıcından ölçülen tutuş (metre cinsinden), kılıçsız modellere uygulanır
 function measureFit(){const ch=makeChar(WAR,1.86,m=>m);me={obj:ch.obj,an:new Anim(ch)};ch.obj.updateMatrixWorld(true);const f=weaponFit();if(f){const ws=new THREE.Vector3();HAND.getWorldScale(ws);FITM={dir:f.dir.clone(),grip:f.grip.clone().multiplyScalar(ws.x),len:f.len*ws.x}}me=null;HAND=null;SWORD0=null}

@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.261 — Dehşet düzeltmesi
+- Kök neden: `actor.once` 1,25 sn'den uzun klipleri hızlandırıyordu; Dehşet (1,55 sn) klibi 1,24 kat hızlı oynarken etki zamanlayıcısı gerçek sürede (0,85 sn) kalıyordu. `kdFlowFree` 0,79 sn'de serbest bırakınca Space/sıradaki beceri klibi değiştiriyor, `ok()` düşüyor ve etki hiç açılmıyordu.
+- Düzeltme: `kdBsCast` klipleri hızlandırmadan muaf. Asa modeli yenilenirse beceri iptal olmaz.
+- Tarayıcıda denendi: dururken, Space basılı, yürürken, Dehşet→Zırh zinciri; hepsinde `bsDehset` açıldı.
+
 ## 2026.12.29.260 — Dehşet yeniden doğdu, Ay Işığı'nın kolu açıldı
 - `src/game_bs_dehset.js`: havuz (araziye serilen örgü), yükselen hale (ışın-silindir taraması, 4-10 adım), kor, ruhsal alev, yumuşak yüz. Yüz ayrı model: `ruh_yuz*` (`tools/ruh/kafa.py`); Büyülü Zırh'ın koruyucu ruhu `ruh_kafa*` ile aynı kaldı.
 - Etki anı 0,853 sn ve hareket 1,55 sn değişmedi. Ömür `P.fx.bsDehset`.
