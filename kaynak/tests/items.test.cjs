@@ -33,7 +33,7 @@ run("kdShopTab='sat';kdBuy('gear:ayak:0')");assert.equal(P.gold,1060,'Sat açık
 // Değerli eşya sorulmadan satılmaz.
 state.sellPrice=()=>60;P.inv[0].plus=5;let kac=P.inv.length;run('kdSellClick(0)');assert.equal(P.inv.length,kac);run('kdSellClick(0)');assert.equal(P.inv.length,kac-1);assert.equal(P.gold,1120);
 run('renderInv()');assert.match(els['#grid'].innerHTML,/Alkarısı Sandığı/);assert.match(els['#grid'].innerHTML,/Beceri Kitabı/);assert.match(els['#grid'].innerHTML,/Buz Kristali/);assert.match(els['#grid'].innerHTML,/Can İksiri/);
-run("kdSelected='chest_alkarisi';renderInv()");assert.match(els['#mats'].innerHTML,/data-use="chest_alkarisi"/);
+run("kdSelected='chest_alkarisi';renderInv()");assert.match(els['#grid'].innerHTML,/on" data-kd-stack="chest_alkarisi"/);assert.equal(els['#mats']?.innerHTML||'','','çantanın altında sabit bilgi paneli yok');
 run('renderInv()');assert.match(els['#grid'].innerHTML,/SP İksiri/);assert.doesNotMatch(els['#kdBagNav'].innerHTML,/data-kd-bag=/);assert.equal(els['#kdBagNav'].innerHTML.match(/data-kd-page=/g).length,4);
 state.SHOPF='';P.gold=260;run("kdShopTab='al';kdRenderShop()");assert.match(els['#sysBd'].innerHTML,/data-kd-buy="wing:0"/);assert.match(els['#sysBd'].innerHTML,/pot:mp_s/);assert.doesNotMatch(els['#sysBd'].innerHTML,/gear:zirh/);
 assert.deepEqual(Array.from(run("QUEST_DEF.map(q=>q.lvl)")),[5,10,10,12,12,16,18,20]);

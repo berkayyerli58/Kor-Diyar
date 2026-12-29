@@ -26,11 +26,11 @@ function kdGemPut(it,id){
  const g=kdGemOf(id);if(!g||!it||!(P.mats[id]>0))return false;if(it.type!==g.t){log(g.n+' yalnızca '+(g.t==='silah'?'silaha':'zırha')+' takılır.','#ff8a70');return false}
  it.s=(Array.isArray(it.s)?it.s:[]).filter(kdGemOf).slice(0,KD_SOCKETS);const same=it.s.findIndex(x=>kdGemOf(x).kind===g.kind);
  if(same>=0){if(kdGemOf(it.s[same]).p>=g.p){log('Bu eşyada zaten '+kdGemName(kdGemOf(it.s[same]))+' var.','#ffbd84');return false}it.s[same]=id}
- else if(it.s.length>=KD_SOCKETS){log('Taş yuvaları dolu. Önce eşyayı seçip bir taşı sök.','#ffbd84');return false}else it.s.push(id);
+ else if(it.s.length>=KD_SOCKETS){log('Taş yuvaları dolu. Shift + sağ tık ile bir taşı sök.','#ffbd84');return false}else it.s.push(id);
  P.mats[id]--;log(kdGemName(g)+' takıldı: '+itemName(it),g.c);sfx.ef();calc();refreshWins();save();return true}
 let kdGemUse=()=>{};// game_pencere.js: taş, pencereden onaylanarak basılır
 let kdGemOutKey='';
-function kdGemOut(j){const it=getSel();if(!it?.s?.[j])return;const key=it.u+':'+j;if(kdGemOutKey!==key){kdGemOutKey=key;log('Taş sökülünce kırılır. Onaylamak için bir kez daha tıkla.','#ffbd84');return}kdGemOutKey='';const g=kdGemOf(it.s[j]);it.s.splice(j,1);log((g?kdGemName(g):'Taş')+' söküldü ve kırıldı.','#c9b48a');calc();refreshWins();save()}
+function kdGemOut(j){const it=getSel();if(!it?.s?.[j])return;const key=it.u+':'+j;if(kdGemOutKey!==key){kdGemOutKey=key;log('Taş sökülünce kırılır. Onaylamak için bir kez daha tıkla.','#ffbd84');return}kdGemOutKey='';const g=kdGemOf(it.s[j]);it.s.splice(j,1);log((g?kdGemName(g):'Taş')+' söküldü ve kırıldı.','#c9b48a');kdSorKapat();calc();refreshWins();save()}
 function kdGemMerge(id){const g=kdGemOf(id);if(!g||g.p>3||!(P.mats[id]>=3))return;P.mats[id]-=3;const n='gem_'+g.kind+'_'+(g.p+1);P.mats[n]=(P.mats[n]||0)+1;kdSelected=P.mats[id]>0?id:n;log('Üç taş birleşti: '+MATDEF[n].n,g.c);sfx.up();refreshWins();save()}
 // Düşme: yüksek seviyeli taş daha iyi ruh taşı bırakır.
 const KD_GEM_DROP=[[8,[66,26,8,0,0]],[14,[48,32,15,5,0]],[20,[34,32,21,10,3]],[999,[22,28,26,16,8]]];
@@ -51,14 +51,14 @@ function kdItemTip(it,yalin=false,eski=null){
  h+=kdOsSatir(it);for(const b of it.b||[])h+=kdTipRow(esc(bText(b)),'efs');const bos=CFG.efsun.max-(it.b?.length||0);if(bos>0)h+=kdTipRow(bos+' efsun yuvası boş','sol');
  h+=kdTipRow('[ Giyilebilir ]','gri')+kdTipRow(KD_CLS_TR[cls]||'Bütün sınıflar',cls&&cls!==P.cls?'kir':'');
  if(kdCiftEl(it))h+=kdTipRow('Çift el · Zihinsel Savaşçı becerileri','gri');
- if(it.type==='silah'||it.type==='zirh'){h+='<div class="ti-tas">';for(let i=0;i<KD_SOCKETS;i++){const g=kdGemOf(it.s?.[i]);h+='<div><i>'+(g?kdGemArt(g):'')+'</i>'+(g?'<span><b style="color:'+g.c+'">'+kdGemName(g)+'</b><em>'+kdGemEffect(g)+'</em></span>':'<span class="bos">Boş taş yuvası</span>')+'</div>'}h+='</div>'}
+ if(it.type==='silah'||it.type==='zirh'){h+='<div class="ti-tas">';for(let i=0;i<KD_SOCKETS;i++){const g=kdGemOf(it.s?.[i]);h+='<div><i>'+(g?kdGemArt(g):'')+'</i>'+(g?'<span><b style="color:'+g.c+'">'+kdGemName(g)+'</b><em>'+kdGemEffect(g)+'</em></span>':'<span class="bos">Boş taş yuvası</span>')+'</div>'}h+='</div>';if(!yalin&&it.s?.some(kdGemOf))h+=kdTipRow('Shift + sağ tık: taş sök','sol')}
  const eq=P.eq?.[it.type];if(!yalin&&eq&&eq!==it&&(!cls||cls===P.cls)){const d=v-itemStat(eq);h+=kdTipRow('Kuşanılana göre '+(d>0?'+':'')+d,d>0?'efs':d<0?'kir':'sol')}
  return '<div class="kd-tip">'+h+(yalin?'':it.fiyat?kdTipFiyat(it.fiyat,1):kdTipRow('Satış: '+fmt(sellPrice(it))+' akçe','sat'))+'</div>'}
 function kdStackTip(st){
  const pt=/^pet_(.+)$/.exec(st.id),mt=/^mnt_(.+)$/.exec(st.id),g=kdGemOf(st.id);let h='<div class="ti-ad" style="color:'+st.color+'">'+esc(st.name)+'</div>';
  if(pt&&PETS[pt[1]]){const d=kdPetData(pt[1]);h+=kdTipRow(KD_PET_EVRE[kdPetStage(d.lvl)][1]+' · Seviye '+d.lvl);for(const b of PETS[pt[1]].b)h+=kdTipRow(esc(b[1])+' +%'+kdPetVal(b,d.lvl).toLocaleString('tr-TR'),'efs');h+=kdTipRow('Sağ tık: çağır ya da geri gönder','sol')}
  else if(mt&&MOUNTS[mt[1]]){const m=MOUNTS[mt[1]];h+=kdTipRow('Binek','gri')+kdTipRow('Gerekli Seviye: '+m.lvl,P.lvl<m.lvl?'kir':'')+kdTipRow('Hareket Hızı: +%'+m.spd,'efs')+kdTipRow('Kullanım Süresi: Süresiz')+(st.fiyat?'':kdTipRow(st.kusanili?'Sağ tık ile çıkar.':'Sağ tık ile kuşan.','sol')+(st.kusanili?kdTipRow('CTRL + G ile bin veya in.','sol'):''))}
- else if(g)h+=kdTipRow(kdGemEffect(g),'efs')+kdTipRow(g.t==='silah'?'Silaha basılır':'Zırha basılır')+kdTipRow('Sürükleyip çantandaki eşyanın üstüne bırak','sol')+kdTipRow(g.p<4?'Aynısından 3 tane birleşir':'En yüksek kademe','sol')+kdTipRow('Adet: '+fmt(st.count),'sat');
+ else if(g)h+=kdTipRow(kdGemEffect(g),'efs')+kdTipRow(g.t==='silah'?'Silaha basılır':'Zırha basılır')+kdTipRow('Sürükleyip çantandaki eşyanın üstüne bırak','sol')+kdTipRow(g.p<4?'Aynısından 3 tane birleşir'+(st.count>=3?': sağ tıkla':''):'En yüksek kademe','sol')+kdTipRow('Adet: '+fmt(st.count),'sat');
  else h+=kdTipRow(esc(st.desc||''),'acik')+(st.action?kdTipRow('Sağ tık: '+st.action.toLocaleLowerCase('tr-TR'),'sol'):'')+kdTipRow('Adet: '+fmt(st.count),'sat');
  if(st.fiyat)h+=kdTipFiyat(st.fiyat,st.adet);
  return '<div class="kd-tip">'+h+'</div>'}
@@ -76,7 +76,7 @@ function kdTipTarget(t){
 /* ---- sağ tık: kuşan, çıkar, kullan ---- */
 document.addEventListener('contextmenu',e=>{
  const s=e.target.closest?.('#wInv [data-eq],#wInv [data-i],#wInv [data-kd-stack]');if(!s){if(e.target.closest?.('#wInv'))e.preventDefault();return}e.preventDefault();if(!started||dead)return;const d=s.dataset;$('#tip').hidden=true;
- if(d.kdStack){kdUseStack(d.kdStack);return}sel=d.eq?{src:'eq',slot:d.eq}:{src:'inv',i:+d.i};kdSelected=null;if(getSel())equipSel();else sel=null});
+ if(d.kdStack){kdUseStack(d.kdStack);return}sel=d.eq?{src:'eq',slot:d.eq}:{src:'inv',i:+d.i};kdSelected=null;if(e.shiftKey&&getSel()?.s?.some(kdGemOf)){kdSelectVisual();kdTasSokPencere(getSel());return}if(getSel())equipSel();else sel=null});
 function kdUseStack(id){const st=kdStacks().find(x=>x.id===id);if(!st?.action)return;if(id==='hp')potion();else useMat(id)}
 {const old=useMat;useMat=function(id){const m=MATDEF[id];if(m&&P.mats[id]>0){if(m.mount){kdMountCall(m.mount);return}if(m.pet){kdPetToggle(m.pet);return}if(m.gem){kdGemUse(id);return}}return old(id)}}
 /* ---- binekler çantada eşyadır; kuşanma ve binme game_envanter.js'te ---- */
