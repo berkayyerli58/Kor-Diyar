@@ -106,7 +106,7 @@ const kdHome={x:0,z:0};
 {const old=addEnt;addEnt=function(e){const r=old(e);if(e.an)e.an.kdE=e;return r}}
 function kdEvent(a,e,age){
  if(e[0]==='o'){if(age<900&&Object.hasOwn(me.an.c.acts,e[1])){if(e[1].startsWith('kd_wsk_nin_d_'))me.kdNinSkillLv=Number(e[7])||1;Anim.prototype.once.call(me.an,e[1],e[2],e[3]);if(e[4]>0)me.an.lock=e[4];
-  me.kdRideBeat=mount&&Number.isInteger(e[5])&&e[5]>=0&&e[5]<4&&Number.isFinite(e[6])?{action:me.an.cur,step:e[5],mark:e[6]}:null}}
+  if(mount&&(e[5]===0||e[5]===1)&&e[6]>0&&e[7]>=.12&&e[7]<=3&&typeof kdBvBasla==='function'){const b=kdBvBasla(me,e[5],e[7],Math.min(e[6],e[7]*.9),+e[8]||0,+e[9]||0);b.t=Math.min(e[7]*.5,Math.max(0,age/1000||0))}}}
  else if(e[0]==='v'){if(age<900&&kdFX[e[1]])kdFX[e[1]](...e[2].map(v=>kdDec(v,a)))}
  else if(e[0]==='m'){const m=ents.find(q=>!q.dead&&kdEntKey(q)===e[1]);if(m?.an&&age<700){m.an.once(e[2],e[3],e[4]);if(e[5]>0)m.an.lock=e[5]}}
  else if(e[0]==='b'){const m=ents.find(q=>q.chief&&!q.dead&&kdEntKey(q)===e[1]);if(m)kdLocal(()=>later(1.25,()=>{if(!m.dead&&!dead&&canBeHit()&&!inSafe()&&Math.hypot(P.x-e[2],P.z-e[3])<=6)hurtMe(m.chief.atk*1.6,false,m,true)}))}}

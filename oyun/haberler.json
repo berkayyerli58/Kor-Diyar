@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.29.261",
+ "surum": "2026.12.29.262",
  "haberler": [
+  {
+   "tarih": "29 Aralık",
+   "baslik": "Binek üzerinde kesintisiz kılıç",
+   "maddeler": [
+    "Binek üzerinde savaş baştan yapıldı: sağa kesiş, sola kesiş, kesintisiz döngü. Space basılıyken bekleme duruşuna dönmez, vuruş sonu ve bitirici yoktur.",
+    "Karakter kolunu değil bedenini kullanır: önce bel, sonra göğüs, omuz, kol ve en son kılıç gelir. Ağırlık vurulan yana geçer, kalça eyerde kalır.",
+    "Her silahın kendi hareketi var: tek el kılıç, iki elle tutulan ağır silah, sağ-sol dönüşümlü çift hançer ve çan. Kara Büyücü'nün binek vuruşları aynen kaldı.",
+    "Beklerken karakter nefes alır, sol eli dizginde durur. Binek boynunu oynatır, ağırlık değiştirir ve vuruşa hafifçe karşılık verir.",
+    "Kılıç izi ağzın gerçek yolundan çıkar, kısa ve soğuk gümüş renktedir. Saldırı hızı ve hasar değişmedi."
+   ]
+  },
   {
    "tarih": "29 Aralık",
    "baslik": "Dehşet düzeltmesi",
