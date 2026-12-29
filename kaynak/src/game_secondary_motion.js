@@ -35,6 +35,7 @@ class KDSecondaryMotion {
   this.root.updateMatrixWorld(true);
   for(let i=0;i<this.bones.length;i++){
    const a=this.bones[i],wave=Math.sin(this.phase+i*.62);
+   if(riding&&a.hair&&/ponytail/i.test(a.b.name)){a.angle=a.vel=0;continue}// binekte at kuyruğunu game_binek_savas.js sürer; iki dönüş üst üste binmez
    const goal=(a.hair?.36:.16)*strength+(a.hair?.065:.035)*wave*strength;
    // Fixed bounded substeps keep a stable damped spring even on slow frames.
    const slices=Math.max(1,Math.ceil(frame/.0125)),step=frame/slices;
