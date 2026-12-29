@@ -1,6 +1,14 @@
 {
- "surum": "2026.12.29.260",
+ "surum": "2026.12.29.261",
  "haberler": [
+  {
+   "tarih": "29 Aralık",
+   "baslik": "Dehşet düzeltmesi",
+   "maddeler": [
+    "Dehşet artık her durumda açılıyor. Saldırırken ya da peşinden başka beceri kullanınca etki açılmadan yarıda kesiliyor, SP ve bekleme süresi boşa gidiyordu.",
+    "Büyülü Zırh, Büyülü Keskinlik ve diğer Büyülü Silah Ustası hareketleri de etkileriyle aynı anda oynuyor."
+   ]
+  },
   {
    "tarih": "29 Aralık",
    "baslik": "Dehşet yeniden doğdu, Ay Işığı'nın kolu açıldı",

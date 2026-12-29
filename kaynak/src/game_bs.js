@@ -169,7 +169,7 @@ function kdBsSkill(i){
   if(kdAttackable(t)){if(t!==target)setTarget(t);if(d2(t)>(s.alan?s.radius*.82:kdCastReach(s,t))){kdQueueSkill(i,t);return}faceTo(t)}}
  const h=kdBsHit(s.bs),n=++kdBsSira;P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;kdPendingSkill=null;cancelCmd();pop(P.x,P.y+3,P.z,s.n,'sk');
  a.obj.rotation.y=face;a.an.once(klip,1,.10);a.an.lock=m.d-.02;castT=a.an.lock;a.kdBsDokum=n;playSnd('bs_'+s.bs,undefined,undefined,.58,1);
- const ok=()=>!dead&&me===a&&weapon===(a.kdMageStaff)&&kdBsCanCast()&&a.kdBsDokum===n&&a.an.cur?.getClip()?.name===klip;
+ const ok=()=>!dead&&me===a&&!!a.kdMageStaff&&kdBsCanCast()&&a.kdBsDokum===n&&a.an.cur?.getClip()?.name===klip;
  kdBsFx('hazir',s.lv,P.x,P.y,P.z,face,KD_BS_AD.indexOf(s.bs),h);later(.10,()=>{if(ok())kdNida(false,.15,'sessiz')});
  later(Math.max(.05,h-.12),()=>{if(ok()&&s.bs!=='keskin'&&s.bs!=='cozme')kdNida(true,.20+.025*s.rank)});
  if(s.bs==='donus')later(.92,()=>{if(ok())kdBsFx('inis',s.lv,P.x,P.y,P.z,face,s.radius)});
