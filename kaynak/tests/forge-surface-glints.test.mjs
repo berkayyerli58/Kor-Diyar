@@ -21,7 +21,7 @@ test('glints cling to the transformed blade, not the handle or imaginary center 
  assert.ok(!api.sample(holder,new THREE.BufferGeometry(),24,V(0,1,0),2,3));
  holder.userData={bladeAxis:V(0,1,0),bladeStart:.15,bladeEnd:.75};
  const glow=api.make(holder,9,'war'),stars=glow.group.children[0];
- assert.equal(stars.geometry.attributes.position.count,11);assert.equal(stars.material.vertexShader,api.shader);assert.equal(glow.group.children.length,1);
+ assert.equal(stars.geometry.attributes.position.count,24);assert.equal(stars.material.vertexShader,api.shader);assert.equal(glow.group.children.length,1);
  assert.equal(stars.geometry.attributes.bend.array.every(v=>v===0),true);api.drop(holder);assert.equal(holder.children.length,1);
 });
 function stripImages(b){
@@ -38,7 +38,7 @@ test('real sword, axe and dagger GLBs use a single 4/7/11 particle batch',async(
   const loaded=await new Promise((resolve,reject)=>loader.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'',resolve,reject));
   const holder=new THREE.Group();holder.add(loaded.scene);const end=new THREE.Box3().setFromObject(loaded.scene,true).max.y;
   holder.userData={bladeAxis:V(0,1,0),bladeStart:start,bladeEnd:end};
-  for(const [plus,n] of [[7,4],[8,7],[9,11]]){
+  for(const [plus,n] of [[7,9],[8,15],[9,24]]){
    const fx=api.make(holder,plus,cls),p=fx.group.children[0].geometry.attributes.position;
    assert.equal(fx.group.children.length,1);assert.equal(p.count,n);
    const mat=fx.group.children[0].material;
@@ -63,10 +63,11 @@ test('purple blade has a violet highlight; neutral steel stays near white',()=>{
   api.drop(holder);
  }
 });
-test('armor uses a lower, graduated star budget',()=>{
+// 263: kullanıcı eski +7/+8/+9 parlamasını geri istedi; sayılar 177. sürümün değerleridir
+test('armor uses the restored, graduated star budget',()=>{
  const source=readFileSync(new URL('../src/game_gear_stars.js',import.meta.url),'utf8');
  const looks=Function(source.slice(0,source.indexOf('const KD_ASTAR_VS'))+';return KD_ARMOR_STAR')();
- assert.deepEqual([7,8,9].map(p=>looks[p].n),[12,20,30]);
+ assert.deepEqual([7,8,9].map(p=>looks[p].n),[34,54,82]);
 });
 
 test('textured blade reads a saturated accent only once and ignores gray texels',()=>{
@@ -109,7 +110,7 @@ test('13 staff models · tip-bound sparks, short arcs and embers in one batch',a
   scene.position[key]+=1.015-box.max[key]*scale;
   holder.userData={bladeAxis:axis,bladeStart:.1,bladeEnd:1.015};
   holder.rotation.set(.4,-.75,.6);holder.position.set(7,4,3);
-  for(const [plus,count,arcs,flames] of [[7,4,0,0],[8,7,1,0],[9,11,2,2]]){
+  for(const [plus,count,arcs,flames] of [[7,9,0,0],[8,15,1,0],[9,24,2,2]]){
    const fx=api.make(holder,plus,'mag'),points=fx.group.children[0];
    assert.equal(fx.group.children.length,1);assert.ok(points.isPoints);
    const {position,kind}=points.geometry.attributes;
@@ -135,7 +136,7 @@ test('Ay Işığı bell FX stay on the crown in one disposable batch',()=>{
   const holder=new THREE.Group(),inner=make(tier);holder.add(inner);
   holder.userData={kdFan:true,kdBell:true,bladeStart:.35,bladeEnd:.735};
   holder.rotation.set(.2,-.3,.65);
-  for(const [plus,count,arcs,fire,mist] of [[7,12,0,1,2],[8,18,1,2,3],[9,26,3,3,4]]){
+  for(const [plus,count,arcs,fire,mist] of [[7,13,0,1,2],[8,19,1,2,3],[9,28,3,3,4]]){
    const fx=api.make(holder,plus,'spi'),points=fx.group.children[0];
    assert.equal(fx.group.children.length,1);assert.ok(points.isPoints);
    const {position,kind}=points.geometry.attributes;

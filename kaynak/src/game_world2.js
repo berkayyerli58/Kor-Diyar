@@ -77,7 +77,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dg],[data-
 {const _b=backToSelect;backToSelect=function(){if(pet){scene.remove(pet.obj);pet=null}++mSeq;if(mount){kdMountDispose(mount);mount=null;kdMountResetRider(me)}if(DGS.on)dgLeave(false);_b()}}
 window.__dg=()=>({on:DGS.on,wave:DGS.wave,alive:DGS.list.filter(e=>!e.dead).length,boss:DGS.boss?[DGS.boss.hp,DGS.boss.dead]:null});
 window.__dgIn=()=>{P.lvl=Math.max(P.lvl,10);dgEnter()};window.__dgKill=()=>{DGS.list.forEach(e=>{if(!e.dead)hurtEnt(e,1e6)});if(DGS.boss&&!DGS.boss.dead)DGS.boss.hp=1};
-window.__mnt=id=>{P.mounts=Object.keys(MOUNTS);P.mnt=id;rideMount(id)};
+window.__mnt=id=>{P.binek=P.mnt=id;rideMount(id)};
 
 /* =================== MENÜ MÜZİĞİ: özgün, kodla üretilen (lisans gerekmez) =================== */
 const MUS={on:true,node:null,t:null};try{MUS.on=localStorage.getItem('kut_music')!=='0'}catch(e){}

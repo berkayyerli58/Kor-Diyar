@@ -1,3 +1,4 @@
+@property --kdAci{syntax:'<angle>';inherits:false;initial-value:0deg}
 /* ===================== KOR DİYAR · KLASİK ARAYÜZ (dövme metal) =====================
    Bütün parçalar tools/arayuz/uret.py ile üretilir: oyun/assets/ui/klasik/*.webp (2 kat çözünürlük).
    Bu katman oyun/ui.css'ten sonra gelir. Yeni pencere .win > h3 + .bd kalıbını kullanırsa başka kural gerekmez. */
@@ -87,7 +88,7 @@ html:not(#a#b#c){
 & :is(.kd-bag-cell,.kd-tile,.kd-eq-cell,.slot,.kd-pet-raf button):is(.sel,.on){border-image-source:url(assets/ui/klasik/yuva_a.webp)!important}
 & :is(.kd-iyi,.kd-eq-drop,.kd-tas-ust,.kd-drop-active):is(.kd-bag-cell,.kd-eq-cell,.kd-tile,.slot,.k-slot){border-image-source:url(assets/ui/klasik/yuva_iyi.webp)!important}
 & :is(.kd-kotu,.kd-tas-yok):is(.kd-bag-cell,.kd-eq-cell,.kd-tile,.slot,.k-slot){border-image-source:url(assets/ui/klasik/yuva_kotu.webp)!important}
-& .kd-count{font:700 10.5px/11px var(--kf)!important;color:#efe6d2!important;background:none!important;text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 1px #000!important;right:4px!important;bottom:3px!important;padding:0!important;border:0!important}
+& .kd-count,& .kd-dk-es u{font:700 10.5px/11px var(--kf)!important;color:#fbeecb!important;background:none!important;text-shadow:1px 0 0 #120b07,-1px 0 0 #120b07,0 1px 0 #120b07,0 -1px 0 #120b07,0 0 2px #000!important;right:3px!important;bottom:2px!important;padding:0!important;border:0!important;z-index:3}
 /* ---------- ipucu ---------- */
 & #tip{font:400 12.5px/1.4 var(--kf)!important;color:var(--ka)!important;background:none!important;border:1px solid transparent!important;border-radius:0!important;box-shadow:none!important;border-image:url(assets/ui/klasik/ipucu.webp) 24 fill/12px stretch!important;padding:11px 14px!important;min-width:190px;max-width:290px;filter:drop-shadow(0 6px 12px #000c);zoom:var(--kui)}
 & #tip .tn{font:700 13.5px/1.3 var(--kf)!important;letter-spacing:0!important;text-shadow:0 1px 2px #000}
@@ -100,13 +101,48 @@ html:not(#a#b#c){
 /* ---------- envanter ---------- */
 & #wInv{width:222px!important;top:258px!important;right:14px;max-height:none!important}
 & #wInv .bd{gap:4px!important;padding:0 2px!important}
-& #wInv #eqs{padding:2px!important;background:url(assets/ui/klasik/koyu.webp) 0 0/128px!important;border:1px solid #2f261f!important;border-radius:0!important;box-shadow:inset 0 0 12px #000!important}
+& #wInv #eqs{padding:1px!important;background:url(assets/ui/klasik/koyu.webp) 0 0/128px!important;border:1px solid #2f261f!important;border-radius:0!important;box-shadow:inset 0 0 12px #000!important}
 & #wInv .kd-eq-siluet{opacity:.34!important;filter:grayscale(.7) brightness(.62) contrast(1.1)!important}
-& #wInv .kd-eq-cizgi{opacity:.22}
 & #wInv .kd-ghost{opacity:.26!important;filter:grayscale(1) brightness(.8)!important}
-& #wInv .kd-eq-beden .kd-eq-icon{inset:3px!important}
+/* üç sütun, beş satır: silah ve zırh yuvası eşyanın gerçek hücre boyunda */
+& #wInv .kd-eq-beden{display:grid!important;grid-template:repeat(5,38px)/repeat(3,38px)!important;gap:1px 0!important;justify-content:space-between!important;height:auto!important;padding:2px 13px!important;box-sizing:border-box}
+& #wInv .kd-eq-beden .kd-eq-cell{position:relative!important;inset:auto!important;transform:none!important;margin:0!important;width:38px!important;height:38px!important;min-height:0!important;padding:0!important;align-self:center}
+& #wInv .kd-eq-beden .kd-eq-e2{height:77px!important}
+& #wInv .kd-eq-beden .kd-eq-e3{height:116px!important}
+& #wInv [data-eq=kanat]{grid-area:1/1}& #wInv [data-eq=silah]{grid-area:2/1/5/2}& #wInv .kd-eq-binek{grid-area:5/1}
+& #wInv [data-eq=kask]{grid-area:1/2}& #wInv [data-eq=zirh]{grid-area:2/2/4/3}& #wInv [data-eq=ayak]{grid-area:5/2}
+& #wInv [data-eq=kolye]{grid-area:1/3}& #wInv [data-eq=kalkan]{grid-area:2/3}& #wInv [data-eq=bilezik]{grid-area:3/3}& #wInv .kd-eq-pet{grid-area:5/3}
+& #wInv .kd-eq-beden .kd-eq-icon{inset:1px!important;display:flex!important;align-items:center;justify-content:center}
+& #wInv .kd-eq-binek.binili{border-image-source:url(assets/ui/klasik/yuva_a.webp)!important}
+& #wInv .kd-eq-binek svg{width:100%;height:100%;display:block}
+/* ---------- simge kabı: her pencerede eşyanın gerçek oranı ---------- */
+& .kd-es{position:relative;display:block;flex:none;height:100%;max-width:100%;aspect-ratio:1;margin:0 auto;pointer-events:none}
+& .kd-es.e2{aspect-ratio:1/2}
+& .kd-es.e3{aspect-ratio:1/3}
+& .kd-es>img,& .kd-es>.kd-arti,& .kd-es .kd-arti>img{display:block;width:100%!important;height:100%!important;object-fit:contain;transform:none!important}
+& .kd-es.p7>img{filter:drop-shadow(0 0 1px #ffeecb66)}
+& .kd-es.p8>img{filter:drop-shadow(0 0 2px #ffeac280)}
+& .kd-es:is(.p9,.p10)>img{filter:drop-shadow(0 0 2px #ffe8bca8) drop-shadow(0 0 4px #ffcf7a4d)}
+& .kd-isil{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:2}
+& .kd-isil s{position:absolute;inset:0;overflow:hidden;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;mix-blend-mode:screen}
+& .kd-isil b{position:absolute;left:-60%;top:-10%;width:220%;height:26%;opacity:0;background:linear-gradient(transparent 30%,var(--c) 46%,#fffdf4 50%,var(--c) 54%,transparent 70%);transform:translateY(-140%) rotate(-32deg);animation:kdIsilGec var(--t) linear var(--d) infinite}
+@keyframes kdIsilGec{0%,58%{transform:translateY(-140%) rotate(-32deg);opacity:0}62%{opacity:var(--g)}84%{opacity:var(--g)}90%,100%{transform:translateY(500%) rotate(-32deg);opacity:0}}
+& .kd-isil i{position:absolute;width:var(--b);height:var(--b);margin:calc(var(--b)/-2);opacity:0;background:radial-gradient(circle,#fffef8 0 8%,#fff6de88 15%,transparent 32%),linear-gradient(90deg,transparent 4%,var(--c) 40%,#fff 50%,var(--c) 60%,transparent 96%) 50%/100% 1px no-repeat,linear-gradient(transparent 4%,var(--c) 40%,#fff 50%,var(--c) 60%,transparent 96%) 50%/1px 100% no-repeat;animation:kdIsilYil var(--t) ease-in-out var(--d) infinite}
+@keyframes kdIsilYil{0%,62%,100%{transform:scale(.1) rotate(0);opacity:0}74%{transform:scale(1) rotate(12deg);opacity:var(--g)}84%{transform:scale(.55) rotate(24deg);opacity:calc(var(--g)*.5)}}
+/* çok hücreli eşya: soru pencereleri, demirci, üretim, ticaret, pazar */
+& .slot.big:has(>.kd-es){display:flex!important;align-items:center;justify-content:center;padding:3px!important}
+& .slot.big:has(>.kd-es.e2){width:58px!important;height:112px!important}
+& .slot.big:has(>.kd-es.e3){width:54px!important;height:150px!important}
+& .kd-tgrid{grid-template-columns:repeat(6,38px)!important;grid-template-rows:repeat(4,38px)!important;grid-auto-rows:38px!important;gap:1px!important;justify-content:center}
+& .kd-tcell{aspect-ratio:auto!important;width:auto!important;height:auto!important;min-width:0;min-height:0;padding:2px!important}
+& .kd-depot-grid{grid-template-columns:repeat(8,40px)!important;grid-auto-rows:40px!important;gap:2px!important;justify-content:center}
+& .kd-depot-grid>.kd-tile{width:auto!important;max-width:none!important;height:auto!important;aspect-ratio:auto!important;padding:2px!important}
+/* sürüklerken bırakılacak yer */
+& #kdYer{pointer-events:none;z-index:4;box-sizing:border-box;border:1px solid #9ecb6c;background:#7fae4a2e}
+& #kdYer.kotu{border-color:#c9503f;background:#a52f2433}
 & #wInv #grid{gap:1px!important;background:none!important;border:0!important;padding:0!important}
-& #wInv #grid .kd-bag-cell{padding:3px!important;border-radius:0!important}
+& #wInv #grid .kd-bag-cell{padding:1px!important;border-radius:0!important}
+& #wInv #grid .kd-bag-cell.slot{display:flex!important;align-items:center;justify-content:center}
 & #wInv #kdBagNav{display:block;background:none!important;border:0!important}
 & #wInv .kd-bag-head{display:flex;align-items:center;justify-content:space-between;padding:0 0 3px!important}
 & #wInv .kd-bag-head .kd-tab{font-size:12px!important;min-height:22px!important;padding:1px 9px!important;color:var(--ka)!important}
@@ -262,22 +298,7 @@ html:not(#a#b#c){
 & .k-keys td{padding:3px 4px!important;border:0!important;border-bottom:1px solid #2b221b!important;color:var(--ka)!important}
 & .k-keys kbd{font:400 12px/1.3 var(--kf)!important;color:var(--kaltin)!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 /* ---------- binek ---------- */
-& #wBinek{left:50%;top:46%;transform:translate(-50%,-50%);width:476px!important}
-& #wBinek .bd{padding:2px 4px 0!important}
-& .kd-bn{display:grid;grid-template-columns:122px 1fr 122px;gap:7px}
-& .kd-bn h4{padding:0 6px!important;justify-content:center!important;margin:0 0 3px!important;height:19px!important;min-height:19px!important}
-& .kd-bn p{height:21px;margin:0 0 6px!important;font:400 12.5px/19px var(--kf)!important;text-align:center;color:var(--ka)!important;border:1px solid transparent;border-image:url(assets/ui/klasik/alan.webp) 8 fill/4px stretch;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-& .kd-bn-orta{position:relative;height:216px;border:1px solid #4b3a29;background:radial-gradient(ellipse at 50% 74%,#4a261c 0,#1d110d 52%,#0b0807 100%);box-shadow:inset 0 0 22px #000,0 0 0 1px #000}
-& .kd-bn-orta canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
-& .kd-bn-orta span{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:400 11.5px/1.2 var(--kf);color:var(--kb)}
-& .kd-bn-dug{display:flex;flex-direction:column;gap:5px;margin-top:8px}
-& .kd-bn-raf{display:flex;gap:2px;justify-content:center;margin-top:8px;padding-top:8px;background:url(assets/ui/klasik/cizgi_y.webp) 0 0/32px 4px repeat-x}
-& .kd-bn-raf button{box-sizing:border-box;width:48px;height:48px;padding:5px;background:none;border:1px solid transparent;border-image:url(assets/ui/klasik/yuva.webp) 24 fill/12px stretch;cursor:pointer}
-& .kd-bn-raf button:hover{border-image-source:url(assets/ui/klasik/yuva_h.webp)}
-& .kd-bn-raf button.sel{border-image-source:url(assets/ui/klasik/yuva_a.webp)}
-& .kd-bn-raf button.yok img{filter:grayscale(1) brightness(.45)}
-& .kd-bn-raf img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-/* =================== EKRAN ÜSTÜ =================== */
+
 & :is(#kpl,#kbar,#mm,#kd-grup,#ktf,#kboss,#kd-chat,#hud .k-track,body>.k-track){zoom:var(--kui)}
 /* portre ve barlar */
 & #kpl{left:4px!important;top:2px!important;width:384px!important;height:118px!important;transform:none!important}
@@ -337,26 +358,38 @@ html:not(#a#b#c){
 & #kbar::before,& #kbar::after{content:""!important;display:block!important;position:absolute!important;top:auto!important;bottom:0!important;width:104px!important;height:76px!important;transform:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:none;z-index:-1}
 & #kbar::before{left:-102px!important;right:auto!important;background:url(assets/ui/klasik/cubuk_sol.webp) 0 0/104px 76px no-repeat!important}
 & #kbar::after{right:-102px!important;left:auto!important;background:url(assets/ui/klasik/cubuk_sag.webp) 0 0/104px 76px no-repeat!important}
-& #kbar .k-slots{display:grid!important;grid-template-columns:repeat(5,40px) 6px repeat(5,40px)!important;gap:2px!important;padding:0!important;margin:0!important}
+& #kbar .k-slots{display:grid!important;grid-template-columns:repeat(5,44px) 6px repeat(5,44px)!important;gap:2px!important;padding:0!important;margin:0!important}
 & #kslots>.k-slot:nth-child(6){grid-column:7!important}
-& #kbar .k-slot{width:40px!important;height:40px!important;margin:0!important;padding:0!important;border:1px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;opacity:1!important;overflow:hidden;border-image:url(assets/ui/klasik/beceri_yuva.webp) 24 fill/11px stretch!important}
+& #kbar .k-slot{position:relative;width:44px!important;height:44px!important;margin:0!important;padding:0!important;border:1px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;opacity:1!important;overflow:hidden;border-image:url(assets/ui/klasik/beceri_yuva.webp) 24 fill/11px stretch!important}
 & #kbar .k-slot::before,& #kbar .k-slot::after{display:none!important}
 & #kbar .k-slot:hover{border-image-source:url(assets/ui/klasik/beceri_yuva_a.webp)!important}
 & #kbar .k-slot.kd-surer{border-image-source:url(assets/ui/klasik/beceri_yuva_a.webp)!important}
-& #kbar .k-slot .sk-ic{left:2px!important;top:2px!important;width:46px!important;height:46px!important;zoom:.7391;border-radius:0!important;clip-path:polygon(5px 0,41px 0,46px 5px,46px 41px,41px 46px,5px 46px,0 41px,0 5px)}
-& #kbar .k-slot .kd-icon,& #kbar .k-slot>img{position:absolute!important;inset:4px!important;width:auto!important;height:auto!important}
+& #kbar .k-slot .sk-ic{left:1.2px!important;top:1.2px!important;width:46px!important;height:46px!important;zoom:.8696;border-radius:0!important;clip-path:polygon(5px 0,41px 0,46px 5px,46px 41px,41px 46px,5px 46px,0 41px,0 5px)}
+& #kbar .k-slot .kd-icon,& #kbar .k-slot>img{position:absolute!important;inset:2px!important;width:auto!important;height:auto!important}
 & #kbar .k-slot.lock .sk-ic{filter:grayscale(1) brightness(.5)}
 & #kbar .k-slot.nomp .sk-ic{filter:brightness(.42) saturate(.55)!important}
 & #kbar .k-slot.nomp{filter:none!important}
 & #kbar .k-key{left:4px!important;top:3px!important;font:700 10px/10px var(--kf)!important;color:#e6dcc6!important;background:none!important;border:0!important;text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 1px #000,-1px 0 1px #000!important;letter-spacing:0!important}
 & #kbar .k-slot.basic .k-key{font-size:0!important}
-& #kbar .k-cd{inset:3px!important;border-radius:0!important;background:conic-gradient(#070504d9 calc(var(--cd,0)*1%),transparent 0)!important}
-& #kbar .k-cdt{font:700 14px/38px var(--kf)!important;color:#f3e6c9!important;text-decoration:none;text-shadow:0 0 3px #000,0 1px 2px #000!important}
+& #kbar .k-cd{inset:2px!important;border-radius:0!important;background:conic-gradient(transparent calc(100% - var(--cd,0)*1%),#070504b8 0)!important;transition:none!important}
+/* basınca içeri çökme */
+& #kbar .k-slot.kd-bas{transform:scale(.93);box-shadow:inset 0 0 7px #ffd98a,0 0 0 1px #d9ab5c!important}
+/* süren etki: ince altın çerçeve döner */
+& #kbar .k-slot.kd-surer::after,& .kd-skill-rank-icon.kd-surer::after{content:""!important;display:block!important;position:absolute!important;inset:1px!important;width:auto!important;height:auto!important;padding:1.5px;border:0!important;border-radius:0!important;box-sizing:border-box;pointer-events:none;z-index:4;opacity:1!important;background:conic-gradient(from var(--kdAci),#6e4c1e,#ffe3a0 14%,#a67a35 30%,#5d3f19 52%,#ffd98a 66%,#7a5524 82%,#6e4c1e)!important;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:kdCerceve 3.6s linear infinite}
+@keyframes kdCerceve{to{--kdAci:360deg}}
+& .kd-skill-rank-icon{position:relative}
+& .kd-skill-rank-icon[data-cd]:not([data-cd="0"])::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border:0!important;pointer-events:none;z-index:3;background:conic-gradient(transparent calc(100% - var(--cd,0)*1%),#070504b8 0)!important}
+/* derece rozeti: ince eskitme metal çerçeve, keskin harf */
+& .kd-rank-mark{right:1px!important;bottom:1px!important;box-sizing:border-box;min-width:12px;height:11px;padding:0 2px!important;border:1px solid!important;border-color:#c9b391 #6b563b #54422d #a8906c!important;border-radius:1px!important;font:700 8.5px/9px Arial,sans-serif!important;letter-spacing:0!important;text-align:center;color:#fff8ea!important;text-shadow:0 1px 0 #000c,0 0 1px #000!important;box-shadow:0 0 0 1px #0b0705!important;zoom:1}
+& .kd-rank-mark.kd-rank-m{background:linear-gradient(#3f6fb4,#1b3a6d)!important}
+& .kd-rank-mark.kd-rank-g{background:linear-gradient(#c18b2c,#6e460f)!important}
+& .kd-rank-mark.kd-rank-p{background:linear-gradient(100deg,#8e2030 30%,#d8626a 50%,#8e2030 70%) 0/300% 100%!important;animation:kdRozet 5.5s linear infinite}
+@keyframes kdRozet{0%,55%{background-position:100% 0}100%{background-position:0 0}}
+& #kbar .k-cdt{font:700 15px/42px var(--kf)!important;color:#f3e6c9!important;text-decoration:none;text-shadow:0 0 3px #000,0 1px 2px #000!important}
 & #kbar .k-cnt{font:700 10.5px/11px var(--kf)!important;color:#efe6d2!important;text-shadow:0 0 2px #000,0 1px 2px #000!important}
 @keyframes kdHazir{0%{opacity:.75;transform:translateX(-110%) skewX(-18deg)}100%{opacity:0;transform:translateX(170%) skewX(-18deg)}}
 & #kbar .k-slot.kd-hazir .k-cd{overflow:hidden;background:none!important}
-& #kbar .k-slot.kd-hazir .k-cd::after{content:"";position:absolute;inset:0;width:60%;background:linear-gradient(90deg,transparent,#f4dfb666,transparent);animation:kdHazir .38s ease-out both}
-& #kbar .kd-rank-badge{zoom:.86}
+& #kbar .k-slot.kd-hazir .k-cd::after{content:"";position:absolute;inset:0;width:60%;background:linear-gradient(90deg,transparent,#ffdf9a88,transparent);animation:kdHazir .25s ease-out both}
 /* dar ekranda sohbet çubuğun kıvrık ucuna değmesin */
 &.kd-dar #kd-chat{bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
 /* tecrübe küreleri */
@@ -432,12 +465,13 @@ html:not(#a#b#c){
 & #kd-oyuncu{padding:3px 5px 8px!important}
 & #kd-oyuncu>header{padding:0 28px 0 10px!important;gap:6px;justify-content:flex-start!important}
 & #kd-oyuncu>header :is(b,span,small){font:400 13px/25px var(--kf)!important;color:inherit;background:none!important;border:0!important;padding:0!important}
-& #kd-ticaret{width:min(470px,96vw)!important;padding:3px 5px 8px!important}
+/* miktar ve onay soruları tıklanınca ticaret penceresinin arkasına düşmesin */
+& #kd-sor{z-index:8900!important}
+& #kd-ticaret{width:min(536px,96vw)!important;padding:3px 5px 8px!important}
 & #kd-ticaret>header b{font:inherit!important}
 & #kd-ticaret .kd-tcols{gap:9px!important;padding:0 4px}
 & #kd-ticaret .kd-tyan{background:url(assets/ui/klasik/koyu.webp) 0 0/128px!important;border:1px solid #2f261f!important;border-radius:0!important;box-shadow:inset 0 0 12px #000a!important;padding:5px!important}
 & #kd-ticaret .kd-tyan.onay{background:linear-gradient(#4a1c1688,#1d0d0a88),url(assets/ui/klasik/koyu.webp) 0 0/128px!important;border-color:#7b4031!important}
-& #kd-ticaret .kd-tgrid{gap:1px!important}
 & .kd-tbas{display:grid;grid-template-columns:36px 1fr;gap:6px;align-items:center;margin-bottom:5px}
 & .kd-tbas h4{margin:0!important}
 & .kd-tpor{box-sizing:border-box;display:block;width:36px;height:36px;border:1px solid #57442f;box-shadow:0 0 0 1px #000;background-color:#1b100d}
@@ -468,5 +502,5 @@ html:not(#a#b#c){
 & #rareN small{font:400 12px/1.3 var(--kf)!important;letter-spacing:0!important}
 }
 @media(max-width:1750px){html:not(#a#b#c) #kd-chat{bottom:74px!important}}
-@media(max-width:900px){html:not(#a#b#c) :is(#wAyar,#wBinek){width:96vw!important}}
-@media(prefers-reduced-motion:reduce){html:not(#a#b#c) *{animation-duration:.01ms!important}}
+@media(max-width:900px){html:not(#a#b#c) #wAyar{width:96vw!important}}
+@media(prefers-reduced-motion:reduce){html:not(#a#b#c) *:not(.kd-isil *,.k-slot,.k-slot *,.kd-skill-rank-icon,.kd-rank-mark){animation-duration:.01ms!important}}
