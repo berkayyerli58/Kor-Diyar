@@ -1,6 +1,20 @@
 {
- "surum": "2026.12.29.264",
+ "surum": "2026.12.29.265",
  "haberler": [
+  {
+   "tarih": "29 Aralık",
+   "baslik": "Yelkor yeniden doğdu: gökyüzü, ırmak, orman ve Şafak Sırtı",
+   "maddeler": [
+    "Yeni gökyüzü: gerçek ışık saçılması, hacimli ve ışıklı bulutlar, karlı uzak dağlar, ay ve doğal yıldızlar. Sabah, öğle, akşam ve gece yumuşak geçişle değişir, herkes aynı saati görür.",
+    "Irmak baştan yapıldı: kıyıda görünen çakıllar, turkuaz derinlik, gökyüzü, köprü ve ağaç yansımaları, kaya ve köprü ayağı köpüğü, yağmur halkaları.",
+    "Karşı yamaca kayalar arasından inen yeni bir şelale geldi. İki şelalede su dumanı ve uzaklığa göre ses var.",
+    "Orman çeşitlendi: çiçekli ağaçlar, kızıl akçaağaçlar, kara çamlar, sedirler, kuru ağaçlar ve devrik gövdeler. Çayırlar daha yeşil, patikalarda teker izi ve çakıl var.",
+    "Yeni karakterler Şafak Sırtı'nda doğar: taş meydan, Kor Diyar arması, fenerler, yaşlı çiçekli ağaç ve 15 metrelik güvenli alan. İlk girişte bir kez kısa sinematik oynar, ESC ile geçilir.",
+    "Hisar Etekleri patikalarına Sv. 1, 2 ve 3 canavar kümeleri eklendi. Köprüye inen yolun iki yanı artık dolu.",
+    "Envanterin altındaki sabit eşya bilgisi paneli kalktı, çanta ve simgeler büyüdü. Bilgi fareyle üstüne gelince çıkar. Taş sökmek için Shift + sağ tık, üç taşı birleştirmek için taşa sağ tık.",
+    "Arazi parça parça çizilir, uzak ağaç ve canavarlar sadeleşir."
+   ]
+  },
   {
    "tarih": "29 Aralık",
    "baslik": "Binekte belden eğilerek vuruş",

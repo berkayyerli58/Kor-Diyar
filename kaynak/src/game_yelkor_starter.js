@@ -102,10 +102,10 @@ async function loadStarterModels(){
   catch(e){console.warn('Yelkor: '+d.name+' modeli yüklenemedi; bölge boş bırakıldı.',e)}
  }));
 }
-function huntBandAt(x,z){const d=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);return HUNT_BANDS.findIndex(b=>d>=b.lo&&d<b.hi)}
+function huntBandAt(x,z){const d=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);return HUNT_BANDS.findIndex((b,i)=>d>=b.lo-(i||x<40?0:15)&&d<b.hi)}
 function huntSafe(band,x,z){
  const b=HUNT_BANDS[band],d=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);
- return d>=b.lo&&d<b.hi&&Math.max(Math.abs(x),Math.abs(z))<YELKOR_WALK_LIMIT-20&&Math.hypot(x-DG.x,z-DG.z)>DG.r+27&&Math.abs(x-riverX(z))>36&&yelkorRoadClearance(x,z,5)&&!yelkorReserved(x,z,8)&&walkable(x,z);
+ return d>=b.lo-(band||x<40?0:15)&&d<b.hi&&Math.hypot(x-YELKOR_SAFAK.x,z-YELKOR_SAFAK.z)>YELKOR_SAFAK.guven+4&&Math.max(Math.abs(x),Math.abs(z))<YELKOR_WALK_LIMIT-20&&Math.hypot(x-DG.x,z-DG.z)>DG.r+27&&Math.abs(x-riverX(z))>36&&yelkorRoadClearance(x,z,band?5:2.4)&&!yelkorReserved(x,z,8)&&walkable(x,z);
 }
 function starterSafe(c,x,z,ignore=null){
  return huntSafe(c.band,x,z)&&(!ignore||Math.hypot(x-ignore.hx,z-ignore.hz)<=12)&&!ents.some(e=>e!==ignore&&!e.dead&&e.starter&&Math.hypot(e.x-x,e.z-z)<3.4);
@@ -248,8 +248,12 @@ function kdPulseRidges(t){
 const HUNT_POOL=new Map(),HUNT_CAMPS=[],HUNT_SLOTS=[],HUNT_PACKS=[];
 {const old=yelkorLandName;yelkorLandName=function(x,z){const i=huntBandAt(x,z),field=yelkorFieldAt(x,z);if(i>=0&&field&&YELKOR_FIELDS.indexOf(field)<7)return field.name+' · Sv. '+HUNT_BANDS[i].min+'–'+HUNT_BANDS[i].max;if(i<0)return old(x,z);const b=HUNT_BANDS[i];return b.name+' · Sv. '+b.min+'–'+b.max}}
 const HUNT_CENTERS=[[[60,69],[-47,164],[-145,170],[-193,115],[-202,-49],[-86,-111],[13,-132],[72,-23]],[[82,169],[-103,242],[-234,186],[-288,-45],[-214,-123],[-79,-187],[34,-152],[117,40]],[[216,6],[-12,312],[-210,264],[-342,108],[-294,-114],[-144,-246],[174,-126],[204,-66]],[[228,144],[96,318],[-102,360],[-402,-18],[-282,-216],[-60,-306],[42,-300],[234,-144]],[[330,90],[42,402],[-198,390],[-444,96],[-420,-120],[-210,-324],[234,-246],[318,-90]],[[300,270],[234,360],[-108,468],[-468,216],[-108,-408],[-6,-408],[324,-192],[372,192],[-526,30],[-518,-92]],[[396,300],[342,384],[-312,468],[-468,336],[-468,-276],[-210,-450],[324,-294],[432,96],[-568,-220],[-570,170],[-562,386],[-416,562],[-150,570],[58,562],[280,548],[500,430],[558,210],[560,-32],[555,-258],[440,-500],[230,-556],[-30,-568],[-290,-555],[-520,-480]]];
+/* Köy kapılarından inen patikaların iki yanı: her dört küme bir kamptır. Seviyeler KD_HERDS[0] sekizinci sıradan başlar;
+   oyun odası aynı listeyi okur (oyun/sohbet.js). */
+const KD_PATIKA=[[-159.5,-86],[-79,-109],[-41.5,-106.5],[83.5,37],[55.5,48.5],[71.5,77],[66.5,89],[64,104],[58.5,118],[50,129.5],[-33.5,168.5],[-60,169],[-95,167.5],[-209.5,87],[-209.5,38.5],[-236.5,15],[-225,-24],[-192,-69],[-138.5,-120.5],[-49,-133],[-25.5,-118.5],[75.5,-38.5],[99,8.5],[95.5,30],[95,67.5],[84,76],[83,89],[30.5,154.5],[11,172],[-15,187],[-54,197.5],[-85,191.5],[-164.5,161],[-225.5,-76],[-180.5,-121.5],[0,-133],[86.5,-71],[92,-57],[102.5,-21.5],[100,-6.5],[112,12],[104,22],[107.5,64],[45,168],[-103.5,204],[-142.5,201.5],[-205.5,162],[-219,127.5]];
 const KD_HERDS=[
- [[1,2],[1,2],[3],[3],[1,2],[1,2],[3],[1,2]],
+ [[1,2],[1,2],[3],[3],[1,2],[1,2],[3],[1,2],
+  [1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,2],[2,2,2,2],[2,2,2,2],[2,2,2,2],[2,2,2,2],[2,3,3,3],[3,3,3,3],[3,3,3,3],[3,3,3,3]],
  [[4],[5],[5],[4],[4],[5],[5],[4]],
  [[7],[6,8],[6,8],[7],[7],[6,8],[6,8],[7]],
  [[10],[11],[9],[10],[10],[9],[11],[10]],
@@ -279,7 +283,7 @@ function buildHuntCamps(){
    if(band<2&&pathDist(cx,cz)>(i<300?16:26))continue;
    if(HUNT_PACKS.some(q=>Math.hypot(q[0]-cx,q[1]-cz)<17))continue;
    const ring=[0,1,2,3].map(k=>{const t=a+k*Math.PI/2+(k%2)*.35,q=2.9+((i+k*5)%4)*.28;return [cx+Math.cos(t)*q,cz+Math.sin(t)*q]});
-   if(!ring.every(p=>huntSafe(band,...p)))continue;
+   if(!ring.every(p=>huntSafe(band,...p)&&yelkorRoadClearance(...p,5)))continue;
    spots.push(ring);HUNT_PACKS.push([cx,cz]);
   }
   // Köye yakın küme kampın düşük seviyelisidir.
@@ -287,11 +291,25 @@ function buildHuntCamps(){
   spots.forEach((ring,g)=>ring.forEach((pos,k)=>{const n=g*4+k,slot={id:camp.id+'_'+n,type:pick(band,ci,n),band,pos,ent:null,readyAt:0};camp.slots.push(slot);HUNT_SLOTS.push(slot)}));
   HUNT_CAMPS.push(camp);
  }));
+ // Patika kümeleri en son kurulur; büyük kampların, taşların ve patronların yeri değişmez.
+ for(let k=0;k<KD_PATIKA.length;k+=4){
+  const ci=8+k/4,camp={id:'hunt_0_'+ci,band:0,index:ci,patika:true,x:KD_PATIKA[k][0],z:KD_PATIKA[k][1],slots:[]};
+  for(let g=0;g<4;g++){const [px,pz]=KD_PATIKA[k+g];
+   for(let i=0;i<40;i++){
+    const a=i*2.399963,r=Math.sqrt(i)*1.15,cx=px+Math.cos(a)*r,cz=pz+Math.sin(a)*r;
+    if(HUNT_PACKS.some(q=>Math.hypot(q[0]-cx,q[1]-cz)<11))continue;
+    const ring=[0,1,2,3].map(j=>{const t=g*.8+ci+j*Math.PI/2+(j%2)*.06,q=2.62+((g+j*5)%3)*.22;return [cx+Math.cos(t)*q,cz+Math.sin(t)*q]}).filter(p=>huntSafe(0,...p));
+    if(ring.length<4)continue;
+    HUNT_PACKS.push([cx,cz]);
+    ring.forEach((pos,j)=>{if(j===3&&(k+g)%3===1)return;const n=g*4+j,slot={id:camp.id+'_'+n,type:pick(0,ci,n),band:0,pos,ent:null,readyAt:0};camp.slots.push(slot);HUNT_SLOTS.push(slot)});break;
+   }}
+  HUNT_CAMPS.push(camp);
+ }
  // Camps are individually selectable in the atlas, but their labels appear only on selection.
  for(const f of YELKOR_ATLAS)if(f.type==='field'&&!f.hunt&&!f.valley)f.level='Keşif noktası';
  const names={kd_rabbit:'Tavşan Çayırı',kd_fox:'Tilki İni',kd_pig:'Domuz Korusu',mnt_deer:'Geyik Ovası',kd_forest_bear:'Ayı Sırtı',kd_forest_ox:'Öküz Yaylası',kd_forest_bison:'Bizon Vadisi',kd_forest_tiger:'Kaplan Geçidi',kd_red_stag:'Geyik Ovası',kd_white_hound:'Köpek Tepesi',kd_fawn:'Karaca Otlağı',kd_black_sheep:'Koyun Yaylası',kd_red_bull:'Boğa Otlağı',kd_ibex:'Teke Kayalığı',kd_grey_wolf:'Kurt Sürüsü',kd_curl_ram:'Koç Yaylası',kd_lynx:'Vaşak Kayası',kd_lioness:'Aslan Otlağı',kd_mastiff:'Mastif Tepesi',kd_mane_stag:'Alageyik Korusu',kd_longhorn:'Uzunboynuz Otlağı',kd_buffalo:'Manda Yatağı',kd_spotted_leopard:'Pars Geçidi',kd_white_stag:'Ak Geyik Korusu',kd_aurochs:'Öküz Vadisi',kd_black_goat:'Kara Teke Sırtı',kd_rhino:'Gergedan Düzlüğü',kd_snow_leopard:'Kar Parsı Kayası',kd_tiger:'Kaplan Geçidi'};
  for(const camp of HUNT_CAMPS){
-  if(!camp.slots.length)continue;
+  if(!camp.slots.length||camp.patika)continue;
   const level=s=>YELKOR_STARTERS[s.type].lvl;
   const ordered=camp.slots.slice().sort((a,b)=>level(a)-level(b));
   const first=ordered[0],lo=level(first),hi=level(ordered.at(-1)),name=names[YELKOR_STARTERS[first.type].model];
@@ -408,7 +426,7 @@ const kdKorFlat=(x,z)=>{const h=[0,1,2,3,4,5].map(i=>gY(x+2.8*Math.cos(i*1.047),
 function kdPlanKor(){
  if(KD_KOR_PLAN.size)return KD_KOR_PLAN;
  for(const [type,band,,,,,,,,route=0] of kdKorOutposts){
-  const camps=HUNT_CAMPS.filter(c=>c.band===band&&c.slots.length);let pos;
+  const camps=HUNT_CAMPS.filter(c=>c.band===band&&!c.patika&&c.slots.length);let pos;
   for(let ix=0;ix<camps.length&&!pos;ix++){
    const camp=camps[(Math.floor(camps.length*route/3)+ix)%camps.length];
    const [sx,sz]=camp.slots[0].pos;

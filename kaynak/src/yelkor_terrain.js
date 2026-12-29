@@ -6,7 +6,7 @@ const SIZE=1400,HALF=SIZE/2,YELKOR_FOOTHILL_START=505,YELKOR_WALL_START=600,YELK
 // The collision boundary is inside the steep skyline, not at the start of the forest.
 function yelkorRim(x,z){
  const d=Math.max(Math.abs(x),Math.abs(z)),foot=sm((d-YELKOR_FOOTHILL_START)/(YELKOR_WALK_LIMIT-YELKOR_FOOTHILL_START)),wall=sm((d-YELKOR_WALL_START)/(HALF-YELKOR_WALL_START));
- const ridges=0.6+0.4*fbm(x*.017+17,z*.017-8,4);return 26*foot+wall*(185+66*ridges+34*Math.pow(Math.abs(Math.sin(x*.019+z*.015)),1.8))
+ const ridges=0.6+0.4*fbm(x*.017+17,z*.017-8,4);return 26*foot+wall*(34+64*ridges+20*Math.pow(Math.abs(Math.sin(x*.019+z*.015)),1.8))
 }
 const DG={x:40,z:262,r:30};
 const VILLAGE={x:-70,z:30,r:118,h:39},BATTLE={x:310,z:-290,r:44},GATE={x:236,z:42};
@@ -35,7 +35,10 @@ const YELKOR_LANDMARKS=[
  {id:'magara',name:'Karanlık Geçit',x:-231,z:-246,h:39,r:20,approach:[-214,-228],lvl:'20–25'},
  {id:'iskele',name:'Gümüş Irmak İskelesi',x:YELKOR_DOCK.cx+33,z:110,h:5.1,r:0,approach:[YELKOR_DOCK.cx+33,110],lvl:'15–20'}
 ];
-function yelkorReserved(x,z,m=0){return YELKOR_LANDMARKS.some(f=>Math.hypot(x-f.x,z-f.z)<f.r+m+8)||Math.abs(z-YELKOR_DOCK.z)<YELKOR_DOCK.w+m+5&&x>YELKOR_DOCK.cx-3&&x<YELKOR_DOCK.cx+YELKOR_DOCK.outer+m+6}
+// Şafak Sırtı'ndan ırmağa bakış açık kalır: önündeki yamaca ağaç dikilmez.
+const yelkorManzara=(x,z)=>x>71&&x<152&&Math.abs(z-8-(x-65)*.12)<7+(x-65)*.36;
+const yelkorKaynakta=(x,z,m)=>{if(x<140||x>216||z>-40||z<-80)return false;const [s,q]=yelkorKaynakYer(x,z);return s>-6&&s<60&&q<6+m};
+function yelkorReserved(x,z,m=0){return yelkorKaynakta(x,z,Math.min(m,3))||Math.hypot(x-YELKOR_SAFAK.x,z-YELKOR_SAFAK.z)<YELKOR_SAFAK.r+m+2||YELKOR_LANDMARKS.some(f=>Math.hypot(x-f.x,z-f.z)<f.r+m+8)||Math.abs(z-YELKOR_DOCK.z)<YELKOR_DOCK.w+m+5&&x>YELKOR_DOCK.cx-3&&x<YELKOR_DOCK.cx+YELKOR_DOCK.outer+m+6}
 const yb=(i,s)=>[YELKOR_BRIDGES[i].cx+s*YELKOR_BRIDGES[i].half,YELKOR_BRIDGES[i].z,5.1];
 const YELKOR_ROADS=[
  // front: slowly falling switchback from south gate, with an open meadow below
@@ -70,6 +73,14 @@ const YELKOR_ROADS=[
  {id:'southfold',width:2.8,blend:10,points:[[-137,219,16],[-101,247,13],[-63,261,11],[-40,292,9],[-23,340,8]]}
 ];
 for(const r of YELKOR_ROADS)r.points=r.points.map(p=>{const [x,z]=yelkorOut(p[0],p[1]);return [x,z,p[2]>=42?VILLAGE.h:Math.min(p[2],Math.hypot(p[0]-VILLAGE.x,p[1]-VILLAGE.z)<135?VILLAGE.h-1:p[2])]});
+// Karşı yamaçtaki kaynak: a başlangıç, b ırmak ağzı, bas basamak yerleri (m). Yatak arazide oyulur.
+const YELKOR_KAYNAK={a:[205,-62],b:[151,-55],gen:3.4,bas:[7,18,29,40],L:Math.hypot(54,7),y0:18.2,y1:1.35};
+const yelkorKaynakKay=s=>1.5*Math.sin(s*.13)+.6*Math.sin(s*.31+1);
+function yelkorKaynakY(s){const K=YELKOR_KAYNAK,D=K.y0-K.y1-1.6;let y=K.y0;K.bas.forEach((b,i)=>y-=D*[.22,.28,.27,.23][i]*sm((s-b)/3.6));return y-1.6*sm(s/K.L)}
+function yelkorKaynakYer(x,z){const K=YELKOR_KAYNAK,ux=(K.b[0]-K.a[0])/K.L,uz=(K.b[1]-K.a[1])/K.L,dx=x-K.a[0],dz=z-K.a[1],s=dx*ux+dz*uz;return [s,Math.abs(dz*ux-dx*uz-yelkorKaynakKay(clamp(s,0,K.L)))]}
+// Şafak Sırtı: yeni karakterlerin başladığı taş meydan; kısa patikası doğu kapısının yoluna bağlanır.
+const YELKOR_SAFAK={x:65,z:8,h:38,r:6.2,guven:15};
+YELKOR_ROADS.push({id:'safak',width:1.7,blend:6,points:[[62.6,13,38],[59.4,19.5,38],YELKOR_ROADS.find(r=>r.id==='east').points[2].slice()]});
 const PATHS=YELKOR_ROADS.map(r=>r.points.map(([x,z])=>[x,z]));
 const YELKOR_SEGMENTS=YELKOR_ROADS.flatMap(r=>r.points.slice(1).map((b,i)=>{const a=r.points[i],dx=b[0]-a[0],dz=b[1]-a[1];return {a,b,dx,dz,l2:dx*dx+dz*dz,w:r.width,blend:r.blend,id:r.id,minX:Math.min(a[0],b[0])-r.blend-r.width,maxX:Math.max(a[0],b[0])+r.blend+r.width,minZ:Math.min(a[1],b[1])-r.blend-r.width,maxZ:Math.max(a[1],b[1])+r.blend+r.width}}));
 // A bounded lookup for the many terrain and vegetation samples per frame.
@@ -193,6 +204,8 @@ function H(x,z){
   const weight=sm((a-b.half+3)/3)*(1-sm((a-b.half-6)/12))*(1-sm((c-b.w-1)/5));h=lerp(h,b.y0-.035,weight);
  }
  // Close even the river outlets behind the mountain ridge at the map ends.
+ if(x>142&&x<214&&z<-44&&z>-76){const [s,q]=yelkorKaynakYer(x,z),K=YELKOR_KAYNAK;if(s>-3&&q<11&&rd>13){const u=yelkorKaynakY(clamp(s,0,K.L)),t=(1-sm((q-3.4)/7))*sm((s+3)/3)*(1-sm((s-K.L+2)/6));h=lerp(h,u+.9*sm((q-3)/2.5)*(.7+.6*fbm(x*.21,z*.21,2)),t)}}
+ {const d=Math.hypot(x-YELKOR_SAFAK.x,z-YELKOR_SAFAK.z);if(d<YELKOR_SAFAK.r+7)h=lerp(YELKOR_SAFAK.h,h,sm((d-YELKOR_SAFAK.r)/7))}
  const rim=yelkorRim(x,z);return Math.max(h+rim*.52,rim);
 }
 function yelkorLandName(x,z){if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<=VILLAGE.r+1)return 'Yelkor · Kızıl Hisar';const l=YELKOR_LANDMARKS.find(f=>Math.hypot(x-f.x,z-f.z)<Math.max(12,f.r));if(l)return l.name;const f=yelkorFieldAt(x,z);if(f)return f.name;if(Math.abs(x-riverX(z))<38)return 'Gümüş Irmak';if(z>125&&z<255&&x<-60&&x>-220)return 'Hisar Yokuşu';if(x<-190&&z<25)return 'Çam Geçidi';return z<30?'Kuzey Sırtları':'Yelkor Vadisi'}

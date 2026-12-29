@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.29.264';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.29.265';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -81,7 +81,7 @@ function kdTerrainWeights(x,z,y,slope){
  // The village already has actual road/pavement meshes. Preserve its original dirt plaza.
  const pl=1-sm((dv-82)/12),pt=sm((fbm(x*.07+5,z*.07-2,2)-.53)/.07);w[2]+=pl*.7*(1-pt*.65);w[0]+=pl*pt*1.2;w[1]*=1-pl;
  const db=Math.hypot(x-BATTLE.x,z-BATTLE.z);w[4]=(1-sm((db-BATTLE.r+10)/18))*(0.7+fbm(x*.07,z*.07,3))*2;
- w[3]=sm((slope-.10)/.23)*4.4+sm((y-77)/40)*1.8+yelkorCascadeFactor(z)*(1-sm((rd-24)/11))*sm((y-waterY(z)+1)/3)*2.8;
+ w[3]=sm((slope-.10)/.23)*4.4+sm((y-77)/40)*1.8+yelkorCascadeFactor(z)*(1-sm((rd-24)/11))*sm((y-waterY(z)+1)/3)*2.8+(yelkorKaynakta(x,z,0)?(1-sm((yelkorKaynakYer(x,z)[1]-3)/4))*3:0);
  const sum=w.reduce((a,b)=>a+b,0)||1;return w.map(v=>v/sum);
 }
 function kdGrassDensity(x,z,y,grad){
@@ -110,11 +110,11 @@ async function buildTerrain(){
  say('Arazi dokuları hazırlanıyor…');const [TD,TN,TA]=await Promise.all([arr('diff'),arr('nor'),arr('arm')]);kdTerrainArr=[TD,TN,TA];
  const dummyN=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1);dummyN.needsUpdate=true;
  const mat=new THREE.MeshStandardMaterial({roughness:1,metalness:0,normalMap:dummyN});
- mat.onBeforeCompile=sh=>{sh.uniforms.tD={value:TD};sh.uniforms.tN={value:TN};sh.uniforms.tA={value:TA};sh.uniforms.kdDT={value:kdDetMap()};sh.uniforms.kdWet=kdWet;
+ mat.onBeforeCompile=sh=>{sh.uniforms.tD={value:TD};sh.uniforms.tN={value:TN};sh.uniforms.tA={value:TA};sh.uniforms.kdDT={value:kdDetMap()};sh.uniforms.kdYol={value:kdYolDoku()};sh.uniforms.kdWet=kdWet;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 sw0;attribute vec4 sw1;varying vec4 vS0;varying vec4 vS1;varying vec3 vWp;varying vec3 vWn;')
    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvS0=sw0;vS1=sw1;vWp=(modelMatrix*vec4(transformed,1.)).xyz;vWn=normalize(mat3(modelMatrix)*objectNormal);');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-precision highp sampler2DArray;uniform sampler2DArray tD;uniform sampler2DArray tN;uniform sampler2DArray tA;uniform sampler2D kdDT;uniform float kdWet;varying vec4 vS0;varying vec4 vS1;varying vec3 vWp;varying vec3 vWn;
+precision highp sampler2DArray;uniform sampler2DArray tD;uniform sampler2DArray tN;uniform sampler2DArray tA;uniform sampler2D kdDT,kdYol;uniform float kdWet;varying vec4 vS0;varying vec4 vS1;varying vec3 vWp;varying vec3 vWn;
 vec3 tAlb;vec3 tNor;vec3 tArm;float tVeg;float tWet=0.;
 float kdH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float kdN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -132,7 +132,7 @@ void terrainSample(){
   // Rotated detail samples break repeating meadow and trail patches; other layers remain inexpensive.
   if(i<3){vec2 u2=mat2(.80,.60,-.60,.80)*u*1.21+vec2(.37,.79);
    c=mix(c,texture(tD,vec3(u2,float(i))).rgb,.23+.28*patchV);
-   if(i==0){float dry=smoothstep(.46,.80,kdN(world*.034+vec2(70.,22.))*.7+kdN(world*.0085+vec2(3.,8.))*.42);c=c*mix(mix(vec3(.84,1.06,1.02),vec3(.70,1.13,.94),broad),vec3(1.10,1.02,.80),dry*.75)+vec3(.003,.006,.008);}
+   if(i==0){float dry=smoothstep(.46,.80,kdN(world*.034+vec2(70.,22.))*.7+kdN(world*.0085+vec2(3.,8.))*.42);c=c*mix(mix(vec3(.80,1.13,.86),vec3(.66,1.20,.80),broad),vec3(1.08,1.06,.74),dry*.55)+vec3(.003,.006,.008);}
    else if(i==1)c=c*mix(vec3(.84,1.03,.93),vec3(.72,1.10,.92),broad);
   }
   if(i==2||i==3||i==5||i==6){float l=dot(c,vec3(.299,.587,.114));vec3 target=i==2?vec3(.36,.28,.18):i==3?vec3(.28,.30,.31):i==5?vec3(.25,.24,.23):vec3(.25,.23,.16);c=mix(c,target*(.42+l*1.6),.17);}
@@ -143,6 +143,14 @@ void terrainSample(){
   if(i==3){tNor+=vec3(0.,0.,1.)*k*.6+(tri(tN,sc[i],3.)*2.-1.)*k*.4;tArm+=tri(tA,sc[i],3.)*k;}
   else{vec3 nn=texture(tN,vec3(u,float(i))).xyz*2.-1.;if(i<2)nn.xy*=.56;tNor+=nn*k;tArm+=texture(tA,vec3(u,float(i))).rgb*k;}}
  tAlb*=mix(1.,.92+.14*broad+.06*(patchV-.5),tVeg);
+ {// Canlı çayır yeşili; kuru yamaçlar kendi rengini korur.
+  float l=dot(tAlb,vec3(.3,.59,.11));tAlb=mix(tAlb,l*mix(vec3(.72,1.17,.40),vec3(.92,1.10,.42),patchV),tVeg*mix(.52,.22,smoothstep(.5,.8,kdN(world*.034+vec2(70.,22.)))));
+  // Patika: iki teker izi, ortada seyrek ot, kenarda çakıl; yağmurda izlerde su birikir.
+  float yd=texture2D(kdYol,world/1400.+.5).r*8.,yk=1.-tVeg;
+  if(yk>.02&&yd<7.8){float gr=kdN(world*.9);
+  float iz=exp(-pow((yd-.95+.22*(gr-.5))/.24,2.))*yk*smoothstep(.25,.6,kdN(world*.11+3.));tAlb*=1.-.30*iz;tWet=max(tWet,iz*kdWet*.9);
+  float cak=smoothstep(.70,.80,kdN(world*7.3)*.55+kdN(world*15.1+4.)*.45)*yk*smoothstep(.6,2.2,yd);tAlb=mix(tAlb,vec3(.42,.39,.33)*(.55+.9*kdN(world*23.)),cak*.62);
+  tAlb=mix(tAlb,tAlb*vec3(.78,1.10,.62),yk*(1.-smoothstep(.15,.55,yd))*.45*smoothstep(.45,.7,kdN(world*.5+8.)));}}
  {float egim=1.-normalize(vWn).y,cip=smoothstep(.075,.20,egim+(patchV-.5)*.09)*tVeg;tAlb=mix(tAlb,vec3(.155,.128,.088)*(.62+.9*dot(tAlb,vec3(.8,1.6,.6))),cip*.62);}
 ${Q.det?`{vec4 d=(texture(kdDT,world*1.9)-.502)*2.;vec2 g=d.ba*.75+d.rg*.10;tNor.xy+=g*mix(.42,.10,tVeg);tAlb*=1.+(g.x+g.y)*mix(.24,.10,tVeg);
   if(tVeg>.05){vec4 e=(texture(kdDT,world*vec2(.62,.47)+warp)-.502)*2.,h=(texture(kdDT,world.yx*vec2(.171,.143)+warp*.5)-.502)*2.;float cl=kdN(world*.55)*.55+kdN(world*1.9+3.)*.45,tuft=(e.b+e.a)*.8+(h.b+h.a)*.5;
@@ -182,7 +190,7 @@ class InstLOD{constructor(levels,dists,cast=true){this.levels=levels;this.dists=
    this.meshes[lv].forEach(m=>{tmp.multiplyMatrices(this.items[i],m.userData.local);m.setMatrixAt(cnt[lv],tmp)});cnt[lv]++}
   this.meshes.forEach((lv,k)=>lv.forEach(m=>{m.count=cnt[k];m.visible=cnt[k]>0;m.instanceMatrix.needsUpdate=true}))}}
 const FR=new THREE.Frustum(),SPH=new THREE.Sphere(),PM=new THREE.Matrix4();
-function partsOf(root){root.updateMatrixWorld(true);const out=[];root.traverse(o=>{if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(mt=>{if(mt.map)mt.map.anisotropy=ANISO;mt.metalness=mt.metalnessMap?1:mt.metalness;mt.envMapIntensity=1});out.push({geo:o.geometry,mat:o.material,local:o.matrixWorld.clone()})}});return out}
+function partsOf(root){root.updateMatrixWorld(true);const out=[];root.traverse(o=>{if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(mt=>{if(mt.map)mt.map.anisotropy=ANISO;mt.metalness=mt.metalnessMap?1:mt.metalness;mt.envMapIntensity=1;if(typeof kdDogalMalz==='function')kdDogalMalz(mt)});out.push({geo:o.geometry,mat:o.material,local:o.matrixWorld.clone()})}});return out}
 async function modelLOD(id,dists=[45,160],cast=true){const [a,b]=await Promise.all([loadModel(id+'_lod0'),loadModel(id+'_lod1')]);const g=new InstLOD([partsOf(a.scene),partsOf(b.scene)],dists,cast);const bb=new THREE.Box3().setFromObject(a.scene);g.radius=bb.getSize(new THREE.Vector3()).length()*.6;g.size=bb.getSize(new THREE.Vector3());g.minY=bb.min.y;return g}
 const M4=(x,y,z,ry=0,s=1,rx=0,rz=0)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(s,s,s));
 const rnd=(()=>{let s=1337;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();const RS=(a,b)=>a+rnd()*(b-a);
@@ -194,7 +202,8 @@ async function buildTrees(){say('Ağaçlar üretiliyor…');const kdKeep=kdHuntL
    if(detail<1){for(const k in t.options.branch.sections)t.options.branch.sections[k]=Math.max(2,Math.round(t.options.branch.sections[k]*detail));for(const k in t.options.branch.segments)t.options.branch.segments[k]=Math.max(3,Math.round(t.options.branch.segments[k]*detail));t.options.leaves.count=Math.round(t.options.leaves.count*.55);t.options.leaves.size*=1.35}
    t.generate();t.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(t);const s=hgt/(bb.max.y-bb.min.y);
    const parts=[];for(const m of [t.branchesMesh,t.leavesMesh]){if(!m)continue;parts.push({geo:m.geometry,mat:treeMat(m.material,m===t.leavesMesh,preset),local:new THREE.Matrix4().makeScale(s,s,s)})}lv.push(parts)}
-  const g=new InstLOD(lv,[90,330]);g.radius=hgt;groups.push(g)}
+  if(typeof kdAgacKart==='function')lv.push(kdAgacKart(lv[0],hgt));
+  const g=new InstLOD(lv,[52,118,640]);g.radius=hgt;groups.push(g)}
  const mixTree=(pine,x,z)=>{
   const palette=pine?[2,5,8,2,5,8,1,3,6,9]:Math.abs(x-riverX(z))<55?[1,3,6,9,3,9,0,7]:[0,1,3,4,6,7,9,0,8,2];
   return palette[Math.floor(rnd()*palette.length)];
@@ -202,7 +211,7 @@ async function buildTrees(){say('Ağaçlar üretiliyor…');const kdKeep=kdHuntL
  const treeLocations=new Map();
  const treeKey=(x,z)=>Math.floor(x/8)+','+Math.floor(z/8);
  const spaced=(x,z)=>{const i=Math.floor(x/8),j=Math.floor(z/8);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const q=treeLocations.get((i+a)+','+(j+b));if(q&&Math.hypot(x-q[0],z-q[1])<7.6)return false}return !treeLocations.has(treeKey(x,z))};
- const free=(x,z)=>{if(!spaced(x,z)||kdKeep(x,z)||yelkorScenicReserved(x,z,2)||yelkorReserved(x,z,10))return false;const y=H(x,z);if(Math.abs(x)>HALF-20||Math.abs(z)>HALF-20)return false;if(Math.abs(x-riverX(z))<16)return false;if(!yelkorRoadClearance(x,z,8))return false;if(yelkorFieldAt(x,z)||HUNT_CENTERS.some(row=>row.some(([cx,cz])=>(x-cx)**2+(z-cz)**2<14**2)))return false;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r+4)return false;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-4)return false;const edge=Math.max(Math.abs(x),Math.abs(z)),foothill=edge>=YELKOR_FOOTHILL_START&&edge<YELKOR_WALK_LIMIT-8;if(y>(foothill?135:70))return false;if(foothill&&Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>1.2)return false;return true};
+ const free=(x,z)=>{if(!spaced(x,z)||kdKeep(x,z)||yelkorManzara(x,z)||yelkorScenicReserved(x,z,2)||yelkorReserved(x,z,10))return false;const y=H(x,z);if(Math.abs(x)>HALF-20||Math.abs(z)>HALF-20)return false;if(Math.abs(x-riverX(z))<16)return false;if(!yelkorRoadClearance(x,z,8))return false;if(yelkorFieldAt(x,z)||HUNT_CENTERS.some(row=>row.some(([cx,cz])=>(x-cx)**2+(z-cz)**2<14**2)))return false;if(Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<VILLAGE.r+4)return false;if(Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-4)return false;const edge=Math.max(Math.abs(x),Math.abs(z)),foothill=edge>=YELKOR_FOOTHILL_START&&edge<YELKOR_WALK_LIMIT-8;if(y>(foothill?135:70))return false;if(foothill&&Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>1.2)return false;return true};
  const N=Math.round(930*Q.treeMul);let placed=0,tries=0;
  while(placed<N&&tries<N*40){tries++;const x=RS(-HALF,HALF),z=RS(-HALF,HALF);const f=fbm(x*.02+30,z*.02-11,3);if(f<.43&&rnd()>.12)continue;if(!free(x,z))continue;
   const y=H(x,z);const pine=y>24||z<-140;const g=groups[mixTree(pine,x,z)];const sc=RS(.8,1.25);g.add(M4(x,y-.3,z,RS(0,6.28),sc));COL.push({x,z,r:.48*sc});if(typeof kdFloraAgac==='function')kdFloraAgac(x,z,sc);treeLocations.set(treeKey(x,z),[x,z]);placed++}
@@ -211,7 +220,9 @@ async function buildTrees(){say('Ağaçlar üretiliyor…');const kdKeep=kdHuntL
   for(let i=0;i<total*22&&count<total;i++){const a=RS(0,Math.PI*2),r=Math.sqrt(rnd()),x=b.x+Math.cos(a)*b.rx*r,z=b.z+Math.sin(a)*b.rz*r;
    if(!free(x,z)||yelkorFieldAt(x,z))continue;const y=H(x,z);if(Math.abs(H(x+1,z)-y)+Math.abs(H(x,z+1)-y)>1.1)continue;const k=mixTree(b.pine,x,z),sc=RS(.78,1.18);groups[k].add(M4(x,y-.23,z,RS(0,6.28),sc));COL.push({x,z,r:.48*sc});if(typeof kdFloraAgac==='function')kdFloraAgac(x,z,sc);treeLocations.set(treeKey(x,z),[x,z]);count++;placed++}}
  // savaş alanında kuru ağaçlar
- groups.forEach(g=>g.finalize());return placed}
+ groups.forEach(g=>typeof kdAgacAlan==='function'?kdAgacAlan(g):g.finalize());return placed}
+// Ağaç ağaç ton farkı: koyu orman yeşili, taze açık yeşil, hafif sararmış.
+const KD_AGAC_TON='(kdTreeTint<.45?mix(vec3(.70,.86,.70),vec3(.90,1.05,.80),kdTreeTint*2.2):kdTreeTint<.82?mix(vec3(.95,1.12,.74),vec3(1.22,1.24,.72),(kdTreeTint-.45)*2.7):mix(vec3(1.12,1.08,.78),vec3(1.34,1.10,.66),(kdTreeTint-.82)*5.5))';
 const TREES=[];const TMATS={};const tUni={uT:{value:0}};
 function treeMat(src,leaf,preset){const key=preset+(leaf?'L':'B');if(TMATS[key])return TMATS[key];
  const m=new THREE.MeshStandardMaterial({map:src.map||null,normalMap:src.normalMap||null,color:src.color?src.color.clone():0xffffff,roughness:leaf?.75:.92,metalness:0,alphaTest:leaf?.5:0,side:leaf?THREE.DoubleSide:THREE.FrontSide,envMapIntensity:.55});
@@ -219,8 +230,8 @@ function treeMat(src,leaf,preset){const key=preset+(leaf?'L':'B');if(TMATS[key])
  m.onBeforeCompile=sh=>{sh.uniforms.uT=tUni.uT;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;\nvarying float kdTreeTint;').replace('#include <begin_vertex>',`#include <begin_vertex>
   vec3 ip=vec3(instanceMatrix[3][0],instanceMatrix[3][1],instanceMatrix[3][2]);float hh=max(0.,position.y);float ph=ip.x*.13+ip.z*.11;kdTreeTint=fract(sin(dot(ip.xz,vec2(12.83,7.91)))*4217.37);
   float sw=(sin(uT*1.1+ph)*.6+sin(uT*2.3+ph*1.7)*.25)*hh*hh*${leaf?'0.0009':'0.0004'};transformed.x+=sw;transformed.z+=sw*.6;
-  ${leaf?'transformed+=vec3(sin(uT*4.+position.x*2.+ph),sin(uT*5.+position.z*2.),cos(uT*4.5+position.y*2.))*0.035*hh*.08;':''}`);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float kdTreeTint;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(.86,.95,.87),vec3(1.07,1.01,.94),kdTreeTint);');};
- m.customProgramCacheKey=()=>leaf?(/Aspen/.test(preset)?'kdTreeLeafAspen2':'kdTreeLeaf2'):'kdTreeBark2';if(typeof kdYakinEri==='function')kdYakinEri(m,leaf?2.4:1.2,leaf?5.4:3.4);return TMATS[key]=m}
+  ${leaf?'transformed+=vec3(sin(uT*4.+position.x*2.+ph),sin(uT*5.+position.z*2.),cos(uT*4.5+position.y*2.))*0.035*hh*.08;':''}`);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float kdTreeTint;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*='+(leaf?KD_AGAC_TON:'mix(vec3(.86,.95,.87),vec3(1.07,1.01,.94),kdTreeTint)')+';');};
+ m.customProgramCacheKey=()=>leaf?(/Aspen/.test(preset)?'kdTreeLeafAspen3':'kdTreeLeaf3'):'kdTreeBark2';if(typeof kdYakinEri==='function')kdYakinEri(m,leaf?2.4:1.2,leaf?5.4:3.4);return TMATS[key]=m}
 
 /* ---------------- Kayalar, uçurumlar, bitki örtüsü ---------------- */
 async function scatter(){say('Kayalar ve bitki örtüsü yerleştiriliyor…');
@@ -271,14 +282,13 @@ function refillGrass(cp){const R2=Q.grassR;gUni.uR.value=R2;const m=new THREE.Ma
 /* ---------------- Su: nehir ve şelale ---------------- */
 // One owner for water meshes. Never reinterpret the river's five-vertex rows.
 const waterMats=[], WF={};
-// Real normal texture plus two independently moving wave layers. No scene-color
-// capture, no refraction target, no CSM and no transparent river depth conflicts.
+// Opak ırmak: yatak, emilme ve ışık ağı gölgelendiricide hesaplanır; saydam sıralama ve ek çizim hedefi gerekmez.
+// uKanal ırmak uzayında derinlik, engel köpüğü ve akış sapmasını taşır (game_su.js).
 function stableWaterMaterial(fall=false){
  const flat=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1,THREE.RGBAFormat);flat.needsUpdate=true;
  const uniforms=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
-  uTime:{value:0},uFall:{value:fall?1:0},uNormals:{value:flat},uDropZ:{value:FALL_END},
-  uDeep:{value:new THREE.Color('#325e61')},uShallow:{value:new THREE.Color('#849477')},
-  uSky:{value:new THREE.Color('#a0b0b3')},uWhite:{value:new THREE.Color('#d6e0dc')},uSky3:{value:new THREE.Vector3(1,0,0)},uHd:{value:typeof Q!=='undefined'&&Q.det?1:0}
+  uTime:{value:0},uFall:{value:fall?1:0},uNormals:{value:flat},uDropZ:{value:FALL_END},uKanal:{value:null},uGok:{value:null},uRain:{value:0},uGece:{value:0},uYan:{value:new THREE.Vector2()},
+  uGv:{value:new THREE.Vector3(.5,.7,-.5)},uGun:{value:new THREE.Color(1,.95,.85)},uSky3:{value:new THREE.Vector3(1,0,0)},uHd:{value:typeof Q!=='undefined'&&Q.det?1:0}
  }]);
  const m=new THREE.ShaderMaterial({uniforms,transparent:false,depthWrite:true,depthTest:true,side:THREE.DoubleSide,fog:true,
  vertexShader:`
@@ -290,68 +300,68 @@ function stableWaterMaterial(fall=false){
   #include <fog_vertex>
  }`,
  fragmentShader:`
- uniform float uTime,uFall,uDropZ;
- uniform sampler2D uNormals;
- uniform vec3 uDeep,uShallow,uSky,uWhite,uSky3;uniform float uHd;
+ uniform float uTime,uFall,uDropZ,uHd,uRain;
+ uniform sampler2D uNormals,uKanal;
+ uniform vec3 uSky3,uGv,uGun;uniform float uGece;uniform vec2 uYan;
  varying vec3 vWaterWorld;varying vec2 vWaterUV;varying float vRapid;
  #include <fog_pars_fragment>
+ ${typeof KD_GOK_OKU==='undefined'?'':KD_GOK_OKU}
  float waterHash(vec2 p){p=fract(p*vec2(.1031,.11369));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
  float waterNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(waterHash(i),waterHash(i+vec2(1,0)),f.x),mix(waterHash(i+vec2(0,1)),waterHash(i+vec2(1,1)),f.x),f.y);}
+ float irmakX(float z){return 155.+28.*sin(z*.008)+12.*sin(z*.021+.4);}
+ vec2 dalga(vec2 q){return texture2D(uNormals,q).rg*2.-1.;}
+ // Akış iki evreli kaydırılır: doku yatağın yönünü izler, uzayıp bozulmaz.
+ vec2 akan(vec2 p,vec2 F,float hiz,float s,float t){float a=fract(t),b=fract(t+.5);return mix(dalga((p-F*hiz*a)*s),dalga((p-F*hiz*b)*s+.37),abs(a*2.-1.));}
+ vec2 taslar(vec2 p,out float ton){vec2 i=floor(p),f=fract(p);float m=9.,m2=9.;ton=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float h=waterHash(i+g+3.);vec2 r=g+.5+.38*vec2(sin(h*40.),cos(h*71.))-f;float d=dot(r,r);if(d<m){m2=m;m=d;ton=h;}else if(d<m2)m2=d;}return vec2(sqrt(m),sqrt(m2));}
+ float kostik(vec2 p,float t){float c=0.;for(int k=0;k<2;k++){float s=k==0?1.:1.63;vec2 q=p*s+vec2(t*.23,-t*.17)*(k==0?1.:-1.2);q+=.35*vec2(sin(q.y*1.7+t),cos(q.x*1.9-t*.8));c+=1.-abs(waterNoise(q*1.35)*2.-1.);}return pow(clamp(c*.5,0.,1.),5.);}
  void main(){
-  vec2 p=vWaterWorld.xz; float t=uTime;
-  vec3 viewDir=normalize(cameraPosition-vWaterWorld);
-  vec3 color;
-  {
-   vec2 a=texture2D(uNormals,p*vec2(.072,.115)+vec2(t*.006,-t*.032)).rg*2.-1.;
-   vec2 rotated=mat2(.80,-.60,.60,.80)*p;
-   vec2 b=texture2D(uNormals,rotated*vec2(.126,.161)+vec2(-t*.015,-t*.04)).rg*2.-1.;
-   vec2 swell=vec2(sin(dot(p,vec2(.31,.54))-t*.71),cos(dot(p,vec2(-.49,.23))-t*.57));
-   vec2 ripple=(a*.25+b*.17)+swell*.034;float wd=length(cameraPosition-vWaterWorld);
-   if(uHd>.5){float nr=1.-smoothstep(10.,70.,wd);vec2 e=texture2D(uNormals,rotated*vec2(.43,.51)+vec2(t*.05,-t*.075)).rg*2.-1.,f=texture2D(uNormals,p*vec2(.97,.83)+vec2(-t*.07,-t*.11)).rg*2.-1.;ripple=(a*.13+b*.11+e*.11*nr+f*.08*nr)*mix(1.,.30,smoothstep(14.,110.,wd))*mix(.35,1.2,waterNoise(p*vec2(.045,.028)+vec2(t*.015,-t*.04)))+swell*.018;}
-   vec3 N=normalize(vec3(ripple.x,1.,ripple.y));
-   float face=max(dot(N,viewDir),0.);
-   float fresnel=.035+.68*pow(1.-face,4.);
-   float edge=smoothstep(.64,.99,abs(vWaterUV.x*2.-1.));
-   float depthTone=.5+.5*sin(dot(p,vec2(.12,.19))+a.x*.8+sin(p.y*.07));
-   vec3 body=mix(uDeep*mix(.75,1.13,depthTone),uShallow,edge*.62);
-   vec3 reflected=reflect(-viewDir,N);
-   float cloud=.52+.22*sin(reflected.x*8.+reflected.z*4.)+.15*sin(reflected.z*13.-reflected.x*6.);
-   vec3 sky=mix(uSky*.54,uSky*1.06,clamp(cloud,0.,1.));
-   if(uHd>.5){float ry=clamp(reflected.y,0.,1.),dy=uSky3.x,du=uSky3.y,nt=1.-clamp(dy+du,0.,1.);
-    vec3 g=mix(vec3(.50,.565,.58),vec3(.13,.215,.27),pow(smoothstep(0.,.75,ry),.55));g=mix(g,mix(vec3(.86,.42,.22),vec3(.12,.13,.27),smoothstep(0.,.5,ry)),du*.9);g=mix(g,mix(vec3(.030,.048,.10),vec3(.006,.012,.035),ry),nt);
-    vec2 cp=reflected.xz/(ry+.22)*1.5;float cc=smoothstep(.46,.86,waterNoise(cp+t*.01)*.6+waterNoise(cp*2.3)*.4);g=mix(g,mix(vec3(.80,.83,.86),vec3(.75,.45,.32),du)*(1.-nt*.9),cc*.55);
-    sky=mix(g,vec3(.34,.38,.42)*max(.2,max(dy,du)),uSky3.z*.6);fresnel=.03+.62*pow(1.-face,3.4);
-    float sig=smoothstep(.40,.97,abs(vWaterUV.x*2.-1.)+a.x*.05);body=mix(vec3(.025,.082,.091)*mix(.8,1.2,depthTone),vec3(.162,.205,.137),sig*.85)*max(.22,max(dy,du*.7))*1.25;}
-   color=mix(body,sky,fresnel);
-   vec3 lightDir=normalize(vec3(.55,.62,-.56));
-   float shine=pow(max(dot(N,normalize(lightDir+viewDir)),0.),90.)*.075;
-   color+=uWhite*shine;if(uHd>.5){float gl=pow(max(dot(N,normalize(lightDir+viewDir)),0.),420.);color+=mix(vec3(1.,.95,.85),vec3(1.,.62,.32),uSky3.y)*gl*1.1*(1.-uSky3.z)*max(uSky3.x,uSky3.y);
-    }
-   // Sparse shore wash on all graphics tiers, derived from existing normals.
-   float sh=smoothstep(.83,.98,abs(vWaterUV.x*2.-1.))*(1.-uFall);
-   float wash=smoothstep(.12,.52,a.x+b.y*.68+swell.x*.12);
-   color=mix(color,uWhite*.71*max(.27,max(uSky3.x,uSky3.y)),sh*wash*.35);
-   // Soft turbulent water only below the falls, never a uniform white shore line.
-   float pool=smoothstep(uDropZ+1.,uDropZ+4.,vWaterWorld.z)*(1.-smoothstep(uDropZ+5.,uDropZ+18.,vWaterWorld.z));
-   float bubbles=smoothstep(.08,.42,abs(a.x+b.y*.8))*pool*(1.-edge*.8);
-   color=mix(color,uWhite,bubbles*.42+pool*.07);
-   if(uFall>.5){
-    float rapid=smoothstep(.025,.33,vRapid);
-    vec2 flowUV=vec2(p.x*.16,p.y*.23-t*.72);
-    vec2 f=texture2D(uNormals,flowUV).rg-.5;
-    vec2 g=texture2D(uNormals,vec2(flowUV.x*.57+flowUV.y*.12,flowUV.y*.41-t*.29)).rg-.5;
-    // Irregular, advected foam patches rather than equally spaced white stripes.
-    vec2 q=vec2(p.x*.65,p.y*.31-t*.85);q.x+=(waterNoise(q*.75)-.5)*1.8+f.x*.6;
-    float current=waterNoise(q)+.45*waterNoise(q*2.3+g*1.9);
-    float foamPatches=smoothstep(.69,1.15,current);
-    float bubbles=smoothstep(.18,.49,abs(f.x+g.y*.7));
-    float foam=rapid*(.045+.53*foamPatches+.18*bubbles)*(1.-edge*.80);
-    color=mix(color,uWhite*.92,clamp(foam,0.,.72));
-   }
-  }
-  gl_FragColor=vec4(max(color,vec3(.015)),1.);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
+  vec2 p=vWaterWorld.xz;float t=uTime,z=p.y;
+  vec3 see=cameraPosition-vWaterWorld;float wd=length(see);vec3 V=see/wd;
+  float day=uSky3.x,du=uSky3.y,cl=uSky3.z,acik=1.-cl*.72,isik=.10+.90*day+.55*du+.10*uGece;
+  float ax=p.x-irmakX(z);vec4 kn=texture2D(uKanal,vec2(ax/72.+.5,z/1400.+.5));
+  float D=kn.r*4.+.02,engel=kn.g;vec2 sap=(kn.ba-.5)*2.;
+  vec2 F=normalize(vec2(.224*cos(z*.008)+.252*cos(z*.021+.4),1.)+sap*1.5);
+  bool yan=dot(uYan,uYan)>.5;if(yan){F=uYan;ax=dot(p,vec2(-uYan.y,uYan.x));z=dot(p,uYan);D=.30;engel=0.;sap=vec2(0.);}
+  float rapid=uFall*smoothstep(.02,.30,vRapid),pool=yan?0.:smoothstep(uDropZ+1.,uDropZ+4.,z)*(1.-smoothstep(uDropZ+6.,uDropZ+30.,z)),hiz=mix(.5,1.7,smoothstep(.1,1.7,D))+2.6*uFall+1.2*pool;
+  float yakin=1.-smoothstep(12.,75.,wd),orta=1.-smoothstep(60.,260.,wd);
+  vec2 n=akan(p,F,hiz*2.1,.061,t*.21)*.20+akan(p.yx*vec2(1.,-1.)+7.,F.yx*vec2(1.,-1.),hiz*1.5,.163,t*.29+.3)*.17;
+  if(uHd>.5)n+=(akan(p,F,hiz,.47,t*.45+.1)*.15+akan(mat2(.8,-.6,.6,.8)*p,mat2(.8,-.6,.6,.8)*F,hiz*.8,.93,t*.6)*.10)*yakin;
+  n*=mix(.30,1.,orta)*mix(.45,1.25,waterNoise(p*vec2(.045,.028)-F*t*.05))*(1.+1.4*pool+1.8*rapid);
+  n+=sap*.16*sin(engel*26.-t*3.)*engel;
+  // Yağmur halkaları
+  if(uRain>.05&&yakin>0.)for(int k=0;k<2;k++){vec2 q=p*(k==0?1.35:2.2)+float(k)*5.3,c=floor(q),r=fract(q)-.5;float h=waterHash(c),a=fract(t*1.25+h),R=length(r)-a*.44;n+=r*R*exp(-R*R*700.)*(1.-a)*60.*uRain*yakin*step(.25,h);}
+  vec3 N=normalize(vec3(n.x,1.,n.y));float face=max(dot(N,V),.0);
+  float fres=.022+.93*pow(1.-face,5.);fres=min(fres,.90)*mix(.62,1.,yakin);
+  // Su altı: kırılan bakış yatağa iner; kum, çakıl, ışık ağı ve derinliğe göre emilme.
+  vec3 Tr=refract(-V,N,.752);float yol=D/max(.32,-Tr.y);vec2 dip=p+Tr.xz*yol;
+  vec3 gunes=uGun*acik*max(0.,uGv.y)*1.25+vec3(.055,.075,.115)*uGece,ortam=mix(vec3(.10,.14,.20),vec3(.52,.62,.70),clamp(day+du*.55,0.,1.))*(.35+.65*isik);
+  vec3 kum=mix(vec3(.205,.180,.125),vec3(.31,.275,.195),waterNoise(dip*.7)*.6+waterNoise(dip*3.1)*.4);
+  if(uHd>.5&&D<3.1){float a,b;vec2 g=taslar(dip*2.3,a),h=taslar(dip*6.1+4.,b);
+   float ku=smoothstep(.0,.20,h.y-h.x)*step(.28,b),bu=smoothstep(.02,.24,g.y-g.x)*step(.46,a);
+   kum=mix(kum*.92,mix(vec3(.23,.22,.20),vec3(.45,.41,.34),fract(b*7.3))*(1.10-.75*h.x),ku*yakin*.85);
+   kum=mix(kum*(1.-.35*step(.46,a)*(1.-bu)),mix(vec3(.17,.185,.17),vec3(.40,.385,.35),fract(a*5.7))*(1.18-.80*g.x),bu*.92);
+   kum=mix(kum,vec3(.10,.15,.055),smoothstep(.52,.78,waterNoise(dip*.42+8.))*.5);}
+  float ag=uHd>.5?kostik(dip*.85,t*.9)*exp(-D*.55)*smoothstep(.05,.35,D)*orta:0.;
+  vec3 em=exp(-yol*vec3(.98,.30,.235)),altta=kum*(ortam*.62+gunes*(.75+2.3*ag))*em;
+  vec3 su=mix(vec3(.085,.185,.105),vec3(.014,.105,.098),smoothstep(.15,1.25,D))*vec3(1.12,.86,.86);su=mix(su,vec3(.006,.044,.070),smoothstep(1.2,3.2,D));
+  vec3 govde=altta+su*(ortam*.75+gunes*.42)*(1.-exp(-yol*.95));
+  // Yansıma: gerçek gökyüzü haritası; kıyıya yatık bakışta ağaç koyuluğu.
+  vec3 Rf=reflect(-V,N);Rf.y=abs(Rf.y)+.012;Rf=normalize(Rf);vec3 gok=pow(gokOku(Rf).rgb,vec3(2.35))*.86;
+  float kiyi=smoothstep(.03,.27,Rf.y+.07*waterNoise(vec2(atan(Rf.x,Rf.z)*22.,2.))-.035);gok=mix(vec3(.050,.078,.046)*(isik+.12),gok,mix(.26,1.,kiyi));
+  vec3 renk=mix(govde,gok,fres);
+  vec3 Hv=normalize(uGv+V);float nh=max(dot(N,Hv),0.);float par=pow(nh,900.)*7.+pow(nh,140.)*.55+pow(nh,26.)*.045;
+  renk+=(uGun*acik+vec3(.30,.38,.52)*uGece*(1.-cl))*par*(.35+.65*orta);
+  // Köpük: kıyı, kaya ve ayak çevresi, çağlayan ve altındaki havuz.
+  vec3 kopuk=vec3(.80,.85,.86)*(ortam*.66+gunes*.50);
+  vec2 kq=p-F*t*hiz*.42;float kp=waterNoise(kq*1.9)*.5+waterNoise(kq*4.7+n*3.)*.32+waterNoise(kq*10.5)*.18;
+  float dal=.5+.5*sin(D*17.-t*1.15+waterNoise(p*.55)*7.),kk=(1.-smoothstep(.03,.34+.10*dal,D))*smoothstep(.40,.66,kp+.16*dal)*.62;
+  kk=max(kk,smoothstep(.12,.80,engel)*smoothstep(.36,.62,kp+.12*engel)*.85);
+  kk=max(kk,pool*smoothstep(.40-.10*pool,.70,kp)*.78);
+  if(yan)kk=max(kk,smoothstep(.70,.99,abs(vWaterUV.x*2.-1.)+.25*(kp-.5))*.75);
+  if(uFall>.5){vec2 q=vec2(ax*.85,z*.24-t*1.55);q.x+=(waterNoise(q*.8)-.5)*1.4;float s=waterNoise(q*vec2(1.6,1.))*.5+waterNoise(q*vec2(4.6,1.7)+3.)*.32+waterNoise(q*vec2(11.,3.4))*.18;
+   kk=max(kk,clamp(rapid*(.30+1.15*smoothstep(.30,.68,s))+.22*smoothstep(.50,.74,s),0.,.96));renk=mix(renk,vec3(.10,.24,.25)*(ortam+gunes*.5),rapid*.45);}
+  renk=mix(renk,kopuk,clamp(kk,0.,.96)*mix(.55,1.,orta));
+  gl_FragColor=vec4(pow(max(renk,vec3(.0)),vec3(.4545)),1.);
   #include <fog_fragment>
  }`});
  m.userData.water=true;m.userData.fall=fall;waterMats.push(m);

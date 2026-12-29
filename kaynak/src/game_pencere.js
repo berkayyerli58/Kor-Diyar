@@ -15,14 +15,17 @@ const kdTasGiyili=it=>SLOTS.some(s=>P.eq[s]===it);
 function kdTasNeden(it,id){const g=kdGemOf(id);if(!g||!it||!(P.mats[id]>0))return 'Bu taş artık çantanda yok.';
  if(it.type!==g.t)return kdGemName(g)+' yalnızca '+(g.t==='silah'?'silaha':'zırha')+' basılır.';if(kdTasGiyili(it))return 'Giyili eşyaya taş basılamaz. Önce eşyayı çıkar.';
  const s=(Array.isArray(it.s)?it.s:[]).filter(kdGemOf),a=s.findIndex(x=>kdGemOf(x).kind===g.kind);
- if(a>=0&&kdGemOf(s[a]).p>=g.p)return 'Bu eşyada zaten '+kdGemName(kdGemOf(s[a]))+' var.';if(a<0&&s.length>=KD_SOCKETS)return 'Taş yuvaları dolu. Önce eşyayı seçip bir taşı sök.';return ''}
+ if(a>=0&&kdGemOf(s[a]).p>=g.p)return 'Bu eşyada zaten '+kdGemName(kdGemOf(s[a]))+' var.';if(a<0&&s.length>=KD_SOCKETS)return 'Taş yuvaları dolu. Shift + sağ tık ile bir taşı sök.';return ''}
 function kdTasSonra(it,id){const s=(Array.isArray(it.s)?it.s:[]).filter(kdGemOf).slice(0,KD_SOCKETS),a=s.findIndex(x=>kdGemOf(x).kind===kdGemOf(id).kind);if(a>=0)s[a]=id;else s.push(id);return {...it,s}}
 function kdTasPencere(it,id){
  const neden=kdTasNeden(it,id);if(neden){log(neden,'#ff8a70');tone(160,.16,'sawtooth',.03);kdBilgi('<p class="kd-sor-hata">'+esc(neden)+'</p>','Ruh Taşı');return false}
  const g=kdGemOf(id);kdSor({baslik:'Ruh Taşı Bas',sinif:'kd-tas',ok:()=>{const n=kdTasNeden(it,id);if(n||!P.inv.includes(it)){kdBilgi('<p class="kd-sor-hata">'+esc(n||'Eşya artık çantanda değil.')+'</p>','Ruh Taşı');return}if(kdGemPut(it,id)){kdBilgi('<p class="kd-sor-iyi">Taş başarıyla basıldı.</p><p><b style="color:'+g.c+'">'+kdGemName(g)+'</b><br>'+kdGemEffect(g)+'</p>','Ruh Taşı');sfx.up()}},
   html:'<div class="kd-tas-iki"><section>'+kdItemTip(it,true)+'</section><div class="kd-tas-ok"><i>'+kdGemArt(g)+'</i><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 2l14 10L2 22M20 2l14 10-14 10"/></svg></div><section class="yeni">'+kdItemTip(kdTasSonra(it,id),true)+'</section></div><p>Ruh taşını eklemek istiyor musun?</p>'});return true}
 kdGemUse=function(id){const g=kdGemOf(id);if(!g)return;const s=typeof getSel==='function'?getSel():null;if(s?.type===g.t){kdTasPencere(s,id);return}
+ if(g.p<4&&P.mats[id]>=3){const y='gem_'+g.kind+'_'+(g.p+1);kdSor({baslik:'Ruh Taşı Birleştir',sinif:'dar',html:'<p>3 adet <b style="color:'+g.c+'">'+kdGemName(g)+'</b> birleşir ve 1 adet <b style="color:'+g.c+'">'+esc(MATDEF[y].n)+'</b> olur.</p><p>Birleştirmek istiyor musun?</p>',ok:()=>kdGemMerge(id)});return}
  log(kdGemName(g)+': taşı sürükleyip çantandaki bir '+(g.t==='silah'?'silahın':'zırhın')+' üstüne bırak.','#ffe3a4')};
+// Taş sökme: Shift + sağ tık. Bilgi ipucundadır; burada yalnız sökülecek taş seçilir.
+function kdTasSokPencere(it){kdBilgi('<p>Sökmek istediğin taşa iki kez tıkla. Sökülen taş kırılır.</p><div class="kd-sok">'+(it.s||[]).map((id,j)=>{const g=kdGemOf(id);return g?'<button type="button" class="k-btn" data-kd-gem-out="'+j+'"><i>'+kdGemArt(g)+'</i>'+esc(kdGemName(g))+'</button>':''}).join('')+'</div>','Taş Sök')}
 let kdTasDrag=null;const kdTasHedef=t=>t?.closest?.('#wInv [data-i],#wInv [data-eq]'),kdTasIt=el=>el&&(el.dataset.eq?P.eq[el.dataset.eq]:P.inv[+el.dataset.i]);
 const kdTasBoya=el=>{for(const x of document.querySelectorAll('.kd-tas-ust'))if(x!==el)x.classList.remove('kd-tas-ust','kd-tas-yok');if(el){el.classList.add('kd-tas-ust');el.classList.toggle('kd-tas-yok',!!kdTasNeden(kdTasIt(el),kdTasDrag))}};
 document.addEventListener('dragstart',e=>{const el=e.target.closest?.('#wInv [data-kd-stack]'),id=el?.dataset.kdStack;if(!id||!kdGemOf(id)||dead)return;kdTasDrag=id;e.dataTransfer.setData('text/plain','Kor Diyar ruh taşı');e.dataTransfer.effectAllowed='move';$('#tip').hidden=true});

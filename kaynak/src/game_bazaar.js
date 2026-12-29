@@ -140,7 +140,7 @@ function kdBazOpen(tab='browse',stall=0){
  #kdBaz .target{display:flex;gap:9px;align-items:center;justify-content:center;min-height:76px;background:#100e0c;text-align:center}
  #kdBaz .target.over{background:#533519;border-color:#ffde86}
  body:has(#kdBaz[open][data-step="drop"]) #wInv{left:auto!important;right:10px!important;top:12px!important;transform:none!important;max-height:calc(100vh - 28px)!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
- body:has(#kdBaz[open][data-step="drop"]) #wInv :is(#eqs,#invAct,#mats){display:none!important}
+ body:has(#kdBaz[open][data-step="drop"]) #wInv :is(#eqs,#invAct){display:none!important}
  @media(max-width:740px){#kdBaz[data-step="drop"]{width:calc(100vw - 16px);left:8px;top:6px;max-height:43vh}body:has(#kdBaz[open][data-step="drop"]) #wInv{top:45vh!important;max-height:52vh!important;overflow-y:auto!important}}
  #kdBaz .target{border:1px dashed #ae8959;padding:10px;margin:8px 0;color:#efd6a6}
  #kdBaz .notice{color:#ffaa8c}#kdBaz input{user-select:text}#kdBaz input[type=number]{width:115px}

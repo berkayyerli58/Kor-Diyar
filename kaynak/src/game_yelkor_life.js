@@ -42,7 +42,7 @@ function yelkorLandmarks(){
  const b=CITY.b.demirci;if(b){const pts=[-2,2,-4,4].map(off=>[b.door[0]+Math.cos(b.ry)*off,b.door[1]-Math.sin(b.ry)*off]);const p=pts.find(p=>walkable(...p));if(p)NPCS.push({id:'ocak_ciragi',n:'Demirci Çırağı',r:'Atölye',x:p[0],z:p[1],f:b.ry,open:()=>log('Çırak: Demirci meydanda, ustam orada hizmet veriyor.','#c8b48a')})}old();navReset()}}
 /* Gökyüzü: doğal döngü ya da yöneticinin seçtiği hava ve saat. */
 const KD_WEATHER={acik:['Güneşli',{c:0,f:0,r:0,s:0}],bulut:['Bulutlu',{c:.75,f:.1,r:0,s:0}],yagmur:['Yağmurlu',{c:.85,f:.16,r:.9,s:0}],firtina:['Fırtınalı',{c:1,f:.24,r:1.5,s:1}],sis:['Sisli',{c:.5,f:1,r:0,s:0}]};
-const KD_HOURS={sabah:['Sabah',.06],ogle:['Öğle',.25],aksam:['Akşam',.485],mavi:['Mavi saat',.541],gece:['Gece',.75]};
+const KD_HOURS={sabah:['Sabah',.034],ogle:['Öğle',.25],aksam:['Akşam',.485],mavi:['Mavi saat',.541],gece:['Gece',.75]};
 const kdSky={w:'',h:'',now:{c:0,f:0,r:0,s:0},grey:new THREE.Color(),bolt:0,flash:0,reduceFlash:typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches,next:9};
 function kdDayPhase(){return KD_HOURS[kdSky.h]?.[1]??((Date.now()+kdServerOffset)/1080000+.25)%1}
 function kdSetSky(w,h){kdSky.w=KD_WEATHER[w]?w:'';kdSky.h=KD_HOURS[h]?h:''}
@@ -61,7 +61,7 @@ function kdAtmosphere(phase,W){
   .lerp(a.tmp.setHex(evening?0xffca8e:0xffdfb5),dusk).lerp(a.tmp.setHex(0xfff3df),day)
   .lerp(a.tmp.setHex(0xdce2e8),a.cloud*.66);
  a.fill.setHex(0x9da9bd).lerp(a.tmp.setHex(0xaab9cc),blue).lerp(a.tmp.setHex(0xc5c7cc),dusk).lerp(a.tmp.setHex(0xcad4dc),day);
- a.haze.setHex(0x394657).lerp(a.tmp.setHex(0x687991),blue).lerp(a.tmp.setHex(evening?0xb7abb0:0xc8c2b8),dusk).lerp(a.tmp.setHex(0xb9c9d4),day);
+ a.haze.setHex(0x253452).lerp(a.tmp.setHex(0x51658a),blue).lerp(a.tmp.setHex(evening?0xc9a08c:0xd9bd9c),dusk).lerp(a.tmp.setHex(0xa6c4de),day);
  a.haze.lerp(a.tmp.setRGB(.47,.50,.53).multiplyScalar(.14+.86*day+.62*dusk+.29*blue),Math.min(.85,a.cloud*.55+W.f*.72));
  return a;
 }
@@ -116,7 +116,7 @@ let yelkorLightT=0,yelkorLightBases=null;
  scene.environmentIntensity=kdSky.baseEnv+.19*kdSky.flash;
  if(scene.fog){
   scene.fog.color.copy(a.haze);
-  scene.fog.density=Q.fog*(.66+.13*(1-day)+.22*Math.min(1,W.r))+.0098*W.f+.0015*cloud;
+  scene.fog.density=Q.fog*(.20+.13*(1-day)+.38*Math.min(1,W.r))+.0098*W.f+.0015*cloud;
  }
  renderer.toneMappingExposure=.88+.08*dusk+.15*blue+.19*night+.035*cloud;
 }}
