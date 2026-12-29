@@ -1231,3 +1231,5 @@ Hedef ve regresyon: Çanın son temasındaki kısa es ve yankı, yalnız yaya Ni
 Hedef ve regresyon: Büyülü Zırh gövdeyi küresel olarak sarsın. Ön yüzde siluet açık, arkada dönen duman, yüzeyde gelen darbe yönüne bağlı dalga, tek yörünge kafatası. Dehşet ve Keskinlik bağımsız kalsın. Dört renk, süre, silah bağlantısı ve kapanışı doğrula.
 
 Her iki büyücü yolu yalnız asa kullanır. Yol değişiminde ekipman korunur. Eski büyücü kılıçlarında yalnız silah türü işareti kaldırılır.
+
+255 kontrolü — Önceki bel çevresi silindiri yerine karakteri saran çift yüzlü küre kullanıldı. Chromium / SwiftShader, düşük ayar, 800×500 Yelkor denemesinde Büyülü Silah'ın altı klibi ve SP tüketimi, üç güçlendirmenin birlikte görünümü ve kapatılması kontrol edildi. İlk tam testte eski kılıç değişkeni normal saldırıyı durdurdu. Asa atışı koşulundan kaldırılınca saldırı ve beceri odaklı 37 test geçti. Fiziksel GPU ve çok oyunculu görünüm doğrulanmadı.

@@ -77,7 +77,7 @@ basicAttack=function(){if(P.cls==='nin'&&(kdNinKos||kdNinIlerle))return;if(dead|
  if(t)faceTo(t);else if(kdGirdiYon!==null)face=kdGirdiYon;const KM=kdKombo(),ns=KM.pay.length,iv0=atkInterval();if(now-comboT>iv0*Math.max(...KM.pay)+KD_KOMBO_SURE)combo=0;
  const adim=combo%ns,heavy=adim===ns-1,step=heavy?3:Math.min(2,adim%3),iv=iv0*KM.pay[adim];atkCd=iv;const weight=kdWeaponWeight();
  const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk2','atk3']:P.cls==='spi'&&me.an.c.acts.kd_fan_atk4?['atk1','atk2','atk4','atk3']:['atk1','atk2','atk1','atk3'])[step];
- const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah&&!bs?'kd_magic_volley'+(me.an.c.acts.kd_magic_volley4&&!me.an.c.kdEskiKip?[1,2,3,4]:[1,2,1,3])[step]:null;
+ const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah?'kd_magic_volley'+(me.an.c.acts.kd_magic_volley4&&!me.an.c.kdEskiKip?[1,2,3,4]:[1,2,1,3])[step]:null;
  const cift=P.cls==='war'&&typeof kdCiftEl==='function'&&kdCiftEl();const blow=cift&&!mount&&me.kdCe?'kd_ce_atk'+(adim+1):P.cls==='war'&&!mount&&P.eq?.silah&&me.an.c.acts['kd_wsk_k'+(step+1)]?'kd_wsk_k'+(step+1):null;
  const nin=P.cls==='nin'&&typeof kdNinKombo==='function'?kdNinKombo(adim):null;
  const clip=nin||blow||(volley&&me.an.c.acts[volley]?volley:fan?'kd_fan_'+baseClip:bow?'kd_bow_atk':dagger?'kd_dagger_'+baseClip:me.an.c.acts['kd_'+baseClip]?'kd_'+baseClip:baseClip);
