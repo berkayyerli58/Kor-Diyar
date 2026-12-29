@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.258 — Büyülü Silah Ustası efektleri ve tecrübe küreleri
+- Tek kaynak: `kaynak/docs/buyulu-silah-ruh-258.md`. Yeni modüller `src/game_bs_ruh.js`, `src/game_kure.js`.
+- 256'nın kuralları korunur: iki yolda da yalnız asa, tek koruyucu ruh, dört saniyede bir tur.
+- Doğrulandı: dört kademe, hazırlık, koşu, atış, darbe, bitiş, akşam/gece/yağmur (düşük ve orta ayar); iki istemcide görünme, geç katılma, ölüm, ayrılma; küreler 1366×768, 1600×900, 1920×1080, 2560×1440, 3440×1440.
+- Ölçülmedi: gerçek ekran kartında FPS, yüksek ayarda görüntü, 10-20 büyücü yan yana. Metin2 GIF'leri açılamadı; yalnız metin açıklamaları okundu.
+
 ## 2026.12.29.257 — Yeni klasik arayüz
 - Ayrıntı: `kaynak/docs/arayuz-257.md`. Görünüş `kaynak/arayuz.css`, davranış `kaynak/src/game_arayuz.js`, parçalar `kaynak/tools/arayuz`.
 - Gerçek fare ve klavyeyle denendi (1920×1080, düşük kalite, yazılımsal çizici): giyme, sürükleme, iksir, kısayol, dükkân, depo, sohbet, ESC sırası, ayarların saklanması ve geri alınması, binek, harita. Görüntü 1366×768 ve 3840×2160'ta da kontrol edildi.

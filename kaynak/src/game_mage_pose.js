@@ -116,6 +116,11 @@ function kdMageStaffPose(actor,dt=0){
   return;
  }
  r.carryAxis=null;
+ if(a?.getClip()?.userData?.kdAsa){// kol, bilek ve asa yönü klibin içindedir; yalnız asanın dibi toprağa girmez
+  r.holder.updateWorldMatrix(true,true);const lower=Math.max(.05,(r.inner.userData.len||1.75)-(r.inner.userData.bladeEnd||1.015)),g=p(r.holder),w=q(r.hand),d=r.across.clone().applyQuaternion(w),e=g.clone().addScaledVector(d,-lower),yer=!actor.kdPortrait&&typeof gY==='function'?gY(e.x,e.z):p(root).y;
+  if(e.y<yer+.03){const up=THREE.MathUtils.clamp((g.y-yer-.04)/lower,-1,1),f=V(d.x,0,d.z);if(f.lengthSq()<.01)f.copy(axis(-.5,0,.5));f.normalize().multiplyScalar(Math.sqrt(1-up*up));r.saved.set(r.hand,r.hand.quaternion.clone());set(r.hand,new THREE.Quaternion().setFromUnitVectors(d,V(f.x,up,f.z).normalize()).multiply(w));r.holder.updateWorldMatrix(true,true)}
+  return;
+ }
  const mode=name.startsWith('kd_magic_')?name.slice(9):'',motion=kdMagicMotion(mode,(a?.time||0));
  if(motion){
   r.saved.set(r.hand,r.hand.quaternion.clone());

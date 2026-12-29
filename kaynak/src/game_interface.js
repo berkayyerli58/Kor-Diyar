@@ -16,19 +16,8 @@ function kdExperienceFrame(previous, level, exp, required, dt, identity){
 }
 let kdExpView=null;
 function kdTickExperience(dt){
- const n=need(P.lvl),max=P.lvl>=100;
- kdExpView=kdExperienceFrame(kdExpView,P.lvl,P.exp,n,dt,P);
- const orb=$('#kxp'),lv=$('#kxpLevel'),pct=$('#kxpt');
- orb.style.setProperty('--fill',(kdExpView.fill*100).toFixed(2)+'%');
- orb.classList.toggle('kd-level-flash',kdExpView.flash>0);
- orb.classList.toggle('kd-orb-empty',kdExpView.fill<=.001);
- orb.classList.toggle('kd-orb-full',kdExpView.fill>=.999);
- const f=max?100:Math.max(0,Math.min(100,P.exp/n*100));
- const percent='%'+f.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
- const label=max?'Azami seviye':fmtTR(P.exp)+' / '+fmtTR(n)+' TP · '+percent+' · Kalan '+fmtTR(Math.max(0,n-P.exp))+' TP';
- if(lv.textContent!==String(P.lvl))lv.textContent=P.lvl;
- if(pct.textContent!==(max?'Azami':percent))pct.textContent=max?'Azami':percent;
- if(orb.title!==label+' · Karakter (C)'){orb.title=label+' · Karakter (C)';orb.setAttribute('aria-label','Seviye '+P.lvl+' · '+label+' · Karakter bilgileri')}
+ kdExpView=kdExperienceFrame(kdExpView,P.lvl,P.exp,need(P.lvl),dt,P);
+ kdOrbTick(kdExpView,dt);
 }
 function kdCopyPortraits(){
  const source=$('#kpor');

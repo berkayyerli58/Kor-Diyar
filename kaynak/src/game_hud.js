@@ -24,10 +24,8 @@ const HUD=document.createElement('div');HUD.id='khud';HUD.innerHTML=`
 <div id="ktf" class="k-tf" hidden><div class="k-tn"><span class="k-tlv" id="ktlv"></span><b id="ktn"></b><small id="kts"></small></div><div class="k-bar t"><i id="ktb"></i><em id="ktd"></em><span id="kth"></span></div><div class="k-tfx" id="ktfx"></div></div>
 <div id="kboss" class="k-boss" hidden><div class="k-bcrest"></div><b id="kbn"></b><div class="k-bar b"><i id="kbb"></i><em id="kbd"></em><span id="kbh"></span></div></div>
 <div id="kbar" class="k-actionbar"><div class="k-slots" id="kslots"></div>
- <button id="kxp" class="kd-exp-orb" type="button" title="Deneyim · Karakter bilgileri (C)" aria-label="Deneyim · Karakter bilgileri" data-w="wChar">
-  <span class="kd-orb-glass"><span id="kxpi" class="kd-orb-liquid"></span><span class="kd-orb-shine"></span></span>
-  <span class="kd-orb-text"><small>Seviye</small><b id="kxpLevel">1</b><span id="kxpt">%0,0</span></span>
- </button></div>
+ <button id="kdKure" type="button" aria-label="Tecrübe" data-w="wChar"><canvas aria-hidden="true"></canvas></button>
+ <div id="kdKureTip" role="tooltip" hidden></div></div>
 <nav id="kmicro" class="k-micro"></nav>
 <div id="kgold" class="k-gold"></div>`;
 document.body.appendChild(HUD);HUD.hidden=true;

@@ -3,3 +3,4 @@ out/
 *.zip
 kaynak/src/main.js
 baslatici/arayuz/
+__pycache__/

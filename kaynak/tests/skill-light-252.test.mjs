@@ -6,7 +6,7 @@ const source=name=>readFileSync(new URL('../src/game_'+name+'.js',import.meta.ur
 const bs=source('bs_fx'),nin=source('ninja_sanat');
 const section=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 test('Keskinlik uses the actual segment, a stable uniform and increasing arc width',()=>{
- const update=new Function('kdBsRenkYaz',section(bs,'function kdBsArc(','function kdBsIsikKur(')+';return kdBsArc')((u,q)=>{u.rank=q.index});
+ const update=new Function('kdRuhRenk',section(bs,'function kdBsArc(','function kdBsIsikKur(')+';return kdBsArc')((u,q)=>{u.rank=q.index});
  const dir=new THREE.Vector3(),v=()=>({value:0}),uniforms={uYon:{value:dir},uL:v(),uG:v(),uW:v(),uKat:v()};
  const arc={position:new THREE.Vector3(),material:{uniforms}};
  let width=0;

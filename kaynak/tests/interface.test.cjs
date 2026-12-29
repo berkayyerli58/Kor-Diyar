@@ -25,7 +25,7 @@ test('new interface reflects genuine player stats and respects max level',()=>{
  assert.equal(fn({hp:1,mp:1,lvl:100,exp:0},{hp:1,mp:1},100).ratio,1);
 });
 test('existing shortcut order and drag/drop stay unchanged; character panel closes normally',()=>{
- assert.match(hud,/id="kslots"><\/div>\s*<button id="kxp"/);
+ assert.match(hud,/id="kslots"><\/div>\s*<button id="kdKure"/);
  assert.match(css,/repeat\(5,50px\) var\(--kd-gap\) repeat\(5,50px\)/);
  assert.match(css,/#kslots>.k-slot:nth-child\(6\)\{grid-column:7\}/);
  assert.match(items,/const KD_KEYS=\['1','2','3','4','5','6','7','8','Q'\]/);
@@ -86,7 +86,7 @@ test('portrait HUD shares two live gauges across modes and keeps the separate XP
  const unit=hud.slice(hud.indexOf('<div id="kpl"'),hud.indexOf('<div id="ktf"'));
  assert.equal(unit.match(/class="k-bar /g).length,2);
  for(const id of ['kpor','khp','khpd','khpt','kmp','kmpt','klv','kfx'])assert.ok(unit.includes('id="'+id+'"'));
- assert.doesNotMatch(unit,/kxp|kd-exp-orb/);
+ assert.doesNotMatch(unit,/kxp|kd-exp-orb|kdKure/);
  assert.doesNotMatch(css,/\.kd-yeni #kpl \.k-por\s*\{display:none/);
  assert.match(hud,/kdHudFaces\.get\(c\)/);
 });

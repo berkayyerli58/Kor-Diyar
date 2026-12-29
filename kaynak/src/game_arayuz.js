@@ -10,7 +10,7 @@ let kdUiAyar=kdUiOku(),kdUi=1;
 const kdUiOto=(w,h)=>Math.round(Math.max(.72,Math.min(2,.28+.72*h/1080,w/1420))*100)/100;
 function kdUiUygula(){
  kdUi=kdUiAyar?kdUiAyar/100:kdUiOto(innerWidth,innerHeight);
- document.documentElement.style?.setProperty?.('--kui',kdUi);tipW=0;for(const w of document.querySelectorAll?.(kdFitSel)||[])kdFitWindow(w)}
+ document.documentElement.style?.setProperty?.('--kui',kdUi);document.documentElement.classList?.toggle?.('kd-dar',innerWidth/kdUi<1915);tipW=0;for(const w of document.querySelectorAll?.(kdFitSel)||[])kdFitWindow(w)}
 function kdUiYaz(v){kdUiAyar=v;try{v?localStorage.setItem('kut_ui',v):localStorage.removeItem('kut_ui')}catch(_){}kdUiUygula()}
 kdFitWindow=function(w){
  if(w.hidden||!w.offsetWidth)return;
@@ -128,11 +128,11 @@ const kdSesTur=c=>/^(ui|coin|book|chest|pick|gem|chain|loot)/.test(c)?'arayuz':/
 kdSesPay=c=>VOL[kdSesTur(c)]??1;
 for(const ad of ['tickAmb','kdRainSound'])try{const o=ad==='tickAmb'?tickAmb:kdRainSound,f=function(){const s=VOL.sfx;VOL.sfx=s*(VOL.ortam??1);try{return o.apply(this,arguments)}finally{VOL.sfx=s}};if(ad==='tickAmb')tickAmb=f;else kdRainSound=f}catch(_){}
 
-/* ---- ekran üstü: çubuk, tecrübe rayı, mini harita ---- */
+/* ---- ekran üstü: çubuk, mini harita ---- */
 const KD_MENU=[['wChar','karakter','Karakter (C)'],['wInv','canta','Envanter (I)'],['wSk','beceri','Yetenekler (L)'],['quest','gorev','Görevler (J)'],['wPet','pet','Pet (P)'],['binek','binek','Binekler (B)'],['sosyal','arkadas','Arkadaşlar ve lonca'],['guide','harita','Rehber (G)'],['esc','ayar','Menü (Esc)']];
 {const n=$('#kmicro');n.innerHTML=KD_MENU.map(([w,i,t])=>'<button type="button" class="k-mic" data-mw="'+w+'" title="'+t+'" aria-label="'+t+'">'+kdSimge(i)+'</button>').join('');
  n.addEventListener('click',e=>{const w=e.target.closest('[data-mw]')?.dataset.mw;if(w!=='binek'&&w!=='sosyal')return;e.stopImmediatePropagation();if(w==='binek')kdBnAc();else document.querySelector('#kd-chat .kc-people')?.click()},true);
- $('#kbar').append(n);$('#kpl .k-bars')?.append($('#kxp'))}
+ $('#kbar').append(n)}
 let kdMenuKey='';const kdMenuPen={wSk:()=>!$('#wChar').hidden&&kdCharTab==='skills',wChar:()=>!$('#wChar').hidden&&kdCharTab==='status',quest:()=>!$('#wChar').hidden&&kdCharTab==='quest',wInv:()=>!$('#wInv').hidden,wPet:()=>!$('#wPet').hidden,binek:()=>!kdBnPen.hidden,guide:()=>!$('#wSys').hidden&&sysKind==='guide'};
 function kdMenuBoya(){const k=KD_MENU.map(([w])=>kdMenuPen[w]?.()?1:0).join('');if(k===kdMenuKey)return;kdMenuKey=k;[...$('#kmicro').children].forEach((b,i)=>b.classList.toggle('on',k[i]==='1'))}
 {const mmb=(c,t,f)=>{const b=document.createElement('button');b.type='button';b.className='kd-mmd '+c;b.title=t;b.setAttribute('aria-label',t);b.onclick=e=>{e.stopPropagation();f()};$('#mm').append(b)},z=d=>{const L=[.45,.65,1,1.5,2.2],i=L.indexOf(KDMZ);KDMZ=L[Math.max(0,Math.min(L.length-1,(i<0?2:i)+d))];try{localStorage.setItem('kut_mmz',KDMZ)}catch(_){}drawMini()};

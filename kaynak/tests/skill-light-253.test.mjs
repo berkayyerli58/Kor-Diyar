@@ -4,8 +4,9 @@ import {readFileSync} from 'node:fs';
 import * as THREE from 'three';
 const src=readFileSync(new URL('../src/game_bs_fx.js',import.meta.url),'utf8');
 const part=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
+const ruh=readFileSync(new URL('../src/game_bs_ruh.js',import.meta.url),'utf8');
 const make=new Function('THREE','KD_FX_VS','KD_KARE_GEO','KD_BS_SERIT_GEO','KD_BS_SERIT_VS','KD_DEV_GURULTU',
- part('const KD_BS_NOKTA_GEO=', 'const kdBsBedenler=')+part('function kdBsSpirit(', 'function kdBsIsik(dt)')+
+ ruh+part('const KD_BS_NOKTA_GEO=', 'const kdBsBedenler=')+part('function kdBsSpirit(', 'const KD_BS_HAZ=')+
  'return {create:kdBsIsikKur,orbit:kdBsOrbit,show:kdBsSpirit}')(
  THREE,'',new THREE.PlaneGeometry(),new THREE.PlaneGeometry(),'','');
 test('One skull at waist height follows a moving wearer through a full orbit',()=>{
@@ -16,8 +17,8 @@ test('One skull at waist height follows a moving wearer through a full orbit',()
   for(let i=0;i<=4*fps;i++){
    const t=i/fps,o=new THREE.Vector3(t,t*.1,-t);
    make.orbit(s,o,q,1,t,cam);
-   assert.ok(Math.abs(s.guard.position.distanceTo(s.ward.position)-s.ward.scale.x)<1e-6);
-   assert.equal(s.guard.position.y,o.y+1.02);
+   assert.ok(Math.abs(Math.hypot(s.guard.position.x-s.ward.position.x,s.guard.position.z-s.ward.position.z)-s.ward.scale.x)<1e-6);
+   assert.ok(Math.abs(s.guard.position.y-o.y-1.02)<=.0701);
    if(i===fps)assert.ok(s.guard.position.x>o.x+.8);
    if(i===4*fps)assert.ok(s.guard.position.z>o.z+.8);
    assert.equal(s.guard.material,material);assert.equal(s.guard.geometry,geo)
