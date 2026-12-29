@@ -303,15 +303,6 @@ html:not(#a#b#c){
 & .k-buff{width:26px!important;height:26px!important;border:1px solid #6d573d!important;border-radius:0!important;box-shadow:0 0 0 1px #000,inset 0 0 5px #000c!important}
 & .k-buff span{font:700 10.5px/11px var(--kf)!important;color:#fff3d8!important;text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 1px #000!important}
 /* tecrübe: portrenin yanında ince ray */
-& #kxp{position:absolute!important;left:12px!important;top:49px!important;right:auto!important;bottom:auto!important;transform:none!important;width:227px!important;height:7px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;filter:none!important;overflow:visible!important;cursor:pointer;z-index:2}
-& #kxp .kd-orb-glass{inset:0 0 0 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:hidden!important}
-& #kxp #kxpi{left:0!important;top:0!important;bottom:0!important;right:auto!important;height:100%!important;width:var(--fill,0%)!important;border-radius:0!important;box-shadow:none!important;background:url(assets/ui/klasik/tecrube.webp) 0 0/32px 100%!important}
-& #kxp #kxpi::before,& #kxp #kxpi::after{display:none!important}
-& #kxp .kd-orb-shine{inset:0!important;border-radius:0!important;background:repeating-linear-gradient(90deg,transparent 0 21.7px,#0c0807 21.7px 22.7px)!important}
-& #kxp .kd-orb-text{inset:auto!important;left:0!important;right:0!important;top:9px!important;display:none!important}
-& #kxp:hover .kd-orb-text{display:block!important;text-align:center}
-& #kxp .kd-orb-text :is(small,b){display:none!important}
-& #kxp #kxpt{font:400 11px/12px var(--kf)!important;color:var(--kaltin)!important;text-shadow:0 0 2px #000,0 1px 2px #000,0 0 4px #000!important}
 & #kd-pvp-menu{zoom:var(--kui);box-sizing:border-box!important;width:292px!important;min-width:0!important;padding:9px 11px!important;overflow:visible!important}
 & #kd-pvp-menu h4{display:flex!important;align-items:center;height:21px!important;margin:0 0 6px!important;padding:0 24px!important;border:1px solid transparent!important;border-image:url(assets/ui/klasik/serit.webp) 0 40 fill/0 19px stretch!important;font:400 12.5px/19px var(--kf)!important;color:var(--ka)!important;text-transform:none!important;letter-spacing:0!important;background:none!important}
 & #kd-pvp-menu h4::before,& #kd-pvp-menu h4::after{display:none!important}
@@ -365,6 +356,20 @@ html:not(#a#b#c){
 & #kbar .k-slot.kd-hazir .k-cd{overflow:hidden;background:none!important}
 & #kbar .k-slot.kd-hazir .k-cd::after{content:"";position:absolute;inset:0;width:60%;background:linear-gradient(90deg,transparent,#f4dfb666,transparent);animation:kdHazir .38s ease-out both}
 & #kbar .kd-rank-badge{zoom:.86}
+/* dar ekranda sohbet çubuğun kıvrık ucuna değmesin */
+&.kd-dar #kd-chat{bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+/* tecrübe küreleri */
+& #kdKure{appearance:none;position:relative!important;flex:none;width:132px!important;height:42px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;outline:0;background:url(assets/ui/klasik/kure_yuva.webp) 0 0/132px 42px no-repeat!important;box-shadow:none!important;cursor:pointer;pointer-events:auto}
+& #kdKure canvas{position:absolute;left:0;bottom:0;width:132px;height:58px;pointer-events:none}
+& #kdKure:is(:hover,:focus-visible){filter:brightness(1.13)}
+& #kdKureTip{position:absolute;left:50%;bottom:64px;width:208px;box-sizing:border-box;margin-left:-104px;padding:9px 13px 10px;pointer-events:none;z-index:9;font:400 12.5px/1.45 var(--kf);color:#efe6d2;border:1px solid transparent;border-image:url(assets/ui/klasik/ipucu.webp) 24 fill/12px stretch;text-shadow:0 1px 2px #000}
+& #kdKureTip::before{content:"";position:absolute;inset:3px;z-index:-1;background:linear-gradient(#2c0f0ed9,#140807e6)}
+& #kdKureTip>b{display:block;text-align:center;font:700 13px/1.35 var(--kf);color:#f0c766}
+& #kdKureTip p{margin:0 0 5px!important;padding:0 0 5px;text-align:center;color:#efe6d2;border-bottom:1px solid #6e523266}
+& #kdKureTip dl{margin:0;display:grid;gap:1px}
+& #kdKureTip dl div{display:flex;justify-content:space-between;gap:12px}
+& #kdKureTip dt{color:#d9cfbb}
+& #kdKureTip dd{margin:0;color:#f3d489;font-weight:700}
 & #kmicro{position:static!important;transform:none!important;display:flex!important;gap:2px!important;padding:0 0 0 9px!important;background:url(assets/ui/klasik/cizgi_d.webp) 0 4px/4px 32px no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 & #kmicro .k-mic{width:36px!important;height:40px!important;padding:0!important;display:grid!important;place-items:center;opacity:1!important;color:inherit!important;background:none!important;border:1px solid transparent!important;border-radius:0!important;box-shadow:none!important;border-image:url(assets/ui/klasik/dugme.webp) 14 fill/7px stretch!important;cursor:pointer}
 & #kmicro .k-mic:is(:hover,:focus-visible){border-image-source:url(assets/ui/klasik/dugme_h.webp)!important}
@@ -461,6 +466,6 @@ html:not(#a#b#c){
 & #log{font:400 12.5px/17px var(--kf)!important}
 & #rareN small{font:400 12px/1.3 var(--kf)!important;letter-spacing:0!important}
 }
-@media(max-width:1750px){html:not(#a#b#c) #kd-chat{bottom:66px!important}}
+@media(max-width:1750px){html:not(#a#b#c) #kd-chat{bottom:74px!important}}
 @media(max-width:900px){html:not(#a#b#c) :is(#wAyar,#wBinek){width:96vw!important}}
 @media(prefers-reduced-motion:reduce){html:not(#a#b#c) *{animation-duration:.01ms!important}}

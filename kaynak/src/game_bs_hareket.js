@@ -8,6 +8,8 @@ const kdBsE=(u,R_,D,L_,B,H_,e=0)=>[u,R_,D,L_,B,H_||[0,0],[e,0,0]];
 // Nöbet: diz kırık, sol omuz ve büyülü el önde, kılıç gövdenin dışında ve alçakta.
 const kdBsG=u=>kdBsE(u,[.27,-.33,.03],[-.40,-.26,.88],[.06,-.20,.35],[.08,-.27,.10,-.01,.46],0,.42);
 const kdBsG2=u=>{const g=kdBsG(u);g[5]=[0,2*Math.PI];return g};
+// Asalı hazır duruş: asa yanda dik, sol el önde.
+const kdBsA=u=>kdBsE(u,[.24,-.30,.14],[-.10,.95,.30],[.12,-.28,.22],[.05,-.10,.07,.0,.48],0,.4);
 const kdBsS1=u=>kdBsE(u,[-.18,-.31,.30],[.80,-.46,.38],[.33,-.24,-.04],[.12,.50,.13,.04,.72]);
 const kdBsS2=u=>kdBsE(u,[.38,-.33,.0],[-.62,-.52,-.58],[.16,-.18,.31],[.10,-.58,.17,-.04,.34],0,.2);
 const kdBsS3=u=>kdBsE(u,[-.05,.20,.29],[.42,.88,.22],[.30,-.20,.02],[.0,.36,.06,.05,.62]);
@@ -74,32 +76,35 @@ const KD_BS_BECERI={
   kdBsE(.70,[.34,-.27,-.08],[-.56,.78,-.20],[.03,-.02,.54],[.16,-.40,.16,-.03,.82],0,1),
   kdBsE(.86,[.30,-.30,.0],[-.46,.20,.70],[.06,-.14,.42],[.10,-.32,.12,-.02,.60],0,.6),kdBsG(1)],
   L:[[.44,.585,.15,.36,.04],[.80,.97,...KD_BS_DUR.L]],R:[[.10,.28,.20,-.24,.62],[.84,1,...KD_BS_DUR.R]]},
- // Büyülü Keskinlik: ağız önde yatar, sol el kabzadan uca sıvazlar, uçta güç patlar.
- keskin:{d:1.25,hit:.66,bit:1,k:[kdBsG(0),
-  kdBsE(.18,[.04,-.24,.33],[.93,.20,.20],[.02,-.20,.40],[.10,.02,.10,.0,.48],0,.1),
-  kdBsE(.28,[.05,-.21,.34],[.95,.26,.14],[-.18,-.05,.44],[.12,.0,.11,.0,.48],0,.1),
-  kdBsE(.44,[.06,-.20,.34],[.95,.28,.10],[.06,.03,.44],[.10,-.03,.11,.0,.50],0,.1),
-  kdBsE(.60,[.07,-.19,.33],[.94,.31,.06],[.32,.13,.38],[.05,-.08,.10,-.01,.50],0,.1),
-  kdBsE(.66,[.09,-.17,.33],[.92,.38,.08],[.42,.18,.30],[.02,-.10,.09,-.01,.50],0,.3),
-  kdBsE(.80,[.34,-.04,.26],[-.46,.72,.52],[.34,-.16,.16],[-.03,-.34,.12,-.04,.40],0,.4),
-  kdBsE(.90,[.32,-.18,.18],[-.46,.22,.86],[.16,-.20,.28],[.04,-.30,.11,-.02,.44],0,.4),kdBsG(1)]},
- // Dehşet: karanlığı içine çeker, göğsünü açarak salar.
- dehset:{d:1.55,hit:.55,bit:1,k:[kdBsG(0),
-  kdBsE(.16,[.12,-.38,.26],[.10,-.60,.79],[.02,-.36,.28],[.24,-.10,.24,.0,.46],0,.2),
-  kdBsE(.34,[.02,-.30,.30],[.34,-.56,.76],[-.06,-.26,.30],[.32,.04,.31,.0,.46]),
-  kdBsE(.46,[.14,-.22,.26],[-.06,-.46,.88],[.08,-.18,.28],[.16,.0,.24,.0,.48]),
-  kdBsE(.55,[.42,-.22,-.10],[-.80,-.20,-.52],[.33,.30,.20],[-.16,-.20,.20,.05,.52],0,.9),
-  kdBsE(.70,[.43,-.20,-.12],[-.82,-.16,-.54],[.34,.34,.17],[-.19,-.22,.21,.05,.52],0,.9),
-  kdBsE(.86,[.36,-.26,.02],[-.56,-.28,.78],[.24,-.14,.22],[.02,-.18,.13,.0,.48],0,.5),kdBsG(1)],
-  L:[[.42,.54,.25,.18,.24],[.80,.97,...KD_BS_DUR.L]],R:[[.44,.56,.27,-.16,.52],[.82,1,...KD_BS_DUR.R]]},
- // Büyülü Zırh: güç kılıçla göğüste toplanır, çatlar, kollar açılırken bedene oturur.
- zirh:{d:1.30,hit:.555,bit:1,k:[kdBsG(0),
-  kdBsE(.17,[.10,-.24,.30],[-.10,.98,.12],[.04,-.24,.34],[.10,.02,.10,.0,.46],0,.2),
-  kdBsE(.32,[-.02,-.14,.30],[.04,.99,.06],[-.10,-.10,.28],[.14,.06,.16,.0,.46]),
-  kdBsE(.44,[-.03,-.16,.27],[.08,.99,.02],[-.12,-.10,.25],[.22,.08,.21,.0,.46]),
-  kdBsE(.555,[.42,-.24,.10],[-.66,-.56,.50],[.42,-.18,.12],[-.10,.0,.10,.0,.50],0,.6),
-  kdBsE(.70,[.44,-.24,.06],[-.68,-.54,.50],[.44,-.16,.09],[-.12,-.02,.10,.0,.50],0,.6),
-  kdBsE(.86,[.34,-.30,.04],[-.52,-.34,.78],[.20,-.20,.26],[.04,-.20,.10,.0,.48],0,.5),kdBsG(1)]}
+ /* Üç kuşanma büyüsü asayla yapılır: asa avuçta bileğe dik durur, sol el işi görür. Süre ve etki anı aynıdır. */
+ // Büyülü Keskinlik: diz kırılır, asa öne yatar; avuçta toplanan karanlık asaya geçer, sol el kabzadan başa sıvazlar.
+ keskin:{d:1.25,hit:.66,bit:1,asa:1,k:[kdBsA(0),
+  kdBsE(.12,[.12,-.22,.30],[.30,.88,.30],[.10,-.20,.30],[.10,.02,.12,.0,.48],0,.7),
+  kdBsE(.21,[.03,-.24,.35],[.86,.42,.20],[-.02,-.26,.34],[.17,.06,.18,.01,.52],0,.8),
+  kdBsE(.36,[.03,-.23,.34],[.93,.34,.12],[-.06,-.21,.35],[.19,.08,.20,.01,.52],0,.35),
+  kdBsE(.48,[.04,-.22,.34],[.94,.31,.10],[-.03,-.20,.36],[.17,.05,.19,.01,.50],0,.1),
+  kdBsE(.57,[.05,-.21,.33],[.94,.31,.08],[.17,-.12,.36],[.12,.0,.16,.0,.50],0,.1),
+  kdBsE(.66,[.06,-.19,.32],[.93,.35,.08],[.36,-.03,.29],[.05,-.07,.12,-.01,.50],0,.2),
+  kdBsE(.74,[.12,-.12,.33],[.60,.76,.22],[.42,.06,.18],[-.05,-.16,.11,-.02,.46],0,.9),
+  kdBsE(.86,[.22,-.22,.20],[-.02,.96,.28],[.28,-.18,.22],[.02,-.12,.08,-.01,.47],0,.5),kdBsA(1)]},
+ // Dehşet: başı öne düşer, omuzları kapanır, yumruğu sıkılır; karanlık bedeni tırmanır ve göğüs bir anda açılır.
+ dehset:{d:1.55,hit:.55,bit:1,asa:1,k:[kdBsA(0),
+  kdBsE(.10,[.20,-.36,.10],[-.42,.62,.60],[.08,-.32,.24],[.18,-.05,.16,.0,.48]),
+  kdBsE(.20,[.18,-.42,.06],[-.70,.30,.62],[-.03,-.33,.25],[.36,-.06,.28,.0,.48]),
+  kdBsE(.32,[.18,-.41,.06],[-.72,.32,.60],[-.05,-.27,.24],[.38,-.02,.31,.0,.50]),
+  kdBsE(.44,[.27,-.34,.05],[-.76,.44,.44],[.04,-.12,.26],[.18,-.04,.24,.01,.50]),
+  kdBsE(.55,[.42,-.20,.02],[-.80,.55,.16],[.37,.20,.14],[-.17,-.06,.20,.04,.52],0,.9),
+  kdBsE(.68,[.43,-.18,.0],[-.80,.56,.14],[.39,.24,.10],[-.21,-.07,.21,.04,.52],0,1),
+  kdBsE(.84,[.32,-.28,.08],[-.40,.82,.36],[.26,-.14,.18],[.0,-.06,.13,.0,.48],0,.5),kdBsA(1)]},
+ // Büyülü Zırh: asa önde diklenir, sol el göğüste güç toplar; el dışa savrulunca kalkan merkezden açılır.
+ zirh:{d:1.30,hit:.555,bit:1,asa:1,k:[kdBsA(0),
+  kdBsE(.10,[.12,-.24,.28],[-.02,.98,.18],[.04,-.24,.28],[.10,.02,.12,.0,.47],0,.3),
+  kdBsE(.20,[.05,-.22,.35],[.08,.98,.12],[-.08,-.17,.24],[.17,.05,.21,.0,.47],0,.2),
+  kdBsE(.42,[.03,-.21,.33],[.10,.98,.08],[-.13,-.14,.20],[.23,.10,.25,.0,.47],0,.05),
+  kdBsE(.50,[.05,-.20,.34],[.06,.99,.08],[.02,-.10,.32],[.12,.02,.20,.0,.49],0,.8),
+  kdBsE(.555,[.09,-.16,.37],[-.02,.99,.10],[.30,-.05,.34],[-.02,-.16,.14,.01,.52],0,1),
+  kdBsE(.69,[.13,-.13,.37],[-.08,.98,.12],[.46,-.02,.14],[-.10,-.24,.12,.02,.52],0,1),
+  kdBsE(.85,[.21,-.23,.24],[-.08,.96,.24],[.28,-.18,.18],[.02,-.10,.09,.0,.48],0,.5),kdBsA(1)]}
 };
 const KD_BS_AD=Object.keys(KD_BS_BECERI);
 const kdBsKlip=ad=>'kd_magic_bs'+ad;
@@ -107,21 +112,21 @@ const kdBsHit=ad=>{const m=KD_BS_BECERI[ad];return m.d*m.hit};
 /* Kılıç tutuşu: kabza avuçta çapraz durur (KD_BS_SAP), kalan yön bileğin doğal sınırında açılır. Asa tutuşu değişmez.
    Aynı çerçeve hem klipte hem elde kullanılır; bu yüzden ağız hiçbir karede elden bağımsız dönmez. */
 const KD_BS_SAP=.52;
-function kdBsAvuc(root){
+function kdBsAvuc(root,sap=KD_BS_SAP){
  const b=n=>kdRigBone(root,'RightHand'+n),mid=b('Middle1'),thumb=b('Thumb1'),hand=b('');if(!mid||!thumb||!hand)return null;
- const along=mid.position.clone().normalize(),across=thumb.position.clone().sub(mid.position);across.addScaledVector(along,-across.dot(along)).normalize();const normal=across.clone().cross(along).normalize(),c=Math.cos(KD_BS_SAP),s=Math.sin(KD_BS_SAP);
+ const along=mid.position.clone().normalize(),across=thumb.position.clone().sub(mid.position);across.addScaledVector(along,-across.dot(along)).normalize();const normal=across.clone().cross(along).normalize(),c=Math.cos(sap),s=Math.sin(sap);
  const Y=across.clone().multiplyScalar(c).addScaledVector(along,s),X=along.clone().multiplyScalar(c).addScaledVector(across,-s);
  return {hand,mid,thumb,along,across,normal,agiz:Y,rot:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,X.clone().cross(Y))),pos:mid.position.clone().multiplyScalar(.95).addScaledVector(normal,.030)};
 }
-function kdBsBilek({q,p,set,root}){
- const A_=kdBsAvuc(root);if(!A_)return null;const e={hand:A_.hand,elbow:kdRigBone(root,'RightForeArm'),fr:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(A_.across,A_.along,A_.normal)).invert()},el0=new THREE.Vector3(0,1,0);
+function kdBsBilek({q,p,set,root},sap=KD_BS_SAP){
+ const A_=kdBsAvuc(root,sap);if(!A_)return null;const e={hand:A_.hand,elbow:kdRigBone(root,'RightForeArm'),fr:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(A_.across,A_.along,A_.normal)).invert()},el0=new THREE.Vector3(0,1,0);
  const f=(l,k)=>{
   if(l.sign>0){if(k[16]>.01){const Q=q(l.hand);set(l.hand,new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(el0.clone().applyQuaternion(Q),new THREE.Vector3(0,.93,.36)),Math.min(1,k[16])*.72).multiply(Q))}return}
   const on=p(e.hand).sub(p(e.elbow)).normalize(),dog=q(e.elbow).multiply(l.hqBag),a0=A_.across.clone().applyQuaternion(dog);a0.addScaledVector(on,-a0.dot(on)).normalize();
   const y=new THREE.Vector3(k[6],k[7],k[8]).normalize(),d=Math.max(-.20,Math.min(.88,y.dot(on))),w=y.clone().addScaledVector(on,-y.dot(on));let tw=e.tw||0;
   if(w.lengthSq()>.02){w.normalize();tw=Math.atan2(on.dot(a0.clone().cross(w)),a0.dot(w));if(e.tw!==undefined){while(tw-e.tw>Math.PI)tw-=2*Math.PI;while(tw-e.tw<-Math.PI)tw+=2*Math.PI}}
   tw=Math.max(-1.75,Math.min(1.75,tw));if(e.tw!==undefined)tw=e.tw+Math.max(-.22,Math.min(.22,tw-e.tw));e.tw=tw;
-  const a=a0.applyQuaternion(new THREE.Quaternion().setFromAxisAngle(on,tw)),b=Math.max(-.50,Math.min(.50,Math.asin(d)-KD_BS_SAP)),A=a.clone().multiplyScalar(Math.cos(b)).addScaledVector(on,Math.sin(b)),al=on.clone().multiplyScalar(Math.cos(b)).addScaledVector(a,-Math.sin(b));
+  const a=a0.applyQuaternion(new THREE.Quaternion().setFromAxisAngle(on,tw)),b=Math.max(-.50,Math.min(.50,Math.asin(d)-sap)),A=a.clone().multiplyScalar(Math.cos(b)).addScaledVector(on,Math.sin(b)),al=on.clone().multiplyScalar(Math.cos(b)).addScaledVector(a,-Math.sin(b));
   set(e.elbow,new THREE.Quaternion().setFromAxisAngle(on,tw*.62).multiply(q(e.elbow)));set(e.hand,new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(A,al,A.clone().cross(al))).multiply(e.fr))};
  f.bas=()=>{e.tw=undefined};return f;
 }
@@ -137,7 +142,9 @@ function kdBsClips(g,height){
  if(!kdVurusClips(g,height,{...T0,ad:i=>BEK[i],bekle:'idle',son:'kd_bs_x',hz:20,v:[soluk(3.2,kdBsG),soluk(4.2,dur),soluk(4.4,sec)]}))return false;
  for(const n of BEK){const c=bul(n);c.userData={...ek,kdNaturalIdle:true,kdGaitVersion:2,kdBs:true}}
  if(!kdVurusClips(g,height,{...T0,ad:i=>'kd_bs_atk'+(i+1),bekle:'kd_bs_guard',son:'kd_bs_son',veri:()=>({kdBs:true}),v:KD_BS_VURUS.map(m=>(m.akici=true,m))}))return false;
- if(!kdVurusClips(g,height,{...T0,ad:i=>kdBsKlip(KD_BS_AD[i]),bekle:'kd_bs_guard',son:'kd_bs_x',veri:()=>({kdBs:true,kdBsCast:true}),v:KD_BS_AD.map(k=>(KD_BS_BECERI[k].akici=true,KD_BS_BECERI[k]))}))return false;
+ if(!kdVurusClips(g,height,{...T0,ad:i=>kdBsKlip(KD_BS_AD[i]),bekle:'kd_bs_guard',son:'kd_bs_x',veri:()=>({kdBs:true,kdBsCast:true}),v:KD_BS_AD.filter(k=>!KD_BS_BECERI[k].asa).map(k=>(KD_BS_BECERI[k].akici=true,KD_BS_BECERI[k]))}))return false;
+ const AS=KD_BS_AD.filter(k=>KD_BS_BECERI[k].asa);
+ if(!kdVurusClips(g,height,{...T0,bilek:o=>kdBsBilek(o,0),ad:i=>kdBsKlip(AS[i]),bekle:'kd_bs_guard',son:'kd_bs_x',veri:()=>({kdBs:true,kdBsCast:true,kdAsa:true}),v:AS.map(k=>(KD_BS_BECERI[k].akici=true,KD_BS_BECERI[k]))}))return false;
  for(const n of KD_BS_AD){const u=bul(kdBsKlip(n)).userData;delete u.kdVurus;delete u.kdSonAd;if(n==='donus')u.hit=.92}// dönüş yere inmeden yarıda kesilmez
  g.animations=g.animations.filter(c=>!c.name.startsWith('kd_bs_x'));
  for(let i=0;i<4;i++){const c=bul('kd_bs_son'+i);if(c)c.userData.kdBs=true}

@@ -16,7 +16,7 @@ for i in range(24):
 for a in (-60,20,160,240,75):
  q=np.radians(a);x,y=c+95*np.cos(q),c+95*np.sin(q);u=np.array([np.cos(q),np.sin(q)]);v=np.array([-u[1],u[0]]);P=np.array([x,y]);t.kat([[tuple(P+u*8),tuple(P+v*10),tuple(P-u*8),tuple(P-v*10)]],4,1.1,BRONZ,sirt=True,tohum=350+a,ton=.05)
 yaz(t.boya(.65,2.6),'portre')
-# ---- bar yuvası: iki göz + ince tecrübe gözü ----
+# ---- bar yuvası: iki göz +  ----
 w,h=568,128;t=Tuval(w,h);G=[(0,8),(520,8),(546,26),(546,74),(520,92),(0,92)];t.kat([G],4,1,KOYU,golge=0,tohum=361,ton=-.02)
 I=lambda a:[(0,8+a),(520-a*.4,8+a),(546-a,26+a*.5),(546-a,74-a*.5),(520-a*.4,92-a),(0,92-a)];t.kat(np.clip(cokgen(w,h,[I(1.6)])-cokgen(w,h,[I(6)]),0,1),2.2,1.15,BRONZ,tohum=362,ton=-.03)
 def goz(x0,y0,x1,y1,k,ton=-.14):
@@ -25,8 +25,6 @@ goz(34,18,504,46,12);goz(34,54,504,82,12)
 # sağ uç: küçük dövme alev
 for a,b,e,r in [(-52,44,13,BRONZ),(-22,30,11,CELIK),(-84,30,11,CELIK),(40,26,10,CELIK)]:t.kat([dil(528,34 if a<0 else 70,a,b if a!=-52 else 40,e,14 if a<0 else -14)],5,1.1,r,sirt=True,tohum=370+a,ton=.0)
 t.kat([[(528,24),(541,37),(528,50),(515,37)]],4,1.1,BRONZ,sirt=True,tohum=381,ton=-.05);t.kat([[(528,30),(535,37),(528,44),(521,37)]],4,1.1,BORDO,sirt=True,tohum=382,ton=.06)
-# tecrübe rayı
-R=lambda a:[(20,96+a),(470-a,96+a),(482-a,102),(470-a,112-a),(20,112-a)];t.kat([R(0)],2,1,BRONZ,tohum=383,ton=-.14);t.kat([R(3)],3,.6,KOYU,oyuk=True,golge=0,tohum=384,ton=-.12)
 yaz(t.boya(.55,2.2),'barlar')
 # ---- beceri çubuğu ----
 H=112
@@ -87,3 +85,5 @@ for i,(m,h) in enumerate([(art,0),(art,1),(eks,0),(eks,1),(har,0),(har,1)]):s.pa
 yaz(s,'yuvarlak')
 # ---- hedef ve patron levhası (9 dilim) ----
 s=88;t=Tuval(s,56);P=lambda a:[(a+14,a+4),(s-a-14,a+4),(s-a,28),(s-a-14,52-a),(a+14,52-a),(a,28)];t.kat([P(0)],3,1,KOYU,golge=0,tohum=601,ton=-.03);t.kat(np.clip(cokgen(s,56,[P(2)])-cokgen(s,56,[P(6.2)]),0,1),2.1,1.15,BRONZ,tohum=602,ton=-.02);yaz(t.boya(.55,2),'levha')
+
+import kure

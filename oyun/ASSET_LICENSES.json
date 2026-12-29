@@ -1,5 +1,12 @@
 {
- "klasik_arayuz_257": {"note": "Klasik arayüz: çerçeve, düğme, yuva, halka ve menü simgeleri kaynak/tools/arayuz ile, beceri simgeleri kaynak/tools/ikon/yetenek.py ile, arayüz sesleri kaynak/tools/ses_arayuz.py ile üretildi; dışarıdan görsel ya da ses alınmadı. Yazı tipi PT Sans (ParaType, SIL OFL 1.1, @fontsource/pt-sans); lisans: oyun/assets/fonts/OFL_ptsans.txt."},
+ "ruh_ve_kure_258": {
+  "kafatasi": "oyun/assets/fx/ruh_kafa.json, ruh_kafa_n.webp, ruh_kafa_m.webp: kaynak/tools/ruh/kafa.py ile matematiksel yüzeyden yontuldu; özgün, dış model ya da tarama yok.",
+  "kureler": "oyun/assets/ui/klasik/kure_*.webp: kaynak/tools/arayuz/kure.py ile boyandı; özgün.",
+  "sesler": "bs_keskin, bs_dehset, bs_zirh, bs_zirhvur: oyunda zaten bulunan CC0 kayıtlardan kaynak/tools/ses_bs.py ile yeniden karıştırıldı. ui_kure: tamamen üretildi (kaynak/tools/ses_arayuz.py)."
+ },
+ "klasik_arayuz_257": {
+  "note": "Klasik arayüz: çerçeve, düğme, yuva, halka ve menü simgeleri kaynak/tools/arayuz ile, beceri simgeleri kaynak/tools/ikon/yetenek.py ile, arayüz sesleri kaynak/tools/ses_arayuz.py ile üretildi; dışarıdan görsel ya da ses alınmadı. Yazı tipi PT Sans (ParaType, SIL OFL 1.1, @fontsource/pt-sans); lisans: oyun/assets/fonts/OFL_ptsans.txt."
+ },
  "ay_isigi_245": {
   "note": "Ay Işığı iki yol: ejderha modeli tools/ay/ejderha.py ile sıfırdan üretildi; simgeler tools/ay/figur.py ve tools/ikon/yetenek.py, efektler gölgelendirici kodu. Sesler oyunda zaten bulunan ücretsiz kayıtlardan tools/ses_ay.py ile katmanlandı. Dışarıdan yeni dosya alınmadı.",
   "files": [
