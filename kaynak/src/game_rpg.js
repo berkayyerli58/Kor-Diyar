@@ -16,7 +16,10 @@ const KD_SOCKETS=3,kdGemOf=id=>{const m=/^gem_([a-z]+)_([0-4])$/.exec(id||'');re
 const KD_GEM_TEXT={vsmon:'Canavarlara karşı güç',vsstone:'Kor Taşlarına karşı güç',vsboss:'Patronlara karşı güç',crit:'Kritik vuruş şansı',pierce:'Delici vuruş şansı',hp:'Maks. HP',mp:'Maks. SP',defv:'Savunma',mspd:'Hareket hızı',reduce:'Hasar azaltma'};
 const kdGemEffect=g=>KD_GEM_TEXT[g.k]+' +'+(['hp','mp','defv'].includes(g.k)?'':'%')+g.v[g.p];
 const kdGemName=g=>g.n+' +'+g.p;
-const kdGemArt=g=>'<img src="assets/ui/gem_'+g.kind+'_'+g.p+'.webp" alt="" draggable="false" decoding="async" class="kd-gem">';
+function kdGemArt(g){
+ const id='g'+g.kind+g.p,k=.80+.05*g.p,shapes=['28,6 44,18 40,42 22,50 10,30','28,5 46,20 38,46 18,48 9,24','28,4 45,15 47,36 28,52 9,36 11,15','28,3 47,18 41,44 28,53 15,44 9,18','28,2 40,12 50,28 40,44 28,54 16,44 6,28 16,12'][g.p],pts=shapes.split(' ').map(p=>p.split(',').map(Number)),c=[28,27],inn=pts.map(p=>[c[0]+(p[0]-c[0])*.52,c[1]+(p[1]-c[1])*.52]);
+ const f=pts.map((p,i)=>{const j=(i+1)%pts.length,a=Math.atan2((p[1]+pts[j][1])/2-c[1],(p[0]+pts[j][0])/2-c[0]),l=.5-.5*Math.sin(a+.5);return '<path d="M'+p+'L'+pts[j]+'L'+inn[j]+'L'+inn[i]+'z" fill="'+(l>.5?'#fff':'#000')+'" opacity="'+(Math.abs(l-.5)*.95).toFixed(2)+'"/>'}).join('');
+ return '<svg class="kd-gem" viewBox="0 0 56 56" aria-hidden="true"><defs><radialGradient id="'+id+'" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="'+g.c+'"/><stop offset="1" stop-color="#120a0a"/></radialGradient></defs>'+(g.p>2?'<circle cx="28" cy="28" r="27" fill="'+g.c+'" opacity="'+(.10+.07*(g.p-2))+'"/>':'')+'<g transform="translate(28 28) scale('+k+') translate(-28 -28)"><polygon points="'+shapes+'" fill="url(#'+id+')" stroke="#1a100c" stroke-width="2"/>'+f+'<polygon points="'+inn.map(p=>p.join()).join(' ')+'" fill="'+g.c+'" opacity=".55"/><path d="M20 16l7-5 3 3-8 6z" fill="#fff" opacity=".85"/></g></svg>'}
 for(const [k,g] of Object.entries(KD_GEM))for(let p=0;p<5;p++)MATDEF['gem_'+k+'_'+p]={n:g.n+' +'+p,c:g.c,d:(g.t==='silah'?'Silaha':'Zırha')+' basılır. '+kdGemEffect({...g,p})+'.',gem:k,act:'Tak',group:'loot'};
 function kdSocketAdd(it,s){if(!Array.isArray(it?.s))return;for(const id of it.s){const g=kdGemOf(id);if(!g||g.t!==it.type)continue;const k=g.k==='defv'?'def':g.k;s[k]=(s[k]||0)+g.v[g.p]}}
 function kdGemPut(it,id){

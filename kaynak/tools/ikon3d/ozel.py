@@ -222,10 +222,9 @@ def sandikb(batik):
     for i in range(9):x=random.uniform(-.9,.9);P=bez([(x,-.35,.93-.1*abs(x)),(x+.04,-.66,.72),(x-.05,-.74,.30),(x+.06,-.76,.0-random.uniform(0,.3))],20);tup(P,lambda t:.045*sin(pi*min(1,t*.8+.15))*(1+.2*sin(t*30))+.004,y,8,duz=(1.6,.35))
     for i in range(12):o=kaya(random.uniform(.05,.11),mat('mid','#a8a090',0,**dict(pur=.8,bump=1,bolcek=14)),i,5,3,.2,(1,1,.7));o.location=(random.uniform(-.95,.95),random.uniform(-.68,-.64),random.uniform(-.45,-.15))
 v=(-.42,-1,.42);b=(0,-1,.35)
-IS={'i_altin_cevher':(lambda:cevher('#e0a838',.24),b),'i_gumus_cevher':(lambda:cevher('#d4dce6',.22),b),'i_demir_cevher':(lambda:cevher('#8a7a72',.38,'#4a3a34'),b),'i_kor_parca':(lambda:cevher('#ff5a00',.3,'#221d1c',True),b),'i_kristal_parca':(lambda:kristal_kume('#8a3af0',3),(0,-1,.2)),'i_su_kristali':(lambda:kristal_kume('#1a9ae8',6),(0,-1,.2)),'i_olta_tas':(olta_tas,(-.2,-1,.15)),
- 'i_balik_sandik':(lambda:sandikb(0),v),'i_batik_sandik':(lambda:sandikb(1),v),'i_balik_kese':(lambda:kese('#1e5a66'),(-.1,-1,.3)),'i_yem_nadir':(lambda:kese('#5a1e7a'),(-.1,-1,.3)),'i_balik_tilsim':(tilsim,(-.25,-1,.12)),'i_balik_yuzuk':(yuzuk,(-.35,-1,.35)),'i_batik_anahtar':(lambda:anahtar(True),(-.2,-1,.15)),'i_cop_anahtar':(lambda:anahtar(False),(-.2,-1,.15)),
- 'i_cop_cizme':(cizme,(-1,-.72,.36)),'i_cop_konserve':(konserve,(-.1,-1,.42)),'i_cop_kumas':(lambda:Z.kumas('#5e4a3c'),(-.2,-1,.35)),'i_cop_odun':(odun,(-.2,-1,.35)),'i_cop_sise':(sise,(0,-1,.22)),'i_cop_yosun':(yosun,(0,-1,.2)),'i_harita_parca':(harita,(-.15,-1,.25)),
- 'i_inci_beyaz':(lambda:inci('#f4ece8'),(0,-1,.55)),'i_inci_mavi':(lambda:inci('#4a86e0'),(0,-1,.55)),'i_inci_kirmizi':(lambda:inci('#c82a2a'),(0,-1,.55)),'i_inci_siyah':(lambda:inci('#1a1820'),(0,-1,.55)),'i_inci_altin':(lambda:inci('#e0a83a'),(0,-1,.55)),'i_inci_toz':(lambda:inci(None,True),(0,-1,.55)),'i_istiridye':(lambda:inci(None),(0,-1,.55)),
- 'i_balik_ates':(ates,(0,-1,.35)),'i_balik_bicak':(bicakb,(-.25,-1,.15)),
- 'mz_buz_kristal':(lambda:Z.kristaller('#b4e4ff',False,7),(0,-1,.2)),'mz_buzul_cekirdek':(cekirdek,(0,-1,.2)),'mz_kader':(lambda:parsomen('#8e1410','#8e1410'),(-.2,-1,.2),.55),'mz_kader_kutsal':(lambda:parsomen('#d89a2a','#1e4ab0'),(-.2,-1,.2),.55),'mz_kader_muhur':(kadermuhur,(-.25,-1,.15)),'mz_mamut_dis':(mamut,(0,-1,.12)),'mz_orumcek_parca':(orumcekp,(-.15,-1,.15)),'mz_saf_kor':(safkor,(0,-1,.2)),'pazar':(pazar,(-.35,-1,.30))}
+IS={'mz_buz_kristal':(lambda:Z.kristaller('#b4e4ff',False,7),(0,-1,.2)),
+ 'mz_buzul_cekirdek':(cekirdek,(0,-1,.2)),
+ 'mz_mamut_dis':(mamut,(0,-1,.12)),
+ 'mz_orumcek_parca':(orumcekp,(-.15,-1,.15)),
+ 'mz_saf_kor':(safkor,(0,-1,.2))}
 ISIK=(.12,130)

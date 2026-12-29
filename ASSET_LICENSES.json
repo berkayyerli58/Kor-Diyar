@@ -1,6 +1,6 @@
 {
  "ikonlar_266": {
-  "dosyalar": "oyun/assets/ui/mz_*, sn_*, gem_*, pazar, ic_*_t4..t9, skills.webp ve assets/balik/i_* (balık, olta, yem ve yemekler hariç)",
+  "dosyalar": "oyun/assets/ui/mz_* (kader parşömenleri ve mührü hariç) ve sn_*",
   "kaynak": "kaynak/tools/ikon3d içindeki kodla modellendi, Blender (bpy) Cycles ile render edildi. Özgün; dış model veya doku yok."
  },
  "yelkor_gorsel_265": {

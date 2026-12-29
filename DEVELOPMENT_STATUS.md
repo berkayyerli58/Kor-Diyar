@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.267 — Malzeme ikonları gerçekçi ve HD
+- 266'da kapsam dışı değişen ekipman, ruh taşı, pasif beceri, balıkçılık, pazar ve kader ikonları ile +0…+9 simge parlaklığı 265'teki haline alındı.
+- `mz_*` malzeme ikonları 256 px; kaynak `tools/ikon3d/malzeme.py` ve `ozel.py`. Sandıklar (`sn_*`) 266'daki gibi.
+- Denenen: tarayıcıda çanta görünümü, bütün testler.
+
 ## 2026.12.30.266 — Yeni denge, bölge malzemeleri ve HD ikonlar
 - Merkezî denge verisi `src/denge_veri.js` (`KD_DENGE_VARS`, erişim `kdDn()`), sandık/malzeme/ganimet `src/game_ganimet.js`, yönetim sekmesi OYUN DENGESİ `src/game_denge_panel.js`. Eski ayarlar `kut_cfg_yedek_265` içine yedeklenir.
 - Efsun Ekleme (`add`) ve Efsun Değiştirme (`change`) `KD_YASAK` ile bütün ganimetlerde kapalı; yalnız yönetici verebilir.
