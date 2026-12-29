@@ -246,6 +246,7 @@ html:not(#a#b#c){
 & .k-row{display:flex;justify-content:center;gap:8px;margin:10px 0 4px!important}
 /* ---------- ayarlar ---------- */
 & #wAyar{left:50%;top:50%;transform:translate(-50%,-50%);width:560px!important}
+& #wAyar>h3{padding:0 30px!important}
 & #wAyar .bd{display:grid;grid-template-columns:1fr 158px;gap:8px;padding:2px 4px 0!important}
 & #kdAySol{height:372px;overflow-y:auto;overscroll-behavior:contain;padding:2px 9px 4px 4px;border:1px solid #2f261f;background:url(assets/ui/klasik/koyu.webp) 0 0/128px;box-shadow:inset 0 0 14px #000a}
 & #kdAySag{display:flex;flex-direction:column;gap:6px;padding:4px 2px 0 8px;background:url(assets/ui/klasik/cizgi_d.webp) 0 0/4px 32px repeat-y}

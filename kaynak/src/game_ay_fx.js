@@ -92,7 +92,6 @@ const KD_AY_DALGA_FS=`uniform vec3 uVurgu;uniform float uIk;void main(){vec2 p=(
 // Yerde dönen rüzgâr kolları: dış çizgisi yoktur, kollar dışa savrulup söner.
 const KD_AY_RUZGAR_FS=`void main(){vec2 p=(vUv-.5)*2.;float r=length(p);if(r>1.)discard;float a=atan(p.y,p.x),k=uAge,s=a*3.-r*7.5+k*13.,n=n2(vec2(s*1.1+uSeed,r*5.-k*6.)),kol=pow(.5+.5*sin(s+n*1.6),7.)*smoothstep(.10,.28,r)*(1.-smoothstep(.55+.35*k,.75+.25*k,r)),in_=pow(.5+.5*sin(s*2.+1.7+n*2.),14.)*smoothstep(.2,.4,r)*(1.-smoothstep(.6,1.,r))*.5*step(.5,uKat);float g=(kol*(.45+.75*n)+in_)*smoothstep(0.,.14,k)*(1.-smoothstep(.40,1.,k))*uGuc;gl_FragColor=vec4(mix(uBase,uHi,kol+.2)*g*1.1,min(.55,g*.42));}`;
 // Silah boyunca yürüyen ışık (Saldırı+) ve bileklerdeki mühür.
-const KD_AY_SILAH_FS=`void main(){float y=vUv.y,x=abs(vUv.x-.5)*2.,k=uAge,on=k*1.55,g=(exp(-x*x*12.)*.42+exp(-x*x*70.)*.8)*exp(-pow((y-on)/.16,2.))+exp(-x*x*40.)*smoothstep(on,on-.5,y)*.35;g*=smoothstep(0.,.05,y)*(1.-smoothstep(.93,1.,y))*(1.-smoothstep(.78,1.,k))*uGuc;gl_FragColor=vec4(mix(uHi,uCore,exp(-x*x*40.))*g*2.4,min(.9,g*.9));}`;
 const KD_AY_BILEK_FS=`void main(){vec2 p=(vUv-.5)*2.;float r=length(p);if(r>1.)discard;float a=atan(p.y,p.x),k=uAge,h=exp(-pow((r-.70)/.030,2.))*step(.24,fract(a*.9549+k*.6)),i=exp(-pow((r-.50)/.022,2.))*step(.4,fract(a*1.273-k*.9)),u=0.;for(int j=0;j<3;j++){float b=a+float(j)*2.0944+k*1.2;u=max(u,exp(-pow((r*cos(mod(b,2.0944)-1.0472)-.30)/.022,2.)));}u*=step(r,.62);float g=(h+i*.8+u*.75)*smoothstep(0.,.15,k)*(1.-smoothstep(.6,1.,k))*uGuc;gl_FragColor=vec4(mix(uHi,uCore,h*.5)*g*1.1,min(.7,g*.5));}`;
 
 /* ---- izlenen yerler ---- */
@@ -132,8 +131,8 @@ const KD_AY_CIZ={
   kdZhKare(C,KD_AY_ECHO_FS,x,y,z,width,width,.32*C.life,0,{uInward:{value:0}},null,false,4)
  },
  // Dökümün hazırlığı: güç, becerinin çıkacağı gerçek yere toplanır. a: becerinin sırası, b: bırakmaya kalan süre
- hazir(C,x,y,z,dir,a,b,uz){const ben=me,ad=KD_AY_SIRA[a|0],el=['tilsim','pence'].includes(ad),f=ad==='sifa'||ad==='saldiri'||ad==='yansitma'?()=>kdAyKemik(ben,'LeftHand').lerp(kdAyKemik(ben,'RightHand'),.5):el?()=>kdAyEl(ben):()=>kdAyAgiz(ben),p=f(),i=C.i,n=Math.round((12+8*i)*C.k.adet),om=Math.max(.2,b-.04);if(ben)ben.kdCeLv=C.lv;
-  if(uz<2&&!kdAySakin()){
+ hazir(C,x,y,z,dir,a,b,uz){const ben=me,ad=KD_AY_SIRA[a|0],el=['tilsim','pence'].includes(ad),f=ad==='saldiri'?()=>kdAyKemik(ben,'LeftHand',1.15):ad==='sifa'||ad==='yansitma'?()=>kdAyKemik(ben,'LeftHand').lerp(kdAyKemik(ben,'RightHand'),.5):el?()=>kdAyEl(ben):()=>kdAyAgiz(ben),p=f(),i=C.i,n=Math.round((12+8*i)*C.k.adet),om=Math.max(.2,b-.04);if(ben)ben.kdCeLv=C.lv;
+  if(uz<2&&ad!=='saldiri'&&!kdAySakin()){
    const width=.62+.58*C.k.boy;
    kdZhKare(C,KD_AY_ECHO_FS,p.x,p.y,p.z,width,width,om,0,{uInward:{value:1}},kdAyIz(ben,f),false,3)
   }
@@ -209,8 +208,8 @@ const KD_AY_CIZ={
  sifa(C,x,y,z,dir,a,b,uz){const i=C.i,ben=me,iz=kdAyIz(ben,kdAyAyak),V=C.r[1];kdAySarmal(C,x,y,z,1.35+.08*i,{r0:.75,r1:.46,boy:2.15+.1*i,tur:.62,don:.32,say:2+i,en:.125+.012*i,ik:.75,vurgu:V,iz,on:6});kdAyYer(C,KD_AY_DALGA_FS,x,z,2.1+.35*i,1.05,{ik:.8,vurgu:V,on:5});if(uz>1)return;
   if(i>0&&!uz)kdAySarmal(C,x,y,z,1.15,{r0:.35,r1:.62,boy:1.7,tur:-.5,don:-.28,say:2,en:.045,ik:.3,vurgu:V,iz,gec:.12});if(!uz){kdZhZerre(C,x,y+.1,z,24,{hiz:.35,yukari:1.75,dus:-.25,r:.6,om:1.25,dag:.4,renk:V});kdZhZerre(C,x,y+.3,z,12,{hiz:.3,yukari:1.3,dus:-.2,r:.45,om:1.1,dag:.3})}lightBurst(x,y+1.1,z,C.r[2],4+2*i,.28)},
  cabuk(C,x,y,z,dir,a,b,uz){const i=C.i,ben=me,iz=kdAyIz(ben,kdAyAyak);kdAySarmal(C,x,y,z,.85+.05*i,{r0:.34,r1:1.15+.08*i,boy:.95+.12*i,tur:1.15,don:1.5,say:3+Math.min(2,i),en:.105,iz,on:6,y0:.06});kdAyYer(C,KD_AY_RUZGAR_FS,x,z,1.9+.2*i,.75,{on:4});if(uz>1)return;if(i>1&&!uz)kdAySarmal(C,x,y,z,.75,{r0:.9,r1:.5,boy:2.0,tur:.9,don:1.9,say:2,en:.04,iz,gec:.10});kdTozFx(x,y,z,5+i,.9,.7);if(!uz)kdZhZerre(C,x,y+.2,z,16,{hiz:1.5,yukari:.7,dus:.1,r:.3,om:.6});lightBurst(x,y+.6,z,C.r[1],4+2*i,.2)},
- saldiri(C,x,y,z,dir,a,b,uz){const i=C.i,ben=me,w=ben?.kdFan?.holder||(typeof wHold!=='undefined'?wHold:null),R=()=>kdAyKemik(ben,'RightHand',1.1),L=()=>kdAyKemik(ben,'LeftHand',1.1);if(w?.parent){const A=()=>w.localToWorld(new THREE.Vector3(0,-(w.userData.kdShaftLower||.2),0)),B=()=>w.localToWorld((w.userData.bladeAxis||new THREE.Vector3(0,1,0)).clone().normalize().multiplyScalar(w.userData.bladeEnd||1)),m=new THREE.Mesh(KD_SUTUN_GEO,kdAyMalz(C,KD_AY_SILAH_FS,KD_FX_VS));m.frustumCulled=false;m.renderOrder=8;const X=KD_AY_V(),Y=KD_AY_V(),Z=KD_AY_V(),M=new THREE.Matrix4();kdFxAdd(m,.80+.06*i,false,o=>{const p=A(),q=B();Y.copy(q).sub(p);const D=Y.length()||1;Y.divideScalar(D);Z.copy(camera.position).sub(p).normalize();X.copy(Y).cross(Z).normalize();Z.copy(X).cross(Y);o.quaternion.setFromRotationMatrix(M.makeBasis(X,Y,Z));o.position.copy(p).addScaledVector(Z,.16);o.scale.set(.62+.06*i,D*1.08,1)},{priority:6})}
-  if(uz<2)for(const [f,g] of [[R,0],[L,.05]])kdAyKare(C,KD_AY_BILEK_FS,f(),.66+.07*i,.75,{on:5,gec:g,iz:kdAyIz(ben,f)});if(uz>1)return;kdAySarmal(C,x,y,z,.95,{r0:.62,r1:.30,boy:1.9,tur:.35,don:.55,say:1+i,en:.045,iz:kdAyIz(ben,kdAyAyak),gec:.05});if(!uz)kdZhZerre(C,x,y+.8,z,16,{hiz:.4,yukari:1.5,dus:-.1,r:.4,om:.8});lightBurst(x,y+1.3,z,C.r[1],5+2*i,.22)}
+ // Elde kalan büyü ve baş üstündeki küre game_ay_el.js'te; burada yalnız bırakma anının kıvılcımı var.
+ saldiri(C,x,y,z,dir,a,b,uz){if(uz>1)return;if(!uz)kdZhZerre(C,x,y+1.1,z,8+2*C.i,{hiz:.9,yukari:.8,dus:.2,r:.4,om:.7});lightBurst(x,y+1.3,z,C.r[1],5+2*C.i,.22)}
 };
 let kdAyIsitma=false;
 function kdAyFx(ad,lv,x,y,z,dir=0,a=0,b=0){
@@ -240,9 +239,9 @@ function kdAyAura(dt){
  const a=me,var_=a?.obj&&!dead&&KD_AY_SUREN.some(k=>P.fx?.[k]?.ay&&P.fx[k].t>0);let s=a?.kdAySuren;if(!var_&&!s)return;if(!a?.obj||!a.obj.parent&&!kdReplay||dead&&!s?.s.some(v=>v>.01)){kdAyAuraBirak(a);return}
  if(!s){s=a.kdAySuren=kdAyAuraKur();s.a=a;KD_AY_AURALAR.add(s)}s.son=now;let ac=0;const U=s.U,o=a.obj.position,uz=kdZhUzak(o.x,o.z);
  for(let i=0;i<5;i++){const f=P.fx?.[KD_AY_SUREN[i]],on=!dead&&f?.ay&&f.t>0;s.s[i]=Math.max(0,Math.min(1,s.s[i]+(on?dt*2.2:-dt*2.6)));if(on){const r=kdSkillRank(f.lv);U.uR.value[i]=r.index;U.uB.value[i].setHex(r.base);U.uH.value[i].setHex(r.hi)}
-  U.uG.value[i]=s.s[i]*(on&&f.t<4?.55+.45*Math.sin(now*7):1)*(.70+.10*U.uR.value[i]);ac+=s.s[i]}
+  U.uG.value[i]=s.s[i]*(on&&f.t<4?.55+.45*Math.sin(now*7):1)*(.70+.10*U.uR.value[i]);ac+=s.s[i]}U.uG.value[4]=0; // Saldırı+ sol elde: game_ay_el.js
  if(ac<=0){kdAyAuraBirak(a);return}if(!s.G.parent)scene.add(s.G);s.G.visible=uz<3&&!!a.obj.visible;if(!s.G.visible)return;U.uT.value+=dt;
- const yan=s.s[1]+s.s[2]+s.s[3]+s.s[4]>0;s.kur.visible=yan&&uz<2;s.nok.visible=uz<2;s.hal.visible=s.s[0]>.01;U.uPix.value=innerHeight*.9*(renderer.getPixelRatio?.()||1);
+ const yan=s.s[1]+s.s[2]+s.s[3]>0;s.kur.visible=yan&&uz<2;s.nok.visible=uz<2;s.hal.visible=s.s[0]>.01;U.uPix.value=innerHeight*.9*(renderer.getPixelRatio?.()||1);
  // hız: yalnız gerçek yer değiştirmeden okunur
  const vx=(o.x-(s.px??o.x))/Math.max(.001,dt),vz=(o.z-(s.pz??o.z))/Math.max(.001,dt),c=Math.exp(-dt*9),v=Math.hypot(vx,vz),kis=v>9?9/v:1;s.px=o.x;s.pz=o.z;if(v<40){U.uHiz.value.x=U.uHiz.value.x*c+vx*kis*(1-c);U.uHiz.value.z=U.uHiz.value.z*c+vz*kis*(1-c)}U.uAyna.value=Math.max(0,1-(now-(a.kdAyAyna??-9))/.45);
  if(uz<2){const K=U.uK.value;s.k??=['Hips','RightHand','LeftHand','RightFoot','LeftFoot','RightShoulder','LeftShoulder'].map(n=>kdRigBone(a.obj,n));s.k.forEach((b,i)=>b?b.getWorldPosition(K[i]):K[i].set(o.x,o.y+1,o.z));for(const i of [5,6]){K[i].x+=(K[i].x-K[0].x)*1.1;K[i].z+=(K[i].z-K[0].z)*1.1;K[i].y+=.06}
