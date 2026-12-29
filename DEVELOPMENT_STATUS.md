@@ -1223,3 +1223,6 @@ Hedef ve regresyon: 250'de kalan haberleri 252 ve 251 duyurularıyla eşleştir.
 
 ## 253 · Büyülü Silah'ın üç sürekli etkisi
 Hedef ve regresyon: Keskinlik ışığını avuç ve kabzaya taşı, metali görünür tut. Dehşet baş üstünde tek dumanlı kafatası, Zırh belde koyu bir halka ve yörüngesinde tek kafatası. Süre, kapanış, eşzamanlı kullanım, dört kademe, uzaklık ve malzeme temizliğini sınayın. Özgün işlemsel gölgelendiriciler, ek dosya veya dış görsel yok.
+
+## 254 · Ninja hançer teması
+Hedef ve regresyon: Çanın son temasındaki kısa es ve yankı, yalnız yaya Ninja'nın normal hançer zincirinde. Kesen elde görünür iz, isabette uç ışığı. Boş savuruş ve ikincil hedefte ek darbe yok. Mevcut tek kamera tepkisi, hasar, süre, düşürme, yay, binek ve beceriler korunacak.
