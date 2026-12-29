@@ -104,8 +104,8 @@ test('250 · Slot keys stay stable, Saldırı+ returns and Çabukluk cannot be s
  assert.deepEqual(Array.from(L.slice(4),b=>[b.id,b.ay,!!b.buff]),[['aycabuk','halka',false],['aysaldiri','saldiri',true]]);
  assert.equal(c.sayi(L[5],34).v,50.5);
  assert.equal(c.sayi(L[5],34).dur,185);
- assert.equal(c.MATDEF.book_spi_sifa_4.n,'Kitap: Yıldırım Halkası');
- assert.equal(c.MATDEF.book_spi_sifa_5.n,'Kitap: Saldırı+');
+ assert.equal(c.MATDEF.book_spi_sifa_4.n,'Yıldırım Halkası Beceri Kitabı');
+ assert.equal(c.MATDEF.book_spi_sifa_5.n,'Saldırı+ Beceri Kitabı');
  assert.equal(vm.runInContext('KD_AY_DESTEK.indexOf("saldiri")',c),5);
  assert.equal(vm.runInContext('KD_AY_DESTEK[4]',c),null)
 });

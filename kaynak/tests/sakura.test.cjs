@@ -1,4 +1,4 @@
-// Sakura İmparatorluğu: yerleşim planı, yükseklik haritası, bağlantılar ve sunucu anahtarları.
+require('./denge-ortak.cjs');// Sakura İmparatorluğu: yerleşim planı, yükseklik haritası, bağlantılar ve sunucu anahtarları.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),test=require('node:test');
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const L=new Function(read('src/sakura_layout.js')+';return {SKW,SK_ZONES,SK_RIVER_LINES,SK_LAKES,SK_ROAD_LINES,SK_BRIDGES,SK_BLD,SK_FP,skFoot,skRiverNear,skRoadNear}')();

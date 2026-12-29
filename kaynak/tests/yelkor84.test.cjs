@@ -1,12 +1,12 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+require('./denge-ortak.cjs');const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const part=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);assert.ok(i>=0&&j>i,a);return s.slice(i,j)};
 const pre=read('base_pre.js'),sp=read('src/game_spec.js');
-test('only the first class weapon is issued and creation preview has no merchant armor',()=>{
+test('only the first weapon, armour, potions and 500 akçe are issued and creation preview has no merchant armor',()=>{
  const newPlayer=Function('newItem',part(pre,'function newPlayer','let P=ls')+'return newPlayer')((type,lvl)=>({type,lvl}));
  for(const cls of ['war','mag','spi']){
   const make=Function('newPlayer','kdClassAvailable',part(read('src/game_cls.js'),'function newChar(','function migrateP')+'return newChar')(newPlayer,()=>true);
-  const c=make('Ada',cls);assert.deepEqual(c.eq,{silah:{type:'silah',lvl:1}});assert.deepEqual(c.inv,[])
+  const c=make('Ada',cls);assert.deepEqual(c.eq,{silah:{type:'silah',lvl:1,bound:true},zirh:{type:'zirh',lvl:1,bound:true}});assert.deepEqual(c.inv,[]);assert.deepEqual([c.gold,c.pot,c.mats],[500,15,{pot_mp_s:10}])
  }
  assert.ok(read('src/game_armor.js').includes("menuMode==='create'?null"));
 });

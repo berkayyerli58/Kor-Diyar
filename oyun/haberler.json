@@ -1,6 +1,21 @@
 {
- "surum": "2026.12.29.265",
+ "surum": "2026.12.30.266",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Yeni denge, bölge malzemeleri ve HD ikonlar",
+   "maddeler": [
+    "İkonlar baştan yapıldı: Sv. 40 ve üstü kask, kalkan, ayakkabı, bilezik ve kolye, ruh taşları, sandıklar, geliştirme malzemeleri, cevherler, pasif beceriler ve birçok balıkçılık eşyası artık gerçek ışıklı 3D görüntü.",
+    "Silah, zırh, canavar canı, savunma ve tecrübe değerleri baştan dengelendi. Eşya seviyesi ve artısı artık çok daha belirgin fark yaratır.",
+    "Yeni geliştirme malzemeleri: her bölgenin yaratıkları kendi postunu, dişini, boynuzunu veya cevherini düşürür. +7, +8 ve +9 bunları ister.",
+    "Kor Taşları ve patronlar kendi adını taşıyan sandık düşürür. Sandığın üstüne gelince içindekiler ve gerçek yüzdeleri görünür.",
+    "Elit canavarlar geldi: daha iri, daha dayanıklı, sıcak ışıltılı ve ganimeti daha iyi.",
+    "Demirci penceresinde eksik malzemenin nereden düştüğü haritada gösterilir.",
+    "Efsun Ekleme ve Efsun Değiştirme artık hiçbir canavardan, sandıktan, görevden veya dükkândan çıkmaz. Elindekiler ve efsunlu eşyaların aynen durur, pazarda satılabilir.",
+    "Binekte vuruş aralığı 0,60 saniyeye sabitlendi.",
+    "Eski genel kitaplar ve eski malzemeler yenilerine çevrilebilir, hiçbiri kaybolmaz."
+   ]
+  },
   {
    "tarih": "29 Aralık",
    "baslik": "Yelkor yeniden doğdu: gökyüzü, ırmak, orman ve Şafak Sırtı",

@@ -215,8 +215,10 @@ function kdBazOpen(tab='browse',stall=0){
     const copy=structuredClone(c);
     const qty=field(form,'number','Adet',1);qty.min=1;qty.max=c.qty;qty.hidden=!!c.it;
     const price=field(form,'number','Toplam akçe');price.min=1;price.max=1e9;
+    const ozet=make(form,'small',''),yaz=()=>{const n=Math.max(1,+qty.value||1),v=+price.value||0;ozet.textContent=v>0?(c.it?'':'Birim '+fmt(Math.round(v/n))+' akçe · ')+'Satılınca eline geçen '+fmt(v-Math.floor(v*KD_PAZAR_VERGI/100))+' akçe (vergi %'+KD_PAZAR_VERGI+')':''};ozet.style.flexBasis='100%';qty.oninput=price.oninput=yaz;
     btn(form,'İlanı aç',()=>{
      const n=+qty.value,v=+price.value;
+     if(P.lvl<kdDn().ekonomi.ticaretLv){note.textContent='Tezgâh '+kdDn().ekonomi.ticaretLv+'. seviyede açılır.';return}
      if(!Number.isSafeInteger(v)||v<1||v>1e9||!Number.isInteger(n)||n<1||n>c.qty){note.textContent='Geçerli adet ve toplam fiyat gir.';return}
      const cargo={...copy,qty:n};
      const cmd={op:'sell',cargo,price:v,...draft};
@@ -249,7 +251,7 @@ function kdBazOpen(tab='browse',stall=0){
     const info=make(row,'div');make(info,'b',kdBazLabel(l.cargo));
     if(l.cargo.it){
      const i=l.cargo.it,stats=[KD_CLS_TR[i.gearClass]||'Tüm sınıflar','Sv. '+(KD_TIER_LV[i.tier]||1)];
-     for(const bonus of i.b||[])if(bonus&&typeof bonus.k==='string'&&Number.isFinite(bonus.v))stats.push(bText(bonus));
+     for(const bonus of i.b||[])if(bonus&&typeof bonus.k==='string'&&Number.isFinite(bonus.v))stats.push(bText(bonus,i));
      make(info,'small',stats.join(' · '))
     }
     make(info,'small',l.name+' · '+l.title+' · '+(l.closed?'Süresi doldu':Math.ceil((l.end-b.now)/60000)+' dk'));

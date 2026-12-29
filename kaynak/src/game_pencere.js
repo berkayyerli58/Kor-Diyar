@@ -34,28 +34,29 @@ document.addEventListener('drop',e=>{if(!kdTasDrag)return;const id=kdTasDrag,it=
 document.addEventListener('dragend',()=>{kdTasDrag=null;kdTasBoya(null)});
 
 /* ---- demirci: gelecek kademenin bilgisi, istenen malzeme, onay sorusu ve sonuç penceresi ---- */
-const kdForgeRisk=(p,luck,prot)=>{const c=kdForgeChance(p,luck);return c>=100?'yok':p+1>CFG.upgrade.burnFrom&&!prot?'yanar':prot?'tilsim':'kalir'};
+const kdForgeRisk=(p,luck,prot)=>{const c=kdForgeChance(p,luck);return c>=100?'yok':p+1>CFG.upgrade.burnFrom&&!prot?'yanar':p+1<=CFG.upgrade.burnFrom?'kalir':prot?'tilsim':'kalir'};
 let kdForgeKeep={it:null,luck:false,prot:false};
 renderUp=function(){
  const it=getSel(),B=$('#upBd'),U=CFG.upgrade;if(it?.rod){B.innerHTML='<p class="kd-yk-bos">Oltayı demirci değil, Balıkçı Ustası geliştirir.</p>';return}if(it?.type==='kanat'){B.innerHTML='<p class="kd-yk-bos">Kanatlar görünüm eşyasıdır, geliştirilemez.</p>';return}
  if(!it){B.innerHTML='<p class="kd-yk-bos">Geliştirmek istediğin eşyayı çantandan seç ya da sürükleyip buraya bırak.</p><button class="mb" data-w="wInv">Çantayı aç</button><div id="upRes"></div>';return}
  const p=it.plus|0,son=p>=kdForgeLimit();if(kdForgeKeep.it!==it)kdForgeKeep={it,luck:false,prot:false};
  if(son){B.innerHTML='<div class="kd-yk"><div class="kd-yk-sol"><div class="slot big" id="upSlot">'+slotHTML(it)+'</div></div><div class="kd-yk-bilgi">'+kdItemTip(it,true)+'</div></div><p class="kd-yk-bos">Bu eşya en yüksek seviyede.</p><div id="upRes"></div>';return}
- const need=Object.entries(upNeed(it,p)),para=P.gold>=U.cost[p],tam=para&&upHas(it,p),risky=p+1>U.burnFrom&&U.chance[p]<100,lk=P.mats.luck||0,pr=P.mats.protect||0;
+ const need=Object.entries(upNeed(it,p)),ucret=kdForgeUcret(it,p),hak=kdForgeHak(it,p),para=P.gold>=ucret,tam=para&&upHas(it,p),risky=p+1>U.burnFrom&&U.chance[p]<100&&!hak,lk=P.mats.luck||0,pr=P.mats.protect||0;
  B.innerHTML='<div class="kd-yk"><div class="kd-yk-sol"><div class="slot big" id="upSlot" data-tipsel>'+slotHTML(it)+'</div><small>+'+p+'</small><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M3 2l9 7 9-7M3 10l9 7 9-7"/></svg><b style="color:'+plusCol(p+1)+'">+'+(p+1)+'</b></div><div class="kd-yk-bilgi">'+kdItemTip({...it,plus:p+1},true,it)+'</div></div>'+
-  '<div class="kd-yk-mal">'+(need.length?need.map(([k,v])=>{const n=P.mats[k]||0;return '<div class="'+(n>=v?'':'eksik')+'" title="'+esc(MATDEF[k].d||'')+'"><i>'+kdMatIcon(k)+'</i><span>'+esc(MATDEF[k].n)+' × '+v+'</span><em>Sende '+fmt(n)+'</em></div>'}).join(''):'<p>Bu kademe için malzeme gerekmiyor.</p>')+'</div>'+
-  '<div class="kd-yk-para'+(para?'':' eksik')+'"><span>Yükseltme bedeli</span><b>'+fmt(U.cost[p])+' akçe</b></div><div class="kd-yk-para"><span>Başarı şansı</span><b id="upOdds"></b></div>'+
+  '<div class="kd-yk-mal">'+(need.length?need.map(([k,v])=>{const n=P.mats[k]||0;return '<div class="'+(n>=v?'yeter':'eksik')+'" data-kd-malz="'+k+'"><i>'+kdMatIcon(k)+'</i><span>'+esc(MATDEF[k].n)+'</span><em>'+fmt(n)+' / '+v+'</em><button type="button" data-kd-malz-yer="'+k+'" aria-label="'+esc(MATDEF[k].n)+' kaynağını haritada göster" title="Haritada göster"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18S4 11.500 4 7.500a6 6 0 0 1 12 0C16 11.500 10 18 10 18zM10 5.300a2.200 2.200 0 1 0 0 4.400a2.200 2.200 0 0 0 0-4.400z"/></svg></button></div>'}).join(''):'<p>+6’ya kadar yalnızca akçe gerekir, malzeme istenmez.</p>')+'</div>'+
+  '<div class="kd-yk-para"><span>'+(TYPES[it.type].sl||'Değer')+'</span><b>'+(TYPES[it.type].pct?'%':'')+fmt(itemStat(it))+' → '+(TYPES[it.type].pct?'%':'')+fmt(itemStat({...it,plus:p+1}))+'</b></div>'+(it.type==='zirh'?'<div class="kd-yk-para"><span>Maks. can</span><b>'+fmt(kdArmorHp(it))+' → '+fmt(kdArmorHp({...it,plus:p+1}))+'</b></div>':'')+
+  '<div class="kd-yk-para'+(para?'':' eksik')+'"><span>Yükseltme bedeli</span><b>'+fmt(ucret)+' akçe</b></div><div class="kd-yk-para"><span>Başarı şansı</span><b id="upOdds"></b></div><div class="kd-yk-para"><span>Başarısız olursa</span><b id="upRiskY"></b></div>'+
   '<label class="chk"><input type="checkbox" id="upLuck" '+(lk&&U.chance[p]<100?kdForgeKeep.luck?'checked':'':'disabled')+'> Kut Tılsımı: şans +%10 (sende '+lk+')</label><label class="chk"><input type="checkbox" id="upProt" '+(pr&&risky?kdForgeKeep.prot?'checked':'':'disabled')+'> Koruma Tılsımı: başarısız olursa eşya yanmaz (sende '+pr+')</label>'+
   '<div id="upRes"></div><div class="kd-sor-alt"><button type="button" class="k-btn" id="upGo" '+(tam?'':'disabled')+'>'+(tam?'Tamam':para?'Malzeme eksik':'Akçe eksik')+'</button><button type="button" class="k-btn" id="upNo">İptal</button></div>';
- const luck=$('#upLuck'),prot=$('#upProt'),view=()=>{kdForgeKeep.luck=luck.checked;kdForgeKeep.prot=prot.checked;$('#upOdds').textContent='%'+kdForgeChance(p,luck.checked)};luck.onchange=prot.onchange=view;view();
+ const luck=$('#upLuck'),prot=$('#upProt'),view=()=>{kdForgeKeep.luck=luck.checked;kdForgeKeep.prot=prot.checked;$('#upOdds').textContent='%'+kdForgeChance(p,luck.checked);const q=$('#upRiskY'),z=kdForgeRisk(p,luck.checked,prot.checked||hak);q.textContent={yok:'Başarı kesin',yanar:'Eşya yanar',tilsim:hak?'Başlangıç koruması: eşya kalır':'Tılsım korur, eşya kalır',kalir:'Yalnız akçe gider, eşya kalır'}[z];q.className=z==='yanar'?'kotu':'iyi'};luck.onchange=prot.onchange=view;view();
  $('#upNo').onclick=()=>{$('#wUp').hidden=true};$('#upGo').onclick=()=>kdForgeSor(it,p)};
 function kdForgeSor(it,p){
  if(getSel()!==it||it.plus!==p){renderUp();return}if(!nearNpc('demirci')){log('Demirciye yaklaş.','#ff8a70');return}
- const r=kdForgeRisk(p,kdForgeKeep.luck&&P.mats.luck>0,kdForgeKeep.prot&&P.mats.protect>0);
- const m={yanar:'<p class="kd-sor-hata">Eşya geliştirilirken yok olabilir.</p>',tilsim:'<p>Başarısız olursa Koruma Tılsımı harcanır, eşya kalır.</p>',kalir:'<p>Başarısız olursa akçe ve malzeme gider, eşya kalır.</p>',yok:'<p>Bu geliştirme kesin başarılı olur.</p>'}[r];
+ const hak=kdForgeHak(it,p),r=kdForgeRisk(p,kdForgeKeep.luck&&P.mats.luck>0,hak||kdForgeKeep.prot&&P.mats.protect>0);
+ const m={yanar:'<p class="kd-sor-hata">Eşya geliştirilirken yok olabilir.</p>',tilsim:hak?'<p>Başlangıç eşyanın ilk +7 denemesi ücretsiz korunur. Bu hak bir kez kullanılır.</p>':'<p>Başarısız olursa eşya kalır. Koruma Tılsımı her denemede harcanır.</p>',kalir:'<p>Başarısız olursa yalnız akçe gider. Eşya ve artısı kalır.</p>',yok:'<p>Bu geliştirme kesin başarılı olur.</p>'}[r];
  kdSor({baslik:'Demirci',sinif:'dar',html:'<p><b>'+esc(itemName(it))+'</b> → <b style="color:'+plusCol(p+1)+'">+'+(p+1)+'</b></p>'+m+'<p>Devam etmek istiyor musun?</p>',ok:()=>kdForgeYap(it,p)})}
 function kdForgeYap(it,p){
- if(getSel()!==it||it.plus!==p||!upHas(it,p)||P.gold<CFG.upgrade.cost[p]){renderUp();return}
+ if(getSel()!==it||it.plus!==p||!upHas(it,p)||P.gold<kdForgeUcret(it,p)){renderUp();return}
  const ad=itemName(it),altin=P.gold;doUp();if(P.gold===altin)return;const var_=P.inv.includes(it)||SLOTS.some(s=>P.eq[s]===it),ok=it.plus>p;renderUp();
  kdBilgi(ok?'<div class="kd-sonuc iyi"><div class="slot big shine">'+slotHTML(it)+'</div><p class="kd-sor-iyi">Eşya başarıyla geliştirildi.</p><p><b style="color:'+plusCol(it.plus)+'">'+esc(itemName(it))+'</b></p></div>':'<div class="kd-sonuc"><p class="kd-sor-hata">Başaramadın.</p><p>'+(var_?esc(ad)+' sende kaldı.':esc(ad)+' yandı ve yok oldu.')+'</p></div>','Demirci',ok?'dar iyi':'dar kotu')}
 // sınama: pencereleri gerçek düğmelerle açar

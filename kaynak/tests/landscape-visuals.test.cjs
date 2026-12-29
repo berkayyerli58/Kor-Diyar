@@ -1,10 +1,10 @@
-const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+require('./denge-ortak.cjs');const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(path.join(__dirname,'../'+f),'utf8');
 const pre=read('base_pre.js'),terrain=read('src/yelkor_terrain.js'),starter=read('src/game_yelkor_starter.js');
 const math=pre.slice(pre.indexOf('function hash('),pre.indexOf('/* YELKOR_TERRAIN */'));
 const funcs=pre.slice(pre.indexOf('function kdMeadowCover('),pre.indexOf('async function buildTerrain('));
 const defs=starter.slice(starter.indexOf('const HUNT_BANDS='),starter.indexOf('const STARTER_MODELS='));
-const ctx=vm.createContext({Math,console});
+const ctx=vm.createContext({...KD_ORTAK,Math,console});
 vm.runInContext(math+terrain+funcs+defs,ctx);
 const result=vm.runInContext(`(()=>{
  let normError=0,minWeight=1,maxDensity=0,green=0,valid=0,partial=0,dry=0;
@@ -23,8 +23,8 @@ const result=vm.runInContext(`(()=>{
 assert.ok(result.normError<1e-9&&result.minWeight>=0);
 assert.ok(result.green>350&&result.partial>300&&result.dry>100&&result.maxDensity<=.87);
 assert.ok(result.road&&result.bank&&result.village===0&&result.steep===0);
-for(const [id,b,a,hp,lvl,oldLvl] of result.sizes){assert.ok(a>.2&&a<1.2&&(a===b||a/b>=1.117&&a/b<=1.183),id);assert.equal(lvl,oldLvl);assert.equal(hp,Math.round(120+44*lvl+5.2*lvl*lvl))}
+for(const [id,b,a,hp,lvl,oldLvl] of result.sizes){assert.ok(a>.2&&a<1.2&&(a===b||a/b>=1.117&&a/b<=1.183),id);assert.equal(lvl,oldLvl);assert.equal(hp,kdDengeCan(kdDn(),lvl))}
 assert.match(pre,/const B=4,SEG=3/);assert.match(pre,/uR\*\.72,uR\*1\.05/);
 assert.match(read('base_post.js'),/gUni\.uC\.value\.copy\(GP\)/);
 assert.match(read('src/game_perf.js'),/if\(rr\(\)>=density\)continue/);
-console.log('PASS: finite terrain blend, stable natural density, no grass in roads/rivers/village/steep cliffs, 25 proportional creature sizes, unchanged monster HP/levels',JSON.stringify({...result,sizes:result.sizes.length}));
+console.log('PASS: finite terrain blend, stable natural density, no grass in roads/rivers/village/steep cliffs, 25 proportional creature sizes, central monster HP/levels',JSON.stringify({...result,sizes:result.sizes.length}));

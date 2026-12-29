@@ -127,7 +127,6 @@ function znKraliceTick(dt){const e=znKralice();let b=$('#znBos');const gor=e&&!e
  if(!e.dead&&e.hp/e.maxhp<.3&&(e.krP=(e.krP||0)-dt)<=0){e.krP=.10;znSac(e.x,1.4,e.z,2,1,1.6,{r:3.4,g:-1.5,sure:1.6,boy:.8})}
  // yavrular yalnız kraliçe %70 ve %35 canın altına inince çıkar
  const f=e.dead?1:e.hp/e.maxhp;for(const q of ZN_SLOTS)if(q.cag!==undefined)q.kapali=e.dead||f>(q.cag<3?.7:.35)}
-{const _s=srcOf;srcOf=function(e){const o=_s(e);return e.type==='zn_kralice'?{...o,tab:'boss',chest:'kor'}:o}}
 {const _k=kill;kill=function(e){const r=_k.apply(this,arguments);if(e.type==='zn_kralice'){banner(KR.ad+' yenildi!');log(KR.ad+' yenildi! 15 dakika sonra geri döner.','#f3d36a');znHalka(e.x,e.z,14,1.2,1,1);znSac(e.x,2,e.z,90,1,9,{r:3,yuk:1.5,sure:1.8})}return r}}
 // Efektler yükleme ekranında bir kez çizilir; ilk vuruşta takılma olmaz
 let znIsit=0;function znIsindir(){znEfekt();const x=P.x,z=P.z-3;znTop(x,1,z,x+1,z+1,{gol:1});znGolcuk(x,z,1,.4);znHalka(x,z,1,.4);znHalka(x,z,1,.4,1,1);znHilal(x,1,z,0,1);znSac(x,1,z,4);const m=znDumanKur();m.position.set(x,0,z);m.material.uniforms.uG.value=.03;ZE.duman.set('isit',m);znIsit=1}

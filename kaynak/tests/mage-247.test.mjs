@@ -1,3 +1,4 @@
+import './denge-ortak.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -10,7 +11,7 @@ const part=(file,start,end)=>{
  return s.slice(a,b)+'\n';
 };
 function setup(){
- const hits=[],kicks=[],c=vm.createContext({THREE,P:{cls:'mag'},hits,kicks,me:{},dead:false,kdReplay:false,now:0,face:0,S:{},ATK:{},performance,SKHIT:false,KD_SKILL_DMG:1,
+ const hits=[],kicks=[],c=vm.createContext({THREE,P:{cls:'mag'},hits,kicks,me:{},dead:false,kdReplay:false,now:0,face:0,S:{},ATK:{},performance,SKHIT:false,KD_SKILL_DMG:1,kdBeceriKat:()=>1,
  kdHitFx:(...args)=>hits.push(args),kdImpactKick:x=>kicks.push(x),kdGovdeY:()=>1,gY:()=>0,sizeOf:()=>1,sfx:{hit(){}},sparkFx(){},
  throttle(k,d){if(c.next>c.now)return false;c.next=c.now+d;return true},
  hurtEnt(e,m,k){if(e.kdDuel||e.kdPvp)c.kdWaitImpact(e,7,k);else e.hp-=m}});

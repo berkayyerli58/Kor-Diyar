@@ -1,5 +1,6 @@
 // Shared by the browser sandbox and the opt-in SQLite development room.
 // All money is integer akçe. An actor has one outstanding command at a time.
+const KD_PAZAR_VERGI=3;// satış gerçekleşince satıcının kazancından düşülen yüzde
 function kdBazaar(db,actor,name,m,now){
  db.people??={};db.list??=[];db.seq??=0;
  if(!/^[a-z0-9-]{1,64}$/i.test(actor)||actor in Object.prototype)throw Error('Karakter doğrulanamadı.');
@@ -40,7 +41,7 @@ function kdBazaar(db,actor,name,m,now){
    if(l.owner!==actor)fail('Bu ilan sana ait değil.');
   }else if(m.op==='buy'){
    if(l.owner===actor||l.closed||m.price!==l.price)fail('İlanı ve fiyatı kontrol et.');
-   db.people[l.owner].cash+=l.price;
+   db.people[l.owner].cash+=l.price-Math.floor(l.price*KD_PAZAR_VERGI/100);
   }else fail('Geçersiz istek.');
   db.list.splice(i,1);return {cargo:l.cargo};
  }

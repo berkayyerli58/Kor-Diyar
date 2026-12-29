@@ -67,6 +67,3 @@ window.__wc=(x,y)=>worldClick(x,y);window.__st=()=>({cmd:CMD&&CMD.k,P:[Math.roun
 window.__talkId=id=>talk(NPCS.find(n=>n.id===id));window.__atkNear=()=>{const e=ents.filter(x=>x.kind==='mob'&&!x.dead).sort((a,b)=>d2(a)-d2(b))[0];cmdAttack(e);return d2(e)|0};
 window.__sk=i=>{cds[i]=0;P.mp=S.mp;skill(i)};window.__aim=(dx,dz)=>castAim(3,P.x+dx,P.z+dz);window.__god=()=>{god=true};
 
-document.addEventListener('click',e=>{if(!e.target.closest('[data-sim]'))return;const [kind,type]=$('#simSrc').value.split(':');const fake={kind,type,x:0,z:0};const sv=JSON.stringify(P.pity);const cnt={};let gold=0;
- for(let i=0;i<1000;i++){const s_=srcOf(fake);const tab=loot().tables[s_.tab];const out=rollTable(tab,s_,lvlMult(s_.lvl),s_.key);gold+=Math.round(s_.gold*(tab.gold||1));for(const d of out){const k=d.kind==='item'?'Ekipman · '+rarOf(d.it).n+(d.it.plus?' +'+d.it.plus:''):d.kind==='pot'?'HP İksiri':MATDEF[d.id].n;cnt[k]=(cnt[k]||0)+(d.kind==='item'?1:d.q)}}
- P.pity=JSON.parse(sv);$('#simOut').innerHTML=`<div class="scroll"><table><tr><th>Ödül</th><th>1000 öldürmede</th></tr><tr><td>Akçe (ortalama)</td><td>${fmt(gold)}</td></tr>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${fmt(v)}</td></tr>`).join('')}</table></div><p class="note">Oyuncu seviyesi ${P.lvl} için hesaplandı (seviye farkı kuralı dahil).</p>`});

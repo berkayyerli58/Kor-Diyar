@@ -1,3 +1,4 @@
+import './denge-ortak.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,7 +35,7 @@ test('XP chain requires in-range kills, caps at 15%, expires and resets on chara
   assert.equal(hit(1,0),0);assert.equal(hit(10,0,{guard:true}),0);
   assert.equal(hit(),Math.min(15,Math.floor(n/5)*5));
  }
- assert.equal(hit(10,19),0);
+ assert.equal(hit(10,21),0);
  for(let i=0;i<5;i++)hit();
  assert.equal(hit(10,1,{},true),0);
 });

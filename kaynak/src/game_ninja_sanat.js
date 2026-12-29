@@ -13,7 +13,7 @@ SPECS.nin_gok={cls:'nin',n:'Gökyüzü Sanatı',silah:'yay',d:'Okçu Ninja. Uzak
  {id:'gokejder',n:'Gök Ejderi',t:'nin',nin:'ejder',yay:1,mult:7.6,radius:5.4,mp:50,cd:35,alan:1,ic:'nejder',d:'Ejder biçimli dev bir enerji oku atar.'},
  {id:'ruzgaradim',n:'Rüzgâr Adımı',t:'nin',nin:'ruzgar',yay:1,buff:1,v:15,dur:60,mp:24,cd:90,ic:'nruzgar',d:'Hareket hızın %5–8 artar, daha hızlı ok atarsın, saldırılardan daha kolay kaçınırsın.'}]};
 const KD_NIN_DAL=['nin_golge','nin_gok'];
-for(const k of KD_NIN_DAL)SPECS[k].act.forEach((a,i)=>MATDEF['book_'+k+'_'+i]={n:'Kitap: '+a.n,c:'#a3caff',d:`${SPECS[k].n} beceri kitabı. Master yeteneğini bir kademe yükseltir.`,book:i,spec:k});
+for(const k of KD_NIN_DAL)SPECS[k].act.forEach((a,i)=>MATDEF['book_'+k+'_'+i]={n:a.n+' Beceri Kitabı',c:'#a3caff',d:`Ninja · ${SPECS[k].n}. ${a.n} yeteneği Master kademesindeyken okunur ve bir kademe yükseltir.`,book:i,spec:k});
 CLASSES.nin.skills=SPECS.nin_golge.act.map(s=>({...s,lvl:1}));
 Object.assign(FXN,{gizli:'Kamuflaj',ruzgar:'Rüzgâr Adımı',golge:'Gölge'});
 // Güçlendirmeler: [değer, seviye başına], süre seviyeyle biraz uzar, bekleme sabittir.

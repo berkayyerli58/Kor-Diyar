@@ -9,7 +9,7 @@ const PERMS={
  admin:['*']};
 // yönetim paneli sekmesi → gereken yetki
 TABS.push(['dukkan','Dükkânlar']);
-const TABPERM={dukkan:'economy',gfx:'panel',mon:'spawn',stone:'stone',loot:'drop',boss:'boss',skill:'skills',efsun:'economy',up:'economy',mount:'economy',act:'tp',cfg:'config',roles:'roles',log:'gmlog',perf:'perf',model:'inspect',skilltest:'test'};
+const TABPERM={dukkan:'economy',gfx:'panel',mon:'spawn',stone:'stone',boss:'boss',skill:'skills',efsun:'economy',denge:'*',mount:'economy',act:'tp',cfg:'config',roles:'roles',log:'gmlog',perf:'perf',model:'inspect',skilltest:'test'};
 function myRole(){try{const u=ACC.user&&accDB().users[ACC.user];return (u&&ROLES[u.role])?u.role:'player'}catch(_){return 'player'}}
 staffCan=function(perm){const r=myRole();if(r==='player')return false;const l=PERMS[r];return l.includes('*')||l.includes(perm)};
 // sahipsiz kayıtlarda ilk hesap ADMIN olur (tek kişilik yerel oyun). Sonraki hesaplar Oyuncu başlar.

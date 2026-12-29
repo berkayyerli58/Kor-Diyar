@@ -1,3 +1,4 @@
+import './denge-ortak.cjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import * as THREE from 'three';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8'),temas=read('../src/game_temas.js'),pre=read('../base_pre.js');
 const {olcu,agirlik}=new Function('basicAttack','tickAttackAdvance','kdWeaponRigAfterPose','kdWeaponRigRestore',temas+';return {olcu:kdTemasOlcu,agirlik:kdTemasAgirlik}')(()=>{},()=>{},()=>{},()=>{});

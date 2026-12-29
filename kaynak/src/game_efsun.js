@@ -20,8 +20,8 @@ const kdEfTur=it=>['silah','zirh','kask','kalkan','kolye','bilezik','ayak'].incl
 function kdEfNeden(it,id){if(!it||!(P.mats[id]>0))return MATDEF[id].n+' kalmadı.';if(!kdEfTur(it))return 'Bu eşyaya efsun basılmaz.';const n=it.b?.length||0;
  if(id==='change')return n||kdOsVar(it)&&!kdOzMu(it)?'':'Bu eşyada değişecek efsun yok. Önce Efsun Ekleme kullan.';return n>=CFG.efsun.max||n>=poolFor(it.type).length?'Efsun yuvaları dolu.':''}
 function kdEfYap(it,id){if(kdEfNeden(it,id))return null;P.mats[id]--;let iyi=true;
- if(id==='change'){const n=it.b?.length||0,b=[];for(let i=0;i<n;i++){const x=rollBonus(it.type,b.map(q=>q.k));if(x)b.push(x)}it.b=b;if(kdOsVar(it)&&!kdOzMu(it))it.os=kdOsAt()}
- else{iyi=Math.random()*100<CFG.efsun.addChance;if(iyi){it.b=it.b||[];const x=rollBonus(it.type,it.b.map(q=>q.k));if(x)it.b.push(x)}}
+ if(id==='change'){const n=it.b?.length||0,b=[];for(let i=0;i<n;i++){const x=rollBonus(it.type,b.map(q=>q.k),it.tier);if(x)b.push(x)}it.b=b;if(kdOsVar(it)&&!kdOzMu(it))it.os=kdOsAt()}
+ else{iyi=Math.random()*100<CFG.efsun.addChance;if(iyi){it.b=it.b||[];const x=rollBonus(it.type,it.b.map(q=>q.k),it.tier);if(x)it.b.push(x)}}
  calc();refreshWins();save();return {iyi}}
 function kdEfPencere(it,id,not=''){
  const neden=kdEfNeden(it,id),sahip=()=>P.inv.includes(it)||SLOTS.some(s=>P.eq[s]===it);if(neden&&!not){log(neden,'#ff8a70');kdBilgi('<p class="kd-sor-hata">'+esc(neden)+'</p>',MATDEF[id].n);return false}

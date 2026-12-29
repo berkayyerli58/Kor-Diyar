@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.266 — Yeni denge, bölge malzemeleri ve HD ikonlar
+- Merkezî denge verisi `src/denge_veri.js` (`KD_DENGE_VARS`, erişim `kdDn()`), sandık/malzeme/ganimet `src/game_ganimet.js`, yönetim sekmesi OYUN DENGESİ `src/game_denge_panel.js`. Eski ayarlar `kut_cfg_yedek_265` içine yedeklenir.
+- Efsun Ekleme (`add`) ve Efsun Değiştirme (`change`) `KD_YASAK` ile bütün ganimetlerde kapalı; yalnız yönetici verebilir.
+- İkonlar `tools/ikon3d` (Blender Cycles, `python3 uret.py <modul> <klasör>` sonra `paketle.py`); 192 px webp. SVG malzeme, sandık ve ruh taşı çizimleri kaldırıldı.
+- Seviye 55 ve üstü canavar canı, şartnamedeki tablodan bilerek düşük tutuldu (dövüş çok uzuyordu).
+- Denenen: tarayıcıda (yazılım çizimi) başlangıç paketi, geliştirme, ganimet çekilişi, sandık, Kor Taşı bilgi paneli, elit adı ve canı, binek aralığı, çanta ikonları. Bütün testler.
+- Denenmeyen: gerçek ekran kartında FPS, iki gerçek oyuncu, uzun oynanış, elitin 3D görünüşü, PvP dengesi. Tecrübe süreleri hesaptır, ölçüm değildir. Yerel kayıt sistemi sunucu güvenliği sağlamaz.
+
 ## 2026.12.29.265 — Yelkor yeniden doğdu: gökyüzü, ırmak, orman ve Şafak Sırtı
 - Modüller: `game_gok.js` (gök haritası; yarım küre dokusu 48 dilimde yenilenir, gök ve ırmak aynı haritayı okur), `game_su.js` (`uKanal`: derinlik, engel köpüğü, akış sapması), `game_orman.js` (arazi parçaları, uzak ağaç kartı, yeni türler, karşı yamaç şelalesi), `game_safak.js` (meydan, güvenli alan, sinematik, gece ve su dumanı noktaları).
 - `yelkor_terrain.js`: `YELKOR_SAFAK`, `YELKOR_KAYNAK`, dış sırt 190 m'den yaklaşık 95-175 m'ye indi (yürüme sınırı 620 aynı).

@@ -17,11 +17,13 @@ let atkRange=e=>{const A=WPN_ARCH[P.cls]||WPN_ARCH.war;const base=A.range?A.rang
 pReach=atkRange;
 // Üst iki mevcut silah modeli (çekiç/gürz) daha ağır hissettirir; eski animasyon kütüphanesi korunur.
 function kdWeaponWeight(){return P.cls==='war'&&Number(P.eq?.silah?.tier)>=3?1.03:1}
-function atkInterval(){const A=WPN_ARCH[P.cls]||WPN_ARCH.war;if(P.cls==='nin'){
+// Binekte bütün sınıflar aynı aralıkla vurur; hız efsunu, statü, iksir, öfke ve silah ağırlığı bu süreyi değiştirmez.
+const kdBinekSure=()=>Math.max(.3,kdDn().binek.sure);
+function atkInterval(){if(typeof mount!=='undefined'&&mount)return kdBinekSure();const A=WPN_ARCH[P.cls]||WPN_ARCH.war;if(P.cls==='nin'){
   const bonus=Math.max(-50,S.aspd||0),hiz=bonus<=25?bonus:25+(bonus-25)*.40;
-  return Math.max(A.range?.46:.308,A.iv*(mount?.95:1)/(1+hiz/100))
+  return Math.max(A.range?.46:.308,A.iv/(1+hiz/100))
  }
- return Math.max(.24,A.iv*(typeof mount!=='undefined'&&mount?.95:1)*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
+ return Math.max(.24,A.iv*kdWeaponWeight()/Math.max(.5,1+(S.aspd||0)/100))}
 function kdAttackable(e){return !!(e&&!e.dead&&e.obj?.visible!==false&&ents.includes(e))}
 function kdFront(e,dir,arc){const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);return d<.12||(dx*Math.sin(dir)+dz*Math.cos(dir))/d>=Math.cos(arc/2)}
 function kdReachable(e,dir,arc,ranged,margin=.6){
@@ -76,9 +78,9 @@ basicAttack=function(){if(P.cls==='nin'&&(kdNinKos||kdNinIlerle))return;if(dead|
  if(P.cls==='nin')kdNinAcigaCik();
  if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
  if(P.cls!=='war'&&P.cls!=='spi'&&P.cls!=='nin'&&!t)return;
- if(t)faceTo(t);else if(kdGirdiYon!==null)face=kdGirdiYon;const iki=!!mount&&!ranged&&P.cls!=='mag'&&typeof kdBvBasla==='function',KM=iki?KD_KOMBO_BINEK:kdKombo(),ns=KM.pay.length,iv0=atkInterval()*(iki&&P.cls==='spi'?.954:1);// iki: binekte sağ/sol iki yönlü kesiş
+ if(t)faceTo(t);else if(kdGirdiYon!==null)face=kdGirdiYon;const iki=!!mount&&!ranged&&P.cls!=='mag'&&typeof kdBvBasla==='function',KM=iki?KD_KOMBO_BINEK:kdKombo(),ns=KM.pay.length,iv0=atkInterval();// iki: binekte sağ/sol iki yönlü kesiş
  if(iki&&now-ATK.end>.20)combo=0;if(now-comboT>iv0*Math.max(...KM.pay)+KD_KOMBO_SURE)combo=0;
- const adim=combo%ns,heavy=!iki&&adim===ns-1,step=heavy?3:Math.min(2,adim%3),iv=iv0*KM.pay[adim];atkCd=iv;const weight=kdWeaponWeight();
+ const adim=combo%ns,heavy=!iki&&adim===ns-1,step=heavy?3:Math.min(2,adim%3),iv=iv0*(mount?1:KM.pay[adim]);atkCd=iv;const weight=kdWeaponWeight();
  const baseClip=ranged?(heavy?'atk3':'atk1'):(weight>1?['atk2','atk1','atk2','atk3']:P.cls==='spi'&&me.an.c.acts.kd_fan_atk4?['atk1','atk2','atk4','atk3']:['atk1','atk2','atk1','atk3'])[step];
  const bow=ranged&&!!me.kdBow&&kdBowEquipped()&&!!me.an.c.acts.kd_bow_atk;const fan=P.cls==='spi'&&me.an.c.acts['kd_fan_'+baseClip];const dagger=me.kdDualDagger&&me.an.c.acts['kd_dagger_'+baseClip];const volley=P.cls==='mag'&&P.eq?.silah?'kd_magic_volley'+(me.an.c.acts.kd_magic_volley4&&!me.an.c.kdEskiKip?[1,2,3,4]:[1,2,1,3])[step]:null;
  const cift=P.cls==='war'&&typeof kdCiftEl==='function'&&kdCiftEl();const blow=cift&&!mount&&me.kdCe?'kd_ce_atk'+(adim+1):P.cls==='war'&&!mount&&P.eq?.silah&&me.an.c.acts['kd_wsk_k'+(step+1)]?'kd_wsk_k'+(step+1):null;
@@ -126,7 +128,7 @@ function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ATK.fan&&typeof kdFanContactVfx==='function')kdFanContactVfx([0,1,0,2][step],dir,hit.length>0);
  // Kıvılcım, kesen elin yönünü izler: sağ, sol, sağ, sol.
  const sparkStep=ATK.clip?.startsWith('kd_nin_d_atk')?ATK.adim%2:step;
- for(let i=0;i<hit.length;i++)landImpact(hit[i],heavy,true,{dir,step:sparkStep,weight,secondary:i>0});
+ for(let i=0;i<hit.length;i++)landImpact(hit[i],heavy,true,{dir,step:sparkStep,weight,secondary:i>0,sira:i});
 }
 // A short spray from the near surface, with a different cutting direction
 // on the return stroke. Absolute time avoids frame-rate dependent travel.
@@ -151,9 +153,13 @@ function kdStrikeSparks(t,y,s,heavy,step,critical=t.kdCritical){
  }
 }
 // Kombonun son darbesi eskiden 1,6 katıydı; güç dört darbeye eşit dağıtıldı (3×1+1,6)/4.
-const KD_DUZ_GUC=1.15;
+const KD_DUZ_GUC=1.15;// yalnız oyuncuya karşı; yaratıklara karşı kdDuzBirim kullanılır
+const kdSinifAd=p=>p.cls==='war'?(typeof kdCiftEl==='function'&&kdCiftEl(p.eq?.silah)?'warcift':'war'):p.cls==='nin'?(p.eq?.silah?.yay?'yay':'hancer'):p.cls;
+// Yaratığa karşı bir düz vuruşun saldırı değerine oranı. Binekte sabit süreye göre dengelenir: hızlı silah ağırlaşır, ağır silah hafifler.
+const kdDuzBirim=(p=P)=>kdDn().vurus.duz*(kdDn().sinif[kdSinifAd(p)]||1);
+const kdBinekKat=()=>mount?kdDn().binek.guc/100*kdBinekSure()/(WPN_ARCH[P.cls]||WPN_ARCH.war).iv:1;
 // Karakter ekranındaki sayı: hedefin savunması düşülmeden önceki sabit vuruş.
-const kdDuzVurus=(p,s)=>Math.round((s.atk||0)*KD_DUZ_GUC*(WPN_ARCH[p.cls]?.dmg||1)*(1+(s.ort||0)/100));
+const kdDuzVurus=(p,s)=>Math.round((s.atk||0)*kdDuzBirim(p)*(1+(s.ort||0)/100));
 // Finisher has a weighty flinch without throwing the enemy out of the
 // following combo. These are peak velocities; knock integrates to zero.
 const KD_FINISHER_RECOIL=Object.freeze({war:5.8,spi:4.0,mag:3.6,nin:3.3,asn:3.4});
@@ -202,7 +208,7 @@ function kdContactVisual(t,heavy,melee,opts,critical){
 }
 function landImpact(t,heavy,melee,opts={}){
  if(!kdAttackable(t))return false;
- const kind=opts.secondary?'secondary':heavy?'finisher':'normal',power=KD_DUZ_GUC*(WPN_ARCH[P.cls]?.dmg||1);
+ const kind=opts.secondary?'secondary':heavy?'finisher':'normal',pvp=t.kdDuel||t.kdPvp,power=pvp?KD_DUZ_GUC*(WPN_ARCH[P.cls]?.dmg||1):kdDuzBirim()*kdBinekKat()*(opts.secondary?kdDn().vurus[opts.sira>1?'ucuncu':'ikinci']/100:1);
  if(t.kdDuel||t.kdPvp){
   t.kdPendingCut={heavy,melee,opts};
   try{hurtEnt(t,power,kind)}finally{t.kdPendingCut=null}

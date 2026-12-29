@@ -55,7 +55,7 @@ const AY_MOB=[[45,'tilki_ay','Kar Tilkisi',.8],[46,'kutup','Kutup Kurdu',1],[47,
 // Bölge hâkimleri: bölgenin en iri türünün daha da irisi. Tek başına, çok geniş alanda dolaşır; can ×6.
 const AY_HAKIM={cayir:['46b','47b'],orman:['48b','54b'],nehir:['50b','48b'],avci:['52b','53b'],buzul:['53b','52b'],mamut:['56','56b'],tapinak:['57','54b'],gecit:['56b','60b'],kale:['60b','60b']},AY_HK=6;
 const aySv=n=>parseInt(n,10),ayIri=n=>/b$/.test(n)&&n!=='46b'||n>=54&&n<=57||+n===50;
-const AY_PATRON=[['fenrag',50,16,1200],['grumar',55,18,1500],['thormak',58,22,1800],['aerkon',65,30,3600]]; // tür, seviye, can çarpanı, yeniden doğma (sn)
+const AY_PATRON=[['fenrag',50,12,1200],['grumar',55,14,1500],['thormak',58,17,1800],['aerkon',65,22,3600]]; // tür, seviye, can çarpanı, yeniden doğma (sn)
 for(const [lvl,tip] of AY_MOB)Object.assign(KD_HYD[tip],{ayaz:1,no:'a'+lvl,kimlik:'ay_'+lvl,...(KD_HYD[tip].iki_?{}:{hayvan:1,stil:'hayvan'})});
 for(const [tip] of AY_PATRON)Object.assign(KD_HYD[tip],{ayaz:1,no:'a'+tip,kimlik:'ay_'+tip,...(KD_HYD[tip].iki_?{}:{hayvan:1,stil:'hayvan'})});
 /* ---- dört ayaklı yükleme ---- */
@@ -100,7 +100,7 @@ function ayKampKur(){if(AY_KAMP.length)return;const S=[],no={},kar=(a,b)=>((Math
  for(const c of AY_KAMP)AY_CLEAR.push([c.x,c.z,c.hakim?9:c.slots.some(s=>ayIri(s.type.slice(3)))?4.2:2.6]);for(const m of AY_METIN)AY_CLEAR.push([m.x,m.z,9])}
 const AY_HBOY=1.25,ayHakimMi=n=>Object.values(AY_HAKIM).flat().includes(String(n)),ayHk=t=>/^ay_\d+b?h$/.test(t||'');
 /* ---- canavar tanımları ---- */
-function ayMobs(){const ekle=(tip,lvl,name,q={})=>{const T=KD_HYD[tip],id=T.kimlik+(q.ek||''),d={name,model:'hyd_'+tip,lvl,band:6,quad:!!T.hayvan,hp:Math.round(kdMobHp(lvl)*(q.hp||1)),atk:Math.round(kdMobAtk(lvl)*(q.atk||1)),def:Math.round(lvl*.85),spd:T.hiz,exp:Math.round((10+5*lvl+.55*lvl*lvl)*(q.exp||1)),gold:Math.round((3+lvl*3.1)*(q.gold||1)),size:T.boy*(q.boy||1)/(T.hayvan?2.1:2.4),aggro:T.patron?15:10,count:0,zx:AYO,zz:AY_START.z,zr:20,skill:T.yetenek,sMult:T.carp,sCd:T.yay?9:8,respawn:q.bekle||12,color:'#ffffff',passive:!T.patron};KD_HYD_TIP.set(id,tip);YELKOR_STARTERS[id]=d;DEF.monsters[id]={...d,starterId:id};CFG.monsters[id]={...d,starterId:id};ZMAT[id]='frost'};
+function ayMobs(){const ekle=(tip,lvl,name,q={})=>{const T=KD_HYD[tip],id=T.kimlik+(q.ek||''),d={name,model:'hyd_'+tip,lvl,band:6,quad:!!T.hayvan,hp:Math.round(kdMobHp(lvl)*(q.hp||1)),atk:Math.round(kdMobAtk(lvl)*(q.atk||1)),def:kdMobDef(lvl),spd:T.hiz,exp:Math.round((10+5*lvl+.55*lvl*lvl)*(q.exp||1)),gold:Math.round((3+lvl*3.1)*(q.gold||1)),size:T.boy*(q.boy||1)/(T.hayvan?2.1:2.4),aggro:T.patron?15:10,count:0,zx:AYO,zz:AY_START.z,zr:20,skill:T.yetenek,sMult:T.carp,sCd:T.yay?9:8,respawn:q.bekle||12,color:'#ffffff',passive:!T.patron};KD_HYD_TIP.set(id,tip);YELKOR_STARTERS[id]=d;DEF.monsters[id]={...d,starterId:id};CFG.monsters[id]={...d,starterId:id};ZMAT[id]='frost'};
  for(const [no,tip,name,k] of AY_MOB){const x=1+(k-1)*.95,lvl=aySv(no),atk=k>=1.8?1.2:k<1?.95:1;ekle(tip,lvl,name,{hp:k,atk,exp:x,gold:x});if(ayHakimMi(no))ekle(tip,lvl,'Hâkim '+name,{ek:'h',hp:k*AY_HK,atk:atk*1.35,exp:x*AY_HK*1.15,gold:x*AY_HK*1.2,boy:AY_HBOY,bekle:600})}
  for(const [tip,lvl,k] of AY_PATRON)ekle(tip,lvl,AY_ARENAS.find(a=>a[2]===lvl)[1],{hp:k,atk:lvl>=65?1.75:1.5,exp:lvl>=65?46:28,gold:lvl>=65?70:42});ayAyarUygula()}
 // Hâkim: yuvasının 26 m çevresinde ağır ağır dolaşır, ara ara kükrer, adımı yeri titretir; yere serilmez.
