@@ -56,7 +56,7 @@ function ayazPanel(){return '<div class="ka-layout"><div class="ka-mapwrap"><can
 function ayazMenu(){if(!started||dead||DGS.on||PAUSED_LD)return;if(!$('#wSys').hidden&&sysKind==='ayaz'){$('#wSys').hidden=true;return}NPC_OPEN=null;if(!ayHere())return sakuraMenu();openSys('ayaz');const c=$('#sysBd canvas[data-ay-map]');if(c)c.onclick=e=>{const r=c.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)*1600,z=((e.clientY-r.top)/r.height-.5)*1600,q=ayZoneAt(x,z);ayWay={x,z,n:q?q.name:'İşaret'};ayDrawBig()}}
 {const _m=sakuraMenu;sakuraMenu=function(){return ayHere()?ayazMenu():_m()}}
 {const _a=atlasOpen;atlasOpen=function(){return started&&!dead&&ayHere()?ayazMenu():_a.apply(this,arguments)}}
-{const _m=drawMini;drawMini=function(){if(!ayHere()||!ayRoot)return _m();const c=mm;c.clearRect(0,0,180,180);c.save();c.beginPath();c.arc(90,90,90,0,7);c.clip();const [x,z]=ayL();ayMapDraw(c,180,x,z,230,false);c.fillStyle='#1c2430';c.font='bold 11px Georgia';c.textAlign='center';c.fillText('K',90,12);c.restore()}}
+{const _m=drawMini;drawMini=function(){if(!ayHere()||!ayRoot)return _m();const c=mm;c.clearRect(0,0,180,180);c.save();c.beginPath();c.arc(90,90,90,0,7);c.clip();const [x,z]=ayL();ayMapDraw(c,180,x,z,230*KDMZ,false);c.fillStyle='#1c2430';c.font='bold 11px Georgia';c.textAlign='center';c.fillText('K',90,12);c.restore()}}
 {const _h=updHud;updHud=function(){_h();if(ayWay&&ayHere()){const [x,z]=ayL();$('#pos').textContent+=' · '+ayWay.n+' '+Math.round(Math.hypot(ayWay.x-x,ayWay.z-z))+' m'}}}
 /* ---------------- NPC'ler ---------------- */
 let AY_NPC_YER=()=>AY_NPC();

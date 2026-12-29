@@ -1,5 +1,5 @@
-"""Yetenek ikonları: oymalı metal plaka üstünde özgün semboller. Her sembol dört aşamada gelişir.
-Sütunlar: öğrenilen (pirinç), Master (bronz), Grand Master (koyu kırmızı), Perfect Master (kırmızı, altın kenar).
+"""Yetenek ikonları: karanlık zeminde dövme çelik şekil, becerinin kendi renginde enerji. Her sembol dört aşamada gelişir.
+Sütunlar: öğrenilen, Master (mavi kenar), Grand Master (altın kenar), Perfect Master (kızıl kenar).
 python3 yetenek.py ../../../oyun/assets/ui"""
 import sys,os,json,math,numpy as np,cairocffi as cr
 from PIL import Image
@@ -146,27 +146,42 @@ def figurlu(f,k,out,e):
     fig=ton+R[1]*(ken*(.55+.22*k))[...,None]+R[2]*(gf(ar,16)*.55)[...,None]*C('c89a5a');out=out*(1-a[...,None])+fig*a[...,None]
     if hasattr(f,'on'): o=kat('on');out=out+(R[1]*(gf(o,8)*.9+gf(o,3)*.6)[...,None]+R[1]*(gf(o,1.6)*.45)[...,None]+R[0]*(gf(o,.7)**2*.55)[...,None])*gu
     return out
+# Becerinin özü: (öz ışık, gövde, dış). Kademe yalnız gücü, ek parçaları ve kenar metalini değiştirir.
+_CELIK=('fff1d2','d98a3a','5a2410');_ATES=('fff0b8','ff7a1e','8c1a08');_BUZ=('f4feff','5cb8ff','143c86');_SIMSEK=('f2f6ff','7f9cff','2a2a94');_AY_=('fbf6ff','b79cff','3a2a86');_KAN=('ffd9c4','e23a22','5c0a0a');_ZEHIR=('f2ffc8','7cc63a','1c4a14');_GOLGE=('e6e2ff','7a63d8','1c1346');_RUZGAR=('f0fff8','5cc8a8','124a44');_KARA=('ffe0f4','b03ac0','340a4c')
+OZ_RENK=dict(hammer=_CELIK,storm=_CELIK,rage=_KAN,giant=_CELIK,sword=_ATES,flame=_ATES,crystal=_BUZ,bolt=_SIMSEK,meteor=_ATES,elements=_KARA,sun=_ATES,holy=_AY_,kutsama=_AY_,dragonstorm=_AY_,ayhalesi=_AY_,basic=_CELIK,moon=_AY_,claw=_KAN,drop=_ZEHIR,bowed=_RUZGAR,eye=_KARA,chain=_GOLGE,orb=_KARA,ngolge=_GOLGE,nbicak=_KAN,nkasirga=_RUZGAR,nnefes=_RUZGAR,ninis=_GOLGE,nsongolge=_GOLGE,ngizlen=_GOLGE,nzehir=_ZEHIR,ndelici=_RUZGAR,nardisik=_RUZGAR,nyagmur=_RUZGAR,nalev=_ATES,nzehirok=_ZEHIR,nejder=_GOLGE,nruzgar=_RUZGAR,nkartal=_SIMSEK,runhalka=_KARA,ruhkilic=_GOLGE,ofke=_KAN)
+KENAR=[('2a221b','6f5b43','a8906a'),('10182c','3f5b92','9db8e8'),('2c1c08','9a6a24','ecc472'),('2c0806','9a2c1c','f09a6c')]
+def bulut(t,kat=5):
+    r=np.random.default_rng(t);o=np.zeros((Z,Z),np.float32);g=1.
+    for i in range(kat):
+        c=3*2**i+1;n=r.random((c,c)).astype(np.float32);o+=np.asarray(Image.fromarray(n).resize((Z,Z),Image.BICUBIC))*g;g*=.55
+    o-=o.min();return o/o.max()
 def icon(f,k):
-    g=G(); f(g,k); m=np.clip(g.a(),0,1); d=edt(m>.5); bev=9.; hg=np.minimum(d,bev)/bev; hg=np.sqrt(1-(1-hg)**2)*9; hg=gf(hg,1.3)
-    grain=.6*noise(28)+.4*noise(90); fine=gf(rng.random((Z,Z)).astype(np.float32),.8); brush=gf(rng.random((Z,Z)).astype(np.float32),(.7,14)); brush=(brush-brush.mean())/brush.std()*.16+.5
-    e=.965-octo; rim=np.clip(e/.045,0,1); inner=np.clip((e-.105)/.03,0,1); H=np.sqrt(1-(1-rim)**2)*10-inner*8+grain*2.2+(fine-.5)*.7+(brush-.5)*.9
-    H=gf(H,1.0); H=H*(1-m)+(H.mean()*0+6+hg*1.5)*m if False else H+hg*1.5; pl,ps,ri,gl=[C(c) for c in PAL[k]]
-    D,sp=light(H,.55); t=(.45+.75*grain)[...,None]; vig=np.clip(1.08-.55*(x**2+y**2),.35,1)[...,None]
-    base=(ps*(1-t)+pl*t)*vig; frame=ri*(.65+.5*grain[...,None]); w=(1-inner)[...,None]; col=base*(1-w)+frame*w
-    if hasattr(f,'enerji'): # bordo zemin ve arkadan yayılan kızıl ışık; çerçeve kademe rengini korur
-        ge=G();f.enerji(ge,k);em=np.clip(ge.a(),0,1)*np.clip((e-.115)/.05,0,1);r_=np.sqrt(x**2+(y+.03)**2);ic=np.clip((e-.105)/.03,0,1)
-        rk=getattr(f,'renk',('1c0407','5a0d12','ffd27a','ff6a1c','b8140f','ff7a24'));rk=rk[k] if isinstance(rk,list) else rk;koyu=(C(rk[0])*(1-t)+C(rk[1])*t)*vig;col=col*(1-ic[...,None])+koyu*ic[...,None];hale=np.exp(-(r_/(.30+.05*k))**2)*ic
-        renk=C(rk[2])*np.clip(1.05-r_*2.3,0,1)[...,None]+C(rk[3])*np.clip(1.15-abs(r_-.45)*2.4,0,1)[...,None]*.75+C(rk[4])*np.clip(r_*1.5,0,1)[...,None]
-        col=col+renk*(gf(em,1.6)*(.50+.13*k)+gf(em,9)*(.30+.10*k))[...,None]+C(rk[5])*(hale*(.42+.14*k))[...,None]
-    if hasattr(f,'oz'): col=col*(1-.93*np.clip((f.oz+.02-np.sqrt(x**2+y**2)*1.408*1.0)/.06,0,1)*(1-m))[...,None]
-    sh=np.roll(np.roll(gf(m,6),7,0),6,1)*(1-m); col=col*(1-.72*sh[...,None]) # sembolün plakaya düşen gölgesi
-    groove=np.clip(gf(m,2.2)*2,0,1)*(1-m); col=col*(1-.55*groove[...,None])
-    gc=gl*(.80+.28*grain[...,None]); mm=gf(m,.7)[...,None]; col=col*(1-mm)+gc*mm
-    out=col*(.22+1.18*D[...,None])+(.05*(1-mm)+.34*mm+(.34*w+.10*(1-w)*(1-mm)))*(sp**18)[...,None]*np.array([1,.93,.78])
-    if k==3: out+=C('ff8a2a')*(gf(m,9)*(1-m))[...,None]*.55
-    if k==2: out+=C('c23a1c')*(gf(m,8)*(1-m))[...,None]*.20
-    if hasattr(f,'resim'): out=figurlu(f,k,out,e)
-    A=np.clip((.985-octo)/.012,0,1)[...,None]; out=np.clip(out,0,1)**(1/2.2); out=out*A+np.array([.055,.045,.04])*(1-A)
+    g=G();f(g,k);m=np.clip(g.a(),0,1);sd=sum(map(ord,f.__name__));e=.985-octo;ic=np.clip((e-.050)/.012,0,1);r_=np.sqrt(x**2+y**2)
+    if hasattr(f,'enerji'): rk=getattr(f,'renk',('1c0407','5a0d12','ffd27a','ff6a1c','b8140f','ff7a24'));rk=rk[k] if isinstance(rk,list) else rk;oz,gov,dis=C(rk[2]),C(rk[3]),C(rk[4])
+    else: oz,gov,dis=[C(c) for c in OZ_RENK.get(f.__name__,_CELIK)]
+    if hasattr(f,'enerji'): ge=G();f.enerji(ge,k);em=np.clip(ge.a(),0,1)
+    else: ge=G();isin(ge,0,.05,(7,10,14,19)[k],.10,(.70,.90,1.08,1.25)[k],.050+.010*k);em=np.clip(ge.a(),0,1)*.62
+    b1,b2=bulut(sd),bulut(sd+77);gu=(.56,.66,.74,.82)[k]
+    duman=np.clip(b1*1.5-.45,0,1)*np.clip(1.25-r_*.95,0,1)
+    out=C('080706')*np.clip(1.3-.7*r_,.2,1)[...,None]+dis*(duman*.50*gu)[...,None]+gov*((duman**3)*.30*gu)[...,None]
+    hz=gf(m,16)*.85+gf(m,6)*.40;yirt=.45+1.0*b2 # ışık şeklin çevresinden, dumanla yırtılarak yayılır
+    out+=(gov*(hz*yirt*.80*gu)[...,None]+dis*(gf(em,12)*yirt*.95*gu)[...,None]+gov*(gf(em,3.2)*yirt*.62*gu)[...,None]+oz*(gf(em,1.1)**1.6*.42*gu*yirt)[...,None])
+    if hasattr(f,'oz'): out=out*(1-.85*np.clip((f.oz+.02-r_*1.408)/.06,0,1)*(1-m))[...,None]
+    # şekil: iki yüzlü dövme çelik, ışık sol üstten, arkadan beceri rengiyle kenar ışığı
+    d=edt(m>.5);kal=max(5.,min(16.,float(d.max())));hg=np.minimum(d,kal)/kal;hg=gf(hg*kal*.95,.8)+gf(rng.random((Z,Z)).astype(np.float32),(.6,5))*2.2+bulut(sd+5,6)*2.0;D,sp=light(hg,1.0)
+    t=np.clip(D*1.18-.24,0,1)[...,None];cel=C('0c0b0c')*(1-t)+C('8d857b')*t+C('f6ead2')*(np.clip(t-.55,0,1)**1.5)*1.9
+    yan=np.clip(1-d/7.,0,1)*m;cel=cel*(.60+.52*np.clip(.5-y*.55-x*.25,0,1))[...,None]+gov*(yan*np.clip(.55+(x+y)*.55,0,1)*(.75+.35*k))[...,None]+oz*((sp**22)*.85)[...,None]
+    gol=np.roll(np.roll(gf(m,5),7,0),5,1)*(1-m);out=out*(1-.80*gol[...,None]);tem=np.clip(gf(m,1.4)*1.8,0,1)*(1-m);out=out*(1-.62*tem[...,None])+gov*(np.clip(gf(m,1.0)-m,0,1)*.35*gu)[...,None]
+    mm=gf(m,.6)[...,None];out=out*(1-mm)+cel*mm
+    if k: # öne düşen kor taneleri
+        q=np.random.default_rng(sd*7+k)
+        for _ in range((0,5,10,18)[k]): X,Y,R_=q.uniform(-.8,.8),q.uniform(-.85,.8),q.uniform(.008,.020);dd=np.hypot(x-X,(y-Y)*.8);out+=(oz*np.exp(-(dd/R_)**2)[...,None]+gov*(np.exp(-(dd/(R_*3))**2)*.35)[...,None])
+    if hasattr(f,'resim'): out=figurlu(f,k,np.zeros((Z,Z,3),np.float32)+C('0b0806'),.965-octo+.02)
+    out*=np.clip(1.12-.42*r_**2.4,.35,1.1)[...,None]
+    # kenar: ince, kademe renginde aşınmış metal
+    ka=[C(c) for c in KENAR[k]];rim=np.clip(e/.050,0,1);H=np.sin(np.clip(rim,0,1)*np.pi)*7+gf(rng.random((Z,Z)).astype(np.float32),1.1)*3;Dk,sk=light(H,.9);tk=np.clip(Dk*1.2-.25,0,1)[...,None];cer=ka[0]*(1-tk)+ka[1]*tk+ka[2]*(np.clip(tk-.6,0,1)*1.4+(sk**20)[...,None]*.5)
+    out=out*ic[...,None]*(.45+.55*np.clip((e-.050)/.09,0,1))[...,None]+cer*(1-ic[...,None])
+    A=np.clip(e/.010,0,1)[...,None];out=np.clip(out/(1+.18*np.maximum(out-.6,0)),0,1)**(1/2.2);out=out*A+np.array([.035,.030,.027])*(1-A)
     return Image.fromarray((np.clip(out,0,1)*255+.5).astype(np.uint8)).resize((S,S),Image.LANCZOS)
 def runhalka(g,k): # koruyan iki hilal, içinde rün
     for q in (0,180): g.arc(0,0,.86,q-62,q+62,0,0,.12); k and g.arc(0,0,.66,q-40,q+40,0,0,.05)

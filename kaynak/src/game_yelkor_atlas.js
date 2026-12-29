@@ -146,7 +146,7 @@ function atlasTerrain(ctx,centerX,centerZ,span,w){
 function atlasMiniMarker(ctx,x,y,n,scale=1){ctx.beginPath();ctx.arc(x,y,n*scale,0,Math.PI*2);ctx.fill()}
 const oldMini=drawMini;
 drawMini=function(){const region=navRegion(P.x,P.z);if(region!=='yelkor'||DGS.on){oldMini();return}
- const W=180,R=90,span=220,prj=(x,z)=>[R+(x-P.x)*W/span,R+(z-P.z)*W/span];mm.clearRect(0,0,W,W);mm.save();mm.beginPath();mm.arc(R,R,R,0,Math.PI*2);mm.clip();atlasTerrain(mm,P.x,P.z,span,W);
+ const W=180,R=90,span=220*KDMZ,prj=(x,z)=>[R+(x-P.x)*W/span,R+(z-P.z)*W/span];mm.clearRect(0,0,W,W);mm.save();mm.beginPath();mm.arc(R,R,R,0,Math.PI*2);mm.clip();atlasTerrain(mm,P.x,P.z,span,W);
  for(const n of NPCS){if(n.guard)continue;const [x,z]=prj(n.x,n.z);if(Math.hypot(x-R,z-R)>83)continue;mm.fillStyle=n.id==='seyis0'?'#f4be6b':'#e2f2b8';atlasMiniMarker(mm,x,z,2.2)}
  for(const f of YELKOR_ATLAS){if(f.type!=='landmark'&&!f.hunt&&!f.kor)continue;const [x,z]=prj(f.x,f.z);if(Math.hypot(x-R,z-R)<84)atlasDiamond(mm,x,z,f.hunt||f.kor?atlasMarkerColor(f):'#e4d0a6',f.kor?5:f.hunt?3:3.8)}
  for(const e of ents){if(e.dead||!e.huntSlot)continue;const [x,z]=prj(e.x,e.z);if(Math.hypot(x-R,z-R)>84)continue;mm.fillStyle=e.passive?'#e6d29a':'#df7968';atlasMiniMarker(mm,x,z,1.65)}

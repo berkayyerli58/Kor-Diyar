@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.29.256",
+ "surum": "2026.12.29.257",
  "haberler": [
+  {
+   "tarih": "29 Aralık",
+   "baslik": "Yeni klasik arayüz",
+   "maddeler": [
+    "Bütün pencereler, menüler ve ekran üstü göstergeler dövme metal görünümüyle yenilendi.",
+    "Envanter, karakter, yetenek, ticaret, dükkân ve depo pencereleri daha dar ve okunaklı.",
+    "Beceri simgelerinin hepsi yeniden çizildi.",
+    "Ayarlar tek pencerede: Oyun, Görüntü, Grafik, Ses, Arayüz, Kontroller, Diğer. Arayüz ölçeği ve ayrı ses grupları eklendi.",
+    "Binek penceresi (B) geldi: bineğini üç boyutlu gör, bin ve in.",
+    "Mini haritada yakınlaştırma düğmeleri var. ESC artık yalnız en üstteki pencereyi kapatır."
+   ]
+  },
   {
    "tarih": "29 Aralık",
    "baslik": "256 · Asanın gücü",
