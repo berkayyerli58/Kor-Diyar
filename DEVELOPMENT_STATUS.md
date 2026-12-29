@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.265 — Yelkor yeniden doğdu: gökyüzü, ırmak, orman ve Şafak Sırtı
+- Modüller: `game_gok.js` (gök haritası; yarım küre dokusu 48 dilimde yenilenir, gök ve ırmak aynı haritayı okur), `game_su.js` (`uKanal`: derinlik, engel köpüğü, akış sapması), `game_orman.js` (arazi parçaları, uzak ağaç kartı, yeni türler, karşı yamaç şelalesi), `game_safak.js` (meydan, güvenli alan, sinematik, gece ve su dumanı noktaları).
+- `yelkor_terrain.js`: `YELKOR_SAFAK`, `YELKOR_KAYNAK`, dış sırt 190 m'den yaklaşık 95-175 m'ye indi (yürüme sınırı 620 aynı).
+- Ekran uzayı yansıması yalnız HD detay ve ışık efektleri açıkken; Düşük ayarda gök kubbeye çizilir.
+- Canavar: `KD_PATIKA` 48 küme, kamp 8-19; seviyeler `KD_HERDS[0]` ile hem oyunda hem `oyun/sohbet.js` içinde.
+- `P.safak`: yeni karakterde 1, ilk girişten sonra 0. Eski kayıtlarda yoktur, etkilenmez.
+- Denenen: tarayıcıda (yazılım çizimi) sabah, öğle, akşam, gece, yağmur; Düşük, Orta, Yüksek; sinematik; envanter. Bütün testler geçti.
+- Denenmedi: gerçek ekran kartında FPS, Ultra ayar, iki gerçek oyuncu. Karakter suya giremediği için ayak çevresi su halkası yok.
+
 ## 2026.12.29.264 — Binekte belden eğilerek vuruş
 - `game_binek_savas.js`: yeni el, gövde ve bilek eğrileri; kalça-boyun ölçüsünde yana eğim 26-29° (ninja 32°), omuz inişi 16-17 cm. Eğilme derinliği (`KD_BV_BOY`) kalçanın gerçek yüksekliğinden, silahın ölçülen iniş payından ve hedef boyundan hesaplanır; ağ paketinde aynı alanla gider.\n- Saç hatasının nedeni: yerdeki ikincil hareket altı kemiğe aynı açıyı ekliyordu, yüksek hızda 120° üstünde birikiyordu. Binekte `kdSacBinek` yay-sönüm zinciri çalışır, yerdeki hareket değişmedi.\n- Kara Büyücü'nün binek vuruşu, ninja yayı ve yerdeki kombolar değişmedi.\n- Öne eğim kalça-boyun ölçüsünde 5-8° kaldı (göğüste daha fazla). Denenmedi: gerçek ekran kartında FPS, iki gerçek oyuncu arasında görünüm.
 

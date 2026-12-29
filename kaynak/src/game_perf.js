@@ -65,6 +65,7 @@ try{renderer.setPixelRatio(kdWorldPixelRatio());renderer.setSize(innerWidth,inne
 
 /* ---------- 4) Çimen: hücreli, kısa, seyrek ---------- */
 const GCELL=24,GC=new Map();let gQueue=[];
+function gOdak(){return typeof kdOdak==="function"?kdOdak():P}
 refillGrass=function(cp){if(grass){grass.count=0;grass.visible=false;grass.userData.at.copy(cp)}};
 function grassCell(ix,iz){const k=ix+','+iz;let c=GC.get(k);if(c){if(c.mesh===null&&!gQueue.includes(c))gQueue.push(c);return c;}c={k,ix,iz,mesh:null,used:0};GC.set(k,c);gQueue.push(c);return c}
 function buildGrassCell(c){const n0=Q.grass;const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s=new THREE.Vector3();const M=[];
@@ -77,14 +78,14 @@ function buildGrassCell(c){const n0=Q.grass;const m=new THREE.Matrix4(),q=new TH
  if(!M.length){c.mesh=false;return}
  const im=new THREE.InstancedMesh(grass.geometry,grass.material,M.length);M.forEach((mm,i)=>im.setMatrixAt(i,mm));im.receiveShadow=true;im.castShadow=false;im.matrixAutoUpdate=false;im.computeBoundingSphere();im.frustumCulled=true;scene.add(im);c.mesh=im}
 let gT=0;function tickGrass(dt){if(!grass||!Q.grass)return;gUni.uR.value=Q.grassR;gT-=dt;
- if(gT<=0){gT=.35;const R=Q.grassR+GCELL,cx=Math.floor(P.x/GCELL),cz=Math.floor(P.z/GCELL),rc=Math.ceil(R/GCELL);const now=TIME;
-  for(let ix=cx-rc;ix<=cx+rc;ix++)for(let iz=cz-rc;iz<=cz+rc;iz++){const dx=(ix+.5)*GCELL-P.x,dz=(iz+.5)*GCELL-P.z;if(dx*dx+dz*dz>R*R)continue;const c=grassCell(ix,iz);c.used=now}
-  for(const c of GC.values()){const on=c.used===now;if(c.mesh){c.mesh.visible=on;if(on&&typeof kdFloraLod==='function')kdFloraLod(c,P.x,P.z)}}
+ if(gT<=0){gT=.35;const R=Q.grassR+GCELL,cx=Math.floor(gOdak().x/GCELL),cz=Math.floor(gOdak().z/GCELL),rc=Math.ceil(R/GCELL);const now=TIME;
+  for(let ix=cx-rc;ix<=cx+rc;ix++)for(let iz=cz-rc;iz<=cz+rc;iz++){const dx=(ix+.5)*GCELL-gOdak().x,dz=(iz+.5)*GCELL-gOdak().z;if(dx*dx+dz*dz>R*R)continue;const c=grassCell(ix,iz);c.used=now}
+  for(const c of GC.values()){const on=c.used===now;if(c.mesh){c.mesh.visible=on;if(on&&typeof kdFloraLod==='function')kdFloraLod(c,gOdak().x,gOdak().z)}}
   // Do not spend a frame building cells abandoned during movement or teleport.
   gQueue=gQueue.filter(c=>c.used===now);
   if(GC.size>140){for(const c of [...GC.values()].sort((a,b)=>a.used-b.used).slice(0,GC.size-110)){if(c.mesh){scene.remove(c.mesh);c.mesh.dispose()}GC.delete(c.k);gQueue=gQueue.filter(x=>x!==c)}}}
  // kare başına en fazla bir hücre üret (donma yok)
- if(gQueue.length){gQueue.sort((a,b)=>Math.hypot((a.ix+.5)*GCELL-P.x,(a.iz+.5)*GCELL-P.z)-Math.hypot((b.ix+.5)*GCELL-P.x,(b.iz+.5)*GCELL-P.z));buildGrassCell(gQueue.shift())}}
+ if(gQueue.length){gQueue.sort((a,b)=>Math.hypot((a.ix+.5)*GCELL-gOdak().x,(a.iz+.5)*GCELL-gOdak().z)-Math.hypot((b.ix+.5)*GCELL-gOdak().x,(b.iz+.5)*GCELL-gOdak().z));buildGrassCell(gQueue.shift())}}
 
 /* ---------- 5) Işık havuzu ---------- */
 const LPOOL=[],LSRC=[];let lpT=0;
@@ -209,7 +210,7 @@ function simplifyGeo(geo,ratio,err){const pos=geo.attributes.position;if(!geo.in
 // Sınır küresi tür başına bir kez hesaplanır; her yeni yaratıkta bütün köşeleri kemiklerle ölçmek 50–100 ms’lik takılma yapıyordu.
 const KD_KURE=new WeakMap(),kdKureHazir=g=>{if(!g.boundingSphere)g.computeBoundingSphere();const b=g.boundingSphere.clone();b.radius*=2;KD_KURE.set(g,b)};
 async function buildCharLOD(root){try{await MeshoptSimplifier.ready}catch(_){return}
- root.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry?.index||o.geometry.index.count<3000||LODG.has(o.geometry))return;const g=o.geometry;try{const l1=simplifyGeo(g,.65,.008),l2=simplifyGeo(g,.4,.02);LODG.set(g,[g,l1||g,l2||l1||g])}catch(e){console.warn('lod',e)}})}
+ root.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry?.index||o.geometry.index.count<3000||LODG.has(o.geometry))return;const g=o.geometry;try{const l1=simplifyGeo(g,.65,.008),l2=simplifyGeo(g,.4,.02),l3=g.index.count>12000?simplifyGeo(g,.15,.08):null;LODG.set(g,[g,l1||g,l2||l1||g,l3])}catch(e){console.warn('lod',e)}})}
 {const _lc=loadChar;loadChar=async function(id){const r=await _lc(id);await buildCharLOD(r.scene);return r}}
 const SKL=[];let sklT=0,lodT=0;const _wp=new THREE.Vector3();
 function tickCharLOD(dt){sklT-=dt;lodT-=dt;
@@ -217,7 +218,7 @@ function tickCharLOD(dt){sklT-=dt;lodT-=dt;
  if(lodT>0)return;lodT=.2;const cp=camera.position;
  for(const m of SKL){if(!m.parent)continue;let p=m,hero=false;while(p){if(typeof me!=='undefined'&&me?.obj===p){hero=true;break}p=p.parent}
  const L=m.userData.g0&&LODG.get(m.userData.g0);m.getWorldPosition(_wp);const d=_wp.distanceTo(cp);
- if(L){const old=m.userData.kdLODLevel||0,k=hero?0:kdLODLevel(d,Q.lod,old);m.userData.kdLODLevel=k;if(m.geometry!==L[k])m.geometry=L[k]}
+ if(L){const old=m.userData.kdLODLevel||0,k=hero?0:L[3]&&d>(old===3?38:44)*Q.lod?3:kdLODLevel(d,Q.lod,Math.min(2,old));m.userData.kdLODLevel=k;if(m.geometry!==L[k])m.geometry=L[k]}
  if(!hero&&d>32&&!m.userData.bsDone)try{const g=m.userData.g0||m.geometry;let b=KD_KURE.get(g);if(!b){m.computeBoundingSphere();b=m.boundingSphere.clone();b.radius*=2.5;KD_KURE.set(g,b)}m.boundingSphere=b.clone();m.userData.bsDone=1}catch(_){}
  m.frustumCulled=!hero&&d>32&&!!m.userData.bsDone;
  const cs=Q.shadow!=='none'&&(hero||d<(Q.casc>2?60:Q.casc?45:28));if(m.castShadow!==cs)m.castShadow=cs}}

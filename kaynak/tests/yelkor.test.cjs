@@ -46,5 +46,5 @@ if(process.argv.includes('--heightmap')){
 }
 console.log('PASS: grade, bridge alignment, water crossings, natural basins, removed second terrain.');
 const rim=run(`(()=>{const out=[];for(let p=-630;p<=630;p+=30){for(const [x,z] of [[p,670],[p,-670],[670,p],[-670,p]])out.push(H(x,z))}return {min:Math.min(...out),max:Math.max(...out),riverNorth:H(riverX(-670),-670),riverSouth:H(riverX(670),670)}})()`);
-assert.ok(rim.min>190,JSON.stringify(rim));assert.ok(rim.riverNorth>190&&rim.riverSouth>190);
+assert.ok(rim.min>85,JSON.stringify(rim));assert.ok(rim.riverNorth>85&&rim.riverSouth>85);
 console.log('PASS: tall perimeter and closed river outlets',rim);

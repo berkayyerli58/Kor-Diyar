@@ -1,5 +1,21 @@
 {
- "envanter_263": {"note": "Silah ve zırh simgeleri oyunda zaten bulunan modellerden kaynak/tools/ekipman/simge_yuva.py ile, binek simgeleri oyunun kendi binek modellerinden yeniden çizildi (model atıfları aşağıdaki binek kayıtlarında aynen geçerlidir). Beceri, takı ve eşya simgeleri kaynak/tools/ikon/netlestir.py ile mevcut dosyalardan netleştirildi. Dışarıdan yeni dosya alınmadı.", "files": ["oyun/assets/ui/*_silah_t*.webp", "oyun/assets/ui/*_yay_t*.webp", "oyun/assets/ui/war_cift_t*.webp", "oyun/assets/ui/*_zirh_t*.webp", "oyun/assets/ui/ic_*.webp", "oyun/assets/ui/items-atlas*.webp", "oyun/assets/ui/yetenekler.webp"]},
+ "yelkor_gorsel_265": {
+  "kaynak": "Kor Diyar, kodla üretildi",
+  "lisans": "Oyuna ait",
+  "not": "Gökyüzü, bulut, dağ, ırmak, şelale, meydan taşları, fener ve arma kodla üretilir; dışarıdan yeni dosya alınmadı. Ağaç, kaya ve taş dokuları oyundaki mevcut kayıtlı varlıklardır."
+ },
+ "envanter_263": {
+  "note": "Silah ve zırh simgeleri oyunda zaten bulunan modellerden kaynak/tools/ekipman/simge_yuva.py ile, binek simgeleri oyunun kendi binek modellerinden yeniden çizildi (model atıfları aşağıdaki binek kayıtlarında aynen geçerlidir). Beceri, takı ve eşya simgeleri kaynak/tools/ikon/netlestir.py ile mevcut dosyalardan netleştirildi. Dışarıdan yeni dosya alınmadı.",
+  "files": [
+   "oyun/assets/ui/*_silah_t*.webp",
+   "oyun/assets/ui/*_yay_t*.webp",
+   "oyun/assets/ui/war_cift_t*.webp",
+   "oyun/assets/ui/*_zirh_t*.webp",
+   "oyun/assets/ui/ic_*.webp",
+   "oyun/assets/ui/items-atlas*.webp",
+   "oyun/assets/ui/yetenekler.webp"
+  ]
+ },
  "dehset_260": "oyun/assets/fx/ruh_yuz.json, ruh_yuz_n.webp, ruh_yuz_m.webp: kaynak/tools/ruh/kafa.py ile matematiksel yüzeyden yontuldu; özgün, dış model ya da oyun dosyası yok.",
  "saldiri_arti_259": "Sol el büyüsü ve baş üstü küre tamamen gölgelendiriciyle üretilir (kaynak/src/game_ay_el.js); özgün, dış dosya yok.",
  "ruh_ve_kure_258": {

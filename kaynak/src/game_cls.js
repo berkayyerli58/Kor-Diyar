@@ -743,7 +743,7 @@ function backToSelect(){kdWard?.removeFromParent();kdBazWin?.close();kdBazClear(
 
 /* ---- canavar aileleri: farklı modeller ---- */
 let WROK=null,ZOMB=null;const MOBMODEL={domuz:'wrok',kemik:'zomb'};const BOSSMODEL={tepegoz:'wrok'};
-window.__testEnter=async(c)=>{if(!kdClassAvailable(c||'war'))return false;ACC.user='deneme';const db=accDB();db.users.deneme=db.users.deneme||{salt:'x',hash:'x',iter:1};accSave(db);ls(charKey('deneme',0),newChar('Deneme',c||'war'));selSlot=0;await enterWorld()};
+window.__testEnter=async(c)=>{if(!kdClassAvailable(c||'war'))return false;ACC.user='deneme';const db=accDB();db.users.deneme=db.users.deneme||{salt:'x',hash:'x',iter:1};accSave(db);ls(charKey('deneme',0),{...newChar('Deneme',c||'war'),safak:0});selSlot=0;await enterWorld()};
 window.__back=backToSelect;
 
 window.__pv=()=>[prevCls,prevBusy,!!preview,menuMode,newCls];

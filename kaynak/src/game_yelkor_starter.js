@@ -298,7 +298,7 @@ function buildHuntCamps(){
    for(let i=0;i<40;i++){
     const a=i*2.399963,r=Math.sqrt(i)*1.15,cx=px+Math.cos(a)*r,cz=pz+Math.sin(a)*r;
     if(HUNT_PACKS.some(q=>Math.hypot(q[0]-cx,q[1]-cz)<11))continue;
-    const ring=[0,1,2,3].map(j=>{const t=g*.8+ci+j*Math.PI/2+(j%2)*.3,q=2.5+((g+j*5)%3)*.3;return [cx+Math.cos(t)*q,cz+Math.sin(t)*q]}).filter(p=>huntSafe(0,...p));
+    const ring=[0,1,2,3].map(j=>{const t=g*.8+ci+j*Math.PI/2+(j%2)*.06,q=2.62+((g+j*5)%3)*.22;return [cx+Math.cos(t)*q,cz+Math.sin(t)*q]}).filter(p=>huntSafe(0,...p));
     if(ring.length<4)continue;
     HUNT_PACKS.push([cx,cz]);
     ring.forEach((pos,j)=>{if(j===3&&(k+g)%3===1)return;const n=g*4+j,slot={id:camp.id+'_'+n,type:pick(0,ci,n),band:0,pos,ent:null,readyAt:0};camp.slots.push(slot);HUNT_SLOTS.push(slot)});break;

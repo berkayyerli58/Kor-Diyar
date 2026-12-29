@@ -83,6 +83,7 @@ const KD_FL_AGAC=new Map();function kdFloraAgac(x,z,sc){const k=Math.floor(x/GCE
 /* Bir noktanın bitki türü. Büyük ölçekli bölge gürültüsü çiçek türünü, küçük ölçekli gürültü kümeyi seçer. */
 function kdFloraTur(x,z,r,o){
  const kume=vnoise(x*.13+40,z*.13+3),bol=vnoise(x*.011+5,z*.011+61),orman=o.orman,a=r();
+ const saf=Math.hypot(x-YELKOR_SAFAK.x,z-YELKOR_SAFAK.z);if(saf<30&&kume>.34&&a<.52*(1-saf/36))return 8+Math.floor(r()*4);
  if(o.yol<4.2&&a<.30)return a<.14?4:a<.22?5:a<.26?7:15;
  // Çiçekler zemini boyamaz, seyrek kümelerde kalır; sarı tür yalnız kendi bölgesinde azınlıktır.
  if(kume>.60&&!orman&&a<(kume-.60)*1.7)return bol<.42?8:bol<.50?9:bol<.60?10:a<.05?11:a<.11?9:a<.2?8:0;
@@ -98,7 +99,7 @@ const KD_FL_BOY=[[.92,.36],[.88,.42],[.96,.32],[.84,.46],[.62,.72],[.58,.62],[.6
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=X0+i*G,z=Z0+j*G,y=H(x,z),v=kdGrassDensity(x,z,y,Math.hypot(H(x+1,z)-y,H(x,z+1)-y));D[j*n+i]=v;top=Math.max(top,v)}
  const M=[],C=[],q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s=new THREE.Vector3(),m=new THREE.Matrix4();
  const koy=(x,z,tur,sc=1,boy=1)=>{const [w,h]=KD_FL_BOY[tur],k=sc*(.78+.5*r());e.set((r()-.5)*.14,r()*6.283,(r()-.5)*.14);q.setFromEuler(e);s.set(w*k,h*k*boy*(.82+.36*r()),w*k);M.push(m.compose(v.set(x,H(x,z)-.035,z),q,s).clone());
-  const gen=vnoise(x*.021+3,z*.021+8),kuru=THREE.MathUtils.smoothstep(vnoise(x*.034+70,z*.034+22),.50,.82);C.push((.46+.16*gen+.10*r())*(tur===14?1.02:tur===6||tur===7||tur===15?1.12:1),Math.min(1,.14+.62*kuru+.16*r())*(tur>=8&&tur<=11?.35:1),tur/16)};
+  const gen=vnoise(x*.021+3,z*.021+8),kuru=THREE.MathUtils.smoothstep(vnoise(x*.034+70,z*.034+22),.50,.82);C.push((.46+.16*gen+.10*r())*(tur===14?1.02:tur===6||tur===7||tur===15?1.12:1),Math.min(1,.06+.46*kuru+.14*r())*(tur>=8&&tur<=11?.35:1),tur/16)};
  if(top>.02)for(let t=0,N=Math.round(GCELL*GCELL*KD_FL_CANDIDATES*kat);t<N;t++){const fx=r()*(n-1),fz=r()*(n-1),i=Math.min(n-2,fx|0),j=Math.min(n-2,fz|0),a=fx-i,b=fz-j,d00=D[j*n+i],d10=D[j*n+i+1],d01=D[(j+1)*n+i],d11=D[(j+1)*n+i+1],x=X0+fx*G,z=Z0+fz*G;
   let d=(d00*(1-a)+d10*a)*(1-b)+(d01*(1-a)+d11*a)*b;if(d<.01)continue;
   // Yol, su ve yapı kenarında kesin ölçüm yapılır.

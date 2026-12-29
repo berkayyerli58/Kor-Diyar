@@ -40,56 +40,54 @@ const kdHdAo=(N,M)=>kdFxM({dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(
 const kdHdBlur=kdFxM({t:null,d:new THREE.Vector2()},`uniform sampler2D t;uniform vec2 d;float uz(vec4 s){return(s.b*255.+s.a)/255.*200.;}
  void main(){vec4 c=texture2D(t,u);float z=uz(c),w=.30;vec2 s=c.rg*w;for(int i=1;i<4;i++){float g=i==1?.24:i==2?.15:.08;for(int k=-1;k<2;k+=2){vec4 q=texture2D(t,u+d*float(i*k));float b=g*max(0.,1.-abs(uz(q)-z)/(.05+.035*z));s+=q.rg*b;w+=b;}}gl_FragColor=vec4(s/w,c.ba);}`);
 const KD_HD_YENI=(()=>{try{return localStorage.getItem('kut_gorunum')==='klasik'?0:1}catch(_){return 1}})();
-const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(),camXZ:new THREE.Vector2(),ap:new THREE.Vector2(1,1),rc:new THREE.Color(1,.86,.62),rk:0,bk:0,rich:0,aon:0,sv:new THREE.Vector3(),cw:new THREE.Matrix3(),cy:0,gy:0,fd:.004,fc:new THREE.Color(),sky:0,day:1,dusk:0,blue:0,flash:0,cl:0,tm:0,sk:1,hz:0,yn:KD_HD_YENI},KD_HD_GLSL+`
+const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(),camXZ:new THREE.Vector2(),ap:new THREE.Vector2(1,1),rc:new THREE.Color(1,.86,.62),rk:0,bk:0,rich:0,aon:0,sv:new THREE.Vector3(),cw:new THREE.Matrix3(),cy:0,gy:0,fd:.004,fc:new THREE.Color(),sky:0,day:1,dusk:0,blue:0,flash:0,cl:0,tm:0,sk:1,hz:0,yn:KD_HD_YENI,ssr:0,sis:0,uGok:null,gun:new THREE.Color(1,1,1),ge:0},KD_HD_GLSL+KD_GOK_SON+`
+ uniform vec3 gun;uniform float ge,ssr,sis;
  uniform sampler2D t,b,r,ao;uniform vec2 px,ap,camXZ;uniform vec3 rc,sv,fc;uniform mat3 cw;uniform float yn,rk,bk,rich,aon,cy,gy,fd,sky,day,dusk,blue,flash,cl,tm,sk,hz;
  float h2(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
  float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
  float fb(vec2 p){return n2(p)*.5+n2(p*2.1+7.)*.26+n2(p*4.3+3.)*.14+n2(p*9.1)*.10;}
  float uz(vec4 s){return(s.b*255.+s.a)/255.*200.;}
- // Gökyüzü: ufukta açık, tepede derin; ince bulutlar güneşe bakan yüzde ısınır.
- vec3 gok(vec3 d,vec3 c){
-  float y=max(0.,d.y),mu=clamp(dot(d,cw*sv),0.,1.),sunward=pow(mu,6.);
-  float nt=clamp(1.-day-dusk-blue,0.,1.),skyT=pow(smoothstep(0.,.65,y),.61);
-  vec3 horizon=vec3(.79,.85,.89)*day+mix(vec3(.71,.69,.73),vec3(1.,.81,.61),sunward)*dusk+vec3(.55,.59,.69)*blue+vec3(.17,.21,.28)*nt;
-  vec3 zenith=vec3(.31,.53,.76)*day+vec3(.35,.45,.62)*dusk+vec3(.13,.21,.38)*blue+vec3(.036,.055,.11)*nt;
-  vec3 g=mix(horizon,zenith,skyT);
-  g=mix(g,vec3(.55,.59,.64)*(.24+.76*day+.60*dusk+.4*blue),cl*.61);
-  float solar=(day+dusk)*(1.-.93*cl);
-  g+=vec3(.31,.24,.14)*solar*(sunward*.38+pow(mu,50.)*.68+smoothstep(.99983,.99996,mu)*1.55);
-  if(y>.012){
-   vec2 uv=d.xz/(y+.16),wind=vec2(.0032,.0011)*tm*(1.+cl);
-   vec2 p=uv*.62+wind;
-   float q=fb(p),detail=n2(uv*2.1-wind.yx*.67),rim=n2(p+(cw*sv).xz*.14)-n2(p);
-   float k=smoothstep(.46-.29*cl,.74-.23*cl,q*.80+.20*detail)*smoothstep(.012,.16,y);
-   vec3 cc=mix(vec3(.96,.97,.99),vec3(.38,.45,.53),clamp(.14+.54*cl+rim*1.9+.20*detail,0.,1.));
-   cc=mix(cc,vec3(1.,.80,.68),dusk*sunward*(1.-cl)*.84);
-   cc*=1.-.77*nt-.52*blue;
-   g=mix(g,cc+vec3(.26,.29,.32)*flash,k*.94);
-   if(nt+blue>.1){vec2 star=floor(d.xz/(y+.3)*150.);g+=step(.9965,h2(star))*(nt+.42*blue)*(1.-k)*smoothstep(.06,.3,y)*(.35+.65*h2(star+9.));}
-  }
-  return mix(g,c,.08+.12*(1.-smoothstep(0.,.10,d.y)));}
+ // Gökyüzü game_gok.js'te hesaplanan haritadan okunur; güneş, ay ve yıldız burada eklenir.
+ vec3 gok(vec3 d){return min(vec3(1.),gokSon(d,cw*sv,gun,ge,cl,tm)+vec3(.26,.29,.32)*flash*(1.-gokOku(d).a));}
+ // Bulut gölgesi: rüzgârla kayan yumuşak lekeler, yalnız güneş varken.
+ float bgol(vec2 p){p=p*.0052-vec2(.0085,.0031)*tm*.42;return smoothstep(.47,.66,n2(p)*.62+n2(p*2.3+5.)*.28+n2(p*5.1)*.10);}
+ // Ekran uzayı yansıması yalnız ırmak pikselinde yürür: köprü, ağaç, kıyı ve kaya suya düşer.
+ vec4 suYan(vec3 wd,vec3 P,vec2 w,float z){
+  float ka=1./(1.+z*.035);vec2 e=vec2(n2(w*1.7+tm*vec2(.3,.9))-.5,n2(w*1.9+9.-tm*vec2(.5,.8))-.5)*.075*ka+vec2(n2(w*.45+tm*.35)-.5,n2(w*.5+4.-tm*.3)-.5)*.05;
+  vec3 N=normalize(vec3(e.x,1.,e.y)),R=reflect(wd,N);R.y=abs(R.y);vec3 V=normalize(R*cw);float f=pow(1.-clamp(dot(-wd,N),0.,1.),5.),t0=0.,t1=.35+z*.012;vec2 q=vec2(0.);float ok=0.;
+  for(int i=0;i<22;i++){vec3 p=P+V*t1;if(p.z>-.2)break;q=p.xy/(-p.z*pj.xy)*.5+.5;if(q.x<0.||q.x>1.||q.y>1.||q.y<0.)break;float d=lz(q),g=-p.z-d;
+   if(g>.04&&g<1.2+t1*.35&&d<pj.w*.6){for(int k=0;k<4;k++){float m=(t0+t1)*.5;p=P+V*m;q=p.xy/(-p.z*pj.xy)*.5+.5;if(-p.z-lz(q)>.04)t1=m;else t0=m;}ok=1.;break;}
+   t0=t1;t1*=1.33;}
+  vec2 k=smoothstep(vec2(0.),vec2(.09),q)*smoothstep(vec2(0.),vec2(.09,.05),1.-q);return vec4(texture2D(t,clamp(q,0.,1.)).rgb,ok*k.x*k.y*(.05+.93*f));}
  void main(){vec3 c=texture2D(t,u).rgb;float raw=texture2D(dep,u).r,z=pj.z*pj.w/(pj.w-raw*(pj.w-pj.z));vec3 vd=vp(u,1.);vec3 wd=normalize(cw*vd);
   if(rich>0.){vec3 a1=texture2D(t,u+vec2(px.x,0.)).rgb,a2=texture2D(t,u-vec2(px.x,0.)).rgb,a3=texture2D(t,u+vec2(0.,px.y)).rgb,a4=texture2D(t,u-vec2(0.,px.y)).rgb,mn=min(c,min(min(a1,a2),min(a3,a4))),mx=max(c,max(max(a1,a2),max(a3,a4)));
    vec3 am=sqrt(clamp(min(mn,1.-mx)/max(mx,.02),0.,1.))*(-.105*rich);c=clamp((c+(a1+a2+a3+a4)*am)/(1.+4.*am),0.,1.);}
-  if(raw>=.99999){if(sky>.5)c=gok(wd,c);}
+  if(ssr>.5&&sky>.5&&raw<.99999&&wd.y<0.){vec3 W=vec3(camXZ.x,cy,camXZ.y)+wd*length(vd)*z;float sv_=W.z<-200.?19.2:1.4;
+   if((W.z<-200.||W.z>-140.)&&abs(W.y-sv_)<.06+z*.0016&&abs(W.x-155.-28.*sin(W.z*.008)-12.*sin(W.z*.021+.4))<32.){vec4 y=suYan(wd,vp(u,z),W.xz,z);c=mix(c,y.rgb*.93,y.a);}}
+  if(raw>=.99999){if(sky>.5)c=gok(wd);}
   else{float fog=exp(-fd*fd*z*z),lum=dot(c,vec3(.3,.59,.11));
    if(aon>.5){vec2 q=u/(2.*px)-.5,f=fract(q),i=(floor(q)+.5)*2.*px;float W=0.;vec2 A=vec2(0.);
     for(int k=0;k<4;k++){vec2 o=vec2(float(k-(k/2)*2),float(k/2));vec4 s=texture2D(ao,i+o*2.*px);float w=(o.x>.5?f.x:1.-f.x)*(o.y>.5?f.y:1.-f.y)*(.002+max(0.,1.-abs(uz(s)-z)/(.06+.05*z)));A+=s.rg*w;W+=w;}
     A/=W;float g=fog*(1.-smoothstep(.80,1.,lum)*.8);vec3 k=A.r*mix(vec3(1.),vec3(1.)+c*(1.-A.r)*.55,.8);k=pow(k,vec3(.86));
     c*=mix(vec3(1.),k,g);c*=mix(vec3(1.),vec3(.60,.63,.70),(1.-A.g)*g*sk);}
+   if(sky>.5){vec2 g=camXZ+wd.xz*length(vd)*z;c*=1.-.30*bgol(g)*day*(1.-cl)*fog*fog;}
    if(hz>0.){float s=max(0.,dot(wd,cw*sv)),far=1.-exp(-z*.0052);vec3 in_=mix(mix(vec3(.50,.60,.72),vec3(.63,.62,.68),dusk),mix(vec3(.96,.86,.66),vec3(.97,.79,.59),dusk),pow(s,5.))*max(.16,max(day,dusk*.9));
-    c=mix(c,in_,far*far*(.24+.22*pow(s,4.))*hz);
-    float y=cy+wd.y*length(vd)*z,low=(1.-exp(-z*.012))*exp(-max(0.,y-gy+1.)/5.5);if(sky>.5&&cl>.15&&z>12.){
+    if(sky>.5){vec4 uf=gokOku(vec3(wd.x,.008,wd.z));in_=mix(uf.rgb,vec3(.50,.64,.80)*(day+.25*dusk)+uf.rgb*(1.-day-.25*dusk),.42+.24*day);}
+    c=mix(c,in_,far*far*(.24-.06*day*(1.-cl)+.24*pow(s,4.))*hz);
+    float y=cy+wd.y*length(vd)*z,low=(1.-exp(-z*.012))*exp(-max(0.,y-gy+1.)/5.5);if(sky>.5)low=0.;if(sky>.5&&cl>.15&&z>12.){
      vec2 ground=wd.xz*length(vd)*z;
      low*=.72+.56*n2((ground+camXZ)*.026+vec2(tm*.011,0.));
     }
     c=mix(c,fc*1.12,low*(.10+.26*(1.-day))*hz*smoothstep(9.,32.,z));}
+   // Vadi sisi: ırmak düzlüğünde toplanır, sabah belirgin, gece ince; güneşe doğru ışır.
+   if(sis>.01){vec3 W=vec3(camXZ.x,cy,camXZ.y)+wd*length(vd)*z;vec2 g=W.xz;float no=.45+.75*n2(g*.017+vec2(tm*.010,tm*.004))*(.6+.6*n2(g*.049-tm*.012)),kal=(1.-exp(-max(0.,z-14.)*.0085))*exp(-max(0.,W.y-4.)/7.5)*sis*no;
+    vec4 uf=gokOku(vec3(wd.x,.02,wd.z));vec3 sr=mix(uf.rgb,vec3(1.,.88,.72),.62*dusk)+gun*pow(max(0.,dot(wd,cw*sv)),6.)*.22;c=mix(c,min(sr,vec3(1.)),clamp(kal,0.,.72));}
    // Sisle tamamen kapanan uzaklık (dağ perdesi) gökyüzüne karışır.
-   if(sky>.5){float k=smoothstep(.90,.992,1.-fog);if(k>0.)c=mix(c,gok(wd,c),k);}}
+   if(sky>.5){float k=smoothstep(.90,.992,1.-fog);if(k>0.)c=mix(c,gok(wd),k);}}
   if(sky>.5){
    float luma=dot(c,vec3(.2126,.7152,.0722));
-   c=mix(vec3(luma),c,1.+.023*yn);
-   c+=.012*yn*c*(1.-c);
+   c=mix(vec3(luma),c,1.+.115*yn);
+   c=mix(c,c*c*(3.-2.*c),.20*yn*(.4+.6*day));
   }else{
   float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12);c=mix(c,c*c*(3.-2.*c),.05+.19*day);c+=vec3(.018,.006,-.014)*smoothstep(.35,.9,l)-vec3(.010,.002,-.014)*(1.-smoothstep(0.,.35,l))*step(.01,l);
   // Yeni renk: sarı-kahve örtüyü çeker, gölgeyi soğutur, orta tonları açar; ten ve ateş sıcak kalır.
@@ -121,7 +119,7 @@ function kdHdPost(rt){
     if(rk>.01){kdFxRay.uniforms.t.value=a.texture;kdFxRay.uniforms.s.value.set(v.x*.5+.5,v.y*.5+.5);kdFxRay.uniforms.k.value=1;kdFxDraw(kdFxRay,b);bl(b,c,1,0)}else rk=0}}}
  O.t.value=rt.texture;O.b.value=d?.texture||null;O.r.value=c?.texture||null;O.dep.value=rt.depthTexture;O.pj.value.set(...pj);O.px.value.set(...px);if(L)O.rc.value.copy(L.color);O.rk.value=kdHdYel()?rk*(1-kdAir.cloud)*(kdAir.day+kdAir.dusk):rk;O.bk.value=Q.fxq?(Q.fxq>1?.58:.42)*(kdHdYel()?.78:1):0;O.rich.value=Q.fxq>1?1:.75;
  O.sv.value.copy(sv);O.cw.value.setFromMatrix4(camera.matrixWorld);O.cy.value=camera.position.y;O.gy.value=P.y||0;O.fd.value=scene.fog?.density||0;if(scene.fog)O.fc.value.copy(scene.fog.color).convertLinearToSRGB();
- const W=typeof kdSky!=='undefined'?kdSky.now:{c:0,f:0},yel=kdHdYel();O.camXZ.value.set(camera.position.x,camera.position.z);O.blue.value=yel?kdAir.blue:0;O.flash.value=yel?kdSky.flash:0;O.sky.value=yel?1:0;O.day.value=kdHd.day;O.dusk.value=kdHd.dusk;O.cl.value=Math.min(1,W.c+W.f*.6);O.tm.value=now%10000;O.sk.value=sunK*(1-.8*W.c);O.hz.value=out&&Q.fxq?(yel?1:.6)*(1-.5*W.f):0;
+ const W=typeof kdSky!=='undefined'?kdSky.now:{c:0,f:0},yel=kdHdYel();O.camXZ.value.set(camera.position.x,camera.position.z);O.blue.value=yel?kdAir.blue:0;O.flash.value=yel?kdSky.flash:0;O.sky.value=yel?1:0;O.sis.value=yel?kdVadiSis():0;O.ssr.value=yel&&Q.det&&Q.fxq?1:0;if(yel){O.uGok.value=kdGok.rt?.texture||null;kdGokGun(O)}O.day.value=kdHd.day;O.dusk.value=kdHd.dusk;O.cl.value=Math.min(1,W.c+W.f*.6);O.tm.value=now%10000;O.sk.value=sunK*(1-.8*W.c);O.hz.value=out&&Q.fxq?(yel?1:.6)*(1-.5*W.f):0;
  kdFxDraw(kdHdOut,null);kdHdCheck();renderer.autoClear=auto;renderer.shadowMap.needsUpdate=su;
 }
 /* ---- ışık: daha güçlü güneş, daha sıcak akşam, daha mavi gece ---- */

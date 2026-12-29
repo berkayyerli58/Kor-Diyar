@@ -56,7 +56,7 @@ for(const camp of herds){
  // Her küme en çok dört hayvan; kümeler birbirinden ayrı durur.
  const packs=[0,1,2,3].map(g=>camp.slots.filter(s=>(+s.id.split('_')[3])>>2===g)).filter(p=>p.length);
  assert.ok(packs.every(p=>p.length<=4));
- for(let i=0;i<packs.length;i++)for(let j=i+1;j<packs.length;j++)for(const a of packs[i])for(const b of packs[j])assert.ok(Math.hypot(a.pos[0]-b.pos[0],a.pos[1]-b.pos[1])>8,camp.id);
+ for(let i=0;i<packs.length;i++)for(let j=i+1;j<packs.length;j++)for(const a of packs[i])for(const b of packs[j])assert.ok(Math.hypot(a.pos[0]-b.pos[0],a.pos[1]-b.pos[1])>(camp.patika?5:8),camp.id);
 }
 assert.ok(herds.some(camp=>[12,13,14,15].every(l=>camp.slots.some(s=>defs[s.type].lvl===l))));
 assert.equal(new Set(herds.flatMap(c=>c.slots.map(s=>s.type))).size,Object.keys(defs).length);
