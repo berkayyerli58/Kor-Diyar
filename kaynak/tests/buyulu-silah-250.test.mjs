@@ -8,13 +8,13 @@ const spec=read('../src/game_spec.js'),vfx=read('../src/game_skill_vfx.js'),ay=r
 const specLogic=spec.slice(spec.indexOf('const SPECS='),spec.indexOf('// menzil:')),upgrade=spec.slice(spec.indexOf('skillUp=function(i,source)'),spec.indexOf('NPCS.push({id:\'ustasi\''));
 const art=vfx.slice(0,vfx.indexOf('const KD_FX_STYLES')),hareket=har.slice(0,har.indexOf('/* Kılıç tutuşu'));
 const ayVeri=ay.slice(ay.indexOf('const KD_AY_DAL='),ay.indexOf('/* ---- yol seçimi ---- */')),ayBuff=ay.slice(ay.indexOf('let kdAySira='),ay.indexOf('/* ---- hedef: dost ---- */'));
-const p1=bs.slice(bs.indexOf('const KD_MAG_DAL='),bs.indexOf('/* ---- kılıcı kuşanma ---- */')),p2=bs.slice(bs.indexOf('/* ---- yol seçimi ve kayıt ---- */'),bs.indexOf('/* ---- arayüz metinleri ---- */'));
+const p1=bs.slice(bs.indexOf('const KD_MAG_DAL='),bs.indexOf('/* ---- yol seçimi ve kayıt ---- */')),p2=bs.slice(bs.indexOf('/* ---- yol seçimi ve kayıt ---- */'),bs.indexOf('/* ---- arayüz metinleri ---- */'));
 function kur(P,ek={}){
  const st=[0,0,0,0,0,0],vur=[],olay=[],q=[],ileti=[],yaz=[],c=vm.createContext({THREE,P,Math,CLASSES:{war:{},mag:{},spi:{},nin:{}},FXN:{},SKN:8,cds:Array(8).fill(0),KD_TIER_LV:[1,10,20],INV_N:40,WPN_ARCH:{mag:{iv:.59,hit:.48,range:11,dmg:.9}},KD_KOMBO:{},S:{},calc(){c.S={hp:3000,mp:900,atk:300,def:90,reduce:0,crit:5,pierce:0,mspd:0,vsmon:0}},SKILLS:null,skLv:null,skOpen:null,skStat:null,skillUp:null,refreshBooks:null,MATDEF:{},useMat(){},rollTable(){return[]},RI:()=>0,kdClassAvailable:()=>true,me:null,log:t=>yaz.push(t),banner(){},pillarFx(){},playSnd(){},qEvent(){},renderHot(){},refreshWins(){},save(){},$:()=>({hidden:true}),document:{addEventListener(){}},kdCharSwitch(){},renderSk(){},renderSysBody(){},equipSel(){c.kusandi=1},getSel:()=>c.secili,sel:null,updWeapon(){},enterWorld:async()=>{},updMob(e){c.gor=c.cfgOf(e).aggro},cfgOf:e=>e.c,skill:i=>olay.push('skill'+i),
   KD_KEYS:['1','2','3','4','5','6','7','8','Q'],kdZihinBes(){},kdQuickSlots:()=>P.quickSlots,kdWarDalNeden:()=>'',kdGearAllowed:()=>true,kdGearName:()=>'Kılıç',makeItem:(type)=>({type,tier:0,plus:0,b:[]}),kdJournal:()=>({stats:st}),kdCastReach:()=>0,kdMagicClipName:()=>'',kdMyId:()=>'ben',kdNet:{live:true,on:{ph(){olay.push('ph')}},send:(...a)=>ileti.push(a)},kdDuelReceive(){olay.push('dh')},dead:false,god:false,now:1,updHud(){},fmt:String,die(){c.dead=true},update(){},PAUSED:false,kdReplay:0,started:true,ents:[],reach:()=>2.5,throttle:()=>true,kdBsFx:(...a)=>olay.push(a[0]),kdAyFx(){},later:(t,f)=>q.push(f),kdPvp:{ent:new Map(),gelen:new Map()},kdPvpAlan:()=>true,protT:0,kdDuel:{},kdFoe:()=>false,kdIdOf:p=>p.id,kdFast:new Map(),performance:{now:()=>c.saat},saat:1e6,kdNum:(...a)=>a.every(Number.isFinite),kdCoopStrike:()=>false,hurtEnt(e,m,k){vur.push([e,Math.round(m*c.S.atk),k]);e.hp-=Math.round(m*c.S.atk)},kdConfirmImpact:()=>true,kdMageContact(){},kdContactVisual(){},landImpact(){},gY:()=>0,sizeOf:()=>1,face:0,kdSlowT:0,kdSlowK:1,pop:(...a)=>olay.push(a[3]),R:()=>1,KD_SKILL_DMG:.66,skHit(e,m){c.hurtEnt(e,m*.66,'skill')},kdZihinSonVurus:0,kdAttackable:()=>true,kdLook:()=>({fx:{}}),kdSetLook(p){p.fx={}},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),kdActSira:s=>s.act.map((_,i)=>i),nearNpc:()=>true,esc:String,icoPos:()=>'',...ek});
- vm.runInContext(art+specLogic+upgrade+ayVeri+ayBuff+hareket+p1+p2+';Object.assign(this,{ensure:kdEnsureSpec,DAL:KD_MAG_DAL,SP:SPECS,sayi:kdBsSayi,tanim:kdBsTanim,sec:kdMagDalSec,ver:kdBsVer,tick:kdBsTick,coz:kdBsCozul,sil:kdBsSil,COZ:KD_COZULUR,alinan:(...a)=>kdAyAlinan(...a),em:kdBsEm,yukle:kdBsYukle,etki:kdCozEtki,kilic:kdBsKilic,AYAR:KD_BS_AYAR,V:KD_BS_VURUS,B:KD_BS_BECERI,mob:(...a)=>updMob(...a),vurE:(...a)=>hurtEnt(...a),olum:()=>die(),bak:()=>kdLook(),tak:(...a)=>kdSetLook(...a),cal:i=>skill(i),mermi:(...a)=>kdNet.on.ph(...a),kus:()=>equipSel(),hiz:()=>WPN_ARCH.mag,slots:()=>kdQuickSlots()})',c);c.calc();return {c,P,vur,olay,q,ileti,st,yaz}}
+ vm.runInContext(art+specLogic+upgrade+ayVeri+ayBuff+hareket+p1+p2+';Object.assign(this,{ensure:kdEnsureSpec,DAL:KD_MAG_DAL,SP:SPECS,sayi:kdBsSayi,tanim:kdBsTanim,sec:kdMagDalSec,ver:kdBsVer,tick:kdBsTick,coz:kdBsCozul,sil:kdBsSil,COZ:KD_COZULUR,alinan:(...a)=>kdAyAlinan(...a),em:kdBsEm,yukle:kdBsYukle,etki:kdCozEtki,asa:kdBsAsa,canCast:kdBsCanCast,AYAR:KD_BS_AYAR,V:KD_BS_VURUS,B:KD_BS_BECERI,mob:(...a)=>updMob(...a),vurE:(...a)=>hurtEnt(...a),olum:()=>die(),bak:()=>kdLook(),tak:(...a)=>kdSetLook(...a),cal:i=>skill(i),mermi:(...a)=>kdNet.on.ph(...a),kus:()=>equipSel(),hiz:()=>WPN_ARCH.mag,slots:()=>kdQuickSlots()})',c);c.calc();return {c,P,vur,olay,q,ileti,st,yaz}}
 const buyucu=(ek={})=>({cls:'mag',lvl:60,name:'A',spec:'mag_element',specInit:1,kdSkillRevision:2,kdMageRev:5,sp:4,gold:777,exp:55,inv:[{type:'zirh'}],eq:{silah:{type:'silah',tier:3,plus:7}},mats:{book_mag_element_0:2,grandstone:5},ss:{mag_element:{a:[20,12,27,34,18,9]}},quickSlots:[{kind:'skill',id:2},null,{kind:'pot',id:'hp'},null,null,null,null,null,null],fx:{},...ek});
-const silahci=(lv=28)=>{const k=kur(buyucu({magDal:'mag_silah',spec:'mag_silah',eq:{silah:{type:'silah',tier:2,yay:1,gearClass:'mag'}}}));k.P.ss.mag_silah={a:Array(6).fill(lv)};k.P.mp=900;k.P.hp=1000;return k};
+const silahci=(lv=28)=>{const k=kur(buyucu({magDal:'mag_silah',spec:'mag_silah',eq:{silah:{type:'silah',tier:2,gearClass:'mag'}}}));k.P.ss.mag_silah={a:Array(6).fill(lv)};k.P.mp=900;k.P.hp=1000;return k};
 
 test('ikinci yol: altı özgün beceri, kimlik, simge, klip ve ses eksiksiz; birinci yol aynen durur',()=>{
  const {c}=kur(buyucu()),A=c.SP.mag_silah.act;assert.equal(A.map(a=>a.n).join(),'Parmak Darbesi,Ejderha Dönüşü,Büyü Çözme,Büyülü Keskinlik,Dehşet,Büyülü Zırh');assert.equal(c.SP.mag_element.act.map(a=>a.id).join(),'karakure,buzmizrak,golgepence,alevdarbe,runhalka,ateshayalet');assert.equal(c.SP.mag_element.n,'Kara Büyü Ustası');
@@ -32,23 +32,38 @@ test('kademe değerleri dört uçta tutar ve hiç düşmez',()=>{
 
 test('yol seçimi: eski kademe, puan, kitap, taş, kısayol ve eşya korunur; gidip gelmek hiçbir şeyi çoğaltmaz',()=>{
  const P=buyucu(),{c}=kur(P);c.ensure(P);assert.equal(P.spec,'mag_element','var olan büyücü yerinde kalır');const once=JSON.stringify([P.ss.mag_element,P.sp,P.mats,P.gold,P.exp,P.quickSlots]);
- assert.ok(c.sec('mag_silah'));assert.equal(P.spec,'mag_silah');assert.equal(P.ss.mag_silah.a.join(),'1,1,1,1,1,1');assert.ok(P.eq.silah.yay);assert.equal(P.inv.filter(i=>i.type==='silah'&&!i.yay).length,1);assert.equal(c.slots().filter(q=>q?.kind==='skill').length,6);
+ assert.ok(c.sec('mag_silah'));assert.equal(P.spec,'mag_silah');assert.equal(P.ss.mag_silah.a.join(),'1,1,1,1,1,1');assert.ok(c.canCast());assert.equal(P.eq.silah.plus,7);assert.equal(P.inv.filter(i=>i.type==='silah').length,0);assert.equal(c.slots().filter(q=>q?.kind==='skill').length,6);
  assert.ok(c.sec('mag_element'));assert.equal(JSON.stringify([P.ss.mag_element,P.sp,P.mats,P.gold,P.exp,P.quickSlots]),once);assert.equal(P.eq.silah.tier,3);assert.equal(P.eq.silah.plus,7);
- for(let i=0;i<4;i++){c.sec('mag_silah');c.sec('mag_element')}assert.equal(P.inv.filter(i=>i.yay).length,1,'başlangıç kılıcı bir kez verilir');const k=JSON.stringify(P);c.ensure(P);c.ensure(P);assert.equal(JSON.stringify(P),k);
+ for(let i=0;i<4;i++){c.sec('mag_silah');c.sec('mag_element')}assert.equal(P.inv.filter(i=>i.yay).length,0,'yol değişimi kılıç vermez');const k=JSON.stringify(P);c.ensure(P);c.ensure(P);assert.equal(JSON.stringify(P),k);
  const Q=JSON.parse(k),y=kur(Q);Q.magDal='mag_silah';Q.spec=null;y.c.ensure(Q);assert.equal(Q.spec,'mag_silah');assert.equal(Q.ss.mag_element.a.join(),'20,12,27,34,18,9')});
 
 test('uykudaki Karanlık Ruh verisi ve düşük seviye korunur; diğer sınıflar etkilenmez',()=>{
  const P=buyucu({kdLegacySkillBranches:{mag_karanlik:{a:[5,5,5,5,5]}}}),{c}=kur(P);c.ensure(P);c.sec('mag_silah');assert.deepEqual(Array.from(P.kdLegacySkillBranches.mag_karanlik.a),[5,5,5,5,5]);
- const G=buyucu({lvl:4,specInit:0,spec:null,ss:{}}),g=kur(G);assert.equal(g.c.sec('mag_silah'),false);for(const cls of ['war','nin','spi']){const O={cls,lvl:30,sp:1,mats:{},ninDal:null},z=kur(O);assert.equal(z.c.sec('mag_silah'),false);assert.equal(z.c.kilic(O),false)}});
+ const G=buyucu({lvl:4,specInit:0,spec:null,ss:{}}),g=kur(G);assert.equal(g.c.sec('mag_silah'),false);for(const cls of ['war','nin','spi']){const O={cls,lvl:30,sp:1,mats:{},ninDal:null},z=kur(O);assert.equal(z.c.sec('mag_silah'),false);assert.equal(z.c.canCast(O),false)}});
 
-test('yakın dövüş yalnız bu yol ve kılıçla açılır; asanın değerleri değişmez',()=>{
- const {c,P}=silahci();assert.equal(c.hiz().range,0);P.eq.silah={type:'silah',tier:2};assert.deepEqual({...c.hiz()},{iv:.59,hit:.48,range:11,dmg:.9});P.eq.silah={type:'silah',tier:2,yay:1};P.spec='mag_element';assert.equal(c.hiz().range,11);
- c.sel={src:'inv',i:0};c.secili={type:'silah',yay:1,gearClass:'mag'};c.kus();assert.equal(c.kusandi,undefined,'büyü yolunda kılıç kuşanılmaz');P.spec='mag_silah';c.kus();assert.equal(c.kusandi,1);
- assert.match(combat,/bs\?'kd_bs_atk'\+\(adim\+1\)/);assert.match(items,/cls:'mag',type:'silah',tier:13,name:'Son Mühür'/)});
+test('Both paths require a staff and retain the ranged attack',()=>{
+ const {c,P}=silahci();
+ for(const path of ['mag_silah','mag_element']){
+  P.spec=path;P.eq.silah={type:'silah',tier:2};
+  assert.ok(c.asa());assert.deepEqual({...c.hiz()},{iv:.59,hit:.48,range:11,dmg:.9});
+  for(const it of [null,{type:'silah',rod:1},{type:'silah',yay:1},{type:'silah',gearClass:'war'}]){
+   P.eq.silah=it;assert.ok(!c.asa());assert.ok(!c.canCast())
+  }
+ }
+ assert.doesNotMatch(combat,/magkilic/);assert.doesNotMatch(items,/cls:'mag',type:'silah'.*yay:1/)
+});
+test('Legacy mage gear keeps its attributes and other classes keep their weapons',()=>{
+ const tag=new Function('kdGearDefinition',items.slice(items.indexOf('function kdTagClassGear('),items.indexOf('}}',items.indexOf('function kdTagClassGear('))+2)+';return kdTagClassGear')(()=>true);
+ const weapon=gearClass=>({gearClass,type:'silah',tier:7,yay:1,plus:8,b:[{k:'str',v:3}]});
+ const p={cls:'mag',eq:{silah:weapon('mag')},inv:[weapon('war'),weapon('mag')],depot:[weapon('nin'),weapon(undefined)]};
+ tag(p);tag(p);const staff=weapon('mag');delete staff.yay;
+ for(const it of [p.eq.silah,p.inv[1],p.depot[1]])assert.deepEqual(it,staff);
+ assert.deepEqual(p.inv[0],weapon('war'));assert.deepEqual(p.depot[0],weapon('nin'))
+});
 
 test('Büyülü Keskinlik: SP harcar, SP bitince, silah çıkınca ve ölünce söner; saldırı geri iner',()=>{
  const {c,P,st}=silahci();st[4]=100;const a=c.S.atk;c.ver('keskin',28,3600);const v=c.sayi(c.tanim.keskin,28);assert.equal(c.S.atk,a+v.v);c.tick(1);assert.ok(Math.abs(900-P.mp-v.akis)<1e-6);assert.equal(P.fx.bsKeskin.t,3600);P.mp=.5;c.tick(.1);assert.ok(!P.fx.bsKeskin);assert.equal(c.S.atk,a);
- P.mp=900;c.ver('keskin',28,3600);P.eq.silah=null;c.tick(.01);assert.ok(!P.fx.bsKeskin);P.eq.silah={type:'silah',yay:1};for(const k of ['keskin','dehset','zirh'])c.ver(k,28,60);c.olum();assert.equal(Object.keys(P.fx).length,0);assert.equal(c.S.atk,a)});
+ P.mp=900;c.ver('keskin',28,3600);P.eq.silah=null;c.tick(.01);assert.ok(!P.fx.bsKeskin);P.eq.silah={type:'silah'};for(const k of ['keskin','dehset','zirh'])c.ver(k,28,60);c.olum();assert.equal(Object.keys(P.fx).length,0);assert.equal(c.S.atk,a)});
 
 test('can emme yalnız kabul edilen hasardan; yansıma, süreli hasar, ıska ve fazla hasar can vermez, saniyelik tavan vardır',()=>{
  const {c,P}=silahci(34);c.ver('keskin',34,3600);const e={hp:1e6},f=k=>{P.hp=1000;c.em.ak=0;c.vurE(e,1,k);return P.hp-1000};assert.ok(Math.abs(f('normal')-c.S.atk*.12)<1);assert.ok(f('skill')>0);assert.equal(f('yansima'),0);assert.equal(f('dot'),0);

@@ -506,7 +506,7 @@ const previewPlinth=(()=>{
 })();
 let previewView={yaw:.25,dist:1};
 function kdPreviewShowcase(actor,c){
- if(c==='war'&&actor.kdCe&&actor.an.c.acts.kd_ce_salute)return 'kd_ce_salute';if(c==='mag'&&actor.kdBs)return 'kd_magic_bskeskin';
+ if(c==='war'&&actor.kdCe&&actor.an.c.acts.kd_ce_salute)return 'kd_ce_salute';
  if(c==='nin')return 'kd_nin_'+(actor.kdNinMod||'unarmed')+'_showcase';
  return 'kd_showcase_'+(actor.kdSockets?.size?'armed':'unarmed');
 }
@@ -619,7 +619,7 @@ function wantedPreview(){if(MENU.hidden||started)return null;if(menuMode==='crea
 // Keep the portrait independent of the active player's global weapon slot.
 function kdClearPortraitWeapon(actor){
  actor.kdPortraitKey=null;
- kdWeaponRigRestore(actor);kdMageDetach(actor);kdFanDetach(actor);if(actor.kdNin)kdNinBirak(actor);kdCiftBirak(actor);kdBsBirak(actor);
+ kdWeaponRigRestore(actor);kdMageDetach(actor);kdFanDetach(actor);if(actor.kdNin)kdNinBirak(actor);kdCiftBirak(actor);
  if(actor.kdPortraitSword){
   kdUnbindWeaponSocket(actor,actor.kdPortraitSword);actor.kdPortraitSword=null;
   kdSetWarriorGrip(actor.obj,false);
@@ -650,7 +650,6 @@ async function kdSyncPortraitWeapon(actor,c,trial=null){
  actor.an.loop(actor.idleClip);
  if(c==='nin'){actor.an.kdSahip=actor;if(!trial&&menuMode==='create')it=null;actor.kdNinBekle=!!it&&!kdNinSilah(it.yay,it.tier);kdNinKur(actor,it);actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip);actor.gestureReady=true;previewDirty=true;return}
  actor.kdCiftBekle=false;if(c==='war'&&it&&kdCiftEl(it,c)){if(!kdCiftModel(it.tier)){actor.kdCiftBekle=true;return}if(kdCiftTak(actor,it)){actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip)}actor.gestureReady=true;previewDirty=true;return}
- if(c==='mag'&&kdBsKilicMi(it,c)){for(let i=0;i<120&&!kdBsModel(it.tier);i++)await new Promise(r=>setTimeout(r,125));if((trial?!trial.live():actor!==preview)||key!==actor.kdPortraitKey)return;if(kdBsTak(actor,it)){actor.idleClip='kd_select_idle';actor.an.loop(actor.idleClip)}actor.gestureReady=true;previewDirty=true;return}
  if(!it){actor.gestureReady=true;return}
  try{
   const own=await kdTierWeaponReady(c,it.tier);const model=own||(c==='war'?await kdPortraitSword(it.tier):c==='mag'?await clsWeapon(c):null);

@@ -142,26 +142,14 @@ const KD_GEAR_MODELS=Object.freeze([
  {cls:'war',type:'silah',tier:11,name:'Gök Muhafızı',icon:'war_cift_t11.webp',price:900000,yay:1},
  {cls:'war',type:'silah',tier:12,name:'Kıyamet Baltası',icon:'war_cift_t12.webp',price:1500000,yay:1},
  {cls:'war',type:'silah',tier:13,name:'Kor İmparatoru',icon:'war_cift_t13.webp',price:3000000,yay:1},
- // Büyülü Silah Ustası'nın tek el kılıçları: Savaşçı'nın kılıç modellerini kullanır, büyülü yüzeyi beceri verir.
- {cls:'mag',type:'silah',tier:0,name:'Karanlık Çırak Kılıcı',icon:'war_sword_lv01.png',price:300,yay:1},
- {cls:'mag',type:'silah',tier:1,name:'Gölge Mührü Kılıcı',icon:'war_silah_t1.webp',price:1500,yay:1},
- {cls:'mag',type:'silah',tier:2,name:'Kor Damarı',icon:'war_silah_t2.webp',price:6000,yay:1},
- {cls:'mag',type:'silah',tier:3,name:'Ruh Yazan',icon:'war_silah_t3.webp',price:20000,yay:1},
- {cls:'mag',type:'silah',tier:4,name:'Kara Yemin',icon:'war_silah_t4.webp',price:45000,yay:1},
- {cls:'mag',type:'silah',tier:5,name:'Gece Mührü',icon:'war_silah_t5.webp',price:85000,yay:1},
- {cls:'mag',type:'silah',tier:6,name:'Pas Büyüsü',icon:'war_silah_t6.webp',price:140000,yay:1},
- {cls:'mag',type:'silah',tier:7,name:'Ayaz Sır',icon:'war_silah_t7.webp',price:210000,yay:1},
- {cls:'mag',type:'silah',tier:8,name:'Kan Mührü',icon:'war_silah_t8.webp',price:310000,yay:1},
- {cls:'mag',type:'silah',tier:9,name:'Hüküm Yazıtı',icon:'war_silah_t9.webp',price:450000,yay:1},
- {cls:'mag',type:'silah',tier:10,name:'Kış Sırrı',icon:'war_silah_t10.webp',price:650000,yay:1},
- {cls:'mag',type:'silah',tier:11,name:'Fırtına Mührü',icon:'war_silah_t11.webp',price:900000,yay:1},
- {cls:'mag',type:'silah',tier:12,name:'Ejder Sırrı',icon:'war_silah_t12.webp',price:1500000,yay:1},
- {cls:'mag',type:'silah',tier:13,name:'Son Mühür',icon:'war_silah_t13.webp',price:3000000,yay:1}
 ]);
-function kdGearDefinition(it,c=P.cls){if(!it||it.rod)return null;return KD_GEAR_MODELS.find(d=>d.cls===(it.gearClass||c)&&d.type===it.type&&d.tier===it.tier&&!!d.yay===!!it.yay)||null}
+function kdGearDefinition(it,c=P.cls){if(!it||it.rod)return null;return KD_GEAR_MODELS.find(d=>d.cls===(it.gearClass||c)&&d.type===it.type&&d.tier===it.tier&&!!d.yay===(d.cls!=='mag'&&!!it.yay))||null}
 function kdGearName(it,c=P.cls){return it.rod?BLK_OLTA[Math.max(0,Math.min(9,it.plus|0))]:kdGearDefinition(it,c)?.name||TYPES[it.type].tiers[it.tier]}
 function kdGearAllowed(it,c=P.cls,lvl=P.lvl){return !it||(it.type==='kanat'||(lvl??1)>=(KD_TIER_LV[it.tier|0]||1)||!['silah','zirh','kask','kalkan','kolye','bilezik','ayak'].includes(it.type))&&(!it.gearClass||it.gearClass===c)}
-function kdTagClassGear(p){for(const it of [...Object.values(p.eq||{}),...(p.inv||[]),...(p.depot||[])])if(it&&!it.gearClass&&kdGearDefinition(it,p.cls))it.gearClass=p.cls;}
+function kdTagClassGear(p){for(const it of [...Object.values(p.eq||{}),...(p.inv||[]),...(p.depot||[])]){
+ if(it?.type==='silah'&&!it.rod&&it.yay&&(it.gearClass||p.cls)==='mag')delete it.yay;
+ if(it&&!it.gearClass&&kdGearDefinition(it,p.cls))it.gearClass=p.cls;
+}}
 function kdGearArt(name){return '<img src="assets/ui/'+name+'" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">'}
 /* Kor Diyar — özgün eşya ikonları, görsel çanta ve NPC marketi. */
 const kdPotIcons={hp_m:1,hp_l:2,mp_s:3,mp_l:4,swift:5,fury:6,iron:7,wis:8,luckg:9,hunt:10,ward:11,town:12,tele:13};
@@ -300,7 +288,7 @@ const KD_SHOP_KIND=()=>SHOPF==='w'?'w':SHOPF==='a'?'a':'';
 function kdCatalog(kind=KD_SHOP_KIND(),raw=false){
  const gear=[],pot=[],scroll=[],wings=[],mounts=[],cls=KD_PLAYABLE_CLASSES.includes(P.cls)?P.cls:'war';
  if(kind)for(const type of kind==='w'?['silah']:SLOTS.filter(t=>!['silah','kanat','pelerin'].includes(t))){const T=TYPES[type];if(!T)continue;const own=['silah','zirh'].includes(type);
-  for(const c of own?[cls,...KD_PLAYABLE_CLASSES.filter(c=>c!==cls)]:[null])for(const yay of (c==='nin'||c==='war'||c==='mag')&&type==='silah'?[0,1]:[0])for(let t=0;t<T.tiers.length;t++){const d=c?KD_GEAR_MODELS.find(d=>d.cls===c&&d.type===type&&d.tier===t&&!!d.yay===!!yay):null;if(own&&(!d||KD_TIER_LV[t]>KD_DUSME_LV))continue;
+  for(const c of own?[cls,...KD_PLAYABLE_CLASSES.filter(c=>c!==cls)]:[null])for(const yay of (c==='nin'||c==='war')&&type==='silah'?[0,1]:[0])for(let t=0;t<T.tiers.length;t++){const d=c?KD_GEAR_MODELS.find(d=>d.cls===c&&d.type===type&&d.tier===t&&!!d.yay===!!yay):null;if(own&&(!d||KD_TIER_LV[t]>KD_DUSME_LV))continue;
    gear.push({sku:'gear:'+type+':'+t+(c?':'+c:'')+(yay?':yay':''),name:d?.name||T.tiers[t],price:d?.price??Math.max(40,Math.round(KD_SHOP_PRICE[t]*(KD_SHOP_K[type]||.6)/10)*10),art:()=>kdItemIcon({type,tier:t,gearClass:c||undefined,yay}),type,t,yay,lvl:KD_TIER_LV[t],row:type+(c||'')+(yay?'yay':''),w:kdCellSpan({type}),gearClass:c||undefined})}}
  if(!kind){
   pot.push({sku:'pazar',st:'pazar',name:'Pazar Paketi',price:100,art:()=>kdMatIcon('pazar'),row:'tezgah'});
@@ -336,7 +324,7 @@ function kdRenderShop(){
  if(!sat&&!groups.includes(kdShelf))kdShelf='all';
  const tabs=sat?'':'<select aria-label="Ürün grubu" id="kdShelf"><option value="all">Tüm ürünler</option>'+groups.map(k=>{
   const r=rows.find(v=>v.row===k),cls={war:'Savaşçı',nin:'Ninja',mag:'Kara Büyücü',spi:'Ay Işığı'}[r.gearClass];
-  const name=({tezgah:'Pazar Paketi',pot:'İksirler',scroll:'Parşömenler',wing:'Kanatlar',mount:'Binekler'})[k]||(cls?cls+' · ':'')+(r.yay?(r.gearClass==='war'?'Çift el':r.gearClass==='mag'?'Kılıç':'Yay'):r.gearClass==='nin'&&r.type==='silah'?'Hançer':TYPES[r.type]?.n||r.type||k);
+  const name=({tezgah:'Pazar Paketi',pot:'İksirler',scroll:'Parşömenler',wing:'Kanatlar',mount:'Binekler'})[k]||(cls?cls+' · ':'')+(r.yay?(r.gearClass==='war'?'Çift el':'Yay'):r.gearClass==='nin'&&r.type==='silah'?'Hançer':TYPES[r.type]?.n||r.type||k);
   return '<option value="'+k+'"'+(k===kdShelf?' selected':'')+'>'+esc(name)+'</option>'
  }).join('')+'</select>';
  let h='',y=1;

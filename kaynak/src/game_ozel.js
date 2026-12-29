@@ -45,7 +45,7 @@ document.addEventListener('dragend',()=>{if(!kdKaderDrag)return;kdKaderDrag=null
 let kdUpSekme='gel',kdUrSec='silah65',kdUrKay=null;
 const kdUrAday=r=>P.inv.filter(it=>it.type===r.type&&!it.rod&&it.tier===r.kay.tier&&(it.gearClass||P.cls)===P.cls&&(it.plus|0)>=r.kay.plus).sort((a,b)=>(a.plus|0)-(b.plus|0));
 // Ninja'nın yayından yay, hançerinden hançer çıkar.
-const kdUrYay=()=>P.cls==='nin'&&!!(kdUrKay?kdUrKay.yay:P.ninDal==='nin_gok')||P.cls==='war'&&!!(kdUrKay?kdUrKay.yay:P.spec==='war_zihin')||P.cls==='mag'&&!!(kdUrKay?kdUrKay.yay:P.spec==='mag_silah');
+const kdUrYay=()=>P.cls==='nin'&&!!(kdUrKay?kdUrKay.yay:P.ninDal==='nin_gok')||P.cls==='war'&&!!(kdUrKay?kdUrKay.yay:P.spec==='war_zihin');
 const kdUrAd=(type,tier)=>KD_GEAR_MODELS.find(d=>d.cls===P.cls&&d.type===type&&d.tier===tier&&!!d.yay===(type==='silah'&&kdUrYay()))?.name||'';
 function kdUrEksik(r,it){if(!r)return 'Tarif yok.';if(!nearNpc('demirci'))return 'Demirciye yaklaş.';if(!it||!kdUrAday(r).includes(it))return 'Çantanda en az +'+r.kay.plus+' '+kdUrAd(r.type,r.kay.tier)+' olmalı.';for(const [k,v] of Object.entries(r.need))if((P.mats[k]||0)<v)return MATDEF[k].n+' eksik.';return P.gold<r.gold?'Akçe eksik.':''}
 // Denetim ve harcama tek adımda: biri eksikse hiçbir şey azalmaz. Eski eşyanın yeri yenisine kalır.

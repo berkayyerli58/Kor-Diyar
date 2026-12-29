@@ -1226,3 +1226,8 @@ Hedef ve regresyon: Keskinlik ışığını avuç ve kabzaya taşı, metali gör
 
 ## 254 · Ninja hançer teması
 Hedef ve regresyon: Çanın son temasındaki kısa es ve yankı, yalnız yaya Ninja'nın normal hançer zincirinde. Kesen elde görünür iz, isabette uç ışığı. Boş savuruş ve ikincil hedefte ek darbe yok. Mevcut tek kamera tepkisi, hasar, süre, düşürme, yay, binek ve beceriler korunacak.
+
+## 255 · Karanlık kalkan
+Hedef ve regresyon: Büyülü Zırh gövdeyi küresel olarak sarsın. Ön yüzde siluet açık, arkada dönen duman, yüzeyde gelen darbe yönüne bağlı dalga, tek yörünge kafatası. Dehşet ve Keskinlik bağımsız kalsın. Dört renk, süre, silah bağlantısı ve kapanışı doğrula.
+
+Her iki büyücü yolu yalnız asa kullanır. Yol değişiminde ekipman korunur. Eski büyücü kılıçlarında yalnız silah türü işareti kaldırılır.
