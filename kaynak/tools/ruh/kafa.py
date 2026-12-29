@@ -83,6 +83,31 @@ def alt(p):
     d=smin(d,np.maximum(np.abs(kem-1)*.13-.022,np.maximum(np.abs(p[...,1]+.405)-.040,.06-p[...,2])),.03)
     d=smin(d,dis(p,0,ALT,(0,-.378,.165),.120,.155),.006)
     k=elip(p,(.165,-.47,.19),(.05,.035,.06))+.05*(fbm(p,15,2,21)-.5);return smax(d,-k,.005)
+# ---- Dehşet'in yüzü (260): çenesi sıkılı, dişleri kenetli, çekik gözlü; tek parça ----
+def agiz(p):
+    a=np.arctan2(p[...,0]/.175,(p[...,2]-.05)/.30);ym=-.292+.062*np.clip(np.abs(a),0,1.3)**1.7;hh=.070*np.clip(1-(np.abs(a)/1.22)**4,0,1)+.0;return a,ym,hh
+def dis2(p):
+    d=np.full(p.shape[:-1],9.,np.float32);r=np.random.default_rng(11)
+    for ust_ in (1,0):
+        n=12 if ust_ else 11
+        for i in range(n):
+            a=(i-(n-1)/2)*.178+r.uniform(-.014,.014);ab=abs(a);y=-.292+.062*ab**1.7;h=.070*(1-(ab/1.22)**4);kop=1.28 if .30<ab<.52 else 1.;boy=(h*1.12*kop+.012)*r.uniform(.86,1.08)
+            c=np.array([.176*np.sin(a),y+(h+.018 if ust_ else -h-.018),.05+.302*np.cos(a)]);M=Ry(np.arctan2(np.sin(a)/.176,np.cos(a)/.302))@Rz(r.uniform(-.07,.07));q=(p-c)@M;q=q*np.array([1,-1 if ust_ else 1,1],np.float32)
+            t=np.clip(q[...,1]/(boy+.018),0,1);gen=.0245*(1.04-.62*t**1.8);kal=.030*(1-.45*t);e=np.sqrt((q[...,0]/gen)**2+(q[...,2]/kal)**2+(np.maximum(q[...,1]-boy*.6,0)/(boy*.45))**2+(np.minimum(q[...,1],0)/.05)**2);d=np.minimum(d,(e-1)*np.minimum(gen,kal)*.8)
+    return d
+def yuz(p):
+    X=p.copy();X[...,0]=np.abs(p[...,0])
+    d=elip(X,(0,.165,-.07),(.318,.305,.37));d=smin(d,elip(X,(0,.165,.125),(.265,.235,.205)),.09);d=smax(d,-elip(X,(.440,.06,.15),(.135,.20,.20)),.07)
+    d=smin(d,elip(X,(0,-.225,.165),(.195,.200,.190)),.07);d=smin(d,elip(X,(0,-.425,.215),(.125,.080,.125)),.06)
+    d=smin(d,kap(X,(.095,-.415,.215),(.245,-.250,.03),.060,.058),.06);d=smin(d,kap(X,(.245,-.250,.03),(.275,-.03,.07),.056,.046),.05)
+    d=smin(d,kap(X,(.030,.018,.372),(.155,.098,.352),.046,.056),.035);d=smin(d,kap(X,(.155,.098,.352),(.280,.178,.205),.056,.030),.04)
+    d=smin(d,kap(X,(.100,-.120,.315),(.262,-.045,.225),.044,.056),.045);d=smin(d,kap(X,(.262,-.045,.225),(.315,-.02,-.02),.040,.030),.04)
+    d=smin(d,kap(X,(0,.045,.362),(0,-.035,.405),.034,.024),.035);d=smin(d,kap(X,(.060,-.02,.355),(.078,-.165,.335),.026,.030),.035)
+    d=smax(d,-elip(X,(.150,.012,.345),(.104,.050,.19),Rz(.44)),.018);d=smax(d,-elip(X,(.135,.0,.22),(.070,.042,.13),Rz(.44)),.02)
+    n=smin(elip(X,(.028,-.115,.400),(.030,.058,.135),Rz(-.26)),elip(X,(0,-.070,.41),(.020,.040,.12)),.018);d=smax(d,-n,.012)
+    d=smax(d,-elip(X,(.232,-.170,.235),(.045,.085,.085)),.055)
+    a,ym,hh=agiz(p);rho=np.sqrt((p[...,0]/.176)**2+((p[...,2]-.05)/.302)**2);oy=np.maximum(np.maximum(np.abs(p[...,1]-ym)-hh,(np.abs(a)-1.18)*.2),(.80-rho)*.2);d=smax(d,-oy,.014)
+    d=smin(d,dis2(p),.004);d=smax(d,-(elip(p,(-.20,.36,.13),(.075,.085,.10))+.08*(fbm(p,11,3,3)-.5)),.02);return d
 def yuzey(f,p):
     d=f(p);yak=np.abs(d)<.05;q=p[yak];e=.0085*(fbm(q,9,4,5)-.5)+.005*(np.abs(fbm(q,26,2,12)-.5)*2-.3)*.6+.0085*catlak(q)
     d=d.copy();d[yak]+=e;return d
@@ -92,7 +117,7 @@ def izgara(f,lo,hi,h):
     for i in range(0,len(ax[0]),12):
         x=ax[0][i:i+12];p=np.empty((len(x),)+Y.shape+(3,),np.float32);p[...,0]=x[:,None,None];p[...,1]=Y;p[...,2]=Z;D[i:i+12]=yuzey(f,p)
     return D
-KUTU=dict(ust=((-.42,-.40,-.56),(.42,.54,.46)),alt=((-.36,-.56,-.12),(.36,-.04,.42)))
+KUTU=dict(yuz=((-.42,-.56,-.50),(.42,.54,.46)),ust=((-.42,-.40,-.56),(.42,.54,.46)),alt=((-.36,-.56,-.12),(.36,-.04,.42)))
 def orgu(f,ad,h):
     lo,hi=KUTU[ad];D=izgara(f,lo,hi,h);v,t,n,_=marching_cubes(D,0,spacing=(h,)*3);return (v+np.array(lo)).astype(np.float32),t.astype(np.int32),D
 def onizle(parca,yol,N=520):
@@ -107,12 +132,12 @@ def onizle(parca,yol,N=520):
                     X,Y=np.clip(x+dx,0,N-1),np.clip(y+dy,0,N-1);k=z>Z[Y,X];Z[Y[k],X[k]]=z[k];C[Y[k],X[k]]=sh[k]
         im.append(C)
     from PIL import Image;Image.fromarray((np.hstack(im)**.7*255).astype(np.uint8)).save(yol)
-def pisir(N=512):
+def pisir(N=512,parca=((ust,'ust',4300),(alt,'alt',1700)),cad='ruh_kafa'):
     import fast_simplification,xatlas
     from PIL import Image
     from scipy.ndimage import distance_transform_edt
     H=.0055;V=[];T=[];J=[];D={};n0=0
-    for f,ad,hedef in((ust,'ust',4300),(alt,'alt',1700)):
+    for f,ad,hedef in parca:
         v,t,D[ad]=orgu(f,ad,H);v2,t2=fast_simplification.simplify(v,t.astype(np.uint32),1-hedef/len(t),agg=4);V.append(v2);T.append(t2+n0);J.append(np.full(len(v2),ad=='alt'));n0+=len(v2)
     V=np.concatenate(V).astype(np.float32);T=np.concatenate(T).astype(np.uint32);J=np.concatenate(J)
     at=xatlas.Atlas();at.add_mesh(V,T);po=xatlas.PackOptions();po.resolution=N;po.padding=3;po.bilinear=True;at.generate(pack_options=po);m,T,uv=at[0];V=V[m];J=J[m]
@@ -126,7 +151,7 @@ def pisir(N=512):
     nor=np.zeros((N,N,3),np.float32);ao=np.zeros((N,N),np.float32);cat=np.zeros((N,N),np.float32);ton=np.zeros((N,N),np.float32);uza=np.zeros((N,N),np.float32)
     def orn(ad,p):
         lo=np.array(KUTU[ad][0]);return map_coordinates(D[ad],((p-lo)/H).T,order=1,mode='nearest')
-    for ad,sec in(('ust',dolu&~JJ),('alt',dolu&JJ)):
+    for ad,sec in((('ust',dolu&~JJ),('alt',dolu&JJ)) if len(parca)>1 else ((parca[0][1],dolu),)):
         p=P[sec].astype(np.float64);g=NN[sec]
         def gr(p):
             e=.004;n=np.stack([orn(ad,p+d)-orn(ad,p-d) for d in np.eye(3)*e],-1);return n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-9)
@@ -137,22 +162,22 @@ def pisir(N=512):
         for y in yon:
             c=n@y;y2=np.where(c[:,None]>0,y,-y);c=np.abs(c);g_=np.ones(len(p));
             for s in(.02,.05,.10,.17,.27,.40):
-                q=p+n*.008+y2*s;d=np.minimum(orn('ust',q),orn('alt',q));disi=np.any(np.abs(q)>.6,axis=1);g_=np.minimum(g_,np.where(disi,1,np.clip(.5+d/(s*.35),0,1)))
+                q=p+n*.008+y2*s;d=np.min([orn(k,q) for k in D],axis=0);disi=np.any(np.abs(q)>.6,axis=1);g_=np.minimum(g_,np.where(disi,1,np.clip(.5+d/(s*.35),0,1)))
             acik+=c*g_;top=top+c
         ao[sec]=acik/top;cat[sec]=catlak(p);ton[sec]=np.clip(.5+1.1*(fbm(p,7,4,33)-.5)+.35*(fbm(p,30,2,3)-.5),0,1)
         # diş: daha parlak ve soğuk
-        di=dis(p,1,UST,(0,-.247,.175),.128,.165) if ad=='ust' else dis(p,0,ALT,(0,-.378,.165),.120,.155);ton[sec]=np.where(di<.004,np.clip(ton[sec]*.4+.68,0,1),ton[sec]*.8)
+        di=dis2(p) if ad=='yuz' else dis(p,1,UST,(0,-.247,.175),.128,.165) if ad=='ust' else dis(p,0,ALT,(0,-.378,.165),.120,.155);ton[sec]=np.where(di<.004,np.clip(ton[sec]*.4+.68,0,1),ton[sec]*.8)
     idx=distance_transform_edt(~dolu,return_distances=False,return_indices=True);tas=lambda a:a[idx[0],idx[1]]
     cik=pathlib.Path(__file__).resolve().parents[3]/'oyun/assets/fx';cik.mkdir(exist_ok=True)
-    Image.fromarray(np.clip(tas(nor)*127.5+127.5,0,255).round().astype(np.uint8)[::-1]).save(cik/'ruh_kafa_n.webp',quality=93,method=6)
-    Image.fromarray((np.clip(np.stack([tas(ao),tas(cat),tas(ton)],-1),0,1)*255).round().astype(np.uint8)[::-1]).save(cik/'ruh_kafa_m.webp',quality=90,method=6)
+    Image.fromarray(np.clip(tas(nor)*127.5+127.5,0,255).round().astype(np.uint8)[::-1]).save(cik/(cad+'_n.webp'),quality=93,method=6)
+    Image.fromarray((np.clip(np.stack([tas(ao),tas(cat),tas(ton)],-1),0,1)*255).round().astype(np.uint8)[::-1]).save(cik/(cad+'_m.webp'),quality=90,method=6)
     b=lambda a:base64.b64encode(a.tobytes()).decode();O=.6
-    json.dump(dict(o=O,p=b((np.clip(V/O,-1,1)*32767).round().astype(np.int16)),u=b((uv*65535).round().clip(0,65535).astype(np.uint16)),c=b(J.astype(np.uint8)),i=b(T.astype(np.uint16))),open(cik/'ruh_kafa.json','w'),separators=(',',':'))
-    print('nokta',len(V),'üçgen',len(T),[(f.name,f.stat().st_size) for f in cik.glob('ruh_kafa*')],'ao',ao[dolu].min(),ao[dolu].mean())
+    json.dump(dict(o=O,p=b((np.clip(V/O,-1,1)*32767).round().astype(np.int16)),u=b((uv*65535).round().clip(0,65535).astype(np.uint16)),c=b(J.astype(np.uint8)),i=b(T.astype(np.uint16))),open(cik/(cad+'.json'),'w'),separators=(',',':'))
+    print('nokta',len(V),'üçgen',len(T),[(f.name,f.stat().st_size) for f in cik.glob(cad+'*')],'ao',ao[dolu].min(),ao[dolu].mean())
 if __name__=='__main__':
     if len(sys.argv)>1:
         P=[]
-        for f,ad in((ust,'ust'),(alt,'alt')):
+        for f,ad in ((yuz,'yuz'),):
             v,t,D=orgu(f,ad,.0055);g=np.gradient(D,.0055);c=((v-np.array(KUTU[ad][0]))/.0055).T;n=np.stack([map_coordinates(a,c,order=1) for a in g],-1);P.append((v,n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-9)))
         onizle(P,sys.argv[1])
-    else:pisir()
+    else:pisir(parca=((yuz,'yuz',5600),),cad='ruh_yuz') # koruyucu ruh için: pisir()
