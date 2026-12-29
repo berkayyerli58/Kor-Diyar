@@ -1,3 +1,4 @@
+import './denge-ortak.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -22,7 +23,7 @@ test('Both Ninja paths share the four warrior profiles and the impact gate',()=>
 test('Dagger four launches once, falls, then gets up. Resistant targets do not launch',()=>{
  const pre=read('base_pre.js'),duel=read('src/game_duel.js'),combat=read('src/game_combat.js');
  const api=new Function('THREE',between(pre,'class Anim{','function tintMat')+
-  'const now=10,kdTogether=()=>false,later=()=>{},P={x:0,z:0,cls:"nin"},ATK={},mount=null,face=0,kdAttackable=e=>!e.dead,d2=()=>1,kdContactVisual=()=>{},hurtEnt=()=>{},WPN_ARCH={war:{}},KD_DUZ_GUC=1;'+
+  'const now=10,kdTogether=()=>false,later=()=>{},P={x:0,z:0,cls:"nin"},ATK={},mount=null,face=0,kdAttackable=e=>!e.dead,d2=()=>1,kdContactVisual=()=>{},hurtEnt=()=>{},WPN_ARCH={war:{}},KD_DUZ_GUC=1,kdDuzBirim=()=>1,kdBinekKat=()=>1;'+
   between(duel,'function kdDownLift','function kdDust(')+
   "const KD_HYD={},KD_HYD_TIP=new Map(),ayHk=()=>false;"+read("src/ayaz_mob.js").split("\n").find(l=>l.startsWith("{const _k=kdKnockDown;"))+
   between(combat,'const KD_FINISHER_RECOIL','function kdWaitImpact')+

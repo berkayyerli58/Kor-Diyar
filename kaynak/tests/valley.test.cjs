@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+require('./denge-ortak.cjs');const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'../',f),'utf8');
 const pre=read('base_pre.js'),maps=read('src/game_maps.js'),s=read('src/game_yelkor_starter.js');
 const sample=new Function(pre.slice(pre.indexOf('function hash('),pre.indexOf('/* YELKOR_TERRAIN */'))+'\n'+read('src/yelkor_terrain.js')+`

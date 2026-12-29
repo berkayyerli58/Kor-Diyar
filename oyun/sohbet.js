@@ -10,6 +10,13 @@ const KD_HERDS=[
  [[17],[20],[18],[17],[18],[19],[20],[17],[17],[19]],
  [[21],[23],[22],[21],[25],[22],[23],[21],[25],[21],[21],[22],[22],[23],[23],[24],[25],[25],[25],[24],[23],[22],[24],[25]]
 ];
+// Yaratık canı: kaynak/src/denge_veri.js içindeki "can" tablosuyla aynıdır; ikisi birlikte değişir (tests/denge-266).
+const KD_CAN=[[1,200],[2,280],[3,380],[4,480],[5,600],[6,740],[7,890],[8,1050],[9,1240],[10,1450],[15,2500],[20,3900],[25,5600],[30,7800],[35,10500],[40,14000],[45,18000],[50,23500],[55,27500],[60,32500],[65,39000],[70,47000]];
+function kdCanOf(l){if(l<=1)return KD_CAN[0][1];const n=KD_CAN.length;let i=1;while(i<n-1&&l>KD_CAN[i][0])i++;const [a,b]=KD_CAN[i-1],[c,d]=KD_CAN[i];return Math.round(b*Math.pow(d/b,(l-a)/(c-a)))}
+const kdTasCan=l=>Math.round(kdCanOf(l)*(3.5+Math.min(2,l*.04)));
+// Elit doğuşu oyundaki kdElitZar ile aynı hesaptır: ortak saat ve nokta kimliği aynı sonucu verir.
+const KD_ELIT={oran:2,ara:120,can:2.5};
+function kdElitMi(key,t){const s=key+':'+Math.floor(t/1000/KD_ELIT.ara);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;return (h>>>0)%10000<KD_ELIT.oran*100}
 function kdHerdLevel(band,camp,slot){
  const pack=KD_HERDS[band]?.[camp];if(!pack)return null;
  // Her küme en çok dört hayvandır; bir kamp dört ayrı kümeden oluşur.
@@ -29,10 +36,10 @@ function makeRoom(clock=Date.now,han=null){
  const gulcan=['Kancalı Gorak','Dağ Gövdeli Daigo','Sis Efendisi Kuro','Ejder General Ryuzen'];
  // Ayaz Dağları: src/ayaz_mob.js AY_MOB ve AY_PATRON ile aynı değerler
  const AY_ROL={45:.8,46:1,47:1,48:1.8,49:.95,50:1.6,51:1,52:1.4,53:.85,54:1.6,55:1.4,56:2.2,57:1.9,58:1,59:1.2,60:1.8,'46b':1.3,'47b':1.5,'48b':1.6,'50b':1.7,'52b':2,'53b':2.1,'54b':2.4,'56b':2.8,'60b':3};
- const ayazP=[['Fenrag',50,16,1200],['Grumar',55,18,1500],['Thormak',58,22,1800],['Aerkon, Buz Kralı',65,30,3600]];
+ const ayazP=[['Fenrag',50,12,1200],['Grumar',55,14,1500],['Thormak',58,17,1800],['Aerkon, Buz Kralı',65,22,3600]];
  let report=null;
  function news(body,t){report={id:crypto.randomUUID(),body,until:t+30000}}
- const fights=new Map();
+ const fights=new Map(),elitBiten=new Map();
  const inWorld=(v,t)=>v.pose&&t-v.poseAt<4000;
  const near=(a,b,d)=>Math.hypot(a.x-b.x,a.z-b.z)<=d;
  // Gönderenin güncel konumu, isteği değerlendirilmeden önce işlenir.
@@ -59,7 +66,7 @@ function makeRoom(clock=Date.now,han=null){
     if(p.budget<1)break;p.budget--;
     if(!h||typeof h.key!=='string'||![h.x,h.z,h.damage].every(Number.isFinite)||!near(h,s,30)||!Number.isSafeInteger(h.damage)||h.damage<1)continue;
     const match=/^hunt_([0-6])_([0-9]{1,2})_([0-9]|1[0-5])$/.exec(h.key);
-    const mt=/^(?:skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])|aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3]))$/.exec(h.key),ms=mt&&+(mt[1]||mt[3]),stone=mt?[16000+(ms-25)*1300,ms===65?900:180]:/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])$/.test(h.key)?[[1950,60],[6900,90],[15500,120],[10800,105],[23700,120],[19200,150],[23700,150],[1120,45],[4550,75],[9100,95],[13600,115],[28000,150],[35000,150],[42000,150]][parseInt(h.key.slice(3),10)-1]:null;
+    const mt=/^(?:skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])|aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3]))$/.exec(h.key),ms=mt&&+(mt[1]||mt[3]),stone=mt?[kdTasCan(ms),ms===65?900:180]:/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])$/.test(h.key)?(q=>[kdTasCan(q[0]),q[1]])([[5,60],[10,90],[20,120],[15,105],[25,120],[25,150],[30,150],[3,45],[8,75],[13,95],[18,115],[32,150],[40,150],[42,150]][parseInt(h.key.slice(3),10)-1]):null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1,gb=/^skr_[0-3]$/.test(h.key)?+h.key[4]:-1,ap=/^ayr_[0-3]$/.test(h.key)?ayazP[+h.key[4]]:null,ay=/^ay(4[5-9]|5[0-9]|60)(b?)(h?)_[0-9]{1,4}$/.exec(h.key);
     const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])(b?)(f?)_[0-9]{1,4}$/.exec(h.key);
     const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:/^zrk_[0-5]$/.test(h.key)?30:0,kral=h.key==='zrq';
@@ -69,15 +76,18 @@ function makeRoom(clock=Date.now,han=null){
     if(match&&herd==null)continue;
     const lvl=ap?ap[1]:ay?+ay[1]:gb>=0?30+gb*5:bi>=0?(bi+1)*5:stone||kin?0:sakura?+sakura[1]:zt?zt:kral?50:Math.abs(parseInt(herd,10));
     let f=fights.get(h.key);
+    const pencere=Math.floor(t/1000/KD_ELIT.ara),elit=!f&&lvl>=3&&/^hunt_\d_\d+_\d+$|^sk(2[5-9]|3\d|4[0-5])b?_\d+$|^ay(4[5-9]|5\d|60)b?_\d+$/.test(h.key)&&elitBiten.get(h.key)!==pencere&&kdElitMi(h.key,t);
     if(!f){
      if(fights.size>=600)continue;
-     f={key:h.key,boss:ap?ap[0]:kral?'Altın Kraliçe Arkhelya':gb>=0?gulcan[gb]:chiefs[bi],damage:new Map(),hp:kin||Math.round(stone?.[0]??(ap?ap[2]:ay?(AY_ROL[ay[1]+ay[2]]||1)*(ay[3]?6:1):gb>=0?15:sakura?(SK_ROL[sakura[1]+sakura[2]]||1)*(sakura[3]?2:1):bi>=0?10:kral?14:zt===50?2.2:1)*Math.round(120+44*lvl+5.2*lvl*lvl)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
+     f={key:h.key,elit,boss:ap?ap[0]:kral?'Altın Kraliçe Arkhelya':gb>=0?gulcan[gb]:chiefs[bi],damage:new Map(),hp:kin||Math.round(stone?.[0]??(ap?ap[2]:ay?(AY_ROL[ay[1]+ay[2]]||1)*(ay[3]?6:1):gb>=0?15:sakura?(SK_ROL[sakura[1]+sakura[2]]||1)*(sakura[3]?2:1):bi>=0?10:kral?10:zt===50?2.2:1)*kdCanOf(lvl)*(elit?KD_ELIT.can:1)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
      fights.set(h.key,f);
     }
     if(!f.hp||!near(f,h,32))continue;
-    if(f.boss)f.damage.set(p.id,{name:p.name,d:(f.damage.get(p.id)?.d||0)+Math.min(h.damage,5000,f.hp)});
-    f.hp=Math.max(0,f.hp-Math.min(h.damage,5000));f.contributors.add(p.id);
+    const tavan=Math.max(5000,Math.min(40000,p.power*14));// tek vuruşun üst sınırı oyuncunun saldırı gücüne bağlıdır
+    if(f.boss)f.damage.set(p.id,{name:p.name,d:(f.damage.get(p.id)?.d||0)+Math.min(h.damage,tavan,f.hp)});
+    f.hp=Math.max(0,f.hp-Math.min(h.damage,tavan));f.contributors.add(p.id);
     if(!f.hp){
+     if(f.elit){elitBiten.set(h.key,pencere);if(elitBiten.size>400)elitBiten.delete(elitBiten.keys().next().value)}
      if(f.boss)news(f.boss+' yenildi · '+[...f.damage.values()].sort((a,b)=>b.d-a.d).slice(0,3).map((v,i)=>(i+1)+'. '+v.name+' '+v.d).join(' · '),t);
      f.bonus=new Set();f.shares=new Map();
      for(const g of new Set([...players.values()].map(v=>v.party).filter(Boolean))){

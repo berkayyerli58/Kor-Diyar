@@ -76,13 +76,13 @@ const KD_HORNED=['mnt_deer','kd_forest_bison','kd_forest_ox','kd_red_stag','kd_f
 // Kendiliğinden saldırmayan, vurulunca karşılık verenler.
 const KD_CALM=['mnt_deer','kd_forest_ox','kd_red_stag','kd_fawn','kd_black_sheep','kd_red_bull','kd_ibex','kd_curl_ram','kd_mane_stag','kd_longhorn','kd_white_stag'];
 const KD_WILDLIFE_SCALE=Object.freeze({kd_rabbit:1.12,kd_fox:1.15,kd_pig:1.16,mnt_deer:1.13,kd_forest_bear:1.15,kd_forest_ox:1.15,kd_forest_tiger:1.15,kd_forest_bison:1.15});
-// Aynı sayı oyun odasında da kullanılır (oyun/sohbet.js); ikisi birlikte değişir.
-const kdMobHp=l=>Math.round(120+44*l+5.2*l*l);
+// Can ve savunma merkezî tablodan gelir (denge_veri.js). Aynı can tablosu oyun odasında da vardır (oyun/sohbet.js); ikisi birlikte değişir.
+const kdMobHp=l=>kdDengeCan(kdDn(),l),kdMobDef=l=>kdDengeDef(kdDn(),l);
 const kdMobAtk=l=>Math.round(16+7*l+.2*l*l);
 const YELKOR_STARTERS=Object.fromEntries([...HUNT_TYPES,...KD_WILD_KIN].map(([id,name,model,lvl,baseSize,coat])=>{
  const size=Math.round(baseSize*(KD_WILDLIFE_SCALE[model]||1)*1000)/1000;
  const band=HUNT_BANDS.findIndex(b=>lvl>=b.min&&lvl<=b.max),quad=true,passive=lvl<=3||KD_CALM.includes(model),bear=model==='kd_forest_bear';
- const hp=kdMobHp(lvl),atk=kdMobAtk(lvl),def=Math.round(lvl*.85),exp=Math.round(10+5*lvl+.55*lvl*lvl);
+ const hp=kdMobHp(lvl),atk=kdMobAtk(lvl),def=kdMobDef(lvl),exp=Math.round(10+5*lvl+.55*lvl*lvl);
  return [id,{name,model,lvl,band,quad,coat,hp,atk,def,spd:Math.min(5.7,3.5+lvl*.085),exp:KD_WILD_KIN.some(k=>k[0]===id)?Math.round(exp*1.20):exp,gold:Math.round(3+lvl*3.1),size,aggro:passive?0:Math.min(11,6.8+lvl*.16),count:8,zx:0,zz:0,zr:20,skill:bear?'Pençe Savuruşu':KD_HORNED.includes(model)?'Boynuz Darbesi':model==='kd_pig'?'Diş Darbesi':'Atılma',sMult:1.35+Math.min(.25,lvl*.01),sCd:7+lvl%3,respawn:12+lvl%5,color:['#a9a39a','#a49a87','#888b7e','#7f8075','#99947a','#788582','#87716d'][band],shape:'q',passive}];
 }));
 const STARTER_MODELS=new Map();
@@ -93,8 +93,6 @@ for(const [id,d] of Object.entries(YELKOR_STARTERS)){
  ZMAT[id]=id==='vadi_ayi'?'hide':['claw','hide','bone','shade','frost'][Math.floor((d.lvl-1)/5)];
 }
 MATDEF.claw.n='Yaban Pençesi';MATDEF.hide.n='Yaban Derisi';
-for(const [i,key] of ZT.entries())MATDEF[key].d='Yelkor · Sv. '+(5*i+1)+'–'+(5*i+5)+' avlarından veya Sv. '+(5*i+5)+' Kor Taşı’ndan elde edilir.';
-MATDEF.hide.d='Yaban Domuzu (Sv. 4), Sv. 6–10 avları veya Gece Kor Taşı.';
 async function loadStarterModels(){
  const models=new Map();
  await Promise.all(Object.entries(YELKOR_STARTERS).map(async([id,d])=>{
@@ -323,7 +321,7 @@ function releaseHuntSlot(slot){
 }
 function spawnHuntSlot(slot){
  if(slot.ent||slot.readyAt>now||!STARTER_MODELS.has(slot.type))return false;
- const e=spawnMob(slot.type,false,...slot.pos);if(!e)return false;e.huntSlot=slot;slot.ent=e;return true;
+ const e=spawnMob(slot.type,false,...slot.pos);if(!e)return false;e.huntSlot=slot;slot.ent=e;kdElitYenile(e);return true;
 }
 let huntStreamT=0;
 function tickHuntStream(dt,initial=false){
@@ -447,10 +445,10 @@ function kdPlaceKor(){
   if(!plan.has(type))continue;
   const [x,z]=plan.get(type);
   SEALDEF[type]={...SEALDEF[shape],name,lvl,shape:route?['','twin','crown'][route]:SEALDEF[shape].shape};
-  const c={...CFG.stones[shape],name,lvl,hp,guard,color,respawn,count:1,gCount:2,waves:lvl>=15?3:2,zx:x,zz:z,zr:0,skill:'Kor Dalgası',sDmg:lvl*3,def:lvl,exp:lvl*48,gold:lvl*18};
+  const c={...CFG.stones[shape],name,lvl,hp:kdDengeTas(kdDn(),lvl),guard,color,respawn,count:1,gCount:2,waves:lvl>=15?3:2,zx:x,zz:z,zr:0,skill:'Kor Dalgası',sDmg:lvl*3,def:kdMobDef(lvl),exp:lvl*48,gold:lvl*18};
   if(route){c.guard=['cig_tilkisi','kehribar_dis','tas_yele','gece_pencesi','orman_koru','lav_boynuz','ayaz_dis'][band];c.exp=Math.round(c.exp*1.15)}
   CFG.stones[type]=c;
-  if(!YELKOR_ATLAS.some(f=>f.id===type))YELKOR_ATLAS.push({id:type,name,x,z,type:'field',kor:color,level:'Sv. '+lvl+' · '+MATDEF[ZT[Math.ceil(lvl/5)-1]].n+' + Kor Sandığı',visit:12});
+  if(!YELKOR_ATLAS.some(f=>f.id===type))YELKOR_ATLAS.push({id:type,name,x,z,type:'field',kor:color,level:'Sv. '+lvl+' · '+name.replace(/^(İkiz|Taçlı) /,'').replace(' Kor Taşı','')+' Sandığı',visit:12});
   const e=spawnStone(type);e.korKey=type;e.x=x;e.z=z;e.obj.position.set(x,gY(x,z),z);
  }
 }
@@ -472,23 +470,6 @@ function kdKorWaves(e){
   log(c.name+' · Koruyucular '+e.waveDone+'/'+c.waves,'#fbd18a');
  }
 }
-MATDEF.chest_kor={n:'Kor Sandığı',c:'#ffb45b',d:'Geliştirme taşı, akçe ve efsun değiştirme malzemesi.',chest:'kor'};
-{const old=openChest;openChest=function(id){
- if(id!=='kor')return old(id);
- if(!(P.mats.chest_kor>0))return;
- P.mats.chest_kor--;P.gold+=200;
- P.mats.upstone=(P.mats.upstone||0)+2;P.mats.change=(P.mats.change||0)+1;
- log('Kor Sandığı · 200 akçe, 2 Demirci Taşı ve 1 efsun değiştirme.','#ffb45b');playSnd('chest');refreshWins();save();
-}}
-{const old=kill;kill=function(e){
- if(e.dead)return;
- old(e);
- if(e.korKey){
-  const rank=Math.ceil(cfgOf(e).lvl/5);
-  spawnDrop({kind:'mat',id:ZT[Math.min(ZT.length,rank)-1],q:rank>=4?4:2},e.x-1,e.z);
- }
- if(e.korKey||e.chief)spawnDrop({kind:'mat',id:'chest_kor',q:1},e.x+1,e.z);
-}}
 
 // Bounded spatial lookup once per frame; it only influences locally simulated
 // locomotion. Remote authoritative actors continue to use kdFollowHunt.
@@ -737,7 +718,7 @@ function kdBoarDefence(e){
 const STARTER_QUESTS=[
  {id:'ys1',name:'Vadiye İlk Av',d:'Hisar eteklerinde 4 Çayır Tavşanı veya Karabaş Koyun avla ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_manda',also:['vadi_geyik'],n:4,lvl:1,rw:{gold:240,exp:88,mats:{pot_hp_m:3}}},
  {id:'ys2',name:'Vadi Çayırları',d:'Vadi çayırlarında 4 Yaban Domuzu yen ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_ayi',n:4,lvl:3,rw:{gold:420,exp:150,mats:{pot_hp_m:4,upstone:1}}},
- {id:'ys3',name:'Dericinin Siparişi',d:'Yaban hayvanlarından düşen 3 deri parçasını topla ve Muhtar Tolun’a götür.',ev:'collect',t:'hide',n:3,lvl:4,rw:{gold:350,exp:120,mats:{upstone:2}}}
+ {id:'ys3',name:'Dericinin Siparişi',d:'Yaban hayvanlarından düşen 3 deri parçasını topla ve Muhtar Tolun’a götür.',ev:'collect',t:'hide',n:3,lvl:4,rw:{gold:350,exp:120,mats:{upstone:1}}}
 , ...[
  [4,6,'sirt_geyik','Yaban Patikası',8],[5,8,'kara_manda','Boynuzlu Sürü',10],[6,10,'sirt_ayi','Sırtların Avcısı',10],
  [7,12,'lanetli_gezgin','Bozayının İzi',12],[8,14,'orman_yaratik','Alageyik İzleri',12],[9,16,'curumus_avci','Ormanın Derinliği',14],

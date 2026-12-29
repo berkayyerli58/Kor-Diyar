@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict');
+require('./denge-ortak.cjs');const test=require('node:test'),assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto');
 const baz=require('../src/bazaar.cjs');
 const sell=()=>({op:'sell',prev:null,key:randomUUID(),title:'Berkay Pazarı',x:-65,z:33,hours:6,price:350,pack:true,cargo:{it:{type:'silah',tier:3,plus:7,r:2,b:[{k:'str',v:5}]},qty:1}});
@@ -14,7 +14,7 @@ test('Competing buyers, replay, refunds and offline payout',()=>{
  assert.deepEqual(go('b',b).result.cargo,s.cargo);
  assert.ok(go('e',buy()).result.error);
  const pay={op:'collect',key:randomUUID(),prev:s.key};
- assert.equal(go('a',pay).result.amount,350);
+ assert.equal(go('a',pay).result.amount,340);
  assert.equal(go('a',{op:'view'}).cash,0);
  assert.throws(()=>go('a',s));
 });
@@ -50,8 +50,8 @@ test('Two authenticated players, SQLite room restart, server retains unclaimed g
   han.close();han=openHan(dir+'/test',clock);room=makeRoom(clock,han);
   const again=join('Ada',a);
   assert.equal(again.bazaarId,x.bazaarId);
-  assert.equal(run(again.token,{op:'view'}).cash,350);
-  assert.equal(run(again.token,{op:'collect',prev:s.key,key:randomUUID()}).result.amount,350)
+  assert.equal(run(again.token,{op:'view'}).cash,340);
+  assert.equal(run(again.token,{op:'collect',prev:s.key,key:randomUUID()}).result.amount,340)
  }finally{han?.close();fs.rmSync(dir,{recursive:true,force:true});if(old===undefined)delete process.env.KD_TEST_BAZAAR;else process.env.KD_TEST_BAZAAR=old}
 });
 test('Client reserves once, restores after stale sale and retries a lost reply',async()=>{
@@ -71,7 +71,7 @@ test('Client reserves once, restores after stale sale and retries a lost reply',
  await assert.rejects(ctx.send(buy()),/bakiyeni/);assert.equal(P.gold,10);
  P.gold=500;await assert.rejects(ctx.send(buy()),/lost/);
  assert.equal(P.gold,150);assert.ok(P.bazPending);
- await ctx.send();await ctx.send();assert.equal(P.inv.length,1);assert.equal(P.gold,150);assert.equal(db.people.a.cash,350);
+ await ctx.send();await ctx.send();assert.equal(P.inv.length,1);assert.equal(P.gold,150);assert.equal(db.people.a.cash,340);
  const s2={...sell(),prev:s.key};baz(db,'a','Ada',s2,2);await ctx.send();
  baz(db,'c','Can',{...buy(),id:2},3);await assert.rejects(ctx.send({...buy(),id:2}),/bakiyeni/);
  P.gold=400;await assert.rejects(ctx.send({...buy(),id:2}),/artık yok/);

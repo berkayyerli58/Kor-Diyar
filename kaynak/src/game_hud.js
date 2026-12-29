@@ -47,82 +47,53 @@ renderSk=function(){const B=$('#skBd');const sp=spec();
  if(!sp){B.innerHTML=`<div class="k-empty"><h3>Sınıf yetenekleri kilitli</h3><p>5. seviyeden itibaren Yelkor’da Yetenek Ustası Doruk ile konuş.</p><p class="k-note">Şu anki seviye: ${P.lvl} / ${SPEC_LV}</p></div>`;return}
  B.innerHTML=`<div class="k-skh"><div><h3>${esc(sp.n)}</h3><p>${esc(sp.d)}</p></div><div class="k-sp">Beceri puanı<b>${P.sp}</b></div></div><div class="k-div"></div><h4 class="k-sub">Aktif yetenekler</h4>`+
  kdActSira(sp).map(i=>{const b=sp.act[i],l=skLv(i),s=skStat(i),stg=STAGES[stageOf(Math.max(1,l))],bk=P.mats[bookId(i)]||0,stone=P.mats[KD_GRAND_STONE]||0,mode=kdRankUpgrade(l);
-  const eff=s.t==='ay'?kdAyBilgi(i):s.t==='bs'?kdBsBilgi(i):[s.mult?`Hasar ×${s.mult.toFixed(2)}`:'',s.t==='blessing'?`Hasar azaltma +%${s.v.toFixed(1)} · Süre ${s.dur} sn`:s.t==='guardRing'?`Savunma +${s.def} · Hasarın üçte biri SP'den, %${s.v} azalarak · Süre ${s.dur} sn · Saniyede ${s.sps} SP`:s.t==='ates'?`4 saniyede bir otomatik ateş · Süre ${s.dur} sn · Saniyede ${s.sps} SP`:s.t==='hayalet'?`Yavaşlatma ihtimali %${s.sans}`:s.t==='weaponAura'?`Saldırı +%${s.v.toFixed(1)} · Süre ${s.dur} sn`:'',s.zh==='irade'?`Savunma +%${s.v} · <span style="color:#ff7770">Hareket hızı -%${s.yavas}</span>${s.direnc?` · Düşme direnci %${s.direnc}`:''} · ${s.dur} sn`:'',s.zh&&s.sans?`Sersemletme ihtimali %${s.sans}`:'',s.en?`En çok ${s.en} hedef`:'',s.radius?`Alan ${s.radius.toFixed(1)} m`:'',s.stun?`Sersemletme ${s.stun} sn`:'',s.t==='fury'?`Saldırı hızı +%${s.attack} · Hareket hızı +%${s.speed} · <span style="color:#ff7770">Alınan normal hasar +%${s.risk}</span> · ${s.dur} sn`:'',s.burn?'Yakar':'',s.dot?'Zehirler':'',s.slow&&s.t!=='hayalet'?'Yavaşlatır':'',s.root?'Köklendirir':'',s.leech?`Can emme %${s.leech*100}`:'',s.heal?`İyileştirme %${Math.round(s.heal*100)}`:'',`MP ${s.mp}`,`Bekleme ${s.cd.toFixed(1)} sn`].filter(Boolean).join(' · ');
+  const eff=s.t==='ay'?kdAyBilgi(i):s.t==='bs'?kdBsBilgi(i):[s.mult?`Toplam hasar: ${kdBeceriDuz(s).toFixed(1).replace('.',',')} düz vuruş`:'',s.t==='blessing'?`Hasar azaltma +%${s.v.toFixed(1)} · Süre ${s.dur} sn`:s.t==='guardRing'?`Savunma +${s.def} · Hasarın üçte biri SP'den, %${s.v} azalarak · Süre ${s.dur} sn · Saniyede ${s.sps} SP`:s.t==='ates'?`4 saniyede bir otomatik ateş · Süre ${s.dur} sn · Saniyede ${s.sps} SP`:s.t==='hayalet'?`Yavaşlatma ihtimali %${s.sans}`:s.t==='weaponAura'?`Saldırı +%${s.v.toFixed(1)} · Süre ${s.dur} sn`:'',s.zh==='irade'?`Savunma +%${s.v} · <span style="color:#ff7770">Hareket hızı -%${s.yavas}</span>${s.direnc?` · Düşme direnci %${s.direnc}`:''} · ${s.dur} sn`:'',s.zh&&s.sans?`Sersemletme ihtimali %${s.sans}`:'',s.en?`En çok ${s.en} hedef`:'',s.radius?`Alan ${s.radius.toFixed(1)} m`:'',s.stun?`Sersemletme ${s.stun} sn`:'',s.t==='fury'?`Saldırı hızı +%${s.attack} · Hareket hızı +%${s.speed} · <span style="color:#ff7770">Alınan normal hasar +%${s.risk}</span> · ${s.dur} sn`:'',s.burn?'Yakar':'',s.dot?'Zehirler':'',s.slow&&s.t!=='hayalet'?'Yavaşlatır':'',s.root?'Köklendirir':'',s.leech?`Can emme %${s.leech*100}`:'',s.heal?`İyileştirme %${Math.round(s.heal*100)}`:'',`MP ${s.mp}`,`Bekleme ${s.cd.toFixed(1)} sn`].filter(Boolean).join(' · ');
   return`<div class="k-skr ${l?'':'off'}"><div class="kd-skill-rank-icon${kdRankClass(l)}"><i class="sk-ic kd-skill-drag" draggable="${l>0}" data-kd-skill="${i}" title="${l>0?'Kısayol çubuğuna sürükle':'Önce öğren'}" style="${icoPos(b.ic,46,l)}"></i>${kdRankBadge(l)}</div><div><b>${esc(b.n)}</b><small style="color:${l?stg.c:'#8a8070'}">${l?`${stg.n} · ${kdRankLabel(l)}`:'Öğrenilmedi'}</small><p>${eff}</p></div>
   <button class="k-btn" data-sku="${i}" ${l>=ACT_MAX?'disabled':''}>${l===0?'Öğren (1 puan)':mode==='max'?'Azami':mode==='book'?`Kitap oku (${bk})`:mode==='stone'?`Taş kullan (${stone})`:'Geliştir (1 puan)'}</button></div>`}).join('')+
  `<p class="k-note">1–15: beceri puanı · Sonraki puanla M1 · M1 sonrası kitap · G1 sonrası Yüce Ruh Taşı · G9 sonrası Perfect Master.</p>`};
 
 /* ---- canlı güncelleme ---- */
 let hpShow=1,tShow=1,bShow=1,lastLv=-1,porDone='';
-// Read-only target preview. Never call rollTable/newItem here (pity, UID and RNG).
+// Bilgi paneli gerçek ganimet satırlarını okur (kdGanimetSatir, kdSandikSatir). Zar atmaz, eşya üretmez.
 function kdLootGroups(e){
- const src=srcOf(e),out=[],lv=src.lvl;
- const mat=id=>MATDEF[id]&&[MATDEF[id].n,kdMatIcon(id),MATDEF[id].d];
- const gear=(type,level,gearClass=P.cls)=>{
-  const it={type,gearClass,tier:Math.min(kdTierOf(level),(TYPES[type]?.base?.length||KD_GEAR_TIERS)-1),plus:0};
-  return [kdGearName(it),kdItemArt(it)];
- };
- function group(label,items,meta=''){
-  const rows=items.filter(Boolean);
-  if(rows.length)out.push({label,rows,meta});
- }
- const extra=[];
- if(e.korKey||e.chief)extra.push(mat('chest_kor'));
- if(e.korKey){
-  const rank=Math.ceil(lv/5);
-  extra.push(mat(ZT[Math.min(ZT.length,rank)-1]));
-  const weights=KD_GEM_DROP.find(([cap])=>lv<=cap)?.[1]||[];
-  const max=weights.findLastIndex(w=>w>0);
-  if(max>=0)group('Silah ve zırh taşları',Object.keys(KD_GEM).map(k=>[KD_GEM[k].n+' +0–'+max,kdMatIcon('gem_'+k+'_0')]));
- }
- // The injected lower bound enumerates every positive special-material branch.
- for(const [id] of kdOzDusen(e,()=>0))extra.push(mat(id));
- group('Özel ganimet',extra);
- if(e.chief&&KD_HYD_TIP.get(e.type)==='daigo'&&KD_OS_SANS>0)
-  group('Özel silah', [...new Set([...KD_PLAYABLE_CLASSES.slice(0,3),P.cls])].filter(c=>KD_PLAYABLE_CLASSES.includes(c)).map(c=>gear('silah',KD_OS_LV,c)));
- if(e.kind==='stone'&&KD_GRAND_DROP>0)group('Geliştirme',[mat(KD_GRAND_STONE)]);
- for(const r of loot().tables[src.tab]?.rolls||[]){
-  if(!(r.ch>0)&&!(r.pity&&loot().pity.on&&loot().pity.maxPct>0&&loot().pity.stepPct>0))continue;
-  let rows=[],label='',qty=r.min||1,hi=r.max||1;
-  switch(r.cat){
-   case 'equip': label='Ekipman';rows=SLOTS.slice(0,7).map(t=>gear(t,Math.min(lv,KD_DUSME_LV)));qty=hi=1;break;
-   case 'potion': label='İksir';rows=[[kdHp.name,kdHp.art()],mat(lv>=20?'pot_mp_l':'pot_mp_s')];break;
-   case 'zmat': rows=[mat(src.zmat||'claw')];break;
-   case 'mat': rows=[mat(r.id)];break;
-   case 'chest': if(src.chest)rows=[mat('chest_'+src.chest)];qty=hi=1;break;
-   case 'book': label=P.spec?'Beceri kitabı':'';rows=P.spec?(SPECS[P.spec]?.act||[]).map((_,i)=>mat(bookId(i))):[mat('change')];qty=hi=1;break;
-   case 'cry': label='Simya kristali';rows=Object.keys(CRY).flatMap(k=>(lv<10?[1]:lv<22?[1,2]:[2,3]).map(n=>[cryName(k+'_'+n),kdCryIcon(k+'_'+n)]));break;
-  }
-  const count=hi!==qty?' ×'+qty+'–'+hi:qty>1?' ×'+qty:'';
-  group(label,rows,(r.n>1?r.n+' deneme · ':'')+'%'+String(r.ch).replace('.',',')+count);
- }
+ const out=[],mat=id=>[MATDEF[id].n,kdMatIcon(id),MATDEF[id].d],lv=cfgOf(e).lvl,sn=kdSandikKimlik(e);
+ const ekle=(label,rows,meta='')=>{if(rows.length)out.push({label,rows,meta})};
+ if(e.kind==='stone'&&CFG.monsters[cfgOf(e).guard])ekle('Koruyucuları',[[CFG.monsters[cfgOf(e).guard].name+' · Sv. '+CFG.monsters[cfgOf(e).guard].lvl,'<svg viewBox="0 0 24 24" fill="#d9b06a" aria-hidden="true"><path d="M4 3l5 5l-1 2l5 5l2-1l5 5l-2 2l-5-5l1-2l-5-5l-2 1l-5-5zM20 3l-5 5l1 2l-3 3l2 2l3-3l2 1l4-4z"/></svg>']]);
+ for(const r of kdGanimetSatir(e)){if(!(r.ch>0)||r.k==='mat'&&!MATDEF[r.id])continue;const say=r.max>1?' ×'+(r.min||1)+'–'+r.max:'';
+  ekle('',[[kdSatirAd(r)+(r.gorev?' (görev)':''),kdSatirSimge(r,lv),r.k==='mat'?MATDEF[r.id].d:'']],kdYuzde(r.ch)+say)}
+ if(sn)ekle(MATDEF['chest_'+sn].n+' içeriği',[['Akçe',KD_AKCE_SIM,'','%100'],...kdSandikSatir(sn).filter(r=>r.ch>0&&!(r.k==='mat'&&KD_YASAK.includes(r.id))).map(r=>[kdSatirAd(r),kdSatirSimge(r,KD_SANDIK[sn][2],KD_SANDIK[sn][1]),'',kdYuzde(r.ch)+(r.max>1?' ×'+(r.min||1)+'–'+r.max:'')])]);
+ const extra=kdOzDusen(e,()=>0).map(([id])=>mat(id)); // alt sınır, olası bütün özel malzemeleri sayar
+ if(e.korKey){const w=KD_GEM_DROP.find(([cap])=>lv<=cap)?.[1]||[],max=w.findLastIndex(v=>v>0);if(max>=0)ekle('Silah ve zırh ruh taşları',Object.keys(KD_GEM).map(k=>[KD_GEM[k].n+' +0–'+max,kdMatIcon('gem_'+k+'_0')]))}
+ ekle('Özel üretim malzemesi',extra);
+ if(e.chief&&KD_HYD_TIP.get(e.type)==='daigo'&&KD_OS_SANS>0)ekle('Özel silah',[...new Set([...KD_PLAYABLE_CLASSES.slice(0,3),P.cls])].filter(c=>KD_PLAYABLE_CLASSES.includes(c)).map(c=>{const it={type:'silah',gearClass:c,tier:kdTierOf(KD_OS_LV),plus:0};return [kdGearName(it),kdItemArt(it)]}),kdYuzde(KD_OS_SANS));
  return out;
 }
 function kdLootMarkup(e){
  const list=kdLootGroups(e);
  return list.map(({label,rows,meta})=>{
-  const line=([name,art,hint])=>'<div class="kd-loot-row"'+(hint?' title="'+esc(hint)+'"':'')+'><span>'+art+'</span><span>'+esc(name)+'</span>'+(label?'':'<small>'+esc(meta)+'</small>')+'</div>';
+  const line=([name,art,hint,oran])=>'<div class="kd-loot-row"'+(hint?' title="'+esc(hint)+'"':'')+'><span>'+art+'</span><span>'+esc(name)+'</span>'+(oran?'<small>'+esc(oran)+'</small>':label?'':'<small>'+esc(meta)+'</small>')+'</div>';
   return label?'<details open><summary>'+esc(label)+'<small>'+esc(meta)+'</small></summary>'+rows.map(line).join('')+'</details>':rows.map(line).join('');
  }).join('')||'<p>Listelenecek eşya yok.</p>';
 }
+const kdKaynakBolge=e=>{const r=navRegion(e.x,e.z);return r==='zindan'?'Karanlık Ağ Zindanı':r==='sakura'?'Gülçan':r==='ayaz'?'Ayaz Dağları':e.kind==='mob'&&YELKOR_STARTERS[e.type]?'Yelkor · '+(HUNT_BANDS[YELKOR_STARTERS[e.type].band]?.name||''):'Yelkor'};
 function kdTargetStats(e){
- const c=cfgOf(e);
- const fields=[['Azami can',e.maxhp],['Temel TP',c.exp],['Saldırı',c.atk],['Savunma',c.def]];
- return '<div class="kd-loot-stats"><strong>'+esc(c.name)+' · Sv. '+esc(String(c.lvl))+'</strong>'+
-  fields.filter(([,v])=>Number.isFinite(v)).map(([k,v])=>'<span>'+k+'<b>'+fmtTR(v)+'</b></span>').join('')+
-  (c.skill?'<strong>'+esc(c.skill)+'</strong>':'')+'</div>'
+ const c=cfgOf(e),ek=kdElitMi(e)?kdDn().elit:null;
+ const fields=[['Can',fmtTR(Math.max(0,Math.round(e.hp)))+' / '+fmtTR(e.maxhp)],['Saldırı',c.atk&&fmtTR(Math.round(c.atk*(ek?ek.atk/100:1)))],['Savunma',Number.isFinite(c.def)&&fmtTR(c.def)],['Tecrübe',c.exp&&fmtTR(Math.round(c.exp*(ek?ek.exp/100:1)*kdExpKat(c.lvl)))],['Bölge',kdKaynakBolge(e)]];
+ return '<div class="kd-loot-stats"><strong>'+(ek?'Elit ':'')+esc(c.name)+' · Sv. '+esc(String(c.lvl))+'</strong>'+
+  fields.filter(([,v])=>v).map(([k,v])=>'<span>'+k+'<b>'+esc(String(v))+'</b></span>').join('')+
+  (c.skill?'<strong>Özel saldırı: '+esc(c.skill)+'</strong>':'')+'</div>'
 }
 const kdTargetLoot=(()=>{
  const panel=document.createElement('section');
  panel.id='kd-target-loot';panel.hidden=true;
- panel.innerHTML='<header>Düşebilecek Eşyalar<button type="button" aria-label="Ganimet listesini kapat">×</button></header><div class="kd-loot-list" tabindex="0"></div><footer>Yüzdeler deneme başına temel şanstır.<br>Oran, grubun tamamı için geçerlidir.</footer>';
+ panel.innerHTML='<header>Düşebilecek Eşyalar<button type="button" aria-label="Ganimet listesini kapat">×</button></header><div class="kd-loot-list" tabindex="0"></div><footer>Yüzdeler gerçek düşme oranıdır.<br>Ekipman satırları tek çekiliştir: en çok biri düşer.</footer>';
  const list=panel.querySelector('.kd-loot-list');
  let current=null,active=null,next=0,key='';
  function close(){
   panel.hidden=true;active?.setAttribute('aria-expanded','false');active=null;
  }
  function refresh(e){
-  const s=srcOf(e),c=cfgOf(e),stamp=JSON.stringify([c.name,e.maxhp,c.exp,c.atk,c.def,c.skill,P.cls,P.spec,s,loot().tables[s.tab],loot().pity,CFG.ozel]);
+  const c=cfgOf(e),sn=kdSandikKimlik(e),stamp=JSON.stringify([c.name,Math.round(e.hp),e.maxhp,c.exp,c.atk,c.def,c.skill,P.lvl,kdGanimetSatir(e),sn&&kdSandikSatir(sn),CFG.ozel]);
   if(stamp===key)return;
   const y=list.scrollTop,fold=[...list.querySelectorAll('details:not([open]) summary')].map(a=>a.firstChild.textContent);
   list.innerHTML=kdTargetStats(e)+kdLootMarkup(e);
@@ -171,7 +142,7 @@ function tickHud(dt){if(!started||!S)return;const hpF=clamp(P.hp/S.hp,0,1),mpF=c
  const t=target&&!target.dead?target:null;const isB=!!t&&t.kind==='boss';const hideTarget=!t||isB||!!t.kdDuel&&!t.kdPvp,hideBoss=!isB;if($('#ktf').hidden!==hideTarget)$('#ktf').hidden=hideTarget;if($('#kboss').hidden!==hideBoss)$('#kboss').hidden=hideBoss;
  kdTargetLoot(t,dt);
  if(t){const c=cfgOf(t);const f=clamp(t.hp/t.maxhp,0,1);if(isB){$('#kbn').textContent=c.name+` · Sv. ${c.lvl}`;$('#kbb').style.width=f*100+'%';bShow=bShow>f?Math.max(f,bShow-dt*.3):f;$('#kbd').style.width=bShow*100+'%';$('#kbh').textContent=`${fmtTR(Math.max(0,t.hp))} / ${fmtTR(t.maxhp)}`}
-  else{$('#ktlv').textContent=c.lvl;$('#ktn').textContent=(t.elite?'Elit ':'')+c.name;$('#kts').textContent=t.kind==='stone'?'Kadim Mühür':t.elite?'Elit':t.passive?'Sakin':'Saldırgan';$('#ktf').className='k-tf '+(t.kind==='stone'?'seal':t.elite?'elite':t.passive?'pas':'aggr');
+  else{$('#ktlv').textContent=c.lvl;$('#ktn').textContent=(t.elite?'Elit ':'')+c.name;$('#kts').textContent=t.kind==='stone'?(t.korKey?'Kor Taşı':'Kadim Mühür'):t.elite?'Elit':t.passive?'Sakin':'Saldırgan';$('#ktf').className='k-tf '+(t.kind==='stone'?'seal':t.elite?'elite':t.passive?'pas':'aggr');
    $('#ktb').style.width=f*100+'%';tShow=tShow>f?Math.max(f,tShow-dt*.4):f;$('#ktd').style.width=tShow*100+'%';$('#kth').textContent=`${fmtTR(Math.max(0,t.hp))} / ${fmtTR(t.maxhp)}`;
    const tf=[t.stun>0?'<i class="k-st stun">Sersem</i>':'',t.slow?'<i class="k-st slow">Yavaş</i>':'',t.root>0?'<i class="k-st root">Kök</i>':'',t.dots&&t.dots.length?'<i class="k-st dot">Süreli hasar</i>':''].join('');if($('#ktfx').innerHTML!==tf)$('#ktfx').innerHTML=tf}}
  if(porDone!==P.cls+(me?me.obj.uuid:''))drawPortrait()}

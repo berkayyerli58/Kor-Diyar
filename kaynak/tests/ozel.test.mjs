@@ -1,3 +1,4 @@
+import './denge-ortak.cjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 const oku=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'),s=oku('src/ozel_denge.js'),g=oku('src/game_ozel.js'),ef=oku('src/game_efsun.js');
 const A=new Function(s+';return{kdOzAt,kdOzDuz,kdOzRenk,KD_OZ_VARS,KD_URETIM,KD_OZ_RENK_ORT,KD_OZ_RENK_BEC,kdOzMu}')();
@@ -14,4 +15,4 @@ test('renk ve ad sınırları',()=>{const o=v=>A.kdOzRenk(A.KD_OZ_RENK_ORT,v).sl
 test('bozuk kayıt sınıra çekilir; efsun değiştirme ve geliştirme özel değere dokunmaz',()=>{assert.deepEqual(A.kdOzDuz([999,-999]),[60,-30]);assert.deepEqual(A.kdOzDuz([NaN,31]),[0,30]);assert.ok(ef.includes('if(kdOsVar(it)&&!kdOzMu(it))it.os=kdOsAt()'));assert.ok(!/\.os=/.test(oku('base_pre.js')));assert.ok(!A.kdOzMu({type:'silah',tier:12})&&!A.kdOzMu({type:'zirh',tier:13}))});
 test('üretim tarifi istenen malzemeyi ve bedeli ister, eksikte hiçbir şey harcamaz',()=>{const q=A.KD_URETIM.find(x=>x.id==='silah70');assert.deepEqual(q.need,{buzul_cekirdek:10,buz_kristal:5,orumcek_parca:5,inci_siyah:3,kader_muhur:1});assert.equal(q.gold,5000000);assert.deepEqual(q.kay,{tier:12,plus:7});
  const f=g.slice(g.indexOf('function kdUrYap'),g.indexOf('function kdUrCiz'));assert.ok(f.indexOf('kdUrEksik(r,it)')<f.indexOf('P.gold-='));assert.ok(f.indexOf('if(i<0)return null')<f.indexOf('P.gold-='))});
-test('65 ve 70 dükkânda yok ve rastgele düşmez',()=>{assert.match(oku('src/game_items.js'),/KD_TIER_LV\[t\]>KD_DUSME_LV\)\)continue/);assert.match(oku('base_pre.js'),/Math\.min\(src\.lvl,KD_DUSME_LV\)/)});
+test('65 ve 70 dükkânda yok ve rastgele düşmez',()=>{assert.match(oku('src/game_items.js'),/KD_TIER_LV\[t\]>KD_DUSME_LV\)\)continue/);assert.match(oku('base_pre.js'),/Math\.min\(lvl,KD_DUSME_LV\)/)});

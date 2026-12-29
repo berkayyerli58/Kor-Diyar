@@ -1,11 +1,12 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+require('./denge-ortak.cjs');const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const src=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const base=src('base_pre.js'),starter=src('src/game_yelkor_starter.js');
 const part=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const sites=Function(part(starter,'const kdKorSites','function kdPlaceKor')+'return kdKorOutposts')();
 test('all twenty-seven stones replicate damage, credit only once per contributor and respect cooldown',()=>{
  assert.deepEqual([...new Set(sites.map(s=>s[2]))].sort((a,b)=>a-b),[3,5,8,10,13,15,18,20,25]);
- for(const [key,,,name,,,hp,cd] of sites){
+ for(const [key,,lvl,name,,,,cd] of sites){
+  const hp=kdDengeTas(kdDn(),lvl);
   const {handle}=require('../../oyun/sohbet.js').makeRoom(()=>1500000);
   const pose={x:80,z:168,cls:'war',face:0};
   const join=name=>handle({op:'join',name,pose}).token;
@@ -17,17 +18,9 @@ test('all twenty-seven stones replicate damage, credit only once per contributor
   assert.ok(!hit(a).credit&&!hit(b).credit);
  }
 });
-test('stone loot includes exactly one chest and enough material for a forge attempt',()=>{
- const spawn=[],ZT=['claw','hide','bone','shade','frost'];
- const kill=Function('kill','spawnDrop','cfgOf','ZT',part(starter,'{const old=kill;kill=function(e)','function starterMove')+'return kill')(e=>e.dead=true,d=>spawn.push(d),e=>e,ZT);
- for(const [korKey,,lvl] of sites){
-  const e={korKey,lvl,x:0,z:0};kill(e);kill(e);
-  assert.deepEqual(spawn.splice(0),[{kind:'mat',id:ZT[Math.ceil(lvl/5)-1],q:lvl>15?4:2},{kind:'mat',id:'chest_kor',q:1}]);
- }
-});
 test('last wave of higher tier stones has one elite, repeat ticks do not spawn more',()=>{
  const mobs=[];
- const waves=Function('spawnMob','cfgOf','walkable','ringFx','THREE','H','log',part(starter,'function kdKorWaves','MATDEF.chest_kor=')+'return kdKorWaves')(
+ const waves=Function('spawnMob','cfgOf','walkable','ringFx','THREE','H','log',part(starter,'function kdKorWaves','// Bounded spatial lookup')+'return kdKorWaves')(
  ()=>{const m={maxhp:100,obj:{scale:{multiplyScalar(){}}},an:{once(){}}};mobs.push(m);return m},e=>e,()=>true,()=>{},{Color:class{getHex(){return 0}}},()=>0,()=>{});
  const e={hp:20,maxhp:100,lvl:15,waveDone:0,waves:3,gCount:2,x:0,z:0};waves(e);waves(e);
  assert.equal(mobs.length,6);assert.equal(mobs.filter(m=>m.elite).length,1);assert.equal(mobs[4].hp,160);
@@ -38,25 +31,29 @@ test('Z picks rare loot first and respects distance',()=>{
  [1,4,3].map(d=>({d,x:d===4?6:1,z:0})),o=>picks.push(o.d),()=>({pickRange:3}),{x:0,z:0},d=>d,()=>{},false);
  pick();assert.deepEqual(picks,[3,1]);
 });
-function forge(plus,roll){
- const it={type:'silah',tier:0,plus},P={gold:100000,mats:{upstone:4,claw:8,protect:1,luck:1}};
- const nodes={},$=k=>nodes[k]??={style:{},classList:{add(){},remove(){}}};
- const ctx={$,P,CFG:{upgrade:Function('return '+part(base,'upgrade:{chance:', '},').slice(8)+'}')()},getSel:()=>it,slotHTML:String,itemName:()=> 'Kılıç',plusCol:String,esc:String,itemStat:i=>i.plus,fmt:String,TYPES:{silah:{sl:'Saldırı'}},MATDEF:{upstone:{},claw:{}},nearNpc:()=>true,clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),Math:{...Math,min:Math.min,random:()=>roll},sfx:{up(){}},confirm:()=>false};
- for(const key of ['save','qEvent','calc','tone','setTimeout','refreshWins2','banner'])ctx[key]=()=>{};
- const api=Function(...Object.keys(ctx),part(base,'const ZT=','function lvlMult')+part(base,'function kdForgeChance','function refreshWins2')+'return {renderUp,doUp} ')(...Object.values(ctx));
+function forge(plus,roll,{bound,mats={}}={}){
+ const it={type:'silah',tier:0,plus,...(bound?{bound:true}:{})},P={gold:100000,mats:{upstone:4,protect:1,luck:1,mz_tavsan:4,mz_tilki:2,mz_domuz:4,mz_yun:4,mz_geyik:4,mz_ayi:2,...mats}};
+ const nodes={},$=k=>nodes[k]??={style:{},classList:{add(){},remove(){}},insertAdjacentHTML(){}};
+ const ctx={$,P,CFG:{upgrade:Function('return '+part(base,'upgrade:{chance:','},').slice(8)+'}')()},getSel:()=>it,slotHTML:String,itemName:()=>'Kılıç',plusCol:String,esc:String,itemStat:i=>i.plus,fmt:String,TYPES:{silah:{sl:'Saldırı'}},MATDEF:Object.fromEntries([...Object.keys(KD_MALZ),'upstone'].map(k=>[k,{n:k}])),nearNpc:()=>true,clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),Math:Object.assign(Object.create(Math),{min:Math.min,max:Math.max,round:Math.round,random:()=>roll}),sfx:{up(){},burn(){}},sel:{src:'inv',i:0},confirm:()=>false};
+ ctx.P.inv=[it];ctx.P.eq={};for(const key of ['save','qEvent','calc','tone','setTimeout','refreshWins2','banner','log'])ctx[key]=()=>{};
+ const api=Function(...Object.keys(ctx),part(base,'const ZT=','// Tecrübe katı')+part(base,'const kdForgeChance=','function refreshWins2')+'return {renderUp,doUp} ')(...Object.values(ctx));
  api.renderUp();return {it,P,$,...api};
 }
-test('forge +9 finishes and saves without another attempt, no cost on cancelled destruction',()=>{
- const {it,P,$,doUp}=forge(8,0);
- $('#upGo').onclick();assert.equal(P.gold,100000);
- $('#upLuck').checked=true;$('#upLuck').onchange();assert.equal($('#upOdds').textContent,'%25');
- $('#upProt').checked=true;$('#upGo').onclick();assert.equal(it.plus,9);
- assert.equal(P.gold,40000);assert.equal(P.mats.upstone,2);assert.equal(P.mats.claw,4);
- assert.match($('#upBd').innerHTML,/En yüksek/);doUp();assert.equal(P.gold,40000);
+test('+6 dahil yalnız akçe gider; başarısızlıkta eşya ve artısı kalır',()=>{
+ for(let p=0;p<6;p++){const a=forge(p,0),m=JSON.stringify(a.P.mats);a.doUp();assert.equal(a.it.plus,p+1);assert.equal(a.P.gold,100000-[150,300,600,1200,2500,5000][p]);assert.equal(JSON.stringify(a.P.mats),m)}
+ for(const p of [3,4,5]){const a=forge(p,.99);a.doUp();assert.equal(a.it.plus,p);assert.ok(a.P.inv.includes(a.it));assert.equal(a.P.mats.protect,1)}
 });
-test('protect consumes one charm on failed risky upgrade and keeps item',()=>{
- const {it,P,$}=forge(5,.99);$('#upProt').checked=true;$('#upGo').onclick();
- assert.equal(it.plus,5);assert.equal(P.mats.protect,0);assert.equal(P.mats.luck,1);
+test('+7, +8 ve +9 kendi tarifini harcar; şans tılsımı 10 puan ekler',()=>{
+ for(const [p,k] of [[6,['mz_tavsan','mz_tilki']],[7,['mz_domuz','mz_yun']],[8,['mz_geyik','mz_ayi','upstone']]]){const a=forge(p,0),b={...a.P.mats};a.doUp();assert.equal(a.it.plus,p+1);assert.deepEqual(Object.keys(b).filter(x=>b[x]!==a.P.mats[x]).sort(),k.sort())}
+ const a=forge(8,0);a.$('#upLuck').checked=true;a.$('#upLuck').onchange();assert.equal(a.$('#upOdds').textContent,'%30');a.doUp();assert.equal(a.P.mats.luck,0);a.doUp();assert.equal(a.it.plus,9);assert.equal(a.P.gold,50000);
+ const y=forge(6,0,{mats:{mz_tilki:0}});y.doUp();assert.equal(y.it.plus,6);assert.equal(y.P.gold,100000);
+});
+test('Koruma Tılsımı eşyayı kurtarır, korumasız eşya yanar',()=>{
+ const a=forge(6,.99);a.$('#upProt').checked=true;a.doUp();assert.equal(a.it.plus,6);assert.ok(a.P.inv.includes(a.it));assert.equal(a.P.mats.protect,0);assert.equal(a.P.mats.mz_tavsan,2);
+ const b=forge(6,.99);b.doUp();assert.equal(b.P.inv.length,0);assert.equal(b.P.mats.protect,1);
+});
+test('başlangıç eşyasının ilk +7 denemesi bir kez ücretsiz korunur',()=>{
+ const a=forge(6,.99,{bound:true});a.$('#upProt').checked=true;a.doUp();assert.ok(a.P.inv.includes(a.it));assert.equal(a.P.mats.protect,1);assert.equal(a.P.ucretsizKoruma,1);a.$('#upProt').checked=false;a.doUp();assert.equal(a.P.inv.length,0);
 });
 test('twenty-seven separate Kor sites use walkable ground off roads and fixed respawn locations',()=>{
  const maps=src('src/game_maps.js');

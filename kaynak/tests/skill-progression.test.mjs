@@ -32,9 +32,8 @@ test('normal 15 to M1 with a point, nine books to G1, nine stones to P; invalid 
  for(let i=2;i<=9;i++){assert.equal(c.useMat('grandstone'),true);assert.equal(c.labels(st.a[0]),'G'+i)}
  assert.equal(c.useMat('grandstone'),true);assert.equal(c.labels(st.a[0]),'P');assert.equal(st.a[0],34);assert.equal(P.mats.grandstone,0);assert.equal(P.sp,sp);assert.equal(c.skillUp(0),false);assert.match(c.badge(34),/>P</);
 });
-test('stone selection is not random with multiple eligible skills, and only seal sources drop it',()=>{
+test('stone selection is not random with multiple eligible skills',()=>{
  const {c,P,events}=make({cls:'war',lvl:60,sp:0,mats:{grandstone:2}});const st=c.ensure(P,true);st.a[0]=25;st.a[1]=33;assert.equal(c.useMat('grandstone'),false);assert.equal(P.mats.grandstone,2);assert.ok(events.includes('skills'));assert.equal(c.skillUp(1,'stone'),true);assert.equal(P.mats.grandstone,1);assert.equal(st.a[1],34);
- c.Math.random=()=>.29;assert.equal(c.rollTable({}, {},1,'s_s1')[0].id,'grandstone');assert.equal(c.rollTable({}, {},1,'m_wolf').length,0);assert.equal(c.rollTable({}, {},1,'b_boss').length,0);c.Math.random=()=>.31;assert.equal(c.rollTable({}, {},1,'s_s1').length,0)
 });
 test('tier visual color, effect scale, power, damage and camera shake increase to Perfect Master',()=>{
  const {c,P}=make({cls:'war',lvl:90,sp:0,mats:{}});const st=c.ensure(P,true),ranks=[15,16,25,34],profiles=ranks.map(c.rank),stats=ranks.map(l=>{st.a[0]=l;return c.skStat(0)});

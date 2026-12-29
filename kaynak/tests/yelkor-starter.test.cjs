@@ -1,4 +1,4 @@
-const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+require('./denge-ortak.cjs');const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(path.join(__dirname,'../'+f),'utf8');
 const pre=read('base_pre.js'),s=read('src/game_yelkor_starter.js'),maps=read('src/game_maps.js');
 const math=pre.slice(pre.indexOf('function hash('),pre.indexOf('/* YELKOR_TERRAIN */'));
@@ -6,7 +6,7 @@ const definitions=s.slice(s.indexOf('const HUNT_BANDS='),s.indexOf('const STARTE
 const points=s.slice(s.indexOf('function huntBandAt'),s.indexOf('// Root-space combat'));
 const camps=s.slice(s.indexOf('const HUNT_POOL='),s.indexOf('function releaseHuntSlot'));
 const collisions=maps.slice(maps.indexOf('let COLG=null'),maps.indexOf('// ---- Tepegöz ve arenası'));
-const ctx=vm.createContext({console,Math});
+const ctx=vm.createContext({...KD_ORTAK,console,Math});
 vm.runInContext(math+'\n'+read('src/yelkor_terrain.js')+'\n'+`
 const COL=[],ents=[],SAFE={x:VILLAGE.x,z:VILLAGE.z,r:VILLAGE.r-4};let walkable;
 function deckY(){return -1e9}

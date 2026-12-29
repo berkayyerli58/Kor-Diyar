@@ -1,26 +1,25 @@
+import './denge-ortak.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const hud=read('src/game_hud.js'),base=read('base_pre.js');
 function preview(){
- const tables={mob:{rolls:[{cat:'potion',ch:15,min:1,max:3}]},elite:{rolls:[{cat:'mat',id:'hide',ch:12}]},seal:{rolls:[{cat:'book',ch:32}]},boss:{rolls:[{cat:'chest',ch:100}]}};
- const state={P:{cls:'war',spec:'war_yikim'},loot:()=>({tables,pity:{on:false}}),cfgOf:e=>e,ZMAT:{},kdHp:{name:'Can',art:()=>''},kdMatIcon:id=>id,bookId:i=>'book'+i,SPECS:{war_yikim:{act:[1,2]}},KD_GRAND_DROP:.3,KD_GRAND_STONE:'grandstone',kdOzDusen:(e,r)=>r()===0?[]:assert.fail(),MATDEF:Object.fromEntries(['hide','pot_mp_l','pot_mp_s','book0','book1','grandstone','chest_alkarisi','change'].map(n=>[n,{n}])),esc:x=>x,Math:{...Math,random:()=>assert.fail('random roll')}};
- const render=new Function(...Object.keys(state),base.slice(base.indexOf('function srcOf('),base.indexOf('function dropLoot('))+hud.slice(hud.indexOf('function kdLootGroups('),hud.indexOf('const kdTargetLoot='))+';return kdLootMarkup')(...Object.values(state));
- return {render,tables,state};
+ const D=structuredClone(kdDn()),state={...KD_ORTAK,kdDn:()=>D,P:{cls:'war',q:{act:{}},lvl:10},QUEST_DEF:[{id:'ys3',ev:'collect',t:'hide'}],CFG:{monsters:{vadi_tilki:{name:'Kızıl Tilki',lvl:3}},stones:{}},cfgOf:e=>({lvl:3,name:'x',guard:'vadi_tilki',...e}),ZMAT:{vadi_ayi:'hide'},SKILLS:0,SPECS:{},KD_KITAP_DAL:[],kdElitMi:e=>!!e.kdElit,KD_AKCE_SIM:'',kdSprite:()=>'',kdMatIcon:id=>id,kdCryIcon:()=>'',kdHp:{art:()=>''},kdItemArt:()=>'',kdTierOf:()=>0,RAR:['Normal','Nadir','Epik'].map(n=>({n,c:'#fff'})),KD_GEM:{},KD_GEM_DROP:[],KD_HYD_TIP:new Map(),KD_OS_SANS:6,kdOzDusen:()=>[],MATDEF:Object.fromEntries([...Object.keys(KD_MALZ),'hide','upstone','protect','luck','grandstone',...Object.keys(KD_SANDIK).map(k=>'chest_'+k)].map(n=>[n,{n:KD_MALZ[n]?.[0]||KD_SANDIK[n.slice(6)]?.[0]||n,d:''}])),esc:x=>x,Math:Object.assign(Object.create(Math),{random:()=>assert.fail('zar atıldı')})};
+ const g=read('src/game_ganimet.js'),src=base.slice(base.indexOf('const kdMalzOf='),base.indexOf('const kdKitaplar='))+g.slice(g.indexOf('const KD_SATIR_AD='),g.indexOf('function kdSandikIcHTML('))+hud.slice(hud.indexOf('function kdLootGroups('),hud.indexOf('const kdKaynakBolge='));
+ const k=Object.keys(state).filter(n=>n!=='kdElitMi');return {render:new Function(...k,src.replace('const kdElitMi=e=>!!e?.kdElit;','const kdElitMi=e=>!!e?.kdElit;')+';return kdLootMarkup')(...k.map(n=>state[n])),D,state};
 }
-test('Target preview follows live admin values without rolling loot',()=>{
- const {render,tables}=preview(),e={kind:'mob',lvl:20};
- assert.match(render(e),/pot_mp_l/);
- const r=tables.mob.rolls[0];r.ch=47.5;r.max=4;r.n=2;
- assert.match(render(e),/2 deneme · %47,5 ×1–4/);
- r.ch=0;assert.doesNotMatch(render(e),/pot_mp_l/);
- assert.match(render({...e,elite:true}),/hide/);
- assert.match(base,/tb\('elite','Elit yaratıklar'\)/);
+test('bilgi paneli gerçek tabloyu gösterir, yönetim değişikliği hemen yansır',()=>{
+ const {render,D}=preview(),e={kind:'mob',type:'vadi_tilki'};
+ assert.match(render(e),/Kızıl Tilki Kuyruğu<\/span><small>%9</);assert.match(render(e),/Küçük iksir<\/span><small>%12</);assert.match(render({...e,kdElit:true}),/Kızıl Tilki Kuyruğu<\/span><small>%18</);
+ assert.doesNotMatch(render(e),/Efsun|kitab|grandstone/);
+ D.malz.vadi_tilki=[['mz_ayi',47.5]];assert.match(render(e),/Ayı Pençesi<\/span><small>%47,5</);assert.doesNotMatch(render(e),/Kuyruğu/);D.ganimet[0].ch=0;assert.doesNotMatch(render(e),/Küçük iksir/);
 });
-test('Seal books follow specialization and boss chests follow source',()=>{
- const {render,state}=preview(),stone={kind:'stone',lvl:5};
- assert.match(render(stone),/grandstone/);assert.match(render(stone),/book1/);
- state.P.spec=null;assert.match(render(stone),/change/);
- assert.match(render({kind:'boss',type:'alkarisi'}),/chest_alkarisi/);
+test('görev malzemesi yalnız görev etkinken düşer; taş kendi sandığını ve içeriğini gösterir',()=>{
+ const {render,state,D}=preview(),b={kind:'mob',type:'vadi_ayi'};assert.doesNotMatch(render(b),/hide/);state.P.q.act.ys3=0;assert.match(render(b),/hide \(görev\)/);
+ const y=render({kind:'stone',type:'kor8a',korKey:'kor8a'});assert.match(y,/Yosun Sandığı<\/span><small>%100/);assert.match(y,/Yosun Sandığı içeriği/);assert.match(y,/Beceri kitabı<\/span><small>%2</);assert.doesNotMatch(y,/grandstone/);
+ assert.match(render({kind:'stone',type:'aym55_3',korKey:'aym55_3'}),/Buzul Sandığı[\s\S]*grandstone<\/span><small>%5</);
+ // Yelkor'daki 25. seviye Ayaz Kor Taşı buz haritası ödülü vermez
+ const a=render({kind:'stone',type:'kor5',korKey:'kor5'});assert.match(a,/Ayaz Kor Sandığı/);assert.doesNotMatch(a,/grandstone/);
+ D.sandikOzel.ks_yosun=[{k:'kitap',ch:33}];assert.match(render({kind:'stone',type:'kor8',korKey:'kor8'}),/Beceri kitabı<\/span><small>%33</);
 });

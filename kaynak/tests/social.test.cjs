@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+require('./denge-ortak.cjs');const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const {makeRoom}=require('../../oyun/sohbet.js');
 const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8');
 function session(){
@@ -21,7 +21,7 @@ test('friendship is bilateral, with no acceptance by another client and no stale
 });
 test('party bonus requires both to hit, guild remains separate, and solo party disbands',()=>{
  const {a,b,tick,accept}=session();accept('party');
- const hit=p=>p.do('poll',null,null,{hits:[{key:'hunt_0_0_0',damage:90,x:0,z:0}]}).world.state[0];
+ const hit=p=>p.do('poll',null,null,{hits:[{key:'hunt_0_0_0',damage:101,x:0,z:0}]}).world.state[0];
  assert.ok(!hit(a).credit);assert.ok(hit(b).group);assert.ok(a.do().world.state[0].group);
  tick();assert.match(a.do('guild',null,null,{name:'Yelkor'}).error,/Muhtar/);tick();assert.equal(a.do('guild',null,null,{name:'Yelkor',pose:{x:-82,z:37,face:0,cls:'war'}}).error,null);accept('guild');assert.equal(b.do().social.guild,'Yelkor');
  tick();b.do('quit',null,'party');assert.ok(!a.do().social.party);assert.equal(a.do().social.guild,'Yelkor');
@@ -43,8 +43,8 @@ test('room GM moderation rejects ordinary users, mutes expire, events and announ
 test('boss damage table excludes overkill and broadcasts respawn',()=>{
  const {a,b,c,tick}=session();
  const hit=(p,damage)=>p.do('poll',null,null,{hits:[{key:'chief0',x:1,z:1,damage}]});
- assert.equal(hit(a,1200).world.state[0].hp,3500);assert.ok(hit(b,4000).world.state[0].credit);
- assert.match(c.do().social.report.body,/1. Bora 3500 · 2. Ay 1200/);
+ assert.equal(hit(a,1200).world.state[0].hp,4800);assert.ok(hit(b,5000).world.state[0].credit);
+ assert.match(c.do().social.report.body,/1. Bora 4800 · 2. Ay 1200/);
  for(let i=0;i<18;i++){tick(50000);c.do()}
  assert.match(c.do().social.report.body,/yeniden doğdu/);
 });
@@ -66,7 +66,7 @@ test('saldırı: savaşçıda Güç, büyücüde Zekâ; efsun puanı aynı sayı
 });
 test('five bosses use distinct walkable terrain in their level bands',()=>{
  const s=read('src/game_yelkor_starter.js'),pre=read('base_pre.js'),maps=read('src/game_maps.js');
- const world=vm.createContext({console,Math});
+ const world=vm.createContext({...KD_ORTAK,console,Math});
  vm.runInContext(pre.slice(pre.indexOf('function hash('),pre.indexOf('/* YELKOR_TERRAIN */'))+'\n'+read('src/yelkor_terrain.js')+`
  const COL=[],ents=[],SAFE={x:VILLAGE.x,z:VILLAGE.z,r:96};let walkable;
  function deckY(){return -1e9}

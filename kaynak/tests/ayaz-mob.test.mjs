@@ -1,3 +1,4 @@
+import './denge-ortak.cjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 const oku=f=>fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),M=oku('ayaz_mob.js'),S=fs.readFileSync(new URL('../../oyun/sohbet.js',import.meta.url),'utf8'),varlik=f=>new URL('../../oyun/assets/'+f,import.meta.url);
 const al=(s,a,b)=>{const i=s.indexOf(a);return s.slice(i,s.indexOf(b,i))};

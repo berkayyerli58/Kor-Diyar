@@ -47,7 +47,8 @@ const SPECS={
 SPECS.war_yikim.act[1]={...SPECS.war_kilic.act[1]};
 const SPEC_LV=5,ACT_MAX=34;
 const KD_FIXED_SPEC=Object.freeze({war:'war_yikim',mag:'mag_element',spi:'spi_ilahi'});
-const KD_GRAND_STONE='grandstone',KD_GRAND_DROP=.30;
+const KD_GRAND_STONE='grandstone';
+const KD_KITAP_DAL=['war_yikim','war_zihin','nin_golge','nin_gok','mag_element','mag_silah','spi_ejderha','spi_sifa'];// düşebilen kitaplar: oynanabilir bütün yollar
 function kdRankLabel(l){return l<=0?'—':l<=15?String(l):l<=24?'M'+(l-15):l<=33?'G'+(l-24):'P'}
 function kdRankUpgrade(l){return l<16?'point':l<25?'book':l<34?'stone':'max'}
 function kdRankBadge(l){return l>=16?'<span class="kd-rank-mark kd-rank-'+(l<25?'m':l<34?'g':'p')+'">'+kdRankLabel(l)+'</span>':''}
@@ -221,8 +222,16 @@ function tickStatus(dt){for(const e of ents){if(e.dead)continue;if(e.stun>0)e.st
 {const _m=updMob;updMob=function(e,dt){if(e.stun>0||e.root>0){e.moving=false;if(e.stun>0)return}_m(e,(e.slow?dt*(1-e.slow):dt))}}
 {const _b=updBoss;updBoss=function(e,dt){if(e.stun>0){e.moving=false;e.stun-=dt*.5;return}_b(e,e.slow?dt*(1-e.slow*.5):dt)}}
 // yetenek hasarı: bonuslar, nüfuz, kritik, can emme
-let SKHIT=false;const KD_SKILL_DMG=.66;// yetenekler normal vuruşu ezmez
-function skHit(e,mult,o={}){if(!e||e.dead)return;const mage=P.cls==='mag'&&typeof KD_MAGE_MARK!=='undefined'&&Object.hasOwn(KD_MAGE_MARK,this?.id);if(!mage&&this?.id&&this.t!=='spin'&&typeof kdHitFx==='function')kdHitFx(this.id,this.lv||1,e.x,gY(e.x,e.z)+(e.kind==='stone'?1.7:1.05*sizeOf(e)),e.z,face,e.kind==='boss'?1.5:1);SKHIT=true;let m=mult*KD_SKILL_DMG*(1+(S.skillp||0)/100);if(S.pen&&e.kind!=='stone')m*=1+S.pen/220;if(o.execute&&e.hp/e.maxhp<o.execute)m*=2.4;if(o.exec2&&e.kind==='boss')m*=1.5;
+let SKHIT=false;const KD_SKILL_DMG=.66;// yalnız oyuncuya karşı
+/* Yaratığa karşı beceri: bir kullanımın toplamı (bütün darbeler + zehir, yanma, kanama) kdDengeBeceri'nin verdiği düz vuruş sayısına eşitlenir.
+   KD_BECERI_PAY: becerinin tek hedefe toplam kaç kez s.mult uyguladığı ve süreli hasarının beklenen toplamı. */
+const KD_BECERI_PAY={ardisik:[5],okyagmuru:[8],bicakcevirme:[3,.32*5*.35],songolge:[1,.52*6*.75],zehirok:[1,.55*6*.75],alevdarbe:[1,.4*4]};
+function kdBeceriDuz(s){ // tek kullanımın hedefteki toplamı, düz vuruş cinsinden
+ const id=s.id||s.bs||'',b=SKILLS().find(q=>q.id===(s.id||'')||s.bs&&q.bs===s.bs)||s,B=kdDn().beceri,alan=s.alan||s.radius||s.en>3?B.alan/100:1;
+ if(id==='ateshayalet_mermi')return kdDengeBeceri(kdDn(),s.lv)*.22*(B.ozel.ateshayalet??100)/100;
+ return kdDengeBeceri(kdDn(),s.lv)*kdDengeBekleme(b.cd||s.cd||8)*alan*(B.ozel[id]??100)/100}
+function kdBeceriKat(s,mult){const m=s?.mult>0?s.mult:mult;if(!(m>0))return KD_SKILL_DMG;const pay=KD_BECERI_PAY[s?.id]||[1];return kdBeceriDuz(s||{})*kdDuzBirim()/(m*pay[0]+(s?.id==='ateshayalet_mermi'?.6:pay[1]||0))}
+function skHit(e,mult,o={}){if(!e||e.dead)return;const mage=P.cls==='mag'&&typeof KD_MAGE_MARK!=='undefined'&&Object.hasOwn(KD_MAGE_MARK,this?.id);if(!mage&&this?.id&&this.t!=='spin'&&typeof kdHitFx==='function')kdHitFx(this.id,this.lv||1,e.x,gY(e.x,e.z)+(e.kind==='stone'?1.7:1.05*sizeOf(e)),e.z,face,e.kind==='boss'?1.5:1);SKHIT=true;const kat=e.kdDuel||e.kdPvp?KD_SKILL_DMG:kdBeceriKat(this,mult);let m=mult*kat*(1+(S.skillp||0)/100);if(S.pen&&e.kind!=='stone')m*=1+S.pen/220;if(o.execute&&e.hp/e.maxhp<o.execute)m*=2.4;if(o.exec2&&e.kind==='boss')m*=1.5;
  if(S.spellCrit&&Math.random()*100<S.spellCrit)m*=1.6+(S.critDmg||0)/100;if(S.rageDmg&&RAGE.v>=100)m*=1+S.rageDmg/100;const h0=e.hp;
  if(mage&&(e.kdDuel||e.kdPvp)){
   e.kdPendingMage={id:this.id,t:this.t,lv:this.lv};
@@ -233,7 +242,7 @@ function skHit(e,mult,o={}){if(!e||e.dead)return;const mage=P.cls==='mag'&&typeo
  if(dealt>0&&this?.t==='nin'&&!e.kdDuel&&!e.kdPvp)kdNinImpact(this,e);
  if(o.leech||S.leech){const h=dealt*((o.leech||0)+(S.leech||0)/100);if(h>=1){P.hp=Math.min(S.hp,P.hp+h)}}
  if(o.stun)e.stun=Math.max(e.stun||0,e.kind==='boss'?o.stun*.35:o.stun);if(o.slow){e.slow=o.slow;e.slowT=o.slowT||3}if(o.root)e.root=e.kind==='boss'?o.root*.3:o.root;
- if(o.burn)addDot(e,KD_SKILL_DMG*o.burn*(1+(S.burnM||0)/100),4*(1+(S.burnM||0)/100),mage?kdSkillRank(this.lv||1).hi:0xff7a2a);if(o.poison)addDot(e,KD_SKILL_DMG*o.poison*(1+(S.poisonM||0)/100),o.poisonT||6,0x7aff5a);if(o.bleed)addDot(e,KD_SKILL_DMG*o.bleed,4,0xff3040)}
+ if(o.burn)addDot(e,kat*o.burn*(1+(S.burnM||0)/100),4*(1+(S.burnM||0)/100),mage?kdSkillRank(this.lv||1).hi:0xff7a2a);if(o.poison)addDot(e,kat*o.poison*(1+(S.poisonM||0)/100),o.poisonT||6,0x7aff5a);if(o.bleed)addDot(e,kat*o.bleed,4,0xff3040)}
 // Öfke yalnızca Yıkım Ustası'nın aktif Öfke Patlaması için bir kaynak.
 {const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(hit&&!opts.secondary)RAGE.add(6);return hit}}
 {const _h=hurtMe;hurtMe=function(d,raw){if(god||dead)return 0;if(S.dodge&&Math.random()*100<S.dodge){pop(P.x,P.y+2.6,P.z,'Kaçındı','hl');return 0}const damage=_h.apply(this,arguments);if(damage>0)RAGE.add(4);return damage}}
@@ -367,8 +376,8 @@ function kdRankCrest(before,after){
  el.animate([key(0,5,.75),{...key(1,-6,1.05),offset:.14},{...key(1,-10,1),offset:.72},key(0,-27,.98)],2200).onfinish=()=>el.remove()
 }
 const bookId=i=>'book_'+P.spec+'_'+i;
-MATDEF[KD_GRAND_STONE]={n:'Yüce Ruh Taşı',c:'#ffce58',d:'Kadim mühürlerden düşer. Grand Master yeteneğini bir kademe yükseltir; G9 sonrasında Perfect Master olur.',grand:true};
-refreshBooks=function(){for(const [k,s] of Object.entries(SPECS))s.act.forEach((a,i)=>{MATDEF['book_'+k+'_'+i]={n:'Kitap: '+a.n,c:'#a3caff',d:`${s.n} beceri kitabı. Master yeteneğini bir kademe yükseltir.`,book:i,spec:k}})};refreshBooks();
+MATDEF[KD_GRAND_STONE]={n:'Yüce Ruh Taşı',c:'#ffce58',d:'Ayaz Dağları Kor Taşı ve üst seviye patron sandıklarından çok seyrek çıkar. Grand Master yeteneğini bir kademe yükseltir; G9 sonrasında Perfect Master olur.',grand:true};
+refreshBooks=function(){for(const [k,s] of Object.entries(SPECS))s.act.forEach((a,i)=>{MATDEF['book_'+k+'_'+i]={n:a.n+' Beceri Kitabı',c:'#a3caff',d:`${CLASSES[s.cls]?.n||''} · ${s.n}. ${a.n} yeteneği Master kademesindeyken okunur ve bir kademe yükseltir.`,book:i,spec:k}})};refreshBooks();
 function kdUseGrandStone(){
  if(!(P.mats[KD_GRAND_STONE]>0))return false;
  const eligible=SKILLS().map((_,i)=>i).filter(i=>kdRankUpgrade(skLv(i))==='stone');
@@ -379,8 +388,6 @@ function kdUseGrandStone(){
  kdCharSwitch('skills');log('Yüce Ruh Taşı: geliştirmek istediğin G yeteneğini seç.','#ffce58');return false
 }
 {const _um=useMat;useMat=function(id){const m=MATDEF[id];if(m?.grand)return kdUseGrandStone();if(m&&m.spec){if(!(P.mats[id]>0))return false;if(kdDalOf(P)!==P.spec||SPECS[m.spec]?.cls!==P.cls){log('Bu kitap senin sınıfına ait değil.','#ff8a70');return}if(kdRankUpgrade(skLv(m.book))!=='book'){log('Bu kitap yalnızca Master kademesinde okunur.','#ff8a70');return}const k=bookId(m.book);if(id!==k&&P.mats[id]>0){P.mats[id]--;P.mats[k]=(P.mats[k]||0)+1}return skillUp(m.book,'book')}_um(id)}}
-{const _rt=rollTable;rollTable=function(...a){const out=_rt(...a);if(!out)return out;for(const o of out)if(o.kind==='mat'&&/^book\d$/.test(o.id)){if(!P.spec){o.id='mat_odun';o.kind='gold';o.q=Math.max(5,(o.q||1)*25)}else o.id=bookId(kdBookSlot())}
- if(typeof a[3]==='string'&&a[3].startsWith('s_')&&Math.random()<KD_GRAND_DROP)out.push({kind:'mat',id:KD_GRAND_STONE,q:1});return out}}
 NPCS.push({id:'ustasi',n:'Yetenek Ustası Doruk',r:'Beceri Eğitimi',x:SPAWN.x+14,z:SPAWN.z-6,f:-Math.PI/2,open:()=>openSys('master')});
 
 function kdLesson(p,near){
