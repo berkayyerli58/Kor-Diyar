@@ -99,7 +99,7 @@ function kdRenderCharacter(force=false){
   nav.dataset.current=tab;
   nav.innerHTML=KD_PAGES.map(([id,title,icon,k])=>{
    const label=title+(k?' ('+k+')':'');
-   return '<button type="button" data-panel="'+id+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(id===tab)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">'+(MIC[icon]||'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 6v2"/>')+'</svg></button>'
+   return '<button type="button" data-panel="'+id+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(id===tab)+'">'+(typeof kdSimge==='function'?kdSimge({person:'karakter',book:'beceri',scroll:'gorev'}[icon]):'')+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">'+(MIC[icon]||'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 6v2"/>')+'</svg></button>'
   }).join('');
   nav.onclick=e=>{const b=e.target.closest('[data-panel]');if(b)kdCharSwitch(b.dataset.panel)};
   $('#kdCharTitle').textContent=KD_PAGES.find(p=>p[0]===tab)[1];

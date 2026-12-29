@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.257 — Yeni klasik arayüz
+- Ayrıntı: `kaynak/docs/arayuz-257.md`. Görünüş `kaynak/arayuz.css`, davranış `kaynak/src/game_arayuz.js`, parçalar `kaynak/tools/arayuz`.
+- Gerçek fare ve klavyeyle denendi (1920×1080, düşük kalite, yazılımsal çizici): giyme, sürükleme, iksir, kısayol, dükkân, depo, sohbet, ESC sırası, ayarların saklanması ve geri alınması, binek, harita. Görüntü 1366×768 ve 3840×2160'ta da kontrol edildi.
+- Denenmedi: ekran kartında FPS, iki gerçek oyuncu arasında ticaret, grup paneli, patron levhası.
+
 ## 2026.12.29.255 — Yelkor kapıları ve yer döşemesi
 - Döşeme araziyle birebir aynı yükseklikteydi (yaklaşık 4.400 m²); `KD_DOSEME_PAY` ile 1,2 cm kaldırıldı, meydan plakalarının altında kalır.
 - Kapı geçidindeki kemer taşları duvarla aynı düzlemdeydi, 4 cm öne alındı. Orta geçidin kanatları kaldırıldı, çarpışma kutusu buna göre daraltıldı.

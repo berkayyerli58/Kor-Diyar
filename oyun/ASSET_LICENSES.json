@@ -1,4 +1,5 @@
 {
+ "klasik_arayuz_257": {"note": "Klasik arayüz: çerçeve, düğme, yuva, halka ve menü simgeleri kaynak/tools/arayuz ile, beceri simgeleri kaynak/tools/ikon/yetenek.py ile, arayüz sesleri kaynak/tools/ses_arayuz.py ile üretildi; dışarıdan görsel ya da ses alınmadı. Yazı tipi PT Sans (ParaType, SIL OFL 1.1, @fontsource/pt-sans); lisans: oyun/assets/fonts/OFL_ptsans.txt."},
  "ay_isigi_245": {
   "note": "Ay Işığı iki yol: ejderha modeli tools/ay/ejderha.py ile sıfırdan üretildi; simgeler tools/ay/figur.py ve tools/ikon/yetenek.py, efektler gölgelendirici kodu. Sesler oyunda zaten bulunan ücretsiz kayıtlardan tools/ses_ay.py ile katmanlandı. Dışarıdan yeni dosya alınmadı.",
   "files": [

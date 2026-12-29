@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.29.256';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.29.257';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -913,6 +913,8 @@ function potion(){if(dead||kdNoPot())return false;if(P.hp>=S.hp){log('Canın zat
 const mountSoon=()=>log('Binekler yeni grafik sistemine taşınıyor; bir sonraki güncellemede geliyor.','#f3d36a');
 
 /* ---------- GİRDİ ---------- */
+// game_arayuz.js: ses grubunun payı ve mini harita yakınlığı
+let kdSesPay=()=>1,KDMZ=(()=>{try{const v=+localStorage.getItem('kut_mmz');return v>=.4&&v<=2.5?v:1}catch(_){return 1}})();
 const typing=e=>e.target&&e.target.matches&&e.target.matches('input,textarea,select');
 addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
  if(k==='F9'){e.preventDefault();toggleWin('wAdm');return}
@@ -1763,7 +1765,7 @@ function playSnd(cat,x,z,vol=1,rate=1,listener=null){if(!AC)return false;const L
  // asynchronous audio decoding can change P. Respect both sound sliders.
  const lx=listener?.x??P.x,lz=listener?.z??P.z,lyaw=yaw;
  const go=b=>{try{if(own&&(seq!==SND.nidaId||P.opt?.nida===false||dead)||SND.live>=SND.max+(own?2:0))return;
-  let v=vol*(typeof VOL==='undefined'?1:clamp(VOL.master??1,0,1)*clamp(VOL.sfx??1,0,1));
+  let v=vol*(typeof VOL==='undefined'?1:clamp(VOL.master??1,0,1)*clamp(VOL.sfx??1,0,1))*(typeof kdSesPay==='function'?kdSesPay(cat):1);
   if(x!==undefined){const d=Math.hypot(x-lx,z-lz);v*=clamp(1-d/45,0,1)}
   if(v<=.005)return;
   const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate*R(.93,1.07);const g=AC.createGain();
@@ -1841,7 +1843,7 @@ function kdMapReadout(region,x,z,fps,nowMs=Date.now()){
 }
 function zoneName(){return yelkorLandName(P.x,P.z)}
 const mm=$('#mmc').getContext('2d');
-function drawMini(){const W=180,sc=W/2/120;mm.clearRect(0,0,W,W);mm.save();mm.beginPath();mm.arc(90,90,90,0,7);mm.clip();mm.fillStyle='#22351d';mm.fillRect(0,0,W,W);
+function drawMini(){const W=180,sc=W/2/120/KDMZ;mm.clearRect(0,0,W,W);mm.save();mm.beginPath();mm.arc(90,90,90,0,7);mm.clip();mm.fillStyle='#22351d';mm.fillRect(0,0,W,W);
  const vx=90+(SAFE.x-P.x)*sc,vz=90+(SAFE.z-P.z)*sc;mm.fillStyle='#9c8a5e';mm.beginPath();mm.arc(vx,vz,SAFE.r*sc,0,7);mm.fill();mm.strokeStyle='#3d7fb0';mm.lineWidth=4;mm.beginPath();for(let z=-320;z<=320;z+=20){const x=90+(riverX(z)-P.x)*sc,y=90+(z-P.z)*sc;z===-320?mm.moveTo(x,y):mm.lineTo(x,y)}mm.stroke();
  for(const r of YELKOR_ROADS){mm.strokeStyle='#c3a579';mm.lineWidth=r.width*sc*2;mm.beginPath();r.points.forEach(([x,z],i)=>{const a=90+(x-P.x)*sc,b=90+(z-P.z)*sc;i?mm.lineTo(a,b):mm.moveTo(a,b)});mm.stroke()}
  for(const n of NPCS){if(n.guard)continue;const x=90+(n.x-P.x)*sc,y=90+(n.z-P.z)*sc;if(x<0||x>180||y<0||y>180)continue;mm.fillStyle=n.id==='seyis0'?'#f5ba59':'#c7e8a8';mm.beginPath();mm.arc(x,y,2.2,0,7);mm.fill()}
