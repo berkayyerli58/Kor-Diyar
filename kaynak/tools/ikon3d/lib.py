@@ -49,9 +49,13 @@ def cek(yol,yon=(0,-1,.32),pay=1.06,don=0):
     for o in S.objects:
         if o.type=='LIGHT' and o.data.type=='AREA' and not o.get('sabit'):o.location=c+(o.location*k);o.data.size*=k;o.data.energy*=k*k
     S.render.filepath=yol;bpy.ops.render.render(write_still=True);renk(yol)
+KORDUZ=False
 def renk(yol):
     from PIL import Image,ImageEnhance
-    i=Image.open(yol).convert('RGBA');a=i.getchannel('A');r=i.convert('RGB');r=ImageEnhance.Color(r).enhance(1.22);r=ImageEnhance.Contrast(r).enhance(1.10);i=r.convert('RGBA');i.putalpha(a);i.save(yol)
+    i=Image.open(yol).convert('RGBA');a=i.getchannel('A');r=i.convert('RGB');r=ImageEnhance.Color(r).enhance(1.22);r=ImageEnhance.Contrast(r).enhance(1.10);
+    if KORDUZ:# akkor turuncu, ekran eğrisinde pembeye kaçmasın
+        import numpy as np;q=np.asarray(r).astype(float);w=np.clip((q[...,0]-q[...,2]-70)/50,0,1)*np.clip((q[...,0]-170)/50,0,1);q[...,2]*=1-.75*w;q[...,1]*=1+.05*w;r=Image.fromarray(q.clip(0,255).astype('uint8'))
+    i=r.convert('RGBA');i.putalpha(a);i.save(yol)
 # ---------- malzeme ----------
 def mat(ad='m',renk='#888888',met=0,pur=.5,**k):
     """k: bump, bolcek, trans, sss, sssr, coat, sheen, emis, eg, aniso, kir (oyuklarda koyuluk), asin (kenarda açık metal), leke, desen"""
@@ -91,7 +95,7 @@ def mat(ad='m',renk='#888888',met=0,pur=.5,**k):
     if 'damar' in k:# lif boyunca damar: (koyu, ölçek, yön)
         d,sc,y=k['damar'];h=N(sc,8,.7,olc(tc,y),1.2);rk=karis(rampa(h,(.38,'#ffffff'),(.62,'#000000')),rk,d);son=bump(h,k.get('damarb',.5),.02,son)
     if 'fres' in k:# (iç renk, kenar rengi, iç ışıma)
-        lw=n.new('ShaderNodeLayerWeight');lw.inputs[0].default_value=.42;nn=N(3.4,7,.62,dist=2.2);ic=karis(rampa(nn,(.34,'#000000'),(.72,'#ffffff')),k['fres'][0],kar(k['fres'][0],k['fres'][1],.55));rk=karis(rampa(lw.outputs[1],(.18,'#000000'),(.85,'#ffffff')),ic,k['fres'][1]);l.new(rk,b.inputs['Emission Color']);gir('Emission Strength',k['fres'][2])
+        lw=n.new('ShaderNodeLayerWeight');lw.inputs[0].default_value=.42;nn=N(2.6,6,.58,dist=1.4);ic=karis(rampa(nn,(.30,'#000000'),(.85,'#ffffff')),k['fres'][0],kar(k['fres'][0],k['fres'][1],.55));rk=karis(rampa(lw.outputs[1],(.18,'#000000'),(.85,'#ffffff')),ic,k['fres'][1]);l.new(rk,b.inputs['Emission Color']);gir('Emission Strength',k['fres'][2])
     if 'desen' in k:son,rk=k['desen'](dict(n=n,l=l,tc=tc,N=N,rampa=rampa,karis=karis,olc=olc,bump=bump),son,rk)
     if k.get('kir',0) or k.get('asin',0):
         ao=n.new('ShaderNodeAmbientOcclusion');ao.samples=6;ao.inputs['Distance'].default_value=k.get('aod',.16)
@@ -138,7 +142,9 @@ DEMIR=lambda **k:mat('demir',k.pop('renk','#33333a'),1,**{**dict(pur=.38,purn=.1
 DERI=lambda c='#6a3f22',**k:mat('deri',c,0,**{**dict(pur=.52,purn=.12,kir=.8,kirr='#120703',asin=.45,asinc=kar(c,'#d9a878',.55),bump=.35,bolcek=46,leke=(kar(c,'#ffffff',.06),kar(c,'#000000',.5),4),coat=.12,coatr=.35),**k})
 AHSAP=lambda c='#6b4020',y=(1,9,9),**k:mat('ahsap',c,0,**{**dict(pur=.55,damar=(kar(c,'#000000',.72),3.2,y),damarb=.55,kir=.85,kirr='#0c0502',asin=.35,asinc=kar(c,'#e8c090',.5),bump=.12,bolcek=30,coat=.10,coatr=.3),**k})
 FILDISI=lambda c='#e2d2ac',**k:mat('fil',c,0,**{**dict(pur=.30,sss=.25,sssr=(.5,.3,.15),kir=.7,kirr='#3a2210',coat=.25,coatr=.15,bump=.10,bolcek=14,leke=(c,kar(c,'#8a6236',.55),3)),**k})
-BUZ=lambda c='#a9dcf8',**k:mat('buz',c,0,**{**dict(pur=.06,trans=.42,ior=1.31,bump=.22,bolcek=5,fres=(kar(c,'#0a4a86',.80),kar(c,'#ffffff',.60),.10),coat=.8,coatr=.03,asin=.95,asinc='#ffffff',asinr=.035,kir=.45,kirr='#062a48'),**k})
+BUZ=lambda c='#a9dcf8',**k:mat('buz',c,0,**{**dict(pur=.035,trans=.72,ior=1.34,bump=.10,bolcek=3.5,fres=(kar(c,'#063f78',.80),kar(c,'#ffffff',.72),.08),coat=1,coatr=.02,asin=1,asinc='#ffffff',asinr=.03,kir=.35,kirr='#052848'),**k})
+def nur(c,g=2,kn=.45):# kenara doğru eriyen ışık
+    m=bpy.data.materials.new('nur');m.use_nodes=True;n=m.node_tree.nodes;l=m.node_tree.links;e=n.new('ShaderNodeEmission');e.inputs[0].default_value=rgb(c);e.inputs[1].default_value=g;t=n.new('ShaderNodeBsdfTransparent');x=n.new('ShaderNodeMixShader');w=n.new('ShaderNodeLayerWeight');w.inputs[0].default_value=kn;l.new(w.outputs[1],x.inputs[0]);l.new(e.outputs[0],x.inputs[1]);l.new(t.outputs[0],x.inputs[2]);l.new(x.outputs[0],n.get('Material Output').inputs[0]);return m
 TAS=lambda c='#4a494d',**k:mat('tas',c,0,**{**dict(pur=.78,kir=.8,kirr='#080706',bump=.7,bolcek=7,bd=.05,leke=(kar(c,'#ffffff',.08),kar(c,'#000000',.6),5),asin=.3,asinc=kar(c,'#ffffff',.4)),**k})
 MUCEVHER=lambda c,**k:mat('muc',c,0,**{**dict(pur=.04,trans=.55,ior=1.5,coat=1,coatr=.02,fres=(kar(c,'#000000',.70),kar(c,'#ffffff',.30),.22),asin=.8,asinc=kar(c,'#ffffff',.7),asinr=.022),**k})
 FOLYO=lambda c,g=.12:mat('folyo',kar(c,'#000000',.08),1,.16,emis=g,emisr=c,bump=.05,bolcek=9)
