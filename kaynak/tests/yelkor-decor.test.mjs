@@ -84,7 +84,8 @@ test('build Yelkor with real uploaded meshes and check paths, counter signs and 
  assert.ok(path.material.transparent&&path.material.vertexColors&&!path.material.depthWrite);
  const mask=new Map();
  for(let i=0;i<position.count;i++){
-  assert.equal(position.getY(i),42);
+  // 254 ve öncesinde döşeme araziyle aynı düzlemdeydi ve yürürken titreşiyordu.
+  assert.ok(position.getY(i)-42>.008&&position.getY(i)-42<.017);
   mask.set([position.getX(i)-VILLAGE.x,position.getZ(i)-VILLAGE.z].join(),color.getW(i));
  }
  const alpha=(x,z)=>mask.get([x,z].join())||0;
@@ -110,6 +111,14 @@ test('build Yelkor with real uploaded meshes and check paths, counter signs and 
    const from=new THREE.Vector3(x+dx*Math.cos(t)-6*Math.sin(t),42+h,z-dx*Math.sin(t)-6*Math.cos(t));
    const ray=new THREE.Raycaster(from,new THREE.Vector3(Math.sin(t),0,Math.cos(t)),0,12);
    assert.equal(ray.intersectObject(gate,true).length,0);
+  }
+  // Geçidin iki yanı: kanat yok, kemer taşı duvarla aynı düzlemde değil (titreşim yapardı).
+  for(const s of [-1,1])for(const [h,v] of [[.9,0],[1.7,-.35],[1.4,3.85],[2.1,3.85],[1.4,-3.85]]){
+   const o=new THREE.Vector3(x+v*Math.sin(t),42+h,z+v*Math.cos(t)),d=new THREE.Vector3(s*Math.cos(t),0,-s*Math.sin(t));
+   const hit=new THREE.Raycaster(o,d,0,4).intersectObject(gate,true);
+   assert.ok(hit.length&&hit[0].distance>2.68,[h,v,hit[0]?.distance].join());
+   const yakin=hit.filter(q=>q.distance<2.76&&q.face.normal.lengthSq()>.5&&q.object!==hit[0].object);
+   assert.ok(yakin.every(q=>q.distance-hit[0].distance>.012),[h,v].join());
   }
  }
 });

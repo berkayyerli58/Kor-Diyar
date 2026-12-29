@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.255 — Yelkor kapıları ve yer döşemesi
+- Döşeme araziyle birebir aynı yükseklikteydi (yaklaşık 4.400 m²); `KD_DOSEME_PAY` ile 1,2 cm kaldırıldı, meydan plakalarının altında kalır.
+- Kapı geçidindeki kemer taşları duvarla aynı düzlemdeydi, 4 cm öne alındı. Orta geçidin kanatları kaldırıldı, çarpışma kutusu buna göre daraltıldı.
+- Üst üste binen yüzeyler oyun içinde üçgen taramasıyla ölçüldü: döşeme-arazi ve kapı taşı-duvar çakışması sıfır. Fiziksel ekran kartında bakılmadı.
+
 ## 2026.12.29.250 — Kara Büyücü'nün ikinci yolu: Büyülü Silah Ustası
 - Yeni yol `mag_silah`; `mag_element` değişmedi, `mag_karanlik` uykuda kaldı. Ayrıntı ve denge farkları: `kaynak/docs/buyulu-silah-250.md`.
 - Dosyalar: `game_bs_hareket.js`, `game_bs.js`, `game_bs_fx.js`; diğer dosyalarda yalnız küçük bağlantılar.
@@ -1227,9 +1232,9 @@ Hedef ve regresyon: Keskinlik ışığını avuç ve kabzaya taşı, metali gör
 ## 254 · Ninja hançer teması
 Hedef ve regresyon: Çanın son temasındaki kısa es ve yankı, yalnız yaya Ninja'nın normal hançer zincirinde. Kesen elde görünür iz, isabette uç ışığı. Boş savuruş ve ikincil hedefte ek darbe yok. Mevcut tek kamera tepkisi, hasar, süre, düşürme, yay, binek ve beceriler korunacak.
 
-## 255 · Karanlık kalkan
+## 256 · Karanlık kalkan
 Hedef ve regresyon: Büyülü Zırh gövdeyi küresel olarak sarsın. Ön yüzde siluet açık, arkada dönen duman, yüzeyde gelen darbe yönüne bağlı dalga, tek yörünge kafatası. Dehşet ve Keskinlik bağımsız kalsın. Dört renk, süre, silah bağlantısı ve kapanışı doğrula.
 
 Her iki büyücü yolu yalnız asa kullanır. Yol değişiminde ekipman korunur. Eski büyücü kılıçlarında yalnız silah türü işareti kaldırılır.
 
-255 kontrolü — Önceki bel çevresi silindiri yerine karakteri saran çift yüzlü küre kullanıldı. Chromium / SwiftShader, düşük ayar, 800×500 Yelkor denemesinde Büyülü Silah'ın altı klibi ve SP tüketimi, üç güçlendirmenin birlikte görünümü ve kapatılması kontrol edildi. İlk tam testte eski kılıç değişkeni normal saldırıyı durdurdu. Asa atışı koşulundan kaldırılınca saldırı ve beceri odaklı 37 test geçti. Fiziksel GPU ve çok oyunculu görünüm doğrulanmadı.
+256 kontrolü — Önceki bel çevresi silindiri yerine karakteri saran çift yüzlü küre kullanıldı. Chromium / SwiftShader, düşük ayar, 800×500 Yelkor denemesinde Büyülü Silah'ın altı klibi ve SP tüketimi, üç güçlendirmenin birlikte görünümü ve kapatılması kontrol edildi. İlk tam testte eski kılıç değişkeni normal saldırıyı durdurdu. Asa atışı koşulundan kaldırılınca saldırı ve beceri odaklı 37 test geçti. Fiziksel GPU ve çok oyunculu görünüm doğrulanmadı.
