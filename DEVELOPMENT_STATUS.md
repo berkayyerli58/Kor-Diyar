@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.29.259 — Saldırı+ büyüsü artık sol elde
+- `src/game_ay_el.js`: sol avuçta hacim taraması (kart içinde 5-13 adım), ortak gürültü ve kademe renkleri `game_bs_ruh.js`'ten. Ömür yalnız `P.fx.aySaldiri`'dan okunur; ek ağ iletisi, ışık ve sayaç yok.
+- Hareket süresi 1,18 sn ve etki anı 0,56 sn korunur; yalnız pozlar değişti. `game_ay_fx.js`'teki eski bilek halkası, çan ışığı ve bilek kurdelesi Saldırı+ için kaldırıldı.
+- Doğrulandı (düşük ayar): dört kademe, yan/arka, gündüz/gece, hazırlık, çan saldırısı, bitiş, yenilemede çoğalmama. Birim testi: koşu hızında elden ayrılmama, ölümde temizlenme.
+- Denenmedi: gerçek kartta FPS, binek üstü, iki gerçek istemci, yüksek ayar. Referans görseli iletide yoktu.
+
 ## 2026.12.29.258 — Büyülü Silah Ustası efektleri ve tecrübe küreleri
 - Tek kaynak: `kaynak/docs/buyulu-silah-ruh-258.md`. Yeni modüller `src/game_bs_ruh.js`, `src/game_kure.js`.
 - 256'nın kuralları korunur: iki yolda da yalnız asa, tek koruyucu ruh, dört saniyede bir tur.

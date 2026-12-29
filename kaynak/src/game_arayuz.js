@@ -32,8 +32,10 @@ const kdPenYer=(()=>{try{return JSON.parse(localStorage.getItem('kut_pencere')||
 const kdUiSes=(k,v=.5)=>{try{playSnd(k,undefined,undefined,v)}catch(_){}};
 function kdPenHazir(w){
  const h=w.querySelector?.(':scope>h3');if(!h||w.dataset.kdHazir)return;w.dataset.kdHazir='1';
+ // Oyun Ayarları küçültülmez: yalnız kapatma düğmesi vardır.
+ if(w.id==='wAyar')w.classList.remove('kd-kucuk');else{
  const b=document.createElement('button');b.type='button';b.className='x kd-kucult';b.title='Küçült';b.setAttribute('aria-label','Küçült');b.onclick=e=>{e.stopPropagation();const k=w.classList.toggle('kd-kucuk');b.title=k?'Büyüt':'Küçült';b.setAttribute('aria-label',b.title);w.style.zoom='';kdFitWindow(w)};h.append(b);
- h.addEventListener('dblclick',e=>{if(!e.target.closest('button'))b.click()});
+ h.addEventListener('dblclick',e=>{if(!e.target.closest('button'))b.click()});}
  let acik=!w.hidden;new MutationObserver(()=>{
   if(!w.hidden===acik)return;acik=!w.hidden;if(!started)return;
   if(acik){kdUiSes('ui_ac',.42);w.classList.remove('kd-kucuk');const y=kdPenYer[w.id];if(!y&&w.id!=='kd-sor'){for(const k of ['position','transform','right','bottom','left','top'])w.style.removeProperty(k);delete w.dataset.kdMoved}if(y&&!w.dataset.kdMoved){kdFitWindow(w);kdPlaceWindow(w,y[0]*innerWidth,y[1]*innerHeight)}}else{kdUiSes('ui_kapat',.36);w.dispatchEvent(new CustomEvent('kdkapandi'))}

@@ -71,12 +71,13 @@ const KD_AY_MOVES=Object.freeze({
   [.34,.28,.10,.32,.40,.04,.10,-.40,.82,.42,-.02,-.10,.02,-.02],
   [.48,.48,.16,.06,.22,.34,.30,-.70,.70,.12,-.08,-.36,.0,-.06],
   [.68,.36,-.10,.12,.24,.04,.30,-.45,.84,.30,-.02,-.16,.01,-.02]]},
- // Saldırı+: çan yüz önünde dik durur, sol el sap boyunca yukarı sıvazlar, sonra geniş duruş.
+ // Saldırı+: sol el göğüste güç toplar; bırakma anında iki kol yana açılır, göğüs öne çıkar, dirsekler kırık kalır.
  aysaldiri:{d:1.18,hit:.56,k:[
-  [.22,-.08,-.14,.34,-.10,-.30,.34,.06,1,.04,.08,.04,.065,0],
-  [.56,-.08,-.02,.36,-.10,.24,.34,.05,1,.02,-.05,-.02,.05,0],
-  [.76,.24,.22,.26,.26,-.30,.14,-.24,.96,.10,-.05,-.20,.085,.02],
-  [.94,.24,.12,.28,.24,-.32,.14,-.22,.96,.14,-.02,-.14,.06,.01]]}
+  [.17,.16,-.33,.17,-.05,-.17,.34,-.10,.94,.30,.04,.02,.05,0],
+  [.34,.30,-.16,.17,.22,-.08,.30,-.22,.94,.24,-.05,0,.045,0],
+  [.56,.37,-.06,.20,.38,.00,.22,-.34,.92,.16,-.15,0,.035,0],
+  [.74,.38,-.04,.19,.39,.02,.21,-.34,.92,.16,-.16,0,.03,0],
+  [.94,.30,-.20,.15,.27,-.20,.19,-.20,.95,.22,-.03,0,.035,0]]}
 });
 // Kök ve ayaklar. sol/sag: ayağın [x,y,z] adımı; yer değişmez, oyun konumu hiç kaymaz.
 const kdAyAdim=(t,S,a,b,c,d,boy,kal)=>{const g=S(t,a,b),q=S(t,c,d),o=Math.sin(Math.PI*Math.max(0,Math.min(1,(t-a)/(b-a))))+Math.sin(Math.PI*Math.max(0,Math.min(1,(t-c)/(d-c))));return [0,kal*Math.max(0,o),boy*g*(1-q)]};
@@ -92,7 +93,7 @@ const KD_AY_BODY=Object.freeze({
  simsekpence:(t,S)=>({up:0,yaw:0,z:.16*S(t,.28,.46)*(1-S(t,.68,.98)),sag:[0,0,0],sol:kdAyAdim(t,S,.24,.44,.70,.98,.32,.08)}),
  aysifa:(t,S)=>({up:0,yaw:0,z:.05*S(t,.30,.52)*(1-S(t,.78,1.04)),sag:kdAyAdim(t,S,.26,.46,.80,1.04,.16,.04),sol:[0,0,0]}),
  aycabuk:(t,S)=>{const u=Math.sin(Math.PI*Math.max(0,Math.min(1,(t-.08)/.80)));return {up:.05*u*u,yaw:.24*S(t,.10,.46)*(1-S(t,.52,.90)),z:0,sag:[-.02*u,.20*u*u,-.20*u*u],sol:[0,.05*u*u,0]}},
- aysaldiri:(t,S)=>({up:0,yaw:0,z:0,open:.15*S(t,.50,.74)*(1-S(t,.94,1.14))})
+ aysaldiri:(t,S)=>({up:0,yaw:0,z:0,open:.10*S(t,.04,.24)*(1-S(t,.92,1.14))})
 });
 // Eski dalların kaldırılan klipleri oyunda üretilmez; yalnız normal vuruşlar ve yeni on iki beceri hazırlanır.
 const KD_AY_ESKI_KLIP=new Set(['ilahidarbe','ruhmizrak','kutsal','yargi','ejderalev','ruhpence','kadimnefes','ejderfirt','ejderyankisi','goldspirit']);

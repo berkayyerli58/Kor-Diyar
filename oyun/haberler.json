@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.29.258",
+ "surum": "2026.12.29.259",
  "haberler": [
+  {
+   "tarih": "29 Aralık",
+   "baslik": "Saldırı+ büyüsü artık sol elde",
+   "maddeler": [
+    "Ay Işığı · Saldırı+: güçlendirme sürdükçe sol avucunda canlı, elektriksel bir büyü taşırsın. Saldırı bonusu, süre, bekleme ve SP aynıdır.",
+    "Sıcak çekirdek, ters yönde akan iki enerji katmanı, kısa ömürlü dallanan elektrikler, ruhsal sis ve küçük kıvılcımlar elinle birlikte hareket eder.",
+    "Kademe yükseldikçe yalnız renk değil; damar sayısı, sis ve hareket de zenginleşir.",
+    "Yeni hazırlık hareketi: sol el göğse kalkar, kollar yana açılır, başının üstünde büyük bir enerji küresi doğup dağılır.",
+    "Güçlendirmeyi alan grup arkadaşının elinde de görünür; süre bitince yumuşakça söner.",
+    "Oyun Ayarları penceresinden küçültme düğmesi kaldırıldı."
+   ]
+  },
   {
    "tarih": "29 Aralık",
    "baslik": "Büyülü Silah Ustası efektleri ve tecrübe küreleri",
