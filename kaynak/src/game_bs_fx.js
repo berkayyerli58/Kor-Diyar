@@ -1,7 +1,7 @@
 /* =================== BÜYÜLÜ SİLAH USTASI · GÖRÜNÜŞ (250) ===================
    Tek giriş: kdBsFx(ad, kademe, x,y,z, yön, a, b). Hasar vermez; karşı oyuncuda da aynı çağrı çizilir. Renkler yalnız ortak
    beceri kademesinden gelir (kdSkillRank → kdZhRenk); siyah duman yalnız ikinci katmandır.
-   Süren etkiler gerçek yüzeylere oturur: kılıcın kendi ağzı, bedenin ve sol kolun kendi örgüsü. Oyuncu başına en çok sekiz çizim. */
+   Süren etkiler gerçek yüzeylere oturur: kılıcın kendi ağzı, bedenin ve sol kolun kendi örgüsü. Halka, kor ve kafatasları ortak geometri kullanır. */
 
 /* ---- biçimler ---- */
 // Parmak ucunda büyüyen çekirdek: karanlık göz, parlak kenar.
@@ -22,13 +22,6 @@ const KD_BS_DUMAN_FS=`void main(){float u=vUv.x,v=(vUv.y-.5)*2.,k=uAge,n=n2(vec2
 // Kırılma: cam gibi açılan parçalar ve ilerleyen çatlak kenarları. uIc 1 ise halka içe büzülür (çözülen büyü).
 const KD_BS_KIRIK_FS=`${KD_CE_GLSL.slice(KD_DEV_GURULTU.length)}uniform float uIc;void main(){vec2 p=(vUv-.5)*2.;float r=length(p);if(r>1.)discard;float k=uAge,e=1.-pow(1.-k,2.8),R=mix(.12+.80*e,.92*(1.-e)+.05,uIc);vec2 q=p*(3.4-.9*e)+uSeed,w=vor(q);float ken=1.-smoothstep(.02,.10,w.y-w.x),par=h2(floor(q*1.7)+3.),bant=exp(-pow((r-R)/(.15+.06*par),2.)),ice=smoothstep(R+.05,R*.2,r)*(1.-uIc)*(1.-smoothstep(.12,.55,k)),is=exp(-r*r*16.)*(1.-smoothstep(0.,.35,k))*(1.-uIc*.5),kop=step(.30+.62*k,par+.32),son=1.-smoothstep(.40,1.,k);float g=ken*(bant*1.25+ice*.75)*kop+bant*.20*kop;vec3 c=mix(uBase,uHi,clamp(g*1.2,0.,1.))*g+uCore*(is*.9+ken*bant*kop*.35);gl_FragColor=vec4(c*son*uGuc*yak(),min(.78,(bant*kop*.36+ice*.30+g*.45+is*.4)*son));}`;
 /* Dehşet'in yüzleri: özgün, yarı saydam, uzayıp dağılan bir çığlık. Göz çukurları karanlık, gözler ince birer yarıktır. */
-const KD_BS_YUZ_FS=`uniform float uAyna;void main(){vec2 p=(vUv-.5)*2.;p.x*=uAyna;float k=uAge,alt=(1.-smoothstep(-.9,.25,p.y)),n=n2(vec2(p.x*3.+uSeed,p.y*2.6+k*5.)),m=n2(vec2(p.x*7.-uSeed,p.y*5.+k*8.));p.x+=(n-.5)*(.09+.34*alt)+.05*sin(p.y*6.+k*10.+uSeed);p.y+=(m-.5)*.06;float ac=smoothstep(.08,.40,k);vec2 q=p-vec2(0.,.16);float d=length(q*vec2(1.62-.25*step(0.,q.y),q.y>0.?1.25:.92)),bas=1.-smoothstep(.56,.80,d),rim=exp(-pow((d-.66)/.10,2.));
- vec2 e=vec2(abs(p.x)-.225,p.y-.24);e.y-=e.x*.62;float cuk=1.-smoothstep(.55,1.15,length(e/vec2(.165,.105))),goz=exp(-pow(e.y/.020,2.)-pow(e.x/.085,2.)),kas=exp(-pow((e.y-.125+.30*e.x*e.x)/.030,2.))*(1.-smoothstep(.08,.24,abs(e.x))),burun=(1.-smoothstep(.5,1.,abs(p.x)/(.035+.11*clamp(.10-p.y,0.,.16))))*smoothstep(-.09,-.04,p.y)*(1.-smoothstep(.02,.10,p.y));
- vec2 a=vec2(p.x,p.y+.36);float ag=1.-smoothstep(.72,1.05,length(a/vec2(.135+.035*ac,.07+.23*ac))),agk=exp(-pow((length(a/vec2(.135+.035*ac,.07+.23*ac))-1.)/.16,2.)),yan=exp(-pow((abs(p.x)-.36-.10*p.y)/.05,2.))*(1.-smoothstep(-.05,.12,p.y))*smoothstep(-.55,-.2,p.y),sac=pow(1.-abs(2.*n2(vec2(p.x*9.+uSeed,p.y*1.6-k*4.))-1.),4.)*smoothstep(.15,.75,abs(p.y-.1)+abs(p.x)*.5);
- float lif=.35+.9*pow(n2(vec2(p.x*13.+uSeed,p.y*2.2-k*3.)),1.5),del=max(cuk,max(ag,burun)),g=(bas*(.10+.30*m)+rim*.40*lif+kas*.38*bas+agk*.30*bas*lif+yan*.26*bas+sac*.42*(1.-smoothstep(.70,1.05,length(p))))*(1.-del*.94),er=n2(p*4.+uSeed)*.6+n2(p*10.)*.4,coz=smoothstep(k*1.45-.62,k*1.45-.36,er),al=smoothstep(0.,.14,k)*coz*(1.-smoothstep(.86,1.,k))*(1.-smoothstep(.86,1.,length(p)));float teeth=ag*smoothstep(.54,.84,abs(a.y)/(.07+.23*ac))*smoothstep(.0,.42,cos(a.x*106.));
- float smoke=smoothstep(.24,.78,er)*(1.-smoothstep(.48,1.,length(p)))*(1.-del);
- vec3 c=mix(uBase,uHi,clamp(rim*.5*lif+kas*.6,0.,.8))*g*1.42+uBase*smoke*.78+uCore*(goz*1.85+teeth*.65);
- gl_FragColor=vec4(c*al*min(1.36,uGuc),min(.88,(bas*.39+del*bas*.56+g*.40+goz*.55+smoke*.34)*al));}`;
 // Dehşet'in basıncı: yerde ilerleyen ince cephe ve arkasında çöken gölge.
 const KD_BS_BASINC_FS=`void main(){vec2 p=(vUv-.5)*2.;float r=length(p);if(r>1.)discard;vec2 d=p/max(r,.001);float k=uAge,R=.96*(1.-pow(1.-k,2.5)),n=n2(d*4.+uSeed+p*3.)*.6+n2(d*13.-k*3.)*.4,on=cep(r,R,.020,.05)*(.35+.9*n),golge=smoothstep(R,R*.45,r)*(1.-smoothstep(.05,.85,k))*(.35+.5*n),dis=pow(1.-abs(2.*n2(d*9.+uSeed)-1.),5.)*smoothstep(R*.35,R,r)*step(r,R)*.6,son=1.-smoothstep(.45,1.,k);vec3 c=mix(uBase,uHi,on)*(on+dis*.6)+uCore*on*on*.35;gl_FragColor=vec4(c*son*uGuc,min(.74,golge+on*.4)*son);}`;
 // Zırhın arkasında açılan kırık çember.
@@ -55,12 +48,14 @@ const KD_BS_CIZ={
    if(i>1){const yol=[],R0=.75,R1=1.55+.12*i;for(let q=0;q<=30;q++){const u=q/30,f=dir+.6+u*8.4,r=R0+(R1-R0)*u;yol.push(new THREE.Vector3(Math.sin(f)*r,.35+2.15*u+.10*Math.sin(u*14),Math.cos(f)*r))}
     kdAyEjder(C,x,y,z,yol,.98,{ol:i>2?.34:.27,ac:.35,bas:k=>Math.min(.985,.10+.92*kdAyS(0,.78,k)),cene:k=>.25+.3*Math.sin(k*9)**2,coz:k=>kdAyS(.62,1,k),gor:()=>.62,lod:1,gec:.36})}}
   else if(ad==='cozme'){const iz=o=>{const p=kdBsAvucu(ben),f=ben?.obj?.rotation.y??dir;o.position.set(p.x+Math.sin(f)*.10,p.y,p.z+Math.cos(f)*.10);o.rotation.y=f};const p=kdBsAvucu(ben);if(uz<2)kdBsLevha(C,KD_BS_HALKA_FS,p.x,p.y,p.z,dir,(.52+.13*i)*k.boy,om,{u:{uSay:{value:i>0?3:2},uTers:{value:0}},iz,on:5,gec:.03});kdCekFx([0x140e20,C.r[1]],p.x,p.y,p.z,Math.round((12+6*i)*k.adet),.8,om*.8,.10,iz)}
-  else if(ad==='keskin'){if(uz>1)return;const yer=q=>kdBsUc(ben,Math.max(0,Math.min(1,(q*om-.28)/Math.max(.1,om-.30)))),p=yer(0);
-   kdZhKare(C,KD_BS_COZEK_FS,p.x,p.y,p.z,.40+.09*i,.40+.09*i,om,0,{},(o,q)=>{o.position.copy(yer(q));o.visible=q*om>.24},false,4);
-   if(!uz)for(let q=0;q<3+i;q++)later(.32+(om-.36)*q/(3+i),()=>{if(ben?.kdBsAd!=='keskin'||!ben.kdBs)return;const e=kdBsUc(ben,q/(3+i));kdZhZerre(C,e.x,e.y,e.z,6+i,{hiz:.45,yukari:.8,dus:.5,r:.05,om:.5})});
-   later(om+.02,()=>{if(!ben?.kdBs||ben.kdBsAd!=='keskin')return;const e=kdBsUc(ben,.9);kdZhKare(C,KD_BS_IGNE_FS,e.x,e.y,e.z,(.55+.10*i),(.55+.10*i),.24,0,{uIgne:{value:7+2*i}},null,false,4);lightBurst(e.x,e.y,e.z,C.r[1],3+2*i,.16)})}
-  else if(ad==='dehset'){const p=kdBsGogus(ben);kdCekFx([0x0d0914,C.r[1]],p.x,p.y-.2,p.z,Math.round((26+10*i)*k.adet),1.9+.2*i,om*.85,.05,kdAyIz(ben,kdBsGogus));if(uz<2)kdAyYer(C,KD_BS_GIRDAP_FS,x,z,1.5+.15*i,om+.15,{u:{uKol:{value:3+i}},on:3})}
-  else if(ad==='zirh'){const p=kdBsGogus(ben);if(uz<2)kdBsLevha(C,KD_BS_CEMBER_FS,x-sx*.42,p.y+.05,z-sz*.42,dir,1.75+.18*i,om+.25,{u:{uDis:{value:0}},on:5});kdCekFx([C.r[1],C.r[2]],p.x,p.y,p.z,Math.round((22+9*i)*k.adet),1.7+.15*i,om*.8,.10,kdAyIz(ben,kdBsGogus));if(ben)ben.kdBsZirhAc=now+om*.55}},
+  else if(ad==='keskin'&&uz<2){
+   const at=()=>kdBsUc(ben,0),p=at();
+   kdCekFx([C.r[2],C.r[0]],p.x,p.y,p.z,10+3*i,.46,om,.03,kdAyIz(ben,at))
+  }
+  else if(ad==='dehset'||ad==='zirh'){
+   const p=kdBsGogus(ben);
+   if(uz<2)kdCekFx([C.r[1],C.r[2]],p.x,p.y,p.z,14+4*i,1.25,om*.9,.04,kdAyIz(ben,kdBsGogus))
+  }},
  parmak(C,x,y,z,dir,a,b,uz){const i=C.i,k=C.k,yon=new THREE.Vector3(Math.sin(dir),0,Math.cos(dir));kdBsSerit(C,KD_BS_MIZRAK_FS,x-yon.x*.10,y,z-yon.z*.10,yon,(2.0+.25*i),(.57+.13*i)*k.boy,.39+.035*i,{on:7});if(uz>1)return;
   if(i>0)kdBsSerit(C,KD_BS_MIZRAK_FS,x,y+.04,z,yon.clone().add(new THREE.Vector3(yon.z*.12,.07,-yon.x*.12)),1.5+.2*i,.18+.04*i,.26,{ince:1,gec:.03,on:4});if(i>1)kdBsSerit(C,KD_BS_MIZRAK_FS,x,y-.03,z,yon.clone().add(new THREE.Vector3(-yon.z*.13,-.04,yon.x*.13)),1.6+.2*i,.18+.04*i,.28,{ince:1,gec:.04,on:4});
   kdZhZerre(C,x+yon.x*.3,y,z+yon.z*.3,10+4*i,{yon:dir,yay:.35,hiz:2.4+.3*i,dus:.5,r:.06,om:.42});if(!uz)kdTozFx(x-yon.x*.4,gY(x,z),z-yon.z*.4,2+i,.5,.5);lightBurst(x+yon.x*.5,y,z+yon.z*.5,C.r[1],4+2*i,.14)},
@@ -79,22 +74,14 @@ const KD_BS_CIZ={
  kurevur(C,x,y,z,dir,R,b,uz){const i=C.i,k=C.k;kdZhKare(C,KD_BS_KIRIK_FS,x,y,z,(R||2.2)*(1.28+.15*i),(R||2.2)*(1.28+.15*i),.66+.06*i,0,{uIc:{value:0}},null,false,7);playSnd('bs_kurevur',x,z,.48,1);if(uz>1)return;kdZhZerre(C,x,y,z,16+6*i,{hiz:2.2+.2*i,yukari:.8,dus:1.1,r:.2,om:.65,iri:1.1});if(i>1&&!uz)kdZhKare(C,KD_BS_KIRIK_FS,x,y,z,(R||2.2)*.7,(R||2.2)*.7,.40,.08,{uIc:{value:0}},null,false,4);kdTozFx(x,gY(x,z),z,3+i,.9,.6);lightBurst(x,y,z,C.r[1],6+3*i,.20)},
  // Büyüsü çözülen oyuncunun üstünde: parçalanan hâle içe büzülür.
  cozuldu(C,x,y,z,dir,a,b,uz){const ben=me,iz=kdAyIz(ben,kdBsGogus),h=y+1.25;kdZhKare(C,KD_BS_KIRIK_FS,x,h,z,2.5*Math.min(1.3,C.k.boy),2.5*Math.min(1.3,C.k.boy),.70,0,{uIc:{value:1}},iz,false,7);if(uz<2)kdZhZerre(C,x,y+.4,z,18+5*C.i,{hiz:1.5,yukari:1.2,dus:1.0,r:.45,boydan:1.4,om:.9});playSnd('bs_cozuldu',x,z,.5,1)},
- dehset(C,x,y,z,dir,a,b,uz){const i=C.i,k=C.k,n=[1,2,3,5][i],ben=me;kdAyYer(C,KD_BS_BASINC_FS,x,z,3.72+.60*i,1.04+.09*i,{on:6});
-  // Central spectre rises above the head. Paired echoes fan out below it.
-  for(let q=0;q<(uz>1?1:n);q++){
-   const side=q%2?1:-1,f=dir+side*(.96+.96*Math.floor((q-1)/2)),X=Math.sin(f),Z=Math.cos(f);
-   const size=(q?1.52:2.08)*(.98+.13*i),reach=q?2.02+.28*i:0;
-   kdZhKare(C,KD_BS_YUZ_FS,x,y+2.6,z,size,size,1.28+.11*i,.045*q,{uAyna:{value:side}},(o,t)=>{
-    const e=1-(1-t)**2.6,g=.52+.48*kdAyS(0,.26,t),d=reach*(.22+.78*e);
-    o.position.set(x+X*d,y+(q?1.04+.23*q:2.38)+e*(q?.83:1.32),z+Z*d);
-    o.scale.set(size*g,size*g*(1+.18*t),1)
-   },false,q?4:6)
-  }
-  if(uz>1)return;kdZhZerre(C,x,y+.8,z,16+6*i,{hiz:2.4,yukari:1.0,dus:.5,r:.3,om:.75});kdTozFx(x,gY(x,z),z,5+i,1.6,.7);lightBurst(x,y+1.3,z,C.r[1],5+2*i,.22);if(ben)ben.kdBsDehAc=now},
- zirh(C,x,y,z,dir,a,b,uz){const i=C.i,ben=me,p=kdBsGogus(ben),sx=Math.sin(dir),sz=Math.cos(dir);if(ben)ben.kdBsZirhVur=now;
-  if(!uz)kdAySarmal(C,x,y,z,.92,{r0:.42,r1:1.22+.14*i,boy:2.18,tur:1.12,don:.68,say:2+i,en:.08+.016*i});
-  kdBsLevha(C,KD_BS_CEMBER_FS,x,p.y,z,dir,1.5+.2*i,.55,{u:{uDis:{value:1}},on:6});if(uz>1)return;
-  if(i>0)kdBsLevha(C,KD_BS_CEMBER_FS,x,gY(x,z)+.9,z,dir,1.9+.2*i,.60,{u:{uDis:{value:1}},eg:-Math.PI/2,gec:.05,on:4});kdZhZerre(C,x,y+.35,z,16+6*i,{hiz:1.5,yukari:.9,dus:.6,r:.35,boydan:1.4,om:.7});lightBurst(p.x,p.y,p.z,C.r[1],5+2*i,.20)},
+ dehset(C,x,y,z,dir,a,b,uz){
+  kdAyYer(C,KD_BS_BASINC_FS,x,z,2.1+.21*C.i,.72,{on:5});
+  if(!uz)kdZhZerre(C,x,y+.8,z,9+3*C.i,{hiz:.72,yukari:1.5,dus:.5,r:.35,om:.8})
+ },
+ zirh(C,x,y,z,dir,a,b,uz){
+  if(me)me.kdBsZirhVur=now;
+  if(!uz)kdZhZerre(C,x,y+.9,z,8+2*C.i,{hiz:1.2,yukari:.24,dus:.55,r:.35,om:.52})
+ },
  korudu(C,x,y,z,dir,a,b,uz){const ben=me;if(ben){ben.kdBsVurT=now;ben.kdBsVurD=dir}if(uz>1||!throttle('bskor',.14))return;kdBsLevha(C,KD_BS_KIRIK_FS,x+Math.sin(dir)*.52,y+1.2,z+Math.cos(dir)*.52,dir,.85+.10*C.i,.30,{u:{uIc:{value:0}},on:3})},
  yansidi(C,x,y,z,dir,tx,tz,uz){const s=new THREE.Vector3(tx-x,(gY(tx,tz)+1.0)-(y+1.15),tz-z),L=Math.min(6,s.length());kdBsSerit(C,KD_BS_MIZRAK_FS,x+Math.sin(dir)*.35,y+1.15,z+Math.cos(dir)*.35,s,Math.max(.6,L-.35),.16+.03*C.i,.24,{ince:1,on:5});if(uz<2)kdZhKare(C,KD_BS_IGNE_FS,tx,gY(tx,tz)+1.0,tz,.8,.8,.26,.07,{uIgne:{value:7}},null,false,3)},
  emdi(C,x,y,z,dir,a,b,uz){if(uz>1)return;const p=kdBsGogus(me);kdCekFx([C.r[1],C.r[0]],p.x,p.y,p.z,8+2*C.i,.75,.34,0,kdAyIz(me,kdBsGogus))},
@@ -163,31 +150,69 @@ const kdBsRenkU=()=>({uBase:{value:new THREE.Color()},uHi:{value:new THREE.Color
 const kdBsRenkYaz=(u,r)=>{u.uBase.value.setHex(r.base);u.uHi.value.setHex(r.hi);u.uCore.value.setHex(r.core)};
 const KD_BS_ISIKLAR=new Set(),KD_BS_SUREN=[['keskin','bsKeskin'],['dehset','bsDehset'],['zirh','bsZirh'],['coz','bsCozuk']];
 // One camera-facing ribbon in world space. Noise follows the steel, not the screen.
-const KD_BS_ARC_FS=`varying vec2 vUv;
+const KD_BS_SPIRIT=`varying vec2 vUv;
 uniform float uT,uG,uKat;
 uniform vec3 uBase,uHi,uCore;
 ${KD_DEV_GURULTU}
+`;
+const KD_BS_ARC_FS=KD_BS_SPIRIT+`void main(){
+ float x=vUv.x,y=vUv.y*2.-1.,t=uT*1.7;
+ float fade=smoothstep(0.,.05,x)*(1.-smoothstep(.83,1.,x));
+ float w=(n2(vec2(x*10.,t))-.5)*.42+(n2(vec2(x*31.,t*3.))-.5)*.20;
+ float d=abs(abs(y+w)-(.37+.1*sin(x*17.-t)));
+ float charge=smoothstep(.33,.69,n2(vec2(x*5.-t,y*1.2+t)));
+ float a=fade*(1.-smoothstep(.72,1.,abs(y)))*uG;
+ float wire=(1.-smoothstep(.008,.037+fwidth(d)*.55,d))*charge;
+ gl_FragColor=vec4(a*(uCore*wire*.96+uHi*exp(-13.*d)*(.18+charge*.53)),a*wire*.18);
+}`;
+const KD_BS_GRIP_FS=KD_BS_SPIRIT+`void main(){
+ vec2 p=vUv*2.-1.;float r=length(p),t=uT*2.;
+ float n=n2(p*5.+vec2(t,-t))*.67+n2(p*13.-t)*.33;
+ float a=atan(p.y,p.x),l=abs(r-.34-.24*(n-.5)-.06*sin(5.*a+t));
+ float wisps=exp(-l*42.)*smoothstep(.3,.72,n);
+ float g=exp(-r*r*5.)*(.6+n)*uG*(1.-smoothstep(.7,1.,r));
+ gl_FragColor=vec4(g*(uBase*.79+uHi*(.37+wisps)+uCore*(.94*exp(-r*r*47.)+wisps)),g*.17);
+}`;
+const KD_BS_SKULL_FS=KD_BS_SPIRIT+`
+float oval(vec2 p,vec2 b){return 1.-smoothstep(.82,1.04,length(p/b));}
 void main(){
- float x=vUv.x,y=vUv.y*2.-1.,t=uT*2.3;
- float endMask=smoothstep(0.,.10,x)*(1.-smoothstep(.90,1.,x));
- float span=.12+.88*endMask;
- float flicker=n2(vec2(4.*x,t));
- float wave=(n2(vec2(9.*x,t*2.))-.5)*.60+(n2(vec2(22.*x,-t*3.))-.5)*.23;
- float a=abs(y-span*(.33+wave)),b=abs(y+span*(.4-wave*.73+.12*sin(x*28.+t)));
- float d=min(a,b);
- float core=1.-smoothstep(.012,.055+fwidth(d)*.42,d);
- float haze=exp(-y*y*4.)*(.32+.54*flicker)+.62*exp(-9.*d);
- float spark=exp(-abs(x-fract(t*.63))*32.-abs(y)*4.);
- float g=uG*endMask*(1.-smoothstep(.76,1.,abs(y)));
- vec3 c=uBase*haze+uHi*(.44*haze+.28*spark)+uCore*(.65+.13*uKat)*core;
- gl_FragColor=vec4(c*g,.18*g*haze);
+ vec2 p=2.*vUv-1.;float t=uT*1.16;
+ float n=n2(p*3.-vec2(t*.44,t))*.61+n2(p*7.+vec2(.3*t,-2.*t))*.39;
+ float plume=smoothstep(.26,.76,n)*(1.-smoothstep(.35,1.,length(p-vec2(0.,.08))));
+ p.x=abs(p.x+.04*(n-.5));p.y+=.025*(n-.5);
+ float cranium=oval(p-vec2(0.,.14),vec2(.48,.52));
+ float cheek=oval(p-vec2(.29,-.12),vec2(.16,.17));
+ float jaw=oval(p-vec2(0.,-.37),vec2(.28,.28));
+ float bone=max(cranium,max(cheek,jaw));
+ vec2 e=p-vec2(.214,.04);e.y-=.42*e.x;
+ float socket=oval(e,vec2(.162,.123)),eye=oval(e,vec2(.086,.042));
+ float nose=oval(p-vec2(.04,-.16),vec2(.054,.10));
+ float mouth=oval(p-vec2(0.,-.39),vec2(.253,.165));
+ float teeth=smoothstep(.01,.55,cos(p.x*83.))*smoothstep(.018,.057,abs(p.y+.395))*mouth;
+ float shadow=max(socket,max(nose,mouth));
+ float flick=.88+.12*sin(t*5.+n*4.);
+ float light=bone*(1.-shadow)*(.32+.98*n)*(.45+.55*abs(p.x*2.));
+ vec3 col=mix(uBase,uHi,n*.84)*light+uBase*plume*(1.-bone)*.65;
+ col+=flick*(uCore*eye*1.65+uHi*(teeth*.95+exp(-length(e)*11.)*.54));
+ float alpha=max(.88*bone,plume*.84);
+ gl_FragColor=vec4(col*uG,alpha*min(1.,uG*1.45));
+}`;
+const KD_BS_WARD_GEO=new THREE.CylinderGeometry(1,1,.38,48,1,true);
+const KD_BS_WARD_FS=KD_BS_SPIRIT+`void main(){
+ float a=vUv.x*6.2831853-uT*1.5707963;
+ vec2 v=vec2(cos(a),sin(a));float n=n2(v*6.+uT*.35);
+ float h=abs(vUv.y*2.-1.+.10*sin(a*3.)+.14*(n-.5));
+ float body=1.-smoothstep(.14,.8,h),line=exp(-abs(h-.25)*24.);
+ float tail=pow(.5+.5*cos(a+.55),8.);
+ vec3 c=uBase*body*(.17+.21*n)+uHi*line*(.26+.54*tail)+uCore*tail*.14*body;
+ gl_FragColor=vec4(c*uG,body*.82*min(1.,uG*1.5));
 }`;
 function kdBsArc(s,blade,q,g){
  const u=s.arc.material.uniforms;
  s.arc.position.copy(blade[0]);
  const dir=u.uYon.value.subVectors(blade[1],blade[0]);
  u.uL.value=dir.length();dir.normalize();
- u.uW.value=.52+.115*q.index;
+ u.uW.value=.31+.047*q.index;
  u.uG.value=g*(.58+.18*q.power);u.uKat.value=q.index;
  kdBsRenkYaz(u,q)
 }
@@ -196,10 +221,16 @@ function kdBsIsikKur(a){
  const U4=f=>({value:Array.from({length:4},f)});s.nu={uK:{value:Array.from({length:6},()=>new THREE.Vector3())},uB:U4(()=>new THREE.Color()),uH:U4(()=>new THREE.Color()),uG:U4(()=>0),uR:U4(()=>0),uT:{value:0},uPix:{value:600},uSey:{value:1}};
  s.arc=new THREE.Mesh(KD_BS_SERIT_GEO,kdBsMalz(KD_BS_SERIT_VS,KD_BS_ARC_FS,{...kdBsRenkU(),uT:s.nu.uT,uG:{value:0},uKat:{value:0},uYon:{value:new THREE.Vector3()},uW:{value:0},uL:{value:0}}));
  s.arc.material.side=THREE.DoubleSide;s.arc.renderOrder=7;s.arc.visible=false;
+ const spirit=(fs,geo=KD_KARE_GEO)=>{
+  const m=new THREE.Mesh(geo,kdBsMalz(KD_FX_VS,fs,{...kdBsRenkU(),uT:s.nu.uT,uG:{value:0},uKat:{value:0}}));
+  m.visible=false;m.renderOrder=8;return m
+ };
+ s.grip=spirit(KD_BS_GRIP_FS);s.fear=spirit(KD_BS_SKULL_FS);s.guard=spirit(KD_BS_SKULL_FS);
+ s.ward=spirit(KD_BS_WARD_FS,KD_BS_WARD_GEO);s.ward.material.side=THREE.DoubleSide;s.ward.material.forceSinglePass=true;s.ward.renderOrder=6;
  s.nok=new THREE.Points(KD_BS_NOKTA_GEO,kdBsMalz(KD_BS_NOKTA_VS,KD_BS_NOKTA_FS,s.nu));s.nok.renderOrder=7;
  const g=new THREE.PlaneGeometry(1.9,1.9,8,8);g.rotateX(-Math.PI/2);s.yer=new THREE.Mesh(g,kdBsMalz(KD_FX_VS,KD_BS_YER_FS,{...kdBsRenkU(),uT:s.nu.uT,uG:{value:0},uKat:{value:0}}));Object.assign(s.yer.material,{polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-12});s.yer.renderOrder=4;
  s.dam=new THREE.Mesh(KD_KARE_GEO,kdBsMalz(KD_FX_VS,KD_BS_DAMGA_FS,{...kdBsRenkU(),uT:s.nu.uT,uG:{value:0},uTur:{value:0}}));s.dam.renderOrder=8;
- for(const o of [s.nok,s.yer,s.dam,s.arc]){o.frustumCulled=false;s.G.add(o)}KD_BS_ISIKLAR.add(s);return s}
+ for(const o of [s.nok,s.yer,s.dam,s.arc,s.grip,s.fear,s.guard,s.ward]){o.frustumCulled=false;s.G.add(o)}KD_BS_ISIKLAR.add(s);return s}
 function kdBsKilicEk(s,r){ // gerçek ağza oturan iki kabuk
  if(s.kab?.h===r.holder)return s.kab;kdBsKilicSok(s);const g=kdBsAgizGeo(r.inner);if(!g)return s.kab={h:r.holder,L:[]};
  const u={...kdBsRenkU(),uT:s.nu.uT,uG:{value:0},uKat:{value:0},uDalga:{value:0},uSis:{value:.0022}},u2={...u,uSis:{value:.02},uG:{value:0}},A=new THREE.Mesh(g,kdBsMalz(KD_BS_KABUK_VS,KD_BS_AGIZ_FS,u)),B=new THREE.Mesh(g,kdBsMalz(KD_BS_KABUK_VS,KD_BS_HALE_FS,u2));B.material.side=THREE.DoubleSide;
@@ -211,7 +242,18 @@ function kdBsBedenEk(s,kol,zirh){
  const ek=(o,g,fs,olc,sis,tur)=>{const u={...kdBsRenkU(),uT:s.nu.uT,uG:{value:0},uKat:{value:0},uAc:{value:0},uVur:{value:1},uVy:{value:new THREE.Vector3(0,0,1)},uSis:{value:sis},uOl:{value:olc.ol},uBas:{value:olc.bas}},m=new THREE.SkinnedMesh(g,kdBsMalz(KD_BS_BEDEN_VS,fs,u));m.bind(o.skeleton,o.bindMatrix);m.bindMode=o.bindMode;m.userData.kdBsEk=true;m.name='bs_beden';m.castShadow=m.receiveShadow=false;m.frustumCulled=false;m.renderOrder=tur?3:5;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);o.parent.add(m);s.bed.push({m,u,tur})};
  for(const o of L){if(kol){const g=kdBsKolGeo(o);if(g)ek(o,g,KD_BS_KOL_FS,g.userData,.0028,1)}if(zirh)ek(o,o.geometry,KD_BS_ZIRH_FS,kdBsOlcu(o.geometry),.006,0)}}
 function kdBsBedenSok(s,imza=true){for(const b of s.bed||[]){b.m.removeFromParent();b.m.material.dispose()}s.bed=[];if(imza)s.imza=''}
-function kdBsIsikBirak(a){const s=a?.kdBsIsik;if(!s)return;a.kdBsIsik=null;KD_BS_ISIKLAR.delete(s);kdBsKilicSok(s);kdBsBedenSok(s);s.G.removeFromParent();s.yer.geometry.dispose();for(const o of [s.nok,s.yer,s.dam,s.arc])o.material.dispose()}
+function kdBsIsikBirak(a){const s=a?.kdBsIsik;if(!s)return;a.kdBsIsik=null;KD_BS_ISIKLAR.delete(s);kdBsKilicSok(s);kdBsBedenSok(s);s.G.removeFromParent();s.yer.geometry.dispose();for(const o of [s.nok,s.yer,s.dam,s.arc,s.grip,s.fear,s.guard,s.ward])o.material.dispose()}
+function kdBsSpirit(m,q,g,size,cam){
+ const u=m.material.uniforms;kdBsRenkYaz(u,q);u.uG.value=g*(.52+.33*q.power);u.uKat.value=q.index;
+ m.visible=true;m.scale.setScalar(size);if(cam)m.quaternion.copy(cam.quaternion)
+}
+function kdBsOrbit(s,o,q,g,t,cam){
+ const radius=.82+.045*q.index,angle=t*Math.PI*.5;
+ kdBsSpirit(s.ward,q,g,1,null);s.ward.scale.set(radius,1,radius);
+ s.ward.position.set(o.x,o.y+1.02,o.z);
+ kdBsSpirit(s.guard,q,g,.56+.06*q.index,cam);
+ s.guard.position.set(o.x+radius*Math.sin(angle),o.y+1.02,o.z+radius*Math.cos(angle))
+}
 function kdBsIsik(dt){
  const a=me;if(!a?.obj)return;const F=P.fx||{},r=a.kdBs,var_=!!r||F.bsCozuk?.t>0||F.bsDehset?.t>0||F.bsZirh?.t>0;let s=a.kdBsIsik;if(!var_&&!s)return;if(!a.obj.parent&&!kdReplay){kdBsIsikBirak(a);return}
  if(!s)s=a.kdBsIsik=kdBsIsikKur(a);s.son=now;const o=a.obj.position,uz=kdZhUzak(o.x,o.z),G=s.g,yum=(k,ac,h=2.6)=>G[k]=Math.max(0,Math.min(1,G[k]+(ac&&!dead?dt*h:-dt*h*1.25))),gor=!!a.obj.visible&&uz<3;
@@ -220,20 +262,32 @@ function kdBsIsik(dt){
  s.nu.uT.value=(s.nu.uT.value+dt)%1000;if(!s.G.parent)scene.add(s.G);s.G.visible=gor;
  const art=k=>kdSkillRank(s.lv[k]||1),usta=kdSkillRank(Math.max(1,s.lv.keskin||0,s.lv.zirh||0,s.lv.dehset||0,a.kdBsLv||1));
  // kılıç
- if(r&&G.keskin>0&&gor){const K=kdBsKilicEk(s,r),q=art('keskin');s.dalga=Math.min(1.3,(s.acik?s.dalga:0)+dt*2.6);s.acik=1;if(K.u){kdBsRenkYaz(K.u,q);const nab=.92+.08*Math.sin(s.nu.uT.value*3.1);K.u.uG.value=G.keskin*(1.25+.22*q.index)*nab;K.u.uKat.value=q.index;K.u.uDalga.value=s.dalga;K.u2.uG.value=G.keskin*(1.05+.22*q.index);K.u2.uSis.value=.016+.010*q.index;K.L[0].visible=true;K.L[1].visible=uz<1&&VQ()>=.6||q.index>1&&uz<2}}else{if(s.kab)kdBsKilicSok(s);s.acik=0;s.dalga=0}
+ if(r&&G.keskin>0&&gor){const K=kdBsKilicEk(s,r),q=art('keskin');s.dalga=Math.min(1.3,(s.acik?s.dalga:0)+dt*2.6);s.acik=1;if(K.u){kdBsRenkYaz(K.u,q);const nab=.92+.08*Math.sin(s.nu.uT.value*3.1);K.u.uG.value=G.keskin*(.35+.07*q.index)*nab;K.u.uKat.value=q.index;K.u.uDalga.value=s.dalga;K.u2.uG.value=G.keskin*(.20+.045*q.index);K.u2.uSis.value=.016+.010*q.index;K.L[0].visible=true;K.L[1].visible=uz<1&&VQ()>=.6||q.index>1&&uz<2}}else{if(s.kab)kdBsKilicSok(s);s.acik=0;s.dalga=0}
  // beden ve sol kol
  const zirhAc=G.zirh>0||now<(a.kdBsZirhAc||0)+.9&&a.kdBsZirhAc,cek=a.kdBsZirhAc?Math.max(0,Math.min(1,(now-a.kdBsZirhAc+.05)/.3)):0,ac=Math.max(a.kdBsZirhVur?Math.max(0,1-(now-a.kdBsZirhVur)/.55):0,a.kdBsZirhVur>(a.kdBsZirhAc||0)?0:cek*(now-(a.kdBsZirhAc||-9)<.8?1:0));
  if((s.bak-=dt)<=0||!zirhAc!==!s.zVar){s.bak=.45;s.zVar=!!zirhAc;kdBsBedenEk(s,gor&&uz<2&&!!r,gor&&uz<2&&!!zirhAc)}
- for(const b of s.bed||[]){const u=b.u;if(b.tur){kdBsRenkYaz(u,usta);u.uG.value=.55+.25*usta.index*.6+(a.kdBsDokum&&a.an?.cur?.getClip()?.userData?.kdBsCast?.5:0);u.uKat.value=usta.index}else{const q=G.zirh>0?art('zirh'):usta;kdBsRenkYaz(u,q);u.uG.value=Math.max(G.zirh,ac)*(.78+.14*q.index);u.uKat.value=q.index;u.uAc.value=ac;const v=(now-(a.kdBsVurT??-9))/.42;u.uVur.value=v<0||v>1?1:v;u.uVy.value.set(Math.sin(a.kdBsVurD||0),.15,Math.cos(a.kdBsVurD||0)).normalize()}b.m.visible=gor}
+ for(const b of s.bed||[]){const u=b.u;if(b.tur){kdBsRenkYaz(u,usta);u.uG.value=.55+.25*usta.index*.6+(a.kdBsDokum&&a.an?.cur?.getClip()?.userData?.kdBsCast?.5:0);u.uKat.value=usta.index}else{const q=G.zirh>0?art('zirh'):usta;kdBsRenkYaz(u,q);u.uG.value=Math.max(G.zirh,ac)*(.19+.036*q.index);u.uKat.value=q.index;u.uAc.value=ac;const v=(now-(a.kdBsVurT??-9))/.42;u.uVur.value=v<0||v>1?1:v;u.uVy.value.set(Math.sin(a.kdBsVurD||0),.15,Math.cos(a.kdBsVurD||0)).normalize()}b.m.visible=gor}
  // parçacıklar
- const U=s.nu;s.arc.visible=false;s.nok.visible=uz<2;if(s.nok.visible){s.k??=['LeftShoulder','RightShoulder','LeftHand','Spine1'].map(n=>kdRigBone(a.obj,n));const K=U.uK.value,w=r?.holder;
+ const U=s.nu;s.grip.visible=s.arc.visible=s.fear.visible=s.guard.visible=s.ward.visible=false;
+ if(gor&&uz<2){
+  if(G.zirh>.01)kdBsOrbit(s,o,art('zirh'),G.zirh,U.uT.value,camera);
+  if(G.dehset>.01){
+   const q=art('dehset'),b=a.kdBsBas??=kdRigBone(a.obj,'Head');
+   kdBsSpirit(s.fear,q,G.dehset,1.21+.115*q.index,camera);
+   if(b)b.getWorldPosition(s.fear.position);else s.fear.position.set(o.x,o.y+1.7,o.z);
+   s.fear.position.y+=.92+.045*q.index+.045*Math.sin(U.uT.value*2.4)
+  }
+ }
+ s.nok.visible=uz<2;if(s.nok.visible){s.k??=['LeftShoulder','RightShoulder','LeftHand','Spine1'].map(n=>kdRigBone(a.obj,n));const K=U.uK.value,w=r?.holder;
   if(w?.parent){const d=w.userData;w.localToWorld(K[0].set(0,d.bladeStart,0));w.localToWorld(K[1].set(0,d.bladeEnd,0));
-   if(G.keskin>.01&&gor){s.arc.visible=true;kdBsArc(s,K,art('keskin'),G.keskin)}
+   if(G.keskin>.01&&gor){s.arc.visible=true;const q=art('keskin');kdBsArc(s,K,q,G.keskin);
+    kdBsSpirit(s.grip,q,G.keskin,.74+.105*q.index,camera);
+    w.localToWorld(s.grip.position.set(0,d.bladeStart*.46,0))}
   }s.k.forEach((b,i)=>b&&b.getWorldPosition(K[2+i]));K[2].y+=.09;K[3].y+=.09;
-  [['keskin',G.keskin*.9],['dehset',G.dehset*.85],[null,r?.8*G.kol*.55:0],['zirh',G.zirh*.75]].forEach(([k,g],i)=>{const q=k?art(k):usta;U.uG.value[i]=g;U.uR.value[i]=q.index;U.uB.value[i].setHex(q.base);U.uH.value[i].setHex(q.hi)});U.uPix.value=innerHeight*.9*(renderer.getPixelRatio?.()||1);U.uSey.value=VQ()<.6?.5:1}
+  [['keskin',G.keskin*.44],['dehset',G.dehset*.85],[null,r?.8*G.kol*.55:0],['zirh',G.zirh*.24]].forEach(([k,g],i)=>{const q=k?art(k):usta;U.uG.value[i]=g;U.uR.value[i]=q.index;U.uB.value[i].setHex(q.base);U.uH.value[i].setHex(q.hi)});U.uPix.value=innerHeight*.9*(renderer.getPixelRatio?.()||1);U.uSey.value=VQ()<.6?.5:1}
  // yer işareti ve damga
  s.yer.visible=G.dehset>.01&&uz<2;if(s.yer.visible){const u=s.yer.material.uniforms,q=art('dehset');kdBsRenkYaz(u,q);u.uG.value=G.dehset*.8;u.uKat.value=q.index;if(Math.abs(o.x-s.x)+Math.abs(o.z-s.z)>.05){s.x=o.x;s.z=o.z;s.yer.position.set(o.x,0,o.z);const p=s.yer.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,gY(o.x+p.getX(i),o.z+p.getZ(i))+.055);p.needsUpdate=true}}
- const dg=Math.max(G.coz,G.dehset*.8);s.dam.visible=dg>.01&&uz<2;if(s.dam.visible){const u=s.dam.material.uniforms,cz=G.coz>.05;kdBsRenkYaz(u,art(cz?'coz':'dehset'));u.uTur.value=cz?1:0;u.uG.value=dg*.9;const b=a.kdBsBas??=kdRigBone(a.obj,'Head');if(b){b.getWorldPosition(s.dam.position);s.dam.position.y+=cz?.62:.50}s.dam.scale.setScalar(cz?.30:.20);s.dam.quaternion.copy(camera.quaternion)}
+ const dg=G.coz;s.dam.visible=dg>.01&&uz<2;if(s.dam.visible){const u=s.dam.material.uniforms,cz=G.coz>.05;kdBsRenkYaz(u,art(cz?'coz':'dehset'));u.uTur.value=cz?1:0;u.uG.value=dg*.9;const b=a.kdBsBas??=kdRigBone(a.obj,'Head');if(b){b.getWorldPosition(s.dam.position);s.dam.position.y+=cz?.62:.50}s.dam.scale.setScalar(cz?.30:.20);s.dam.quaternion.copy(camera.quaternion)}
 }
 {const o=kdTickBlessing;kdTickBlessing=function(dt){o(dt);kdBsIsik(dt)}}
 {const o=kdRemovePeer;kdRemovePeer=function(id){const m=kdPeers.get(id)?.ctx?.[1],r=o.apply(this,arguments);kdBsIsikBirak(m);return r}}
@@ -247,7 +301,7 @@ function kdBsIsik(dt){
 let KD_BS_ORNEK=null;
 function kdBsOrnekler(){if(KD_BS_ORNEK)return KD_BS_ORNEK;const L=KD_BS_ORNEK=[],c=camera.position,x=P?.x??c.x,z=P?.z??c.z,y=gY(x,z),isik=lightBurst,ses=playSnd,son=later;kdBsIsitma=true;lightBurst=()=>{};playSnd=()=>false;later=()=>{};kdDepth++;
  try{for(const [ad,a] of [['hazir',0],['hazir',1],['hazir',2],['hazir',5],['parmak',0],['temas',0],['temas',1],['inis',2],['kure',x+1],['kurevur',2],['dehset',0],['zirh',0]]){const n=KD_SPELL_FX.length;try{kdBsFx(ad,34,x,y+.5,z,.3,a,ad==='hazir'?.4:z+1)}catch(e){console.warn('Kılıç ısınma',ad,e.message)}for(const f of KD_SPELL_FX.splice(Math.min(n,KD_SPELL_FX.length))){scene.remove(f.obj);if(L.some(o=>o.material.fragmentShader===f.obj.material.fragmentShader&&o.material.vertexShader===f.obj.material.vertexShader)){if(f.own)f.obj.geometry.dispose();f.obj.material.dispose();continue}f.obj.visible=true;f.obj.frustumCulled=false;f.obj.kdPaylas=true;L.push(f.obj)}}
-  const s=kdBsIsikKur(null);KD_BS_ISIKLAR.delete(s);for(const o of [s.nok,s.yer,s.dam,s.arc]){o.removeFromParent();o.kdPaylas=true;L.push(o)}
+  const s=kdBsIsikKur(null);KD_BS_ISIKLAR.delete(s);for(const o of [s.nok,s.yer,s.dam,s.arc,s.grip,s.fear,s.guard,s.ward]){o.removeFromParent();o.kdPaylas=true;L.push(o)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,0,.01,0,.01,0,0],3));g.setAttribute('normal',new THREE.Float32BufferAttribute([0,0,1,0,0,1,0,0,1],3));g.setAttribute('aA',new THREE.Float32BufferAttribute([0,0,0,0,0,0],2));for(const fs of [KD_BS_AGIZ_FS,KD_BS_HALE_FS]){const m=new THREE.Mesh(g,kdBsMalz(KD_BS_KABUK_VS,fs,{...kdBsRenkU(),uT:{value:0},uG:{value:0},uKat:{value:0},uDalga:{value:0},uSis:{value:0}}));m.position.set(x,y,z);m.frustumCulled=false;m.kdPaylas=true;L.push(m)}
  }finally{kdBsIsitma=false;lightBurst=isik;playSnd=ses;later=son;kdDepth--}return L}
 {const o=kdSavasIsit;kdSavasIsit=function(){const L=o();return kdMagSilahMi()?L.concat(kdBsOrnekler()):L}}
