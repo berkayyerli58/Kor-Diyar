@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.29.255';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.29.256';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1210,7 +1210,7 @@ function upTake(it,p){for(const [k,v] of Object.entries(upNeed(it,p)))P.mats[k]-
 function upRows(it,p){return Object.entries(upNeed(it,p)).map(([k,v])=>`<div class="urow"><span title="${esc(MATDEF[k].d)}">${esc(MATDEF[k].n)}</span><b style="color:${(P.mats[k]||0)>=v?'#9fe08a':'#ff8a70'}">${P.mats[k]||0} / ${v}</b></div>`).join('')}
 function lvlMult(srcLvl){const L=loot().levelDiff,d=P.lvl-srcLvl;if(d>L.freeGap)return Math.max(L.minMult/100,1-(d-L.freeGap)*L.stepPct/100);if(d<0)return 1+Math.min(L.aboveMaxPct,-d*L.aboveBonusPct)/100;return 1}
 function wpick(w){let s=0;for(const v of w)s+=v;let r=Math.random()*s;for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return 0}
-function makeItem(type,lvl,rar,plus){const it=newItem(type,lvl,0);it.r=rar;it.plus=plus;const [a,b]=RAR[rar].b;const n=RI(a,b);for(let i=0;i<n;i++){const x=rollBonus(type,it.b.map(q=>q.k));if(x){x.v=Math.round(x.v*(1+rar*.08));it.b.push(x)}}if(type==='silah'&&(P.cls==='nin'&&Math.random()<.5||P.cls==='war'&&P.spec==='war_zihin'&&Math.random()<.7||P.cls==='mag'&&P.spec==='mag_silah'&&Math.random()<.7))it.yay=1;return it}
+function makeItem(type,lvl,rar,plus){const it=newItem(type,lvl,0);it.r=rar;it.plus=plus;const [a,b]=RAR[rar].b;const n=RI(a,b);for(let i=0;i<n;i++){const x=rollBonus(type,it.b.map(q=>q.k));if(x){x.v=Math.round(x.v*(1+rar*.08));it.b.push(x)}}if(type==='silah'&&(P.cls==='nin'&&Math.random()<.5||P.cls==='war'&&P.spec==='war_zihin'&&Math.random()<.7))it.yay=1;return it}
 // bir kaynağın ödüllerini üretir (gerçek envantere dokunmaz)
 function rollTable(tab,src,mult,pk){const out=[];
  for(const r of tab.rolls){const n=r.n||1;for(let k=0;k<n;k++){let ch=r.ch;

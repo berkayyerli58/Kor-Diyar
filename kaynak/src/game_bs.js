@@ -1,5 +1,5 @@
 /* =================== BÜYÜLÜ SİLAH USTASI (250): Kara Büyücü'nün ikinci yolu ===================
-   Tek el kılıç ve büyülü sol kolla yakın dövüş. Yol Doruk'ta seçilir; iki yolun kademeleri, kısayolları ve beklemeleri ayrı saklanır.
+   Asa ve büyülü sol kolla savaş. Yol Doruk'ta seçilir; iki yolun kademeleri, kısayolları ve beklemeleri ayrı saklanır.
    Kara Büyü Ustası'nın becerileri, asası ve hareketleri bu dosyada değişmez. Hareket game_bs_hareket.js'te, görünüş game_bs_fx.js'te.
    Yetki: oyunda sunucu hakemi yoktur. Hasarı ve büyü çözmeyi alan istemci kendi üzerinde denetler; bu, hileye karşı sunucu güvenliği değildir. */
 const KD_MAG_DAL=['mag_element','mag_silah'];
@@ -14,28 +14,25 @@ const KD_BS_AYAR=Object.freeze({
  parmak:{en:4,yan:.7},cozme:{hiz:22,yan:.5},donus:{son:.78,adim:.04},
  korkuMenzil:26
 });
-SPECS.mag_silah={cls:'mag',n:'Büyülü Silah Ustası',silah:'tek el kılıç',d:'Kılıcını kara büyüyle bileyen yakın dövüşçü. Büyülü sol eliyle zırh deler, rakibinin büyülerini çözer, darbeleri geri çevirir.',col:'#b7a2e8',act:[
+SPECS.mag_silah={cls:'mag',n:'Büyülü Silah Ustası',silah:'asa',d:'Altı beceriyi de asayla kullanır, normal saldırıda uzaktan vurursun. Büyülü sol eliyle zırh deler, rakibinin büyülerini çözer, darbeleri geri çevirir.',col:'#b7a2e8',act:[
  {id:'parmakdarbe',n:'Parmak Darbesi',t:'bs',bs:'parmak',mult:3.0,cd:10,en:4,menzil:2.8,aci:70,sans:[1,5,8,12],sps:[37,100,144,205],st:[4,0],ic:'bsparmak',tur:'Fiziksel',d:'Karanlık gücü parmak uçlarında toplayıp tek noktaya saplarsın. Savunmayı delebilir, sıradan düşmanları yere serer.'},
  {id:'ejderdonus',n:'Ejderha Dönüşü',t:'bs',bs:'donus',mult:3.3,cd:15,en:12,radius:3.6,menzil:2.8,alan:1,isabet:[1,5,8,12],sps:[57,125,173,237],st:[4,0],ic:'bsdonus',tur:'Fiziksel',d:'Alçalır, yükselen tam bir dönüşle çevrendeki herkesi biçersin. Her düşmana bir kez vurur.'},
  {id:'buyucozme',n:'Büyü Çözme',t:'bs',bs:'cozme',mult:2.7,cd:12,en:5,menzil:14,radius:2.2,coz:[2,25,41,62],sure:[8,17,25,35],sps:[36,90,128,180],st:[4],ic:'bscozme',tur:'Büyü',d:'Avucundaki halkalardan karanlık bir küre salarsın. Rakip oyuncunun süreli güçlendirmelerini silebilir ve bir süre yenilemesini engeller.'},
- {id:'buyukeskin',n:'Büyülü Keskinlik',t:'bs',bs:'keskin',ac:1,buff:1,cd:0,emme:[0,5,8,12],sps:[32,140,216,320],akis:[3,13,20,30],st:[4],ic:'bskeskin',d:'Kılıcını kara büyüyle bilersin. Saldırın artar, verdiğin hasarın bir bölümü can olur. Yeniden basınca söner; sürdükçe SP harcar.'},
+ {id:'buyukeskin',n:'Büyülü Keskinlik',t:'bs',bs:'keskin',ac:1,buff:1,cd:0,emme:[0,5,8,12],sps:[32,140,216,320],akis:[3,13,20,30],st:[4],ic:'bskeskin',d:'Silahına kara büyü yüklersin. Saldırın artar, verdiğin hasarın bir bölümü can olur. Yeniden basınca söner; sürdükçe SP harcar.'},
  {id:'dehset',n:'Dehşet',t:'bs',bs:'dehset',buff:1,cds:[35,58,74,95],sure:[65,100,100,100],v:[2,15,24,37],sps:[66,120,158,210],st:[4],ic:'bsdehset',d:'Karanlığı içine çekip ürkütücü bir aura salarsın. Düz vuruşlar sana daha az işler, uzaktan atışlar ıskalayabilir. Seviyeni aşmayan yaratıklar kışkırtılmadıkça saldırmaz.'},
- {id:'buyuzirh',n:'Büyülü Zırh',t:'bs',bs:'zirh',buff:1,cds:[35,58,74,95],sure:[36,90,128,180],sps:[78,155,209,282],st:[4],ic:'bszirh',d:'Zırhının çatlaklarına karanlık güç dolar. Savunman artar, yakın dövüş darbelerini geri çevirebilir.'}]};
+ {id:'buyuzirh',n:'Büyülü Zırh',t:'bs',bs:'zirh',buff:1,cds:[35,58,74,95],sure:[36,90,128,180],sps:[78,155,209,282],st:[4],ic:'bszirh',d:'Dönen karanlık bir kalkan seni sarar. Savunman artar, yakın dövüş darbelerini geri çevirebilir.'}]};
 for(const b of SPECS.mag_silah.act)b.col=0xb7a2e8;
 refreshBooks();
 const KD_BS_FX={keskin:'bsKeskin',dehset:'bsDehset',zirh:'bsZirh'},KD_BS_FXK=['bsKeskin','bsDehset','bsZirh'],KD_BS_AD_FX={bsKeskin:'keskin',bsDehset:'dehset',bsZirh:'zirh'};
 Object.assign(FXN,{bsKeskin:'Büyülü Keskinlik',bsDehset:'Dehşet',bsZirh:'Büyülü Zırh',bsCozuk:'Büyü Çözme'});
 const kdBsTanim=Object.fromEntries(SPECS.mag_silah.act.map(b=>[b.bs,b]));
 function kdMagSilahMi(p=P){return p?.cls==='mag'&&p.spec==='mag_silah'}
-const kdBsKilicMi=(it,c)=>!!it?.yay&&!it.rod&&it.type!=='zirh'&&(it.gearClass||c)==='mag';
-// Yakın dövüş yalnız bu yol seçiliyken ve kılıç eldeyken açılır; asa her zamanki gibi uzaktan vurur.
-function kdBsKilic(p=P){return kdMagSilahMi(p)&&kdBsKilicMi(p.eq?.silah,p.cls)}
 
-/* ---- kılıç vuruşu: .48 / .46 / .51 / .68 sn ---- */
-const KD_BS_ARCH={iv:.5325,hit:.46,range:0,dmg:.92};
-{const asa=WPN_ARCH.mag;Object.defineProperty(WPN_ARCH,'mag',{enumerable:true,configurable:true,get:()=>kdBsKilic()?KD_BS_ARCH:asa})}
-KD_KOMBO.magkilic={pay:KD_BS_VURUS.map(m=>m.d/KD_BS_ARCH.iv),dur:[.030,.048]};
-
+function kdBsAsa(p=P){
+ const it=p?.eq?.silah;
+ return p?.cls==='mag'&&it?.type==='silah'&&!it.rod&&!it.yay&&(it.gearClass||p.cls)==='mag'
+}
+function kdBsCanCast(p=P){return kdMagSilahMi(p)&&kdBsAsa(p)}
 /* ---- kademe sayıları ---- */
 const kdBsInt=(p=P)=>typeof kdJournal==='function'?kdJournal(p).stats[4]||0:0;
 function kdBsSayi(b,lv,p=P){
@@ -51,44 +48,17 @@ function kdBsSayi(b,lv,p=P){
 {const o=calc;calc=function(){o();if(!S||P?.cls!=='mag'||!P.fx)return;const k=P.fx.bsKeskin,z=P.fx.bsZirh;
  if(k?.bs&&k.t>0)S.atk=(S.atk||0)+kdBsSayi(kdBsTanim.keskin,k.lv).v;if(z?.bs&&z.t>0)S.def=(S.def||0)+kdBsSayi(kdBsTanim.zirh,z.lv).v}}
 
-/* ---- kılıcı kuşanma ---- */
-function kdBsModel(t){t=Math.max(0,Math.min(KD_GEAR_TIERS-1,t|0));if(t)return kdTierWeapon('war',t);if(KD_IRON_SWORD)return KD_IRON_SWORD;if(!kdBsModel.is)kdBsModel.is=loadIronSword().then(()=>{if(me)updWeapon()}).finally(()=>{kdBsModel.is=null});return null}
-function kdBsBirak(a){const r=a?.kdBs;if(!r)return;kdWeaponRigRestore(a);if(typeof kdBsIsikBirak==='function')kdBsIsikBirak(a);if(typeof kdForgeGlowDrop==='function')kdForgeGlowDrop(r.holder);kdUnbindWeaponSocket(a,r.holder);r.holder.traverse(o=>{if(o.userData.kdBsOwn)o.material.dispose()});a.kdBs=null;if(a.an)a.an.kdBs=false}
-function kdBsTak(a,it){
- kdBsBirak(a);const model=it&&kdBsModel(it.tier);if(!model||!a.an?.c?.acts?.kd_bs_idle)return null;const A=kdBsAvuc(a.obj);if(!A)return null;
- const h=new THREE.Group(),inner=model.clone(true);inner.userData={...model.userData};h.name='kd_bs_kilic';h.add(inner);inner.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.userData.kdBsOwn=true}});
- h.scale.setScalar(1/Math.max(1e-5,A.hand.getWorldScale(new THREE.Vector3()).x)*.94);h.position.copy(A.pos);h.quaternion.copy(A.rot);kdScaleHeldWeapon(inner,h);h.userData.kdCalibratedGrip=true;
- const u=h.userData;for(const [ad,y] of [['GripRight',0],['BladeBase',u.bladeStart],['BladeTip',u.bladeEnd]]){const n=new THREE.Object3D();n.name=ad;n.position.y=y;h.add(n)}
- kdBindWeaponSocket(a,h,'Right','sword');a.kdBs={kind:'mag',hand:A.hand,middle:A.mid,thumb:A.thumb,along:A.along,across:A.across,normal:A.normal,holder:h,inner,fingersSaved:new Map(),it};a.an.kdBs=true;return h}
-{const o=updWeapon;updWeapon=function(){
- const it=P?.eq?.silah;if(!me?.meshy||!kdBsKilic()){if(me?.kdBs){kdBsBirak(me);wHold=null;wKey='';if(ATK.actor===me)ATK.on=false}return o()}
- const key='bs_'+(it.tier|0)+'_'+(it.plus|0)+(kdBsModel(it.tier)?'':'~');if(wKey===key)return;wKey=key;if(typeof auraWeapon!=='undefined'&&auraWeapon&&auraWeapon===wHold)kdClearWeaponAura();if(ATK.actor===me)ATK.on=false;
- if(me.kdOlta)kdOltaSok(me);if(me.kdMageStaff)kdMageDetach(me);if(wHold&&!me.kdBs)kdUnbindWeaponSocket(me,wHold);wHold=kdBsTak(me,it)}}
-{const o=kdReleasePlayerWeapons;kdReleasePlayerWeapons=function(a){kdBsBirak(a);return o(a)}}
-const KD_BS_CEVIR={idle:'kd_bs_idle',kd_guard_idle:'kd_bs_guard',kd_select_idle:'kd_bs_select',walk:'kd_bs_walk',run:'kd_bs_run'};
-{const o=playerModelAnim;playerModelAnim=function(ch,g){const an=o(ch,g);if(!ch.acts.kd_bs_idle)return an;an.kdBs=false;const eski=an.kdResolveLoop;an.kdResolveLoop=n=>an.kdBs&&KD_BS_CEVIR[n]||eski?.(n)||n;return an}}
-{const o=kdWeaponRigRestore;kdWeaponRigRestore=function(a){const r=a?.kdBs;if(r){for(const [b,q] of r.fingersSaved)b.quaternion.copy(q);r.fingersSaved.clear()}return o(a)}}
-{const o=kdWeaponRigAfterPose;kdWeaponRigAfterPose=function(a,dt,m){o(a,dt,m);const r=a?.kdBs;if(!r?.holder.parent)return;kdMageCloseGrip(a.obj,r);r.holder.updateWorldMatrix(true,true)}}
-
 /* ---- yol seçimi ve kayıt ---- */
 let kdMagCdSon=[];
-const kdBsBul=yay=>{let b=-1,p=-1;P.inv.forEach((it,i)=>{if(it?.type!=='silah'||it.rod||!!it.yay!==yay||!kdGearAllowed(it))return;const q=(it.tier|0)*100+(it.plus|0)*4+(it.r|0);if(q>p){p=q;b=i}});return b};
-// Yolun silahı ele gelir: kılıç yoluna geçince en iyi kılıç, büyü yoluna dönünce en iyi asa. Hiçbir eşya kaybolmaz.
-function kdBsSilahDegis(k){
- const it=P.eq.silah,yay=k==='mag_silah';if(it&&!it.rod&&!!it.yay===yay)return;
- if(yay&&kdBsBul(true)<0&&!P.kdBsHediye&&P.inv.length+(it?1:0)<=INV_N-(it?0:1)){const y=makeItem('silah',KD_TIER_LV[0],0,0);y.tier=0;y.plus=0;y.gearClass='mag';y.yay=1;P.inv.push(y);P.kdBsHediye=1;log('Doruk sana bir '+kdGearName(y,'mag')+' verdi.','#ffd78a')}
- const i=kdBsBul(yay);if(i>=0){const y=P.inv[i];if(it)P.inv[i]=it;else P.inv.splice(i,1);P.eq.silah=y}
- else if(it&&!yay&&P.inv.length<INV_N){P.inv.push(it);delete P.eq.silah}
-}
 function kdMagDalSec(k,sessiz=false){
  if(P.cls!=='mag'||!KD_MAG_DAL.includes(k)||P.lvl<SPEC_LV)return false;const eski=P.spec&&KD_MAG_DAL.includes(P.spec)?P.spec:null;if(eski===k)return false;
- if(!sessiz){const n=kdWarDalNeden();if(n){log(n,'#ff8a70');return false}if(k==='mag_element'&&kdBsKilicMi(P.eq?.silah,'mag')&&kdBsBul(false)<0&&P.inv.length>=INV_N){log('Kılıcını koymak için çantanda bir yer aç.','#ff8a70');return false}}
+ if(!sessiz){const n=kdWarDalNeden();if(n){log(n,'#ff8a70');return false}}
  kdEnsureSpec(P,true);const Y=P.magQuick=P.magQuick&&typeof P.magQuick==='object'?P.magQuick:{},su=eski||kdDalOf(P);if(Array.isArray(P.quickSlots))Y[su]=P.quickSlots.map(a=>a?{...a}:null);
  P.magDal=k;P.specInit=1;P.spec=null;kdBsTemizle(false);if(P.fx)for(const q of ['runHalka','atesHayalet','weaponAura'])delete P.fx[q];
  kdEnsureSpec(P,true);P.quickSlots=Array.isArray(Y[k])?Y[k].map(a=>a?{...a}:null):null;kdPendingSkill=null;cds.fill(0);
  const B=P.magCd&&typeof P.magCd==='object'?P.magCd:(P.magCd={});if(eski)B[eski]={t:Date.now(),c:kdMagCdSon};const z=B[k];if(z&&Array.isArray(z.c))z.c.forEach((c,i)=>{if(i<cds.length)cds[i]=Math.max(0,(+c||0)-(Date.now()-z.t)/1000)});
- kdBsSilahDegis(k);if(typeof auraWeapon!=='undefined'&&auraWeapon)kdClearWeaponAura();wKey='';updWeapon();refreshBooks();calc();renderHot();qEvent('spec','*');refreshWins();save();banner(SPECS[k].n);
- log(SPECS[k].n+' · '+SPECS[k].act.map(a=>a.n).join(' · '),'#ffd78a');if(k==='mag_silah'&&!kdBsKilic())log('Bu yol tek el kılıç ister. Silahçı Kerem’de Kara Büyücü kılıçlarını bulabilirsin.','#ffbd84');return true}
+ if(typeof auraWeapon!=='undefined'&&auraWeapon)kdClearWeaponAura();wKey='';updWeapon();refreshBooks();calc();renderHot();qEvent('spec','*');refreshWins();save();banner(SPECS[k].n);
+ log(SPECS[k].n+' · '+SPECS[k].act.map(a=>a.n).join(' · '),'#ffd78a');if(k==='mag_silah')log('İki yolda da asanı kullanabilirsin.','#ffbd84');return true}
 {const o=kdQuickSlots;kdQuickSlots=function(){if(kdMagSilahMi()&&!Array.isArray(P.quickSlots)){P.quickSlots=KD_KEYS.map((_,i)=>i<6?{kind:'skill',id:i}:i===8?{kind:'pot',id:'hp'}:null);P.kdAuraQuick=1}return o()}}
 function kdMagDalHtml(){
  if(P.lvl<SPEC_LV&&!spec())return '<p>Henüz hazır değilsin. 5. seviyeye ulaştığında yanıma dön.</p>';const sec=spec()?P.spec:null;
@@ -96,8 +66,6 @@ function kdMagDalHtml(){
   return '<section class="'+(sec===k?'on':'')+'"><h4>'+esc(s.n)+'</h4><p>'+esc(s.d)+'</p><ul>'+kdActSira(s).map(i=>{const b=s.act[i],cd=b.cds?b.cds[0]:b.cd;return '<li><i style="'+icoPos(b.ic,38,a?.[i]||0)+'"></i><span><b>'+esc(b.n)+(a?.[i]?' · '+kdRankLabel(a[i]):'')+'</b><small>'+(b.d?esc(b.d)+' · ':'')+(b.ac?'Aç / kapat':cd+' sn')+'</small></span></li>'}).join('')+'</ul>'+(sec===k?'<button class="mb" data-kd-open-skills>Yeteneklerim</button>':'<button class="mb" data-mag-dal="'+k+'">'+(sec?'Bu yola geç':'Bu yolu seç')+'</button>')+'</section>'}).join('')+'</div>'}
 {const o=renderSysBody;renderSysBody=function(){if(sysKind!=='master'||P.cls!=='mag')return o();if($('#wSys').hidden)return;$('#sysT').textContent='Yetenek Ustası Doruk';$('#sysBd').innerHTML=kdMagDalHtml()}}
 document.addEventListener('click',e=>{const k=e.target.closest('[data-mag-dal]')?.dataset.magDal;if(k&&!dead&&sysKind==='master'&&nearNpc('ustasi')&&kdMagDalSec(k))openSys('master')});
-// Büyü yolunda kılıç kuşanılmaz: asa hareketleri kılıçla oynatılmaz.
-{const o=equipSel;equipSel=function(){const it=getSel();if(sel?.src==='inv'&&it?.type==='silah'&&P.cls==='mag'&&kdBsKilicMi(it,'mag')&&!kdMagSilahMi()){log('Bu kılıcı yalnız Büyülü Silah Ustası kullanır. Yolunu Doruk’ta seçebilirsin.','#ffbd84');return}return o.apply(this,arguments)}}
 {const o=enterWorld;enterWorld=async function(){const r=await o.apply(this,arguments);if(started&&P?.cls==='mag'){kdBsYukle();if(P.lvl>=SPEC_LV&&!P.kdBsHaber){P.kdBsHaber=1;if(!P.magDal)log('Doruk artık ikinci bir yol öğretiyor: Büyülü Silah Ustası. Geçiş ücretsiz, eski becerilerin olduğu gibi kalır.','#ffd78a')}}return r}}
 
 /* ---- süreli etkiler ---- */
@@ -109,7 +77,7 @@ function kdBsYukle(){let d=0;for(const k of KD_BS_FXK){const f=P.fx?.[k];if(!f)c
 {const o=die;die=function(){const r=o.apply(this,arguments);if(!kdReplay&&dead)kdBsTemizle();return r}}
 function kdBsTick(dt){
  if(P.cls==='mag')kdMagCdSon=Array.from(cds);const F=P.fx;if(!F)return;
- const k=F.bsKeskin;if(k?.bs&&P.cls==='mag'){if(dead||!kdMagSilahMi())kdBsKapat('bsKeskin');else if(!kdBsKilic())kdBsKapat('bsKeskin','Kılıcın elinden çıktı, Büyülü Keskinlik söndü.');else{k.t=3600;if(!god)P.mp=Math.max(0,P.mp-kdBsSayi(kdBsTanim.keskin,k.lv).akis*dt);if(P.mp<=0)kdBsKapat('bsKeskin','SP bitti, Büyülü Keskinlik söndü.')}}
+ const k=F.bsKeskin;if(k?.bs&&P.cls==='mag'){if(dead||!kdMagSilahMi())kdBsKapat('bsKeskin');else if(!kdBsCanCast())kdBsKapat('bsKeskin','Silahın elinden çıktı, Büyülü Keskinlik söndü.');else{k.t=3600;if(!god)P.mp=Math.max(0,P.mp-kdBsSayi(kdBsTanim.keskin,k.lv).akis*dt);if(P.mp<=0)kdBsKapat('bsKeskin','SP bitti, Büyülü Keskinlik söndü.')}}
  // Çözülen büyüler süre bitene dek geri gelmez; yeni eklenen de silinir.
  if(F.bsCozuk?.t>0)kdBsSil();
  kdBsEm.ak=Math.max(0,kdBsEm.ak-S.hp*KD_BS_AYAR.emmeTavan*dt)}
@@ -186,33 +154,33 @@ const KD_BS_IS={
   later(T,()=>{if(dead||me!==a)return;kdBsFx('kurevur',s.lv,x,gY(x,z)+1.05,z,Math.atan2(sx,sz),s.radius);if(!acik)return;let k=0;
    for(const e of kdAyYakin(x,z,s.radius+(t.dead?0:Math.min(1.2,Math.hypot(t.x-x,t.z-z))),t,s.en)){if(kdBsVur(s,e,e===t?1:KD_BS_AYAR.cozme.yan,Math.atan2(sx,sz)))k++;
     if(e.kdPvp||e.kdDuel){const net=e.kdPvp?kdFast.get(e.kdPvp)?.netId:kdDuelNet();if(net)kdNet.send(net,{t:'bc',lv:s.lv,n})}}kdBsTok(a,k,.030)})},
- keskin(s){if(!kdBsKilic()||P.fx?.bsCozuk?.t>0)return;kdBsVer('keskin',s.lv,3600);log(s.n+': saldırı +'+fmt(s.v)+(s.emme?' · can emme %'+kdTrSayi(s.emme):'')+' · saniyede '+kdTrSayi(s.akis)+' SP','#d8c8ff')},
+ keskin(s){if(!kdBsCanCast()||P.fx?.bsCozuk?.t>0)return;kdBsVer('keskin',s.lv,3600);log(s.n+': saldırı +'+fmt(s.v)+(s.emme?' · can emme %'+kdTrSayi(s.emme):'')+' · saniyede '+kdTrSayi(s.akis)+' SP','#d8c8ff')},
  dehset(s){if(P.fx?.bsCozuk?.t>0)return;kdBsVer('dehset',s.lv,s.dur);kdBsFx('dehset',s.lv,P.x,P.y,P.z,face);log(s.n+': düz vuruş hasarı -%'+kdTrSayi(s.v)+', uzaktan ıskalatma %'+kdTrSayi(s.v)+' · '+kdAySure(s.dur),'#d8c8ff')},
  zirh(s){if(P.fx?.bsCozuk?.t>0)return;kdBsVer('zirh',s.lv,s.dur);kdBsFx('zirh',s.lv,P.x,P.y,P.z,face);log(s.n+': savunma +'+fmt(s.v)+' · yansıtma şansı %'+kdTrSayi(s.yans)+' · '+kdAySure(s.dur),'#d8c8ff')}
 };
 function kdBsSkill(i){
  const s=skStat(i),a=me,m=KD_BS_BECERI[s.bs],klip=kdBsKlip(s.bs);if(!a||!m||!a.an.c.acts[klip])return;
  if(s.ac&&P.fx?.bsKeskin?.bs){if(!throttle('bskap',.4))return;kdBsKapat('bsKeskin',s.n+' kapandı.');playSnd('bs_keskin',undefined,undefined,.22,1.5);renderHot();return}
- if(!kdBsKilic()||!a.kdBs){log(kdBsKilic()?'Kılıcın hazırlanıyor.':'Bu beceri için tek el kılıcını kuşan.','#ffbd84');return}
+ if(!kdBsCanCast()){log('Önce asanı kuşan.','#ffbd84');return}
+ const weapon=a.kdMageStaff;
+ if(!weapon?.holder?.parent){log('Silahın hazırlanıyor.','#ffbd84');return}
  if(cds[i]>0)return;if(P.mp<s.mp){log('Yeterli SP yok','#9fd0ff');return}let t=null;
  if(!s.buff){t=kdAttackable(target)?target:nearestAuto(s.bs==='cozme'?s.menzil+3:7);if(s.bs!=='donus'&&!kdAttackable(t)){log('Önce bir hedef seç.','#b9a98a');return}
   if(kdAttackable(t)){if(t!==target)setTarget(t);if(d2(t)>(s.alan?s.radius*.82:kdCastReach(s,t))){kdQueueSkill(i,t);return}faceTo(t)}}
  const h=kdBsHit(s.bs),n=++kdBsSira;P.mp-=s.mp;cds[i]=s.cd;ATK.on=false;kdPendingSkill=null;cancelCmd();pop(P.x,P.y+3,P.z,s.n,'sk');
  a.obj.rotation.y=face;a.an.once(klip,1,.10);a.an.lock=m.d-.02;castT=a.an.lock;a.kdBsDokum=n;playSnd('bs_'+s.bs,undefined,undefined,.58,1);
- const ok=()=>!dead&&me===a&&a.kdBsDokum===n&&a.an.cur?.getClip()?.name===klip;
+ const ok=()=>!dead&&me===a&&weapon===(a.kdMageStaff)&&kdBsCanCast()&&a.kdBsDokum===n&&a.an.cur?.getClip()?.name===klip;
  kdBsFx('hazir',s.lv,P.x,P.y,P.z,face,KD_BS_AD.indexOf(s.bs),h);later(.10,()=>{if(ok())kdNida(false,.15,'sessiz')});
  later(Math.max(.05,h-.12),()=>{if(ok()&&s.bs!=='keskin'&&s.bs!=='cozme')kdNida(true,.20+.025*s.rank)});
  if(s.bs==='donus')later(.92,()=>{if(ok())kdBsFx('inis',s.lv,P.x,P.y,P.z,face,s.radius)});
  later(s.bs==='donus'?h-.11:h,()=>{if(!ok())return;if(!s.buff&&s.bs!=='donus'&&!kdAttackable(t))return;KD_BS_IS[s.bs](s,t,a)});renderHot();refreshWins()}
-{const o=skill;skill=function(i){const b=SKILLS()[i];if(P?.cls!=='mag'||b?.t!=='bs')return o.apply(this,arguments);if(P.fx?.bsCozuk?.t>0&&b.buff&&!(b.ac&&P.fx.bsKeskin))return o.apply(this,arguments);if(dead||PAUSED||kdHold>0)return;
+{const o=skill;skill=function(i){const b=SKILLS()[i];if(P?.cls==='mag'&&b&&b.t!=='bs'&&!kdBsAsa()){log('Önce asanı kuşan.','#ffbd84');return}if(P?.cls!=='mag'||b?.t!=='bs')return o.apply(this,arguments);if(P.fx?.bsCozuk?.t>0&&b.buff&&!(b.ac&&P.fx.bsKeskin))return o.apply(this,arguments);if(dead||PAUSED||kdHold>0)return;
  if(typeof blkOltaVar==='function'&&blkOltaVar())return blkUyar('Elinde olta varken yetenek kullanamazsın. Silahını kuşan.');if(mount){kdUyar('by','Binek üzerinde yetenek kullanılamaz. Ctrl+G ile in.');return}
  if(!skOpen(i)){log(`${b.n} henüz öğrenilmedi. Yetenek penceresinden (L) puan ver.`,'#b9a98a');return}if(!kdFlowReady(i))return;kdBsSkill(i)}}
 // Dönüşün isabeti: rakibin kaçınması atlatılamadıysa kaçınma zarı karşı tarafta atılır.
 const kdBsKacti=m=>m?.kc===1&&S?.dodge>0&&!dead&&Math.random()*100<S.dodge&&(pop(P.x,P.y+2.6,P.z,'Kaçındı','hl'),true);
 {const o=kdNet.on.ph;kdNet.on.ph=function(m){if(!kdBsKacti(m))return o.apply(this,arguments)}}
 {const o=kdDuelReceive;kdDuelReceive=function(m){if(!kdBsKacti(m))return o.apply(this,arguments)}}
-// Bitiricinin yere işleyen ağırlığı ve bilenmiş kılıcın teması
-{const o=kdContactVisual;kdContactVisual=function(t,heavy,melee,opts,crit){const r=o.apply(this,arguments);if(melee&&!opts.secondary&&kdBsKilic()){const f=P.fx?.bsKeskin;if(f?.t>0)kdBsFx('kesti',f.lv,t.x,gY(t.x,t.z)+1.08*sizeOf(t),t.z,opts.dir??face,heavy?1.25:crit?1.05:.8)}return r}}
 
 /* ---- arayüz metinleri ---- */
 function kdBsSatir(b,s){return [b.tur?b.tur+' saldırı':'',s.mult?'Hasar ×'+s.mult.toFixed(2).replace('.',','):'',s.sans?'Savunma delme şansı %'+kdTrSayi(s.sans):'',s.isabet?'Kaçınmayı aşma şansı %'+kdTrSayi(s.isabet):'',s.coz?'Çözme şansı %'+kdTrSayi(s.coz)+' · Etkisi '+s.dur+' sn':'',
@@ -226,5 +194,5 @@ function kdBsBilgi(i,duz=false){
  const ad=KD_BS_AD_FX[k];if(!ad)return o(k,f);const b=kdBsTanim[ad];return `<i class="k-buff" style="${icoPos(b.ic,26,f.lv)}" title="${esc(b.n+' ('+kdRankLabel(f.lv)+'): '+kdBsSatir(b,{...kdBsSayi(b,f.lv),dur:0}).join(' · '))}"><span>${ad==='keskin'?'Açık':f.t>=60?kdAySure(f.t):Math.ceil(f.t)}</span></i>`}}
 
 /* ---- geliştirme ---- */
-window.__bs=(lv=1,tier=0,plus=0)=>{if(P.cls!=='mag')return 'mag değil';P.lvl=Math.max(P.lvl,30,KD_TIER_LV[tier]);kdEnsureSpec(P,true);if(P.spec!=='mag_silah')kdMagDalSec('mag_silah',true);const it=makeItem('silah',KD_TIER_LV[tier],0,0);Object.assign(it,{tier,plus,gearClass:'mag',yay:1});P.eq.silah=it;P.ss.mag_silah.a=SPECS.mag_silah.act.map(()=>lv);P.fx={};calc();updWeapon();P.hp=S.hp;P.mp=S.mp;cds.fill(0);if(me)me.an.lock=0;castT=0;kdPendingSkill=null;return P.spec+' '+!!me?.kdBs};
+window.__bs=(lv=1,tier=0,plus=0)=>{if(P.cls!=='mag')return 'mag değil';P.lvl=Math.max(P.lvl,30,KD_TIER_LV[tier]);kdEnsureSpec(P,true);if(P.spec!=='mag_silah')kdMagDalSec('mag_silah',true);const it=makeItem('silah',KD_TIER_LV[tier],0,0);Object.assign(it,{tier,plus,gearClass:'mag'});P.eq.silah=it;P.ss.mag_silah.a=SPECS.mag_silah.act.map(()=>lv);P.fx={};calc();updWeapon();P.hp=S.hp;P.mp=S.mp;cds.fill(0);if(me)me.an.lock=0;castT=0;kdPendingSkill=null;return P.spec+' '+!!me?.kdMageStaff};
 window.__bsTest={dal:k=>kdMagDalSec(k,true),sec:k=>kdMagDalSec(k),S:()=>S,cds:()=>Array.from(cds),sayi:(ad,lv)=>kdBsSayi(kdBsTanim[ad],lv),coz:kdBsCozul,ver:(ad,lv,t=60)=>kdBsVer(ad,lv,t),alinan:(d,e)=>kdAyAlinan(d,e,true),korkar:kdBsKorkar,em:kdBsEm,bilgi:i=>kdBsBilgi(i,true),ciz:(...a)=>kdBsFx(...a),goc:p=>{kdEnsureSpec(p);return p},atk:()=>({...ATK,t:undefined,actor:undefined}),vur:()=>basicAttack(),npc:()=>{const n=NPCS.find(n=>n.id==='ustasi');return [n.x+1.5,n.z+1.5]},ac:k=>openSys(k),kapat:()=>closeAll(),beceri:()=>toggleWin('wSk'),spell:()=>KD_SPELL_FX.length,klip:()=>kdFlowClip(),me:()=>me,sil:kdBsSil,god:v=>{god=v},neden:()=>kdWarDalNeden(),equip:i=>{sel={src:'inv',i};equipSel();return !!P.eq.silah?.yay}};

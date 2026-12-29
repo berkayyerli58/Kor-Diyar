@@ -5,12 +5,13 @@ import * as THREE from 'three';
 const src=readFileSync(new URL('../src/game_bs_fx.js',import.meta.url),'utf8');
 const part=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 const make=new Function('THREE','KD_FX_VS','KD_KARE_GEO','KD_BS_SERIT_GEO','KD_BS_SERIT_VS','KD_DEV_GURULTU',
- part('const KD_BS_NOKTA_GEO=', 'function kdBsKilicEk')+part('function kdBsSpirit(', 'function kdBsIsik(dt)')+
+ part('const KD_BS_NOKTA_GEO=', 'const kdBsBedenler=')+part('function kdBsSpirit(', 'function kdBsIsik(dt)')+
  'return {create:kdBsIsikKur,orbit:kdBsOrbit,show:kdBsSpirit}')(
  THREE,'',new THREE.PlaneGeometry(),new THREE.PlaneGeometry(),'','');
 test('One skull at waist height follows a moving wearer through a full orbit',()=>{
  const s=make.create({}),cam=new THREE.Camera(),q={base:1,hi:2,core:3,power:1,index:2};
  const geo=s.guard.geometry,material=s.guard.material;
+ assert.equal(s.ward.geometry.type,"SphereGeometry");assert.equal(s.ward.material.side,THREE.DoubleSide);
  for(const fps of [30,60,120]){
   for(let i=0;i<=4*fps;i++){
    const t=i/fps,o=new THREE.Vector3(t,t*.1,-t);
