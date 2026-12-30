@@ -67,11 +67,10 @@ tipHTML=function(it){if(it.bos)return '<div class="kd-tip"><div class="ti-ad">'+
 function kdTipTarget(t){
  const bl=t?.closest?.('[data-blk-tip],[data-blk-olta]');if(bl){if(bl.dataset.blkOlta!==undefined)return [P.eq.silah,...P.inv].filter(i=>i?.rod)[+bl.dataset.blkOlta]||null;const k=bl.dataset.blkTip,st=kdStBul(k);return st?{kdStack:st}:null}
  const bk=t?.closest?.('[data-binek]');if(bk)return kdBinekIpucu();
- const s=t?.closest?.('[data-eq],[data-i],[data-tipsel],[data-kd-stack],[data-tipshop],[data-tipinv],[data-kd-storage-pick]');if(!s)return null;const d=s.dataset;
+ const s=t?.closest?.('[data-eq],[data-i],[data-tipsel],[data-kd-stack],[data-tipshop],[data-tipinv]');if(!s)return null;const d=s.dataset;
  if(d.tipsel!==undefined)return getSel();if(d.eq)return P.eq[d.eq]||{bos:d.eq};if(d.i!==undefined)return P.inv[+d.i];if(d.tipinv!==undefined)return P.inv[+d.tipinv];
  if(d.kdStack){const st=kdStBul(d.kdStack);return st?{kdStack:st}:null}
  if(d.tipshop){const r=Object.values(kdCatalog()).flat().find(r=>r.sku===d.tipshop);if(!r)return null;if(r.type)return {type:r.type,tier:r.t,plus:0,r:0,b:[],gearClass:r.gearClass,yay:r.yay,fiyat:r.price};const m=r.mount?null:r.st==='hp'?kdHp:MATDEF[r.st];return {kdStack:{id:r.mount?'mnt_'+r.mount:r.st,name:r.name,color:m?.color||m?.c||'#ffd27a',desc:m?.desc||m?.d||'',count:r.mount?1:kdQuickCount(r.st),fiyat:r.price*(r.st?kdShopQty:1),adet:r.st?kdShopQty:1}}}
- if(d.kdStoragePick){const [side,...q]=d.kdStoragePick.split(':'),id=q.join(':');if(kdDepotTab==='gear')return (side==='bag'?P.inv:P.depot)[+id];const st=kdStacks(side==='bag'?P:kdDepotState()).find(x=>x.id===id);return st?{kdStack:st}:null}
  return null}
 /* ---- sağ tık: kuşan, çıkar, kullan ---- */
 document.addEventListener('contextmenu',e=>{

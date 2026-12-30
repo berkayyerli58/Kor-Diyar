@@ -84,6 +84,8 @@ const KD_SANDIK_TABLO={
  p_ayaz:[kdS('buyuk',80,{min:4,max:8}),kdS('esya',25,{r:0}),kdS('esya',35,{r:1}),kdS('esya',12,{r:2}),kdS('malz',100,{min:3,max:5}),kdSM('upstone',70,{min:1,max:2}),kdSM('luck',8),kdS('kitap',25),kdSM('protect',10),kdSM('grandstone',10)]};
 const kdSandikTablo=id=>{const s=KD_SANDIK[id];return s?(s[5]?'p_':'')+s[1]:''};
 
+// 284 · Beceri süresi düz vuruştan çalar: kısa vuruşlu hançerde ve ağır çift elde beceriler bu yüzden az kazandırıyordu (ölçüm: DEVELOPMENT_STATUS 284).
+const KD_BECERI_DUZELT={kiyamet:88,yeryuzu:88,ofke:88,yersarsinti:135,dagyaran:135,ruhparca:135,kiyametmuhru:135,suikast:145,hayaletbicak:145,bicakcevirme:145,songolge:145,parmakdarbe:135,ejderdonus:135,buyucozme:135,aytilsim:140,aydarbe:140,aykukreme:140,simsekat:120,simsekcagir:120,simsekpence:120,aycabuk:120};
 const KD_DENGE_VARS=()=>({surum:KD_DENGE_SURUM,
  baslangic:{akce:0,can:0,mana:0},
  silah:KD_SILAH_GUC.map(r=>r.slice()),zirh:KD_ZIRH_GUC.map(r=>r.slice()),zirhCan:KD_ZIRH_CAN.map(r=>r.slice()),
@@ -93,7 +95,7 @@ const KD_DENGE_VARS=()=>({surum:KD_DENGE_SURUM,
  sinif:{war:.93,warcift:1.06,hancer:.84,yay:1.30,mag:.90,spi:1.05,asn:.86},
  binek:{sure:.42,guc:100},
  // tek kullanımın toplam hasarı, düz vuruş sayısı olarak
- beceri:{n1:1.75,n10:2.25,n15:2.75,m1:2.8,m9:3.4,g1:3.6,g9:4.4,p:5.2,alan:82,ozel:{}},
+ beceri:{n1:1.75,n10:2.25,n15:2.75,m1:2.8,m9:3.4,g1:3.6,g9:4.4,p:5.2,alan:82,ozel:{...KD_BECERI_DUZELT}},
  savunma:{etki:60,enAz:15},
  exp:{av:[[1,42],[5,120],[10,235],[15,430],[20,700],[25,1000],[30,1250],[40,1750],[50,2500],[60,3500],[70,4300]],fark:[[-99,5],[-12,25],[-8,55],[-5,85],[-3,100],[1,105],[4,115],[7,120],[11,60]],koruyucu:30},
  seri:{sure:20,her:5,oran:5,tavan:15},
@@ -135,6 +137,8 @@ const kdVurusHam=new Map();
 function kdVurusRef(l,k){const T=KD_VURUS_REF,i=T.findIndex(r=>r[0]>=l);if(i<0)return T.at(-1)[k];if(i===0)return T[0][k];const a=T[i-1],b=T[i];return a[k]+(b[k]-a[k])*(l-a[0])/(b[0]-a[0])}
 function kdVurusHamOf(D,l){const key=l+'/'+D.savunma.etki+'/'+D.savunma.enAz;let v=kdVurusHam.get(key);if(v)return v;const h=kdVurusRef(l,1)*kdVurusRef(l,3)/100,def=kdVurusRef(l,2);let a=1,b=5e4;for(let i=0;i<40;i++){v=(a+b)/2;if(kdDengeAlinan(D,v,def)<h)a=v;else b=v}kdVurusHam.set(key,v);return v}
 function kdDengeAlinan(D,d,def){const x=def*D.savunma.etki/100/Math.max(1,d);return Math.max(1,d*Math.max(D.savunma.enAz/100,x<=.5?1-x:.5*Math.exp(-1.3*(x-.5))))}
+/* 284 · Oyuncunun oyuncuya vuruşu. q: vuruşun saldırı değerine oranı (en çok 1). Savunma, hızlı ve küçük vuruşu ağır vuruştan fazla ezmez; hiçbir zırh hasarı sıfırlamaz. */
+function kdDengeOyuncu(D,d,def,q=1){const k=kdTavanli(Number.isFinite(q)?q:1,.1,1);return Math.max(1,kdDengeAlinan(D,d/k,Math.max(0,def))*k)}
 const kdDengeVerilen=(D,atk,def)=>Math.max(1,atk*D.vurus.enAz/100,atk-def);
 function kdDengeBeceri(D,lv){const B=D.beceri;return kdTabloAra([[1,B.n1],[10,B.n10],[15,B.n15],[16,B.m1],[24,B.m9],[25,B.g1],[33,B.g9],[34,B.p]],kdTavanli(lv||1,1,34))}
 // Bekleme süresi uzun beceri daha çok, alan becerisi hedef başına daha az vurur.

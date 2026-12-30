@@ -372,7 +372,6 @@ document.addEventListener('click',e=>{
 });
 /* Storage v2: existing equipment stays in P.depot; stacks have separate slots. */
 const KD_DEPOT_CAP=80;
-let kdDepotTab='gear',kdDepotPick=null,kdDepotQty='all';
 function kdDepotState(){if(!Array.isArray(P.depot))P.depot=[];if(!P.depotStacks||typeof P.depotStacks!=='object')P.depotStacks={pot:0,mats:{},cry:{}};P.depotStacks.mats??={};P.depotStacks.cry??={};P.depotStacks.pot??=0;return P.depotStacks}
 function kdDepotStackRef(obj,id){if(id==='hp')return [obj,'pot'];if(id.startsWith('cry:')&&CRY[id.slice(4).split('_')[0]])return [obj.cry,id.slice(4)];if(MATDEF[id])return [obj.mats,id];return null}
 function kdDepotTransfer(side,id,kind,amount){
@@ -388,32 +387,9 @@ function kdDepotTransfer(side,id,kind,amount){
   if(!Number.isSafeInteger(q)||q<=0||!Number.isSafeInteger(have+q)||into&&have===0&&kdStacks(store).length>=KD_DEPOT_CAP)return false;
   from[0][from[1]]=available-q;to[0][to[1]]=have+q;
  }else return false;
- kdDepotPick=null;save();refreshWins();return true;
+ save();refreshWins();return true;
 }
-function kdDepotRows(side,items,cap,kind){
- const select=kdDepotPick,gear=kind==='gear',C=8,cells=kdPackCells(items.map((it,i)=>gear?{it,i}:{st:it,i}),C,C*1000),n=Math.max(cap,Math.ceil(cells.length/C)*C);
- return '<div class="kd-depot-grid">'+Array.from({length:n},(_,k)=>{const e=cells[k],yer='grid-area:'+(1+Math.floor(k/C))+'/'+(k%C+1);if(e===true)return '';if(!e)return '<div class="kd-tile kd-blank" style="'+yer+'"></div>';
-  const it=e.it||e.st,id=gear?e.i:it.id,name=gear?itemName(it):it.name;
-  return '<button class="kd-tile '+(select&&select.side===side&&select.id===String(id)?'on':'')+'" style="'+yer+'/span '+e.span+'" data-kd-storage-pick="'+side+':'+esc(String(id))+'" aria-label="'+esc(name)+'">'+(gear?kdItemIcon(it)+(it.type==='kanat'?'':'<span class="kd-count">+'+(it.plus||0)+'</span>'):it.art()+'<span class="kd-count">'+fmt(it.count)+'</span>')+'</button>'}).join('')+'</div>';
-}
-function kdRenderDepot(){
- const store=kdDepotState(),gear=kdDepotTab==='gear',bag=gear?P.inv:kdStacks(),depot=gear?P.depot:kdStacks(store);
- const picked=kdDepotPick,selected=picked?(picked.side==='bag'?bag:depot)[gear?Number(picked.id):(picked.side==='bag'?bag:depot).findIndex(st=>st.id===picked.id)]:null;
- const name=selected?(gear?itemName(selected):selected.name):'Bir eşya seç';
- $('#sysT').textContent='Depocu Hasan · Kişisel depo';
- $('#sysBd').innerHTML=kdTabs([['gear','Ekipman'],['stack','İksir ve malzeme']],kdDepotTab,'depot-tab')+
- '<div class="kd-depot-layout"><section><header><b>Depo</b><span>'+depot.length+'/'+KD_DEPOT_CAP+'</span></header>'+kdDepotRows('depot',depot,KD_DEPOT_CAP,kdDepotTab)+'</section><section><header><b>Çanta</b><span>'+bag.length+(gear?'/'+INV_N:' çeşit')+'</span></header>'+kdDepotRows('bag',bag,gear?INV_N:Math.max(16,bag.length),kdDepotTab)+'</section></div>'+
- '<div class="kd-depot-action"><div><b>'+esc(name)+'</b>'+(selected?'<small>'+(gear?'Ekipman':fmt(selected.count)+' adet')+'</small>':'')+'</div>'+
- (!gear?'<div class="kd-qty">'+[1,10,'all'].map(q=>'<button class="kd-tab '+(String(q)===kdDepotQty?'on':'')+'" data-kd-depot-qty="'+q+'">'+(q==='all'?'Tümü':q)+'</button>').join('')+'</div>':'')+
- '<button class="mb" data-kd-storage-move '+(selected?'':'disabled')+'>'+(picked?.side==='depot'?'Çantaya al':'Depoya koy')+'</button></div>';
-}
-{const before=renderSysBody;renderSysBody=function(){if(sysKind==='depot'&&!$('#wSys').hidden){kdRenderDepot();return}before()};const open=openSys;openSys=function(k){if(k==='depot'){kdDepotTab='gear';kdDepotPick=null;kdDepotQty='all'}open(k)}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kd-depot-tab],[data-kd-storage-pick],[data-kd-depot-qty],[data-kd-storage-move]');if(!b||sysKind!=='depot'||$('#wSys').hidden)return;
- const d=b.dataset;if(d.kdDepotTab&&['gear','stack'].includes(d.kdDepotTab)){kdDepotTab=d.kdDepotTab;kdDepotPick=null;kdRenderDepot()}
- else if(d.kdStoragePick){const [side,...id]=d.kdStoragePick.split(':');kdDepotPick={side,id:id.join(':')};kdRenderDepot()}
- else if(['1','10','all'].includes(d.kdDepotQty)){kdDepotQty=d.kdDepotQty;kdRenderDepot()}
- else if(d.kdStorageMove!==undefined&&kdDepotPick&&!kdDepotTransfer(kdDepotPick.side,kdDepotPick.id,kdDepotTab,kdDepotQty)){log('Aktarım yapılamadı. Kapasiteyi ve depocuya yakınlığını kontrol et.','#ff8a70')}
-});
+{const before=renderSysBody;renderSysBody=function(){if(sysKind==='depot'&&!$('#wSys').hidden){kdRenderDepot();return}before()}}// çizim, sağ tık ve sürükleme: game_depo.js
 /* İlk 20 seviyenin görev zinciri; eski görev kimlikleri ve oyuncu kayıtları korunur. */
 Object.assign(QUEST_DEF.find(q=>q.id==='q2'),{lvl:5});
 Object.assign(QUEST_DEF.find(q=>q.id==='q4'),{lvl:10,name:'Beceriye İlk Adım',d:'Bir beceri parşömeni veya sınıfına ait beceri kitabı oku.'});

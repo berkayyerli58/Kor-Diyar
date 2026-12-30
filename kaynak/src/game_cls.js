@@ -16,14 +16,14 @@ const CLASSES={
    {n:'Zehirli Ok',t:'line',mult:3,mp:22,cd:7,range:22,lvl:10,col:0x7aff5a,anim:'atk1'},{n:'Kritik Atış',t:'line',mult:4.2,mp:35,cd:12,range:24,lvl:20,col:0xffe060,anim:'atk3'},
    {n:'Görünmezlik',t:'buff',fx:'mspd',v:40,dur:8,mp:30,cd:30,lvl:30,col:0x404060,anim:'cast'},{n:'Gölge Patlaması',t:'nova',mult:3.5,radius:7,mp:55,cd:40,lvl:40,col:0x8a5aff,anim:'kick'}],
   passives:[{n:'Keskin Göz',d:'Kritik +%6',st:'crit',v:6},{n:'Çeviklik',d:'Saldırı hızı +%8',st:'aspd',v:8},{n:'Hafif Adım',d:'Hareket hızı +%8',st:'mspd',v:8},{n:'Avcı',d:'Canavarlara karşı +%8',st:'vsmon',v:8}]},
- mag:{n:'Kara Büyücü',model:'cls_mage',h:1.78,range:17,col:0xff8a40,mods:{hp:.8,mp:1.7,atk:1.25,def:.75},mat:{metalness:.05,roughness:.75},proj:'fire',
+ mag:{n:'Kara Büyücü',model:'cls_mage',h:1.78,range:17,col:0xff8a40,mods:{hp:.95,mp:1.7,atk:1.25,def:1},mat:{metalness:.05,roughness:.75},proj:'fire',
   d:'Karanlık kıyafet ve büyü. Ateş, buz, yıldırım ve gölgeyle uzaktan yüksek alan hasarı.',
   skills:[{n:'Alev Çemberi',t:'nova',mult:1.9,radius:7,mp:18,cd:5,lvl:1,col:0xff7a2a,anim:'atk3',style:'fire'},{n:'Buz Mızrağı',t:'line',mult:2.6,mp:20,cd:5,range:22,lvl:1,col:0x9fe0ff,anim:'atk1'},
    {n:'Element Kalkanı',t:'buff',fx:'guard',v:35,dur:10,mp:35,cd:22,lvl:1,col:0xb080ff,anim:'cast'},{n:'Meteor',t:'ground',mult:4.4,radius:9,mp:55,cd:15,lvl:1,style:'meteor',col:0xff6020,anim:'atk3'},
    {n:'Yıldırım',t:'multi',mult:2.2,radius:16,n_:4,mp:28,cd:8,lvl:10,col:0xbfe0ff,anim:'atk1'},{n:'Buz Alanı',t:'ground',mult:2.6,radius:10,mp:40,cd:14,lvl:20,style:'ice',col:0x9fe0ff,anim:'atk3'},
    {n:'Gölge Küresi',t:'line',mult:3.8,mp:38,cd:9,range:24,lvl:30,col:0x8a4aff,anim:'atk1'},{n:'Element Fırtınası',t:'ground',mult:6,radius:12,mp:80,cd:45,lvl:40,style:'storm',col:0xffffff,anim:'atk3'}],
   passives:[{n:'Büyü Gücü',d:'Saldırı +%10',st:'atkp',v:10},{n:'Derin Mana',d:'Maks. MP +%15',st:'mpp',v:15},{n:'Odak',d:'Kritik +%4',st:'crit',v:4},{n:'Element Ustası',d:'Mühürlere karşı +%10',st:'vsstone',v:10}]},
- spi:{n:'Ay Işığı',model:'cls_spirit',h:1.74,range:0,col:0x9fe8ff,mods:{hp:1.1,mp:1.35,atk:.95,def:1.15},mat:{metalness:.08,roughness:.65},proj:'spirit',
+ spi:{n:'Ay Işığı',model:'cls_spirit',h:1.74,range:0,col:0x9fe8ff,mods:{hp:1.15,mp:1.35,atk:.95,def:1.2},mat:{metalness:.08,roughness:.65},proj:'spirit',
   d:'Zarif savaş çanı, yakın dövüş komboları ve ışıkla güçlenen ruh büyüleri.',
   skills:[{n:'Ruh Dalgası',t:'nova',mult:1.6,radius:8,mp:16,cd:5,lvl:1,col:0x9fe8ff,anim:'atk3'},{n:'Ruh Zinciri',t:'line',mult:2.3,mp:18,cd:5,range:20,lvl:1,col:0xc0f0ff,anim:'atk1'},
    {n:'İyileştirme',t:'heal',v:.4,mp:30,cd:12,lvl:1,col:0x7aff9a,anim:'cast'},{n:'Kadim Ruh',t:'nova',mult:3.8,radius:10,mp:50,cd:15,lvl:1,style:'spirit',col:0xc0f0ff,anim:'atk3'},
@@ -31,7 +31,7 @@ const CLASSES={
    {n:'Arındırma',t:'heal',v:.7,mp:50,cd:35,lvl:30,col:0xffffff,anim:'cast'},{n:'Savunma Alanı',t:'nova',mult:2.5,radius:12,mp:60,cd:40,lvl:40,style:'spirit',col:0xfff0a0,anim:'atk3',guard:30}],
   passives:[{n:'Ruh Bağı',d:'Maks. HP +%10',st:'hpp',v:10},{n:'Kutsal Zırh',d:'Savunma +%10',st:'defp',v:10},{n:'Berrak Zihin',d:'Maks. MP +%12',st:'mpp',v:12},{n:'Arınmış',d:'Hasar azaltma +%4',st:'reduce',v:4}]}};
 // Ninja: kullanıcının kadın modeli; hançer ve yay hareketleri game_ninja.js içindedir.
-CLASSES.nin={n:'Ninja',model:'cls_spirit',h:1.745,range:0,col:0xb99aff,mods:{hp:1,mp:1.05,atk:1.02,def:.95,crit:4,aspd:0},mat:{metalness:.1,roughness:.7},weapon:true,proj:'arrow',
+CLASSES.nin={n:'Ninja',model:'cls_spirit',h:1.745,range:0,col:0xb99aff,mods:{hp:1.1,mp:1.05,atk:1.02,def:1.12,crit:4,aspd:0},mat:{metalness:.1,roughness:.7},weapon:true,proj:'arrow',
  d:'Çevik ve sessiz. Çift hançerle hızlı kombo, yayla uzaktan isabetli atış yapar.',skills:[],passives:[]};
 // The assassin is retired from play. Keep its definitions and saves for a possible future redesign.
 const KD_PLAYABLE_CLASSES=Object.freeze(['war','mag','spi','nin']);

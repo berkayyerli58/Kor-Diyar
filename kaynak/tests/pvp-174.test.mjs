@@ -3,7 +3,7 @@ const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8'),src=read('../sr
 const {KD_PVP,kademe,sinir,izin,av}=new Function(src.slice(0,src.indexOf('const kdPvp={'))+';return {KD_PVP,kademe:kdPvpKademe,sinir:kdPvpSinir,izin:kdPvpIzin,av:kdPvpAv}')();
 const ad=n=>KD_PVP.derece[kademe(n)][1],o=(k=4,x={})=>({lvl:20,kademe:k,guild:'',party:false,...x}),ben={lvl:20,guild:'Kurt'};
 test('nine ranks cover the whole range with exact borders and clamped, finite scores',()=>{
- for(const [n,a] of [[20000,'Şövalye'],[12000,'Şövalye'],[11999,'Asil'],[7999,'İyi'],[3999,'Arkadaşça'],[1000,'Arkadaşça'],[999,'Tarafsız'],[0,'Tarafsız'],[-1,'Agresif'],[-3999,'Agresif'],[-4000,'Hileli'],[-8000,'Kötü Niyetli'],[-12000,'Zalim'],[-20000,'Zalim']])assert.equal(ad(n),a,n);
+ for(const [n,a] of [[20000,'Kahraman'],[12000,'Kahraman'],[11999,'Soylu'],[7999,'İyi'],[3999,'Arkadaşça'],[1000,'Arkadaşça'],[999,'Tarafsız'],[0,'Tarafsız'],[-1,'Agresif'],[-3999,'Agresif'],[-4000,'Hileli'],[-8000,'Kötü Niyetli'],[-12000,'Zalim'],[-20000,'Zalim']])assert.equal(ad(n),a,n);
  assert.equal(sinir(-99999),-20000);assert.equal(sinir(1e9),20000);assert.equal(sinir(NaN),0);assert.equal(sinir('x'),0);
 });
 test('each mode attacks only its own targets; party members, low levels and unknown modes are always safe',()=>{
@@ -14,8 +14,16 @@ test('each mode attacks only its own targets; party members, low levels and unkn
  for(const m of ['baris','dusman','lonca','serbest','x']){assert.equal(izin(m,ben,o(8,{party:true}),true),false);assert.equal(izin(m,ben,o(8,{lvl:14}),true),false);assert.equal(izin(m,{lvl:14,guild:''},o(8),true),false)}
  assert.equal(izin('x',ben,o(8),false),false);
 });
-test('hunting restores rank only near the own level, faster while negative',()=>{
- assert.equal(av(0,20,30),0);assert.equal(av(0,20,10),0);assert.equal(av(0,20,20),2);assert.equal(av(0,20,12),1);assert.equal(av(-1,20,20),6);
+test('her canavar, metin ve patron 1 puan verir; oyuncu ve düello rakibi av sayılmaz',()=>{
+ for(const kind of ['mob','stone','boss'])assert.equal(av({kind}),1);assert.equal(av({kind:'mob',kdPvp:'x'}),0);assert.equal(av({kind:'mob',kdDuel:1}),0);assert.equal(av({kind:'npc'}),0);
+});
+test('isim ipucu puanı, şimdiki ve sonraki dereceyi doğru yazar',()=>{
+ const ip=new Function('fmt',src.slice(0,src.indexOf('const kdPvp={'))+src.slice(src.indexOf('function kdDereceIpucu'),src.indexOf('/* ---- seçim: can çubuğunun'))+';return kdDereceIpucu')(String),oku=n=>ip(n).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+ assert.match(oku(350),/Puanı: 350 .*derecen: Tarafsız .*Ek güç yok .*Sonraki derece: Arkadaşça .*Güç \+%2.*650 puan kaldı/);
+ assert.match(oku(8000),/derecen: Soylu .*%6.*Sonraki derece: Kahraman .*4000 puan kaldı/);
+ assert.match(oku(-10),/derecen: Agresif .*Sonraki derece: Tarafsız .* 10 puan kaldı/);
+ assert.match(oku(-5000),/derecen: Hileli .*Sonraki derece: Agresif .*1001 puan kaldı/);
+ assert.match(oku(20000),/Kahraman .*%10.*En yüksek derecedesin/);
 });
 test('incoming strikes re-check safe areas, protection, range and rate before any health is lost',()=>{
  const ph=src.slice(src.indexOf('kdNet.on.ph='),src.indexOf('kdNet.on.pr=')),kabul=src.slice(src.indexOf('function kdPvpKabul'),src.indexOf('kdNet.on.ph='));

@@ -161,7 +161,7 @@ function kdDuelTick(dt){
  let d=S.atk*kdZar(kind)*mult;if(crit)d*=2+(S.critDmg||0)/100;
  kdWaitImpact(e,++kdDuel.seq,kind);
  const basic=['normal','finisher','secondary'].includes(kind),spin=!!(kdDuel.key&&kind==='skill'&&kdWarSequence?.spin);
- const hit={...(e.kdBsEk||{}),basic,spin,range:kdDuel.key?(basic?atkRange(e)+.35:spin?3:34):0,t:'dh',n:kdDuel.seq,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1,x:kdR(P.x),z:kdR(P.z)};
+ const hit={...(e.kdBsEk||{}),basic,spin,range:kdDuel.key?(basic?atkRange(e)+.35:spin?3:34):0,t:'dh',n:kdDuel.seq,d:Math.round(d),q:kdR(Math.min(1,mult)),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1,x:kdR(P.x),z:kdR(P.z)};
  if(!kdDuel.key)return kdNet.send(kdDuelNet(),hit);
  if(!kdSafeDuel(P.x,P.z)&&!kdSafeDuel(e.x,e.z)&&kdDuel.queue.length<24&&d2(e)<=hit.range+.25)kdDuel.queue.push(hit);
 }}
@@ -171,7 +171,7 @@ function kdDuelReceive(m,p){
  if(!kdFoe(p)||!kdNum(m.d,m.x,m.z)||m.d<=0)return;const f=kdFast.get(kdDuel.id)?.last||{x:m.x,z:m.z};if(kdSafeDuel(f.x,f.z)||Math.hypot(f.x-P.x,f.z-P.z)>34)return;
  // Saniyede en fazla 24 vuruş kabul edilir.
  const t=performance.now();kdDuel.win=(kdDuel.win||[]).filter(q=>t-q<1000);if(kdDuel.win.length>=24)return;kdDuel.win.push(t);
- let d=Math.min(m.d,1e6);if(!m.p)d=Math.max(1,d-S.def*.6);d*=1-Math.min(75,S.reduce||0)/100;if(shield>0)d*=1-SHIELD_R/100;
+ let d=Math.min(m.d,1e6);if(!m.p)d=kdDengeOyuncu(kdDn(),d,S.def,m.q);d*=1-Math.min(75,S.reduce||0)/100;if(shield>0)d*=1-SHIELD_R/100;
  d=Math.min(d*(m.basic?kdFuryRisk():1)*KD_DUEL_SCALE,S.hp*KD_DUEL_CAP);if(typeof kdAyAlinan==='function')d=kdAyAlinan(d,f,!!m.basic,{duel:1});if(typeof kdKorumaPay==='function')d=kdKorumaPay(d,f);d=Math.max(1,Math.round(d));P.hp=Math.max(0,P.hp-d);lastHurt=now;kdImpactKick(m.k===2?'elite':'hurt');pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
  const dx=P.x-f.x,dz=P.z-f.z;
  if(p.id)kdNet.send(p.id,{t:'dr',round:m.round,n:m.n,d,c:m.c,h:Math.round(P.hp),m:S.hp});

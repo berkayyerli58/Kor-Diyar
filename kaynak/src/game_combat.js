@@ -208,7 +208,7 @@ function kdContactVisual(t,heavy,melee,opts,critical){
 }
 function landImpact(t,heavy,melee,opts={}){
  if(!kdAttackable(t))return false;
- const kind=opts.secondary?'secondary':heavy?'finisher':'normal',pvp=t.kdDuel||t.kdPvp,power=pvp?KD_DUZ_GUC*(WPN_ARCH[P.cls]?.dmg||1):kdDuzBirim()*kdBinekKat()*(opts.secondary?kdDn().vurus[opts.sira>1?'ucuncu':'ikinci']/100:1);
+ const kind=opts.secondary?'secondary':heavy?'finisher':'normal',pvp=t.kdDuel||t.kdPvp,power=pvp?KD_DUZ_GUC*(kdDn().sinif[kdSinifAd(P)]||1):kdDuzBirim()*kdBinekKat()*(opts.secondary?kdDn().vurus[opts.sira>1?'ucuncu':'ikinci']/100:1);
  if(t.kdDuel||t.kdPvp){
   t.kdPendingCut={heavy,melee,opts};
   try{hurtEnt(t,power,kind)}finally{t.kdPendingCut=null}
