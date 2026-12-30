@@ -738,16 +738,33 @@ function kdBoarDefence(e){
  if(!was&&!e.dead&&e.starter&&cfgOf(e).model==='kd_saber'&&e.hp<hp&&kind!=='dot'&&kind!=='secondary'&&!e.kdSaberAtk&&e.an.lock<=0&&now-(e.kdSaberFlinch??-99)>.65){
   e.kdSaberFlinch=now;e.an.once('hit',1,.065);e.an.lock=.39;
  }return r}}
-const STARTER_QUESTS=[
- {id:'ys1',name:'Vadiye İlk Av',d:'Hisar eteklerinde 4 Çayır Tavşanı veya Karabaş Koyun avla ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_manda',also:['vadi_geyik'],n:4,lvl:1,rw:{gold:240,exp:88,mats:{pot_hp_m:3}}},
- {id:'ys2',name:'Vadi Çayırları',d:'Vadi çayırlarında 4 Yaban Domuzu yen ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_ayi',n:4,lvl:2,rw:{gold:420,exp:150,mats:{pot_hp_m:4}}},
- {id:'ys3',name:'Dericinin Siparişi',d:'Yaban hayvanlarından düşen 3 deri parçasını topla ve Muhtar Tolun’a götür.',ev:'collect',t:'hide',n:3,lvl:4,rw:{gold:350,exp:120,mats:{upstone:1}}}
-, ...[
- [4,6,'sirt_geyik','Yaban Patikası',8],[5,8,'kara_manda','Boynuzlu Sürü',10],[6,10,'sirt_ayi','Sırtların Avcısı',10],
- [7,12,'lanetli_gezgin','Bozayının İzi',12],[8,14,'orman_yaratik','Alageyik İzleri',12],[9,16,'curumus_avci','Ormanın Derinliği',14],
- [10,18,'golge_nobetci','Gümüş Hudut',14],[11,20,'hudut_yaratik','Domuz Sürüsü',16],[12,23,'tas_yarikan','Kadim Av',16],[13,25,'kadim_yarikan','Yelkor Ustası',20]
- ].map(([n,lvl,t,name,count])=>({id:'ys'+n,name,lvl,ev:'kill',t,n:count,d:YELKOR_STARTERS[t].name+' ('+count+') yen; Muhtar Tolun’a dön.',rw:{gold:Math.round(85*lvl*count/4),exp:Math.round(60*lvl+lvl*lvl*4),mats:{pot_hp_m:Math.min(15,3+Math.floor(lvl/2)),upstone:Math.min(6,1+Math.floor(lvl/5))}}}))
-].map(q=>({...q,yelkorStarter:true,rw:{...q.rw,exp:Math.max(q.rw.exp,typeof need==='function'?Math.round(need(q.lvl)*.16):0)}}));
+/* Av görevleri zinciri (280): [seviye, hedef, birlikte sayılanlar, adet, ad, anlatım, ödül]. Ödüller bilerek dönüşümlüdür:
+   eşya, iksir ve para, yalnız TP… Eşyalar +0 gelir ve görevin seviyesine göredir (KD_GOREV_ESYA). TP, o seviyenin gerektirdiğinin yüzdesidir. */
+const KD_AV_ZINCIR=[
+ {id:'ys1',t:'vadi_manda',also:['vadi_geyik'],n:5,lvl:1,tp:24,name:'Vadiye İlk Av',d:'Hisarın eteklerinde tavşanlar ekinleri kemiriyor, koyunlar başıboş geziyor. Kılıcını ilk kez onlarla dene.',rw:{gold:100}},
+ {id:'ys2',t:'vadi_manda',also:['vadi_geyik'],n:6,lvl:1,tp:24,name:'Başıboş Sürü',d:'Karabaş Koyunlar tarlalara indi. Sürüyü seyrelt, zırhçı sana ilk zırhını hazırlasın.',rw:{gold:150}},
+ {id:'ys3',t:'vadi_manda',also:['vadi_geyik'],n:8,lvl:1,tp:24,name:'Tarladaki Karaltılar',d:'Çayırın öbür yakasında yeni bir sürü görüldü. Bu işi bitirince iksircinin sana bir hediyesi var.',rw:{gold:200,pot:15}},
+ {id:'ys4',t:'vadi_tilki',also:['cig_tilkisi'],n:5,lvl:2,tp:24,name:'Kümes Hırsızları',d:'Kızıl Tilkiler her gece kümeslere giriyor. Hızlı ısırırlar; iksirini yanında tut.',rw:{gold:150}},
+ {id:'ys5',t:'vadi_tilki',also:['cig_tilkisi','vadi_manda'],n:10,lvl:2,tp:30,name:'Eteklerin Avcısı',d:'Muhtar gözünü dört açan bir avcı arıyor. Tilki, karaca ya da koyun: on av yap, tecrübe kazan.',rw:{gold:0}},
+ {id:'ys6',t:'vadi_ayi',also:['kehribar_dis'],n:8,lvl:3,tp:24,name:'Sert Kafalar',d:'Yaban Domuzları yolu kapattı, arabalar geçemiyor. Yolu aç, sana sağlam bir kalkan verelim.',rw:{gold:250}},
+ {id:'ys7',t:'vadi_ayi',also:['vadi_tilki','cig_tilkisi'],n:12,lvl:3,tp:28,name:'Vadi Çayırları',d:'Çayırlar hâlâ güvenli değil. Domuz ya da tilki, önüne çıkanı temizle.',rw:{gold:300,pot:10,mats:{pot_mp_s:5}}},
+ {id:'ys8',ev:'collect',t:'hide',n:4,lvl:4,tp:30,name:'Dericinin Siparişi',d:'Derici Yaban Derisi istiyor. Yaban Domuzlarından düşen derileri yerden topla.',rw:{gold:0}},
+ {id:'ys9',t:'sirt_geyik',also:['iri_manda'],n:8,lvl:5,tp:20,name:'Gece Ulumaları',d:'Yaban patikalarında Boz Kurtlar geyik sürülerinin peşinde. Hızlı olman gerekecek.',rw:{gold:400}},
+ {id:'ys10',t:'boz_ayi',also:['sirt_geyik'],n:10,lvl:6,tp:18,name:'Sahipsiz Köpekler',d:'Ak Av Köpekleri kurtlarla sürü kurdu. Patikayı ikisinden de temizle.',rw:{gold:700,mats:{pot_hp_m:5,pot_mp_s:5}}},
+ {id:'ys11',t:'kara_manda',also:['tas_yele'],n:10,lvl:7,tp:18,name:'Boynuzlu Sürü',d:'Kaya Tekeleri geçidi tuttu. Başını koruyacak bir şey kazanmanın vakti geldi.',rw:{gold:500}},
+ {id:'ys12',t:'golge_tilki',n:10,lvl:8,tp:30,name:'Kayalıktaki Gözler',d:'Çam sırtlarında Kaya Vaşakları pusuya yatıyor. Sessizce yaklaş, hızlı bitir.',rw:{gold:0}},
+ {id:'ys13',t:'sirt_ayi',also:['gece_pencesi'],n:10,lvl:9,tp:18,name:'Sırtların Avcısı',d:'Sırt Ayıları arı kovanlarını dağıtıyor. Güçlüler; iksirini yanına al.',rw:{gold:900}},
+ {id:'ys14',t:'cakil_manda',also:['sirt_ayi'],n:12,lvl:10,tp:18,name:'Çam Sırtları',d:'Kara Tekeler ve ayılar odun yolunu kesti. Yolu açana demirci de elini uzatacak.',rw:{gold:2000,mats:{upstone:3}}},
+ {id:'ys15',t:'lanetli_gezgin',n:12,lvl:12,tp:30,name:'Bozayının İzi',d:'Karanlık Orman’ın girişinde Boz Ayılar var. İzleri takip et.',rw:{gold:0}},
+ {id:'ys16',t:'cam_ayisi',also:['orman_yaratik'],n:12,lvl:14,tp:18,name:'Kara Mastifler',d:'Ormandaki Kara Mastifler kimseyi geçirmiyor. Kampı dağıt.',rw:{gold:3000,mats:{pot_hp_m:10,pot_mp_s:10}}},
+ {id:'ys17',t:'derin_ayi',also:['orman_koru'],n:12,lvl:15,tp:18,name:'Ormanın Derinliği',d:'Derin Orman Ayılarını yen. Silahın artık eskidi; yenisini hak ettin.',rw:{gold:1500}},
+ {id:'ys18',t:'curumus_avci',n:12,lvl:16,tp:25,name:'Çamurdaki Mandalar',d:'Kara Mandalar bataklığın kenarında toplandı. Sürüyü dağıt.',rw:{gold:0,mats:{upstone:3}}},
+ {id:'ys19',t:'golge_nobetci',n:12,lvl:18,tp:18,name:'Gümüş Hudut',d:'Hudutta Ak Ulu Geyikler belirdi. Avcılar onların boynuzuna iyi para veriyor.',rw:{gold:6000,mats:{pot_hp_m:10}}},
+ {id:'ys20',t:'hudut_yaratik',n:14,lvl:20,tp:18,name:'Domuz Sürüsü',d:'İri Yaban Domuzları hudut köylerini basıyor. Onları durdur.',rw:{gold:3000}},
+ {id:'ys21',t:'tas_yarikan',n:14,lvl:23,tp:18,name:'Kadim Av',d:'Kadim hududun karlı yamaçlarında Kar Parsı avla.',rw:{gold:8000,mats:{upstone:5,pot_hp_m:10}}},
+ {id:'ys22',t:'kadim_yarikan',n:15,lvl:25,tp:25,name:'Yelkor Ustası',d:'Yelkor Bozayıları vadinin en güçlüleridir. Onları yenen, vadinin ustası sayılır.',rw:{gold:10000}}
+];
+const STARTER_QUESTS=KD_AV_ZINCIR.map(({tp,...q})=>({ev:'kill',...q,yelkorStarter:true,rw:{mats:{},...q.rw,exp:typeof need==='function'?Math.round(need(q.lvl)*tp/100):10}}));
 QUEST_DEF.push(...STARTER_QUESTS);QUEST_DEF.sort((a,b)=>a.lvl-b.lvl);
 const starterPrereq=(p,id)=>{const i=STARTER_QUESTS.findIndex(q=>q.id===id);return i<=0||p.q.done.includes(STARTER_QUESTS[i-1].id)};
 const starterMarker=(q,training=false)=>{
@@ -765,19 +782,22 @@ const starterMarker=(q,training=false)=>{
  return best;
 };
 function starterGuide(q){
- const npc=NPCS.find(n=>n.id==='muhtar'),active=P.q.act[q.id]!==undefined;
+ const active=P.q.act[q.id]!==undefined;
  const progress=active?(q.ev==='collect'?Math.min(q.n,P.mats[q.t]||0):P.q.act[q.id]):0;
  const ready=active&&progress>=q.n,training=!active&&P.lvl<q.lvl;
- const visit=ready||(!active&&!training);
- const point=visit?(npc&&{id:'muhtar',name:'Muhtar Tolun',x:npc.x,z:npc.z}):starterMarker(q,training);
- let hint=ready?'Ödülünü Muhtar Tolun’dan al.':visit?'Görevi Muhtar Tolun’dan al.':
-  training?'Sv. '+(P.lvl+1)+' için '+fmt(Math.max(0,need(P.lvl)-P.exp))+' TP kaldı.':
-  q.ev==='collect'?'Yaban Derisi topla. Düşen deriyi yerden al.':q.id==='ys1'?'Çayır Tavşanı veya Karabaş Koyun avla.':YELKOR_STARTERS[q.t].name+' avla.';
+ const point=ready||(!active&&!training)?null:starterMarker(q,training);
+ let hint=ready?'Hedef tamam. Ödülünü al.':training?'Sv. '+(P.lvl+1)+' için '+fmt(Math.max(0,need(P.lvl)-P.exp))+' TP kaldı.':
+  !active?'Av bölgesi hazırlanıyor.':q.ev==='collect'?'Yaban Derisi topla. Düşen deriyi yerden al.':kdAvAdlari(q)+' avla.';
  if(training&&point)hint+=' '+point.name+' avlayabilirsin.';
- if(!point)hint='Hedef şu an bulunamadı.';
- else if(point.waiting)hint='Avın yeniden ortaya çıkmasını bekle.';
- return {q,npc,progress,active,training,ready,visit,point,hint};
+ if(!point&&!ready&&(active||training))hint='Hedef şu an bulunamadı.';
+ else if(point?.waiting)hint='Avın yeniden ortaya çıkmasını bekle.';
+ return {q,progress,active,training,ready,point,hint};
 }
+const kdAvAdlari=q=>[q.t,...(q.also||[])].map(t=>YELKOR_STARTERS[t]?.name).filter(Boolean).join(' veya ');
+// Sıradaki av görevi, seviyesi yetince kendiliğinden alınır.
+function starterAl(){
+ const q=starterNext();if(!q||P.q.act[q.id]!==undefined||P.lvl<q.lvl||!STARTER_MODELS.size||(q.ev==='kill'&&!STARTER_MODELS.has(q.t)))return false;
+ P.q.act[q.id]=q.ev==='collect'?Math.min(q.n,P.mats[q.t]||0):0;log('Yeni görev: '+q.name,'#f3d36a');renderQT();save();return true}
 function starterNext(){return STARTER_QUESTS.find(q=>!P.q.done.includes(q.id))}
 function starterTarget(q,e){
  if(!q||!e.starter||e.dead||P.q.act[q.id]===undefined)return false;
@@ -801,11 +821,10 @@ function starterTrack(state){
 function starterWalk(){
  if(!starterVisible()||dead||PAUSED||PAUSED_LD||dash)return;
  const q=starterNext();if(!q)return;
- const s=starterGuide(q),p=s.point;if(!p)return;
+ const s=starterGuide(q),p=s.point;if(s.ready){qTurn(q.id);return}if(!p)return;
  atlasWay=starterPin=p;starterQuestId=s.active?q.id:'';
  if(!$('#wSys').hidden&&sysKind==='quest')$('#wSys').hidden=true;
  setTarget(null);cancelCmd();
- if(s.visit){cmdNpc(s.npc);return}
  // Walk to viewing distance, leaving the attack entirely to the player.
  const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<=4){log(p.name+' yakınında.','#f1cf91');return}
  const path=findPath(P.x,P.z,p.x,p.z);
@@ -820,15 +839,16 @@ function starterWalk(){
 }
 TUTEL.addEventListener('click',e=>{if(e.target.closest('[data-hunt-walk]'))starterWalk()});
 {const old=qAccept;qAccept=function(id){const q=qDef(id);if(!q?.yelkorStarter)return old(id);
- if(!nearNpc('muhtar')){log('Av görevini Muhtar Tolun’dan al.','#d4bb92');return}
  if(!starterPrereq(P,id)){log('Önceki av görevini tamamla.','#d4bb92');return}
  if(!STARTER_MODELS.size||(q.ev==='kill'&&!STARTER_MODELS.has(q.t))){log('Av bölgesi modeli yüklenemedi.','#d4bb92');return}
  old(id);renderTut();
 }}
-/* Görev ilerledikçe gelen ekipman: [tür, artı]. Eşya oyuncunun sınıfına ve o anki seviyesine göre verilir. */
-const KD_GOREV_ESYA={ys2:['zirh',1],ys3:['silah',1],ys4:['ayak',1],ys5:['kask',1],ys6:['bilezik',1],ys7:['kolye',1],ys8:['silah',2],ys9:['zirh',2],ys11:['kask',2],ys12:['silah',3],ys13:['zirh',3]};
+/* Görev ilerledikçe gelen ekipman: [tür, artı]. Eşya oyuncunun sınıfına ve görevin seviyesine göre verilir. */
+const KD_GOREV_ESYA={ys2:['zirh',0],ys4:['bilezik',0],ys6:['kalkan',0],ys9:['ayak',0],ys11:['kask',0],ys13:['kolye',0],ys17:['silah',0],ys20:['zirh',0],ys22:['silah',0]};
+// Kart ve kayıt satırı: yalnız gerçekten verilenler yazılır.
+const kdOdulYazi=q=>[q.rw.gold?fmt(q.rw.gold)+' akçe':'',q.rw.exp?fmt(q.rw.exp)+' TP':'',q.rw.pot?'Can İksiri ×'+q.rw.pot:'',...Object.entries(q.rw.mats||{}).map(([k,n])=>esc(MATDEF[k]?.n||k)+' ×'+n),KD_GOREV_ESYA[q.id]?'<b>'+esc(kdGorevEsyaAd(q.id))+'</b>':''].filter(Boolean).join(' · ');
 const kdGorevEsyaAd=id=>{const [t,a]=KD_GOREV_ESYA[id];return '+'+a+' '+KD_TUR_AD[t]};
-function kdGorevEsyaVer(id){const q=KD_GOREV_ESYA[id];if(!q)return;const it=newItem(q[0],Math.min(P.lvl,KD_DUSME_LV),0);it.plus=q[1];it.r=0;if(q[0]==='silah'||q[0]==='zirh')it.gearClass=P.cls;if(q[0]==='silah'&&P.eq.silah?.yay)it.yay=1;else delete it.yay;P.inv.push(it);kdTagClassGear(P);log('Görev ödülü: '+itemName(it)+' çantanda.','#ffd27a');refreshWins();save()}
+function kdGorevEsyaVer(id){const q=KD_GOREV_ESYA[id];if(!q)return;const it=newItem(q[0],Math.min(qDef(id)?.lvl||1,KD_DUSME_LV),0);it.plus=q[1];it.r=0;if(q[0]==='silah'||q[0]==='zirh')it.gearClass=P.cls;if(q[0]==='silah'&&P.eq.silah?.yay)it.yay=1;else delete it.yay;P.inv.push(it);kdTagClassGear(P);log('Görev ödülü: '+itemName(it)+' çantanda.','#ffd27a');refreshWins();save()}
 {const old=qTurn;qTurn=function(id){const y=KD_GOREV_ESYA[id]&&P.q.act[id]>=(qDef(id)?.n??1e9)&&!P.q.done.includes(id);if(y&&invFree()<1){log('Ödül eşyası için çantanda yer aç.','#ff8a70');return}old(id);if(y&&P.q.done.includes(id))kdGorevEsyaVer(id);if(qDef(id)?.yelkorStarter)renderTut()}}
 {const old=renderSysBody;renderSysBody=function(){
  old();if(sysKind!=='quest'||$('#wSys').hidden)return;
@@ -843,24 +863,23 @@ function kdGorevEsyaVer(id){const q=KD_GOREV_ESYA[id];if(!q)return;const it=newI
 {const old=renderTut;let markup='';renderTut=function(){
  const q=starterVisible()&&starterNext();
  if(!q){if(starterVisible())starterTrack(null);TUTEL.classList.remove('kd-hunt');markup='';return old()}
- const s=starterGuide(q),p=s.point;
+ starterAl();const s=starterGuide(q),p=s.point;
  if(s.active&&q.ev==='collect'&&P.q.act[q.id]!==s.progress){
   P.q.act[q.id]=s.progress;renderQT();if(sysKind==='quest')renderSysBody();
  }
  starterTrack(s);
  const value=s.training?P.exp:s.progress,max=s.training?need(P.lvl):q.n;
  const pct=Math.min(100,Math.max(0,Math.round(value/max*100)));
- const button=s.visit?(s.ready?'Muhtar’a dön':'Muhtar’a git'):s.training?'Antrenman avına git':'Ava git';
+ const button=s.ready?'Ödülü al':s.training?'Antrenman avına git':'Ava git';
  const title=esc(q.name),step=STARTER_QUESTS.indexOf(q)+1;
- const hint=esc(s.hint).replace('Muhtar Tolun','<strong>Muhtar Tolun</strong>');
- const help=s.visit?'Karta tıkla. Yanına varınca konuşma açılır.':'Karta tıkla. Hedefe yaklaşınca avı sen başlat.';
+ const hint=esc(s.hint),help=s.ready?'':'Karta tıkla. Hedefe yaklaşınca avı sen başlat.';
  const h='<div class="k-tt"><span class="kd-step" title="Yelkor Avı">'+step+'. görev</span><b>'+title+'</b></div>'+
   '<div class="kd-objective">'+hint+'</div>'+
   (s.active||s.training?'<div class="kd-hunt-meter"><i style="width:'+pct+'%"></i></div>':'')+
-  '<div class="kd-hunt-pay">'+(s.active?s.progress+'/'+q.n:'Sv. '+q.lvl)+' · '+fmt(q.rw.gold)+' akçe · '+fmt(q.rw.exp)+' TP'+(KD_GOREV_ESYA[q.id]?' · <b>'+esc(kdGorevEsyaAd(q.id))+'</b>':'')+'</div>'+
-  (p?'<div class="kd-walk-help">'+help+'</div><button type="button" data-hunt-walk><i aria-hidden="true">➤</i>'+button+' <span></span></button>':'');
+  '<div class="kd-hunt-pay">'+(s.active?s.progress+'/'+q.n:'Sv. '+q.lvl)+' · '+kdOdulYazi(q)+'</div>'+
+  (p||s.ready?(help?'<div class="kd-walk-help">'+help+'</div>':'')+'<button type="button" data-hunt-walk><i aria-hidden="true">➤</i>'+button+' <span></span></button>':'');
  TUTEL.hidden=false;TUTEL.classList.add('kd-hunt');
- if(h!==markup||p&&!TUTEL.querySelector('[data-hunt-walk]')){TUTEL.innerHTML=h;markup=h}
+ if(h!==markup||(p||s.ready)&&!TUTEL.querySelector('[data-hunt-walk]')){TUTEL.innerHTML=h;markup=h}
  if(p)TUTEL.querySelector('button span').textContent='· '+Math.round(Math.hypot(p.x-P.x,p.z-P.z))+' m';
 }}
 window.__huntAudit=()=>({bands:HUNT_BANDS.map((b,i)=>({...b,camps:HUNT_CAMPS.filter(c=>c.band===i).length,slots:HUNT_SLOTS.filter(s=>s.band===i).length})),total:HUNT_SLOTS.length,active:HUNT_SLOTS.filter(s=>s.ent).length,camps:HUNT_CAMPS.map(c=>({id:c.id,x:c.x,z:c.z,count:c.slots.length,band:c.band})),models:[...new Set(Object.entries(YELKOR_STARTERS).filter(([id])=>STARTER_MODELS.has(id)).map(([,c])=>c.model))]});

@@ -21,7 +21,7 @@ for(const [id,d] of Object.entries(defs)){
 }
 assert.equal(Object.values(defs).filter(d=>d.lvl===1).length,1);assert.ok(Object.values(defs).filter(d=>d.lvl===1).every(d=>d.model==='kd_rabbit'));assert.ok(Object.values(defs).every(d=>!['mutant','zombie','warrok','kd_cat_ginger','kd_cat_grey','kd_cat_goose','kd_horse_ivory','kd_horse_war','kd_lynxwolf','kd_wolf','kd_ram_regal','kd_ember'].includes(d.model)));
 for(const id of ['kedi_sari','kedi_gri','kedi_kizil'])assert.equal(defs[id],undefined);
-const questSrc=s.slice(s.indexOf('const STARTER_QUESTS='),s.indexOf('const starterMarker='));
+const questSrc=s.slice(s.indexOf('const KD_AV_ZINCIR='),s.indexOf('const starterMarker='));
 vm.runInContext(questSrc,ctx);
 assert.equal(vm.runInContext("starterPrereq({q:{done:[]}},'ys1')",ctx),true);
 assert.equal(vm.runInContext("starterPrereq({q:{done:[]}},'ys2')",ctx),false);
@@ -38,7 +38,7 @@ function spawnHuntSlot(s){const e={huntSlot:s,x:s.pos[0],z:s.pos[1],state:'idle'
 assert.ok(vm.runInContext('ents.length>0&&ents.length<=60',ctx));
 vm.runInContext('P.x=3000;P.z=0;tickHuntStream(.3)',ctx);
 assert.equal(vm.runInContext('ents.length',ctx),0);
-console.log('PASS: 74 separated camps, every level 1–25, safe slots and spacing, 13 quests, licensed models, stream cap and unload.');
+console.log('PASS: 74 separated camps, every level 1–25, safe slots and spacing, 22 quests, licensed models, stream cap and unload.');
 const herds=vm.runInContext('HUNT_CAMPS',ctx);
 const room=read('../oyun/sohbet.js');
 const shared=Function(room.slice(room.indexOf('const KD_HERDS='),room.indexOf('function makeRoom('))+'return kdHerdLevel')();

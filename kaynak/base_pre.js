@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.30.279';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.30.280';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -643,7 +643,7 @@ function kdDengeGoc(c){
  if(o.efsun)o.efsun={...o.efsun,pool:undefined};if(o.efsun)delete o.efsun.pool;
  if(c.loot)o.loot=Object.fromEntries(['pickRange','despawn','maxGround'].filter(k=>Number.isFinite(c.loot[k])).map(k=>[k,c.loot[k]]));
  o.dengeGoc=266;return o}
-let CFG=(()=>{const c=ls('kut_cfg_v5');if(c&&c.dengeGoc!==266){ls('kut_cfg_yedek_265',c);const y=kdDengeGoc(c);ls('kut_cfg_v5',y);return merge(DEF,y)}if(c?.denge&&c.denge.surum!==KD_DENGE_SURUM){delete c.denge.binek;if(!(c.denge.surum>=2))delete c.denge.can;if(!(c.denge.surum>=3)){for(const k of ['ganimet','malz','tas','mobVurus','sandik'])delete c.denge[k];if(c.upgrade){delete c.upgrade.chance;delete c.upgrade.burnFrom}}c.denge.surum=KD_DENGE_SURUM}/* 269: yaratık canı tablosu yenilendi, öteki ayarlar durur */return merge(DEF,c)})();CFG.dengeGoc=266;
+let CFG=(()=>{const c=ls('kut_cfg_v5');if(c&&c.dengeGoc!==266){ls('kut_cfg_yedek_265',c);const y=kdDengeGoc(c);ls('kut_cfg_v5',y);return merge(DEF,y)}if(c?.denge&&c.denge.surum!==KD_DENGE_SURUM){delete c.denge.binek;if(!(c.denge.surum>=2))delete c.denge.can;if(!(c.denge.surum>=3)){for(const k of ['ganimet','malz','tas','mobVurus','sandik'])delete c.denge[k];if(c.upgrade){delete c.upgrade.chance;delete c.upgrade.burnFrom}}if(!(c.denge.surum>=5)){const b=c.denge.baslangic;if(b&&b.akce===500&&b.can===15&&b.mana===10)delete c.denge.baslangic}/* 280: başlangıçta yalnız silah; elle değiştirilmiş paket durur */c.denge.surum=KD_DENGE_SURUM}/* 269: yaratık canı tablosu yenilendi, öteki ayarlar durur */return merge(DEF,c)})();CFG.dengeGoc=266;
 const saveCfg=()=>ls('kut_cfg_v5',CFG);
 const kdDn=()=>CFG.denge;
 // Denge 103: eski kayıtlı saldırı değerleri bir kez yenilenir.
@@ -695,7 +695,7 @@ const sellPrice=it=>it.rod?blkSatisDegeri(it):it.bound?0:(it.tier+1)*kdDn().ekon
 /* ---------- OYUNCU ---------- */
 /* Başlangıç paketi: +0 silah ve zırh (karaktere bağlı), küçük iksirler ve akçe. Başka hiçbir şey verilmez. */
 function newPlayer(){const B=kdDn().baslangic,p={lvl:1,exp:0,gold:B.akce,x:0,y:1,z:8,hp:1,mp:1,inv:[],eq:{},mats:{pot_mp_s:B.mana},pot:B.can};
- for(const t of ['silah','zirh'])p.eq[t]={...newItem(t,1,0),bound:true};
+ for(const t of ['silah'])p.eq[t]={...newItem(t,1,0),bound:true};
  return p}
 let P=ls('kut_save_v1')||newPlayer();
 P.mats=Object.assign({change:0,add:0,protect:0},P.mats||{});P.eq=P.eq||{};P.inv=P.inv||[];
@@ -1495,13 +1495,13 @@ const QUEST_DEF=[
 P.q=P.q||{act:{},done:[]};
 const qDef=id=>QUEST_DEF.find(q=>q.id===id);
 function kdQuestMatch(q,t){return q.t==='*'||q.t===t||!!q.also?.includes(t)}
-function qEvent(ev,t,n=1){let ch=false;for(const [id,c] of Object.entries(P.q.act)){const q=qDef(id);if(!q||q.ev!==ev||!kdQuestMatch(q,t))continue;const v=ev==='upg'?Math.max(c,n):Math.min(q.n,c+n);if(v!==c){P.q.act[id]=v;ch=true;if(v>=q.n){banner(`Görev tamamlandı: ${q.name}`);log(`Görev hazır: ${q.name}. Köy Muhtarı'na teslim et.`,'#f3d36a');sfx.lvl()}}}if(ch){renderQT();refreshWins()}}
+function qEvent(ev,t,n=1){let ch=false;for(const [id,c] of Object.entries(P.q.act)){const q=qDef(id);if(!q||q.ev!==ev||!kdQuestMatch(q,t))continue;const v=ev==='upg'?Math.max(c,n):Math.min(q.n,c+n);if(v!==c){P.q.act[id]=v;ch=true;if(v>=q.n){banner(`Ödülün hazır: ${q.name}`);log(q.yelkorStarter?`${q.name}: hedef tamam. Ödülünü görev kartından ya da Görevler (J) penceresinden al.`:`${q.name}: hedef tamam. Köy Muhtarı'na dön.`,'#f3d36a');sfx.lvl()}}}if(ch){renderQT();refreshWins()}}
 function qAccept(id){const q=qDef(id);if(!q||P.q.act[id]!==undefined||P.q.done.includes(id))return;if(P.lvl<q.lvl){log(`Bu görev için Sv. ${q.lvl} gerekir.`,'#ff8a70');return}P.q.act[id]=0;
  if(q.ev==='collect')P.q.act[id]=Math.min(q.n,P.mats[q.t]||0);log(`Görev alındı: ${q.name}`,'#f3d36a');renderQT();renderSysBody();save()}
-function qTurn(id){const q=qDef(id);if(!q||!(P.q.act[id]>=q.n))return;if(!nearNpc(q.npc||'muhtar')){log(q.npc==='balikci'?'Görevi teslim etmek için Balıkçı Ustası’nın yanına git.':'Görevi teslim etmek için Köy Muhtarı\'nın yanına git.','#ff8a70');return}
+function qTurn(id){const q=qDef(id);if(!q||!(P.q.act[id]>=q.n))return;if(!q.yelkorStarter&&!nearNpc(q.npc||'muhtar')){log(q.npc==='balikci'?'Görevi teslim etmek için Balıkçı Ustası’nın yanına git.':'Görevi teslim etmek için Köy Muhtarı\'nın yanına git.','#ff8a70');return}
  if(q.ev==='collect'){if((P.mats[q.t]||0)<q.n){log('Malzemeler eksik.','#ff8a70');return}P.mats[q.t]-=q.n}
- delete P.q.act[id];P.q.done.push(id);P.gold+=q.rw.gold;gainExp(kdXpLimit(q.rw.exp,'quest'));for(const [k,v] of Object.entries(q.rw.mats||{}))P.mats[k]=(P.mats[k]||0)+v;
- log(`Ödül: ${fmt(q.rw.gold)} akçe, ${fmt(q.rw.exp)} TP${Object.entries(q.rw.mats||{}).map(([k,v])=>', '+MATDEF[k].n+' x'+v).join('')}`,'#f3d36a');sfx.up();renderQT();renderSysBody();save()}
+ delete P.q.act[id];P.q.done.push(id);P.gold+=q.rw.gold;P.pot=(P.pot||0)+(q.rw.pot||0);gainExp(kdXpLimit(q.rw.exp,'quest'));for(const [k,v] of Object.entries(q.rw.mats||{}))P.mats[k]=(P.mats[k]||0)+v;
+ log(`Ödül: ${q.rw.gold?fmt(q.rw.gold)+' akçe, ':''}${fmt(q.rw.exp)} TP${q.rw.pot?', Can İksiri (Küçük) x'+q.rw.pot:''}${Object.entries(q.rw.mats||{}).map(([k,v])=>', '+MATDEF[k].n+' x'+v).join('')}`,'#f3d36a');sfx.up();renderQT();renderSysBody();save()}
 function renderQT(){const el=$('#qtrack');const h=Object.entries(P.q.act).map(([id,c])=>{const q=qDef(id);return q&&!q.yelkorStarter?`<div class="${c>=q.n?'ok':''}"><b>${esc(q.name)}</b> ${c}/${q.n}</div>`:''}).join('');el.innerHTML=h;el.hidden=!h}
 
 /* =================== KÖY NPC'LERİ =================== */

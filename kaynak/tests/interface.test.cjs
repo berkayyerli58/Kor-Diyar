@@ -34,11 +34,11 @@ test('existing shortcut order and drag/drop stay unchanged; character panel clos
  assert.match(pre,/function renderWin\(id\)\{if\(id==='wChar'\)kdRenderCharacter\(true\)/);
 });
 
-test('the same movable sheet hosts stats, skills and paged quests',()=>{
+test('the same movable sheet hosts stats, skills and the quest book',()=>{
  const els={};
  const el=key=>els[key]??={id:key.slice(1),dataset:{},style:{setProperty(k,v){this[k]=v}},setAttribute(){},hidden:true,scrollTop:0};
  const P={lvl:12,name:'Ada',exp:0,hp:100,mp:20,q:{act:{},done:[]},sp:3,ss:{},mats:{}},j={stats:[5,3,2,10,11,1]};
- const ctx=vm.createContext({KD_GOREV_ESYA:{},kdGorevEsyaAd:()=>'',kdDuelSheet:()=>'',P,S:{atk:25,def:10,hp:100,mp:30},started:true,$:k=>k==='#kpor'?null:el(k),kdJournal:()=>j,need:()=>200,fmtTR:String,esc:String,spec:()=>({n:'Ay Işığı'}),MIC:{},document:{querySelectorAll:()=>[]},renderSk:()=>el('#skBd').innerHTML='beceri',QUEST_DEF:Array.from({length:8},(_,id)=>({id,name:'Av '+id,d:'Yelkor',lvl:1,rw:{exp:15,gold:5}})),starterNext:()=>null,yelkorQuestPaused:()=>false,innerWidth:800,innerHeight:600,calc(){},save(){},refreshWins(){},updHud(){}});
+ const ctx=vm.createContext({kdGorevKey:()=>P.q,kdGorevCiz:b=>b.innerHTML='görev defteri',kdGorevTik:b=>ctx.tik=b.dataset.gvSec,kdDuelSheet:()=>'',P,S:{atk:25,def:10,hp:100,mp:30},started:true,$:k=>k==='#kpor'?null:el(k),kdJournal:()=>j,need:()=>200,fmtTR:String,esc:String,spec:()=>({n:'Ay Işığı'}),MIC:{},document:{querySelectorAll:()=>[]},renderSk:()=>el('#skBd').innerHTML='beceri',QUEST_DEF:Array.from({length:8},(_,id)=>({id,name:'Av '+id,d:'Yelkor',lvl:1,rw:{exp:15,gold:5}})),starterNext:()=>null,yelkorQuestPaused:()=>false,innerWidth:800,innerHeight:600,calc(){},save(){},refreshWins(){},updHud(){}});
  vm.runInContext(mod,ctx);
  const w=el('#wChar'),body=el('#kdCharBody');
  ctx.kdCharToggle('status');assert.equal(w.hidden,false);assert.match(body.innerHTML,/Kalan 1</);
@@ -53,9 +53,8 @@ test('the same movable sheet hosts stats, skills and paged quests',()=>{
  w.getBoundingClientRect=()=>({width:342,height:442});
  ctx.kdPlaceWindow(w,900,800);assert.equal(w.style.left,'414px');assert.equal(w.style.top,'152px');
  ctx.kdCharToggle('skills');assert.ok(!w.hidden&&body.hidden&&!el('#wSk').hidden);assert.equal(el('#skBd').innerHTML,'beceri');
- ctx.kdCharToggle('quest');assert.ok(!body.hidden&&el('#wSk').hidden);assert.match(body.innerHTML,/Av 0/);
- click({shift:'1'});assert.match(body.innerHTML,/Av 3/);assert.doesNotMatch(body.innerHTML,/Av 0/);
- click({shift:'1'});click({shift:'1'});assert.match(body.innerHTML,/3 \/ 3/);assert.equal(w.style.left,'414px');
+ ctx.kdCharToggle('quest');assert.ok(!body.hidden&&el('#wSk').hidden);assert.equal(body.innerHTML,'görev defteri');
+ click({gvSec:'at1'});assert.equal(ctx.tik,'at1');assert.equal(w.style.left,'414px');
  ctx.kdCharToggle('quest');assert.ok(w.hidden);
 });
 

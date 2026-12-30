@@ -54,13 +54,7 @@ new MutationObserver(()=>{for(const s of document.querySelectorAll('#wInv [data-
  const ax=n.x+Math.sin(n.f)*1.2,az=n.z+Math.cos(n.f)*1.2;sparkFx(ax,gY(ax,az)+1,az,ok?0xffd060:0xff6a3a,ok?18:8);flash(ax,gY(ax,az)+1,az,ok?0xffe0a0:0xff7040,2.4,.35);if(ok)lightBurst(ax,gY(ax,az)+1.5,az,0xffd060,25,.3)}}
 
 // ---- 150: 1-10 öğretici görevler (sırayla, seviyeye uygun ödül) ----
-const TUT=[{id:'t_eq',n:'İlk silahını kuşan',d:'Envanteri (I) aç ve bir silahı kuşan.',chk:()=>!!P.eq.silah,rw:{gold:150,exp:60}},
- {id:'t_kill',n:'İlk canavarını yen',d:'Köyün dışındaki bir yaratığa tıkla ve onu yen.',ev:'kill',rw:{gold:200,exp:120}},
- {id:'t_pick',n:'Yerdeki eşyayı topla',d:'Düşen bir eşyanın adına tıkla ya da Z ile topla.',ev:'pick',rw:{gold:150,exp:90,pot:5}},
- {id:'t_smith',n:'Demirciyi ziyaret et',d:'Kut Köyü\'ndeki Demirci Ozan\'a tıkla.',ev:'npc_demirci',rw:{gold:250,exp:150}},
- {id:'t_seal',n:'İlk Kadim Mührü yok et',d:'Haritadaki parlayan kristal kümelerden birini parçala.',ev:'seal',rw:{gold:600,exp:500}},
- {id:'t_lv10',n:'5. seviyeye ulaş',d:'Avlan, görevleri tamamla ve güçlen.',chk:()=>P.lvl>=SPEC_LV,rw:{gold:1500,exp:0}},
- {id:'t_spec',n:'Sınıf yeteneklerini aç',d:'Yetenek Ustası Doruk’tan eğitim al.',chk:()=>!!P.spec,rw:{gold:2000,exp:800,mats:{upstone:1}}}];
+const TUT=[];// 280: öğretici adımlar kaldırıldı; oyun av görevleriyle başlar (STARTER_QUESTS)
 function tutCur(){P.tut=P.tut||0;return TUT[P.tut]||null}
 function tutDone(){const t=tutCur();if(!t)return;P.tut++;const r=t.rw;P.gold+=r.gold||0;if(r.exp)gainExp(kdXpLimit(r.exp,'quest'));if(r.pot)P.pot+=r.pot;if(r.mats)for(const k in r.mats)P.mats[k]=(P.mats[k]||0)+r.mats[k];
  banner('Görev tamamlandı');log(`Görev tamamlandı: ${t.n} · +${fmt(r.gold||0)} akçe${r.exp?' · +'+fmt(r.exp)+' TP':''}`,'#f3d36a');playSnd('coin');renderTut();save()}

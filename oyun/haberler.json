@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.30.279",
+ "surum": "2026.12.30.280",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Görev defteri",
+   "maddeler": [
+    "Görevler penceresi baştan yapıldı: görevler başlıklara ayrıldı; seçtiğin görevin anlatımı, hedefleri ve ödülleri altta görünür.",
+    "At görevi ve at eğitimi artık Görevler penceresinde ve ekrandaki takip listesinde.",
+    "Başlangıç görevleri yenilendi: 22 av görevi. Sıradaki görev kendiliğinden gelir, ödül olduğun yerden alınır.",
+    "Yeni karakter yalnız silahıyla başlar; zırh, iksir, bilezik, kalkan ve diğer eşyalar +0 olarak görevlerden kademe kademe gelir.",
+    "Tek canavar kesince çıkan Görev tamamlandı yazısı kaldırıldı."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Hesap düğmeleri kaldırıldı",

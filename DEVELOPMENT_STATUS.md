@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.280 — Görev defteri
+## 280 · Görev defteri (30.12.2026)
+- `game_gorev.js` (yeni): `kdGorevler()` bütün görev türlerini (av, at, köy, keşif, balık, lonca) tek listede verir; `kdGorevCiz` pencereyi, `renderQT` takip listesini çizer. Eski `kdQuestSheets` ve sayfalama silindi. Yelkor'da yaratığı olmayan beklemedeki görevler listelenmez.
+- `game_yelkor_starter.js`: `KD_AV_ZINCIR` 22 görev, ödüller dönüşümlü, eşyalar +0 ve görev seviyesinde; `starterAl` görevi kendiliğinden verir, teslim için Muhtar'a dönülmez. Eski 13'lük zincirden geçiş `kdGorevGoc` (`P.q.rev=280`).
+- `TUT` öğretici adımları boş. Başlangıç paketi: yalnız silah (`denge.baslangic` 0/0/0, sürüm 5; elle değiştirilmiş paket korunur).
+- Ölçüm (Savaşçı, iksirsiz, can yenilenmeden, sürüyle): Sv.1 yalnız silahla 5 koyun canın %103'ü, 5 tavşan %79; Sv.2 zırhla 5 tilki %127; Sv.3 8 domuz %348. İksir ve dinlenme gerekir.
+- Denenmedi: gerçek oyuncuyla 25. seviyeye kadar zincirin tamamı, diğer sınıfların ölçümü.
+
 ## 2026.12.30.279 — Hesap düğmeleri kaldırıldı
 ## 279 · Hesap düğmeleri kaldırıldı (30.12.2026)
 - `game_hesap.js`: Hesabı getir / Hesabımı taşı, Dosyaya kaydet ve Hesabı dosyadan yükle düğmeleri ile dosya kodu silindi. Aynı ad ve şifreyle başka bilgisayarda giriş yapılınca açık olan bilgisayardan alma (161) duruyor.
