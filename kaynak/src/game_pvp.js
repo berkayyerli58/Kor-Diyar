@@ -1,16 +1,22 @@
 /* =================== PvP MODU VE DERECE ===================
    Dört mod: Barış, Düşman, Lonca, Serbest. Şehirde, zindanda, düelloda ve Sv. 15 altında oyuncuya saldırılamaz.
-   Derece -20.000 ile 20.000 arasıdır: suçsuz oyuncu kesen düşer, adı kırmızı olur; Düşman modundakiler onu kesebilir.
+   Derece -20.000 ile 20.000 arasıdır: suçsuz oyuncu kesen düşer; Düşman modundakiler onu kesebilir.
+   286: Serbest modda suçsuz kesenin derecesi her zaman eksiye iner. Eksi derece ismin rengini değiştirmez ama ölünce çantadan eşya düşürtür.
    Serbest ya da Lonca modunda suçsuz birine vuran 30 saniye saldırgan sayılır: adı herkeste koyulaşır, modu ne olursa olsun herkes ona saldırabilir.
    Hasarı düelloda olduğu gibi vurulan taraf kendi zırhıyla hesaplar. Sunucu yoktur: kurallar iki istemcide de denetlenir. */
 const KD_PVP={lvl:15,suc:-2000,sinir:20000,kin:60,savas:10,saldirgan:30,renk:'#cc6426',menzil:34,
  mod:{baris:['Barış','Oyunculara ilk sen saldıramazsın. Sana saldırana karşılık verebilirsin.'],
-  dusman:['Düşman','Yalnız kırmızı isimlilere saldırırsın. Derecen düşmez.'],
+  dusman:['Düşman','Yalnız derecesi eksi olanlara saldırırsın. Derecen düşmez.'],
   lonca:['Lonca','Kendi loncan ve grubun dışında herkese saldırırsın. İlk vuran sen olursan adın koyulaşır, herkes sana saldırabilir.'],
-  serbest:['Serbest','Grubun dışında herkese saldırırsın. İlk vuran sen olursan adın koyulaşır, herkes sana saldırabilir.']},
+  serbest:['Serbest','Grubun dışında herkese saldırırsın. Suçsuz birini öldürürsen derecen eksiye düşer; eksi derecede ölünce eşya düşürürsün.']},
  derece:[[12000,'Kahraman','#4fa8ff'],[8000,'Soylu','#66b6ff'],[4000,'İyi','#84c6ff'],[1000,'Arkadaşça','#a6d8ff'],[0,'Tarafsız',''],[-3999,'Agresif','#ff9c86'],[-7999,'Hileli','#ff7560'],[-11999,'Kötü Niyetli','#ff4f3e'],[-Infinity,'Zalim','#ff2a22']],
  // İyi derecenin gücü: [canavara, Kor Taşına, patrona karşı %]. Oyuncuya karşı etkisi yoktur.
- guc:[[10,10,5],[6,6,3],[4,4,2],[2,2,1]]};
+ guc:[[10,10,5],[6,6,3],[4,4,2],[2,2,1]],
+ // Eksi derecede ölünce: [en az bir eşya düşürme olasılığı %, en çok parça]. Sıra: Agresif, Hileli, Kötü Niyetli, Zalim.
+ dusur:[[30,1],[50,1],[75,2],[100,2]]};
+const kdDereceDusur=k=>KD_PVP.dusur[k-5]||[0,0];
+// Suçsuz keseni bekleyen yeni puan. Serbest modda artı puan korumaz: önce sıfıra, sonra eksiye iner.
+const kdPvpCeza=(mod,n)=>kdPvpSinir((mod==='serbest'?Math.min(0,n):n)+KD_PVP.suc);
 const KD_DERECE_GUC=['Canavarlara Karşı Güç','Metinlere Karşı Güç','Patronlara Karşı Güç'],kdDereceGuc=k=>KD_PVP.guc[k]||[0,0,0];
 const kdPvpKademe=n=>KD_PVP.derece.findIndex(q=>n>=q[0]);
 const kdPvpSinir=n=>Math.max(-KD_PVP.sinir,Math.min(KD_PVP.sinir,Math.round(Number.isFinite(+n)?+n:0)));
@@ -88,7 +94,7 @@ kdNet.on.ph=(m,p)=>{
  d=Math.min(d*(m.basic?kdFuryRisk():1)*KD_DUEL_SCALE,S.hp*KD_DUEL_CAP);if(typeof kdAyAlinan==='function')d=kdAyAlinan(d,f,!!m.basic,{id});if(typeof kdKorumaPay==='function')d=kdKorumaPay(d,f);d=Math.max(1,Math.round(d));P.hp=Math.max(0,P.hp-d);lastHurt=now;kdImpactKick(m.k===2?'elite':'hurt');pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
  if(typeof kdBlkIptal==='function')kdBlkIptal('Hasar aldın, balık tutmayı bıraktın.');
  kdNet.send(p.id,{t:'pr',n:m.n,d,c:m.c?1:0,h:Math.round(P.hp),m:S.hp});
- if(P.hp<=0){kdNet.send(p.id,{t:'po'});if(typeof kdLonDustum==='function')kdLonDustum(id);log(p.name+' seni yendi.','#ff7560');for(const x of [kdPvp.once,kdPvp.ilk])x.delete(id);kdPvp.son=-99;kdPvp.sal=-99;die();return}
+ if(P.hp<=0){kdNet.send(p.id,{t:'po'});if(typeof kdLonDustum==='function')kdLonDustum(id);log(p.name+' seni yendi.','#ff7560');for(const x of [kdPvp.once,kdPvp.ilk])x.delete(id);kdPvp.son=-99;kdPvp.sal=-99;kdPvp.katil={net:p.id,ad:p.name,ayni:p.build===GAME_BUILD};try{die()}finally{kdPvp.katil=null}return}
  const dx=P.x-f.x,dz=P.z-f.z;
  if(m.k===3){if(now>=(kdPvp.sek||0)&&Math.hypot(dx,dz)<5){kdPvp.sek=now+.28;kdMePush(dx,dz,1.82,.22);hitReact('mob')}}
  else if(m.k===2){kdMePush(dx,dz,1.9,.30);if(!kdMeDown(1.25,!!m.basic&&f.c==='kd_nin_d_atk4'))hitReact('boss')}else if(m.k===1){kdMePush(dx,dz,.22,.12);hitReact('mob')}};
@@ -97,18 +103,38 @@ kdNet.on.ps=(m,p)=>{const w=kdPvp.gelen.get(kdIdOf(p));if(!kdNum(m.s,m.r,m.w,m.k
  const h=clamp(Math.max(m.s,m.r),0,1.5);if(h>0&&now>kdPvp.tut){kdHold=Math.max(kdHold,h);kdPvp.tut=now+h+2.5;clearMoveState();log(m.s>0?'Sersemledin!':'Yerinde tutuldun!','#ff9a70')}if(m.w>0){kdSlowT=clamp(m.w,0,3);kdSlowK=1-clamp(m.k,0,.6)}};
 kdNet.on.po=(m,p)=>{ // yendiğim oyuncu bildirir; son 15 saniyede ona vurmuş olmalıyım
  const id=kdIdOf(p);if(!id||!kdPvpTaze(kdPvp.vur,id,15))return;const o=kdPvpO(id),hak=kdPvpTaze(kdPvp.once,id,KD_PVP.kin)||o?.kademe>4||o?.sal||typeof kdLonSavasta==='function'&&kdLonSavasta(kdPvp.guild,o?.guild),v=kdPvpP();
- kdPvp.vur.delete(id);kdPvp.once.delete(id);kdPvp.ilk.delete(id);v.oldurme++;kdPvpBirak(id);banner(p.name+' yenildi');
- if(hak)log(p.name+' oyuncusunu yendin. Derecen düşmedi.','#9ff797');else{log(p.name+' suçsuzdu. Derece '+fmt(KD_PVP.suc),'#ff7560');kdPvpEkle(KD_PVP.suc)}save()};
+ (kdPvp.yendi??=new Map()).set(p.id,{t:now,n:0});kdPvp.vur.delete(id);kdPvp.once.delete(id);kdPvp.ilk.delete(id);v.oldurme++;kdPvpBirak(id);banner(p.name+' yenildi');
+ if(hak)log(p.name+' oyuncusunu yendin. Derecen düşmedi.','#9ff797');else{const n=kdPvpCeza(v.mod,v.derece)-v.derece;log(p.name+' suçsuzdu. Derece '+fmt(n),'#ff7560');kdPvpEkle(n)}save()};
 {const old=kill;kill=function(e){const v=e.dead,r=old.apply(this,arguments);if(!v&&!kdReplay&&e.dead){const n=kdPvpAv(e);if(n)kdPvpEkle(n)}return r}}
+
+/* ---- eksi derecede ölüm: çantadan eşya düşer ----
+   Oyuncu öldürdüyse düşen eşya onun önüne, canavar öldürdüyse öldüğün yere düşer. Giyili, bağlı ve kilitli eşya, binek ve pet düşmez. Düello sayılmaz. */
+function kdPvpDusecek(p,kademe,rnd=Math.random){
+ const [sans,en]=kdDereceDusur(kademe);if(!sans||rnd()*100>=sans)return [];
+ const h=p.inv.filter(i=>i&&!i.bound&&!i.locked&&!i.rod).map(it=>({it})),y=[...(p.pot>0?[['hp',p.pot]]:[]),...Object.entries(p.mats||{})].filter(([k,n])=>Number.isInteger(n)&&n>0&&(k==='hp'||MATDEF[k]&&!MATDEF[k].mount&&!MATDEF[k].pet)).map(([id,n])=>({id,q:Math.max(1,Math.min(20,Math.ceil(n*.25)))})),L=[];
+ // Önce ekipman; çantada ekipman yoksa yığın eşyası
+ for(let n=en;n>0;n--){const c=h.length?h:y;if(!c.length)break;L.push(c.splice(Math.floor(rnd()*c.length),1)[0])}return L}
+function kdPvpDusur(){
+ const L=kdPvpDusecek(P,kdPvpKademe(kdPvpP().derece));if(!L.length)return;const k=kdPvp.katil,ad=[];
+ L.forEach((d,i)=>{const a=i*2.1+.6,x=P.x+Math.cos(a)*1.4,z=P.z+Math.sin(a)*1.4;
+  if(d.it){P.inv.splice(P.inv.indexOf(d.it),1);ad.push(itemName(d.it))}else{if(d.id==='hp')P.pot-=d.q;else P.mats[d.id]-=d.q;ad.push((d.id==='hp'?kdHp.name:MATDEF[d.id].n)+' ×'+d.q)}
+  if(k?.ayni)kdNet.send(k.net,{t:'pd',x:kdR(x),z:kdR(z),...(d.it?{i:JSON.parse(JSON.stringify(d.it))}:{k:d.id,q:d.q})});
+  else spawnDrop(d.it?{kind:'item',it:d.it,eski:1}:d.id==='hp'?{kind:'pot',q:d.q,eski:1}:{kind:'mat',id:d.id,q:d.q,eski:1},x,z)});
+ sel=null;kdSelected=null;log('Derecen eksi olduğu için düşürdün: '+ad.map(esc).join(', '),'#ff7560');refreshWins();save()}
+{const o=die;die=function(){const v=dead,r=o.apply(this,arguments);if(!v&&dead&&!kdReplay&&!DGS.on&&!kdDuel.id)kdPvpDusur();return r}}
+kdNet.on.pd=(m,p)=>{ // yalnız az önce yendiğim oyuncudan, ölüm başına en çok iki parça
+ const y=kdPvp.yendi?.get(p.id);if(!started||!y||now-y.t>10||now<y.t||y.n>=2||!kdNum(m.x,m.z)||Math.hypot(m.x-P.x,m.z-P.z)>60)return;y.n++;
+ if(m.i){const it=kdTrItem(m.i);if(it)spawnDrop({kind:'item',it,eski:1},m.x,m.z)}
+ else{const q=kdTrMats({[m.k]:m.q})[m.k];if(q&&q<=20&&!MATDEF[m.k]?.mount&&!MATDEF[m.k]?.pet)spawnDrop(m.k==='hp'?{kind:'pot',q,eski:1}:{kind:'mat',id:m.k,q,eski:1},m.x,m.z)}};
 
 /* ---- isimler ---- */
 {const old=kdLook;kdLook=function(){const l=old.apply(this,arguments);l.dr=kdPvpKademe(kdPvpP().derece);if(kdPvpSal())l.sg=1;return l}}
 function kdPvpEtiket(kok,ad,kademe,kizgin,gm,sal){
  const [,yazi,renk]=KD_PVP.derece[kademe],b=ad;let s=kok.querySelector('.kd-derece');const key=kademe+'|'+(kizgin?1:0)+(sal?1:0);if(s?.dataset.k===key)return;
  if(!s){s=document.createElement('i');s.className='kd-derece';b.after(s)}s.dataset.k=key;s.textContent=kademe===4?'':yazi;s.style.color=renk;
- // İsim sarıdır, yalnız derece yazısı renklidir; eksi derece ve bana saldıran her zaman kırmızıdır.
+ // Yalnız derece yazısı renklidir; eksi derece ismin rengini değiştirmez. Bana saldıranın adı kırmızıdır.
  // Suçsuza saldıranın adı herkeste koyu turuncudur.
- const c=sal?KD_PVP.renk:kizgin?'#ff4a3c':kademe<5?'':renk;kok.kdRenk??=b.style.color;if(c)b.style.setProperty('color',c,'important');else b.style.color=kok.kdRenk;kok._w=0}
+ const c=sal?KD_PVP.renk:kizgin?'#ff4a3c':'';kok.kdRenk??=b.style.color;if(c)b.style.setProperty('color',c,'important');else b.style.color=kok.kdRenk;kok._w=0}
 function kdPvpCiz(){
  for(const [id,a] of kdPeers){const b=a.label?.querySelector('.k-nl b');if(!b)continue;if(!a.label.querySelector('.kd-derece'))a.label.kdRenk=b.style.color;{const o=kdPvpO(id);kdPvpEtiket(a.label,b,o.kademe,kdPvpTaze(kdPvp.once,id,KD_PVP.kin),a.v.gm===true,o.sal)}}
  const b=MYNP.querySelector('.k-nl b'),v=kdPvpP(),k=kdPvpKademe(v.derece);if(b)kdPvpEtiket(MYNP,b,k,false,false,kdPvpSal());
@@ -119,12 +145,12 @@ function kdPvpCiz(){
 /* ---- karakter penceresinde (C) ismin üstüne gelince açılan bilgi: puan, şimdiki ve sonraki derece ---- */
 function kdDereceIpucu(n){
  n=kdPvpSinir(n);const k=kdPvpKademe(n),D=KD_PVP.derece,ad=i=>'<b'+(D[i][2]?' style="color:'+D[i][2]+'"':'')+'>'+D[i][1]+'</b>',
-  guc=i=>kdDereceGuc(i).some(v=>v)?kdDereceGuc(i).map((v,j)=>'<div>'+KD_DERECE_GUC[j]+' +%'+v+'</div>').join(''):'<div class="sol">Ek güç yok</div>';
+  guc=i=>kdDereceGuc(i).some(v=>v)?kdDereceGuc(i).map((v,j)=>'<div>'+KD_DERECE_GUC[j]+' +%'+v+'</div>').join(''):kdDereceDusur(i)[0]?'<div>Ölünce eşya düşürme %'+kdDereceDusur(i)[0]+'</div>':'<div class="sol">Ek güç yok</div>';
  // Eksi derecede sonraki basamak bir üst aralığın en küçük puanıdır: Tarafsız için 0.
  const ust=k?k===4?1000:k<4?D[k-1][0]:k===5?0:D[k-1][0]:null;
  return '<div class="kd-tip kd-der-ip"><div class="ti-ad">Derece Puanı: '+fmt(n)+'</div><hr><div class="bas">Şu anki derecen: '+ad(k)+'</div>'+guc(k)+'<hr>'
   +(k?'<div class="bas">Sonraki derece: '+ad(k-1)+'</div>'+guc(k-1)+'<div class="gri">'+fmt(ust-n)+' puan kaldı</div>':'<div class="bas">En yüksek derecedesin</div>')
-  +'<hr><div class="sol">1 canavar = 1 puan · 1 metin = 1 puan</div><div class="sol">Suçsuz oyuncu kesmek '+fmt(KD_PVP.suc)+'</div></div>'}
+  +'<hr><div class="sol">1 canavar = 1 puan · 1 metin = 1 puan</div><div class="sol">Suçsuz oyuncu kesmek '+fmt(KD_PVP.suc)+' · Serbest modda her zaman eksiye düşer</div></div>'}
 
 /* ---- seçim: can çubuğunun altındaki düğme ve Oyun Ayarları ---- */
 function kdPvpHtml(){const v=kdPvpP(),k=kdPvpKademe(v.derece),[,ad,renk]=KD_PVP.derece[k],dusuk=P.lvl<KD_PVP.lvl;
@@ -144,4 +170,4 @@ kdDraft.derece=0;
 {const old=kdPlayersTab;kdPlayersTab=function(){const h=old.apply(this,arguments),i=h.indexOf('<div class="kd-ar"><span>Unvan</span>');if(i<0)return h;
  const k=kdPick==='ben'?kdPvpKademe(kdPvpP().derece):kdPvpO(kdPick)?.kademe??4;
  return h.slice(0,i)+'<div class="kd-ar"><span>Derece</span><select data-pd="derece">'+KD_PVP_VER.map(([p,n])=>'<option value="'+p+'"'+(p===Number(kdDraft.derece)?' selected':'')+'>'+n+' · '+fmt(p)+'</option>').join('')+'</select><button class="k-btn" data-pg-do="derece">Ver</button><small>Şu an: '+KD_PVP.derece[k][1]+'</small></div>'+h.slice(i)}}
-window.__pvp={s:kdPvp,p:kdPvpP,mod:kdPvpMod,ekle:kdPvpEkle,ent:()=>[...kdPvp.ent].map(([id,e])=>[id,kdR(e.x),kdR(e.z),Math.round(e.hp),e.maxhp]),guven:kdPvpGuven,vur:(m=1,k='normal')=>{const e=[...kdPvp.ent.values()][0];if(e)hurtEnt(e,m,k);return!!e}};
+window.__pvp={s:kdPvp,ol:()=>die(),yer:()=>DROPS.map(o=>[o.d.kind,o.d.it?.type||o.d.id,o.d.q||1]),p:kdPvpP,mod:kdPvpMod,ekle:kdPvpEkle,ent:()=>[...kdPvp.ent].map(([id,e])=>[id,kdR(e.x),kdR(e.z),Math.round(e.hp),e.maxhp]),guven:kdPvpGuven,vur:(m=1,k='normal')=>{const e=[...kdPvp.ent.values()][0];if(e)hurtEnt(e,m,k);return!!e}};
