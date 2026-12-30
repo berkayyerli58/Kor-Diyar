@@ -43,4 +43,9 @@ async function kdHazirEkle(obj){
   await kdProgramBekle(6000,()=>[...L].filter(p=>p.isReady));for(const t of L)if(t.isTexture){renderer.initTexture(t);await kdNefes(12)}}catch(e){console.warn('Hazırlık',e.message)}
  scene.add(obj);
 }
+/* Kuşanma: silah ve zırh dokuları giyildiği karede değil, model indikten sonra sırayla yüklenir. */
+async function kdGiysiIsit(kok){
+ const T=new Set(),bak=o=>{for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[])for(const k in m)if(m[k]?.isTexture&&m[k].image)T.add(m[k])};kok.traverse?kok.traverse(bak):bak(kok);
+ for(const t of T){if(t.userData.kdIsindi===t.version)continue;try{renderer.initTexture(t)}catch(_){}t.userData.kdIsindi=t.version;await kdNefes(14)}}
+{const o=kdLoadAsset;kdLoadAsset=async function(url,q){const g=await o(url,q);if(/assets\/(silah|armor)\//.test(url)&&!g.userData.kdIsindi){g.userData.kdIsindi=1;await kdGiysiIsit(g.scene)}return g}}
 {const o=ensureWorld;let isindi=null;ensureWorld=async function(){await o.apply(this,arguments);return isindi??=(async()=>{const t=performance.now();try{await kdYaratikIsit()}catch(e){console.warn('Isınma',e)}window.__isinma=Math.round(performance.now()-t)})()}}

@@ -27,11 +27,13 @@ function kdCopyPortraits(){
 function kdCharacterValues(p,s,required){
  const number=k=>Math.round(Number(s[k])||0);
  const plus=k=>'%'+(Number(s[k])||0).toLocaleString('tr-TR',{maximumFractionDigits:2});
+ // Boş satır yazılmaz: değeri olmayan özellik, kazanılınca listeye girer.
+ const dolu=(L,her=[])=>L.filter(([ad,v])=>her.includes(ad)||!/^%?0$/.test(String(v)));
  const ratio=p.lvl>=100?1:Math.max(0,Math.min(1,p.exp/Math.max(1,required)));
  return {ratio,rows:[
- ['Temel değerler', [['Can',fmtTR(p.hp)+' / '+fmtTR(s.hp)],['SP',fmtTR(p.mp)+' / '+fmtTR(s.mp)],['Saldırı',fmtTR(number('atk'))],...(typeof kdDuzVurus==='function'?[['Düz vuruş',fmtTR(kdDuzVurus(p,s))]]:[]),['Savunma',fmtTR(number('def'))],['Beceri puanı',fmtTR(p.sp||0)]]],
- ['Savaş özellikleri', [['Kritik vuruş',plus('crit')],['Delici vuruş',plus('pierce')],['Saldırı hızı',plus('aspd')],['Hareket hızı',plus('mspd')],['Hasar azaltma',plus('reduce')],['Can emme',plus('leech')],['Ortalama zarar',plus('ort')],['Beceri hasarı',plus('skillp')],['Kaçınma',plus('dodge')]]],
- ['Av ve gelişim', [['Canavara karşı',plus('vsmon')],['Kor Taşına karşı',plus('vsstone')],['Patrona karşı',plus('vsboss')],['Deneyim',plus('expb')]]]
+ ['Temel değerler', dolu([['Can',fmtTR(p.hp)+' / '+fmtTR(s.hp)],['SP',fmtTR(p.mp)+' / '+fmtTR(s.mp)],['Saldırı',fmtTR(number('atk'))],...(typeof kdDuzVurus==='function'?[['Düz vuruş',fmtTR(kdDuzVurus(p,s))]]:[]),['Savunma',fmtTR(number('def'))],['Beceri puanı',fmtTR(p.sp||0)]],['Can','SP','Saldırı','Düz vuruş','Savunma'])],
+ ['Savaş özellikleri', dolu([['Kritik vuruş',plus('crit')],['Delici vuruş',plus('pierce')],['Saldırı hızı',plus('aspd')],['Hareket hızı',plus('mspd')],['Hasar azaltma',plus('reduce')],['Can emme',plus('leech')],['Ortalama zarar',plus('ort')],['Beceri hasarı',plus('skillp')],['Kaçınma',plus('dodge')]])],
+ ['Av ve gelişim', dolu([['Canavara karşı',plus('vsmon')],['Kor Taşına karşı',plus('vsstone')],['Patrona karşı',plus('vsboss')],['Deneyim',plus('expb')],['Eşya düşürme',plus('dropb')]])]
  ]};
 }
 let kdCharKey='',kdCharTab='status';
@@ -43,13 +45,13 @@ function kdCharToggle(tab){
 }
 function kdCharSwitch(tab){
  const win=$('#wChar');win.hidden=false;
- kdCharTab=tab;$('#kdCharBody').scrollTop=$('#wSk').scrollTop=0;
+ calc();kdCharTab=tab;$('#kdCharBody').scrollTop=$('#wSk').scrollTop=0;
  kdRenderCharacter(true);kdRaiseWindow(win)
 }
 // Sıra kayıtta sabittir: ilk üçü eski kayıtlardaki puanların yeridir. Görünüm sırası ayrıdır.
 const kdStatShort=['STR','VIT','LUK','HP','INT','DEX'],kdStatOrder=[3,4,0,5,1,2];
-const kdStatHints=['Saldırı +1 · Delici vuruş +%0,03','Savunma +1 · Hasar azaltma +%0,05','Kritik +%0,15 · Eşya düşürme +%0,10','Maks. HP +14','Maks. SP +7 · Beceri hasarı +%0,20','Saldırı hızı +%0,20 · Kaçınma +%0,10'];
-const kdStatHint=i=>P?.cls==='nin'&&(i===0||i===5)?i?'Saldırı +1 · Saldırı hızı +%0,10 · Kaçınma +%0,10':'Her 10 puan: Saldırı +3 · Delici vuruş +%0,3':typeof kdCaster==='function'&&kdCaster(P)?i===0?'Her 10 puan: Saldırı +3 · Delici vuruş +%0,3':i===4?'Saldırı +1 · Maks. SP +7 · Beceri hasarı +%0,10':kdStatHints[i]:kdStatHints[i];
+const kdStatHints=['Saldırı +1 · Ortalama zarar +%0,05','Savunma +1 · Hasar azaltma +%0,05','Kritik +%0,15 · Delici vuruş +%0,03 · Eşya düşürme +%0,10','Maks. HP +14','Maks. SP +7 · Beceri hasarı +%0,20','Saldırı hızı +%0,20 · Kaçınma +%0,10'];
+const kdStatHint=i=>P?.cls==='nin'&&i===5?'Saldırı +1 · Saldırı hızı +%0,10 · Kaçınma +%0,10':i===0&&(P?.cls==='nin'||typeof kdCaster==='function'&&kdCaster(P))?'Ortalama zarar +%0,05 · Her 10 puan: Saldırı +3':i===4&&typeof kdCaster==='function'&&kdCaster(P)?'Saldırı +1 · Maks. SP +7 · Beceri hasarı +%0,10':kdStatHints[i];
 const KD_STAT_PER=3,KD_STAT_MAX=90;
 function kdStatLeft(p,j){return Math.max(0,(p.lvl-1)*KD_STAT_PER-j.stats.reduce((a,b)=>a+b,0))}
 function kdRenderCharacter(force=false){
@@ -94,7 +96,10 @@ function kdRenderCharacter(force=false){
  if(tab==='quest')kdGorevCiz(body);
  else{
   const n=need(P.lvl),v=kdCharacterValues(P,S,n),max=P.lvl>=100;
-  const rows=list=>list.map(([k,val])=>'<div><dt>'+k+'</dt><dd'+(k==='Can'||k==='SP'?' data-vital="'+(k==='Can'?'hp':'mp')+'"':'')+'>'+esc(String(val))+'</dd></div>').join('');
+  const et=kdStatEtki(P,j.stats),EK={'Saldırı':['atk'],'Savunma':['def'],'Kritik vuruş':['crit','%'],'Delici vuruş':['pierce','%'],'Saldırı hızı':['aspd','%'],'Hasar azaltma':['reduce','%'],'Ortalama zarar':['ort','%'],'Beceri hasarı':['skillp','%'],'Kaçınma':['dodge','%'],'Eşya düşürme':['dropb','%']};
+  // Fareyle üstüne gelince: ne kadarı statüden, ne kadarı eşya, efsun, sınıf ve dereceden
+  const ipu=k=>{const q=EK[k];if(!q)return '';const n=v=>(q[1]||'')+v.toLocaleString('tr-TR',{maximumFractionDigits:2}),t=Number(S[q[0]])||0,e=Math.min(t,et[q[0]]||0);return ' title="Statüden '+n(e)+' · Eşya, efsun ve sınıftan '+n(Math.max(0,t-e))+'"'};
+  const rows=list=>list.map(([k,val])=>'<div'+ipu(k)+'><dt>'+k+'</dt><dd'+(k==='Can'||k==='SP'?' data-vital="'+(k==='Can'?'hp':'mp')+'"':'')+'>'+esc(String(val))+'</dd></div>').join('');
   const section=(title,list)=>'<h4>'+title+'</h4><dl>'+rows(list)+'</dl>';
   const left=kdStatLeft(P,j);
   const head='<div class="kd-identity"><canvas id="kdCharPortrait" width="96" height="96"></canvas><div><b>'+esc(P.name||'Karakter')+'</b><span>'+esc(spec()?.n||cls().n)+(P.title?' · '+esc(P.title):'')+'</span></div><i>Sv. '+P.lvl+'</i></div>'+

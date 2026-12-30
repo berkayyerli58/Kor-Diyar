@@ -100,8 +100,11 @@ function kdArmorAsset(d){
  }
  return KD_ARMOR_CACHE.get(d.model);
 }
+// Baş ve el maskesi modele bağlıdır, zırha değil: üçgen listesi bir kez bulunur.
+const KD_ARMOR_MASKE=new WeakMap(),kdArmorMaske=(g,k,is)=>{const a=g.attributes.position;let m=KD_ARMOR_MASKE.get(a);if(!m)KD_ARMOR_MASKE.set(a,m={});const key=k+'/'+(g.index?.count||0);return m[key]??=is()};
 function kdArmorHeadGeometry(original,d,sacKemik){
- const g=original.clone(),p=g.attributes.position,index=g.index,out=[];
+ const hazir=KD_ARMOR_MASKE.get(original.attributes.position)?.['bas'+d.headMin+'/'+(d.headMax??'')+'/'+(original.index?.count||0)],g=original.clone();if(hazir){g.clearGroups();g.setIndex(hazir);g.setDrawRange(0,hazir.length);return g}
+ const p=g.attributes.position,index=g.index,out=[];
  if(!index)throw Error('Karakter indeksi eksik');
  // Atkuyruğu baş sınırının altına iner; kemiğine bağlı üçgenler korunur.
  const sac=sacKemik?.size?new Uint8Array(p.count):null,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;
@@ -111,12 +114,14 @@ function kdArmorHeadGeometry(original,d,sacKemik){
   if([a,b,c].every(k=>sac?.[k]||p.getY(k)>=d.headMin&&p.getY(k)<=(d.headMax??Infinity)))out.push(a,b,c);
  }
  if(out.length<30)throw Error('Karakter baş maskesi bulunamadı');
+ kdArmorMaske(original,'bas'+d.headMin+'/'+(d.headMax??''),()=>out);
  g.clearGroups();g.setIndex(out);g.setDrawRange(0,out.length);return g;
 }
 // Preserve the original character's anatomical hands and their exact grip
 // morph/animation. Imported gloves are cropped at the wrist during fitting.
 function kdArmorHandsGeometry(body){
- const original=body.geometry,g=original.clone(),p=g.attributes.position,index=g.index;
+ const original=body.geometry,g=original.clone(),p=g.attributes.position,index=g.index,hazir=KD_ARMOR_MASKE.get(original.attributes.position)?.['el/'+(index?.count||0)];
+ if(hazir){g.clearGroups();g.setIndex(hazir);g.setDrawRange(0,hazir.length);return g}
  const bs=body.skeleton,poses=[];
  for(const side of ['Left','Right']){
   const locate=part=>bs.bones.findIndex(b=>b.name.endsWith(side+part));
@@ -137,6 +142,7 @@ function kdArmorHandsGeometry(body){
  }
  const out=[];for(let i=0;i<index.count;i+=3){const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);if(valid[a]&&valid[b]&&valid[c])out.push(a,b,c)}
  if(out.length<90)throw Error('Karakter el maskesi bulunamadı');
+ kdArmorMaske(original,'el',()=>out);
  g.clearGroups();g.setIndex(out);g.setDrawRange(0,out.length);return g;
 }
 function kdArmorCloneSkin(body,geometry,material,isPreview){
@@ -164,7 +170,9 @@ function kdArmorDetach(actor){
  actor.kdArmor=null;
 }
 // Yaka merkezini boyun kesitine getir. Omuz plakaları ve miğferler ayrı kalır.
+const KD_NIN_YAKA=new WeakMap();
 function kdNinYaka(geo){
+ if(KD_NIN_YAKA.has(geo))return KD_NIN_YAKA.get(geo);
  const g=geo.clone(),p=g.attributes.position;
  const S=THREE.MathUtils.smoothstep;
  for(let i=0;i<p.count;i++){
@@ -173,7 +181,7 @@ function kdNinYaka(geo){
   const w=S(y,1.433,1.49)*(1-S(y,1.54,1.575))*(1-S(Math.hypot(x,z+.039),.103,.155));
   if(w>0)p.setXYZ(i,x,y-.021*w*S(y,1.45,1.53),z+.024*w)
  }
- p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();return g
+ p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();KD_NIN_YAKA.set(geo,g);return g
 }
 function kdArmorAttach(actor,src,d,isPreview){
  if(typeof kdNinSuretTemizle==='function')kdNinSuretTemizle(actor);
@@ -196,7 +204,7 @@ function kdArmorAttach(actor,src,d,isPreview){
  const claspGeo=src.userData?.kdClasp;
  const clasp=claspGeo&&(isPreview||Q.det)?kdArmorCloneSkin(body,claspGeo,new THREE.MeshStandardMaterial({color:({war:0xb59860,mag:0x9284a2,spi:0xd8cdaa,nin:0x858e95})[d.cls],metalness:.71,roughness:.51}),isPreview):null;
  if(clasp){clasp.name='KDArmorForgedClasp';clasp.castShadow=false;}
- actor.kdArmor={skin,body,original,head,hands,gloves,clasp,sourceGeo:src.geometry,model:d.model};
+ actor.kdArmor={skin,body,original,head,hands,gloves,clasp,sourceGeo:d.cls==='nin'?skin.geometry:src.geometry,model:d.model};
  body.geometry=head;body.updateMorphTargets();if(morph&&body.morphTargetInfluences)morph.forEach((v,i)=>body.morphTargetInfluences[i]=v);
  // Retain the original native grip solvers.
  if(d.cls==='war'&&actor===me&&HAND){kdPrepareWarriorGrip(actor.obj,HAND);kdSetWarriorGrip(actor.obj,!!P.eq.silah)}
@@ -208,12 +216,14 @@ async function kdSyncArmor(actor,cls,it,isPreview=false){
  const wanted=d?.model||null;
  if((actor.kdArmor?.model||null)===wanted){actor.kdArmorRequest=null;return true;}
  if(wanted&&(actor.kdArmorRequest===wanted||actor.kdArmorRequest==='failed:'+wanted))return false;
- if(actor.kdArmor)kdArmorDetach(actor);
- if(!wanted)return true;
+ if(!wanted){if(actor.kdArmor)kdArmorDetach(actor);return true}
+ // Yeni zırh hazır olana kadar eskisi üstte kalır.
  actor.kdArmorRequest=wanted;
  try{
   const src=await kdArmorAsset(d);
   if(actor.kdArmorRequest!==wanted||(isPreview?preview!==actor:me!==actor&&!actor.kdPeer))return false;
+  if(!isPreview&&typeof kdGiysiIsit==='function'){await kdGiysiIsit(src);if(actor.kdArmorRequest!==wanted||me!==actor&&!actor.kdPeer)return false}
+  if(actor.kdArmor)kdArmorDetach(actor);
   if(actor.kdPeer)actor.kdPeer(()=>kdArmorAttach(actor,src,d,isPreview));else kdArmorAttach(actor,src,d,isPreview);actor.kdArmorRequest=null;
   if(isPreview)previewDirty=true;
   return true;

@@ -64,7 +64,7 @@ async function kdOrmanKur(){
  // Devrik gövdeler ve kütükler: ormanda ve ırmak kıyısında, yanlarında yosunlu kaya
  const [gov,kut,kaya]=await Promise.all([modelLOD('dead_tree_trunk',[46,150]),modelLOD('tree_stump_01',[40,110]),modelLOD('rock_moss_set_01',[30,115],false)]);
  for(let t=0,k=0;t<1600&&k<44*Q.treeMul;t++){const x=(r()-.4)*620,z=(r()-.5)*640,orman=fbm(x*.02+30,z*.02-11,3)>.47,kiyi=Math.abs(Math.abs(x-riverX(z))-21)<3;if(!orman&&!kiyi||!uygun(x,z,2.4))continue;const s=.7+.6*r();(k%3===2?kut:gov).add(M4(x,H(x,z)-.12,z,r()*6.283,s));COL.push({x,z,r:.55*s});if(k%2)kaya.add(M4(x+1.6*s,H(x+1.6*s,z+.8)-.25,z+.8,r()*6.283,.35+.4*r()));k++}
- kdSelaleKaya(kaya,r);for(const g of [gov,kut,kaya])g.finalize()}
+ kdSelaleKaya(kaya,r);kdKayaOturt(kaya);for(const g of [gov,kut])g.finalize()}
 {const old=buildTrees;buildTrees=async function(){const r=await old.apply(this,arguments);try{await kdOrmanKur()}catch(e){console.warn('Orman türleri kurulamadı',e)}return r}}
 // Kamera kesinleştikten sonra çağrılır (game_safak.js): sinematikte de doğru ağaçlar çizilir.
 function kdOrmanTick(){if(!started||!kdHdYel())return;const a=kdAir;skU.uT.value=now;skU.uP.value.set(P.x,P.y+1.3,P.z);skU.uSun.value.copy(sunOff).normalize();skU.uSunC.value.copy(a.sun).multiplyScalar(1-.7*a.cloud);skU.uDay.value=Math.min(1,.10+.90*a.day+.55*a.dusk);

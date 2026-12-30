@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.30.284';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.30.285';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -192,6 +192,23 @@ class InstLOD{constructor(levels,dists,cast=true){this.levels=levels;this.dists=
 const FR=new THREE.Frustum(),SPH=new THREE.Sphere(),PM=new THREE.Matrix4();
 function partsOf(root){root.updateMatrixWorld(true);const out=[];root.traverse(o=>{if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(mt=>{if(mt.map)mt.map.anisotropy=ANISO;mt.metalness=mt.metalnessMap?1:mt.metalness;mt.envMapIntensity=1;if(typeof kdDogalMalz==='function')kdDogalMalz(mt)});out.push({geo:o.geometry,mat:o.material,local:o.matrixWorld.clone()})}});return out}
 async function modelLOD(id,dists=[45,160],cast=true){const [a,b]=await Promise.all([loadModel(id+'_lod0'),loadModel(id+'_lod1')]);const g=new InstLOD([partsOf(a.scene),partsOf(b.scene)],dists,cast);const bb=new THREE.Box3().setFromObject(a.scene);g.radius=bb.getSize(new THREE.Vector3()).length()*.6;g.size=bb.getSize(new THREE.Vector3());g.minY=bb.min.y;return g}
+/* 285 · Kaya takımı modeli 6 metreye yayılmış altı yedi ayrı kayadır. Yamaçta tek noktaya göre konunca kenardakiler havada kalıyordu:
+   her kaya kendi altındaki zemine oturur ve yamaca yaslanır. finalize yerine çağrılır; çizim sayısı değişmez. */
+function kdKayaOturt(g){
+ const L=g.levels,n=L[0].length;if(n<2||L.some(l=>l.length!==n)){g.finalize();return []}
+ const yer=p=>new THREE.Vector3().setFromMatrixPosition(p.local),es=(l,p)=>{const a=yer(p);return l.reduce((x,y)=>yer(x).distanceTo(a)<=yer(y).distanceTo(a)?x:y)},cast=g.meshes[0][0].castShadow,out=[];
+ for(const m of g.meshes.flat())scene.remove(m);LODGROUPS.splice(LODGROUPS.indexOf(g),1);
+ const W=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),nr=new THREE.Vector3(),eg=new THREE.Quaternion(),mp=new THREE.Vector3(),mq=new THREE.Quaternion(),ms=new THREE.Vector3();
+ for(const a of L[0]){
+  const o=new InstLOD(L.map(l=>[es(l,a)]),g.dists,cast),geo=a.geo;if(!geo.boundingBox)geo.computeBoundingBox();o.radius=g.radius;const b=geo.boundingBox,ls=new THREE.Vector3().setFromMatrixScale(a.local),yari=Math.max(b.max.x,b.max.z)*ls.x,ters=a.local.clone().invert(),ly=yer(a).y;
+  for(const M of g.items){
+   M.decompose(mp,mq,ms);W.multiplyMatrices(M,a.local).decompose(p,q,s);const d=Math.max(.35,yari*ms.x*.7),e=Math.max(-.45*ms.x,Math.min(0,mp.y-H(mp.x,mp.z)));
+   nr.set((H(p.x-d,p.z)-H(p.x+d,p.z))/(2*d),1,(H(p.x,p.z-d)-H(p.x,p.z+d))/(2*d));const yat=Math.hypot(nr.x,nr.z);if(yat>1.3)nr.set(nr.x*1.3/yat,1,nr.z*1.3/yat);nr.normalize();
+   // Çarpışma da takımın ortasında dev bir daire değil, her kayanın kendi yerindedir.
+   const cr=yari*ms.x*.75;if(cr>.65&&yelkorRoadClearance(p.x,p.z,cr+1)&&!yelkorReserved(p.x,p.z,cr))COL.push({x:p.x,z:p.z,r:cr});
+   p.y=H(p.x,p.z)+e;p.addScaledVector(nr,ly*ms.x-.03);q.premultiply(eg.setFromUnitVectors(up,nr));o.add(new THREE.Matrix4().compose(p,q,s).multiply(ters))}
+  o.finalize();out.push(o)}
+ return out}
 const M4=(x,y,z,ry=0,s=1,rx=0,rz=0)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(s,s,s));
 const rnd=(()=>{let s=1337;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();const RS=(a,b)=>a+rnd()*(b-a);
 
@@ -250,7 +267,7 @@ async function scatter(){say('Kayalar ve bitki örtüsü yerleştiriliyor…');
    for(let i=0;i<3;i++){const px=x+RS(-2,2),pz=z+RS(-3,3);if(!yelkorRoadClearance(px,pz,3)||yelkorReserved(px,pz,3)||H(px,pz)<waterY(pz)+.45)continue;veg[0].add(M4(px,H(px,pz)-.06,pz,RS(0,6.28),RS(.75,1.15)))}}}
  const trunk=await modelLOD('dead_tree_trunk' ,[60,200]),stump=await modelLOD('tree_stump_01',[45,120]);
  for(let i=0;i<26;i++){const a=RS(0,6.28),r=RS(10,BATTLE.r+8),x=BATTLE.x+Math.cos(a)*r,z=BATTLE.z+Math.sin(a)*r;(rnd()<.5?trunk:stump).add(M4(x,H(x,z)-.2,z,RS(0,6.28),RS(.9,1.6)))}
- for(const g of [...rocks,cliff,...veg,trunk,stump])g.finalize()}
+ kdKayaOturt(rocks[0]);kdKayaOturt(rocks[1]);for(const g of [...rocks.slice(2),cliff,...veg,trunk,stump])g.finalize()}
 
 /* ---------------- Çimen (örnekli, rüzgârlı) ---------------- */
 let grass=null;const gUni={uT:{value:0},uC:{value:new THREE.Vector3()},uR:{value:40}};
@@ -643,7 +660,7 @@ function kdDengeGoc(c){
  if(o.efsun)o.efsun={...o.efsun,pool:undefined};if(o.efsun)delete o.efsun.pool;
  if(c.loot)o.loot=Object.fromEntries(['pickRange','despawn','maxGround'].filter(k=>Number.isFinite(c.loot[k])).map(k=>[k,c.loot[k]]));
  o.dengeGoc=266;return o}
-let CFG=(()=>{const c=ls('kut_cfg_v5');if(c&&c.dengeGoc!==266){ls('kut_cfg_yedek_265',c);const y=kdDengeGoc(c);ls('kut_cfg_v5',y);return merge(DEF,y)}if(c?.denge&&c.denge.surum!==KD_DENGE_SURUM){delete c.denge.binek;if(!(c.denge.surum>=2))delete c.denge.can;if(!(c.denge.surum>=3)){for(const k of ['ganimet','malz','tas','mobVurus','sandik'])delete c.denge[k];if(c.upgrade){delete c.upgrade.chance;delete c.upgrade.burnFrom}}if(!(c.denge.surum>=5)){const b=c.denge.baslangic;if(b&&b.akce===500&&b.can===15&&b.mana===10)delete c.denge.baslangic}/* 280: başlangıçta yalnız silah; elle değiştirilmiş paket durur */c.denge.surum=KD_DENGE_SURUM}/* 269: yaratık canı tablosu yenilendi, öteki ayarlar durur */return merge(DEF,c)})();CFG.dengeGoc=266;
+let CFG=(()=>{const c=ls('kut_cfg_v5');if(c&&c.dengeGoc!==266){ls('kut_cfg_yedek_265',c);const y=kdDengeGoc(c);ls('kut_cfg_v5',y);return merge(DEF,y)}if(c?.denge&&c.denge.surum!==KD_DENGE_SURUM){delete c.denge.binek;if(!(c.denge.surum>=2))delete c.denge.can;if(!(c.denge.surum>=3)){for(const k of ['ganimet','malz','tas','mobVurus','sandik'])delete c.denge[k];if(c.upgrade){delete c.upgrade.chance;delete c.upgrade.burnFrom}}if(!(c.denge.surum>=5)){const b=c.denge.baslangic;}if(!(c.denge.surum>=6)){const b=c.denge.baslangic;if(b&&!b.akce&&!b.can&&!b.mana)delete c.denge.baslangic}/* 285: silah, 15 kırmızı, 10 mavi iksir, 500 akçe; elle değiştirilmiş paket durur */c.denge.surum=KD_DENGE_SURUM}/* 269: yaratık canı tablosu yenilendi, öteki ayarlar durur */return merge(DEF,c)})();CFG.dengeGoc=266;
 const saveCfg=()=>ls('kut_cfg_v5',CFG);
 const kdDn=()=>CFG.denge;
 // Denge 103: eski kayıtlı saldırı değerleri bir kez yenilenir.
@@ -1156,7 +1173,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  if(!dead){P.mp=Math.min(S.mp,P.mp+S.mp*.02*dt);if(now-lastHurt>5)P.hp=Math.min(S.hp,P.hp+S.hp*.03*dt)}
  if(typeof kdKorPush==='function')kdKorPush();
  // oyuncu modeli
- if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=!mount&&moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY+kdDownLift(me.an),P.z);if(me.kdRideYaw!==undefined)me.obj.rotation.set(0,me.kdRideYaw,0,'YXZ');let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*(1-Math.exp(-dt*(moving?18:13)));
+ if(me){const oldY=me.obj.position.y,oldDist=Math.hypot(me.obj.position.x-P.x,me.obj.position.z-P.z),visY=!mount&&moving&&oldDist<1&&Math.abs(oldY-P.y)<.45?Math.max(P.y-.055,Math.min(P.y+.055,oldY+(P.y-oldY)*(1-Math.exp(-dt*22)))):P.y;me.obj.position.set(P.x,visY+kdDownLift(me.an),P.z);if(!mount&&typeof kdInisKay==='function')kdInisKay(dt);if(me.kdRideYaw!==undefined)me.obj.rotation.set(0,me.kdRideYaw,0,'YXZ');let df=face-me.obj.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));me.obj.rotation.y+=df*(1-Math.exp(-dt*(moving?18:13)));
   // Koşarken dönüşün içine hafifçe yatar.
   if(!mount){const lean=moving?-Math.max(-.085,Math.min(.085,df*.20)):0;me.obj.rotation.z+=(lean-me.obj.rotation.z)*Math.min(1,dt*9)}
   if(!dead){const walk=keys.ShiftLeft||keys.ShiftRight,travel=Math.hypot(P.x-hairPX,P.z-hairPZ),pace=travel/Math.max(.001,dt),mode=walk&&pace<CFG.player.walk*(P.cls==='nin'&&!mount?.96:1)*(1+S.mspd/100)*.5?'walk':'run',prefix='kd_'+P.cls+'_unarmed_',unarmed=(!P.eq.silah||P.eq.silah.rod)&&!!me.an.c.acts[prefix+'idle'],name=unarmed?prefix+mode:mode;if(mount&&me.an.c.acts.ride)me.an.loop('ride');else if(moving&&travel>.00001)me.an.loop(name,kdGaitRate(me,name,pace,mode==='walk'?1:Math.min(1.5,CFG.player.walk*(P.cls==='nin'&&!mount?.96:1)*(1+S.mspd/100)/9*1.05)),dt);else me.an.loop(unarmed?prefix+'idle':kdCombatIdle(me))}
@@ -1184,7 +1201,7 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
   if(Math.hypot(P.x-t.x,P.z-t.z)<t.r&&canBeHit()&&!inSafe()&&!t.source?.dead)hurtMe(t.dmg,true,t.source,true)}}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.yeni){f.yeni=false;f.mesh.visible=true}f.upd(f,clamp(f.t/f.life,0,1));if(f.t>=f.life){scene.remove(f.mesh);releaseMats(f.mesh);fx.splice(i,1)}}
  // kamera (yere ve nesnelere gömülmez)
- dist+=(distT-dist)*(1-Math.exp(-dt*9));const tx=P.x,ty=kdCameraGround(P.y,dt,P.x,P.z)+1.7,tz=P.z;
+ dist+=(distT-dist)*(1-Math.exp(-dt*9));const kay=typeof kdInisKam==='function'?kdInisKam(dt):[0,0,0],tx=P.x+kay[0],ty=kdCameraGround(P.y,dt,P.x,P.z)+1.7+kay[1],tz=P.z+kay[2];
  let cx=tx+dist*Math.cos(pitch)*Math.sin(yaw),cz=tz+dist*Math.cos(pitch)*Math.cos(yaw),cy=ty+dist*Math.sin(pitch);cy=Math.max(cy,gY(cx,cz)+1.2);
  camera.position.set(cx,cy,cz);camera.lookAt(tx,ty,tz);
  // yazılar
