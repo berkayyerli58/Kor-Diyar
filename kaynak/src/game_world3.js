@@ -49,7 +49,7 @@ document.addEventListener('drop',e=>{
  else{cmdNpc(n);if(CMD?.n===n)CMD.forgeGear=d}
 });
 new MutationObserver(()=>{for(const s of document.querySelectorAll('#wInv [data-i],#wInv [data-eq]'))if(!s.draggable)s.draggable=true}).observe(document.getElementById('wInv')||document.body,{subtree:true,childList:true});
-{const _d=doUp;doUp=function(){if(dead||!nearNpc('demirci')){log('Demirci Ozan’a yaklaş.');return}const it=getSel(),p0=it?it.plus:0;_d();const n=NPCS.find(x=>x.id==='demirci');if(!n)return;const ok=it&&it.plus>p0;
+{const _d=doUp;doUp=function(){if(dead||!nearNpc('demirci')){log('Demirci Ozan’a yaklaş.');return}const it=getSel(),p0=it?it.plus:0;if(!_d())return;const n=NPCS.find(x=>x.id==='demirci');if(!n)return;const ok=it&&it.plus>p0;
  if(n.obj&&n.an)n.an.once&&n.an.once('atk1',1.2);playSnd('metal',n.x,n.z,1);later(.25,()=>playSnd('metal',n.x,n.z,.8));
  const ax=n.x+Math.sin(n.f)*1.2,az=n.z+Math.cos(n.f)*1.2;sparkFx(ax,gY(ax,az)+1,az,ok?0xffd060:0xff6a3a,ok?18:8);flash(ax,gY(ax,az)+1,az,ok?0xffe0a0:0xff7040,2.4,.35);if(ok)lightBurst(ax,gY(ax,az)+1.5,az,0xffd060,25,.3)}}
 

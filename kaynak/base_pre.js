@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.30.273';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.30.274';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -887,7 +887,7 @@ function hurtEnt(e,mult,kind){if(e.dead)return;const c=cfgOf(e),kat=kind==='skil
  let d=kdDengeVerilen(kdDn(),base,def)*kat;d*=1+(e.kind==='mob'?S.vsmon:e.kind==='stone'?S.vsstone:S.vsboss)/100;if((kind==='normal'||kind==='finisher'||kind==='secondary')&&S.ort)d*=1+S.ort/100;
  const crit=Math.random()*100<S.crit;e.kdCritical=crit;if(crit){d*=2;cls='cr'}
  if(c.lvl>P.lvl+6)d*=.7;d=Math.max(1,Math.round(d));if(!kdCoopStrike(e,d))e.hp-=d;e.flash=.085;if(kind!=='dot'&&kind!=='secondary')kdImpactKick(crit?'critical':kind==='finisher'?'finisher':kind==='skill'||mult>=1.4?'skill':'hit');
- const s=sizeOf(e),hy=e.kind==='stone'?4.5:2.6*s;pop(e.x,H(e.x,e.z)+hy+.6,e.z,fmt(d)+(delici?' delici':''),cls);crit?sfx.crit():sfx.hit();if(kind!=='dot')sparkFx(e.x,H(e.x,e.z)+hy*.55,e.z,crit?0xe5b15e:0xc4a17b,kind==='secondary'?1:crit?5:3);if(kind!=='dot'&&kind!=='secondary'&&kind!=='skill'&&(mult>=1.4||crit)){const col=({war:0xffc47a,asn:0xa8e9bd,mag:0xff7840,spi:0x8edfff})[P.cls]||0xffd6a0;const y=H(e.x,e.z)+hy*.55;flash(e.x,y,e.z,col,Math.min(1.35,.55+mult*.2),.12);sparkFx(e.x,y,e.z,col,Math.min(7,Math.round(3+mult)));if(kind==='skill'||mult>=1.4){ringFx(e.x,H(e.x,e.z)+.12,e.z,Math.min(3,1+mult*.35),col,.24);lightBurst(e.x,y,e.z,col,Math.min(14,4+mult*2),.14);}}
+ const s=sizeOf(e),hy=e.kind==='stone'?4.5:2.6*s;pop(e.x,H(e.x,e.z)+hy+.6,e.z,fmt(d)+(delici?' delici':''),cls);if(typeof kdTemasSes==='function')kdTemasSes(e,kind,crit,delici);if(kind!=='dot')sparkFx(e.x,H(e.x,e.z)+hy*.55,e.z,crit?0xe5b15e:0xc4a17b,kind==='secondary'?1:crit?5:3);if(kind!=='dot'&&kind!=='secondary'&&kind!=='skill'&&(mult>=1.4||crit)){const col=({war:0xffc47a,asn:0xa8e9bd,mag:0xff7840,spi:0x8edfff})[P.cls]||0xffd6a0;const y=H(e.x,e.z)+hy*.55;flash(e.x,y,e.z,col,Math.min(1.35,.55+mult*.2),.12);sparkFx(e.x,y,e.z,col,Math.min(7,Math.round(3+mult)));if(kind==='skill'||mult>=1.4){ringFx(e.x,H(e.x,e.z)+.12,e.z,Math.min(3,1+mult*.35),col,.24);lightBurst(e.x,y,e.z,col,Math.min(14,4+mult*2),.14);}}
  if(S.leech>0){const h=d*S.leech/100;P.hp=Math.min(S.hp,P.hp+h)}
  if(e.kind!=='stone'&&e.state!=='return')e.state='chase';if(e.kind==='stone')sealHurtFx(e);
  if(e.korKey)kdKorWaves(e);else if(e.kind==='stone'){const th=Math.floor((1-e.hp/e.maxhp)*(c.waves+1));while(e.waveDone<Math.min(th,c.waves)){e.waveDone++;
@@ -915,7 +915,7 @@ function gainExp(x){P.exp+=x;while(P.lvl<100&&P.exp>=need(P.lvl)){P.exp-=need(P.
 function hurtMe(d,raw,source,heavy=false){if(god||dead||!Number.isFinite(d)||d<=0)return 0;if(raw)d*=1-(S.eres||0)/100;if(!raw)d=kdDengeAlinan(kdDn(),d,S.def);d*=1-S.reduce/100;if(shield>0)d*=1-SHIELD_R/100;if(typeof kdAyAlinan==='function')d=kdAyAlinan(d,source,!raw&&!heavy);if(typeof kdKorumaPay==='function')d=kdKorumaPay(d,source);d=Math.min(P.hp,Math.max(0,Math.round(d)));
  if(!d||!Number.isFinite(d))return 0;
  const kind=source?.kind==='boss'?(heavy?'boss':'elite'):source?.elite||heavy||source?.kind==='stone'?'elite':'hurt';
- P.hp-=d;lastHurt=now;kdImpactKick(kind);pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
+ P.hp-=d;lastHurt=now;if(typeof kdYaraSes==='function')kdYaraSes(d,P.hp<=0);kdImpactKick(kind);pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
  if(P.hp<=0){P.hp=0;die()}else hitReact(source?.kind==='boss'?'boss':kind==='elite'?'elite':'mob');return d}
 function die(){dead=true;deadT=4;kdStreak=null;$('#dead').hidden=false;setTarget(null);if(me){me.an.once('death',1,.15);me.an.lock=99}for(const e of ents)if(e.state==='chase')e.state='return'}
 
@@ -1297,7 +1297,7 @@ function invFree(){return INV_N-P.inv.length}
 function pickDrop(o,click){if(!o.d)return false;const dist=Math.hypot(o.x-P.x,o.z-P.z);if(dist>loot().pickRange*(click?2:1)){if(click)log('Eşya çok uzakta, biraz yaklaş.','#b9a98a');return false}
  const d=o.d;if(d.kind==='item'&&invFree()<=0){if(!o.warned){log('Envanter dolu! Eşya yerde bekliyor.','#ff8a70');o.warned=1}return false}
  if(d.kind==='gold')P.gold+=d.q;else if(d.kind==='pot')P.pot+=d.q;else if(d.kind==='mat'){P.mats[d.id]=(P.mats[d.id]||0)+d.q;if(!d.eski)qEvent('collect',d.id,d.q)}else if(d.kind==='cry')P.cry[d.id]=(P.cry[d.id]||0)+d.q;else P.inv.push(d.it);
- log('Toplandı: '+ddesc(d),dcol(d));d.kind==='gold'?(playSnd('coin',undefined,undefined,.5)||tone(1320,.06,'sine',.03)):sfx.drop();
+ log('Toplandı: '+ddesc(d),dcol(d));
  const i=DROPS.indexOf(o);if(i>=0)DROPS.splice(i,1);freeDrop(o);refreshWins();save();return true}
 function pickNear(){
  if(dead)return;
@@ -1803,20 +1803,32 @@ let dashTrailT=0;function tickDashFx(dt){if(!dash)return;dashTrailT-=dt;if(dashT
 
 /* =================== SESLER (kategori, önbellek, sınır, konum) =================== */
 const SND={buf:{},list:{},live:0,max:14};
-async function loadSnd(cat,files){SND.list[cat]=[];for(const f of files){try{const r=await cachedFetch('assets/sfx/'+f);if(!r.ok)continue;const ab=await r.arrayBuffer();SND.list[cat].push(ab)}catch(e){}}}
-function playSnd(cat,x,z,vol=1,rate=1,listener=null){if(!AC)return false;const L=SND.list[cat];if(!L||!L.length)return false;const voice=/^(nida_|effort_|aci_)/.test(cat),own=voice&&x===undefined;
+async function loadSnd(cat,files){SND.list[cat]=[];for(const f of files){try{const r=await cachedFetch('assets/sfx/'+f);if(!r.ok)continue;const ab=await r.arrayBuffer();SND.list[cat].push(ab);if(/^(gem|stonehit|blade|chain|chest|coin|book|pick)$/.test(cat))SND.list["ui_al_"+cat]=SND.list[cat];
+ if(/^(gem|coin2|chain|blade|wood|metal|kirik|chest|fire)$/.test(cat))SND.list["ui_is_"+cat]=SND.list[cat];
+ // Split natural takes by character, without downloading a file twice.
+ if(/^nida_[ek]$/.test(cat)){
+  const bank=(cat==='nida_e'?['war','mag']:['nin','spi'])[files.indexOf(f)<2?0:1];
+  (SND.list['nida_'+bank]??=[]).push(ab);
+  if(bank==='nin'||bank==='war')SND.list['nida_'+bank+'_'+(files.indexOf(f)+1)]=[ab]
+ }
+ if(/^aci_[ek]$/.test(cat))(SND.list['olum_'+cat.at(-1)]??=[]).push(ab)}catch(e){}}}
+function playSnd(cat,x,z,vol=1,rate=1,listener=null){if(!AC)return false;const L=SND.list[cat];if(!L||!L.length)return false;const voice=/^(nida_|effort_|aci_|olum_)/.test(cat),own=voice&&x===undefined;
  if(SND.live>=SND.max+(own?2:0))return true;
- let k=RI(0,L.length-1);if(voice){SND.son??={};if(k===SND.son[cat]&&L.length>1)k=(k+1)%L.length;SND.son[cat]=k}
+ // Avoid the last two takes where the pool allows it.
+ SND.son??={};const recent=SND.son[cat]??=[];
+ const choices=L.map((_,i)=>i).filter(i=>!recent.includes(i));
+ const k=choices[RI(0,choices.length-1)]??0;
+ recent.unshift(k);recent.length=Math.min(recent.length,2,L.length-1);
  const seq=own?(SND.nidaId=(SND.nidaId||0)+1):0;
  // Capture the local listener before a remote player's temporary context or
  // asynchronous audio decoding can change P. Respect both sound sliders.
  const lx=listener?.x??P.x,lz=listener?.z??P.z,lyaw=yaw;
- const go=b=>{try{if(own&&(seq!==SND.nidaId||P.opt?.nida===false||dead)||SND.live>=SND.max+(own?2:0))return;
-  let v=vol*(typeof VOL==='undefined'?1:clamp(VOL.master??1,0,1)*clamp(VOL.sfx??1,0,1))*(typeof kdSesPay==='function'?kdSesPay(cat):1);
+ const go=b=>{try{if(own&&(seq!==SND.nidaId||P.opt?.nida===false||(dead&&!cat.startsWith('olum_')))||SND.live>=SND.max+(own?2:0))return;
+  let v=vol*(typeof VOL==='undefined'?1:clamp(VOL.master??1,0,1)*clamp(VOL.sfx??1,0,1))*(typeof kdSesPay==='function'?kdSesPay(cat,listener):1);
   if(x!==undefined){const d=Math.hypot(x-lx,z-lz);v*=clamp(1-d/45,0,1)}
   if(v<=.005)return;
-  const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate*R(.93,1.07);const g=AC.createGain();
-  g.gain.value=v*.7;const pn=AC.createStereoPanner?AC.createStereoPanner():null;
+  const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate*(voice?(/_(nin|mag|war)(_|$)/.test(cat)?1:R(.993,1.007)):R(.955,1.045));const g=AC.createGain();
+  g.gain.value=v*.7*(voice?R(.95,1.04):1);const pn=AC.createStereoPanner?AC.createStereoPanner():null;
   if(pn&&x!==undefined){const ang=Math.atan2(x-lx,z-lz)-(lyaw+Math.PI);pn.pan.value=clamp(-Math.sin(ang),-1,1)*.7;s.connect(g);g.connect(pn);pn.connect(AC.destination)}else{s.connect(g);g.connect(AC.destination)}
   if(own){
    const last=SND.nida,t=AC.currentTime;
@@ -1824,7 +1836,20 @@ function playSnd(cat,x,z,vol=1,rate=1,listener=null){if(!AC)return false;const L
    SND.nida={s,g}
   }
   s.onended=()=>{SND.live--;if(own&&SND.nida?.s===s)SND.nida=null};s.start();SND.live++}catch(e){}};
- const key=cat+k;if(SND.buf[key])go(SND.buf[key]);else{const ab=L[k].slice(0);AC.decodeAudioData(ab,b=>{SND.buf[key]=b;go(b)},()=>{})}return true}
+ const key=cat.replace(/^ui_(al|is)_/,'')+k;
+ if(SND.buf[key])go(SND.buf[key]);
+ else{
+  SND.pending??={};
+  if(SND.pending[key])SND.pending[key].push(go);
+  else{
+   SND.pending[key]=[go];
+   AC.decodeAudioData(L[k].slice(0),b=>{
+    SND.buf[key]=b;const waiting=SND.pending[key];delete SND.pending[key];
+    for(const play of waiting)play(b)
+   },()=>{delete SND.pending[key]})
+  }
+ }
+ return true}
 function swing(){playSnd('swing',undefined,undefined,.55)||tone(R(300,380),.07,'triangle',.02)}
 function sfxSkill(i,st){const ok=playSnd(i===3?'shatter':i===2?'magic':'swing',undefined,undefined,.8);if(!ok){if(i===0)[220,330].forEach((f,k)=>tone(f,.18,'sawtooth',.03,k*.06));if(i===1)tone(160,.3,'sawtooth',.04);if(i===2)[523,784,1046].forEach((f,k)=>tone(f,.25,'sine',.03,k*.07));if(i===3)[90,70].forEach((f,k)=>tone(f,.6,'sawtooth',.05,.85+k*.1))}}
 function optsHTML(){const c=P.ctl;const cb=(k,l,o=c,g='ctl')=>`<label class="chk"><input type="checkbox" data-opt="${g}.${k}" ${o[k]?'checked':''}> ${l}</label>`;
@@ -1842,7 +1867,21 @@ let alT=0;function tickAutoLoot(dt){if(!P.ctl.autoLoot||dead)return;alT-=dt;if(a
 function warmFx(){const g=new THREE.Group();const add=m=>{const x=new THREE.Mesh(GEO.plane,m);x.position.copy(camera.position).add(new THREE.Vector3(0,-500,0));g.add(x)};
  for(const t of [null,TX.soft,TX.arc,TX.crack,TX.glyph,trailMat.map,RUNE||runeTex()])add(poolMat(t,0xffffff,0));add(new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,transparent:true}));
  scene.add(g);try{renderer.compile(scene,camera)}catch(e){}scene.remove(g);releaseMats(g)}
-function warmAudio(){for(const cat in SND.list)SND.list[cat].forEach((ab,k)=>{const key=cat+k;if(!SND.buf[key]&&AC)AC.decodeAudioData(ab.slice(0),b=>SND.buf[key]=b,()=>{})})}
+function warmAudio(){
+ if(!AC)return;
+ for(const cat in SND.list){
+  if(/^ui_(al|is)_/.test(cat))continue;
+  SND.list[cat].forEach((ab,k)=>{
+   const key=cat+k;SND.pending??={};
+   if(!ab||SND.buf[key]||SND.pending[key])return;
+   SND.pending[key]=[];
+   AC.decodeAudioData(ab.slice(0),b=>{
+    SND.buf[key]=b;const waiting=SND.pending[key];delete SND.pending[key];
+    for(const play of waiting)play(b)
+   },()=>{delete SND.pending[key]})
+  })
+ }
+}
 /* ---- son güvenli nokta: haritadan düşme / sıkışma koruması ---- */
 let safeT=0;const SAFEP={x:0,z:0,ok:false};
 function tickSafe(dt){if(dead)return;safeT-=dt;const region=navRegion(P.x,P.z);
@@ -1913,7 +1952,7 @@ function renderInv(){$('#eqs').innerHTML=SLOTS.map(s=>`<div class="slot ${isSel(
  let g='';for(let i=0;i<INV_N;i++)g+=`<div class="slot ${isSel('inv',i)?'sel':''}" data-i="${i}">${slotHTML(P.inv[i])}</div>`;$('#grid').innerHTML=g;
  $('#mats').innerHTML=`<span>Akçe <b>${fmt(P.gold)}</b></span><span>HP İksiri <b>${P.pot}</b></span>`+Object.keys(MATDEF).filter(k=>P.mats[k]>0).map(k=>{const m=MATDEF[k];const u=m.book!==undefined?'Oku':m.chest?'Aç':m.pot?'Kullan':'';return`<span class="mt" title="${esc(m.d)}"><i style="color:${m.c}">${esc(m.n)}</i> <b>${P.mats[k]}</b>${u?`<button class="mb sm" data-use="${k}">${u}</button>`:''}</span>`}).join('')}
 function equipSel(){const it=getSel();if(!it||dead)return;if(sel.src==='inv'){if(!SLOTS.includes(it.type))return;if(typeof kdGearAllowed==='function'&&!kdGearAllowed(it)){log('Bu ekipman sınıfına veya seviyene uygun değil.','#ff8a70');return}const old=P.eq[it.type];P.eq[it.type]=it;if(old)P.inv[sel.i]=old;else P.inv.splice(sel.i,1);sel={src:'eq',slot:it.type}}
- else{if(P.inv.length>=INV_N){log('Envanter dolu','#ff8a70');return}P.inv.push(it);delete P.eq[sel.slot];sel={src:'inv',i:P.inv.length-1}}calc();refreshWins();save()}
+ else{if(P.inv.length>=INV_N){log('Envanter dolu','#ff8a70');return}P.inv.push(it);delete P.eq[sel.slot];sel={src:'inv',i:P.inv.length-1}}calc();refreshWins();save();if(typeof kdIslemSes==='function')kdIslemSes(it.type==='silah'?'blade':'chain',.33,sel.src==='eq'?1:.82)}
 const W=$('#wInv'),tip=$('#tip');
 W.addEventListener('click',e=>{const s=e.target.closest('[data-eq],[data-i]');if(!s)return;sel=s.dataset.eq?{src:'eq',slot:s.dataset.eq}:{src:'inv',i:+s.dataset.i};if(!getSel())sel=null;kdSelected=null;kdSelectVisual();if(!$('#wUp').hidden)renderUp();});
 W.addEventListener('dblclick',e=>{if(e.button!==0)return;const s=e.target.closest('[data-eq],[data-i]');if(!s)return;sel=s.dataset.eq?{src:'eq',slot:s.dataset.eq}:{src:'inv',i:+s.dataset.i};if(getSel())equipSel()});
@@ -1971,10 +2010,10 @@ function renderUp(){const it=getSel(),B=$('#upBd');if(it?.type==='kanat'){B.inne
 }
 function doUp(){const it=getSel();if(!it||it.rod||it.type==='kanat'||it.plus>=kdForgeLimit())return;const U=CFG.upgrade,p=it.plus;const ucret=kdForgeUcret(it,p);if(P.gold<ucret||!upHas(it,p))return;if(!nearNpc('demirci')){log('Geliştirme için Demirci Ozan\'ın yanına git.','#ff8a70');return}const luck=$('#upLuck').checked&&P.mats.luck>0&&U.chance[p]<100,riskli=p+1>U.burnFrom&&kdForgeChance(p,luck)<100,hak=riskli&&kdForgeHak(it,p),tilsim=riskli&&!hak&&$('#upProt').checked&&P.mats.protect>0,prot=hak||tilsim;
  P.gold-=ucret;if(tilsim)P.mats.protect--;if(hak)P.ucretsizKoruma=1;if(luck)P.mats.luck--;upTake(it,p);
- if(Math.random()*100<kdForgeChance(p,luck)){it.plus++;qEvent('upg','*',it.plus);calc();renderUp();const s=$('#upSlot');s?.classList.add('shine');$('#upRes').innerHTML=`<span style="color:#f3d36a">BAŞARILI! +${it.plus}</span>`;sfx.up();if(it.plus>=7)banner(`${itemName(it)}!`)}
- else{if(p+1>U.burnFrom&&!prot){const name=itemName(it);if(sel.src==='eq')delete P.eq[sel.slot];else P.inv.splice(sel.i,1);sel=null;calc();renderUp();$('#upBd').classList.add('shake');setTimeout(()=>$('#upBd').classList.remove('shake'),500);$('#upBd').insertAdjacentHTML('beforeend',`<div id="upRes" style="color:#ff6a50">${esc(name)} YANDI!</div>`);sfx.burn()}
-  else{renderUp();$('#upRes').innerHTML=`<span style="color:#ff8a70">Başarısız${hak?' · Başlangıç koruması eşyayı kurtardı':tilsim?' · Tılsım eşyayı korudu':''}</span>`;$('#upBd').classList.add('shake');setTimeout(()=>$('#upBd').classList.remove('shake'),500);tone(160,.25,'sawtooth',.05)}}
- refreshWins2('wUp');save()}
+ if(Math.random()*100<kdForgeChance(p,luck)){it.plus++;qEvent('upg','*',it.plus);calc();renderUp();const s=$('#upSlot');s?.classList.add('shine');$('#upRes').innerHTML=`<span style="color:#f3d36a">BAŞARILI! +${it.plus}</span>`;if(typeof kdIslemSes==='function')kdIslemSes('gem',.48,.92+Math.max(0,it.plus-6)*.11);else sfx.up();if(it.plus>=7)banner(`${itemName(it)}!`)}
+ else{if(p+1>U.burnFrom&&!prot){const name=itemName(it);if(sel.src==='eq')delete P.eq[sel.slot];else P.inv.splice(sel.i,1);sel=null;calc();renderUp();$('#upBd').classList.add('shake');setTimeout(()=>$('#upBd').classList.remove('shake'),500);$('#upBd').insertAdjacentHTML('beforeend',`<div id="upRes" style="color:#ff6a50">${esc(name)} YANDI!</div>`);if(typeof kdIslemSes==='function')kdIslemSes('kirik',.6,.68);else sfx.burn()}
+  else{renderUp();$('#upRes').innerHTML=`<span style="color:#ff8a70">Başarısız${hak?' · Başlangıç koruması eşyayı kurtardı':tilsim?' · Tılsım eşyayı korudu':''}</span>`;$('#upBd').classList.add('shake');setTimeout(()=>$('#upBd').classList.remove('shake'),500);if(typeof kdIslemSes==='function')kdIslemSes('wood',.44,.69)}}
+ refreshWins2('wUp');save();return true}
 function refreshWins2(skip){['wInv'].forEach(i=>{if(i!==skip&&!$('#'+i).hidden)renderWin(i)})}
 
 

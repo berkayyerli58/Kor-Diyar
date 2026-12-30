@@ -68,7 +68,7 @@ ESC.addEventListener('click',e=>{const k=e.target.closest('[data-esc]')?.dataset
 
 /* ---- ayarlar: solda seçilen bölüm, sağda bölümler ---- */
 const KD_AY=[['oyun','ayar','Oyun'],['goruntu','goz','Görüntü'],['grafik','harita','Grafik ve Dokular'],['ses','ses','Ses'],['arayuz','pencere','Arayüz'],['tus','tus','Kontroller'],['diger','diger','Diğer']];
-const KD_SES=[['master','Ana ses'],['music','Müzik'],['sfx','Bütün efektler'],['skill','Beceri sesleri'],['vurus','Vuruş sesleri'],['karakter','Karakter ve canavar'],['ortam','Ortam ve adım'],['arayuz','Arayüz sesleri']];
+const KD_SES=[['master','Ana ses'],['music','Müzik'],['sfx','Bütün efektler'],['skill','Beceri sesleri'],['vurus','Vuruş sesleri'],['karakter','Karakter sesi'],['yara','Hasar ve ölüm'],['yaratik','Canavarlar'],['binek','At ve binek'],['ganimet','Akçe ve ganimet'],['uzak','Diğer oyuncular'],['ortam','Ortam ve adım'],['arayuz','Arayüz sesleri']];
 for(const [k] of KD_SES)if(!Number.isFinite(VOL[k]))VOL[k]=1;
 let kdAyBol='oyun',kdAyEski=null,kdAyTamam=false;
 const kdAyPen=document.createElement('div');kdAyPen.id='wAyar';kdAyPen.className='win';kdAyPen.hidden=true;
@@ -127,7 +127,15 @@ kdAyPen.addEventListener('kdkapandi',()=>{if(!kdAyTamam)kdAyGeri();kdAyEski=null
 
 /* ---- ses grupları: playSnd kazancı bu payla çarpılır (base_pre.js) ---- */
 const kdSesTur=c=>/^(ui|coin|book|chest|pick|gem|chain|loot)/.test(c)?'arayuz':/^(sk_|ce_|ai_|bs_|fire$|spell$|magic$|shatter$)/.test(c)?'skill':/^(step_|nal_|pati|wood$|olta_)/.test(c)?'ortam':/^(swing|hit|metal|blade|stonehit|woodhit)/.test(c)?'vurus':'karakter';
-kdSesPay=c=>VOL[kdSesTur(c)]??1;
+function kdSesGrubu(c){
+ if(/^(akce|ui_al_|coin|pick|loot)/.test(c))return 'ganimet';
+ if(/^(aci_|olum_)/.test(c))return 'yara';
+ if(/^(nal_|at_|pati)/.test(c))return 'binek';
+ if(/^(sv_|mhurt|mdie|roar|ay_|hy_)/.test(c))return 'yaratik';
+ if(/^(kemik|kabuk|kirik|canvur|yaytel|ce_vur|ce_savur)/.test(c))return 'vurus';
+ return kdSesTur(c)
+}
+kdSesPay=(c,listener)=>(VOL[kdSesGrubu(c)]??1)*(listener?(VOL.uzak??1):1);
 for(const ad of ['tickAmb','kdRainSound'])try{const o=ad==='tickAmb'?tickAmb:kdRainSound,f=function(){const s=VOL.sfx;VOL.sfx=s*(VOL.ortam??1);try{return o.apply(this,arguments)}finally{VOL.sfx=s}};if(ad==='tickAmb')tickAmb=f;else kdRainSound=f}catch(_){}
 
 /* ---- ekran üstü: çubuk, mini harita ---- */

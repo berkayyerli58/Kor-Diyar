@@ -264,7 +264,7 @@ function kdHamle(s,t){
  kdDevCharge(s,t);const c=kdDevRush;if(!c)return;
  const kos=me.an.c.acts.kd_wsk_hamlekos?'kd_wsk_hamlekos':'run';
  Object.assign(c,{hiz:kdHamleHiz,kos,oran:v=>kdGaitRate(me,kos,v,2.0),yolMax:20,azami:2.4,klip:me.an.c.acts.kd_wsk_hamle?['wsk_hamle',.74/KD_WAR_SKILL_TEMPO]:['atk3',.62],vurAt:.20,vur:kdHamleVur,izle:kdHamleIz});
- me.an.lock=0;me.an.loop(kos,1.2);me.an.lock=.12;playSnd('effort_low',P.x,P.z,.5,.95);
+ me.an.lock=0;me.an.loop(kos,1.2);me.an.lock=.12;playSnd('effort_war',P.x,P.z,.23,.99);
 }
 // Koşarken: ayak tozu, arkada kalan enerji şeridi, rüzgâr çizgileri.
 function kdHamleIz(c,dt){

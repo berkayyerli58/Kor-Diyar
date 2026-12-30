@@ -109,10 +109,10 @@ basicAttack=function(){if(P.cls==='nin'&&(kdNinKos||kdNinIlerle))return;if(dead|
  Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance:vr&&!nin?advance*.62:advance,advanceUsed:0,adim,vr,advanceEnd:now+advanceFor,chain:null,fan:!!fan});
  if(!bow)playSnd(cift&&SND.list.ce_savur?.length?'ce_savur':'swing',undefined,undefined,heavy?.46:weight>1?.42:.32,(fan?1.14:weight>1?.85:nin&&!ranged?1.24+.05*Math.random():cift?(SND.list.ce_savur?.length?1:.74+.06*Math.random()):1)*[1.04,.96,1.08,.82][step]);
  // Çift bıçak vuruşunda ikinci bıçağın sesi az sonra gelir.
- if(nin&&!ranged&&adim>1)later(iv*.09,()=>playSnd('swing',undefined,undefined,.22,1.42))};
+ if(nin&&!ranged&&adim>1){const start=ATK.start;later(iv*.09,()=>{if(ATK.on&&ATK.start===start&&!dead)playSnd('swing',undefined,undefined,.22,1.42)})}};
 function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){
-  const C=cls(),[x,y,z]=handPos(),r=atkRange(null);if(me?.kdBow&&kdBowEquipped())playSnd('swing',undefined,undefined,.35,1.3);
+  const C=cls(),[x,y,z]=handPos(),r=atkRange(null);
   if(!kdAttackable(t)||d2(t)>atkRange(t)+3){
    if(P.cls==='war')shoot(x,y,z,x+Math.sin(dir)*r,y,z+Math.cos(dir)*r,C.proj,C.col,C.proj==='arrow'?46:30);return}
   shoot(x,y,z,t.x,H(t.x,t.z)+(t.kind==='stone'?2:1.2*sizeOf(t)),t.z,C.proj,C.col,C.proj==='arrow'?46:30,
