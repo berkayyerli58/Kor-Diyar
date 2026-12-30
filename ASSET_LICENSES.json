@@ -13,6 +13,94 @@
   ],
   "not": "Kullanıcının kendi modelleri. Yalnız renk dokusu açıldı ve soluklaştırıldı (kaynak/tools/hayvan/doku_ayar.py); yeni kaynak eklenmedi."
  },
+ "ses_272_v9": {
+  "edits": "kaynak/tools/ses_272_v9.py — excerpts, EQ, gain and fades",
+  "license": "CC0 1.0",
+  "kd272v9_war_v* and kd272v9_war_guclu*": "Nox_Sound https://freesound.org/people/Nox_Sound/sounds/474651/",
+  "kd272v9_war_aci and kd272v9_war_olum": "randbsoundbites https://freesound.org/people/randbsoundbites/sounds/868443/"
+ },
+ "ses_272_v8": {
+  "edits": "kaynak/tools/ses_272_v8.py — selected excerpts, filtering, gain and fades",
+  "kd272v8_war_*": {
+   "title": "Male Fight Grunts",
+   "author": "ale-batec",
+   "license": "CC0 1.0",
+   "source": "https://freesound.org/people/ale-batec/sounds/511023/"
+  },
+  "kd272v8_mag_*": {
+   "title": "NPC/Player - Effort Grunts (Male)",
+   "author": "SoundBiterSFX",
+   "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://freesound.org/people/SoundBiterSFX/sounds/731509/"
+  }
+ },
+ "ses_272_v7": {
+  "files": "kd272v7_nin_*",
+  "author": "SkyRaeVoicing",
+  "license": "CC BY 3.0 https://creativecommons.org/licenses/by/3.0/",
+  "sources": {
+   "Female Grunts For Games": "https://freesound.org/people/SkyRaeVoicing/sounds/368843/",
+   "Female Grunting For Games": "https://freesound.org/people/SkyRaeVoicing/sounds/368842/"
+  },
+  "edits": "kaynak/tools/ses_272_v7.py — isolated short nonverbal takes, mono EQ, fades and level adjustment"
+ },
+ "ses_272_v6": {
+  "edits": "kaynak/tools/ses_272_v6.py — selected excerpts, mono conversion, filter, fades and level adjustment",
+  "kd272v6_nin_*": {
+   "author": "craigsmith",
+   "title": "R21-15-Female Fighting Grunts.wav",
+   "source": "https://freesound.org/people/craigsmith/sounds/482814/",
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "kd272v6_mag_guclu*.mp3": {
+   "author": "F.M.Audio",
+   "title": "Male Attack Grunt 7.wav and Male Attack Grunt 4.wav",
+   "sources": [
+    "https://freesound.org/people/F.M.Audio/sounds/695382/",
+    "https://freesound.org/people/F.M.Audio/sounds/695381/"
+   ],
+   "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/"
+  },
+  "kd272v6_mag_olum.mp3": {
+   "author": "tonsil5",
+   "source": "https://freesound.org/people/tonsil5/sounds/416838/",
+   "license": "CC0 1.0"
+  }
+ },
+ "ses_272_v5": {
+  "license": "CC0 1.0",
+  "source": "https://github.com/Wh1teDuke/WilhelmSFX/tree/ec4875a35d265b5431e3ba81fef6cc0ca0281bfc/Samples",
+  "edits": "kaynak/tools/ses_272_v5.py — mono trims, breath mix, filtering, dynamics and fades",
+  "kd272v5_mag_*": [
+   "https://freesound.org/people/tonsil5/sounds/416838/",
+   "https://freesound.org/people/tonsil5/sounds/416839/",
+   "https://freesound.org/people/ssierra1202/sounds/391939/"
+  ],
+  "kd272v5_nin_*": [
+   "https://freesound.org/people/esperar/sounds/170765/",
+   "https://freesound.org/people/esperar/sounds/170768/",
+   "https://freesound.org/people/thatkellytrna/sounds/425781/",
+   "https://freesound.org/people/Drkvixn91/sounds/318078/",
+   "https://freesound.org/people/threadzz/sounds/384992/"
+  ]
+ },
+ "ses_272_v4": {
+  "license": "CC0 1.0",
+  "source": "https://github.com/Wh1teDuke/WilhelmSFX/tree/ec4875a35d265b5431e3ba81fef6cc0ca0281bfc/Samples",
+  "edits": "kaynak/tools/ses_272_v4.py — mono trims, filtering, dynamics and fades",
+  "kd272_spi_*": [
+   "https://freesound.org/people/Reitanna/sounds/252224/",
+   "https://freesound.org/people/Reitanna/sounds/344003/",
+   "https://freesound.org/people/Reitanna/sounds/344010/"
+  ],
+  "kd272_war_*": "https://freesound.org/people/qubodup/sounds/166944/",
+  "kd272_nin_v2": "https://freesound.org/people/SpliceSound/sounds/218309/"
+ },
+ "ses_272": {
+  "file": "assets/sfx/akce*, kemik_*, kabuk_*, kirik_*, canvur_*, yaytel_*",
+  "source": "kaynak/tools/ses_272.py — yerel coin, coin2, metal, wood, swing, stonehit, shatter CC0 kayıtlarının düzenlemesi ve özgün rezonans sentezi",
+  "license": "CC0 1.0"
+ },
  "at_270": [
   {
    "file": "assets/at/at.glb, koyu.webp",

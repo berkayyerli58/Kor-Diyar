@@ -316,7 +316,7 @@ const kdShopRows=()=>Object.values(kdCatalog()).flat();
 // Neden alınamadığı: boş yazı, alınabilir demektir.
 function kdShopWhy(r,q=1){if(r.mount&&kdMountHas(r.mount))return 'Bu binek sende var.';if(r.mount&&P.lvl<r.lvl)return 'Bu bineğe Sv. '+r.lvl+' olunca binebilirsin.';if(P.gold<r.price*q)return 'Yeterli akçen yok: '+fmt(r.price*q)+' akçe gerekli.';if(r.mount&&!kdCantaBos())return 'Envanterinde yeterli boş alan yok.';if(r.type&&invFree()<1)return 'Çantanda boş yer yok.';return ''}
 let kdShopAsk=null,kdShelf='all';
-function kdSell(i){if(sysKind!=='shop'||$('#wSys').hidden||dead||!kdVendorNear()||!Number.isInteger(i)||!P.inv[i])return false;const it=P.inv[i],price=sellPrice(it);if(!Number.isFinite(price)||price<0)return false;P.inv.splice(i,1);P.gold+=price;kdShopAsk=null;if(typeof sel!=='undefined')sel=null;log(esc(itemName(it))+' satıldı: '+fmt(price)+' akçe','#f3d36a');save();refreshWins();return true}
+function kdSell(i){if(sysKind!=='shop'||$('#wSys').hidden||dead||!kdVendorNear()||!Number.isInteger(i)||!P.inv[i])return false;const it=P.inv[i],price=sellPrice(it);if(!Number.isFinite(price)||price<0)return false;P.inv.splice(i,1);P.gold+=price;if(typeof kdIslemSes==='function')kdIslemSes('coin2',.43,1.14);kdShopAsk=null;if(typeof sel!=='undefined')sel=null;log(esc(itemName(it))+' satıldı: '+fmt(price)+' akçe','#f3d36a');save();refreshWins();return true}
 // Geliştirilmiş ya da nadir eşya tek tıkla satılmaz, önce sorulur.
 function kdSellClick(i){const it=P.inv[i];if(!it)return;if((it.plus>=3||it.r>=2||it.s?.some?.(Boolean))&&kdShopAsk!==it){kdShopAsk=it;kdRenderShop();return}kdSell(i)}
 function kdShopNote(){
@@ -353,7 +353,7 @@ function kdBuy(sku){if(sysKind!=='shop'||$('#wSys').hidden||dead)return;if(!kdVe
  const q=row.st&&sku!=='pazar'?kdShopQty:1,total=row.price*q;if(![1,10,50].includes(q)||!Number.isFinite(total)||total<0)return;const why=kdShopWhy(row,q);if(why){log(why,'#ff8a70');return}
  if(row.mount){kdMountBuy(row.mount);return}
  if(row.type){const it=makeItem(row.type,KD_TIER_LV[row.t],0,0);it.tier=row.t;if(row.gearClass)it.gearClass=row.gearClass;delete it.yay;if(row.yay)it.yay=1;P.inv.push(it)}else if(sku==='hp')P.pot+=q;else P.mats[row.st]=(P.mats[row.st]||0)+q;
- P.gold-=total;log('Satın alındı: '+row.name+(q>1?' ×'+q:''),'#f3d36a');tone(990,.06,'sine',.03);refreshWins();save();
+ P.gold-=total;log('Satın alındı: '+row.name+(q>1?' ×'+q:''),'#f3d36a');if(typeof kdIslemSes==='function')kdIslemSes('coin2',.39,.91);refreshWins();save();
 }
 document.addEventListener('contextmenu',e=>{const el=e.target.closest?.('.kd-dk [data-kd-buy],.kd-dk [data-kd-sellask]');if(!el)return;e.preventDefault();if(el.dataset.kdBuy)kdCounterAsk(el.dataset.kdBuy,e);else kdCounterSell(+el.dataset.kdSellask)});
 document.addEventListener('click',e=>{
@@ -444,7 +444,7 @@ function kdCounterAsk(sku,event){
  if(!r||dead||sysKind!=='shop'||!kdVendorNear()||kdShopTab!=='al')return;
  if(event.ctrlKey&&['silah','zirh'].includes(r.type))return kdFitting(r);
  const q=r.st&&sku!=='pazar'?(event.shiftKey?50:kdShopQty):1,why=kdShopWhy(r,q),total=q*r.price;
- if(why)return log(why,'#ff9876');
+ if(why){if(P.gold<total&&typeof kdIslemSes==='function')kdIslemSes('wood',.28,.75);return log(why,'#ff9876')}
  const vendor=NPC_OPEN_ID();
  kdSor({baslik:'Satın al',evet:'Satın al',hayir:'Vazgeç',sinif:'dar',html:
   '<div class="slot big">'+r.art()+'</div><p><b>'+esc(r.name)+(q>1?' × '+q:'')+'</b></p>'+

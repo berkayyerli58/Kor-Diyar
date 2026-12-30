@@ -110,6 +110,7 @@ async function kdBazSend(cmd,ref){
    if(a.pack&&!r.pack)P.mats.pazar++;
    delete P.bazPending;kdBazSave();refreshWins();
    if(r.error)throw Error(r.error);
+   if(typeof kdIslemSes==='function')kdIslemSes(a.op==='collect'||a.op==='buy'?'coin2':'chest',.4,a.op==='buy'?.90:1.1);
    log(({sell:'İlan açıldı.',buy:'Eşya çantana geldi.',cancel:'Eşya geri alındı.',collect:'Kazanç tahsil edildi.'})[a.op],'#ffda83')
   }
  }finally{kdBazBusy=false}

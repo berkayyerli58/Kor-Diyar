@@ -5,6 +5,9 @@ const sndT={};const throttle=(k,s)=>{if((sndT[k]||0)>now)return false;sndT[k]=no
 function kdImpactSurface(t){
  if(t.kind==='stone')return 'stone';
  const c=cfgOf(t)||{},name=[c.model,c.name,t.type].filter(Boolean).join(' ');
+ if(/ice|buz|donmuş|donmus/i.test(name))return 'ice';
+ if(/skeleton|iskelet|kemik/i.test(name))return 'bone';
+ if(/shell|kabuk|akrep|scorpion|kaplumbağa/i.test(name))return 'shell';
  return /wood|ahşap|odun|ağaç|treant/i.test(name)?'wood':/armor|armour|zırh|zirh|warrok|mutant|muhafız|guard/i.test(name)?'metal':'flesh';
 }
 // Original, short resonant wood impacts, generated once per audio context.
@@ -33,23 +36,45 @@ function kdPrepareWoodImpact(){
 }
 {const old=playSnd;playSnd=function(cat){if(cat==='woodhit'&&!kdPrepareWoodImpact())return false;return old.apply(this,arguments)}}
 // isabet: silah türüne göre
-{const _l=landImpact;landImpact=function(t,heavy,melee,opts={}){const hit=_l(t,heavy,melee,opts);if(!hit||!melee||opts.secondary)return hit;
- const fan=P.cls==='spi',pitch=heavy?.83:opts.step===1?.97:1.07;
- const surface=kdImpactSurface(t);
- if(surface==='stone')playSnd('stonehit',t.x,t.z,heavy?.55:.35,pitch);
- else if(surface==='metal')playSnd('metal',t.x,t.z,heavy?.44:.29,pitch);
- else if(surface==='wood')kdWoodImpact(t.x,t.z,heavy?.48:.33,pitch);
- else playSnd('blade',t.x,t.z,P.cls==='nin'?.24:fan?.32:.41,pitch*(fan?1.22:1));
- if(t.kdCritical)playSnd('shatter',t.x,t.z,.29,1.34);
- return hit}}
+function kdTemasSes(t,kind,crit,pierce){
+ if(kind==='dot'||kind==='secondary'||(kind==='skill'&&!throttle('skillImpact',.085)))return;
+ const heavy=kind==='finisher',surface=kdImpactSurface(t);
+ const hard={stone:'stonehit',wood:'woodhit',metal:'metal',ice:'kirik',bone:'kemik',shell:'kabuk'}[surface];
+ const dual=P.cls==='war'&&typeof kdCiftEl==='function'&&kdCiftEl();
+ const bow=P.cls==='nin'&&typeof kdBowEquipped==='function'&&kdBowEquipped();
+ const weapon=kind==='skill'?'sv_darbe':dual?'ce_vur':bow?'woodhit':({war:'blade',nin:'blade',spi:'canvur',mag:'spell'}[P.cls]||'blade');
+ const rate=(heavy?.84:1)*(hard?1:bow?1.24:P.cls==='nin'?1.19:P.cls==='mag'?.83:1);
+ playSnd(hard||weapon,t.x,t.z,kind==='skill'?.21:heavy?.54:.36,rate);
+ if(crit||pierce)playSnd(crit?'metal':'swing',t.x,t.z,.19,crit?1.32:1.55)
+}
 // ok ve büyü bırakma
-{const _s=shoot;shoot=function(fx,fy,fz,tx,ty,tz,kind,...r){if(throttle('sh'+kind,.06))playSnd(kind==='arrow'?'swing':kind==='fire'?'fire':'spell',fx,fz,kind==='arrow'?.45:.55,kind==='arrow'?1.5:1);return _s(fx,fy,fz,tx,ty,tz,kind,...r)}}
+{const _s=shoot;shoot=function(fx,fy,fz,tx,ty,tz,kind,...r){if(throttle('sh'+kind,.06))playSnd(kind==='arrow'?'yaytel':kind==='fire'?'fire':'spell',fx,fz,kind==='arrow'?.45:.55,1);return _s(fx,fy,fz,tx,ty,tz,kind,...r)}}
 // canavar hasarı ve ölümü, patron kükremesi
-{const _h=hurtEnt;hurtEnt=function(e,m,k){const was=e.dead;_h(e,m,k);if(was)return;if(e.dead){if(e.kind==='boss'){playSnd('roar',e.x,e.z,1,.7);playSnd('shatter',e.x,e.z,.8)}else if(e.kind==='stone')playSnd('shatter',e.x,e.z,.9);else if(!playSnd(kdSesTuru(e),e.x,e.z,.5,.78))playSnd('mdie',e.x,e.z,.5,.8)}
+{const _h=hurtEnt;hurtEnt=function(e,m,k){const was=e.dead,hp=e.hp;_h(e,m,k);if(was)return;
+ if(e.kind==='stone'&&e.hp>0&&[.75,.5,.25].some(q=>hp>e.maxhp*q&&e.hp<=e.maxhp*q))playSnd('kirik',e.x,e.z,.48,.78+e.hp/e.maxhp*.4);
+ if(e.dead){if(e.kind==='boss'){playSnd('roar',e.x,e.z,1,.7);playSnd('shatter',e.x,e.z,.8)}else if(e.kind==='stone')playSnd('shatter',e.x,e.z,.9);else if(!playSnd(kdSesTuru(e),e.x,e.z,.5,.78))playSnd('mdie',e.x,e.z,.5,.8)}
  else if(e.kind!=='stone')kdMobSes(e,.16,.30)}}
 {const _b=updBoss;updBoss=function(e,dt){const l0=e.an&&e.an.cur&&e.an.cur.getClip().name;_b(e,dt);const l1=e.an&&e.an.cur&&e.an.cur.getClip().name;if(l1!==l0&&/atk|roar/.test(l1||'')&&throttle('ba'+(e.obj&&e.obj.uuid),1.5))playSnd(/roar/.test(l1)?'roar':'stonehit',e.x,e.z,.9,.75)}}
 // toplama ve seviye
-{const _p=pickDrop;pickDrop=function(o,...a){const g=o.d&&o.d.kind==='gold';const ok=_p(o,...a);if(ok)playSnd(g?'coin2':'pick',undefined,undefined,.6);return ok}}
+function kdIslemSes(cat,vol=.38,rate=1){return playSnd('ui_is_'+cat,undefined,undefined,vol,rate)}
+let kdAkceSepet=null;
+function kdToplamaSes(d){
+ if(d.kind==='gold'){
+  if(kdAkceSepet?.owner===P){kdAkceSepet.q+=d.q;return}
+  const batch=kdAkceSepet={owner:P,q:d.q};
+  setTimeout(()=>{
+   if(kdAkceSepet!==batch)return;
+   kdAkceSepet=null;if(batch.owner!==P||!(batch.q>0))return;
+   const tier=[100,1000,10000,100000].filter(n=>batch.q>=n).length;
+   playSnd('akce'+tier,undefined,undefined,(.38+.045*tier)*.75)||playSnd('coin2',undefined,undefined,.45*.75)
+  },150);return
+ }
+ const id=d.id||'',slot=d.it?.type;
+ const cat=d.kind==='pot'?'gem':d.kind==='cry'?'stonehit':slot==='silah'?'blade':slot==='zirh'?'chain':
+  /chest|sandik/.test(id)?'chest':/madalyon/.test(id)?'coin':typeof MATDEF!=='undefined'&&MATDEF[id]?.book!==undefined?'book':'pick';
+ playSnd('ui_al_'+cat,undefined,undefined,.39,d.kind==='pot'?1.34:d.kind==='cry'?.84:1)
+}
+{const _p=pickDrop;pickDrop=function(o,...a){const d=o.d,ok=_p(o,...a);if(ok&&d)kdToplamaSes(d);return ok}}
 {const _g=gainExp;gainExp=function(x){const l=P.lvl;_g(x);if(P.lvl>l){playSnd('gem',undefined,undefined,.9,.8);later(.15,()=>playSnd('chain',undefined,undefined,.6,1.2))}}}
 // binek adımları
 // binek adımı: sentezlenmiş yumuşak toynak sesi (taşta daha tok, çimde boğuk), ikili tırıs ritmi

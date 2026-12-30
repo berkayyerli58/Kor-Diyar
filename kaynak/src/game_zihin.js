@@ -344,7 +344,6 @@ function kdZihinSkill(i){
 /* ---- düz vuruşun sesi ve ağız izi ---- */
 if(typeof atkLand==='function'){const o=atkLand;atkLand=function(){const c=P.cls==='war'&&kdCiftEl()&&me?.kdCe&&!mount,r=o();
  if(c&&ATK.heavy){const x=P.x+Math.sin(ATK.dir)*2.0,z=P.z+Math.cos(ATK.dir)*2.0,y=gY(x,z);kdTozFx(x,y,z,6,.95,.75);playSnd('ce_yer',undefined,undefined,.34,1)}return r}}
-if(typeof kdContactVisual==='function'){const o=kdContactVisual;kdContactVisual=function(t,heavy,melee,opts,crit){const r=o(t,heavy,melee,opts,crit);if(melee&&!opts.secondary&&P.cls==='war'&&kdCiftEl()&&me?.kdCe)playSnd('ce_vur',undefined,undefined,heavy?.52:.36,heavy?.88:1);return r}}
 {const o=kdBladeTrail;kdBladeTrail=function(dt,a){if(!a?.kdCe||P.cls!=='war'){if(a?.kdIradeAura)kdIradeAura(dt,a);return o(dt,a)}
  const c=a.an.cur,cl=c?.getClip(),n=cl?.name||'',q=cl?c.time/cl.duration:0,H_=cl?.userData?.hit||.5,iz=q>H_-.24&&q<H_+.20,vur=iz&&/^kd_ce_atk/.test(n),bec=/^kd_wsk_ce_(yaran|ruh|muhur)$/.test(n)&&q>H_-.10&&q<H_+(n.endsWith('ruh')?.16:.05),C=kdZhRenk(a.kdCeLv||1),ruh=n.endsWith('ruh'),h=a.kdCe.h,u=h.userData;kdBladeTrailCiz(dt,a,h,'kdBladeTrail',vur||bec,{a:(u.bladeStart+.25*(u.bladeEnd-u.bladeStart))/u.bladeEnd,col:bec?C.r[1]:0x8fa2b6,hi:bec?C.r[0]:0xffffff,pow:bec?C.k.guc:.78,life:bec?(ruh?.34:.26)*C.life:.19});kdOfkeAura(dt,a);kdIradeAura(dt,a)}}
 // Geliştirme
