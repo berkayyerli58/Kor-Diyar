@@ -40,8 +40,8 @@ const kdHdAo=(N,M)=>kdFxM({dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(
 const kdHdBlur=kdFxM({t:null,d:new THREE.Vector2()},`uniform sampler2D t;uniform vec2 d;float uz(vec4 s){return(s.b*255.+s.a)/255.*200.;}
  void main(){vec4 c=texture2D(t,u);float z=uz(c),w=.30;vec2 s=c.rg*w;for(int i=1;i<4;i++){float g=i==1?.24:i==2?.15:.08;for(int k=-1;k<2;k+=2){vec4 q=texture2D(t,u+d*float(i*k));float b=g*max(0.,1.-abs(uz(q)-z)/(.05+.035*z));s+=q.rg*b;w+=b;}}gl_FragColor=vec4(s/w,c.ba);}`);
 const KD_HD_YENI=(()=>{try{return localStorage.getItem('kut_gorunum')==='klasik'?0:1}catch(_){return 1}})();
-const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(),camXZ:new THREE.Vector2(),uUf:new THREE.Vector2(1e6,2e6),ap:new THREE.Vector2(1,1),rc:new THREE.Color(1,.86,.62),rk:0,bk:0,rich:0,aon:0,sv:new THREE.Vector3(),cw:new THREE.Matrix3(),cy:0,gy:0,fd:.004,fc:new THREE.Color(),sky:0,day:1,dusk:0,blue:0,flash:0,cl:0,tm:0,sk:1,hz:0,yn:KD_HD_YENI,ssr:0,sis:0,uGok:null,gun:new THREE.Color(1,1,1),ge:0},KD_HD_GLSL+KD_GOK_SON+`
- uniform vec3 gun;uniform float ge,ssr,sis;
+const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(),camXZ:new THREE.Vector2(),uUf:new THREE.Vector2(1e6,2e6),ap:new THREE.Vector2(1,1),rc:new THREE.Color(1,.86,.62),rk:0,bk:0,rich:0,aon:0,sv:new THREE.Vector3(),cw:new THREE.Matrix3(),cy:0,gy:0,fd:.004,fc:new THREE.Color(),sky:0,day:1,dusk:0,blue:0,flash:0,cl:0,tm:0,sk:1,hz:0,yn:KD_HD_YENI,nes:KD_YN?1:0,ssr:0,sis:0,uGok:null,gun:new THREE.Color(1,1,1),ge:0},KD_HD_GLSL+KD_GOK_SON+`
+ uniform vec3 gun;uniform float ge,ssr,sis,nes;
  uniform sampler2D t,b,r,ao;uniform vec2 px,ap,camXZ,uUf;uniform vec3 rc,sv,fc;uniform mat3 cw;uniform float yn,rk,bk,rich,aon,cy,gy,fd,sky,day,dusk,blue,flash,cl,tm,sk,hz;
  float h2(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
  float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
@@ -61,7 +61,7 @@ const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(
   vec2 k=smoothstep(vec2(0.),vec2(.09),q)*smoothstep(vec2(0.),vec2(.09,.05),1.-q);return vec4(texture2D(t,clamp(q,0.,1.)).rgb,ok*k.x*k.y*(.05+.93*f));}
  void main(){vec3 c=texture2D(t,u).rgb;float raw=texture2D(dep,u).r,z=pj.z*pj.w/(pj.w-raw*(pj.w-pj.z));vec3 vd=vp(u,1.);vec3 wd=normalize(cw*vd);
   if(rich>0.){vec3 a1=texture2D(t,u+vec2(px.x,0.)).rgb,a2=texture2D(t,u-vec2(px.x,0.)).rgb,a3=texture2D(t,u+vec2(0.,px.y)).rgb,a4=texture2D(t,u-vec2(0.,px.y)).rgb,mn=min(c,min(min(a1,a2),min(a3,a4))),mx=max(c,max(max(a1,a2),max(a3,a4)));
-   vec3 am=sqrt(clamp(min(mn,1.-mx)/max(mx,.02),0.,1.))*(-.105*rich);c=clamp((c+(a1+a2+a3+a4)*am)/(1.+4.*am),0.,1.);}
+   vec3 am=sqrt(clamp(min(mn,1.-mx)/max(mx,.02),0.,1.))*(-.105*rich)*(1.-.45*nes);c=clamp((c+(a1+a2+a3+a4)*am)/(1.+4.*am),0.,1.);}
   if(ssr>.5&&sky>.5&&raw<.99999&&wd.y<0.){vec3 W=vec3(camXZ.x,cy,camXZ.y)+wd*length(vd)*z;float sv_=W.z<-200.?19.2:1.4;
    if((W.z<-200.||W.z>-140.)&&abs(W.y-sv_)<.06+z*.0016&&abs(W.x-155.-28.*sin(W.z*.008)-12.*sin(W.z*.021+.4))<32.){vec4 y=suYan(wd,vp(u,z),W.xz,z);c=mix(c,y.rgb*.93,y.a);}}
   if(raw>=.99999){if(sky>.5)c=gok(wd);}
@@ -78,7 +78,7 @@ const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(
      vec2 ground=wd.xz*length(vd)*z;
      low*=.72+.56*n2((ground+camXZ)*.026+vec2(tm*.011,0.));
     }
-    c=mix(c,fc*1.12,low*(.10+.26*(1.-day))*hz*smoothstep(9.,32.,z));}
+    c=mix(c,fc*1.12,(1.-.4*nes)*low*(.10+.26*(1.-day))*hz*smoothstep(9.,32.,z));}
    // Vadi sisi: ırmak düzlüğünde toplanır, sabah belirgin, gece ince; güneşe doğru ışır.
    if(sis>.01){vec3 W=vec3(camXZ.x,cy,camXZ.y)+wd*length(vd)*z;vec2 g=W.xz;float no=.45+.75*n2(g*.017+vec2(tm*.010,tm*.004))*(.6+.6*n2(g*.049-tm*.012)),kal=(1.-exp(-max(0.,z-14.)*.0085))*exp(-max(0.,W.y-4.)/7.5)*sis*no;
     vec4 uf=gokOku(vec3(wd.x,.02,wd.z));vec3 sr=mix(uf.rgb,vec3(1.,.88,.72),.62*dusk)+gun*pow(max(0.,dot(wd,cw*sv)),6.)*.22;c=mix(c,min(sr,vec3(1.)),clamp(kal,0.,.72));}
@@ -88,8 +88,10 @@ const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(
    if(sky>.5){float k=smoothstep(.90,.992,1.-fog);if(k>0.)c=mix(c,gok(wd),k);}}
   if(sky>.5){
    float luma=dot(c,vec3(.2126,.7152,.0722));
-   c=mix(vec3(luma),c,1.+.115*yn);
-   c=mix(c,c*c*(3.-2.*c),.20*yn*(.4+.6*day));
+   c=mix(vec3(luma),c,1.+.115*yn-.095*nes);
+   c=mix(c,c*c*(3.-2.*c),(.20-.13*nes)*yn*(.4+.6*day));
+   // Yeni Nesil: gölge soğuk, ışık sıcak; doygun kırmızı ve sarı yeşil geri çekilir.
+   if(nes>.5){float mx=max(c.r,max(c.g,c.b)),st=mx-min(c.r,min(c.g,c.b));c=mix(c,vec3(luma)+(c-vec3(luma))*.80,smoothstep(.34,.75,st));c+=vec3(-.006,.001,.012)*(1.-smoothstep(0.,.42,luma))*day+vec3(.012,.006,-.008)*smoothstep(.45,.9,luma)*(day+dusk);}
   }else{
   float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12);c=mix(c,c*c*(3.-2.*c),.05+.19*day);c+=vec3(.018,.006,-.014)*smoothstep(.35,.9,l)-vec3(.010,.002,-.014)*(1.-smoothstep(0.,.35,l))*step(.01,l);
   // Yeni renk: sarı-kahve örtüyü çeker, gölgeyi soğutur, orta tonları açar; ten ve ateş sıcak kalır.
@@ -99,7 +101,7 @@ const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(
    c=mix(vec3(dot(n,vec3(.3,.59,.11))),n,1.10);}
   }
   vec3 g=bk>0.?texture2D(b,u).rgb*bk:vec3(0.);if(rk>0.)g+=texture2D(r,u).r*rc*rk;c=1.-(1.-clamp(c,0.,1.))*(1.-clamp(g,0.,1.));
-  vec2 q=u-.5;c*=1.-dot(q,q)*.26;c+=(h2(gl_FragCoord.xy+fract(tm)*61.)-.5)/255.;gl_FragColor=vec4(c,1.);}`);
+  vec2 q=u-.5;c*=1.-dot(q,q)*mix(.26,.12,nes);c+=(h2(gl_FragCoord.xy+fract(tm)*61.)-.5)/255.;gl_FragColor=vec4(c,1.);}`);
 kdHd.out=kdHdOut;let kdHdAoM=null,kdHdAoQ=0;
 const kdHdOut_=()=>!(typeof znOn!=='undefined'&&znOn),kdHdYel=()=>kdHdOut_()&&!(typeof skBase!=='undefined'&&skBase.on)&&!(typeof ayBase!=='undefined'&&ayBase.on);
 function kdHdPost(rt){

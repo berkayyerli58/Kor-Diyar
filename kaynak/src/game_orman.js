@@ -60,6 +60,7 @@ async function kdOrmanKur(){
  KD_ORMAN.say={};for(const [tur,cx,cz,R,n,a,b] of KD_KORU){const L=KD_TUR[tur];let k=0;for(let t=0;t<n*30&&k<Math.max(1,Math.round(n*Q.treeMul));t++){const q=r()*6.283,d=Math.sqrt(r())*R,x=cx+Math.cos(q)*d,z=cz+Math.sin(q)*d;if(!uygun(x,z,3.4))continue;const s=a+(b-a)*r(),p=.86+.22*r();F[L[Math.floor(r()*L.length)]].add(x,H(x,z)-.15,z,r()*6.283,s,{tint:tur==='cam'||tur==='sedir'?[p*.92,p,p*.90]:[p,p*.98,p]});COL.push({x,z,r:.42*s});kdFloraAgac(x,z,s);k++;KD_ORMAN.say[tur]=(KD_ORMAN.say[tur]||0)+1}}
  // Şafak Sırtı'nın yaşlı çiçekli ağacı
  {const f=alan('ulu',{...SK_TREES.sakG,cards:1500},29),[x,z]=KD_ULU;f.add(x,H(x,z)-.12,z,2.1,.47,{tint:[1,.95,.97]});COL.push({x,z,r:.95});kdFloraAgac(x,z,1.2)}
+ if(KD_YN){let n=0;for(const [tur,rr,t,s] of YN_KOY_AGAC){const [x,z]=ANG(rr,t);if(dolu(x,z,2.2))continue;const L=KD_TUR[tur];F[L[n%L.length]].add(x,H(x,z)-.12,z,r()*6.283,s,{tint:[1,.98,.98]});COL.push({x,z,r:.45*s});kdFloraAgac(x,z,s);n++}}
  for(const f of KD_ORMAN)f.done(scene);
  // Devrik gövdeler ve kütükler: ormanda ve ırmak kıyısında, yanlarında yosunlu kaya
  const [gov,kut,kaya]=await Promise.all([modelLOD('dead_tree_trunk',[46,150]),modelLOD('tree_stump_01',[40,110]),modelLOD('rock_moss_set_01',[30,115],false)]);

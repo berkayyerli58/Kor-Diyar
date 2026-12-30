@@ -852,7 +852,7 @@ function kdTempleApproach(x,z,ry){
   COL.push({x:xx,z:zz,r:.68});
  }
 }
-buildVillage=async function(){say('Yelkor köyü kuruluyor…');COL.length=0;await kdLoadYelkorDecor();
+buildVillage=async function(){if(KD_YN)try{return await ynKoyKur()}catch(e){return ynDus(e)}say('Yelkor köyü kuruluyor…');COL.length=0;await kdLoadYelkorDecor();
  MAT={stone:pbr('japanese_stone_wall'),bstone:pbr('mossy_rock'),wood:pbr('medieval_wood'),plaster:pbr('clay_plaster'),roof:pbr('grey_roof_tiles',1,{mat:{roughness:1}}),door:pbr('hinoki_planks'),
   dark:new THREE.MeshStandardMaterial({color:0x1d1611,roughness:.9}),ridge:new THREE.MeshStandardMaterial({color:0x26282a,roughness:.55,metalness:.2}),lacq:pbr('medieval_wood')};
  const M=aMats();const V=VILLAGE,B=CITY.b;
@@ -953,7 +953,7 @@ function villageTreeSpots(){const out=[];let s=91;const rr=()=>{s=(s*16807)%2147
   let ok=true;for(const c of COL){if(Math.hypot(c.x-x,c.z-z)<(c.hw?Math.max(c.hw,c.hd)+5:c.r+4)){ok=false;break}}if(!ok)continue;out.push([x,z,rr()<.3?3:[0,1,4][Math.floor(rr()*3)]])}return out}
 
 // büyük Yelkor: mevcut iç halkaya ek dış halka
-{const _bv=buildVillage;buildVillage=async function(){await _bv();const M=aMats();
+{const _bv=buildVillage;buildVillage=async function(){await _bv();if(KD_YN)return;const M=aMats();
   const gateA=GATES.map(g=>g[1]);const nearGate=t=>gateA.some(g=>{let d=Math.abs(((t-g)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);return d<.24});
   let i=0;for(let k=0;k<22;k++){const t=k/22*Math.PI*2+.07;if(nearGate(t)||(t>4.8&&t<6.25))continue;const r=k%2?77:82;const [x,z]=ANG(r,t);if(yelkorStableReserved(x,z,10))continue;
    if(Math.abs(t-.8)<.14){windmill3(x,z,t+Math.PI);continue}

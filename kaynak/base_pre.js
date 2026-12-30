@@ -6,7 +6,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {CSM} from 'three/addons/csm/CSM.js';
 import {Tree} from '@dgreenheck/ez-tree';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
@@ -79,7 +79,7 @@ function kdTerrainWeights(x,z,y,slope){
  const pw=yelkorRoadWeight(x,z);w[2]=pw*5.4;
  const dv=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);
  // The village already has actual road/pavement meshes. Preserve its original dirt plaza.
- const pl=1-sm((dv-82)/12),pt=sm((fbm(x*.07+5,z*.07-2,2)-.53)/.07);w[2]+=pl*.7*(1-pt*.65);w[0]+=pl*pt*1.2;w[1]*=1-pl;
+ const pl=1-sm((dv-82)/12),pt=sm((fbm(x*.07+5,z*.07-2,2)-.53)/.07);w[2]+=pl*(KD_YN?.20:.7)*(1-pt*.65);w[0]+=pl*pt*1.2;w[1]*=1-pl*(KD_YN?.4:1);
  const db=Math.hypot(x-BATTLE.x,z-BATTLE.z);w[4]=(1-sm((db-BATTLE.r+10)/18))*(0.7+fbm(x*.07,z*.07,3))*2;
  w[3]=sm((slope-.10)/.23)*4.4+sm((y-77)/40)*1.8+yelkorCascadeFactor(z)*(1-sm((rd-24)/11))*sm((y-waterY(z)+1)/3)*2.8+(yelkorKaynakta(x,z,0)?(1-sm((yelkorKaynakYer(x,z)[1]-3)/4))*3:0);
  const sum=w.reduce((a,b)=>a+b,0)||1;return w.map(v=>v/sum);
@@ -87,6 +87,7 @@ function kdTerrainWeights(x,z,y,slope){
 function kdGrassDensity(x,z,y,grad){
  if((Math.max(Math.abs(x),Math.abs(z))>YELKOR_WALK_LIMIT+8)||yelkorReserved(x,z,2))return 0;
  const dv=dVil(x,z),rd=Math.abs(x-riverX(z))/yelkorChannelScale(z),road=yelkorRoadAt(x,z,true);
+ if(KD_YN&&Math.hypot(x-VILLAGE.x,z-VILLAGE.z)<106)return ynKoyOt(x,z,grad);
  if(dv<100||rd<10||(rd<28&&y<waterY(z)+.5)||grad>.72||y>80||Math.hypot(x-BATTLE.x,z-BATTLE.z)<BATTLE.r-6)return 0;
  if(road&&road.d<road.w+1.1)return 0;
  const meadow=kdMeadowCover(x,z),edge=sm((dv-100)/15)*sm((rd-10)/11)*(road?sm((road.d-road.w-1.1)/3.9):1);

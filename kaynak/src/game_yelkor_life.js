@@ -106,23 +106,23 @@ const kdPusMavi=new THREE.Color(0xa9c4d8);let yelkorLightT=0,yelkorLightBases=nu
  else if(sun&&!sun.castShadow)sun.position.copy(sun.target.position).add(sunOff);
  for(const [o,intensity] of yelkorLightBases){
   if(o.isHemisphereLight){
-   o.intensity=intensity*(.85+.35*day+.44*cloud+.21*dusk);
+   o.intensity=intensity*(.85+.35*day+.44*cloud+.21*dusk)*KD_ISIK.hemi;
    o.color.copy(a.fill);
   }else{
-   o.intensity=intensity*((1.14*day+.80*dusk+.28*blue+.24*night)*(1-.82*cloud)+.39*kdSky.flash);
+   o.intensity=intensity*((1.14*day+.80*dusk+.28*blue+.24*night)*(1-.82*cloud)+.39*kdSky.flash)*KD_ISIK.gun;
    o.color.copy(a.sun);
    if(o.shadow)o.shadow.intensity=1-.47*cloud-.12*dusk;
   }
  }
  kdSky.baseBg=(.21+.70*day+.44*dusk+.19*blue)*(1-.32*cloud);
- kdSky.baseEnv=(.37+.25*day+.15*dusk+.06*blue)*(1-.09*cloud);
+ kdSky.baseEnv=(.37+.25*day+.15*dusk+.06*blue)*(1-.09*cloud)*lerp(1,KD_ISIK.env,1-.55*night);
  scene.backgroundIntensity=kdSky.baseBg+.28*kdSky.flash;
  scene.environmentIntensity=kdSky.baseEnv+.19*kdSky.flash;
  if(scene.fog){
   scene.fog.color.copy(a.haze);
   scene.fog.density=Q.fog*(.20+.13*(1-day)+.38*Math.min(1,W.r))+.0098*W.f+.0015*cloud;if(!kdHdOn()&&kdUfukVar()){scene.fog.density=Math.max(scene.fog.density,1.6/kdUfukR());scene.fog.color.lerp(kdPusMavi,.6*day*(1-W.r)*(1-.6*cloud))}
  }
- renderer.toneMappingExposure=.88+.08*dusk+.15*blue+.19*night+.035*cloud;
+ renderer.toneMappingExposure=.88+.08*dusk+.15*blue+.19*night+.035*cloud+KD_ISIK.poz;
 }}
 {const old=renderSysBody;renderSysBody=function(){old();if(sysKind!=='guide'||$('#wSys').hidden)return;const el=$('#sysBd');el.insertAdjacentHTML('beforeend','<h4>Keşif rotaları</h4>'+YELKOR_LANDMARKS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · Planlanan seviye '+f.lvl+(f.id==='magara'?' · şimdilik kapalı giriş':'')+'</small></div>').join('')+'<h4>Planlanan avlanma seviyeleri</h4>'+YELKOR_FIELDS.map(f=>'<div class="gr"><b>'+esc(f.name)+'</b><small> · '+f.lvl+'</small></div>').join(''))}}
 MATDEF.chest_explore={n:'Keşif Sandığı',c:'#d9b77b',d:'Yelkor keşif ödülü; 150 akçe ve iki MP iksiri.',chest:'explore'};

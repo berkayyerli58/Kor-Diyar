@@ -73,7 +73,8 @@ function kdGokTick(){
  renderer.autoClear=false;rt.scissorTest=true;rt.scissor.set(x0,0,x1-x0,rt.height);kdFxDraw(kdGok.mat,rt);renderer.setRenderTarget(null);renderer.autoClear=auto;renderer.shadowMap.needsUpdate=su;
  kdGok.dilim+=n;kdGok.tam=false;return rt.texture}
 // Son görüntü: haritaya güneş, ay ve yıldız eklenir. Harita sRGB değer taşır; w bulutun geçirdiği ışıktır.
-const KD_GOK_SON=KD_GOK_OKU+`
+const KD_GOK_SON=KD_GOK_OKU+(KD_YN?`
+ vec4 gokYum(vec3 d){vec2 c=vec2(atan(d.x,d.z)*.15915494+.5,.006+.988*sqrt(clamp(d.y,0.,1.))),e=1.15/vec2(textureSize(uGok,0));vec4 s=texture2D(uGok,c)*.25;s+=(texture2D(uGok,c+vec2(e.x,0.))+texture2D(uGok,c-vec2(e.x,0.))+texture2D(uGok,c+vec2(0.,e.y))+texture2D(uGok,c-vec2(0.,e.y)))*.125;s+=(texture2D(uGok,c+e)+texture2D(uGok,c-e)+texture2D(uGok,c+vec2(e.x,-e.y))+texture2D(uGok,c+vec2(-e.x,e.y)))*.0625;return s;}`:'\n vec4 gokYum(vec3 d){return gokOku(d);}')+`
  vec3 gokH3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
  float gokN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gokH3(vec3(i,1.)).x,gokH3(vec3(i+vec2(1.,0.),1.)).x,f.x),mix(gokH3(vec3(i+vec2(0.,1.),1.)).x,gokH3(vec3(i+1.,1.)).x,f.x),f.y);}
  // Ufuktaki uzak sıradağlar: üç katman, karlı zirve, mesafeyle göğe karışan mavi.
@@ -92,7 +93,7 @@ const KD_GOK_SON=KD_GOK_OKU+`
    float kn=smoothstep(0.,.0016,f);o=vec4(mix(o.rgb,c,kn),max(o.a,kn));}
   return o;}
  vec3 gokSon(vec3 d,vec3 s,vec3 gun,float ge,float kap,float tm){
-  vec4 m=gokOku(d);vec3 c=m.rgb;vec4 dag=daglar(d,s,gun,ge,kap,gokOku(vec3(d.x,.006,d.z)).rgb,c);if(dag.a>.995)return dag.rgb;float T=m.a,mu=dot(d,s),ac=acos(clamp(mu,-1.,1.));
+  vec4 m=gokYum(d);vec3 c=m.rgb;vec4 dag=daglar(d,s,gun,ge,kap,gokOku(vec3(d.x,.006,d.z)).rgb,c);if(dag.a>.995)return dag.rgb;float T=m.a,mu=dot(d,s),ac=acos(clamp(mu,-1.,1.));
   float disk=1.-smoothstep(.0105,.0135,ac),hale=exp(-ac*ac*2600.)*.42+exp(-ac*26.)*.30+exp(-ac*7.)*.09;
   c=1.-(1.-c)*(1.-clamp(gun*(1.-ge)*(1.-kap)*(disk*1.2+hale*(.35+.65*T))*(.25+.75*T),0.,1.));
   if(ge>.02){float uf=smoothstep(.0,.22,d.y)*T*ge*(1.-kap);

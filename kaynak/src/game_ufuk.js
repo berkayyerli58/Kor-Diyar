@@ -2,10 +2,10 @@
    Yelkor'da dünya oyuncunun çevresinde görünür, uzaklaştıkça ışıklı pusa karışır. Pusun arkasında tamamen kaybolan nesne çizilmez;
    yürüdükçe pusun içinden yavaşça belirir, birden ortaya çıkmaz. Mesafe grafik ayarındaki Görüş mesafesi seçeneğinden gelir.
    Şafak Sırtı'ndaki başlangıç meydanından ilk iki köprü (110 ve 123 m) açıkça, Sazlık Köprüsü (211 m) hafif puslu görünür. */
-const KD_UFUK_R={125:230,165:235,210:270,240:330},kdUfukR=()=>KD_UFUK_R[Q.vis]||250;
+const KD_UFUK_R=KD_YN?{125:250,165:300,210:400,240:500}:{125:230,165:235,210:270,240:330},kdUfukR=()=>KD_UFUK_R[Q.vis]||250;
 const kdUfukVar=()=>started&&!KD_LAB&&!DGS.on&&!kdKamSabit?.odak&&kdHdYel()&&navRegion(P.x,P.z)==='yelkor';
 const kdUfukSinir=()=>kdUfukVar()?kdUfukR()+14:Infinity;
-function kdUfukTik(){const O=kdHdOut.uniforms,r=kdUfukR();if(kdUfukVar())O.uUf.value.set(r*.56,r);else O.uUf.value.set(1e6,2e6)}
+function kdUfukTik(){const O=kdHdOut.uniforms,r=kdUfukR();if(kdUfukVar())O.uUf.value.set(r*(KD_YN?.46:.56),r);else O.uUf.value.set(1e6,2e6)}
 {const o=kdHdPost;kdHdPost=function(){kdUfukTik();return o.apply(this,arguments)}}
 /* Bütün parçası pusun arkasında kalan sabit nesneler: katman maskesi kapatılır, görünürlük ayarlarına dokunulmaz. */
 const KD_UFUK_L=[];let kdUfukT=0,kdUfukYeni=0,kdUfukAcik=false;const kdUfukK=new THREE.Sphere();

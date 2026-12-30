@@ -83,10 +83,10 @@ const KD_FL_AGAC=new Map();function kdFloraAgac(x,z,sc){const k=Math.floor(x/GCE
 /* Bir noktanın bitki türü. Büyük ölçekli bölge gürültüsü çiçek türünü, küçük ölçekli gürültü kümeyi seçer. */
 function kdFloraTur(x,z,r,o){
  const kume=vnoise(x*.13+40,z*.13+3),bol=vnoise(x*.011+5,z*.011+61),orman=o.orman,a=r();
- const saf=Math.hypot(x-YELKOR_SAFAK.x,z-YELKOR_SAFAK.z);if(saf<30&&kume>.34&&a<.52*(1-saf/36))return 8+Math.floor(r()*4);
+ const saf=Math.hypot(x-YELKOR_SAFAK.x,z-YELKOR_SAFAK.z);if(saf<30&&kume>.34&&a<(KD_YN?.24:.52)*(1-saf/36))return 8+Math.floor(r()*4);
  if(o.yol<4.2&&a<.30)return a<.14?4:a<.22?5:a<.26?7:15;
  // Çiçekler zemini boyamaz, seyrek kümelerde kalır; sarı tür yalnız kendi bölgesinde azınlıktır.
- if(kume>.60&&!orman&&a<(kume-.60)*1.7)return bol<.42?8:bol<.50?9:bol<.60?10:a<.05?11:a<.11?9:a<.2?8:0;
+ if(kume>.60&&!orman&&a<(kume-.60)*(KD_YN?.75:1.7))return bol<.42?8:bol<.50?9:bol<.60?10:a<.05?11:a<.11?9:a<.2?8:0;
  if(orman)return a<.07?14:a<.12?7:a<.15?15:a<.23?6:a<.55?2:a<.80?0:1;
  const uzun=vnoise(x*.06+90,z*.06+12);
  if(uzun>.58&&a<.40)return a<.2?4:a<.3?5:3;
