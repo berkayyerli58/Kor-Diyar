@@ -43,8 +43,8 @@ test('room GM moderation rejects ordinary users, mutes expire, events and announ
 test('boss damage table excludes overkill and broadcasts respawn',()=>{
  const {a,b,c,tick}=session();
  const hit=(p,damage)=>p.do('poll',null,null,{hits:[{key:'chief0',x:1,z:1,damage}]});
- assert.equal(hit(a,1200).world.state[0].hp,4800);assert.ok(hit(b,5000).world.state[0].credit);
- assert.match(c.do().social.report.body,/1. Bora 4800 · 2. Ay 1200/);
+ assert.equal(hit(a,1200).world.state[0].hp,2200);assert.ok(hit(b,5000).world.state[0].credit);
+ assert.match(c.do().social.report.body,/1. Bora 2200 · 2. Ay 1200/);
  for(let i=0;i<18;i++){tick(50000);c.do()}
  assert.match(c.do().social.report.body,/yeniden doğdu/);
 });

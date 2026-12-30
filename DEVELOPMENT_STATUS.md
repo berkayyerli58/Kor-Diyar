@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.269 — Canavarlar daha kolay, etkinlikler daha bol
+- Can tablosu `denge_veri.js` ve `oyun/sohbet.js` `KD_CAN` (aynı sayılar). `KD_DENGE_SURUM=2`: kayıtlı ayarlarda yalnız `can` tablosu yenilenir.
+- Hesap (yarı donanım, tek hedef): Sv. 10 +3 silah 9-10 vuruş, Sv. 30 +5 11, Sv. 50 +5 17. Oynanışta ölçülmedi.
+- `kdEvSandik`: etkinlik eşya oranı Kor Taşı ve patronda fazladan sandık olur; sandık içi yüzdeler değişmez.
+
 ## 2026.12.30.268 — Kaldığın yerden devam ve her açılışta giriş
 - Yelkor konumu `P.yer` (`game_cls.js`: `kdYerYaz`, `kdYerOku`). 268 öncesi kayıtlarda `P.x/P.z` kullanılır. Ölüyken ve eski zindandayken konum tutulmaz.
 - `kdGiris` giriş sürerken `skLast/ayLast/znLast` silinmesini engeller; en dış sarmalayıcı `game_arayuz.js` sonunda kalmalı.

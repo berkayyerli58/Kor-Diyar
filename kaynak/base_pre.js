@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.30.268';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.30.269';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -643,7 +643,7 @@ function kdDengeGoc(c){
  if(o.efsun)o.efsun={...o.efsun,pool:undefined};if(o.efsun)delete o.efsun.pool;
  if(c.loot)o.loot=Object.fromEntries(['pickRange','despawn','maxGround'].filter(k=>Number.isFinite(c.loot[k])).map(k=>[k,c.loot[k]]));
  o.dengeGoc=266;return o}
-let CFG=(()=>{const c=ls('kut_cfg_v5');if(c&&c.dengeGoc!==266){ls('kut_cfg_yedek_265',c);const y=kdDengeGoc(c);ls('kut_cfg_v5',y);return merge(DEF,y)}if(c?.denge&&c.denge.surum!==KD_DENGE_SURUM)delete c.denge;return merge(DEF,c)})();CFG.dengeGoc=266;
+let CFG=(()=>{const c=ls('kut_cfg_v5');if(c&&c.dengeGoc!==266){ls('kut_cfg_yedek_265',c);const y=kdDengeGoc(c);ls('kut_cfg_v5',y);return merge(DEF,y)}if(c?.denge&&c.denge.surum!==KD_DENGE_SURUM){delete c.denge.can;c.denge.surum=KD_DENGE_SURUM}/* 269: yaratık canı tablosu yenilendi, öteki ayarlar durur */return merge(DEF,c)})();CFG.dengeGoc=266;
 const saveCfg=()=>ls('kut_cfg_v5',CFG);
 const kdDn=()=>CFG.denge;
 // Denge 103: eski kayıtlı saldırı değerleri bir kez yenilenir.
@@ -1264,6 +1264,8 @@ function srcOf(e){const c=cfgOf(e);return {lvl:c.lvl,gold:c.gold}}
 function dropLoot(e){
  const c=cfgOf(e),m=lvlMult(c.lvl),sn=!!kdSandikKimlik(e),x=e.kind==='boss'||e.chief?1:e.kind==='stone'?1.6:kdElitMi(e)?kdDn().elit.akce/100:1;
  const out=kdGanimetCek(kdDn(),kdGanimetSatir(e),{bonus:S.dropb||0,kat:sn?1:m,sabit:sn}).map(o=>kdOdulYap(o,c.lvl)).filter(Boolean);
+ // Sandığın içi sabittir; etkinlikte eşya oranı fazladan sandık verir (+%100 = bir sandık daha).
+ if(sn){const s=out.find(o=>/^chest_/.test(o.id||''));if(s)s.q=(s.q||1)+kdEvSandik(Math.random)}
  out.unshift({kind:'gold',q:Math.max(1,Math.round(c.gold*x*R(.8,1.25)*Math.min(1,m)*(1+(S.goldb||0)/100)))});
  const n=out.length;out.forEach((d,i)=>{const a=i/n*6.283+R(-.3,.3),r=n>1?R(1.2,2.6)+sizeOf(e)*.3:0;spawnDrop(d,e.x+Math.cos(a)*r,e.z+Math.sin(a)*r)})}
 const ddesc=d=>d.kind==='cry'?cryName(d.id)+(d.q>1?` x${d.q}`:''):d.kind==='gold'?`${fmt(d.q)} akçe`:d.kind==='pot'?`HP İksiri x${d.q}`:d.kind==='mat'?MATDEF[d.id].n+(d.q>1?` x${d.q}`:''):itemName(d.it);

@@ -11,7 +11,7 @@ const KD_HERDS=[
  [[21],[23],[22],[21],[25],[22],[23],[21],[25],[21],[21],[22],[22],[23],[23],[24],[25],[25],[25],[24],[23],[22],[24],[25]]
 ];
 // Yaratık canı: kaynak/src/denge_veri.js içindeki "can" tablosuyla aynıdır; ikisi birlikte değişir (tests/denge-266).
-const KD_CAN=[[1,200],[2,280],[3,380],[4,480],[5,600],[6,740],[7,890],[8,1050],[9,1240],[10,1450],[15,2500],[20,3900],[25,5600],[30,7800],[35,10500],[40,14000],[45,18000],[50,23500],[55,27500],[60,32500],[65,39000],[70,47000]];
+const KD_CAN=[[1,130],[2,170],[3,220],[4,280],[5,340],[6,410],[7,480],[8,560],[9,650],[10,750],[15,1300],[20,1950],[25,2700],[30,3600],[35,4700],[40,6000],[45,7500],[50,9500],[55,11500],[60,14000],[65,17000],[70,20500]];
 function kdCanOf(l){if(l<=1)return KD_CAN[0][1];const n=KD_CAN.length;let i=1;while(i<n-1&&l>KD_CAN[i][0])i++;const [a,b]=KD_CAN[i-1],[c,d]=KD_CAN[i];return Math.round(b*Math.pow(d/b,(l-a)/(c-a)))}
 const kdTasCan=l=>Math.round(kdCanOf(l)*(3.5+Math.min(2,l*.04)));
 // Elit doğuşu oyundaki kdElitZar ile aynı hesaptır: ortak saat ve nokta kimliği aynı sonucu verir.
