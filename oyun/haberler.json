@@ -1,6 +1,19 @@
 {
- "surum": "2026.12.30.284",
+ "surum": "2026.12.30.285",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Yumuşak iniş, takılmadan kuşanma ve düzelen statüler",
+   "maddeler": [
+    "Binekten inince karakter ve kamera yumuşakça iner.",
+    "Zırh ve silah değiştirirken oluşan takılma giderildi.",
+    "Statüler düzenlendi: her puan kendi özelliğini sabit adımla artırır. LUK kritik, delici ve eşya düşürme; STR saldırı ve ortalama zarar; VIT savunma ve hasar azaltma verir. Boş özellikler gizlendi.",
+    "Yeni karakter silahın yanında 15 kırmızı iksir, 10 mavi iksir ve 500 akçeyle başlar.",
+    "Şelale ve kırlardaki kayalar artık yere oturuyor.",
+    "Köyde boş gezen hayvanlar, demirci çırağı ve yanındaki aletler kaldırıldı.",
+    "Karakter seçme ekranında meşaleler taş zemine sabitlendi, karakter biraz uzaktan görünür."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Derece sistemi, yeni depo ve sınıf dengesi",

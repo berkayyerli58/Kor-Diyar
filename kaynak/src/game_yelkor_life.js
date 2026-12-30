@@ -39,7 +39,7 @@ function yelkorLandmarks(){
 {const old=buildNpcs;buildNpcs=function(){for(const n of NPCS.filter(n=>n.patrol)){const points=Array.from({length:16},(_,i)=>ANG(22.5,i*Math.PI/8)),start=n.id==='devriye0'?0:8;let chosen=null;
  for(let j=0;j<16;j++){const p=points[(start+j)%16],q=points[(start+j+1)%16],r=points[(start+j+2)%16];if(walkable(...p)&&losOk(...p,...q)&&losOk(...q,...r)&&losOk(...r,...p)){chosen=[p,q,r];break}}
  if(chosen){[n.x,n.z]=chosen[0];n.patrol=chosen;n.pi=1}else{const p=points.find(p=>walkable(...p));if(p)[n.x,n.z]=p;n.patrol=null}}
- const b=CITY.b.demirci;if(b){const pts=[-2,2,-4,4].map(off=>[b.door[0]+Math.cos(b.ry)*off,b.door[1]-Math.sin(b.ry)*off]);const p=pts.find(p=>walkable(...p));if(p)NPCS.push({id:'ocak_ciragi',n:'Demirci Çırağı',r:'Atölye',x:p[0],z:p[1],f:b.ry,open:()=>log('Çırak: Demirci meydanda, ustam orada hizmet veriyor.','#c8b48a')})}old();navReset()}}
+old();navReset()}}
 /* Gökyüzü: doğal döngü ya da yöneticinin seçtiği hava ve saat. */
 const KD_WEATHER={acik:['Güneşli',{c:0,f:0,r:0,s:0}],bulut:['Bulutlu',{c:.75,f:.1,r:0,s:0}],yagmur:['Yağmurlu',{c:.85,f:.16,r:.9,s:0}],firtina:['Fırtınalı',{c:1,f:.24,r:1.5,s:1}],sis:['Sisli',{c:.5,f:1,r:0,s:0}]};
 const KD_HOURS={sabah:['Sabah',.034],ogle:['Öğle',.25],aksam:['Akşam',.485],mavi:['Mavi saat',.541],gece:['Gece',.75]};
@@ -136,7 +136,7 @@ const kdVillageAnimals=[];
 let kdVillageLoaded=false,kdRainLines,kdAutumn,kdForgeAt=0;
 async function kdVillageBegin(){
  if(kdVillageLoaded)return;kdVillageLoaded=true;
- const animals=[['cat',-86,17,6,.31],['cat',-49,49,7,.32],['pet_fowl',-95,46,5,.37],['pet_fowl',-91,49,5,.32]];
+ const animals=[];// 285: köyde başıboş hayvan yok; ahırdaki binekler kdStableBegin'de
  const loaded=new Map();
  for(const [id,x,z,r,h] of animals){
   try{

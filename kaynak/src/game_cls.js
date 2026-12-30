@@ -688,6 +688,7 @@ function menuCam(dt){
  previewAnimating=playing;renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);
  kdPreviewGrade(prevCls==='asn');
  const grade={war:0xffbc84,mag:0xb3a0e5,spi:0xb6d7ea,nin:0xb7c7ec};previewLights[2].color.setHex(grade[prevCls]||0xffca8a);
+ preview.obj.rotation.y=-previewView.yaw;// 285: kamera, sahne ve taş kaide sabittir; sürükleyince yalnız karakter döner
  kdWeaponRigRestore(preview);kdMageRestore(preview);kdFanRestore(preview);preview.an.update(dt);preview.an.loop(preview.idleClip||'idle');kdMageStaffPose(preview,dt);kdFanPose(preview);kdWeaponRigAfterPose(preview,dt);
  // The natural idle stays planted. A dedicated, non-combat class gesture
  // plays once when selected, and can be replayed by selecting again.
@@ -708,10 +709,10 @@ function menuCam(dt){
  const orbitK=1-Math.exp(-dt*10);previewView.yaw+=Math.atan2(Math.sin(prevYaw-previewView.yaw),Math.cos(prevYaw-previewView.yaw))*orbitK;previewView.dist+=(prevDist-previewView.dist)*orbitK;
  if(prevFX){prevFX.t+=dt;const k=prevFX.t/.8;prevFX.mesh.scale.setScalar(1+k*5);prevFX.mesh.material.opacity=.8*Math.max(0,1-k);if(k>=1){previewScene.remove(prevFX.mesh);prevFX.mesh.geometry.dispose();prevFX.mesh.material.dispose();prevFX=null}}
  const emphasis=kdCeremonyTick(preview,prevCls);
- const mobile=innerWidth<=820,h=preview.height,span=h/(mobile?.37:.60);
+ const mobile=innerWidth<=820,h=preview.height,span=h/(mobile?.35:.52);
  const dist_=span/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)))*previewView.dist*(1-.052*emphasis);
  const centerY=mobile?h*.5-span*.22:h*.56;
- previewCamera.position.set(Math.sin(previewView.yaw)*dist_,centerY+(prevCls==='asn'?.48:.11),Math.cos(previewView.yaw)*dist_);previewCamera.lookAt(0,centerY,0);
+ previewCamera.position.set(0,centerY+(prevCls==='asn'?.48:.11),dist_);previewCamera.lookAt(0,centerY,0);
  if(!previewPlinth.userData.still)previewPlinth.userData.relief.phase.value+=Math.min(dt,.05)*.68;
  kdPreviewSpell(preview,prevCls);renderer.info.reset();renderer.render(previewScene,previewCamera);previewDirty=false;
 }

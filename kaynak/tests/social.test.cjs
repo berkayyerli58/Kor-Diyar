@@ -53,7 +53,7 @@ test('rare set and allocated points apply; removed Kor Ruhu refunds its stones o
  const p={eq:{silah:{r:3,tier:2},zirh:{r:4,tier:2}}},j=ctx.kdJournal(p);j.stats=[1,2,4,1,0,5];j.rank=4;j.spirit=0;
  {
   const s={atk:0,def:0,crit:0,aspd:0,leech:0};ctx.kdProgressBonus(p,s);
-  for(const [k,v] of Object.entries({atk:5,def:6,crit:.6,aspd:1,leech:0,reduce:.1,pierce:.03,hp:14,dodge:.5}))assert.ok(Math.abs(s[k]-v)<1e-9,k);
+  for(const [k,v] of Object.entries({atk:5,def:6,crit:.6,aspd:1,leech:0,reduce:.1,pierce:.12,ort:.05,dropb:.4,hp:14,dodge:.5}))assert.ok(Math.abs(s[k]-v)<1e-9,k);
  }
  p.mats={upstone:1};ctx.kdRetireOld(p);assert.equal(p.mats.upstone,13);ctx.kdRetireOld(p);assert.equal(p.mats.upstone,13);
 });

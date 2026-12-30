@@ -239,18 +239,3 @@ function kdRetireHorses(p){
  return refund;
 }
 {const old=migrateP;migrateP=function(){old();kdRetireHorses(P)}}
-// The supplied workshop is a sheet of disconnected props, not a building.
- // Extract discrete objects from the sheet so nothing floats in front of the forge.
-function kdSmithPiece(geo,x0,x1,y0,y1){
- const p=geo.attributes.position,index=geo.index,tri=[];
- for(let i=0;i<index.count;i+=3){const v=[index.getX(i),index.getX(i+1),index.getX(i+2)];if(v.every(j=>p.getX(j)>=x0&&p.getX(j)<=x1&&p.getY(j)>=y0&&p.getY(j)<=y1))tri.push(...v)}
- if(tri.length<30)return null;
- const out=new THREE.BufferGeometry(),map=new Map(),indices=[],attrs={position:[],normal:[],uv:[]};
- for(const j of tri){if(!map.has(j)){map.set(j,map.size);for(const [key,a] of Object.entries(attrs)){const v=geo.attributes[key];for(let k=0;k<v.itemSize;k++)a.push(v.array[j*v.itemSize+k])}}indices.push(map.get(j))}
- for(const [key,a] of Object.entries(attrs))out.setAttribute(key,new THREE.Float32BufferAttribute(a,geo.attributes[key].itemSize));out.setIndex(indices);out.computeBoundingBox();const b=out.boundingBox,c=b.getCenter(new THREE.Vector3());out.translate(-c.x,-b.min.y,-c.z);return out
-}
-{const old=buildVillage;buildVillage=async function(){await old();try{
- const b=CITY.b.demirci;if(!b)return;const g=await kdLoadMeshy('smith_tools'),{geo,mat}=kdMeshyGeometry(g);
- const pieces=[[-.50,-.265,.70,1.01,.82],[-.26,.015,.70,1.01,.78]];
- for(let i=0;i<pieces.length;i++){const [x0,x1,y0,y1,h]=pieces[i],part=kdSmithPiece(geo,x0,x1,y0,y1);if(!part)continue;part.computeBoundingBox();const height=part.boundingBox.max.y-part.boundingBox.min.y;if(height<.05)continue;const m=new THREE.Mesh(part,mat);m.name='kd_smith_tools_'+i;m.scale.setScalar(h/height);const off=3.6+i*1.35,x=b.door[0]+Math.cos(b.ry)*off,z=b.door[1]-Math.sin(b.ry)*off;m.position.set(x,gY(x,z)+.04,z);m.rotation.y=b.ry;m.castShadow=true;m.receiveShadow=true;scene.add(m)}geo.dispose();
- }catch(e){console.warn('Demirci atölye modeli yüklenemedi',e)}}}

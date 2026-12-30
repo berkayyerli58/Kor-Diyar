@@ -17,6 +17,17 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.285 — Yumuşak iniş, takılmadan kuşanma ve düzelen statüler
+## 285 · İniş, kuşanma takılması, statüler, kayalar, köy temizliği, seçim sahnesi (30.12.2026)
+- `game_inis.js` (yeni): binekten inişte oyun konumu anında değişir, görünen gövde .42 sn, kamera .62 sn kayar. Yerelde kare başı en büyük kamera hareketi .05 m.
+- Kuşanma: `kdPbrMaterial` zaten hazır dokuyu yeniden yüklemez (eski sürümde her zırhta 2048 dokular tekrar yükleniyordu, 200-290 ms kare). `kdGiysiIsit` dokuları kareye yayar, yeni zırh hazır olana dek eskisi kalır. Yazılım çizicide yeni en uzun kare 31-67 ms.
+- `kdStatEtki` (`game_chat.js`): statü etkilerinin tek kaynağı. STR saldırı + ort .05; LUK kritik .15, delici .03, düşürme .10; VIT savunma + azaltma .05; HP 14 can; INT SP + beceri; DEX saldırı hızı + kaçınma (Ninja'da saldırı da). Karakter penceresi açılırken `calc()` çalışır, bu yüzden ilk puanda eski değerden sıçrama olmaz. Sıfır satırlar gizli, satırın üstünde kaynağı yazar.
+- Başlangıç paketi 500/15/10, `KD_DENGE_SURUM=6`.
+- `kdKayaOturt(g)`: kaya takımı modeli tek tek kayalara ayrılır, her biri kendi zeminine oturur; çarpışması da kendi yerindedir.
+- Yelkor hayvanları, demirci çırağı, örs aletleri ve çekiç sesi kaldırıldı.
+- `game_sahne.js`: `kdMsYerlestir` meşaleyi çizimdeki zemin noktasına (`KD_MS.ayak`) bağlar, geniş açı yatıklığını matriste geri alır.
+- Doğrulanmadı: gerçek ekran kartında FPS ve kuşanma süresi.
+
 ## 2026.12.30.284 — Derece sistemi, yeni depo ve sınıf dengesi
 ## 284 · Derece, depo, sürükleme simgesi, sınıf dengesi (30.12.2026)
 - `game_pvp.js`: `kdPvpAv(e)` canavar, Kor Taşı ve patron için 1 puan. Aralıklar tr-wiki Derece Puanı sayfasıyla aynı (Kahraman, Soylu adları güncellendi). `KD_PVP.guc` iyi dereceye vsmon/vsstone/vsboss ekler (10/10/5, 6/6/3, 4/4/2, 2/2/1). `kdDereceIpucu` C penceresinde ismin üstünde açılır. Eksi derecede ölünce eşya düşürme eklenmedi.

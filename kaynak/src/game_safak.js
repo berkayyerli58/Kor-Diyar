@@ -62,7 +62,7 @@ function kdSafakKur(){
   // Meydanın kenarı: yosunlu kaya öbekleri, eğrelti ve çalı. Irmak yönü (doğu) alçak kalır.
   for(const [x,z,s,g] of [[60.2,.9,.95,0],[57.4,3.6,.6,1],[62.8,-.6,.55,1],[66.4,-.2,.7,0],[71.6,.9,.5,1],[73,3.4,.34,0],[73.4,12.6,.38,1],[71.4,15.2,.6,0],[67.6,16.9,.75,1],[64.9,16.4,.42,0],[57.2,11.2,.62,0],[56.2,8.4,.45,1]]){(g?k2:k1).add(M4(x,H(x,z)-.2*s,z,x*3+z,s));if(s>.5)COL.push({x,z,r:.8*s})}
   for(const [x,z,s] of [[59.2,3,.8],[61.4,-1.4,.9],[65,-1.4,.7],[72.6,1.9,.6],[72.8,14.2,.7],[69.4,17.2,.9],[56.4,10,.8],[58.6,13.6,.7],[63.4,17.6,.6]])e1.add(M4(x,H(x,z)-.05,z,x*7,s));
-  for(const [x,z,s] of [[55.6,5.6,.7],[68.8,18.6,.75],[63.8,-2.6,.6]])c1.add(M4(x,H(x,z)-.05,z,x*5,s));for(const g of [k1,k2,e1,c1])g.finalize()}catch(e){console.warn('Şafak Sırtı kayaları',e)}return r}}
+  for(const [x,z,s] of [[55.6,5.6,.7],[68.8,18.6,.75],[63.8,-2.6,.6]])c1.add(M4(x,H(x,z)-.05,z,x*5,s));kdKayaOturt(k1);kdKayaOturt(k2);for(const g of [e1,c1])g.finalize()}catch(e){console.warn('Şafak Sırtı kayaları',e)}return r}}
 
 /* ---- gece: ateş böcekleri, fener haleleri; sabah: ırmak buğusu; çağlayan: su dumanı. Dört küçük nokta kümesi, tek malzeme ---- */
 const KD_NOKTA={g:null};

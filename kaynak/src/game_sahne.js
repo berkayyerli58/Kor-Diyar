@@ -2,7 +2,7 @@
    Giriş ve karakter ekranlarının tek arka planı. Çizim (anqa-gate / login-cinematic) gölgelendiricide akşam ışığına çevrilir ve canlanır:
    bayraklar ve kurdeleler sallanır, vadide sis akar, fenerler titreşir. İki bronz meşale gerçek 3B'dir; alevlerinin ışığı karaktere vurur.
    Sınıf değişince alevler kabarır. Doku yüklenemezse shell.html'deki durağan resim görünmeye devam eder. */
-const KD_MS={kur:false,t:0,parla:0,grup:null,arka:null,gor:{},isik:[],alev:[],mod:'',x:0,z:-.95,fare:[0,0],yer:[0,0]};
+const KD_MS={kur:false,t:0,parla:0,grup:null,arka:null,gor:{},isik:[],alev:[],mod:'',ayak:[.255,.166],uzak:8,boy:1.14,fare:[0,0],yer:[0,0]};
 const KD_MS_GUR=`float h1(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y);}
  float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<OKT;i++){v+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return v;}`;
@@ -104,10 +104,10 @@ function kdMsMesale(yan,M){
  // kasnak dişleri, halkalar ve ayaklar
  for(let i=0;i<14;i++){const a=i/14*6.2832,o=new THREE.Mesh(new THREE.ConeGeometry(.017,.062,6),mat);o.position.set(Math.cos(a)*.268,.866,Math.sin(a)*.268);o.rotation.set(Math.sin(a)*.22,0,-Math.cos(a)*.22);g.add(o)}
  for(let i=0;i<4;i++){const a=i/4*6.2832+.785,o=new THREE.Mesh(new THREE.TorusGeometry(.040,.0075,8,26),mat),k=new THREE.Mesh(new THREE.SphereGeometry(.017,14,10),mat);k.position.set(Math.cos(a)*.248,.742,Math.sin(a)*.248);o.position.set(Math.cos(a)*.262,.702,Math.sin(a)*.262);o.rotation.y=-a+1.5708;g.add(o,k)}
- for(let i=0;i<3;i++){const a=i/3*6.2832+.5,c=new THREE.CatmullRomCurve3([[.06,.21],[.15,.20],[.205,.13],[.215,.05],[.262,.012]].map(([r,y])=>new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r)));g.add(new THREE.Mesh(new THREE.TubeGeometry(c,26,.017,9),mat));const t=new THREE.Mesh(new THREE.SphereGeometry(.028,14,10),mat);t.position.set(Math.cos(a)*.264,.022,Math.sin(a)*.264);t.scale.y=.7;g.add(t)}
+ for(let i=0;i<3;i++){const a=i/3*6.2832+1.5708,c=new THREE.CatmullRomCurve3([[.06,.21],[.15,.20],[.205,.13],[.215,.05],[.262,.012]].map(([r,y])=>new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r)));g.add(new THREE.Mesh(new THREE.TubeGeometry(c,26,.017,9),mat));const t=new THREE.Mesh(new THREE.SphereGeometry(.028,14,10),mat);t.position.set(Math.cos(a)*.264,.022,Math.sin(a)*.264);t.scale.y=.7;g.add(t)}
  // kor yatağı
  const kor=new THREE.Mesh(new THREE.SphereGeometry(.226,40,14,0,6.2832,0,1.05),M.kor);kor.scale.y=.52;kor.position.y=.716;g.add(kor);
- const g2=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.80),M.golge);g2.rotation.x=-Math.PI/2;g2.position.y=.004;g.add(g2);
+ const g2=new THREE.Mesh(new THREE.PlaneGeometry(1.55,1.35),M.golge);g2.rotation.x=-Math.PI/2;g2.position.y=.004;g.add(g2);
  const alev=[];for(const [w,h,z,sd,kt,gc,kx] of [[.92,1.46,-.06,1.3,.78,1.0,0],[.70,1.14,.03,4.7,.52,.94,.055],[.54,.80,.09,8.1,.42,.86,-.06]]){
   const m=new THREE.Mesh(M.kare,new THREE.ShaderMaterial({defines:kdMsTanim(),uniforms:{t:{value:0},seed:{value:sd+yan*2.7},guc:{value:gc},parla:{value:0},kat:{value:kt},ton:{value:new THREE.Color(0,0,0)}},vertexShader:KD_MS_DUZ_VS,fragmentShader:KD_MS_ALEV_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide}));
   m.scale.set(w,h,1);m.position.set(kx,.735+h/2,z);m.renderOrder=6;g.add(m);alev.push(m)}
@@ -126,17 +126,27 @@ function kdMsKur(){
   kor:new THREE.ShaderMaterial({defines:kdMsTanim(),uniforms:{t:U(0),parla:U(0)},vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 vP;uniform float t,parla;'+KD_MS_GUR+'void main(){vec2 p=vP.xz*26.;float a=fb(p),b=fb(p*2.1+a*2.+t*.10),c=smoothstep(.42,.72,b+.16*sin(t*1.3+a*9.));vec3 k=mix(vec3(.035,.012,.008),vec3(1.,.28,.03),c);k=mix(k,vec3(1.,.80,.34),smoothstep(.66,.95,c*b*1.5));gl_FragColor=vec4(k*(1.05+.5*parla),1.);}',toneMapped:false}),
   hale:new THREE.ShaderMaterial({uniforms:{k:U(.3)},vertexShader:KD_MS_DUZ_VS,fragmentShader:'varying vec2 vUv;uniform float k;void main(){float r=length(vUv*2.-1.);float a=exp(-r*r*5.5)*(1.-smoothstep(.75,1.,r));gl_FragColor=vec4(vec3(1.,.40,.10)*a*k,a*k);}',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}),
   kiv:new THREE.ShaderMaterial({uniforms:{t:U(0),parla:U(0),pix:U(900),yay:U(.9)},vertexShader:KD_MS_KIV_VS,fragmentShader:KD_MS_KIV_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false})};
- S.M=M;S.grup=new THREE.Group();S.grup.name='kd_mesale';S.mes=[-1,1].map(y=>{const m=kdMsMesale(y,M);m.g.position.set(y*1.5,-.19,S.z);m.g.rotation.y=y*.4;S.grup.add(m.g);return m});previewScene.add(S.grup);
+ S.M=M;S.grup=new THREE.Group();S.grup.name='kd_mesale';S.mes=[-1,1].map(y=>{const m=kdMsMesale(y,M);m.g.matrixAutoUpdate=false;S.grup.add(m.g);return m});previewScene.add(S.grup);
  const nok=(n,vs,fs,ek={})=>{const b=new THREE.BufferGeometry(),A=new Float32Array(n*4);for(let i=0;i<A.length;i++)A[i]=Math.random();b.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));b.setAttribute('a',new THREE.BufferAttribute(A,4));const o=new THREE.Points(b,new THREE.ShaderMaterial({uniforms:{t:U(0),oran:U(1.78),pix:U(1)},vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,toneMapped:false,...ek}));o.frustumCulled=false;o.renderOrder=9;previewScene.add(o);return o};
  S.korlar=nok(qk==='low'?45:95,KD_MS_KOR_VS,KD_MS_KOR_FS);
  {const n=qk==='low'?7:13,b=new THREE.InstancedBufferGeometry();b.index=kare.index;b.attributes.position=kare.attributes.position;b.attributes.uv=kare.attributes.uv;const A=new Float32Array(n*4);for(let i=0;i<A.length;i++)A[i]=Math.random();b.setAttribute('a',new THREE.InstancedBufferAttribute(A,4));b.instanceCount=n;
   S.yaprak=new THREE.Mesh(b,new THREE.ShaderMaterial({uniforms:{t:U(0),oran:U(1.78),yap:U(kdMsYaprak())},vertexShader:KD_MS_YAP_VS,fragmentShader:KD_MS_YAP_FS,transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));S.yaprak.frustumCulled=false;S.yaprak.renderOrder=-900;previewScene.add(S.yaprak)}
  addEventListener('pointermove',e=>{S.fare=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1]},{passive:true});
- // meşaleler kameraya göre sabittir: karakter döndürülünce yerlerinden oynamaz
- previewScene.onBeforeRender=(_r,_s,cam)=>{const S=KD_MS;if(!S.grup.visible)return;S.grup.rotation.y=Math.atan2(cam.position.x,cam.position.z);S.grup.updateMatrixWorld(true);const v=KD_MS_V,u=S.arka.material.uniforms;
-  for(const m of S.mes){v.set(0,1.05,0).applyMatrix4(m.g.matrixWorld).project(cam);(m.yan<0?u.mL:u.mR).value.set(v.x*.5+.5,v.y*.5+.5)}
-  for(const m of S.mes){const q=m.g.getWorldQuaternion(KD_MS_Q).invert().multiply(cam.quaternion);for(const a of [...m.alev,m.hale])a.quaternion.copy(q);m.g.updateMatrixWorld(true)}}}
-const KD_MS_V=new THREE.Vector3(),KD_MS_Q=new THREE.Quaternion();
+ // Taş kaide avlunun rengine çekilir ve zemine yumuşak gölgeyle oturur.
+ previewPlinth.traverse(o=>{const m=o.material;if(!m||!m.isMeshStandardMaterial)return;if(m.metalness>.3){m.color.setHex(0x4e3322);m.roughness=.78}else m.color.multiply(new THREE.Color(1.0,.60,.40)).multiplyScalar(.82)});
+ previewPlinth.userData.inlay.color.setHex(0x9a6238);previewPlinth.userData.relief.metal.value.setHex(0x6e4126);
+ {const g=new THREE.Mesh(new THREE.PlaneGeometry(3.5,2.5),M.golge);g.rotation.x=-Math.PI/2;g.position.y=-.184;g.renderOrder=-1;previewPlinth.add(g)}
+ previewLights[1].color.setHex(0xf0b48c);previewLights[0].color.setHex(0xffdcbc);previewHemi.color.setHex(0xe9b79c);previewHemi.groundColor.setHex(0x4a2418);
+ // Meşaleler çizimdeki taş zemine çakılıdır: yerleri çizimin bir noktasına göre bulunur (kdMsYerlestir), çizim kayınca onlar da onunla kayar.
+ S.grup.matrixAutoUpdate=false;
+ previewScene.onBeforeRender=(_r,_s,cam)=>{const S=KD_MS;if(!S.grup.visible)return;S.grup.matrix.copy(cam.matrixWorld);const v=KD_MS_V,u=S.arka.material.uniforms;kdMsYerlestir(cam,u.olc.value,u.kay.value);
+  for(const m of S.mes){v.set(0,1.05,0).applyMatrix4(m.g.matrixWorld).project(cam);(m.yan<0?u.mL:u.mR).value.set(v.x*.5+.5,v.y*.5+.5)}}}
+const KD_MS_V=new THREE.Vector3();
+/* Meşalenin ayağı çizimin aynı zemin noktasında durur. Kenarda duran nesne geniş açıda yana yatık görünür; matristeki eğim bunu geri alır, gövde dimdik kalır. */
+function kdMsYerlestir(cam,olc,kay){const S=KD_MS,D=S.uzak,b=S.boy,ty=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),tx=ty*cam.aspect;
+ for(const m of S.mes){const u=Math.max(-.90,Math.min(.90,((m.yan<0?S.ayak[0]:1-S.ayak[0])-.5-kay.x)/olc.x*2)),v=(S.ayak[1]-.5-kay.y)/olc.y*2,X=u*tx*D,Y=v*ty*D;
+  m.g.matrix.set(b,0,-X/D*b,X, 0,b,0,Y, 0,0,b,-D, 0,0,0,1)}
+ S.grup.updateMatrixWorld(true)}
 const kdMsGiris=()=>menuMode==='login'||menuMode==='register'||menuMode==='gfx'||menuMode==='quit';
 // Rüzgârlı, düzensiz titreşim: iki yavaş dalga ve ara sıra çöken alev
 function kdMsTitre(t,s){const g=x=>{const i=Math.floor(x),f=x-i,h=n=>{const q=Math.sin(n*127.1+s*311.7)*43758.5453;return q-Math.floor(q)};return h(i)+(h(i+1)-h(i))*f*f*(3-2*f)};return .80+.24*g(t*2.3)+.16*g(t*7.1)-.20*Math.max(0,g(t*.8)-.72)/.28}
@@ -145,7 +155,7 @@ function kdMsTick(dt){
  S.arka.visible=!!im;S.grup.visible=!giris;previewPlinth.visible=previewShadow.visible=!giris;S.yaprak.visible=!giris&&!dur;S.korlar.visible=!dur;document.body.classList.toggle('kd-sahne',!!im);if(!im)return false;
  const u=S.arka.material.uniforms,ia=im.image.width/im.image.height;u.img.value=im;const k=1.035;if(or>ia)u.olc.value.set(1/k,ia/or/k);else u.olc.value.set(or/ia/k,1/k);
  S.yer[0]+=(S.fare[0]-S.yer[0])*Math.min(1,dt*2.2);S.yer[1]+=(S.fare[1]-S.yer[1])*Math.min(1,dt*2.2);u.kay.value.set(S.yer[0]*.0075-(giris?(1-u.olc.value.x)*.5-.016:0),-S.yer[1]*.006);u.t.value=t;u.giris.value=giris?1:0;u.parla.value=p;u.oran.value=or;
- const X=1.5*Math.min(1,or/1.62);S.mes.forEach((m,i)=>{m.g.position.x=m.yan*X;const f=m.f=kdMsTitre(t,i*3.7+1);u.fl.value.setComponent(i,f*(1+.55*p));m.isik.intensity=(5.4+7*p)*f;m.isik.position.y=1.15+.05*Math.sin(t*5.3+i);m.hale.material.uniforms.k.value=.30*f+.30*p;for(const a of m.alev){const q=a.material.uniforms;q.t.value=t;q.parla.value=p;q.ton.value.copy(S.ton)}});
+ S.mes.forEach((m,i)=>{const f=m.f=kdMsTitre(t,i*3.7+1);u.fl.value.setComponent(i,f*(1+.55*p));m.isik.intensity=(11+12*p)*f;m.isik.position.y=1.15+.05*Math.sin(t*5.3+i);m.hale.material.uniforms.k.value=.30*f+.30*p;for(const a of m.alev){const q=a.material.uniforms;q.t.value=t;q.parla.value=p;q.ton.value.copy(S.ton)}});
  for(const o of [S.M.kor,S.M.kiv]){o.uniforms.t.value=t;o.uniforms.parla.value=p}S.M.kiv.uniforms.pix.value=innerHeight*renderer.getPixelRatio()*1.75;
  for(const o of [S.korlar,S.yaprak]){o.material.uniforms.t.value=t+40;o.material.uniforms.oran.value=or}S.korlar.material.uniforms.pix.value=renderer.getPixelRatio()*Math.max(.8,innerHeight/900);
  return true}
@@ -159,7 +169,7 @@ KD_MS.ton=new THREE.Color(0,0,0);const KD_MS_TON={war:[1,.42,.12],mag:[.62,.24,1
  if(preview&&wantedPreview()){const r=o.apply(this,arguments);return r}
  if(!ok)return o.apply(this,arguments);
  // giriş ekranı ve boş yuva: karaktersiz sahne
- setupPreviewRender();ensurePreviewEnvironment();kdPreviewGrade(false);const m=1.75,d=m/.60/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)));previewCamera.position.set(0,m*.56+.11,d);previewCamera.lookAt(0,m*.56,0);
+ setupPreviewRender();ensurePreviewEnvironment();kdPreviewGrade(false);const m=1.75,d=m/.52/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)));previewCamera.position.set(0,m*.56+.11,d);previewCamera.lookAt(0,m*.56,0);
  if(!previewPlinth.userData.still)previewPlinth.userData.relief.phase.value+=Math.min(dt,.05)*.68;renderer.setRenderTarget(null);renderer.setClearColor(0,0);renderer.info.reset();renderer.render(previewScene,previewCamera);previewDirty=true}}
 // Dolgu ışıkları kısılır ki meşalenin sıcak ışığı seçilsin
 function kdMsLos(){previewHemi.intensity*=.72;previewLights[0].intensity*=.80;previewLights[1].intensity*=.62;previewScene.environmentIntensity*=.72}

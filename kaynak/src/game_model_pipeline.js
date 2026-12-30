@@ -6,7 +6,8 @@ function kdCanIndexLOD(g){const i=g.index;if(!i||Object.values(g.morphAttributes
  if(g.drawRange.start!==0||g.drawRange.count<i.count)return false;
  return !g.groups.length||(g.groups[0].start===0&&g.groups[0].count===i.count)}
 function kdLODLevel(d,m,old=0){const a=24*m+4,b=52*m+6,h=4;return d<(old===0?a+h:a-h)?0:d<(old<=1?b+h:b-h)?1:2}
-function kdPbrMaterial(m){if(!m)return;for(const k of KD_PBR_MAPS){const t=m[k];if(!t?.isTexture)continue;t.colorSpace=k==='map'||k==='emissiveMap'?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=Math.min(ANISO,({low:2,medium:4,high:8,ultra:16})[qk]||8);t.needsUpdate=true}}
+function kdPbrMaterial(m){if(!m)return;for(const k of KD_PBR_MAPS){const t=m[k];if(!t?.isTexture)continue;const cs=k==='map'||k==='emissiveMap'?THREE.SRGBColorSpace:THREE.NoColorSpace,an=Math.min(ANISO,({low:2,medium:4,high:8,ultra:16})[qk]||8);if(t.userData.kdPbr&&t.colorSpace===cs&&t.anisotropy===an)continue;// aynı doku her kuşanmada ekran kartına yeniden yüklenmesin
+ t.colorSpace=cs;t.anisotropy=an;t.userData.kdPbr=1;t.needsUpdate=true}}
 function kdReadGLB(buffer){const dv=new DataView(buffer);if(dv.byteLength<20||dv.getUint32(0,true)!==0x46546c67||dv.getUint32(4,true)!==2||dv.getUint32(8,true)!==dv.byteLength)throw Error('Geçersiz GLB 2.0 başlığı');
  const len=dv.getUint32(12,true);if(dv.getUint32(16,true)!==0x4e4f534a||len>dv.byteLength-20)throw Error('GLB JSON bölümü geçersiz');
  const j=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,len)));if(j.asset?.version!=='2.0')throw Error('glTF sürümü desteklenmiyor');return j}
