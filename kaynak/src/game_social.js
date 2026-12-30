@@ -11,7 +11,7 @@ kdPlayerMenu=function(id){
  const add=(cap,fn,off,why)=>{const q=kdEl('button','k-btn',cap);q.type='button';if(off){q.disabled=true;q.title=why||''}q.onclick=()=>{kdPing();if(fn()!==true)w.remove()};row.append(q)};
  const inv=kind=>kdRoomUI.act({op:'invite',kind,to:id}),lead=!kdParty||kdParty.leader===kdRoomUI.me();
  add('Sohbet et',()=>kdRoomUI.say(id));add('Ticaret',()=>kdTradeAsk(id));for(const [label,mode] of [['Normal düello','normal'],['Potsuz düello','nohp']])add(label,()=>kdRoomUI.act({op:'invite',kind:'duel',mode,to:id}),dead||!!kdDuel.id||kdSafeDuel(P.x,P.z),'Düello için hayatta ve meydan dışında olmalısın.');
- if(u.party){if(lead)add('Gruptan çıkar',()=>kdRoomUI.act({op:'pkick',to:id}))}else add('Gruba davet',()=>inv('party'),!lead,'Gruba yalnızca lider oyuncu alır');
+ if(u.party){if(lead)add('Lider yap',()=>kdRoomUI.act({op:'plead',to:id}));if(lead)add('Gruptan çıkar',()=>kdRoomUI.act({op:'pkick',to:id}))}else add('Gruba davet',()=>inv('party'),!lead,'Gruba yalnızca lider oyuncu alır');
  if(typeof kdAyMenu==='function')for(const [n,f] of kdAyMenu(id))add(n,f);
  if(u.friend)add('Arkadaşlıktan çıkar',()=>kdRoomUI.act({op:'unfriend',to:id}));else add('Arkadaş ekle',()=>inv('friend'));
  if(kdRoomUI.state().guild&&!u.guild)add('Loncaya davet',()=>inv('guild'));
@@ -20,17 +20,27 @@ kdPlayerMenu=function(id){
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;const m=document.getElementById('kd-oyuncu');if(m){m.remove();e.preventDefault();e.stopImmediatePropagation()}},true);
 
 /* ---- grup paneli ---- */
+// Karşı tarafta görünen destek etkileri: beceri adı ve simgesi beceri tablosundan gelir.
+let kdDestekT=null;function KD_DESTEK(){if(kdDestekT)return kdDestekT;const o={};for(const s of Object.values(SPECS))for(const a of s.act||[]){const k=({fury:'fury',weaponAura:'weaponAura',blessing:'ayBlessing',guardRing:'runHalka',ates:'atesHayalet'})[a.t]||(a.zh==='irade'?'irade':({keskin:'bsKeskin',dehset:'bsDehset',zirh:'bsZirh'})[a.bs]);if(k)o[k]??={n:a.n,ic:a.ic}}return kdDestekT=o}
+// İyileştirme ve güçlendirme de gruba katkı sayılır.
+{const o=kdNet.send;kdNet.send=function(id,m){if(m&&(m.t==='kt'||m.t==='ky'||m.t==='bc'))kdDestekAt=now;return o.apply(this,arguments)}}
+// Büyük haritalarda grup üyeleri
+function kdGrupIz(c,w,cx,cz,span,bolge){if(!kdParty)return;const s=w/span;for(const m of kdParty.members){if(m.id===kdRoomUI?.me()||!m.yer||navRegion(...m.yer)!==bolge)continue;const x=w/2+(m.yer[0]-cx)*s,z=w/2+(m.yer[1]-cz)*s;if(x<0||z<0||x>w||z>w)continue;c.save();c.beginPath();c.arc(x,z,6,0,7);c.fillStyle='#86c9e6';c.fill();c.lineWidth=2;c.strokeStyle='#0b1218';c.stroke();c.font='600 13px KSans,sans-serif';c.textAlign='center';c.textBaseline='bottom';c.lineWidth=3;c.strokeText(m.name,x,z-8);c.fillStyle='#e4f4fb';c.fillText(m.name,x,z-8);c.restore()}}
 const kdPartyBox=kdEl('section');kdPartyBox.id='kd-grup';kdPartyBox.hidden=true;$('#hud').append(kdPartyBox);let kdPartyKey='';
 kdPartyState=function(p,me,state){
  const was=kdParty;kdParty=p||null;if(!p){if(was)log('Gruptan ayrıldın.','#ffd27a');kdPartyBox.hidden=true;kdPartyKey='';return}
  if(!was)log('Gruba katıldın. TP paylaşımı: '+(p.share==='eq'?'Eşit':'Seviyeye göre')+'.','#9ff797');
  else for(const m of p.members)if(!was.members.some(q=>q.id===m.id))log(m.name+' gruba katıldı.','#9ff797');
- const key=JSON.stringify(p);kdPartyBox.hidden=false;if(key===kdPartyKey)return;kdPartyKey=key;const lead=p.leader===me;kdPartyBox.replaceChildren();
+ if(was&&was.leader!==p.leader){const l=p.members.find(m=>m.id===p.leader);log(l?.id===me?'Grubun lideri artık sensin.':'Yeni grup lideri: '+(l?.name||''),'#ffd27a')}
+ const key=JSON.stringify(p.members.map(m=>({...m,yer:0}))),lead=p.leader===me;kdPartyBox.hidden=false;if(key+p.leader+p.share===kdPartyKey)return;kdPartyKey=key+p.leader+p.share;kdPartyBox.replaceChildren();
+ const D=KD_DESTEK();
  for(const m of [...p.members].sort((a,b)=>(b.id===p.leader)-(a.id===p.leader))){
-  const mine=m.id===me,r=kdEl('div','kd-uye'+(m.near||mine?'':' uzak')+(m.dead?' olu':'')),ic=kdEl('i','kd-uic'),n=kdEl('div','kd-uad'),bar=kdEl('div','kd-ucan'),fill=kdEl('b');ic.style.cssText=icoPos(KD_CLS_IC[m.cls]||'sword',30);
-  n.append(kdEl('span','lv',String(m.lvl||'')),document.createTextNode(' '+m.name));if(m.id===p.leader)n.append(kdEl('em','','Lider'));fill.style.width=Math.round((m.hp||0)*100)+'%';bar.append(fill);r.append(ic,n,bar);
-  if(!mine){r.onclick=()=>{kdPicked.id=m.id;kdPicked.at=performance.now();kdPlayerMenu(m.id)};r.title='Oyuncu menüsü'}kdPartyBox.append(r)}
- const f=kdEl('footer'),s=kdEl('button','',p.share==='eq'?'TP: Eşit':'TP: Seviyeye göre');s.type='button';s.disabled=!lead;s.title=lead?'Paylaşımı değiştir':'Paylaşımı lider belirler';s.onclick=()=>kdRoomUI.act({op:'pshare',v:p.share==='eq'?'lvl':'eq'});
+  const mine=m.id===me,r=kdEl('div','kd-uye'+(m.near||mine?'':' uzak')+(m.dead?' olu':'')),ic=kdEl('i','kd-uic'),n=kdEl('div','kd-uad');ic.style.cssText=icoPos(KD_CLS_IC[m.cls]||'sword',30);
+  n.append(kdEl('span','lv',String(m.lvl||'')),document.createTextNode(' '+m.name));if(m.id===p.leader)n.append(kdEl('em','','Lider'));else if(m.dead||m.afk||!m.yer)n.append(kdEl('em','',m.dead?'Öldü':!m.yer?'Uzakta':'Hareketsiz'));
+  const cub=(c,v)=>{const b=kdEl('div',c),f=kdEl('b');f.style.width=Math.round((v||0)*100)+'%';b.append(f);return b};r.append(ic,n,cub('kd-ucan',m.hp),cub('kd-umana',m.mp));
+  const L=(m.bf||[]).filter(k=>D[k]);if(L.length){const w=kdEl('div','kd-ubuf');for(const k of L){const i=kdEl('i');i.style.cssText=icoPos(D[k].ic,17);i.title=D[k].n;w.append(i)}r.append(w)}
+  if(!mine){r.onclick=()=>{kdPicked.id=m.id;kdPicked.at=performance.now();kdPlayerMenu(m.id)};r.title=(CLASSES[m.cls]?.n||'')+' · Oyuncu menüsü'}kdPartyBox.append(r)}
+ const f=kdEl('footer'),s=kdEl('button','',p.share==='eq'?'TP eşit':'TP seviyeye göre');s.type='button';s.disabled=!lead;{const n=p.members.filter(m=>m.near||m.id===me).length,B=[0,0,10,15,20,25,25,25,25][Math.min(8,n)];s.textContent+=B?' +%'+B:''}s.title=lead?'Paylaşımı değiştir':'Paylaşımı lider belirler';s.onclick=()=>kdRoomUI.act({op:'pshare',v:p.share==='eq'?'lvl':'eq'});
  const q=kdEl('button','','Ayrıl');q.type='button';q.onclick=()=>kdRoomUI.act({op:'quit',kind:'party'});f.append(s,q);kdPartyBox.append(f)};
 
 /* ---- toplu kutsama: grup varken yakındaki bütün üyeler ---- */

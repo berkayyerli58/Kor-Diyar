@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.271 — Grup ve lonca
+## 271 · Grup ve lonca (30.12.2026)
+- Oda (`oyun/sohbet.js`): grup TP havuzu 1 + bonus (2:+10, 3:+15, 4:+20, 5–8:+25), 35 m, son 30 sn katkı ve 90 sn hareket denetimi; `plead`; `!grup` ve `!lonca` kanalları; lonca kaydı (`kdLonTemiz`, `kdLonBirles`, `lonEsle`, `lonIs`).
+- Sunucu olmadığı için lonca kaydı üyelerin karakter kaydındadır (`P.lon`), odada birleşir. Kasa ve sayaçlar yalnız artan sayılardır; depo eşyası kimliğiyle bir kez alınır. Birden çok üyeli loncada çekme yalnız ortak odada yapılır. Sunucuya geçince kayıt sunucuya taşınacak.
+- `src/game_lonca.js`: pencere, arma, depo, görev, savaş, isim üstü arma, büyük haritada grup. `kdAtLider` bağlandı.
+- PvP Lonca modu lonca adını boş okuyordu, düzeltildi.
+- Tarayıcıda tek oyuncuyla denendi: kurma, kasa, depo, pencereler, lider atı. İki gerçek oyuncu arasında denenmedi; iki ve daha çok üyeli kurallar testlerle doğrulandı.
+
 ## 2026.12.30.270 — At sistemi
 ## 270 · At sistemi (30.12.2026)
 - `src/game_at.js`: yoldaş at (çağır, takip, dinlenme, geri gönder), anında biniş ve iniş (kullanıcı ara animasyon istemedi), At Madalyonu, görev, tecrübe, eğitim, Atım penceresi, ağ görünümü, Oyun Dengesi · At Sistemi sekmesi.
