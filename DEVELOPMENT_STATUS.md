@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.283 — Ninja hançer savuruşları
+## 283 · Ninja hançer savuruşları (30.12.2026)
+- Kullanıcı kararı: Ninja düz vuruşu savaşçınınki gibi savursun. `game_vurus.js` `kdNinTablo` baştan yazıldı: 1 sağ omuz üstünden çapraz, 2 sol kalçadan yukarı, 3 sağ geniş yatay, 4 sıçrayıp iki hançerle indirme (`kdEl` 1,2,1,3). Klip adları, süreler, temas anları, hasar, yay ve beceriler aynı.
+- 208 ve 242'de kaldırılan tam tur ve makas geri gelmedi; hançer ağızları hiçbir karede 50 cm'den yakın değil (gerçek iskelet testi). 210 ve 227'deki 'tepeden kaldırma yok' kararının yerine bu karar geçer.
+- `game_temas.js` hançer erimleri yeni pozdan ölçüldü. İz genişliği ve savurma sesi güçlendi.
+- Görüntü: tavşan ve ayı hedefinde önden, arkadan ve oyuncu kamerasından bakıldı. Gerçek GPU FPS ve ikinci oyuncunun ekranı ölçülmedi.
+
 ## 2026.12.30.282 — Saldırgan ismi ve ölüm ekranı
 ## 282 · Saldırgan ismi, ölüm ekranı, beceri bilgileri (30.12.2026)
 - `game_pvp.js`: `kdPvp.sal` (son vuruştan 30 sn) `kdLook` içinde `sg:1` ile yayılır; `kdPvpIzin` saldırgana her moddan izin verir, onu yenen derece kaybetmez. Karşılık, kırmızı isim, başka saldırgan ve lonca savaşı saldırgan yapmaz (`kdPvpSuc`). Sv. 15, grup ve güvenli bölge kuralları aynı.

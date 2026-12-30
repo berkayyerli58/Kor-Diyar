@@ -1,6 +1,14 @@
 {
- "surum": "2026.12.30.282",
+ "surum": "2026.12.30.283",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Ninja hançer savuruşları",
+   "maddeler": [
+    "Ninjanın hançerle dört vuruşu baştan yapıldı: omuz üstünden çapraz iniş, kalçadan yükselen kesiş, geriden geniş biçme ve sıçrayıp iki hançerle indirme.",
+    "Her vuruşta bel ve bacaklar da çalışır, bıçak izi daha geniştir. Hasar, vuruş hızı ve yay değişmedi."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Saldırgan ismi ve ölüm ekranı",

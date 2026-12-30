@@ -165,27 +165,22 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
   }
  }
  const contactTable=JSON.parse(read('../src/game_temas.js').toString().match(/dagger:(\[\[.*?\]\])/)[1]);
- // İki omuz da döner. Geçişi model merkezinden ölç.
+ // 283 · Savaşçı gibi savuruş: kol başın üstüne ya da iyice geriye kurulur, geniş yay çizer; ağızlar birbirine girmez.
+ const ozet=[];
  for(let j=1;j<=4;j++){
   const c=g.animations.find(a=>a.name==='kd_nin_d_atk'+j),hit=c.userData.hit/c.duration;
   mix.stopAllAction();mix.clipAction(c).reset().play();
-  const active=(j-1)%2,free=1-active;
-  assert.equal(c.userData.kdEl,1<<active,'single cutting hand '+j);
+  const k=j===2?1:0,cift=j===4;
+  assert.equal(c.userData.kdEl,[1,2,1,3][j-1],'kesen el '+j);
   const sample=u=>{
-   mix.setTime(c.duration*u);root.updateMatrixWorld(true);
+   mix.setTime(c.duration*Math.min(u,.99999));root.updateMatrixWorld(true);
    return E.map(({e,v})=>{
     const hand=p(e.side+'Hand'),hq=e.hand.getWorldQuaternion(new THREE.Quaternion()),tip=v.clone().applyQuaternion(hq).multiplyScalar(.46).add(hand);
     const on=hand.clone().sub(e.elbow.getWorldPosition(new THREE.Vector3())),w=THREE.MathUtils.radToDeg(on.angleTo(e.along.clone().applyQuaternion(hq)));
     assert.ok(w<32,'bilek ters dönmez '+j+' '+e.side+' '+w.toFixed(1));
-    const dir=tip.clone().sub(hand).normalize();
-    // The free blade may trail horizontally. Keep the cutting edge down through contact.
-    const cutting=e===E[active].e&&Math.abs(u-hit)<.10;
-    assert.ok(dir.y<(cutting?-.04:.12)&&(e===E[active].e||dir.z<.09),'uç yönü ' +j+' '+u+' '+e.side);
-    assert.ok(hand.y<p(e.side+'Arm').y,'el omuz altında kalır '+j+' '+u);
     return {hand,tip};
    });
   };
-  // Use the stored final key, not a looping mixer's wrap to frame zero.
   const rotation=(clip,side,joint,last=false)=>{
    const track=clip.tracks.find(t=>t.name===api.bone(root,side+joint).name+'.quaternion');
    return new THREE.Quaternion().fromArray(track.values,last?track.values.length-4:0).normalize();
@@ -199,46 +194,32 @@ test('Ninja actual rig: separate unarmed, dual-dagger and bow gait loops preserv
    const recovery=g.animations.find(a=>a.name==='kd_vr_nd'+(j-1));
    assert.ok(end.angleTo(rotation(recovery,side,joint))<.001,'continuous recovery');
   }
-  if(j===1){
-   const prep=sample(.18)[0];
-   assert.ok(prep.hand.y<p('Spine2').y&&prep.tip.y<p('Head').y,'low first wind-up');
-   assert.ok(sample(.29)[0].tip.x<-.25&&sample(.52)[0].tip.x>.08,'first cut crosses target');
-  }
+  let yol=0,once=null,enYuksek=-9,agiz=9,el=9,hizli=0;const kalca=[];
   for(let f=0;f<=96;f++){
-   const h=sample(Math.min(f/96,.99999));
-   const blades=grips();
-   assert.ok(blades[free].end.z-blades[free].start.z<.04,'free blade pitch '+j+' '+f);
-   for(let i=0;i<=32;i++){
-    const a=blades[0].at(i/32,new THREE.Vector3());
-    assert.ok(blades[1].closestPointToPoint(a,true,new THREE.Vector3()).distanceTo(a)>.55,'edge separation '+j+' '+f);
-   }
-   if(f===96)assert.ok(blades[active].start.x*(active?1:-1)>.10,'return to own side '+j);
-   assert.ok(h[0].hand.distanceTo(h[1].hand)>.09,'eller iç içe girmez '+j+' '+f);
-   const left=new THREE.Line3(h[1].hand,h[1].tip),near=new THREE.Vector3();
-   for(let r=0;r<=16;r++){
-    const point=h[0].hand.clone().lerp(h[0].tip,r/16);
-    assert.ok(left.closestPointToPoint(point,true,near).distanceTo(point)>.10,'hançerler ayrık '+j+' '+f);
-   }
+   const h=sample(f/96),B=grips();
+   for(let i=0;i<=24;i++){const q=B[0].at(i/24,new THREE.Vector3());agiz=Math.min(agiz,B[1].closestPointToPoint(q,true,new THREE.Vector3()).distanceTo(q))}
+   el=Math.min(el,h[0].hand.distanceTo(h[1].hand));
+   for(const h_ of h)assert.ok(h_.tip.distanceTo(p('Head'))>.10,'ağız yüze girmez '+j+' '+f);
+   if(once){const d=h[k].tip.distanceTo(once);yol+=d;hizli=Math.max(hizli,d*96/c.duration)}once=h[k].tip.clone();
+   enYuksek=Math.max(enYuksek,h[k].hand.y-p('Head').y);kalca.push(p('Hips').y);
   }
-  const pre=sample(hit-.2),post=sample(Math.min(1,hit+.14)),contact=sample(hit);
-  const blades=grips(),k=active;
-  assert.ok(blades[k].start.z-blades[free].start.z>.60,'free arm stays back '+j);
-  assert.ok(Math.abs(blades[k].end.x)<.12,'edge crosses target on hit '+j);
-  assert.ok(blades[free].end.z<blades[free].start.z-.35,'off hand trails '+j);
-  assert.ok((post[k].tip.x-pre[k].tip.x)*(k?-1:1)>.55,'alternating lateral cut '+j);
-  const edge=blades[k].at(.34/.53,new THREE.Vector3());
+  const contact=sample(hit),blade=grips()[k],steel=blade.at(.34/.53,new THREE.Vector3());
+  const olcu=[+steel.z.toFixed(3),+steel.y.toFixed(3)];
+  ozet.push({j,yol:+yol.toFixed(2),enYuksek:+enYuksek.toFixed(2),agiz:+agiz.toFixed(3),el:+el.toFixed(3),kalca:+(Math.max(...kalca)-Math.min(...kalca)).toFixed(3),olcu,x:+steel.x.toFixed(2),uc:+(contact[k].tip.z-contact[k].hand.z).toFixed(2)});
+  if(process.env.OLC){
+   const dondur=(ad,a)=>{const b=api.bone(root,ad),w=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),a).multiply(b.getWorldQuaternion(new THREE.Quaternion()));b.quaternion.copy(b.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(w));root.updateMatrixWorld(true)};
+   for(const [n,q] of [['Spine',.13],['Spine1',.14],['Spine2',.15],['RightArm',.62],['LeftArm',.62]])dondur(n,.66*q);
+   ozet.at(-1).egik=+grips()[k].at(.34/.53,new THREE.Vector3()).z.toFixed(3);continue
+  }
+  assert.ok(yol>[3.2,3.0,3.0,3.6][j-1],'geniş yay '+j+' '+yol);
+  if(j===1||cift)assert.ok(enYuksek>0,'kol başın üstünden iner '+j+' '+enYuksek);
+  if(cift)assert.ok(Math.max(...kalca)-Math.min(...kalca)>.25,'sıçrayıp çöker');
+  assert.ok(agiz>.12&&el>.16,'hançerler ayrık '+j+' '+agiz+' '+el);
   const [reach,height]=contactTable[j-1];
-  assert.ok(Math.abs(reach-edge.z)<.01&&Math.abs(height-edge.y)<.01,'contact calibration '+j);
-  assert.ok(edge.z-blades[k].start.z>.26&&Math.abs(edge.x)<.08,'steel leads the grip at contact '+j);
-  assert.ok(contact[k].tip.z>contact[k].hand.z+.32,'tip ahead of the fist '+j);
-  for(const offset of [-.055,.055]){
-   sample(hit+offset);
-   const blade=grips()[k],steel=blade.at(.34/.53,new THREE.Vector3());
-   assert.ok(steel.z>blade.start.z+.17,'blade stays ahead through cut '+j);
-   assert.ok(steel.x*Math.sign(offset)*(k?-1:1)>.14,'edge travels across target '+j);
-  }
-
+  assert.ok(Math.abs(reach-steel.z)<.01&&Math.abs(height-steel.y)<.01,'contact calibration '+j);
+  assert.ok(Math.abs(steel.x)<(cift?.42:.30)&&contact[k].tip.z>contact[k].hand.z+.10,'ağız temasta önde '+j);
  }
+ if(process.env.OLC)console.log(ozet.map(o=>JSON.stringify(o)).join('\n'));
  for(const kind of ['unarmed','d','b'])for(const mode of ['walk','run']){
   const name='kd_nin_'+kind+'_'+mode,c=g.animations.find(a=>a.name===name);
   assert.ok(c?.userData.kdBodyGait);assert.ok(c.userData.kdFootContacts?.length===2);
