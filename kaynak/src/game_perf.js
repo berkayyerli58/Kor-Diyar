@@ -37,9 +37,9 @@ InstLOD.prototype.finalize=function(){const n=this.items.length;this.pos=this.it
    im.castShadow=src.castShadow&&L===0;im.receiveShadow=true;im.matrixAutoUpdate=false;im.computeBoundingSphere();im.frustumCulled=true;im.visible=false;im.userData.cell=1;scene.add(im);return im}));
   c.cur=-2;this.cells.push(c)}
  this.update(camera.position)};
-InstLOD.prototype.update=function(cp){if(!this.cells)return;const m=Q.lod;
+InstLOD.prototype.update=function(cp){if(!this.cells)return;const m=Q.lod,sin=typeof kdUfukSinir==='function'?kdUfukSinir():Infinity;
  for(const c of this.cells){const d=Math.max(0,Math.hypot(c.cx-cp.x,c.cz-cp.z)-c.r*.6);let lv=-1;
-  for(let k=0;k<this.dists.length;k++){const lim=this.dists[k]*m+(c.cur===k?6:0);if(d<lim){lv=k;break}}
+  for(let k=0;k<this.dists.length;k++){const lim=this.dists[k]*m+(c.cur===k?6:0);if(d<lim){lv=k;break}}if(d>sin)lv=-1;
   if(lv!==c.cur){for(let k=0;k<c.lv.length;k++)for(const im of c.lv[k])im.visible=k===lv;c.cur=lv}}};
 
 /* ---------- 3) Grafik ön ayarları (gerçek yük farkı) ---------- */

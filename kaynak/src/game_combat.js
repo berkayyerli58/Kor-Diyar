@@ -218,11 +218,12 @@ function landImpact(t,heavy,melee,opts={}){
  kdContactVisual(t,heavy,melee,opts,t.kdCritical);
  if(t.dead||!t.obj||t.kind==='stone')return true;
  // Var olan hit klibi yalnızca müsait yaratıkta oynatılır; saldırısı kesilmez, boss sersemletilmez.
- if(t.kind==='mob'&&t.an?.lock<=0&&t.ch?.acts?.hit){
+ if(t.kind==='mob'&&!t.kdRush&&t.an?.lock<=0&&t.ch?.acts?.hit){
   t.an.once('hit',Math.max(1.4,(t.ch.acts.hit.getClip?.()?.duration||.4)/.32),.045);
   t.an.lock=Math.min(t.an.lock,heavy?.30:.20);
  }
- if((melee||heavy)&&t.kind==='mob'&&(heavy||!t.kdSaberAtk)){
+ // Başlamış saldırı sıradan vuruşla bozulmaz; yalnız serinin son, ağır darbesi keser.
+ if((melee||heavy)&&t.kind==='mob'&&(heavy||!t.kdSaberAtk&&!t.kdRush)){
   const d=Math.max(.1,d2(t)),dir=opts.dir??face,v=kdMeleeRecoil(P.cls,heavy)*(opts.weight||1)*(t.elite?.45:1)*(opts.secondary?.72:1)*(melee?1:.6);
   const dx=t.x-P.x,dz=t.z-P.z;
   t.kx=d2(t)<.1?Math.sin(dir)*v:dx/d*v;t.kz=d2(t)<.1?Math.cos(dir)*v:dz/d*v;t.kt=heavy?.30:.14;t.kdRecoilDuration=t.kt;

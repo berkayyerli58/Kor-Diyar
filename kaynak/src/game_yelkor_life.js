@@ -44,7 +44,10 @@ function yelkorLandmarks(){
 const KD_WEATHER={acik:['Güneşli',{c:0,f:0,r:0,s:0}],bulut:['Bulutlu',{c:.75,f:.1,r:0,s:0}],yagmur:['Yağmurlu',{c:.85,f:.16,r:.9,s:0}],firtina:['Fırtınalı',{c:1,f:.24,r:1.5,s:1}],sis:['Sisli',{c:.5,f:1,r:0,s:0}]};
 const KD_HOURS={sabah:['Sabah',.034],ogle:['Öğle',.25],aksam:['Akşam',.485],mavi:['Mavi saat',.541],gece:['Gece',.75]};
 const kdSky={w:'',h:'',now:{c:0,f:0,r:0,s:0},grey:new THREE.Color(),bolt:0,flash:0,reduceFlash:typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches,next:9};
-function kdDayPhase(){return KD_HOURS[kdSky.h]?.[1]??((Date.now()+kdServerOffset)/1080000+.25)%1}
+// Doğal döngü üç saattir: 130 dakikası sabah ve gündüz, kalanı akşam ve gece. [döngü payı, gökyüzü anı]
+const KD_GUN=[[0,.075],[.72,.40],[.80,.485],[.86,.56],[.93,.80],[1,1.075]],KD_GUN_SURE=10800,KD_YAGMUR_ARA=7200;
+function kdGunAni(u){let i=1;while(i<KD_GUN.length-1&&u>KD_GUN[i][0])i++;const [a,b]=KD_GUN[i-1],[c,d]=KD_GUN[i];return (b+(d-b)*(u-a)/(c-a))%1}
+function kdDayPhase(){return KD_HOURS[kdSky.h]?.[1]??kdGunAni(((Date.now()+kdServerOffset)/1000/KD_GUN_SURE)%1)}
 function kdSetSky(w,h){kdSky.w=KD_WEATHER[w]?w:'';kdSky.h=KD_HOURS[h]?h:''}
 // Shared, bounded sun/sky state. All light colours are converted to linear by THREE.Color.
 const kdAir={day:1,dusk:0,blue:0,night:0,az:0,elevation:1,cloud:0,fog:0,rain:0,wind:0,
@@ -67,8 +70,9 @@ function kdAtmosphere(phase,W){
 }
 function kdTickSky(dt){
  const to=KD_WEATHER[kdSky.w]?.[1],k=1-Math.exp(-Math.max(0,dt)*.55);
- const t=to?0:((Date.now()+(typeof kdServerOffset==='number'?kdServerOffset:0))/1000)%600;
- const auto=to?0:kdAirStep(452,472,t)*(1-kdAirStep(555,581,t));
+ const t=to?0:((Date.now()+(typeof kdServerOffset==='number'?kdServerOffset:0))/1000)%KD_YAGMUR_ARA;
+ // İki saatte bir, beş dakikalık hafif yağmur; bulutlar yavaşça toplanıp dağılır.
+ const auto=to?0:.38*kdAirStep(6600,6720,t)*(1-kdAirStep(7020,7180,t));
  const W=kdSky.now;
  for(const q in W)W[q]+=((to?.[q]??(q==='r'?auto:q==='c'?.82*auto:q==='f'?.14*auto:0))-W[q])*k;
  const target=kdDayPhase();
@@ -89,7 +93,7 @@ function kdTickSky(dt){
  }
 }
 /* A slow ambient daylight cycle, no extra lights or shader recompiles. */
-let yelkorLightT=0,yelkorLightBases=null;
+const kdPusMavi=new THREE.Color(0xa9c4d8);let yelkorLightT=0,yelkorLightBases=null;
 {const old=update;update=function(dt){old(dt);if(!started||!window.__ready)return;yelkorLightT+=dt;if(yelkorLightT>=.3){yelkorLightT=0;
  for(const f of YELKOR_FLAGS){for(let i=0;i<f.b.count;i++){const x=f.b.getX(i),y=f.b.getY(i);f.b.setZ(i,(1+kdSky.now.s*.48)*Math.sin(now*1.45+f.phase+x*2.5+y*.8)*.13*f.scale*Math.min(1,Math.abs(y)/2)*Math.min(1,x))}f.b.needsUpdate=true}
  }
@@ -116,7 +120,7 @@ let yelkorLightT=0,yelkorLightBases=null;
  scene.environmentIntensity=kdSky.baseEnv+.19*kdSky.flash;
  if(scene.fog){
   scene.fog.color.copy(a.haze);
-  scene.fog.density=Q.fog*(.20+.13*(1-day)+.38*Math.min(1,W.r))+.0098*W.f+.0015*cloud;
+  scene.fog.density=Q.fog*(.20+.13*(1-day)+.38*Math.min(1,W.r))+.0098*W.f+.0015*cloud;if(!kdHdOn()&&kdUfukVar()){scene.fog.density=Math.max(scene.fog.density,1.6/kdUfukR());scene.fog.color.lerp(kdPusMavi,.6*day*(1-W.r)*(1-.6*cloud))}
  }
  renderer.toneMappingExposure=.88+.08*dusk+.15*blue+.19*night+.035*cloud;
 }}

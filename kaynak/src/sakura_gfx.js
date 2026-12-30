@@ -56,9 +56,9 @@ class SkField{
   this.list=[...this.cells.values()].map(c=>({m:new Float32Array(c.m),c:new Float32Array(c.c),n:c.m.length/16,s:new THREE.Sphere(new THREE.Vector3((c.x0+c.x1)/2,(c.y0+c.y1)/2+this.h*.45,(c.z0+c.z1)/2),Math.hypot(c.x1-c.x0,c.z1-c.z0,c.y1-c.y0)/2+this.rad)}));this.cells=null;
   this.meshes=this.levels.map((parts,L)=>parts.map(p=>{const im=new THREE.InstancedMesh(p.geo,p.mat,Math.max(1,this.n));im.count=0;im.frustumCulled=false;im.castShadow=p.cast??(L===0&&this.o.cast!==false);im.receiveShadow=p.receive!==false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);if(!this.o.notint){im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,this.n)*3),3);im.instanceColor.setUsage(THREE.DynamicDrawUsage)}im.matrixAutoUpdate=false;if(p.depth)im.customDepthMaterial=p.depth;root.add(im);return im}));return this}
  update(cx,cy,cz,fr){
-  if(!this.list)return;const cnt=this.levels.map(()=>0),q=Q.lod;
+  if(!this.list)return;const cnt=this.levels.map(()=>0),q=Q.lod,sin=kdUfukSinir();
   for(const c of this.list){const d=Math.hypot(c.s.center.x-cx,c.s.center.z-cz)-c.s.radius*.55;let L=-1;for(let k=0;k<this.dists.length;k++)if(d<this.dists[k]*q){L=k;break}
-   if(L<0||(d>38&&!fr.intersectsSphere(c.s)))continue;
+   if(L<0||d>sin||(d>38&&!fr.intersectsSphere(c.s)))continue;
    for(const im of this.meshes[L]){im.instanceMatrix.array.set(c.m,cnt[L]*16);if(im.instanceColor)im.instanceColor.array.set(c.c,cnt[L]*3)}cnt[L]+=c.n}
   this.meshes.forEach((ps,L)=>ps.forEach(im=>{const n=cnt[L];im.visible=n>0;if(im.count===n&&n===0)return;im.count=n;if(!n)return;im.instanceMatrix.clearUpdateRanges();im.instanceMatrix.addUpdateRange(0,n*16);im.instanceMatrix.needsUpdate=true;if(im.instanceColor){im.instanceColor.clearUpdateRanges();im.instanceColor.addUpdateRange(0,n*3);im.instanceColor.needsUpdate=true}}))}
 }

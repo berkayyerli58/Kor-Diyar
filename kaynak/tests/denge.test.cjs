@@ -45,7 +45,7 @@ test('sandıklar: Yelkor ve Gülçan’dan Yüce Ruh Taşı çıkmaz, Ayaz’dan
 });
 test('sıradan yaratık: oranlar tabloyla aynı, +4 ve üstü ile yasaklı ödüller düşmez',()=>{
  let s=11;const r=()=>(s=s*16807%2147483647)/2147483647,n=60000,o={};for(let i=0;i<n;i++)for(const x of O.kdGanimetCek(D,D.ganimet,{r})){const k=x.tur+(x.r??'');o[k]=(o[k]||0)+1;assert.ok(!(x.plus>3));assert.ok(['iksir','buyuk','esya'].includes(x.tur))}
- for(const [k,p] of [['iksir',12],['buyuk',3],['esya0',5],['esya1',.8],['esya2',.1]])assert.ok(Math.abs(o[k]/n*100-p)<.5,k+o[k]/n);
+ for(const [k,p] of [['iksir',7],['buyuk',1.5],['esya0',1.6],['esya1',.3],['esya2',.04]])assert.ok(Math.abs(o[k]/n*100-p)<.35,k+o[k]/n);
 });
 test('efsun değerleri eşya seviyesinin sınırında kalır; en yüksek değer nadirdir',()=>{
  let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;

@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.30.271';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.30.272';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -605,7 +605,7 @@ const DEF={
   alkarisi:{name:'Alkarısı',model:'Demon',lvl:16,hp:12000,atk:70,def:14,spd:6,exp:4000,gold:2500,size:2.6,x:-230,z:-260,respawn:90,slamDmg:140,slamR:9,slamCd:8,chargeDmg:110,chargeCd:11,summon:'orumcek',sumCount:4,enrage:25,color:'#6a2445'},
   tepegoz:{name:'Tepegöz',model:'Orc_Skull',lvl:30,hp:40000,atk:140,def:30,spd:5,exp:16000,gold:9000,size:3.6,x:-300,z:300,respawn:120,slamDmg:260,slamR:12,slamCd:9,chargeDmg:200,chargeCd:12,summon:'golem',sumCount:3,enrage:25,color:'#9a6a46'}
  },
- upgrade:{chance:[100,100,100,90,80,65,50,35,20],cost:[150,300,600,1200,2500,5000,10000,25000,50000],burnFrom:6,carpan:[1,1.5,2,3,4,5,6,8,10,12,15,18,22,28]},
+ upgrade:{chance:[98,95,90,75,65,55,35,25,15],cost:[150,300,600,1200,2500,5000,10000,25000,50000],burnFrom:0,carpan:[1,1.5,2,3,4,5,6,8,10,12,15,18,22,28]},
  efsun:{addChance:70,max:5,pool:[
   {k:'hp',n:'Maks. HP',min:100,max:2000,p:0,t:'zirh kolye kask'},
   {k:'mp',n:'Maks. MP',min:50,max:600,p:0,t:'kolye kask'},
@@ -643,7 +643,7 @@ function kdDengeGoc(c){
  if(o.efsun)o.efsun={...o.efsun,pool:undefined};if(o.efsun)delete o.efsun.pool;
  if(c.loot)o.loot=Object.fromEntries(['pickRange','despawn','maxGround'].filter(k=>Number.isFinite(c.loot[k])).map(k=>[k,c.loot[k]]));
  o.dengeGoc=266;return o}
-let CFG=(()=>{const c=ls('kut_cfg_v5');if(c&&c.dengeGoc!==266){ls('kut_cfg_yedek_265',c);const y=kdDengeGoc(c);ls('kut_cfg_v5',y);return merge(DEF,y)}if(c?.denge&&c.denge.surum!==KD_DENGE_SURUM){delete c.denge.can;c.denge.surum=KD_DENGE_SURUM}/* 269: yaratık canı tablosu yenilendi, öteki ayarlar durur */return merge(DEF,c)})();CFG.dengeGoc=266;
+let CFG=(()=>{const c=ls('kut_cfg_v5');if(c&&c.dengeGoc!==266){ls('kut_cfg_yedek_265',c);const y=kdDengeGoc(c);ls('kut_cfg_v5',y);return merge(DEF,y)}if(c?.denge&&c.denge.surum!==KD_DENGE_SURUM){if(!(c.denge.surum>=2))delete c.denge.can;for(const k of ['ganimet','malz','tas','mobVurus','sandik'])delete c.denge[k];if(c.upgrade){delete c.upgrade.chance;delete c.upgrade.burnFrom}c.denge.surum=KD_DENGE_SURUM}/* 269: yaratık canı tablosu yenilendi, öteki ayarlar durur */return merge(DEF,c)})();CFG.dengeGoc=266;
 const saveCfg=()=>ls('kut_cfg_v5',CFG);
 const kdDn=()=>CFG.denge;
 // Denge 103: eski kayıtlı saldırı değerleri bir kez yenilenir.
@@ -853,7 +853,7 @@ function setTarget(e){target=e;$('#tf').hidden=!e;updTF()}
 function updTF(){if(!target)return;const c=cfgOf(target);if(!c){setTarget(null);return}
  $('#tfn').textContent=(target.elite?'Elit ':'')+c.name;$('#tfl').textContent=`Sv. ${c.lvl}`+(target.kind==='boss'?' · PATRON':target.korKey?' · Kor Taşı':target.kind==='stone'?' · Kadim Mühür · '+((SEALDEF[target.type]||{}).el||''):'');
  $('#tfb').style.width=clamp(target.hp/target.maxhp*100,0,100)+'%';$('#tfh').textContent=`${fmt(Math.max(0,target.hp))} / ${fmt(target.maxhp)}`;
- $('#tfs').textContent=target.kind==='stone'?`Koruyucu dalgası: ${target.waveDone}/${c.waves} · Yetenek: ${c.skill}`:target.kind==='boss'?(target.enr?'ÖFKELİ! Saldırılar hızlandı':`Yetenekler: Yer Darbesi, Hücum, Çağırma`):`Yetenek: ${c.skill}`}
+ $('#tfs').textContent=target.kind==='stone'?target.korKey?`Koruyucu kademesi: ${target.waveDone} / 3`:`Koruyucu dalgası: ${target.waveDone}/${c.waves}`:target.kind==='boss'?(target.enr?'ÖFKELİ! Saldırılar hızlandı':`Yetenekler: Yer Darbesi, Hücum, Çağırma`):`Yetenek: ${c.skill}`}
 const canBeHit=()=>!dead;
 const inSafe=()=>navRegion(P.x,P.z)==="sakura"||Math.hypot(P.x-SAFE.x,P.z-SAFE.z)<SAFE.r;
 const d2=e=>Math.hypot(e.x-P.x,e.z-P.z);
@@ -882,7 +882,7 @@ function kdImpactOffset(dt,enabled=true){
 // Düz vuruş sabittir: aynı silah, aynı yaratık, hep aynı sayı. Yalnız kritik, delici, artı basma ve eşya değiştirir.
 const KD_DUZ=new Set(['normal','finisher','secondary']),kdZar=kind=>KD_DUZ.has(kind)?1:R(.9,1.1);
 // Beceri ve süreli hasar düz vuruşun katı olarak yazılır: savunma her küçük darbeden ayrı ayrı düşülmez, toplam hedeflenen kadar olur.
-function hurtEnt(e,mult,kind){if(e.dead)return;const c=cfgOf(e),kat=kind==='skill'||kind==='dot'?mult/kdDuzBirim():1;let base=S.atk*kdZar(kind)*mult/kat;let def=c.def,cls='';
+function hurtEnt(e,mult,kind){if(e.dead)return;const c=cfgOf(e),kat=kind==='skill'||kind==='dot'?mult/kdDuzBirim():1;let base=S.atk*kdZar(kind)*mult/kat;let def=c.def*(e.kind==='stone'?kdDn().tas.savunma/100:1),cls='';
  const delici=Math.random()*100<S.pierce&&def>0;if(delici)def=0;
  let d=kdDengeVerilen(kdDn(),base,def)*kat;d*=1+(e.kind==='mob'?S.vsmon:e.kind==='stone'?S.vsstone:S.vsboss)/100;if((kind==='normal'||kind==='finisher'||kind==='secondary')&&S.ort)d*=1+S.ort/100;
  const crit=Math.random()*100<S.crit;e.kdCritical=crit;if(crit){d*=2;cls='cr'}
@@ -959,7 +959,9 @@ function stepTo(e,tx,tz,spd,dt){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if
 // Aynı hareket üst üste gelmez.
 function kdPickAttack(e){const A=e.an.c.acts,all=['atk1','atk2','atk4','atk5'].filter(n=>A[n]),l=all.filter(n=>n!==e.kdLastAtk);return e.kdLastAtk=(l.length?l:all)[Math.floor(Math.random()*(l.length||all.length))]||'atk1'}
 // Vuruşlar ara vermeden gelir: iki saldırı arası en az-en çok saniye. dmg, sıklaşan vuruşun toplam hasarını eski düzeyde tutar.
-const KD_MOB_TEMPO={min:1.45,max:1.8,dmg:.66};
+const KD_MOB_TEMPO={get min(){return kdDn().mobVurus.enAz},get max(){return Math.max(this.min,kdDn().mobVurus.enCok)},get dmg(){return KD_MOB_GUC*kdDn().mobVurus.guc/100}},KD_MOB_GUC=.66;
+// Patronlar kendi gücünde kalır; sıradan yaratığın vuruşu oyuncunun canına ve zırhına göre ayarlıdır (denge_veri.js · KD_VURUS_REF).
+const kdMobKat=(e,c)=>e.chief||!(c.lvl>0)?KD_MOB_TEMPO.dmg:kdVurusHamOf(kdDn(),c.lvl)/(16+7*c.lvl+.2*c.lvl*c.lvl)*kdDn().mobVurus.guc/100;
 // Commit once to the target line. Only the local AI owns this stride.
 // Progress uses the combat clock, including the final partial frame at kdHit.
 function kdRushStart(e,c,hit,duration,heavy,weapon=null,lastHit=hit){
@@ -1042,7 +1044,7 @@ function mobAttack(e,c,m){e.atkT=1.6;const ua=e.an;const clip=m>1?'atk3':kdPickA
  const a=kdRushStart(e,c,impact,d,m>1);
  later(impact,()=>{
   if(!kdRushContact(e,a))return;
-  const damage=hurtMe(c.atk*m*(m===1?kdFuryRisk():1)*(e.starter?KD_MOB_TEMPO.dmg:1)*(e.chief?1.4:kdElitMi(e)?kdDn().elit.atk/100:e.elite?1.4:1)*R(.9,1.1),false,e,m>1);
+  const damage=hurtMe(c.atk*m*(m===1?kdFuryRisk():1)*(e.starter?kdMobKat(e,c):1)*(e.kdGuc||1)*(e.chief?1.4:kdElitMi(e)?kdDn().elit.atk/100:e.elite?1.4:1)*R(.9,1.1),false,e,m>1);
   if(damage>0)kdRushImpact(e,a)
  })
 }
@@ -1119,7 +1121,7 @@ function kdKorVisual(e,c,dt,dist){
 }
 function updStone(e,dt){const c=cfgOf(e);const u=e.obj.userData;u.cr.rotation.y+=dt*.25;u.rune.rotation.z+=dt*.6;const k=.75+.35*Math.sin(now*2.2+e.x);const ck=u.crack||0;u.mat.emissiveIntensity=(e.flash>0?2:k)*(1+ck*1.6)+(ck>.5&&Math.random()<.08?1.5:0);u.cr.position.y=(u.shape==='float'?.2+Math.sin(now*1.3+e.x)*.25:-.04);u.rune.material.opacity=.35+.25*k;
  const dist=d2(e);if(e.korKey)kdKorVisual(e,c,dt,dist);
- if(dist<12&&canBeHit()&&(!u.skm||e.hp<e.maxhp)){e.sT-=dt;if(e.sT<=0){e.sT=c.sCd;ringFx(e.x,H(e.x,e.z)+.4,e.z,8,new THREE.Color(c.color).getHex(),.6);pop(e.x,H(e.x,e.z)+5.5,e.z,c.skill,'sk');if(d2(e)<8)hurtMe(c.sDmg,true,e,true)}}}
+}// Taş kendisi vurmaz; yalnız koruyucuları saldırır.
 
 let saveT=0,mmT=0,hudT=0,frameN=0;
 let kdCamGround=null;

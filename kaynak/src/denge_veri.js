@@ -2,7 +2,7 @@
    Savaş, demirci, ganimet, sandık, bilgi paneli ve yönetim paneli aynı tablodan okur: CFG.denge (demirci oranları CFG.upgrade, efsun havuzu CFG.efsun).
    Bu dosyadaki işlevler sahneye, DOM'a ve oyuncu kaydına dokunmaz; zar dışarıdan verilir. İleride sunucu aynı dosyayı çalıştırabilir.
    Yaratık canı oyun odasında da kullanılır: oyun/sohbet.js içindeki KD_CAN aynı sayılardır. */
-const KD_DENGE_SURUM=2,KD_KADEME=[1,8,15,20,25,30,35,40,45,50,55,60,65,70];
+const KD_DENGE_SURUM=3,KD_KADEME=[1,8,15,20,25,30,35,40,45,50,55,60,65,70];
 // Aradaki artılar: +1 ve +2, +0 ile +3 arasını; +4 ve +5, +3 ile +6 arasını doldurur.
 const kdSatirDoldur=([a,d,g,h,i,j])=>[a,a+(d-a)*.30,a+(d-a)*.63,d,d+(g-d)*.30,d+(g-d)*.63,g,h,i,j].map(Math.round);
 const KD_SILAH_GUC=[[9,11,13,16,19,23,28,34,41,50],...[[34,43,57,66,77,90],[60,74,95,108,124,145],[92,112,142,160,183,210],[122,148,185,208,238,275],[152,185,235,267,305,350],[184,225,285,325,370,425],[216,268,340,390,450,515],[248,310,400,460,530,610],[280,355,460,530,615,710],[360,445,570,660,760,880],[445,550,700,810,940,1080],[535,660,845,980,1135,1310],[640,795,1020,1180,1370,1580]].map(kdSatirDoldur)];
@@ -33,11 +33,13 @@ const KD_MALZ_GULCAN={25:['mz_kumas',10],26:['mz_bicak',9],27:['mz_okucu',8],28:
  '40b':['mz_silah',2],'41b':['mz_kizil',5],'42b':['mz_muhur',4],'44b':['mz_gulcan',3]};
 const KD_MALZ_AYAZ={45:['mz_dpence',8],46:['mz_kpost',8],47:['mz_kpost',8],48:['mz_kpost',7],49:['mz_dpence',8],50:['mz_dpence',7],51:['mz_bzirh',5],52:['mz_bzirh',5],53:['frost',7],54:['mz_ayaz',4],55:['mz_bdis',6],56:['mz_bdis',8],57:['mz_kutup',2],58:['mz_bzirh',5],
  59:['mz_kadimb',2],60:['mz_kadimb',2],'46b':['mz_dboynuz',5],'47b':['mz_dboynuz',5],'48b':['frost',7],'50b':['mz_bdis',6],'52b':['mz_dboynuz',5],'53b':['mz_ayaz',4],'54b':['mz_ayaz',5],'56b':['mz_kalp',2],'60b':['mz_kalp',2]};
+const KD_MALZ_KAT=.4;// 272: bölge malzemesi daha seyrek düşer
 // Türün kimliğinden varsayılan malzemesi. Öfkeli ve hâkim hâller iki kat oranla düşürür.
+const kdMalzAz=L=>L.map(([k,v])=>[k,Math.round(v*KD_MALZ_KAT*100)/100]);
 function kdMalzVars(tip){
- if(KD_MALZ_YELKOR[tip])return KD_MALZ_YELKOR[tip];const m=/^(sk|ay)_(\d+b?)([fh]?)$/.exec(tip);
- if(m){const q=(m[1]==='sk'?KD_MALZ_GULCAN:KD_MALZ_AYAZ)[m[2]];return q?[[q[0],q[1]*(m[3]?2:1)]]:[]}
- return /^zn_/.test(tip)&&tip!=='zn_kralice'?[['mz_ag',5]]:[]}
+ if(KD_MALZ_YELKOR[tip])return kdMalzAz(KD_MALZ_YELKOR[tip]);const m=/^(sk|ay)_(\d+b?)([fh]?)$/.exec(tip);
+ if(m){const q=(m[1]==='sk'?KD_MALZ_GULCAN:KD_MALZ_AYAZ)[m[2]];return q?kdMalzAz([[q[0],q[1]*(m[3]?2:1)]]):[]}
+ return /^zn_/.test(tip)&&tip!=='zn_kralice'?kdMalzAz([['mz_ag',5]]):[]}
 // Seçilmiş harita: sandıkta düşebilen bölge malzemeleri [kimlik, ağırlık].
 const KD_BOLGE_MALZ={yelkor:[['mz_tavsan',12],['mz_tavdis',10],['mz_yun',12],['mz_tilki',10],['mz_domuz',9],['mz_geyik',8],['mz_kurt',7],['mz_ayi',6],['mz_kaplan',5],['mz_orman',5],['mz_hudut',4]],
  gulcan:[['mz_kumas',12],['mz_bicak',11],['mz_okucu',10],['mz_deri',9],['mz_demir',8],['mz_kizil',7],['mz_madalyon',5],['mz_muhur',4],['mz_gulcan',3],['mz_silah',3]],
@@ -74,9 +76,9 @@ const KD_SANDIK={
 const KD_YASAK=['change','add'];
 const kdS=(k,ch,x)=>({k,ch,...x}),kdSM=(id,ch,x)=>({k:'mat',id,ch,...x});
 const KD_SANDIK_TABLO={
- yelkor:[kdS('iksir',65,{min:2,max:4}),kdS('esya',35,{r:0}),kdS('esya',10,{r:1}),kdS('malz',35,{min:1,max:2}),kdSM('upstone',12),kdS('cry',20),kdS('kitap',2),kdSM('protect',.5)],
- gulcan:[kdS('buyuk',50,{min:2,max:4}),kdS('esya',35,{r:0}),kdS('esya',15,{r:1}),kdS('malz',40,{min:1,max:3}),kdSM('upstone',25),kdS('cry',20),kdS('kitap',8),kdSM('protect',2)],
- ayaz:[kdS('esya',35,{r:0}),kdS('esya',20,{r:1}),kdS('malz',40,{min:1,max:3}),kdSM('upstone',35),kdS('cry',20),kdS('kitap',15),kdSM('protect',4),kdSM('grandstone',5)],
+ yelkor:[kdS('iksir',65,{min:2,max:4}),kdS('esya',20,{r:0}),kdS('esya',6,{r:1}),kdS('malz',22,{min:1,max:1}),kdSM('upstone',8),kdS('cry',12),kdS('kitap',2),kdSM('protect',.5)],
+ gulcan:[kdS('buyuk',50,{min:2,max:4}),kdS('esya',20,{r:0}),kdS('esya',9,{r:1}),kdS('malz',26,{min:1,max:2}),kdSM('upstone',15),kdS('cry',20),kdS('kitap',8),kdSM('protect',2)],
+ ayaz:[kdS('esya',20,{r:0}),kdS('esya',12,{r:1}),kdS('malz',26,{min:1,max:2}),kdSM('upstone',20),kdS('cry',20),kdS('kitap',15),kdSM('protect',4),kdSM('grandstone',5)],
  p_yelkor:[kdS('iksir',80,{min:3,max:6}),kdS('esya',35,{r:0}),kdS('esya',25,{r:1}),kdS('esya',5,{r:2}),kdS('malz',80,{min:2,max:3}),kdSM('upstone',40),kdSM('luck',4),kdS('kitap',8),kdSM('protect',3)],
  p_gulcan:[kdS('buyuk',80,{min:3,max:6}),kdS('esya',30,{r:0}),kdS('esya',30,{r:1}),kdS('esya',8,{r:2}),kdS('malz',90,{min:2,max:4}),kdSM('upstone',55),kdSM('luck',6),kdS('kitap',15),kdSM('protect',6)],
  p_ayaz:[kdS('buyuk',80,{min:4,max:8}),kdS('esya',25,{r:0}),kdS('esya',35,{r:1}),kdS('esya',12,{r:2}),kdS('malz',100,{min:3,max:5}),kdSM('upstone',70,{min:1,max:2}),kdSM('luck',8),kdS('kitap',25),kdSM('protect',10),kdSM('grandstone',10)]};
@@ -97,9 +99,10 @@ const KD_DENGE_VARS=()=>({surum:KD_DENGE_SURUM,
  seri:{sure:20,her:5,oran:5,tavan:15},
  can:[[1,130],[2,170],[3,220],[4,280],[5,340],[6,410],[7,480],[8,560],[9,650],[10,750],[15,1300],[20,1950],[25,2700],[30,3600],[35,4700],[40,6000],[45,7500],[50,9500],[55,11500],[60,14000],[65,17000],[70,20500]],
  def:[[1,2],[2,3],[3,5],[4,7],[5,9],[6,11],[7,13],[8,15],[9,17],[10,20],[15,30],[20,42],[25,55],[30,70],[35,88],[40,110],[45,135],[50,165],[55,195],[60,230],[65,270],[70,320]],
- tas:{taban:3.5,seviye:.04,enCok:2},
+ tas:{taban:8,seviye:.10,enCok:4,savunma:135,dalga:[3,4,5],esik:[75,50,25],guc:[100,125,160]},
+ mobVurus:{guc:100,enAz:1.0,enCok:1.3},
  mob:{},malz:{},
- ganimet:[kdS('iksir',12),kdS('buyuk',3),kdS('esya',5,{r:0}),kdS('esya',.8,{r:1}),kdS('esya',.1,{r:2})],
+ ganimet:[kdS('iksir',7),kdS('buyuk',1.5),kdS('esya',1.6,{r:0}),kdS('esya',.3,{r:1}),kdS('esya',.04,{r:2})],
  arti:[85,10,4,1],
  elit:{oran:2,can:250,atk:130,exp:250,akce:200,malz:200,ara:120},
  sandik:Object.fromEntries(Object.entries(KD_SANDIK_TABLO).map(([k,v])=>[k,v.map(r=>({...r}))])),sandikOzel:{},sandikAkce:{en:30,cok:60,patron:6},
@@ -126,6 +129,11 @@ function kdDengeGuc(D,tur,tier,plus,taban){
  if(tur==='silah'||tur==='zirh')return kdArtiOku(D[tur][kdTavanli(tier|0,0,D[tur].length-1)],plus);
  return D.egri[tur]?(taban||0)*kdArtiOku(D.egri[tur],plus)/100:taban||0}
 // Alınan hasar: savunma yarıya kadar doğrudan, sonrasında azalan etkiyle düşürür; hiçbir zırh hasarı sıfırlamaz.
+/* Sıradan yaratığın bir vuruşu, kendi seviyesindeki +3 takımlı oyuncunun canından bu yüzdeyi götürür. Daha iyi zırh azaltır, kötü zırh artırır. */
+const KD_VURUS_REF=[[1,438,31,2.6],[5,818,42,3.4],[10,1293,93,3.8],[15,1768,170,3.6],[20,2243,244,3.5],[25,2718,362,3.6],[30,3193,512,3.8],[35,3480,701,4],[40,3768,923,4.1],[45,4055,1166,4.2],[50,4343,1445,4.3],[60,4918,2028,4.4],[70,5493,2772,4.5]];
+const kdVurusHam=new Map();
+function kdVurusRef(l,k){const T=KD_VURUS_REF,i=T.findIndex(r=>r[0]>=l);if(i<0)return T.at(-1)[k];if(i===0)return T[0][k];const a=T[i-1],b=T[i];return a[k]+(b[k]-a[k])*(l-a[0])/(b[0]-a[0])}
+function kdVurusHamOf(D,l){const key=l+'/'+D.savunma.etki+'/'+D.savunma.enAz;let v=kdVurusHam.get(key);if(v)return v;const h=kdVurusRef(l,1)*kdVurusRef(l,3)/100,def=kdVurusRef(l,2);let a=1,b=5e4;for(let i=0;i<40;i++){v=(a+b)/2;if(kdDengeAlinan(D,v,def)<h)a=v;else b=v}kdVurusHam.set(key,v);return v}
 function kdDengeAlinan(D,d,def){const x=def*D.savunma.etki/100/Math.max(1,d);return Math.max(1,d*Math.max(D.savunma.enAz/100,x<=.5?1-x:.5*Math.exp(-1.3*(x-.5))))}
 const kdDengeVerilen=(D,atk,def)=>Math.max(1,atk*D.vurus.enAz/100,atk-def);
 function kdDengeBeceri(D,lv){const B=D.beceri;return kdTabloAra([[1,B.n1],[10,B.n10],[15,B.n15],[16,B.m1],[24,B.m9],[25,B.g1],[33,B.g9],[34,B.p]],kdTavanli(lv||1,1,34))}

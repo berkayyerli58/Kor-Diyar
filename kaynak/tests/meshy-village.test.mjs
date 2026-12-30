@@ -63,7 +63,7 @@ test('saber damage lands once at contact, supports dodging, cancellation and ter
  const starter=read('../src/game_yelkor_starter.js').toString(),attack=animal.slice(animal.indexOf('const KD_SABER_ATTACKS='),animal.indexOf('function kdRigSaber('));
  const code=starter.slice(starter.indexOf('function kdSaberGaitRate('),starter.indexOf('{const old=updMob;updMob=function(e,dt){'));
  const env=new Function(attack+code+`
- let P={x:0,y:0,z:1.55},hits=0,blocked=false,safe=false;
+ const kdMobKat=()=>1;let P={x:0,y:0,z:1.55},hits=0,blocked=false,safe=false;
  const phases=[],kdSaberVisual=(e,c,a,phase)=>phases.push(phase);
  const H=()=>0,R=()=>1,canBeHit=()=>true,inSafe=()=>safe,moveOk=()=>!blocked,pop=()=>{},playSnd=()=>{},sparkFx=()=>{},hurtMe=()=>++hits;
  function actor(){const an={cur:{},once(n){this.cur={name:n};return KD_SABER_ATTACKS[n].duration}};return{x:0,z:0,face:0,an,state:'chase',dead:false}}

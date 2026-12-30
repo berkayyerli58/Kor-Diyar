@@ -40,9 +40,9 @@ const kdHdAo=(N,M)=>kdFxM({dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(
 const kdHdBlur=kdFxM({t:null,d:new THREE.Vector2()},`uniform sampler2D t;uniform vec2 d;float uz(vec4 s){return(s.b*255.+s.a)/255.*200.;}
  void main(){vec4 c=texture2D(t,u);float z=uz(c),w=.30;vec2 s=c.rg*w;for(int i=1;i<4;i++){float g=i==1?.24:i==2?.15:.08;for(int k=-1;k<2;k+=2){vec4 q=texture2D(t,u+d*float(i*k));float b=g*max(0.,1.-abs(uz(q)-z)/(.05+.035*z));s+=q.rg*b;w+=b;}}gl_FragColor=vec4(s/w,c.ba);}`);
 const KD_HD_YENI=(()=>{try{return localStorage.getItem('kut_gorunum')==='klasik'?0:1}catch(_){return 1}})();
-const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(),camXZ:new THREE.Vector2(),ap:new THREE.Vector2(1,1),rc:new THREE.Color(1,.86,.62),rk:0,bk:0,rich:0,aon:0,sv:new THREE.Vector3(),cw:new THREE.Matrix3(),cy:0,gy:0,fd:.004,fc:new THREE.Color(),sky:0,day:1,dusk:0,blue:0,flash:0,cl:0,tm:0,sk:1,hz:0,yn:KD_HD_YENI,ssr:0,sis:0,uGok:null,gun:new THREE.Color(1,1,1),ge:0},KD_HD_GLSL+KD_GOK_SON+`
+const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(),px:new THREE.Vector2(),camXZ:new THREE.Vector2(),uUf:new THREE.Vector2(1e6,2e6),ap:new THREE.Vector2(1,1),rc:new THREE.Color(1,.86,.62),rk:0,bk:0,rich:0,aon:0,sv:new THREE.Vector3(),cw:new THREE.Matrix3(),cy:0,gy:0,fd:.004,fc:new THREE.Color(),sky:0,day:1,dusk:0,blue:0,flash:0,cl:0,tm:0,sk:1,hz:0,yn:KD_HD_YENI,ssr:0,sis:0,uGok:null,gun:new THREE.Color(1,1,1),ge:0},KD_HD_GLSL+KD_GOK_SON+`
  uniform vec3 gun;uniform float ge,ssr,sis;
- uniform sampler2D t,b,r,ao;uniform vec2 px,ap,camXZ;uniform vec3 rc,sv,fc;uniform mat3 cw;uniform float yn,rk,bk,rich,aon,cy,gy,fd,sky,day,dusk,blue,flash,cl,tm,sk,hz;
+ uniform sampler2D t,b,r,ao;uniform vec2 px,ap,camXZ,uUf;uniform vec3 rc,sv,fc;uniform mat3 cw;uniform float yn,rk,bk,rich,aon,cy,gy,fd,sky,day,dusk,blue,flash,cl,tm,sk,hz;
  float h2(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
  float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
  float fb(vec2 p){return n2(p)*.5+n2(p*2.1+7.)*.26+n2(p*4.3+3.)*.14+n2(p*9.1)*.10;}
@@ -83,6 +83,8 @@ const kdHdOut=kdFxM({t:null,b:null,r:null,ao:null,dep:null,pj:new THREE.Vector4(
    if(sis>.01){vec3 W=vec3(camXZ.x,cy,camXZ.y)+wd*length(vd)*z;vec2 g=W.xz;float no=.45+.75*n2(g*.017+vec2(tm*.010,tm*.004))*(.6+.6*n2(g*.049-tm*.012)),kal=(1.-exp(-max(0.,z-14.)*.0085))*exp(-max(0.,W.y-4.)/7.5)*sis*no;
     vec4 uf=gokOku(vec3(wd.x,.02,wd.z));vec3 sr=mix(uf.rgb,vec3(1.,.88,.72),.62*dusk)+gun*pow(max(0.,dot(wd,cw*sv)),6.)*.22;c=mix(c,min(sr,vec3(1.)),clamp(kal,0.,.72));}
    // Sisle tamamen kapanan uzaklık (dağ perdesi) gökyüzüne karışır.
+   // Ufuk pusu: yatay uzaklıkla artar; yüksek dağların silueti hafifçe kalır.
+   if(sky>.5&&uUf.x<1e5){float hd=length(wd.xz)*length(vd)*z,wy=cy+wd.y*length(vd)*z,u_=clamp((hd-uUf.x)/(uUf.y-uUf.x),0.,1.);u_=u_*u_*(3.-2.*u_);u_*=1.-.36*smoothstep(26.,80.,wy-gy)*smoothstep(uUf.y,uUf.y*1.25,hd);if(u_>0.){vec3 H=vec3(0.),yn_=normalize(vec3(wd.x,0.,wd.z));float wt=0.;for(int i=0;i<6;i++){float q=float(i)*1.0472+.3;vec3 g_=normalize(vec3(cos(q),.24,sin(q)));float w=pow(.55+.45*dot(g_,yn_),3.);H+=gokOku(g_).rgb*w;wt+=w;}H/=wt;float l_=dot(H,vec3(.2126,.7152,.0722));H=mix(vec3(l_),H,.85);H+=gun*pow(max(0.,dot(wd,cw*sv)),5.)*.10;H=mix(H,gok(wd),smoothstep(.05,.17,wd.y));c=mix(c,min(H,vec3(1.)),u_);}}
    if(sky>.5){float k=smoothstep(.90,.992,1.-fog);if(k>0.)c=mix(c,gok(wd),k);}}
   if(sky>.5){
    float luma=dot(c,vec3(.2126,.7152,.0722));

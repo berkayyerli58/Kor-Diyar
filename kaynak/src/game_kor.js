@@ -111,7 +111,7 @@ void main(){float r=length(vP)/6.4,a=atan(vP.y,vP.x);if(r>1.)discard;vec3 A=text
  float w=.04+.08*d*(1.-r),L=(1.-smoothstep(w*.2,w,A.g))*(1.-smoothstep(.32+.4*d,.62+.36*d,r));
  float q=a/6.28318*3.+kT*.035,b=smoothstep(.585,.60,r)*(1.-smoothstep(.735,.75,r));float g=texture2D(kTile,vec2((r-.6)/.14*.21+.02,q)).r*b;
  float ring=exp(-pow((r-.585)/.0055,2.))+exp(-pow((r-.75)/.0055,2.))+.6*exp(-pow((r-.80)/.003,2.))*step(.5,fract(a*7.64-kT*.12));
- float p=.7+.3*sin(kT*2.+r*9.);float e=(g*.85+ring*.75)*p*(.55+.45*d)+L*(.30+.55*d);
+ g=ring=0.;float e=L*(.30+.55*d);
  vec3 k=mix(vec3(.035,.026,.024),c*1.35,clamp(e,0.,1.))+c*L*d*.2;float al=max(burn*.80,clamp(e,0.,1.)*.92)*f;gl_FragColor=vec4(k,al);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -132,7 +132,7 @@ function kdKorGround(e,c){
  const d=clamp(1-e.hp/e.maxhp,0,1);u.kor.kDmg.value+=(d-u.kor.kDmg.value)*Math.min(1,dt*5);u.kor.kFlash.value=Math.max(0,Math.min(1,(e.flash||0)*11));u.mat.emissiveIntensity=1;
  // Vurulunca taş titrer; doğarken yerden yükselir.
  const j=e.flash>0?.030:0;u.body.rotation.set(Math.sin(now*71)*j,0,Math.cos(now*83)*j);
- if(u.rise===undefined||u.wasDead){u.rise=u.wasDead?0:1;u.wasDead=false;if(!u.rise&&dist<60){ringFx(e.x,H(e.x,e.z)+.3,e.z,7,new THREE.Color(c.color).getHex(),1.1);playSnd('stonehit',e.x,e.z,.7,.7)}}
+ if(u.rise===undefined||u.wasDead){u.rise=u.wasDead?0:1;u.wasDead=false;if(!u.rise&&dist<60){playSnd('stonehit',e.x,e.z,.7,.7)}}
  if(u.rise<1)u.rise=Math.min(1,u.rise+dt/1.5);const k=u.rise*u.rise*(3-2*u.rise);u.body.position.y=(k-1)*(u.h+.6);u.cr.position.y=Math.sin(now*1.1+e.x)*.16+(k-1)*u.h;u.cr.scale.setScalar(k*(1+.22*d));u.cr.rotation.y+=dt*(.10+.7*d);
  if(dist>120){if(u.korGround)u.korGround.visible=u.korBeam.visible=false;return}
  if(!u.korGround)kdKorGround(e,c);u.korGround.visible=dist<80;u.korBeam.visible=true;

@@ -17,6 +17,17 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.272 — Zorluk, görev ve görüş mesafesi
+## 272 · Zorluk, görev ve görüş mesafesi (30.12.2026)
+- Vuruş: `denge_veri.js` KD_VURUS_REF, sıradan yaratığın bir vuruşunu aynı seviyedeki +3 takımlı oyuncunun canının %2,6–4,5'ine ayarlar (patronlar eski gücünde). Bekleme 1,0–1,3 sn; başlamış saldırı normal darbeyle kesilmez.
+- Tarayıcıda ölçüldü (savaşçı, iksirsiz ve becerisiz, 5 yaratık): Sv. 2 %10, Sv. 5 %31, Sv. 10 %84, Sv. 15 %40, Sv. 20 %68, Sv. 25 %107 can kaybı. Diğer sınıflar ve Sv. 25 üstü ölçülmedi.
+- Görev zinciri: tek görev, KD_GOREV_ESYA ödülleri. Ganimet ve malzeme oranları düştü (KD_MALZ_KAT .4). Denge sürümü 3, eski yönetici ayarlarından yalnız değişen bölümler sıfırlanır.
+- Demirci: burnFrom 0, başarı 98/95/90/75/65/55/35/25/15.
+- Beceri: `game_baslangic.js`; yeni karakterde kapalı, 5 puan, boş çubuk, iksir 1. yuva. Eski karakterler değişmez.
+- Ufuk: `game_ufuk.js` + `game_hd.js` pus; menzil 230/235/270/330 m. Pusun arkasında kalan sabit nesne çizilmez.
+- Yol sürüleri KD_YOL_KAMP; oda `oyun/sohbet.js` aynı listeyi kullanır. Kor Taşı üç dalga (3/4/5), kırılma süresi ölçüldü: Sv. 5 39 sn, Sv. 10 62 sn, Sv. 20 70 sn.
+- Ölçülmedi: gerçek ekran kartında FPS, iki gerçek oyuncuyla ortak taş ve yol sürüleri.
+
 ## 2026.12.30.271 — Grup ve lonca
 ## 271 · Grup ve lonca (30.12.2026)
 - Oda (`oyun/sohbet.js`): grup TP havuzu 1 + bonus (2:+10, 3:+15, 4:+20, 5–8:+25), 35 m, son 30 sn katkı ve 90 sn hareket denetimi; `plead`; `!grup` ve `!lonca` kanalları; lonca kaydı (`kdLonTemiz`, `kdLonBirles`, `lonEsle`, `lonIs`).

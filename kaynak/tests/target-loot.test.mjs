@@ -11,7 +11,7 @@ function preview(){
 }
 test('bilgi paneli gerçek tabloyu gösterir, yönetim değişikliği hemen yansır',()=>{
  const {render,D}=preview(),e={kind:'mob',type:'vadi_tilki'};
- assert.match(render(e),/Kızıl Tilki Kuyruğu<\/span><small>%9</);assert.match(render(e),/Küçük iksir<\/span><small>%12</);assert.match(render({...e,kdElit:true}),/Kızıl Tilki Kuyruğu<\/span><small>%18</);
+ assert.match(render(e),/Kızıl Tilki Kuyruğu<\/span><small>%3,6</);assert.match(render(e),/Küçük iksir<\/span><small>%7</);assert.match(render({...e,kdElit:true}),/Kızıl Tilki Kuyruğu<\/span><small>%7,2</);
  assert.doesNotMatch(render(e),/Efsun|kitab|grandstone/);
  D.malz.vadi_tilki=[['mz_ayi',47.5]];assert.match(render(e),/Ayı Pençesi<\/span><small>%47,5</);assert.doesNotMatch(render(e),/Kuyruğu/);D.ganimet[0].ch=0;assert.doesNotMatch(render(e),/Küçük iksir/);
 });
