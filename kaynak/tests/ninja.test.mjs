@@ -19,19 +19,20 @@ test('Ninja kombosu: dört vuruş zincirlidir ve silah temas çevresinde en hız
  T.T.v.forEach((m,i)=>{const e=T.oku(m,1),b=T.oku(T.T.v[(i+1)%4],0);assert.equal(e.length,19);for(let j=0;j<19;j++)if(j!==15)assert.ok(Math.abs(e[j]-b[j])<.02,i+':'+j);if(m.tur)return;const h=(a,c)=>{let L=0,p=T.oku(m,a);for(let u=a+.01;u<=c+1e-6;u+=.01){const y=T.oku(m,u);L+=Math.hypot(...[0,1,2,3,4,5].map(k=>p[k]-y[k]));p=y}return L/(c-a)};assert.ok(h(m.hit-.12,m.hit+.06)>1.1*h(0,.2),'vuruş '+(i+1))})});
 test('koşu ve yürüyüş kolları tek formülden, birbirinin tersi evrede üretilir',()=>{const n=S('game_ninja.js');assert.match(n,/const o=e\.s<0\?sol:-sol/);assert.doesNotMatch(S('../base_pre.js'),/kdFlowFree\(\)\);\n   if\(L>0/)});
 
-test('Hançer ritmi · sağ, sol, alttan sağ, çapraz sol; tutuş avuçta hiç dönmez',()=>{
+test('Hançer ritmi · 283: tepeden sağ, yükselen sol, geniş sağ, sıçrayan çift iniş',()=>{
  const v=S('game_vurus.js'),src=v.slice(v.indexOf('const KD_VR='),v.indexOf('// Eski silah katmanları'))+v.slice(v.indexOf('function kdNinTablo('),v.indexOf('function kdNinBilek('));
  const {T,read}=new Function('kdNinBilek',src+';return {T:kdNinTablo([.2,-.2,.2,-.1,.26,.96,.15,-.1,.3,-.5,.36,.79,.2,-.45,.2],{acik:43,onArka:31,onAyak:8,arkaAyak:38}),read:kdVrOku}')(0);
- assert.deepEqual(T.v.map(m=>[m.d,m.hit]),[[.38,.42],[.36,.42],[.46,.52],[.60,.50]]);
- assert.deepEqual(T.v.map((m,i)=>T.veri(i).kdEl),[1,2,1,2]);
+ assert.deepEqual(T.v.map(m=>[m.d,m.hit]),[[.38,.42],[.36,.42],[.46,.52],[.60,.50]],'süre ve temas anı değişmez');
+ assert.deepEqual(T.v.map((m,i)=>T.veri(i).kdEl),[1,2,1,3]);
+ const don=[];
  T.v.forEach((m,i)=>{
-  const el=T.veri(i).kdEl,[a,b]=T.veri(i).kdIz,p=read(m,m.hit);assert.ok(T.veri(i).kdReverse&&a<m.hit&&b>m.hit&&b-a<.4,'iz yalnız kesişte');
-  if(el&1)assert.ok(p[2]<.38&&p[7]<0&&p[8]>.7,'sağ ağız önde');if(el&2)assert.ok(p[5]<.38&&p[17]<0&&p[18]>.7,'sol ağız önde');
-  for(let j=0;j<=50;j++){const q=read(m,j/50);assert.ok(q.every(Number.isFinite));assert.ok(Math.abs(q[10])<.75,'pervane gibi dönmez')}
+  const [a,b]=T.veri(i).kdIz;assert.ok(T.veri(i).kdReverse&&a<m.hit&&b>m.hit&&b-a<.45,'iz yalnız kesişte');
+  let lo=9,hi=-9;for(let j=0;j<=50;j++){const q=read(m,j/50);assert.ok(q.every(Number.isFinite));assert.ok(Math.abs(q[10])<1.05&&q[15]===0,'pervane gibi dönmez');lo=Math.min(lo,q[10]);hi=Math.max(hi,q[10])}don.push(hi-lo)
  });
- const h=i=>[read(T.v[i],T.v[i].hit-.13),read(T.v[i],T.v[i].hit+.12)];
- let [x,y]=h(0);assert.ok(Math.abs(x[1]-y[1])<.1&&x[0]>y[0]+.4,'1: sağdan içe');
- [x,y]=h(1);assert.ok(Math.abs(y[4]-x[4])<.12&&x[3]>y[3]+.4,'2: soldan içe');
- [x,y]=h(2);assert.ok(x[0]-y[0]>.55&&y[1]>x[1],"3: tek sağ yükselir");
- [x,y]=h(3);assert.ok(x[3]-y[3]>.55&&y[4]<x[4],"4: tek sol iner");
+ for(let i=0;i<3;i++)assert.ok(don[i]>1.6,'bel tam kurulur '+(i+1)+' '+don[i]);
+ const h=i=>[read(T.v[i],T.v[i].hit-.15),read(T.v[i],T.v[i].hit+.12)];
+ let [x,y]=h(0);assert.ok(x[1]>.3&&y[1]<-.25&&x[0]>y[0]+.4,'1: omuz üstünden çapraz iner');
+ [x,y]=h(1);assert.ok(y[4]>x[4]+.4&&x[3]>y[3]+.5,'2: kalçadan yükselir');
+ [x,y]=h(2);assert.ok(x[0]-y[0]>.6&&Math.abs(x[1]-y[1])<.2,'3: geniş yatay biçer');
+ [x,y]=h(3);assert.ok(x[1]>.4&&x[4]>.4&&y[1]<-.3&&y[4]<-.3&&x[13]>.1,'4: sıçrar, iki el birlikte iner');
 });

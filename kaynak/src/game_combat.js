@@ -107,9 +107,9 @@ basicAttack=function(){if(P.cls==='nin'&&(kdNinKos||kdNinIlerle))return;if(dead|
  // can open space for the final part of the step instead of stopping cold.
  const advanceFor=nin&&!ranged?Math.min(activeDur*.86,contact+iv*.16):Math.min(activeDur*.96,Math.max(activeDur*.88,contact+iv*.22));
  Object.assign(ATK,{on:true,t,hitAt:now+contact,end:now+activeDur,done:false,heavy,ranged,step,dir:face,weight,clip,actor:me,start:now,advance:vr&&!nin?advance*.62:advance,advanceUsed:0,adim,vr,advanceEnd:now+advanceFor,chain:null,fan:!!fan});
- if(!bow)playSnd(cift&&SND.list.ce_savur?.length?'ce_savur':'swing',undefined,undefined,heavy?.46:weight>1?.42:.32,(fan?1.14:weight>1?.85:nin&&!ranged?1.24+.05*Math.random():cift?(SND.list.ce_savur?.length?1:.74+.06*Math.random()):1)*[1.04,.96,1.08,.82][step]);
- // Çift bıçak vuruşunda ikinci bıçağın sesi az sonra gelir.
- if(nin&&!ranged&&adim>1){const start=ATK.start;later(iv*.09,()=>{if(ATK.on&&ATK.start===start&&!dead)playSnd('swing',undefined,undefined,.22,1.42)})}};
+ if(!bow)playSnd(cift&&SND.list.ce_savur?.length?'ce_savur':'swing',undefined,undefined,heavy?.46:weight>1?.42:nin&&!ranged?.38:.32,(fan?1.14:weight>1?.85:nin&&!ranged?1.08+.05*Math.random():cift?(SND.list.ce_savur?.length?1:.74+.06*Math.random()):1)*[1.04,.96,1.08,.82][step]);
+ // Çift bıçakla inen bitiricide ikinci bıçağın sesi az sonra gelir.
+ if(nin&&!ranged&&adim===3){const start=ATK.start;later(iv*.09,()=>{if(ATK.on&&ATK.start===start&&!dead)playSnd('swing',undefined,undefined,.22,1.42)})}};
 function atkLand(){const {t,heavy,ranged,dir,step,weight,actor}=ATK;
  if(ranged){
   const C=cls(),[x,y,z]=handPos(),r=atkRange(null);

@@ -419,9 +419,9 @@ function kdNinIz(actor){
    const art=duzVur?null:kdNinArt(actor.kdNinSkillLv),finish=cl.name==='kd_nin_d_atk4';
    const blade=duzVur&&!mount;
    a.uA.value.setHex(art?.base??(blade?0x8dbbdf:0x76859a));a.uB.value.setHex(art?.hi??0xf2f6fb);
-   z.guc=art?.power??(blade?(finish?1.74:1.15):(finish?1.2:.8));
-   z.life=blade?(finish?.225:.18):.17;
-   z.start=blade?(finish?.26:.46):(duzVur&&!finish?.62:.42)
+   z.guc=art?.power??(blade?(finish?1.80:1.42):(finish?1.2:.8));
+   z.life=blade?(finish?.235:.205):.17;
+   z.start=blade?(finish?.24:.34):(duzVur&&!finish?.62:.42)
   }
   if(ac){z.h.updateWorldMatrix(true,false);const e=z.h.userData.bladeEnd,A=z.h.localToWorld(new THREE.Vector3(0,e*z.start,0)),B=z.h.localToWorld(new THREE.Vector3(0,e*1.02,0)),s=z.s[0];if(!s||s.B.distanceTo(B)>.004){if(s&&s.B.distanceTo(B)>3)z.s.length=0;z.s.unshift({A,B,t:now})}}
   while(z.s.length&&(now-z.s[z.s.length-1].t>z.life||z.s.length>KD_NIN_IZ.n))z.s.pop();
