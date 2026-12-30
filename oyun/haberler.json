@@ -1,6 +1,17 @@
 {
- "surum": "2026.12.30.283",
+ "surum": "2026.12.30.284",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Derece sistemi, yeni depo ve sınıf dengesi",
+   "maddeler": [
+    "Derece: her canavar, metin ve patron 1 puan verir. Karakter penceresinde (C) isminin üstüne gelince puanın, derecen ve sonraki derece görünür. İyi derece canavar, metin ve patronlara karşı güç verir.",
+    "Depo tek pencere oldu: sağ tıkla koy ya da al, Shift + sağ tıkla adet seç veya sürükleyip bırak.",
+    "Eşya sürüklerken yalnız eşyanın simgesi görünür.",
+    "Denge: Ninja, Kara Büyücü ve Ay Işığı daha dayanıklı. Hançer, çift el silah, asa ve çan becerileri güçlendi. Oyuncuya karşı zırh hızlı vuruşları artık sıfırlamaz.",
+    "Ana Menü sadeleşti."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Ninja hançer savuruşları",

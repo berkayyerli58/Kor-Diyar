@@ -96,6 +96,12 @@ html:not(#a#b#c){
 & #tip :is(.tl,.tb,.te){font-size:12.5px!important;line-height:1.45}
 & :is(#tip,.kd-yk-bilgi,.kd-tas-iki,.kd-sor-ic) *{letter-spacing:0!important;font-family:var(--kf)!important;font-variant-numeric:normal!important}
 & #tip :is(h3,h4,b,strong){font-family:var(--kf)!important}
+& #tip .kd-der-ip{min-width:212px;text-align:center}
+& #tip .kd-der-ip .ti-ad{font-size:14px!important;color:#f4e6c6;margin:0}
+& #tip .kd-der-ip hr{border:0;border-top:1px solid #6b5a43;margin:6px 0}
+& #tip .kd-der-ip .bas{color:#e6dcc6;margin-bottom:2px}
+& #tip .kd-der-ip>div:not([class]){color:#a9e39a}
+& #tip .kd-der-ip .gri{margin-top:3px}
 /* ---------- sayfa çevirici ---------- */
 & .kd-pager{display:flex;align-items:center;justify-content:space-between;padding:0!important;margin:0 0 5px!important;background:none!important;border:0!important}
 & .kd-pager b{font:400 12.5px/20px var(--kf)!important;color:var(--kb)!important}
@@ -258,18 +264,24 @@ html:not(#a#b#c){
 /* ---------- genel sistem penceresi (NPC, dükkân, depo, harita…) ---------- */
 & #sysBd{padding:2px 5px 0!important;max-height:min(640px,76vh)!important;overflow-y:auto!important;overscroll-behavior:contain}
 & #wSys{max-height:none!important}
-& .kd-depot-layout section{max-height:440px;overflow-y:auto;overscroll-behavior:contain}
 & #admBd{overscroll-behavior:contain}
-& :is(.kd-market-head,.kd-depot-layout header){background:none!important;border:0!important;font:400 12.5px/1.3 var(--kf)!important;color:var(--kb)!important}
-& :is(.kd-market-head,.kd-depot-layout header) b{font:700 13px/1.3 var(--kf)!important;color:var(--ka)!important}
+& :is(.kd-market-head){background:none!important;border:0!important;font:400 12.5px/1.3 var(--kf)!important;color:var(--kb)!important}
+& :is(.kd-market-head) b{font:700 13px/1.3 var(--kf)!important;color:var(--ka)!important}
 & .kd-market-head b{color:var(--kaltin)!important}
 & .win :is(article,.skr,.shi,.qr,.gr,.k-st){border-radius:0!important;border-color:#2f261f!important;letter-spacing:0!important}
 & .win article{background:url(assets/ui/klasik/koyu.webp) 0 0/128px!important;border:1px solid #2f261f!important;box-shadow:inset 0 0 10px #000a!important}
 & .win article b{font:700 13px/1.3 var(--kf)!important;color:var(--ka)!important}
 & .win article :is(p,small){font:400 12px/1.35 var(--kf)!important;color:var(--kb)!important}
-& .kd-depot-layout section{background:url(assets/ui/klasik/koyu.webp) 0 0/128px!important;border:1px solid #2f261f!important;border-radius:0!important;box-shadow:inset 0 0 12px #000a!important}
 & .kd-depot-grid{gap:1px!important}
-& .kd-depot-action{background:none!important;border:0!important;border-top:1px solid #2f261f!important;border-radius:0!important}
+/* depo: tek ızgara, envanter yanda durur */
+& #wSys:has(.kd-depo){width:372px!important}
+& #wSys:has(.kd-depo) #sysBd{max-height:none!important;overflow:visible!important}
+& .kd-depo header{display:flex;justify-content:space-between;padding:0 3px 5px;font:400 12.5px/1.3 var(--kf);color:var(--kb)}
+& .kd-depo header b{font:700 13px/1.3 var(--kf)!important;color:var(--ka)!important}
+& .kd-depo-ic{height:min(452px,56vh);overflow-y:auto;overscroll-behavior:contain;padding:3px;background:url(assets/ui/klasik/koyu.webp) 0 0/128px;border:1px solid #2f261f;box-shadow:inset 0 0 12px #000a}
+& .kd-depo.kd-al .kd-depo-ic{border-color:#9ecb6c;box-shadow:inset 0 0 14px #7fae4a66}
+& .kd-depo .note{margin:6px 0 2px!important;text-align:center}
+& #kdTasiG{position:fixed;left:0;top:0;z-index:100000;pointer-events:none;opacity:.92;filter:drop-shadow(0 3px 5px #000b);will-change:transform}
 & #wSys:has(.kd-dk) #sysBd{max-height:none!important;overflow:visible!important}
 & .kd-dk{background:linear-gradient(90deg,transparent calc(10*var(--c)),#0d0b0a 0),url(assets/ui/klasik/yuva.webp) 0 0/var(--c) var(--c)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 & .kd-dk-es u{font:700 10.5px/11px var(--kf)!important;color:#efe6d2!important;text-decoration:none;text-shadow:0 0 2px #000,0 1px 2px #000!important}

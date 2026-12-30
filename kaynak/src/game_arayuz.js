@@ -56,9 +56,9 @@ function kdUstKapat(){
  const k=kdUstPencere();if(k)kdRaiseWindow(k);return true}
 
 /* ---- ana menü ---- */
-escItems=function(){const L=[['resume','play','Oyuna Devam Et'],['yardim','keys','Yardım'],['sistem','eye','Sistem Ayarları'],['oyun','gear','Oyun Ayarları']];
+escItems=function(){const L=[['yardim','keys','Yardım'],['sistem','eye','Sistem Ayarları'],['oyun','gear','Oyun Ayarları']];
  if(DGS.on)L.push(['dgleave','cave','Zindandan Ayrıl']);
- L.push(['char','mask','Karakter Değiştir'],['main','gate','Ana Menüye Dön'],['logout','leave','Oturumu Kapat'],['quit','power','Oyundan Çık'],['resume','play','İptal']);return L};
+ L.push(['char','mask','Karakter Değiştir'],['quit','power','Oyundan Çık']);return L};// Oyuna sağ üstteki çarpı ya da Esc ile dönülür; hesap çıkışı karakter seçiminde durur.
 const kdEscBas=t=>'<div class="k-esc-bas">'+t+'<button type="button" data-esc="resume" aria-label="Kapat"></button></div>';
 renderEsc=(o=>function(){
  if(['game','gfx','snd','ctl'].includes(escView)){if(!$('#wAyar').hidden){kdAyCiz();return}}
@@ -156,6 +156,11 @@ $('#skBd').addEventListener('mousemove',e=>{const s=e.target.closest('.k-skr');i
  const h='<div class="tn">'+(s.querySelector('b')?.innerHTML||'')+'</div><p>'+(s.querySelector('p')?.innerHTML||'')+'</p>';if(tip.hidden||tipMarkup!==h){tip.innerHTML=tipMarkup=h;tip.classList.add('kd-beceri');tip.hidden=false}
  const w=$('#wChar').getBoundingClientRect(),r=tip.getBoundingClientRect(),x=w.right+40+r.width<innerWidth?w.right+40:w.left-r.width-14;tip.style.left=x/kdUi+'px';tip.style.top=Math.max(8,Math.min(innerHeight-r.height-8,e.clientY-30))/kdUi+'px'});
 $('#skBd').addEventListener('mouseleave',()=>{if(tip.classList.contains('kd-beceri'))tip.hidden=true});
+/* ---- karakter penceresinde isim satırı: derece bilgisi ---- */
+$('#kdCharBody').addEventListener('mousemove',e=>{const s=e.target.closest('.kd-identity');if(!s){if(tip.querySelector('.kd-der-ip'))tip.hidden=true;return}
+ const h=kdDereceIpucu(kdPvpP().derece);if(tip.hidden||tipMarkup!==h){tip.innerHTML=tipMarkup=h;tip.classList.remove('kd-beceri');tip.hidden=false}
+ const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,e.clientX+18))/kdUi+'px';tip.style.top=Math.max(8,Math.min(innerHeight-r.height-8,e.clientY+14))/kdUi+'px'});
+$('#kdCharBody').addEventListener('mouseleave',()=>{if(tip.querySelector('.kd-der-ip'))tip.hidden=true});
 tipOn=(o=>function(){tip.classList.remove('kd-beceri');return o.apply(this,arguments)})(tipOn);
 
 /* ---- eşya taşırken uygun yuva yeşil, uygunsuz yuva kırmızı ---- */

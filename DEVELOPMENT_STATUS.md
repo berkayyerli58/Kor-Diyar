@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.284 — Derece sistemi, yeni depo ve sınıf dengesi
+## 284 · Derece, depo, sürükleme simgesi, sınıf dengesi (30.12.2026)
+- `game_pvp.js`: `kdPvpAv(e)` canavar, Kor Taşı ve patron için 1 puan. Aralıklar tr-wiki Derece Puanı sayfasıyla aynı (Kahraman, Soylu adları güncellendi). `KD_PVP.guc` iyi dereceye vsmon/vsstone/vsboss ekler (10/10/5, 6/6/3, 4/4/2, 2/2/1). `kdDereceIpucu` C penceresinde ismin üstünde açılır. Eksi derecede ölünce eşya düşürme eklenmedi.
+- `game_depo.js` (yeni): depo tek ızgara, ayrı çanta ve sekme yok; sağ tık, Shift + sağ tık (adet), sürükleme. Aktarım kuralı hâlâ `kdDepotTransfer`. Sürüklenen simge: tarayıcının resmi yerine `#kdTasiG`.
+- Ana Menü: Devam Et, Ana Menüye Dön, Oturumu Kapat, İptal kaldırıldı. Hesap çıkışı karakter seçiminde.
+- Denge ölçümü `__sinif(dal,lv,artı,beceri)`: +3 takım, 30 sn sabit kukla. Düz vuruş sınıflar arasında zaten eşitti; fark dayanıklılık ve becerideydi. Can/savunma çarpanı: Büyücü .95/1.0, Ninja 1.1/1.12, Ay Işığı 1.15/1.2. `KD_BECERI_DUZELT` beceri düzeltmeleri (Yıkım Ustası %88). Son katsayılar ölçümden hesaplandı, hepsi yeniden ölçülmedi.
+- Oyuncuya karşı `kdDengeOyuncu`: savunma vuruşun büyüklüğüne oranlı; paket `q` alanı taşır, eski istemci 1 sayılır. Düello ve PvP aynı işlev. Gerçek iki oyuncuyla denenmedi.
+
 ## 2026.12.30.283 — Ninja hançer savuruşları
 ## 283 · Ninja hançer savuruşları (30.12.2026)
 - Kullanıcı kararı: Ninja düz vuruşu savaşçınınki gibi savursun. `game_vurus.js` `kdNinTablo` baştan yazıldı: 1 sağ omuz üstünden çapraz, 2 sol kalçadan yukarı, 3 sağ geniş yatay, 4 sıçrayıp iki hançerle indirme (`kdEl` 1,2,1,3). Klip adları, süreler, temas anları, hasar, yay ve beceriler aynı.

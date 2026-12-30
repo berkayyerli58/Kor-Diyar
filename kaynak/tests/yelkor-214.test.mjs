@@ -25,7 +25,7 @@ test('Güneş huzmesi kapalıyken ara hedef ayrılmaz, ayar ve boyut geçişleri
 for(const mode of ['duel','pvp'])test(mode+' · reddedilen ve yinelenen vuruş temas üretmez',()=>{
  const net=read(mode),combat=read('combat'),pvp=mode==='pvp',id='rival',p={id},events=[],packets=[];
  const e={kdPvp:pvp?id:null,kdDuel:true,x:1,z:0,obj:{},kdCfg:{}},ATK={on:true,start:1},state={ok:false};
- const env={e,p,ATK,me:{},now:1,dead:false,kdReplay:false,hurtEnt(){},kdAttackable:()=>true,KD_DUZ_GUC:1,WPN_ARCH:{},P:{cls:'nin',x:0,z:0},H:()=>1,sizeOf:()=>1,isRanged:()=>false,
+ const env={e,p,ATK,me:{},now:1,dead:false,kdReplay:false,hurtEnt(){},kdAttackable:()=>true,KD_DUZ_GUC:1,kdDn:()=>({sinif:{}}),kdSinifAd:()=>'hancer',kdR:n=>n,WPN_ARCH:{},P:{cls:'nin',x:0,z:0},H:()=>1,sizeOf:()=>1,isRanged:()=>false,
   kdPvp:{ent:new Map([[id,e]]),vur:new Map(),ilk:new Map(),n:0},kdPvpAlan:()=>state.ok,kdFast:new Map([[id,{netId:id}]]),kdPvpTaze:()=>false,KD_PVP:{},kdPvpP:()=>({mod:'free'}),kdIdOf:p=>p.id,
   kdDuel:{get on(){return state.ok},ent:e,seq:0},kdPvpO:()=>null,kdDuelNet:()=>id,kdR:x=>x,kdNet:{on:{},send:(_,packet)=>packets.push(packet)},S:{atk:10,crit:0,pierce:0},kdZar:()=>1,kdNum:()=>true,gY:()=>0,clamp:THREE.MathUtils.clamp,target:null,fmt:String,
   kdMarkContact:()=>events.push('pause'),kdStrikeSparks:()=>events.push('cut'),pop:()=>events.push('damage'),kdImpactKick:()=>events.push('kick'),sparkFx:()=>events.push('spark'),sfx:{hit:()=>events.push('sound')}};
