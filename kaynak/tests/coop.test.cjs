@@ -41,15 +41,15 @@ test('two actual client frame handlers queue damage and grant one kill each',()=
  const src=fs.readFileSync(path.join(__dirname,'../src/game_chat.js'),'utf8');
  const {handle}=makeRoom();
  function client(name){
-  const e={huntSlot:{id:'hunt_0_0_0'},x:1,z:0,hx:1,hz:0,hp:200,maxhp:200};
+  const e={huntSlot:{id:'hunt_0_0_0'},x:1,z:0,hx:1,hz:0,hp:130,maxhp:130};
   let kills=0;
   const ctx={...KD_ORTAK,kdDuel:{},now:0,atkInterval:()=>.53,S:{hp:100},me:{an:{}},P:{cls:'war',x:0,z:0,hp:100},face:0,dead:false,started:true,DGS:{on:false},navRegion:()=> 'yelkor',performance,ents:[e],d2:()=>1,target:null,clamp:Math.min,log(){},cfgOf:()=>({name:'Tekir'}),kill(o){kills++;o.dead=true},kdClassAvailable:c=>c==='war',clsModel:()=>new Promise(()=>{})};
   vm.runInNewContext(src.slice(src.indexOf('const kdPeers='),src.indexOf('{const tick=update')),ctx);
   const {token}=handle({op:'join',name,...ctx.kdPublicFrame()});
-  return {e,kills:()=>kills,hit:()=>assert.ok(ctx.kdCoopStrike(e,100)),poll:()=>ctx.kdWorldReply(handle({op:'poll',token,...ctx.kdPublicFrame()}).world)};
+  return {e,kills:()=>kills,hit:()=>assert.ok(ctx.kdCoopStrike(e,65)),poll:()=>ctx.kdWorldReply(handle({op:'poll',token,...ctx.kdPublicFrame()}).world)};
  }
  const a=client('Ada'),b=client('Ali');a.poll();b.poll();a.hit();a.poll();b.poll();
- assert.equal(b.e.hp,100);b.hit();b.poll();a.poll();a.poll();b.poll();assert.equal(a.kills(),1);assert.equal(b.kills(),1);
+ assert.equal(b.e.hp,65);b.hit();b.poll();a.poll();a.poll();b.poll();assert.equal(a.kills(),1);assert.equal(b.kills(),1);
 });
 test('all three crystal geometries are finite Three.js meshes',async()=>{
  const THREE=await import('three'),{mergeGeometries}=await import('three/addons/utils/BufferGeometryUtils.js');

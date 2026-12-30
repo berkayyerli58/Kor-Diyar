@@ -13,7 +13,7 @@ test('silah, zırh ve can tabloları her kademede ve her artıda yükselir',()=>
  assert.ok(O.kdDengeGuc(D,'silah',0,10)>50,'eski +10 eşya güçsüzleşmez');
 });
 test('1. seviye savaşçının 1. seviye yaratığa vuruş sayısı hedefte',()=>{
- const n=p=>Math.ceil(O.kdDengeCan(D,1)/Math.round(vurus(1,0,p,'war')));for(const [p,a,b] of [[0,9,11],[3,7,8],[5,5,6],[6,4,5],[7,4,4],[8,3,4],[9,2,3]])assert.ok(n(p)>=a&&n(p)<=b,'+'+p+' '+n(p));
+ const n=p=>Math.ceil(O.kdDengeCan(D,1)/Math.round(vurus(1,0,p,'war')));for(const [p,a,b] of [[0,6,7],[3,5,5],[5,4,4],[6,3,4],[7,3,3],[8,2,3],[9,2,2]])assert.ok(n(p)>=a&&n(p)<=b,'+'+p+' '+n(p));
 });
 test('sınıfların saniyelik hasarı yakın; savunma kimseyi işlevsiz ya da ölümsüz yapmaz',()=>{
  for(let t=0;t<14;t++)for(const p of [0,6,9]){const l=LV[t],d=Object.keys(SINIF).map(c=>vurus(l,t,p,c)*(1+SINIF[c][2]/100)/SINIF[c][1]);assert.ok(Math.max(...d)/Math.min(...d)<1.15,'Sv.'+l+' +'+p+' '+d.map(x=>x|0))}

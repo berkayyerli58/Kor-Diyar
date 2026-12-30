@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.30.268",
+ "surum": "2026.12.30.269",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Canavarlar daha kolay, etkinlikler daha bol",
+   "maddeler": [
+    "Canavarların canı yaklaşık yarıya indi. Kor Taşları ve patronlar da aynı oranda hafifledi.",
+    "Canavarlar daha çabuk kesildiği için seviye atlamak da hızlandı.",
+    "Etkinlikte eşya oranı artık Kor Taşı ve patronlarda da geçerli: +%100 oranında bir sandık fazladan düşer.",
+    "Yönetici paneline hazır etkinlik oranları eklendi: Hafif, Bol, Coşkun, Büyük etkinlik."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Kaldığın yerden devam ve her açılışta giriş",

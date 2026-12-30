@@ -22,3 +22,6 @@ test('21 yeni tür: ayrı model, dosyası ve iskelet ölçüsü var',()=>{
  const models=Object.values(r.KD_BEAST_SLOTS).map(b=>b[1]);assert.equal(models.length,21);assert.equal(new Set(models).size,21);
  for(const [id,b] of Object.entries(r.KD_BEAST_SLOTS)){const t=all.find(t=>t[0]===id);assert.equal(t[2],b[1]);assert.equal(t[5],undefined);assert.ok(rig.includes(b[1].slice(3)+":{profile:'beast'"),b[1]);assert.ok(fs.existsSync(path.join(__dirname,'../../oyun/assets/meshy/'+b[1].slice(3)+'.glb')),b[1])}
 });
+test('etkinlikte Kor Taşı ve patron orana göre fazladan sandık verir; etkinlik yokken vermez',()=>{
+ const s=read('../src/game_event.js'),f=new Function('localStorage','started',s.slice(s.indexOf('const kdEv='),s.indexOf('function kdEvCard'))+s.slice(s.indexOf('const kdEvSandik='),s.indexOf('let kdEvEl='))+'return{kdEvSet,kdEvSandik}')({setItem(){}},false),t=Date.now(),v={exp:0,gold:0,until:t+6e4};
+ assert.equal(f.kdEvSandik(()=>0),0);f.kdEvSet({...v,drop:50},t,null);assert.equal(f.kdEvSandik(()=>.49),1);assert.equal(f.kdEvSandik(()=>.51),0);f.kdEvSet({...v,drop:250},t+1,null);assert.equal(f.kdEvSandik(()=>.4),3);assert.equal(f.kdEvSandik(()=>.6),2);assert.match(pre,/s\.q=\(s\.q\|\|1\)\+kdEvSandik/)});
