@@ -1,6 +1,13 @@
 {
- "surum": "2026.12.30.276",
+ "surum": "2026.12.30.277",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "İsim yazısı",
+   "maddeler": [
+    "İsimlerdeki köşeli parantez kaldırıldı."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Sakin at, sert canavar",

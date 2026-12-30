@@ -495,14 +495,13 @@ html:not(#a#b#c){
 & .lt:not(.npc){font:400 12px/16px var(--kf)!important;background:#0c0a09cc!important;border:1px solid #3a2e24!important;border-radius:0!important}
 & .lt.npc b{font-family:var(--kf)!important;font-size:calc(13.5px*max(.95,var(--kui)))!important}
 & .lt.npc small{font-family:var(--kf)!important;font-size:calc(12px*max(.95,var(--kui)))!important}
-/* 273 · baş üstü yazılar: GM arması, lonca, "Lv 45 Soylu [İsim]". Düz, küçük, siyah kenarlı; süslü harf yok. */
+/* 273 · baş üstü yazılar: GM arması, lonca, "Lv 45 Soylu İsim". Düz, küçük, siyah kenarlı; süslü harf yok. */
 & .k-np,& .np.k-np,& .k-np .k-nl,& .k-np .k-nl b,& .k-np .k-nl span,& .k-np .kd-derece,& .k-np .kd-lon-et,& .k-np .k-title,& .np.k-np .k-lvb,& .lt.npc b,& .lt.npc small{font-family:Tahoma,Verdana,var(--kf)!important;font-weight:400!important;letter-spacing:0!important;-webkit-text-stroke:0!important;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px 1px #000!important}
 & .k-np .k-nl,& .k-np .k-nl b,& .k-np .k-nl span,& .k-np .kd-derece{font-size:calc(12.5px*max(.96,var(--kui)))!important;line-height:1.25!important}
 & .k-np.me .k-nl{gap:4px!important;align-items:baseline!important}
 & .k-np.me .k-lv2{order:1;color:#93e15a!important}
 & .k-np.me .kd-derece{order:2;margin:0!important}
 & .k-np.me .k-nl b{order:3;color:#ffe48a}
-& .k-np.me .k-nl b::before{content:'['}& .k-np.me .k-nl b::after{content:']'}
 & .k-np .kd-lon-et,& .k-np.me .k-title{font-size:calc(12.5px*max(.96,var(--kui)))!important;line-height:1.25!important;color:#fff!important}
 & .k-np.me .k-title{color:#ffd27a!important}
 & .np.k-np{font-size:calc(12.5px*max(.96,var(--kui)))!important}
