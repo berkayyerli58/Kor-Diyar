@@ -2,7 +2,7 @@
    Savaş, demirci, ganimet, sandık, bilgi paneli ve yönetim paneli aynı tablodan okur: CFG.denge (demirci oranları CFG.upgrade, efsun havuzu CFG.efsun).
    Bu dosyadaki işlevler sahneye, DOM'a ve oyuncu kaydına dokunmaz; zar dışarıdan verilir. İleride sunucu aynı dosyayı çalıştırabilir.
    Yaratık canı oyun odasında da kullanılır: oyun/sohbet.js içindeki KD_CAN aynı sayılardır. */
-const KD_DENGE_SURUM=4,KD_KADEME=[1,8,15,20,25,30,35,40,45,50,55,60,65,70];
+const KD_DENGE_SURUM=5,KD_KADEME=[1,8,15,20,25,30,35,40,45,50,55,60,65,70];
 // Aradaki artılar: +1 ve +2, +0 ile +3 arasını; +4 ve +5, +3 ile +6 arasını doldurur.
 const kdSatirDoldur=([a,d,g,h,i,j])=>[a,a+(d-a)*.30,a+(d-a)*.63,d,d+(g-d)*.30,d+(g-d)*.63,g,h,i,j].map(Math.round);
 const KD_SILAH_GUC=[[9,11,13,16,19,23,28,34,41,50],...[[34,43,57,66,77,90],[60,74,95,108,124,145],[92,112,142,160,183,210],[122,148,185,208,238,275],[152,185,235,267,305,350],[184,225,285,325,370,425],[216,268,340,390,450,515],[248,310,400,460,530,610],[280,355,460,530,615,710],[360,445,570,660,760,880],[445,550,700,810,940,1080],[535,660,845,980,1135,1310],[640,795,1020,1180,1370,1580]].map(kdSatirDoldur)];
@@ -85,7 +85,7 @@ const KD_SANDIK_TABLO={
 const kdSandikTablo=id=>{const s=KD_SANDIK[id];return s?(s[5]?'p_':'')+s[1]:''};
 
 const KD_DENGE_VARS=()=>({surum:KD_DENGE_SURUM,
- baslangic:{akce:500,can:15,mana:10},
+ baslangic:{akce:0,can:0,mana:0},
  silah:KD_SILAH_GUC.map(r=>r.slice()),zirh:KD_ZIRH_GUC.map(r=>r.slice()),zirhCan:KD_ZIRH_CAN.map(r=>r.slice()),
  // diğer ekipmanlar: +0 değerinin artıya göre katı (yüzdesi)
  egri:{kask:[100,110,120,132,146,162,184,210,240,275],kalkan:[100,105,110,116,122,129,137,146,156,168],kolye:[100,106,112,119,126,134,143,154,166,180],bilezik:[100,112,125,140,156,175,200,228,260,300],ayak:[100,105,110,116,122,129,137,146,156,168]},

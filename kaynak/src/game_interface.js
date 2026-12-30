@@ -36,7 +36,6 @@ function kdCharacterValues(p,s,required){
 }
 let kdCharKey='',kdCharTab='status';
 const KD_PAGES=[['status','Karakter','person','C'],['skills','Yetenekler','book','L'],['quest','Görevler','scroll','J']];
-let kdQuestPage=0;
 function kdCharToggle(tab){
  const w=$('#wChar');
  if(!w.hidden&&kdCharTab===tab){w.hidden=true;$('#wSk').hidden=true;return}
@@ -44,24 +43,8 @@ function kdCharToggle(tab){
 }
 function kdCharSwitch(tab){
  const win=$('#wChar');win.hidden=false;
- if(tab==='quest')kdQuestPage=0;
  kdCharTab=tab;$('#kdCharBody').scrollTop=$('#wSk').scrollTop=0;
  kdRenderCharacter(true);kdRaiseWindow(win)
-}
-function kdQuestSheets(body){
- const next=starterNext(),active=q=>P.q.act[q.id]!==undefined;
- const score=q=>P.q.done.includes(q.id)?5:active(q)?0:q===next?1:yelkorQuestPaused(q)?4:P.lvl<q.lvl?3:2;
- // Sıradaki av görevi görünür, sonrakiler sırası gelince açılır.
- const quests=QUEST_DEF.filter(q=>!q.yelkorStarter||q===next||active(q)||P.q.done.includes(q.id)).sort((a,b)=>score(a)-score(b)||a.lvl-b.lvl);
- const pages=Math.max(1,Math.ceil(quests.length/3));
- kdQuestPage=Math.min(pages-1,Math.max(0,kdQuestPage));
- body.innerHTML='<div class="kd-pager"><button data-shift="-1" aria-label="Önceki sayfa" '+(!kdQuestPage?'disabled':'')+'>‹</button><b>Görevler · '+(kdQuestPage+1)+' / '+pages+'</b><button data-shift="1" aria-label="Sonraki sayfa" '+(kdQuestPage===pages-1?'disabled':'')+'>›</button></div>'+
- quests.slice(kdQuestPage*3,kdQuestPage*3+3).map(q=>{
-  const a=P.q.act[q.id],done=P.q.done.includes(q.id);
-  const lock=yelkorQuestPaused(q)?'Beklemede':P.lvl<q.lvl?'Seviye '+q.lvl+' gerekli':((q.yelkorStarter&&!starterPrereq(P,q.id))||(q.ev==='visit'&&!atlasPrerequisite(P,q.id)))?'Önceki görev gerekli':'';
-  const action=done?'Tamamlandı':active(q)?a>=q.n?'<button class="mb" data-qt="'+q.id+'">Teslim et</button>':a+' / '+q.n:lock||'<button class="mb" data-qa="'+q.id+'">Görevi al</button>';
-  return '<article class="kd-mission"><b>Sv. '+q.lvl+' · '+esc(q.name)+'</b><p>'+esc(q.d)+'</p><small>'+fmtTR(q.rw.gold)+' akçe · '+fmtTR(q.rw.exp)+' TP'+Object.entries(q.rw.mats||{}).map(([k,n])=>' · '+esc(MATDEF[k]?.n||k)+' ×'+n).join('')+(KD_GOREV_ESYA[q.id]?' · '+kdGorevEsyaAd(q.id):'')+'</small><footer>'+action+'</footer></article>'
- }).join('')+'<small>Görevleri Muhtar Tolun’a teslim edebilirsin.</small>';
 }
 // Sıra kayıtta sabittir: ilk üçü eski kayıtlardaki puanların yeridir. Görünüm sırası ayrıdır.
 const kdStatShort=['STR','VIT','LUK','HP','INT','DEX'],kdStatOrder=[3,4,0,5,1,2];
@@ -72,7 +55,7 @@ function kdStatLeft(p,j){return Math.max(0,(p.lvl-1)*KD_STAT_PER-j.stats.reduce(
 function kdRenderCharacter(force=false){
  const win=$('#wChar');if(!win||win.hidden||!started)return;
  const j=kdJournal(P),tab=kdCharTab,skill=tab==='skills',body=$('#kdCharBody'),skills=$('#wSk');
- const key=JSON.stringify([tab,P.name,P.lvl,P.spec,P.sp,tab==='quest'?[P.q,kdQuestPage]:skill?[P.ss,P.mats]:[P.exp,j.stats,S]]);
+ const key=JSON.stringify([tab,P.name,P.lvl,P.spec,P.sp,tab==='quest'?kdGorevKey():skill?[P.ss,P.mats]:[P.exp,j.stats,S]]);
  // Regeneration must not replace a pressed button between pointerdown and click.
  if(!force&&key===kdCharKey){
   if(!skill&&tab!=='quest')for(const id of ['hp','mp']){
@@ -98,7 +81,7 @@ function kdRenderCharacter(force=false){
  if(skill){renderSk();skills.scrollTop=scroll;return}
  body.onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.shift){kdQuestPage+=Number(b.dataset.shift);body.scrollTop=0;kdRenderCharacter(true)}
+  if(tab==='quest'){kdGorevTik(b);return}
   if(/^[0-5]$/.test(b.dataset.stat)&&kdStatLeft(P,j)>0&&j.stats[b.dataset.stat]<KD_STAT_MAX){
    const i=Number(b.dataset.stat);
    j.stats[i]+=e.shiftKey?Math.min(10,kdStatLeft(P,j),KD_STAT_MAX-j.stats[i]):1;calc();save();kdRenderCharacter();updHud();
@@ -108,7 +91,7 @@ function kdRenderCharacter(force=false){
 
   }
  };
- if(tab==='quest')kdQuestSheets(body);
+ if(tab==='quest')kdGorevCiz(body);
  else{
   const n=need(P.lvl),v=kdCharacterValues(P,S,n),max=P.lvl>=100;
   const rows=list=>list.map(([k,val])=>'<div><dt>'+k+'</dt><dd'+(k==='Can'||k==='SP'?' data-vital="'+(k==='Can'?'hp':'mp')+'"':'')+'>'+esc(String(val))+'</dd></div>').join('');
