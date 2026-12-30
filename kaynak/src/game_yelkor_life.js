@@ -153,7 +153,7 @@ const KD_STABLE_SPOTS={sedef:[-7,-10],sancak:[-8,7],donkey:[8,-10],deer:[1,-10],
 let kdStableLoaded=false;
 async function kdStableBegin(){
  if(kdStableLoaded)return;kdStableLoaded=true;
- for(const [id,D] of Object.entries(MOUNTS)){
+ for(const [id,D] of Object.entries(MOUNTS).filter(([k])=>['at','donkey','deer'].includes(k))){// satışı kapanan binekler ahırda gezmez
   try{
    const g=await loadChar(D.model),[u,v]=KD_STABLE_SPOTS[id]||[R(-6,6),R(-8,6)],home=yelkorStablePoint(u,v);
    const ch=makeChar(g,D.h,m=>reg(m.clone())),mount=D.rig?kdMountBuild(ch,id,D):null,an=mount?.an||new Anim(ch),obj=mount?.obj||new THREE.Group();if(!mount){an.kdBlend=true;an.loop(ch.acts.idle?'idle':Object.keys(ch.acts)[0]);an.update(0);

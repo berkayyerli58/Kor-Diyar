@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.30.269",
+ "surum": "2026.12.30.270",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "At sistemi",
+   "maddeler": [
+    "Kendi atını kazan: 10. seviyede Yelkor'daki Ahır Ustası Gül'den Bozkırın Yol Arkadaşı görevini al.",
+    "At Madalyonu'na sağ tıkla: atın ıslıkla koşarak gelir, seni takip eder, durunca yanında dinlenir. Tekrar sağ tıkla: ahıra döner.",
+    "Ctrl+G ile ata anında biner, anında inersin. İnince atın yanında kalır.",
+    "At, yanındayken ve binerken tecrübe kazanır; 25 seviye ve altı kademe var. Her kademede eyeri ve zırhı değişir, hızı %42'den %78'e çıkar.",
+    "H tuşu: atının adı, seviyesi, koşumu ve döndürülebilen 3B görünümü.",
+    "Eski binekler artık satılmaz; sende olanları kullanmaya devam edersin."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Canavarlar daha kolay, etkinlikler daha bol",

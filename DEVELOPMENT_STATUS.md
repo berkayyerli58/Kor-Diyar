@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.270 — At sistemi
+## 270 · At sistemi (30.12.2026)
+- `src/game_at.js`: yoldaş at (çağır, takip, dinlenme, geri gönder), anında biniş ve iniş (kullanıcı ara animasyon istemedi), At Madalyonu, görev, tecrübe, eğitim, Atım penceresi, ağ görünümü, Oyun Dengesi · At Sistemi sekmesi.
+- Model kullanıcının Meshy atı; koşumlar `tools/at` ile üretildi (k1–k6, kl). `kl` ve koyu renk lonca lideri içindir, `kdAtLider` lonca sistemiyle bağlanacak.
+- Yerelde tarayıcıda denendi: çağırma, takip, anında biniş/iniş, koşu, altı kademe, pencere, ahır. Denenmedi: iki gerçek oyuncu arasında görünüm, gerçek ekran kartında FPS.
+
 ## 2026.12.30.269 — Canavarlar daha kolay, etkinlikler daha bol
 - Can tablosu `denge_veri.js` ve `oyun/sohbet.js` `KD_CAN` (aynı sayılar). `KD_DENGE_SURUM=2`: kayıtlı ayarlarda yalnız `can` tablosu yenilenir.
 - Hesap (yarı donanım, tek hedef): Sv. 10 +3 silah 9-10 vuruş, Sv. 30 +5 11, Sv. 50 +5 17. Oynanışta ölçülmedi.

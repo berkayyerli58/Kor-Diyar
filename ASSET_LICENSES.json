@@ -1,4 +1,48 @@
 {
+ "at_270": [
+  {
+   "file": "assets/at/at.glb, koyu.webp",
+   "name": "Bozkır Atı (at modeli ve hareketleri)",
+   "author": "Kullanıcının kendi Meshy AI üretimi",
+   "source": "Meshy_AI_Chestnut_Thunder dosyası; koyu renk dokusu tools/at/dene.py",
+   "license": "Kullanıcının kendi üretimi"
+  },
+  {
+   "file": "assets/at/k1..k6.glb, kl.glb",
+   "name": "Eyer, dizgin ve at zırhları",
+   "author": "Kor Diyar (özgün)",
+   "source": "tools/at/*.py (Blender ile üretildi)",
+   "license": "Özgün"
+  },
+  {
+   "file": "assets/ui/ic_mnt_at.webp, at_yemi.webp",
+   "name": "At Madalyonu ve At Yemi simgeleri",
+   "author": "Kor Diyar (özgün)",
+   "source": "tools/ikon3d/at_ikon.py",
+   "license": "Özgün"
+  },
+  {
+   "file": "assets/sfx/at_kisne_*.mp3",
+   "name": "Kişneme",
+   "author": "madklown",
+   "source": "freesound.org 184503",
+   "license": "CC0"
+  },
+  {
+   "file": "assets/sfx/at_homur_*.mp3",
+   "name": "At homurtusu",
+   "author": "o_ciz",
+   "source": "freesound.org 475483",
+   "license": "CC0"
+  },
+  {
+   "file": "assets/sfx/at_islik_*.mp3",
+   "name": "Çağırma ıslığı",
+   "author": "Kor Diyar (özgün)",
+   "source": "tools/ses_at.py",
+   "license": "Özgün"
+  }
+ ],
  "ikonlar_266": {
   "dosyalar": "oyun/assets/ui/mz_* (kader parşömenleri ve mührü hariç) ve sn_*",
   "kaynak": "kaynak/tools/ikon3d içindeki kodla modellendi, Blender (bpy) Cycles ile render edildi. Özgün; dış model veya doku yok."
