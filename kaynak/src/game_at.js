@@ -49,7 +49,8 @@ const KD_MOUNT_PROFILES_AT={bone:'spine2',dz:-.12,side:.42,drop:.82,fore:.05,pro
 // Eyer kalınlığı kadar yukarı oturt; yokuşta gövde eğilir; uzak atta düşük ayrıntı.
 const kdAtY=(x,z)=>gY(x,z);
 {const o=kdMountTick;kdMountTick=function(m,dt,x,y,z,yaw,speed,fast,time,D){
- if(m.id!=='at')return o.apply(this,arguments);if(m.kdOlum)kdAtPozGeri(m);m.obj.rotation.order='YXZ';if(m.kdOlum){dt*=Math.max(.02,1-m.kdOlum.t*.6);yaw=m.kdOlum.yaw}o(m,dt,x,y,z,yaw,speed,fast,time,D);kdAtEgim(m,x,z,yaw,dt);if(m.kdOlum)kdAtOlumPoz(m,m.kdOlum,x,z,yaw)}}
+ if(m.id!=='at')return o.apply(this,arguments);if(m.kdOlum)kdAtPozGeri(m);m.obj.rotation.order='YXZ';if(m.kdOlum){dt*=Math.max(.02,1-m.kdOlum.t*.6);yaw=m.kdOlum.yaw}else if(!(speed>.16)&&m.motion<.06)dt*=.45;// dururken yavaş nefes
+ o(m,dt,x,y,z,yaw,speed,fast,time,D);kdAtEgim(m,x,z,yaw,dt);if(m.kdOlum)kdAtOlumPoz(m,m.kdOlum,x,z,yaw)}}
 {const o=kdMountReadSeat;kdMountReadSeat=function(m){const r=o(m);if(m.kdEyer)r.p.y+=m.kdEyer;return r}}
 function kdAtEgim(m,x,z,yaw,dt){const f=1.15,a=kdAtY(x+Math.sin(yaw)*f,z+Math.cos(yaw)*f),b=kdAtY(x-Math.sin(yaw)*f,z-Math.cos(yaw)*f),h=Math.abs(a-b)<2.2?-Math.atan2(a-b,2*f):0;m.egim+=(Math.max(-.34,Math.min(.34,h))-m.egim)*(1-Math.exp(-Math.min(.1,dt)*6));m.obj.rotation.x=m.egim;m.obj.position.y+=Math.max(-.35,Math.min(.35,((a+b)/2-kdAtY(x,z))*.35))-kdAtSus(m)}
 // Dörtnal klibinde havada kalma süresi abartılıdır; yarısı geri alınır.
@@ -58,7 +59,7 @@ const kdAtSus=m=>{const a=m.an.cur;if(!a||a.getClip().name!=='run')return 0;cons
 
 /* ---- yoldaş: yerdeki atın hareketi. Sahip kendi oyuncun ya da ağdaki başka biri olabilir. ---- */
 class KdAt{
- constructor(sahip,takim){this.s=sahip;this.takim=takim;this.m=null;this.x=0;this.z=0;this.yaw=0;this.hiz=0;this.durum='geliyor';this.t=0;this.yol=null;this.yolT=0;this.takil=0;this.ey=null;this.eyT=R(5,9);this.nal=0;this.bas=0;this.basH=0;this.solma=1}
+ constructor(sahip,takim){this.s=sahip;this.takim=takim;this.m=null;this.x=0;this.z=0;this.yaw=0;this.hiz=0;this.durum='geliyor';this.t=0;this.yol=null;this.yolT=0;this.takil=0;this.ey=null;this.eyT=R(16,28);this.nal=0;this.bas=0;this.basH=0;this.solma=1}
  async kur(x,z,yaw){this.x=x;this.z=z;this.yaw=yaw;const g=await loadChar('at');if(this.bitti)return false;const c=makeChar(g,KD_AT.h,m=>reg(m.clone()));this.m=kdMountBuild(c,'at',MOUNTS.at);if(this.takim())kdAtGiydir(this.m,this.takim());scene.add(this.m.obj);this.ciz(0);return true}
  birak(){this.bitti=true;if(this.m&&this.m!==mount){kdMountDispose(this.m);this.m=null}}
  // hedefe kademeli hız ve hıza bağlı dönüş yarıçapıyla yürür; dönünce yer değiştirmeden ayak hareketi oynar
@@ -72,25 +73,26 @@ class KdAt{
  ilerle(dt,durdu){
   if(durdu)this.don=0;const v=this.hiz*dt;if(v>1e-4){const nx=this.x+Math.sin(this.yaw)*v,nz=this.z+Math.cos(this.yaw)*v;if(walkable(nx,nz)||!walkable(this.x,this.z)){this.x=nx;this.z=nz;this.takil=0}else if(walkable(nx,this.z)){this.x=nx;this.takil+=dt*.5}else if(walkable(this.x,nz)){this.z=nz;this.takil+=dt*.5}else{this.takil+=dt;this.hiz*=.5;this.yolT=0}}}
  bakin(x,z,dt,hiz=1.7){const w=Math.atan2(x-this.x,z-this.z),f=Math.atan2(Math.sin(w-this.yaw),Math.cos(w-this.yaw));if(Math.abs(f)<.12){this.don=0;return true}this.don=Math.sign(f);this.yaw+=Math.sign(f)*Math.min(Math.abs(f),hiz*dt);return false}
- // canlı bekleme: 6-15 saniyede bir küçük bir davranış
+ // sakin bekleme: 24-48 saniyede bir küçük bir davranış; arada yalnız yavaş nefes
  dinlen(dt){
   const s=this.s,d=Math.hypot(s.x-this.x,s.z-this.z);this.eyT-=dt;
-  if(this.eyT<=0&&!this.ey){const L=['bas','bas','idle1','idle1','bak','adim','homur'];this.ey={k:L[RI(0,L.length-1)],t:0};if(this.ey.k==='adim'){const f=s.face,yan=R(1.6,3.2),ge=R(-.6,2.6),x=s.x-Math.sin(f)*ge-Math.cos(f)*yan,z=s.z-Math.cos(f)*ge+Math.sin(f)*yan;if(walkable(x,z)&&losOk(this.x,this.z,x,z)){this.ey.x=x;this.ey.z=z}else this.ey.k='bas'}if(this.ey.k==='homur')playSnd('at_homur',this.x,this.z,.30,R(.95,1.06),s.ben?null:P)}
+  if(this.eyT<=0&&!this.ey){const L=['bas','bas','idle1','bak','homur'].filter(k=>k!==this.sonEy),k_=L[RI(0,L.length-1)];this.sonEy=k_;this.ey={k:k_,t:0};// aynı davranış art arda gelmez
+  if(this.ey.k==='adim'){const f=s.face,yan=R(1.6,3.2),ge=R(-.6,2.6),x=s.x-Math.sin(f)*ge-Math.cos(f)*yan,z=s.z-Math.cos(f)*ge+Math.sin(f)*yan;if(walkable(x,z)&&losOk(this.x,this.z,x,z)){this.ey.x=x;this.ey.z=z}else this.ey.k='bas'}if(this.ey.k==='homur')playSnd('at_homur',this.x,this.z,.30,R(.95,1.06),s.ben?null:P)}
   const e=this.ey;this.basH=0;if(!e){this.hiz=Math.max(0,this.hiz-dt*10);this.don=0;return}
   e.t+=dt;let bitti=false;
   if(e.k==='adim'){this.git(e.x,e.z,1.7,dt,.4);bitti=e.t>4||Math.hypot(e.x-this.x,e.z-this.z)<.5}
   else{this.hiz=Math.max(0,this.hiz-dt*10);this.don=0;if(e.k==='bak')bitti=this.bakin(s.x,s.z,dt)||e.t>4;else if(e.k==='bas'){this.basH=1;bitti=e.t>4.6}else bitti=e.t>4.1}
-  if(bitti){this.ey=null;this.eyT=R(6,15)}}
+  if(bitti){this.ey=null;this.eyT=R(24,48)}}
  takipEt(dt){
   const s=this.s,d=Math.hypot(s.x-this.x,s.z-this.z),fx=Math.sin(s.face),fz=Math.cos(s.face),savas=s.savas?.();
-  if(savas){const a=Math.atan2(this.x-savas.x,this.z-savas.z),x=savas.x+Math.sin(a)*9,z=savas.z+Math.cos(a)*9;if(Math.hypot(this.x-savas.x,this.z-savas.z)<7.5&&walkable(x,z)){this.ey=null;this.git(x,z,6,dt,.6);return}if(d<16){this.hiz=Math.max(0,this.hiz-dt*10);this.bakin(s.x,s.z,dt);return}}
+  if(savas){const a=Math.atan2(this.x-savas.x,this.z-savas.z),x=savas.x+Math.sin(a)*9,z=savas.z+Math.cos(a)*9;if(Math.hypot(this.x-savas.x,this.z-savas.z)<7.5&&walkable(x,z)){this.ey=null;this.git(x,z,6,dt,.6);return}if(d<16){this.gid=false;this.hiz=Math.max(0,this.hiz-dt*10);const w=Math.atan2(s.x-this.x,s.z-this.z)-this.yaw;if(this.don||Math.abs(Math.atan2(Math.sin(w),Math.cos(w)))>1.2)this.bakin(s.x,s.z,dt);return}}// savaşta her adıma dönmez
   // oyuncunun sağ arkası; pet solda durur
-  const tx=s.x-fx*1.9-fz*1.75,tz=s.z-fz*1.9+fx*1.75,uz=d>5.2||this.gid&&Math.hypot(tx-this.x,tz-this.z)>.9&&(s.moving||d>3.4);
-  if(uz){this.gid=true;this.ey=null;const v=d<6&&!s.hizli?2.3:d<15?Math.max(6.5,(s.hiz||0)*1.15):Math.max(10.5,(s.hiz||0)*1.45);this.git(tx,tz,v,dt,.7)}else{this.gid=false;this.dinlen(dt)}
+  const tx=s.x-fx*1.9-fz*1.75,tz=s.z-fz*1.9+fx*1.75,uz=s.moving?this.gid?Math.hypot(tx-this.x,tz-this.z)>1.2:d>6.5:d>(this.gid?5.5:9);// sahibi durunca yakındaysa olduğu yerde kalır
+  if(uz){this.gid=true;this.ey=null;const v=d<6&&!s.hizli?2.3:d<15?Math.max(6.5,(s.hiz||0)*1.15):Math.max(10.5,(s.hiz||0)*1.45);this.git(tx,tz,v,dt,.7)}else{if(this.gid){this.gid=false;this.eyT=Math.max(this.eyT,R(14,24))}this.dinlen(dt)}
   this.uzakT=d>25?(this.uzakT||0)+dt:0}
  ciz(dt){
   const m=this.m;if(!m)return;const uzak=Math.hypot(camera.position.x-this.x,camera.position.z-this.z);m.obj.visible=uzak<150;if(!m.obj.visible)return;
-  const A=m.an.c.acts,kos=this.hiz>4.1,yuru=this.hiz>.22,ad=kos?'run':yuru?'walk':this.don?(this.don>0?'turnL':'turnR'):this.ey?.k==='idle1'?'idle1':'idle',hz=kos?Math.max(.74,Math.min(1.36,this.hiz/8.4)):yuru?Math.max(.62,Math.min(1.5,this.hiz/2.15)):1;
+  const A=m.an.c.acts,kos=this.hiz>4.1,yuru=this.hiz>.22,ad=kos?'run':yuru?'walk':this.don?(this.don>0?'turnL':'turnR'):this.ey?.k==='idle1'?'idle1':'idle',hz=kos?Math.max(.74,Math.min(1.36,this.hiz/8.4)):yuru?Math.max(.62,Math.min(1.5,this.hiz/2.15)):ad==='idle'?.45:ad==='idle1'?.7:1;
   const b=m.kdBoyun??=['neck_02','neck1','neck2','head'].map(n=>m.obj.getObjectByName(n)).filter(Boolean).map(b=>({b,q:b.quaternion.clone()}));if(m.kdEgik){for(const v of b)v.b.quaternion.copy(v.q);m.kdEgik=false}
   m.an.loop(A[ad]?ad:'idle',hz,dt);this.birik=(this.birik||0)+dt;const adim=uzak<45?1:uzak<90?2:4;if(frameN%adim===0||!dt){m.an.update(this.birik);this.birik=0}
   this.bas+=((this.basH&&!yuru?1:0)-this.bas)*(1-Math.exp(-dt*1.9));
@@ -142,7 +144,7 @@ function kdAtInis(){
  for(const r of [1,-1,1.5,-1.5]){const px=x+Math.cos(yw)*r,pz=z-Math.sin(yw)*r;if(walkable(px,pz)){P.x=px;P.z=pz;P.y=gY(px,pz);break}}
  kdAtAyril(true)}
 function kdAtAyril(yerde){// binekten ayır, at yaşamaya devam eder
- const a=AT;mSeq++;mount=null;P.ride=null;if(me){kdMountResetRider(me);me.an.lock=0;me.an.loop('idle');me.obj.position.set(P.x,P.y,P.z)}calc();if(a){a.durum='takip';a.hiz=0;a.ey=null;a.eyT=R(2.5,5);a.yolT=0}if(yerde)save();kdAtTazele()}
+ const a=AT;mSeq++;mount=null;P.ride=null;if(me){kdMountResetRider(me);me.an.lock=0;me.an.loop('idle');me.obj.position.set(P.x,P.y,P.z)}calc();if(a){a.durum='takip';a.hiz=0;a.ey=null;a.eyT=R(14,24);a.yolT=0}if(yerde)save();kdAtTazele()}
 // Oyunun başka yerleri bineği indirirse (zindan, ölüm, silme) at yok edilmez
 {const o=rideMount;rideMount=async function(id){if(kdAtSahne&&!id)return;if(mount&&mount===AT?.m){if(id==='at')return;AT.x=P.x;AT.z=P.z;AT.yaw=me?.obj.rotation.y||0;kdAtAyril();if(!id)return}if(id==='at'){kdAtTus();return}if(id&&AT)kdAtGonder(true);return o(id)}}
 let kdAtSahne=null;// binili ölüm: at şaha kalkar, yıkılır (game_canlilik.js)
@@ -165,7 +167,7 @@ function kdAtTik(dt){
  a.t+=dt;const d=Math.hypot(P.x-a.x,P.z-a.z);
  if(navRegion(a.x,a.z)!==br){const [x,z]=kdAtDogus(P.x,P.z);a.x=x;a.z=z;a.yaw=Math.atan2(P.x-x,P.z-z);a.hiz=0;a.yol=null;if(a.durum!=='gidiyor')a.durum='geliyor'}
  if(a.durum==='gidiyor'){if(a.hedef)a.git(...a.hedef,a.t>.9?6.2:2.4,dt,.5);if(a.t>2.6||!a.hedef||Math.hypot(a.hedef[0]-a.x,a.hedef[1]-a.z)<.9){const g=a;AT=null;kdAtNo++;g.birak();kdAtTazele();return}}
- else if(a.durum==='geliyor'){a.git(P.x-Math.sin(face)*.6-Math.cos(face)*1.9,P.z-Math.cos(face)*.6+Math.sin(face)*1.9,d>3.6?Math.max(8.6,d*1.1):2.4,dt,.6);if(d<2.6||a.t>7){a.durum='takip';a.eyT=R(3,6);a.ey={k:'bak',t:0}}}
+ else if(a.durum==='geliyor'){a.git(P.x-Math.sin(face)*.6-Math.cos(face)*1.9,P.z-Math.cos(face)*.6+Math.sin(face)*1.9,d>3.6?Math.max(8.6,d*1.1):2.4,dt,.6);if(d<2.6||a.t>7){a.durum='takip';a.eyT=R(12,22);a.ey={k:'bak',t:0}}}
  else{a.durum='takip';a.takipEt(dt);if((a.uzakT>3.5||d>46||a.takil>2.5&&d>8)){const g=KD_AT_V.set(a.x,kdAtY(a.x,a.z)+1,a.z).project(camera),gor=g.z<1&&Math.abs(g.x)<1.1&&Math.abs(g.y)<1.1;if(!gor||d>60){const [x,z]=kdAtDogus(P.x,P.z,12,15);a.x=x;a.z=z;a.yaw=Math.atan2(P.x-x,P.z-z);a.hiz=6;a.uzakT=0;a.takil=0;a.yol=null}}}
  if(a.durum!==kdAtSonDurum){kdAtSonDurum=a.durum;kdAtTazele()}
  a.ciz(dt)}

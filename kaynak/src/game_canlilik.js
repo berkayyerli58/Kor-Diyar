@@ -39,22 +39,22 @@ function kdCnAt(m,dt){const s=m.kdCn??={kos:0,w:0},kos=m.an?.cur?.getClip()?.nam
 {const o=kdMountApplyRider;kdMountApplyRider=function(a,m,dt){
  const s=m?.seat?kdCnAt(m,dt||0):null;if(a)a.kdCnAt=s;const r=o.apply(this,arguments);if(!s||!a?.obj||s.w<.01&&!m.kdOlum)return r;
  const w=s.w,k=s.kos,b=a.obj;
- // eyerde yükselip alçalma; kalça eyerden en çok 6 cm ayrılır, dörtnalda öne eğilir
- b.position.y+=w*(.016+.044*k)*Math.max(0,Math.sin(s.f+.5));b.rotation.x+=w*((.012+.115*k)+(.030+.055*k)*Math.sin(s.f-.3));b.rotation.z+=w*(.026-.008*k)*Math.sin(s.y);
+ // eyerde yükselip alçalma; kalça eyerden en çok 2 cm ayrılır, dörtnalda hafif öne eğilir
+ b.position.y+=w*(.006+.016*k)*Math.max(0,Math.sin(s.f+.5));b.rotation.x+=w*((.008+.045*k)+(.008+.010*k)*Math.sin(s.f-.3));b.rotation.z+=w*(.010-.003*k)*Math.sin(s.y);
  if(m.kdOlum){kdCnDusen(a,m);return r}b.updateMatrixWorld(true);
  // kılıçsız binicide (asa, yay) omurga burada canlanır; kılıçlıda kdBvDur üstlenir
- if(typeof kdBvTur!=='function'||!kdBvTur(a)){const L=kdRigLayer(a,'kdSeatLayer'),rq=b.getWorldQuaternion(KD_CN.r),g=w*(.050+.050*k);[['Spine',.9,-.4],['Spine1',.8,-.1],['Spine2',.7,.2],['Neck',-.7,.5],['Head',-.8,.8]].forEach(([n,c,d])=>kdCnDon(L,kdRigBone(b,n),rq,g*c*Math.sin(s.f+d),w*.030*c*Math.sin(s.y+d),w*.026*c*Math.sin(s.y+.6+d)))}
+ if(typeof kdBvTur!=='function'||!kdBvTur(a)){const L=kdRigLayer(a,'kdSeatLayer'),rq=b.getWorldQuaternion(KD_CN.r),g=w*(.016+.016*k);[['Spine',.9,-.4],['Spine1',.8,-.1],['Spine2',.7,.2],['Neck',-.7,.5],['Head',-.8,.8]].forEach(([n,c,d])=>kdCnDon(L,kdRigBone(b,n),rq,g*c*Math.sin(s.f+d),w*.012*c*Math.sin(s.y+d),w*.010*c*Math.sin(s.y+.6+d)))}
  return r}}
 // Kılıçlı binicinin bekleme duruşuna adım eklenir; saldırı başlayınca kendi yolu geçerlidir.
 let kdCnBinen=null;
 {const o=kdBvUygula;kdBvUygula=function(a){const e=kdCnBinen;kdCnBinen=a;try{return o.apply(this,arguments)}finally{kdCnBinen=e}}}
 {const o=kdBvDur;kdBvDur=function(tur,T,v,sol){o(tur,T,v,sol);const s=kdCnBinen?.kdCnAt;if(!s||s.w<.01)return;
- const w=s.w,k=s.kos,S=(d,h=1)=>Math.sin(h===1?s.f+d:s.y+d),g=.055+.060*k;
- for(let i=0;i<3;i++){v[9+i*3]+=w*.050*S(.3-i*.35,0);v[10+i*3]+=w*(.045*k+g*S(-.4-i*.45));v[11+i*3]+=w*.040*S(.9-i*.3,0)}
- v[18]-=w*.035*S(.2,0);v[19]-=w*(.060*k+g*.62*S(-1.2));v[20]-=w*.030*S(.7,0);
+ const w=s.w,k=s.kos,S=(d,h=1)=>Math.sin(h===1?s.f+d:s.y+d),g=.016+.018*k;
+ for(let i=0;i<3;i++){v[9+i*3]+=w*.018*S(.3-i*.35,0);v[10+i*3]+=w*(.025*k+g*S(-.4-i*.45));v[11+i*3]+=w*.014*S(.9-i*.3,0)}
+ v[18]-=w*.014*S(.2,0);v[19]-=w*(.030*k+g*.62*S(-1.2));v[20]-=w*.011*S(.7,0);
  // el gövdeden sonra gelir, ağız elden sonra: silahın ağırlığı duyulur
- v[0]+=w*.022*S(.4,0);v[1]+=w*(.030+.052*k)*S(-1.25);v[2]+=w*(.020+.045*k)*Math.cos(s.f-1.0);v[3]+=w*(.050+.050*k)*S(.1,0);v[4]+=w*(.050+.065*k)*S(-1.75);v[22]+=w*(1.2+2.2*k)*S(-.9);
- if(sol){sol[1]+=w*(.030+.050*k)*S(-1.05);sol[2]+=w*(.020+.045*k)*Math.cos(s.f-.8);sol[3]-=w*(.045+.045*k)*S(.3,0);sol[4]+=w*(.050+.060*k)*S(-1.55)}}}
+ v[0]+=w*.008*S(.4,0);v[1]+=w*(.012+.016*k)*S(-1.25);v[2]+=w*(.008+.012*k)*Math.cos(s.f-1.0);v[3]+=w*(.020+.020*k)*S(.1,0);v[4]+=w*(.022+.026*k)*S(-1.75);v[22]+=w*(.6+.8*k)*S(-.9);
+ if(sol){sol[1]+=w*(.012+.015*k)*S(-1.05);sol[2]+=w*(.008+.012*k)*Math.cos(s.f-.8);sol[3]-=w*(.018+.018*k)*S(.3,0);sol[4]+=w*(.022+.024*k)*S(-1.55)}}}
 
 /* ---- binili ölüm ---- */
 const KD_OLUM={saha:.55,tut:.80,dus:1.48},kdCnYum=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
