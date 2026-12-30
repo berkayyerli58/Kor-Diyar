@@ -59,18 +59,21 @@ die=(_d=>function(){
  kdDuelDeath=!!kdDuel.on;ATK.on=false;ATK.chain=null;kdWarSequence=null;kdDevRush=null;dash=null;castT=0;kdPush.t=0;KD_FLOW.i=-1;
  if(P.fx?.fury){delete P.fx.fury;calc()}
  _d();deadT=1e9;$('#dead').hidden=true;cancelCmd();setTarget(null);AIM=null;aoe.visible=false;if(mount)rideMount(null);
- const here=kdDuelDeath||!DGS.on&&!(ents.some(e=>e.kind==='boss'&&!e.dead&&d2(e)<40));const fee=kdDuelDeath?0:Math.max(100,Math.round(P.gold*.05));
- DEAD.innerHTML=`<div class="k-panel k-dpan"><h2 class="k-h k-red">Yenildin</h2><div class="k-div"></div><p class="k-note k-center">Ruhun bedeninden ayrıldı. Nasıl dönmek istersin?</p>
-  <div class="k-list"><button class="k-mi" data-rv="town">${ico('gate')}<span>${DGS.on?'Zindan Girişinde Başla':'Şehirden Yeniden Başla'}</span><em>Can ve mana tam</em></button>
-  <button class="k-mi" data-rv="here" ${here&&P.gold>=fee?'':'disabled'}>${ico('play')}<span>Buradan Yeniden Başla</span><em>${here?fmt(fee)+' akçe · can %50':'Bu bölgede kullanılamaz'}</em></button>
-  <button class="k-mi" data-rv="char">${ico('mask')}<span>Karakter Seçimine Dön</span><em>İlerleme kaydedilir</em></button></div></div>`;
+ // Burada başlamak 10 saniye bekletir, şehirde başlamak beklemez; ikisi de ücretsizdir.
+ kdDogAn=performance.now()+KD_DOG_SN*1000;kdDogNeden=kdDuelDeath?'':DGS.on?'Zindanda öldüğün yerde başlayamazsın.':ents.some(e=>e.kind==='boss'&&!e.dead&&d2(e)<40)?'Yakında patron varken burada başlayamazsın.':'';kdDogSor=false;
+ DEAD.innerHTML='<div class="k-panel k-dpan"><h2 class="k-h k-red">Yenildin</h2><div class="k-div"></div><div class="k-list"><button class="k-mi" data-rv="here"><span>Burada Başla</span></button><button class="k-mi" data-rv="town"><span>'+(DGS.on?'Zindan Girişinde Başla':'Şehirde Başla')+'</span></button></div><p class="k-dog" role="status" aria-live="polite"></p></div>';
  setTimeout(()=>{if(dead)DEAD.hidden=false},typeof kdAtSahne!=='undefined'&&kdAtSahne?2700:1400);save()})(die);
-function revive(mode){const fee=kdDuelDeath?0:Math.max(100,Math.round(P.gold*.05));
- if(mode==='here'){P.gold-=fee;P.hp=Math.round(S.hp*.5);P.mp=Math.round(S.mp*.5)}
+const KD_DOG_SN=10;let kdDogAn=0,kdDogNeden='',kdDogSor=false;
+const kdDogKalan=()=>Math.max(0,Math.ceil((kdDogAn-performance.now())/1000));
+// Erken basılırsa kalan süre canlı yazılır; süre dolunca oyuncu yeniden basar.
+function kdDogYaz(){const y=DEAD.querySelector('.k-dog');if(!y||DEAD.hidden)return;const k=kdDogKalan(),t=!kdDogSor?'':kdDogNeden||(k?'Ruhun toparlanıyor… '+k+' saniye sonra burada başlayabilirsin.':'Hazırsın! Burada başlayabilirsin.');if(y.textContent!==t)y.textContent=t;y.classList.toggle('hazir',!!t&&!kdDogNeden&&!k)}
+setInterval(()=>{if(dead&&kdDogSor)kdDogYaz()},200);
+function revive(mode){
+ if(mode==='here'){P.hp=Math.round(S.hp*.5);P.mp=Math.round(S.mp*.5)}
  else{if(DGS.on){P.x=DG.x;P.z=DG.z+DG.r-6}else{P.x=SPAWN.x;P.z=SPAWN.z}P.hp=S.hp;P.mp=S.mp}
  kdDuelDeath=false;P.y=gY(P.x,P.z);dead=false;DEAD.hidden=true;protT=5;clearMoveState();if(me){me.an.reset();me.an.loop('idle')}for(const e of ents)if(e.state==='chase')e.state='return';
  ringFx(P.x,P.y+.3,P.z,3,0xfff0c0,.8);pillarFx&&pillarFx(P.x,P.z,0xfff0c0);log('Yeniden doğdun. 5 saniye korunuyorsun.','#9fe8b0');save()}
-DEAD.addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b||b.disabled)return;const m=b.dataset.rv;if(m==='char'){P.hp=S.hp;dead=false;DEAD.hidden=true;backToSelect();return}revive(m)});
+DEAD.addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b||b.disabled)return;const m=b.dataset.rv;if(!dead)return;if(m==='here'&&(kdDogNeden||kdDogKalan()>0)){kdDogSor=true;kdDogYaz();return}revive(m)});
 hurtMe=(_h=>function(d,raw){if(protT>0)return 0;return _h.apply(this,arguments)})(hurtMe);
 {const _u=update;update=function(dt){_u(dt);if(protT>0){protT-=dt;if(me)me.obj.traverse(o=>{if(o.isMesh&&o.material.emissive)o.material.emissiveIntensity=protT>0?1+Math.sin(now*10)*.5:1})}}}
 
