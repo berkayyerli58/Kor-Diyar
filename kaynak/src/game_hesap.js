@@ -56,9 +56,9 @@ async function kdHesAl(u,k,sonra){
 }
 // Giriş: şifre doğruysa kanal açılır; hesap burada yoksa öteki bilgisayarda aranır.
 {const o=accSubmit;accSubmit=async function(){
- const kayit=menuMode==='register',u=($('#aU')?.value||'').trim(),pw=$('#aP')?.value||'',hatirla=!!$('#aR')?.checked,var_=!!accDB().users[u];
+ const kayit=menuMode==='register',u=($('#aU')?.value||'').trim(),pw=$('#aP')?.value||'',var_=!!accDB().users[u];
  if(!kayit&&!var_&&pw.length>=4&&/^[\wçğıöşüÇĞİÖŞÜ.\-]{3,20}$/.test(u)){const m=$('#aMsg');m.textContent='Bu hesap burada yok. Öteki bilgisayarda aranıyor…';
-  try{const j=await kdHesJeton(u,pw);if(!j)throw Error('Kullanıcı bulunamadı.');const k=await kdHesDinle(u,j);await kdHesAl(u,k,()=>{const t=ls('kd_hesap_tasi')||{};t[u]=j;ls('kd_hesap_tasi',t);const db=accDB();db.remember=hatirla?u:null;accSave(db);kdHesGir(u)});m.textContent=''}
+  try{const j=await kdHesJeton(u,pw);if(!j)throw Error('Kullanıcı bulunamadı.');const k=await kdHesDinle(u,j);await kdHesAl(u,k,()=>{const t=ls('kd_hesap_tasi')||{};t[u]=j;ls('kd_hesap_tasi',t);const db=accDB();db.remember=null;accSave(db);kdHesGir(u)});m.textContent=''}
   catch(x){m.textContent=x.message}return}
  await o();
  if(ACC.user===u&&accDB().users[u])try{const j=await kdHesJeton(u,pw);if(j){const t=ls('kd_hesap_tasi')||{};t[u]=j;ls('kd_hesap_tasi',t);await kdHesDinle(u,j);if(menuMode==='select'&&!started)renderMenu()}}catch(_){}

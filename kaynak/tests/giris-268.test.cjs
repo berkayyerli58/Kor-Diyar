@@ -1,0 +1,11 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const oku=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const cls=oku('src/game_cls.js'),nav=oku('src/navigation.js'),bas=oku('base_post.js'),coop=oku('src/game_coop.js');
+const parca=cls.slice(cls.indexOf('let kdGiris=false;'),cls.indexOf('save=()=>{if(!ACC.user'));
+const navF=nav.slice(nav.indexOf('function navRegion')).split('\n')[0];
+const kur=()=>Function(`const YELKOR_WALK_LIMIT=620,DG={x:40,z:262,r:30},DGS={on:false};let P={},started=true,dead=false,gecilmez=false;const walkable=()=>!gecilmez;${navF};${parca};return {oku:p=>kdYerOku(p),yaz:(p,o={})=>{P=p;dead=!!o.dead;DGS.on=!!o.dg;kdGiris=!!o.giris;gecilmez=!!o.duvar;kdYerYaz();dead=DGS.on=kdGiris=gecilmez=false;return P.yer},duvar:v=>gecilmez=v}`)();
+test('Yelkor konumu kaydedilir ve geri okunur',()=>{const k=kur(),p={x:-165.04,z:118.26};assert.deepEqual(k.yaz(p),[-165,118.3]);assert.deepEqual(k.oku(p),[-165,118.3])});
+test('ölüyken, zindanda ve öteki haritalarda köy konumu kullanılır',()=>{const k=kur();for(const [p,o] of [[{x:9,z:9},{dead:1}],[{x:40,z:262},{dg:1}],[{x:2000,z:300},{}]]){assert.equal(k.yaz({...p,yer:[1,1]},o),null)}assert.equal(k.oku({yer:null,play:99,x:9,z:9}),null)});
+test('giriş sürerken ve duvar içindeyken eski konum korunur',()=>{const k=kur();assert.deepEqual(k.yaz({x:0,z:0,yer:[5,6]},{giris:1}),[5,6]);assert.deepEqual(k.yaz({x:0,z:0,yer:[5,6]},{duvar:1}),[5,6]);k.duvar(true);assert.equal(k.oku({yer:[5,6]}),null)});
+test('eski kayıt son konumundan, yeni karakter köyden başlar; bozuk veri yok sayılır',()=>{const k=kur();assert.deepEqual(k.oku({play:900,x:-100,z:50}),[-100,50]);assert.equal(k.oku({play:0,x:0,z:8}),null);assert.equal(k.oku({play:900,x:42,z:260}),null);for(const yer of [[NaN,1],[1],'x',[2000,0],[9999,0]])assert.equal(k.oku({yer}),null)});
+test('oyun açılışta hatırlanan hesapla kendiliğinden girmez',()=>{assert.ok(!/db\.remember&&/.test(bas));assert.match(bas,/if\(!kdResume\(\)\)showMenu\('login'\)/);assert.ok(!/remember=(?!null)/.test(cls+oku('src/game_hesap.js').replace(/remember:null/g,'')));assert.match(coop,/removeItem\('kd_devam'\)/)});

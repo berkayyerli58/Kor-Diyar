@@ -99,7 +99,7 @@ const znAc=()=>{NPC_OPEN=null;openSys('zindan')};
 function znNpc(){const z=znRoot;znRoot=z||{};znNpcEkle({id:'zn_kael2',zn:1,guard:1,n:'Ağ Muhafızı Kael',r:'Zindan çıkışı',x:ZNO+6.3,z:40.5,f:-Math.PI/2-.3,open:znAc});znRoot=z}
 {const _n=skNpcs;skNpcs=function(){_n();const n=znNpcEkle({id:'zn_kael',sk:true,guard:1,n:'Ağ Muhafızı Kael',r:'Karanlık Ağ Zindanı · Sv. 30–50',x:SKO-9,z:331,f:2.2,open:znAc});if(n)COL.push({x:n.x,z:n.z,r:.8,npc:n.id})}}
 /* ---- kare ---- */
-{const _u=update;update=function(dt){_u(dt);if(!started)return;if(!znHere()){if(znOn)znLeave();if(P.znLast&&!PAUSED_LD&&navRegion(P.x,P.z)&&!znLoading0())delete P.znLast;return}if(!znRoot||!znAnim.oda)return;if(!znOn)znEnter();
+{const _u=update;update=function(dt){_u(dt);if(!started)return;if(!znHere()){if(znOn)znLeave();if(!kdGiris&&P.znLast&&!PAUSED_LD&&navRegion(P.x,P.z)&&!znLoading0())delete P.znLast;return}if(!znRoot||!znAnim.oda)return;if(!znOn)znEnter();
  ZN_U.uT.value=now%3600;ZN_U.zP.value.set(P.x,P.y+1.2,P.z);znAtmos(dt);znHavuzIsik();znHunt(dt);znSaveT-=dt;if(znSaveT<=0){znSaveT=1;P.znLast=1;for(const n of NPCS)if(n.zn)n.an.c.obj.visible=true}}}
 const znLoading0=()=>znLoading&&!znRoot;
 if(typeof kdGoPeer==='function'){const _g=kdGoPeer;kdGoPeer=async function(id){const s=kdPeerSpot(id);if(s?.x>3000&&!znRoot&&!dead&&!DGS.on){znBase.don=[P.x,P.z];await znLoad()}if(s?.x>3000&&!znHere())znArrive(...ZN_BAS);return _g(id)}}

@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.30.267",
+ "surum": "2026.12.30.268",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Kaldığın yerden devam ve her açılışta giriş",
+   "maddeler": [
+    "Karakterin artık oyundan çıktığın yerde açılır. Yelkor’da nerede bıraktıysan oradan devam edersin, şehre dönmezsin.",
+    "Sakura ve Ayaz’da da kaldığın yer korunur, yüklenirken araya şehir girmez.",
+    "Ölüyken çıkarsan karakterin köyde açılır. Örümcek Zindanı’nda çıkarsan zindanın girişinden başlarsın.",
+    "Oyun her açılışta kullanıcı adı ve şifre ister. “Beni hatırla” seçeneği kaldırıldı."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Malzeme ikonları gerçekçi ve HD",
