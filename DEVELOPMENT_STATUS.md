@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.274 — Beceri simgesi düzeltmeleri
+## 274 · Beceri simgesi düzeltmeleri (30.12.2026)
+- `tools/ikon/kademe_renk.py`: 48. sıradan sonraki figürler dört kademede de sade çizimi kullanır, ışın zemine ayrıca çizilir; Üç Yönlü Kesme'nin ilk iki kademesi güçlendirildi.
+- Zehirli Bulut `nnefes` simgesine geçti (önce Zehirli Ok ile aynıydı).
+
 ## 2026.12.30.273 — At, isimler ve beceri renkleri
 ## 273 · At, isimler ve beceri renkleri (30.12.2026)
 - `src/game_canlilik.js`: yaya baş/boyun/göğüs hareketi (koşu klibinin evresinden), at üstünde `kdBvDur` ve eyer hareketi, binili ölüm sahnesi (`KD_OLUM`, `kdAtOlumPay`). Binici eyerde kalır, atla yıkılır; yeniden doğunca at ahıra döner.

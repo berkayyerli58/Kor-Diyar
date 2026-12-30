@@ -21,8 +21,10 @@ def gur(sx,sy):
 def alev():# alttan yükselen dilli alev
     n=.5*gur(5,4)+.3*gur(10,7)+.2*gur(20,12);dil=np.abs(np.sin((X+.10*(gur(4,6)-.5))*np.pi*rs.uniform(4.6,5.6)+rs.rand()*3));h=.40+.42*dil*(.55+.9*n);y=1-Y;return ss(.0,.40,h-y)*(.50+.70*n)
 def bul(a,r):return np.asarray(g(np.repeat(a[...,None],3,2)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32)[...,0]/255
-def don(c,i,yeni=False):# yeni: ışını figüre karışmış çizimlerde ilk kademenin sade figürü kullanılır, ışın zemine ayrıca çizilir
+def don(c,i,yeni=False,renkli=False):# renkli: figürün kendisi renkli çizilmiş, doygunluğa bakılmaz
+    # yeni: ışını figüre karışmış çizimlerde ilk kademenin sade figürü kullanılır, ışın zemine ayrıca çizilir
     a=f(c);L=a@np.array([.3,.59,.11],np.float32);sat=(a.max(-1)-a.min(-1))/np.maximum(a.max(-1),.04)
+    if renkli:sat=sat*0;L=np.clip(L*1.55,0,1)
     m=Image.fromarray((np.clip(ss(.52,.24,sat)*ss(.20,.44,L),0,1)*255).astype(np.uint8))
     dol=m.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3));fig=ss(.26,.66,bul(np.asarray(dol)/255.,.7))         # figürün içindeki çizik doku kapanır, kenar yumuşar
     Ls=bul(np.asarray(g(np.repeat(L[...,None],3,2)).filter(ImageFilter.MedianFilter(3))).astype(np.float32)[...,0]/255,.55)
@@ -50,5 +52,5 @@ def don(c,i,yeni=False):# yeni: ışını figüre karışmış çizimlerde ilk k
             d=np.abs(X-x)+np.abs(Y-y);e=ss(.060,.048,d)[...,None];ic=ss(.040,.020,d)[...,None];k=k*(1-e)+np.array(KON[i])/255*e;k=k*(1-ic)+(np.array([1,.90,.56]) if i==3 else np.array([1,.76,.66]))*ic
     return g(k*np.maximum(DIS,hat[...,0])[...,None])
 for y in range(0,H,S):
-    for i in range(4):yn=y//S>=53;x=0 if yn else i*S;out.paste(don(src.crop((x,y,x+S,y+S)),i,yn),(i*S,y))
+    for i in range(4):yn=y//S>=48;x=0 if yn else i*S;out.paste(don(src.crop((x,y,x+S,y+S)),i,yn,y//S==2 and i<2),(i*S,y))
 out.save(sys.argv[2],quality=91,method=6)
