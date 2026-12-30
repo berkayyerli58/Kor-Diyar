@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.277 — İsim yazısı
+## 277 · İsim yazısı (30.12.2026)
+- `arayuz.css`: baş üstü isimdeki köşeli parantez kaldırıldı; sıra ve renkler aynı.
+
 ## 2026.12.30.276 — Sakin at, sert canavar
 ## 276 · Sakin at, sert canavar (30.12.2026)
 - `game_canlilik.js`: at üstü salınım genlikleri yaklaşık üçte birine indi.
