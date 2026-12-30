@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.286 — Eksi derecenin bedeli
+## 286 · Eksi derece: ceza ve eşya düşürme (30.12.2026)
+- `kdPvpCeza`: Serbest modda suçsuz kesilince puan önce 0'a, sonra -2000'e iner. Lonca modunda eskisi gibi -2000 düşer.
+- `kdPvpDusecek` / `kdPvpDusur`: eksi derecede ölünce çantadan 1-2 parça. Oyuncu öldürdüyse `pd` paketiyle onun ekranında yere düşer (eski sürümdeki rakipte yerelde düşer), canavar öldürdüyse ölünen yere düşer.
+- `kdPvpEtiket`: eksi derece ismi boyamaz. Saldırgan (koyu turuncu) ve sana saldıran (kırmızı) işaretleri kaldı.
+- Doğrulanmadı: `pd` paketi iki gerçek oyuncuyla.
+
 ## 2026.12.30.285 — Yumuşak iniş, takılmadan kuşanma ve düzelen statüler
 ## 285 · İniş, kuşanma takılması, statüler, kayalar, köy temizliği, seçim sahnesi (30.12.2026)
 - `game_inis.js` (yeni): binekten inişte oyun konumu anında değişir, görünen gövde .42 sn, kamera .62 sn kayar. Yerelde kare başı en büyük kamera hareketi .05 m.

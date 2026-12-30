@@ -43,3 +43,15 @@ test('suçsuza saldıran herkese açık olur, karşılık veren olmaz; seviye ve
  assert.equal(suc('serbest',ben,o(4),false),true);assert.equal(suc('lonca',ben,o(4,{guild:'Ay'}),false),true);
  assert.equal(suc('serbest',ben,o(4),true),false,'karşılık');assert.equal(suc('serbest',ben,o(6),false),false,'kırmızı isim');assert.equal(suc('serbest',ben,o(4,{sal:true}),false),false,'saldırgana vurmak');assert.equal(suc('baris',ben,o(4),false),false);
  assert.match(src,/if\(kdPvpSal\(\)\)l\.sg=1/);assert.match(src,/sal:kdPvpSal\(5\)/)});
+test('Serbest modda suçsuz kesen her zaman eksiye düşer; eksi derece ismin rengini değiştirmez',()=>{
+ const ceza=new Function(src.slice(0,src.indexOf('const kdPvp={'))+';return kdPvpCeza')();
+ for(const n of [20000,5000,1,0])assert.equal(ceza('serbest',n),-2000);assert.equal(ceza('serbest',-3000),-5000);assert.equal(ceza('lonca',5000),3000);assert.equal(ceza('serbest',-19999),-20000);
+ const f=new Function('document',src.slice(0,src.indexOf('const kdPvp={'))+src.slice(src.indexOf('function kdPvpEtiket'),src.indexOf('function kdPvpCiz'))+';return kdPvpEtiket')({createElement:()=>({dataset:{},style:{}})});
+ const dene=(k,kizgin,sal)=>{const st={color:'#ffe08a',setProperty(a,c){this.color=c}},ad={style:st,after(){}};f({querySelector:()=>null},ad,k,kizgin,false,sal);return st.color};
+ for(const k of [0,4,5,8])assert.equal(dene(k,false,false),'#ffe08a');assert.equal(dene(8,false,true),KD_PVP.renk)});
+test('eksi derecede ölünce yalnız çantadaki bağsız eşya düşer; artı derecede hiçbir şey düşmez',()=>{
+ const f=new Function('MATDEF',src.slice(0,src.indexOf('const kdPvp={'))+src.slice(src.indexOf('function kdPvpDusecek'),src.indexOf('function kdPvpDusur'))+';return kdPvpDusecek')({a:{},mnt_at:{mount:1},p:{pet:1}});
+ const a={u:1},P={inv:[{u:2,bound:true},{u:3,locked:true},{u:4,rod:1},a],pot:9,mats:{a:100,mnt_at:1,p:1}};
+ for(const k of [0,1,2,3,4])assert.equal(f(P,k,()=>0).length,0);assert.deepEqual(f(P,5,()=>.29),[{it:a}]);assert.equal(f(P,5,()=>.31).length,0);
+ assert.deepEqual(f(P,8,()=>.5).map(x=>x.it||x.id),[a,'a']);assert.deepEqual(f({inv:[],pot:0,mats:{mnt_at:1,p:1}},8,()=>0),[]);assert.equal(f({inv:[],pot:0,mats:{a:100}},8,()=>0)[0].q,20);
+ assert.match(src,/!DGS\.on&&!kdDuel\.id\)kdPvpDusur/)});

@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.30.285",
+ "surum": "2026.12.30.286",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Eksi derecenin bedeli",
+   "maddeler": [
+    "Serbest modda suçsuz birini öldürenin derecesi artı olsa bile eksiye düşer.",
+    "Derecesi eksi olan ölünce çantasından eşya düşürebilir: Agresif %30, Hileli %50, Kötü Niyetli %75, Zalim %100. Son ikisi en çok 2 parça düşürür.",
+    "Giyili, bağlı ve kilitli eşya, binek ve pet düşmez. Düelloda eşya düşmez.",
+    "Eksi derece ismin rengini değiştirmez; yalnız derece yazısı renklidir."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Yumuşak iniş, takılmadan kuşanma ve düzelen statüler",
