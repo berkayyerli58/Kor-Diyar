@@ -4,7 +4,7 @@ SPECS.nin_golge={cls:'nin',n:'Gölge Sanatı',silah:'hançer',d:'Bıçakçı Nin
  {id:'suikast',n:'Suikast',t:'nin',nin:'sicra',mult:3.8,mp:18,cd:8,menzil:13,ic:'ngolge',d:'Hedefe gölge gibi atılır, iki hançerle ağır bir darbe indirir.'},
  {id:'hayaletbicak',n:'Hızlı Saldırı',t:'nin',nin:'hayalet',mult:5.612,hits:1,mp:22,cd:12,menzil:10,ic:'nbicak',d:'Bir ışık izi bırakarak hedefin yanına geçer ve tek kesişle vurursun.'},
  {id:'bicakcevirme',n:'Bıçak Çevirme',t:'nin',nin:'kasirga',mult:1.25,hits:3,radius:4.6,mp:28,cd:15,menzil:0,alan:1,ic:'nkasirga',d:'Üç kez öne dön. İki düz vuruşun ardından rakibi sektirerek tekrar yakalayabilirsin.'},
- {id:'songolge',n:'Zehirli Bulut',t:'nin',nin:'songolge',mult:3.2,mp:36,cd:22,menzil:9,radius:3.1,dot:.52,dotT:6,sans:75,ic:'nzehirok',d:'Hedefe zehir püskürtür, çevresindekileri 6 saniyeliğine zehirleyebilirsin.'},
+ {id:'songolge',n:'Zehirli Bulut',t:'nin',nin:'songolge',mult:3.2,mp:36,cd:22,menzil:9,radius:3.1,dot:.52,dotT:6,sans:75,ic:'nnefes',d:'Hedefe zehir püskürtür, çevresindekileri 6 saniyeliğine zehirleyebilirsin.'},
  {id:'kamuflaj',n:'Kamuflaj',t:'nin',nin:'gizlen',buff:1,v:12,dur:8,mp:20,cd:30,ic:'ngizlen',d:'Diğer oyunculardan gizlenirsin. Suikast hasarı seviyeye göre %12–18 artar. Saldırmak veya beceri kullanmak gizliliği bitirir.'}]};
 SPECS.nin_gok={cls:'nin',n:'Gökyüzü Sanatı',silah:'yay',d:'Okçu Ninja. Uzaktan delici, patlayıcı ve zehirli oklar atar; gökten ok yağdırır.',col:'#7fe0ff',act:[
  {id:'ardisik',n:'Ardışık Atış',t:'nin',nin:'ardisik',yay:1,mult:1.02,hits:5,mp:22,cd:12,ic:'nardisik',d:'Hedefe art arda beş ok gönderir.'},
