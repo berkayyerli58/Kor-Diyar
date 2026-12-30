@@ -8,3 +8,4 @@ test('gelen hesap yalnız geçerliyse yazılır, eski hal yedeklenir, eksik yuva
  assert.equal(uy(p({0:JSON.stringify({cls:'war',lvl:6})})),true);assert.equal(JSON.parse(D.kut_char_ali_0).lvl,6);assert.equal(JSON.parse(D.kut_char_ali_1).lvl,9);assert.match(D.kut_hesap_yedek,/lvl/)});
 test('taşıma anahtarı oda, ad ve şifreden türetilir; yönetici anahtarı pakete girmez',()=>{assert.match(M,/'kd-hesap\|'\+u\+'\|'\+c\.key,600000/);assert.doesNotMatch(M,/kdAuth|cfg\.admin/)});
 test('hesap yalnız açık olan kullanıcı için verilir',()=>assert.match(M,/if\(ACC\.user!==u\|\|!accDB\(\)\.users\[u\]\)return/));
+test('ekranlarda hesap getirme, dosyaya kaydetme ve dosyadan yükleme yoktur',()=>assert.doesNotMatch(M,/data-hes|dataset\.hes|createObjectURL|type='file'|Dosyaya kaydet|dosyadan yükle|Hesabı getir|Hesabımı taşı/i));

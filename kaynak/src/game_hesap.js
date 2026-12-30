@@ -1,7 +1,7 @@
 /* Hesabı başka bilgisayara taşıma.
    Hesaplar sunucuda değil, bilgisayarda durur. Aynı kullanıcı adı ve şifreyle başka bilgisayarda giriş yapılınca hesap,
    oyunu açık olan öteki bilgisayardan şifreli kanalla gelir. Kanalın anahtarı oda anahtarı + ad + şifreden türetilir;
-   şifre hiçbir yere yazılmaz ve gönderilmez. Öteki bilgisayar kapalıysa aynı paket dosyayla taşınır. */
+   şifre hiçbir yere yazılmaz ve gönderilmez. Dosyayla taşıma yoktur. */
 async function kdHesKanal(jeton,yan,al){
  const te=new TextEncoder(),td=new TextDecoder(),dig=s=>crypto.subtle.digest('SHA-256',te.encode(s+jeton)),
   key=await crypto.subtle.importKey('raw',await dig('kd-hesap|'),'AES-GCM',false,['encrypt','decrypt']),
@@ -61,21 +61,7 @@ async function kdHesAl(u,k,sonra){
   try{const j=await kdHesJeton(u,pw);if(!j)throw Error('Kullanıcı bulunamadı.');const k=await kdHesDinle(u,j);await kdHesAl(u,k,()=>{const t=ls('kd_hesap_tasi')||{};t[u]=j;ls('kd_hesap_tasi',t);const db=accDB();db.remember=null;accSave(db);kdHesGir(u)});m.textContent=''}
   catch(x){m.textContent=x.message}return}
  await o();
- if(ACC.user===u&&accDB().users[u])try{const j=await kdHesJeton(u,pw);if(j){const t=ls('kd_hesap_tasi')||{};t[u]=j;ls('kd_hesap_tasi',t);await kdHesDinle(u,j);if(menuMode==='select'&&!started)renderMenu()}}catch(_){}
+ if(ACC.user===u&&accDB().users[u])try{const j=await kdHesJeton(u,pw);if(j){const t=ls('kd_hesap_tasi')||{};t[u]=j;ls('kd_hesap_tasi',t);await kdHesDinle(u,j)}}catch(_){}
 }}
-function kdHesDosyaYaz(){const u=ACC.user,b=new Blob([JSON.stringify({kd:'hesap',v:1,p:kdHesPaket(u)})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='KorDiyar-'+u+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
-function kdHesDosyaOku(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files?.[0];if(!f)return;try{
-  if(f.size>8<<20)throw 0;const o=JSON.parse(await f.text()),p=o?.kd==='hesap'?o.p:null;if(!p?.u||typeof p.c!=='object')throw 0;
-  const gelen=Object.entries(p.c).map(([s,v])=>{const q=JSON.parse(v);return {s:+s,ad:String(q.name),lvl:q.lvl|0,sure:Math.round(q.play||0)}});
-  kdSor({baslik:'Dosyadan Yükle',evet:'Yükle',hayir:'Vazgeç',html:kdHesSatir('Dosya: '+esc(String(p.u)),gelen)+kdHesSatir('Bu bilgisayar',accDB().users[p.u]?kdHesOzet(p.u):[])+'<p class="kd-kucuk">Buradaki aynı karakterlerin üstüne yazılır.</p>',ok:()=>{let ok=false;try{ok=kdHesUygula(p)}catch(_){}if(ok){ACC.user=null;showMenu('login')}kdBilgi(ok?'<p>Hesap yüklendi. Kendi şifrenle giriş yap.</p>':'<p>Dosyadaki hesap yüklenemedi.</p>','Dosyadan Yükle')}})
- }catch(_){kdBilgi('<p>Bu dosya bir Kor Diyar hesabı değil.</p>','Dosyadan Yükle')}};i.click()}
-function kdHesTasi(){const u=ACC.user,d=kdSor({baslik:'Hesabımı Taşı',evet:'Aç',hayir:'Kapat',html:'<p>Şifreni yaz. Sonra öteki bilgisayarda aynı ad ve şifreyle giriş yap.</p><p><input type="password" id="kdHesP" maxlength="64" autocomplete="current-password" aria-label="Şifre"></p><p class="kd-kucuk">Hesap gelene kadar bu bilgisayarda oyun açık kalmalı.</p>',ok:async()=>{
-  const pw=d.querySelector('#kdHesP').value,a=accDB().users[u];try{if(!a||await pwHash(pw,a.salt,a.iter)!==a.hash)throw Error('Şifre hatalı.');const j=await kdHesJeton(u,pw);if(!j)throw Error('Oyunu KorDiyar.exe ile açman gerekiyor.');const t=ls('kd_hesap_tasi')||{};t[u]=j;ls('kd_hesap_tasi',t);await kdHesDinle(u,j);if(!started)renderMenu();kdBilgi('<p>Hesabın taşımaya açık. Öteki bilgisayarda aynı ad ve şifreyle giriş yapabilirsin.</p>','Hesabımı Taşı')}catch(x){kdBilgi('<p>'+esc(x.message)+'</p>','Hesabımı Taşı')}}});d.querySelector('#kdHesP').focus()}
-if(typeof document!=='undefined'){
- const r=renderMenu;renderMenu=function(){r();
-  if(menuMode==='login'){const b=document.createElement('button');b.type='button';b.className='mb';b.dataset.hes='oku';b.textContent='Hesabı dosyadan yükle';MENU.querySelector('.local-note')?.before(b)}
-  if(menuMode==='select'){const j=ls('kd_hesap_tasi')?.[ACC.user],d=document.createElement('div');if(j)kdHesDinle(ACC.user,j).catch(()=>{});d.className='mrow';d.innerHTML=(j?'<button class="mb" data-hes="al">Hesabı getir</button>':'<button class="mb" data-hes="tasi">Hesabımı taşı</button>')+'<button class="mb" data-hes="yaz">Dosyaya kaydet</button>';MENU.querySelector('.mlist')?.appendChild(d)}};
- MENU.addEventListener('click',async e=>{const b=e.target.closest('[data-hes]');if(!b)return;const k=b.dataset.hes;
-  if(k==='oku')kdHesDosyaOku();else if(k==='yaz')kdHesDosyaYaz();else if(k==='tasi')kdHesTasi();
-  else{const u=ACC.user,j=ls('kd_hesap_tasi')?.[u];b.disabled=true;b.textContent='Aranıyor…';try{await kdHesAl(u,await kdHesDinle(u,j),()=>kdHesGir(u))}catch(x){kdBilgi('<p>'+esc(x.message)+'</p>','Hesap Taşıma')}if(ACC.user===u&&menuMode==='select'){b.disabled=false;b.textContent='Hesabı getir'}}});
-}
+// Karakter ekranında taşıma ya da dosya düğmesi yoktur (279); yalnız öteki bilgisayardaki girişe cevap vermek için kanal açık tutulur.
+if(typeof document!=='undefined'){const r=renderMenu;renderMenu=function(){r();if(menuMode==='select'){const j=ls('kd_hesap_tasi')?.[ACC.user];if(j)kdHesDinle(ACC.user,j).catch(()=>{})}}}

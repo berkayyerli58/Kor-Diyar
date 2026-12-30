@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.279 — Hesap düğmeleri kaldırıldı
+## 279 · Hesap düğmeleri kaldırıldı (30.12.2026)
+- `game_hesap.js`: Hesabı getir / Hesabımı taşı, Dosyaya kaydet ve Hesabı dosyadan yükle düğmeleri ile dosya kodu silindi. Aynı ad ve şifreyle başka bilgisayarda giriş yapılınca açık olan bilgisayardan alma (161) duruyor.
+
 ## 2026.12.30.278 — Meşaleli giriş
 ## 278 · Meşaleli giriş (30.12.2026)
 - `game_sahne.js` (yeni): giriş/karakter ekranlarının tek arka planı. Çizimler gölgelendiricide akşam ışığına çevrilir (bayrak, sis, fener, meşale ışığı), iki bronz meşale 3B'dir; alev, kıvılcım, kor ve yaprak ekran kartında hesaplanır. Doku yüklenmezse `#menuBack` durağan resmi kalır; hareket azaltma tercihinde sahne donar.

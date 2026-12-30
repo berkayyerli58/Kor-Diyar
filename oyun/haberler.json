@@ -1,6 +1,14 @@
 {
- "surum": "2026.12.30.278",
+ "surum": "2026.12.30.279",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Hesap düğmeleri kaldırıldı",
+   "maddeler": [
+    "Karakter ekranındaki Hesabı getir ve Dosyaya kaydet düğmeleri kaldırıldı.",
+    "Giriş ekranındaki Hesabı dosyadan yükle düğmesi kaldırıldı."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Meşaleli giriş",
