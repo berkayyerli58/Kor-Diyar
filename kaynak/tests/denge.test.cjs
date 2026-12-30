@@ -19,9 +19,9 @@ test('sınıfların saniyelik hasarı yakın; savunma kimseyi işlevsiz ya da ö
  for(let t=0;t<14;t++)for(const p of [0,6,9]){const l=LV[t],d=Object.keys(SINIF).map(c=>vurus(l,t,p,c)*(1+SINIF[c][2]/100)/SINIF[c][1]);assert.ok(Math.max(...d)/Math.min(...d)<1.15,'Sv.'+l+' +'+p+' '+d.map(x=>x|0))}
  for(let t=0;t<14;t++)for(const k of [.75,1,1.35]){const l=LV[t],al=p=>O.kdDengeAlinan(D,mobAtk(l),(4+2*(l-1)+D.zirh[t][p]+B.kask[Math.min(t,9)])*k)/mobAtk(l);for(let p=1;p<10;p++)assert.ok(al(p)<=al(p-1));assert.ok(al(9)>=.15&&al(0)<.95&&al(0)>.2,l+' '+al(0))}
 });
-test('binekte altı saldırı biçimi de 0,60 sn; hız etkileri değiştirmez',()=>{
+test('binekte vuruş arası 0,42 sn, büyücüde 0,60 sn; hız etkileri değiştirmez',()=>{
  const c=oku('src/game_combat.js'),f=new Function('P','S','mount','WPN_ARCH','kdDn','kdWeaponWeight',c.slice(c.indexOf('const kdBinekSure='),c.indexOf('function kdAttackable('))+'return atkInterval()');
- for(const cls of ['war','nin','mag','spi'])for(const aspd of [-50,0,60,500])assert.equal(f({cls},{aspd},{},{war:{iv:.53},nin:{iv:.44},mag:{iv:.59},spi:{iv:.54}},O.kdDn,()=>1.03),.6);
+ for(const cls of ['war','nin','mag','spi'])for(const aspd of [-50,0,60,500])assert.equal(f({cls},{aspd},{},{war:{iv:.53},nin:{iv:.44},mag:{iv:.59},spi:{iv:.54}},O.kdDn,()=>1.03),cls==='mag'?.6:.42);
  assert.ok(f({cls:'war'},{aspd:0},null,{war:{iv:.53}},O.kdDn,()=>1)<.54);assert.ok(!/\.954:1\)/.test(c));assert.match(c,/iv0\*\(mount\?1:KM\.pay/);
 });
 test('demirci: +6 dahil malzeme yok; tarifler elde edilebilen malzemeden ve türe özel',()=>{

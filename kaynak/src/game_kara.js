@@ -17,7 +17,7 @@ const KD_KURE_FS=`varying vec2 v;uniform float uT,uA,uW;uniform vec3 uK,uR,uL;
   float al=max(core*.93,clamp(halo*.75*(1.-smoothstep(.86,1.,r))+r1+r2+r3*.6+wisp*.6,0.,1.));
   gl_FragColor=vec4(c,al*uA);}`;
 // Kademe rengi: çırak közü, Usta eflatun, Büyük Usta mavi, Perfect kırmızı. [dış, halka, ışık, boy, duman]
-const KD_KURE_RENK=[[[.60,.16,.02],[1.,.55,.20],[1.,.92,.72],1.05,0],[[.42,.03,.46],[.95,.28,.98],[1.,.82,1.],1.30,.35],[[.05,.10,.62],[.30,.50,1.],[.86,.93,1.],1.52,.75],[[.72,.02,.01],[1.,.13,.07],[1.,.76,.62],1.80,1.]];
+const KD_KURE_RENK=[[[.52,.36,.06],[1.,.82,.34],[1.,.96,.80],1.05,0],[[.62,.22,.03],[1.,.58,.20],[1.,.90,.72],1.30,.35],[[.55,.02,.03],[1.,.22,.16],[1.,.82,.76],1.52,.75],[[.74,.05,.0],[1.,.30,.05],[1.,.88,.48],1.80,1.]];
 let KD_KURE_GEO=null;
 function kdKureMat(lv=1){const q=KD_KURE_RENK[kdSkillRank(lv).index],V=a=>({value:new THREE.Vector3(...a)});return new THREE.ShaderMaterial({vertexShader:KD_KURE_VS,fragmentShader:KD_KURE_FS,uniforms:{uT:{value:0},uA:{value:1},uK:V(q[0]),uR:V(q[1]),uL:V(q[2]),uW:{value:q[4]}},transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false})}
 // Küre önce elin üstünde toplanır, sonra düz gider; arkasında sönen halkalar bırakır.

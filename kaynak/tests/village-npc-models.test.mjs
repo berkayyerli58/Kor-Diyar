@@ -19,7 +19,7 @@ function geometryOnly(b){
  const all=Buffer.concat([h,d,bh,bin]);return all.buffer.slice(all.byteOffset,all.byteOffset+all.byteLength);
 }
 test('town services and all gate and patrol NPCs have compact valid geometry, planted feet, rigid faces and separate idle rigs',async()=>{
- assert.equal(Object.keys(ctx.api.ids).length,27);
+ assert.equal(Object.keys(ctx.api.ids).length,23);
  for(const id of new Set(Object.values(ctx.api.ids))){
   const buf=fs.readFileSync(new URL('../../oyun/assets/meshy/'+id+'.glb',import.meta.url));assert.ok(buf.length<1500000,id);
   const g=await loader.parseAsync(geometryOnly(buf),'');
@@ -35,6 +35,6 @@ test('town services and all gate and patrol NPCs have compact valid geometry, pl
   const beforeFoot=foot.map(point),beforeHead=head.map(point);mix.clipAction(clip).play();
   for(let j=0;j<=12;j++){mix.setTime(clip.duration*j/12);s.updateMatrixWorld(true);for(let i=0;i<foot.length;i++)assert.ok(point(foot[i]).distanceTo(beforeFoot[i])<1e-5,id+' foot shift');for(let i=0;i<head.length;i++){assert.ok(point(head[i]).distanceTo(beforeHead[i])<.07,id+' facial motion');assert.ok(Math.abs(point(head[i]).distanceTo(point(head[0]))-beforeHead[i].distanceTo(beforeHead[0]))<1e-5,id+' face deformation')}}
  }
- assert.equal(ctx.api.ids.devriye0,'npc_dark_knight');
+ assert.equal(ctx.api.ids.devriye0,undefined,'devriye muhafızı kaldırıldı');
  assert.equal(ctx.api.ids.demirci,'npc_wastelands');assert.equal(ctx.api.ids.depocu,'npc_wayfarer');assert.equal(ctx.api.ids.tuccar,'npc_slavic');
 });

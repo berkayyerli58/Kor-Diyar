@@ -1,9 +1,9 @@
 /* Yetenek aşamasının ışığı: karakteri saran yumuşak sütun, yerde halka ve birkaç yıldız.
-   Renk aşamaya göre: gümüş, ametist (Master), zümrüt (Grand), kızıl-altın (Perfect). */
+   Renk aşamaya göre: sarı, turuncu (Master), kırmızı (Grand), alev kırmızısı (Perfect). */
 const KD_RANK_GLOW=[
- {c:0xdfeaff,r:0x9fc0ff,s:0xffffff,p:.62,n:5,h:2.3},{c:0xb565ff,r:0x6f6bff,s:0xffd27a,p:.80,n:7,h:2.6},
- {c:0x4fe07a,r:0x3f8dff,s:0xf4ffd0,p:.86,n:9,h:2.9},{c:0xff5a3a,r:0xffb347,s:0x8fe6ff,p:.95,n:13,h:3.2}];
-const KD_RANK_GLOW_SPI=[{c:0xfff0d4,r:0xffdf9e,s:0xffffff},{c:0xffd588,r:0x86efcb,s:0xffc4dc},{c:0xffbf62,r:0xffa3c8,s:0xbfffe4},{c:0xffe39a,r:0xffffff,s:0xff9fc6}],KD_RANK_GLOW_MAG=[{c:0x8fa4ff,r:0x6f86ff,s:0xffffff},{c:0x9a5cff,r:0x6f5bff,s:0xffb35a},{c:0x7a4bff,r:0xff7a2e,s:0x8fe6ff},{c:0xff5a2a,r:0xa06bff,s:0x9fe8ff}];
+ {c:0xffdf80,r:0xe8b84a,s:0xfff6d8,p:.62,n:5,h:2.3},{c:0xffa54a,r:0xff8a2a,s:0xffe2b0,p:.80,n:7,h:2.6},
+ {c:0xff4636,r:0xd81e1e,s:0xffb09a,p:.86,n:9,h:2.9},{c:0xff5210,r:0xff2a08,s:0xffd65a,p:.95,n:13,h:3.2}];
+const KD_RANK_GLOW_SPI=KD_RANK_GLOW,KD_RANK_GLOW_MAG=KD_RANK_GLOW;// kademe rengi bütün sınıflarda aynıdır
 const KD_GLOW_COL_FS='varying vec2 vUv;uniform float k,p,t;uniform vec3 c;void main(){float x=abs(vUv.x*2.-1.),y=vUv.y;float b=exp(-x*x*3.4)*(1.-smoothstep(.82,1.,x));float st=.72+.28*sin(vUv.x*34.+sin(y*4.-t*3.)*1.4);float up=smoothstep(0.,.05,y)*pow(1.-y,1.15);float a=b*st*up*sin(3.14159*min(1.,k*1.02))*p;gl_FragColor=vec4(mix(c,vec3(1.),b*(1.-y)*.45),a*.72);}';
 const KD_GLOW_RING_FS=KD_SIGIL+'varying vec2 vUv;uniform float k,p,t;uniform vec3 c;void main(){vec2 q=vUv*2.-1.;float r=length(q);if(r>1.)discard;float a=atan(q.y,q.x);float R=.56+.26*smoothstep(0.,.35,k);float n=.65+.35*sin(a*13.+t*2.)*sin(a*7.-t*3.1);float w=exp(-pow((r-R)/.035,2.))+.45*exp(-pow((r-R+.09)/.075,2.))*n;float g=exp(-r*r*5.)*.35;if(uForm>.5){float z=.55+.45*smoothstep(0.,.35,k);w=kdSigil(q/z,t*(uForm<1.5?.9:.45))*.85;}float f=smoothstep(0.,.12,k)*(1.-smoothstep(.62,1.,k));gl_FragColor=vec4(mix(c,vec3(1.),exp(-pow((r-R)/.018,2.))*.6),(w*.8+g)*f*p);}';
 const KD_GLOW_STAR_VS='attribute vec4 d;varying float vA;uniform float k;void main(){float q=clamp((k-d.w*.25)/.72,0.,1.);float r=.55+d.y*.55+q*.22;vec3 o=vec3(cos(d.x)*r,.35+d.z*1.5+q*.55,sin(d.x)*r);vA=sin(3.14159*q);vec4 m=modelViewMatrix*vec4(o,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((62.+46.*d.y)*vA*2.2/max(1.,-m.z),0.,44.);}';

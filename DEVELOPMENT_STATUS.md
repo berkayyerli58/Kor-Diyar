@@ -17,6 +17,16 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.273 — At, isimler ve beceri renkleri
+## 273 · At, isimler ve beceri renkleri (30.12.2026)
+- `src/game_canlilik.js`: yaya baş/boyun/göğüs hareketi (koşu klibinin evresinden), at üstünde `kdBvDur` ve eyer hareketi, binili ölüm sahnesi (`KD_OLUM`, `kdAtOlumPay`). Binici eyerde kalır, atla yıkılır; yeniden doğunca at ahıra döner.
+- Binek: `binek.sure` .60 → .42 sn, güç %100; büyücüde .60 korunur. Denge sürümü 4: yalnız `binek` ayarı sıfırlanır.
+- At Çağırma Madalyonu artık çantada durur (`P.mats.mnt_at`), kuşanma yuvasına girmez. Eski kayıt bir kez taşınır.
+- Kademe renkleri: `KD_SKILL_RANK_ART` tek tablo; `KD_RANK_GLOW`, hamle, öfke, küre ve arayüz rozetleri uyumlu. Büyücünün düz asa vuruşu `KD_ASA_RENK` ile eski renginde. Simgeler: `tools/ikon/kademe_renk.py` (kaynak 272 sürümündeki webp).
+- İsim plakaları: `arayuz.css` 273 bölümü (Tahoma, siyah kenar). Lonca kurma seviyesi 45 (oyun ve oda).
+- Devriye muhafızları Yelkor, Sakura ve Ayaz'dan kaldırıldı; kapı ve saray nöbetçileri duruyor.
+- Ölçülmedi: gerçek ekran kartında FPS, iki gerçek oyuncuyla binili ölüm.
+
 ## 2026.12.30.272 — Zorluk, görev ve görüş mesafesi
 ## 272 · Zorluk, görev ve görüş mesafesi (30.12.2026)
 - Vuruş: `denge_veri.js` KD_VURUS_REF, sıradan yaratığın bir vuruşunu aynı seviyedeki +3 takımlı oyuncunun canının %2,6–4,5'ine ayarlar (patronlar eski gücünde). Bekleme 1,0–1,3 sn; başlamış saldırı normal darbeyle kesilmez.

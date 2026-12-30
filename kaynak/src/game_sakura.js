@@ -113,7 +113,7 @@ const SK_NPC=()=>{const F=(id,k,u,v)=>{const b=SK_BLD.filter(q=>q[0]===id)[k],[x
  {id:'sk_balik',n:'Balıkçı Haru',r:'Ay Gölü',x:SKO+528,z:384,f:0,like:'depocu',cloth:'#4b6a78',open:say('Haru','Gün batımında göl kızıla döner. Kappalar da o saatte kıyıya çıkar.')},
  {id:'sk_g1',n:'Köprü Muhafızı',r:'Nöbetçi',x:SKO-4.6,z:292,f:0,guard:1,open:say('Muhafız','Köprünün ötesi üst mahalle ve saraya çıkar.')},{id:'sk_g2',n:'Köprü Muhafızı',r:'Nöbetçi',x:SKO+4.6,z:292,f:0,guard:1,open:say('Muhafız','Şehrin dışında Sv. 25 altındaysan dikkatli ol.')},
  {id:'sk_g3',n:'Saray Muhafızı',r:'İmparatorluk',x:SKO+48.7,z:139,f:-.464,guard:1,open:say('Muhafız','Saraya hoş geldin.')},{id:'sk_g4',n:'Saray Muhafızı',r:'İmparatorluk',x:SKO+55.6,z:142,f:-.464,guard:1,open:say('Muhafız','Vekil Ren içeride.')},
- {id:'sk_d1',n:'Devriye Muhafızı',r:'Devriye',guard:1,walk:['carsi',0,.95],open:say('Muhafız','Devriyedeyim.')},{id:'sk_d2',n:'Devriye Muhafızı',r:'Devriye',guard:1,walk:['ust',.1,.9],open:say('Muhafız','Yamaç sakin.')},
+ 
  ...[['Köylü Sora','woman','#7a4a5c','carsi',.2,.7],['Oduncu Taro','man','#5b4d3a','dogu_mah',.05,.42],['Dokumacı Yui','woman','#4e6a86','carsi',.5,.98],['Hamal Kenta','man','#6d5638','ust',.35,.75],['Gezgin Rin','woman','#8a6a3c','meydan',0,.2],['Bahçıvan Koji','man','#4d6b48','bati_mah',.55,.95]].map(([n,m,c,r,a,b],i)=>({id:'sk_k'+i,n,r:'Tanyeli halkı',like:m==='woman'?'terbiye':'depocu',cloth:c,walk:[r,a,b],open:say(n,['Kirazlar bu yıl erken açtı.','Doğudaki akçaağaçlar kızarınca kış yakındır.','Bambu Ormanı’nda rüzgâr konuşur derler.','Saray merdiveni benim dizlerimi bitirdi.','Şelalenin ardını gören oldu mu acaba?','Çay tarlası batıda, nehrin güney yakasında.'][i])}))]};
 function skNpcs(){
  if(NPCS.some(n=>n.sk))return;

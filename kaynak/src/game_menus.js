@@ -64,7 +64,7 @@ die=(_d=>function(){
   <div class="k-list"><button class="k-mi" data-rv="town">${ico('gate')}<span>${DGS.on?'Zindan Girişinde Başla':'Şehirden Yeniden Başla'}</span><em>Can ve mana tam</em></button>
   <button class="k-mi" data-rv="here" ${here&&P.gold>=fee?'':'disabled'}>${ico('play')}<span>Buradan Yeniden Başla</span><em>${here?fmt(fee)+' akçe · can %50':'Bu bölgede kullanılamaz'}</em></button>
   <button class="k-mi" data-rv="char">${ico('mask')}<span>Karakter Seçimine Dön</span><em>İlerleme kaydedilir</em></button></div></div>`;
- setTimeout(()=>{DEAD.hidden=false},1400);save()})(die);
+ setTimeout(()=>{if(dead)DEAD.hidden=false},typeof kdAtSahne!=='undefined'&&kdAtSahne?2700:1400);save()})(die);
 function revive(mode){const fee=kdDuelDeath?0:Math.max(100,Math.round(P.gold*.05));
  if(mode==='here'){P.gold-=fee;P.hp=Math.round(S.hp*.5);P.mp=Math.round(S.mp*.5)}
  else{if(DGS.on){P.x=DG.x;P.z=DG.z+DG.r-6}else{P.x=SPAWN.x;P.z=SPAWN.z}P.hp=S.hp;P.mp=S.mp}

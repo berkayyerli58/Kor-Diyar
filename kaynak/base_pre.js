@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.30.272';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.30.273';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -643,7 +643,7 @@ function kdDengeGoc(c){
  if(o.efsun)o.efsun={...o.efsun,pool:undefined};if(o.efsun)delete o.efsun.pool;
  if(c.loot)o.loot=Object.fromEntries(['pickRange','despawn','maxGround'].filter(k=>Number.isFinite(c.loot[k])).map(k=>[k,c.loot[k]]));
  o.dengeGoc=266;return o}
-let CFG=(()=>{const c=ls('kut_cfg_v5');if(c&&c.dengeGoc!==266){ls('kut_cfg_yedek_265',c);const y=kdDengeGoc(c);ls('kut_cfg_v5',y);return merge(DEF,y)}if(c?.denge&&c.denge.surum!==KD_DENGE_SURUM){if(!(c.denge.surum>=2))delete c.denge.can;for(const k of ['ganimet','malz','tas','mobVurus','sandik'])delete c.denge[k];if(c.upgrade){delete c.upgrade.chance;delete c.upgrade.burnFrom}c.denge.surum=KD_DENGE_SURUM}/* 269: yaratık canı tablosu yenilendi, öteki ayarlar durur */return merge(DEF,c)})();CFG.dengeGoc=266;
+let CFG=(()=>{const c=ls('kut_cfg_v5');if(c&&c.dengeGoc!==266){ls('kut_cfg_yedek_265',c);const y=kdDengeGoc(c);ls('kut_cfg_v5',y);return merge(DEF,y)}if(c?.denge&&c.denge.surum!==KD_DENGE_SURUM){delete c.denge.binek;if(!(c.denge.surum>=2))delete c.denge.can;if(!(c.denge.surum>=3)){for(const k of ['ganimet','malz','tas','mobVurus','sandik'])delete c.denge[k];if(c.upgrade){delete c.upgrade.chance;delete c.upgrade.burnFrom}}c.denge.surum=KD_DENGE_SURUM}/* 269: yaratık canı tablosu yenilendi, öteki ayarlar durur */return merge(DEF,c)})();CFG.dengeGoc=266;
 const saveCfg=()=>ls('kut_cfg_v5',CFG);
 const kdDn=()=>CFG.denge;
 // Denge 103: eski kayıtlı saldırı değerleri bir kez yenilenir.
@@ -1348,7 +1348,7 @@ function sealShatter(e){const c=cfgOf(e);const col=new THREE.Color(c.color).getH
  playSnd('shatter',e.x,e.z,1)||[180,120,90].forEach((f,i)=>tone(f,.5,'sawtooth',.05,i*.07));tone(110,.5,'sawtooth',.04)}
 
 /* =================== KADEMELİ YETENEKLER VE BECERİ KİTAPLARI =================== */
-const STAGES=[{n:'Normal',to:15,c:'#fff0ed'},{n:'Master',to:24,c:'#a3caff'},{n:'Grand Master',to:33,c:'#ffce58'},{n:'Perfect Master',to:34,c:'#ff976b'}];
+const STAGES=[{n:'Normal',to:15,c:'#ffe27a'},{n:'Master',to:24,c:'#ffa94d'},{n:'Grand Master',to:33,c:'#ff5a4a'},{n:'Perfect Master',to:34,c:'#ff7a2a'}];
 const SKMAX=34;
 const skLv=i=>(P.sk&&P.sk[i])||1;
 const stageOf=l=>STAGES.findIndex(s=>l<=s.to);

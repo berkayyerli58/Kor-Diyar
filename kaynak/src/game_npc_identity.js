@@ -99,8 +99,7 @@ const KD_NPC_MODELS=Object.freeze({
  silahci:'npc_darksteel',zirhci:'npc_ironclad',simyaci:'npc_winged',
  terbiye:'npc_desert',bekci:'npc_crimson',ocak_ciragi:'npc_embersteel',
  muhafiz0:'npc_armour_knight',muhafiz1:'npc_nomadic',muhafiz2:'npc_armour_knight',muhafiz3:'npc_nomadic',
- devriye0:'npc_dark_knight',devriye1:'npc_dark_knight',
- sk_g1:'npc_dark_knight',sk_g2:'npc_dark_knight',sk_g3:'npc_armour_knight',sk_g4:'npc_armour_knight',sk_d1:'npc_dark_knight',sk_d2:'npc_dark_knight',
+ sk_g1:'npc_dark_knight',sk_g2:'npc_dark_knight',sk_g3:'npc_armour_knight',sk_g4:'npc_armour_knight',
  zn_kael:'npc_crimson',zn_kael2:'npc_crimson',cayci:'npc_green'
 });
 const KD_NPC_READY=new Map();

@@ -87,7 +87,7 @@ function kdTozFx(x,y,z,adet,r,om=.8){
 }
 
 /* ---- Öfke ---- */
-const KD_OFKE_RENK=[[0xa81414,0xff7a4c],[0xb81610,0xff9438],[0xa00a22,0xff6a3a],[0xb40c16,0xffb347]];
+const KD_OFKE_RENK=[[0x9c7420,0xffe27a],[0xbe5a12,0xffa94d],[0xa00a12,0xff4a3a],[0xb81400,0xff8a1e]];
 // Kırmızı parçacıklar göğse çekilir.
 function kdOfkeBirik(lv,x,y,z){const k=kdSavasK(lv),i=kdSkillRank(lv||1).index,c=KD_OFKE_RENK[i];
  kdCekFx(c,x,y,z,Math.round(KD_SAVAS_AYAR.ofke.zerre*k.adet),1.0+.25*k.boy,.46);if(i>1)kdCekFx([0x7a0a20,0xff4a3a],x,y-.25,z,Math.round(22*k.adet),1.7,.36,.08);
@@ -254,7 +254,7 @@ kdDonusTemas=kdWrap('dtemas',kdDonusTemas);
 {const o=update;let t=0;update=function(dt){o(dt);if((t+=dt)<1)return;t=0;for(let i=KD_OFKE_AURALAR.length-1;i>=0;i--){const [a,c]=KD_OFKE_AURALAR[i];if(now-a.son>1.5){a.o.removeFromParent();a.o.geometry.dispose();a.o.material.dispose();c.kdOfkeAura=null;KD_OFKE_AURALAR.splice(i,1)}}}}
 
 /* ---- Hamle ---- */
-const KD_HAMLE_RENK=[[0x7a6a58,0xffead0],[0x2c50c8,0xa4dcff],[0xb0640c,0xffd672],[0xc83608,0xffa85a]];
+const KD_HAMLE_RENK=[[0x94722a,0xffe590],[0xc05c14,0xffb15c],[0x9e1010,0xff5a48],[0xcc1e00,0xff7a22]];
 const kdHamleMenzil=()=>KD_SAVAS_AYAR.hamle.menzil;
 // Koşu hızı yürüyüşün iki katı kadardır; ilk anda kurulur, sonra hızlanır.
 function kdHamleHiz(t){const v=Math.min(17,CFG.player.walk*(1+S.mspd/100)*KD_SAVAS_AYAR.hamle.kat),u=Math.max(0,Math.min(1,(t-.10)/.26));return v*(t<.10?0:.45+.55*u*u*(3-2*u))}

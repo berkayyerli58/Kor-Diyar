@@ -1,6 +1,21 @@
 {
- "surum": "2026.12.30.272",
+ "surum": "2026.12.30.273",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "At, isimler ve beceri renkleri",
+   "maddeler": [
+    "At üstünde vuruşlar hızlandı. Büyücünün at üstü vuruşu aynı kaldı.",
+    "Atla yürürken ve koşarken gövden, başın, dizgin elin ve kılıcın atın adımıyla birlikte hareket ediyor.",
+    "At üstünde ölürsen at şaha kalkıp yana yıkılıyor, sen de atla birlikte düşüyorsun.",
+    "Atını kazanınca At Çağırma Madalyonu çantana geliyor. Sağ tıkla atını çağır, istersen çubuğa sürükle. Atı olanların madalyonu da çantaya taşındı.",
+    "Yürürken ve koşarken başın hafifçe oynuyor, dönüşte önce başın dönüyor.",
+    "Beceri simgeleri ve efektleri kademeye göre renkleniyor: Normal sarı, Master açık turuncu, Grand kırmızı, Perfect alev kırmızısı.",
+    "İsim yazısı yenilendi: GM arması, lonca, altında \"Lv 45 Şövalye [İsim]\". Yazılar düz ve net.",
+    "Lonca kurmak için 45. seviye gerekiyor. Kurulmuş loncalar aynen devam ediyor.",
+    "Devriye Muhafızları kaldırıldı."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Zorluk, görev ve görüş mesafesi",

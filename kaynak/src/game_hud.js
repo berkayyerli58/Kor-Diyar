@@ -197,7 +197,7 @@ tickNames=function(){const w=innerWidth,h=innerHeight,hunt=starterVisible()?star
    p.el.style.display='';npSz(p.el);p.el.style.transform=`translate(${pxr((tv.x*.5+.5)*w-p.el._w/2)}px,${pxr((-tv.y*.5+.5)*h-p.el._h)}px)`}}
  for(;k<NP.length;k++)if(NP[k].el.style.display!=='none')NP[k].el.style.display='none';
  if(me&&started&&!dead){const y=me.obj.position.y+(mount?1.9:(me.obj.userData.kdPickBounds?.[4]??2.05)+.13);tv.set(P.x,y,P.z).project(camera);MYNP.style.display=tv.z>1?'none':'';npSz(MYNP);MYNP.style.transform=`translate(${pxr((tv.x*.5+.5)*w-MYNP._w/2)}px,${pxr((-tv.y*.5+.5)*h-MYNP._h-4)}px)`;
-  const t=`${P.lvl}|${P.name}|${P.title||''}`;if(MYNP.dataset.t!==t){MYNP.dataset.t=t;MYNP.querySelector('.k-lv2').textContent='Lv. '+P.lvl;MYNP.querySelector('b').textContent=P.name;MYNP.querySelector('.k-title').textContent=P.title||''}}else MYNP.style.display='none'};
+  const t=`${P.lvl}|${P.name}|${P.title||''}`;if(MYNP.dataset.t!==t){MYNP.dataset.t=t;MYNP.querySelector('.k-lv2').textContent='Lv '+P.lvl;MYNP.querySelector('b').textContent=P.name;MYNP.querySelector('.k-title').textContent=P.title||''}}else MYNP.style.display='none'};
 // hedef çerçevesi eski yerine yeni
 setTarget=(_s=>function(e){_s(e);$('#tf').hidden=true})(setTarget);
 // isim etiketleri: projeksiyondan önce kamera matrisi bu karenin konumuna güncellenir (yoksa bir kare geriden gelip kayıyordu)

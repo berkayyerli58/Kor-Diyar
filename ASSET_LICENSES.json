@@ -1,4 +1,10 @@
 {
+ "beceri_simge_273": {
+  "dosyalar": [
+   "oyun/assets/ui/yetenekler.webp"
+  ],
+  "not": "Oyunun kendi çizimleri kademe rengine göre yeniden boyandı (kaynak/tools/ikon/kademe_renk.py); dış kaynak yok."
+ },
  "hayvan_doku_272": {
   "dosyalar": [
    "oyun/assets/meshy/red_fox.glb",
