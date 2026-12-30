@@ -67,7 +67,7 @@ renderEsc=(o=>function(){
 ESC.addEventListener('click',e=>{const k=e.target.closest('[data-esc]')?.dataset.esc;if(k==='yardim'){escClose();kdAyAc('tus')}if(k==='sistem'){escClose();kdAyAc('goruntu')}if(k==='oyun'){escClose();kdAyAc('oyun')}});
 
 /* ---- ayarlar: solda seçilen bölüm, sağda bölümler ---- */
-const KD_AY=[['oyun','ayar','Oyun'],['goruntu','goz','Görüntü'],['grafik','harita','Grafik ve Dokular'],['ses','ses','Ses'],['arayuz','pencere','Arayüz'],['tus','tus','Kontroller'],['diger','diger','Diğer']];
+const KD_AY=[['oyun','ayar','Oyun'],['goruntu','goz','Görüntü'],['grafik','harita','Grafik ve Dokular'],['ses','ses','Ses'],['konus','arkadas','Sesli Sohbet'],['arayuz','pencere','Arayüz'],['tus','tus','Kontroller'],['diger','diger','Diğer']];
 const KD_SES=[['master','Ana ses'],['music','Müzik'],['sfx','Bütün efektler'],['skill','Beceri sesleri'],['vurus','Vuruş sesleri'],['karakter','Karakter sesi'],['yara','Hasar ve ölüm'],['yaratik','Canavarlar'],['binek','At ve binek'],['ganimet','Akçe ve ganimet'],['uzak','Diğer oyuncular'],['ortam','Ortam ve adım'],['arayuz','Arayüz sesleri']];
 for(const [k] of KD_SES)if(!Number.isFinite(VOL[k]))VOL[k]=1;
 let kdAyBol='oyun',kdAyEski=null,kdAyTamam=false;

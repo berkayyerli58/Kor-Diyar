@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.281 — Sesli sohbet
+## 281 · Sesli sohbet (30.12.2026)
+- `game_sesli.js` (yeni): `kdSvMotor` (WebRTC Opus 48 kHz/48 kbit, FEC + RED, AudioWorklet mikrofon kapısı, kopunca yeniden bağlanma) ve oyun bağlantısı (grup kanalı, özel arama, panel, ayarlar). Kurulum iletileri `kdNet` üzerinden `sv` türüyle gider; ses oyuncular arasında doğrudan akar, sunucu yoktur. Kişi başı ayrı bağlantı (grup en çok 8).
+- Oyunun bütün sesleri `AC.destination` yerine tek kazançtan geçer (konuşurken kısma).
+- Doğrudan yol açılamayan ağlarda ses kurulamaz ve panelde yazar; oda ayarındaki `ice` alanına TURN sunucusu eklenirse o kullanılır.
+- Denetim: yerel gerçek WebRTC ve sahte mikrofonla 2 ve 4 kişi, kayıpsız; benzetilmiş %5 kayıp + 40-70 ms gecikmede onarılan ses %0,4, %12 kayıpta %1,2-1,5. Gerçek oyun + hafif ikinci oyuncuyla arama, ret, grup, susturma, kopma ve geri bağlanma. Denenmedi: iki ayrı evden gerçek mikrofon, WebView2 izin penceresi.
+
 ## 2026.12.30.280 — Görev defteri
 ## 280 · Görev defteri (30.12.2026)
 - `game_gorev.js` (yeni): `kdGorevler()` bütün görev türlerini (av, at, köy, keşif, balık, lonca) tek listede verir; `kdGorevCiz` pencereyi, `renderQT` takip listesini çizer. Eski `kdQuestSheets` ve sayfalama silindi. Yelkor'da yaratığı olmayan beklemedeki görevler listelenmez.

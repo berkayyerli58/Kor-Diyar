@@ -39,7 +39,7 @@ kdPartyState=function(p,me,state){
   n.append(kdEl('span','lv',String(m.lvl||'')),document.createTextNode(' '+m.name));if(m.id===p.leader)n.append(kdEl('em','','Lider'));else if(m.dead||m.afk||!m.yer)n.append(kdEl('em','',m.dead?'Öldü':!m.yer?'Uzakta':'Hareketsiz'));
   const cub=(c,v)=>{const b=kdEl('div',c),f=kdEl('b');f.style.width=Math.round((v||0)*100)+'%';b.append(f);return b};r.append(ic,n,cub('kd-ucan',m.hp),cub('kd-umana',m.mp));
   const L=(m.bf||[]).filter(k=>D[k]);if(L.length){const w=kdEl('div','kd-ubuf');for(const k of L){const i=kdEl('i');i.style.cssText=icoPos(D[k].ic,17);i.title=D[k].n;w.append(i)}r.append(w)}
-  if(!mine){r.onclick=()=>{kdPicked.id=m.id;kdPicked.at=performance.now();kdPlayerMenu(m.id)};r.title=(CLASSES[m.cls]?.n||'')+' · Oyuncu menüsü'}kdPartyBox.append(r)}
+  r.dataset.id=m.id;if(!mine){r.onclick=()=>{kdPicked.id=m.id;kdPicked.at=performance.now();kdPlayerMenu(m.id)};r.title=(CLASSES[m.cls]?.n||'')+' · Oyuncu menüsü'}kdPartyBox.append(r)}
  const f=kdEl('footer'),s=kdEl('button','',p.share==='eq'?'TP eşit':'TP seviyeye göre');s.type='button';s.disabled=!lead;{const n=p.members.filter(m=>m.near||m.id===me).length,B=[0,0,10,15,20,25,25,25,25][Math.min(8,n)];s.textContent+=B?' +%'+B:''}s.title=lead?'Paylaşımı değiştir':'Paylaşımı lider belirler';s.onclick=()=>kdRoomUI.act({op:'pshare',v:p.share==='eq'?'lvl':'eq'});
  const q=kdEl('button','','Ayrıl');q.type='button';q.onclick=()=>kdRoomUI.act({op:'quit',kind:'party'});f.append(s,q);kdPartyBox.append(f)};
 
