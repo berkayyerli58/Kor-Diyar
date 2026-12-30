@@ -165,3 +165,5 @@ document.addEventListener('dragend',kdTemizle);document.addEventListener('drop',
 /* ---- bütün pencereler hazırlanır ---- */
 for(const w of document.querySelectorAll?.('.win')||[])kdPenHazir(w);
 kdUiUygula();
+// Giriş bitene kadar (bölge yüklenirken) kaldığın yer bilgisi silinmez; bu sarmalayıcı en dışta kalmalı.
+{const o=enterWorld;enterWorld=async function(...a){if(kdGiris)return;kdGiris=true;try{return await o.apply(this,a)}finally{kdGiris=false;if(!enterBusy&&!$('#load').hidden)kdYukGizle();if(started)save()}}}

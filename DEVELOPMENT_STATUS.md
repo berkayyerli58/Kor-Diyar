@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.268 — Kaldığın yerden devam ve her açılışta giriş
+- Yelkor konumu `P.yer` (`game_cls.js`: `kdYerYaz`, `kdYerOku`). 268 öncesi kayıtlarda `P.x/P.z` kullanılır. Ölüyken ve eski zindandayken konum tutulmaz.
+- `kdGiris` giriş sürerken `skLast/ayLast/znLast` silinmesini engeller; en dış sarmalayıcı `game_arayuz.js` sonunda kalmalı.
+- Açılışta otomatik giriş yok. Oyunun kendi yenilemesi (güncelleme, grafik ayarı) `kd_devam` ile 2 dakika içinde şifresiz sürer.
+- Denenen: tarayıcıda kayıt, giriş, sayfayı kapatıp açma ve yeniden giriş; Yelkor, Sakura, Ayaz, Örümcek Zindanı. Bütün testler. KorDiyar.exe penceresinde denenmedi.
+
 ## 2026.12.30.267 — Malzeme ikonları gerçekçi ve HD
 - 266'da kapsam dışı değişen ekipman, ruh taşı, pasif beceri, balıkçılık, pazar ve kader ikonları ile +0…+9 simge parlaklığı 265'teki haline alındı.
 - `mz_*` malzeme ikonları 256 px; kaynak `tools/ikon3d/malzeme.py` ve `ozel.py`. Sandıklar (`sn_*`) 266'daki gibi.

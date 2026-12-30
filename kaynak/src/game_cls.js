@@ -298,7 +298,15 @@ function migrateP(){kdRetireCapes(P);P.sk=P.sk||[];while(P.sk.length<SKN)P.sk.pu
  P.opt=Object.assign({autoPot:false,autoPct:35},P.opt||{});P.cry=P.cry||{};P.cs=P.cs||[null,null,null,null,null,null];P.q=P.q||{act:{},done:[]};
  P.ctl=Object.assign({sens:1,zoom:1,smooth:1,clickMove:true,autoAtk:true,autoLoot:false,lootF:{gold:true,pot:true,equip:false,book:true,mat:true,rare:true,minRar:2},follow:40,dmgNums:true,names:true,aoeAim:true,impactShake:true},P.ctl||{});
  if(!P.cls)P.cls='war';if(!P.name)P.name='Kahraman';kdTagClassGear(P)}
-save=()=>{if(!ACC.user||ACC.slot<0)return;P.play=(P.play||0)+Math.max(0,(performance.now()-ACC.t0)/1000);ACC.t0=performance.now();P.zone=started?zoneName():P.zone;ls(charKey(ACC.user,ACC.slot),P);idbSave()};
+// Kaldığın yer: Yelkor'daki son konum P.yer içinde durur (Sakura skLast, Ayaz ayLast, Örümcek Zindanı znLast kullanır).
+// Ölüyken ya da eski zindandayken konum tutulmaz; karakter o zaman köyde açılır.
+let kdGiris=false;
+function kdYerYaz(){if(!started||kdGiris)return;const r=navRegion(P.x,P.z);if(dead||DGS.on||r!=='yelkor')P.yer=null;else if(walkable(P.x,P.z))P.yer=[Math.round(P.x*10)/10,Math.round(P.z*10)/10]}
+const kdUzakta=()=>!!(P&&(P.skLast||P.ayLast||P.znLast));// başka haritada kaldı: varana kadar yükleme ekranı durur, şehir görünmez
+function kdYerOku(p){let y=p.yer;
+ if(y===undefined&&p.play>5&&Math.hypot(p.x-DG.x,p.z-DG.z)>DG.r+4)y=[p.x,p.z];// 268 öncesi kayıt
+ return Array.isArray(y)&&y.length===2&&y.every(Number.isFinite)&&navRegion(...y)==='yelkor'&&walkable(...y)?y:null}
+save=()=>{if(!ACC.user||ACC.slot<0)return;kdYerYaz();P.play=(P.play||0)+Math.max(0,(performance.now()-ACC.t0)/1000);ACC.t0=performance.now();P.zone=started?zoneName():P.zone;ls(charKey(ACC.user,ACC.slot),P);idbSave()};
 idbSave=function(){if(!IDB||!ACC.user)return;try{P.ts=Date.now();IDB.transaction('kayit','readwrite').objectStore('kayit').put(JSON.parse(JSON.stringify(P)),ACC.user+'_'+ACC.slot)}catch(e){}};
 
 const MENU=$('#acct');let menuMode='login',selSlot=0,newCls='war',preview=null,prevYaw=0,prevDist=1;
@@ -340,7 +348,7 @@ function kdSetView(i){
  previewDirty=true;
 }
 function kdPassword(id,title,reg){
- return `<div class="kdField"><label for="${id}">${title}</label><div><input id="${id}" type="password" required minlength="4" maxlength="64" autocomplete="${reg?'new-password':'current-password'}" aria-describedby="aMsg"><button type="button" data-reveal="${id}" aria-controls="${id}" aria-pressed="false" aria-label="${title} göster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -1 22 12Q12 25 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4L20 20"/></svg></button></div></div>`;
+ return `<div class="kdField"><label for="${id}">${title}</label><div><input id="${id}" type="password" required minlength="4" maxlength="64" autocomplete="new-password" aria-describedby="aMsg"><button type="button" data-reveal="${id}" aria-controls="${id}" aria-pressed="false" aria-label="${title} göster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -1 22 12Q12 25 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4L20 20"/></svg></button></div></div>`;
 }
 function renderMenu(){const db=accDB();let h='';
  if(menuMode==='login'||menuMode==='register'){const reg=menuMode==='register';
@@ -348,9 +356,9 @@ function renderMenu(){const db=accDB();let h='';
   <form class="mbox" id="accF" aria-labelledby="kdAuthTitle">
    <div class="kdSeal" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#kd-seal"/></svg></div>
    <h3 id="kdAuthTitle">${reg?'Hesap oluştur':'Giriş yap'}</h3>
-   <label for="aU">Kullanıcı adı<input id="aU" required minlength="3" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" value="${reg?'':esc(db.last||'')}" aria-describedby="aMsg"></label>
+   <label for="aU">Kullanıcı adı<input id="aU" required minlength="3" autocomplete="off" maxlength="20" autocapitalize="none" spellcheck="false" value="" aria-describedby="aMsg"></label>
    ${kdPassword('aP','Şifre',reg)}
-   ${reg?kdPassword('aP2','Şifre tekrarı',true)+'<small>Şifren en az 4 karakter olmalı.</small>':'<label class="chk"><input type="checkbox" id="aR" '+(db.remember?'checked':'')+'> Beni hatırla</label>'}
+   ${reg?kdPassword('aP2','Şifre tekrarı',true)+'<small>Şifren en az 4 karakter olmalı.</small>':''}
    <div id="aMsg" class="amsg" role="status" aria-live="polite"></div>
    <button class="mb big" type="submit">${reg?'Hesap oluştur':'Giriş yap'}</button>
    <button class="kdSwitch" type="button" data-m="${reg?'login':'register'}">${reg?'Zaten hesabın var mı? <b>Giriş yap</b>':'Hesabın yok mu? <b>Kayıt ol</b>'}</button>
@@ -389,7 +397,7 @@ async function accSubmit(){const u=($('#aU').value||'').trim(),pw=$('#aP').value
   const old=ls('kut_save_v1');if(old&&!db.migrated){old.name=old.name||'Kahraman';old.cls=old.cls||'war';ls(charKey(u,0),old);db.migrated=u}
   db.last=u;accSave(db);ACC.user=u;selSlot=0;showMenu('select');return}
  const a=db.users[u];if(!a){msg.textContent='Kullanıcı bulunamadı.';return}msg.textContent='Kontrol ediliyor…';if(await pwHash(pw,a.salt,a.iter)!==a.hash){msg.textContent='Şifre hatalı.';return}
- db.last=u;db.remember=$('#aR').checked?u:null;accSave(db);ACC.user=u;selSlot=Math.max(0,slotsOf(u).findIndex(x=>x));showMenu('select')}
+ db.last=u;db.remember=null;accSave(db);ACC.user=u;selSlot=Math.max(0,slotsOf(u).findIndex(x=>x));showMenu('select')}
 MENU.addEventListener('click',e=>{
  const b=e.target.closest('[data-view],[data-reveal]');if(!b)return;
  if(b.dataset.view!==undefined){kdSetView(Number(b.dataset.view));return}
@@ -735,10 +743,11 @@ MENU.addEventListener('wheel',e=>{if(!wantedPreview()||e.target.closest('.mlist,
 async function enterWorld(){const c=slotsOf(ACC.user)[selSlot];if(!c||!kdClassAvailable(c.cls||'war')||enterBusy)return;enterBusy=true;MENU.hidden=true;hidePreview();
  const L_=$('#load');L_.hidden=false;L_.classList.add('transition-load');$('#menuProgress').hidden=window.__ready;
  try{restoreWorldRender();await ensureWorld();P=c;migrateP();kdEnsureSpec(P);sel=null;kdSelected=null;kdBagPage=0;refreshBooks();calc();if(P.hp<=1){P.hp=S.hp;P.mp=S.mp}await setPlayerClass(P.cls);cds.fill(0);
- P.x=SPAWN.x;P.z=SPAWN.z;P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
+ const yer=kdYerOku(P);[P.x,P.z]=yer||[SPAWN.x,SPAWN.z];P.y=gY(P.x,P.z);face=0;me.obj.rotation.y=face;yaw=face+Math.PI;ACC.slot=selSlot;ACC.t0=performance.now();
  syncCounts();renderHot();renderQT();updHud();warmFx();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}warmAudio();
- resetWorldFramebuffer();started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;log(`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
- }finally{enterBusy=false;L_.hidden=true;$('#menuProgress').hidden=true;L_.classList.remove('transition-load')}}
+ resetWorldFramebuffer();started=true;delete document.body.dataset.kmenu;renderer.setClearColor(0x000000,1);$('#hud').hidden=false;if(!kdUzakta())log(yer?`${P.name} kaldığı yerden devam ediyor.`:`${P.name} Yelkor'a girdi. Güney kapısından yeni vadiyi keşfet!`,'#f3d36a');save()
+ }finally{enterBusy=false;if(!started||!kdUzakta())kdYukGizle()}}
+function kdYukGizle(){const L_=$('#load');L_.hidden=true;$('#menuProgress').hidden=true;L_.classList.remove('transition-load')}
 function backToSelect(){kdWard?.removeFromParent();kdBazWin?.close();kdBazClear();kdBazNext=0;save();kdClearSkillVfx();kdClearWeaponAura();started=false;$('#hud').hidden=true;closeAll();cancelCmd();if(me&&me.obj){kdReleasePlayerWeapons(me);scene.remove(me.obj)}me=null;showMenu('select')}
 
 /* ---- canavar aileleri: farklı modeller ---- */

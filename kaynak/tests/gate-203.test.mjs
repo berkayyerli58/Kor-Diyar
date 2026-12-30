@@ -27,8 +27,7 @@ test('login and registration retain account controls and reject mismatches and d
   let calls=0;
   Function('menuMode','MENU','$','accSubmit','const GAME_BUILD="test",accDB=()=>({last:"user"}),esc=x=>x;'+views+';renderMenu()')(mode,menu,k=>fields[k],async()=>{calls++});
   assert.match(menu.innerHTML,/class="note local-note"/);
-  assert.ok(menu.innerHTML.includes(mode==='login'?'id="aR"':'id="aP2"'));
-  assert.ok(menu.innerHTML.includes(mode==='login'?'current-password':'new-password'));
+  assert.equal(menu.innerHTML.includes('id="aP2"'),mode==='register');assert.ok(!menu.innerHTML.includes('id="aR"'));assert.match(menu.innerHTML,/id="aU"[^>]*value=""/);
   const e={preventDefault(){}};
   if(mode==='register'){await form.onsubmit(e);assert.equal(calls,0);assert.ok(msg.textContent);fields['#aP2'].value='abcd'}
   await Promise.all([form.onsubmit(e),form.onsubmit(e)]);
