@@ -1,6 +1,15 @@
 {
- "surum": "2026.12.30.277",
+ "surum": "2026.12.30.278",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Meşaleli giriş",
+   "maddeler": [
+    "Giriş ve karakter ekranlarında tek, hareketli bir arka plan var: iki yanda yanan bronz meşaleler, uçuşan korlar, sallanan bayraklar ve akan sis.",
+    "Üç bölgeli arka plan değiştirme düğmeleri kaldırıldı.",
+    "Kullanıcı adı, şifre ve karakter adı alanları ile giriş ekranı yazıları düz ve okunaklı tek yazı biçimine geçti."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "İsim yazısı",

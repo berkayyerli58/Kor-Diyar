@@ -19,10 +19,6 @@ test('dragon band uses one fixed mesh with a seamless repeat and no camera depen
  const bytes=readFileSync(new URL('../../oyun/assets/ui/twin-ink.webp',import.meta.url));
  assert.equal(bytes.subarray(8,12).toString(),'WEBP');assert.ok(bytes.length<64000);
 });
-test('region backgrounds dim the courtyard without rotating wood hues',()=>{
- for(const key of ['ayaz','sakura']){
-  const line=html.split('\n').find(l=>l.includes('body[data-kdview='+key+'] #menuBack img.menu-art'));
-  assert.match(line,/brightness\(\.5\d\)/);assert.doesNotMatch(line,/hue-rotate/);
- }
+test('still backgrounds stay dimmed as the fallback for the live courtyard',()=>{
  assert.ok(html.includes('filter:brightness(.62) saturate(.85)'));
 });

@@ -327,26 +327,6 @@ function kdPutNewCharacter(u,s,name,c){
  const next=newChar(name,c);ls(key,next);const saved=ls(key);return !!saved&&saved.created===next.created&&saved.cls===c&&saved.name===name;
 }
 const fmtTime=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} sa ${m} dk`:`${m} dk`};
-const kdViews=[
- ['yelkor','Yelkor','Hisar vadisi',0xffca8a],
- ['sakura','Sakura','Çiçek geçidi',0xffd6b2],
- ['ayaz','Ayaz','Buz zirveleri',0xd7e4ed]
-];
-let kdViewIndex=0;
-function kdViewStrip(){
- return `<div class="kdViews" role="group" aria-label="Arka plan bölgesi">${kdViews.map(([key,name,desc],i)=>`<button type="button" data-view="${i}" aria-pressed="${i===kdViewIndex}" title="${desc}"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#kd-${key}"/></svg>${name}</button>`).join('')}</div>`;
-}
-function kdSetView(i){
- if(!Number.isInteger(i)||!kdViews[i])return;
- kdViewIndex=i;
- const [key,,,color]=kdViews[i];
- document.body.dataset.kdview=key;
- MENU.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.view===i)));
- previewLights[2].color.setHex(color);
- previewPlinth.userData.inlay.color.setHex(color);
- previewPlinth.userData.relief?.metal.value.setHex([0xc69a58,0xc09c72,0xa7abb0][i]);
- previewDirty=true;
-}
 function kdPassword(id,title,reg){
  return `<div class="kdField"><label for="${id}">${title}</label><div><input id="${id}" type="password" required minlength="4" maxlength="64" autocomplete="new-password" aria-describedby="aMsg"><button type="button" data-reveal="${id}" aria-controls="${id}" aria-pressed="false" aria-label="${title} göster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -1 22 12Q12 25 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4L20 20"/></svg></button></div></div>`;
 }
@@ -378,7 +358,6 @@ function renderMenu(){const db=accDB();let h='';
   <h4>Yetenekler</h4><div class="skprev">${C.skills.map((s,i)=>`<button class="mb sm" data-prev="${i}">${esc(s.n)}</button>`).join('')}</div><p class="note" id="prevInfo">Bir yeteneğe tıklayarak önizle.</p>
   <p class="note">Bu modelde yüz, saç ve ten seçeneği yok; her sınıfın kendi gerçekçi modeli var.</p></div></div>`}
  if(menuMode==='del'){const c=slotsOf(ACC.user)[selSlot];if(!c){showMenu('select');return}h=`<div class="mbox"><h3>Karakteri sil</h3><p class="note">${esc(c.name)} kalıcı olarak silinecek. Onaylamak için adını yaz.</p><input id="dN"><div id="dMsg" class="amsg"></div><div class="mrow"><button class="mb" data-m="select">Vazgeç</button><button class="mb" data-m="delok">Sil</button></div></div>`}
- if(['login','register','select','create'].includes(menuMode))h+=kdViewStrip();
  MENU.innerHTML=h+'<small class="menu-version">Sürüm '+GAME_BUILD+'</small>';const f=$('#accF');if(f)f.onsubmit=async e=>{
   e.preventDefault();if(f.getAttribute('aria-busy')==='true')return;
   const msg=f.querySelector('#aMsg');
@@ -399,8 +378,7 @@ async function accSubmit(){const u=($('#aU').value||'').trim(),pw=$('#aP').value
  const a=db.users[u];if(!a){msg.textContent='Kullanıcı bulunamadı.';return}msg.textContent='Kontrol ediliyor…';if(await pwHash(pw,a.salt,a.iter)!==a.hash){msg.textContent='Şifre hatalı.';return}
  db.last=u;db.remember=null;accSave(db);ACC.user=u;selSlot=Math.max(0,slotsOf(u).findIndex(x=>x));showMenu('select')}
 MENU.addEventListener('click',e=>{
- const b=e.target.closest('[data-view],[data-reveal]');if(!b)return;
- if(b.dataset.view!==undefined){kdSetView(Number(b.dataset.view));return}
+ const b=e.target.closest('[data-reveal]');if(!b)return;
  const input=document.getElementById(b.dataset.reveal),show=input.type==='password';
  input.type=show?'text':'password';b.setAttribute('aria-pressed',String(show));
  b.setAttribute('aria-label',(input.id==='aP'?'Şifre':'Şifre tekrarı')+(show?' gizle':' göster'));
@@ -501,7 +479,7 @@ const previewPlinth=(()=>{
   mark(a,.69+w*2,0);mark(a,.69,w);mark(a,.69-w*2,0);
  }
  const engraving=new THREE.BufferGeometry();engraving.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
- g.userData.inlay=new THREE.MeshBasicMaterial({color:kdViews[0][3],side:THREE.DoubleSide});
+ g.userData.inlay=new THREE.MeshBasicMaterial({color:0xffca8a,side:THREE.DoubleSide});
  const inlay=new THREE.Mesh(engraving,g.userData.inlay);inlay.rotation.x=-Math.PI/2;inlay.position.y=-.005;g.add(inlay);
  const mask=new THREE.TextureLoader().load('assets/ui/twin-ink.webp',()=>{
   mask.wrapS=THREE.RepeatWrapping;mask.anisotropy=2;mask.needsUpdate=true;
