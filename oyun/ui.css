@@ -355,7 +355,8 @@ body:is([data-kmenu=select],[data-kmenu=create],[data-kmenu=del]) #menuBack .men
 body:is([data-kmenu=select],[data-kmenu=create],[data-kmenu=del]) #menuBack .menu-light{background:radial-gradient(ellipse at 50% 17%,#8cbbff18,transparent 50%),radial-gradient(ellipse at 27% 38%,#ff9d3222,transparent 24%),radial-gradient(ellipse at 73% 38%,#ff9d3222,transparent 24%)}
 body:is([data-kmenu=select],[data-kmenu=create],[data-kmenu=del]) #menuBack .menu-embers{opacity:.23}
 #cv{z-index:1;background:transparent}
-body:is([data-kmenu=login],[data-kmenu=register],[data-kmenu=gfx],[data-kmenu=quit],[data-kmenu=del]) #cv{visibility:hidden}
+/* sahne (game_sahne.js) hazır değilse durağan resim görünür */
+body:not(.kd-sahne):is([data-kmenu=login],[data-kmenu=register],[data-kmenu=gfx],[data-kmenu=quit],[data-kmenu=del]) #cv{visibility:hidden}
 #acct{background:linear-gradient(90deg,#08090b05 25%,#08090b27 45%,#08090bc4 77%,#08090be5 100%)!important;overflow:hidden}
 body:is([data-kmenu=login],[data-kmenu=register]) #acct{justify-content:flex-end;align-items:center;padding:4vh clamp(30px,6vw,110px)}
 #acct .mlogo{left:5vw;right:auto;top:6vh;text-align:left;filter:drop-shadow(0 5px 6px #0009)}

@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.278 — Meşaleli giriş
+## 278 · Meşaleli giriş (30.12.2026)
+- `game_sahne.js` (yeni): giriş/karakter ekranlarının tek arka planı. Çizimler gölgelendiricide akşam ışığına çevrilir (bayrak, sis, fener, meşale ışığı), iki bronz meşale 3B'dir; alev, kıvılcım, kor ve yaprak ekran kartında hesaplanır. Doku yüklenmezse `#menuBack` durağan resmi kalır; hareket azaltma tercihinde sahne donar.
+- `kdViews/kdSetView`, `data-kdview` ve `.kdAir` kaldırıldı.
+- `arayuz.css`: `#acct` içinde tek yazı ailesi (`--kf`).
+- Denetim: Orta 1600x900 ve Düşük 1366x768, dört sınıf, giriş ve karakter listesi ekran görüntüsüyle. Gerçek ekran kartında FPS ölçülmedi.
+
 ## 2026.12.30.277 — İsim yazısı
 ## 277 · İsim yazısı (30.12.2026)
 - `arayuz.css`: baş üstü isimdeki köşeli parantez kaldırıldı; sıra ve renkler aynı.

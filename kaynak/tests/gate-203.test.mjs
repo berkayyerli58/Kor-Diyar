@@ -1,24 +1,19 @@
-import * as THREE from 'three';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const src=read('../src/game_cls.js'),shell=read('../shell.html');
-const views=src.slice(src.indexOf('const kdViews='),src.indexOf('async function accSubmit'));
-test('regional preview controls change only menu and preview accents',()=>{
- const document={body:{dataset:{}}},light=new THREE.DirectionalLight(),inlay=new THREE.MeshBasicMaterial(),colors=[],buttons=[0,1,2].map(i=>({dataset:{view:String(i)},setAttribute(k,v){this[k]=v}}));
- const menu={querySelectorAll:()=>buttons};
- const api=Function('document','MENU','previewLights','previewPlinth','let previewDirty=false;'+views+';return {set:kdSetView,strip:kdViewStrip}')(document,menu,[0,0,light],{userData:{inlay}});
- for(const [i,k] of ['yelkor','sakura','ayaz'].entries()){
-  api.set(i);assert.equal(document.body.dataset.kdview,k);
-  assert.equal(buttons.filter(b=>b['aria-pressed']==='true').length,1);
-  assert.equal(buttons[i]['aria-pressed'],'true');
-  colors.push(inlay.color.getHex());assert.equal(light.color.getHex(),inlay.color.getHex());assert.ok(shell.includes('id="kd-'+k+'"'));
- }
- api.set(9);assert.equal(document.body.dataset.kdview,'ayaz');
- assert.equal(new Set(colors).size,3);
- assert.ok(shell.includes('assets/ui/anqa-gate.webp'));
- assert.ok(readFileSync(new URL('../../oyun/assets/ui/anqa-gate.webp',import.meta.url)).subarray(8,12).toString()==='WEBP');
+const views=src.slice(src.indexOf('function kdPassword('),src.indexOf('async function accSubmit'));
+test('one animated torch courtyard replaces the regional background switch',()=>{
+ const sahne=read('../src/game_sahne.js'),css=read('../../oyun/ui.css'),build=read('../build2.py');
+ for(const t of [src,shell])assert.doesNotMatch(t,/kdViews|kdview|kdAir|kdSetView/);
+ assert.ok(build.includes("'src/game_sahne.js'"));
+ for(const u of ['assets/ui/anqa-gate.webp','assets/ui/login-cinematic.webp']){assert.ok(shell.includes(u)&&sahne.includes(u));assert.equal(readFileSync(new URL('../../oyun/'+u,import.meta.url)).subarray(8,12).toString(),'WEBP')}
+ // durağan resim, sahne hazır olana kadar görünür kalır
+ assert.ok(css.includes('body:not(.kd-sahne):is([data-kmenu=login]'));assert.match(sahne,/classList\.toggle\('kd-sahne',!!im\)/);
+ const f=Function(sahne.slice(sahne.indexOf('function kdMsTitre'),sahne.indexOf('function kdMsTick'))+';return kdMsTitre')();
+ const v=Array.from({length:600},(_,i)=>f(i/60,1));assert.ok(Math.min(...v)>.55&&Math.max(...v)<1.25);assert.ok(Math.max(...v)-Math.min(...v)>.12);
+ for(let i=1;i<v.length;i++)assert.ok(Math.abs(v[i]-v[i-1])<.08);
 });
 test('login and registration retain account controls and reject mismatches and double submit',async()=>{
  for(const mode of ['login','register']){
