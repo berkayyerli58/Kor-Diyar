@@ -43,11 +43,30 @@ $('#kslots').addEventListener('click',e=>{const s=e.target.closest('[data-sk],[d
 addEventListener('keydown',e=>{if(!started||typing(e))return;if(e.code==='KeyU'){e.stopImmediatePropagation();log('Ekipman geliştirme yalnızca demircide yapılır.','#b9a98a')}},true);
 
 /* ---- yetenek penceresi (L) ---- */
+// Beceri bilgisi: önce ne yaptığı, sonra sayıları, sonra bir üst kademede değişenler. '!' ile başlayan satır bedeldir, kırmızı yazılır.
+const kdBecSay=n=>String(Math.round(n*10)/10).replace('.',',');
+function kdBecSatir(s){const L=[],e=(k,t)=>{if(k)L.push(t)};
+ e(s.mult&&s.t!=='ates',`Hasar ${kdBecSay(s.mult?kdBeceriDuz(s):0)} düz vuruş`);e(s.t==='ates','4 saniyede bir kendiliğinden ateş');
+ e(s.zh==='irade',`Savunma +%${s.v}`);e(s.zh==='irade',`!Hareket hızı -%${s.yavas}`);e(s.direnc,`Düşme direnci %${s.direnc}`);
+ e(s.t==='blessing',`Hasar azaltma +%${kdBecSay(s.v)}`);e(s.t==='guardRing',`Savunma +${s.def}`);e(s.t==='guardRing',`SP bedeli %${s.v} daha az`);e(s.t==='weaponAura',`Saldırı +%${kdBecSay(s.v)}`);
+ e(s.t==='fury',`Saldırı hızı +%${s.attack}`);e(s.t==='fury',`Hareket hızı +%${s.speed}`);e(s.t==='fury',`!Alınan normal hasar +%${s.risk}`);
+ if(s.nin==='gizlen')L.push(`Suikast hasarı +%${kdBecSay(s.v)}`);if(s.nin==='ruzgar')L.push(`Saldırı hızı +%${kdBecSay(s.v)}`);
+ e(s.stun&&s.t!=='zihin',`Sersemletme ${kdBecSay(s.stun)} sn`);e(s.zh&&s.sans,`Sersemletme ihtimali %${s.sans}`);e(s.t==='hayalet',`Yavaşlatma ihtimali %${s.sans}`);e(s.nin&&s.sans,`Zehirleme ihtimali %${Math.round(s.sans)}`);
+ e(s.burn&&s.t!=='ates','Yakar');e(s.hits>1,`${s.hits} vuruş`);return L}
+function kdBecSon(b,s){const L=[],m=s.menzil||({slam:KD_SAVAS_AYAR.hamle.menzil,karatas:15,hayalet:14,karavur:13})[s.t]||0,sure=s.dur&&(b.buff||['fury','weaponAura','guardRing','ates','blessing'].includes(s.t));
+ if(s.en)L.push('En çok '+s.en+' hedef');if(s.radius&&s.t!=='spin')L.push('Alan '+kdBecSay(s.radius)+' m');if(m&&!s.alan&&!b.buff)L.push('Menzil '+kdBecSay(m)+' m');if(sure)L.push('Süre '+Math.round(s.dur)+' sn');
+ L.push('SP '+s.mp+(s.sps?' + saniyede '+kdBecSay(s.sps):''),'Bekleme '+kdBecSay(s.cd)+' sn');return L}
+function kdBecBilgi(i,duz=false){
+ const b=SKILLS()[i],l=Math.max(1,skLv(i)),s=skStat(i),A=kdBecSatir(s),st=P.ss?.[P.spec]?.a;let N=[];
+ if(st&&skLv(i)>0&&l<ACT_MAX){const once=st[i];st[i]=once+1;try{const x=skStat(i);N=[...kdBecSatir(x),...(b.buff||['fury','weaponAura','guardRing','ates'].includes(s.t)?['Süre '+Math.round(x.dur)+' sn']:[])].filter(q=>!A.includes(q)&&q!=='Süre '+Math.round(s.dur)+' sn');if(N.length)N.push('SP '+x.mp)}finally{st[i]=once}}
+ const L=[...A,...kdBecSon(b,s)],y=q=>q.replace(/^!/,''),h=q=>q[0]==='!'?'<span class="kd-bedel">'+esc(q.slice(1))+'</span>':esc(q);
+ if(duz)return b.n+' · '+kdRankLabel(l)+'\n'+(b.d||'')+'\n'+L.map(y).join(' · ')+(N.length?'\nSonraki kademe ('+kdRankLabel(l+1)+'): '+N.map(y).join(' · '):'');
+ return (b.d?esc(b.d)+'<br>':'')+L.map(h).join(' · ')+(N.length?'<br><span class="kd-ay-sonra">Sonraki kademe ('+kdRankLabel(l+1)+'): '+N.map(h).join(' · ')+'</span>':'')}
 renderSk=function(){const B=$('#skBd');const sp=spec();
  if(!sp){B.innerHTML=`<div class="k-empty"><h3>Sınıf yetenekleri kilitli</h3><p>5. seviyeden itibaren Yelkor’da Yetenek Ustası Doruk ile konuş.</p><p class="k-note">Şu anki seviye: ${P.lvl} / ${SPEC_LV}</p></div>`;return}
  B.innerHTML=`<div class="k-skh"><div><h3>${esc(sp.n)}</h3><p>${esc(sp.d)}</p></div><div class="k-sp">Beceri puanı<b>${P.sp}</b></div></div><div class="k-div"></div><h4 class="k-sub">Aktif yetenekler</h4>`+
  kdActSira(sp).map(i=>{const b=sp.act[i],l=skLv(i),s=skStat(i),stg=STAGES[stageOf(Math.max(1,l))],bk=P.mats[bookId(i)]||0,stone=P.mats[KD_GRAND_STONE]||0,mode=kdRankUpgrade(l);
-  const eff=s.t==='ay'?kdAyBilgi(i):s.t==='bs'?kdBsBilgi(i):[s.mult?`Toplam hasar: ${kdBeceriDuz(s).toFixed(1).replace('.',',')} düz vuruş`:'',s.t==='blessing'?`Hasar azaltma +%${s.v.toFixed(1)} · Süre ${s.dur} sn`:s.t==='guardRing'?`Savunma +${s.def} · Hasarın üçte biri SP'den, %${s.v} azalarak · Süre ${s.dur} sn · Saniyede ${s.sps} SP`:s.t==='ates'?`4 saniyede bir otomatik ateş · Süre ${s.dur} sn · Saniyede ${s.sps} SP`:s.t==='hayalet'?`Yavaşlatma ihtimali %${s.sans}`:s.t==='weaponAura'?`Saldırı +%${s.v.toFixed(1)} · Süre ${s.dur} sn`:'',s.zh==='irade'?`Savunma +%${s.v} · <span style="color:#ff7770">Hareket hızı -%${s.yavas}</span>${s.direnc?` · Düşme direnci %${s.direnc}`:''} · ${s.dur} sn`:'',s.zh&&s.sans?`Sersemletme ihtimali %${s.sans}`:'',s.en?`En çok ${s.en} hedef`:'',s.radius?`Alan ${s.radius.toFixed(1)} m`:'',s.stun?`Sersemletme ${s.stun} sn`:'',s.t==='fury'?`Saldırı hızı +%${s.attack} · Hareket hızı +%${s.speed} · <span style="color:#ff7770">Alınan normal hasar +%${s.risk}</span> · ${s.dur} sn`:'',s.burn?'Yakar':'',s.dot?'Zehirler':'',s.slow&&s.t!=='hayalet'?'Yavaşlatır':'',s.root?'Köklendirir':'',s.leech?`Can emme %${s.leech*100}`:'',s.heal?`İyileştirme %${Math.round(s.heal*100)}`:'',`MP ${s.mp}`,`Bekleme ${s.cd.toFixed(1)} sn`].filter(Boolean).join(' · ');
+  const eff=s.t==='ay'?kdAyBilgi(i):s.t==='bs'?kdBsBilgi(i):kdBecBilgi(i);
   return`<div class="k-skr ${l?'':'off'}"><div class="kd-skill-rank-icon${kdRankClass(l)}"><i class="sk-ic kd-skill-drag" draggable="${l>0}" data-kd-skill="${i}" title="${l>0?'Kısayol çubuğuna sürükle':'Önce öğren'}" style="${icoPos(b.ic,46,l)}"></i>${kdRankBadge(l)}</div><div><b>${esc(b.n)}</b><small style="color:${l?stg.c:'#8a8070'}">${l?`${stg.n} · ${kdRankLabel(l)}`:'Öğrenilmedi'}</small><p>${eff}</p></div>
   <button class="k-btn" data-sku="${i}" ${l>=ACT_MAX?'disabled':''}>${l===0?'Öğren (1 puan)':mode==='max'?'Azami':mode==='book'?`Kitap oku (${bk})`:mode==='stone'?`Taş kullan (${stone})`:'Geliştir (1 puan)'}</button></div>`}).join('')+
  `<p class="k-note">1–15: beceri puanı · Sonraki puanla M1 · M1 sonrası kitap · G1 sonrası Yüce Ruh Taşı · G9 sonrası Perfect Master.</p>`};

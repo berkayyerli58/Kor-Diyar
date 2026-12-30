@@ -4,7 +4,7 @@
 //    poison zehir · massacre katliam · pierce delici · rain yağmur · blast patlayıcı · snipe uzun atış · zone alan · lance mızrak(yavaşlat) ·
 //    chain zincir · meteor · drain emici · orb küre · implode çöküş · smite ilahi · holy kutsal · judge yargı · breath nefes
 const SPECS={
- war_yikim:{cls:'war',n:'Yıkım Ustası',d:'Ağır, yavaş ve sarsıcı darbeler. Öfke biriktirir, sersemletir, zayıflamış düşmanları infaz eder.',col:'#d0743a',
+ war_yikim:{cls:'war',n:'Yıkım Ustası',d:'Tek el kılıçla hızlı ve sert savaşır. Rakibine atılır, dönerek keser, öfkesiyle hızlanır.',col:'#d0743a',
   act:[{id:'kiyamet',n:'Hamle',t:'slam',mult:3.4,stun:1.6,mp:18,cd:7,anim:'jumpatk',col:0xffa040,ic:'hammer'},
    {id:'yeryuzu',n:'Yeryüzü Kırılması',t:'fissure',mult:2.6,len:16,w:3.2,mp:24,cd:9,anim:'atk3',col:0xff8a3a,ic:'crack'},
    {id:'ofke',n:'Üç Yönlü Kesme',t:'rage',mult:2.2,radius:7,mp:20,cd:12,anim:'power',col:0xff3a20,ic:'rage'},
@@ -45,6 +45,9 @@ const SPECS={
    {id:'aykutsama',n:'Kutsama',t:'blessing',v:25,dur:35,mp:28,cd:50,anim:'cast',col:0x83caff,ic:'kutsama'},
    {id:'ejderyankisi',n:'Ejderin Yankısı',t:'dragonRoar',mult:4,radius:7.3,stun:.85,mp:40,cd:16,anim:'atk3',col:0xe9b05a,ic:'dragonstorm'}]}};
 SPECS.war_yikim.act[1]={...SPECS.war_kilic.act[1]};
+// Oynanan her becerinin kısa anlatımı (d) olmalıdır; yetenek penceresi, Yetenek Ustası ve kısayol ipucu buradan okur.
+const KD_BEC_D={kiyamet:'Hedefine koşarak atılır, kılıcını bütün gücünle indirirsin. Hedef sersemler, sıradan düşmanlar geri savrulup yere düşer.',celik:'Kılıcını çevirerek ileri doğru dönersin. Yolundaki en çok 12 düşmana birer kez vurursun.',ofke:'Önüne art arda üç geniş kılıç dalgası savurursun. Dövüştükçe biriken öfken bu vuruşu iki katına kadar güçlendirir.',war_fury:'Kanın kaynar: daha hızlı vurur, daha hızlı koşarsın. Buna karşılık normal vuruşlardan daha çok hasar alırsın.',weapon_aura:'Kılıcını rüzgârın gücüyle sararsın. Etkisi sürdükçe saldırı değerin artar.',
+ karakure:'Karanlıktan ağır bir taş yoğunlaştırıp hedefe fırlatırsın. Tek hedefe en ağır vuruşundur.',buzmizrak:'Hedefine bir hayalet salarsın. Hasar verir, bir süre yavaşlatabilir.',golgepence:'Karanlık enerjiyi avucunda toplayıp hızla fırlatırsın. Beklemesi kısadır, sık kullanabilirsin.',alevdarbe:'Çevrende alev patlatırsın. Yakındaki bütün düşmanlara vurur ve onları yakar. Hedef seçmen gerekmez.',runhalka:'Karanlık bir kalkan seni sarar. Savunman artar, aldığın hasarın üçte biri canından değil SP’nden gider. SP bitince dağılır.',ateshayalet:'Çevrende dönen bir ateş hayaleti çağırırsın. Yakındaki düşmana kendiliğinden ateş atar ve yakar; sürdükçe SP harcar.'};
 const SPEC_LV=5,ACT_MAX=34;
 const KD_FIXED_SPEC=Object.freeze({war:'war_yikim',mag:'mag_element',spi:'spi_ilahi'});
 const KD_GRAND_STONE='grandstone';
@@ -61,6 +64,7 @@ const KD_AURA={
  spi:{n:'Ay Halesi',col:0xffbc58,ic:'ayhalesi'}
 };
 for(const sp of Object.values(SPECS)){const a=KD_AURA[sp.cls];sp.act.push({id:'weapon_aura',n:sp.cls==='war'?'Hava Kılıcı':a.n,t:'weaponAura',mp:18,cd:42,dur:30,anim:'cast',col:a.col,ic:a.ic})}
+for(const b of SPECS.war_yikim.act)b.d=KD_BEC_D[b.id];
 // Kara Büyücü: dört saldırı ve iki süreli beceri. Yuvalar ve kimlikler eski kayıtlarla aynıdır; altıncı yuva Ateş Hayaleti (game_karabuyu.js).
 SPECS.mag_element.d='Karanlık büyünün ustası: Karanlık Taş ile tek hedefi ezer, çevresini yakar; Ateş Hayaleti saldırırken Karanlık Koruma onu sarar.';SPECS.mag_element.n='Kara Büyü Ustası';
 SPECS.mag_element.act=[{id:'karakure',n:'Karanlık Taş',t:'karatas',mult:8,mp:34,cd:24,anim:'atk1',col:0x2fe07a,ic:'karatas'},
@@ -69,6 +73,7 @@ SPECS.mag_element.act=[{id:'karakure',n:'Karanlık Taş',t:'karatas',mult:8,mp:3
  {id:'alevdarbe',n:'Alev Vuruşu',t:'cevre',mult:4.6,burn:.4,radius:5,mp:28,cd:12,anim:'atk3',col:0xff7a24,ic:'alevvurus'},
  {id:'runhalka',n:'Karanlık Koruma',t:'guardRing',v:3,dur:66,mp:21,cd:69,anim:'cast',col:0x9a4cf0,ic:'koruma'},
  {id:'ateshayalet',n:'Ateş Hayaleti',t:'ates',mult:1.6,burn:.15,mp:21,cd:44,dur:41,anim:'cast',col:0xff8a30,ic:'ateshayalet'}];
+for(const b of SPECS.mag_element.act)b.d=KD_BEC_D[b.id];
 // Sekiz yetenekli eski düzen beşe iner: aynı yuvaya düşenlerin yükseği kalır, diğerine harcanan puan, kitap ve taş geri verilir.
 const KD_MAG_MAP=[0,1,2,3,4,0,4,2];
 function kdMageFive(p){

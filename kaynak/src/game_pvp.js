@@ -1,27 +1,31 @@
 /* =================== PvP MODU VE DERECE ===================
    Dört mod: Barış, Düşman, Lonca, Serbest. Şehirde, zindanda, düelloda ve Sv. 15 altında oyuncuya saldırılamaz.
    Derece -20.000 ile 20.000 arasıdır: suçsuz oyuncu kesen düşer, adı kırmızı olur; Düşman modundakiler onu kesebilir.
+   Serbest ya da Lonca modunda suçsuz birine vuran 30 saniye saldırgan sayılır: adı herkeste koyulaşır, modu ne olursa olsun herkes ona saldırabilir.
    Hasarı düelloda olduğu gibi vurulan taraf kendi zırhıyla hesaplar. Sunucu yoktur: kurallar iki istemcide de denetlenir. */
-const KD_PVP={lvl:15,suc:-2000,sinir:20000,kin:60,savas:10,menzil:34,
+const KD_PVP={lvl:15,suc:-2000,sinir:20000,kin:60,savas:10,saldirgan:30,renk:'#cc6426',menzil:34,
  mod:{baris:['Barış','Oyunculara ilk sen saldıramazsın. Sana saldırana karşılık verebilirsin.'],
   dusman:['Düşman','Yalnız kırmızı isimlilere saldırırsın. Derecen düşmez.'],
-  lonca:['Lonca','Kendi loncan ve grubun dışında herkese saldırırsın.'],
-  serbest:['Serbest','Grubun dışında herkese saldırırsın.']},
+  lonca:['Lonca','Kendi loncan ve grubun dışında herkese saldırırsın. İlk vuran sen olursan adın koyulaşır, herkes sana saldırabilir.'],
+  serbest:['Serbest','Grubun dışında herkese saldırırsın. İlk vuran sen olursan adın koyulaşır, herkes sana saldırabilir.']},
  derece:[[12000,'Şövalye','#4fa8ff'],[8000,'Asil','#66b6ff'],[4000,'İyi','#84c6ff'],[1000,'Arkadaşça','#a6d8ff'],[0,'Tarafsız',''],[-3999,'Agresif','#ff9c86'],[-7999,'Hileli','#ff7560'],[-11999,'Kötü Niyetli','#ff4f3e'],[-Infinity,'Zalim','#ff2a22']]};
 const kdPvpKademe=n=>KD_PVP.derece.findIndex(q=>n>=q[0]);
 const kdPvpSinir=n=>Math.max(-KD_PVP.sinir,Math.min(KD_PVP.sinir,Math.round(Number.isFinite(+n)?+n:0)));
-/* Saldırı izni. o: karşı oyuncu {lvl,kademe,guild,party}; kin: o oyuncu önce bana saldırdı mı. */
+/* Saldırı izni. o: karşı oyuncu {lvl,kademe,guild,party,sal}; sal: az önce suçsuz birine saldırdı. kin: o oyuncu önce bana saldırdı mı. */
 function kdPvpIzin(mod,ben,o,kin){
- if(!(ben.lvl>=KD_PVP.lvl)||!(o.lvl>=KD_PVP.lvl)||o.party)return false;if(typeof kdLonSavasta==='function'&&kdLonSavasta(ben.guild,o.guild))return true;if(kin)return true;
+ if(!(ben.lvl>=KD_PVP.lvl)||!(o.lvl>=KD_PVP.lvl)||o.party)return false;if(typeof kdLonSavasta==='function'&&kdLonSavasta(ben.guild,o.guild))return true;if(kin||o.sal)return true;
  if(mod==='dusman')return o.kademe>4;if(mod==='lonca')return !!ben.guild&&ben.guild!==o.guild;return mod==='serbest'}
+// Bu vuruş beni saldırgan yapar mı: karşılık, kırmızı isim, başka bir saldırgan ve lonca savaşı saymaz.
+const kdPvpSuc=(mod,ben,o,kin)=>(mod==='serbest'||mod==='lonca')&&!kin&&!o.sal&&!(o.kademe>4)&&!(typeof kdLonSavasta==='function'&&kdLonSavasta(ben.guild,o.guild));
 /* Yaratıktan kazanılan derece: yalnız ±9 seviye; eksi derece daha hızlı toparlanır. */
 const kdPvpAv=(derece,ben,mob)=>Math.abs(ben-mob)>9?0:(mob>=ben?2:1)*(derece<0?3:1);
 
-const kdPvp={ent:new Map(),once:new Map(),ilk:new Map(),vur:new Map(),gelen:new Map(),son:-99,t:0,sure:0,p:null,n:0,tut:0,key:'',guild:''};
+const kdPvp={ent:new Map(),once:new Map(),ilk:new Map(),vur:new Map(),gelen:new Map(),son:-99,t:0,sure:0,sal:-99,p:null,n:0,tut:0,key:'',guild:''};
 const kdPvpP=()=>{let v=P.pvp;if(!v||typeof v!=='object')v=P.pvp={mod:'baris',derece:0,oldurme:0};if(!Object.hasOwn(KD_PVP.mod,v.mod))v.mod='baris';v.derece=kdPvpSinir(v.derece);v.oldurme=Math.max(0,v.oldurme|0);return v};
 const kdPvpTaze=(m,id,s)=>{const t=m.get(id);return t!==undefined&&now-t<s&&now>=t};
 const kdPvpBen=()=>({lvl:P.lvl,guild:kdPvp.guild});
-function kdPvpO(id){const a=kdPeers.get(id),l=kdFast.get(id)?.look,k=l?.dr;return a?{lvl:l?.lvl||a.v.lvl||1,kademe:Number.isInteger(k)&&k>=0&&k<9?k:4,guild:a.v.guild||'',party:!!a.v.party}:null}
+function kdPvpO(id){const a=kdPeers.get(id),l=kdFast.get(id)?.look,k=l?.dr;return a?{lvl:l?.lvl||a.v.lvl||1,kademe:Number.isInteger(k)&&k>=0&&k<9?k:4,guild:a.v.guild||'',party:!!a.v.party,sal:l?.sg===1}:null}
+const kdPvpSal=(pay=0)=>now<kdPvp.sal+pay;
 // Güvenli bölge denetimi oyunun kendi kuralıyla, başka bir nokta için yapılır.
 function kdPvpGuven(x,z){const a=P.x,b=P.z;P.x=x;P.z=z;try{return inSafe()||(typeof znHere==='function'&&znHere())}finally{P.x=a;P.z=b}}
 const kdPvpAlan=()=>started&&!dead&&!DGS.on&&!kdDuel.id&&kdNet.live&&kdInField()&&!kdPvpGuven(P.x,P.z);
@@ -32,7 +36,8 @@ function kdPvpUygun(id,a){
  if(Math.hypot(f.last.x-P.x,f.last.z-P.z)>50||kdPvpGuven(f.last.x,f.last.z))return false;
  return kdPvpIzin(kdPvpP().mod,kdPvpBen(),kdPvpO(id),kdPvpTaze(kdPvp.once,id,KD_PVP.kin))}
 function kdPvpTick(dt){
- if(kdPvp.p!==P){for(const id of [...kdPvp.ent.keys()])kdPvpBirak(id);for(const m of [kdPvp.once,kdPvp.ilk,kdPvp.vur,kdPvp.gelen])m.clear();kdPvp.p=P;kdPvp.son=-99;kdPvp.sure=0}
+ if(kdPvp.p!==P){for(const id of [...kdPvp.ent.keys()])kdPvpBirak(id);for(const m of [kdPvp.once,kdPvp.ilk,kdPvp.vur,kdPvp.gelen])m.clear();kdPvp.p=P;kdPvp.son=-99;kdPvp.sal=-99;kdPvp.sure=0}
+ if(kdPvp.salVar&&!kdPvpSal()){kdPvp.salVar=false;kdLookKey='';kdLookT=0;kdPvp.t=0;if(started&&!dead)log('Adın eski rengine döndü. Artık yalnız PvP kuralına göre saldırıya açıksın.','#9ff797')}
  if(!started)return;const v=kdPvpP();
  // Şehir dışında geçen süre: eksi derece dakikada 6, diğerleri iki dakikada 1 puan toparlar.
  if(!dead&&kdInField()&&!inSafe()){kdPvp.sure+=dt;const s=v.derece<0?10:120;if(kdPvp.sure>=s){kdPvp.sure=0;kdPvpEkle(1)}}
@@ -61,14 +66,15 @@ function kdPvpMod(m){
  const id=e?.kdPvp;if(!id)return old.apply(this,arguments);if(kdReplay||e.dead||kdPvp.ent.get(id)!==e||!kdPvpAlan())return;
  const net=kdFast.get(id)?.netId;if(!net)return;
  const crit=Math.random()*100<S.crit,pierce=Math.random()*100<S.pierce;e.kdCritical=crit;let d=S.atk*kdZar(kind)*mult;if(crit)d*=2+(S.critDmg||0)/100;
- kdPvp.son=now;kdPvp.vur.set(id,now);if(!kdPvpTaze(kdPvp.once,id,KD_PVP.kin))kdPvp.ilk.set(id,now);
+ kdPvp.son=now;kdPvp.vur.set(id,now);{const o=kdPvpO(id),kin=kdPvpTaze(kdPvp.once,id,KD_PVP.kin);if(o&&kdPvpSuc(kdPvpP().mod,kdPvpBen(),o,kin)){if(!kdPvpSal()){kdLookKey='';kdLookT=0;kdPvp.t=0;kdPvp.salVar=true;log('Suçsuz birine saldırdın: adın koyulaştı. Son vuruşundan sonra '+KD_PVP.saldirgan+' saniye herkes sana saldırabilir.','#ff9a5c')}kdPvp.sal=now+KD_PVP.saldirgan}}
+ if(!kdPvpTaze(kdPvp.once,id,KD_PVP.kin))kdPvp.ilk.set(id,now);
  kdWaitImpact(e,++kdPvp.n,kind);
  kdNet.send(net,{t:'ph',...(e.kdBsEk||{}),basic:['normal','finisher','secondary'].includes(kind),n:kdPvp.n,m:kdPvpP().mod,d:Math.round(d),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1});
 }}
 function kdPvpKabul(p,mod){ // gelen saldırı benim kurallarıma göre de geçerli mi
  if(!kdPvpAlan()||god||protT>0)return null;const id=kdIdOf(p),f=kdFast.get(id)?.last,o=id&&kdPvpO(id);if(!f||!o)return null;
  if(Math.hypot(f.x-P.x,f.z-P.z)>KD_PVP.menzil||kdPvpGuven(f.x,f.z))return null;
- return kdPvpIzin(mod,{lvl:o.lvl,guild:o.guild},{lvl:P.lvl,kademe:kdPvpKademe(kdPvpP().derece),guild:kdPvp.guild,party:o.party},kdPvpTaze(kdPvp.ilk,id,KD_PVP.kin+10))?{id,f}:null}
+ return kdPvpIzin(mod,{lvl:o.lvl,guild:o.guild},{lvl:P.lvl,kademe:kdPvpKademe(kdPvpP().derece),guild:kdPvp.guild,party:o.party,sal:kdPvpSal(5)},kdPvpTaze(kdPvp.ilk,id,KD_PVP.kin+10))?{id,f}:null}
 kdNet.on.ph=(m,p)=>{
  if(!kdNum(m.d)||m.d<=0||!Object.hasOwn(KD_PVP.mod,m.m))return;const q=kdPvpKabul(p,m.m);if(!q)return;const {id,f}=q;
  // Oyuncu başına saniyede en fazla 24 vuruş
@@ -78,7 +84,7 @@ kdNet.on.ph=(m,p)=>{
  d=Math.min(d*(m.basic?kdFuryRisk():1)*KD_DUEL_SCALE,S.hp*KD_DUEL_CAP);if(typeof kdAyAlinan==='function')d=kdAyAlinan(d,f,!!m.basic,{id});if(typeof kdKorumaPay==='function')d=kdKorumaPay(d,f);d=Math.max(1,Math.round(d));P.hp=Math.max(0,P.hp-d);lastHurt=now;kdImpactKick(m.k===2?'elite':'hurt');pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
  if(typeof kdBlkIptal==='function')kdBlkIptal('Hasar aldın, balık tutmayı bıraktın.');
  kdNet.send(p.id,{t:'pr',n:m.n,d,c:m.c?1:0,h:Math.round(P.hp),m:S.hp});
- if(P.hp<=0){kdNet.send(p.id,{t:'po'});if(typeof kdLonDustum==='function')kdLonDustum(id);log(p.name+' seni yendi.','#ff7560');for(const x of [kdPvp.once,kdPvp.ilk])x.delete(id);kdPvp.son=-99;die();return}
+ if(P.hp<=0){kdNet.send(p.id,{t:'po'});if(typeof kdLonDustum==='function')kdLonDustum(id);log(p.name+' seni yendi.','#ff7560');for(const x of [kdPvp.once,kdPvp.ilk])x.delete(id);kdPvp.son=-99;kdPvp.sal=-99;die();return}
  const dx=P.x-f.x,dz=P.z-f.z;
  if(m.k===3){if(now>=(kdPvp.sek||0)&&Math.hypot(dx,dz)<5){kdPvp.sek=now+.28;kdMePush(dx,dz,1.82,.22);hitReact('mob')}}
  else if(m.k===2){kdMePush(dx,dz,1.9,.30);if(!kdMeDown(1.25,!!m.basic&&f.c==='kd_nin_d_atk4'))hitReact('boss')}else if(m.k===1){kdMePush(dx,dz,.22,.12);hitReact('mob')}};
@@ -86,21 +92,22 @@ kdNet.on.pr=(m,p)=>{const e=kdPvp.ent.get(kdIdOf(p));if(!e||!kdNum(m.d,m.h,m.m))
 kdNet.on.ps=(m,p)=>{const w=kdPvp.gelen.get(kdIdOf(p));if(!kdNum(m.s,m.r,m.w,m.k)||!w?.length||performance.now()-w.at(-1)>3000||!kdPvpAlan()||god||protT>0)return; // yalnız az önce geçerli vuruş yapan tutabilir
  const h=clamp(Math.max(m.s,m.r),0,1.5);if(h>0&&now>kdPvp.tut){kdHold=Math.max(kdHold,h);kdPvp.tut=now+h+2.5;clearMoveState();log(m.s>0?'Sersemledin!':'Yerinde tutuldun!','#ff9a70')}if(m.w>0){kdSlowT=clamp(m.w,0,3);kdSlowK=1-clamp(m.k,0,.6)}};
 kdNet.on.po=(m,p)=>{ // yendiğim oyuncu bildirir; son 15 saniyede ona vurmuş olmalıyım
- const id=kdIdOf(p);if(!id||!kdPvpTaze(kdPvp.vur,id,15))return;const o=kdPvpO(id),hak=kdPvpTaze(kdPvp.once,id,KD_PVP.kin)||o?.kademe>4||typeof kdLonSavasta==='function'&&kdLonSavasta(kdPvp.guild,o?.guild),v=kdPvpP();
+ const id=kdIdOf(p);if(!id||!kdPvpTaze(kdPvp.vur,id,15))return;const o=kdPvpO(id),hak=kdPvpTaze(kdPvp.once,id,KD_PVP.kin)||o?.kademe>4||o?.sal||typeof kdLonSavasta==='function'&&kdLonSavasta(kdPvp.guild,o?.guild),v=kdPvpP();
  kdPvp.vur.delete(id);kdPvp.once.delete(id);kdPvp.ilk.delete(id);v.oldurme++;kdPvpBirak(id);banner(p.name+' yenildi');
  if(hak)log(p.name+' oyuncusunu yendin. Derecen düşmedi.','#9ff797');else{log(p.name+' suçsuzdu. Derece '+fmt(KD_PVP.suc),'#ff7560');kdPvpEkle(KD_PVP.suc)}save()};
 {const old=kill;kill=function(e){const v=e.dead,r=old.apply(this,arguments);if(!v&&!kdReplay&&e.dead&&!e.kdDuel&&(e.kind==='mob'||e.kind==='boss')){const n=kdPvpAv(kdPvpP().derece,P.lvl,cfgOf(e).lvl);if(n)kdPvpEkle(n)}return r}}
 
 /* ---- isimler ---- */
-{const old=kdLook;kdLook=function(){const l=old.apply(this,arguments);l.dr=kdPvpKademe(kdPvpP().derece);return l}}
-function kdPvpEtiket(kok,ad,kademe,kizgin,gm){
- const [,yazi,renk]=KD_PVP.derece[kademe],b=ad;let s=kok.querySelector('.kd-derece');const key=kademe+'|'+(kizgin?1:0);if(s?.dataset.k===key)return;
+{const old=kdLook;kdLook=function(){const l=old.apply(this,arguments);l.dr=kdPvpKademe(kdPvpP().derece);if(kdPvpSal())l.sg=1;return l}}
+function kdPvpEtiket(kok,ad,kademe,kizgin,gm,sal){
+ const [,yazi,renk]=KD_PVP.derece[kademe],b=ad;let s=kok.querySelector('.kd-derece');const key=kademe+'|'+(kizgin?1:0)+(sal?1:0);if(s?.dataset.k===key)return;
  if(!s){s=document.createElement('i');s.className='kd-derece';b.after(s)}s.dataset.k=key;s.textContent=kademe===4?'':yazi;s.style.color=renk;
  // İsim sarıdır, yalnız derece yazısı renklidir; eksi derece ve bana saldıran her zaman kırmızıdır.
- const c=kizgin?'#ff4a3c':kademe<5?'':renk;kok.kdRenk??=b.style.color;if(c)b.style.setProperty('color',c,'important');else b.style.color=kok.kdRenk;kok._w=0}
+ // Suçsuza saldıranın adı herkeste koyu turuncudur.
+ const c=sal?KD_PVP.renk:kizgin?'#ff4a3c':kademe<5?'':renk;kok.kdRenk??=b.style.color;if(c)b.style.setProperty('color',c,'important');else b.style.color=kok.kdRenk;kok._w=0}
 function kdPvpCiz(){
- for(const [id,a] of kdPeers){const b=a.label?.querySelector('.k-nl b');if(!b)continue;if(!a.label.querySelector('.kd-derece'))a.label.kdRenk=b.style.color;kdPvpEtiket(a.label,b,kdPvpO(id).kademe,kdPvpTaze(kdPvp.once,id,KD_PVP.kin),a.v.gm===true)}
- const b=MYNP.querySelector('.k-nl b'),v=kdPvpP(),k=kdPvpKademe(v.derece);if(b)kdPvpEtiket(MYNP,b,k,false,false);
+ for(const [id,a] of kdPeers){const b=a.label?.querySelector('.k-nl b');if(!b)continue;if(!a.label.querySelector('.kd-derece'))a.label.kdRenk=b.style.color;{const o=kdPvpO(id);kdPvpEtiket(a.label,b,o.kademe,kdPvpTaze(kdPvp.once,id,KD_PVP.kin),a.v.gm===true,o.sal)}}
+ const b=MYNP.querySelector('.k-nl b'),v=kdPvpP(),k=kdPvpKademe(v.derece);if(b)kdPvpEtiket(MYNP,b,k,false,false,kdPvpSal());
  const key=v.mod+k+(P.lvl<KD_PVP.lvl);if(key!==kdPvp.key){kdPvp.key=key;KD_PVP_DUGME.dataset.mod=v.mod;KD_PVP_DUGME.textContent='PvP: '+KD_PVP.mod[v.mod][0];kdPvpMenuYaz()}}
 // Oyuncu hedefinin can çubuğu yalnız seçiliyken görünür; adı zaten kendi etiketinde yazar.
 {const old=tickNames;tickNames=function(){const l=[];for(const e of kdPvp.ent.values())if(e!==target&&e.obj.visible){e.obj.visible=false;l.push(e)}try{return old.apply(this,arguments)}finally{for(const e of l)e.obj.visible=true}}}

@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.282 — Saldırgan ismi ve ölüm ekranı
+## 282 · Saldırgan ismi, ölüm ekranı, beceri bilgileri (30.12.2026)
+- `game_pvp.js`: `kdPvp.sal` (son vuruştan 30 sn) `kdLook` içinde `sg:1` ile yayılır; `kdPvpIzin` saldırgana her moddan izin verir, onu yenen derece kaybetmez. Karşılık, kırmızı isim, başka saldırgan ve lonca savaşı saldırgan yapmaz (`kdPvpSuc`). Sv. 15, grup ve güvenli bölge kuralları aynı.
+- `game_menus.js`: iki ücretsiz seçenek, `KD_DOG_SN` 10 sn; erken basınca kalan süre canlı yazılır. Eski 5 sn beklemesi (`game_maps.js`) kaldırıldı.
+- `game_spec.js` `KD_BEC_D`, `game_hud.js` `kdBecBilgi`: anlatım + sayılar + sonraki kademe; yetenek penceresi ve kısayol ipucu aynı işlevi kullanır.
+- Denetim: gerçek oyun + yerel ağdaki hafif ikinci oyuncuyla renk, izin ve sürenin bitişi. Denenmedi: iki gerçek oyuncu.
+
 ## 2026.12.30.281 — Sesli sohbet
 ## 281 · Sesli sohbet (30.12.2026)
 - `game_sesli.js` (yeni): `kdSvMotor` (WebRTC Opus 48 kHz/48 kbit, FEC + RED, AudioWorklet mikrofon kapısı, kopunca yeniden bağlanma) ve oyun bağlantısı (grup kanalı, özel arama, panel, ayarlar). Kurulum iletileri `kdNet` üzerinden `sv` türüyle gider; ses oyuncular arasında doğrudan akar, sunucu yoktur. Kişi başı ayrı bağlantı (grup en çok 8).

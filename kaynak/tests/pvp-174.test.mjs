@@ -28,3 +28,10 @@ test('the admin panel can set every rank exactly once and refuses any other valu
  assert.deepEqual(L.map(q=>q[1]),KD_PVP.derece.map(q=>q[1]));for(const [p,n] of L){assert.equal(G.derece(String(p)),'Derece: '+n);assert.equal(v.derece,p);assert.equal(ad(p),n)}
  assert.equal(G.derece(5),'');assert.equal(G.derece('1e9'),'');assert.equal(v.derece,-20000);
 });
+test('suçsuza saldıran herkese açık olur, karşılık veren olmaz; seviye ve grup kuralı bozulmaz',()=>{
+ const suc=new Function(src.slice(0,src.indexOf('const kdPvp={'))+';return kdPvpSuc')();
+ for(const m of ['baris','dusman','lonca','serbest'])assert.equal(izin(m,ben,o(4,{sal:true,guild:'Kurt'}),false),true,m);
+ assert.equal(izin('baris',ben,o(4,{sal:true,party:true}),false),false);assert.equal(izin('baris',ben,o(4,{sal:true,lvl:14}),false),false);
+ assert.equal(suc('serbest',ben,o(4),false),true);assert.equal(suc('lonca',ben,o(4,{guild:'Ay'}),false),true);
+ assert.equal(suc('serbest',ben,o(4),true),false,'karşılık');assert.equal(suc('serbest',ben,o(6),false),false,'kırmızı isim');assert.equal(suc('serbest',ben,o(4,{sal:true}),false),false,'saldırgana vurmak');assert.equal(suc('baris',ben,o(4),false),false);
+ assert.match(src,/if\(kdPvpSal\(\)\)l\.sg=1/);assert.match(src,/sal:kdPvpSal\(5\)/)});

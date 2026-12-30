@@ -1,6 +1,15 @@
 {
- "surum": "2026.12.30.281",
+ "surum": "2026.12.30.282",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Saldırgan ismi ve ölüm ekranı",
+   "maddeler": [
+    "PvP: Serbest ya da Lonca modunda suçsuz birine vuranın adı herkeste koyu turuncu olur ve 30 saniye boyunca herkes ona saldırabilir.",
+    "Ölüm ekranında yalnız Burada Başla ve Şehirde Başla var; ikisi de ücretsiz. Burada başlamak için 10 saniye beklenir.",
+    "Savaşçının Yıkım Ustası ve Kara Büyücünün Kara Büyü Ustası becerilerine açıklama yazıldı; bütün sınıflarda aynı bilgi düzeni kullanılıyor."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Sesli sohbet",

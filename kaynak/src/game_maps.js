@@ -22,12 +22,6 @@ function kCountdown(sec,title,fn){clearInterval(cdTimer);let n=sec;const sx=P.x,
  const cancel=()=>{clearInterval(cdTimer);KCD.hidden=true};KCD.onclick=e=>{if(e.target.closest('[data-kc]'))cancel()}}
 {const _ec=escConfirm;escConfirm=function(t,d,ok,fn){if(['Karakter Değiştir','Ana Menüye Dön','Hesaptan Çıkış','Oyundan Çık'].includes(t))return _ec(t,d,ok,()=>kCountdown(5,t,fn));return _ec(t,d,ok,fn)}}
 
-// ---- ölümden sonra 5 sn bekleme ----
-die=(_d=>function(){_d();let n=6;const tick=()=>{const bs=[...DEAD.querySelectorAll('[data-rv]')];if(!bs.length&&n>5){setTimeout(tick,200);return}
-  n--;let cd=DEAD.querySelector('.k-cd');if(!cd){cd=document.createElement('p');cd.className='k-cd k-note k-center';const l=DEAD.querySelector('.k-list');l&&l.before(cd)}
-  bs.forEach(b=>{if(b.dataset.pre===undefined)b.dataset.pre=b.disabled?'1':'0';b.disabled=n>0||b.dataset.pre==='1'});cd.textContent=n>0?`Yeniden doğmak için ${n} saniye…`:'Hazır';if(n>0)setTimeout(tick,1000)};setTimeout(tick,1500)})(die);
-
-
 // ---- büyük kayalar: çarpışma (içinden geçilmesin) ----
 {const _ml=modelLOD;modelLOD=async function(id,d,c){const g=await _ml(id,d,c);g.kid=id;return g}}
 {const _fin=InstLOD.prototype.finalize;InstLOD.prototype.finalize=function(){_fin.call(this);if(!this.kid||!/rock|cliff|boulder/.test(this.kid)||!this.size)return;
