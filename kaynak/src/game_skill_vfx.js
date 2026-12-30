@@ -1,12 +1,14 @@
 /* KOR DIYAR — Original spell VFX. Terrain-conforming fields, translucent energy
    veils, GPU particles and curved cuts. Independent of combat damage. */
-// Rank art direction: normal pearl, M ice-blue, G solar gold, P molten gold.
+// Kademe renkleri (273): Normal sade sarı, Master açık turuncu, Grand kırmızı, Perfect alev kırmızısı. İkonlar ve bütün beceri efektleri aynı tabloyu okur.
 const KD_SKILL_RANK_ART=Object.freeze([
- {index:0,base:0xb0a7bf,hi:0xfff0ed,core:0xffffff,css:'#fff0ed',size:.66,power:.52,life:.84,shake:'rankNormal'},
- {index:1,base:0x586ddb,hi:0xa3caff,core:0xe7faff,css:'#a3caff',size:1.04,power:1.0,life:1.04,shake:'rankMaster'},
- {index:2,base:0xc48422,hi:0xffce58,core:0xfff4bf,css:'#ffce58',size:1.25,power:1.19,life:1.12,shake:'rankGrand'},
- {index:3,base:0xdb4824,hi:0xff976b,core:0xfff4b5,css:'#ff976b',size:1.70,power:1.58,life:1.30,shake:'rankPerfect'}
+ {index:0,base:0xa8842e,hi:0xffe27a,core:0xfff8dc,css:'#ffe27a',size:.66,power:.52,life:.84,shake:'rankNormal'},
+ {index:1,base:0xc8641a,hi:0xffa94d,core:0xffeccb,css:'#ffa94d',size:1.04,power:1.0,life:1.04,shake:'rankMaster'},
+ {index:2,base:0xa81212,hi:0xff4a3c,core:0xffd9cc,css:'#ff5a4a',size:1.25,power:1.19,life:1.12,shake:'rankGrand'},
+ {index:3,base:0xd42000,hi:0xff5a14,core:0xffe07a,css:'#ff7a2a',size:1.70,power:1.58,life:1.30,shake:'rankPerfect'}
 ]);
+// Büyücünün düz asa vuruşu eski renklerinde kalır.
+const KD_ASA_RENK=[[0xb0a7bf,0xfff0ed,0xffffff],[0x586ddb,0xa3caff,0xe7faff],[0xc48422,0xffce58,0xfff4bf],[0xdb4824,0xff976b,0xfff4b5]];
 function kdSkillRank(lv){return KD_SKILL_RANK_ART[lv>=34?3:lv>=25?2:lv>=16?1:0]}
 // Unranked auxiliary VFX (e.g. props and NPCs) retain their existing treatment.
 const KD_UNRANKED_ART=Object.freeze({...KD_SKILL_RANK_ART[0],size:.82,power:.76,life:.92});

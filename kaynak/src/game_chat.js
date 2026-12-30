@@ -66,7 +66,7 @@ function kdStopWorld(){
 }
 function kdPeerName(label,v){
  const gm=v.gm===true;
- const level=Number.isInteger(v.lvl)&&v.lvl>0&&v.lvl<=100?'Lv. '+v.lvl:'';
+ const level=Number.isInteger(v.lvl)&&v.lvl>0&&v.lvl<=100?'Lv '+v.lvl:'';
  const key=JSON.stringify([gm,level,v.name,v.party,v.guild,v.title]);
  if(label.dataset.tag===key)return;
  label.dataset.tag=key;
@@ -75,7 +75,7 @@ function kdPeerName(label,v){
   '<div class="k-nl"><span class="k-lv2"></span><b></b></div>';
  label.querySelector('.k-lv2').textContent=level;
  const name=label.querySelector('b');name.textContent=v.name;
- if(!gm)name.style.color=v.party?'#9ff797':'#95eddc';
+ if(!gm)name.style.color=v.party?'#9ff797':'';
  if(v.guild||v.title){const g=document.createElement('small');g.className='k-title';g.textContent=[v.guild,v.title].filter(Boolean).join(' · ');label.prepend(g)}
 }
 async function kdAddPeer(v){

@@ -32,7 +32,7 @@ const KD_ZN=[[30,34],[32,32],[34,30],[36,28],[38,26],[40,26],[42,24],[44,22],[47
    Sunucu yokken kalıcı kayıt üyelerin kendi karakter kaydında durur. Oda, gelen kopyaları birleştirir ve değişen hâlini üyelere yollar.
    Sayaçlar (katkı, yatırılan, çekilen) yalnız artar; depo eşyası kimliğiyle bir kez alınır. Bu yüzden kopyalar hangi sırayla gelirse gelsin sonuç aynıdır.
    Sunucuya geçince aynı kayıt sunucuda tutulacaktır. */
-const KD_LON={lv:25,bedel:250000,enCok:20,rut:['Lider','Yardımcı','Subay','Üye'],gorev:[['av',300,'Yaratık avla'],['tas',10,'Kor Taşı kır'],['pat',3,'Patron yen'],['bal',20,'Balık yakala']],
+const KD_LON={lv:45,bedel:250000,enCok:20,rut:['Lider','Yardımcı','Subay','Üye'],gorev:[['av',300,'Yaratık avla'],['tas',10,'Kor Taşı kır'],['pat',3,'Patron yen'],['bal',20,'Balık yakala']],
  gerek:l=>l<=1?0:Math.round(800*Math.pow(l-1,1.8)),sv(x){let l=1;while(l<20&&x>=this.gerek(l+1))l++;return l},uye:l=>Math.min(30,10+2*(l-1)),goz:l=>Math.min(60,20+4*(l-1)),savas:600000};
 const kdLonOz=s=>{let a=2166136261,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}return (a>>>0).toString(36)+(b>>>0).toString(36)};
 const kdLonUye=u=>!!u&&u.gi>(u.ay||0);

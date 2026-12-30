@@ -20,10 +20,8 @@ addNpc('silahci','Silahçı Kerem','Silah dükkânı','silah',0,()=>{SHOPF='w';o
 addNpc('zirhci','Zırhçı Melike','Zırh dükkânı','zirh',0,()=>{SHOPF='a';openSys('shop')});
 addNpc('depocu','Depocu Hasan','Depo','depo',0,()=>openDepot());
 addNpc('seyis0','Ahır Ustası Gül','Binekler','ahir',-3,()=>openSys('stable'));
-// muhafızlar: kapılarda nöbet, ikisi caddede devriye
+// muhafızlar: kapılarda nöbet (273: devriye gezenler kaldırıldı)
 const GATES=[[92,Math.PI/2],[94,Math.PI],[92,-Math.PI/2],[94,0]];
-const PATROL=[{id:'devriye0',pts:[ANG(20,Math.PI/2),ANG(84,Math.PI/2)]},{id:'devriye1',pts:[ANG(20,Math.PI),ANG(86,Math.PI)]}];
-for(const p of PATROL)NPCS.push({id:p.id,n:'Devriye Muhafızı',r:'Devriye',x:p.pts[0][0],z:p.pts[0][1],f:0,guard:1,patrol:p.pts,pi:1,open:()=>log('Muhafız: "Devriyedeyim, sonra konuşalım."','#c8b48a')});
 // mağaza filtresi ve yakınlık: silahçı/zırhçı da tüccar sayılır
 let SHOPF='';{const _n=nearNpc;nearNpc=function(id){if(id==='tuccar')return['tuccar','silahci','zirhci'].some(k=>_n(k));return _n(id)}}
 {const _s=openSys;openSys=function(k){if(k==='shop'&&!NPC_OPEN_ID().match(/silahci|zirhci/))SHOPF='';_s(k)}}

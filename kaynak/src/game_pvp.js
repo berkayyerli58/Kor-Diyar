@@ -96,8 +96,8 @@ kdNet.on.po=(m,p)=>{ // yendiğim oyuncu bildirir; son 15 saniyede ona vurmuş o
 function kdPvpEtiket(kok,ad,kademe,kizgin,gm){
  const [,yazi,renk]=KD_PVP.derece[kademe],b=ad;let s=kok.querySelector('.kd-derece');const key=kademe+'|'+(kizgin?1:0);if(s?.dataset.k===key)return;
  if(!s){s=document.createElement('i');s.className='kd-derece';b.after(s)}s.dataset.k=key;s.textContent=kademe===4?'':yazi;s.style.color=renk;
- // Yönetici adı kendi rengini yalnız temizken korur; eksi derece ve bana saldıran her zaman kırmızıdır.
- const c=kizgin?'#ff4a3c':gm&&kademe<5?'':renk;kok.kdRenk??=b.style.color;if(c)b.style.setProperty('color',c,'important');else b.style.color=kok.kdRenk;kok._w=0}
+ // İsim sarıdır, yalnız derece yazısı renklidir; eksi derece ve bana saldıran her zaman kırmızıdır.
+ const c=kizgin?'#ff4a3c':kademe<5?'':renk;kok.kdRenk??=b.style.color;if(c)b.style.setProperty('color',c,'important');else b.style.color=kok.kdRenk;kok._w=0}
 function kdPvpCiz(){
  for(const [id,a] of kdPeers){const b=a.label?.querySelector('.k-nl b');if(!b)continue;if(!a.label.querySelector('.kd-derece'))a.label.kdRenk=b.style.color;kdPvpEtiket(a.label,b,kdPvpO(id).kademe,kdPvpTaze(kdPvp.once,id,KD_PVP.kin),a.v.gm===true)}
  const b=MYNP.querySelector('.k-nl b'),v=kdPvpP(),k=kdPvpKademe(v.derece);if(b)kdPvpEtiket(MYNP,b,k,false,false);

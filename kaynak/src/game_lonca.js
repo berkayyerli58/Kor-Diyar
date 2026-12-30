@@ -1,7 +1,7 @@
 /* =================== LONCA (271) ===================
    Kayıt karakterin kendi kaydındadır (P.lon.G); aynı odadaki üyelerin kopyaları odada birleşir (oyun/sohbet.js · Loncalar).
    P.lon {uid, id, h, G, kat, yat, cek, gk, al, bek, od}: sayaçlar yalnız artar, yatırma ve çekme bu yüzden iki kez sayılmaz. */
-const KD_LC={bedel:250000,lv:25,rut:['Lider','Yardımcı','Subay','Üye'],gorev:[['av',300,'Yaratık avla',1],['tas',10,'Kor Taşı kır',2],['pat',3,'Patron yen',3],['bal',20,'Balık yakala',4]]};
+const KD_LC={bedel:250000,lv:45,rut:['Lider','Yardımcı','Subay','Üye'],gorev:[['av',300,'Yaratık avla',1],['tas',10,'Kor Taşı kır',2],['pat',3,'Patron yen',3],['bal',20,'Balık yakala',4]]};
 const kdLonGerek=l=>l<=1?0:Math.round(800*Math.pow(l-1,1.8)),kdLonSv=x=>{let l=1;while(l<20&&x>=kdLonGerek(l+1))l++;return l},kdLonGoz=l=>Math.min(60,20+4*(l-1)),kdLonSinir=l=>Math.min(30,10+2*(l-1)),kdLonBonus=l=>Math.floor(l/2);
 const kdLonGunu=()=>Math.floor((Date.now()+10800000)/86400000);
 function kdLon(){const L=P.lon=P.lon&&typeof P.lon==='object'?P.lon:{};if(typeof L.uid!=='string'||L.uid.length<16)L.uid=crypto.randomUUID();for(const k of ['kat','yat','cek'])L[k]=Math.max(0,+L[k]||0);if(!Array.isArray(L.gk)||L.gk[0]!==kdLonGunu())L.gk=[kdLonGunu(),0,0,0,0];L.al??=[];L.bek??={};L.od??={};return L}

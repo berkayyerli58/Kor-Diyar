@@ -41,7 +41,7 @@ let kdHitGate=0,kdHitCount=0,kdHitSeq=0;
 function kdHitFx(id,lv,x,y,z,dir=0,k=1){
  const mage=Object.hasOwn(KD_MAGE_MARK,id),d=mage?KD_MAGE_MARK[id]:KD_HIT_FX[id];if(!d||![x,y,z].every(Number.isFinite))return;
  if(now-kdHitGate>.12||now<kdHitGate){kdHitGate=now;kdHitCount=0}if(++kdHitCount>7)return;
- const rank=kdSkillRank(lv||1),seed=d[0]===2?[.40,.87,.03][kdHitSeq++%3]:(kdHitSeq++*.618)%1,size=d[3]*(.86+.13*rank.index)*k;
+ const kd_=kdSkillRank(lv||1),asa=id==='mageStaff'?KD_ASA_RENK[kd_.index]:null,rank=asa?{...kd_,base:asa[0],hi:asa[1],core:asa[2]}:kd_,seed=d[0]===2?[.40,.87,.03][kdHitSeq++%3]:(kdHitSeq++*.618)%1,size=d[3]*(.86+.13*rank.index)*k;
  const spin=mage||id==='celik'&&rank.index>0;
  const m=new THREE.Mesh(KD_MAGIC_ORB_GEO,kdFxMaterial({base:new THREE.Color(spin?rank.base:d[1]),hi:new THREE.Color(spin?rank.hi:d[2])},KD_FX_VS,KD_HIT_FS,{uHitCore:{value:new THREE.Color(mage?rank.core:0xffffff)},uKind:{value:d[0]},uSeed:{value:seed},uPower:{value:mage?rank.power:.92+.10*rank.index}}));
  m.name='kd_hit_'+id;m.position.set(x,d[0]===4?y+.35:y,z);m.renderOrder=9;

@@ -18,7 +18,7 @@ pReach=atkRange;
 // Üst iki mevcut silah modeli (çekiç/gürz) daha ağır hissettirir; eski animasyon kütüphanesi korunur.
 function kdWeaponWeight(){return P.cls==='war'&&Number(P.eq?.silah?.tier)>=3?1.03:1}
 // Binekte bütün sınıflar aynı aralıkla vurur; hız efsunu, statü, iksir, öfke ve silah ağırlığı bu süreyi değiştirmez.
-const kdBinekSure=()=>Math.max(.3,kdDn().binek.sure);
+const kdBinekSure=()=>Math.max(P.cls==='mag'?.60:.3,kdDn().binek.sure);// büyücünün at üstü asa temposu değişmez
 function atkInterval(){if(typeof mount!=='undefined'&&mount)return kdBinekSure();const A=WPN_ARCH[P.cls]||WPN_ARCH.war;if(P.cls==='nin'){
   const bonus=Math.max(-50,S.aspd||0),hiz=bonus<=25?bonus:25+(bonus-25)*.40;
   return Math.max(A.range?.46:.308,A.iv/(1+hiz/100))
@@ -201,7 +201,7 @@ function kdContactVisual(t,heavy,melee,opts,critical){
  let staff;
  if(P.cls==='mag'&&!melee&&!opts.secondary&&!mount&&typeof kdHitFx==='function'&&typeof kdSkillRank==='function'){
   const f=P.fx?.atesHayalet,g=P.fx?.runHalka,w=P.fx?.weaponAura,lv=Math.max(1,f?.t>0?f.lv||1:1,g?.t>0?g.lv||1:1,w?.t>0?w.lv||1:1);
-  staff=kdSkillRank(lv).hi;
+  staff=KD_ASA_RENK[kdSkillRank(lv).index][1];
   kdHitFx('mageStaff',lv,t.x,y,t.z,0,heavy?1.2:critical?.94:.72)
  }
  if(heavy&&!opts.secondary){const col=bell??staff??(P.cls==='spi'?0xadeaff:P.cls==='mag'?0xb787ff:0xe6ac6e);flash(t.x,y,t.z,col,.72,.11);lightBurst(t.x,y,t.z,col,4,.11)}

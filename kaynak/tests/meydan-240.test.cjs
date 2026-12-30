@@ -27,7 +27,7 @@ test('Guard uses the four shared ranks, follows the floor, clears on expiry and 
  const scene=new THREE.Scene(),P={cls:'war',fx:{}},me={obj:new THREE.Group()};
  const tick=Function('THREE','P','me','scene','gY','clamp',fx.slice(fx.indexOf('const KD_SKILL_RANK_ART='),fx.indexOf('\n',fx.indexOf('function kdSkillRank(')))+';let dead=false,now=1;'+z.slice(z.indexOf('let kdWard='),z.indexOf('const KD_IRADE_AURALAR='))+';return d=>{dead=d;kdWardTick();return kdWard}')(THREE,P,me,scene,(x,z)=>x*.1,THREE.MathUtils.clamp);
  let obj;
- for(const [lv,col] of [[1,0xb0a7bf],[16,0x586ddb],[25,0xc48422],[34,0xdb4824]]){
+ for(const [lv,col] of [[1,0xa8842e],[16,0xc8641a],[25,0xa81212],[34,0xd42000]]){
   P.fx.irade={lv,t:18};me.obj.position.x=lv;
   const o=tick(false);obj??=o;assert.equal(o,obj);
   assert.equal(o.material.uniforms.wardBase.value.getHex(),col);
