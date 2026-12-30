@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2026.12.30.276 — Sakin at, sert canavar
+## 276 · Sakin at, sert canavar (30.12.2026)
+- `game_canlilik.js`: at üstü salınım genlikleri yaklaşık üçte birine indi.
+- `game_at.js`: bekleme nefesi .45 hız, küçük davranış aralığı 24-48 sn, aynı davranış art arda gelmez; sahibi durunca 5,5 m içindeyse yer değiştirmez, savaşta her adıma dönmez.
+- `KD_VURUS_REF`: Sv. 1 %5, Sv. 5 %6, Sv. 10 %5, Sv. 15 %4,2.
+- Tarayıcıda ölçüldü: 1. seviye, +0 kılıç ve zırhlı savaşçıya tek vuruş ortalama can kaybı Sv. 2 %9, Sv. 3 %11, Sv. 4 %13, Sv. 5 %13-16. At 59 sn beklemede tek hareketsiz klipte kaldı; durduktan sonra 3,3 m gidip bekledi.
+- Ölçülmedi: diğer sınıflar, gerçek ekran kartında FPS.
+
 ## 2026.12.30.274 — Beceri simgesi düzeltmeleri
 ## 274 · Beceri simgesi düzeltmeleri (30.12.2026)
 - `tools/ikon/kademe_renk.py`: 48. sıradan sonraki figürler dört kademede de sade çizimi kullanır, ışın zemine ayrıca çizilir; Üç Yönlü Kesme'nin ilk iki kademesi güçlendirildi.

@@ -130,7 +130,7 @@ function kdDengeGuc(D,tur,tier,plus,taban){
  return D.egri[tur]?(taban||0)*kdArtiOku(D.egri[tur],plus)/100:taban||0}
 // Alınan hasar: savunma yarıya kadar doğrudan, sonrasında azalan etkiyle düşürür; hiçbir zırh hasarı sıfırlamaz.
 /* Sıradan yaratığın bir vuruşu, kendi seviyesindeki +3 takımlı oyuncunun canından bu yüzdeyi götürür. Daha iyi zırh azaltır, kötü zırh artırır. */
-const KD_VURUS_REF=[[1,438,31,2.6],[5,818,42,3.4],[10,1293,93,3.8],[15,1768,170,3.6],[20,2243,244,3.5],[25,2718,362,3.6],[30,3193,512,3.8],[35,3480,701,4],[40,3768,923,4.1],[45,4055,1166,4.2],[50,4343,1445,4.3],[60,4918,2028,4.4],[70,5493,2772,4.5]];
+const KD_VURUS_REF=[[1,438,31,5],[5,818,42,6],[10,1293,93,5],[15,1768,170,4.2],[20,2243,244,3.5],[25,2718,362,3.6],[30,3193,512,3.8],[35,3480,701,4],[40,3768,923,4.1],[45,4055,1166,4.2],[50,4343,1445,4.3],[60,4918,2028,4.4],[70,5493,2772,4.5]];
 const kdVurusHam=new Map();
 function kdVurusRef(l,k){const T=KD_VURUS_REF,i=T.findIndex(r=>r[0]>=l);if(i<0)return T.at(-1)[k];if(i===0)return T[0][k];const a=T[i-1],b=T[i];return a[k]+(b[k]-a[k])*(l-a[0])/(b[0]-a[0])}
 function kdVurusHamOf(D,l){const key=l+'/'+D.savunma.etki+'/'+D.savunma.enAz;let v=kdVurusHam.get(key);if(v)return v;const h=kdVurusRef(l,1)*kdVurusRef(l,3)/100,def=kdVurusRef(l,2);let a=1,b=5e4;for(let i=0;i<40;i++){v=(a+b)/2;if(kdDengeAlinan(D,v,def)<h)a=v;else b=v}kdVurusHam.set(key,v);return v}
