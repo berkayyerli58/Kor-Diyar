@@ -7,6 +7,7 @@
 @font-face{font-family:KDTahta;font-weight:700;font-display:swap;src:url(assets/fonts/pt-sans-latin-ext-700.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 @font-face{font-family:KDTahta;font-weight:700;font-display:swap;src:url(assets/fonts/pt-sans-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
 :root{--kf:KDTahta,Tahoma,"KSans",sans-serif;--ka:#d8cebb;--kb:#a89b87;--kc:#756b5e;--kaltin:#d1ae65;--kui:1;--kku:url(assets/ui/klasik/)}
+@keyframes kdSvZil{0%,60%,100%{transform:none}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}}
 @keyframes kdAc{from{opacity:0}to{opacity:1}}
 html:not(#a#b#c){
 /* ---------- kaydırma çubuğu ---------- */
@@ -508,6 +509,61 @@ html:not(#a#b#c){
 & .kd-tpor{box-sizing:border-box;display:block;width:36px;height:36px;border:1px solid #57442f;box-shadow:0 0 0 1px #000;background-color:#1b100d}
 & .kd-kart{padding:8px 12px!important}
 & .kd-kart p{font:400 13px/1.4 var(--kf)!important}
+/* sesli sohbet */
+& .kd-svi{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;color:var(--kaltin);font-style:normal}
+& .kd-svi svg{width:16px;height:16px}
+& #kd-ses{position:absolute;left:408px;bottom:78px;width:236px;box-sizing:border-box;z-index:9;pointer-events:auto;zoom:var(--kui);padding:6px 7px 7px;font:400 12.5px/1.3 var(--kf);color:var(--ka);border:1px solid transparent;border-image:url(assets/ui/klasik/sohbet.webp) 20 fill/10px stretch}
+& #kd-ses[hidden]{display:none}
+& #kd-ses header{display:flex;align-items:center;gap:6px;padding:1px 3px 5px;border-bottom:1px solid #3a2f26}
+& #kd-ses header b{flex:1;min-width:0;font:700 13px/1.3 var(--kf);color:var(--kaltin);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+& #kd-ses header :is(time,span){font:400 12px/1.3 var(--kf);color:var(--kb);font-variant-numeric:tabular-nums}
+& #kd-ses .kd-svl{max-height:min(240px,34vh);overflow-y:auto;padding:4px 0 2px}
+& #kd-ses p{margin:4px 4px;font:400 12.5px/1.4 var(--kf);color:var(--kb)}
+& #kd-ses p.hata{color:#f0a77e}
+& #kd-ses p button{padding:0;border:0;background:none;color:#ffd27a;font:inherit;text-decoration:underline;cursor:pointer}
+& .kd-svs{border-radius:3px;border:1px solid transparent}
+& .kd-svs.ben,& .kd-svk{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:5px;width:100%;box-sizing:border-box;min-height:26px;padding:0 5px;text-align:left}
+& .kd-svk{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+& .kd-svk:hover{background:#ffffff0d}
+& .kd-svs b{font:400 13px/1.3 var(--kf);color:var(--ka);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+& .kd-svs small{font:400 11.5px/1.3 var(--kf);color:var(--kb);white-space:nowrap}
+& .kd-svs .kd-svi{color:#a99679}
+& .kd-svs.kon{background:linear-gradient(90deg,#4d7a3370,#4d7a3310);border-color:#7db55a}
+& .kd-svs.kon .kd-svi{color:#b9f08f}& .kd-svs.kon b{color:#eaffdc}
+& .kd-svs.kis .kd-svi{color:#d0694d}
+& .kd-svs.hata{border-color:#8f4a34}& .kd-svs.hata .kd-svk{grid-template-columns:20px minmax(0,1fr)}& .kd-svs.hata small{grid-column:2;white-space:normal;color:#f0a77e;padding-bottom:3px}
+& #kd-ses .k-rng{grid-template-columns:28px 1fr 30px!important;margin:0 6px 5px!important}
+& #kd-ses footer{display:flex;gap:5px;justify-content:center;padding-top:6px;border-top:1px solid #3a2f26}
+& #kd-ses footer button{display:grid;place-items:center;width:44px;height:28px;padding:0;color:#dccfb4;background:none;cursor:pointer;border:1px solid transparent;border-image:url(assets/ui/klasik/dugme.webp) 14 fill/7px stretch}
+& #kd-ses footer button svg{width:18px;height:18px}
+& #kd-ses footer button:is(:hover,:focus-visible){border-image-source:url(assets/ui/klasik/dugme_h.webp);color:#fff3d8;outline:0}
+& #kd-ses footer button.kapali{color:#ef7d5c}
+& #kd-ses footer button.kir{color:#ff9a7a}
+& #kd-ses footer button.kir:hover{color:#ffd0bd;background:#7a241a80}
+& .kd-svc>div{gap:9px!important}
+& .kd-svc .kd-svi{width:26px;height:26px;color:#b9f08f}& .kd-svc .kd-svi svg{width:24px;height:24px}
+& .kd-svc .zil{animation:kdSvZil 1.3s ease-in-out infinite;transform-origin:50% 50%}
+& .kd-svc .k-btn.ac{color:#c8f3a4!important}& .kd-svc .k-btn.ret{color:#f2a48c!important}
+& #kd-chat .kc-ara{flex:none;width:31px;min-width:31px;padding:0!important;color:#cfe8b5!important;background:none!important;border:1px solid transparent!important;border-radius:0!important;border-image:url(assets/ui/klasik/dugme.webp) 14 fill/7px stretch!important;cursor:pointer}
+& #kd-chat .kc-ara[hidden]{display:none!important}
+& #kd-chat .kc-ara svg{width:16px;height:16px}
+& #kd-chat .kc-ara:hover{border-image-source:url(assets/ui/klasik/dugme_h.webp)!important}
+& #kd-grup .kd-gses{display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%}
+& #kd-grup .kd-gses svg{width:15px;height:15px}
+& #kd-grup .kd-gses.var{color:#c8f3a4!important}
+& #kd-grup .kd-uye{position:relative}
+& #kd-grup .kd-uye.ses::after{content:"";position:absolute;right:-15px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:#8d7c62;box-shadow:0 0 0 1px #000}
+& #kd-grup .kd-uye.ses.kis::after{background:#b3472f}
+& #kd-grup .kd-uye.ses.kon::after{background:#a5ec74;box-shadow:0 0 0 1px #000,0 0 8px #8fe05c}
+& .k-np.kd-svkon .k-nl::after{content:"";order:9;align-self:center;width:8px;height:8px;border-radius:50%;background:#a5ec74;box-shadow:0 0 0 1px #000,0 0 7px #8fe05c}
+& .kd-svsec{display:grid;grid-template-columns:128px 1fr;align-items:center;gap:8px;margin:4px 2px;font:400 12.5px/1.2 var(--kf);color:var(--ka)}
+& .kd-svsec select{min-width:0;width:100%;height:25px;color:var(--ka)!important;background:#0d0b0a!important;border:1px solid transparent!important;border-image:url(assets/ui/klasik/alan.webp) 8/4px stretch!important;font:400 12.5px/1.2 var(--kf)!important}
+& .kd-svtus{display:flex;align-items:center;justify-content:space-between;margin:6px 2px!important;font:400 12.5px/1.2 var(--kf)!important}
+& .kd-svtus .k-btn{min-width:110px}
+& .kd-svol{position:relative;height:9px;margin:6px 2px 8px;background:#0b0807;border:1px solid #3e3026}
+& .kd-svol i{display:block;height:100%;width:0;background:#8d7c62}
+& .kd-svol.ac i{background:#8fd05f}
+& .kd-svol u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#ffd27a}
 /* pazar ve lonca kutuları (dialog) */
 & :is(#kdBaz,#kdHan){font:400 13px/1.4 var(--kf)!important;color:var(--ka)!important;background:url(assets/ui/klasik/deri.webp) 0 0/128px!important;border:1px solid transparent!important;border-radius:0!important;outline:0!important;border-image:url(assets/ui/klasik/ipucu.webp) 24/14px/1px stretch!important;box-shadow:0 10px 26px #000b,inset 0 0 26px #000a!important;zoom:var(--kui)}
 & :is(#kdBaz,#kdHan)::backdrop{background:#0003!important}

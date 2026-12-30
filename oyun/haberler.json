@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.30.280",
+ "surum": "2026.12.30.281",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Sesli sohbet",
+   "maddeler": [
+    "Oyun içi sesli sohbet geldi: oyuncuyu sesli arayabilir, grubunla topluca konuşabilirsin.",
+    "Bas konuş (V), ses algılama ya da hep açık mikrofon seçilir; tuş, mikrofon, hoparlör ve ses düzeyleri Ayarlar > Sesli Sohbet bölümünde.",
+    "Görüşme panelinde mikrofonu ve gelen sesi kapatma, kişiye özel ses düzeyi ve konuşan kişinin ışığı var.",
+    "Biri konuşurken oyun sesi biraz kısılır."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Görev defteri",

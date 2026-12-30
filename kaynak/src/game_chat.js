@@ -378,6 +378,7 @@ function kdStartChat(name){
    if(kdNet.live)button('Yanına ışınlan',()=>{hideHub();kdGoPeer(u.id)});
    if(typeof kdAyMenu==='function')for(const [n,f] of kdAyMenu(u.id))button(n,()=>{hideHub();f()});
    button('Özel mesaj',()=>{hideHub();open();choose(u.id)});
+   if(typeof kdSvAra==='function')button('Sesli ara',()=>{hideHub();kdSvAra(u.id)},hub,!!u.muted);
    for(const [kind,title] of Object.entries(kinds)){
     if(kind==='summon')continue;
     if(kind==='guild'&&!state.guild)continue;
