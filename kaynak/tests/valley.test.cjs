@@ -34,7 +34,7 @@ test('seven valley floors accessible, young creatures beside trails and clear of
  const early=slots.filter(v=>v.band<2),close=early.filter(v=>pathDist(...v.pos)<20);
  console.log('trail slots',close.length,early.length,'total',slots.length);
  assert.ok(early.length>=120&&close.length>=early.length*.6);
- assert.ok(early.every(v=>pathDist(...v.pos)>(v.id.match(/^hunt_0_([89]|1\d)_/)?4:7)));
+ assert.ok(early.every(v=>pathDist(...v.pos)>(+v.id.split('_')[2]>=(v.band?8:20)?2:v.id.match(/^hunt_0_([89]|1\d)_/)?4:7)));
 });
 
 test('no timed raid or raid rewards remain in the room',()=>{

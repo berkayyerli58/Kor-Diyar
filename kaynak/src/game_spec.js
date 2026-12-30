@@ -416,7 +416,7 @@ document.addEventListener('click',e=>{
   if(op==='guild')document.dispatchEvent(new CustomEvent('kd-create-guild'));
  }else if(op==='learn'&&sysKind==='master'&&kdLesson(P,nearNpc('ustasi'))){
   refreshBooks();calc();renderHot();qEvent('spec','*');refreshWins();save();
-  banner('Yeni yetenekler kazandın');log('Öğrendiğin yetenekler · '+spec().act.map(a=>a.n).join(' · '),'#ffd78a');
+  banner('Yolun açıldı');log('Yolunun becerileri · '+spec().act.map(a=>a.n).join(' · '),'#ffd78a');
  }
 });
 document.addEventListener('click',e=>{if(e.target.closest('[data-kd-open-skills]')){closeAll();toggleWin('wSk')}});

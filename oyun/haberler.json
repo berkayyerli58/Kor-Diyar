@@ -1,6 +1,22 @@
 {
- "surum": "2026.12.30.271",
+ "surum": "2026.12.30.272",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Zorluk, görev ve görüş mesafesi",
+   "maddeler": [
+    "Canavarlar daha sık ve daha sert vuruyor. Vuruşları başladıktan sonra normal darbeyle kesilmiyor; iksir ve zırh artık önemli.",
+    "Görevler sırayla açılıyor: tek görevle başlarsın. 2. görev +1 zırh, 3. görev +1 silah verir; ödüller ilerledikçe büyür.",
+    "Canavarlardan ve sandıklardan düşen eşya ve geliştirme malzemesi azaltıldı.",
+    "Demirci: başarısız denemede eşya her artıda hemen yanar. +3'e kadar risk düşük; +7 %35, +8 %25, +9 %15 başarı.",
+    "5. seviyede beceriler kapalı gelir. 5 puanı istediğin beceriye ver, sonra sürükleyip çubuğa koy. İksir 1. yuvada başlar.",
+    "Uzaklar yumuşak pusla kapanıyor, yürüdükçe yavaşça beliriyor. Başlangıç meydanından köprüler görünüyor.",
+    "Yol kenarlarına canavar sürüleri eklendi.",
+    "Kor Taşı artık halka çizmiyor ve vurmuyor. Canı ve savunması arttı, üç kademede canavar çağırıyor.",
+    "Hava çok daha yavaş değişiyor: çoğunlukla güneşli ve sabah, yağmur seyrek ve hafif.",
+    "Kızıl Tilki, Yayla Karacası ve Kızıl Boğa'nın renkleri düzeltildi. At görevi yeniden alınabiliyor."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Grup ve lonca",

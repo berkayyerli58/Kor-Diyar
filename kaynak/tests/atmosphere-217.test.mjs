@@ -59,7 +59,7 @@ test('Yelkor • lighting writes match the sky across profiles and stop outside 
  const body=cut(life,'let yelkorLightT','{const old=renderSysBody');
  let local=true;
  const api=Function('THREE','scene','renderer','sun','sunOff','kdHdYel',
- 'let update=()=>{},started=true,window={__ready:true},csm=null,Q={fog:.004},YELKOR_FLAGS=[],kdRainLines=null;'+skySource+body+
+ 'const kdHdOn=()=>true,kdUfukR=()=>250;let update=()=>{},started=true,window={__ready:true},csm=null,Q={fog:.004},YELKOR_FLAGS=[],kdRainLines=null;'+skySource+body+
  ';return (p,c)=>{kdAtmosphere(p,{c,r:0,f:0,s:0});update(.4)}')(THREE,scene,renderer,sun,sunOff,()=>local);
  api(.485,0);assert.ok(sun.color.r>sun.color.b&&fill.color.b>=fill.color.r);
  const height=sunOff.y;api(.25,0);assert.ok(sunOff.y>height&&Math.abs(sunOff.length()-200)<.01);

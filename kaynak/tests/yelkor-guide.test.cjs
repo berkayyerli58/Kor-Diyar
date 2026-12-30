@@ -2,11 +2,11 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const src=read('src/game_yelkor_starter.js'),base=read('base_pre.js');
 function game(){
- const P={x:0,z:0,lvl:1,exp:0,gold:0,mats:{},q:{act:{},done:[]}};
+ const P={x:0,z:0,lvl:1,exp:0,gold:0,mats:{},inv:[],eq:{},q:{act:{},done:[]}};
  const slots=[{id:'wrong',type:'fox',pos:[2,0]},{id:'rabbit',type:'vadi_manda',pos:[20,0]},{id:'other',type:'vadi_manda',pos:[40,0]}];
  const npc={id:'muhtar',x:-10,z:1},noop=()=>{},span={};
  const ctx={P,NPCS:[npc],now:10,HUNT_SLOTS:slots,YELKOR_STARTERS:{fox:{name:'Tilki',lvl:3},vadi_manda:{name:'Tavşan',lvl:2}},
-  ZMAT:{vadi_manda:'hide'},STARTER_MODELS:new Map([['vadi_manda',{}],['fox',{}]]),QUEST_DEF:[],
+  ZMAT:{vadi_manda:'hide'},...require('./denge-ortak.cjs'),KD_TUR_AD:{zirh:'Zırh',silah:'Silah',ayak:'Ayakkabı',kask:'Miğfer',bilezik:'Bilezik',kolye:'Kolye'},eq:{},KD_DUSME_LV:70,newItem:type=>({type,b:[]}),kdTagClassGear:noop,invFree:()=>9,itemName:i=>i.type+' +'+i.plus,STARTER_MODELS:new Map([['vadi_manda',{}],['fox',{}]]),QUEST_DEF:[],
   MATDEF:{pot_hp_m:{n:'İksir'},upstone:{n:'Taş'}},atlasWay:null,started:true,DGS:{on:false},dead:false,PAUSED:false,PAUSED_LD:false,dash:null,
   navRegion:()=>'yelkor',nearNpc:()=>ctx.near,need:()=>220,log:noop,sfx:{up:noop,lvl:noop},save:noop,banner:noop,
   gainExp:x=>P.exp+=x,kdXpLimit:x=>x,refreshWins:noop,fmt:String,esc:String,renderTut:noop,renderSysBody:noop,renderQT:noop,
@@ -28,7 +28,7 @@ test('first hunt routes to the right animal, returns to Tolun and grants rewards
  g.starterWalk();assert.equal(g.CMD.k,'npc');
  g.near=false;g.qTurn('ys1');assert.equal(g.P.gold,0);
  g.near=true;g.qTurn('ys1');g.qTurn('ys1');assert.equal(g.P.gold,240);assert.equal(g.P.mats.pot_hp_m,3);assert.equal(g.atlasWay,null);
- g.P.lvl=2;g.renderTut();assert.match(g.TUTEL.innerHTML,/132 TP/);assert.match(g.TUTEL.innerHTML,/Antrenman/);
+ g.P.lvl=1;g.renderTut();assert.match(g.TUTEL.innerHTML,/2\. görev/);assert.match(g.TUTEL.innerHTML,/\+1 Zırh/);
 });
 test('restored quests follow live targets, preserve custom map pins and respect clearing',()=>{
  const g=game();g.P.q.act.ys1=2;g.HUNT_SLOTS[1].ent={x:18,z:3};g.renderTut();assert.equal(g.atlasWay.x,18);

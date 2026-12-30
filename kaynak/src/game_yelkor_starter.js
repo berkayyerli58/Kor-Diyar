@@ -259,6 +259,9 @@ const KD_HERDS=[
  [[17],[20],[18],[17],[18],[19],[20],[17],[17],[19]],
  [[21],[23],[22],[21],[25],[22],[23],[21],[25],[21],[21],[22],[22],[23],[23],[24],[25],[25],[25],[24],[23],[22],[24],[25]]
 ];
+// 272: yol boyu sürüleri bandın son kamplarıdır; oyun odası aynı eklemeyi yapar (oyun/sohbet.js).
+const KD_YOL_KAMP=[8,5,5,5,4,4,4],KD_YOL_ILK=KD_HERDS.map(h=>h.length);
+KD_YOL_KAMP.forEach((n,b)=>{for(let i=0;i<n;i++)KD_HERDS[b].push(b?KD_HERDS[b][i%KD_YOL_ILK[b]]:[[1,1,1,2],[1,1,2,2],[2,2,2,3],[2,3,3,3]][i>>1])});
 function kdHerdLevel(band,camp,slot){
  const pack=KD_HERDS[band]?.[camp];if(!pack)return null;
  // Her küme en çok dört hayvandır; bir kamp dört ayrı kümeden oluşur.
@@ -303,6 +306,7 @@ function buildHuntCamps(){
    }}
   HUNT_CAMPS.push(camp);
  }
+ kdYolSuruleri(pick);
  // Camps are individually selectable in the atlas, but their labels appear only on selection.
  for(const f of YELKOR_ATLAS)if(f.type==='field'&&!f.hunt&&!f.valley)f.level='Keşif noktası';
  const names={kd_rabbit:'Tavşan Çayırı',kd_fox:'Tilki İni',kd_pig:'Domuz Korusu',mnt_deer:'Geyik Ovası',kd_forest_bear:'Ayı Sırtı',kd_forest_ox:'Öküz Yaylası',kd_forest_bison:'Bizon Vadisi',kd_forest_tiger:'Kaplan Geçidi',kd_red_stag:'Geyik Ovası',kd_white_hound:'Köpek Tepesi',kd_fawn:'Karaca Otlağı',kd_black_sheep:'Koyun Yaylası',kd_red_bull:'Boğa Otlağı',kd_ibex:'Teke Kayalığı',kd_grey_wolf:'Kurt Sürüsü',kd_curl_ram:'Koç Yaylası',kd_lynx:'Vaşak Kayası',kd_lioness:'Aslan Otlağı',kd_mastiff:'Mastif Tepesi',kd_mane_stag:'Alageyik Korusu',kd_longhorn:'Uzunboynuz Otlağı',kd_buffalo:'Manda Yatağı',kd_spotted_leopard:'Pars Geçidi',kd_white_stag:'Ak Geyik Korusu',kd_aurochs:'Öküz Vadisi',kd_black_goat:'Kara Teke Sırtı',kd_rhino:'Gergedan Düzlüğü',kd_snow_leopard:'Kar Parsı Kayası',kd_tiger:'Kaplan Geçidi'};
@@ -315,6 +319,25 @@ function buildHuntCamps(){
  }
  for(const [id,c] of Object.entries(YELKOR_STARTERS)){const slots=HUNT_SLOTS.filter(q=>q.type===id),p=slots[0]?.pos;if(p){Object.assign(DEF.monsters[id],{count:slots.length,zx:p[0],zz:p[1]});Object.assign(CFG.monsters[id],{count:slots.length,zx:p[0],zz:p[1]})}}
 }
+// Yol boyunca, yolun hemen kenarında duran sürüler. Yer dünyadan hesaplanır, seviye kamp numarasındadır.
+function kdYolSuruleri(pick){
+ const yer=KD_YOL_KAMP.map(()=>[]);
+ for(const r of YELKOR_ROADS){let kal=9,yan=1;const P3=r.points;
+  for(let i=1;i<P3.length;i++){const [ax,az]=P3[i-1],[bx,bz]=P3[i],L=Math.hypot(bx-ax,bz-az);if(L<1)continue;
+   for(;kal<L;kal+=13){const u=kal/L,dx=(bx-ax)/L,dz=(bz-az)/L;yan=-yan;
+    for(const [s,w] of [[yan,r.width+3.6],[-yan,r.width+3.6],[yan,r.width+5.5],[-yan,r.width+5.5]]){
+     const cx=ax+(bx-ax)*u-dz*w*s,cz=az+(bz-az)*u+dx*w*s,b=huntBandAt(cx,cz);if(b<0)continue;
+     if(HUNT_PACKS.some(q=>Math.hypot(q[0]-cx,q[1]-cz)<13))continue;
+     const ring=[0,1,2,3].map(j=>{const t=i+j*Math.PI/2+.4,q=2.5+(j%3)*.25;return [cx+Math.cos(t)*q,cz+Math.sin(t)*q]}).filter(p=>huntBandAt(...p)===b&&pathDist(...p)>2.2&&huntYol(b,...p));
+     if(ring.length<3)continue;HUNT_PACKS.push([cx,cz]);yer[b].push([cx,cz,ring]);break}}
+   kal-=L}}
+ yer.forEach((L,band)=>{L.sort((p,q)=>Math.hypot(p[0]-VILLAGE.x,p[1]-VILLAGE.z)-Math.hypot(q[0]-VILLAGE.x,q[1]-VILLAGE.z));
+  const n=KD_YOL_KAMP[band]*4,sec=L.length>n?Array.from({length:n},(_,i)=>L[Math.floor(i*L.length/n)]):L;
+  for(let k=0;k<sec.length;k+=4){const ci=KD_YOL_ILK[band]+k/4,camp={id:'hunt_'+band+'_'+ci,band,index:ci,patika:true,x:sec[k][0],z:sec[k][1],slots:[]};
+   sec.slice(k,k+4).forEach((q,g)=>q[2].forEach((pos,j)=>{const no=g*4+j,slot={id:camp.id+'_'+no,type:pick(band,ci,no),band,pos,ent:null,readyAt:0};camp.slots.push(slot);HUNT_SLOTS.push(slot)}));HUNT_CAMPS.push(camp)}})}
+// Avlanma güvenliğinin yol için gevşetilmiş hâli: yolun kenarı serbest, köy, meydan, ırmak ve yapılar yasak.
+function huntYol(band,x,z){const b=HUNT_BANDS[band],d=Math.hypot(x-VILLAGE.x,z-VILLAGE.z);
+ return d>=b.lo-8&&Math.hypot(x-YELKOR_SAFAK.x,z-YELKOR_SAFAK.z)>YELKOR_SAFAK.guven+3&&Math.max(Math.abs(x),Math.abs(z))<YELKOR_WALK_LIMIT-20&&Math.hypot(x-DG.x,z-DG.z)>DG.r+22&&Math.abs(x-riverX(z))>34&&!yelkorReserved(x,z,5)&&walkable(x,z)}
 function releaseHuntSlot(slot){
  const e=slot.ent;if(!e)return;slot.readyAt=e.dead?now+Math.max(0,e.rT):now;slot.ent=null;
  e.an.reset();resetEm(e);removeEnt(e);e.dead=true;let pool=HUNT_POOL.get(e.type);if(!pool)HUNT_POOL.set(e.type,pool=[]);if(pool.length<3)pool.push(e.ch);else{e.ch.mixer.uncacheRoot(e.ch.mixer.getRoot());for(const m of e.mats){const i=csmMats.indexOf(m);if(i>=0)csmMats.splice(i,1);m.dispose()}e.obj.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()})}
@@ -452,22 +475,20 @@ function kdPlaceKor(){
   const e=spawnStone(type);e.korKey=type;e.x=x;e.z=z;e.obj.position.set(x,gY(x,z),z);
  }
 }
+// Kor Taşı üç kademede koruyucu çağırır: her kademe daha kalabalık ve daha güçlüdür, son kademeyi bir elit yönetir.
 function kdKorWaves(e){
- const c=cfgOf(e),count=Math.min(c.waves,Math.floor((1-e.hp/e.maxhp)*(c.waves+1)));
- while(e.waveDone<count){
-  e.waveDone++;
-  for(let i=0;i<c.gCount;i++){
-   const a=i*Math.PI+e.waveDone,x=e.x+Math.cos(a)*5,z=e.z+Math.sin(a)*5;
+ const c=cfgOf(e),T=kdDn().tas,yuzde=e.hp/e.maxhp*100,hedef=T.esik.filter(v=>yuzde<=v).length;
+ while(e.waveDone<Math.min(3,hedef)){
+  const k=e.waveDone++,n=Math.max(1,Math.min(8,T.dalga[k]|0)),guc=T.guc[k]/100;
+  for(let i=0;i<n;i++){
+   const a=i/n*6.2832+e.waveDone*.7,x=e.x+Math.cos(a)*5,z=e.z+Math.sin(a)*5;
    const m=spawnMob(c.guard,true,walkable(x,z)?x:e.x,walkable(x,z)?z:e.z);
    if(m){
-    m.korGuard=e;
-    if(c.lvl>=15&&e.waveDone===c.waves&&i===0){
-     m.elite=true;m.hp=m.maxhp=Math.round(m.maxhp*1.6);m.obj.scale.multiplyScalar(1.15);
-    }
-    m.state='chase';m.an.once('roar',1.3)}
+    const bas=k===2&&i===0,q=guc*(bas?1.8:1);m.korGuard=e;m.kdGuc=1+(guc-1)*.6+(bas?.25:0);m.hp=m.maxhp=Math.round(m.maxhp*q);
+    if(bas){m.elite=true;m.obj.scale.multiplyScalar(1.18)}else if(k)m.obj.scale.multiplyScalar(1+.05*k);
+    m.state='chase';m.atkT=R(.1,.6);m.an.once('roar',1.6)}
   }
-  ringFx(e.x,H(e.x,e.z)+.3,e.z,10,new THREE.Color(c.color).getHex(),.7);
-  log(c.name+' · Koruyucular '+e.waveDone+'/'+c.waves,'#fbd18a');
+  log(c.name+' · '+e.waveDone+'. kademe koruyucular geldi'+(k===2?', başlarında bir elit var!':'.'),['#fbd18a','#ffb25a','#ff7a5a'][k]);
  }
 }
 
@@ -630,7 +651,7 @@ function kdSaberStart(e,c,m){
  const clip=m>1?'atk3':(e.kdSaberCombo=(e.kdSaberCombo||0)+1)%2?'atk1':'atk2',p=KD_SABER_ATTACKS[clip];
  const duration=e.an.once(clip,1,.11);if(!duration)return false;
  e.an.lock=duration;e.kdSaberAtk={...p,clip,face:e.face,m,time:0,spent:false,action:e.an.cur};
- e.atkT=.58;if(m>1){e.sT=c.sCd;pop(e.x,H(e.x,e.z)+c.size*2.6+1.05,e.z,c.skill,'sk')}
+ e.atkT=duration+.35;if(m>1){e.sT=c.sCd;pop(e.x,H(e.x,e.z)+c.size*2.6+1.05,e.z,c.skill,'sk')}
  return true;
 }
 function kdSaberTick(e,c,dt){
@@ -641,7 +662,7 @@ function kdSaberTick(e,c,dt){
  if(!a.released&&a.time>=a.release){a.released=true;kdSaberVisual(e,c,a,'release')}
  if(!a.spent&&a.time>=a.contact){a.spent=true;
   if(canBeHit()&&!inSafe()&&kdSaberContact(a,c,e.x,e.z,P.x,P.z)&&moveOk(e.x,e.z,P.x,P.z)){
-   const damage=hurtMe(c.atk*a.m*R(.9,1.1),false,e,a.m>1);
+   const damage=hurtMe(c.atk*a.m*kdMobKat(e,c)*1.15*(e.kdGuc||1)*R(.9,1.1),false,e,a.m>1);
    if(damage>0)kdSaberVisual(e,c,a,'impact');
   }
  }
@@ -696,12 +717,14 @@ function kdBoarDefence(e){
  }
  if(e.state==='chase'){
   if(!canBeHit()||inSafe()||hd>25||d>34||e.blocked>1.5){e.state='return';e.blocked=0;return}
+  // Bekleme süresi sarsılırken de işler: oyuncu vurdukça yaratık duraksamaz.
+  if(d<reach(e)+2){e.atkT-=dt;e.sT-=dt}
   if(e.an.lock>0)return;
   if(d>(saber?kdSaberRange(c):kdHydMenzil(e)||reach(e)+.05)){starterMove(e,P.x,P.z,c.spd,dt);return}
-  e.face=Math.atan2(P.x-e.x,P.z-e.z);e.atkT-=dt;e.sT-=dt;
+  e.face=Math.atan2(P.x-e.x,P.z-e.z);
   if(e.atkT<=0){const m=e.sT<=0?c.sMult:1;
    if(saber){const turn=Math.atan2(Math.sin(e.face-e.obj.rotation.y),Math.cos(e.face-e.obj.rotation.y));if(Math.abs(turn)>.35)return;kdSaberStart(e,c,m)}
-   else{if(m>1)e.sT=c.sCd;mobAttack(e,c,m);e.atkT=Math.max(.12,R(KD_MOB_TEMPO.min,KD_MOB_TEMPO.max)-(e.an.lock||0));}
+   else{if(m>1)e.sT=c.sCd;mobAttack(e,c,m);e.atkT=R(KD_MOB_TEMPO.min,KD_MOB_TEMPO.max);}
   }return;
  }
  if(e.state==='return'){
@@ -717,7 +740,7 @@ function kdBoarDefence(e){
  }return r}}
 const STARTER_QUESTS=[
  {id:'ys1',name:'Vadiye İlk Av',d:'Hisar eteklerinde 4 Çayır Tavşanı veya Karabaş Koyun avla ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_manda',also:['vadi_geyik'],n:4,lvl:1,rw:{gold:240,exp:88,mats:{pot_hp_m:3}}},
- {id:'ys2',name:'Vadi Çayırları',d:'Vadi çayırlarında 4 Yaban Domuzu yen ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_ayi',n:4,lvl:3,rw:{gold:420,exp:150,mats:{pot_hp_m:4,upstone:1}}},
+ {id:'ys2',name:'Vadi Çayırları',d:'Vadi çayırlarında 4 Yaban Domuzu yen ve Muhtar Tolun’a dön.',ev:'kill',t:'vadi_ayi',n:4,lvl:2,rw:{gold:420,exp:150,mats:{pot_hp_m:4}}},
  {id:'ys3',name:'Dericinin Siparişi',d:'Yaban hayvanlarından düşen 3 deri parçasını topla ve Muhtar Tolun’a götür.',ev:'collect',t:'hide',n:3,lvl:4,rw:{gold:350,exp:120,mats:{upstone:1}}}
 , ...[
  [4,6,'sirt_geyik','Yaban Patikası',8],[5,8,'kara_manda','Boynuzlu Sürü',10],[6,10,'sirt_ayi','Sırtların Avcısı',10],
@@ -802,7 +825,11 @@ TUTEL.addEventListener('click',e=>{if(e.target.closest('[data-hunt-walk]'))start
  if(!STARTER_MODELS.size||(q.ev==='kill'&&!STARTER_MODELS.has(q.t))){log('Av bölgesi modeli yüklenemedi.','#d4bb92');return}
  old(id);renderTut();
 }}
-{const old=qTurn;qTurn=function(id){old(id);if(qDef(id)?.yelkorStarter)renderTut()}}
+/* Görev ilerledikçe gelen ekipman: [tür, artı]. Eşya oyuncunun sınıfına ve o anki seviyesine göre verilir. */
+const KD_GOREV_ESYA={ys2:['zirh',1],ys3:['silah',1],ys4:['ayak',1],ys5:['kask',1],ys6:['bilezik',1],ys7:['kolye',1],ys8:['silah',2],ys9:['zirh',2],ys11:['kask',2],ys12:['silah',3],ys13:['zirh',3]};
+const kdGorevEsyaAd=id=>{const [t,a]=KD_GOREV_ESYA[id];return '+'+a+' '+KD_TUR_AD[t]};
+function kdGorevEsyaVer(id){const q=KD_GOREV_ESYA[id];if(!q)return;const it=newItem(q[0],Math.min(P.lvl,KD_DUSME_LV),0);it.plus=q[1];it.r=0;if(q[0]==='silah'||q[0]==='zirh')it.gearClass=P.cls;if(q[0]==='silah'&&P.eq.silah?.yay)it.yay=1;else delete it.yay;P.inv.push(it);kdTagClassGear(P);log('Görev ödülü: '+itemName(it)+' çantanda.','#ffd27a');refreshWins();save()}
+{const old=qTurn;qTurn=function(id){const y=KD_GOREV_ESYA[id]&&P.q.act[id]>=(qDef(id)?.n??1e9)&&!P.q.done.includes(id);if(y&&invFree()<1){log('Ödül eşyası için çantanda yer aç.','#ff8a70');return}old(id);if(y&&P.q.done.includes(id))kdGorevEsyaVer(id);if(qDef(id)?.yelkorStarter)renderTut()}}
 {const old=renderSysBody;renderSysBody=function(){
  old();if(sysKind!=='quest'||$('#wSys').hidden)return;
  const list=$('#sysBd'),next=starterNext();
@@ -827,10 +854,10 @@ TUTEL.addEventListener('click',e=>{if(e.target.closest('[data-hunt-walk]'))start
  const title=esc(q.name),step=STARTER_QUESTS.indexOf(q)+1;
  const hint=esc(s.hint).replace('Muhtar Tolun','<strong>Muhtar Tolun</strong>');
  const help=s.visit?'Karta tıkla. Yanına varınca konuşma açılır.':'Karta tıkla. Hedefe yaklaşınca avı sen başlat.';
- const h='<div class="k-tt"><span class="kd-step" title="Yelkor Avı">'+step+'/'+STARTER_QUESTS.length+'</span><b>'+title+'</b></div>'+
+ const h='<div class="k-tt"><span class="kd-step" title="Yelkor Avı">'+step+'. görev</span><b>'+title+'</b></div>'+
   '<div class="kd-objective">'+hint+'</div>'+
   (s.active||s.training?'<div class="kd-hunt-meter"><i style="width:'+pct+'%"></i></div>':'')+
-  '<div class="kd-hunt-pay">'+(s.active?s.progress+'/'+q.n:'Sv. '+q.lvl)+' · '+fmt(q.rw.gold)+' akçe · '+fmt(q.rw.exp)+' TP</div>'+
+  '<div class="kd-hunt-pay">'+(s.active?s.progress+'/'+q.n:'Sv. '+q.lvl)+' · '+fmt(q.rw.gold)+' akçe · '+fmt(q.rw.exp)+' TP'+(KD_GOREV_ESYA[q.id]?' · <b>'+esc(kdGorevEsyaAd(q.id))+'</b>':'')+'</div>'+
   (p?'<div class="kd-walk-help">'+help+'</div><button type="button" data-hunt-walk><i aria-hidden="true">➤</i>'+button+' <span></span></button>':'');
  TUTEL.hidden=false;TUTEL.classList.add('kd-hunt');
  if(h!==markup||p&&!TUTEL.querySelector('[data-hunt-walk]')){TUTEL.innerHTML=h;markup=h}

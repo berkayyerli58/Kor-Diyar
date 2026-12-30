@@ -13,10 +13,12 @@ const KD_HERDS=[
 // Yaratık canı: kaynak/src/denge_veri.js içindeki "can" tablosuyla aynıdır; ikisi birlikte değişir (tests/denge-266).
 const KD_CAN=[[1,130],[2,170],[3,220],[4,280],[5,340],[6,410],[7,480],[8,560],[9,650],[10,750],[15,1300],[20,1950],[25,2700],[30,3600],[35,4700],[40,6000],[45,7500],[50,9500],[55,11500],[60,14000],[65,17000],[70,20500]];
 function kdCanOf(l){if(l<=1)return KD_CAN[0][1];const n=KD_CAN.length;let i=1;while(i<n-1&&l>KD_CAN[i][0])i++;const [a,b]=KD_CAN[i-1],[c,d]=KD_CAN[i];return Math.round(b*Math.pow(d/b,(l-a)/(c-a)))}
-const kdTasCan=l=>Math.round(kdCanOf(l)*(3.5+Math.min(2,l*.04)));
+const kdTasCan=l=>Math.round(kdCanOf(l)*(8+Math.min(4,l*.1)));
 // Elit doğuşu oyundaki kdElitZar ile aynı hesaptır: ortak saat ve nokta kimliği aynı sonucu verir.
 const KD_ELIT={oran:2,ara:120,can:2.5};
 function kdElitMi(key,t){const s=key+':'+Math.floor(t/1000/KD_ELIT.ara);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;return (h>>>0)%10000<KD_ELIT.oran*100}
+const KD_YOL_KAMP=[8,5,5,5,4,4,4],KD_YOL_ILK=KD_HERDS.map(h=>h.length);
+KD_YOL_KAMP.forEach((n,b)=>{for(let i=0;i<n;i++)KD_HERDS[b].push(b?KD_HERDS[b][i%KD_YOL_ILK[b]]:[[1,1,1,2],[1,1,2,2],[2,2,2,3],[2,3,3,3]][i>>1])});
 function kdHerdLevel(band,camp,slot){
  const pack=KD_HERDS[band]?.[camp];if(!pack)return null;
  // Her küme en çok dört hayvandır; bir kamp dört ayrı kümeden oluşur.
@@ -98,7 +100,7 @@ function makeRoom(clock=Date.now,han=null){
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1,gb=/^skr_[0-3]$/.test(h.key)?+h.key[4]:-1,ap=/^ayr_[0-3]$/.test(h.key)?ayazP[+h.key[4]]:null,ay=/^ay(4[5-9]|5[0-9]|60)(b?)(h?)_[0-9]{1,4}$/.exec(h.key);
     const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])(b?)(f?)_[0-9]{1,4}$/.exec(h.key);
     const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:/^zrk_[0-5]$/.test(h.key)?30:0,kral=h.key==='zrq';
-    const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])_[1-3]_[0-2]$|^kg_skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])_[1-3]_[0-2]$|^kg_aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3])_[1-3]_[0-2]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,60000):0;
+    const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])_[1-3]_[0-7]$|^kg_skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])_[1-3]_[0-7]$|^kg_aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3])_[1-3]_[0-7]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,60000):0;
     if(!match&&!stone&&!sakura&&!ay&&!ap&&!zt&&!kral&&!kin&&bi<0&&gb<0)continue;
     const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
     if(match&&herd==null)continue;

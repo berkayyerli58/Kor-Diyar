@@ -51,7 +51,8 @@ function kdCharSwitch(tab){
 function kdQuestSheets(body){
  const next=starterNext(),active=q=>P.q.act[q.id]!==undefined;
  const score=q=>P.q.done.includes(q.id)?5:active(q)?0:q===next?1:yelkorQuestPaused(q)?4:P.lvl<q.lvl?3:2;
- const quests=QUEST_DEF.slice().sort((a,b)=>score(a)-score(b)||a.lvl-b.lvl);
+ // Sıradaki av görevi görünür, sonrakiler sırası gelince açılır.
+ const quests=QUEST_DEF.filter(q=>!q.yelkorStarter||q===next||active(q)||P.q.done.includes(q.id)).sort((a,b)=>score(a)-score(b)||a.lvl-b.lvl);
  const pages=Math.max(1,Math.ceil(quests.length/3));
  kdQuestPage=Math.min(pages-1,Math.max(0,kdQuestPage));
  body.innerHTML='<div class="kd-pager"><button data-shift="-1" aria-label="Önceki sayfa" '+(!kdQuestPage?'disabled':'')+'>‹</button><b>Görevler · '+(kdQuestPage+1)+' / '+pages+'</b><button data-shift="1" aria-label="Sonraki sayfa" '+(kdQuestPage===pages-1?'disabled':'')+'>›</button></div>'+
@@ -59,7 +60,7 @@ function kdQuestSheets(body){
   const a=P.q.act[q.id],done=P.q.done.includes(q.id);
   const lock=yelkorQuestPaused(q)?'Beklemede':P.lvl<q.lvl?'Seviye '+q.lvl+' gerekli':((q.yelkorStarter&&!starterPrereq(P,q.id))||(q.ev==='visit'&&!atlasPrerequisite(P,q.id)))?'Önceki görev gerekli':'';
   const action=done?'Tamamlandı':active(q)?a>=q.n?'<button class="mb" data-qt="'+q.id+'">Teslim et</button>':a+' / '+q.n:lock||'<button class="mb" data-qa="'+q.id+'">Görevi al</button>';
-  return '<article class="kd-mission"><b>Sv. '+q.lvl+' · '+esc(q.name)+'</b><p>'+esc(q.d)+'</p><small>'+fmtTR(q.rw.gold)+' akçe · '+fmtTR(q.rw.exp)+' TP'+Object.entries(q.rw.mats||{}).map(([k,n])=>' · '+esc(MATDEF[k]?.n||k)+' ×'+n).join('')+'</small><footer>'+action+'</footer></article>'
+  return '<article class="kd-mission"><b>Sv. '+q.lvl+' · '+esc(q.name)+'</b><p>'+esc(q.d)+'</p><small>'+fmtTR(q.rw.gold)+' akçe · '+fmtTR(q.rw.exp)+' TP'+Object.entries(q.rw.mats||{}).map(([k,n])=>' · '+esc(MATDEF[k]?.n||k)+' ×'+n).join('')+(KD_GOREV_ESYA[q.id]?' · '+kdGorevEsyaAd(q.id):'')+'</small><footer>'+action+'</footer></article>'
  }).join('')+'<small>Görevleri Muhtar Tolun’a teslim edebilirsin.</small>';
 }
 // Sıra kayıtta sabittir: ilk üçü eski kayıtlardaki puanların yeridir. Görünüm sırası ayrıdır.

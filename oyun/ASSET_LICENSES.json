@@ -1,4 +1,12 @@
 {
+ "hayvan_doku_272": {
+  "dosyalar": [
+   "oyun/assets/meshy/red_fox.glb",
+   "oyun/assets/meshy/fawn.glb",
+   "oyun/assets/meshy/red_bull.glb"
+  ],
+  "not": "Kullanıcının kendi modelleri. Yalnız renk dokusu açıldı ve soluklaştırıldı (kaynak/tools/hayvan/doku_ayar.py); yeni kaynak eklenmedi."
+ },
  "at_270": [
   {
    "file": "assets/at/at.glb, koyu.webp",
