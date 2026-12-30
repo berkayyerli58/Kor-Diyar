@@ -19,10 +19,10 @@ test('friendship is bilateral, with no acceptance by another client and no stale
  assert.ok(a.do().players.find(v=>v.id===b.id).friend);assert.ok(b.do().players.find(v=>v.id===a.id).friend);
  b.do('leave');tick();assert.ok(!a.do().players.some(v=>v.friend));
 });
-test('party bonus requires both to hit, guild remains separate, and solo party disbands',()=>{
+test('both hitters share one enlarged pool, guild remains separate, and solo party disbands',()=>{
  const {a,b,tick,accept}=session();accept('party');
  const hit=p=>p.do('poll',null,null,{hits:[{key:'hunt_0_0_0',damage:101,x:0,z:0}]}).world.state[0];
- assert.ok(!hit(a).credit);assert.ok(hit(b).group);assert.ok(a.do().world.state[0].group);
+ assert.ok(!hit(a).credit);assert.equal(hit(b).share,.55);assert.equal(a.do().world.state[0].share,.55);
  tick();assert.match(a.do('guild',null,null,{name:'Yelkor'}).error,/Muhtar/);tick();assert.equal(a.do('guild',null,null,{name:'Yelkor',pose:{x:-82,z:37,face:0,cls:'war'}}).error,null);accept('guild');assert.equal(b.do().social.guild,'Yelkor');
  tick();b.do('quit',null,'party');assert.ok(!a.do().social.party);assert.equal(a.do().social.guild,'Yelkor');
 });
@@ -91,15 +91,17 @@ test('retired bank returns its balance once and clears self-claimed titles',()=>
  assert.equal(ctx.kdRetireOld(p),70);assert.equal(p.gold,170);assert.equal(p.title,'');assert.equal(ctx.kdRetireOld(p),0);assert.equal(p.gold,170);
  const q={gold:1,title:'Bey',titleBy:'Bey'};ctx.kdRetireOld(q);assert.equal(q.title,'Bey');
 });
-test('only the founder leads a party, chooses the share and members gain experience without hitting',()=>{
+test('only the founder leads a party, chooses the share; only members who took part recently are paid',()=>{
  const {a,b,c,tick,accept}=session();accept('party');tick(2500);
  let p=b.do().social.party;assert.equal(p.leader,a.id);assert.equal(p.members.length,2);assert.equal(p.share,'lvl');
  assert.match(b.do('invite',c,'party').error,/lider/);tick(2500);assert.match(b.do('pshare',null,null,{v:'eq'}).error,/lider/);tick();
  assert.equal(a.do('invite',c,'party').error,null);tick();assert.equal(c.do('answer',a,'party',{accept:true}).error,null);tick();
  assert.equal(a.do('pshare',null,null,{v:'eq'}).error,null);tick();b.do();c.do();
- const s=a.do('poll',null,null,{hits:[{key:'hunt_0_0_0',damage:500,x:0,z:0}]}).world.state[0];
- assert.ok(s.credit&&s.own);assert.ok(Math.abs(s.share-(.35+2.25)/3)<.002);
- const q=b.do().world.state[0];assert.ok(!q.credit&&!q.own);assert.equal(q.share,s.share);assert.equal(b.do().world.state[0].share,undefined,'one payment');
+ b.do('poll',null,null,{hits:[{key:'hunt_0_0_1',damage:1,x:0,z:0}]});c.do('poll',null,null,{pose:{x:0,z:0,face:0,cls:'spi',lvl:10,destek:1}});
+ const s=a.do('poll',null,null,{hits:[{key:'hunt_0_0_0',damage:500,x:0,z:0}]}).world.state.find(q=>q.key==='hunt_0_0_0');
+ assert.ok(s.credit&&s.own);assert.ok(Math.abs(s.share-1.15/3)<.002);
+ const al=p=>p.do().world.state.find(q=>q.key==='hunt_0_0_0'),q=al(b);assert.ok(!q.credit&&!q.own);assert.equal(q.share,s.share);assert.equal(al(b).share,undefined,'one payment');assert.equal(al(c).share,s.share);
+ for(let i=0;i<35;i++){tick(1000);b.do();c.do();a.do()}b.do('poll',null,null,{hits:[{key:'hunt_0_1_0',damage:500,x:0,z:0}]});assert.equal(a.do().world.state.find(q=>q.key==='hunt_0_1_0').share,undefined,'idle members take nothing');
  tick();assert.ok(b.do('pkick',c).error);tick();assert.equal(a.do('pkick',c).error,null);assert.equal(c.do().social.party,null);
  tick();a.do('quit',null,'party');assert.equal(b.do().social.party,null);
 });

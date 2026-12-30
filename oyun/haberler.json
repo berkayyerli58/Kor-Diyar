@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.30.270",
+ "surum": "2026.12.30.271",
  "haberler": [
+  {
+   "tarih": "30 Aralık",
+   "baslik": "Grup ve lonca",
+   "maddeler": [
+    "Lonca kalıcı oldu: 25. seviyede 250.000 akçeyle Muhtar Tolun'un yanında kur. N tuşu lonca penceresini açar.",
+    "Loncada arma, seviye, duyuru, rütbeler, ortak kasa ve depo, günlük görevler, sıralama ve iki tarafın onayladığı savaş var.",
+    "Lonca liderinin atı koyu tüylü ve altın işlemeli zırhlı olur.",
+    "Grup panelinde can, mana, destek etkileri ve uzaklık görünür; lider liderliği devredebilir, üyeler büyük haritada görünür.",
+    "Grup TP bonusu yenilendi: 2 kişi +%10, 3 kişi +%15, 4 kişi +%20, 5–8 kişi +%25. 35 metre içindeki ve katkı veren üyeler paylaşır.",
+    "Sohbete Grup ve Lonca kanalları eklendi. Kısa yol: /g ve /l."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "At sistemi",

@@ -43,12 +43,15 @@ function kdCoopStrike(e,damage){
  kdStrikes.set(key,{key,x:e.x,z:e.z,damage:damage+(prev?.damage||0),...(e.kdKey?{hp:e.maxhp}:{})});
  return true;
 }
+// Loncanın ve grubun odayla konuştuğu yer (game_lonca.js, game_social.js doldurur)
+let kdLonIstek=()=>undefined,kdLonYanit=()=>{},kdDestekAt=-99;
+const kdDestekler=()=>!P.fx?[]:Object.keys(KD_DESTEK()).filter(k=>P.fx?.[k]?.t>0).slice(0,6),kdKanal=v=>typeof v==='string'&&v[0]==='!',KD_SKANAL={'!grup':'Grup','!lonca':'Lonca'};
 function kdPublicFrame(){
- if(!kdInField()){kdStrikes.clear();return {pose:null}}
+ if(!kdInField()){kdStrikes.clear();return {pose:null,lon:kdLonIstek()}}
  const hits=[...kdStrikes.values()].slice(0,12);for(const h of hits)kdStrikes.delete(h.key);
  const units=[];
  for(const e of ents)if(!e.dead&&e.huntSlot&&kdFights.get(e.huntSlot.id)?.lead&&units.length<10)units.push({key:e.huntSlot.id,x:e.x,z:e.z});
- return {round:kdDuel.key,duelHits:kdDuel.queue?.splice(0,24),pose:{forced:kdDuel.forced>now,atk:S.atk,interval:atkInterval()*1000,hp:Math.round(100*P.hp/Math.max(1,S.hp))/100,x:P.x,z:P.z,face,cls:P.cls,title:P.title,gear:P.eq?SLOTS.slice(0,5).map(k=>P.eq[k]?itemName(P.eq[k]):null):[],lvl:P.lvl,showGM:typeof MYNP!=='undefined'&&!!MYNP.querySelector('.kd-gm'),dead,clip:!dead&&P.fx?.gizli?.t>0?'kd_hide':typeof document!=='undefined'&&document.hidden?'idle':me.an.cur?.getClip()?.name||'idle'},hits,units};
+ return {round:kdDuel.key,duelHits:kdDuel.queue?.splice(0,24),lon:kdLonIstek(),pose:{mp:Math.round(100*P.mp/Math.max(1,S.mp))/100,bf:kdDestekler(),destek:now-kdDestekAt<4&&now>=kdDestekAt?1:0,forced:kdDuel.forced>now,atk:S.atk,interval:atkInterval()*1000,hp:Math.round(100*P.hp/Math.max(1,S.hp))/100,x:P.x,z:P.z,face,cls:P.cls,title:P.title,gear:P.eq?SLOTS.slice(0,5).map(k=>P.eq[k]?itemName(P.eq[k]):null):[],lvl:P.lvl,showGM:typeof MYNP!=='undefined'&&!!MYNP.querySelector('.kd-gm'),dead,clip:!dead&&P.fx?.gizli?.t>0?'kd_hide':typeof document!=='undefined'&&document.hidden?'idle':me.an.cur?.getClip()?.name||'idle'},hits,units};
 }
 function kdRemovePeer(id){
  const a=kdPeers.get(id);kdPeers.delete(id);
@@ -107,7 +110,7 @@ function kdWorldReply(w){
    if(!e.dead){
     kdElitBitir(e);
     e.hp=0;
-    if(f.credit&&!dead&&d2(e)<45){e.kdPartyBonus=!!f.group;e.kdShare=f.share;kill(e);if(f.share===undefined)log('Ortak av · '+cfgOf(e).name,'#95eddc')}
+    if(f.credit&&!dead&&d2(e)<45){e.kdShare=f.share;kill(e);if(f.share===undefined)log('Ortak av · '+cfgOf(e).name,'#95eddc')}
     else if(f.share!==undefined&&!dead){ // vurmadım ama grubum avladı: yalnız TP payı
      const c=cfgOf(e),ex=Math.max(1,Math.round(c.exp*(1+(S.expb||0)/100)*kdExpKat(c.lvl)*f.share));gainExp(kdXpLimit(ex,e.kind==='stone'?'stone':e.chief?'boss':'mob'));pop(P.x,P.y+3,P.z,'+'+fmt(ex)+' TP','xp');refreshWins();
      e.dead=true;e.an?.once('death',1,.15);if(e.an)e.an.lock=99;e.dyingT=2.6;if(e.korKey){e.obj.visible=false;if(d2(e)<70)sealShatter(e)}if(e.kdKey)e.removeAfter=true;if(target===e)setTarget(null)}
@@ -204,9 +207,9 @@ let kdRoomEvent=false,kdSocialPick=null;
  if(e.dead)return;
  const j=kdJournal(P);
  if(e.kind==='mob'&&!e.guard)j.kills++;
- const bonus=(kdRoomEvent?50:0)+(e.kdPartyBonus?10:0);
+ const bonus=(kdRoomEvent?50:0);
  S.expb+=bonus;if(kdRoomEvent)S.dropb=(S.dropb||0)+25;
- try{return prev(e)}finally{if(bonus)calc();e.kdPartyBonus=false}
+ try{return prev(e)}finally{if(bonus)calc()}
 }}
 // Oyun bildirimleri sohbetin Sistem sekmesinde de görünür.
 let kdChatCard=null,kdChatSys=null,kdSpeech=null,kdBlessTarget=()=>null,kdBlessSend=null,kdBlessParty=null;const kdPicked={id:'',at:0};
@@ -215,7 +218,7 @@ if(typeof log==='function'){const old=log;log=function(t,c){old(t,c);kdChatSys?.
 function kdStartChat(name){
  const box=document.createElement('section');box.id='kd-chat';
  box.innerHTML=`<div class="kc-panel">
-  <header class="kc-head"><nav class="kc-tabs"><button type="button" data-kc="all" class="active">Tümü</button><button type="button" data-kc="gen">Genel</button><button type="button" data-kc="ozel">Özel</button><button type="button" data-kc="sis">Sistem</button></nav><span class="kc-status"></span><button type="button" class="kc-ic kc-people" title="Oyuncular" aria-label="Oyuncular"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.4-4 3-6 6.500-6s6.100 2 6.500 6M16 5.200a3.200 3.200 0 0 1 0 6M18 14.500c2.200.8 3.300 2.700 3.500 5.500"/></svg></button><button type="button" class="kc-ic kc-room" title="Oda" aria-label="Oda"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button><button type="button" class="kc-ic kc-close" title="Sohbeti kapat" aria-label="Sohbeti kapat"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></header>
+  <header class="kc-head"><nav class="kc-tabs"><button type="button" data-kc="all" class="active">Tümü</button><button type="button" data-kc="gen">Genel</button><button type="button" data-kc="ozel">Özel</button><button type="button" data-kc="grup">Grup</button><button type="button" data-kc="lonca">Lonca</button><button type="button" data-kc="sis">Sistem</button></nav><span class="kc-status"></span><button type="button" class="kc-ic kc-people" title="Oyuncular" aria-label="Oyuncular"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.4-4 3-6 6.500-6s6.100 2 6.500 6M16 5.200a3.200 3.200 0 0 1 0 6M18 14.500c2.200.8 3.300 2.700 3.500 5.500"/></svg></button><button type="button" class="kc-ic kc-room" title="Oda" aria-label="Oda"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button><button type="button" class="kc-ic kc-close" title="Sohbeti kapat" aria-label="Sohbeti kapat"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></header>
   <form class="kc-connect" hidden><small>Konum, sınıf ve av bilgisi odadakilerle paylaşılır. Başka bir odaya katılmak için güvendiğin kişinin davetini gir.</small><input type="password" maxlength="400" autocomplete="off" aria-label="Oda daveti" placeholder="Oda daveti veya kişisel Han daveti"><button>Katıl</button><button type="button" class="kc-local">Kendi odam</button></form>
   <div class="kc-feed" role="log" aria-live="polite"></div>
   <div class="kc-notice" role="status"></div>
@@ -227,16 +230,17 @@ function kdStartChat(name){
  let link=null,timer=null,token='',selfId='',cursor=0,players=[],messages=[],to='',busy=false,remote=false,known='',pending=false,queued=null;
  const unseen=new Map(),drafts=new Map(),names=new Map();
  const label=(id,n)=>n+' #'+id.slice(0,5),peer=()=>players.find(p=>p.id===to);
- const thread=m=>!m.to?'':m.id===selfId?m.to:m.id;
+ const thread=m=>!m.to?'':kdKanal(m.to)?m.to:m.id===selfId?m.to:m.id;
  function refresh(){
-  const n=[...unseen].reduce((a,[k,v])=>a+(k?v:0),0);
+  const n=[...unseen].reduce((a,[k,v])=>a+(k&&!kdKanal(k)?v:0),0);
   const priv=el('[data-kc=ozel]'),cap='Özel'+(n?' ('+n+')':'');if(priv.textContent!==cap)priv.textContent=cap;priv.classList.toggle('kc-new',n>0);
-  const signature=JSON.stringify([players,to,[...unseen],kdCanSay()]);
+  for(const [k,v] of [['!grup','grup'],['!lonca','lonca']])el('[data-kc='+v+']').classList.toggle('kc-new',unseen.get(k)>0);if(to==='!grup'&&!state.party||to==='!lonca'&&!state.guild)to='';
+  const signature=JSON.stringify([players,to,[...unseen],kdCanSay(),!!state.party,!!state.guild]);
   if(signature!==known){
-   known=signature;select.replaceChildren(new Option('Normal',''));if(kdCanSay())select.add(new Option('Duyuru','!duyuru'));
+   known=signature;select.replaceChildren(new Option('Normal',''));if(state.party)select.add(new Option('Grup','!grup'));if(state.guild)select.add(new Option('Lonca','!lonca'));if(kdCanSay())select.add(new Option('Duyuru','!duyuru'));
    for(const p of players)if(p.id!==selfId)names.set(p.id,p.name);
-   const ids=new Set([...players.filter(p=>p.id!==selfId).map(p=>p.id),...messages.map(thread).filter(Boolean)]);
-   if(to&&to!=='!duyuru')ids.add(to);
+   const ids=new Set([...players.filter(p=>p.id!==selfId).map(p=>p.id),...messages.map(thread).filter(k=>k&&!kdKanal(k))]);
+   if(to&&!kdKanal(to))ids.add(to);
    for(const id of ids){
     const p=players.find(p=>p.id===id);
     select.add(new Option(label(id,names.get(id)||'Oyuncu')+(p?.muted?' · sessiz':p?'':' · ayrıldı')+(unseen.get(id)?' ('+unseen.get(id)+')':''),id));
@@ -244,17 +248,17 @@ function kdStartChat(name){
    select.value=to;
   }
   mute.hidden=!peer();mute.textContent=peer()?.muted?'Sesi aç':'Sustur';
-  input.placeholder=to==='!duyuru'?'Duyuru · herkesin ekranında görünür':to?'Özel · '+(names.get(to)||'Oyuncu'):'Yazmak için Enter';
-  write.querySelector('.kc-send').disabled=!token||pending||!!to&&to!=='!duyuru'&&(!peer()||peer().muted);
+  input.placeholder=to==='!duyuru'?'Duyuru · herkesin ekranında görünür':KD_SKANAL[to]?KD_SKANAL[to]+' · yalnız üyeler görür':to?'Özel · '+(names.get(to)||'Oyuncu'):'Yazmak için Enter';
+  write.querySelector('.kc-send').disabled=!token||pending||!!to&&!kdKanal(to)&&(!peer()||peer().muted);
  }
- const inTab=m=>tabKey==='all'||(m.sys?tabKey==='sis':m.to?tabKey==='ozel':tabKey==='gen');
+ const inTab=m=>tabKey==='all'||(m.sys?tabKey==='sis':m.to==='!grup'?tabKey==='grup':m.to==='!lonca'?tabKey==='lonca':m.to?tabKey==='ozel':tabKey==='gen');
  function line(m){
-  const row=document.createElement('div');row.className='kc-line'+(m.sys?' kc-sys':m.to?' kc-pm':'');
+  const row=document.createElement('div');row.className='kc-line'+(m.sys?' kc-sys':m.to==='!grup'?' kc-grup':m.to==='!lonca'?' kc-lonca':m.to?' kc-pm':'');
   if(m.card){row.append(m.card());return row}if(m.sys){if(m.color)row.style.color=m.color;row.textContent=m.body;return row}
   const author=document.createElement('button');author.type='button';
-  author.textContent=(m.to?(m.id===selfId?'→ '+(m.recipient||names.get(m.to)||'Oyuncu'):m.name+' (özel)'):m.id===selfId?name:m.name);
-  author.title=new Date(m.time).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' · Özel mesaj yaz';author.disabled=m.id===selfId&&!m.to;
-  author.onclick=()=>{open();choose(thread(m)||m.id)};row.append(author,document.createTextNode(' : '+m.body));return row;
+  author.textContent=(KD_SKANAL[m.to]?'['+KD_SKANAL[m.to]+'] '+m.name:m.to?(m.id===selfId?'→ '+(m.recipient||names.get(m.to)||'Oyuncu'):m.name+' (özel)'):m.id===selfId?name:m.name);
+  author.title=new Date(m.time).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' · Özel mesaj yaz';author.disabled=m.id===selfId&&(!m.to||kdKanal(m.to));
+  author.onclick=()=>{open();choose(kdKanal(m.to)&&m.id!==selfId?m.id:thread(m)||m.id)};row.append(author,document.createTextNode(' : '+m.body));return row;
  }
  function draw(){
   const rows=[...messages,...sys].filter(inTab).sort((a,b)=>a.time-b.time).slice(-90).map(line);
@@ -306,7 +310,7 @@ function kdStartChat(name){
     }
     else if(r.market&&persistent&&view==='han')kdHanPanel(r.market,act,()=>{view='';});
    }
-   kdWorldReply(r.world);syncHub(r,action);
+   kdWorldReply(r.world);syncHub(r,action);kdLonYanit(r.lonca,r,action);
    if(r.world)delay=document.hidden?1200:kdNearby||[...kdFights.values()].some(f=>f.hp>0)?(kdNearby?100:120):850;
    if(state.duel)delay=100;
    if(joining&&remote&&!r.world&&kdInField())note.textContent='Bu oda yalnızca sohbet destekliyor. Sunucuyu güncelle.';
@@ -319,8 +323,8 @@ function kdStartChat(name){
    }
    let redraw=joining;
    for(const m of r.messages){
-    if(typeof m.body!=='string'||typeof m.id!=='string'||typeof m.to!=='string'||m.to&&m.id!==selfId&&m.to!==selfId)continue;
-    names.set(m.id,m.name);if(m.to)names.set(m.to,m.recipient);
+    if(typeof m.body!=='string'||typeof m.id!=='string'||typeof m.to!=='string'||m.to&&!KD_SKANAL[m.to]&&m.id!==selfId&&m.to!==selfId)continue;
+    names.set(m.id,m.name);if(m.to&&!kdKanal(m.to))names.set(m.to,m.recipient);
     messages.push(m);const id=thread(m);if(!joining){add(m);if(!m.to)kdSpeech?.(m.id===selfId?'ben':m.id,m.body)}
     if(!joining&&m.to&&m.id!==selfId&&!(active&&id===to))unseen.set(id,(unseen.get(id)||0)+1);
    }
@@ -407,7 +411,7 @@ function kdStartChat(name){
    }
    row('Oda • '+players.length+' kişi','h4');
    if(state.party)button('Gruptan ayrıl',()=>act({op:'quit',kind:'party'}));
-   if(state.guild)button(state.guild+' · Ayrıl',()=>act({op:'quit',kind:'guild'}));
+   if(state.guild)button('Lonca · '+state.guild,()=>{hideHub();openSys('lonca')});
    if(state.moderator){
     button('Duyuru',()=>{const body=prompt('Oda duyurusu');if(body)act({op:'announce',body})});
     button(state.hidden?'Görünür ol':'Karakteri gizle',()=>act({op:'hide'}));
@@ -463,9 +467,7 @@ function kdStartChat(name){
   signature=key;
  }
  const createGuild=()=>{
-  if(!nearNpc('muhtar'))return;
-  if(state.guild){log('Zaten bir loncadasın.');return}
-  const name=prompt('Lonca adını yaz')?.trim();if(name&&nearNpc('muhtar'))act({op:'guild',name});
+  if(nearNpc('muhtar'))openSys('lonca');
  };
  document.addEventListener('kd-create-guild',createGuild);
  journalButton.onclick=()=>view?hideHub():showHub();
@@ -480,7 +482,7 @@ function kdStartChat(name){
  kdRoomUI={info:id=>who(id),me:()=>selfId,act,say:id=>{hideHub();open();choose(id)},look:(id,x,y)=>showHub('peer',id,x,y),state:()=>state};
 
  el('.kc-close').onclick=minimize;el('.kc-room').onclick=()=>{if(!active)open();connect.hidden=!connect.hidden;if(!connect.hidden)inviteBox.focus()};
- el('.kc-tabs').onclick=e=>{const b=e.target.closest('[data-kc]');if(!b)return;tabKey=b.dataset.kc;for(const q of el('.kc-tabs').children)q.classList.toggle('active',q===b);if(tabKey==='ozel'){const k=[...unseen.keys()].find(Boolean);if(k){open();choose(k)}}draw()};
+ el('.kc-tabs').onclick=e=>{const b=e.target.closest('[data-kc]');if(!b)return;tabKey=b.dataset.kc;for(const q of el('.kc-tabs').children)q.classList.toggle('active',q===b);if(tabKey==='grup'||tabKey==='lonca'){const k='!'+tabKey;unseen.delete(k);if(state[tabKey==='grup'?'party':'guild']){open();choose(k)}else refresh()}if(tabKey==='ozel'){const k=[...unseen.keys()].find(k=>k&&!kdKanal(k));if(k){open();choose(k)}}draw()};
  input.addEventListener('focus',()=>{if(!active)open()});
  el('.kc-local').onclick=()=>start(null);
  connect.onsubmit=e=>{e.preventDefault();try{const [url,pass,...more]=inviteBox.value.trim().split('|'),a=kdChatInvite(url);
@@ -490,7 +492,8 @@ function kdStartChat(name){
  mute.onclick=()=>{if(peer())submit({op:'mute',to,mute:!peer().muted})};
  write.onsubmit=e=>{e.preventDefault();if(!input.value.trim()){minimize();return}
   if(kdCanSay()&&(to==='!duyuru'||/^!\s*\S/.test(input.value))){const v=input.value.replace(/^!\s*/,'');kdDuyur(v).then(ok=>{if(ok){input.value='';minimize()}});return}
-  if(!to||peer()&&!peer().muted)submit({op:'send',to,body:input.value});input.focus()};
+  const kn=/^\/([gl])\s+(\S[\s\S]*)$/i.exec(input.value);if(kn){choose(kn[1].toLowerCase()==='g'?'!grup':'!lonca');input.value=kn[2]}
+  if(!to||kdKanal(to)||peer()&&!peer().muted)submit({op:'send',to,body:input.value});input.focus()};
  function key(e){
   if(!started||PAUSED||PAUSED_LD)return;
   if(e.isComposing&&box.contains(e.target)){e.stopImmediatePropagation();return}

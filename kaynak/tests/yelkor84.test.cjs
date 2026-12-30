@@ -22,7 +22,7 @@ test('smith receives the actual inventory item or worn slot, routes distant drop
 test('master and headman dialogs are separate and training requires proximity and level',()=>{
  const c={sysKind:'headman',P:{lvl:4,cls:'spi',name:'Ay'},spec:()=>null,renderSysBody(){},kdEnsureSpec:(p,ok)=>ok?(p.spec='learned'):p.spec,esc:x=>x,SPEC_LV:5,KD_FIXED_SPEC:{spi:'a'},SPECS:{a:{act:[{n:'Kutsama'}]}}};
  const nodes={};c.$=x=>nodes[x]??={};vm.runInNewContext(part(sp,'function kdLesson','document.addEventListener'),c);
- c.renderSysBody();assert.match(nodes['#sysBd'].innerHTML,/1\. Lonca kur.*2\. Görevler/);
+ c.renderSysBody();assert.match(nodes['#sysBd'].innerHTML,/1\. Lonca.*2\. Görevler/);
  c.sysKind='master';c.renderSysBody();assert.doesNotMatch(nodes['#sysBd'].innerHTML,/data-kd-village/);
  assert.equal(c.kdLesson(c.P,true),false);c.P.lvl=5;c.renderSysBody();assert.match(nodes['#sysBd'].innerHTML,/Kutsama.*Yeteneklerimi öğren/);
  assert.equal(c.kdLesson(c.P,false),false);assert.equal(c.kdLesson(c.P,true),true);assert.equal(c.kdLesson(c.P,true),false)
