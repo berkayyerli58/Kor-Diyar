@@ -54,9 +54,23 @@ async function blkUsta(q,x,z,f){
  const el=document.createElement('div');el.className='lt npc';el.innerHTML='<b>'+esc(n.n)+'</b><small>'+esc(n.r)+'</small>';el.onclick=e=>{e.stopPropagation();talk(n)};$('#lootL').appendChild(el);n.el=el;COL.push({x,z,r:.7,npc:n.id,blk:1});NPCS.push(n);kdOltaKur(n.aktor,q.plus);return n}
 function blkNpcTik(dt){for(const n of NPCS){if(!n.aktor?.kdOlta)continue;const d=Math.hypot(n.x-camera.position.x,n.z-camera.position.z),g=d<70;n.aktor.obj.visible=d<150;const o=n.aktor.kdOlta;if(!g){if(o.grp.visible!==(d<110)){for(const m of [o.grp,o.line,o.sam,o.kan,o.par])if(m)m.visible=d<110}continue}const e=dead;dead=false;try{kdOltaRestore(n.aktor);kdOltaPose(n.aktor,dt)}finally{dead=e}}}
 /* ---- yerler ---- */
+// Yatağın altındaki kayaların silindirleri güvertenin üzerine de uzanıyordu.
+// Sadece güverteyi kesen çevre silindirlerini çıkar. Korkuluklar ve NPC'ler kalır.
+function blkIskeleTemizle(d){
+ for(let i=COL.length-1;i>=0;i--){
+  const c=COL[i];if(c.npc||c.blk||c.hw!=null||!(c.r>0))continue;
+  const dx=Math.max(0,d.x0-c.x,c.x-d.x1),dz=Math.max(0,d.z0-c.z,c.z-d.z1);
+  if(dx*dx+dz*dz<c.r*c.r)COL.splice(i,1);
+ }
+ COLG=null;
+}
 async function blkYelkorKur(){if(BLK_GUVEN.some(g=>g[3]==='y'))return;const z=62,cx=riverX(z),x0=cx-22,y=waterY(z)+1.25;BLK_YER.push({x0,x1:cx-8,z0:z-1.7,z1:z+1.7,y});for(const s of [-1,1])COL.push({x:cx-14,z:z+s*1.78,hw:7.6,hd:.10,ry:0,blk:1});COL.push({x:cx-7.9,z,hw:.10,hd:1.8,ry:0,blk:1});
- const nx=cx-27.5,nz=z+4.6;BLK_GUVEN.push([nx+4,z+1,25,'y']);blkCevre({x0,x1:cx-8,z,w:1.7,y,nx,nz});await blkUsta(BLK_NPC[0],nx,nz,-Math.PI*.62);navReset()}
-async function blkSakuraKur(){if(!skRoot||BLK_GUVEN.some(g=>g[3]==='s'))return;const q=blkSakuraYer();if(!q)return;BLK_YER.push({x0:q.ux-1.6,x1:q.ux+1.6,z0:-q.x1,z1:-q.x0,y:q.y,sk:1});BLK_GUVEN.push([q.nx,q.nz,24,'s']);const g=blkCevre({...q,w:1.6,sk:1}),n=await blkUsta(BLK_NPC[1],q.nx,q.nz,q.f);g.traverse(o=>{o.userData.sk=1});g.userData.x=q.nx;g.userData.z=q.nz;BLK_SKG=g;navReset();return n}
+ const nx=cx-27.5,nz=z+4.6;BLK_GUVEN.push([nx+4,z+1,25,'y']);blkCevre({x0,x1:cx-8,z,w:1.7,y,nx,nz});await blkUsta(BLK_NPC[0],nx,nz,-Math.PI*.62);
+ const d=YELKOR_DOCK;
+ blkIskeleTemizle({x0,x1:cx-8,z0:z-1.7,z1:z+1.7});
+ blkIskeleTemizle({x0:d.cx+d.inner,x1:d.cx+d.outer,z0:d.z-d.w,z1:d.z+d.w});
+ navReset()}
+async function blkSakuraKur(){if(!skRoot||BLK_GUVEN.some(g=>g[3]==='s'))return;const q=blkSakuraYer();if(!q)return;BLK_YER.push({x0:q.ux-1.6,x1:q.ux+1.6,z0:-q.x1,z1:-q.x0,y:q.y,sk:1});BLK_GUVEN.push([q.nx,q.nz,24,'s']);const g=blkCevre({...q,w:1.6,sk:1}),n=await blkUsta(BLK_NPC[1],q.nx,q.nz,q.f);g.traverse(o=>{o.userData.sk=1});g.userData.x=q.nx;g.userData.z=q.nz;BLK_SKG=g;blkIskeleTemizle({x0:q.ux-1.6,x1:q.ux+1.6,z0:-q.x1,z1:-q.x0});navReset();return n}
 let BLK_SKG=null;
 /* ================= MENÜLER ================= */
 const BLK_BAS={blk:'Balıkçı Ustası',blk_dukkan:'Balıkçı Dükkânı',blk_gel:'Olta Geliştir',blk_sat:'Balık Sat',blk_pisir:'Balık Pişir',blk_gorev:'Balıkçılık Görevleri',blk_kol:'Balık Koleksiyonum',blk_sira:'Balıkçılık Sıralaması',blk_ogren:'Balıkçılığı Öğren'};
