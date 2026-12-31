@@ -21,7 +21,8 @@ function kdKosSolAyir(inner,no){
 // Ay Işığı: çan, avuç merkezli aynı çerçevede durur; vuruş ve ışık noktaları değişmez.
 function kdKosCan(no){
  const g=kdTierWeapon('spi',no)?.clone(true)||new THREE.Group(),tips=[];for(let i=0;i<8;i++){const a=i*Math.PI/4;tips.push(.14*Math.cos(a),.44,.14*Math.sin(a))}tips.push(0,.731,0);
- g.kdFanTipMesh={material:new THREE.MeshStandardMaterial()};// kademe çanının uç taşı kostümde yoktur; ışık ayarı boşta çalışır
+ // Kademe çanının uç taşı kostümde yoktur: ışık ayarı boşta çalışır, +7 ve üstü parlama rengini kostüm çanının kendisinden okur.
+ const govde=[...g.children];g.kdFanTipMesh={material:new THREE.MeshStandardMaterial(),userData:{},traverse:f=>{for(const q of govde)q.traverse(f)}};
  g.userData={axis:new THREE.Vector3(0,1,0),bladeStart:.35,bladeEnd:KD_FAN_RADIUS,len:1.175,kdBell:true,kdFan:true,kdTipPositions:tips};return g}
 
 /* ---- görünen zırh: kumaş salınımı ve sabit canlı boya ---- */
