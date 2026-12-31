@@ -54,7 +54,7 @@ const kdAtY=(x,z)=>gY(x,z);
 {const o=kdMountReadSeat;kdMountReadSeat=function(m){const r=o(m);if(m.kdEyer)r.p.y+=m.kdEyer;return r}}
 function kdAtEgim(m,x,z,yaw,dt){const f=1.15,a=kdAtY(x+Math.sin(yaw)*f,z+Math.cos(yaw)*f),b=kdAtY(x-Math.sin(yaw)*f,z-Math.cos(yaw)*f),h=Math.abs(a-b)<2.2?-Math.atan2(a-b,2*f):0;m.egim+=(Math.max(-.34,Math.min(.34,h))-m.egim)*(1-Math.exp(-Math.min(.1,dt)*6));m.obj.rotation.x=m.egim;m.obj.position.y+=Math.max(-.35,Math.min(.35,((a+b)/2-kdAtY(x,z))*.35))-kdAtSus(m)}
 // Dörtnal klibinde havada kalma süresi abartılıdır; yarısı geri alınır.
-const kdAtSus=m=>{const a=m.an.cur;if(!a||a.getClip().name!=='run')return 0;const u=a.time/a.getClip().duration*2%1;return .13*a.getEffectiveWeight()*Math.sin(Math.PI*u)**1.4};
+const kdAtSus=m=>{const a=m.an.cur;if(m.kdBk||!a||a.getClip().name!=='run')return 0;const u=a.time/a.getClip().duration*2%1;return .13*a.getEffectiveWeight()*Math.sin(Math.PI*u)**1.4};
 
 
 /* ---- yoldaş: yerdeki atın hareketi. Sahip kendi oyuncun ya da ağdaki başka biri olabilir. ---- */
@@ -87,7 +87,7 @@ class KdAt{
   const s=this.s,d=Math.hypot(s.x-this.x,s.z-this.z),fx=Math.sin(s.face),fz=Math.cos(s.face),savas=s.savas?.();
   if(savas){const a=Math.atan2(this.x-savas.x,this.z-savas.z),x=savas.x+Math.sin(a)*9,z=savas.z+Math.cos(a)*9;if(Math.hypot(this.x-savas.x,this.z-savas.z)<7.5&&walkable(x,z)){this.ey=null;this.git(x,z,6,dt,.6);return}if(d<16){this.gid=false;this.hiz=Math.max(0,this.hiz-dt*10);const w=Math.atan2(s.x-this.x,s.z-this.z)-this.yaw;if(this.don||Math.abs(Math.atan2(Math.sin(w),Math.cos(w)))>1.2)this.bakin(s.x,s.z,dt);return}}// savaşta her adıma dönmez
   // oyuncunun sağ arkası; pet solda durur
-  const tx=s.x-fx*1.9-fz*1.75,tz=s.z-fz*1.9+fx*1.75,uz=s.moving?this.gid?Math.hypot(tx-this.x,tz-this.z)>1.2:d>6.5:d>(this.gid?5.5:9);// sahibi durunca yakındaysa olduğu yerde kalır
+  const ge=this.m?.kdBk?.d.ara||1,tx=s.x-fx*1.9*ge-fz*1.75*ge,tz=s.z-fz*1.9*ge+fx*1.75*ge,uz=s.moving?this.gid?Math.hypot(tx-this.x,tz-this.z)>1.2:d>6.5:d>(this.gid?5.5:9);// sahibi durunca yakındaysa olduğu yerde kalır
   if(uz){this.gid=true;this.ey=null;const v=d<6&&!s.hizli?2.3:d<15?Math.max(6.5,(s.hiz||0)*1.15):Math.max(10.5,(s.hiz||0)*1.45);this.git(tx,tz,v,dt,.7)}else{if(this.gid){this.gid=false;this.eyT=Math.max(this.eyT,R(14,24))}this.dinlen(dt)}
   this.uzakT=d>25?(this.uzakT||0)+dt:0}
  ciz(dt){
@@ -141,7 +141,7 @@ function kdAtBin(){
 // Anında iner: at olduğu yerde kalır, oyuncu hemen yanında durur.
 function kdAtInis(){
  const a=AT;if(!a?.m||mount!==a.m)return;const yw=me.obj.rotation.y,x=P.x,z=P.z;clearMoveState();cancelCmd();a.x=x;a.z=z;a.yaw=yw;
- for(const r of [1,-1,1.5,-1.5]){const px=x+Math.cos(yw)*r,pz=z-Math.sin(yw)*r;if(walkable(px,pz)){P.x=px;P.z=pz;P.y=gY(px,pz);break}}
+ const kb=a.m.kdBk?.d,g=kb?kb.bocek?1.9:Math.max(1.05,kb.yan+.72):1;for(const r of [g,-g,g*1.5,-g*1.5]){const px=x+Math.cos(yw)*r,pz=z-Math.sin(yw)*r;if(walkable(px,pz)){P.x=px;P.z=pz;P.y=gY(px,pz);break}}
  kdAtAyril(true)}
 function kdAtAyril(yerde){// binekten ayır, at yaşamaya devam eder
  const a=AT;mSeq++;mount=null;P.ride=null;if(me){kdMountResetRider(me);me.an.lock=0;me.an.loop('idle');me.obj.position.set(P.x,P.y,P.z)}calc();if(a){a.durum='takip';a.hiz=0;a.ey=null;a.eyT=R(14,24);a.yolT=0}if(yerde)save();kdAtTazele()}

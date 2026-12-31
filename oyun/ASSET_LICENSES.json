@@ -1018,5 +1018,37 @@
   "silahlar": "oyun/assets/silah/nin_h*.glb ve nin_y*.glb: kaynak/tools/ekipman/silah_nin2.py ve nin_set.py ile üretildi (sürüm 222), özgün; dış model veya doku yok.",
   "zirhlar": "oyun/assets/armor/nin_armor_t*.glb: kaynak/tools/ekipman/zirh_nin2.py ve nin_set.py ile üretildi (sürüm 222), özgün; dış model veya doku yok.",
   "simgeler": "nin_* ve yetenekler.webp eklemeleri: oyunun kendi modellerinden ve kaynak/tools/ikon ile üretildi, özgün."
+ },
+ "binek_kostum_2027_01_01": {
+  "kaynak": "Kullanıcının sağladığı Meshy modelleri. Sadeleştirme, iskelet, ağırlık, yürüyüş, koşu, renk ve ışık dokuları kaynak/tools/binek ile üretildi. Ticari lisans bağımsız doğrulanmadı.",
+  "modeller": {
+   "kor.glb": "Meshy_AI_Emberbound_Warhorse_20261201_texture.glb",
+   "bicici.glb": "Meshy_AI_Crimson_Dreadwing_20260826_texture.glb",
+   "gunes.glb": "Meshy_AI_Crimson_Caravan_Guardian_20261122_texture.glb",
+   "gok.glb": "Meshy_AI_dread_griffin_chimera_3d_20260918_image-to-3d-texture.glb",
+   "melek.glb": "Meshy_AI_Bloodmoon_Dreadsteed_Retextured_20261220_texture.glb",
+   "goksel.glb": "Meshy_AI_Verdant_Aetherstag_20260817_texture.glb",
+   "yilan.glb": "Meshy_AI_Venomforge_Broodmother_20260913_texture.glb",
+   "buz.glb": "Meshy_AI_Icebound_Skeleton_Dragon_20261130_texture.glb",
+   "bosluk.glb": "Meshy_AI_Nebulafang_20261013_texture.glb",
+   "kuzgun.glb": "Meshy_AI_Emberwrath_The_Obsidian_Dragon_20261201_texture.glb",
+   "kurt.glb": "Meshy_AI_Moonlit_Direwolf_20261113_texture.glb",
+   "geyik.glb": "Meshy_AI_Mythical_Armored_Stag_20261008_image-to-3d-texture.glb",
+   "bronz.glb": "Meshy_AI_Gilded_Arachnid_Gemkeeper_20260905_texture.glb",
+   "anka.glb": "Meshy_AI_Antlered_Eagle_Griffin_20261111_texture.glb",
+   "sovalye.glb": "Meshy_AI_Snow_Tiger_20261206_texture.glb",
+   "yarasa.glb": "Meshy_AI_Infernal_Emberwyrm_20261128_texture.glb",
+   "seytan.glb": "Meshy_AI_halloween_cerberus_20261027_image-to-3d-texture.glb",
+   "zincir.glb": "Meshy_AI_Molten_Minotaur_20260812_texture.glb",
+   "firtina.glb": "Meshy_AI_Stormcrystal_Behemoth_20261206_texture.glb",
+   "saat.glb": "Meshy_AI_The_Clockwork_Unicorn_20261202_texture.glb",
+   "tutulma.glb": "Meshy_AI_Crimson_Eclipse_Kitsune_20261227_texture.glb",
+   "hilal.glb": "Meshy_AI_The_Waiting_Animal_20261118_texture.glb",
+   "deniz.glb": "Meshy_AI_final_water_turtle_textured_20260928_texture.glb",
+   "diken.glb": "Meshy_AI_Frostfire_Wyrm_20261115_texture.glb",
+   "abis.glb": "Meshy_AI_Arcane_Scorpion_of_the_Abyss_20260910_texture.glb",
+   "ilahi.glb": "Meshy_AI_Celestial_Pegasus_Knight_20261225_texture.glb"
+  },
+  "simgeler": "kos_*_binek.webp: aynı modellerden kaynak/tools/binek/simge.py ile çekildi."
  }
 }

@@ -249,13 +249,39 @@ const KD_KOSTUM=Object.freeze([
  {id:'ilahi_cift_r',no:394,cls:'war',tur:'silah',yay:1,takim:'ilahi',kay:'buz_mizrak',isik:1,ad:'Kutsal Mızrak',silah:'Çift El Mızrak',ozel:'Altın gövde ve ışıyan mızrak ucu',meta:[0.911,1.562,-0.608],ener:0xff8c1c},
  {id:'ilahi_asa_r',no:395,cls:'mag',tur:'silah',takim:'ilahi',kay:'bicici_asa',isik:1,ad:'Mabet Güneşi',silah:'Asa',ozel:'Altın halkada asılı güneş taşı',meta:[1.96,0.549,1.176],ener:0xff8c1c},
  {id:'ilahi_hancer_r',no:396,cls:'nin',tur:'silah',takim:'ilahi',kay:'yilan_hancer',isik:1,ad:'Kutsal Dalga',silah:'Hançer',ozel:'Dalga dalga oyulmuş altın ağız',meta:[0.84,0.21,0.731],ener:0xff8c1c},
- {id:'ilahi_yay_r',no:397,cls:'nin',tur:'silah',yay:1,takim:'ilahi',kay:'goksel_yay',isik:1,ad:'Mabet Kanadı',silah:'Yay',ozel:'Fildişi tüyler ve altın gövde',meta:[0.185,0.46],ener:0xff8c1c}
-].map(k=>Object.freeze(k)));
+ {id:'ilahi_yay_r',no:397,cls:'nin',tur:'silah',yay:1,takim:'ilahi',kay:'goksel_yay',isik:1,ad:'Mabet Kanadı',silah:'Yay',ozel:'Fildişi tüyler ve altın gövde',meta:[0.185,0.46],ener:0xff8c1c},
+ // Binekler: atın görünüşüdür. yan: dizlerin açıklığı, hiz: yürüyüş ve koşu klibinin gerçek hızı (m/sn), kal: efekt ölçeği, ara: yanında yürürken bırakılan boşluk (tools/binek/uret.py ölçer)
+ {id:'kor_binek',no:400,tur:'binek',takim:'kor',ad:'Kor Tay',ozel:'Kor çatlaklı kara at, zincirli savaş eyeri',yan:0.38,hiz:[2.1,9.5],kal:0.75,ara:1,adim:'nal'},
+ {id:'melek_binek',no:401,tur:'binek',takim:'melek',ad:'Matem Atı',ozel:'Kızıl boynuzlu, uzun yeleli gece atı',yan:0.36,hiz:[2.1,9.5],kal:0.86,ara:1,adim:'nal'},
+ {id:'bicici_binek',no:402,tur:'binek',takim:'bicici',ad:'Kan Kanadı',ozel:'Akrep kuyruklu, yarasa kanatlı kızıl yırtıcı',yan:0.41,hiz:[1.8,8.9],kal:1.25,ara:1.55},
+ {id:'kuzgun_binek',no:403,tur:'binek',takim:'kuzgun',ad:'Gece Kuzgunu',ozel:'Kara tüylü kanatlar ve boynuzlu yırtıcı baş',yan:0.52,hiz:[1.8,8.9],kal:1.25,ara:1.51},
+ {id:'gunes_binek',no:404,tur:'binek',takim:'gunes',ad:'Güneş Kervanı',ozel:'Altın işlemeli, kızıl örtülü kraliyet devesi',yan:0.38,hiz:[2.1,9.5],kal:1.25,ara:1,adim:'nal'},
+ {id:'gok_binek',no:405,tur:'binek',takim:'gok',ad:'Gök Grifonu',ozel:'Mavi rünlü zırh ve katlanmış ejder kanatları',yan:0.39,hiz:[2.1,9.5],kal:1.25,ara:1.17},
+ {id:'kurt_binek',no:406,tur:'binek',takim:'kurt',ad:'Ay Kurdu',ozel:'Gümüş boynuzlu, mavi damarlı dev kurt',yan:0.47,hiz:[2.0,9.5],kal:0.86,ara:1.05},
+ {id:'geyik_binek',no:407,tur:'binek',takim:'geyik',ad:'Yıldız Boynuz',ozel:'Altın zırhlı lacivert ulu geyik',yan:0.3,hiz:[2.1,9.5],kal:0.89,ara:1.04,adim:'nal'},
+ {id:'bronz_binek',no:408,tur:'binek',takim:'bronz',ad:'Tunç Örücü',ozel:'Dişlilerle yürüyen, göbeğinde kor taşıyan tunç örümcek',yan:0.62,hiz:[2.3,9.3],kal:1.25,ara:1.55,bocek:1},
+ {id:'anka_binek',no:409,tur:'binek',takim:'anka',ad:'Alev Grifonu',ozel:'Alev tüylü, altın pençeli kanatlı yırtıcı',yan:0.37,hiz:[2.1,9.5],kal:0.98,ara:1},
+ {id:'sovalye_binek',no:410,tur:'binek',takim:'sovalye',ad:'Işık Pençesi',ozel:'Eyerli, sancaklı beyaz kaplan',yan:0.45,hiz:[2.0,9.5],kal:0.98,ara:1},
+ {id:'yarasa_binek',no:411,tur:'binek',takim:'yarasa',ad:'Kan Yabanı',ozel:'Yarasa kanatlı, kor çatlaklı yaban domuzu',yan:0.53,hiz:[1.6,8.0],kal:1.25,ara:1.55,adim:'nal'},
+ {id:'seytan_binek',no:412,tur:'binek',takim:'seytan',ad:'Üç Başlı Bekçi',ozel:'Üç başlı cehennem köpeği, kuyruğunda alev',yan:0.44,hiz:[2.1,9.5],kal:1.0,ara:1.01},
+ {id:'zincir_binek',no:413,tur:'binek',takim:'zincir',ad:'Kor Boğa',ozel:'Boynuzlarında ateş gezen kara boğa',yan:0.48,hiz:[2.1,9.5],kal:1.04,ara:1,adim:'nal'},
+ {id:'firtina_binek',no:414,tur:'binek',takim:'firtina',ad:'Fırtına Kristali',ozel:'Sırtı kristalle kaplı, yıldırım damarlı canavar',yan:0.46,hiz:[2.0,9.5],kal:1.04,ara:1.11},
+ {id:'saat_binek',no:415,tur:'binek',takim:'saat',ad:'Çarklı Tekboynuz',ozel:'Bakır dişliler, metal kanatlar ve buharlı yürek',yan:0.42,hiz:[2.1,9.5],kal:0.88,ara:1.09,adim:'nal'},
+ {id:'buz_binek',no:416,tur:'binek',takim:'buz',ad:'Ayaz Hayaleti',ozel:'Donmuş kemikler ve mavi alevden yele',yan:0.32,hiz:[2.1,9.5],kal:0.77,ara:1,adim:'nal'},
+ {id:'yilan_binek',no:417,tur:'binek',takim:'yilan',ad:'Zehir Anası',ozel:'Zehir keseleri parlayan zırhlı dişi örümcek',yan:0.57,hiz:[2.3,6.9],kal:1.01,ara:1.32,bocek:1},
+ {id:'bosluk_binek',no:418,tur:'binek',takim:'bosluk',ad:'Boşluk Dişi',ozel:'Bedeninde yıldızlar gezen boşluk yırtıcısı',yan:0.49,hiz:[1.9,9.5],kal:1.25,ara:1.13},
+ {id:'tutulma_binek',no:419,tur:'binek',takim:'tutulma',ad:'Tutulma Tilkisi',ozel:'Çok kuyruklu, boynuzlu kızıl tilki',yan:0.37,hiz:[2.1,9.5],kal:1.25,ara:1.04},
+ {id:'hilal_binek',no:420,tur:'binek',takim:'hilal',ad:'Hilal Pençesi',ozel:'Ay beyazı kürk ve mor sırt dikenleri',yan:0.36,hiz:[1.9,9.5],kal:1.2,ara:1},
+ {id:'deniz_binek',no:421,tur:'binek',takim:'deniz',ad:'Derin Kabuk',ozel:'Kristal kabuklu, ejder başlı deniz kaplumbağası',yan:0.62,hiz:[1.4,7.1],kal:1.07,ara:1.05},
+ {id:'diken_binek',no:422,tur:'binek',takim:'diken',ad:'Diken Ejderi',ozel:'Dikenli zırh ve topuz kuyruklu kızıl ejder',yan:0.43,hiz:[1.9,9.5],kal:1.01,ara:1.18},
+ {id:'abis_binek',no:423,tur:'binek',takim:'abis',ad:'Abis Akrebi',ozel:'Işıklı kıskaçlar ve başının üstünde kıvrılan iğne',yan:0.62,hiz:[2.3,9.0],kal:1.25,ara:1.51,bocek:1},
+ {id:'ilahi_binek',no:424,tur:'binek',takim:'ilahi',ad:'Mabet Pegası',ozel:'Altın taçlı, beyaz kanatlı kutsal at',yan:0.59,hiz:[2.1,9.5],kal:0.96,ara:1.28,adim:'nal'},
+ {id:'goksel_binek',no:425,tur:'binek',takim:'goksel',ad:'Göksel Yaprak',ozel:'Dört saydam kanatlı, altın dallı zarif ejder',yan:0.36,hiz:[1.9,9.4],kal:1.15,ara:1.32}].map(k=>Object.freeze(k)));
 const KD_KOSTUM_NO=new Map(KD_KOSTUM.map(k=>[k.no,k])),KD_KOSTUM_ID=new Map(KD_KOSTUM.map(k=>[k.id,k]));
 const KD_KOSTUM_BAS={war:1.36,nin:1.49,mag:1.61,spi:1.39},KD_KOS_CINS={war:'e',mag:'e',nin:'k',spi:'k'},KD_KOS_CINS_AD={e:'Erkek',k:'Kadın'};
 // Bu sınıf bu kostümü giyebilir mi? Zırhta cinsiyet, silahta silahın sahibi olan sınıf.
-const kdKosSinif=(k,c)=>k.tur==='zirh'?k.cins===KD_KOS_CINS[c]:k.cls===c;
+const kdKosSinif=(k,c)=>k.tur==='binek'?!!c:k.tur==='zirh'?k.cins===KD_KOS_CINS[c]:k.cls===c;
 // Silah modelinin yolu: kademe yerine kostüm numarası verilirse kostüm dosyası, yoksa boş.
 const kdKosYol=no=>{const k=no>=100&&KD_KOSTUM_NO.get(no);return k&&k.tur==='silah'?'assets/kostum/'+k.id+'.glb':''};
-const kdKosGorunum=(no,c)=>{const k=KD_KOSTUM_NO.get(no);if(!k||!kdKosSinif(k,c))return null;return {cls:c,type:k.tur,tier:k.no,name:k.ad,icon:'kos_'+k.id+'.webp',model:'assets/kostum/'+k.id+(k.tur==='zirh'?'_'+c:'')+'.glb',price:0,headMin:KD_KOSTUM_BAS[c],...(k.yay?{yay:1}:{})}};
+const kdKosGorunum=(no,c)=>{const k=KD_KOSTUM_NO.get(no);if(!k||k.tur==='binek'||!kdKosSinif(k,c))return null;return {cls:c,type:k.tur,tier:k.no,name:k.ad,icon:'kos_'+k.id+'.webp',model:'assets/kostum/'+k.id+(k.tur==='zirh'?'_'+c:'')+'.glb',price:0,headMin:KD_KOSTUM_BAS[c],...(k.yay?{yay:1}:{})}};
 const kdKosTanim=it=>it?.type==='kostum'&&KD_KOSTUM_ID.get(it.kos)||null;

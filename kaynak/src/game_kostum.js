@@ -2,8 +2,8 @@
    Takılı kostümler P.kos={zirh,silah} içinde gerçek eşya olarak durur; gerçek ekipman P.eq'te kalır ve bütün savaş hesabı onu okur.
    Görünüş: kdZirhG (game_armor.js) ve kdKosSilah gerçek eşyanın yerine kostümün vekilini gösterir. Tanımlar: kostum_veri.js */
 TYPES.kostum={n:'Kostüm',stat:'def',sl:'Görünüm',base:[0],tiers:['Kostüm']};
-for(const k of KD_KOSTUM)if(k.tur==='silah'){KD_NIN_AILE[k.no]={id:k.id,ad:k.ad,ener:k.ener};if(k.cls==='war'&&k.yay){KD_CE_META[k.no]=k.meta;KD_CE_ENER[k.no]=k.ener}if(k.cls==='nin'&&k.yay)KD_NIN_UC[k.no]=k.meta}else KD_NIN_AILE[k.no]={id:k.id,ad:k.ad,ener:KD_KOS_FX[k.takim].ton};
-const KD_KOS_TUR={zirh:'Zırh Kostümü',silah:'Silah Kostümü'};
+for(const k of KD_KOSTUM)if(k.tur==='silah'){KD_NIN_AILE[k.no]={id:k.id,ad:k.ad,ener:k.ener};if(k.cls==='war'&&k.yay){KD_CE_META[k.no]=k.meta;KD_CE_ENER[k.no]=k.ener}if(k.cls==='nin'&&k.yay)KD_NIN_UC[k.no]=k.meta}else if(k.tur==='zirh')KD_NIN_AILE[k.no]={id:k.id,ad:k.ad,ener:KD_KOS_FX[k.takim].ton};
+const KD_KOS_TUR={zirh:'Zırh Kostümü',silah:'Silah Kostümü',binek:'Binek Kostümü'};
 const kdKosYap=id=>KD_KOSTUM_ID.has(id)?{u:uid++,type:'kostum',kos:id,tier:0,plus:0,b:[],bound:1}:null;
 
 /* ---- görünen silah ---- */
@@ -13,7 +13,7 @@ function kdKosSilah(p){const it=p?.eq?.silah||null,k=kdKosTanim(p?.kos?.silah);r
 // Model inene kadar eski silah elde kalır; inince updWeapon yeniden çağrılır.
 const kdKosHazir=k=>!!(k.cls==='nin'?kdNinSilah(k.yay,k.no):k.yay?kdCiftModel(k.no):kdTierWeapon(k.cls,k.no));
 {const o=updWeapon;updWeapon=function(){const it=P?.eq?.silah,g=kdKosSilah(P);if(g===it||!g||!kdKosHazir(KD_KOSTUM_NO.get(g.tier)))return o();P.eq.silah=g;try{return o()}finally{P.eq.silah=it}}}
-{const o=kdSyncPortraitWeapon;kdSyncPortraitWeapon=function(actor,c,trial=null){if(trial||menuMode==='create')return o(actor,c,trial);const s=slotsOf(ACC.user)[selSlot],g=s&&kdKosSilah(s);if(!g||g===s.eq?.silah)return o(actor,c,trial);const eq=s.eq;s.eq={...eq,silah:g};try{return o(actor,c,trial)}finally{s.eq=eq}}}
+kdPortreSilah=function(){const s=slotsOf(ACC.user)[selSlot];return s?kdKosSilah(s):null};// slotsOf kaydı her seferinde yeniden okur: seçim burada yapılır
 // Çift hançerde sol elin modeli aynı dosyada "sol" adıyla durur.
 function kdKosSolAyir(inner,no){
  if(!KD_KOSTUM_NO.get(no)?.cift)return null;let s=null;inner.traverse(o=>{if(!s&&/^sol/i.test(o.name))s=o});if(!s)return null;s.updateWorldMatrix(true,false);const g=new THREE.Group();g.name=inner.name;s.matrixWorld.decompose(s.position,s.quaternion,s.scale);g.add(s);
@@ -46,8 +46,8 @@ function kdKosYatir(actor,dt){
  for(const c of h.children){c.userData.kdYatik0??=c.quaternion.clone();c.quaternion.copy(kdYatikQ).multiply(c.userData.kdYatik0)}}
 
 /* ---- ağ: yalnız kimlik gider; gelen kimlik tanımla, sınıfla ve seviyeyle doğrulanır ---- */
-const kdKosPaket=p=>{const o={};for(const t of ['zirh','silah'])if(kdKosTanim(p.kos?.[t]))o[t]=p.kos[t].kos;return o};
-function kdKosAg(o,cls){const r={};if(o&&typeof o==='object')for(const t of ['zirh','silah']){const k=typeof o[t]==='string'&&KD_KOSTUM_ID.get(o[t]);if(k&&k.tur===t&&kdKosSinif(k,cls))r[t]={type:'kostum',kos:k.id}}return r}
+const kdKosPaket=p=>{const o={};for(const t of ['zirh','silah','binek'])if(kdKosTanim(p.kos?.[t]))o[t]=p.kos[t].kos;return o};
+function kdKosAg(o,cls){const r={};if(o&&typeof o==='object')for(const t of ['zirh','silah','binek']){const k=typeof o[t]==='string'&&KD_KOSTUM_ID.get(o[t]);if(k&&k.tur===t&&kdKosSinif(k,cls))r[t]={type:'kostum',kos:k.id}}return r}
 
 /* ---- kuşanma: eşya hiçbir adımda çoğalmaz ya da kaybolmaz ---- */
 const kdKosBitir=yer=>{sel=null;kdSelected=null;if(me)me.kdArmorRequest=null;updWeapon();if(me?.meshy)kdSyncArmor(me,P.cls,kdZirhG(P));refreshWins();save();if(typeof kdIslemSes==='function')kdIslemSes('chain',.33,yer?1:.82)};
@@ -55,7 +55,7 @@ function kdKosTak(it){
  const i=P.inv.indexOf(it),k=kdKosTanim(it),yok=t=>{log(t,'#ff8a70');return false};if(!started||dead||i<0)return false;if(!k)return yok('Bu kostüm tanınmıyor. Oyunu güncelle.');
  if(!kdKosSinif(k,P.cls))return yok('Bu kostüm karakterine uygun değil.');
  const g=P.eq.silah;if(k.tur==='zirh'&&!P.eq.zirh)return yok('Zırh kostümü için önce gerçek bir zırh kuşan.');if(k.tur==='silah'&&(!g||g.rod))return yok('Silah kostümü için önce gerçek bir silah kuşan.');
- if(k.tur==='silah'&&!kdSilahUyar(k,g))return yok('Bu kostüm mevcut silah türüne uygun değil.');
+ if(k.tur==='binek'&&P.binek!=='at')return yok('Binek kostümü için önce At Çağırma Madalyonunu Binek yuvasına tak.');if(k.tur==='silah'&&!kdSilahUyar(k,g))return yok('Bu kostüm mevcut silah türüne uygun değil.');
  P.kos??={};const eski=P.kos[k.tur],yer=P.canta?.['i'+it.u];if(eski)P.inv[i]=eski;else P.inv.splice(i,1);P.kos[k.tur]=it;
  if(P.canta){delete P.canta['i'+it.u];if(eski&&yer!==undefined)P.canta['i'+eski.u]=yer}kdKosBitir(1);return true}
 function kdKosCikar(tur,hedef){
@@ -63,20 +63,20 @@ function kdKosCikar(tur,hedef){
  delete P.kos[tur];P.inv.push(it);kdCanta();if(Number.isInteger(hedef))kdCantaKoy('i'+it.u,kdCellSpan(it),hedef);kdKosBitir(0);return true}
 {const o=equipSel;equipSel=function(){const it=getSel();if(it?.type==='kostum'){if(sel?.src==='inv')kdKosTak(it);return}return o.apply(this,arguments)}}
 {const o=migrateP;migrateP=function(){const r=o.apply(this,arguments),k=P.kos&&typeof P.kos==='object'&&!Array.isArray(P.kos)?P.kos:{};P.kos={};
- for(const [t,it] of Object.entries(k)){if(it?.type!=='kostum'||typeof it.kos!=='string')continue;const d=kdKosTanim(it);it.u??=uid++;if((t==='zirh'||t==='silah')&&(!d||d.tur===t&&kdKosSinif(d,P.cls)))P.kos[t]=it;else P.inv.push(it)}return r}}
+ for(const [t,it] of Object.entries(k)){if(it?.type!=='kostum'||typeof it.kos!=='string')continue;const d=kdKosTanim(it);it.u??=uid++;if((t==='zirh'||t==='silah'||t==='binek')&&(!d||d.tur===t&&kdKosSinif(d,P.cls)))P.kos[t]=it;else P.inv.push(it)}return r}}
 
 /* ---- pencere: envanterin içinde, solunda durur; bu yüzden kanat ve binek yuvalarının bütün eski davranışı aynen çalışır ---- */
 let kdKosAcik=false;
 const KD_KOS_SVG='<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="kdKosG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d79a"/><stop offset=".55" stop-color="#b98b45"/><stop offset="1" stop-color="#6d4a20"/></linearGradient><linearGradient id="kdKosK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c2a2c"/><stop offset="1" stop-color="#3e0d12"/></linearGradient></defs><path fill="url(#kdKosK)" stroke="url(#kdKosG)" stroke-width="1.3" stroke-linejoin="round" d="M14 8c-4 2-7 5-8 9-1 6 0 12-2 17 4 1 7-1 9 0 2 1 4 2 7 2s5-1 7-2c2-1 5 1 9 0-2-5-1-11-2-17-1-4-4-7-8-9z"/><path fill="#1c0a0b" d="M14 9c1 5 3 8 6 10 3-2 5-5 6-10-2 1.6-4 2.4-6 2.4S16 10.600 14 9z"/><path fill="none" stroke="url(#kdKosG)" stroke-width="1.1" stroke-linecap="round" d="M13 7c1 6 3.500 9.500 7 12 3.500-2.500 6-6 7-12M12 18c-1 5-1 10-2 15M28 18c1 5 1 10 2 15M20 21v14"/><path fill="url(#kdKosG)" d="M20 16.500l2.700 2.900L20 22.400l-2.700-3z"/><circle cx="20" cy="19.400" r="1" fill="#ffe9b8"/></svg>';
-const KD_KOS_BOS={silah:'<svg viewBox="0 0 40 60"><path fill="#cbb894" d="M20 3l4 7v27h6v4h-7.500v11l2 4h-9l2-4V41H10v-4h6V10z"/></svg>',zirh:'<svg viewBox="0 0 44 60"><path fill="#cbb894" d="M15 5c2 3 4 4 7 4s5-1 7-4l9 5 4 14-7 3-1-5-1 12 5 22H6l5-22-1-12-1 5-7-3 4-14z"/></svg>'};
+const KD_KOS_BOS={binek:'<svg viewBox="0 0 40 40"><path fill="#cbb894" d="M28 4l-2 5c4 3 7 8 7 14 0 7-2 11-2 13H13c0-6 3-9 6-13-3 0-5 1-7 3-2 1-4 2-6 0-2-1-2-3-1-5l8-10c2-3 6-5 10-5zM17 14a1.600 1.600 0 1 0 0 3 1.600 1.600 0 0 0 0-3z"/></svg>',silah:'<svg viewBox="0 0 40 60"><path fill="#cbb894" d="M20 3l4 7v27h6v4h-7.500v11l2 4h-9l2-4V41H10v-4h6V10z"/></svg>',zirh:'<svg viewBox="0 0 44 60"><path fill="#cbb894" d="M15 5c2 3 4 4 7 4s5-1 7-4l9 5 4 14-7 3-1-5-1 12 5 22H6l5-22-1-12-1 5-7-3 4-14z"/></svg>'};
 function kdKosDugme(){return '<button type="button" class="kd-eq-cell kd-kos-ac'+(kdKosAcik?' acik':'')+'" data-kos-ac="1" aria-label="Kostümler" aria-expanded="'+kdKosAcik+'"><span class="kd-eq-icon">'+KD_KOS_SVG+'</span></button>'}
-const kdKosYuva=t=>{const it=P.kos?.[t],k=kdKosTanim(it),pasif=k&&(t==='silah'?kdKosSilah(P)===(P.eq.silah||null):!P.eq.zirh);
+const kdKosYuva=t=>{const it=P.kos?.[t],k=kdKosTanim(it),pasif=k&&(t==='binek'?P.binek!=='at':t==='silah'?kdKosSilah(P)===(P.eq.silah||null):!P.eq.zirh);
  return '<button type="button" class="kd-eq-cell kd-kos-'+t+(it?' kd-equipped':'')+(pasif?' pasif':'')+'" data-kos="'+t+'" draggable="'+!!it+'" aria-label="'+KD_KOS_TUR[t]+(it?': '+esc(itemName(it)):' yuvası boş')+'"><span class="kd-eq-icon">'+(it?kdItemIcon(it):'<span class="kd-ghost">'+KD_KOS_BOS[t]+'</span>')+'</span></button>'};
 function kdKosKanat(){const it=P.eq.kanat;return '<button type="button" class="kd-eq-cell'+(it?' kd-equipped':'')+'" data-eq="kanat" draggable="'+!!it+'" aria-label="Kanat'+(it?': '+esc(itemName(it)):' yuvası boş')+'"><span class="kd-eq-icon">'+(it?kdItemIcon(it):'<span class="kd-ghost">'+kdItemIcon({type:'kanat',tier:0,plus:0,b:[]})+'</span>')+'</span></button>'}
 function kdKosCiz(){
  let w=$('#wKos');if(!kdKosAcik||$('#wInv').hidden){w?.remove();return}
  if(!w){w=document.createElement('div');w.id='wKos';w.setAttribute('role','dialog');w.setAttribute('aria-label','Kostümler');$('#wInv').append(w)}
- w.innerHTML='<header><span>Kostümler</span><button type="button" class="kd-x" data-kos-kapat="1" aria-label="Kapat"></button></header><div class="kd-kos-ic">'+kdKosYuva('silah')+kdKosYuva('zirh')+kdBinekYuva()+kdKosKanat()+'</div>';kdKosYerles()}
+ w.innerHTML='<header><span>Kostümler</span><button type="button" class="kd-x" data-kos-kapat="1" aria-label="Kapat"></button></header><div class="kd-kos-ic">'+kdKosYuva('silah')+kdKosYuva('zirh')+kdBinekYuva()+kdKosYuva('binek')+kdKosKanat()+'</div>';kdKosYerles()}
 // Varsayılan yer envanterin solu; sığmazsa sağı, o da olmazsa üstüne biner ama ekrandan taşmaz.
 function kdKosYerles(){const w=$('#wKos');if(!w)return;const r=$('#wInv').getBoundingClientRect(),k=r.width/$('#wInv').offsetWidth||1,g=(w.offsetWidth+4)*k,sag=r.left<g&&innerWidth-r.right>=g;w.classList.toggle('sag',sag);const tas=sag?0:Math.max(0,g-r.left);w.style.transform=tas?'translateX('+Math.ceil(tas/k)+'px)':''}
 function kdKosAc(v=!kdKosAcik){kdKosAcik=!!v;$('#tip').hidden=true;const b=document.querySelector('#wInv [data-kos-ac]');b?.classList.toggle('acik',kdKosAcik);b?.setAttribute('aria-expanded',kdKosAcik);kdKosCiz()}
@@ -99,7 +99,7 @@ document.addEventListener('dragend',()=>{kdKosTas=null;for(const b of document.q
 
 /* ---- ipucu ---- */
 {const o=kdItemTip;kdItemTip=function(it,...a){const k=it?.type==='kostum'&&kdKosTanim(it);if(!k)return it?.type==='kostum'?'<div class="kd-tip"><div class="ti-ad">Kostüm</div></div>':o(it,...a);const tak=P.kos?.[k.tur]===it;
- return '<div class="kd-tip"><div class="ti-ad" style="color:#ffd27a">'+esc(k.ad)+'</div>'+kdTipRow(KD_KOS_TUR[k.tur],'efs')+kdTipRow('Takım: '+KD_KOS_TAKIM[k.takim],'acik')+kdTipRow(k.tur==='zirh'?KD_KOS_CINS_AD[k.cins]+' karakterler':KD_CLS_TR[k.cls]||CLASSES[k.cls]?.n||'',kdKosSinif(k,P.cls)?'':'kir')+(k.silah?kdTipRow('Silah Türü: '+k.silah):'')+kdTipRow('Tür: Kalıcı Kostüm')+kdTipRow('Görünüm Özelliği: '+esc(k.ozel),'acik')+kdTipRow(it.dukkan?'Tıkla: kombini üstünde dene.':'Sağ tık ile '+(tak?'çıkar.':'kuşan.'),'sol')+'</div>'}}
+ return '<div class="kd-tip"><div class="ti-ad" style="color:#ffd27a">'+esc(k.ad)+'</div>'+kdTipRow(KD_KOS_TUR[k.tur],'efs')+kdTipRow('Takım: '+KD_KOS_TAKIM[k.takim],'acik')+kdTipRow(k.tur==='binek'?'Bütün karakterler · atının görünüşü':k.tur==='zirh'?KD_KOS_CINS_AD[k.cins]+' karakterler':KD_CLS_TR[k.cls]||CLASSES[k.cls]?.n||'',kdKosSinif(k,P.cls)?'':'kir')+(k.silah?kdTipRow('Silah Türü: '+k.silah):'')+kdTipRow('Tür: Kalıcı Kostüm')+kdTipRow('Görünüm Özelliği: '+esc(k.ozel),'acik')+kdTipRow(it.dukkan?'Tıkla: kombini üstünde dene.':'Sağ tık ile '+(tak?'çıkar.':'kuşan.'),'sol')+'</div>'}}
 {const o=kdTipTarget;kdTipTarget=function(t){const b=t?.closest?.('#wInv [data-kos],#wInv [data-kos-ac]');if(b){if(b.dataset.kosAc)return {kdYazi:'Kostümler'};return P.kos?.[b.dataset.kos]||{kdYazi:KD_KOS_TUR[b.dataset.kos],alt:'Yuva boş'}}return o(t)}}
 {const o=tipHTML;tipHTML=function(it){return it?.kdYazi?'<div class="kd-tip"><div class="ti-ad">'+it.kdYazi+'</div>'+(it.alt?kdTipRow(it.alt,'sol'):'')+'</div>':o(it)}}
 
@@ -125,7 +125,7 @@ const kdKosBirim={blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDs
 const kdKosDin=(g,ad,n,b)=>{const a=new THREE.BufferAttribute(new Float32Array(n*b),b);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(ad,a);return a};
 // Giyili görünüşten takım okunur: gerçek kostüm, deneme ve ağdaki oyuncu aynı yolu kullanır.
 function kdKosGiyili(a){const m=/^assets\/kostum\/(\w+)_(?:war|mag|nin|spi)\.glb$/.exec(a?.kdArmor?.model||'');return m&&KD_KOSTUM_ID.get(m[1])||null}
-function kdKosTutanak(a){const L=[];for(const h of a.kdNin?.holders?.length?a.kdNin.holders:[a.kdFan?.holder||a.kdCe?.h||a.kdMageStaff?.holder||(a===me?wHold:a.ctx?.[4])]){
+function kdKosTutanak(a){const L=[];for(const h of a.kdNin?.holders?.length?a.kdNin.holders:[a.kdFan?.holder||a.kdCe?.h||a.kdMageStaff?.holder||a.kdPortraitSword||(a===me?wHold:a.ctx?.[4])]){
  if(!h?.parent)continue;let u=h.userData;if(u.kdKosNo===undefined){u.kdKosNo=0;h.traverse(o=>{const m=/^kd_silah_[a-z]+([1-9]\d\d)$/.exec(o.name);if(m)u.kdKosNo=+m[1]})}
  const k=u.kdKosNo&&KD_KOSTUM_NO.get(u.kdKosNo);if(k&&Number.isFinite(u.bladeEnd))L.push([h,k])}return L}
 function kdDumanKur(actor){
@@ -158,7 +158,7 @@ function kdKosSimsek(d,dt,L,f,g){
   const A=kdDumanV,B=kdDumanW;if(e.h){kdKosAgiz(e.h,A,e.u);kdKosAgiz(e.h,B,Math.min(1,e.w))}else{const a=d.bones[e.a],b=d.bones[e.b];if(!a||!b)continue;A.copy(a[3]).add(e.A);B.copy(b[3]).add(e.B)}
   const l=A.distanceTo(B),c=kdKosR(e.fx.ton),par=(e.y<.03?1:.55+.45*Math.random())*(1-e.y/e.o*.6);let px=0,py=0,pz=0;
   for(let i=0;i<s.N;i++){const u=i/(s.N-1),w=Math.sin(Math.PI*u),J=e.k[i],x=A.x+(B.x-A.x)*u+J[0]*l*.42*w,y=A.y+(B.y-A.y)*u+J[1]*l*.42*w,z=A.z+(B.z-A.z)*u+J[2]*l*.42*w;
-   kdDumanX.set(i?x-px:B.x-A.x,i?y-py:B.y-A.y,i?z-pz:B.z-A.z).cross(kdDumanC2.set(camera.position.x-x,camera.position.y-y,camera.position.z-z)).normalize().multiplyScalar(.030*(.55+.45*w));px=x;py=y;pz=z;
+   kdDumanX.set(i?x-px:B.x-A.x,i?y-py:B.y-A.y,i?z-pz:B.z-A.z).cross(kdDumanC2.set(camera.position.x-x,camera.position.y-y,camera.position.z-z)).normalize().multiplyScalar(.030*(d.kalin||1)*(.55+.45*w));px=x;py=y;pz=z;
    for(const n of[-1,1]){G.position.setXYZ(q,x+kdDumanX.x*n,y+kdDumanX.y*n,z+kdDumanX.z*n);G.al.setXY(q,n,par);G.kr.setXYZ(q,c.r,c.g,c.b);q++}}}
  s.m.geometry.setDrawRange(0,q/(s.N*2)*(s.N-1)*6);s.m.visible=q>0;G.position.needsUpdate=G.al.needsUpdate=G.kr.needsUpdate=true}
 const kdDumanC2=new THREE.Vector3();
@@ -226,6 +226,13 @@ function kdKosSupur(){
  const L=[];root?.traverse?.(q=>{if(!q.isMesh)return;let no=q.userData.kdNinSet?.[0]|0;for(let a=q;a&&!(no>=100);a=a===root?null:a.parent){const m=/^kd_silah_[a-z]+([1-9]\d\d)$/.exec(a.name);if(m)no=+m[1]}if(no>=100&&KD_KOSTUM_NO.has(no))for(const m of [].concat(q.material))if(m?.isMeshStandardMaterial&&!(m.transparent&&m.blending===THREE.AdditiveBlending))L.push([m,no])});
  const r=o(root,plus,armor);for(const [m] of L){const g=m.userData.kdGear,u=m.userData.kdSet;if(g){g.kdSat.value=1.10;g.kdGain.value=armor?1.24:1.18;g.kdRough.value=.74;g.kdRim.value=0;g.kdFlow.value=armor?0:.10;g.kdVein.value=0;g.kdMetal.value=0}m.envMapIntensity=(m.userData.kdEnv??1)*1.9;if(u){u.kdSb.value=1.3;u.kdSd.value=.7;u.kdSk.value=.24}else if(m.emissiveMap)m.emissiveIntensity=1.35}return r}}
 {const o=update;update=function(dt){const r=o.apply(this,arguments);if(started&&me)try{kdKosSupur();kdKosYatir(me,dt);kdDumanTik(me,P,dt,true);for(const a of kdPeers.values())if(a.m&&a.p){kdKosYatir(a.m,dt);kdDumanTik(a.m,a.p,dt,false)}}catch(e){if(throttle('duman',20))console.warn('Kostüm dumanı',e)}return r}}
+/* ---- karakter seçme ekranı: zırh ve silah kostümünün efekti orada da çalışır. Parçacıklar seçim sahnesine taşınır, dünya kamerası seçim kamerasını izler. ---- */
+function kdPortreEfekt(dt){
+ if(started||!preview||menuMode!=='select')return;const s=preview.kdPvKayit;if(!s)return;camera.position.copy(previewCamera.position);camera.quaternion.copy(previewCamera.quaternion);now+=dt;preview.obj.updateMatrixWorld(true);
+ const ol=dead;dead=false;try{kdDumanTik(preview,s,dt,true)}finally{dead=ol}const d=preview.kdDuman;if(!d)return;for(const m of [d.m,d.sim?.m,d.ej?.m])if(m&&m.parent!==previewScene)previewScene.add(m);kdDumanMat.uniforms.px.value=innerHeight*renderer.getPixelRatio()/(2*Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2)));previewDirty=true}
+{const o=menuCam;menuCam=function(dt){try{kdPortreEfekt(dt)}catch(e){if(throttle('pvefekt',20))console.warn('Seçim ekranı efekti',e)}return o.apply(this,arguments)}}
+{const o=dropPreview;dropPreview=function(){if(preview)kdDumanSil(preview);return o.apply(this,arguments)}}
+{const o=kdSyncPreviewArmor;kdSyncPreviewArmor=function(actor,cls){if(actor&&menuMode==='select')actor.kdPvKayit=slotsOf(ACC.user)[selSlot]||null;return o.apply(this,arguments)}}
 {const o=kdRemovePeer;kdRemovePeer=function(id){kdDumanSil(kdPeers.get(id)?.m);return o.apply(this,arguments)}}
 {const o=backToSelect;backToSelect=function(){kdDumanSil(me);kdKosAcik=false;return o.apply(this,arguments)}}
 {const o=setPlayerClass;setPlayerClass=async function(){kdDumanSil(me);return o.apply(this,arguments)}}
@@ -237,12 +244,12 @@ const kdKosAdm={cls:'',tk:'',tur:'',sec:KD_KOSTUM[0].id};
 function kdKosTab(){
  const L=kdOnline();if(!L.some(x=>x[0]===kdPick))kdPick='ben';const F=kdKosAdm,o=(l,v)=>l.map(([k,n])=>'<option value="'+k+'" '+(String(k)===String(v)?'selected':'')+'>'+esc(n)+'</option>').join(''),list=KD_KOSTUM.filter(k=>(!F.cls||kdKosSinif(k,F.cls))&&(!F.tk||k.takim===F.tk)&&(!F.tur||k.tur===F.tur)),k=KD_KOSTUM_ID.get(F.sec);
  return '<div class="kd-ar"><span>Karakter</span><select data-kosf="kim">'+o(L.map(([a,n,l])=>[a,n+' · Sv. '+l]),kdPick)+'</select></div><div class="kd-ar"><span>Süzgeç</span><select data-kosf="cls">'+o([['','Bütün sınıflar'],...KD_PLAYABLE_CLASSES.map(c=>[c,CLASSES[c].n])],F.cls)+'</select><select data-kosf="tk">'+o([['','Bütün takımlar'],...Object.entries(KD_KOS_TAKIM)],F.tk)+'</select><select data-kosf="tur">'+o([['','Zırh ve silah'],['zirh','Zırh'],['silah','Silah']],F.tur)+'</select></div>'+
- '<div class="kd-kos-liste">'+list.map(q=>'<button type="button" class="'+(q.id===F.sec?'on':'')+'" data-kos-sec="'+q.id+'"><i>'+kdItemIcon({type:'kostum',kos:q.id,tier:0,plus:0,b:[]})+'</i><b>'+esc(q.ad)+'</b><small>'+KD_KOS_TAKIM[q.takim]+' · '+(q.silah||'Zırh · '+KD_KOS_CINS_AD[q.cins])+'</small></button>').join('')+(list.length?'':'<p class="note">Bu süzgeçte kostüm yok.</p>')+'</div>'+
+ '<div class="kd-kos-liste">'+list.map(q=>'<button type="button" class="'+(q.id===F.sec?'on':'')+'" data-kos-sec="'+q.id+'"><i>'+kdItemIcon({type:'kostum',kos:q.id,tier:0,plus:0,b:[]})+'</i><b>'+esc(q.ad)+'</b><small>'+KD_KOS_TAKIM[q.takim]+' · '+(q.silah||(q.tur==='binek'?'Binek':'Zırh · '+KD_KOS_CINS_AD[q.cins]))+'</small></button>').join('')+(list.length?'':'<p class="note">Bu süzgeçte kostüm yok.</p>')+'</div>'+
  (k?'<div class="kd-ar"><span>'+esc(k.ad)+'</span><button class="k-btn" data-kos-ver="'+k.id+'">Ver</button><button class="k-btn" data-kos-dene="'+k.id+'">Test kuşan</button><button class="k-btn" data-kos-soy="1">Testi bitir</button></div>':'')+
  '<div class="kd-ar"><span>Duman</span><button class="k-btn '+(KD_DUMAN.ac?'on':'')+'" data-kos-duman="1">'+(KD_DUMAN.ac?'Açık':'Kapalı')+'</button><input type="range" min="0.2" max="2" step="0.1" value="'+KD_DUMAN.guc+'" data-kos-guc="1" aria-label="Duman yoğunluğu"></div><p class="note">Test kuşan yalnız senin ekranında görünür, eşya vermez ve kaydedilmez. Duman ayarı bu bilgisayarda geçerlidir.</p>'}
 {const o=admExtra;admExtra=function(t){return t==='kostum'?kdKosTab():o(t)}}
 let kdKosDeneme=null;
-function kdKosDene(id){const k=KD_KOSTUM_ID.get(id);if(!k||!started)return false;if(!kdKosSinif(k,P.cls)){log('Bu kostüm karakterine uygun değil.','#ff8a70');return false}kdKosDeneme??={};kdKosDeneme[k.tur]={type:'kostum',kos:id,deneme:1};updWeapon();kdSyncArmor(me,P.cls,kdZirhG(P));return true}
+function kdKosDene(id){const k=KD_KOSTUM_ID.get(id);if(!k||!started)return false;if(!kdKosSinif(k,P.cls)){log('Bu kostüm karakterine uygun değil.','#ff8a70');return false}kdKosDeneme??={};kdKosDeneme[k.tur]={type:'kostum',kos:id,deneme:1};if(k.tur==='binek')return true;updWeapon();kdSyncArmor(me,P.cls,kdZirhG(P));return true}
 function kdKosDenemeBitir(){kdKosDeneme=null;if(me){updWeapon();kdSyncArmor(me,P.cls,kdZirhG(P))}}
 // Deneme kayda ve ağa girmez: yalnız görünen eşya sorulurken araya konur.
 {const z=kdZirhG;kdZirhG=function(p){return p===P&&kdKosDeneme?.zirh&&!kdCur?z({...p,kos:{...p.kos,zirh:kdKosDeneme.zirh}}):z(p)};const s=kdKosSilah;kdKosSilah=function(p){return p===P&&kdKosDeneme?.silah&&!kdCur?s({...p,kos:{...p.kos,silah:kdKosDeneme.silah}}):s(p)}}
@@ -255,13 +262,13 @@ addNpc('terzi','Kostüm Ustası Lale','Kostümler','zirh',3.4,()=>openSys('kostu
 // Tezgâh market düzenindedir: üstte silah bölümü seçilir, her göz bir silah ile aynı takımın zırhını yan yana gösterir.
 const KD_KOS_BOLUM=[['war0','Savaşçı · Tek el','war',0],['war1','Savaşçı · Çift el','war',1],['mag0','Kara Büyücü · Asa','mag',0],['nin0','Ninja · Bıçak','nin',0],['nin1','Ninja · Yay','nin',1],['spi0','Ay Işığı · Çan','spi',0]];
 const kdKosDk={bolum:'',son:''},KD_KOS_SIRA=Object.keys(KD_KOS_TAKIM);
-const kdKosSahip=id=>[...P.inv,...(P.depot||[]),P.kos?.zirh,P.kos?.silah].some(q=>q?.type==='kostum'&&q.kos===id);
+const kdKosSahip=id=>[...P.inv,...(P.depot||[]),P.kos?.zirh,P.kos?.silah,P.kos?.binek].some(q=>q?.type==='kostum'&&q.kos===id);
 const kdKosBolumum=()=>{const g=P.eq.silah;return P.cls+((P.cls==='war'||P.cls==='nin')&&g&&!g.rod&&g.yay?1:0)};
-// Bir bölümün kombinleri: takım sırasıyla [silah, zırh].
+// Bir bölümün kombinleri: takım sırasıyla [silah, zırh, binek].
 function kdKosKombin(bolum){const b=KD_KOS_BOLUM.find(q=>q[0]===bolum)||KD_KOS_BOLUM[0];
- return KD_KOSTUM.filter(k=>k.tur==='silah'&&k.cls===b[2]&&!!k.yay===!!b[3]).sort((x,y)=>KD_KOS_SIRA.indexOf(x.takim)-KD_KOS_SIRA.indexOf(y.takim)||x.no-y.no).map(s=>[s,KD_KOSTUM.find(z=>z.tur==='zirh'&&z.takim===s.takim&&z.cins===KD_KOS_CINS[b[2]])])}
+ return KD_KOSTUM.filter(k=>k.tur==='silah'&&k.cls===b[2]&&!!k.yay===!!b[3]).sort((x,y)=>KD_KOS_SIRA.indexOf(x.takim)-KD_KOS_SIRA.indexOf(y.takim)||x.no-y.no).map(s=>[s,KD_KOSTUM.find(z=>z.tur==='zirh'&&z.takim===s.takim&&z.cins===KD_KOS_CINS[b[2]]),KD_KOSTUM.find(z=>z.tur==='binek'&&z.takim===s.takim)])}
 // Denenebilir mi? Boş dönerse evet; yoksa oyuncuya gösterilecek neden.
-const kdKosEngel=k=>!kdKosSinif(k,P.cls)?(k.tur==='zirh'?KD_KOS_CINS_AD[k.cins]+' karakter kostümü':(CLASSES[k.cls]?.n||'')+' silahı'):k.tur!=='silah'?(P.eq.zirh?'':'Zırhı denemek için önce bir zırh kuşan'):!P.eq.silah||P.eq.silah.rod?'Silahı denemek için önce bir silah kuşan':kdSilahUyar(k,P.eq.silah)?'':'Silahı denemek için '+k.silah.toLocaleLowerCase('tr')+' kuşan';
+const kdKosEngel=k=>k.tur==='binek'?'':!kdKosSinif(k,P.cls)?(k.tur==='zirh'?KD_KOS_CINS_AD[k.cins]+' karakter kostümü':(CLASSES[k.cls]?.n||'')+' silahı'):k.tur!=='silah'?(P.eq.zirh?'':'Zırhı denemek için önce bir zırh kuşan'):!P.eq.silah||P.eq.silah.rod?'Silahı denemek için önce bir silah kuşan':kdSilahUyar(k,P.eq.silah)?'':'Silahı denemek için '+k.silah.toLocaleLowerCase('tr')+' kuşan';
 const kdKosSecili=()=>kdKosKombin(kdKosDk.bolum).find(q=>q[0].id===kdKosDk.son);
 function kdKosKombinDene(id){const q=kdKosKombin(kdKosDk.bolum).find(x=>x[0].id===id);if(!q)return;kdKosDk.son=id;kdKosDenemeBitir();for(const k of q)if(!kdKosEngel(k))kdKosDene(k.id);renderSysBody();document.querySelector('#sysBd [data-ku="'+id+'"]')?.scrollIntoView({block:'nearest'})}
 function kdKosGez(y){const L=kdKosKombin(kdKosDk.bolum),s=L.findIndex(q=>q[0].id===kdKosDk.son);kdKosKombinDene(L[(s<0?(y>0?0:L.length-1):s+y+L.length)%L.length][0].id)}
@@ -269,14 +276,14 @@ function kdKosAl(id){if(sysKind!=='kostum'||$('#wSys').hidden||dead)return false
  P.inv.push(kdKosYap(id));log(k.ad+' çantanda. Sağ tıkla kuşan.','#ffd27a');if(typeof kdIslemSes==='function')kdIslemSes('chest',.36,1.06);save();refreshWins();renderSysBody();return true}
 function kdKosDukkan(){
  if(!KD_KOS_BOLUM.some(b=>b[0]===kdKosDk.bolum))kdKosDk.bolum=kdKosBolumum();const L=kdKosKombin(kdKosDk.bolum),q=kdKosSecili(),uc=L.some(x=>kdCellSpan({type:'kostum',kos:x[0].id})>2)?3:2,sim=k=>'<i data-ku-ip="'+k.id+'">'+kdItemIcon({type:'kostum',kos:k.id,tier:0,plus:0,b:[]})+(kdKosSahip(k.id)?'<u>Sende</u>':'')+'</i>';
- const neden=q?[...new Set(q.map(kdKosEngel).filter(Boolean))].join(' · '):'',al=(ne,ad,var_)=>'<button type="button" class="k-btn" data-ku-al="'+ne+'"'+(!q||var_?' disabled':'')+'>'+ad+'</button>',v=q?q.map(k=>kdKosSahip(k.id)):[0,0];
+ const neden=q?[...new Set(q.map(kdKosEngel).filter(Boolean))].join(' · '):'',al=(ne,ad,var_)=>'<button type="button" class="k-btn" data-ku-al="'+ne+'"'+(!q||var_?' disabled':'')+'>'+ad+'</button>',v=q?q.map(k=>kdKosSahip(k.id)):[0,0,0];
  return '<div class="kd-ku-ust"><select id="kdKosBolum" aria-label="Silah bölümü">'+KD_KOS_BOLUM.map(b=>'<option value="'+b[0]+'"'+(b[0]===kdKosDk.bolum?' selected':'')+'>'+b[1]+'</option>').join('')+'</select><button type="button" class="k-btn" data-ku-gez="-1">Önceki</button><button type="button" class="k-btn" data-ku-gez="1">Sonraki</button></div>'+
- '<div class="kd-dk kd-ku-tez" style="--b:'+uc+'">'+L.map(x=>'<button type="button" class="kd-ku-cift'+(x[0].id===kdKosDk.son?' on':'')+'" data-ku="'+x[0].id+'" aria-label="'+esc(KD_KOS_TAKIM[x[0].takim]+': '+x[0].ad+' ve zırhı')+'"><span>'+sim(x[0])+sim(x[1])+'</span><b>'+esc(KD_KOS_TAKIM[x[0].takim])+'</b></button>').join('')+'</div>'+
- '<p class="kd-dk-not">'+(q?'<b>'+esc(KD_KOS_TAKIM[q[0].takim])+'</b><br>'+esc(q[0].ad)+' ve '+esc(q[1].ad)+' zırhı'+(neden?'<br><em>'+esc(neden)+'.</em>':''):'Bir kombine tıkla, silahı ve zırhı birlikte üstünde gör.')+'</p>'+
- '<div class="kd-dk-alt">'+al('ikisi','Kombini Al',v[0]&&v[1])+al('silah','Silahı Al',v[0])+al('zirh','Zırhı Al',v[1])+'<button type="button" class="k-btn" data-ku-cikar="1"'+(kdKosDeneme?'':' disabled')+'>Kendi Görünüşüm</button><span><b>Ücretsiz</b><small>Çanta '+P.inv.length+'/'+INV_N+'</small></span></div>'}
+ '<div class="kd-dk kd-ku-tez" style="--b:'+uc+'">'+L.map(x=>'<button type="button" class="kd-ku-cift'+(x[0].id===kdKosDk.son?' on':'')+'" data-ku="'+x[0].id+'" aria-label="'+esc(KD_KOS_TAKIM[x[0].takim]+': '+x[0].ad+', zırhı ve bineği '+x[2].ad)+'"><span>'+sim(x[0])+sim(x[1])+sim(x[2])+'</span><b>'+esc(KD_KOS_TAKIM[x[0].takim])+'</b></button>').join('')+'</div>'+
+ '<p class="kd-dk-not">'+(q?'<b>'+esc(KD_KOS_TAKIM[q[0].takim])+'</b><br>'+esc(q[0].ad)+', '+esc(q[1].ad)+' zırhı ve '+esc(q[2].ad)+' bineği'+(neden?'<br><em>'+esc(neden)+'.</em>':''):'Bir kombine tıkla; silahı ve zırhı üstünde, bineği yanında gör.')+'</p>'+
+ '<div class="kd-dk-alt">'+al('ikisi','Kombini Al',v[0]&&v[1]&&v[2])+al('silah','Silahı Al',v[0])+al('zirh','Zırhı Al',v[1])+al('binek','Bineği Al',v[2])+'<button type="button" class="k-btn" data-ku-cikar="1"'+(kdKosDeneme?'':' disabled')+'>Kendi Görünüşüm</button><span><b>Ücretsiz</b><small>Çanta '+P.inv.length+'/'+INV_N+'</small></span></div>'}
 {const o=renderSysBody;renderSysBody=function(){if(sysKind!=='kostum')return o.apply(this,arguments);if($('#wSys').hidden)return;$('#sysT').textContent='Kostüm Ustası Lale · Dükkân';const B=$('#sysBd'),y=B.querySelector('.kd-ku-tez')?.scrollTop||0;B.innerHTML=kdKosDukkan();B.querySelector('.kd-ku-tez').scrollTop=y}}
 document.addEventListener('click',e=>{const b=e.target.closest?.('#sysBd [data-ku-gez],#sysBd [data-ku-cikar],#sysBd [data-ku-al],#sysBd [data-ku]');if(!b||sysKind!=='kostum')return;const d=b.dataset;
- if(d.kuGez)kdKosGez(+d.kuGez);else if(d.kuCikar){kdKosDenemeBitir();kdKosDk.son='';renderSysBody()}else if(d.kuAl){const q=kdKosSecili();if(q)for(const k of d.kuAl==='ikisi'?q.filter(k=>!kdKosSahip(k.id)):[q[d.kuAl==='zirh'?1:0]])if(!kdKosAl(k.id))break}else if(d.ku)kdKosKombinDene(d.ku)});
+ if(d.kuGez)kdKosGez(+d.kuGez);else if(d.kuCikar){kdKosDenemeBitir();kdKosDk.son='';renderSysBody()}else if(d.kuAl){const q=kdKosSecili();if(q)for(const k of d.kuAl==='ikisi'?q.filter(k=>!kdKosSahip(k.id)):[q[{zirh:1,binek:2}[d.kuAl]||0]])if(!kdKosAl(k.id))break}else if(d.ku)kdKosKombinDene(d.ku)});
 document.addEventListener('change',e=>{if(e.target.id!=='kdKosBolum'||sysKind!=='kostum')return;kdKosDk.bolum=e.target.value;kdKosDk.son='';kdKosDenemeBitir();renderSysBody();const t=$('#sysBd .kd-ku-tez');if(t)t.scrollTop=0});
 {const o=kdTipTarget;kdTipTarget=function(t){const b=t?.closest?.('#sysBd [data-ku-ip]');return b?{type:'kostum',kos:b.dataset.kuIp,tier:0,plus:0,b:[],dukkan:1}:o(t)}}
 new MutationObserver(()=>{const ac=!$('#wSys').hidden&&sysKind==='kostum';$('#wSys').classList.toggle('kd-ku',ac);if(!ac&&kdKosDk.acik&&kdKosDeneme)kdKosDenemeBitir();kdKosDk.acik=ac}).observe($('#wSys'),{attributes:true,attributeFilter:['hidden']});
