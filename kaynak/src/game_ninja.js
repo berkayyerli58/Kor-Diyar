@@ -308,13 +308,25 @@ function kdNinClips(g,height,yalniz=false){
 
 /* ---- silah modelleri ---- */
 const KD_NIN_SILAH=new Map();
+/* 291 · Yaylar daha heybetli: bütün yay k kat büyür, kollar yüzeyden dışa doğru kalınlaşır. Kabza (avucun kavradığı yer) eski kalınlığında kalır.
+   Kademe ve kostüm yayları, kiriş, ok yatağı ve bükülme aynı ölçüden okunur; menzil ve hasar değişmez. */
+const KD_YAY_BOY={k:1.17,kalin:.0085,kabza:[.075,.17]};
+function kdYayBuyut(inner){
+ inner.updateMatrixWorld(true);inner.traverse(o=>{if(!o.isMesh)return;const g=o.geometry=o.geometry.clone(),p=g.attributes.position,M=o.matrixWorld,I=M.clone().invert(),n=p.count,V=[],N=new Map(),v=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3(),ix=g.index,key=q=>Math.round(q.x*4e3)+'_'+Math.round(q.y*4e3)+'_'+Math.round(q.z*4e3);
+  for(let i=0;i<n;i++)V.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(M));
+  // Doku dikişinde açılma olmasın: aynı noktadaki köşeler ortak yönde dışarı itilir.
+  for(let t=0,m=ix?ix.count:n;t<m;t+=3){const q=[0,1,2].map(j=>V[ix?ix.getX(t+j):t+j]);a.subVectors(q[1],q[0]).cross(b.subVectors(q[2],q[0]));for(const w of q){const k=key(w),e=N.get(k);if(e)e.add(a);else N.set(k,a.clone())}}
+  for(const e of N.values())e.normalize();const S=(x,l,u)=>{const t=Math.max(0,Math.min(1,(x-l)/(u-l)));return t*t*(3-2*t)};
+  const pos=new Float32Array(n*3);for(let i=0;i<n;i++){const w=V[i],e=N.get(key(w)),y=Math.abs(w.y)*KD_YAY_BOY.k,c=S(y,KD_YAY_BOY.kabza[0],KD_YAY_BOY.kabza[1]),u=S(Math.max(0,.72-y),0,.16),kk=1+(KD_YAY_BOY.k-1)*c;v.set(w.x*(w.x>.05?KD_YAY_BOY.k:kk),w.y*KD_YAY_BOY.k,w.z*kk);if(e)v.addScaledVector(e,KD_YAY_BOY.kalin*c*(.35+.65*u));v.applyMatrix4(I).toArray(pos,i*3)}
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeBoundingBox();g.computeBoundingSphere()})}
+
 // 222: hançerler son ölçüsünde üretilir (tools/ekipman/silah_nin2.py). Kabza ele göre, ağız boyu .56-.65 m; savaş menziline dokunmaz.
 function kdNinSilah(yay,tier){
  const t=kdKosYol(tier)?tier:Math.max(0,Math.min(KD_GEAR_TIERS-1,tier|0)),key=(yay?'nin_y':'nin_h')+t;if(KD_NIN_SILAH.has(key))return KD_NIN_SILAH.get(key);KD_NIN_SILAH.set(key,null);
- kdLoadAsset(kdKosYol(t)||'assets/silah/'+key+'.glb',{profile:'static'}).then(g=>{const inner=new THREE.Group();inner.name='kd_silah_'+(yay?'niny':'ninh')+t;inner.add(g.scene);const solM=kdKosSolAyir(inner,t),box=new THREE.Box3().setFromObject(inner),gripLen=box.max.y-box.min.y;
+ kdLoadAsset(kdKosYol(t)||'assets/silah/'+key+'.glb',{profile:'static'}).then(g=>{const inner=new THREE.Group();inner.name='kd_silah_'+(yay?'niny':'ninh')+t;inner.add(g.scene);if(yay)kdYayBuyut(inner);const solM=kdKosSolAyir(inner,t),box=new THREE.Box3().setFromObject(inner),gripLen=box.max.y-box.min.y;
   inner.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.material=reg(o.material.clone());o.material.side=THREE.DoubleSide;
    if(yay){ // çekilince bükülen kollar
-    o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,d=new Float32Array(p.count*3),v=new THREE.Vector3(),L=KD_NIN_UC[t][1],inv=new THREE.Matrix3().setFromMatrix4(o.matrixWorld).invert();
+    o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,d=new Float32Array(p.count*3),v=new THREE.Vector3(),L=KD_NIN_UC[t][1]*KD_YAY_BOY.k,inv=new THREE.Matrix3().setFromMatrix4(o.matrixWorld).invert();
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const u=Math.min(1.15,Math.max(0,Math.abs(v.y)/L-.14)/.86),dv=new THREE.Vector3(.105*u**1.8,-Math.sign(v.y)*.062*u**1.6,0).applyMatrix3(inv);d.set(dv.toArray(),i*3)}
     o.geometry=o.geometry.clone();o.geometry.morphTargetsRelative=true;const at=new THREE.BufferAttribute(d,3);at.name='kdCek';o.geometry.morphAttributes.position=[at];o.updateMorphTargets()}});
   inner.userData={axis:new THREE.Vector3(0,1,0),len:gripLen,bladeStart:.07,bladeEnd:box.max.y,box};
@@ -322,7 +334,7 @@ function kdNinSilah(yay,tier){
  }).catch(e=>console.warn('Ninja silahı',key,e));return null;
 }
 // Kirişin bağlandığı uçlar (tools/ekipman/silah_nin2.py): [x, y]; alt uç aynadır.
-const KD_NIN_UC=[[0.12,0.6],[0.108,0.64],[0.148,0.672],[0.118,0.676],[0.12,0.705],[0.116,0.69],[0.116,0.664],[0.118,0.694],[0.118,0.69],[0.118,0.67],[0.12,0.7],[0.118,0.706],[0.118,0.566],[0.124,0.735]],kdNinUc=t=>{const [x,y]=KD_NIN_UC[t]||KD_NIN_UC[0];return [[x,y],[x,-y]]};
+const KD_NIN_UC=[[0.12,0.6],[0.108,0.64],[0.148,0.672],[0.118,0.676],[0.12,0.705],[0.116,0.69],[0.116,0.664],[0.118,0.694],[0.118,0.69],[0.118,0.67],[0.12,0.7],[0.118,0.706],[0.118,0.566],[0.124,0.735]],kdNinUc=t=>{const [x,y]=(KD_NIN_UC[t]||KD_NIN_UC[0]).map(v=>v*KD_YAY_BOY.k);return [[x,y],[x,-y]]};
 const kdNinSilahKey=it=>it?(it.yay?'y':'h')+(it.tier|0)+'_'+(it.plus|0)+(kdNinSilah(it.yay,it.tier)?'':'~'):'bos';
 function kdNinBirak(actor){const r=actor?.kdNin;if(!r)return;for(const h of r.holders){kdForgeGlowDrop(h);kdUnbindWeaponSocket(actor,h);h.traverse(o=>{if(o.userData.kdNinOwn)o.material.dispose()})}r.kiris?.removeFromParent();r.kiris?.geometry.dispose();r.kiris?.material.dispose();r.iz?.forEach(z=>{z.m.removeFromParent();z.m.geometry.dispose()});actor.kdNin=null}
 function kdNinTak(actor,it){

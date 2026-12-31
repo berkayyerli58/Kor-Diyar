@@ -151,9 +151,17 @@ def yont(f,lo,hi,h,hedef):
     return P,I
 def grad(f,p,e=.001):
     d=np.eye(3)*e;return unit(np.stack([f(p+d[k])-f(p-d[k]) for k in range(3)],-1))
-def kiz_taban(s,mayo,cizme_ic,ust=.10,yirt=.115,er=None):
+def duz_sort(c):
+    c0=C('17171b')
+    return np.ones((c.h,c.w,3))*c0,np.full((c.h,c.w),.62),np.zeros((c.h,c.w)),np.zeros((c.h,c.w))
+def sortlu(ten,kumas_,boy,alttan=False):
+    """Bacağın üst bölümü kumaş, altı ten: kısa şort."""
+    def f(c):
+        a,b=ten(c),kumas_(c);v=c.H-c.v if alttan else c.v;m=B.ss(-boy-.0015,-boy+.0015,-v);h=B.ss(-boy+.007,-boy+.009,-v)*0+B.ss(-boy-.0005,-boy+.0015,-v)*(1-B.ss(-boy+.007,-boy+.009,-v));L=[a[i]*(1-(m if np.ndim(a[i])==2 else m[...,None]))+b[i]*(m if np.ndim(b[i])==2 else m[...,None]) for i in range(4)];L[0]=L[0]*(1-.35*h)[...,None];L[3]=L[3]+Hm(c,m*.0012);return tuple(L)
+    return f
+def kiz_taban(s,mayo,cizme_ic,ust=.10,yirt=.115,er=None,sort=0):
     """Kadın kesiminin tabanı: ten, eklem kaynağı ve yüksek kesim alt parça."""
-    T=skin();y=s.anc()[0];s.under(T,T,T,cizme_ic,off=.0015);[s.kaynak(S,k_) for S in LR for k_ in('arm','leg')];s.torso_plate(y-.078,y+ust,-180*D,180*D,.0045,mayo,None,18,60,None,.003,'',(lambda q:0*q,lambda q:yirt*np.abs(np.sin(q*np.pi))**1.5))
+    T=skin();y=s.anc()[0];s.under(sortlu(T,duz_sort,.17,True) if sort else T,T,sortlu(T,duz_sort,sort) if sort else T,cizme_ic,off=.0015);[s.kaynak(S,k_,**(dict(ten='17171b') if sort and k_=='leg' else {})) for S in LR for k_ in('arm','leg')];s.torso_plate(y-.078,y+ust,-180*D,180*D,.0045,mayo,None,18,60,None,.003,'',(lambda q:0*q,lambda q:yirt*np.abs(np.sin(q*np.pi))**1.5))
 class Ek:
     """Beden sınıflarının üstüne: yontu parçası, ayna dokusu, ortak pişirme."""
     def yontu(s,f,lo,hi,A,malz,h=.004,hedef=3000,yer=None,ppmk=1.):
@@ -161,9 +169,11 @@ class Ek:
         import xatlas
         P,I=yont(f,lo,hi,h,hedef);vm,I2,uv=xatlas.parametrize(P.astype(np.float32),I.astype(np.uint32));P=P[vm];N=grad(f,P,.0016);t=P[I2];u=uv[I2];al=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1).sum();d1,d2=u[:,1]-u[:,0],u[:,2]-u[:,0];au=np.abs(d1[:,0]*d2[:,1]-d1[:,1]*d2[:,0]).sum();uv=uv*np.sqrt(al/au)*ppmk
         g=yer or (lambda q:q);W=g(P);Nw=unit(g(P+N*.001)-W);s.parts.append(dict(P=W,N=Nw,UV=uv,A=A(W) if callable(A) else np.repeat(np.asarray(A).reshape(1,-1),len(P),0),I=I2.astype(int),yontu=(f,malz,P,g)));return s.parts[-1]
-    def kapla(s,dosya,yer,A,boya,ppmk=1.):
+    def kapla(s,dosya,yer,A,boya,ppmk=1.,ayna=False):
         """Hazır dokulu parça (ejder_bas.py çıktısı): yeni atlasa yeniden açılır, dokusu ve kabartması kaynağından okunur."""
-        import xatlas;d=np.load(dosya);P,N,I,U=[d[k].astype(float) if k!='I' else d[k].astype(int) for k in('P','N','I','U')];ln=np.linalg.norm(N,axis=1);bz=~np.isfinite(ln)|(ln<.2);fn=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]);G=np.zeros_like(P);[np.add.at(G,I[:,q],fn) for q in range(3)];N=unit(np.where(bz[:,None],unit(G+[0,0,1e-9]),np.nan_to_num(N)));vm,I2,uv=xatlas.parametrize(P.astype(np.float32),I.astype(np.uint32),N.astype(np.float32));P,N=P[vm],N[vm];W=yer(P);Nw=unit(yer(P+N*.001)-W);t=W[I2];u=uv[I2];al=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1).sum();d1,d2=u[:,1]-u[:,0],u[:,2]-u[:,0];au=np.abs(d1[:,0]*d2[:,1]-d1[:,1]*d2[:,0]).sum()
+        import xatlas;d=np.load(dosya);P,N,I,U=[d[k].astype(float) if k!='I' else d[k].astype(int) for k in('P','N','I','U')]
+        if ayna:I,U=I[:,::-1].copy(),U[:,::-1].copy()
+        ln=np.linalg.norm(N,axis=1);bz=~np.isfinite(ln)|(ln<.2);fn=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]);G=np.zeros_like(P);[np.add.at(G,I[:,q],fn) for q in range(3)];N=unit(np.where(bz[:,None],unit(G+[0,0,1e-9]),np.nan_to_num(N)));vm,I2,uv=xatlas.parametrize(P.astype(np.float32),I.astype(np.uint32),N.astype(np.float32));P,N=P[vm],N[vm];W=yer(P);Nw=unit(yer(P+N*.001)-W);t=W[I2];u=uv[I2];al=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1).sum();d1,d2=u[:,1]-u[:,0],u[:,2]-u[:,0];au=np.abs(d1[:,0]*d2[:,1]-d1[:,1]*d2[:,0]).sum()
         s.parts.append(dict(P=W,N=Nw,UV=uv*np.sqrt(al/au)*ppmk,A=A(W) if callable(A) else np.repeat(np.asarray(A).reshape(1,-1),len(P),0),I=I2.astype(int),kapla=(P,N,U,d['col'],d['rm'],d['nor'],boya,yer)));return s.parts[-1]
     def _yuzey(s,tb,t0,t1,n=110,m=96,uc=False):
         """Uzuv/gövde borusunun yüzeyinden yaklaşık işaretli uzaklık."""

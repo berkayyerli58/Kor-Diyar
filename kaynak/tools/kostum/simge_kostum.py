@@ -12,6 +12,8 @@ cam=bpy.data.objects.new('c',bpy.data.cameras.new('c'));cam.data.type='ORTHO';ca
 for id,cins,cls,tur,yay in T:
     if sys.argv[1:] and id not in sys.argv[1:]:continue
     zirh=tur=='zirh';f=D+id+({'e':'_war','k':'_spi'}[cins] if zirh else '')+'.glb'
+    ham=f.replace(D,'/root/isler/kostum/cikti/')# sıkıştırılmamış asıl dosya ve renk eşlerinin tam kopyası burada
+    if os.path.exists(ham):f=ham
     if not os.path.exists(f):print('yok',id);continue
     h=2 if zirh or cls in('nin','spi') or cls=='war' and not yay else 3;once=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=f);y=[o for o in bpy.data.objects if o not in once]
     for o in y:
@@ -21,6 +23,6 @@ for id,cins,cls,tur,yay in T:
     for o in y:
         if o.parent is None:o.matrix_world=R@o.matrix_world
     bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();P=[o.evaluated_get(dg).matrix_world@v.co for o in y if o.type=='MESH' and not o.hide_render for v in o.evaluated_get(dg).data.vertices]
-    lo=[min(p[i] for p in P) for i in(0,1,2)];hi=[max(p[i] for p in P) for i in(0,1,2)];cam.location=((lo[0]+hi[0])/2,-6,(lo[2]+hi[2])/2);b=max((hi[2]-lo[2])*1.03,(hi[0]-lo[0])*h*1.03);S.render.resolution_x,S.render.resolution_y=256,256*h;cam.data.ortho_scale=b;S.render.filepath='/tmp/sg/_s.png';bpy.ops.render.render(write_still=True)
-    Image.open('/tmp/sg/_s.png').convert('RGBA').resize((128,128*h),Image.LANCZOS).save(O+'kos_'+id+'.webp','WEBP',quality=90,method=6);print(id,h,flush=True)
+    lo=[min(p[i] for p in P) for i in(0,1,2)];hi=[max(p[i] for p in P) for i in(0,1,2)];cam.location=((lo[0]+hi[0])/2,-6,(lo[2]+hi[2])/2);b=max((hi[2]-lo[2])*1.03,(hi[0]-lo[0])*h*1.03);S.render.resolution_x,S.render.resolution_y=256,256*h;cam.data.ortho_scale=b;S.render.filepath='/tmp/sg/_s%d.png'%os.getpid();bpy.ops.render.render(write_still=True)
+    Image.open('/tmp/sg/_s%d.png'%os.getpid()).convert('RGBA').resize((128,128*h),Image.LANCZOS).save(O+'kos_'+id+'.webp','WEBP',quality=90,method=6);print(id,h,flush=True)
     for o in y:bpy.data.objects.remove(o,do_unlink=True)
