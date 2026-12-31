@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.296 — At seviyesi ve H tuşu düzeltmesi
+- H tuşu iki ekranı birden açıyordu: `base_pre.js` içindeki eski `#intro` yardım kısayolu kaldırıldı, H yalnız Atım penceresinindir.
+- Yönetim paneli > Oyuncular > At seviyesi: `KD_GIVE.at` (sayı: o seviye, `{art:n}`: üstüne ekle). İmzalı yönetici yolundan gider; atı olmayana at ve madalyon verir, adı korur. Görünen seviye `look.atLv` ile gelir.
+- Kendi karakterinde oyun içinde denendi. İkinci gerçek oyuncuya gönderim denenmedi; iki tarafın da 296 olması gerekir.
+
 ## 2027.01.01.295 — At becerileri ve yavru binekler
 - `src/game_at_beceri.js` (yeni, derlemede en sonda): at becerileri, X gösterisi, tam takım gücü, yavru binekler. Kendi atının (`mount===AT.m`) dışında hiçbir şey açılmaz.
 - Çubuk: `kdQuickSlots` binince görünüm döndürür (ilk dört göz `kind:'atb'`), `P.quickSlots` değişmez. Hareket dalı `base_pre.js` içinde `dash.at` ile ayrıldı; eski atılış aynı.

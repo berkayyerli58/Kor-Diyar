@@ -1,6 +1,13 @@
 {
- "surum": "2027.01.01.295",
+ "surum": "2027.01.01.296",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "At seviyesi ve H tuşu düzeltmesi",
+   "maddeler": [
+    "H tuşu artık yalnız Atım penceresini açar; üstüne binen eski yardım ekranı kaldırıldı."
+   ]
+  },
   {
    "tarih": "1 Ocak",
    "baslik": "At becerileri ve yavru binekler",

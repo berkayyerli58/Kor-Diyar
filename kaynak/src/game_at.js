@@ -294,4 +294,18 @@ KD_DP_B.at=()=>{const a=kdAtA();return '<p class="note">At seviyesi yalnız hare
 document.addEventListener('click',e=>{const b=e.target.closest?.('#admBd [data-at-adm]');if(!b||!kdDpHak()||!started)return;const ad=P.at?.ad;kdAtVer(+b.dataset.atAdm);P.at.ad=ad||'';admLog('At seviyesi: '+P.at.lv);log('Atın Sv. '+P.at.lv+' yapıldı.','#9fd0ff');renderAdm()});
 KD_STABLE_SPOTS.at=[0,3];
 addEventListener('keydown',e=>{if(e.code!=='KeyH'||e.ctrlKey||e.altKey||e.metaKey||e.repeat||typing(e)||!started||PAUSED)return;e.preventDefault();if(!$('#wSys').hidden&&sysKind==='atim')$('#wSys').hidden=true;else openSys('atim')});
+/* Yönetim paneli > Oyuncular: atın seviyesi. İşlem öteki verme işlemleri gibi imzalıdır ve oyuncunun kendi bilgisayarında uygulanır.
+   Sayı: atı o seviyeye getirir · {art:n}: üstüne ekler. Atı olmayana at ve madalyon da verilir; atın adı korunur. */
+KD_GIVE.at=v=>{const c=kdAtVar()?P.at.lv:0,art=v&&typeof v==='object';if(art&&c>=KD_AT.enCok)return 'At zaten en yüksek seviyede: '+c;const lv=art?Math.min(KD_AT.enCok,c+kdInt(v.art,1,KD_AT.enCok)):kdInt(v,1,KD_AT.enCok);
+ kdAtVer(lv);kdAtTazele();return (c?'At seviyesi '+lv:'At ve madalyon, at seviyesi '+lv)+' · '+KD_AT_KADEME[kdAtKademe(lv)][1]};
+kdDraft.at=10;
+{const o=kdLook;kdLook=function(){const l=o.apply(this,arguments);l.atLv=kdAtVar()?P.at.lv:0;return l}}
+const kdAtAdmLv=k=>{if(k==='ben')return kdAtVar()?P.at.lv:0;const v=kdFast.get(k)?.look?.atLv;return Number.isInteger(v)&&v>=0&&v<=KD_AT.enCok?v:null};
+{const o=kdPlayersTab;kdPlayersTab=function(){const h=o.apply(this,arguments),i=h.indexOf('<div class="kd-ar"><span>Akçe</span>');if(i<0)return h;const lv=kdAtAdmLv(kdPick);
+ return h.slice(0,i)+'<div class="kd-ar"><span>At seviyesi</span><input type="number" min="1" max="'+KD_AT.enCok+'" value="'+kdDraft.at+'" data-pd="at"><button class="k-btn" data-at-pl="yap">Yap</button><button class="k-btn" data-at-pl="art"'+(lv===KD_AT.enCok?' disabled':'')+'>+1 Seviye</button><small>'+(lv===null?'':lv?'Şu an: '+lv+' · '+KD_AT_KADEME[kdAtKademe(lv)][1]:'Atı yok; verince atı da olur')+'</small></div>'+h.slice(i)}}
+// Yeni seviye karşıdan gelince satır tazelenir; yazı yazılan kutu bozulmaz.
+const kdAtAdmTazele=()=>{if(tab==='players'&&!$('#wAdm').hidden&&!typing({target:document.activeElement}))renderAdm()};
+document.addEventListener('click',e=>{const b=e.target.closest?.('#admBd [data-at-pl]');if(!b||b.disabled||!staffCan('players')||!started)return;const n=kdOnline().find(x=>x[0]===kdPick)?.[1]||'Oyuncu';
+ kdAdminDo(kdPick,'at',b.dataset.atPl==='art'?{art:1}:kdInt(kdDraft.at,1,KD_AT.enCok),n).then(()=>kdAtAdmTazele())});
+{const o=kdNet.on.ga;kdNet.on.ga=function(m){const r=o.apply(this,arguments);setTimeout(kdAtAdmTazele,900);setTimeout(kdAtAdmTazele,2600);return r}}
 window.__at={ver:lv=>{kdAtVer(lv||1);return P.at},cagir:kdAtCagir,gonder:kdAtGonder,tus:kdAtTus,dur:()=>AT?{d:AT.durum,x:+AT.x.toFixed(2),z:+AT.z.toFixed(2),yaw:+AT.yaw.toFixed(2),hiz:+AT.hiz.toFixed(2),ey:AT.ey?.k,klip:AT.m?.an.cur?.getClip().name,takim:AT.m?.kdTakim,parca:AT.m?.kdKosum?.length,binili:!!mount&&mount===AT.m}:null,lider:v=>{kdAtLider=()=>v},takim:lv=>{P.at.lv=lv;calc()},kazan:kdAtKazan,at:()=>AT,P:()=>P};
