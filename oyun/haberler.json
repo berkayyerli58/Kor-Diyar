@@ -1,6 +1,18 @@
 {
- "surum": "2027.01.01.294",
+ "surum": "2027.01.01.295",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "At becerileri ve yavru binekler",
+   "maddeler": [
+    "Atının dört becerisi oldu: Dörtnal Hücumu, Eyer Kasırgası, Şaha Kalkış ve Rüzgâr Nefesi. Ata binince 1, 2, 3 ve 4 tuşları bunlara geçer, inince kendi dizilimin geri gelir.",
+    "Beceriler at seviyesi 1, 5, 10 ve 15'te açılır; atın geliştikçe güçlenir. Ayrıntılar H tuşuyla açılan Atım penceresinde.",
+    "Tam takım gücü: silah, zırh ve binek kostümün aynı takımdansa ata bindiğinde takımının renginde dev kanatlar açılır; ateş, yıldırım, ışık ya da gölge çevreni sarar.",
+    "Yavru binekler: sahip olduğun her binek kostümünün minik hâli peşinden gelebilir. Pet penceresinden (P) seç.",
+    "X tuşu: bineğin şaha kalkar ve kendi sesiyle gösteri yapar.",
+    "Yavrular ve tam takım gücü yalnız görünüş içindir, güç vermez."
+   ]
+  },
   {
    "tarih": "1 Ocak",
    "baslik": "26 binek kostümü",

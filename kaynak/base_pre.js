@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2027.01.01.294';window.__version=GAME_BUILD;
+const GAME_BUILD='2027.01.01.295';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1161,7 +1161,8 @@ function update(dt){const hairPX=P.x,hairPZ=P.z;now+=dt;frameN++;
  let ix=0,iz=0;if(keys.KeyW||keys.ArrowUp)iz+=1;if(keys.KeyS||keys.ArrowDown)iz-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
  moving=false;
  if(!dead&&!(kdHold>0)&&!kdWarSequence?.spin){
-  if(dash){const st=Math.min(dash.left,40*dt);for(let k=0;k<st;k+=.5){const nx=P.x+dash.dx*.5,nz=P.z+dash.dz*.5;if(!moveOk(P.x,P.z,nx,nz)||typeof kdDuelBlocks==="function"&&kdDuelBlocks(P.x,P.z,nx,nz)){dash.left=0;break}P.x=nx;P.z=nz;inR(P.x,P.z,dash.s.radius).forEach(e=>dash.hit.add(e))}
+  if(dash?.at){if(kdAtbAdim(dt))moving=true}// at becerileri: game_at_beceri.js
+  else if(dash){const st=Math.min(dash.left,40*dt);for(let k=0;k<st;k+=.5){const nx=P.x+dash.dx*.5,nz=P.z+dash.dz*.5;if(!moveOk(P.x,P.z,nx,nz)||typeof kdDuelBlocks==="function"&&kdDuelBlocks(P.x,P.z,nx,nz)){dash.left=0;break}P.x=nx;P.z=nz;inR(P.x,P.z,dash.s.radius).forEach(e=>dash.hit.add(e))}
    dash.left-=st;face=Math.atan2(dash.dx,dash.dz);if(dash.left<=0){dash.hit.forEach(e=>hurtEnt(e,dash.s.mult));ringFx(P.x,gY(P.x,P.z)+.4,P.z,dash.s.radius,0xff9a50,.4);if(me&&!/^kd_wsk_dash/.test(kdFlowClip()))me.an.once('atk2',1.5);dashImpact(dash.s,dash.st||0);dash=null}}
   else{const fx_=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx_;let dx=fx_*iz+rx*ix,dz=fz*iz+rz*ix;
    // SPACE yalnız saldırı animasyonundaki kontrollü adımı üretir; normal koşu başlatmaz.
@@ -1822,7 +1823,7 @@ function castAim(i,x,z,direct){const s=skStat(i);if(!direct){if(cds[i]>0||P.mp<s
   inR(x,z,s.radius).forEach(e=>hurtEnt(e,s.mult))})}
 // Hücum bitişi: varolan dash mantığı sonunda çağrılır
 function dashImpact(s,st){const col=STG_COL[st];ringFx(P.x,gY(P.x,P.z)+.4,P.z,s.radius*1.3,col,.45);flash(P.x,P.y+1,P.z,col,3,.25);sparkFx(P.x,P.y+.4,P.z,col,Math.round(10*VQ()));if(st>=2)decal(P.x,P.z,TX.crack,0xffc080,s.radius*2,1.4,.7);lightBurst(P.x,P.y+1,P.z,col,25,.25)}
-let dashTrailT=0;function tickDashFx(dt){if(!dash)return;dashTrailT-=dt;if(dashTrailT<=0){dashTrailT=.03;flash(P.x,P.y+1,P.z,STG_COL[dash.st||0],1.2,.3)}}
+let dashTrailT=0;function tickDashFx(dt){if(!dash||dash.at)return;dashTrailT-=dt;if(dashTrailT<=0){dashTrailT=.03;flash(P.x,P.y+1,P.z,STG_COL[dash.st||0],1.2,.3)}}
 
 /* =================== SESLER (kategori, önbellek, sınır, konum) =================== */
 const SND={buf:{},list:{},live:0,max:14};
@@ -1880,7 +1881,7 @@ function optsHTML(){const c=P.ctl;const cb=(k,l,o=c,g='ctl')=>`<label class="chk
  return`<h4>Fare ve kamera</h4>${rg('sens','Fare hassasiyeti',.3,2.5,.1)}${rg('zoom','Yakınlaştırma hızı',.3,3,.1)}${rg('follow','Hedef takip mesafesi (m)',15,80,5)}${cb('clickMove','Tıklayarak hareket')}${cb('autoAtk','Hedefe tıklayınca otomatik saldırı')}
  <h4>Savaş ve ekran</h4>${cb('impactShake','Darbe sarsıntısı')}${cb('dmgNums','Hasar rakamlarını göster')}${cb('names','Yaratık isimlerini göster')}${cb('autoPot','Otomatik HP iksiri',P.opt,'opt')}${rg('autoPct','Otomatik iksir eşiği %',15,70,5,P.opt,'opt')}
  <h4>Otomatik toplama</h4>${cb('autoLoot','Yakındaki eşyaları otomatik topla')}${[['gold','Akçe'],['pot','İksir'],['equip','Ekipman'],['book','Beceri kitabı'],['mat','Malzeme'],['rare','Nadir eşyalar']].map(([k,l])=>cb(k,l,c.lootF,'lf')).join('')}
- <p class="note">Kısayollar: W A S D hareket · sol tık yürü, saldır, konuş, topla · sağ tık sürükle kamera · 1-4 yetenek · Q iksir · Z topla · E konuş · Ctrl+G bineğe bin/in · Tab hedef değiştir · I U K L J G O pencereler · Esc iptal</p>`}
+ <p class="note">Kısayollar: W A S D hareket · sol tık yürü, saldır, konuş, topla · sağ tık sürükle kamera · 1-4 yetenek · Q iksir · Z topla · E konuş · Ctrl+G bineğe bin/in · X binek gösterisi · Tab hedef değiştir · I U K L J G O pencereler · Esc iptal</p>`}
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.opt;if(!p)return;const [g,k]=p.split('.');const o=g==='ctl'?P.ctl:g==='opt'?P.opt:P.ctl.lootF;o[k]=e.target.type==='checkbox'?e.target.checked:parseFloat(e.target.value);const b=e.target.parentNode.querySelector('b');if(b)b.textContent=o[k];save()});
 // otomatik toplama (filtreli)
 let alT=0;function tickAutoLoot(dt){if(!P.ctl.autoLoot||dead)return;alT-=dt;if(alT>0)return;alT=.4;const f=P.ctl.lootF;

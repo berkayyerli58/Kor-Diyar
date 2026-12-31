@@ -1101,5 +1101,10 @@
    "ilahi.glb": "Meshy_AI_Celestial_Pegasus_Knight_20261225_texture.glb"
   },
   "simgeler": "kos_*_binek.webp: aynı modellerden kaynak/tools/binek/simge.py ile çekildi."
+ },
+ "at_beceri_2027_01_01": {
+  "simgeler": "oyun/assets/ui/at_beceri.webp: oyunun kendi atının siluetinden kaynak/tools/ikon/at_beceri.py ile çizildi, özgün.",
+  "efektler": "Beceri, kanat, yıldırım ve halka efektleri game_at_beceri.js içinde kodla üretilir; dış doku yok.",
+  "sesler": "Yeni kayıt eklenmedi, oyundaki sesler kullanılır."
  }
 }
