@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.31.291",
+ "surum": "2026.12.31.292",
  "haberler": [
+  {
+   "tarih": "31 Aralık",
+   "baslik": "Ejderha Gücü efektleri",
+   "maddeler": [
+    "Ejderha Darbesi: ejderhanın arkasında geniş, ışıklı duman ve hız çizgileri kalır.",
+    "Ejderha Kükremesi: çevrende geniş duman patlaması, işlemeli yer halkası, yükselen ışık telleri ve ortada parlama. Yükselen ejderhalar da iz bırakır.",
+    "Kutsama: süresi boyunca bedenini dışa bakan ışık dişleri sarar, ayağının altında aynı renkte dumanlı ışık halesi durur. Düşük opaklıktadır, karakterini kapatmaz.",
+    "Renkler değişmedi: Normal, Master, Grand Master ve Perfect Master kendi renginde. Hasar, menzil ve bekleme süreleri de aynı."
+   ]
+  },
   {
    "tarih": "31 Aralık",
    "baslik": "26 takım: her silaha ayrı kostüm",
