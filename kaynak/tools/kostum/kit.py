@@ -3,7 +3,8 @@ Ortak kurallar: her köşe [n,3] metre, y yukarı, z öne; kemik ağırlığı A
 import sys,os,ctypes,numpy as np,cv2
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../ekipman'))
 _a=sys.argv;sys.argv=['x','/root/isler/kostum/cikti','/tmp/arm']
-from tasarim2 import *
+from zirh_nin import *
+from kisa import eldiven,cizme,skin
 sys.argv=_a
 import boya as B, yaz
 from scipy.spatial import cKDTree
@@ -23,6 +24,16 @@ def dal(x,y,a,l,w,yon=1,tur=.95):
     """Ana kıvrım + iki yan yaprak + karşı kıvrım: bir levhayı dolduran bitkisel işleme."""
     m=voluta(x,y,a,l,yon*tur,w);i,j=int(len(m)*.30),int(len(m)*.48);r=np.degrees(np.arctan2(*(m[i+1,:2]-m[i-1,:2])[::-1]));r2=np.degrees(np.arctan2(*(m[j+1,:2]-m[j-1,:2])[::-1]))
     return [m,voluta(m[i,0],m[i,1],r-yon*34,l*.46,-yon*.85,w*.74),voluta(m[j,0],m[j,1],r2-yon*30,l*.26,-yon*.55,w*.6),voluta(x,y,a+yon*52,l*.34,yon*.8,w*.66)]
+def tirman(c,n=4,boy=.24,w=.0040,yon=1,seyrek=.55,ust=0):
+    """Etek ucundan yukarı tırmanan, boyu değişen sarmaşık işleme; ust>0 ise üst kenardan aşağı da iner."""
+    L=[];rg=np.random.default_rng(int(c.W*7919+c.H*331)%99991);X=np.linspace(.02,.94,n)*c.W/2
+    for i,x in enumerate(X):
+        l=min(boy*(1-.42*(i/max(1,n-1))**1.3)*rg.uniform(.85,1.12),c.H*.80);y=c.H-.018;g=yon*(1 if i%2 else -1);L.append(voluta(x,y,-90+g*rg.uniform(4,12),l,-g*rg.uniform(.55,.95),w,us=3.2));m=L[-1]
+        for f,q in((.22,.42),(.42,.34),(.60,.24)):
+            j=int(len(m)*f);r=np.degrees(np.arctan2(*(m[j+1,:2]-m[j-1,:2])[::-1]));h=g*(1 if int(f*10)%4==2 else -1);L.append(voluta(m[j,0],m[j,1],r+h*38,l*q,h*rg.uniform(.6,.95),w*.72))
+    if ust:
+        for i,x in enumerate(np.linspace(.0,.8,max(2,n-1))*c.W/2):L+=dal(x,.012,78,min(ust,c.H*.4),w*.8,1 if i%2 else -1)
+    return L
 def yay(P,w0,w1=.0,n=40):
     """Noktalardan geçen yumuşak çizgi; w0 kökte, w1 uçta."""
     P=np.asarray(P,float);t=np.linspace(0,1,n);u=np.linspace(0,1,len(P));L=np.stack([np.interp(t,u,P[:,k]) for k in range(2)],1);L=gaussian_filter1d(L,n/len(P)/2.6,axis=0,mode='nearest');L[0]=P[0];L[-1]=P[-1]
@@ -137,16 +148,44 @@ def yont(f,lo,hi,h,hedef):
     return P,I
 def grad(f,p,e=.001):
     d=np.eye(3)*e;return unit(np.stack([f(p+d[k])-f(p-d[k]) for k in range(3)],-1))
-class Kostum(S2):
-    """S2 üstüne: yontu parçası, ayna dokusu, ortak pişirme."""
+class Ek:
+    """Beden sınıflarının üstüne: yontu parçası, ayna dokusu, ortak pişirme."""
     def yontu(s,f,lo,hi,A,malz,h=.004,hedef=3000,yer=None,ppmk=1.):
         """f yerel uzayda SDF; yer(P)->dünya; malz(p,n)->(renk,pürüz,metal,ışıma) yerel noktada."""
         import xatlas
         P,I=yont(f,lo,hi,h,hedef);vm,I2,uv=xatlas.parametrize(P.astype(np.float32),I.astype(np.uint32));P=P[vm];N=grad(f,P,.0016);t=P[I2];u=uv[I2];al=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1).sum();d1,d2=u[:,1]-u[:,0],u[:,2]-u[:,0];au=np.abs(d1[:,0]*d2[:,1]-d1[:,1]*d2[:,0]).sum();uv=uv*np.sqrt(al/au)*ppmk
         g=yer or (lambda q:q);W=g(P);Nw=unit(g(P+N*.001)-W);s.parts.append(dict(P=W,N=Nw,UV=uv,A=A(W) if callable(A) else np.repeat(np.asarray(A).reshape(1,-1),len(P),0),I=I2.astype(int),yontu=(f,malz,P,g)));return s.parts[-1]
+    def _yuzey(s,tb,t0,t1,n=110,m=96,uc=False):
+        """Uzuv/gövde borusunun yüzeyinden yaklaşık işaretli uzaklık."""
+        T,H=np.meshgrid(np.linspace(t0,t1,n),np.linspace(-np.pi,np.pi,m,endpoint=False),indexing='ij');P=tb.pos(T.ravel(),H.ravel(),tb.r(T.ravel(),H.ravel())).reshape(n,m,3);du=np.gradient(P,axis=0);dv=np.roll(P,-1,1)-np.roll(P,1,1);N=unit(np.cross(du,dv));c=P.mean(1,keepdims=True);N=N*np.sign(((P-c)*N).sum(-1,keepdims=True));k=cKDTree(P.reshape(-1,3));Q,M_=P.reshape(-1,3),N.reshape(-1,3);c0=c[0,0];ax=unit(c[8,0]-c[0,0])
+        def f(p):
+            _,i=k.query(p,k=5);d=((p[:,None]-Q[i])*M_[i]).sum(-1).mean(1);return cik(d,(p-c0)@ax+uc,.018) if uc else d
+        return f
+    def kaynak(s,S,ne='arm',ten='dcb9ac',k=.030,of=.0011,h=.0052,hedef=2600):
+        """Gövde ile kol/bacak başını eklem izi bırakmadan birleştiren ten yüzeyi."""
+        g=s.L[S]['sg'];tb=s.L[S][ne];A_=s.L[S]['A'] if ne=='arm' else tb.pos(np.array([.02]),np.array([0.]),np.array([0.]))[0];fg=s._yuzey(s.t,0,s.t.len);fu=s._yuzey(tb,.0,min(tb.len,.34),uc=.012 if ne=='arm' else .045);L=(.105,.140,.130) if ne=='arm' else (.130,.175,.170)
+        ic=s.t.C[0,0]
+        def f(p):
+            w=p+A_;d=birl(fg(w),fu(w),k)-of+.0045*ss(.58,.93,(np.abs(p)/np.array(L)).max(-1))
+            # kutunun dış yüzünde yüzey açık kalır, kapak üretilmez
+            return d
+        P,I=yont(f,-np.array(L),np.array(L),h,hedef);t=P[I];q=np.abs(P)/np.array(L);ok=(q[I].max(-1).max(-1)<.95)
+        I=I[ok]
+        if not len(I):return
+        us=np.unique(I);mp=np.full(len(P),-1);mp[us]=np.arange(len(us));P,I=P[us],mp[I]
+        import xatlas;vm,I2,uv=xatlas.parametrize(P.astype(np.float32),I.astype(np.uint32));P=P[vm];N=grad(f,P,.0030);al=np.linalg.norm(np.cross(P[I2][:,1]-P[I2][:,0],P[I2][:,2]-P[I2][:,0]),axis=1).sum();e1,e2=uv[I2][:,1]-uv[I2][:,0],uv[I2][:,2]-uv[I2][:,0];au=np.abs(e1[:,0]*e2[:,1]-e1[:,1]*e2[:,0]).sum();uv=uv*np.sqrt(al/au)*.7;W=P+A_
+        r=fu(W)-fg(W);w=ss(.030,-.030,r)
+        A=s.bone(W,Spine2=.45,**{S+'Shoulder':.55})*(1-w)[:,None]+s.bone(W,**{S+'Arm':1.})*w[:,None] if ne=='arm' else s.wt(W[:,1])*(1-w)[:,None]+s.bone(W,**{S+'UpLeg':1.})*w[:,None]
+        c=C(ten)
+        def mz(p,n):v=.96+.05*np.sin(p@np.array([61.,43,37]));return c[None]*v[:,None],np.full(len(p),.52),np.zeros(len(p)),np.zeros((len(p),3))
+        s.parts.append(dict(P=W,N=N,UV=uv,A=A,I=I2.astype(int),yontu=(f,mz,P,lambda q:q+A_),ten=1))
     def bel_ince(s,k=.10,g=.10,y=None):
         """Bel ölçüsünü inceltir (V gövde)."""
         y=s.hip+.075 if y is None else y;t=s.t;t.R=t.R*(1-k*np.exp(-((t.t+s.y0-y)/g)**2))[:,None]
+    def bacak_ince(s,ust=.95,diz=.90,alt=.80,bilek=.80):
+        """Bacak ölçüsünü inceltir: kalça üstü, diz, baldır, bilek çarpanları."""
+        for S in LR:
+            g=s.L[S]['leg'];q=g.t/g.len;kn=g.knee/g.len;g.R=g.R*gaussian_filter1d(np.interp(q,[0,kn*.5,kn,kn+(1-kn)*.4,1],[1,ust,diz,alt,bilek]),1.5,mode='nearest')[:,None]
     def ayak_ince(s,en=.82,boy=.90):
         """Ayak ve bilekteki bütün parçaları kendi ekseninde daraltır."""
         for S in LR:
@@ -182,6 +221,12 @@ class Kostum(S2):
         if kenar is not None:
             for j in(0,-1): s.trim(P[:,j]-y*.001,A.reshape(n,m,-1)[:,j],kenar,er,out=y,sides=5)
         return P
+class Kostum(Ek,K):pass
+class KostumN(Ek,KN):pass
+BEDEN=dict(war=('warrior','war',1.365,'war_armor_lv01'),mag=('mage','mag',1.61,'mag_armor_lv01'),spi=('spirit','spi',1.39,'spi_armor_lv01'),nin=('ninja','spi',1.482,'nin_armor_lv01'))
+def uret(cls,sv,giy,size=2048):
+    """Kostümü kurar, pişirir, yazar."""
+    import time;from cikar import yaz_glb;t0=time.time();f,c,hm,src=BEDEN[cls];b=Body(f'/tmp/arm/b_{f}.json',c);s=(KostumN if cls=='nin' else Kostum)(c,b,hm);giy(s);n=len(s.parts);m=pisir(s.parts,size);r=yaz_glb(f'/root/isler/kostum/cikti/{cls}{sv}.glb',s.parts,m,f'KDKostum_{cls}_{sv}',f'/tmp/arm/{src}.glb');print(cls,sv,n,'parça',r,round(time.time()-t0),'sn');return s
 def pisir(parts,size=2048,seed=1,ao=True,cap=1700):
     """Atlas + parça boyası + yontu normali + bütün modelin ortam gölgesi. Döner: ppm,renk,(ao,pürüz,metal),normal,ışıma"""
     for p in parts:p['UV']=p['UV']-p['UV'].min(0)
@@ -215,7 +260,7 @@ def pisir(parts,size=2048,seed=1,ao=True,cap=1700):
             if c.isi is not None:em[sl]=c.isi
         for A_ in(col,rm,nor,em):A_[y,x:x+w]=A_[y+1,x:x+w];A_[y+h-1,x:x+w]=A_[y+h-2,x:x+w];A_[y:y+h,x]=A_[y:y+h,x+1];A_[y:y+h,x+w-1]=A_[y:y+h,x+w-2]
     if ao:
-        L=ctypes.CDLL('/root/isler/kostum/ao.so');q=[p for p in parts if 'es' not in p];P,N,T,_,I=yaz.merge(q);Pa,Na,_,_,Ia=yaz.merge(parts);
+        L=ctypes.CDLL('/root/isler/kostum/ao.so');q=[p for p in parts if 'es' not in p and 'ten' not in p];P,N,T,_,I=yaz.merge(q)
         # bütün parçalar gölge düşürür, yalnız asıl parçalar pişer
         n0=len(P);S=1024;P2=np.concatenate([P]+[p['P'] for p in parts if 'es' in p]).astype(np.float32);N2=np.concatenate([N]+[p['N']*0 for p in parts if 'es' in p]).astype(np.float32);T2=np.concatenate([T]+[p['T']*0-9 for p in parts if 'es' in p]);I2=[I];o=n0
         for p in parts:

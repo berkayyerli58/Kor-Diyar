@@ -1,5 +1,5 @@
 """Savaşçı 50 · Kadim Ejderha: pul göğüs, göğüste ejderha kalbi, solda ejderha başı, sağda katlı kanat omuzluk, uzun pul etek."""
-from kit import *;from cikar import yaz_glb
+from kit import *
 LAC,LAC2,ALT,ALT2,KOR='1c2c4e','0f1830','c39a4a','8a6428','58c8ff'
 def ejder_basi():
     """Yerel uzay: +x burun yönü, +y yukarı, ±z yanlar. Yaklaşık 26 cm."""
@@ -54,8 +54,7 @@ def giy(s):
     for g in(-1,1):
         for dy,l_,cu in((.020,.110,.018),(.0,.125,0),(-.020,.110,-.018)):s.boynuz([p2+[g*.020,dy*.6,.004],p2+[g*l_*.55,dy+cu,.004],p2+[g*l_,dy*.6+cu*1.5,-.030]],.0088,W2,ALp,.7,8,[0,0,1],14)
     # etek: önde sivri nakışlı kumaş, yanlarda dize inen üç katlı pul levha, arkada kuyruk
-    def nak(c):
-        W,H=c.W/2,c.H;return sum([dal(.002,H*q,64,min(W*1.5,H*.30),.0046,1) for q in(.08,.30,.50,.68)],[])+[yay([[0,H*.05],[0,H*.95]],.0030,.001)]
+    nak=lambda c:tirman(c,4 if c.W>.35 else 2,.38,.0048,ust=.12)
     KU=kumas('182440',nak,ALT,'0e1526',.78,.0022,.10,bgen=.022);k0=len(s.parts)
     q_=s.skirt(y+.045,y-.62,-17*D,17*D,.050,KU,TR,26,13,off=.036,leg=.5,mid=True,shin=.15,er=.0036,cut=lambda q:.13*np.abs(q)**1.2-.0);s.parts[k0]['kumas']=np.repeat(np.linspace(0,1,26)**1.5,13)
     k0=len(s.parts);s.skirt(y+.045,y-.74,132*D,228*D,.150,KU,TR,30,24,off=.034,leg=.42,mid=True,shin=.20,wave=.010,er=.0040,cut=lambda q:.22*np.abs(q)**1.1-.10*np.exp(-(q/.10)**2)+.05*np.cos(q*3.1416*3)*.6);s.parts[k0]['kumas']=np.repeat(np.linspace(0,1,30)**1.5,24)
@@ -93,5 +92,4 @@ def giy(s):
         s.sabaton(S,LV,TR,.008,5,86,.0030);b=s.b;m=b.group(S+'Toe') if b.group(S+'Toe').any() else b.group(S+'Foot');q=b.P[m];zf=np.percentile(q[:,2],99);xm=np.median(q[q[:,2]>zf-.05][:,0]);Wt=s.bone(q[:1],**({S+'ToeBase':1.} if S+'ToeBase' in b.bones else {S+'Foot':1.}))
         for g,l_ in((-1,.060),(0,.078),(1,.060)):s.boynuz([[xm+g*.026,.034,zf-.030],[xm+g*.031,.040,zf+.012],[xm+g*.034,.006,zf-.030+l_+.012]],.0115,Wt,ALp,.8,9,[1,0,0],12)
     s.ayak_ince(.80,.88)
-if __name__=='__main__':
-    import time;t0=time.time();body=Body('/tmp/arm/b_warrior.json','war');s=Kostum('war',body,1.365);giy(s);print(len(s.parts),'parça',round(time.time()-t0));m=pisir(s.parts,2048);print(yaz_glb('/root/isler/kostum/cikti/war50.glb',s.parts,m,'KDKostum_war_50','/tmp/arm/war_armor_lv01.glb'),round(time.time()-t0));cv2.imwrite('/tmp/v/atlas.jpg',cv2.resize(m[1][...,::-1]*255,(1000,1000)))
+if __name__=='__main__':uret('war',50,giy)

@@ -4,6 +4,9 @@ from mathutils import Vector
 p=argparse.ArgumentParser();p.add_argument('out');p.add_argument('glb');p.add_argument('beden',nargs='?');p.add_argument('hm',nargs='?',type=float,default=1.365);p.add_argument('--a',default='0,150');p.add_argument('--y',type=float,default=.90);p.add_argument('--u',type=float,default=3.6);p.add_argument('--s',type=int,default=20);p.add_argument('--b',default='620,900');p.add_argument('--f',type=float,default=55);p.add_argument('--x',type=float,default=0.);a=p.parse_args()
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;S.render.engine='CYCLES'
 bpy.ops.import_scene.gltf(filepath=a.glb);K=[o for o in S.objects if o.type=='MESH' and len(o.data.vertices)>200]
+for o in S.objects:
+    if o.type=='ARMATURE':o.data.pose_position='REST'
+bpy.context.view_layer.update();DZ=min((o.matrix_world@v.co).z for o in K for v in o.data.vertices);a.y+=DZ;a.hm+=DZ;print('DZ',DZ)
 if a.beden:
     once=set(S.objects);bpy.ops.import_scene.gltf(filepath=a.beden)
     for o in set(S.objects)-once:
