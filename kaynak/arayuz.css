@@ -700,3 +700,20 @@ html.kd-sinemada{cursor:none}
 #kdNpcSoz #kdNpcMetin{width:100%;background:none;border:0;min-height:85px;font:400 14px/1.5 KSans,sans-serif;padding:0 2px;text-align:left;display:flex;align-items:flex-start}
 #kdNpcSec{display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#a58b61 #0c0907}
 #kdNpcSoz #kdNpcSon{color:#d9c9aa}
+/* at becerileri ve yavru binekler (295) */
+.kd-atb-h{margin:14px 0 7px}
+.kd-atb-liste{display:grid;gap:6px}
+.kd-atb-liste>div{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:start;padding:7px 9px;border:1px solid #3a2b1b;background:linear-gradient(#241b13,#17110c)}
+.kd-atb-liste .sk-ic{display:block;width:46px;height:46px}
+.kd-atb-liste b{display:block;font:700 13.5px/1.25 var(--kf,KSans);color:#f3d9a4}
+.kd-atb-liste small{display:block;margin:2px 0 3px;font-size:11.5px;line-height:1.4;color:#c7a873}
+.kd-atb-liste p{margin:0;font-size:12px;line-height:1.4;color:#cfc2ab}
+.kd-atb-liste .kapali{opacity:.55}.kd-atb-liste .kapali .sk-ic{filter:grayscale(1)}
+#kslots .kd-atb .sk-ic{filter:none}#kslots .kd-atb.lock .sk-ic{filter:grayscale(1) brightness(.55)}
+.kd-yavru-b{position:relative;margin-top:22px}
+.kd-pet-vitrin+.kd-yavru-b{margin-top:50px}
+.kd-yavru{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:6px 0}
+.kd-yavru button{aspect-ratio:1;padding:2px;cursor:pointer;border:1px solid #4a3722;background:radial-gradient(circle at 50% 42%,#3a2b1c,#15100c 78%)}
+.kd-yavru button:is(:hover,:focus-visible){border-color:#c79a55}
+.kd-yavru button.on{border-color:#f0c878;box-shadow:inset 0 0 9px #d79a3c88}
+.kd-yavru img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000c)}

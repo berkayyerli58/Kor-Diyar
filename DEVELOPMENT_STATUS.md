@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.295 — At becerileri ve yavru binekler
+- `src/game_at_beceri.js` (yeni, derlemede en sonda): at becerileri, X gösterisi, tam takım gücü, yavru binekler. Kendi atının (`mount===AT.m`) dışında hiçbir şey açılmaz.
+- Çubuk: `kdQuickSlots` binince görünüm döndürür (ilk dört göz `kind:'atb'`), `P.quickSlots` değişmez. Hareket dalı `base_pre.js` içinde `dash.at` ile ayrıldı; eski atılış aynı.
+- Hasar düz vuruş katıdır (`kat`), panelin `binek.guc` değeri geçerlidir. Tek kullanım Sv. 25 atta en çok 4,4 düz vuruş.
+- Ağ: beceri `['atb',ad,x,z,yön]`, yavru `look.yv`; eski sürümdeki oyuncu bunları görmezden gelir.
+- Kanat iki katmandır: gökyüzü son işlemde çizildiği için çekirdek katman derinliğe yazar, yoksa göğün önünde görünmez.
+- Oyun içinde denendi: savaşçı, büyücü ve ninja; dört beceri canavar üstünde, binme/inme, ölüm, yürüyerek kesme; tam takım (anka, fırtına, kor, melek), 7 yavru. Denenmedi: ikinci gerçek oyuncunun ekranı, düello/PvP içinde at becerisi, GTX 1660 Ti FPS ölçümü.
+
 ## 2027.01.01.294 — 26 binek kostümü
 - Kullanıcının 29 Meshy modelinden 26'sı kullanıldı. Elenenler: Moorwen (film canavarı adı), Duokore (bloklu, oyuncak görünüm), Kristal Örümcek (oturma yeri yok).
 - Boru hattı `kaynak/tools/binek`: `hafif.mjs` → `yon.py` → `nokta.py` (ızgaradan okunan noktalar) → `iskelet.py` (voksel jeodeziği ile bacak ve ağırlık) → `hareket.py` (ters kinematikli yürüyüş, koşu, bekleme, dönme) → `doku.py` (takım rengi ve ışık dokusu) → `uret.py` → `paketle.mjs`, `simge.py`.
