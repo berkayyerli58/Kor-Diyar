@@ -12,6 +12,7 @@ const NPC_ROLES={
  seyis0:{model:'woman',h:1.70,width:1.04,cloth:'#766041',trim:'#584d37',apron:true,pouch:true},
  terbiye:{model:'woman',h:1.71,width:.99,cloth:'#65584d',trim:'#9d7546',pouch:true},
  bekci:{model:'knight',h:1.84,width:1.05,cloth:'#6f5a43',sword:true},
+ terzi:{model:'woman',h:1.71,width:.98,cloth:'#6b2430',trim:'#b08a48',cape:true,pouch:true},
  ocak_ciragi:{model:'man',h:1.59,width:.94,cloth:'#7a6850',trim:'#563d26',hair:'#40352c',apron:true},
  guard:{model:'knight',h:1.86,width:1.02,cloth:'#74443a'},
  fallback:{model:'man',h:1.70,width:1,cloth:'#74624d',trim:'#5e5546'}

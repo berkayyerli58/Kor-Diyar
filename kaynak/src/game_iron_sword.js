@@ -16,11 +16,12 @@ async function loadIronSword(){
 const KD_TIER_META={war:[[1.10,.17,.90],[1.17,.17,.97],[1.29,.21,1.06],[1.20,.55,.95],[1.28,.17,1.08],[1.25,.17,1.06],[1.36,.17,1.16],[1.48,.18,1.20],[1.47,.19,1.21],[1.38,.17,1.12],[1.42,.18,1.17],[1.40,.19,1.13],[1.54,.20,1.26]],mag:[[1.79,.70,1.00],[1.83,.66,1.04],[1.83,.68,1.09],[1.80,.70,1.00],[1.90,.72,1.10],[1.90,.74,1.10],[1.96,.72,1.18],[1.88,.70,1.09],[1.98,.72,1.18],[1.86,.70,.97],[1.95,.72,1.14],[1.92,.70,1.02],[1.98,.72,1.05]]};
 const KD_TIER_W=new Map();
 // Seçim ekranı: model inene kadar bekler
-async function kdTierWeaponReady(cls,tier){if(!(tier>=1&&tier<KD_GEAR_TIERS))return null;for(let i=0;i<120;i++){const w=kdTierWeapon(cls,tier);if(w)return w;await new Promise(r=>setTimeout(r,125))}return null}
+const kdSilahVar=t=>t>=1&&t<KD_GEAR_TIERS||!!kdKosYol(t);
+async function kdTierWeaponReady(cls,tier){if(!kdSilahVar(tier))return null;for(let i=0;i<120;i++){const w=kdTierWeapon(cls,tier);if(w)return w;await new Promise(r=>setTimeout(r,125))}return null}
 // Original raised maker's marks follow the actual mesh surface. They never
 // cross the measured palm or extend the weapon length. One small batched mesh.
 function kdForgedRelief(inner,cls,tier,start,end){
- if(tier<3||!Number.isFinite(start)||end<=start+.05)return null;
+ if(tier<3||tier>=100||!Number.isFinite(start)||end<=start+.05)return null;
  inner.updateMatrixWorld(true);
  const ray=new THREE.Raycaster(),parts=[],p=new THREE.Vector3(),normal=new THREE.Vector3(),forward=new THREE.Vector3(0,0,1),q=new THREE.Quaternion(),box=new THREE.Box3().setFromObject(inner);
  const lo=start+.028,span=Math.min(.09,(end-start)*.27),ys=tier>=8?[lo,lo+span*.5,lo+span]:[lo+span*.40,lo+span];
@@ -40,16 +41,16 @@ function kdForgedRelief(inner,cls,tier,start,end){
  const detail=new THREE.Mesh(geo,m);detail.name='KDOriginalForgedMark';detail.castShadow=false;detail.receiveShadow=true;inner.add(detail);return detail;
 }
 function kdTierWeapon(cls,tier){
- if(!(tier>=1&&tier<KD_GEAR_TIERS)||typeof kdLoadAsset!=='function')return null;const key=cls+tier;
+ if(!kdSilahVar(tier)||typeof kdLoadAsset!=='function')return null;const key=cls+tier;
  if(!KD_TIER_W.has(key)){KD_TIER_W.set(key,null);
-  kdLoadAsset('assets/silah/'+cls+'_t'+tier+'.glb',{profile:'static'}).then(g=>{
-   const inner=new THREE.Group();inner.name='kd_silah_'+key;inner.add(g.scene);const m=KD_TIER_META[cls]?.[tier-1];if(m)inner.userData={axis:new THREE.Vector3(0,1,0),len:m[0],bladeStart:m[1],bladeEnd:m[2]};
+  kdLoadAsset(kdKosYol(tier)||'assets/silah/'+cls+'_t'+tier+'.glb',{profile:'static'}).then(g=>{
+   const inner=new THREE.Group();inner.name='kd_silah_'+key;inner.add(g.scene);const m=KD_KOSTUM_NO.get(tier)?.meta||KD_TIER_META[cls]?.[tier-1];if(m)inner.userData={axis:new THREE.Vector3(0,1,0),len:m[0],bladeStart:m[1],bladeEnd:m[2]};
    inner.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=reg(o.material.clone());o.material.side=THREE.DoubleSide}});
    kdForgedRelief(inner,cls,tier,m?.[1]??.29,m?.[2]??.52);KD_TIER_W.set(key,inner);if(typeof updWeapon==='function')updWeapon();
   }).catch(e=>console.warn('Silah modeli',key,e))}
  return KD_TIER_W.get(key);
 }
-const kdTierKey=(cls,it)=>it&&it.tier>=1&&it.tier<KD_GEAR_TIERS?(kdTierWeapon(cls,it.tier)?'':'~'):'';
+const kdTierKey=(cls,it)=>it&&kdSilahVar(it.tier)?(kdTierWeapon(cls,it.tier)?'':'~'):'';
 const KD_GRIP_AXIS=new THREE.Vector3(-.713,-.06,.699).normalize();
 const KD_GRIP_ACROSS=new THREE.Vector3(0,1,0).addScaledVector(KD_GRIP_AXIS,-KD_GRIP_AXIS.y).normalize();
 const KD_GRIP_NORMAL=KD_GRIP_ACROSS.clone().cross(KD_GRIP_AXIS).normalize();

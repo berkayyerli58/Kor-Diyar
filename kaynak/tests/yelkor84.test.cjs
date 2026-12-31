@@ -13,7 +13,7 @@ test('only the first weapon, 15 red and 10 blue potions and 500 akçe are issued
 test('smith receives the actual inventory item or worn slot, routes distant drops and refuses stale items',()=>{
  const n={id:'demirci',el:{contains:el=>el.label}},it={type:'silah'},other={type:'zirh'},listeners={};
  let near=true,opens=0;
- const c={P:{inv:[other,it],eq:{zirh:other}},dead:false,NPCS:[n],renderer:{domElement:{}},document:{addEventListener:(k,f)=>listeners[k]=f},hoverAt:()=>({kind:'npc',o:n}),nearNpc:()=>near,cmdNpc:n=>c.CMD={n},cancelCmd(){},renderUp:()=>opens++,renderInv(){},$:()=>({}),log(){}};
+ const c={kdArtisiz:i=>i.type==='kanat'||i.type==='kostum',P:{inv:[other,it],eq:{zirh:other}},dead:false,NPCS:[n],renderer:{domElement:{}},document:{addEventListener:(k,f)=>listeners[k]=f},hoverAt:()=>({kind:'npc',o:n}),nearNpc:()=>near,cmdNpc:n=>c.CMD={n},cancelCmd(){},renderUp:()=>opens++,renderInv(){},$:()=>({}),log(){}};
  vm.runInNewContext(part(read('src/game_world3.js'),'function kdShowForge','new MutationObserver'),c);
  const drop=(d,label=false)=>{c.kdGearDrag=d;listeners.drop({target:label?{label}:c.renderer.domElement,preventDefault(){}})};
  drop({it});assert.equal(c.sel.i,1);drop({slot:'zirh',it:other},true);assert.equal(c.sel.slot,'zirh');assert.equal(opens,2);

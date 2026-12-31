@@ -310,15 +310,15 @@ function kdNinClips(g,height,yalniz=false){
 const KD_NIN_SILAH=new Map();
 // 222: hançerler son ölçüsünde üretilir (tools/ekipman/silah_nin2.py). Kabza ele göre, ağız boyu .56-.65 m; savaş menziline dokunmaz.
 function kdNinSilah(yay,tier){
- const t=Math.max(0,Math.min(KD_GEAR_TIERS-1,tier|0)),key=(yay?'nin_y':'nin_h')+t;if(KD_NIN_SILAH.has(key))return KD_NIN_SILAH.get(key);KD_NIN_SILAH.set(key,null);
- kdLoadAsset('assets/silah/'+key+'.glb',{profile:'static'}).then(g=>{const inner=new THREE.Group();inner.name='kd_silah_'+(yay?'niny':'ninh')+t;inner.add(g.scene);const box=new THREE.Box3().setFromObject(inner),gripLen=box.max.y-box.min.y;
+ const t=kdKosYol(tier)?tier:Math.max(0,Math.min(KD_GEAR_TIERS-1,tier|0)),key=(yay?'nin_y':'nin_h')+t;if(KD_NIN_SILAH.has(key))return KD_NIN_SILAH.get(key);KD_NIN_SILAH.set(key,null);
+ kdLoadAsset(kdKosYol(t)||'assets/silah/'+key+'.glb',{profile:'static'}).then(g=>{const inner=new THREE.Group();inner.name='kd_silah_'+(yay?'niny':'ninh')+t;inner.add(g.scene);const solM=kdKosSolAyir(inner,t),box=new THREE.Box3().setFromObject(inner),gripLen=box.max.y-box.min.y;
   inner.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.material=reg(o.material.clone());o.material.side=THREE.DoubleSide;
    if(yay){ // çekilince bükülen kollar
     o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,d=new Float32Array(p.count*3),v=new THREE.Vector3(),L=KD_NIN_UC[t][1],inv=new THREE.Matrix3().setFromMatrix4(o.matrixWorld).invert();
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const u=Math.min(1.15,Math.max(0,Math.abs(v.y)/L-.14)/.86),dv=new THREE.Vector3(.105*u**1.8,-Math.sign(v.y)*.062*u**1.6,0).applyMatrix3(inv);d.set(dv.toArray(),i*3)}
     o.geometry=o.geometry.clone();o.geometry.morphTargetsRelative=true;const at=new THREE.BufferAttribute(d,3);at.name='kdCek';o.geometry.morphAttributes.position=[at];o.updateMorphTargets()}});
   inner.userData={axis:new THREE.Vector3(0,1,0),len:gripLen,bladeStart:.07,bladeEnd:box.max.y,box};
-  if(yay)inner.userData.uc=kdNinUc(t);KD_NIN_SILAH.set(key,inner);if(typeof updWeapon==='function'&&me)updWeapon();if(typeof preview!=='undefined'&&preview?.kdNinBekle){preview.kdPortraitKey='';kdSyncPortraitWeapon(preview,'nin');previewDirty=true}
+  if(solM)inner.userData.kdSol=()=>solM;if(yay)inner.userData.uc=kdNinUc(t);KD_NIN_SILAH.set(key,inner);if(typeof updWeapon==='function'&&me)updWeapon();if(typeof preview!=='undefined'&&preview?.kdNinBekle){preview.kdPortraitKey='';kdSyncPortraitWeapon(preview,'nin');previewDirty=true}
  }).catch(e=>console.warn('Ninja silahı',key,e));return null;
 }
 // Kirişin bağlandığı uçlar (tools/ekipman/silah_nin2.py): [x, y]; alt uç aynadır.
@@ -329,7 +329,7 @@ function kdNinTak(actor,it){
  kdNinBirak(actor);if(!it)return null;const model=kdNinSilah(it.yay,it.tier);if(!model)return null;
  const E=['Right','Left'].map(s=>kdNinEl(actor.obj,s));if(E.some(e=>!e))return null;const r=actor.kdNin={yay:!!it.yay,holders:[],E,iz:null,it};
  for(const e of it.yay?[E[1]]:E){
-  const h=new THREE.Group(),inner=model.clone(true),w=e.hand.getWorldScale(new THREE.Vector3()).x;inner.userData={...model.userData};h.add(inner);h.name='kd_ninja_'+(it.yay?'yay':'hancer_'+e.side);h.scale.setScalar(1/Math.max(1e-5,w));
+  const h=new THREE.Group(),inner=(e.s>0&&model.userData.kdSol?.()||model).clone(true),w=e.hand.getWorldScale(new THREE.Vector3()).x;inner.userData={...model.userData};h.add(inner);h.name='kd_ninja_'+(it.yay?'yay':'hancer_'+e.side);h.scale.setScalar(1/Math.max(1e-5,w));
   h.position.copy(e.grip);const T=e.s<0?'R':'L',c=KD_NIN_C.d;
   const tut=(x,y)=>{x.addScaledVector(y,-x.dot(y)).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,x.clone().cross(y)))},sap=(c,a)=>tut(e.palm.clone().multiplyScalar(-1),e.across.clone().multiplyScalar(c*Math.cos(a)).addScaledVector(e.along,Math.sin(a)));
   if(it.yay)h.quaternion.copy(tut(e.along.clone().negate(),e.across.clone().negate()));else h.quaternion.copy(sap(1,KD_NIN_SAP_T));
@@ -341,7 +341,7 @@ function kdNinTak(actor,it){
   const pl=it.plus|0;inner.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.userData.kdNinOwn=true;if(typeof kdPlusMalzeme==='function')kdPlusMalzeme(o.material,pl)}});
   kdBindWeaponSocket(actor,h,e.side,it.yay?'bow':'dagger');r.holders.push(h);
  }
- if(it.yay){r.uc=model.userData.uc;r.kiris=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(),new THREE.Vector3(0,1,0)),1,.0022,5),new THREE.MeshStandardMaterial({color:0xe8dcc0,roughness:.6}));r.kiris.geometry.dispose();r.kiris.geometry=kdNinKirisGeo();r.kiris.frustumCulled=false;r.holders[0].add(r.kiris);r.ok=kdMakeArrow();r.ok.visible=false;r.holders[0].add(r.ok);kdNinKiris(r,0)}
+ if(it.yay){r.uc=model.userData.uc;r.kiris=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(),new THREE.Vector3(0,1,0)),1,.0022,5),new THREE.MeshStandardMaterial(it.tier>=100&&KD_NIN_AILE[it.tier]?{color:0xffffff,emissive:KD_NIN_AILE[it.tier].ener,emissiveIntensity:.9,roughness:.4}:{color:0xe8dcc0,roughness:.6}));r.kiris.geometry.dispose();r.kiris.geometry=kdNinKirisGeo();r.kiris.frustumCulled=false;r.holders[0].add(r.kiris);r.ok=kdMakeArrow();r.ok.visible=false;r.holders[0].add(r.ok);kdNinKiris(r,0)}
  return r.holders[0];
 }
 function kdNinKirisGeo(){const g=new THREE.BufferGeometry(),n=5,I=[];g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*n*3),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(3*n*3),3));for(let a=0;a<2;a++)for(let b=0;b<n;b++){const c=(b+1)%n;I.push(a*n+b,a*n+c,a*n+n+b,a*n+c,a*n+n+c,a*n+n+b)}g.setIndex(I);return g}

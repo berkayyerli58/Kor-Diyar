@@ -10,7 +10,7 @@ function kdRenderDepot(){
  $('#sysBd').innerHTML='<div class="kd-depo"><header><span>Ekipman <b>'+P.depot.length+' / '+KD_DEPOT_CAP+'</b></span><span>Diğer <b>'+(L.length-P.depot.length)+' / '+KD_DEPOT_CAP+'</b></span></header><div class="kd-depo-ic"><div class="kd-depot-grid">'+Array.from({length:n},(_,k)=>{
   const e=cells[k],yer='grid-area:'+(1+Math.floor(k/C))+'/'+(k%C+1);if(e===true)return '';if(!e)return '<div class="kd-tile kd-blank" style="'+yer+'"></div>';
   const it=e.it,ad=it?itemName(it):e.st.name;
-  return '<button type="button" class="kd-tile" draggable="true" style="'+yer+'/span '+e.span+'" data-kd-depo="'+(it?'e:'+it.u:'s:'+esc(e.st.id))+'" aria-label="'+esc(ad)+'">'+(it?kdItemIcon(it)+(it.type==='kanat'?'':'<span class="kd-count">+'+(it.plus||0)+'</span>'):e.st.art()+'<span class="kd-count">'+fmt(e.st.count)+'</span>')+'</button>'}).join('')
+  return '<button type="button" class="kd-tile" draggable="true" style="'+yer+'/span '+e.span+'" data-kd-depo="'+(it?'e:'+it.u:'s:'+esc(e.st.id))+'" aria-label="'+esc(ad)+'">'+(it?kdItemIcon(it)+(kdArtisiz(it)?'':'<span class="kd-count">+'+(it.plus||0)+'</span>'):e.st.art()+'<span class="kd-count">'+fmt(e.st.count)+'</span>')+'</button>'}).join('')
   +'</div></div><p class="note">Sağ tık: koy ya da al · Shift + sağ tık: adet seç</p></div>';
  const y=$('#sysBd .kd-depo-ic');if(y)y.scrollTop=sc}
 // 'e:kimlik' ekipman, 's:kimlik' iksir, malzeme ve kristal

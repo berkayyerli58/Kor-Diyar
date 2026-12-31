@@ -1,0 +1,110 @@
+/* =================== KOSTÜM TANIMLARI (288) ===================
+   Tek kaynak: ad, takım, bölüm, model, simge ve efekt profili buradan okunur. Kostümler yalnız görünüştür; seviye şartı yoktur.
+   Zırh kostümü cinsiyete göre ayrılır (e: Savaşçı ve Kara Büyücü, k: Ninja ve Ay Işığı); her bedene ayrı dikilmiş modeli vardır: <id>_<sınıf>.glb.
+   Silah kostümü yalnız silah türüne bakar. Aynı takımın zırhı ve silahı tek görsel dili paylaşır.
+   no DEĞİŞMEZ: görünüş vekili olan eşyanın kademesi olarak kullanılır (gerçek kademeler 0-13). */
+const KD_KOS_TAKIM={kor:'Karanlığın Hükümdarı',bicici:'Kızıl Biçici',gunes:'Güneş İmparatoru',gok:'Kadim Ejderha',buz:'Buz Hükümdarı',yilan:'Zümrüt Yılan',bosluk:'Boşluk Meleği',goksel:'Göksel İmparatorluk'};
+/* Takım efekti: zırh da silah da aynı satırı okur, bu yüzden tonları her zaman tutar.
+   duman [renk, renk, yoğunluk] · hale [renk, güç] · yildiz / kure / kivilcim / yaprak: saniyedeki sıklık · simsek: elektriklenme sıklığı · ton: parçacık rengi · ejder [renk, koyu]: çevrede yavaşça dolanan duman ejderhası */
+const KD_KOS_FX={
+ kor:{ton:0xff5a24,ton2:0xffb060,duman:[0x8a1216,0x140c10,1.],hale:[0xff3a14,.55],kivilcim:14.4,yildiz:2.9,kure:0,yaprak:0,simsek:0},
+ bicici:{ton:0xff2a3c,ton2:0xffb0a8,duman:[0x7a0a18,0x2a060c,.8],hale:[0xff1630,.70],kivilcim:0,yildiz:3.3,kure:11.4,yaprak:0,simsek:0},
+ gunes:{ton:0xffb428,ton2:0xfff2b8,duman:[0xa81c12,0x180a08,1.],hale:[0xff6a1c,.62],ejder:[0xff3a1c,0x1e0504],kivilcim:4,yildiz:15.8,kure:3.8,yaprak:0,simsek:0},
+ gok:{ton:0x4ab4ff,ton2:0xd8f2ff,duman:[0x2a5aa8,0x0c1626,.9],ejder:[0x3fa0ff,0x050f1e],hale:[0x2e8cff,.65],kivilcim:0,yildiz:5.3,kure:4.8,yaprak:0,simsek:6},
+ buz:{ton:0x9adcff,ton2:0xffffff,duman:[0xa8d8f4,0x5a90b8,.9],hale:[0x6ac8ff,.55],kivilcim:0,yildiz:12.9,kure:3.8,yaprak:0,simsek:0},
+ yilan:{ton:0x5cf07a,ton2:0xd8ffb0,ejder:[0x44f078,0x04180b],duman:[0x2c9a48,0x0e3a20,1.1],hale:[0x28e060,.60],kivilcim:0,yildiz:2.5,kure:5.7,yaprak:4.8,simsek:0},
+ bosluk:{ton:0xa85cff,ton2:0xf0d8ff,duman:[0x5a22a8,0x140a22,1.],hale:[0x8a30ff,.72],kivilcim:0,yildiz:3.6,kure:7.6,yaprak:0,simsek:4.6},
+ goksel:{ton:0xd8b4ff,ton2:0xffffff,duman:[0xc8b0ec,0x8a78b8,.3],hale:[0xc49aff,.62],kivilcim:0,yildiz:13.9,kure:7.6,yaprak:0,simsek:0}};
+const KD_KOSTUM=Object.freeze([
+ {id:'kor_zirh',no:100,cins:'e',tur:'zirh',takim:'kor',ad:'Karanlığın Hükümdarı',ozel:'Obsidyen kuleler, göğüs mührü ve yırtık pelerin'},
+ {id:'gok_zirh',no:101,cins:'e',tur:'zirh',takim:'gok',ad:'Kadim Ejderha',ozel:'Ejderha başı omuz, kanat biçimli omuz ve ejderha kalbi'},
+ {id:'melek_zirh',no:102,cins:'k',tur:'zirh',takim:'kor',ad:'Ölüm Meleği',ozel:'Kesici tüy plakalar ve kızıl iç kumaş'},
+ {id:'goksel_zirh',no:103,cins:'k',tur:'zirh',takim:'goksel',ad:'Göksel İmparatoriçe',ozel:'Kristal çiçek omuzlar, göksel mühür ve kısa kraliyet eteği'},
+ {id:'bicici_zirh',no:104,cins:'e',tur:'zirh',takim:'bicici',ad:'Kızıl Biçici',ozel:'Kan camı omuzlar, kaburga tokalar ve uzun kızıl palto'},
+ {id:'buz_zirh',no:105,cins:'e',tur:'zirh',takim:'buz',ad:'Buz Hükümdarı',ozel:'Buzdan omuz kuleleri, donmuş mühür ve gümüş cübbe'},
+ {id:'gunes_zirh',no:106,cins:'e',tur:'zirh',takim:'gunes',ad:'Güneş İmparatoru',ozel:'Altın ejder omuz, güneş halesi ve altın boynuzlar'},
+ {id:'yilan_zirh',no:107,cins:'e',tur:'zirh',takim:'yilan',ad:'Zümrüt Yılan',ozel:'Zümrüt pullar, kobra yaka ve kola dolanan yılan'},
+ {id:'bosluk_zirh',no:108,cins:'e',tur:'zirh',takim:'bosluk',ad:'Boşluk Meleği',ozel:'Mor tüy bıçaklar, kristal kümeler ve gece paltosu'},
+ {id:'ay_zirh',no:109,cins:'e',tur:'zirh',takim:'goksel',ad:'Göksel İmparator',ozel:'Fildişi kaftan, kristal nilüfer omuzlar ve lila pelerin'},
+ {id:'bicici_kiz',no:110,cins:'k',tur:'zirh',takim:'bicici',ad:'Kızıl Biçici',ozel:'Kan camı omuzlar, kemik kaburgalı korse ve kızıl palto'},
+ {id:'buz_kiz',no:111,cins:'k',tur:'zirh',takim:'buz',ad:'Buz Kraliçesi',ozel:'Buzdan omuz kuleleri, donmuş mühür ve buz korse'},
+ {id:'gunes_kiz',no:112,cins:'k',tur:'zirh',takim:'gunes',ad:'Güneş İmparatoriçesi',ozel:'Kızıl ejder başı, kanat omuz ve altın güneş halesi'},
+ {id:'yilan_kiz',no:113,cins:'k',tur:'zirh',takim:'yilan',ad:'Zümrüt Yılan',ozel:'Zümrüt ejder başı, kobra yaka ve kola dolanan yılan'},
+ {id:'gok_kiz',no:114,cins:'k',tur:'zirh',takim:'gok',ad:'Kadim Ejderha',ozel:'Lacivert ejder başı, kanat omuz ve ejderha kalbi'},
+ {id:'bosluk_kiz',no:115,cins:'k',tur:'zirh',takim:'bosluk',ad:'Boşluk Meleği',ozel:'Mor kristal omuzlar ve gece tüyleri'},
+ {id:'kor_kiz',no:116,cins:'k',tur:'zirh',takim:'kor',ad:'Karanlığın Kraliçesi',ozel:'Obsidyen kuleler, mühürlü korse ve yırtık etek'},
+ {id:'melek_erkek',no:117,cins:'e',tur:'zirh',takim:'kor',ad:'Ölüm Meleği',ozel:'Kesici tüy bıçaklar ve kızıl astarlı savaş paltosu'},
+ {id:'kor_kilic',no:130,cls:'war',tur:'silah',takim:'kor',ad:'Kor Dişi',silah:'Tek El Kılıç',ozel:'Çelik pullar arasından sızan kor',meta:[1.25,0.231,1.031],ener:0xff5a2a},
+ {id:'kor_balta',no:131,cls:'war',tur:'silah',yay:1,takim:'kor',ad:'Boynuzlu Kıyamet',silah:'Çift El Balta',ozel:'Kor rünlü ağız ve boynuzlu kurukafa',meta:[0.651,1.562,-0.608],ener:0xff4a22},
+ {id:'kor_asa',no:132,cls:'mag',tur:'silah',takim:'kor',ad:'Kor Kalbi',silah:'Asa',ozel:'Boynuzlar arasında yanan kalp',meta:[1.96,0.627,1.176],ener:0xff5a24},
+ {id:'kor_hancer',no:133,cls:'nin',tur:'silah',takim:'kor',ad:'Ejder Fısıltısı',silah:'Hançer',ozel:'Kor yazılı ağız, ejder pençesi kabza',meta:[0.84,0.126,0.63],ener:0xff4a22},
+ {id:'gok_kilic',no:134,cls:'war',tur:'silah',takim:'goksel',ad:'Göksel Yargı',silah:'Tek El Kılıç',ozel:'Altın boğumlu gümüş ağız ve ametist taşlar',meta:[1.25,0.215,1.052],ener:0xb48cff},
+ {id:'gok_balta',no:135,cls:'war',tur:'silah',yay:1,takim:'goksel',ad:'Ay Hilali',silah:'Çift El Balta',ozel:'Lila yıldızlı cam hilal ve inci',meta:[0.521,1.562,-0.608],ener:0x8fe0f0},
+ {id:'gok_asa',no:136,cls:'mag',tur:'silah',takim:'goksel',ad:'Lunaris',silah:'Asa',ozel:'Gök taşından hilal ve yıldız pusulası',meta:[1.96,0.47,1.176],ener:0xa090ff},
+ {id:'bicici_kilic',no:137,cls:'war',tur:'silah',takim:'bicici',ad:'Kızıl Biçici',silah:'Tek El Kılıç',ozel:'Kan camından geniş ağız, kemik pençe kabza',meta:[1.25,0.244,0.994],ener:0xff2a58},
+ {id:'kuzgun_orak',no:138,cls:'war',tur:'silah',yay:1,takim:'bicici',ad:'Kuzgun Orağı',silah:'Çift El Orak',ozel:'Kuzgun başı ve zincirli kızıl ağız',meta:[1.085,1.519,-0.651],ener:0xff2430},
+ {id:'bicici_asa',no:139,cls:'mag',tur:'silah',takim:'bicici',ad:'Kızıl Tutulma',silah:'Asa',ozel:'Tutulma halkasında asılı kan taşı',meta:[1.96,0.549,1.176],ener:0xff3040},
+ {id:'yilan_kilic',no:140,cls:'war',tur:'silah',takim:'yilan',ad:'Yılan Dişi',silah:'Tek El Kılıç',ozel:'Oymalı yeşil taş ağız',meta:[1.25,0.225,1.025],ener:0x58d8a0},
+ {id:'yilan_balta',no:141,cls:'war',tur:'silah',yay:1,takim:'yilan',ad:'Derinlik Kanadı',silah:'Çift El Balta',ozel:'Pullu çelikten iki kanat, içinde yeşil ışık',meta:[0.825,1.562,-0.608],ener:0x40e8dc},
+ {id:'tac_asa',no:142,cls:'mag',tur:'silah',takim:'buz',ad:'Buz Tacı',silah:'Asa',ozel:'Gümüş taç içinde duru buz kristali',meta:[1.96,0.666,1.176],ener:0xc8d8e8},
+ {id:'gunes_kilic',no:143,cls:'war',tur:'silah',takim:'gunes',ad:'Güneş Dişi',silah:'Tek El Kılıç',ozel:'Altın kaburgalar arasında kor çekirdek',meta:[1.25,0.169,1.031],ener:0xff5a2a},
+ {id:'gunes_asa',no:144,cls:'mag',tur:'silah',takim:'gunes',ad:'Yıldız Geyiği',silah:'Asa',ozel:'Altın boynuzlar, kızıl kristal ve yıldızlı kurdeleler',meta:[1.96,0.666,1.176],ener:0xff3a34},
+ {id:'bosluk_balta',no:145,cls:'war',tur:'silah',yay:1,takim:'bosluk',ad:'Boşluk Yaran',silah:'Çift El Balta',ozel:'Mor uzay camı ve bronz işleme',meta:[0.694,1.562,-0.608],ener:0x9a50ff},
+ {id:'bosluk_asa',no:146,cls:'mag',tur:'silah',takim:'bosluk',ad:'Boşluk Dikeni',silah:'Asa',ozel:'Pençeler arasında mor kristal',meta:[1.96,0.588,1.176],ener:0x9a60ff},
+ {id:'buz_mizrak',no:147,cls:'war',tur:'silah',yay:1,takim:'buz',ad:'Buz ve Kor',silah:'Çift El Mızrak',ozel:'Buzun içinde yanan kor damar',meta:[0.911,1.562,-0.608],ener:0x70c8ff},
+ {id:'kuzgun_asa',no:148,cls:'mag',tur:'silah',takim:'kor',ad:'Kül Pençesi',silah:'Asa',ozel:'Kapanan pençeler ve kor çatlaklar',meta:[1.96,0.588,1.176],ener:0xff4030},
+ {id:'magma_hancer',no:149,cls:'nin',tur:'silah',takim:'kor',ad:'Magma Fısıltısı',silah:'Hançer',ozel:'Kor damarlı kavisli ağız, ejder başlı kabza',meta:[0.84,0.16,0.697],ener:0xff4a28},
+ {id:'diken_hancer',no:150,cls:'nin',tur:'silah',takim:'bicici',ad:'Kan Dikeni',silah:'Hançer',ozel:'Kızıl dikenler ve baklava kesim yakut',meta:[0.84,0.176,0.714],ener:0xff3a34},
+ {id:'kan_hancer',no:151,cls:'nin',tur:'silah',takim:'gunes',ad:'Altın Yemin',silah:'Hançer',ozel:'Altın yarasa kanatları arasından akan kor',meta:[0.84,0.168,0.638],ener:0xff3428},
+ {id:'mavi_hancer',no:152,cls:'nin',tur:'silah',takim:'gok',ad:'Mavi Ay',silah:'Hançer',ozel:'Gümüş telkâri ve gök mavisi ağız',meta:[0.84,0.193,0.714],ener:0x58b8ff},
+ {id:'aydisi_hancer',no:153,cls:'nin',tur:'silah',takim:'gok',ad:'Ay Dişi',silah:'Hançer',ozel:'Gümüş kurt başı ve lacivert oyma',meta:[0.84,0.185,0.689],ener:0x5a90ff},
+ {id:'yilan_hancer',no:154,cls:'nin',tur:'silah',takim:'yilan',ad:'Zümrüt Yılanı',silah:'Hançer',ozel:'Dalga dalga oyulmuş yeşil ağız',meta:[0.84,0.21,0.731],ener:0x90e8e4},
+ {id:'gelgit_hancer',no:155,cls:'nin',tur:'silah',takim:'yilan',ad:'Batık Zümrüt',silah:'Hançer',ozel:'Batık gemiden çıkma ağız, yeşil sargı',meta:[0.84,0.218,0.706],ener:0x70d8d8},
+ {id:'yesim_hancer',no:156,cls:'nin',tur:'silah',takim:'yilan',ad:'Yeşim Çatal',silah:'Hançer',ozel:'Yeşim ejder başından çıkan ikiz şimşek ağız',meta:[0.84,0.227,0.714],ener:0x98e8ff},
+ {id:'zumrut_hancer',no:157,cls:'nin',tur:'silah',takim:'yilan',ad:'Zümrüt Zehir',silah:'Hançer',ozel:'Zehir yeşili çatlaklar ve dikenli kabza',meta:[0.84,0.16,0.714],ener:0x9ae030},
+ {id:'gece_hancer',no:158,cls:'nin',tur:'silah',takim:'bosluk',ad:'Mor Gece',silah:'Hançer',ozel:'Ametist çerçeve içinde yıldız tozu',meta:[0.84,0.168,0.689],ener:0xc060ff},
+ {id:'buz_hancer',no:159,cls:'nin',tur:'silah',takim:'buz',ad:'Buz Dişi',silah:'Hançer',ozel:'Kırık buzul parçalarından ağız',meta:[0.84,0.218,0.638],ener:0x60c8f0},
+ {id:'dev_kilic',no:160,cls:'war',tur:'silah',takim:'kor',ad:'Zincirli Hüküm',silah:'Tek El Kılıç',ozel:'Kızıl rünler, zincir ve canavar başlı topuz',meta:[1.25,0.25,1.0],ener:0xff4a40},
+ {id:'firtina_kilic',no:161,cls:'war',tur:'silah',takim:'gok',ad:'Fırtına Yılanı',silah:'Tek El Kılıç',ozel:'Ağza dolanan iki yılan ve mavi yıldırım',meta:[1.25,0.213,1.087],ener:0x60a8ff},
+ {id:'ejder_satir',no:162,cls:'war',tur:'silah',takim:'gunes',ad:'Altın Ejder',silah:'Tek El Kılıç',ozel:'Altın ejder sırtlı geniş ağız',meta:[1.25,0.225,1.075],ener:0xffc860},
+ {id:'kemik_satir',no:163,cls:'war',tur:'silah',takim:'bicici',ad:'Kemik Ejder',silah:'Tek El Kılıç',ozel:'Kemikten iki ejder arasında işlemeli ağız',meta:[1.25,0.212,1.087],ener:0xffd8b0},
+ {id:'buz_kilic',no:164,cls:'war',tur:'silah',takim:'buz',ad:'Buz Yaran',silah:'Tek El Kılıç',ozel:'Buz camından geniş ağız, kemik pençe kabza',meta:[1.25,0.244,0.994],ener:0x60c0ff},
+ {id:'bosluk_kilic',no:165,cls:'war',tur:'silah',takim:'bosluk',ad:'Boşluk Dişi',silah:'Tek El Kılıç',ozel:'Mor taş ağız ve kıvrılan kabza',meta:[1.25,0.225,1.025],ener:0xa45cff},
+ {id:'gunes_balta',no:166,cls:'war',tur:'silah',yay:1,takim:'gunes',ad:'Güneş Hükmü',silah:'Çift El Balta',ozel:'Altın boynuzlu ağız ve rün işleme',meta:[0.651,1.562,-0.608],ener:0xffc040},
+ {id:'gok_kanat',no:167,cls:'war',tur:'silah',yay:1,takim:'gok',ad:'Fırtına Kanadı',silah:'Çift El Balta',ozel:'Pullu mavi çelikten iki ejder kanadı',meta:[0.825,1.562,-0.608],ener:0x4aa8ff},
+ {id:'gok_boynuz',no:168,cls:'mag',tur:'silah',takim:'gok',ad:'Ejder Boynuzu',silah:'Asa',ozel:'Altın boynuzlar arasında gök taşı',meta:[1.96,0.666,1.176],ener:0x58b8ff},
+ {id:'zumrut_asa',no:169,cls:'mag',tur:'silah',takim:'yilan',ad:'Zehir Dikeni',silah:'Asa',ozel:'Pençeler arasında zümrüt kristal',meta:[1.96,0.588,1.176],ener:0x50e880},
+ {id:'inci_hancer',no:170,cls:'nin',tur:'silah',takim:'goksel',ad:'İnci Yemini',silah:'Hançer',ozel:'Gümüş telkâri ve lila ağız',meta:[0.84,0.193,0.714],ener:0xd0a8ff},
+ {id:'kor_yay',no:171,cls:'nin',tur:'silah',yay:1,takim:'kor',ad:'Kor Boynuzu',silah:'Yay',ozel:'Yanan boynuzdan kollar',meta:[0.185,0.355],ener:0xff5a24},
+ {id:'kan_yay',no:172,cls:'nin',tur:'silah',yay:1,takim:'bicici',ad:'Kızıl Anka',silah:'Yay',ozel:'Gümüş gövde, kızıl tüyler ve yakut',meta:[0.185,0.66],ener:0xff3040},
+ {id:'kemik_yay',no:173,cls:'nin',tur:'silah',yay:1,takim:'bicici',ad:'Kemik Yarasa',silah:'Yay',ozel:'Kemik gövde, içinde kan damarları',meta:[0.185,0.582],ener:0xff3a44},
+ {id:'gunes_yay',no:174,cls:'nin',tur:'silah',yay:1,takim:'gunes',ad:'Güneş Kanadı',silah:'Yay',ozel:'Altın tüyler ve güneş mührü',meta:[0.185,0.511],ener:0xffc040},
+ {id:'geyik_yay',no:175,cls:'nin',tur:'silah',yay:1,takim:'gunes',ad:'Altın Boynuz',silah:'Yay',ozel:'Altın geyik boynuzu ve tüyler',meta:[0.185,0.468],ener:0xffb838},
+ {id:'gok_yay',no:176,cls:'nin',tur:'silah',yay:1,takim:'gok',ad:'Yıldız Işığı',silah:'Yay',ozel:'Oymalı altın gövde, mavi taş damar',meta:[0.185,0.526],ener:0x58b8ff},
+ {id:'buz_yay',no:177,cls:'nin',tur:'silah',yay:1,takim:'buz',ad:'Buz Kırığı',silah:'Yay',ozel:'Sivri buzullar ve gümüş çerçeve',meta:[0.185,0.639],ener:0x70ccff},
+ {id:'kar_yay',no:178,cls:'nin',tur:'silah',yay:1,takim:'buz',ad:'Kar Kanadı',silah:'Yay',ozel:'Buz mavisi tüyler ve kurdeleler',meta:[0.185,0.511],ener:0x90dcff},
+ {id:'zumrut_yay',no:179,cls:'nin',tur:'silah',yay:1,takim:'yilan',ad:'Zümrüt Tutulma',silah:'Yay',ozel:'Zehir ışıklı iki ağız',meta:[0.142,0.625],ener:0x70f040},
+ {id:'ejder_yay',no:180,cls:'nin',tur:'silah',yay:1,takim:'bosluk',ad:'Boşluk Ejderi',silah:'Yay',ozel:'Mor pullu ejder başı ve ışıyan pençeler',meta:[0.185,0.54],ener:0xc050ff},
+ {id:'bosluk_yay',no:181,cls:'nin',tur:'silah',yay:1,takim:'bosluk',ad:'Hiçlik',silah:'Yay',ozel:'Siyah çelik dikenler ve mor kristaller',meta:[0.185,0.547],ener:0xa060ff},
+ {id:'goksel_yay',no:182,cls:'nin',tur:'silah',yay:1,takim:'goksel',ad:'Göksel Tüy',silah:'Yay',ozel:'Beyaz tüy gövde ve lila kurdeleler',meta:[0.185,0.46],ener:0xd8b8ff},
+ {id:'inci_yay',no:183,cls:'nin',tur:'silah',yay:1,takim:'goksel',ad:'Ay Kanadı',silah:'Yay',ozel:'İnci kanatlar ve gümüş yıldız',meta:[0.185,0.478],ener:0xd0b0ff},
+ {id:'kor_can',no:184,cls:'spi',tur:'silah',takim:'kor',ad:'Kor Çiçeği',silah:'Çan',ozel:'Siyah yapraklar arasında yanan taş',meta:[1.175,0.4,0.752],ener:0xff6a28},
+ {id:'fener_can',no:185,cls:'spi',tur:'silah',takim:'kor',ad:'Kor Feneri',silah:'Çan',ozel:'Tunç kafes içinde kor',meta:[1.175,0.376,0.776],ener:0xff7a30},
+ {id:'kan_can',no:186,cls:'spi',tur:'silah',takim:'bicici',ad:'Kan Küresi',silah:'Çan',ozel:'Kızıl işlemeli kafes küre',meta:[1.175,0.329,0.823],ener:0xff3040},
+ {id:'gunes_can',no:187,cls:'spi',tur:'silah',takim:'gunes',ad:'Üç Dişli Güneş',silah:'Çan',ozel:'Altın üç çatal, hilal ve tespihler',meta:[1.175,0.352,0.799],ener:0xffc040},
+ {id:'pence_can',no:188,cls:'spi',tur:'silah',takim:'gunes',ad:'Altın Pençe',silah:'Çan',ozel:'Pençeler arasında altın taş',meta:[1.175,0.423,0.752],ener:0xffc858},
+ {id:'tac_can',no:189,cls:'spi',tur:'silah',takim:'gunes',ad:'Gece Tacı',silah:'Çan',ozel:'Siyah ve altın taç başlık',meta:[1.175,0.447,0.752],ener:0xffd070},
+ {id:'gok_can',no:190,cls:'spi',tur:'silah',takim:'gok',ad:'Göksel Çark',silah:'Çan',ozel:'Altın halkalar arasında mavi küre',meta:[1.175,0.423,0.775],ener:0x60bcff},
+ {id:'buz_can',no:191,cls:'spi',tur:'silah',takim:'buz',ad:'Buz Kulesi',silah:'Çan',ozel:'Gümüş dallar içinde buz kristali',meta:[1.175,0.4,0.752],ener:0xa0dcff},
+ {id:'zumrut_can',no:192,cls:'spi',tur:'silah',takim:'yilan',ad:'Zümrüt Hükümdar',silah:'Çan',ozel:'Kanatlı başlıkta zümrüt taş',meta:[1.175,0.353,0.752],ener:0x58f088},
+ {id:'bosluk_can',no:193,cls:'spi',tur:'silah',takim:'bosluk',ad:'Ametist Hükümdar',silah:'Çan',ozel:'Kanatlı başlıkta mor taş',meta:[1.175,0.353,0.752],ener:0xb060ff},
+ {id:'goksel_can',no:194,cls:'spi',tur:'silah',takim:'goksel',ad:'Göksel Küre',silah:'Çan',ozel:'Gümüş çerçevede lila küre',meta:[1.175,0.4,0.752],ener:0xd0b0ff}
+].map(k=>Object.freeze(k)));
+const KD_KOSTUM_NO=new Map(KD_KOSTUM.map(k=>[k.no,k])),KD_KOSTUM_ID=new Map(KD_KOSTUM.map(k=>[k.id,k]));
+const KD_KOSTUM_BAS={war:1.36,nin:1.49,mag:1.61,spi:1.39},KD_KOS_CINS={war:'e',mag:'e',nin:'k',spi:'k'},KD_KOS_CINS_AD={e:'Erkek',k:'Kadın'};
+// Bu sınıf bu kostümü giyebilir mi? Zırhta cinsiyet, silahta silahın sahibi olan sınıf.
+const kdKosSinif=(k,c)=>k.tur==='zirh'?k.cins===KD_KOS_CINS[c]:k.cls===c;
+// Silah modelinin yolu: kademe yerine kostüm numarası verilirse kostüm dosyası, yoksa boş.
+const kdKosYol=no=>{const k=no>=100&&KD_KOSTUM_NO.get(no);return k&&k.tur==='silah'?'assets/kostum/'+k.id+'.glb':''};
+const kdKosGorunum=(no,c)=>{const k=KD_KOSTUM_NO.get(no);if(!k||!kdKosSinif(k,c))return null;return {cls:c,type:k.tur,tier:k.no,name:k.ad,icon:'kos_'+k.id+'.webp',model:'assets/kostum/'+k.id+(k.tur==='zirh'?'_'+c:'')+'.glb',price:0,headMin:KD_KOSTUM_BAS[c],...(k.yay?{yay:1}:{})}};
+const kdKosTanim=it=>it?.type==='kostum'&&KD_KOSTUM_ID.get(it.kos)||null;

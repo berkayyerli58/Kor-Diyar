@@ -46,7 +46,7 @@ document.addEventListener('dragover',e=>{if(kdSmithTarget(e)){e.preventDefault()
 document.addEventListener('drop',e=>{
  const n=kdSmithTarget(e);if(!n)return;
  e.preventDefault();const d=kdGearDrag;kdGearDrag=null;
- if(d.it.type==='kanat'){log('Kanatlar geliştirilemez.');return}
+ if(kdArtisiz(d.it)){log('Görünüm eşyaları geliştirilemez.');return}
  if(nearNpc(n.id)){cancelCmd();NPC_OPEN=n;kdShowForge(d)}
  else{cmdNpc(n);if(CMD?.n===n)CMD.forgeGear=d}
 });

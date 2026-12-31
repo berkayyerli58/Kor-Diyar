@@ -282,8 +282,8 @@ KD_KOMBO.warcift={pay:KD_CE.pay,dur:[.034,.050]};
 const KD_CE_META=[[0.5,1.38,-0.479],[0.52,1.38,-0.497],[0.52,1.484,-0.522],[0.52,1.472,-0.504],[0.52,1.488,-0.537],[0.52,1.432,-0.544],[0.52,1.536,-0.54],[0.52,1.54,-0.558],[0.52,1.58,-0.572],[0.52,1.552,-0.564],[0.52,1.56,-0.564],[0.52,1.6,-0.579],[0.72,1.58,-0.587],[0.52,1.652,-0.603]];
 const KD_CE_W=new Map();
 function kdCiftModel(tier){
- const t=Math.max(0,Math.min(KD_GEAR_TIERS-1,tier|0));if(KD_CE_W.has(t))return KD_CE_W.get(t);KD_CE_W.set(t,null);
- kdLoadAsset('assets/silah/war_c'+t+'.glb',{profile:'static'}).then(g=>{const inner=new THREE.Group(),m=KD_CE_META[t]||KD_CE_META[0];inner.name='kd_silah_cift'+t;inner.add(g.scene);
+ const t=kdKosYol(tier)?tier:Math.max(0,Math.min(KD_GEAR_TIERS-1,tier|0));if(KD_CE_W.has(t))return KD_CE_W.get(t);KD_CE_W.set(t,null);
+ kdLoadAsset(kdKosYol(t)||'assets/silah/war_c'+t+'.glb',{profile:'static'}).then(g=>{const inner=new THREE.Group(),m=KD_CE_META[t]||KD_CE_META[0];inner.name='kd_silah_cift'+t;inner.add(g.scene);
   inner.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=reg(o.material.clone());o.material.side=THREE.DoubleSide}});
   inner.userData={axis:new THREE.Vector3(0,1,0),len:m[1]-m[2],bladeStart:m[0],bladeEnd:m[1],arka:m[2]};KD_CE_W.set(t,inner);if(me)updWeapon();
   if(typeof preview!=='undefined'&&preview?.kdCiftBekle){preview.kdPortraitKey='';kdSyncPortraitWeapon(preview,'war');previewDirty=true}
