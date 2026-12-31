@@ -1,6 +1,14 @@
 {
- "surum": "2026.12.31.289",
+ "surum": "2026.12.31.290",
  "haberler": [
+  {
+   "tarih": "31 Aralık",
+   "baslik": "Çan kostümü donma düzeltmesi",
+   "maddeler": [
+    "Ay Işığı: çan kostümü takılıyken çanın +7, +8 veya +9 ise oyun takılıyordu; vuruş ve beceri çalışmıyor, pet donuyor, isimler ve silah parlaması yerinde kalıyordu. Düzeltildi.",
+    "Bir silah parlaması hata verirse artık yalnız o parlama durur; vuruş, beceri, pet ve isimler çalışmaya devam eder."
+   ]
+  },
   {
    "tarih": "31 Aralık",
    "baslik": "Kostüm sistemi",
