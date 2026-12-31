@@ -1,6 +1,16 @@
 {
- "surum": "2026.12.31.292",
+ "surum": "2026.12.31.293",
  "haberler": [
+  {
+   "tarih": "31 Aralık",
+   "baslik": "At çağırma ve Kostümler penceresi",
+   "maddeler": [
+    "Madalyonu Binek yuvasına takınca atın kendiliğinden gelir.",
+    "Yuvaya çift ya da erken tıklamak, yeni çağrılan atı artık geri göndermez.",
+    "Ctrl+G at yanında değilken onu çağırır, geldikten sonra bindirir ve indirir.",
+    "Kostümler penceresinin başlığı ve kapatma düğmesi yenilendi, soldan taşan karakter silüeti kaldırıldı."
+   ]
+  },
   {
    "tarih": "31 Aralık",
    "baslik": "Ejderha Gücü efektleri",

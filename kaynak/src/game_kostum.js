@@ -76,7 +76,7 @@ function kdKosKanat(){const it=P.eq.kanat;return '<button type="button" class="k
 function kdKosCiz(){
  let w=$('#wKos');if(!kdKosAcik||$('#wInv').hidden){w?.remove();return}
  if(!w){w=document.createElement('div');w.id='wKos';w.setAttribute('role','dialog');w.setAttribute('aria-label','Kostümler');$('#wInv').append(w)}
- w.innerHTML='<h4><span>Kostümler</span><button type="button" class="kd-kos-x" data-kos-kapat="1" aria-label="Kapat"></button></h4><div class="kd-kos-ic"><img class="kd-eq-siluet" src="assets/ui/siluet_'+(KD_PLAYABLE_CLASSES.includes(P.cls)?P.cls:'war')+'.webp" alt="" draggable="false">'+kdKosYuva('silah')+kdKosYuva('zirh')+kdBinekYuva()+kdKosKanat()+'</div>';kdKosYerles()}
+ w.innerHTML='<header><span>Kostümler</span><button type="button" class="kd-x" data-kos-kapat="1" aria-label="Kapat"></button></header><div class="kd-kos-ic">'+kdKosYuva('silah')+kdKosYuva('zirh')+kdBinekYuva()+kdKosKanat()+'</div>';kdKosYerles()}
 // Varsayılan yer envanterin solu; sığmazsa sağı, o da olmazsa üstüne biner ama ekrandan taşmaz.
 function kdKosYerles(){const w=$('#wKos');if(!w)return;const r=$('#wInv').getBoundingClientRect(),k=r.width/$('#wInv').offsetWidth||1,g=(w.offsetWidth+4)*k,sag=r.left<g&&innerWidth-r.right>=g;w.classList.toggle('sag',sag);const tas=sag?0:Math.max(0,g-r.left);w.style.transform=tas?'translateX('+Math.ceil(tas/k)+'px)':''}
 function kdKosAc(v=!kdKosAcik){kdKosAcik=!!v;$('#tip').hidden=true;const b=document.querySelector('#wInv [data-kos-ac]');b?.classList.toggle('acik',kdKosAcik);b?.setAttribute('aria-expanded',kdKosAcik);kdKosCiz()}

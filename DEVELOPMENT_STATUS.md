@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.31.293 — At çağırma ve Kostümler penceresi
+- Neden: madalyon takılınca at çağrılmıyordu; yuvaya çift tıklama atı çağırıp hemen geri gönderiyordu; Ctrl+G yalnız uyarı veriyordu.
+- Kostümler başlığı `.win>h3` ile aynı kalıbı kullanır (`#wKos>header`).
+- Oyunda denendi: takma, erken çift tık, Ctrl+G ile çağırma, binme, inme, geri gönderme, pencereyi kapatma; döngü hatası yok. Çıkarınca ahıra dönüş birim testiyle denendi.
+
 ## 2026.12.31.292 — Ejderha Gücü efektleri
 - Kaynak: `src/game_ay_iz.js` (iz, patlama, perde), bağlantı noktaları `game_ay_fx.js` (`darbe`, `kukreme`, `kdAyAura`). Renkler yalnız `C.r` kademe tablosundan okunur.
 - Kutsama sürerken oyuncu başına bir ek çizim (`ay_perde`); ayak halkası .05-1.45 m'ye genişledi.

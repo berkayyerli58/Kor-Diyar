@@ -115,8 +115,8 @@ let kdAtVurus=-99;
 const kdAtYasak=()=>DGS.on?'Zindanda at çağrılamaz.':typeof znOn!=='undefined'&&znOn||navRegion(P.x,P.z)==='zindan'?'Zindanda at çağrılamaz.':'';
 function kdAtUyar(t){if(throttle('at'+t,1.4))log(t,'#ffbd84')}
 async function kdAtCagir(){
- if(!started||dead||!kdAtVar()||AT)return false;const y=kdAtYasak();if(y){kdAtUyar(y);return false}if(mount){kdAtUyar('Önce bineğinden in.');return false}
- const no=++kdAtNo,a=AT=new KdAt(kdAtSahip,()=>kdAtTakim());kdAtIslik=.95;playSnd('at_islik',undefined,undefined,.55,R(.97,1.03));later(.75,()=>{if(AT===a)playSnd('at_kisne',P.x+Math.sin(yaw)*9,P.z+Math.cos(yaw)*9,.42,R(.97,1.04))});
+ if(!started||dead||!kdAtVar())return false;if(AT){if(AT.durum!=='gidiyor'||!AT.m)return false;AT.durum='geliyor';AT.t=0;AT.yol=null;AT.yolT=0;AT.cagri=now;kdAtTazele();return true}const y=kdAtYasak();if(y){kdAtUyar(y);return false}if(mount){kdAtUyar('Önce bineğinden in.');return false}
+ const no=++kdAtNo,a=AT=new KdAt(kdAtSahip,()=>kdAtTakim());a.cagri=now;kdAtIslik=.95;playSnd('at_islik',undefined,undefined,.55,R(.97,1.03));later(.75,()=>{if(AT===a)playSnd('at_kisne',P.x+Math.sin(yaw)*9,P.z+Math.cos(yaw)*9,.42,R(.97,1.04))});
  const [x,z]=kdAtDogus(P.x,P.z);try{if(!await a.kur(x,z,Math.atan2(P.x-x,P.z-z)))return false}catch(e){console.warn('At',e);if(AT===a)AT=null;log('At modeli yüklenemedi. Bağlantını kontrol edip tekrar dene.','#ff8a70');return false}
  if(no!==kdAtNo||AT!==a){a.birak();return false}a.durum='geliyor';a.t=0;kdAtTazele();return true}
 function kdAtGonder(sessiz){
@@ -126,11 +126,11 @@ function kdAtGonder(sessiz){
  log(kdAtAd()+' ahıra dönüyor.','#c9b48a');kdAtTazele();return true}
 const kdAtAd=()=>P.at?.ad||'Atın';
 // Madalyon: çağır ya da geri gönder. Kullanınca tükenmez.
-function kdAtMadalyon(){if(!started||dead||PAUSED)return;if(!kdAtVar()){kdAtUyar('Henüz bir atın yok. Ahır Ustası Gül ile konuş.');return}if(AT)kdAtGonder();else kdAtCagir()}
+function kdAtMadalyon(){if(!started||dead||PAUSED)return;if(!kdAtVar()){kdAtUyar('Henüz bir atın yok. Ahır Ustası Gül ile konuş.');return}if(!AT||AT.durum==='gidiyor')kdAtCagir();else if(now-(AT.cagri??-99)>(AT.durum==='geliyor'?12:3))kdAtGonder()}// çift ya da erken tıklama yeni çağrılan atı geri göndermez
 // Ctrl+G
 function kdAtTus(){
  if(!started||dead||PAUSED)return;if(mount&&mount===AT?.m){kdAtInis();return}
- if(!AT||AT.durum==='gidiyor'){kdAtUyar('Önce At Çağırma Madalyonu ile atını çağırmalısın.');return}
+ if(!AT||AT.durum==='gidiyor'){if(P.binek==='at')kdAtCagir();else kdAtUyar('Önce At Çağırma Madalyonunu Kostümler penceresindeki Binek yuvasına tak.');return}
  if(!AT.m)return;kdAtBin()}
 {const o=kdBinekTusu,son=function(){if(mount&&mount===AT?.m||!mount&&kdAtVar()&&(AT||!MOUNTS[P.binek]||P.binek==='at')){kdAtTus();return}return o()};kdBinekTusu=son;mountSoon=son}
 {const o=kdMountCall;kdMountCall=function(id){if(id==='at'&&P.binek==='at'){kdAtMadalyon();return}return o(id)}}// yuvadaysa çağırır, çantadaysa kuşanır
@@ -203,7 +203,7 @@ function kdAtVer(lv=1){// sahiplik: karakter başına bir kez, madalyon bir tane
 const kdAtMadalyonVar=()=>P.binek==='at'||(P.mats?.mnt_at||0)>0||(P.depotStacks?.mats?.mnt_at||0)>0;
 function kdAtMadalyonVer(){if(!kdAtVar()||kdAtMadalyonVar())return false;P.mats.mnt_at=1;refreshWins();return true}
 // Yeni madalyon: ne olduğu ve nasıl kullanıldığı bir kez pencerede gösterilir.
-function kdAtMadalyonTanit(){kdBilgi('<div class="kd-sonuc iyi"><div class="slot big shine">'+kdMatIcon('mnt_at')+'</div><p class="kd-sor-iyi">At Çağırma Madalyonu çantanda.</p><p>Sağ tıkla, Kostümler penceresindeki Binek yuvasına takılsın. Yuvada sol tık atını çağırır. Çubuğa sürükleyip tuşla da çağırabilirsin.</p><p>Ctrl+G ile bin ve in.</p></div>','Yeni eşya','dar iyi')}
+function kdAtMadalyonTanit(){kdBilgi('<div class="kd-sonuc iyi"><div class="slot big shine">'+kdMatIcon('mnt_at')+'</div><p class="kd-sor-iyi">At Çağırma Madalyonu çantanda.</p><p>Sağ tıkla, Kostümler penceresindeki Binek yuvasına takılsın; atın hemen gelir. Yuvada sol tık atını çağırır ya da geri gönderir. Çubuğa sürükleyip tuşla da çağırabilirsin.</p><p>Ctrl+G ile bin ve in.</p></div>','Yeni eşya','dar iyi')}
 function kdAtGorevBitir(){
  if(!kdAtGorevTamam()||kdAtVar())return;P.mats.mz_domuz-=3;P.mats.at_yemi-=5;P.gold-=kdAtA().bedel;kdAtVer(1);banner('Bozkırın Yol Arkadaşı');sfx.lvl();log('Artık bir atın var! Madalyonu Kostümler penceresindeki Binek yuvasına tak. Ctrl+G ile bin.','#ffd27a');closeAll();kdAtMadalyonTanit();later(.8,()=>kdAtCagir())}
 function kdAtEgit(){
@@ -218,7 +218,7 @@ const kdAtBagli=t=>t?.id==='mnt_at';
 {const o=kdTasiSil;kdTasiSil=function(t,q){if(kdAtBagli(t)){log('At Çağırma Madalyonu silinemez.','#ffbd84');return false}return o(t,q)}}
 {const o=kdBinekBirak;kdBinekBirak=function(t){if(kdAtBagli(t)){log('At Çağırma Madalyonu karakterine bağlıdır, atılamaz.','#ffbd84');return}return o(t)}}
 // Madalyon Binek yuvasına takılır. Çıkarılınca oyuncu iner, at ahıra döner; çanta doluysa hiçbir şey değişmez.
-{const o=kdBinekKusan;kdBinekKusan=function(id){const r=o(id);if(r&&id!=='at'&&AT){if(mount&&mount===AT.m)kdAtInis();kdAtGonder(true)}if(r&&id==='at')kdAtTazele();return r}}
+{const o=kdBinekKusan;kdBinekKusan=function(id){const r=o(id);if(r&&id!=='at'&&AT){if(mount&&mount===AT.m)kdAtInis();kdAtGonder(true)}if(r&&id==='at'){kdAtTazele();kdAtCagir()}return r}}
 {const o=kdBinekCikar;kdBinekCikar=function(h){if(P.binek!=='at')return o(h);if(dead)return false;if(!kdMountOwn('at')&&!kdCantaBos())return o(h);if(mount&&mount===AT?.m)kdAtInis();const r=o(h);if(r&&AT)kdAtGonder();return r}}
 {const o=enterWorld;enterWorld=async function(){const r=await o.apply(this,arguments);if(started&&P?.atTanit&&kdAtVar()){delete P.atTanit;kdAtMadalyonTanit();save()}return r}}
 document.addEventListener('dblclick',e=>{const b=e.target.closest?.('#wInv [data-binek="at"]');if(b)e.stopImmediatePropagation()},true);
@@ -237,7 +237,7 @@ function kdAtOzet(){
  (d.lv<KD_AT.enCok?kdAtCubuk(d.exp,kdAtGerek(d.lv)):'<div class="kd-at-cubuk"><i style="width:100%"></i><span>En yüksek seviye</span></div>')+
  '<div class="kd-at-bilgi"><span>Hareket hızı <b>+%'+kdAtHizYuzde(d.lv)+'</b></span><span>Durum <b>'+kdAtDurumAd()+'</b></span></div><div class="kd-at-yuva">'+y.map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')+'</div>'+
  '<p class="note">'+(E?kdAtEgitimAcik()?'Yeni eğitime hazır: Ahır Ustası Gül ile konuş.':'Sıradaki eğitim: Sv. '+E[0]+' · '+KD_AT_KADEME[kdAtKademe(E[0])][1]:'Atın bütün eğitimlerini tamamladı.')+'</p>'+
- '<div class="mrow"><button class="mb" data-atim="cagir" '+(AT?'disabled':'')+'>Çağır</button><button class="mb" data-atim="bin" '+(!AT||bin||AT.durum==='gidiyor'?'disabled':'')+'>Ata bin</button><button class="mb" data-atim="in" '+(!bin?'disabled':'')+'>Attan in</button><button class="mb" data-atim="gonder" '+(!AT||bin||AT.durum==='gidiyor'?'disabled':'')+'>Geri gönder</button></div><p class="note">Madalyona sağ tık: çağır, geri gönder · Ctrl+G: bin, in</p>'}
+ '<div class="mrow"><button class="mb" data-atim="cagir" '+(AT?'disabled':'')+'>Çağır</button><button class="mb" data-atim="bin" '+(!AT||bin||AT.durum==='gidiyor'?'disabled':'')+'>Ata bin</button><button class="mb" data-atim="in" '+(!bin?'disabled':'')+'>Attan in</button><button class="mb" data-atim="gonder" '+(!AT||bin||AT.durum==='gidiyor'?'disabled':'')+'>Geri gönder</button></div><p class="note">Binek yuvasına sol tık: çağır, geri gönder · Ctrl+G: çağır, bin, in</p>'}
 let kdAtSekme='at';
 {const o=renderSysBody;renderSysBody=function(){
  if(sysKind!=='stable'&&sysKind!=='atim')return o.apply(this,arguments);if($('#wSys').hidden)return;const B=$('#sysBd'),seyis=sysKind==='stable';$('#sysT').textContent=seyis?'Ahır Ustası Gül':'Atım';let h='';
