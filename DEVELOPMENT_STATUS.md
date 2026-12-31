@@ -17,6 +17,17 @@
 
 # Geliştirme Durumu
 
+## 2026.12.31.291 — 26 takım: her silaha ayrı kostüm
+- Zırh tasarımları `tools/kostum/tasarimlar.py` (20 yeni kesim), ortak parçalar `bilesen.py`; omuz, göğüs ve sırt süsleri `parca.py` ile takımın kendi silah modelinden kesilir. Eşleme `dik.py`, paketleme `paketle.mjs` (EXT_meshopt_compression), denetim `denetle.py`.
+- Renk eşi silah: `kay` alanı biçimin okunduğu silahı, `<id>.webp` ve `<id>_i.webp` rengi ve ışığı verir (`tools/kostum/silah_renk.py`, `kdKosEs`). Modelin kendisi ikinci kez saklanmaz.
+- Yeni numaralar: zırh 200-233, renk eşi silah 300-397. Eski kimlik ve numaralar değişmedi; bazı silahların takımı değişti.
+- `gok` takımı `gunes` tasarımının mavi seçeneğidir; öteki 25 takımın zırhı ayrı kesimdir.
+- GTX 1660 Ti üzerinde kare hızı ölçülmedi.
+- Kostüm için gerçek eşya şartı: `kdKosTak`, `kdKosEngel`, `kdZirhG`. Gerçek zırh yokken zırh kostümü pasiftir.
+- Savaşçı iç yakası: `KD_IC_YAKA` (köşe listesi, `tools/kostum/ic_yaka.py`), `kdIcYaka`. Karakter modeli değişirse liste yeniden yazılmalıdır.
+- Yatık çift el: `KD_KOS_YATIK`, `kdKosYatir`. Beklerken en düşük nokta 0,16 m (altı çift el modeli ölçüldü).
+- Yay ölçüsü: `KD_YAY_BOY`, `kdYayBuyut`; kiriş ve bükülme aynı çarpanı okur, menzil ve hasar değişmez.
+
 ## 2026.12.31.290 — Çan kostümü donma düzeltmesi
 - Neden: `kdKosCan` uç taşı vekili yalnız `material` taşıyordu; `kdForgeGlowMake` +7 ve üstünde `kdGearGlintTone` ile onu gezince her karede TypeError oluşuyor, `update` yarıda kalıyordu.
 - Vekile kostüm çanını gezen `traverse` eklendi. `tickWeaponAura` içinde parlama hatası tutacak başına bir kez yakalanır.

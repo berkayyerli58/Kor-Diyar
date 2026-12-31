@@ -239,7 +239,7 @@ function kdSyncPreviewArmor(actor,cls){
  return kdSyncArmor(actor,cls,it,true);
 }
 /* Görünen zırh: kostüm takılıysa onun vekili, yoksa gerçek zırh. Savaş hesabı yalnız P.eq'i okur. */
-function kdZirhG(p){const g=p?.eq?.zirh||null,k=kdKosTanim(p?.kos?.zirh);const c=p?.cls||'war';return k&&k.tur==='zirh'&&kdKosSinif(k,c)?{type:'zirh',tier:k.no,plus:g?.plus|0,b:[],gearClass:c}:g}
+function kdZirhG(p){const g=p?.eq?.zirh||null,k=kdKosTanim(p?.kos?.zirh);const c=p?.cls||'war';return g&&k&&k.tur==='zirh'&&kdKosSinif(k,c)?{type:'zirh',tier:k.no,plus:g.plus|0,b:[],gearClass:c}:g}
 // Kostümün boyası artıya göre solmaz; gerçek zırh kendi + değerini gösterir.
 const kdZirhIsik=(a,p)=>/assets\/kostum\//.test(a?.model||'')?7:Math.min(9,p?.eq?.zirh?.plus||0);
 {const old=setPlayerClass;setPlayerClass=async function(c){kdArmorDetach(me);await old(c);await kdSyncArmor(me,c,kdZirhG(P))}}

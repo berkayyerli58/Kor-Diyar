@@ -1,6 +1,24 @@
 {
- "surum": "2026.12.31.290",
+ "surum": "2026.12.31.291",
  "haberler": [
+  {
+   "tarih": "31 Aralık",
+   "baslik": "26 takım: her silaha ayrı kostüm",
+   "maddeler": [
+    "Kostüm takımları 8'den 26'ya çıktı. 25 ayrı zırh tasarımı var; her biri dört karakterin bedenine ayrı dikildi.",
+    "Yeni takımlar: Kuzgun Lordu, Gümüş Kurt, Altın Geyik, Bronz Ejder, Kızıl Anka, Işık Şövalyesi, Kan Yarasası, Cehennem Beyi, Zincirli Canavar, Fırtına Yılanı, Zaman Ustası, Kızıl Tutulma, Gece Hilali, Derin Deniz, Kan Gülü, Abis Avcısı, Mabet Güneşi. Ölüm Meleği de artık kendi takımı.",
+    "Buz Hükümdarı, Zehir Hükümdarı ve Ametist Hükümdar zırhları baştan tasarlandı. Elindeki kostümler yeni görünüşe kendiliğinden geçer.",
+    "Her takımın zırhı kendi silahından doğdu: kurt hançerinin kurt başı omuzda, geyik yayının boynuzu sırtta, anka yayının kanadı yakada.",
+    "Her takımda bütün silah türleri var: tek el, çift el, asa, hançer, yay ve çan. 98 yeni silah görünüşü takımın metaline ve taş rengine çevrildi.",
+    "Her takımın efekti kendi renginde: Cehennem Beyi'nde kıvılcım, Fırtına Yılanı'nda şimşek, Kan Gülü'nde yaprak, Bronz Ejder'de duman ejderhası.",
+    "Duman ejderhası hızlandı: bir turu yaklaşık 6 saniye.",
+    "Kostüm Ustası Lale'nin dükkânı market düzenine geçti: Savaşçı tek el ve çift el, Büyücü asa, Ninja bıçak ve yay, Ay Işığı çan. Her gözde silah ve zırh yan yana; tıklayınca ikisi birlikte üstünde.",
+    "Kostüm giymek için artık altında gerçek bir zırh ve gerçek bir silah olmalı. Gerçeğini çıkarırsan kostüm görünmez, geri takınca döner.",
+    "Kuzgun Orağı ve geniş ağızlı çift el silah kostümleri beklerken yatık durur, yere girmez; vuruşta ağız hedefe döner.",
+    "Savaşçı kostümlerinde boyunda ve omuzda eski gömlek görünmüyor.",
+    "Ninjanın bütün yayları, normal ve kostüm, daha uzun ve kalın."
+   ]
+  },
   {
    "tarih": "31 Aralık",
    "baslik": "Çan kostümü donma düzeltmesi",

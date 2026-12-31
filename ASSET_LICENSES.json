@@ -1,7 +1,7 @@
 {
  "kostum_288": {
-  "zirhlar": "oyun/assets/kostum/*_{war,mag,nin,spi}.glb: kaynak/tools/kostum (kit.py, war50, mag50, nin50, spi50, bicici, palet, dik) ile üretildi, özgün; dış model veya doku yok.",
-  "silahlar": "Zırh dışındaki oyun/assets/kostum/*.glb: kullanıcının sağladığı Meshy modelleri (31 Aralık 2026). kaynak/tools/kostum/meshy_sade.mjs ve meshy_silah.py ile sadeleştirildi, ölçülendi, bir bölümü takım rengine çevrildi. Meshy ile üretilmiştir (meshy.ai); dosya başına topluluk/ücretli plan ayrımı bağımsız doğrulanmadı.",
+  "zirhlar": "oyun/assets/kostum/*_{war,mag,nin,spi}.glb: kaynak/tools/kostum (kit.py, war50, mag50, nin50, spi50, bicici, palet, dik; 290 ile bilesen, tasarimlar, parca) ile üretildi. 290 takımlarının omuz, göğüs ve sırt süsleri kullanıcının sağladığı Meshy silah modellerinden parca.py ile kesildi; öteki bütün yüzey ve dokular kodla üretildi.",
+  "silahlar": "Zırh dışındaki oyun/assets/kostum/*.glb: kullanıcının sağladığı Meshy modelleri (31 Aralık 2026). kaynak/tools/kostum/meshy_sade.mjs ve meshy_silah.py ile sadeleştirildi, ölçülendi, bir bölümü takım rengine çevrildi. *_r.webp dosyaları (290) aynı modellerin silah_renk.py ile üretilmiş takım rengi dokularıdır. Meshy ile üretilmiştir (meshy.ai); dosya başına topluluk/ücretli plan ayrımı bağımsız doğrulanmadı.",
   "kullanilmayan": "Başka bir oyunun karakterini andıran yay modeli kullanılmadı.",
   "simgeler": "oyun/assets/ui/kos_*.webp: oyunun kendi modellerinden simge_kostum.py ile çizildi.",
   "efektler": "game_kostum.js içinde kodla üretilir; dış doku yok."
