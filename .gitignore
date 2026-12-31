@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 out/
 *.zip
 kaynak/src/main.js
