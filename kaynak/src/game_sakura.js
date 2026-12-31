@@ -97,7 +97,7 @@ function sakuraMenu(){if(!started||dead||DGS.on||PAUSED_LD)return;if(!$('#wSys')
 {const _m=drawMini;drawMini=function(){if(!skHere()||!skRoot)return _m();const c=mm;c.clearRect(0,0,180,180);c.save();c.beginPath();c.arc(90,90,90,0,7);c.clip();const [x,z]=skL();skMapDraw(c,180,x,z,230*KDMZ,false);c.fillStyle='#fff1d6';c.font='bold 11px Georgia';c.textAlign='center';c.fillText('K',90,12);c.restore()}}
 {const _h=updHud;updHud=function(){_h();if(skWay&&skHere()){const [x,z]=skL();$('#pos').textContent+=' · '+skWay.n+' '+Math.round(Math.hypot(skWay.x-x,skWay.z-z))+' m'}}}
 /* ---------------- NPC'ler ---------------- */
-const SK_NPC=()=>{const F=(id,k,u,v)=>{const b=SK_BLD.filter(q=>q[0]===id)[k],[x,z]=skOff(b,u,v);return{x:x+SKO,z,f:b[3]}},say=(n,t)=>()=>log(n+' · '+t,'#ffd1b2');return[
+const SK_NPC=()=>{const F=(id,k,u,v)=>{const b=SK_BLD.filter(q=>q[0]===id)[k],[x,z]=skOff(b,u,v);return{x:x+SKO,z,f:b[3]}},say=(n,t)=>Object.assign(()=>log(n+' · '+t,'#ffd1b2'),{soz:t});return[
  {id:'sk_mina',n:'Işınlayıcı Mina',r:'Yelkor’a dönüş',x:SKO+9,z:329,f:-2.2,like:'seyis0',cloth:'#993e54',open:sakuraMenu},
  {id:'sk_demirci',svc:'demirci',n:'Demirci Kagen',r:'Silah ve zırh geliştirme',...F('demirci',0,-.4,6)},
  {id:'sk_tuccar',svc:'tuccar',n:'Tüccar Hanae',r:'İksir ve parşömen',x:SKO+58,z:328,f:.2,cloth:'#7c3d5a'},

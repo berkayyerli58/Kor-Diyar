@@ -691,3 +691,13 @@ html.kd-sinemada{cursor:none}
 #kd-sinema .y2 span{margin-top:.5vh;font:500 clamp(16px,1.7vw,30px)/1.3 KCinzel,serif;letter-spacing:.16em;color:#f6e3b8}
 #kd-sinema .y3{bottom:16vh}#kd-sinema .y3 span{font:600 clamp(20px,2.3vw,42px)/1.35 KCinzel,serif;letter-spacing:.05em}
 #kd-sinema small{position:absolute;right:26px;bottom:calc(9vh + 14px);font:500 13px/1 KSans,sans-serif;color:#e8dcc3b8}
+
+/* NPC konuşması – arka planda dünya görünür, seçeneklerin alanı sabit. */
+#kdNpcSoz:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:160;left:50%;top:48%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(354px,94vw);max-height:86vh;overflow:auto;padding:20px 25px;gap:10px;text-align:center;background:linear-gradient(#100e0bd9,#17120fc2);border:1px solid #977e56;outline:1px solid #18130d;box-shadow:0 5px 18px #0006,inset 0 0 0 3px #0d0a08aa,inset 0 0 0 4px #ad906039;color:#f7f0dc;text-shadow:0 1px 3px #000;pointer-events:auto}
+#kdNpcAd{font:700 17px KCinzel,serif;color:#f3cf8d}
+#kdNpcAd::before,#kdNpcAd::after{content:'✧';color:#c7a667;margin:0 10px;font-size:13px}
+#kdNpcSoz button{display:block;margin:0 auto;width:92%;min-height:30px;flex-shrink:0;cursor:pointer;font:500 13px/1.4 KSans,sans-serif;color:inherit;text-shadow:inherit;padding:5px 9px;border:1px solid #bea67c42;background:linear-gradient(#756c5a80,#514a3e75)}
+#kdNpcSoz button:is(:hover,:focus-visible){background-color:#8e663b85;border-color:#dbb270;color:#ffdf9f}
+#kdNpcSoz #kdNpcMetin{width:100%;background:none;border:0;min-height:85px;font:400 14px/1.5 KSans,sans-serif;padding:0 2px;text-align:left;display:flex;align-items:flex-start}
+#kdNpcSec{display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#a58b61 #0c0907}
+#kdNpcSoz #kdNpcSon{color:#d9c9aa}

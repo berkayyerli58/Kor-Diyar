@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.31.287';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.31.288';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -1671,7 +1671,7 @@ function runCmd(dt){if(!CMD||dead||dash)return false;const spd=CFG.player.walk*(
  if(CMD.k==='attack'){const e=CMD.e;if(!e||e.dead){cancelCmd();return false}const d=d2(e),r=CMD.skillRange??pReach(e);if(d>P.ctl.follow+20){cancelCmd();log('Hedef çok uzaklaştı.','#b9a98a');return false}
   if(d>r+.2){if(atking)return false;CMD.rp-=dt;if(!CMD.path||CMD.rp<=0||Math.hypot(e.x-CMD.lx,e.z-CMD.lz)>2.5){CMD.path=findPath(P.x,P.z,e.x,e.z);if(!CMD.path){cancelCmd();return false}CMD.i=0;CMD.rp=.7;CMD.lx=e.x;CMD.lz=e.z}followPath(CMD,spd,dt,r*.6);if(CMD.failed){cancelCmd();return false}return true}
   if(atking)return false;faceTo(e);if(CMD.skillRange==null&&(P.ctl.autoAtk||keys.Space))basicAttack();return false}
- if(CMD.k==='npc'){const n=CMD.n;if(Math.hypot(P.x-n.x,P.z-n.z)<3.2){face=Math.atan2(n.x-P.x,n.z-P.z);const gear=CMD.forgeGear;cancelCmd();NPC_OPEN=n;if(gear&&n.id==='demirci')kdShowForge(gear);else n.open();return false}if(atking)return false;CMD.rp-=dt;if(CMD.rp<=0&&Math.hypot(n.x-CMD.lx,n.z-CMD.lz)>2){CMD.path=navNpcPath(P.x,P.z,n);CMD.i=0;CMD.lx=n.x;CMD.lz=n.z;CMD.rp=.7;if(!CMD.path){cancelCmd();return false}}const arrived=followPath(CMD,spd,dt,.35);if(arrived&&Math.hypot(P.x-n.x,P.z-n.z)>=3.2){cancelCmd();log('Bu kişiye yaklaşmak için tekrar tıkla.','#b9a98a');return false}return true}
+ if(CMD.k==='npc'){const n=CMD.n;if(Math.hypot(P.x-n.x,P.z-n.z)<3.2){face=Math.atan2(n.x-P.x,n.z-P.z);const gear=CMD.forgeGear;cancelCmd();NPC_OPEN=n;if(gear&&(n.svc||n.id)==='demirci')kdShowForge(gear);else kdNpcKonus(n);return false}if(atking)return false;CMD.rp-=dt;if(CMD.rp<=0&&Math.hypot(n.x-CMD.lx,n.z-CMD.lz)>2){CMD.path=navNpcPath(P.x,P.z,n);CMD.i=0;CMD.lx=n.x;CMD.lz=n.z;CMD.rp=.7;if(!CMD.path){cancelCmd();return false}}const arrived=followPath(CMD,spd,dt,.35);if(arrived&&Math.hypot(P.x-n.x,P.z-n.z)>=3.2){cancelCmd();log('Bu kişiye yaklaşmak için tekrar tıkla.','#b9a98a');return false}return true}
  if(CMD.k==='pick'){const o=CMD.o;if(!o.d){cancelCmd();return false}if(Math.hypot(P.x-o.x,P.z-o.z)<loot().pickRange*.8){pickDrop(o);cancelCmd();return false}if(atking)return false;if(followPath(CMD,spd,dt,1)&&Math.hypot(P.x-o.x,P.z-o.z)>=loot().pickRange*.8){cancelCmd();return false}return true}
  return false}
 let NPC_OPEN=null;// NPC'den uzaklaşınca menüleri kapat
