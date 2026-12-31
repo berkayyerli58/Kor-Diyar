@@ -69,10 +69,10 @@ function kdBinekKusan(id){
  if(P.lvl<D.lvl){log(D.n+' için seviye '+D.lvl+' gerekir.','#ff8a70');return false}if(kdTrade?.my?.mt?.[k]){log('Bu binek ticaret teklifinde.','#ff8a70');return false}
  const eski=MOUNTS[P.binek]?P.binek:null;if(eski&&P.mats[k]>1&&!kdMountOwn(eski)&&!kdCantaBos()){log(KD_BINEK_YOK,'#ff8a70');return false}
  kdCanta();const yer=P.canta['s'+k];rideMount(null);kdBinekAl(id);P.binek=id;if(eski){kdBinekVer(eski);if(!kdMountOwn(id)&&P.canta['smnt_'+eski]===undefined)P.canta['smnt_'+eski]=yer}
- log(D.n+' kuşanıldı. Ctrl+G ile bin.','#ffd27a');tone(760,.06,'sine',.03);kdBinekBitir();return true}
+ log(id==='at'?'Madalyon Binek yuvasına takıldı. Yuvaya sol tıkla, atın gelsin.':D.n+' kuşanıldı. Ctrl+G ile bin.','#ffd27a');tone(760,.06,'sine',.03);kdBinekBitir();return true}
 function kdBinekCikar(hedef){
  const id=P.binek;if(dead||!MOUNTS[id])return false;if(!kdMountOwn(id)&&!kdCantaBos()){log(KD_BINEK_YOK,'#ff8a70');return false}
- rideMount(null);P.binek=null;kdBinekVer(id);kdCanta();if(Number.isInteger(hedef))kdCantaKoy('smnt_'+id,1,hedef);log(MOUNTS[id].n+' çıkarıldı.','#c9b48a');kdBinekBitir();return true}
+ rideMount(null);P.binek=null;kdBinekVer(id);kdCanta();if(Number.isInteger(hedef))kdCantaKoy('smnt_'+id,1,hedef);log((id==='at'?'Madalyon':MOUNTS[id].n)+' çıkarıldı.','#c9b48a');kdBinekBitir();return true}
 document.addEventListener('contextmenu',e=>{if(!e.target.closest?.('#wInv [data-binek]'))return;e.preventDefault();$('#tip').hidden=true;if(started)kdBinekCikar()});
 document.addEventListener('dblclick',e=>{if(e.button===0&&started&&e.target.closest?.('#wInv [data-binek]'))kdBinekCikar()});
 // Yere bırakma ve silme: yalnız çantadaki binek. Kuşanılı olan önce çıkarılır.

@@ -109,7 +109,7 @@ function kdTradeDraw(){
   const s=kdEl('div','kd-tyan'+(ok?' onay':''));s.append(kdEl('h4','',cap+(ok?' · Onayladı':'')));const g=kdEl('div','kd-tgrid'),Y=kdTrYer(o);
   for(let k=0;k<Math.max(KD_TR_MAX,Math.ceil(Y.length/KD_TR_SUT)*KD_TR_SUT);k++){const e=Y[k];if(e===true)continue;let c;
    if(!e)c=kdEl('div','kd-tcell bos');
-   else if(e.it){const i=e.it;c=kdTrCell(kdItemIcon(i),itemName(i),i.type==='kanat'?'':'+'+(i.plus||0),me?()=>kdTradeEdit(q=>q.it=q.it.filter(z=>z!==i)):null);c.kdItem=i}
+   else if(e.it){const i=e.it;c=kdTrCell(kdItemIcon(i),itemName(i),kdArtisiz(i)?'':'+'+(i.plus||0),me?()=>kdTradeEdit(q=>q.it=q.it.filter(z=>z!==i)):null);c.kdItem=i}
    else{const id=e.st.id;c=kdTrCell(id==='hp'?kdSprite(0):kdMatIcon(id),id==='hp'?kdHp.name:MATDEF[id].n,e.st.q,me?()=>kdTradeEdit(q=>{delete q.mt[id]}):null)}
    c.style.gridArea=(1+Math.floor(k/KD_TR_SUT))+'/'+(1+k%KD_TR_SUT)+'/span '+(e?.span||1);g.append(c)}
   s.append(g);const l=kdEl('div','kd-tgold');l.append(kdEl('span','','Akçe'));

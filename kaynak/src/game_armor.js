@@ -69,7 +69,7 @@ const KD_ARMOR_CACHE=new Map();
 // A small, physically raised set of clasps on upper-tier armour. Bind-space
 // surface probes and native skin indices/weights preserve the same deformation.
 function kdArmorClasp(src,d){
- if(!(d.tier>=7)||d.cls==='nin')return null;
+ if(!(d.tier>=7&&d.tier<100)||d.cls==='nin')return null;
  const geo=src.geometry,{position:pos,skinIndex:si,skinWeight:sw}=geo.attributes;
  if(!pos||!si||!sw)return null;
  const probeMat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),probe=new THREE.Mesh(geo,probeMat),ray=new THREE.Raycaster();
@@ -91,7 +91,7 @@ function kdArmorClasp(src,d){
 function kdArmorAsset(d){
  if(!KD_ARMOR_CACHE.has(d.model)){
   const task=kdLoadAsset(d.model,{profile:'humanoid'}).then(g=>{
-   kdFitPhysique(g,d.cls,true);
+   kdFitPhysique(g,d.cls,d.tier<100);// kostüm bedene ölçülerek üretildi, ayrıca inceltilmez
    let skin=null;g.scene.traverse(o=>{if(o.isSkinnedMesh)skin=o});
    if(!skin)throw Error('Zırh iskeleti bulunamadı');
    skin.userData.kdClasp=kdArmorClasp(skin,d);return skin;
@@ -193,10 +193,10 @@ function kdArmorAttach(actor,src,d,isPreview){
  if(ss.bones.length!==bs.bones.length||ss.bones.some((b,i)=>b.name!==bs.bones[i].name||ss.boneInverses[i].elements.some((q,k)=>Math.abs(q-bs.boneInverses[i].elements[k])>1e-3)))throw Error('Zırh ve karakter iskeleti uyuşmuyor');
  const original=body.geometry,head=kdArmorHeadGeometry(original,d,d.cls==='nin'?new Set(body.skeleton.bones.map((b,i)=>/ponytail/i.test(b.name)?i:-1).filter(i=>i>=0)):null),hands=kdArmorHandsGeometry(body);
  const material=src.material.clone();kdPbrMaterial(material);material.envMapIntensity=isPreview?.8:1;if(!isPreview)reg(material);
- const skin=kdArmorCloneSkin(body,d.cls==='nin'?kdNinYaka(src.geometry):src.geometry,material,isPreview);skin.name='KDArmor_'+d.cls;
+ const skin=kdArmorCloneSkin(body,d.cls==='nin'&&d.tier<100?kdNinYaka(src.geometry):src.geometry,material,isPreview);skin.name='KDArmor_'+d.cls;
  // The wrist joins a thin glove made from the real hand, not a distorted,
  // independently modelled hand. This preserves the native weapon contact.
- const gloveMaterial=d.cls==='nin'?body.material.clone():new THREE.MeshStandardMaterial({color:(d.glove??({war:0x4c382a,mag:0x24222b,spi:0xaaa8b7})[d.cls])||0x444444,roughness:.72,metalness:.10,side:THREE.DoubleSide});
+ const gloveMaterial=d.cls==='nin'||d.tier>=100?body.material.clone():new THREE.MeshStandardMaterial({color:(d.glove??({war:0x4c382a,mag:0x24222b,spi:0xaaa8b7})[d.cls])||0x444444,roughness:.72,metalness:.10,side:THREE.DoubleSide});
  gloveMaterial.envMapIntensity=isPreview?.65:1;if(!isPreview)reg(gloveMaterial);
  const gloves=kdArmorCloneSkin(body,hands,gloveMaterial,isPreview);gloves.name='KDArmorNativeGloves_'+d.cls;
  for(const k of ['kdIronGrip','kdSpiritGrip'])if(body.userData[k])gloves.userData[k]=true;
@@ -204,7 +204,7 @@ function kdArmorAttach(actor,src,d,isPreview){
  const claspGeo=src.userData?.kdClasp;
  const clasp=claspGeo&&(isPreview||Q.det)?kdArmorCloneSkin(body,claspGeo,new THREE.MeshStandardMaterial({color:({war:0xb59860,mag:0x9284a2,spi:0xd8cdaa,nin:0x858e95})[d.cls],metalness:.71,roughness:.51}),isPreview):null;
  if(clasp){clasp.name='KDArmorForgedClasp';clasp.castShadow=false;}
- actor.kdArmor={skin,body,original,head,hands,gloves,clasp,sourceGeo:d.cls==='nin'?skin.geometry:src.geometry,model:d.model};
+ actor.kdArmor={skin,body,original,head,hands,gloves,clasp,sourceGeo:d.cls==='nin'&&d.tier<100?skin.geometry:src.geometry,model:d.model};
  body.geometry=head;body.updateMorphTargets();if(morph&&body.morphTargetInfluences)morph.forEach((v,i)=>body.morphTargetInfluences[i]=v);
  // Retain the original native grip solvers.
  if(d.cls==='war'&&actor===me&&HAND){kdPrepareWarriorGrip(actor.obj,HAND);kdSetWarriorGrip(actor.obj,!!P.eq.silah)}
@@ -233,12 +233,16 @@ async function kdSyncArmor(actor,cls,it,isPreview=false){
  }
 }
 function kdSyncPreviewArmor(actor,cls){
- const it=menuMode==='create'?null:slotsOf(ACC.user)[selSlot]?.eq?.zirh;
+ const it=menuMode==='create'?null:kdZirhG(slotsOf(ACC.user)[selSlot]);
  const want=kdGearDefinition(it,cls)?.model||null;
  if(actor?.kdArmorRequest==='failed:'+want)return;
  return kdSyncArmor(actor,cls,it,true);
 }
-{const old=setPlayerClass;setPlayerClass=async function(c){kdArmorDetach(me);await old(c);await kdSyncArmor(me,c,P.eq.zirh)}}
-{const old=equipSel;equipSel=function(){const prev=P.eq.zirh;const result=old();if(prev!==P.eq.zirh&&me){me.kdArmorRequest=null;kdSyncArmor(me,P.cls,P.eq.zirh)}return result}}
-{const old=update;update=function(dt){old(dt);if(!me?.meshy)return;const wanted=kdGearDefinition(P.eq.zirh,P.cls)?.model||null;if((me.kdArmor?.model||null)!==wanted&&(!wanted||me.kdArmorRequest!==wanted&&me.kdArmorRequest!=='failed:'+wanted))kdSyncArmor(me,P.cls,P.eq.zirh)}}
+/* Görünen zırh: kostüm takılıysa onun vekili, yoksa gerçek zırh. Savaş hesabı yalnız P.eq'i okur. */
+function kdZirhG(p){const g=p?.eq?.zirh||null,k=kdKosTanim(p?.kos?.zirh);const c=p?.cls||'war';return k&&k.tur==='zirh'&&kdKosSinif(k,c)?{type:'zirh',tier:k.no,plus:g?.plus|0,b:[],gearClass:c}:g}
+// Kostümün boyası artıya göre solmaz; gerçek zırh kendi + değerini gösterir.
+const kdZirhIsik=(a,p)=>/assets\/kostum\//.test(a?.model||'')?7:Math.min(9,p?.eq?.zirh?.plus||0);
+{const old=setPlayerClass;setPlayerClass=async function(c){kdArmorDetach(me);await old(c);await kdSyncArmor(me,c,kdZirhG(P))}}
+{const old=equipSel;equipSel=function(){const prev=kdZirhG(P);const result=old();if(prev!==kdZirhG(P)&&me){me.kdArmorRequest=null;kdSyncArmor(me,P.cls,kdZirhG(P))}return result}}
+{const old=update;update=function(dt){old(dt);if(!me?.meshy)return;const wanted=kdGearDefinition(kdZirhG(P),P.cls)?.model||null;if((me.kdArmor?.model||null)!==wanted&&(!wanted||me.kdArmorRequest!==wanted&&me.kdArmorRequest!=='failed:'+wanted))kdSyncArmor(me,P.cls,kdZirhG(P))}}
 {const old=backToSelect;backToSelect=function(){kdArmorDetach(me);return old()}}

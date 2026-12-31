@@ -107,6 +107,7 @@ function kdFanSpin(t){
 // Keep the existing skill/socket API. All ranks use a long-handled temple bell.
 const KD_FAN_RADIUS=.735;
 function kdMakeFan(tier=0){
+ if(tier>=100)return kdKosCan(tier);
  const g=new THREE.Group(),tips=[],rank=Math.max(0,Math.min(13,tier|0)),style=rank%5;
  const metal=(color,metalness=.7,roughness=.34)=>new THREE.MeshStandardMaterial({color,metalness,roughness,side:THREE.DoubleSide});
  const trim=metal([0xd5aa66,0xb99155,0xc7d4df,0xd5b696,0xe3b35c][style]);

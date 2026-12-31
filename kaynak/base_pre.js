@@ -702,8 +702,8 @@ const KD_TIER_LV=[1,8,15,20,25,30,35,40,45,50,55,60,65,70],KD_GEAR_TIERS=14,KD_D
 const kdTierOf=l=>{let t=0;while(t+1<KD_GEAR_TIERS&&l>=KD_TIER_LV[t+1])t++;return t};
 function newItem(type,lvl,nb){const tier=Math.min(kdTierOf(lvl),(TYPES[type]?.base?.length||KD_GEAR_TIERS)-1);const it={u:uid++,type,tier,plus:0,b:[]};const n=nb!==undefined?nb:RI(0,2);for(let i=0;i<n;i++){const b=rollBonus(type,it.b.map(x=>x.k),tier);if(b)it.b.push(b)}return it}
 // Eşyanın gerçek gücü: bilgi penceresi, karakter hesabı ve demirci aynı işlevi okur.
-const itemStat=it=>it.rod?0:Math.round(kdDengeGuc(kdDn(),it.type,it.tier,it.plus,TYPES[it.type].base[it.tier])*rarOf(it).m);
-const itemName=(it,c=P.cls)=>kdGearName(it,c)+(it.type==='kanat'?'':` +${it.plus||0}`);
+const itemStat=it=>it.rod||it.type==='kostum'?0:Math.round(kdDengeGuc(kdDn(),it.type,it.tier,it.plus,TYPES[it.type].base[it.tier])*rarOf(it).m);
+const itemName=(it,c=P.cls)=>kdGearName(it,c)+(kdArtisiz(it)?'':` +${it.plus||0}`);
 function tipHTML(it){if(it.type==='kanat')return '<div class="tn">'+esc(itemName(it))+'</div><div class="tl">Sv. 1 · Kozmetik · Sırtta takılır</div><div class="tl">Savaş bonusu vermez.</div>';const T=TYPES[it.type];const max=CFG.efsun.max;let h=`<div class="tn" style="color:${rarOf(it).c}">${esc(itemName(it))}</div><div class="tl" style="color:${rarOf(it).c}">${rarOf(it).n}</div><div class="tl">${T.n} · Seviye ${KD_TIER_LV[it.tier]}+</div><div class="tl" style="color:#f3e9d2">${T.sl} +${itemStat(it)}</div><div style="height:6px"></div>`;
  it.b.forEach(b=>h+=`<div class="tb">${esc(bText(b,it))}</div>`);for(let i=it.b.length;i<max;i++)h+=`<div class="te">— boş efsun yuvası —</div>`;
  return h+`<div class="tl" style="margin-top:6px">Satış: ${fmt(sellPrice(it))} akçe</div>`}
@@ -2005,7 +2005,7 @@ const kdForgeChance=(p,luck)=>kdDengeSans(CFG.upgrade,p,luck),kdForgeUcret=(it,p
 // Başlangıç eşyasında ilk +7 denemesi karakter başına bir kez ücretsiz korunur.
 const kdForgeHak=(it,p)=>!!it?.bound&&p===6&&!P.ucretsizKoruma;
 function kdForgeLimit(){return Math.min(9,CFG.upgrade.chance.length,CFG.upgrade.cost.length)}
-function renderUp(){const it=getSel(),B=$('#upBd');if(it?.type==='kanat'){B.innerHTML='<p class="tl">Kanatlar kozmetik eşyadır, geliştirilemez.</p>';return}if(!it){B.innerHTML='<p class="tl">Envanterden (I) bir eşya seç. +6’ya kadar yalnızca akçe gerekir; +7, +8 ve +9 yaratıklardan düşen malzemeler ister. Taşları M ile bul, ganimeti Z ile topla.</p><button class="mb" data-w="wInv">Envanteri aç</button>';return}
+function renderUp(){const it=getSel(),B=$('#upBd');if(it&&kdArtisiz(it)){B.innerHTML='<p class="tl">Görünüm eşyaları geliştirilemez.</p>';return}if(!it){B.innerHTML='<p class="tl">Envanterden (I) bir eşya seç. +6’ya kadar yalnızca akçe gerekir; +7, +8 ve +9 yaratıklardan düşen malzemeler ister. Taşları M ile bul, ganimeti Z ile topla.</p><button class="mb" data-w="wInv">Envanteri aç</button>';return}
  const U=CFG.upgrade,p=it.plus;if(p>=kdForgeLimit()){B.innerHTML=`<div class="ubox"><div class="slot big" data-tipsel>${slotHTML(it)}</div><div><div class="tn" style="color:${plusCol(p)}">${esc(itemName(it))}</div><div class="tl">En yüksek seviyede.</div></div></div><div id="upRes"></div>`;return}
  const nx={...it,plus:p+1};
  B.innerHTML=`<div class="ubox"><div class="slot big" id="upSlot" data-tipsel>${slotHTML(it)}</div><div><div class="tn" style="color:${plusCol(p)}">${esc(itemName(it))}</div><div class="tl">+${p} → <b style="color:${plusCol(p+1)}">+${p+1}</b></div></div></div>
@@ -2031,7 +2031,7 @@ function renderUp(){const it=getSel(),B=$('#upBd');if(it?.type==='kanat'){B.inne
   doUp();
  }
 }
-function doUp(){const it=getSel();if(!it||it.rod||it.type==='kanat'||it.plus>=kdForgeLimit())return;const U=CFG.upgrade,p=it.plus;const ucret=kdForgeUcret(it,p);if(P.gold<ucret||!upHas(it,p))return;if(!nearNpc('demirci')){log('Geliştirme için Demirci Ozan\'ın yanına git.','#ff8a70');return}const luck=$('#upLuck').checked&&P.mats.luck>0&&U.chance[p]<100,riskli=p+1>U.burnFrom&&kdForgeChance(p,luck)<100,hak=riskli&&kdForgeHak(it,p),tilsim=riskli&&!hak&&$('#upProt').checked&&P.mats.protect>0,prot=hak||tilsim;
+function doUp(){const it=getSel();if(!it||it.rod||kdArtisiz(it)||it.plus>=kdForgeLimit())return;const U=CFG.upgrade,p=it.plus;const ucret=kdForgeUcret(it,p);if(P.gold<ucret||!upHas(it,p))return;if(!nearNpc('demirci')){log('Geliştirme için Demirci Ozan\'ın yanına git.','#ff8a70');return}const luck=$('#upLuck').checked&&P.mats.luck>0&&U.chance[p]<100,riskli=p+1>U.burnFrom&&kdForgeChance(p,luck)<100,hak=riskli&&kdForgeHak(it,p),tilsim=riskli&&!hak&&$('#upProt').checked&&P.mats.protect>0,prot=hak||tilsim;
  P.gold-=ucret;if(tilsim)P.mats.protect--;if(hak)P.ucretsizKoruma=1;if(luck)P.mats.luck--;upTake(it,p);
  if(Math.random()*100<kdForgeChance(p,luck)){it.plus++;qEvent('upg','*',it.plus);calc();renderUp();const s=$('#upSlot');s?.classList.add('shine');$('#upRes').innerHTML=`<span style="color:#f3d36a">BAŞARILI! +${it.plus}</span>`;if(typeof kdIslemSes==='function')kdIslemSes('gem',.48,.92+Math.max(0,it.plus-6)*.11);else sfx.up();if(it.plus>=7)banner(`${itemName(it)}!`)}
  else{if(p+1>U.burnFrom&&!prot){const name=itemName(it);if(sel.src==='eq')delete P.eq[sel.slot];else P.inv.splice(sel.i,1);sel=null;calc();renderUp();$('#upBd').classList.add('shake');setTimeout(()=>$('#upBd').classList.remove('shake'),500);$('#upBd').insertAdjacentHTML('beforeend',`<div id="upRes" style="color:#ff6a50">${esc(name)} YANDI!</div>`);if(typeof kdIslemSes==='function')kdIslemSes('kirik',.6,.68);else sfx.burn()}

@@ -22,7 +22,7 @@ for(const k of ['silah','zirh'])TYPES[k].tiers=KD_GEAR_MODELS.filter(d=>d.cls===
 // Kaldırılan türler kayıttan silinir, satış bedeli bir kez akçe olarak döner.
 function kdPruneGear(p){
  if(!p)return 0;let gold=0;
- const keep=it=>{if(!it)return false;if(SLOTS.includes(it.type)){if(it.type!=='kanat'){const n=Math.min(KD_GEAR_TIERS,TYPES[it.type].base.length);if(it.tier>=n)it.tier=n-1}return true}
+ const keep=it=>{if(!it)return false;if(it.type==='kostum')return typeof it.kos==='string';if(SLOTS.includes(it.type)){if(it.type!=='kanat'){const n=Math.min(KD_GEAR_TIERS,TYPES[it.type].base.length);if(it.tier>=n)it.tier=n-1}return true}
   gold+=(Math.max(0,Math.min(4,Number(it.tier)||0))+1)*60*(1+Math.max(0,Math.min(10,Number(it.plus)||0)));return false};
  if(p.eq)for(const k of Object.keys(p.eq))if(!SLOTS.includes(k)||!keep(p.eq[k])){if(!SLOTS.includes(k))keep(p.eq[k]);delete p.eq[k]}
  for(const k of ['inv','depot'])if(Array.isArray(p[k]))p[k]=p[k].filter(keep);
@@ -85,8 +85,8 @@ function kdGearWeaponLook(w,p){
  const p=Math.min(9,P.eq?.silah?.plus||0);
  kdGearWeaponLook(wHold,p);
  const left=kdSecondBlade();if(left)kdGearWeaponLook(left,p);
- const a=me?.kdArmor,q=Math.min(9,P.eq?.zirh?.plus||0);if(a&&a.look!==q){a.look=q;kdGearLook(a.skin,q,true)}}}
-{const old=kdSyncPreviewArmor;kdSyncPreviewArmor=function(actor,cls){const r=old(actor,cls),it=menuMode==='create'?null:slotsOf(ACC.user)[selSlot]?.eq?.zirh,q=Math.min(9,it?.plus||0),a=actor?.kdArmor;if(a&&a.look!==q){a.look=q;kdGearLook(a.skin,q,true);previewDirty=true}return r}}
+ const a=me?.kdArmor,q=kdZirhIsik(a,P);if(a&&a.look!==q){a.look=q;kdGearLook(a.skin,q,true)}}}
+{const old=kdSyncPreviewArmor;kdSyncPreviewArmor=function(actor,cls){const r=old(actor,cls),it=menuMode==='create'?null:slotsOf(ACC.user)[selSlot]?.eq?.zirh,a=actor?.kdArmor,q=kdZirhIsik(a,{eq:{zirh:it}});if(a&&a.look!==q){a.look=q;kdGearLook(a.skin,q,true);previewDirty=true}return r}}
 {const old=update;update=function(dt){kdGearClock.value+=dt;old(dt)}}
 // Çanta simgesi de aynı dili konuşur: solukten parlağa.
 {const old=kdItemIcon;kdItemIcon=function(it){const h=old(it);if(!it||!['silah','zirh'].includes(it.type))return h;const p=Math.min(9,it.plus||0),t=kdGearTone(p);

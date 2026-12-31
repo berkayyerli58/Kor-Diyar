@@ -8,7 +8,10 @@ from kisa import eldiven,cizme,skin
 sys.argv=_a
 import boya as B, yaz
 from scipy.spatial import cKDTree
-C=B.C
+ESLE=[None]
+def C(h):
+    """Renk okur; bir takım paleti seçiliyse önce ona çevirir."""
+    return B.C(ESLE[0](h) if ESLE[0] else h)
 RR=np.random.default_rng(5)
 nz=lambda c,s,o=4:B.noise(c.h,c.w,max(2,c.ppm*s),c.rng,o)
 Hm=lambda c,h:h*c.ppm/2.08  # metre cinsinden yükseklik → boya birimi
@@ -148,6 +151,9 @@ def yont(f,lo,hi,h,hedef):
     return P,I
 def grad(f,p,e=.001):
     d=np.eye(3)*e;return unit(np.stack([f(p+d[k])-f(p-d[k]) for k in range(3)],-1))
+def kiz_taban(s,mayo,cizme_ic,ust=.10,yirt=.115,er=None):
+    """Kadın kesiminin tabanı: ten, eklem kaynağı ve yüksek kesim alt parça."""
+    T=skin();y=s.anc()[0];s.under(T,T,T,cizme_ic,off=.0015);[s.kaynak(S,k_) for S in LR for k_ in('arm','leg')];s.torso_plate(y-.078,y+ust,-180*D,180*D,.0045,mayo,None,18,60,None,.003,'',(lambda q:0*q,lambda q:yirt*np.abs(np.sin(q*np.pi))**1.5))
 class Ek:
     """Beden sınıflarının üstüne: yontu parçası, ayna dokusu, ortak pişirme."""
     def yontu(s,f,lo,hi,A,malz,h=.004,hedef=3000,yer=None,ppmk=1.):
@@ -155,6 +161,10 @@ class Ek:
         import xatlas
         P,I=yont(f,lo,hi,h,hedef);vm,I2,uv=xatlas.parametrize(P.astype(np.float32),I.astype(np.uint32));P=P[vm];N=grad(f,P,.0016);t=P[I2];u=uv[I2];al=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1).sum();d1,d2=u[:,1]-u[:,0],u[:,2]-u[:,0];au=np.abs(d1[:,0]*d2[:,1]-d1[:,1]*d2[:,0]).sum();uv=uv*np.sqrt(al/au)*ppmk
         g=yer or (lambda q:q);W=g(P);Nw=unit(g(P+N*.001)-W);s.parts.append(dict(P=W,N=Nw,UV=uv,A=A(W) if callable(A) else np.repeat(np.asarray(A).reshape(1,-1),len(P),0),I=I2.astype(int),yontu=(f,malz,P,g)));return s.parts[-1]
+    def kapla(s,dosya,yer,A,boya,ppmk=1.):
+        """Hazır dokulu parça (ejder_bas.py çıktısı): yeni atlasa yeniden açılır, dokusu ve kabartması kaynağından okunur."""
+        import xatlas;d=np.load(dosya);P,N,I,U=[d[k].astype(float) if k!='I' else d[k].astype(int) for k in('P','N','I','U')];ln=np.linalg.norm(N,axis=1);bz=~np.isfinite(ln)|(ln<.2);fn=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]);G=np.zeros_like(P);[np.add.at(G,I[:,q],fn) for q in range(3)];N=unit(np.where(bz[:,None],unit(G+[0,0,1e-9]),np.nan_to_num(N)));vm,I2,uv=xatlas.parametrize(P.astype(np.float32),I.astype(np.uint32),N.astype(np.float32));P,N=P[vm],N[vm];W=yer(P);Nw=unit(yer(P+N*.001)-W);t=W[I2];u=uv[I2];al=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1).sum();d1,d2=u[:,1]-u[:,0],u[:,2]-u[:,0];au=np.abs(d1[:,0]*d2[:,1]-d1[:,1]*d2[:,0]).sum()
+        s.parts.append(dict(P=W,N=Nw,UV=uv*np.sqrt(al/au)*ppmk,A=A(W) if callable(A) else np.repeat(np.asarray(A).reshape(1,-1),len(P),0),I=I2.astype(int),kapla=(P,N,U,d['col'],d['rm'],d['nor'],boya,yer)));return s.parts[-1]
     def _yuzey(s,tb,t0,t1,n=110,m=96,uc=False):
         """Uzuv/gövde borusunun yüzeyinden yaklaşık işaretli uzaklık."""
         T,H=np.meshgrid(np.linspace(t0,t1,n),np.linspace(-np.pi,np.pi,m,endpoint=False),indexing='ij');P=tb.pos(T.ravel(),H.ravel(),tb.r(T.ravel(),H.ravel())).reshape(n,m,3);du=np.gradient(P,axis=0);dv=np.roll(P,-1,1)-np.roll(P,1,1);N=unit(np.cross(du,dv));c=P.mean(1,keepdims=True);N=N*np.sign(((P-c)*N).sum(-1,keepdims=True));k=cKDTree(P.reshape(-1,3));Q,M_=P.reshape(-1,3),N.reshape(-1,3);c0=c[0,0];ax=unit(c[8,0]-c[0,0])
@@ -163,7 +173,7 @@ class Ek:
         return f
     def kaynak(s,S,ne='arm',ten='dcb9ac',k=.030,of=.0011,h=.0052,hedef=2600):
         """Gövde ile kol/bacak başını eklem izi bırakmadan birleştiren ten yüzeyi."""
-        g=s.L[S]['sg'];tb=s.L[S][ne];A_=s.L[S]['A'] if ne=='arm' else tb.pos(np.array([.02]),np.array([0.]),np.array([0.]))[0];fg=s._yuzey(s.t,0,s.t.len);fu=s._yuzey(tb,.0,min(tb.len,.34),uc=.012 if ne=='arm' else .045);L=(.105,.140,.130) if ne=='arm' else (.130,.175,.170)
+        g=s.L[S]['sg'];tb=s.L[S][ne];A_=s.L[S]['A'] if ne=='arm' else tb.pos(np.array([.02]),np.array([0.]),np.array([0.]))[0];fg0=s._yuzey(s.t,0,s.t.len);alt=min(s.t.pos(np.array([q]),np.array([0.]),np.array([0.]))[0][1] for q in(0.,s.t.len));fg=fg0 if ne=='arm' else (lambda w:cik(fg0(w),w[:,1]-(alt+.004),.055));fu=s._yuzey(tb,.0,min(tb.len,.34),uc=.012 if ne=='arm' else .045);L=(.105,.140,.130) if ne=='arm' else (.130,.175,.170)
         ic=s.t.C[0,0]
         def f(p):
             w=p+A_;d=birl(fg(w),fu(w),k)-of+.0045*ss(.58,.93,(np.abs(p)/np.array(L)).max(-1))
@@ -209,7 +219,7 @@ class Ek:
             if k1+i<len(s.parts) and s.parts[k1+i]['UV'].shape==s.parts[k0+i]['UV'].shape:s.parts[k1+i]['es']=k0+i
     def boynuz(s,L,r,W,paint,yass=1.,seg=10,out=None,n=22,us=.85):
         """Yumuşak eğri boyunca incelen boynuz/pençe; yass<1 yassı kesit."""
-        L=egri(L,n);T=unit(np.gradient(L,axis=0));o=np.asarray(out if out is not None else [.13,.2,.97],float);y=unit(o-T*(T@o)[:,None]);x=np.cross(T,y);a=np.linspace(0,2*np.pi,seg+1);t=np.linspace(0,1,n);rr=(np.asarray(r)(t) if callable(r) else r*(1-t)**us)+.0005;k=np.sign(np.cos(a))*np.abs(np.cos(a))**.9
+        L=egri(L,n);T=unit(np.gradient(L,axis=0));o=np.asarray(out if out is not None else [.13,.2,.97],float);y=unit(o-T*(T@o)[:,None]);x=np.cross(T,y);a=np.linspace(0,2*np.pi,seg+1);t=np.linspace(0,1,n);rr=(r(t) if callable(r) else r*(1-t)**us)+.0005;k=np.sign(np.cos(a))*np.abs(np.cos(a))**.9
         Q=L[:,None]+(k[None,:,None]*x[:,None]+np.sin(a)[None,:,None]*y[:,None]*yass)*rr[:,None,None];ln=np.r_[0,np.cumsum(np.linalg.norm(np.diff(L,axis=0),axis=1))];W=np.asarray(W);W=np.repeat(W.reshape(1,-1),n*(seg+1),0) if W.ndim==1 or len(W)==1 else np.repeat(W,seg+1,0)
         s.grid(Q,np.stack(np.broadcast_arrays(a[None]*np.max(rr)*.8,ln[:,None]),-1),W,paint,out=Q-L[:,None],closed=True);return L
     def kanatcik(s,L,gen,W,paint,o,n=20,m=9,kalin=.006,sirt=.010,kenar=None,er=.003,ters=True,bel=.35,uc=.9,asim=0.):
@@ -224,9 +234,9 @@ class Ek:
 class Kostum(Ek,K):pass
 class KostumN(Ek,KN):pass
 BEDEN=dict(war=('warrior','war',1.365,'war_armor_lv01'),mag=('mage','mag',1.61,'mag_armor_lv01'),spi=('spirit','spi',1.39,'spi_armor_lv01'),nin=('ninja','spi',1.482,'nin_armor_lv01'))
-def uret(cls,sv,giy,size=2048):
+def uret(cls,sv,giy,size=2048,ad=None):
     """Kostümü kurar, pişirir, yazar."""
-    import time;from cikar import yaz_glb;t0=time.time();f,c,hm,src=BEDEN[cls];b=Body(f'/tmp/arm/b_{f}.json',c);s=(KostumN if cls=='nin' else Kostum)(c,b,hm);giy(s);n=len(s.parts);m=pisir(s.parts,size);r=yaz_glb(f'/root/isler/kostum/cikti/{cls}{sv}.glb',s.parts,m,f'KDKostum_{cls}_{sv}',f'/tmp/arm/{src}.glb');print(cls,sv,n,'parça',r,round(time.time()-t0),'sn');return s
+    import time;from cikar import yaz_glb;t0=time.time();f,c,hm,src=BEDEN[cls];b=Body(f'/tmp/arm/b_{f}.json',c);s=(KostumN if cls=='nin' else Kostum)(c,b,hm);giy(s);n=len(s.parts);m=pisir(s.parts,size);r=yaz_glb(f'/root/isler/kostum/cikti/{ad or cls+str(sv)}.glb',s.parts,m,f'KDKostum_{ad or cls}',f'/tmp/arm/{src}.glb');print(cls,sv,n,'parça',r,round(time.time()-t0),'sn');return s
 def pisir(parts,size=2048,seed=1,ao=True,cap=1700):
     """Atlas + parça boyası + yontu normali + bütün modelin ortam gölgesi. Döner: ppm,renk,(ao,pürüz,metal),normal,ışıma"""
     for p in parts:p['UV']=p['UV']-p['UV'].min(0)
@@ -253,6 +263,23 @@ def pisir(parts,size=2048,seed=1,ao=True,cap=1700):
                 if A_ is nor:z[~k]=(.5,.5,1)
                 elif bos.any() and k.any():
                     _,lb=cv2.distanceTransformWithLabels(bos,cv2.DIST_L2,3,labelType=cv2.DIST_LABEL_PIXEL);mp=np.zeros(lb.max()+1,int);ky,kx=np.where(k);mp[lb[ky,kx]]=ky*ww+kx;z=z.reshape(-1,3)[mp[lb.ravel()]].reshape(wh,ww,3)
+                A_[sl]=z
+        elif 'kapla' in p:
+            Pl,Nl,U,sc,sr,sn,boya,g=p['kapla'];wh,ww=h-2,w-2;px=p['UV']*ppm+2;BA=np.zeros((wh,ww,2));id_=np.full((wh,ww),-1)
+            for q,t in enumerate(p['I']):
+                a,b_,c_=px[t];x0,y0=np.maximum(np.floor(np.minimum(np.minimum(a,b_),c_)-1.5),0).astype(int);x1,y1=np.ceil(np.maximum(np.maximum(a,b_),c_)+1.5).astype(int);x1=min(x1,ww-1);y1=min(y1,wh-1);D_=(b_[0]-a[0])*(c_[1]-a[1])-(c_[0]-a[0])*(b_[1]-a[1])
+                if abs(D_)<1e-9 or x1<x0 or y1<y0:continue
+                X,Yy=np.meshgrid(np.arange(x0,x1+1)+.5,np.arange(y0,y1+1)+.5);v=((X-a[0])*(c_[1]-a[1])-(c_[0]-a[0])*(Yy-a[1]))/D_;z=((b_[0]-a[0])*(Yy-a[1])-(X-a[0])*(b_[1]-a[1]))/D_;u=1-v-z;ic=(u>=-1e-3)&(v>=-1e-3)&(z>=-1e-3);S_=np.s_[y0:y1+1,x0:x1+1];k=ic|((np.minimum(u,np.minimum(v,z))>-1.6/np.sqrt(abs(D_)+1))&(id_[S_]<0));BA[S_][k]=np.stack([v,z],-1)[k];id_[S_][k]=q
+            k=id_>=0;q=id_[k];b2=np.clip(BA[k],0,1);b0=np.clip(1-b2.sum(1),0,1);bb=np.stack([b0,b2[:,0],b2[:,1]],1);bb/=bb.sum(1,keepdims=True);tI=p['I'][q];ip=lambda V:(V*bb[...,None]).sum(1);Q=ip(Pl[tI]);Nk=unit(ip(Nl[tI]));Us=ip(U[q]);S0=sc.shape[0]
+            def ornek(im):
+                n_=len(Us);w_=2048;d_=(-n_)%w_;m=lambda v:np.r_[v%1*S0-.5,np.zeros(d_)].astype(np.float32).reshape(-1,w_);return cv2.remap(im,m(Us[:,0]),m(Us[:,1]),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT).reshape(-1,3)[:n_]/255.
+            def tb(Pt,Ut):
+                e1,e2=Pt[:,1]-Pt[:,0],Pt[:,2]-Pt[:,0];d1,d2=Ut[:,1]-Ut[:,0],Ut[:,2]-Ut[:,0];det=(d1[:,0]*d2[:,1]-d2[:,0]*d1[:,1])[:,None];det=np.where(np.abs(det)<1e-14,1e-14,det);return (e1*d2[:,1:]-e2*d1[:,1:])/det,(e2*d1[:,:1]-e1*d2[:,:1])/det
+            T0,B0=tb(Pl[tI],U[q]);T0=unit(T0-Nk*(T0*Nk).sum(1,keepdims=True));B0=unit(B0-Nk*(B0*Nk).sum(1,keepdims=True));m_=ornek(sn)*2-1;No=unit(T0*m_[:,:1]-B0*m_[:,1:2]+Nk*np.maximum(m_[:,2:],.05));W0=g(Q);Nw=unit(g(Q+No*.0005)-W0);Ni=unit(ip(p['N'][tI]));T1,B1=tb(p['P'][tI],p['UV'][tI]);T1=unit(T1-Ni*(T1*Ni).sum(1,keepdims=True));B1=unit(B1-Ni*(B1*Ni).sum(1,keepdims=True));tn=unit(np.stack([(Nw*T1).sum(1),-(Nw*B1).sum(1),np.maximum((Nw*Ni).sum(1),.05)],1));cc,R,M,E=boya(Q,ornek(sc),ornek(sr))
+            for A_,v_ in((col,cc),(nor,tn*.5+.5),(rm,np.stack([np.ones(len(Q)),R,M],1)),(em,E)):
+                z=np.zeros((wh,ww,3),np.float32);z[k]=v_
+                if A_ is nor:z[~k]=(.5,.5,1)
+                elif (~k).any():_,lb=cv2.distanceTransformWithLabels((~k).astype(np.uint8),cv2.DIST_L2,3,labelType=cv2.DIST_LABEL_PIXEL);mp=np.zeros(lb.max()+1,int);ky,kx=np.where(k);mp[lb[ky,kx]]=ky*ww+kx;z=z.reshape(-1,3)[mp[lb.ravel()]].reshape(wh,ww,3)
                 A_[sl]=z
         else:
             c=B.Ctx(h-2,w-2,ppm,rng);c.isi=None;a,R,M,H=p['paint'](c);H=cv2.GaussianBlur(H.astype(np.float32),(0,0),.6);gx=cv2.Sobel(H,cv2.CV_32F,1,0,ksize=3)*.26;gy=cv2.Sobel(H,cv2.CV_32F,0,1,ksize=3)*.26;n=np.dstack([-gx,gy,np.ones_like(gx)]);n/=np.linalg.norm(n,axis=2,keepdims=True);bl=cv2.GaussianBlur(H,(0,0),max(2,ppm*.005));q=np.clip(1-np.clip(bl-H,0,9)*.30,.45,1)
