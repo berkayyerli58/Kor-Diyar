@@ -40,13 +40,41 @@ const BLK_YER=[]; // iskeleler: {x0,x1,z0,z1,y}
 {const eski=deckY;deckY=function(x,z){let y=eski(x,z);for(const d of BLK_YER)if(x>=d.x0&&x<=d.x1&&z>=d.z0&&z<=d.z1)y=Math.max(y,d.y);return y}}
 function kdBlkSu(x,z){ // geçerli su noktası: {y, bolge} ya da null
  if(deckY(x,z)>-1e8)return null;const r=navRegion(x,z);
- if(r==='yelkor'){if(Math.abs(x-riverX(z))>30||yelkorCascadeFactor(z)>.02)return null;const y=waterY(z);return H(x,z)<y-.55?{y,bolge:'yelkor'}:null}
- if(r==='sakura'&&skRoot){const lx=x-SKO,y=skWaterAt(lx,z);if(y<-1e8||skGround(lx,z)>y-.5)return null;for(const [a,b] of [[2.5,0],[-2.5,0],[0,2.5],[0,-2.5]]){const q=skWaterAt(lx+a,z+b);if(q>-1e8&&Math.abs(q-y)>.45)return null}for(const b of SK_BRIDGES){const dx=lx-b.x,dz=z-b.z;if(Math.abs(dx*b.dx+dz*b.dz)<=b.half+1&&Math.abs(dx*b.dz-dz*b.dx)<=b.w+1)return null}if(skDeck(lx,z)>-1e8)return null;const l=skLakeAt(lx,z);return {y,bolge:l?.l.id==='golbasi'&&l.q<1.05?'aygolu':'sakura'}}
+ if(r==='yelkor'){
+  const y=waterY(z),cx=riverX(z);
+  if(Math.abs(x-cx)>34||H(x,z)>=y-.08)return null;
+  if(Math.abs(x-cx)>13&&Math.abs(x-cx)>yelkorBankWidth(cx,z,y,Math.sign(x-cx)))return null;
+  return {y,bolge:'yelkor'}
+ }
+ if(r==='sakura'&&skRoot){
+  const lx=x-SKO,y=skWaterAt(lx,z);
+  if(y<-1e8||skGround(lx,z)>=y-.08||skDeck(lx,z)>-1e8)return null;
+  const l=skLakeAt(lx,z);return {y,bolge:l?.l.id==='golbasi'&&l.q<1.05?'aygolu':'sakura'}
+ }
  return null}
 const blkEngel=(x,z,m=.25)=>{for(const c of COL){const dx=x-c.x,dz=z-c.z;if(Math.abs(dx)>14||Math.abs(dz)>14)continue;if(c.hw!=null){const co=Math.cos(c.ry||0),si=Math.sin(c.ry||0);if(Math.abs(co*dx-si*dz)<c.hw+m&&Math.abs(si*dx+co*dz)<c.hd+m&&!(c.hw<.5&&c.hd<1)&&!c.blk)return true}else if(!c.npc&&!c.blk&&c.r>.55&&dx*dx+dz*dz<(c.r+m)**2)return true}return false};
-function kdBlkHedef(aci){ // o yönde şamandıranın düşeceği yer
- for(const da of [0,.10,-.10,.22,-.22])for(const d of [8,7,9,6,5,10,4.2]){const a=aci+da,x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d,s=kdBlkSu(x,z);if(!s||P.y-s.y>7||P.y<s.y-.15||blkEngel(x,z))continue;let ok=kdBlkSu(x+Math.sin(a)*.7,z+Math.cos(a)*.7)&&kdBlkSu(x+Math.cos(a)*.6,z-Math.sin(a)*.6)&&kdBlkSu(x-Math.cos(a)*.6,z+Math.sin(a)*.6);
-  for(let k=1;ok&&k<8;k++){const t=k/8,px=P.x+(x-P.x)*t,pz=P.z+(z-P.z)*t,h=P.y+1.9+(s.y-P.y-1.9)*t+Math.sin(Math.PI*t)*.8;if(gY(px,pz)>h||k>1&&blkEngel(px,pz,-.1)&&h<gY(px,pz)+2.2)ok=false}if(ok)return {x,y:s.y,z,bolge:s.bolge,a}}return null}
+// Önce bakış doğrultusu, ardından sağ ve soldaki en yakın uygun açı.
+// Tarama yalnızca olta atarken yapılır. Güverteden atış serbest, üstüne iniş yasak.
+function kdBlkHedef(aci){
+ const bolge=navRegion(P.x,P.z);
+ if(bolge!=='yelkor'&&bolge!=='sakura')return null;
+ for(let i=0;i<32;i++){
+  const a=aci+Math.ceil(i/2)*(i%2?1:-1)*Math.PI/16,dx=Math.sin(a),dz=Math.cos(a);
+  for(const d of [8,7,9,6,5,10,4,3,2.5,11,12]){
+   const x=P.x+dx*d,z=P.z+dz*d,s=kdBlkSu(x,z);
+   if(!s||P.y-s.y>12||P.y<s.y-.15||blkEngel(x,z))continue;
+   let ok=true;
+   const n=Math.ceil(d*2);
+   for(let k=1;k<n;k++){
+    const t=k/n,px=P.x+dx*d*t,pz=P.z+dz*d*t,
+     h=P.y+1.9+(s.y-P.y-1.9)*t+Math.sin(Math.PI*t)*.8,yer=gY(px,pz);
+    if(yer>h||(k>1&&h<yer+2.2&&blkEngel(px,pz,-.1))){ok=false;break}
+   }
+   if(ok)return {x,y:s.y,z,bolge:s.bolge,a}
+  }
+ }
+ return null
+}
 /* ---- atış akışı ---- */
 const KB={st:'yok',t:0,is:null,x:0,z:0,anim:0};
 const blkSohbet=(s,c='#9fd8e8')=>log(s,c);
@@ -65,7 +93,7 @@ function kdBlkAt(){
  if(!BLK.acik)return h('Balıkçılık şu an kapalı.');if(mount)return h('Binek üzerinde balık tutulmaz. Önce in.');if(DGS.on||navRegion(P.x,P.z)==='zindan')return h('Burada balık tutulmaz.');if(CMD||moving||isMoveKey()||dash)return;
  const it=P.eq.silah,d=blkD(),y=d.yem;if(!(P.mats[y]>0)){const v=Object.keys(BLK.yem).filter(k=>P.mats[k]>0);return h('Yemin kalmadı.'+(v.length?' Çantanda '+MATDEF[v[0]].n+' var, sağ tıkla seçebilirsin.':' Balıkçı Ustası’ndan alabilirsin.'))}
  if(blkSepetSay()>=BLK.sepet)return h('Balık sepetin dolu ('+BLK.sepet+'). Önce balıklarını sat.');
- const q=kdBlkHedef(face);if(!q){for(let i=0;i<16;i++)if(kdBlkHedef(face+i*Math.PI/8))return h('Oltanı suya doğru çevirmelisin.');return h('Balık tutmak için suya yaklaşmalısın.')}
+ const q=kdBlkHedef(face);if(!q)return h('Oltanın ulaşabileceği açık suya yaklaşmalısın.');
  it.o=blkOltaTemiz(it.o);const p=clamp(it.plus|0,0,9),gece=blkGece(),b=blkBalikSec(q.bolge,p,blkEkNadir(y),gece);if(!b)return h('Bu suda balık görünmüyor.');
  if(--P.mats[y]<=0)delete P.mats[y];const s=BLK.sure,bos=Math.random()*100<s.bosPay;
  KB.is={it,plus:p,yem:y,bolge:q.bolge,balik:b,gram:blkAgirlik(b),bos,sure:R(s.enAz,s.enCok)};KB.st='atis';KB.t=0;KB.hat=0;KB.x=P.x;KB.z=P.z;KB.hed=q;cancelCmd();if(target)setTarget(null);face=q.a;me.an.lock=0;me.kdGuardUntil=0;

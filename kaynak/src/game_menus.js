@@ -17,13 +17,14 @@ const ico=k=>`<svg class="ki" viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 const ESC=document.createElement('div');ESC.id='escm';ESC.className='k-overlay';ESC.hidden=true;document.body.appendChild(ESC);
 let escView='main';
-function escOpen(){if(!started)return;escView='main';clearMoveState();PAUSED=true;ESC.hidden=false;renderEsc()}
-function escClose(){ESC.hidden=true;PAUSED=false}
+function escOpen(){if(!started)return;escView='main';clearMoveState();drag=null;ESC.hidden=false;renderEsc();
+ ESC.querySelector('button')?.focus({preventScroll:true})}
+function escClose(){ESC.hidden=true;ESCC=null}
 function escItems(){const L=[['resume','play','Oyuna Devam Et'],['game','gear','Oyun Ayarları'],['gfx','eye','Grafik Ayarları'],['snd','horn','Ses Ayarları'],['ctl','keys','Kontrol Ayarları']];
  if(DGS.on)L.push(['dgleave','cave','Zindandan Ayrıl']);
  L.push(['char','mask','Karakter Değiştir'],['main','gate','Ana Menüye Dön'],['logout','leave','Hesaptan Çıkış Yap'],['quit','power','Oyundan Çık']);return L}
 function renderEsc(){let h='';const back=`<button class="k-btn k-back" data-esc="back">Geri</button>`;
- if(escView==='main')h=`<div class="k-crest"><span>KOR DİYAR</span><small>Duraklatıldı</small></div><div class="k-div"></div><nav class="k-list">${escItems().map(([k,i,t],n)=>`<button class="k-mi${k==='quit'?' k-danger':''}" data-esc="${k}">${ico(i)}<span>${t}</span></button>${n===4||k==='dgleave'?'<div class="k-sep"></div>':''}`).join('')}</nav>`;
+ if(escView==='main')h=`<div class="k-crest"><span>KOR DİYAR</span><small>Oyun Menüsü</small></div><div class="k-div"></div><nav class="k-list">${escItems().map(([k,i,t],n)=>`<button class="k-mi${k==='quit'?' k-danger':''}" data-esc="${k}">${ico(i)}<span>${t}</span></button>${n===4||k==='dgleave'?'<div class="k-sep"></div>':''}`).join('')}</nav>`;
  if(escView==='game')h=`<h2 class="k-h">Oyun Ayarları</h2><div class="k-div"></div><div class="k-form">${optsHTML().replace(/<p class="note">Kısayollar[\s\S]*<\/p>/,'')}</div>${back}`;
  if(escView==='gfx')h=`<h2 class="k-h">Grafik Ayarları</h2><div class="k-div"></div><div class="k-form kd-gfx">${kdGfxForm()}</div>${back}`;
  if(escView==='snd')h=`<h2 class="k-h">Ses Ayarları</h2><div class="k-div"></div><div class="k-form">${[['master','Ana ses'],['music','Müzik'],['sfx','Efektler']].map(([k,l])=>`<label class="k-rng"><span>${l}</span><input type="range" min="0" max="1" step=".05" value="${VOL[k]}" data-vol="${k}"><b>${Math.round(VOL[k]*100)}</b></label>`).join('')}</div>${back}`;
@@ -45,7 +46,7 @@ ESC.addEventListener('input',e=>{const k=e.target.dataset.vol;if(!k)return;VOL[k
 // ESC önceliği: hedef seçimi > açık pencere > menü
 function anyWinOpen(){return [...document.querySelectorAll('.win')].some(w=>!w.hidden)}
 addEventListener('keydown',e=>{if(e.code!=='Escape'||!started)return;e.stopImmediatePropagation();e.preventDefault();
- if(!ESC.hidden){if(escView!=='main'){escView='main';renderEsc()}else escClose();return}
+ if(e.repeat)return;if(!ESC.hidden){if(escView!=='main'){escView='main';renderEsc()}else escClose();return}
  if(AIM){AIM=null;aoe.visible=false;return}{const sp=$('#spec');if(sp&&!sp.hidden)return}if(anyWinOpen()){kdUstKapat();return}if(dead)return;if(typeof kdBlkIptal==='function'&&kdBlkIptal('Balık tutmayı bıraktın.'))return;escOpen()},true);
 {const _u=update;update=function(dt){if(PAUSED)return;_u(dt)}}
 // Non-modal windows never clear held movement keys. Only actual pause, focus loss and text editing do.
@@ -56,6 +57,7 @@ const DEAD=document.createElement('div');DEAD.id='deathm';DEAD.className='k-over
 let protT=0;
 die=(_d=>function(){
  if(dead)return;
+ if(!ESC.hidden)escClose();
  kdDuelDeath=!!kdDuel.on;ATK.on=false;ATK.chain=null;kdWarSequence=null;kdDevRush=null;dash=null;castT=0;kdPush.t=0;KD_FLOW.i=-1;
  if(P.fx?.fury){delete P.fx.fury;calc()}
  _d();deadT=1e9;$('#dead').hidden=true;cancelCmd();setTarget(null);AIM=null;aoe.visible=false;if(mount)rideMount(null);

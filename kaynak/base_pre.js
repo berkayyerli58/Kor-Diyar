@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2026.12.30.286';window.__version=GAME_BUILD;
+const GAME_BUILD='2026.12.31.287';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -956,6 +956,12 @@ const mountSoon=()=>log('Binekler yeni grafik sistemine taşınıyor; bir sonrak
 // game_arayuz.js: ses grubunun payı ve mini harita yakınlığı
 let kdSesPay=()=>1,KDMZ=(()=>{try{const v=+localStorage.getItem('kut_mmz');return v>=.4&&v<=2.5?v:1}catch(_){return 1}})();
 const typing=e=>e.target&&e.target.matches&&e.target.matches('input,textarea,select');
+// Menü açıkken yalnızca menü denetimleri tuş alır. Dünya saati çalışır.
+addEventListener('keydown',e=>{
+ if(!started||ESC.hidden||e.code==='Escape')return;
+ e.stopImmediatePropagation();
+ if(!ESC.contains(e.target)||!['Tab','Space','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.code))e.preventDefault();
+},true);
 addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
  if(k==='F9'){e.preventDefault();toggleWin('wAdm');return}
  if(k==='Escape'){closeAll();return}

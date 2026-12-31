@@ -28,8 +28,8 @@ function yelkorLandmarks(){
  const start=dock.cx+dock.inner,end=dock.cx+dock.outer,L=end-start;
  for(let x=start+.35;x<end;x+=.7)mesh(uvBox(.72,.26,dock.w*2,1),M.plank,x,dock.y-.13,dock.z,0);
  for(let x=start+.35;x<end;x+=3.3)for(const z of [dock.z-dock.w+.25,dock.z+dock.w-.25]){const yb=H(x,z)-.5;mesh(uvBox(.3,dock.y-yb,.3,1),M.dark,x,(dock.y+yb)/2,z,0);mesh(uvBox(.18,1.15,.18,1),M.wood,x,dock.y+.6,z,0)}
- for(const s of [-1,1]){const z=dock.z+s*(dock.w-.14);mesh(uvBox(L,.16,.16,1),M.wood,(start+end)/2,dock.y+.95,z,0);COL.push({x:(start+end)/2,z,hw:L/2,hd:.2,ry:0})}
- mesh(uvBox(.2,.15,dock.w*2,1),M.wood,start+.12,dock.y+.95,dock.z,0);COL.push({x:start+.12,z:dock.z,hw:.24,hd:dock.w,ry:0});yelkorSigns(end+3,dock.z+3.4,'GÜMÜŞ IRMAK',0);
+ for(const s of [-1,1]){const z=dock.z+s*(dock.w-.14);mesh(uvBox(L,.16,.16,1),M.wood,(start+end)/2,dock.y+.95,z,0);COL.push({x:(start+end)/2,z,hw:L/2,hd:.2,ry:0,blk:1})}
+ mesh(uvBox(.2,.15,dock.w*2,1),M.wood,start+.12,dock.y+.95,dock.z,0);COL.push({x:start+.12,z:dock.z,hw:.24,hd:dock.w,ry:0,blk:1});yelkorSigns(end+3,dock.z+3.4,'GÜMÜŞ IRMAK',0);
  // Landmark color accents, road-side original coat of arms. Gate center remains free.
  for(const [r,a] of GATES){const center=ANG(r-8,a);for(const s of [-1,1]){const x=center[0]+Math.cos(a)*9*s,z=center[1]-Math.sin(a)*9*s;yelkorFlag(x,z,a+Math.PI/2,s>0?1:.9)}}
  yelkorFlag(f.x+10,f.z+17,0,.75);
