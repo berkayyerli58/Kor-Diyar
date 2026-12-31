@@ -29,16 +29,18 @@ function kdShowForge(d){
  const i=P.inv.indexOf(d.it);
  if(d.slot?P.eq[d.slot]!==d.it:i<0)return;
  sel=d.slot?{src:'eq',slot:d.slot}:{src:'inv',i};kdSelected=null;
+ if(typeof kdNpcKapat==='function')kdNpcKapat(true);
+ if(typeof kdUpSekme!=='undefined')kdUpSekme='gel';
  $('#wUp').hidden=false;renderUp();renderInv();
 }
 function kdSmithTarget(e){
  if(!kdGearDrag||dead)return null;
- const n=NPCS.find(n=>n.id==='demirci');
- if(!n)return null;
- if(e.target.closest?.('#wUp')||n.el?.contains(e.target))return n;
+ const smiths=NPCS.filter(n=>(n.svc||n.id)==='demirci');
+ if(e.target.closest?.('#wUp'))return smiths.find(n=>n===NPC_OPEN)||smiths.find(n=>nearNpc(n.id));
+ const label=smiths.find(n=>n.el?.contains(e.target));if(label)return label;
  if(e.target!==renderer.domElement)return null;
  const hit=hoverAt(e.clientX,e.clientY);
- return hit?.kind==='npc'&&hit.o===n?n:null
+ return hit?.kind==='npc'&&smiths.includes(hit.o)?hit.o:null
 }
 document.addEventListener('dragover',e=>{if(kdSmithTarget(e)){e.preventDefault();e.dataTransfer.dropEffect='move'}});
 document.addEventListener('drop',e=>{
