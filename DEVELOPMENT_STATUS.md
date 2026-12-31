@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2026.12.31.292 — Ejderha Gücü efektleri
+- Kaynak: `src/game_ay_iz.js` (iz, patlama, perde), bağlantı noktaları `game_ay_fx.js` (`darbe`, `kukreme`, `kdAyAura`). Renkler yalnız `C.r` kademe tablosundan okunur.
+- Kutsama sürerken oyuncu başına bir ek çizim (`ay_perde`); ayak halkası .05-1.45 m'ye genişledi.
+- GTX 1660 Ti üzerinde kare hızı ölçülmedi.
+
 ## 2026.12.31.291 — 26 takım: her silaha ayrı kostüm
 - Zırh tasarımları `tools/kostum/tasarimlar.py` (20 yeni kesim), ortak parçalar `bilesen.py`; omuz, göğüs ve sırt süsleri `parca.py` ile takımın kendi silah modelinden kesilir. Eşleme `dik.py`, paketleme `paketle.mjs` (EXT_meshopt_compression), denetim `denetle.py`.
 - Renk eşi silah: `kay` alanı biçimin okunduğu silahı, `<id>.webp` ve `<id>_i.webp` rengi ve ışığı verir (`tools/kostum/silah_renk.py`, `kdKosEs`). Modelin kendisi ikinci kez saklanmaz.
