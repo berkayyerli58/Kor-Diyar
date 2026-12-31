@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.31.293",
+ "surum": "2027.01.01.294",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "26 binek kostümü",
+   "maddeler": [
+    "Her kostüm takımının artık kendi bineği var: 26 ayrı binek. Kor atı, ay kurdu, alev grifonu, üç başlı bekçi, zehir anası, mabet pegası ve daha fazlası.",
+    "Her bineğin yürüyüşü, koşusu, halesi, dumanı, kıvılcımı ya da elektriği kendi takımına göredir; giderken arkasında hafif bir iz bırakır.",
+    "Kostüm Ustası Lale'de silah, zırh ve binek artık aynı gözde yan yana. Tıkladığın kombinin bineği yanında belirir.",
+    "Binek kostümü atının görünüşünü değiştirir; atının seviyesi ve hızı aynı kalır. Giymek için At Çağırma Madalyonu Binek yuvasında takılı olmalı.",
+    "Kostümler penceresine Binek Kostümü yuvası eklendi.",
+    "Karakter seçme ekranında silah kostümü ve kostüm efektleri de görünüyor."
+   ]
+  },
   {
    "tarih": "31 Aralık",
    "baslik": "At çağırma ve Kostümler penceresi",

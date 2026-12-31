@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.294 — 26 binek kostümü
+- Kullanıcının 29 Meshy modelinden 26'sı kullanıldı. Elenenler: Moorwen (film canavarı adı), Duokore (bloklu, oyuncak görünüm), Kristal Örümcek (oturma yeri yok).
+- Boru hattı `kaynak/tools/binek`: `hafif.mjs` → `yon.py` → `nokta.py` (ızgaradan okunan noktalar) → `iskelet.py` (voksel jeodeziği ile bacak ve ağırlık) → `hareket.py` (ters kinematikli yürüyüş, koşu, bekleme, dönme) → `doku.py` (takım rengi ve ışık dokusu) → `uret.py` → `paketle.mjs`, `simge.py`.
+- Oyun: `src/game_binek_kostum.js`. `P.kos.binek` atın yalnız görünüşünü değiştirir; model atın nesnesine çocuk girer, oturma yeri `kd_otur` kemiğidir. En çok 3 binek bellekte durur, gerçek ışık yoktur.
+- Seçim ekranı: `kdPortreSilah` ve `kdPortreEfekt` (kayıt her çağrıda yeniden okunduğu için silah kostümü araya giremiyordu).
+- Oyunda denendi: 26 bineğin koşusu, Savaşçı ve Ay Işığı ile binme, inme, geri gönderme, satın alma, giyme, çıkarma, ölüm, seçim ekranı; döngü hatası yok. Denenmedi: ikinci gerçek oyuncunun ekranı, GTX 1660 Ti FPS.
+
 ## 2026.12.31.293 — At çağırma ve Kostümler penceresi
 - Neden: madalyon takılınca at çağrılmıyordu; yuvaya çift tıklama atı çağırıp hemen geri gönderiyordu; Ctrl+G yalnız uyarı veriyordu.
 - Kostümler başlığı `.win>h3` ile aynı kalıbı kullanır (`#wKos>header`).

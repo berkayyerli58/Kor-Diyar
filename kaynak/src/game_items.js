@@ -178,7 +178,7 @@ const KD_PAGE_SIZE=50,KD_BAG_COLUMNS=5,KD_BAG_PAGES=4;let kdBagPage=0;
 function kdHotDrink(id){return id==='hp'||typeof id==='string'&&!!(MATDEF[id]?.mount||MATDEF[id]?.pet)||(typeof id==='string'&&id.startsWith('pot_')&&!!POT_DEF[id.slice(4)]&&!POT_DEF[id.slice(4)].scroll)}
 // Eşya boyutunun tek kaynağı (dikey hücre): çanta, kuşanma yuvası, dükkân, depo, pazar, ticaret ve demirci bunu okur.
 // Zırh, tek el kılıç, yay, çift hançer ve çan 2; çift el silah, asa ve olta 3; geri kalan her şey 1.
-function kdCellSpan(it){if(it.type==='kostum'){const k=kdKosTanim(it);return !k||k.tur==='zirh'?2:kdCellSpan({type:'silah',gearClass:k.cls,yay:k.yay})}if(it.type==='zirh')return 2;if(it.rod)return 3;if(it.type!=='silah')return 1;const c=it.gearClass||P.cls;return c==='mag'||c==='war'&&it.yay?3:2}
+function kdCellSpan(it){if(it.type==='kostum'){const k=kdKosTanim(it);return k?.tur==='binek'?1:!k||k.tur==='zirh'?2:kdCellSpan({type:'silah',gearClass:k.cls,yay:k.yay})}if(it.type==='zirh')return 2;if(it.rod)return 3;if(it.type!=='silah')return 1;const c=it.gearClass||P.cls;return c==='mag'||c==='war'&&it.yay?3:2}
 const kdCellKey=e=>e.it?'i'+e.it.u:'s'+e.st.id;
 // Vertical packing keeps the original inventory index for drag, tooltip and equip.
 // yer: oyuncunun eşyayı bıraktığı hücreler (anahtar → sıra). Sığmayan ya da yeni gelen eşya ilk boş yere konur.

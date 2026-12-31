@@ -625,9 +625,10 @@ async function kdPortraitSword(tier){
  }
  return kdPortraitSwords.get(tier);
 }
+function kdPortreSilah(){return slotsOf(ACC.user)[selSlot]?.eq?.silah}// kostüm sistemi görünen silahı araya koyar
 async function kdSyncPortraitWeapon(actor,c,trial=null){
  if(!actor.meshy||!KD_PLAYABLE_CLASSES.includes(c))return;
- let it=trial?trial.weapon:menuMode==='create'?{tier:0,plus:0}:slotsOf(ACC.user)[selSlot]?.eq?.silah;if(it?.rod)it=null;
+ let it=trial?trial.weapon:menuMode==='create'?{tier:0,plus:0}:kdPortreSilah();if(it?.rod)it=null;
  const key=it?[c,it.tier,it.plus||0,...(it.yay?['yay']:[])].join('/'):'empty';
  if(actor.kdPortraitKey===key)return;
  actor.gestureReady=false;kdClearPortraitWeapon(actor);actor.kdPortraitKey=key;
