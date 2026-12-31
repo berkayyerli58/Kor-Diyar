@@ -293,6 +293,6 @@ function kdForgeTickHolder(h,plus,dt){
 }
 {const old=tickWeaponAura;tickWeaponAura=function(dt){old(dt);
  const plus=Math.min(9,P.eq?.silah?.plus||0),left=kdSecondBlade();
- kdForgeTickHolder(wHold,plus,dt);
- if(left)kdForgeTickHolder(left,plus,dt);
+ // Bir silahın parlaması kurulamazsa yalnız o parlama susar; oyunun kare döngüsü (vuruş, beceri, pet, isimler) sürer.
+ for(const h of [wHold,left])if(h&&!h.userData.kdForgeHata)try{kdForgeTickHolder(h,plus,dt)}catch(e){h.userData.kdForgeHata=1;console.warn('Silah parlaması',e)}
  for(const x of kdForgeLive)if(x!==wHold&&x!==left&&!x.parent)kdForgeGlowDrop(x)}}

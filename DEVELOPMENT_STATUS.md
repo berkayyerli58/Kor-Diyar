@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2026.12.31.290 — Çan kostümü donma düzeltmesi
+- Neden: `kdKosCan` uç taşı vekili yalnız `material` taşıyordu; `kdForgeGlowMake` +7 ve üstünde `kdGearGlintTone` ile onu gezince her karede TypeError oluşuyor, `update` yarıda kalıyordu.
+- Vekile kostüm çanını gezen `traverse` eklendi. `tickWeaponAura` içinde parlama hatası tutacak başına bir kez yakalanır.
+
 ## 2026.12.31.289 — Kostüm sistemi
 - Kaynak: `src/kostum_veri.js` (tanımlar, `KD_KOS_FX` takım efektleri), `src/game_kostum.js` (kuşanma, pencere, dükkân, deneme, ağ, efekt, bellek temizliği). Modeller `oyun/assets/kostum`, araçlar `tools/kostum`.
 - Kostümler `P.kos={zirh,silah}` içinde gerçek eşya olarak durur; savaş hesabı yalnız `P.eq` okur. `no` alanı değişmez.
