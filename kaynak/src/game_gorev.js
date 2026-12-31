@@ -6,7 +6,7 @@ const KD_GV_GRUP=[['av','Av Görevleri'],['at','At Görevleri'],['yan','Köy Gö
 let kdGvSec='',kdGvKapali=new Set(['bitti']);
 const KD_GV_BALIK={olta:'Olta al',balik:'Balık yakala',sazan:'Sazan yakala',istiridye:'İstiridye bul',inci_beyaz:'Beyaz İnci elde et',olta5:'Oltanı +5 yap',olta9:'Oltanı +9 yap',efsane:'Efsanevi balık yakala',tur:'Balık türü keşfet'};
 const kdGvSeyis=()=>NPCS.filter(n=>/^Ahır Ustası/.test(n.n)).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];
-const kdGvNpc=q=>q.npc==='balikci'?NPCS.filter(n=>n.id==='balikci'||/Balıkçı/.test(n.n)).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0]:NPCS.find(n=>n.id==='muhtar');
+const kdGvNpc=q=>NPCS.filter(n=>kdNpcSahibi(n,q.npc||'muhtar')).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];
 function kdGvOdul(q){
  const L=[];if(q.rw.gold)L.push([KD_AKCE_SIM,fmt(q.rw.gold),'Akçe']);if(q.rw.exp)L.push(['<b class="kd-gv-tp">TP</b>',fmt(q.rw.exp),'Tecrübe']);if(q.rw.pot)L.push([kdSprite(0),q.rw.pot,'Can İksiri (Küçük)']);
  for(const [k,n] of Object.entries(q.rw.mats||{}))L.push([kdMatIcon(k),n,MATDEF[k]?.n||k]);

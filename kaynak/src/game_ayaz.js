@@ -60,9 +60,9 @@ function ayazMenu(){if(!started||dead||DGS.on||PAUSED_LD)return;if(!$('#wSys').h
 {const _h=updHud;updHud=function(){_h();if(ayWay&&ayHere()){const [x,z]=ayL();$('#pos').textContent+=' · '+ayWay.n+' '+Math.round(Math.hypot(ayWay.x-x,ayWay.z-z))+' m'}}}
 /* ---------------- NPC'ler ---------------- */
 let AY_NPC_YER=()=>AY_NPC();
-const AY_NPC=()=>{const F=(id,k,u,v)=>{const b=AY_BLD.filter(q=>q[0]===id)[k],[x,z]=ayOff(b,u,v);return{x:x+AYO,z,f:b[3]}},say=(n,t)=>()=>log(n+' · '+t,'#cfe6ff');return[
+const AY_NPC=()=>{const F=(id,k,u,v)=>{const b=AY_BLD.filter(q=>q[0]===id)[k],[x,z]=ayOff(b,u,v);return{x:x+AYO,z,f:b[3]}},say=(n,t)=>Object.assign(()=>log(n+' · '+t,'#cfe6ff'),{soz:t});return[
  {id:'ay_isin',n:'Işınlayıcı Sigrun',r:'Yelkor ve Sakura',x:AYO+10,z:497,f:.3,like:'seyis0',cloth:'#33527c',open:()=>ayazMenu()},
- {id:'ay_demirci',svc:'demirci',n:'Demirci Halvard',r:'Geliştirme ve üretim',...F('demirci',0,1.8,7)},
+ {id:'ay_demirci',svc:'demirci',n:'Demirci Halvard',r:'Demir ustası',...F('demirci',0,1.8,7)},
  {id:'ay_silahci',svc:'silahci',n:'Silahçı Ragna',r:'Silah satıcısı',...F('dukkanA',0,-2.5,6.6)},{id:'ay_zirhci',svc:'zirhci',n:'Zırhçı Orm',r:'Zırh satıcısı',...F('dukkanB',0,-2.5,6.6)},
  {id:'ay_depocu',svc:'depocu',n:'Depocu Leif',r:'Eşya deposu',...F('depo',0,1.4,7)},{id:'ay_tuccar',svc:'tuccar',n:'Tüccar Inge',r:'İksir ve parşömen',x:AYO-20,z:492,f:1.9,cloth:'#5d4a7a'},
  {id:'ay_simya',svc:'simyaci',n:'Simyacı Ylva',r:'Kristal ve üretim',...F('dukkanA',1,-2.5,6.6)},{id:'ay_usta',svc:'ustasi',n:'Yetenek Ustası Eirik',r:'Beceri eğitimi',x:AYO-14,z:468,f:2.2},
