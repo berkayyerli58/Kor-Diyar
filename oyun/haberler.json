@@ -1,6 +1,18 @@
 {
- "surum": "2026.12.30.286",
+ "surum": "2026.12.31.289",
  "haberler": [
+  {
+   "tarih": "31 Aralık",
+   "baslik": "Kostüm sistemi",
+   "maddeler": [
+    "Kostüm sistemi açıldı: sekiz takım, 18 zırh ve 65 silah kostümü. Aynı tasarım dört karakterin bedenine ayrı ayrı dikildi; her takımda herkese aynı tonda silah var.",
+    "Takımlar: Karanlığın Hükümdarı, Kızıl Biçici, Güneş İmparatoru, Kadim Ejderha, Buz Hükümdarı, Zümrüt Yılan, Boşluk Efendisi, Göksel İmparatorluk.",
+    "Her takımın kendi efekti var: duman, ışık halesi, yıldız ve küre parıltıları, kıvılcım, savrulan yaprak, elektriklenme. Ejderha takımlarında çevrende yavaşça dolanan bir duman ejderhası bulunur.",
+    "Yelkor'da yeni NPC: Kostüm Ustası Lale. Bütün kostümleri sırayla üstünde deneyebilir, takımı tek düğmeyle giyebilirsin.",
+    "Kostümler yalnız görünüştür: seviye şartı yoktur, güç vermez, gerçek zırhın ve silahın değişmez. Zırh cinsiyete, silah kostümü silah türüne göre takılır.",
+    "Kostüm penceresi envanterin solunda açılır: silah, zırh, binek madalyonu ve kanat yuvaları orada."
+   ]
+  },
   {
    "tarih": "30 Aralık",
    "baslik": "Eksi derecenin bedeli",

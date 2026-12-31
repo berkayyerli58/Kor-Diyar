@@ -17,6 +17,16 @@
 
 # Geliştirme Durumu
 
+## 2026.12.31.289 — Kostüm sistemi
+- Kaynak: `src/kostum_veri.js` (tanımlar, `KD_KOS_FX` takım efektleri), `src/game_kostum.js` (kuşanma, pencere, dükkân, deneme, ağ, efekt, bellek temizliği). Modeller `oyun/assets/kostum`, araçlar `tools/kostum`.
+- Kostümler `P.kos={zirh,silah}` içinde gerçek eşya olarak durur; savaş hesabı yalnız `P.eq` okur. `no` alanı değişmez.
+- Efektler gerçek ışık kullanmaz: oyuncu başına bir parçacık çizimi, elektriklenmeli takımda bir ek çizim. Patates ayarında kapalı, Düşük'te yarım yoğunluk.
+- Duman ejderhası (`assets/efekt/ejder_ruh.glb`): tek model, gölgelendiricide yörüngeye bükülür; aynı anda en çok 4 oyuncuda çizilir.
+- Zırh tasarımları (`war50`, `mag50`, `nin50`, `spi50`, `bicici`) iki cinsiyete ayrı kesim içerir; takım rengi ve süsü `palet.py`, eşleme `dik.py`.
+- Bellek: giyilmeyen eski kostümler silinir (son 5 zırh, 10 silah tutulur).
+- Ejderha başı ve silahlar kullanıcının sağladığı Meshy modellerindendir (ASSET_LICENSES).
+- GTX 1660 Ti üzerinde kare hızı ölçülmedi.
+
 ## 2026.12.30.286 — Eksi derecenin bedeli
 ## 286 · Eksi derece: ceza ve eşya düşürme (30.12.2026)
 - `kdPvpCeza`: Serbest modda suçsuz kesilince puan önce 0'a, sonra -2000'e iner. Lonca modunda eskisi gibi -2000 düşer.

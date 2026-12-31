@@ -159,7 +159,7 @@ function kdRuhEjder(actor,p,s,f,ac){
  if(!e){if(KD_RUH_EJ.say>=KD_RUH_EJ.ucu)return;if(!KD_RUH_EJ.g){if(KD_RUH_EJ.g===null){KD_RUH_EJ.g=0;kdLoadAsset('assets/efekt/ejder_ruh.glb',{profile:'static'}).then(g=>g.scene.traverse(q=>{if(q.isMesh)KD_RUH_EJ.g=q.geometry})).catch(x=>console.warn('Duman ejderhası',x))}return}
   const u={uF:{value:Math.random()*6},uT:{value:0},uR:{value:.80},uY:{value:1.02},uA:{value:0},uC:{value:new THREE.Color()},uK:{value:new THREE.Color()}},m=new THREE.Mesh(KD_RUH_EJ.g,new THREE.ShaderMaterial({uniforms:u,vertexShader:KD_RUH_EJ_VS,fragmentShader:KD_RUH_EJ_FS,side:THREE.DoubleSide,...kdKosBirim,depthWrite:true}));m.frustumCulled=false;m.renderOrder=4;m.name='kd_ejder_ruh';scene.add(m);KD_RUH_EJ.say++;e=d.ej={m,u,a:0,y:new THREE.Vector3().copy(o.position)}}
  const u=e.u,bin=!!(p.binek&&(actor===me?mount:actor.ctx?.[7]));if(ac&&f?.ejder){e.a=Math.min(1,e.a+s*.8);u.uC.value.copy(kdKosR(f.ejder[0]));u.uK.value.copy(kdKosR(f.ejder[1])).multiplyScalar(.45)}
- u.uF.value+=s*KD_RUH_EJ.hiz;u.uT.value+=s;u.uA.value=e.a*.92*Math.min(1.1,KD_DUMAN.guc);u.uR.value+=((bin?1.35:.80)-u.uR.value)*.05;u.uY.value+=((bin?1.75:1.02)-u.uY.value)*.05;
+ u.uF.value+=s*KD_RUH_EJ.hiz;u.uT.value+=s;u.uA.value=e.a*.92*Math.min(1.1,KD_DUMAN.guc);u.uR.value+=((bin?1.35:.80)-u.uR.value)*.05;u.uY.value+=((bin?.66:1.02)-u.uY.value)*.05;
  // koşarken biraz geriden gelir
  e.y.lerp(o.position,1-Math.exp(-s*9));if(e.y.distanceTo(o.position)>3)e.y.copy(o.position);e.m.position.copy(e.y);e.m.visible=o.visible}
 function kdRuhEjSil(d){const e=d?.ej;if(!e)return;d.ej=null;e.m.removeFromParent();e.m.material.dispose();KD_RUH_EJ.say--}
