@@ -29,9 +29,11 @@ function kdHerdLevel(band,camp,slot){
 // Karanlık Ağ Zindanı: oda numarasına göre [seviye, adet] (game_zindan.js ZN_MOBS ile aynı)
 const KD_ZN=[[30,34],[32,32],[34,30],[36,28],[38,26],[40,26],[42,24],[44,22],[47,20],[50,14]];
 // Kor Kulesi: kat → [yaratık seviyesi, patron seviyesi, patron can katı, yaratık can katı, adet] (src/kule_veri.js ile aynı)
-const KD_KULE=[null,[40,42,10,1.1,30,4],[43,45,10,1,30,4],[46,48,12,1.4,25,6],[49,51,12,1.7,25,10],[52,54,13,1.1,25,5],[55,57,14,1.5,30,4],[58,60,15,1.2,25,5],[61,63,16,1.3,25,4],[64,66,24,1.4,25,5]];
-const KD_KULE_PAT=['','Zincirbaş','Kızılyele','Baş Cellat','Kor Yürekli Dev','Kan Kanat','Örs Kıran','Bin Diş','Fener Taşıyan','Azhar, Kulenin Efendisi'];
-function kdKuleOf(key){let m=/^ku([1-9])_([0-9]|[12][0-9])$/.exec(key);if(m){const k=KD_KULE[m[1]];return +m[2]<k[4]?{can:Math.round(kdCanOf(k[0])*k[3]),sn:12,sur:18}:null}m=/^kup([1-9])$/.exec(key);if(m){const k=KD_KULE[m[1]];return {can:Math.round(kdCanOf(k[1])*k[2]),sn:150,sur:60,boss:m[1]==='9'?KD_KULE_PAT[9]:''}}m=/^kut([1-9])_([0-9])$/.exec(key);if(m){const k=KD_KULE[m[1]];return +m[2]<k[5]?{can:Math.round(kdCanOf(k[0])*7),sn:150,sur:60}:null}return null}
+const KD_KULE=[null,[40,42,10,1,20,1],[43,45,10,1,25,0],[46,48,7,1.1,15,0],[49,51,12,1.2,20,7],[52,54,13,1,25,0],[55,57,8,1.2,15,0],[58,60,15,1.05,20,3],[61,63,16,1.1,20,0],[64,66,14,1.15,15,0]];
+// Her tırmanış ayrı bir kule kopyasıdır: kimliği anahtarın sonundadır (ku3_4@ab12cd) ve duruşla gelir (pose.ins)
+const kdKuleIns=key=>/^ku/.test(key)?/@([a-z0-9]{6})$/.exec(key)?.[1]||'':null,kdAyniKule=(a,b)=>(a?.ins||'')===(b?.ins||'');
+const KD_KULE_PAT=['','Zincirbaş','Kızılyele','Baş Cellat','Azhar','Kan Kanat','Örs Kıran','Bin Diş','Fener Taşıyan','Kor Yürek, Kulenin Efendisi'];
+function kdKuleOf(key){key=String(key).replace(/^(ku[pt]?[1-9](?:_\d+)?)@[a-z0-9]{6}$/,'$1');let m=/^ku([1-9])_([0-9]|[12][0-9])$/.exec(key);if(m){const k=KD_KULE[m[1]];return +m[2]<k[4]?{can:Math.round(kdCanOf(k[0])*k[3]),sn:12,sur:18}:null}m=/^kup([1-9])$/.exec(key);if(m){const k=KD_KULE[m[1]];return {can:Math.round(kdCanOf(k[1])*k[2]),sn:150,sur:60,boss:m[1]==='9'?KD_KULE_PAT[9]:''}}m=/^kut([1-9])_([0-9])$/.exec(key);if(m){const k=KD_KULE[m[1]];return +m[2]<k[5]?{can:Math.round(kdCanOf(k[0])*7),sn:150,sur:60}:null}return null}
 /* ---- Loncalar ----
    Sunucu yokken kalıcı kayıt üyelerin kendi karakter kaydında durur. Oda, gelen kopyaları birleştirir ve değişen hâlini üyelere yollar.
    Sayaçlar (katkı, yatırılan, çekilen) yalnız artar; depo eşyası kimliğiyle bir kez alınır. Bu yüzden kopyalar hangi sırayla gelirse gelsin sonuç aynıdır.
@@ -84,7 +86,7 @@ function makeRoom(clock=Date.now,han=null){
    p.pose=null;return false;
   }
   if(!p.pose||Math.hypot(p.pose.x-s.x,p.pose.z-s.z)>.5||s.destek)p.kipir=t;if(s.destek&&p.party)p.katki=t;
-  p.pose={mp:Number.isFinite(s.mp)?Math.min(1,Math.max(0,s.mp)):1,bf:Array.isArray(s.bf)?s.bf.slice(0,6).filter(k=>typeof k==='string'&&/^[a-z]{2,12}$/i.test(k)):[],hp:Number.isFinite(s.hp)?Math.min(1,Math.max(0,s.hp)):1,x:s.x,z:s.z,face:s.face,cls:s.cls,title:clean(s.title,28),gear:Array.isArray(s.gear)?s.gear.slice(0,5).map(n=>clean(n,48)):[],gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
+  p.pose={ins:typeof s.ins==='string'&&/^[a-z0-9]{6}$/.test(s.ins)?s.ins:'',mp:Number.isFinite(s.mp)?Math.min(1,Math.max(0,s.mp)):1,bf:Array.isArray(s.bf)?s.bf.slice(0,6).filter(k=>typeof k==='string'&&/^[a-z]{2,12}$/i.test(k)):[],hp:Number.isFinite(s.hp)?Math.min(1,Math.max(0,s.hp)):1,x:s.x,z:s.z,face:s.face,cls:s.cls,title:clean(s.title,28),gear:Array.isArray(s.gear)?s.gear.slice(0,5).map(n=>clean(n,48)):[],gm:p.canShowGM&&s.showGM===true,lvl:Number.isInteger(s.lvl)&&s.lvl>=1&&s.lvl<=100?s.lvl:null,dead:!!s.dead,clip:typeof s.clip==='string'?s.clip.slice(0,60):'idle'};
   p.forced=!!s.forced;
   p.power=Math.max(1,Math.min(1e6,Number(s.atk)||1));
   p.interval=Math.max(120,Math.min(1200,Number(s.interval)||530));
@@ -92,7 +94,7 @@ function makeRoom(clock=Date.now,han=null){
  }
  function world(p,msg,t){
   const s=msg.pose;if(!konum(p,msg,t))return null;
-  const peers=[...players.values()].filter(v=>v!==p&&!v.hidden&&inWorld(v,t)&&near(v.pose,s,145))
+  const peers=[...players.values()].filter(v=>v!==p&&!v.hidden&&inWorld(v,t)&&near(v.pose,s,145)&&kdAyniKule(v.pose,p.pose))
    .sort((a,b)=>Math.hypot(a.pose.x-s.x,a.pose.z-s.z)-Math.hypot(b.pose.x-s.x,b.pose.z-s.z)).slice(0,8)
    .map(v=>({id:v.id,name:v.name,...v.pose,party:!!p.party&&v.party===p.party,guild:v.guild?.name||''}));
   if(msg.tas&&typeof msg.tas==='object')for(const [k,n] of Object.entries(msg.tas).slice(0,300))if(/^(kor\d{1,2}[abc]?|skm\d\d_\d{1,2}|aym\d\d_\d{1,2})$/.test(k)&&Number.isSafeInteger(n)&&n>0&&n<1e6)tasArt(k,n);
@@ -108,7 +110,7 @@ function makeRoom(clock=Date.now,han=null){
     const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])(b?)(f?)_[0-9]{1,4}$/.exec(h.key);
     const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:/^zrk_[0-5]$/.test(h.key)?30:0,kral=h.key==='zrq',ku=kdKuleOf(h.key);
     const kin=/^kg_kor([1-5][abc]?|[67]|(8|9|10|11)[abc]?|1[2-4])_[1-3]_[0-7]$|^kg_skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-6][0-9])_[1-3]_[0-7]$|^kg_aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3])_[1-3]_[0-7]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,60000):0;
-    if(!match&&!stone&&!sakura&&!ay&&!ap&&!zt&&!kral&&!kin&&!ku&&bi<0&&gb<0)continue;
+    if(!match&&!stone&&!sakura&&!ay&&!ap&&!zt&&!kral&&!kin&&!ku&&bi<0&&gb<0||ku&&kdKuleIns(h.key)!==p.pose.ins)continue;
     const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
     if(match&&herd==null)continue;
     const lvl=ap?ap[1]:ay?+ay[1]:gb>=0?30+gb*5:bi>=0?(bi+1)*5:stone||kin||ku?0:sakura?+sakura[1]:zt?zt:kral?50:Math.abs(parseInt(herd,10));
@@ -130,7 +132,7 @@ function makeRoom(clock=Date.now,han=null){
      f.shares=new Map();
      for(const g of new Set([...players.values()].map(v=>v.party).filter(Boolean))){
       if(![...g.members].some(id=>f.contributors.has(id)))continue;
-      const list=[...g.members].map(find).filter(v=>v&&inWorld(v,t)&&!v.pose.dead&&near(v.pose,f,35)&&(f.contributors.has(v.id)||t-(v.katki||0)<30000&&t-(v.kipir||0)<90000));if(list.length<2)continue;
+      const list=[...g.members].map(find).filter(v=>v&&inWorld(v,t)&&!v.pose.dead&&near(v.pose,f,35)&&kdAyniKule(v.pose,p.pose)&&(f.contributors.has(v.id)||t-(v.katki||0)<30000&&t-(v.kipir||0)<90000));if(list.length<2)continue;
       // Bonus toplam havuza bir kez eklenir; havuz üyeler arasında bölünür, kimseye ayrıca tam TP verilmez.
       const pool=1+KD_GRUP_BONUS[Math.min(8,list.length)]/100,sum=list.reduce((a,v)=>a+(v.pose.lvl||1),0);
       for(const v of list)f.shares.set(v.id,{s:Math.round(1000*pool*(g.share==='eq'?1/list.length:(v.pose.lvl||1)/sum))/1000,own:f.contributors.has(v.id)});
@@ -141,6 +143,7 @@ function makeRoom(clock=Date.now,han=null){
   }
   const state=[];
   for(const f of fights.values()){
+   const ki=kdKuleIns(f.key);if(ki!==null&&ki!==p.pose.ins)continue;
    if(!f.boss&&!(f.tas&&!f.hp)&&!near(s,f,125))continue;
    if(f.hp){
     const owner=[...players.values()].find(v=>v.id===f.owner);

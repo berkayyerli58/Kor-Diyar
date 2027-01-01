@@ -181,7 +181,7 @@ async function kdCheckBuild(poke){try{
  if(changed&&!kdReloadAt){kdReloadAt=Date.now()+8000;banner('Yeni sürüm indirildi');log('Yeni sürüm indirildi. Oyun birkaç saniye içinde kaldığın yerden yenilenecek.','#ffd7aa')}
 }catch(_){}}
 setInterval(()=>{if(++kdBuildT%3===0)kdCheckBuild(false);if(!kdReloadAt||Date.now()<kdReloadAt)return;
- const busy=started&&!dead&&(ents.some(e=>!e.dead&&e.state==='chase'&&d2(e)<20&&!kdMobState(e)?.claim)||now-lastHurt<4)&&Date.now()-kdReloadAt<90000;if(busy||enterBusy||PAUSED_LD)return;
+ const busy=started&&!dead&&(ents.some(e=>!e.dead&&e.state==='chase'&&d2(e)<20&&!kdMobState(e)?.claim)||now-lastHurt<4)&&Date.now()-kdReloadAt<90000;if(busy||enterBusy||PAUSED_LD||typeof kuOn!=='undefined'&&kuOn)return;// kulede tırmanış bölünmez: yenileme aşağı inince yapılır
  kdReloadAt=Infinity;kdReloadHere()},2000);
 kdCheckBuild(true);
 function kdReloadHere(){if(started){save();try{sessionStorage.setItem('kd_devam',JSON.stringify({u:ACC.user,s:selSlot,t:Date.now(),x:P.x,z:P.z}))}catch(_){}}else if(ACC.user)try{sessionStorage.setItem('kd_devam',JSON.stringify({u:ACC.user,s:selSlot,t:Date.now(),m:1}))}catch(_){}location.reload()}
