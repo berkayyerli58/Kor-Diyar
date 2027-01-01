@@ -78,13 +78,48 @@ for(const k of kdLsPaket){
 {const o=kdGoPeer;kdGoPeer=function(id){if(kdLs.on||kdPeerSpot(id)?.z< -1600)return log('Savaş alanına görev kartından katıl.');return o(id)}}
 
 // Aynı geçitte iki ayrı savaş birbiriyle etkileşemez.
+// Dönel simetri: iki takım da önce dış sırta yönelir, sonra meydana kıvrılır.
 const LS_Z=-1800;
-const kdLsEn=z=>22+5*Math.cos(.14*z)+1.6*Math.cos(.31*z);
-const kdLsY=(x,z)=>5+.18*Math.sin(x*.31)*Math.sin(z*.18)+.1*Math.cos(.38*z)+Math.max(0,Math.abs(z)-27)*.09+Math.max(0,Math.abs(x)-kdLsEn(z)+2)**1.28*.33;
-const kdLsTas=[[-11,-9],[11,9],[-13,16],[13,-16]];
-const kdLsYol=(x,z)=>Math.abs(z)<49&&Math.abs(x)<kdLsEn(z)&&kdLsTas.every(([a,b])=>Math.hypot(x-a,z-b)>2.6);
-const kdLsAlan=()=>P.z-LS_Z>30?'A · Kızıl Burç':P.z-LS_Z< -30?'B · Ayaz Burcu':'Orta Meydan';
-const kdLsYer=(taraf,i)=>{const d=taraf==='A'?1:-1;return [d*([0,-1,1,-2,2][i%5])*3,LS_Z+d*(44-2.7*Math.floor(i/5)),d>0?Math.PI:0]};
+const kdLsHat=[[-18,41],[-26,31],[-29,26],[-29,22],[-26,17],[-20,14],[-13,11],[-6,5]];
+const kdLsKis=t=>Math.min(1,Math.max(0,t));
+function kdLsIz(x,z){
+ const d=z<0?-1:1;x*=d;z*=d;
+ let r=1e6;
+ for(let i=1;i<kdLsHat.length;i++){
+  const a=kdLsHat[i-1],b=kdLsHat[i],u=b[0]-a[0],v=b[1]-a[1],dx=x-a[0],dz=z-a[1];
+  const f=kdLsKis((dx*u+dz*v)/(u*u+v*v));r=Math.min(r,(dx-f*u)**2+(dz-f*v)**2)
+ }
+ return Math.sqrt(r)
+}
+function kdLsKenar(x,z){
+ const d=z<0?-1:1;
+ const merkez=16.7-Math.hypot(x*.94,z)+.56*Math.cos(.55*x)*Math.cos(.45*z);
+ const us=13.1-Math.hypot(x*d+18,(z*d-41)*1.1);
+ return Math.max(merkez,us,3.15+.55*Math.cos(z*.7)-kdLsIz(x,z))
+}
+function kdLsYol(x,z){
+ const a=Math.abs(x+(z<0?-18:18)),b=Math.abs(z);
+ if(a>8.8&&a<11.2&&Math.abs(b-41)<1.18)return false;
+ if(b>49-(Math.max(0,a-6)*.43))return false;
+ return Math.abs(x)<35&&kdLsKenar(x,z)>0
+}
+const kdLsZirve=[[-19,61,21,43,.2],[-34,50,13,39,1.3],[-37,39,11,30,.9],[1,44,10,34,.4],[3,36,10,28,-.5],[12,27,9,21,.5],[28,8,9,20,.9],[32,36,16,32,.1]];
+function kdLsY(x,z){
+ const k=kdLsKenar(x,z),t=kdLsKis((Math.abs(z)+.48*Math.abs(x)-16)/25);
+ const h=12+11*t*t*(3-2*t)+.12*Math.cos(.38*z)*Math.cos(.41*x)+.08*Math.sin(.83*x)*Math.sin(.62*z);
+ const u=kdLsKis((-k-1.2)/5),kayalik=Math.sin(x*1.4+z*.47)+Math.sin(z*1.1-x*.64)+.4*Math.cos(x*3.1);
+ const y=h+u*(kayalik-2)-u*u*(h+3);
+ if(k> -1.2)return y;
+ // Kayalıkların eteği suya genişleyerek iner. Yürünebilir alan değişmez.
+ let etek=-6;
+ for(const [a,b,w,v] of kdLsZirve){
+  const r=Math.sqrt(Math.min((x-a)**2+(z-b)**2,(x+a)**2+(z+b)**2));
+  etek=Math.max(etek,(1-r/(w*.91))*v*.8+kayalik*1.3-2)
+ }
+ return Math.max(y,etek)
+}
+const kdLsAlan=()=>Math.abs(P.z-LS_Z)>31?P.z>LS_Z?'A · Kızıl Burç':'B · Ayaz Burcu':Math.hypot(P.x,P.z-LS_Z)<18?'Orta Meydan':'Uçurum Sırtı';
+const kdLsYer=(taraf,i)=>{const d=taraf==='A'?1:-1;return [d*(-18+([0,-1,1,-2,2][i%5])*2.65),LS_Z+d*(46-2.5*Math.floor(i/5)),d>0?Math.PI+.65:.65]};
 {const r=navRegion,h=H,w=walkable,s=inSafe,n=zoneName;
  navRegion=function(x,z){return z< -1600?kdLs.on&&Math.abs(z-LS_Z)<57&&Math.abs(x)<38?'gecit':'':r(x,z)};
  H=function(x,z){return z< -1600?kdLsY(x,z-LS_Z):h(x,z)};
@@ -103,13 +138,13 @@ function kdLsGir(w){
  if(!kdLs.root)kdLsKur();
  if(skBase.on)skLeave();if(ayBase.on)ayLeave();
  kdLs.base={pos:[P.x,P.z,face],bg:scene.background,env:scene.environmentIntensity,fog:scene.fog.clone(),hp:P.hp,mp:P.mp};
- kdLs.on=w.key;kdLs.want='';kdLs.root.visible=true;scene.background=new THREE.Color(0x494653);
+ kdLs.on=w.key;kdLs.want='';kdLs.root.visible=true;kdLsIsik(true);
  kdLsKonum(...kdLsYer(w.taraf,w.sira));banner('Kül Geçidi · '+kdLsAlan())
 }
 function kdLsDon(){
  const b=kdLs.base;if(!kdLs.on)return;
  kdLs.on=kdLs.want='';kdLs.down=kdHold=0;kdLs.root.visible=false;
- scene.background=b.bg;scene.environmentIntensity=b.env;scene.fog.color.copy(b.fog.color);scene.fog.density=b.fog.density;
+ kdLsIsik(false);scene.background=b.bg;scene.environmentIntensity=b.env;scene.fog.color.copy(b.fog.color);scene.fog.density=b.fog.density;
  P.hp=Math.min(S.hp,b.hp);P.mp=Math.min(S.mp,b.mp);kdLsKonum(...b.pos);
  kdLsHtml(kdLonSerit,'');kdLsHtml(kdLsKart,'');document.body.classList.remove('ls-gorev')
 }
@@ -121,7 +156,7 @@ function kdLsDon(){
  if(kdLs.down&&t>=kdLs.down){
   kdLs.down=kdHold=0;P.hp=S.hp;P.mp=S.mp;kdLsKonum(...kdLsYer(w.taraf,w.sira))
  }
- scene.fog.color.setHex(0x595864);scene.fog.density=.015;scene.environmentIntensity=.36;
+ scene.fog.color.setHex(0xb4655b);scene.fog.density=.009;scene.environmentIntensity=.48;kdLs.saat.value=now;
  for(const g of kdLs.flags){
   const a=g.attributes.position;
   for(let i=0;i<a.count;i++)a.setZ(i,.18*Math.sin(a.getX(i)*3+now*3+a.getY(i))*(.5-a.getY(i)));
@@ -132,28 +167,141 @@ function kdLsDon(){
  if(!kdLs.on)return o();
  const c=mm,w=kdLonDurum.sav;c.clearRect(0,0,180,180);c.save();c.translate(90,90);
  c.beginPath();c.arc(0,0,90,0,7);c.clip();c.fillStyle='#191619';c.fillRect(-90,-90,180,180);
- c.beginPath();for(const d of [1,-1])for(let z=-49;z<=49;z++)c.lineTo(d*kdLsEn(z)*1.58,d*z*1.58);
- c.closePath();c.fillStyle='#59483b';c.fill();c.strokeStyle='#af9565';c.stroke();
- c.textAlign='center';c.font='bold 13px sans-serif';c.fillStyle='#ffa376';c.fillText('A',0,80);c.fillStyle='#98d7ff';c.fillText('B',0,-72);
- function nokta(x,z,r,k){c.fillStyle=k;c.beginPath();c.arc(x*1.58,z*1.58,r,0,7);c.fill()}
- for(const [x,z] of kdLsTas)nokta(x,z,4,'#261f20');
+ if(!kdLs.harita)kdLs.harita=canvasT(180,180,b=>{
+  for(let j=0;j<180;j++)for(let i=0;i<180;i++){
+   const x=(i-90)/1.46,z=(j-90)/1.46,k=kdLsKenar(x,z);
+   b.fillStyle=kdLsYol(x,z)?Math.abs(z)>31?'#a58057':kdLsIz(x,z)<1.35?'#b79268':'#806044':k>-.95?'#e0bc82':k> -4?'#493434':'#213b45';
+   b.fillRect(i,j,1,1)
+  }
+ }).image;
+ c.drawImage(kdLs.harita,-90,-90);
+ c.textAlign='center';c.font='bold 14px sans-serif';c.fillStyle='#ffc095';c.fillText('A',-26,65);c.fillStyle='#b0e5ff';c.fillText('B',26,-55);
+ function nokta(x,z,r,k){c.fillStyle=k;c.beginPath();c.arc(x*1.46,z*1.46,r,0,7);c.fill()}
  for(const [id,f] of kdFast)if(f.last&&!f.hide&&(w.a.includes(id)||w.b.includes(id)))nokta(f.last.x,f.last.z-LS_Z,2.5,w.a.includes(id)?'#ff7542':'#5cbfff');
  nokta(P.x,P.z-LS_Z,3.5,'#fffab7');c.restore()
 }}
 
 // Geometri yalnızca ilk girişte kurulur. Tekrarlanan fotogrametri parçaları ortak çizilir.
+function kdLsIsik(ac){
+ kdGecitAcik=ac;
+ const b=kdLs.base;
+ if(ac){
+  b.gunes=sunOff.clone();b.lamba=[];
+  scene.traverse(o=>{
+   if(!o.isHemisphereLight&&!o.isDirectionalLight)return;
+   b.lamba.push([o,o.color.clone(),o.intensity]);
+   o.color.setHex(o.isHemisphereLight?0xfbd8d2:0xff9857);
+   o.intensity=o.isHemisphereLight?1.14:2.65
+  });
+  sunOff.set(-.53,.27,-.83).normalize().multiplyScalar(200);
+  scene.background=new THREE.Color(0xbd4934)
+ }else{
+  sunOff.copy(b.gunes);for(const [o,c,i] of b.lamba){o.color.copy(c);o.intensity=i}
+ }
+ if(csm)csm.lightDirection.copy(sunOff).normalize().negate();
+ else if(sun)sun.position.copy(sun.target.position).add(sunOff)
+}
+// Gün batımı ve dalgalar aynı güneş yönünü kullanır. Yansıma için ikinci kamera yok.
+function kdLsUfuk(root){
+ const uniforms={saat:kdLs.saat={value:0}};
+ const ortak=`
+ uniform float saat;
+ varying vec3 konum;
+ const vec3 batim=vec3(-.53,.157,-.833);
+ float hash2(vec2 p){
+  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+  q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);
+ }
+ float dal(vec2 p){
+  vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
+  return mix(mix(hash2(a),hash2(a+vec2(1,0)),b.x),mix(hash2(a+vec2(0,1)),hash2(a+vec2(1)),b.x),b.y);
+ }`;
+ const son=`
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`;
+ const gok=new THREE.Mesh(new THREE.SphereGeometry(1,32,18),new THREE.ShaderMaterial({
+  uniforms,side:THREE.BackSide,depthWrite:false,
+  vertexShader:`varying vec3 konum;void main(){
+   konum=position;vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+   gl_Position=clip.xyww;
+  }`,
+  fragmentShader:ortak+`
+  void main(){
+   vec3 v=normalize(konum);float h=max(0.,v.y),r=length(v-normalize(batim));
+   vec3 col=mix(vec3(2.1,.33,.062),vec3(.63,.045,.049),smoothstep(.02,.34,h));
+   col=mix(col,vec3(.055,.026,.102),smoothstep(.22,.77,h));
+   vec2 p=v.xz/(h+.115)*vec2(1.25,3.2)+vec2(saat*.009,0);
+   float n=.55*dal(p)+.27*dal(p*2.2)+.13*dal(p*5.)+.05*dal(p*12.);
+   float cloud=smoothstep(.44,.71,n)*smoothstep(0.,.14,h);
+   col=mix(col,vec3(.17,.028,.056)+vec3(.92,.155,.032)*(1.-cloud),cloud);
+   col+=vec3(2.8,1.07,.23)*exp(-r*6.)+vec3(7.,4.,1.4)*(1.-smoothstep(.034,.037,r));
+   gl_FragColor=vec4(col,1.);
+  `+son
+ }));
+ gok.frustumCulled=false;gok.renderOrder=900;root.add(gok);
+ const su=new THREE.Mesh(new THREE.PlaneGeometry(390,390),new THREE.ShaderMaterial({
+  uniforms,vertexShader:`varying vec3 konum;void main(){
+   vec4 w=modelMatrix*vec4(position,1.);konum=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
+  }`,fragmentShader:ortak+`
+  void main(){
+   vec3 v=normalize(cameraPosition-konum);
+   vec2 p=konum.xz*.6;float t=saat*.24;
+   float a=dal(p+vec2(t,.3*t))-.5,b=dal(p*vec2(1.7,5.)-t)-.5;
+   vec3 n=normalize(vec3(.23*a+.11*b,1.,.17*b-.09*a));
+   float f=pow(1.-max(0.,dot(n,v)),3.);
+   vec3 col=mix(vec3(.018,.103,.137),vec3(.78,.235,.135),f);
+   vec3 ref=reflect(-v,n);float s=max(dot(ref,normalize(batim)),0.);
+   col+=vec3(1.,.45,.17)*(pow(s,32.)*.9+pow(s,260.)*3.5)+.039*(a+b);
+   gl_FragColor=vec4(mix(col,vec3(.47,.115,.088),smoothstep(58.,166.,distance(cameraPosition,konum))),1.);
+  `+son
+ }));
+ su.rotation.x=-Math.PI/2;root.add(su)
+}
+function kdLsDag(root){
+ // Üç katmanlı sırtlar. Batıda alçalan bir vadi güneşin önünü açık bırakır.
+ for(let j=0;j<3;j++){
+  const vs=[],uv=[],ix=[],c=[],N=216;
+  for(let i=0;i<=N;i++){
+   const a=i*2*Math.PI/N,x=Math.cos(a),z=Math.sin(a),b=a+j*7.13;
+   const gun=kdLsKis((-.53*x-.833*z-.82)*6.6);
+   const h=(31+j*10+9*Math.cos(b*11)+7*Math.sin(17*b)+3*Math.sin(41*b))*(1-.8*gun);
+   const r=1/Math.hypot(x/(51+j*26),z/(69+j*25))+4*Math.sin(b*9);
+   for(let k=0;k<=9;k++){
+    const f=k/9,y=-5+h*Math.sin(Math.PI*f),l=r+(f-.48)*26+2*Math.sin(39*b+k*.42);
+    vs.push(l*x,y,l*z);uv.push(i/7,k*.65);const v=.19+.21*f+.08*Math.cos(b*29);
+    c.push(v,v*.83,v*.78);
+    if(i&&k){const q=i*10+k;ix.push(q-11,q-10,q,q-11,q,q-1)}
+   }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();
+  root.add(new THREE.Mesh(g,pbr('cliff_side',1,{mat:{side:THREE.DoubleSide,vertexColors:true}})))
+ }
+}
 function kdLsKur(){
  const root=new THREE.Group();root.name='Kül Geçidi';root.position.z=LS_Z;
- const geo=new THREE.PlaneGeometry(88,128,110,160);geo.rotateX(-Math.PI/2);
- const p=geo.attributes.position,uv=geo.attributes.uv,c=[];
+ kdLsUfuk(root);kdLsDag(root);
+ const geo=new THREE.PlaneGeometry(88,128,176,256);geo.rotateX(-Math.PI/2);
+ const p=geo.attributes.position,uv=geo.attributes.uv,c=[],ot=[];
  for(let i=0;i<p.count;i++){
-  const x=p.getX(i),z=p.getZ(i),y=kdLsY(x,z),yol=Math.exp(-Math.pow((x-3*Math.sin(z*.2))/6,2));
-  p.setY(i,y);uv.setXY(i,x/5,z/5);
-  const v=(.42+.29*yol+.09*Math.sin(x*.61+z*.26)*Math.cos(z*.53))*Math.min(1,Math.max(.3,(kdLsEn(z)+3-Math.abs(x))*.16));
-  c.push(v*.86,v*.81,v*.8)
+  const x=p.getX(i),z=p.getZ(i),y=kdLsY(x,z),k=kdLsKenar(x,z);
+  const iz=kdLsIz(x,z)+.34*Math.sin(z*1.7+x*.62),yol=kdLsKis((2.8-iz)*.8);
+  p.setY(i,y);uv.setXY(i,(x+y*.33)/5,(z+y*.54)/5);
+  const v=(.74+.1*Math.cos(x*.61+z*.26)*Math.cos(z*.53))*Math.max(.4,kdLsKis((k+5)*.22));
+  c.push(v,v*.93,v*.86);ot.push(kdLsKis(1-yol)*kdLsKis((k+2)*.45),kdLsKis(-k*.65))
  }
- geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));geo.computeVertexNormals();
- const yer=new THREE.Mesh(geo,pbr('rocky_trail_02',1,{mat:{vertexColors:true}}));yer.receiveShadow=true;root.add(yer);
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));geo.setAttribute('kdOt',new THREE.Float32BufferAttribute(ot,2));geo.computeVertexNormals();
+ const mat=pbr('rocky_trail_02',1,{mat:{vertexColors:true}});
+ const otTex=tex('aerial_grass_rock','diff',1,true),tasTex=tex('cliff_side','diff',1,true);
+ mat.onBeforeCompile=sh=>{
+  sh.uniforms.yamac={value:tasTex};sh.uniforms.cayir={value:otTex};
+  sh.vertexShader='attribute vec2 kdOt;varying vec2 vOt;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOt=kdOt;');
+  sh.fragmentShader='uniform sampler2D yamac,cayir;varying vec2 vOt;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(cayir,vMapUv*.67).rgb,vOt.x);
+   diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(yamac,vMapUv).rgb,vOt.y);`)
+ };
+ const yer=new THREE.Mesh(geo,mat);yer.receiveShadow=true;root.add(yer);
  const kor=canvasT(96,128,x=>{
   const g=x.createRadialGradient(48,64,1,48,64,48);
   for(const [a,b] of [[0,'#fffddb'],[.14,'#ffad38'],[.37,'#fa510687'],[1,'#b1310100']])g.addColorStop(a,b);
@@ -161,7 +309,7 @@ function kdLsKur(){
  });
  const ates=new THREE.SpriteMaterial({map:kor,depthWrite:false,transparent:true,blending:THREE.AdditiveBlending});
  for(const d of [-1,1])for(const s of [-1,1]){
-  const x=9*s,z=d*35;
+  const x=d*(-18+10*s),z=d*41;
   const fl=new THREE.Sprite(ates);fl.scale.set(1.9,3.4,1);fl.position.set(x,kdLsY(x,z)+.96,z);root.add(fl);
   const g=new THREE.PlaneGeometry(3,7,12,14),a=g.attributes.position;
   for(let i=0;i<a.count;i++){
@@ -170,7 +318,7 @@ function kdLsKur(){
   }
   kdLs.flags.push(g);
   const flag=new THREE.Mesh(g,new THREE.MeshStandardMaterial({side:THREE.DoubleSide,color:d>0?0xa42b1a:0x24517d,roughness:.92}));
-  flag.position.set(s*10,14,d*47);flag.rotation.y=d<0?Math.PI:0;root.add(flag)
+  flag.position.set(d*(-18+s*6),31,d*49.95);flag.rotation.y=d<0?Math.PI:0;root.add(flag)
  }
  kdLs.root=root;scene.add(root);kdLsRuins(root).catch(e=>console.warn('Kül Geçidi',e))
 }
@@ -198,28 +346,32 @@ async function kdLsRuins(root){
   }
   pieces.clear()
  }
- await Promise.all(['modular_fort_01','namaqualand_cliff_01','boulder_01','dead_tree_trunk','stone_fire_pit'].map(async(id,i)=>{
+ await Promise.all(['modular_fort_01','namaqualand_cliff_01','boulder_01','dead_tree_trunk','stone_fire_pit','shrub_02'].map(async(id,i)=>{
   const g=(await loadModel(id+'_lod1')).scene;
   for(const d of [-1,1]){
    if(i===0){
     const n=s=>g.getObjectByName('modular_fort_01_'+s);
-    koy(n('wall_thin_gate_01'),0,51*d,14,12,4,d>0?0:Math.PI,-.6);
+    koy(n('wall_thin_gate_01'),-18*d,53*d,10,6,3,d>0?0:Math.PI,-1);
     for(const s of [-1,1]){
-     koy(n('tower_round'),s*10,52*d,10,17,10,0,-1);
-     koy(n('wall_thick_straight_01'),s*21,d*52,15,10,5,0,-2)
+     koy(n('tower_round'),(-18+s*6)*d,52.7*d,5.4,11,5.4,0,-.72);
+     koy(n('wall_thick_straight_01'),(-18+s*10.6)*d,50*d,6,5,2.4,s*.68,-.9)
     }
    }
-   if(i===1)for(let j=-6;j<=6;j++){
-    const z=j*10;
-    koy(g,d*(kdLsEn(z)+7),z,13,17+6*Math.cos(j*3.6),18,d*1.57+.23*Math.sin(j),-6);
-    koy(g,d*(35+5*Math.cos(j)),z,21,25+12*Math.sin(j*4.8),24,-d*.93,-4)
+   if(i===1)for(const [x,z,w,h,a] of kdLsZirve){
+    koy(g,d*x,d*z,w,h,w*.84,a,-kdLsY(d*x,d*z)-3)
    }
-   if(i===2){
-    for(const [x,z] of kdLsTas)if(Math.sign(x)===d)koy(g,x,z,5,3.7,4.6,d*.68,-.5);
-    for(let j=-11;j<=11;j++){const z=j*4.4;koy(g,d*(kdLsEn(z)+2),z,4.6,3+Math.cos(j),6,j*.56,-1.3)}
+   if(i===2)for(let j=0;j<68;j++){
+    const a=j*2.39996,r=j%2?18.4:14.4,x=j%2?r*Math.cos(a):-18+r*Math.cos(a),z=j%2?r*Math.sin(a):41+r*.93*Math.sin(a);
+    if(kdLsKenar(x,z)>-.92||kdLsKenar(x,z)<-2.8)continue;
+    koy(g,d*x,d*z,1.6,1.3+.42*Math.sin(j),1.5,a,-.68)
    }
-   if(i===3)for(const z of [-33,-14,1,25,37])koy(g,d*(kdLsEn(z)-.1),d*z,4,7+Math.cos(z)*2,4,z,-.85);
-   if(i===4)for(const x of [-9,9])koy(g,x,35*d,1.6,.65,1.6)
+   if(i===3)for(const [x,z] of [[-31,38],[-6,35],[7,16],[-15,-12],[-23,10]])koy(g,d*x,d*z,2.1,5+Math.cos(z),2.1,z,-.55);
+   if(i===4)for(const x of [-28,-8])koy(g,d*x,41*d,1.4,.65,1.4);
+   if(i===5)for(let j=0;j<80;j++){
+    const x=32*Math.sin(j*13.28),z=j*.67;
+    if(Math.abs(kdLsKenar(x,z))>1.5)continue;
+    const r=.9+.35*Math.cos(j);koy(g,d*x,d*z,r,.65*r,r,j,-.23)
+   }
   }
   ciz()
  }))
