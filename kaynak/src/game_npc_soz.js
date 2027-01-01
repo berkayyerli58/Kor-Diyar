@@ -12,7 +12,6 @@ const KD_SOZLER={
  ustasi:['Silahını iyi tanı. Bir darbeyi ne zaman vuracağını bilmek, gücün kadar önemlidir.','Yetenek Eğitimi'],
  seyis0:['Atın seni sesinden tanır. Önce güvenini kazan, sonra birlikte uzun yollara çıkarsınız.','Ahırı Aç'],
  terbiye:['Yol arkadaşının huyunu öğrenirsen savaşta da birbirinizi kollarsınız.','Evcil Hayvanlar'],
- balikci:['Şamandıra kıpırdayınca acele etme. Balığın yemi iyice kavramasını bekle.','Balıkçıya Bak'],
  sk_mina:['Yelkor’a mı dönmek istiyorsun? Sana yolu açabilirim.','Yolculuk Seçenekleri'],
  ay_isin:['Dağ yolları buz tuttu. Gideceğin yeri söyle, seni oraya ulaştırayım.','Yolculuk Seçenekleri']
 };
@@ -40,19 +39,24 @@ function kdNpcKapat(koru=false){
 }
 $('#kdNpcSon').onclick=()=>kdNpcKapat();
 function kdNpcYakin(n){return started&&!dead&&NPC_OPEN===n&&NPCS.includes(n)&&Math.hypot(P.x-n.x,P.z-n.z)<6}
-function kdNpcSayfa(n,soz,secenekler){
- clearTimeout(kdHarfTimer);kdKonusan=n;kdSoz.hidden=false;
- const metin=$('#kdNpcMetin'),liste=$('#kdNpcSec');
- $('#kdNpcAd').textContent=n.n;metin.textContent='';metin.setAttribute('aria-label',soz);
+function kdNpcYaz(metin,soz,acik){
+ clearTimeout(kdHarfTimer);
+ metin.textContent='';metin.setAttribute('aria-label',soz);
  const bitir=()=>{clearTimeout(kdHarfTimer);metin.textContent=soz};
  metin.onclick=bitir;
  let i=0;
  function yaz(){
-  if(kdKonusan!==n)return;
+  if(!acik())return;
   metin.textContent=soz.slice(0,++i);
   if(i<soz.length)kdHarfTimer=setTimeout(yaz,/[.!?]/.test(soz[i-1])?240:soz[i-1]===','?115:34)
  }
  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)bitir();else yaz();
+}
+function kdNpcSayfa(n,soz,secenekler){
+ clearTimeout(kdHarfTimer);kdKonusan=n;kdSoz.hidden=false;
+ const metin=$('#kdNpcMetin'),liste=$('#kdNpcSec');
+ $('#kdNpcAd').textContent=n.n;
+ kdNpcYaz(metin,soz,()=>kdKonusan===n);
  liste.replaceChildren();
  for(const [ad,fn] of secenekler){
   const b=document.createElement('button');b.type='button';b.textContent=ad;
@@ -63,8 +67,20 @@ function kdNpcSayfa(n,soz,secenekler){
 }
 function kdNpcKonus(n){
  kdNpcKapat(true);NPC_OPEN=n;
- const rol=kdNpcRol(n),magaza=KD_DUKKAN[rol],gorevler=kdNpcGorevleri(n);
+ const rol=kdNpcRol(n);
  $('#wSys').hidden=true;$('#wUp').hidden=true;
+ // Salih ve Hiro'nun kendi penceresinde karşılama, hizmetler ve görevler zaten var.
+ if(rol==='balikci'){
+  n.open();
+  const panel=$('#sysBd'),soz=panel.querySelector('.blk-p-blk .blk-soz');
+  panel.scrollTop=0;
+  if(soz){
+   soz.style.minHeight=soz.offsetHeight+'px';
+   kdNpcYaz(soz,soz.textContent,()=>soz.isConnected&&!$('#wSys').hidden&&NPC_OPEN===n);
+  }
+  return
+ }
+ const magaza=KD_DUKKAN[rol],gorevler=kdNpcGorevleri(n);
  if(magaza&&!gorevler.length){n.open();return}
  const [soz,eylem]=KD_SOZLER[rol]||[n.open?.soz||'Selam, yolcu. Sana nasıl yardımcı olabilirim?',n.open?.soz?null:n.r||'Konuş'];
  const L=[],ac=fn=>()=>{kdNpcKapat(true);fn()};
