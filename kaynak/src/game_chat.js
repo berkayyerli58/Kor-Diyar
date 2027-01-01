@@ -94,7 +94,7 @@ function kdWorldReply(w){
  if(!kdInField()||!Array.isArray(w?.peers)||!Array.isArray(w.state)){kdStopWorld();return}
  kdLastWorld=performance.now();
  if(Number.isFinite(w.time))kdServerOffset=w.time-Date.now();
- const peers=w.peers.slice(0,8).filter(v=>v&&typeof v.id==='string'&&typeof v.name==='string'&&kdClassAvailable(v.cls)&&[v.x,v.z,v.face].every(Number.isFinite)&&Math.hypot(P.x-v.x,P.z-v.z)<160);
+ const peers=w.peers.slice(0,P.z< -1600?49:8).filter(v=>v&&typeof v.id==='string'&&typeof v.name==='string'&&kdClassAvailable(v.cls)&&[v.x,v.z,v.face].every(Number.isFinite)&&Math.hypot(P.x-v.x,P.z-v.z)<160);
  kdNearby=!!peers.length;
  for(const id of [...kdPeers.keys()])if(!peers.some(v=>v.id===id)&&!kdKeepPeer(id))kdRemovePeer(id);
  for(const v of peers){const a=kdPeers.get(v.id);if(a){a.v=v;a.polled=performance.now();if(a.label)kdPeerName(a.label,v)}else kdAddPeer(v)}
@@ -383,7 +383,7 @@ function kdStartChat(name){
    if(typeof kdSvAra==='function')button('Sesli ara',()=>{hideHub();kdSvAra(u.id)},hub,!!u.muted);
    for(const [kind,title] of Object.entries(kinds)){
     if(kind==='summon')continue;
-    if(kind==='guild'&&!state.guild)continue;
+    if(kind==='guild'&&(!state.guild||kdLonRut()>2))continue;
     if(kind==='friend'&&u.friend)button('Arkadaştan çıkar',()=>act({op:'unfriend',to:u.id}));
     else button(title+' daveti',()=>act({op:'invite',kind,to:u.id}),hub,u.muted||kind==='party'&&u.party||kind==='guild'&&!!u.guild);
    }
