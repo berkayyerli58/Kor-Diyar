@@ -14,7 +14,7 @@ kdPlayerMenu=function(id){
  if(u.party){if(lead)add('Lider yap',()=>kdRoomUI.act({op:'plead',to:id}));if(lead)add('Gruptan çıkar',()=>kdRoomUI.act({op:'pkick',to:id}))}else add('Gruba davet',()=>inv('party'),!lead,'Gruba yalnızca lider oyuncu alır');
  if(typeof kdAyMenu==='function')for(const [n,f] of kdAyMenu(id))add(n,f);
  if(u.friend)add('Arkadaşlıktan çıkar',()=>kdRoomUI.act({op:'unfriend',to:id}));else add('Arkadaş ekle',()=>inv('friend'));
- if(kdRoomUI.state().guild&&!u.guild)add('Loncaya davet',()=>inv('guild'));
+ if(kdRoomUI.state().guild&&!u.guild&&kdLonRut()<=2)add('Loncaya davet',()=>inv('guild'));
  add('Ekipmanına bak',()=>kdRoomUI.look(id,innerWidth/2-180,90));if(staffCan('players')&&kdNet.live)add('Yanına git',()=>{kdGoPeer(id)});
  w.append(h,row);document.body.append(w);kdPing()};
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;const m=document.getElementById('kd-oyuncu');if(m){m.remove();e.preventDefault();e.stopImmediatePropagation()}},true);

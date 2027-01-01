@@ -39,14 +39,14 @@ function kdKuleOf(key){key=String(key).replace(/^(ku[pt]?[1-9](?:_\d+)?)@[a-z0-9
    Sayaçlar (katkı, yatırılan, çekilen) yalnız artar; depo eşyası kimliğiyle bir kez alınır. Bu yüzden kopyalar hangi sırayla gelirse gelsin sonuç aynıdır.
    Sunucuya geçince aynı kayıt sunucuda tutulacaktır. */
 const KD_LON={lv:45,bedel:250000,enCok:20,rut:['Lider','Yardımcı','Subay','Üye'],gorev:[['av',300,'Yaratık avla'],['tas',10,'Kor Taşı kır'],['pat',3,'Patron yen'],['bal',20,'Balık yakala']],
- gerek:l=>l<=1?0:Math.round(800*Math.pow(l-1,1.8)),sv(x){let l=1;while(l<20&&x>=this.gerek(l+1))l++;return l},uye:l=>Math.min(30,10+2*(l-1)),goz:l=>Math.min(60,20+4*(l-1)),savas:600000};
+ gerek:l=>l<=1?0:Math.round(800*Math.pow(l-1,1.8)),sv(x){let l=1;while(l<20&&x>=this.gerek(l+1))l++;return l},uye:l=>Math.min(30,10+2*(l-1)),goz:l=>Math.min(60,20+4*(l-1))};
 const kdLonOz=s=>{let a=2166136261,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}return (a>>>0).toString(36)+(b>>>0).toString(36)};
 const kdLonUye=u=>!!u&&u.gi>(u.ay||0);
 const kdLonXp=G=>Object.values(G.u).reduce((a,u)=>a+u.kat,0),kdLonAkce=G=>Math.max(0,Object.values(G.u).reduce((a,u)=>a+u.yat-u.cek,0));
 const kdLonGun=t=>Math.floor((t+10800000)/86400000);
 function kdLonTemiz(G){
  const N=(v,m=1e12)=>Number.isFinite(v)&&v>0?Math.min(m,Math.floor(v)):0,Y=(v,n)=>typeof v==='string'?v.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/gu,' ').trim().slice(0,n):'',K=k=>/^[a-z0-9-]{4,40}$/i.test(k);
- if(!G||typeof G!=='object'||!K(G.id||'')||!Y(G.ad,18)||!G.u||typeof G.u!=='object')return null;const b=G.b||{},o={id:G.id,ad:Y(G.ad,18),kur:N(G.kur,1e14),r:N(G.r,1e9),b:{duy:Y(b.duy,200),amb:[0,1,2].map(i=>N(b.amb?.[i],31)),yet:[0,1,2].map(i=>[N(b.yet?.[i]?.[0],1e9),b.yet?.[i]?.[1]?1:0]),t:N(b.t,1e14)},u:{},e:{},g:[]};
+ if(!G||typeof G!=='object'||!K(G.id||'')||!Y(G.ad,18)||!G.u||typeof G.u!=='object')return null;const b=G.b||{},o={id:G.id,ad:Y(G.ad,18),kur:N(G.kur,1e14),r:N(G.r,1e9),b:{sub:[0,1,2].map(i=>b.sub?.[i]===0?0:1),duy:Y(b.duy,200),amb:[0,1,2].map(i=>N(b.amb?.[i],31)),yet:[0,1,2].map(i=>[N(b.yet?.[i]?.[0],1e9),b.yet?.[i]?.[1]?1:0]),t:N(b.t,1e14)},u:{},e:{},g:[]};
  for(const [k,u] of Object.entries(G.u).slice(0,120))if(K(k)&&u&&typeof u==='object')o.u[k]={ad:Y(u.ad,16),cls:/^[a-z]{3}$/.test(u.cls)?u.cls:'war',lv:Math.min(100,N(u.lv)),son:N(u.son,1e14),rt:[Math.min(3,N(u.rt?.[0])),N(u.rt?.[1],1e14)],kat:N(u.kat,1e9),yat:N(u.yat),cek:N(u.cek),cg:[N(u.cg?.[0],1e6),N(u.cg?.[1])],gk:[0,1,2,3,4].map(i=>N(u.gk?.[i],1e6)),gi:N(u.gi,1e14),ay:N(u.ay,1e14)};
  for(const [k,e] of Object.entries(G.e||{}).slice(0,400))if(K(k)&&e&&typeof e==='object')o.e[k]={d:e.al&&Date.now()-e.al[2]>864e5?'':typeof e.d==='string'&&e.d.length<=1600?e.d:'',ad:Y(e.ad,60),k:Y(e.k,16),t:N(e.t,1e14),al:Array.isArray(e.al)&&K(e.al[0]||'')?[e.al[0],Y(e.al[1],16),N(e.al[2],1e14)]:null};
  for(const q of (Array.isArray(G.g)?G.g:[]).slice(-60))if(Array.isArray(q)&&K(q[0]||''))o.g.push([q[0],N(q[1],1e14),Y(q[2],140)]);
@@ -95,7 +95,7 @@ function makeRoom(clock=Date.now,han=null){
  function world(p,msg,t){
   const s=msg.pose;if(!konum(p,msg,t))return null;
   const peers=[...players.values()].filter(v=>v!==p&&!v.hidden&&inWorld(v,t)&&near(v.pose,s,145)&&kdAyniKule(v.pose,p.pose))
-   .sort((a,b)=>Math.hypot(a.pose.x-s.x,a.pose.z-s.z)-Math.hypot(b.pose.x-s.x,b.pose.z-s.z)).slice(0,8)
+   .sort((a,b)=>Math.hypot(a.pose.x-s.x,a.pose.z-s.z)-Math.hypot(b.pose.x-s.x,b.pose.z-s.z)).slice(0,s.z< -1600?49:8)
    .map(v=>({id:v.id,name:v.name,...v.pose,party:!!p.party&&v.party===p.party,guild:v.guild?.name||''}));
   if(msg.tas&&typeof msg.tas==='object')for(const [k,n] of Object.entries(msg.tas).slice(0,300))if(/^(kor\d{1,2}[abc]?|skm\d\d_\d{1,2}|aym\d\d_\d{1,2})$/.test(k)&&Number.isSafeInteger(n)&&n>0&&n<1e6)tasArt(k,n);
   for(const [key,f] of fights)if(f.until<=t){if(f.boss&&!f.hp)news(f.boss+' yeniden doğdu!',t);fights.delete(key)}
@@ -163,7 +163,7 @@ function makeRoom(clock=Date.now,han=null){
  const lonAc=(p,id,ad)=>{if(p.guild?.id===id)return;if(p.guild)detach(p,'guild');p.guild=[...players.values()].find(v=>v.guild?.id===id)?.guild||{id,name:ad,members:new Set()};p.guild.members.add(p.id)};
  const lonYeni=(p,t,r)=>({ad:p.name,cls:p.pose?.cls||'war',lv:p.pose?.lvl||0,son:t,rt:[r,t],kat:0,yat:0,cek:0,cg:[0,0],gk:[0,0,0,0,0],gi:t,ay:0});
  function lonGir(p,o,t){const G=loncalar.get(o.guild.id);if(!G||!p.lh)return 'Lonca kaydı bulunamadı.';const u=G.u[p.lh];if(u&&!kdLonUye(u)){u.gi=t;u.rt=[3,t]}else if(!u)G.u[p.lh]=lonYeni(p,t,3);lonAc(p,G.id,G.ad);p.lonV=G.id;p.lonTam=1;lonDeg(G,t,p.name+' loncaya katıldı.');return null}
- function lonCik(p,t){const G=loncalar.get(p.guild?.id),u=G?.u[p.lh];if(!u)return;u.ay=t;const K=Object.values(G.u).filter(kdLonUye);if(u.rt[0]===0&&K.length){const y=K.sort((a,b)=>a.rt[0]-b.rt[0]||b.kat-a.kat)[0];y.rt=[0,t];lonDeg(G,t,p.name+' ayrıldı. Yeni lider: '+y.ad)}else lonDeg(G,t,p.name+' loncadan ayrıldı.')}
+ function lonCik(p,t){const G=loncalar.get(p.guild?.id),u=G?.u[p.lh];if(!u)return;u.ay=t;const K=Object.values(G.u).filter(kdLonUye);if(u.rt[0]===0&&K.length){const y=K.sort((a,b)=>[0,2,1,3][a.rt[0]]-[0,2,1,3][b.rt[0]]||b.kat-a.kat)[0];y.rt=[0,t];lonDeg(G,t,p.name+' ayrıldı. Yeni lider: '+y.ad)}else lonDeg(G,t,p.name+' loncadan ayrıldı.')}
  const lonSavas=id=>[...savas.values()].find(w=>(w.a===id||w.b===id)&&w.son>clock());
  // Üyenin her isteğinde: sayaçlar işlenir, kopya eskiyse yenisi yollanır.
  function lonEsle(p,q,t){
@@ -178,23 +178,119 @@ function makeRoom(clock=Date.now,han=null){
   if(kir)G.kir=1;if(G.kir&&t-(G.bt||0)>8000){G.r++;G.bt=t;G.kir=0}
   const w=lonSavas(G.id),ev=w?.a===G.id,r=w&&loncalar.get(ev?w.b:w.a),{kir:_k,bt:_b,...tam}=G;
   return {ben:p.lh,acik:[...p.guild.members].map(find).filter(Boolean).map(v=>v.lh),...(q.r!==G.r||p.lonTam?{G:tam}:{}),...(p.lonTam=0,{}),
-   sav:w&&r?{rakip:r.ad,amb:r.b.amb,acik:w.acik?1:0,gelen:!w.acik&&!ev?1:0,benim:ev?w.pa:w.pb,onun:ev?w.pb:w.pa,kalan:Math.max(0,w.son-t)}:null,savSon:p.savSon?.t>t-20000?p.savSon:null,
+   sav:w&&r?{...savOzet(w,p,t),rakip:r.ad,amb:r.b.amb,acik:w.acik?1:0,gelen:!w.acik&&!ev?1:0,benim:ev?w.pa:w.pb,onun:ev?w.pb:w.pa,kalan:Math.max(0,w.son-t)}:null,savSon:p.savSon?.t>t-20000?p.savSon:null,
    sira:[...loncalar.values()].map(x=>({ad:x.ad,amb:x.b.amb,xp:kdLonXp(x),n:lonSay(x)})).sort((a,b)=>b.xp-a.xp).slice(0,20)}}
  function lonIs(p,m,t){
   const G=loncalar.get(p.guild?.id),u=G?.u[p.lh],hak='Bu işlem için rütben yetmiyor.';if(!kdLonUye(u))return 'Bir loncada değilsin.';const rt=u.rt[0],h=typeof m.h==='string'?G.u[m.h]:null;
-  if(m.a==='duy'){if(rt>1)return hak;G.b.duy=clean(m.v,200);G.b.t=t;lonDeg(G,t,p.name+' duyuruyu değiştirdi.');return null}
+  if(m.a==='duy'){if(rt!==0&&rt!==2)return hak;G.b.duy=clean(m.v,200);G.b.t=t;lonDeg(G,t,p.name+' duyuruyu değiştirdi.');return null}
   if(m.a==='amb'){if(rt)return hak;G.b.amb=[0,1,2].map(i=>Math.max(0,Math.min(31,m.v?.[i]|0)));G.b.t=t;lonDeg(G,t);return null}
   if(m.a==='yet'){if(rt)return hak;const i=m.i|0;if(i<0||i>2)return hak;G.b.yet[i]=[Math.max(0,Math.min(1e9,Math.floor(+m.v?.[0]||0))),m.v?.[1]?1:0];G.b.t=t;lonDeg(G,t,KD_LON.rut[i+1]+' depo yetkisi değişti.');return null}
   if(m.a==='rut'){const r=m.v|0;if(rt||!kdLonUye(h)||h===u||r<0||r>3)return hak;h.rt=[r,t];if(r===0)u.rt=[1,t];lonDeg(G,t,h.ad+': '+KD_LON.rut[r]);return null}
-  if(m.a==='at'){if(rt>1||!kdLonUye(h)||h===u||h.rt[0]<=rt)return hak;h.ay=t;lonDeg(G,t,h.ad+' loncadan çıkarıldı.');return null}
+  if(m.a==='at'){if(!kdLonUye(h)||h===u||rt!==0&&(rt!==2||h.rt[0]!==3))return hak;h.ay=t;lonDeg(G,t,h.ad+' loncadan çıkarıldı.');return null}
   if(m.a==='esy'){if(typeof m.id!=='string'||!/^[a-z0-9-]{8,40}$/i.test(m.id)||typeof m.d!=='string'||m.d.length>1600)return 'Eşya depoya konamadı.';if(G.e[m.id])return null;if(Object.values(G.e).filter(e=>!e.al).length>=KD_LON.goz(KD_LON.sv(kdLonXp(G))))return 'Lonca deposu dolu.';G.e[m.id]={d:m.d,ad:clean(m.ad,60),k:p.name,t,al:null};lonDeg(G,t,p.name+' depoya koydu: '+clean(m.ad,60));return null}
   if(m.a==='al'){const e=G.e[m.id];if(rt&&!G.b.yet[rt-1][1])return hak;if(!e||e.al)return 'Bu eşya artık depoda değil.';e.al=[p.lh,p.name,t];lonDeg(G,t,p.name+' depodan aldı: '+e.ad);return null}
   if(m.a==='cek'){const n=Math.floor(+m.v||0),g=kdLonGun(t),bu=u.cg[0]===g?u.cg[1]:0;if(!(n>0)||n>kdLonAkce(G))return 'Lonca kasasında bu kadar akçe yok.';if(rt&&bu+n>G.b.yet[rt-1][0])return 'Bugünkü çekme sınırın: '+G.b.yet[rt-1][0].toLocaleString('tr-TR')+' akçe.';u.cek+=n;u.cg=[g,bu+n];lonDeg(G,t,p.name+' '+n.toLocaleString('tr-TR')+' akçe çekti.');return null}
-  if(m.a==='sav'){if(rt>1)return hak;const r=[...loncalar.values()].find(x=>x.ad===m.v);if(!r||r===G||![...players.values()].some(v=>v.guild?.id===r.id))return 'Bu loncadan kimse çevrimiçi değil.';if(lonSavas(G.id)||lonSavas(r.id))return 'İki loncadan biri zaten savaşta ya da teklif bekliyor.';const w={a:G.id,b:r.id,son:t+60000,acik:false,pa:0,pb:0};savas.set(G.id,w);return null}
-  if(m.a==='savY'){const w=lonSavas(G.id);if(rt>1)return hak;if(!w||w.acik)return 'Bekleyen savaş teklifi yok.';if(!m.v||w.a===G.id){savas.delete(w.a);return null}w.acik=true;w.son=t+KD_LON.savas;for(const id of [w.a,w.b]){const x=loncalar.get(id);lonDeg(x,t,'Lonca savaşı başladı: '+loncalar.get(w.a).ad+' – '+loncalar.get(w.b).ad)}return null}
-  if(m.a==='dus'){const w=lonSavas(G.id),o=find(m.to);if(!w?.acik||!o?.guild||t<(p.dusT||0)||![w.a,w.b].includes(o.guild.id)||o.guild.id===G.id)return null;p.dusT=t+4000;if(o.guild.id===w.a)w.pa++;else w.pb++;return null}
+  if(['savYet','sav','savY','savGir','savCik','savBit','dus'].includes(m.a))return savIs(G,rt,p,m,t,hak);
   return 'Bilinmeyen lonca işlemi.'}
- function lonSavasBit(t){for(const [k,w] of savas)if(w.son<=t){savas.delete(k);if(!w.acik)continue;const A=loncalar.get(w.a),B=loncalar.get(w.b);if(!A||!B)continue;const y=w.pa===w.pb?'Berabere':(w.pa>w.pb?A.ad:B.ad)+' kazandı',not='Lonca savaşı bitti · '+A.ad+' '+w.pa+' – '+w.pb+' '+B.ad+' · '+y;lonDeg(A,t,not);lonDeg(B,t,not);for(const v of players.values())if([A.id,B.id].includes(v.guild?.id))v.savSon={t,not}}}
+ // Kül Geçidi. Rütbe numaraları eski kayıtlarla aynıdır. Savaşlar sadece odada yaşar.
+ const savYet=(G,rt,i)=>rt===0||rt===2&&(G.b.sub?.[i]??1)===1;
+ const savYer=(w,p)=>p?.pose?.ins===w.key&&Math.abs(p.pose.x)<=38&&Math.abs(p.pose.z+1800)<=56;
+ function savDuy(body,t){
+  history.push({seq:++seq,time:t,id:'lonca-arena',name:'Savaş Meydanı',to:'',body});
+  for(const p of players.values())p.savHaber={t,body};
+ }
+ function savKapat(w,t,son){
+  if(!savas.delete(w.a))return;
+  const not=w.A+' '+w.pa+' – '+w.pb+' '+w.B+' · '+son;
+  for(const id of [w.a,w.b]){const G=loncalar.get(id);if(G)lonDeg(G,t,not)}
+  for(const p of players.values())if([w.a,w.b].includes(p.guild?.id))p.savSon={t,not};
+  savDuy(not,t)
+ }
+ function savSay(w,t){
+  const a=[],b=[];
+  for(const [id,u] of w.kadro){
+   const p=find(id);
+   if(!p||p.guild?.id!==u.g||p.lh!==u.h||!kdLonUye(lonU(p))||t-p.seen>12000||!savYer(w,p)&&t-u.gir>10000){w.kadro.delete(id);continue}
+   if(savYer(w,p)&&t-p.poseAt<10000)(u.g===w.a?a:b).push(id)
+  }
+  return [a,b]
+ }
+ function savYok(w,t,A,B){
+  if(A.length&&B.length)return '';
+  const k=A.length?w.b:B.length?w.a:'';
+  return k&&t-w.bos>=60000?k:''
+ }
+ function savOzet(w,p,t){
+  const [a,b]=savSay(w,t),ilk=p.guild.id===w.a,u=w.kadro.get(p.id);
+  return {key:w.key,limit:w.limit,taraf:ilk?'A':'B',a,b,katildi:!!u,sira:u?.i??0,
+   bekle:w.bas?Math.max(0,w.bas-t):-1,gelmedi:savYok(w,t,a,b)===(ilk?w.b:w.a),bosMs:Math.max(0,60000-(t-w.bos))}
+ }
+ function savIs(G,rt,p,m,t,hak){
+  if(m.a==='savYet'){
+   if(rt||!Array.isArray(m.v)||m.v.length!==3||!m.v.every(x=>x===0||x===1))return hak;
+   G.b.sub=m.v.slice();G.b.t=t;lonDeg(G,t,'Subay savaş yetkileri güncellendi.');return null
+  }
+  if(m.a==='sav'){
+   if(!savYet(G,rt,0))return hak;
+   if(!Number.isInteger(m.n)||m.n<1||m.n>25)return 'Takım başına 1–25 kişi seç.';
+   const ad=clean(m.v,18),liste=[...loncalar.values()],r=liste.find(x=>x.ad===ad)||liste.find(x=>x.ad.toLocaleLowerCase('tr')===ad.toLocaleLowerCase('tr'));
+   if(!r||r===G)return 'Başka bir loncanın adını yaz.';
+   if(lonSavas(G.id)||lonSavas(r.id))return 'Loncalardan biri savaşta veya yanıt bekliyor.';
+   if(![...players.values()].some(v=>v.guild?.id===r.id&&t-v.seen<12000&&kdLonUye(lonU(v))&&savYet(r,lonU(v).rt[0],1)))return 'Karşı loncanın lideri veya yetkili subayı çevrimiçi değil.';
+   let key;do{key=crypto.randomUUID().slice(0,6)}while([...savas.values()].some(w=>w.key===key));
+   savas.set(G.id,{key,a:G.id,b:r.id,A:G.ad,B:r.ad,limit:m.n,son:t+60000,acik:false,pa:0,pb:0,bas:0,bos:t,kadro:new Map()});
+   return null
+  }
+  const w=lonSavas(G.id);
+  if(!w||m.key!==w.key)return 'Bu savaş artık geçerli değil.';
+  if(m.a==='savY'){
+   if(w.acik||G.id!==w.b||!savYet(G,rt,1))return hak;
+   if(m.v!==1){savas.delete(w.a);lonDeg(loncalar.get(w.a),t,w.B+' savaş davetini reddetti.');return null}
+   w.acik=true;w.bos=t;w.son=t+180000;
+   savDuy(w.A+' ile '+w.B+' lonca savaşı başlıyor! Kül Geçidi · '+w.limit+'v'+w.limit+' · Hedef 100',t);return null
+  }
+  if(!w.acik)return 'Henüz savaş başlamadı.';
+  const [a,b]=savSay(w,t),u=w.kadro.get(p.id);
+  if(m.a==='savGir'){
+   if(u)return null;
+   if(!inWorld(p,t)||p.pose.dead||p.duel||p.pose.ins||!region(p.pose)||p.hidden)return 'Önce normal haritaya dön ve görünür ol.';
+   const L=[...w.kadro.values()].filter(x=>x.g===G.id);
+   if(L.length>=w.limit||L.some(x=>x.h===p.lh))return 'Loncanın savaş kadrosu dolu veya zaten katıldın.';
+   let i=0;while(L.some(x=>x.i===i))i++;
+   w.kadro.set(p.id,{g:G.id,h:p.lh,i,gir:t,olum:0,koru:t+3000});return null
+  }
+  if(m.a==='savCik'){w.kadro.delete(p.id);return null}
+  if(m.a==='savBit'){
+   if(!savYet(G,rt,2))return hak;
+   const yok=savYok(w,t,a,b);
+   if(!yok||yok===G.id)return 'Rakip bekleme süresi dolmadı veya rakip alanda.';
+   const ad=yok===w.a?w.A:w.B;
+   savKapat(w,t,ad+' savaştan kaçtı! Meydana sadece sancakları geldi. '+G.ad+' hükmen kazandı.');return null
+  }
+  if(m.a==='dus'){
+   const v=find(m.to),o=w.kadro.get(m.to);
+   if(!w.bas||t<w.bas||!u||!o||o.g===u.g||!(u.g===w.a?a:b).includes(p.id)||!(o.g===w.a?a:b).includes(m.to)||!savYer(w,p)||!savYer(w,v)||!near(p.pose,v.pose,40)||t<u.koru||p.pose.hp!==0||u.olum>=m.no||!Number.isSafeInteger(m.no))return null;
+   u.olum=m.no;u.koru=t+5500;
+   if(o.g===w.a)w.pa++;else w.pb++;
+   if(w.pa>=100||w.pb>=100)savKapat(w,t,(w.pa>=100?w.A:w.B)+' 100 puana ulaştı, savaşı kazandı!');
+   return null
+  }
+  return hak
+ }
+ function lonSavasBit(t){
+  for(const w of savas.values()){
+   if(!w.acik){if(t>=w.son){savas.delete(w.a);const G=loncalar.get(w.a);if(G)lonDeg(G,t,w.B+' davete yanıt vermedi.')}continue}
+   const [a,b]=savSay(w,t);
+   if((a.length||b.length)&&!w.geldi){w.geldi=true;w.bos=t;w.son=t+180000}
+   if(a.length&&b.length){
+    if(!w.bas)w.bas=t+5000;
+    w.bos=t;w.son=t+180000
+   }else if(t>=w.son){
+    if(!a.length&&!b.length)savKapat(w,t,'Katılım olmadığı için savaş kapandı.');
+    else savKapat(w,t,(a.length?w.B:w.A)+' savaştan kaçtı! Meydanda rüzgârla dövüşmek de bir yere kadar. '+(a.length?w.A:w.B)+' hükmen kazandı.')
+   }
+  }
+ }
  function detach(p,k){
   const group=p[k];if(!group)return;
   p[k]=null;group.members.delete(p.id);
@@ -306,7 +402,7 @@ function makeRoom(clock=Date.now,han=null){
    if([...loncalar.values()].some(G=>G.ad===name))return 'Bu adda bir lonca var.';if(p.lh&&(p.pose?.lvl||0)<KD_LON.lv)return 'Lonca kurmak için '+KD_LON.lv+'. seviye gerekir.';
    if(han)try{han.guild(p.hero,"create",name)}catch{return fail}
    if(!p.lh){p.guild={name,members:new Set([p.id])};return null}
-   const id=crypto.randomUUID(),G={id,ad:name,kur:t,r:1,b:{duy:'',amb:[0,1,2].map(i=>Math.max(0,Math.min(31,m.amb?.[i]|0))),yet:[[500000,1],[100000,1],[0,0]],t},u:{[p.lh]:lonYeni(p,t,0)},e:{},g:[]};loncalar.set(id,G);lonAc(p,id,name);p.lonV=id;p.lonTam=1;lonDeg(G,t,p.name+' loncayı kurdu.');return null;
+   const id=crypto.randomUUID(),G={id,ad:name,kur:t,r:1,b:{duy:'',amb:[0,1,2].map(i=>Math.max(0,Math.min(31,m.amb?.[i]|0))),sub:[1,1,1],yet:[[0,0],[100000,1],[0,0]],t},u:{[p.lh]:lonYeni(p,t,0)},e:{},g:[]};loncalar.set(id,G);lonAc(p,id,name);p.lonV=id;p.lonTam=1;lonDeg(G,t,p.name+' loncayı kurdu.');return null;
   }
   if(m.op==='quit'){
    if(han&&k==='guild')try{han.guild(p.hero,'leave')}catch{return fail}
@@ -326,10 +422,10 @@ function makeRoom(clock=Date.now,han=null){
   if(m.op==='invite'){
    if(k==='duel'){const reason=eligibility(p,o,t);if(reason)return reason}
    if(t<p.nextInvite||o.requests.size>=6||o.requests.has(p.id))return 'Davet bekliyor veya çok hızlısın.';
-   if(k==='guild'&&!p.guild)return 'Önce lonca kur.';if(k==='guild'&&p.guild.id){if(!(lonU(p)?.rt[0]<=2))return 'Loncaya subay ve üstü oyuncu alır.';if(!o.lh)return 'Bu oyuncunun oyunu güncel değil.';const G=loncalar.get(p.guild.id);if(lonSay(G)>=KD_LON.uye(KD_LON.sv(kdLonXp(G))))return 'Lonca dolu. Lonca seviyesi arttıkça yer açılır.'}
+   if(k==='guild'&&!p.guild)return 'Önce lonca kur.';if(k==='guild'&&p.guild.id){if(!kdLonUye(lonU(p))||!(lonU(p)?.rt[0]<=2))return 'Loncaya lider, subay veya yardımcı oyuncu alır.';if(!o.lh)return 'Bu oyuncunun oyunu güncel değil.';const G=loncalar.get(p.guild.id);if(lonSay(G)>=KD_LON.uye(KD_LON.sv(kdLonXp(G))))return 'Lonca dolu. Lonca seviyesi arttıkça yer açılır.'}
    if(k==='party'&&p.party&&p.party.leader!==p.id)return 'Gruba yalnızca lider oyuncu alır.';
    if(k==='party'&&o.party||k==='guild'&&o.guild||k==='friend'&&p.friends.has(o.id))return fail;
-   o.requests.set(p.id,{kind:k,mode:k==='duel'&&m.mode==='nohp'?'nohp':'normal',end:t+30000});p.nextInvite=t+2000;return null;
+   o.requests.set(p.id,{kind:k,gid:k==='guild'?p.guild?.id:null,mode:k==='duel'&&m.mode==='nohp'?'nohp':'normal',end:t+30000});p.nextInvite=t+2000;return null;
   }
   const req=p.requests.get(o.id);
   if(!req||req.end<=t||req.kind!==k)return 'Davetin süresi doldu.';
@@ -345,6 +441,7 @@ function makeRoom(clock=Date.now,han=null){
   }else{
    if(p[k]||k==='guild'&&!o.guild||o[k]?.members.size>=(k==='party'?8:30))return fail;
    if(k==='party'&&o.party&&o.party.leader!==o.id)return fail;
+   if(k==='guild'&&(req.gid!==o.guild.id||o.guild.id&&(!kdLonUye(lonU(o))||lonU(o).rt[0]>2)))return fail;
    if(han&&k==='guild')try{han.guild(p.hero,'join',o.guild.name)}catch{return fail}
    if(k==='guild'&&o.guild.id){const G=loncalar.get(o.guild.id);if(!G||lonSay(G)>=KD_LON.uye(KD_LON.sv(kdLonXp(G))))return 'Lonca dolu.';return lonGir(p,o,t)}
    o[k]??={members:new Set([o.id]),leader:o.id,share:'lvl'};p[k]=o[k];p[k].members.add(p.id);
@@ -436,7 +533,7 @@ function makeRoom(clock=Date.now,han=null){
     }catch{error='İşlem gerçekleşmedi. İlanı, fiyatı ve bakiyeyi kontrol et.'}
    }
   }
-  return {...(han?{persistent:true,market,...(han.bazaarId?{bazaarId:han.bazaarId+'-'+p.hero}:{})}:{}),world:world(p,msg,t),social:details(p,t),id:p.id,token:p.token,cursor:seq,...(lonca?{lonca}:{}),messages,error,players:[...players.values()].map(v=>({id:v.id,name:v.name,title:v.title,muted:p.muted.has(v.id),friend:p.friends.has(v.id),party:!!p.party&&v.party===p.party,guild:v.guild?.name||'',lvl:v.pose?.lvl||0}))};
+  return {...(han?{persistent:true,market,...(han.bazaarId?{bazaarId:han.bazaarId+'-'+p.hero}:{})}:{}),savHaber:p.savHaber?.t>t-12000?p.savHaber:null,world:world(p,msg,t),social:details(p,t),id:p.id,token:p.token,cursor:seq,...(lonca?{lonca}:{}),messages,error,players:[...players.values()].map(v=>({id:v.id,name:v.name,title:v.title,muted:p.muted.has(v.id),friend:p.friends.has(v.id),party:!!p.party&&v.party===p.party,guild:v.guild?.name||'',lvl:v.pose?.lvl||0}))};
  }
  return {handle,sweep};
 }

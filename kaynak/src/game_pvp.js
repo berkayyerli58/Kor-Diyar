@@ -43,13 +43,14 @@ function kdPvpBirak(id){const e=kdPvp.ent.get(id);if(!e)return;kdPvp.ent.delete(
 function kdPvpUygun(id,a){
  const f=kdFast.get(id);if(!a.ch||!f?.last||a.kdHidden||f.hide||a.v.dead||f.buf.at(-1)?.d||kdMs()-f.at>3500)return false;
  if(Math.hypot(f.last.x-P.x,f.last.z-P.z)>50||kdPvpGuven(f.last.x,f.last.z))return false;
+ if(typeof kdLsRakip==="function"&&kdLs.on)return kdLsRakip(id);
  return kdPvpIzin(kdPvpP().mod,kdPvpBen(),kdPvpO(id),kdPvpTaze(kdPvp.once,id,KD_PVP.kin))}
 function kdPvpTick(dt){
  if(kdPvp.p!==P){for(const id of [...kdPvp.ent.keys()])kdPvpBirak(id);for(const m of [kdPvp.once,kdPvp.ilk,kdPvp.vur,kdPvp.gelen])m.clear();kdPvp.p=P;kdPvp.son=-99;kdPvp.sal=-99;kdPvp.sure=0}
  if(kdPvp.salVar&&!kdPvpSal()){kdPvp.salVar=false;kdLookKey='';kdLookT=0;kdPvp.t=0;if(started&&!dead)log('Adın eski rengine döndü. Artık yalnız PvP kuralına göre saldırıya açıksın.','#9ff797')}
  if(!started)return;const v=kdPvpP();
  // Şehir dışında geçen süre: eksi derece dakikada 6, diğerleri iki dakikada 1 puan toparlar.
- if(!dead&&kdInField()&&!inSafe()){kdPvp.sure+=dt;const s=v.derece<0?10:120;if(kdPvp.sure>=s){kdPvp.sure=0;kdPvpEkle(1)}}
+ if(!dead&&kdInField()&&!inSafe()&&!(typeof kdLsRakip==="function"&&kdLs.on)){kdPvp.sure+=dt;const s=v.derece<0?10:120;if(kdPvp.sure>=s){kdPvp.sure=0;kdPvpEkle(1)}}
  kdPvp.t-=dt;if(kdPvp.t<=0){kdPvp.t=.25;kdPvp.guild=kdRoomUI?.state()?.guild||'';const alan=kdPvpAlan();
   for(const id of [...kdPvp.ent.keys()])if(!alan||!kdPeers.has(id)||!kdPvpUygun(id,kdPeers.get(id)))kdPvpBirak(id);
   if(alan)for(const [id,a] of kdPeers)if(!kdPvp.ent.has(id)&&kdPvpUygun(id,a)){const e=kdDuelEnt(a);e.kdPvp=id;e.hp=clamp(a.v.hp??1,.01,1)*e.maxhp;kdPvp.ent.set(id,e)}
@@ -76,7 +77,7 @@ function kdPvpMod(m){
  const id=e?.kdPvp;if(!id)return old.apply(this,arguments);if(kdReplay||e.dead||kdPvp.ent.get(id)!==e||!kdPvpAlan())return;
  const net=kdFast.get(id)?.netId;if(!net)return;
  const crit=Math.random()*100<S.crit,pierce=Math.random()*100<S.pierce;e.kdCritical=crit;let d=S.atk*kdZar(kind)*mult;if(crit)d*=2+(S.critDmg||0)/100;
- kdPvp.son=now;kdPvp.vur.set(id,now);{const o=kdPvpO(id),kin=kdPvpTaze(kdPvp.once,id,KD_PVP.kin);if(o&&kdPvpSuc(kdPvpP().mod,kdPvpBen(),o,kin)){if(!kdPvpSal()){kdLookKey='';kdLookT=0;kdPvp.t=0;kdPvp.salVar=true;log('Suçsuz birine saldırdın: adın koyulaştı. Son vuruşundan sonra '+KD_PVP.saldirgan+' saniye herkes sana saldırabilir.','#ff9a5c')}kdPvp.sal=now+KD_PVP.saldirgan}}
+ kdPvp.son=now;kdPvp.vur.set(id,now);{const o=kdPvpO(id),kin=kdPvpTaze(kdPvp.once,id,KD_PVP.kin);if(o&&!(typeof kdLsRakip==="function"&&kdLs.on)&&kdPvpSuc(kdPvpP().mod,kdPvpBen(),o,kin)){if(!kdPvpSal()){kdLookKey='';kdLookT=0;kdPvp.t=0;kdPvp.salVar=true;log('Suçsuz birine saldırdın: adın koyulaştı. Son vuruşundan sonra '+KD_PVP.saldirgan+' saniye herkes sana saldırabilir.','#ff9a5c')}kdPvp.sal=now+KD_PVP.saldirgan}}
  if(!kdPvpTaze(kdPvp.once,id,KD_PVP.kin))kdPvp.ilk.set(id,now);
  kdWaitImpact(e,++kdPvp.n,kind);
  kdNet.send(net,{t:'ph',...(e.kdBsEk||{}),basic:['normal','finisher','secondary'].includes(kind),n:kdPvp.n,m:kdPvpP().mod,d:Math.round(d),q:kdR(Math.min(1,mult)),c:crit?1:0,p:pierce?1:0,k:e.kdSektir?3:kind==='finisher'?2:kind==='dot'?0:mult>=2.4?2:1});
@@ -84,6 +85,7 @@ function kdPvpMod(m){
 function kdPvpKabul(p,mod){ // gelen saldırı benim kurallarıma göre de geçerli mi
  if(!kdPvpAlan()||god||protT>0)return null;const id=kdIdOf(p),f=kdFast.get(id)?.last,o=id&&kdPvpO(id);if(!f||!o)return null;
  if(Math.hypot(f.x-P.x,f.z-P.z)>KD_PVP.menzil||kdPvpGuven(f.x,f.z))return null;
+ if(typeof kdLsRakip==="function"&&kdLs.on)return kdLsRakip(id)?{id,f}:null;
  return kdPvpIzin(mod,{lvl:o.lvl,guild:o.guild},{lvl:P.lvl,kademe:kdPvpKademe(kdPvpP().derece),guild:kdPvp.guild,party:o.party,sal:kdPvpSal(5)},kdPvpTaze(kdPvp.ilk,id,KD_PVP.kin+10))?{id,f}:null}
 kdNet.on.ph=(m,p)=>{
  if(!kdNum(m.d)||m.d<=0||!Object.hasOwn(KD_PVP.mod,m.m))return;const q=kdPvpKabul(p,m.m);if(!q)return;const {id,f}=q;
@@ -94,7 +96,7 @@ kdNet.on.ph=(m,p)=>{
  d=Math.min(d*(m.basic?kdFuryRisk():1)*KD_DUEL_SCALE,S.hp*KD_DUEL_CAP);if(typeof kdAyAlinan==='function')d=kdAyAlinan(d,f,!!m.basic,{id});if(typeof kdKorumaPay==='function')d=kdKorumaPay(d,f);d=Math.max(1,Math.round(d));P.hp=Math.max(0,P.hp-d);lastHurt=now;kdImpactKick(m.k===2?'elite':'hurt');pop(P.x,P.y+2.6,P.z,'-'+fmt(d),'me');
  if(typeof kdBlkIptal==='function')kdBlkIptal('Hasar aldın, balık tutmayı bıraktın.');
  kdNet.send(p.id,{t:'pr',n:m.n,d,c:m.c?1:0,h:Math.round(P.hp),m:S.hp});
- if(P.hp<=0){kdNet.send(p.id,{t:'po'});if(typeof kdLonDustum==='function')kdLonDustum(id);log(p.name+' seni yendi.','#ff7560');for(const x of [kdPvp.once,kdPvp.ilk])x.delete(id);kdPvp.son=-99;kdPvp.sal=-99;kdPvp.katil={net:p.id,ad:p.name,ayni:p.build===GAME_BUILD};try{die()}finally{kdPvp.katil=null}return}
+ if(P.hp<=0){if(typeof kdLsOlum==='function'&&kdLs.on){kdLsOlum(id);return}kdNet.send(p.id,{t:'po'});log(p.name+' seni yendi.','#ff7560');for(const x of [kdPvp.once,kdPvp.ilk])x.delete(id);kdPvp.son=-99;kdPvp.sal=-99;kdPvp.katil={net:p.id,ad:p.name,ayni:p.build===GAME_BUILD};try{die()}finally{kdPvp.katil=null}return}
  const dx=P.x-f.x,dz=P.z-f.z;
  if(m.k===3){if(now>=(kdPvp.sek||0)&&Math.hypot(dx,dz)<5){kdPvp.sek=now+.28;kdMePush(dx,dz,1.82,.22);hitReact('mob')}}
  else if(m.k===2){kdMePush(dx,dz,1.9,.30);if(!kdMeDown(1.25,!!m.basic&&f.c==='kd_nin_d_atk4'))hitReact('boss')}else if(m.k===1){kdMePush(dx,dz,.22,.12);hitReact('mob')}};
