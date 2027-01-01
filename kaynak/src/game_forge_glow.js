@@ -289,7 +289,7 @@ function kdForgeGlowMake(holder,plus,cls){
  holder.add(group);kdForgeLive.add(holder);return holder.userData.kdForgeGlow={plus,cls,group,age:0}}
 function kdForgeTickHolder(h,plus,dt){
  if(h?.userData){const g=h.userData.kdForgeGlow;if(g&&(g.plus!==plus||g.cls!==P.cls||dead))kdForgeGlowDrop(h);
-  if(!dead&&plus>=7&&h.parent){const q=h.userData.kdForgeGlow||kdForgeGlowMake(h,plus,P.cls);if(q){q.age+=dt;const buff=P.fx?.weaponAura?.t>0?.7:1;for(const o of q.group.children){const u=o.material.uniforms;u.t.value=q.age;if(u.pull)u.pull.value=h.userData.kdBowPull||0;u.f.value=Math.min(1,q.age*2)*buff;if(u.px)u.px.value=innerHeight*.95}}}}
+  if(!dead&&plus>=7&&h.parent){const q=h.userData.kdForgeGlow||kdForgeGlowMake(h,plus,P.cls);if(q){q.age+=dt;const buff=(P.fx?.weaponAura?.t>0?.7:1)*(h.userData.kdKosNo?KD_KOS_SILAH:1);for(const o of q.group.children){const u=o.material.uniforms;u.t.value=q.age;if(u.pull)u.pull.value=h.userData.kdBowPull||0;u.f.value=Math.min(1,q.age*2)*buff;if(u.px)u.px.value=innerHeight*.95}}}}
 }
 {const old=tickWeaponAura;tickWeaponAura=function(dt){old(dt);
  const plus=Math.min(9,P.eq?.silah?.plus||0),left=kdSecondBlade();

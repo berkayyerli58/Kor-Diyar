@@ -1,6 +1,14 @@
 {
- "surum": "2027.01.01.299",
+ "surum": "2027.01.01.300",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "Kule taşı onarıldı, silah ışıkları kısıldı",
+   "maddeler": [
+    "Kor Kulesi’ndeki Mühür Taşları artık bütün sınıfların vuruş ve becerileriyle kesiliyor.",
+    "Kostüm silahlarının parlaması yaklaşık dörtte bir kısıldı. Zırhların ışığı değişmedi."
+   ]
+  },
   {
    "tarih": "1 Ocak",
    "baslik": "Kor Kulesi: dokuz katlı yeni zindan",
