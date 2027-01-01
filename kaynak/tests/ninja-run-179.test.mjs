@@ -11,6 +11,6 @@ test('Ninja dagger run uses a controlled forward lean, preserving walking and bo
  assert.equal(lean(true,false),.345,'existing unarmed/bow sprint profile');
  assert.equal(lean(false,false),.150,'existing unarmed/bow walking profile');
  assert.match(ninja,/const lean=kdNinLocomotionLean\(run,dagger\)\+\.009\*Math\.sin/);
- assert.match(ninja,/const KD_NIN_SAP=\.62,KD_NIN_SAP_T=\.80/,'preserve validated 176 dagger grips');
+ assert.match(ninja,/const KD_NIN_SAP=\.62,KD_NIN_SAP_T=\.30/,'298: handle runs along the knuckles inside the fist');
  assert.match(ninja,/const o=e\.s<0\?sol:-sol/,'preserve counter-phase arms');
 });

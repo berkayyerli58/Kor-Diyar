@@ -32,9 +32,13 @@ for(const k of ['rx','ry','rz'])for(const s of 'RL')KD_NIN_SINIR[k+s]=[-90,90];f
 function kdNinDurusOku(kay){const o={};for(const t in KD_NIN_DURUS){const d=kay?.[t],z=o[t]={...KD_NIN_DURUS[t]};for(const k in z){const v=Number(d?.[k]),[a,b]=KD_NIN_SINIR[k];if(d&&d[k]!=null&&Number.isFinite(v))z[k]=Math.max(a,Math.min(b,v))}}return o}
 let KD_NIN_C=kdNinDurusOku(typeof ls==='function'?ls('kut_nin_poz4'):null);// 221: bıçak tutuşu ve duruşu yenilendi, eski kayıt okunmaz
 // Ters tutuş (dışa, yukarı, ileri): iki uç da arkaya bakar. Sağ el kalçanın gerisinde, sol el önde; bekleme ve savaş aynı çizgide.
-const KD_NIN_AGIZ={R:[.22,-.22,-.95],L:[.34,-.36,-.87]},KD_NIN_AGIZ_R={R:[.18,-.30,-.94],L:[.30,-.42,-.86]};
+const KD_NIN_AGIZ={R:[.20,-.28,-.94],L:[.24,-.54,-.81]},KD_NIN_AGIZ_R={R:[.18,-.30,-.94],L:[.22,-.55,-.805]};
 // Sap avuçta çapraz durur: ağız, parmak köklerine dik çizgiden parmak uçlarına doğru bu kadar yatar.
-const KD_NIN_SAP=.62,KD_NIN_SAP_T=.80;// düz ve ters tutuş
+const KD_NIN_SAP=.62,KD_NIN_SAP_T=.30;// düz ve ters tutuş
+// Başparmağın üç boğumu (parmak yönü, avuç içi, serçeye doğru): kiriş eli ve sap kavrayan el
+const KD_NIN_BAS=[[[.80,.62,.30],[.55,.62,.35],[-.12,.45,.90]],[[.80,.62,.30],[.55,.62,.35],[-.12,.45,.90]]];
+// Hançer sapının avuçtaki yeri (parmak köklerine uzaklık, avuç içine derinlik): sap, kapanan parmakların içinde kalır
+const KD_NIN_KAV=[.74,.28];
 const KD_NIN_YAYON=[.87,-.48,-.10];// yayın alt ucu: bel altında, önde ve doğal çapraz taşıma
 const KD_NIN_MOVES={
  // Yay: kalkar, ok alınır, kirişe oturur, yüzün yanına çekilir, bırakılır.
@@ -101,13 +105,13 @@ function kdNinTut(e,yon,{q,p,set},bilek=0){
  set(e.elbow,new THREE.Quaternion().setFromAxisAngle(on,tw*.62).multiply(q(e.elbow)));set(e.hand,h);
 }
 /* Hançer tutuşu. Ön kol en çok ±80° döner, bilek düz tutuşta en çok 29°, ters tutuşta en çok 14° kırılır;
-   kalan yön sapın avuçtaki çapraz duruşundan gelir. */
+   kalan yön sapın avuçtaki çapraz duruşundan gelir. Ters tutuşta bilek payı yalnız geniş savuruşta açılır (ist), duruşta dar kalır. */
 function kdNinTutDuz(e,yon,{q,p,set},ters=false){
- const on=p(e.hand).sub(p(e.elbow)).normalize(),dog=q(e.elbow).multiply(e.rel),a0=e.across.clone().multiplyScalar(ters?1:-1).applyQuaternion(dog),bk=ters?.34:.50;a0.addScaledVector(on,-a0.dot(on)).normalize();
+ const on=p(e.hand).sub(p(e.elbow)).normalize(),dog=q(e.elbow).multiply(e.rel),a0=e.across.clone().multiplyScalar(ters?1:-1).applyQuaternion(dog),bk=d=>ters?.34+.215*Math.max(0,Math.min(1,(Math.abs(Math.asin(d)-KD_NIN_SAP_T)-.56)/.05)):.50;a0.addScaledVector(on,-a0.dot(on)).normalize();
  const y=yon.clone().normalize(),d=Math.max(-.30,Math.min(ters?.86:.90,y.dot(on))),w=y.addScaledVector(on,-y.dot(on));let tw=e.tw||0;
  if(w.lengthSq()>.02){w.normalize();tw=Math.atan2(on.dot(a0.clone().cross(w)),a0.dot(w));if(e.tw!==undefined){while(tw-e.tw>Math.PI)tw-=2*Math.PI;while(tw-e.tw<-Math.PI)tw+=2*Math.PI}}
  tw=Math.max(-1.4,Math.min(1.4,tw));if(e.tw!==undefined)tw=e.tw+Math.max(-.20,Math.min(.20,tw-e.tw));e.tw=tw;
- const a=a0.applyQuaternion(new THREE.Quaternion().setFromAxisAngle(on,tw)),k=Math.max(-bk,Math.min(bk,Math.asin(d)-(ters?KD_NIN_SAP_T:KD_NIN_SAP))),B=a.clone().multiplyScalar(Math.cos(k)).addScaledVector(on,Math.sin(k)),al=on.clone().multiplyScalar(Math.cos(k)).addScaledVector(a,-Math.sin(k)),A=ters?B:B.negate();
+ const a=a0.applyQuaternion(new THREE.Quaternion().setFromAxisAngle(on,tw)),k=Math.max(-bk(d),Math.min(bk(d),Math.asin(d)-(ters?KD_NIN_SAP_T:KD_NIN_SAP))),B=a.clone().multiplyScalar(Math.cos(k)).addScaledVector(on,Math.sin(k)),al=on.clone().multiplyScalar(Math.cos(k)).addScaledVector(a,-Math.sin(k)),A=ters?B:B.negate();
  set(e.elbow,new THREE.Quaternion().setFromAxisAngle(on,tw*.62).multiply(q(e.elbow)));set(e.hand,new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(A,al,A.clone().cross(al))).multiply(e.fr));
 }
 // Son temasın ardından pozu bir an tut. Klip süresi ve olay saatleri sabit kalır.
@@ -130,7 +134,7 @@ function kdNinClips(g,height,yalniz=false){
  function parmak(e,k,kiris){
   const ax=e.across.clone().multiplyScalar(e.s);
   for(const f of e.fingers){const w=kiris?(f.f==='Pinky'?1:[0,.35,1.25,.75][f.i]/[0,1.32,1.50,.80][f.i]):1;set(f.b,new THREE.Quaternion().setFromAxisAngle(ax.clone().applyQuaternion(q(e.hand)),[0,1.32,1.50,.80][f.i]*k*w).multiply(q(f.b)))}
-  if(e.thumb.length===3){const hq=q(e.hand);for(let i=0;i<3;i++){const b=e.thumb[i],from=V(0,1,0).applyQuaternion(q(b)),to=e.along.clone().multiplyScalar([.80,.62,.30][i]).addScaledVector(e.palm,[.55,.62,.35][i]).addScaledVector(e.across,[-.12,.45,.90][i]).normalize().applyQuaternion(hq),d=new THREE.Quaternion().setFromUnitVectors(from,to).multiply(q(b));set(b,q(b).slerp(d,.85*k))}}
+  if(e.thumb.length===3){const hq=q(e.hand);for(let i=0;i<3;i++){const b=e.thumb[i],from=V(0,1,0).applyQuaternion(q(b)),Z=KD_NIN_BAS[kiris?0:1],to=e.along.clone().multiplyScalar(Z[0][i]).addScaledVector(e.palm,Z[1][i]).addScaledVector(e.across,Z[2][i]).normalize().applyQuaternion(hq),d=new THREE.Quaternion().setFromUnitVectors(from,to).multiply(q(b));set(b,q(b).slerp(d,.85*k))}}
  }
  // Elin duruşu: silah ekseni parmak köklerinden geçer, bilek ön kolun devamında kalır; dönüşün yarısını ön kol taşır.
  function kavra(e,yon,k=1,kiris=false,ileri=null,bilek=0){kdNinTut(e,yon,{q,p,set},bilek);parmak(e,k,kiris)}
@@ -204,7 +208,7 @@ function kdNinClips(g,height,yalniz=false){
    ik(e.upper,e.elbow,e.hand,el(e,h),dagger?V(e.s*.34,-.20,-.92):V(e.s*.19,-.18,-.95));
    e.tw=undefined;
    if(bow)kavra(e,V(...KD_NIN_YAYON));
-   else if(dagger)hancer(e,yonu(e,right?[.19,-.26,-.95]:[.32,-.39,-.86]),true);
+   else if(dagger)hancer(e,yonu(e,right?[.19,-.26,-.95]:[.28,-.52,-.81]),true);
    else{set(e.hand,q(e.elbow).multiply(e.rel));parmak(e,run?.35:.18)}
    const grip=[];e.hand.traverse(b=>{if(b.isBone)grip.push([b,b.quaternion.clone()])});
    return {e,bow,grip,upper:q(e.upper),fore:e.elbow.quaternion.clone(),clav:q(e.clav),hinge:p(e.elbow).sub(p(e.upper)).cross(p(e.hand).sub(p(e.elbow))).normalize().applyQuaternion(q(e.elbow).invert())}
@@ -310,7 +314,24 @@ function kdNinClips(g,height,yalniz=false){
 const KD_NIN_SILAH=new Map();
 /* 291 · Yaylar daha heybetli: bütün yay k kat büyür, kollar yüzeyden dışa doğru kalınlaşır. Kabza (avucun kavradığı yer) eski kalınlığında kalır.
    Kademe ve kostüm yayları, kiriş, ok yatağı ve bükülme aynı ölçüden okunur; menzil ve hasar değişmez. */
-const KD_YAY_BOY={k:1.17,kalin:.0085,kabza:[.075,.17]};
+const KD_YAY_BOY={k:1.17,kalin:.0085,kabza:[.075,.17]},kdYayK=t=>t>=100?1.28:KD_YAY_BOY.k;
+// Tüy ve kurdeleden yapılan yayların kolu çok incedir; ölçüden değil buradan genişler.
+const KD_YAY_INCE={gunes_yay:2.0,kar_yay:2.3,goksel_yay:2.4};
+/* Kostüm silahları heybetli durur (298). Ölçü modelin kendisinden okunur: dar olan çok, zaten geniş olan az genişler; kabza ele göre kalır.
+   Hançerde ağız enine ve kalınlığına büyür, boyu biraz kısalır; yayda kollar kendi orta çizgisi çevresinde genişler, kirişin bağlandığı uç ve ok yolu yerinde durur. */
+function kdHeybet(inner,tier,yay){
+ inner.updateMatrixWorld(true);const S=(x,l,u)=>{const t=Math.max(0,Math.min(1,(x-l)/(u-l)));return t*t*(3-2*t)},kel=(x,a,b)=>Math.max(a,Math.min(b,x)),L=[];
+ inner.traverse(o=>{if(!o.isMesh)return;const g=o.geometry=o.geometry.clone(),p=g.attributes.position,nr=g.attributes.normal,M=o.matrixWorld.clone(),I=M.clone().invert(),V=[],N3=new THREE.Matrix3().getNormalMatrix(M),N3i=new THREE.Matrix3().getNormalMatrix(I);for(let i=0;i<p.count;i++)V.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(M));L.push({g,p,nr,I,V,N3,N3i})});
+ for(const q of L){
+  const B=new Map(),d=.03;for(const v of q.V){const k=Math.round(v.y/d),b=B.get(k);if(b)b.push(v.x);else B.set(k,[v.x])}
+  // sarkan kurdele ve tek tük çıkıntı ölçüyü şaşırtmasın: yayda köşelerin orta bölümüne bakılır
+  for(const [k,w] of B){w.sort((m,n)=>m-n);const r=yay?.12:0;B.set(k,[w[Math.floor(w.length*r)],w[Math.ceil(w.length*(1-r))-1],w[w.length>>1]])}
+  const en=(a,b)=>{const W=[];for(const [k,w] of B){const u=Math.abs(k*d);if(u>=a&&u<=b&&(yay||k>0))W.push(w[1]-w[0])}W.sort((m,n)=>m-n);return W.length?W[W.length>>1]:.15},m=new THREE.Vector3(),n=new THREE.Vector3(),pos=new Float32Array(q.p.count*3),nor=q.nr&&new Float32Array(q.p.count*3);
+  let F;if(yay){const K=kdYayK(tier)/KD_YAY_BOY.k,Y=(KD_NIN_UC[tier]?.[1]||.6)*KD_YAY_BOY.k,D=KD_KOSTUM_NO.get(tier),fw=KD_YAY_INCE[D?.kay||D?.id]||kel(.235/en(.2,.62),1.10,1.9),fz=1.45,orta=new Map();for(const [k,w] of B)orta.set(k,w[2]);const cx=y=>{const u=y/d,a=Math.floor(u),x=orta.get(a)??orta.get(a+1)??0,z=orta.get(a+1)??x;return x+(z-x)*(u-a)};
+   F=v=>{const u=Math.abs(v.y),c=S(u,.10,.24),s=c*(1-S(u,Y*.86,Y*1.0)*.8),a=1+(fw-1)*s,b=1+(fz-1)*c,k=1+(K-1)*c,o=cx(v.y),u_=v.x-o,uz=Math.abs(u_);return [(o+Math.sign(u_)*(Math.min(uz,.09)*a+Math.max(0,uz-.09)))*k,v.y*K,v.z*b,a*k,K,b]}}
+  else{const bas=KD_KOSTUM_NO.get(tier)?.meta?.[1]??.16,fx=kel(.150/en(bas+.14,.56),1.18,1.95),fz=1.55;F=v=>{const g=S(v.y,bas*.35,bas*.9),t=S(v.y,bas+.02,bas+.16),s=g*(.30+.70*t),a=1+(fx-1)*s,b=1+(fz-1)*g,f=v.y>0?1-.09*S(v.y,bas*.5,bas+.2):1;return [v.x*a,v.y*f,v.z*b,a,f,b]}}
+  for(let i=0;i<q.V.length;i++){const r=F(q.V[i]);m.set(r[0],r[1],r[2]).applyMatrix4(q.I).toArray(pos,i*3);if(nor){n.fromBufferAttribute(q.nr,i).applyMatrix3(q.N3);n.set(n.x/r[3],n.y/r[4],n.z/r[5]).normalize().applyMatrix3(q.N3i).normalize().toArray(nor,i*3)}}
+  q.g.setAttribute('position',new THREE.BufferAttribute(pos,3));if(nor)q.g.setAttribute('normal',new THREE.BufferAttribute(nor,3));q.g.computeBoundingBox();q.g.computeBoundingSphere()}}
 function kdYayBuyut(inner){
  inner.updateMatrixWorld(true);inner.traverse(o=>{if(!o.isMesh)return;const g=o.geometry=o.geometry.clone(),p=g.attributes.position,M=o.matrixWorld,I=M.clone().invert(),n=p.count,V=[],N=new Map(),v=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3(),ix=g.index,key=q=>Math.round(q.x*4e3)+'_'+Math.round(q.y*4e3)+'_'+Math.round(q.z*4e3);
   for(let i=0;i<n;i++)V.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(M));
@@ -323,10 +344,10 @@ function kdYayBuyut(inner){
 // 222: hançerler son ölçüsünde üretilir (tools/ekipman/silah_nin2.py). Kabza ele göre, ağız boyu .56-.65 m; savaş menziline dokunmaz.
 function kdNinSilah(yay,tier){
  const t=kdKosYol(tier)?tier:Math.max(0,Math.min(KD_GEAR_TIERS-1,tier|0)),key=(yay?'nin_y':'nin_h')+t;if(KD_NIN_SILAH.has(key))return KD_NIN_SILAH.get(key);KD_NIN_SILAH.set(key,null);
- kdLoadAsset(kdKosYol(t)||'assets/silah/'+key+'.glb',{profile:'static'}).then(g=>{const inner=new THREE.Group();inner.name='kd_silah_'+(yay?'niny':'ninh')+t;inner.add(g.scene);if(yay)kdYayBuyut(inner);const solM=kdKosSolAyir(inner,t),box=new THREE.Box3().setFromObject(inner),gripLen=box.max.y-box.min.y;
+ kdLoadAsset(kdKosYol(t)||'assets/silah/'+key+'.glb',{profile:'static'}).then(g=>{const inner=new THREE.Group();inner.name='kd_silah_'+(yay?'niny':'ninh')+t;inner.add(g.scene);if(yay)kdYayBuyut(inner);if(t>=100)kdHeybet(inner,t,yay);const solM=kdKosSolAyir(inner,t),box=new THREE.Box3().setFromObject(inner),gripLen=box.max.y-box.min.y;
   inner.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.material=reg(o.material.clone());o.material.side=THREE.DoubleSide;
    if(yay){ // çekilince bükülen kollar
-    o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,d=new Float32Array(p.count*3),v=new THREE.Vector3(),L=KD_NIN_UC[t][1]*KD_YAY_BOY.k,inv=new THREE.Matrix3().setFromMatrix4(o.matrixWorld).invert();
+    o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,d=new Float32Array(p.count*3),v=new THREE.Vector3(),L=KD_NIN_UC[t][1]*kdYayK(t),inv=new THREE.Matrix3().setFromMatrix4(o.matrixWorld).invert();
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const u=Math.min(1.15,Math.max(0,Math.abs(v.y)/L-.14)/.86),dv=new THREE.Vector3(.105*u**1.8,-Math.sign(v.y)*.062*u**1.6,0).applyMatrix3(inv);d.set(dv.toArray(),i*3)}
     o.geometry=o.geometry.clone();o.geometry.morphTargetsRelative=true;const at=new THREE.BufferAttribute(d,3);at.name='kdCek';o.geometry.morphAttributes.position=[at];o.updateMorphTargets()}});
   inner.userData={axis:new THREE.Vector3(0,1,0),len:gripLen,bladeStart:.07,bladeEnd:box.max.y,box};
@@ -334,7 +355,7 @@ function kdNinSilah(yay,tier){
  }).catch(e=>console.warn('Ninja silahı',key,e));return null;
 }
 // Kirişin bağlandığı uçlar (tools/ekipman/silah_nin2.py): [x, y]; alt uç aynadır.
-const KD_NIN_UC=[[0.12,0.6],[0.108,0.64],[0.148,0.672],[0.118,0.676],[0.12,0.705],[0.116,0.69],[0.116,0.664],[0.118,0.694],[0.118,0.69],[0.118,0.67],[0.12,0.7],[0.118,0.706],[0.118,0.566],[0.124,0.735]],kdNinUc=t=>{const [x,y]=(KD_NIN_UC[t]||KD_NIN_UC[0]).map(v=>v*KD_YAY_BOY.k);return [[x,y],[x,-y]]};
+const KD_NIN_UC=[[0.12,0.6],[0.108,0.64],[0.148,0.672],[0.118,0.676],[0.12,0.705],[0.116,0.69],[0.116,0.664],[0.118,0.694],[0.118,0.69],[0.118,0.67],[0.12,0.7],[0.118,0.706],[0.118,0.566],[0.124,0.735]],kdNinUc=t=>{const [x,y]=(KD_NIN_UC[t]||KD_NIN_UC[0]).map(v=>v*kdYayK(t));return [[x,y],[x,-y]]};
 const kdNinSilahKey=it=>it?(it.yay?'y':'h')+(it.tier|0)+'_'+(it.plus|0)+(kdNinSilah(it.yay,it.tier)?'':'~'):'bos';
 function kdNinBirak(actor){const r=actor?.kdNin;if(!r)return;for(const h of r.holders){kdForgeGlowDrop(h);kdUnbindWeaponSocket(actor,h);h.traverse(o=>{if(o.userData.kdNinOwn)o.material.dispose()})}r.kiris?.removeFromParent();r.kiris?.geometry.dispose();r.kiris?.material.dispose();r.iz?.forEach(z=>{z.m.removeFromParent();z.m.geometry.dispose()});actor.kdNin=null}
 function kdNinTak(actor,it){
@@ -342,7 +363,7 @@ function kdNinTak(actor,it){
  const E=['Right','Left'].map(s=>kdNinEl(actor.obj,s));if(E.some(e=>!e))return null;const r=actor.kdNin={yay:!!it.yay,holders:[],E,iz:null,it};
  for(const e of it.yay?[E[1]]:E){
   const h=new THREE.Group(),inner=(e.s>0&&model.userData.kdSol?.()||model).clone(true),w=e.hand.getWorldScale(new THREE.Vector3()).x;inner.userData={...model.userData};h.add(inner);h.name='kd_ninja_'+(it.yay?'yay':'hancer_'+e.side);h.scale.setScalar(1/Math.max(1e-5,w));
-  h.position.copy(e.grip);const T=e.s<0?'R':'L',c=KD_NIN_C.d;
+  h.position.copy(e.grip);if(!it.yay){const m=kdRigBone(actor.obj,e.side+'HandMiddle1')?.position,L=m?.length()||0;if(L)h.position.addScaledVector(e.along,(KD_NIN_KAV[0]-1.02)*m.dot(e.along)).addScaledVector(e.palm,(KD_NIN_KAV[1]-.27)*L)}const T=e.s<0?'R':'L',c=KD_NIN_C.d;
   const tut=(x,y)=>{x.addScaledVector(y,-x.dot(y)).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,x.clone().cross(y)))},sap=(c,a)=>tut(e.palm.clone().multiplyScalar(-1),e.across.clone().multiplyScalar(c*Math.cos(a)).addScaledVector(e.along,Math.sin(a)));
   if(it.yay)h.quaternion.copy(tut(e.along.clone().negate(),e.across.clone().negate()));else h.quaternion.copy(sap(1,KD_NIN_SAP_T));
   let k=1;if(!it.yay){

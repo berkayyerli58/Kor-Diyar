@@ -36,3 +36,5 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('#wNinPoz [data
  else if(n==='sifir'){KD_NIN_C[o.t]={...KD_NIN_DURUS[o.t]};kdNinYenile();kdNinPozSilah();kdNinPozCiz();kdNinPozOyna()}
  else if(n==='ver'){const t=JSON.stringify(KD_NIN_C,null,1),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='ninja_poz.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}});
 document.addEventListener('keydown',e=>{if(!KDNP)return;if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();kdNinPozKapat()}},true);
+window.__ninBas=a=>{KD_NIN_BAS[1]=a;return kdNinYenile()};
+window.__ninKav=(a,b)=>{KD_NIN_KAV[0]=a;KD_NIN_KAV[1]=b;wKey='';updWeapon();return !!me.kdNin};
