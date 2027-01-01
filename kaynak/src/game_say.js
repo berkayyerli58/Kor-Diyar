@@ -9,7 +9,7 @@ function kdDuyShow(body,name,role){
 function kdDuyNext(){
  if(kdDuyOn||!kdDuyQ.length)return;kdDuyOn=true;const d=kdDuyQ.shift(),el=document.createElement('div');
  el.id='kd-duyuru';el.setAttribute('role','status');el.innerHTML='<i class="kd-dy-l"></i><i class="kd-dy-r"></i><div class="kd-dy-in"><small></small><p><span></span><em></em></p></div>';
- el.querySelector('small').textContent=(ROLES[d.role]?.n||'GM')+' · '+d.name;const on=el.querySelector('span'),off=el.querySelector('em');off.textContent=d.body;document.body.append(el);
+ if(d.kule)el.dataset.kule='1';el.querySelector('small').textContent=d.ust||(ROLES[d.role]?.n||'GM')+' · '+d.name;const on=el.querySelector('span'),off=el.querySelector('em');off.textContent=d.body;document.body.append(el);
  try{playSnd('ui',undefined,undefined,.4)}catch(_){}
  // Yazının tamamı baştan yer kaplar; böylece harfler gelirken satırlar kaymaz.
  const step=Math.max(16,Math.min(42,2600/d.body.length)),t0=performance.now()+420;

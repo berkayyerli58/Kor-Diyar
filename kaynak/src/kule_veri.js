@@ -21,20 +21,27 @@ const KU_KLIP={gardiyan:{yer:'ozel1',zincir:'ozel2',firil:'ozel3'},anatazi:{ulu:
  orskiran:{yer:'ozel1',ates:'ozel2',dalis:'ozel3'},binkol:{yer:'ozel1',ates:'ozel2',savrul:'ozel3'},fener:{yagmur:'ozel1',savrul:'ozel2',yer:'ozel3'},efendi:{yer:'ozel1',ates:'ozel2',dalis:'ozel3',zincir:'ozel4',yagmur:'ozel5',ulu:'roar'},
  mahkum:{kanca:'atk3'},tazi:{sicra:'atk3'},cellat:{yar:'atk2'},muhafiz:{ez:'atk3'},gozcu:{tukur:'atk3'},iblis:{tos:'atk3'},surungen:{sicra:'atk3'},golge:{isin:'atk3'}};
 const KU_YETAD={yer:'Yer Yaran',zincir:'Zincir Kapanı',firil:'Ölüm Çarkı',ulu:'Sürü Çağrısı',sars:'Toprak Sarsıntısı',atil:'Kor Hücumu',dalis:'Göçük',ates:'Kor Nefesi',yagmur:'Kor Yağmuru',savrul:'Geniş Savuruş'};
-// görev: tur av|tas|gercek|muhur|dalga|anahtar|ates|efendi
+// Görev aşamaları sırayla biter; son aşamadan sonra patron uyanır. tur: av|tas|gercek|muhur|dalga|anahtar|ates
+// yaz: ekranın üstünde açılan yönlendirme. bas: aşamanın ilk taşı (bir kattaki taş numaraları ayrıdır)
+const KU_TAS_CAN=7,KU_GERCEK=6;
 const KU_GOREV=[null,
- {tur:'av',n:12,ad:'Zincirli Mahkûmları yen',alt:'Zincirler kırıldıkça gardiyan uyanır.'},
- {tur:'av',n:14,ad:'Kor Tazılarını yen',alt:'Sürü azaldıkça anaları kokuyu alır.'},
- {tur:'tas',ad:'Mühür Taşını kır',alt:'Taş çatladıkça cellatlar koşar.'},
- {tur:'gercek',ad:'Gerçek Mühür Taşını bul',alt:'Altı taştan yalnız birinden kıvılcım yükselir. Yanlış taş pusu kurar.'},
- {tur:'muhur',n:5,ad:'Mühürleri beş kaideye yerleştir',alt:'Kanatlı Gözcüler mühür düşürür. Kaidenin yanında bekle.'},
- {tur:'dalga',n:15,ad:'Üç iblis dalgasını durdur',alt:'Ocaklar her dalgada yeniden harlanır.'},
- {tur:'anahtar',ad:'Doğru sandığı bul',alt:'Kör Sürüngenlerden anahtar düşür, beş sandıktan birini aç.'},
- {tur:'ates',n:6,ad:'Altı mangalı yak',alt:'Karanlıkta avlanırlar. Mangalın yanında bekle.'},
- {tur:'efendi',ad:'Kulenin Efendisini yen',alt:'Canı azaldıkça zırhı çatlar, kor dışarı taşar.'}];
-const KU_ADET={1:14,2:14,3:8,4:9,5:12,6:15,7:12,8:10,9:6};
+ {ad:'Mahkûmları ve Mühür Taşlarını kır',asama:[{tur:'av',n:40,ad:'Zincirli Mahkûmları yen',yaz:'40 Zincirli Mahkûm yen! Zincirler kırıldıkça Mühür Taşları uyanır.',alt:'Hücrelerden durmadan yenisi çıkar.'},{tur:'tas',bas:0,n:4,ad:'Mühür Taşlarını kes',yaz:'4 Mühür Taşını kes! Taşlar kırılınca gardiyan gelir.',alt:'Haritadaki sarı noktalar taşların yeridir.'}]},
+ {ad:'Sürüyü dağıt, Mühür Taşlarını kes',asama:[{tur:'av',n:45,ad:'Kor Tazılarını yen',yaz:'45 Kor Tazısı yen! Sürü dağılmadan Mühür Taşları görünmez.',alt:'Sürü hâlinde saldırırlar, sırtını duvara ver.'},{tur:'tas',bas:0,n:4,ad:'Mühür Taşlarını kes',yaz:'4 Mühür Taşını kes! Ana Tazı kokunu alıyor.',alt:'Haritadaki sarı noktalar taşların yeridir.'}]},
+ {ad:'Cellatları ve Mühür Taşlarını kır',asama:[{tur:'tas',bas:0,n:3,ad:'Mühür Taşlarını kes',yaz:'3 Mühür Taşını kes! Taş çatladıkça cellatlar koşar.',alt:'Haritadaki sarı noktalar taşların yeridir.'},{tur:'av',n:30,ad:'Yanık Cellatları yen',yaz:'30 Yanık Cellat yen! Meydanı boşalt.',alt:'Baltanın yardığı yerden uzak dur.'},{tur:'tas',bas:3,n:3,ad:'Son Mühür Taşlarını kes',yaz:'3 Mühür Taşı daha yükseldi. Hepsini kes!',alt:'Son taş kırılınca Baş Cellat iner.'}]},
+ {ad:'Gerçek Mühür Taşını bul',asama:[{tur:'av',n:25,ad:'Taş Muhafızları yen',yaz:'25 Taş Muhafız yen! Heykeller uyandı.',alt:'Ağır vururlar, yavaş dönerler.'},{tur:'gercek',ad:'Gerçek Mühür Taşını bul',yaz:'Altı taştan yalnız biri gerçek! Kıvılcım saçan taşı bul ve kes.',alt:'Yanlış taşı kırarsan muhafızlar pusu kurar.'},{tur:'tas',bas:6,n:4,ad:'Mühür Taşlarını kes',yaz:'Gerçek mühür kırıldı. Ortada yükselen 4 Mühür Taşını kes!',alt:'Son taş kırılınca dev uyanır.'}]},
+ {ad:'Mühürleri yerleştir, taşları kes',asama:[{tur:'muhur',n:5,ad:'Mühürleri beş kaideye yerleştir',yaz:'Kanatlı Gözcülerden 5 mühür düşür ve kaidelere yerleştir!',alt:'Her altı gözcüde bir mühür düşer. Kaidenin yanında bekle.'},{tur:'tas',bas:0,n:5,ad:'Mühür Taşlarını kes',yaz:'Çan uyandı. 5 Mühür Taşını kes!',alt:'Haritadaki sarı noktalar taşların yeridir.'}]},
+ {ad:'İblis dalgalarını durdur',asama:[{tur:'dalga',n:50,ad:'Beş iblis dalgasını durdur',yaz:'5 iblis dalgasını durdur! Ocaklar her dalgada yeniden harlanır.',alt:'Dalga bitmeden yenisi gelmez.'},{tur:'tas',bas:0,n:4,ad:'Mühür Taşlarını kes',yaz:'4 Mühür Taşını kes! Örs Kıran ocağın başında bekliyor.',alt:'Haritadaki sarı noktalar taşların yeridir.'}]},
+ {ad:'Doğru sandığı bul, taşları kes',asama:[{tur:'anahtar',ad:'Doğru sandığı bul',yaz:'Kör Sürüngenlerden anahtar düşür, beş sandıktan doğrusunu aç!',alt:'İlk anahtar sekiz sürüngende, sonrakiler beşer beşer düşer.'},{tur:'tas',bas:0,n:5,ad:'Mühür Taşlarını kes',yaz:'Doğru sandık açıldı. 5 Mühür Taşını kes!',alt:'Son taş kırılınca deponun sahibi uyanır.'}]},
+ {ad:'Mangalları yak, taşları kes',asama:[{tur:'ates',n:6,ad:'Altı mangalı yak',yaz:'6 mangalı yak! Karanlıkta avlanırlar.',alt:'Mangalın yanında bekle.'},{tur:'av',n:25,ad:'Gölge Avcılarını yen',yaz:'Işık geldi. Ortaya çıkan 25 Gölge Avcısını yen!',alt:'Arkanda belirirler.'},{tur:'tas',bas:0,n:4,ad:'Mühür Taşlarını kes',yaz:'4 Mühür Taşını kes! Fener Taşıyan yaklaşıyor.',alt:'Haritadaki sarı noktalar taşların yeridir.'}]},
+ {ad:'Kulenin Efendisini yen',asama:[{tur:'av',n:30,ad:'Gölge Avcılarını yen',yaz:'30 Gölge Avcısı yen! Azhar tahtından seni izliyor.',alt:'Efendinin muhafızlarıdır.'},{tur:'tas',bas:0,n:5,ad:'Azhar’ın mühürlerini kes',yaz:'Azhar’ı koruyan 5 Mühür Taşını kes!',alt:'Son mühür kırılınca efendi tahtından kalkar.'}]}];
+// Aynı anda ayakta olabilen yaratık ve kattaki taş sayısı (oda da bu sayıları bilir)
+const KU_ADET={1:24,2:24,3:20,4:16,5:20,6:24,7:20,8:20,9:18},KU_TASN={1:4,2:4,3:6,4:10,5:5,6:4,7:5,8:4,9:5};
+const KU_DALGA=[8,9,10,11,12]; // toplamı dalga görevinin sayısıdır
+const kuDalga=n=>{let a=0;for(let w=0;w<KU_DALGA.length;w++){if(n<a+KU_DALGA[w])return [w,a,a+KU_DALGA[w]];a+=KU_DALGA[w]}return [KU_DALGA.length-1,a-KU_DALGA.at(-1),a]};
+// Tek vuruş taşın ve patronun canından en çok bu payı alır: çok güçlü oyuncu da katı birkaç saniyede geçemez.
+const KU_TAVAN={tas:1/26,patron:1/110};
 // Mühür ve anahtar sayısı yalnız ölen yaratık sayısından çıkar: herkesin ekranında aynıdır.
-const kuMuhurVar=n=>[2,4,7,10,13].filter(v=>n>=v).length,kuAnahtarVar=n=>n<6?0:1+Math.floor((n-6)/3);
+const kuMuhurVar=n=>Math.min(5,Math.floor(n/6)),kuAnahtarVar=n=>n<8?0:Math.min(5,1+Math.floor((n-8)/5));
 const kuSecim=(k,tur,n)=>{let h=(k*2654435761^tur*40503)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)%n};
 const kuBit=b=>{let n=0;for(;b;b&=b-1)n++;return n};
 // Kaldığın yer: kovulunca üçlü bölümün başına dönülür (1, 4, 7).
