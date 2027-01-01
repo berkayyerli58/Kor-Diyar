@@ -13,10 +13,10 @@ test('50 ayrı doğuş konumu, simetrik yollar, açık merkez',()=>{
   const [x,z]=yer(t,i);assert.ok(yol(x,z+1800));set.add(x+','+z)
  }
  assert.equal(set.size,50);
- for(let z=-47;z<=47;z++){
-  assert.ok(yol(0,z));for(let x=-30;x<=30;x++)assert.equal(yol(x,z),yol(-x,-z))
+ for(let z=-55;z<=55;z++){
+  if(Math.abs(z)<16)assert.ok(yol(0,z));for(let x=-38;x<=38;x++)assert.equal(yol(x,z),yol(-x,-z))
  }
- assert.ok(!yol(11,9)&&!yol(0,50))
+ assert.ok(yol(11,9)&&!yol(0,25)&&!yol(0,50))
 });
 test('Kül Geçidi gerçek sıkıştırılmış modellerle sahneye yerleşir',async()=>{
  globalThis.ProgressEvent??=class {};
@@ -31,7 +31,7 @@ test('Kül Geçidi gerçek sıkıştırılmış modellerle sahneye yerleşir',as
  const kur=Function('THREE','loadModel',zemin+src.slice(src.indexOf('async function kdLsRuins'))+'return kdLsRuins')(THREE,load);
  await kur(root);
  const say=root.children.map(o=>o.count);
- for(const n of [2,4,10,52,50])assert.ok(say.includes(n),say.join(','));
+ for(const n of [2,4,10,16])assert.ok(say.includes(n),say.join(','));
  const box=new THREE.Box3().setFromObject(root);
  assert.ok(box.min.z< -50&&box.max.z>50&&box.max.y>15)
 });
@@ -39,4 +39,34 @@ test('Savaşta geri sayım, kendi takımın ve dışarıdaki oyuncu hasar alamaz
  const kdLs={on:'test'},w={key:'test',taraf:'A',a:['ben','biz'],b:['rakip'],bekle:2};
  const uygun=Function('kdLs','kdLonDurum','kdRoomId',src.slice(src.indexOf('function kdLsRakip'),src.indexOf('function kdLsOlum'))+'return kdLsRakip')(kdLs,{sav:w},'ben');
  assert.ok(!uygun('rakip'));w.bekle=0;assert.ok(uygun('rakip'));assert.ok(!uygun('biz')&&!uygun('başka'));kdLs.down=1;assert.ok(!uygun('rakip'))
+});
+test('Her doğuş noktasından meydana ve geri A* rotası, uçurumdan kestirme yok',()=>{
+ const nav=readFileSync(new URL('../src/navigation.js',import.meta.url),'utf8');
+ const api=Function('SIZE','COL','lerp',zemin+nav.slice(0,nav.indexOf('function navNpcPath'))+`
+ navRegion=()=> 'gecit';
+ function walkable(x,z){return kdLsYol(x,z-LS_Z)}
+ return {findPath,moveOk,kdLsYer,kdLsY,kdLsYol}`)(2000,[],(a,b,t)=>a+(b-a)*t);
+ for(const t of ['A','B'])for(let i=0;i<25;i++){
+  const [x,z]=api.kdLsYer(t,i);
+  assert.ok(api.kdLsY(x,z+1800)-api.kdLsY(0,0)>10);
+  assert.ok(!api.moveOk(x,z,0,-1800));
+  for(const [a,b] of [[[x,z],[0,-1800]],[[0,-1800],[x,z]]]){
+   const path=api.findPath(...a,...b);assert.ok(path?.length>1);
+   let p=a;for(const q of path){assert.ok(api.moveOk(...p,...q));p=q}
+   assert.deepEqual(p,b)
+  }
+ }
+ const width=Array.from({length:76},(_,i)=>i-38).filter(x=>api.kdLsYol(x,22)).length;
+ assert.ok(width>=5&&width<=8);
+ assert.ok(api.kdLsY(0,26)<0)
+});
+test('Gün batımı sadece geçitte etkin, çıkışta güneş ve dolgu geri yüklenir',()=>{
+ const scene=new THREE.Scene(),sun=new THREE.DirectionalLight(0xffeeaa,1.82),hemi=new THREE.HemisphereLight(0xbbccff,0x777777,.71);
+ scene.add(sun,hemi);const off=new THREE.Vector3(110,124,-112),base=off.clone();
+ const api=Function('THREE','scene','sunOff','sun',`
+ let kdGecitAcik=false;const kdLs={base:{}},csm=null;
+ `+src.slice(src.indexOf('function kdLsIsik'),src.indexOf('function kdLsDag'))+'return {kdLsIsik,kdLsUfuk,on:()=>kdGecitAcik}')(THREE,scene,off,sun);
+ const root=new THREE.Group();api.kdLsUfuk(root);assert.equal(root.children.length,2);
+ api.kdLsIsik(true);assert.ok(api.on());assert.equal(sun.color.getHex(),0xff9857);
+ api.kdLsIsik(false);assert.ok(!api.on());assert.deepEqual(off,base);assert.equal(sun.intensity,1.82);assert.equal(hemi.intensity,.71);assert.equal(hemi.color.getHex(),0xbbccff)
 });
