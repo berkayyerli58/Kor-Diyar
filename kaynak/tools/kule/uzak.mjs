@@ -1,0 +1,3 @@
+// Konumla kaynamış ağın sade üçgen listeleri: node uzak.mjs girdi.bin çıktı.bin sayı…   (girdi: köşe ve üçgen sayısı, konumlar, üçgenler)
+import fs from 'fs';import {MeshoptSimplifier as S} from 'meshoptimizer';await S.ready;const [,,a,b,...L]=process.argv,f=fs.readFileSync(a),n=f.readUInt32LE(0),m=f.readUInt32LE(4),buf=f.buffer.slice(f.byteOffset,f.byteOffset+f.length),P=new Float32Array(buf,8,n*3);let I=new Uint32Array(buf,8+n*12,m*3);const o=[];
+for(const h of L){for(const e of[.004,.01,.02,.04,.08,.15]){if(I.length<=h*3.06)break;I=S.simplify(I,P,3,h*3,e,['Prune'])[0]}o.push(Buffer.from(new Uint32Array([I.length/3]).buffer),Buffer.from(new Uint32Array(I).buffer))}fs.writeFileSync(b,Buffer.concat(o))

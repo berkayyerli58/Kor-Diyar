@@ -2,10 +2,10 @@
 import numpy as np;from scipy import ndimage as nd;from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import dijkstra
 import glb;from nokta import N as NOK
 class Vok:
-    def __init__(s,d,coz=.0115):
+    def __init__(s,d,coz=.0115,kp=2):
         P,I=d['P'],d['I'];s.lo=P.min(0)-coz*3;L=(P.max(0)-P.min(0)).max();s.h=h=L*coz/1.9*1.0;s.lo=P.min(0)-h*3;n=np.ceil((P.max(0)-s.lo)/h).astype(int)+4
         S,_,_,_=glb.ornek(P,I,d['N'],d['U'],1600000);V=np.zeros(n,bool);k=((S-s.lo)/h).astype(int);V[tuple(k.T)]=1;k=((P-s.lo)/h).astype(int);V[tuple(k.T)]=1;s.yuz=V
-        kap=nd.binary_closing(V,iterations=2);dol=nd.binary_fill_holes(kap)
+        kap=nd.binary_closing(V,iterations=kp) if kp else V;dol=nd.binary_fill_holes(kap)
         for a in range(3):# dilim dilim doldurma: küçük delikler gövdeyi boşaltmasın
             f=np.zeros_like(dol)
             for i in range(n[a]):q=[slice(None)]*3;q[a]=i;f[tuple(q)]=nd.binary_fill_holes(kap[tuple(q)])

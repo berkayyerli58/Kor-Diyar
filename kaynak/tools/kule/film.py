@@ -24,7 +24,7 @@ def oku(f):
 def qm(q):x,y,z,w=q.T;return np.stack([1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)],-1).reshape(-1,3,3)
 class Film:
     def __init__(s,f):
-        j,ac,im=oku(f);s.j=j;p=j['meshes'][0]['primitives'][0];a=p['attributes'];s.V=ac(a['POSITION']);s.N=ac(a['NORMAL']);s.UV=ac(a['TEXCOORD_0']);s.J=ac(a['JOINTS_0']).astype(int);s.W=ac(a['WEIGHTS_0']);s.F=ac(p['indices']).reshape(-1,3).astype(int);t=cv2.resize(im(0),(1024,1024),interpolation=cv2.INTER_AREA).astype('f4');e=cv2.resize(im(3),(1024,1024)).astype('f4') if len(j['images'])>3 else t*0;s.T=np.dstack([t,e*1.2]).astype('f4');s.nb=len(j['skins'][0]['joints']);nd=j['nodes'];s.tr=np.array([n.get('translation',[0,0,0]) for n in nd[:s.nb]]);s.pa=np.full(s.nb,-1)
+        j,ac,im=oku(f);s.j=j;p=j['meshes'][0]['primitives'][0];a=p['attributes'];s.V=ac(a['POSITION']);s.N=ac(a['NORMAL']);s.UV=ac(a['TEXCOORD_0']);s.J=ac(a['JOINTS_0']).astype(int);s.W=ac(a['WEIGHTS_0']);s.F=ac(p['indices']).reshape(-1,3).astype(int);t=cv2.resize(im(0),(2048,2048),interpolation=cv2.INTER_AREA).astype('f4');e=cv2.resize(im(3),(2048,2048)).astype('f4') if len(j['images'])>3 else t*0;s.T=np.dstack([t,e*1.2]).astype('f4');s.nb=len(j['skins'][0]['joints']);nd=j['nodes'];s.tr=np.array([n.get('translation',[0,0,0]) for n in nd[:s.nb]]);s.pa=np.full(s.nb,-1)
         for i,n in enumerate(nd[:s.nb]):
             for c in n.get('children',[]):s.pa[c]=i
         s.ib=ac(j['skins'][0]['inverseBindMatrices'])[:,12:15];s.an={x['name']:x for x in j.get('animations',[])};s.ac=ac
