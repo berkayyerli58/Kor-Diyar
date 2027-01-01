@@ -1105,5 +1105,11 @@
   "simgeler": "oyun/assets/ui/at_beceri.webp: oyunun kendi atının siluetinden kaynak/tools/ikon/at_beceri.py ile çizildi, özgün.",
   "efektler": "Beceri, kanat, yıldırım ve halka efektleri game_at_beceri.js içinde kodla üretilir; dış doku yok.",
   "sesler": "Yeni kayıt eklenmedi, oyundaki sesler kullanılır."
+ },
+ "kor_kulesi_2027_01_01": {
+  "modeller": "oyun/assets/kule/*.glb: 17 yaratık ve Mühür Taşı. Özgün; kaynak/tools/kule/ altındaki kod her birini sıfırdan yontar (hacim → ağ), boyar ve canlandırır. Dış model, tarama ya da insan şablonu kullanılmadı.",
+  "dokular": "oyun/assets/kule/*.webp: kaynak/tools/kule/doku.py ile üretildi, özgün. Ahşap: mevcut Poly Haven medieval_wood (CC0).",
+  "sesler": "oyun/assets/sfx/ku_*.mp3: kaynak/tools/ses_kule.py; lavender CC0 ses paketleri ve Freesound CC0 kayıtlarının katmanlanmış hâli. Kaynaklar hy_* ve ay_* sesleriyle aynı, lisans CC0.",
+  "simgeler": "sn_kp_kule1-3, sn_kp_efendi, mz_kule_ozu: kaynak/tools/ikon3d/kule.py ile çizildi, özgün."
  }
 }

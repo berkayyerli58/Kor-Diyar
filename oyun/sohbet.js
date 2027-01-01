@@ -29,7 +29,7 @@ function kdHerdLevel(band,camp,slot){
 // Karanlık Ağ Zindanı: oda numarasına göre [seviye, adet] (game_zindan.js ZN_MOBS ile aynı)
 const KD_ZN=[[30,34],[32,32],[34,30],[36,28],[38,26],[40,26],[42,24],[44,22],[47,20],[50,14]];
 // Kor Kulesi: kat → [yaratık seviyesi, patron seviyesi, patron can katı, yaratık can katı, adet] (src/kule_veri.js ile aynı)
-const KD_KULE=[null,[40,42,8,1.1,14],[43,45,8,1,14],[46,48,9,1.4,8],[49,51,10,1.7,9],[52,54,10,1.1,12],[55,57,12,1.5,15],[58,60,12,1.2,12],[61,63,13,1.3,10],[64,66,22,1.4,6]];
+const KD_KULE=[null,[40,42,10,1.1,14],[43,45,10,1,14],[46,48,12,1.4,8],[49,51,12,1.7,9],[52,54,13,1.1,12],[55,57,14,1.5,15],[58,60,15,1.2,12],[61,63,16,1.3,10],[64,66,24,1.4,6]];
 const KD_KULE_PAT=['','Zincirbaş','Kızılyele','Baş Cellat','Kor Yürekli Dev','Kan Kanat','Örs Kıran','Bin Kollu','Fener Taşıyan','Azhar, Kulenin Efendisi'];
 function kdKuleOf(key){let m=/^ku([1-9])_([0-9]|1[0-4])$/.exec(key);if(m){const k=KD_KULE[m[1]];return +m[2]<k[4]?{can:Math.round(kdCanOf(k[0])*k[3]),sn:12,sur:18}:null}m=/^kup([1-9])$/.exec(key);if(m){const k=KD_KULE[m[1]];return {can:Math.round(kdCanOf(k[1])*k[2]),sn:150,sur:60,boss:m[1]==='9'?KD_KULE_PAT[9]:''}}if(key==='kut3_0')return {can:Math.round(kdCanOf(46)*12),sn:150,sur:60};if(/^kut4_[0-5]$/.test(key))return {can:Math.round(kdCanOf(49)*3),sn:150,sur:60};return null}
 /* ---- Loncalar ----
