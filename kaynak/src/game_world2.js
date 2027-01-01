@@ -32,7 +32,7 @@ const MOUNTS={// rig, tören koşumunun kullandığı temel iskelet
 let mount=null,mSeq=0;
 async function rideMount(id){const my=++mSeq;
  if(mount){kdMountDispose(mount);mount=null;P.ride=null;calc();if(me){kdMountResetRider(me);me.obj.position.set(P.x,P.y,P.z);me.an.lock=0;me.an.loop('idle')}if(!id)log('Binekten indin.','#b9a98a')}
- if(!id)return;const D=MOUNTS[id];if(!D)return;if(typeof kuOn!=='undefined'&&kuOn){log('Kulede bineğe binilemez.','#ff8a70');return}let g;try{g=await loadChar(D.model)}catch(e){log('Binek modeli yüklenemedi.','#ff8a70');return}
+ if(!id)return;const D=MOUNTS[id];if(!D)return;let g;try{g=await loadChar(D.model)}catch(e){log('Binek modeli yüklenemedi.','#ff8a70');return}
  if(my!==mSeq||!me||dead||DGS.on)return;if(mount)kdMountDispose(mount);
  const ch=makeChar(g,D.h,m=>reg(m.clone()));mount=kdMountBuild(ch,id,D);scene.add(mount.obj);mount.obj.visible=false;lastPX=P.x;lastPZ=P.z;P.ride=id;calc();log(`${D.n} bineğine bindin.`,'#9fd0ff')}
 mountSoon=()=>{if(mount)rideMount(null);else if(P.mnt&&MOUNTS[P.mnt])rideMount(P.mnt);else log("Bineğin yok. Yelkor'taki Seyis Aras'tan alabilirsin.",'#b9a98a')};

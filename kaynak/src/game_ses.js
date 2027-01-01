@@ -21,7 +21,7 @@ function kdNida(buyuk,vol=buyuk?.30:.19,tur='skill',adim=0){
 }}
 // binek adımı: gerçek nal kaydı. Tırıs iki eşit vuruş, hızlı binekte üçlü dörtnal; ayı pençesi yumuşak basar.
 const KD_NAL={donkey:[1.12,[.19,.21]],deer:[1.25,[.11,.12,.23]],buffalo:[.82,[.22,.25]],bear:[.86,[.15,.29],'pati']};let kdNalN=0;
-{const _t=tickSteps;tickSteps=function(dt,mv){if(!mount)return _t(dt,mv);const q=KD_NAL[mount.id];if(!mv||dead||!q){stepT=0;return}stepT-=dt;if(stepT>0)return;const R_=q[1],k=kdNalN++%R_.length;stepT=R_[k];playSnd(q[2]||(inSafe()||znOn?'nal_tas':'nal_ot'),undefined,undefined,(k===0?.40:.31),q[0]*(k%2?1.05:.97))}}
+{const _t=tickSteps;tickSteps=function(dt,mv){if(!mount)return _t(dt,mv);const q=KD_NAL[mount.id];if(!mv||dead||!q){stepT=0;return}stepT-=dt;if(stepT>0)return;const R_=q[1],k=kdNalN++%R_.length;stepT=R_[k];playSnd(q[2]||(inSafe()||znOn||kuOn?'nal_tas':'nal_ot'),undefined,undefined,(k===0?.40:.31),q[0]*(k%2?1.05:.97))}}
 // tür: yırtıcı hırlar, otobur homurdanır, örümcek tıslar, ölü inler; kalanı yalnız darbe sesi verir
 function kdSesTuru(e){const c=cfgOf(e)||{},s=(c.model||'')+' '+(c.name||'')+' '+(e.type||'');
  return e.kind==='stone'?'':/spider|örümcek|orumcek|^zn_|akrep| zn_/i.test(s)?'sv_orum':/zomb|skel|iskelet|kemik|lanet|ölü|undead/i.test(s)?'sv_olu':/geyi|karaca|keçi|teke|koyun|koç|boğa|domuz|manda|gergedan|stag|goat|sheep|buffalo/i.test(s)?'sv_ot':/wolf|hound|mastiff|lynx|leopard|lion|tiger|bear|kurt|köpek|kaplan|pars|vaşak|ayı|aslan|tilki/i.test(s)?'sv_kedi':e.quad||c.quad?'sv_ot':'sv_olu'}

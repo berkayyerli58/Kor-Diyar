@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.306 — Kulede binek ve pet serbest
+- Kulede binek yasağı kalktı: kdAtYasak yalnız Karanlık Ağ Zindanı'nda sürer, rideMount denetimi ve kuVar'daki inme kaldırıldı. kuYoldas: kat değişince yerdeki at ve pet oyuncunun yanına gelir.
+- Kullanıcı isteğiyle oyunda denenmeden yayınlandı; yalnız derleme ve otomatik testler geçti. Kamera, sütun ve patron dövüşü binekle görülmedi.
+
 ## 2027.01.01.304 — Kor Kulesi yeniden düzenlendi
 - Kat düzeni KU_GOREV (kule_veri.js): 1 tek taş · 2 katı temizle · 3 muhafız + Baş Cellat · 4 yedi taştan gerçeği · 5 beş mühür · 6 Örs Kıran + demirci · 7 üç taş + sandık · 8 altı mangal · 9 muhafız + Kor Yürek (kordev modeli; Azhar sahneden çekildi, vuruşları bozuktu). Av aşamasında ölen geri gelmez (KUG.b bitleri).
 - kule_kosu.js: her tırmanışın altı harflik kimliği var (P.kule.run.ins); yaratık anahtarı `ku3_4@ab12cd`, duruşta `ins`. Oda ve istemci başka kimliği göstermez. Grup durumu `ki` bildirimiyle (1,2 sn) birleşir, çağrı `kg`. Kayıt: run.s, 3 sn'de bir.
