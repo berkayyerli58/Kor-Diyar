@@ -33,11 +33,30 @@ T={'mahkum':(.86,5200,[Y('scream_01'),I('human_04'),Y('breath')],[I('grunt_06'),
  'kankanat':(.60,7600,[I('monster_15'),B('675443'),Y('scream_01')],[Y('hurt_03'),B('343919')],[B('571386')],[Y('scream_02')],'kor'),
  'iblis':(.60,5600,[Y('roar_01'),B('516829'),Y('troll_01')],[B('344010'),I('monster_11')],[I('roar_06')],[B('516829')],''),
  'orskiran':(.46,4600,[B('528839'),B('516829'),I('roar_04')],[I('grunt_08'),B('344010')],[B('571386')],[I('roar_05')],'demir'),
- 'surungen':(1.0,8600,[B('811205'),I('monster_09'),Y('spit_02')],[Y('hurt_05'),I('bug_09')],[I('die_03')],[Y('alien_05')],''),
+ 'surungen':(.94,7000,[Y('monster_02'),I('attack_02'),Y('spit_02')],[Y('hurt_05'),Y('grunt_03')],[I('die_03')],[Y('monster_04')],''),
  'binkol':(.54,6600,[I('bug_08'),B('705208'),I('monster_09')],[I('bug_10'),B('743297')],[I('roar_06')],[Y('roar_03')],'bocek'),
  'golge':(.62,4200,[Y('breath'),I('breath_02'),Y('scream_01')],[Y('ooh')],[Y('scream_02')],[I('breath_02')],'ruzgar'),
  'fener':(.44,4200,[Y('scream_02'),B('475483'),Y('ooh')],[Y('scream_01'),I('grunt_06')],[B('571386')],[Y('howl')],'ruzgar'),
- 'efendi':(.40,4800,[B('528839'),B('728185'),B('516829')],[B('344010'),I('grunt_07')],[B('571386')],[B('705208')],'kor')}
+ 'efendi':(.40,4800,[B('528839'),B('728185'),B('516829')],[B('344010'),I('grunt_07')],[B('571386')],[B('705208')],'kor'),
+ # 301: çeşit yaratıkları
+ 'gezgin':(.90,6800,[Y('hurt_01'),Y('monster_05'),Y('alien_02')],[Y('hurt_03'),Y('grunt_02')],[I('die_03')],[Y('scream_01')],''),
+ 'golge2':(.78,5400,[M('Attack6'),M('Attack10'),I('human_02')],[M('Hit6'),M('Hit17')],[M('Death5')],[M('InhumanGrowl5')],'demir'),
+ 'cehennem':(.60,6400,[B('332176'),B('743297'),B('675443')],[B('344010'),Y('hurt_04')],[B('343919')],[B('675443')],'zincir'),
+ 'demirdiken':(.74,7200,[I('monster_16'),Y('alien_04'),B('743297')],[I('monster_10'),Y('hurt_05')],[I('die_04')],[Y('roar_03')],'tas'),
+ 'ogre':(.54,5000,[I('attack_03'),Y('troll_02'),B('344004')],[I('grunt_09'),Y('troll_03')],[B('571386')],[Y('roar_01')],''),
+ 'saman':(.72,6000,[M('InhumanAttack2'),I('human_05'),M('InhumanAttack4')],[M('InhumanHit1'),I('human_06')],[M('InhumanDeath2')],[M('InhumanMoan2')],''),
+ 'gargoyl':(.70,6000,[I('monster_12'),Y('alien_06'),B('675443')],[Y('monster_06'),Y('hurt_02')],[I('monster_14')],[I('monster_17')],'tas'),
+ 'diken':(.58,5600,[Y('roar_02'),I('monster_18'),I('attack_03')],[Y('monster_07'),Y('grunt_05')],[Y('roar_03')],[Y('roar_01')],''),
+ 'maymun':(1.05,9000,[Y('scream_01'),I('monster_19'),I('alien_07')],[Y('hurt_02'),Y('monster_03')],[Y('hurt_03')],[I('monster_20')],''),
+ 'ucurum':(.66,5600,[M('InhumanAttack1'),M('InhumanAttack3'),Y('breath')],[M('InhumanHit1'),I('breath_02')],[M('InhumanDeath1')],[M('InhumanGrowl1')],'ruzgar'),
+ 'korkanat':(.52,5200,[B('528839'),B('743297'),M('InhumanGrowl2')],[B('344010'),I('grunt_08')],[M('InhumanDeath3')],[B('705208')],'kor'),
+ 'bocek':(.72,8200,[Y('bug_03'),I('bug_05'),B('811205')],[I('bug_07'),Y('bug_02')],[I('bug_12')],[I('alien_08')],'bocek'),
+ 'akrep':(.84,8600,[B('811205'),Y('scream_02'),I('bug_06')],[I('bug_10'),Y('hurt_04')],[Y('scream_02')],[M('InhumanMoan')],'bocek'),
+ 'kese':(.60,5200,[Y('spit_01'),I('slime_02'),Y('burp_01')],[I('slime_01'),I('slime_03')],[I('slime_04')],[Y('burp_02')],''),
+ 'karabasan':(.88,8800,[Y('scream_02'),Y('scream_01'),I('breath_02')],[Y('ooh'),Y('hurt_05')],[Y('scream_01')],[Y('scream_02')],'ruzgar'),
+ 'revenant':(.64,7000,[I('monster_15'),I('alien_09'),B('675443')],[I('alien_10'),Y('hurt_03')],[I('monster_08')],[Y('alien_01')],'ruzgar'),
+ 'sovalye':(.62,4600,[I('human_07'),M('Attack12'),I('human_03')],[M('Hit19'),I('grunt_07')],[I('die_01')],[M('InhumanGrowl6')],'demir'),
+ 'derin':(.50,4200,[Y('burble_01'),B('705208'),I('monster_13')],[Y('burble_02'),I('monster_11')],[I('roar_06')],[Y('howl')],'')}
 def ek(t,n,s):
     if t=='zincir':return [(al(R(f'chain_0{1+n%3}'),0,s,.8,120,8000),.05,.34)]
     if t=='tas':return [(al(P(f'debris-{1+n%4}'),0,s,.62,50,5200),.0,.62)]

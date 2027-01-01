@@ -3,7 +3,7 @@
    Aynı kattaki herkes aynı kattadır: yaratık ve patron canı ortak odadan, görev durumu küçük bildirimlerle eşitlenir. */
 let kuOn=false,kuKat=0,kuYukleniyor=false,KUG=null,kuSaveT=0,kuHuntT=0,kuSimsekT=4,kuSonMsj=null;
 const KU_SLOT={},kuHere=()=>P.x>5500&&navRegion(P.x,P.z)==='kule',kuL=()=>[P.x-kuX(kuKat),P.z],kuOf=x=>Math.round((x-KUO)/KU_ARA)+1;
-const KU_BAS=KU_R-4.5,kuPZ=k=>k===9?-25:-20,kuG=()=>KU_GOREV[kuKat].asama[KUG.ev],kuSinir=(e,o)=>{e.kuTavan=Math.ceil(e.maxhp*o)}; // giriş yeri, patronun yeri, süren aşama, tek vuruş sınırı
+const KU_BAS=KU_R-4.5,kuPZ=k=>k===9?-25:-20,kuG=()=>{const L=KU_GOREV[kuKat].asama;return L[KUG.ev]||L[0]},kuSinir=(e,o)=>{e.kuTavan=Math.ceil(e.maxhp*o)}; // giriş yeri, patronun yeri, süren aşama, tek vuruş sınırı
 const kuP=()=>P.kule||={acik:1,olum:0,fetih:0,dem:0};
 {const _r=navRegion;navRegion=function(x,z){if(x>5500){const k=kuOf(x);return k>=1&&k<=KU_KAT_SAYI&&Math.abs(z)<=KU_R+3&&Math.abs(x-kuX(k))<=KU_R+3?'kule':''}return _r(x,z)}}
 {const _h=H;H=function(x,z){return x>5500?0:_h(x,z)}}
@@ -11,28 +11,36 @@ const kuP=()=>P.kule||={acik:1,olum:0,fetih:0,dem:0};
 {const _h=huntSafe;huntSafe=function(b,x,z){return x>5500?walkable(x,z):_h(b,x,z)}}
 {const _s=inSafe;inSafe=function(){return kuHere()?false:_s()}}
 {const _z=zoneName;zoneName=function(){return kuHere()?'Kor Kulesi · '+kuKat+'. Kat · '+KU_KATLAR[kuKat][0]:_z()}}
-const kuTaslar=()=>KU_SLOT[kuKat]?.filter(s=>s.type==='ku_tas')||[],kuTasEngel=(x,z)=>{for(const s of kuTaslar())if(s.ent&&!s.ent.dead&&Math.hypot(x-s.pos[0],z-s.pos[1])<1.15)return true;return false};
+const kuTaslar=()=>KU_SLOT[kuKat]?.filter(s=>s.type==='ku_tas')||[],kuTasEngel=(x,z)=>{for(const s of kuTaslar())if(s.ent&&!s.ent.dead&&Math.hypot(x-s.pos[0],z-s.pos[1])<1.5)return true;return false};
 // Mühür Taşı yürünmez bir yerdir; vuruşun yolu taşın yüzünde biter, yoksa yakın dövüş ve beceriler taşa hiç işlemez.
-function kuTasUc(ax,az,bx,bz){if(!(bx>5500)||!kuOn)return null;for(const s of kuTaslar())if(s.ent&&Math.hypot(bx-s.pos[0],bz-s.pos[1])<.3){const d=Math.hypot(ax-bx,az-bz);return d<=1.3?[ax,az]:[bx+(ax-bx)/d*1.3,bz+(az-bz)/d*1.3]}return null}
+function kuTasUc(ax,az,bx,bz){if(!(bx>5500)||!kuOn)return null;for(const s of kuTaslar())if(s.ent&&Math.hypot(bx-s.pos[0],bz-s.pos[1])<.3){const d=Math.hypot(ax-bx,az-bz);return d<=1.65?[ax,az]:[bx+(ax-bx)/d*1.65,bz+(az-bz)/d*1.65]}return null}
 {const m=moveOk;moveOk=function(ax,az,bx,bz){const u=kuTasUc(ax,az,bx,bz);return u?m(ax,az,...u):m(ax,az,bx,bz)};const l=losOk;losOk=function(ax,az,bx,bz){const u=kuTasUc(ax,az,bx,bz);return u?l(ax,az,...u):l(ax,az,bx,bz)}}
 /* ---------------- yaratıkların kaydı ---------------- */
-async function kuModel(t){const tip='ku_'+t;if(STARTER_MODELS.has(tip))return;const tas=t==='tas',T=KU_TUR[t],k=tas?kuKat:T[1],K=KU_KATLAR[k],pat=!!T?.[2],lvl=pat?K[2]:K[1];
+// Uzak görünüm seviyeleri model dosyasındadır (tools/kule/model.py · uzak): her seviyenin kendi köşeleri vardır
+async function kuUzak(g,ek){let o=null;g.scene.traverse(q=>{if(q.isSkinnedMesh)o=q});if(!o||!ek.uzak)return;const G=o.geometry,al=i=>g.parser.getDependency('accessor',i);if(!G.boundingSphere)G.computeBoundingSphere();LODG.set(G,[G,...await Promise.all(ek.uzak.map(async q=>{const y=new THREE.BufferGeometry(),A=await Promise.all(q.map(al));['position','normal','uv','skinIndex','skinWeight'].forEach((k,i)=>y.setAttribute(k,A[i]));y.setIndex(A[5]);y.boundingBox=G.boundingBox;y.boundingSphere=G.boundingSphere;y.userData={...G.userData,kdLOD:true};return y}))])}
+// Bırakılan resim hemen silinir: yükleyicinin önbelleği resmi elinde tuttuğundan çöp toplayıcı bunu yapamaz.
+const kuDokuSil=m=>{for(const q of['map','normalMap','roughnessMap','aoMap','metalnessMap','emissiveMap']){const t=m[q];if(t){t.dispose();t.image?.close?.()}}};
+async function kuModel(t){const tip='ku_'+t;if(STARTER_MODELS.has(tip))return;const tas=t==='tas',T=KU_TUR[t],k=tas||!T[2]?kuKat:T[1],K=KU_KATLAR[k],pat=!!T?.[2],lvl=pat?K[2]:K[1];
  const g0=await kdLoadAsset('assets/kule/'+t+'.glb',{profile:'native',fresh:true});let ek={};g0.scene.traverse(o=>{if(o.userData?.kule)ek=o.userData.kule});ek=g0.userData?.kule||g0.scene.userData?.kule||ek;
  g0.scene.updateMatrixWorld(true);let boy=ek.boy||2;const hedef=tas?4.1:T[3],size=tas?1.5:T[4],olc=hedef/boy/size,sar=new THREE.Group();g0.scene.scale.multiplyScalar(olc);sar.add(g0.scene);
- const klip=g0.animations;for(const c of klip){const kl=ek.klip?.[c.name];c.userData={kdAnimal:true,kdMove:kl,...(/^atk|^ozel/.test(c.name)?{kdHit:c.duration*(kl==='yer'?.52:kl==='dalis'?.64:.43)}:{})}}
+ const klip=g0.animations;for(const c of klip){const kl=ek.klip?.[c.name];c.userData={kdAnimal:true,kdMove:kl,...(/^atk|^ozel/.test(c.name)?{kdHit:c.duration*(/^yer/.test(kl)?.52:kl==='dalis'?.64:.43)}:{})}}
  if(tas)for(const a of['walk','run'])klip.push(Object.assign(klip.find(c=>c.name==='idle').clone(),{name:a}));
- sar.traverse(o=>{if(o.isMesh&&!tas)o.material.color?.setScalar(.80);if(o.isMesh)for(const q of['map','normalMap','roughnessMap','aoMap','metalnessMap','emissiveMap'])znBoy(o.material[q])});await buildCharLOD(sar);
+ sar.traverse(o=>{if(o.isMesh&&!tas)o.material.color?.setScalar(.80);if(o.isMesh)for(const q of['map','normalMap','roughnessMap','aoMap','metalnessMap','emissiveMap'])znBoy(o.material[q])});await kuUzak(g0,ek);
  const gd=q=>(ek.gait?.[q]||(q==='walk'?1:2.5))*olc/2.4;
  STARTER_MODELS.set(tip,{scene:sar,animations:klip,userData:{kdMeshyAnimal:true,kdSpider:true,kdKule:true,kdH:hedef/size,kdSpan:Math.max(.5,(ek.en||.7)*olc),kdHareket:{},kdGait:{walk:gd('walk'),run:gd('run')}}});
  const hp=tas?Math.round(kdMobHp(lvl)*KU_TAS_CAN):Math.round(kdMobHp(lvl)*(pat?K[3]:K[4]));
- const d={name:tas?'Mühür Taşı':T[0],model:tip,lvl,band:6,quad:tas||/tazi|kordev|surungen|binkol/.test(t),hp,atk:kdMobAtk(lvl),def:tas?Math.round(kdMobDef(lvl)*.8):kdMobDef(lvl),spd:tas?0:T[5],exp:Math.round((10+5*lvl+.55*lvl*lvl)*(tas?6:pat?k===9?34:12:1.35)),gold:Math.round((3+lvl*3.1)*(tas?4:pat?k===9?40:14:1.2)),size,aggro:pat?90:13,...(pat?{menzil:2.2+size*1.25}:{}),count:0,zx:kuX(k),zz:0,zr:20,skill:'Kor Darbesi',sMult:1.5,sCd:8,respawn:pat?150:tas?150:12,color:'#8c6a5a',passive:false};
+ const d={name:tas?'Mühür Taşı':T[0],model:tip,lvl,band:6,quad:tas||/tazi|cehennem|gezgin|gargoyl|demirdiken|akrep|bocek|kese/.test(t),hp,atk:kdMobAtk(lvl),def:tas?Math.round(kdMobDef(lvl)*.8):kdMobDef(lvl),spd:tas?0:T[5],exp:Math.round((10+5*lvl+.55*lvl*lvl)*(tas?6:pat?k===9?34:12:1.35)),gold:Math.round((3+lvl*3.1)*(tas?4:pat?k===9?40:14:1.2)),size,aggro:pat?90:13,...(pat?{menzil:2.2+size*1.25}:{}),count:0,zx:kuX(k),zz:0,zr:20,skill:'Kor Darbesi',sMult:1.5,sCd:8,respawn:pat?150:tas?150:12,color:'#8c6a5a',passive:false};
  YELKOR_STARTERS[tip]=d;DEF.monsters[tip]={...d,starterId:tip};CFG.monsters[tip]={...d,starterId:tip};ZMAT[tip]='shade'}
 // Bırakılan katın modelleri ekran kartından silinir
-function kuModelBirak(t){const tip='ku_'+t,g=STARTER_MODELS.get(tip);if(!g)return;for(const c of HUNT_POOL.get(tip)||[]){c.mixer.stopAllAction();c.mixer.uncacheRoot(c.mixer.getRoot());for(const m of c.mats){const i=csmMats.indexOf(m);if(i>=0)csmMats.splice(i,1);m.dispose()}c.obj.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()})}HUNT_POOL.delete(tip);STARTER_MODELS.delete(tip);g.scene.traverse(o=>{if(!o.isMesh)return;for(const l of LODG.get(o.geometry)||[])l?.dispose?.();o.geometry.dispose();for(const q of['map','normalMap','roughnessMap','aoMap','metalnessMap','emissiveMap'])o.material[q]?.dispose();o.material.dispose()})}
-const kuKatTur=k=>Object.keys(KU_TUR).filter(t=>KU_TUR[t][1]===k).concat(k===9?['golge']:[],['tas']);
-function kuSlotlar(k){if(KU_SLOT[k])return KU_SLOT[k];const L=[],X=kuX(k),mob=Object.keys(KU_TUR).find(t=>KU_TUR[t][1]===k&&!KU_TUR[t][2])||'golge',pat=Object.keys(KU_TUR).find(t=>KU_TUR[t][1]===k&&KU_TUR[t][2]),P_=[];
- for(let i=0;P_.length<KU_ADET[k]&&i<900;i++){const a=i*2.39996+k,r=10+(KU_R-17)*Math.sqrt((i%31+.5)/31),x=Math.round(Math.sin(a)*r*10)/10,z=Math.round(Math.cos(a)*r*10)/10;if(z>KU_R-15&&Math.abs(x)<12||!kuWalk(k,x,z)||!kuWalk(k,x+1.2,z)||!kuWalk(k,x-1.2,z)||!kuWalk(k,x,z+1.2)||!kuWalk(k,x,z-1.2)||P_.some(p=>Math.hypot(p[0]-x,p[1]-z)<4)||(KU_NOKTA[k]||[]).concat(KU_TASY[k]).some(p=>Math.hypot(p[0]-x,p[1]-z)<3.2))continue;P_.push([x,z])}
- P_.forEach(([x,z],i)=>L.push({id:'ku'+k+'_'+i,type:'ku_'+mob,pos:[x+X,z],ent:null,readyAt:0,pack:'ku'+k+'p'+(i%4),no:i,kat:k}));
+function kuModelBirak(t){const tip='ku_'+t,g=STARTER_MODELS.get(tip);if(!g)return;for(const c of HUNT_POOL.get(tip)||[]){c.mixer.stopAllAction();c.mixer.uncacheRoot(c.mixer.getRoot());for(const m of c.mats){const i=csmMats.indexOf(m);if(i>=0)csmMats.splice(i,1);m.dispose()}c.obj.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()})}HUNT_POOL.delete(tip);STARTER_MODELS.delete(tip);g.scene.traverse(o=>{if(!o.isMesh)return;for(const l of LODG.get(o.geometry)||[])l?.dispose?.();o.geometry.dispose();kuDokuSil(o.material);o.material.dispose()})}
+const kuKatTur=k=>[...KU_KAT_TUR(k),Object.keys(KU_TUR).find(t=>KU_TUR[t][1]===k&&KU_TUR[t][2]),'tas'];
+// Slotlar: beşli gruplar kata eşit dağılır; gruptakiler birbirine 2–3 m yakın durur
+function kuSlotlar(k){if(KU_SLOT[k])return KU_SLOT[k];const L=[],X=kuX(k),pat=Object.keys(KU_TUR).find(t=>KU_TUR[t][1]===k&&KU_TUR[t][2]),P_=[],O=[],nok=(KU_NOKTA[k]||[]).concat(KU_TASY[k]),bos=(x,z,u)=>!(z>KU_R-15&&Math.abs(x)<12)&&kuWalk(k,x,z)&&kuWalk(k,x+u,z)&&kuWalk(k,x-u,z)&&kuWalk(k,x,z+u)&&kuWalk(k,x,z-u)&&!nok.some(p=>Math.hypot(p[0]-x,p[1]-z)<3.0),G=Math.ceil(KU_ADET[k]/KU_SLOT_BOY),yv=v=>Math.round(v*10)/10;
+ // grubun beş yeri; sığmazsa grup yer değiştirir
+ const bes_=(x,z,a)=>{const B=[];for(let j=0;j<16&&B.length<KU_SLOT_BOY;j++){const b=a+j*2.39996,r=j?1.5+.42*Math.sqrt(j)*1.5:0,q=[yv(x+Math.sin(b)*r),yv(z+Math.cos(b)*r)];if(bos(q[0],q[1],1)&&!B.some(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<2.15))B.push(q)}return B};
+ for(let ara=17;O.length<G&&ara>6;ara-=1.5)for(let i=0;i<420&&O.length<G;i++){const a=i*2.39996+k*1.7,r=9+(KU_R-17)*Math.sqrt((i%53+.5)/53),x=Math.sin(a)*r,z=Math.cos(a)*r;if(O.some(p=>Math.hypot(p[0]-x,p[1]-z)<ara))continue;const B=bes_(x,z,a);if(B.length===KU_SLOT_BOY){O.push([x,z]);P_.push(...B)}}
+ // oda yalnız bu sayıyı tanır
+ P_.slice(0,KU_ADET[k]).forEach(([x,z],i)=>L.push({id:'ku'+k+'_'+i,type:'ku_'+kuSlotTur(k,i),pos:[x+X,z],ent:null,readyAt:0,pack:'ku'+k+'p'+Math.floor(i/KU_SLOT_BOY),no:i,kat:k}));
  KU_TASY[k].forEach(([x,z],i)=>L.push({id:'kut'+k+'_'+i,type:'ku_tas',pos:[x+X,z],ent:null,readyAt:0,pack:'kut'+k,no:i,kat:k}));
  L.push({id:'kup'+k,type:'ku_'+pat,pos:[X,kuPZ(k)],ent:null,readyAt:0,pack:'kup',pat:1,kat:k});return KU_SLOT[k]=L}
 /* ---------------- görev durumu ----------------
@@ -47,13 +55,13 @@ function kuNokB(){const L=KU_GOREV[kuKat].asama,i=L.findIndex(q=>['muhur','ates'
 function kuAsama(ev,n=0,b=0,cag=0){const g=KUG;Object.assign(g,{ev,n,b,cag,dalgaT:0,olen:null});kuSonMsj=null;for(const s of KU_SLOT[kuKat]){if(s.type==='ku_tas'){if(s.ent&&!s.ent.dead&&!kuAcik(s)){kuDagil(s.ent);releaseHuntSlot(s)}s.readyAt=0;s.say=0}else if(!s.ent)s.readyAt=Math.min(s.readyAt,now+1.5)}navReset();kuYaz(kuG().yaz);kuSes(kuG().tur==='tas'||kuG().tur==='gercek'?'ku_titre':'ku_kor',0,0,.8);if(kuG().tur==='tas')kdImpactKick('boss');kuNesneGuncel()}
 // Hangi yuva şu an açık: dalga, pusu, patron ve çağrı burada belirlenir
 function kuAcik(s){const g=KUG,G=KU_GOREV[s.kat].asama[g.ev];if(s.pat)return g.as===2;if(s.type==='ku_tas')return g.as===0&&!(g.b>>s.no&1)&&(G.tur==='tas'?s.no>=G.bas&&s.no<G.bas+G.n:G.tur==='gercek'&&s.no<KU_GERCEK);if(g.as>=2)return s.no<g.cag;if(g.as===1)return false;
- if(G.tur==='dalga'){const [w,a,z]=kuDalga(g.n),o=w%2*12;return s.no>=o&&s.no<o+z-a&&now>=g.dalgaT&&!g.olen?.has(s.id)}
- if(G.tur==='tas'||G.tur==='gercek')return s.no<8+Math.min(8,g.cag);if(G.tur==='ates')return s.no<8+2*kuBit(g.b);return true}
+ if(G.tur==='dalga'){const [w,a,z]=kuDalga(g.n),o=w%2*15;return s.no>=o&&s.no<o+z-a&&now>=g.dalgaT&&!g.olen?.has(s.id)}
+ if(G.tur==='tas'||G.tur==='gercek')return s.no<10+Math.min(10,g.cag);if(G.tur==='ates')return s.no<10+2*kuBit(g.b);return true}
 function kuAkis(dt){const g=KUG;if(!g)return;const L=KU_SLOT[kuKat];
  for(const s of L){const e=s.ent;if(!e)continue;if(!e.dead){s.say=0;continue}if(s.say)continue;s.say=1;
   if(s.pat){if(g.as<3){g.as=3;g.t=now;kuKatBitti(e)}continue}
   if(s.type==='ku_tas'){if(g.as===0){g.b|=1<<s.no;kuTasKirildi(s,e)}continue}
-  if(g.as===0){const T=kuG().tur,m0=kuMuhurVar(g.n),a0=kuAnahtarVar(g.n),w0=kuDalga(g.n)[0];g.n++;if(T==='dalga'){(g.olen||=new Set()).add(s.id);const w=kuDalga(g.n)[0];if(w>w0&&g.n<kuG().n){g.olen=null;g.dalgaT=now+5;for(const q of L)if(q.no>=w%2*12&&!q.ent)q.readyAt=0;kuYaz((w+1)+'. dalga geliyor! '+KU_DALGA[w]+' iblis.');kuSes('ku_kor',0,0,.8)}}
+  if(g.as===0){const T=kuG().tur,m0=kuMuhurVar(g.n),a0=kuAnahtarVar(g.n),w0=kuDalga(g.n)[0];g.n++;if(T==='dalga'){(g.olen||=new Set()).add(s.id);const w=kuDalga(g.n)[0];if(w>w0&&g.n<kuG().n){g.olen=null;g.dalgaT=now+5;for(const q of L)if(q.no>=w%2*15&&!q.ent)q.readyAt=0;kuYaz((w+1)+'. dalga geliyor! '+KU_DALGA[w]+' iblis.');kuSes('ku_kor',0,0,.8)}}
    if(T==='muhur'&&kuMuhurVar(g.n)>m0){kuDuyuru('Mühür düştü','Boş bir kaidenin yanına götür');znSac(e.x,1,e.z,30,1,5)}
    if(T==='anahtar'&&kuAnahtarVar(g.n)>a0){kuDuyuru('Anahtar düştü','Beş sandıktan birini seç');znSac(e.x,1,e.z,30,1,5);playSnd('metal',e.x,e.z,.7,.8)}}}
  if(g.as===0&&kuBitti()){if(g.ev<KU_GOREV[kuKat].asama.length-1)kuAsama(g.ev+1);else{g.as=1;g.t=now;kuPatronGeliyor()}}
@@ -73,12 +81,12 @@ function kuKatBitti(e){const q=kuP(),k=kuKat,son=k===KU_KAT_SAYI;playSnd('shatte
  if(k===6)later(2.4,kuDemirciGel);kuNesneGuncel();save()}
 function kuTasKirildi(s,e){playSnd('shatter',e.x,e.z,1,.55);kuSes('ku_tas',e.x-kuX(kuKat),e.z,1);kdImpactKick('boss');znHalka(e.x,e.z,12,1,1,1);znSac(e.x,1.5,e.z,90,1,9,{r:1,yuk:1.5});kuAlevPus(e.x,1,e.z,24,2.4);
  navReset();const G=kuG();KUG.cag+=2;if(G.tur==='gercek'){if(s.no!==kuSecim(4,KUG.tur,KU_GERCEK)){KUG.cag+=2;kuYaz('Bu taş sahteydi! Muhafızlar uyandı. Kıvılcım saçan taşı ara.')}}else{const k=G.n-kuBit(KUG.b);if(k>0)kuYaz('Mühür Taşı kırıldı! '+k+' taş kaldı.')}
- for(const q of KU_SLOT[kuKat])if(!q.pat&&q.type!=='ku_tas'&&q.no<8+KUG.cag&&!q.ent)q.readyAt=Math.min(q.readyAt,now+1)}
+ for(const q of KU_SLOT[kuKat])if(!q.pat&&q.type!=='ku_tas'&&q.no<10+KUG.cag&&!q.ent)q.readyAt=Math.min(q.readyAt,now+1)}
 /* ---------------- yönlendirme yazısı: yetkili duyurusunun şeridi; yalnız bu katta bulunan oyuncunun ekranında açılır ---------------- */
 let kuYazT=0;
 function kuYaz(y){if(!y||!kuOn)return;kuYazT=now;for(let i=kdDuyQ.length-1;i>=0;i--)if(kdDuyQ[i].kule)kdDuyQ.splice(i,1);kdDuyQ.unshift({body:y,ust:'Kor Kulesi · '+kuKat+'. Kat',kule:1});log('Kule: '+y,'#ffcf92');kdDuyNext()}
 function kuYazSil(){for(let i=kdDuyQ.length-1;i>=0;i--)if(kdDuyQ[i].kule)kdDuyQ.splice(i,1);const e=$('#kd-duyuru');if(e?.dataset.kule)e.hidden=true}
-function kuHatir(){const G=kuG(),g=KUG,k=G.n-g.n;return G.tur==='av'?k<G.n?k+' '+KU_TUR[KU_SLOT[kuKat][0].type.slice(3)][0]+' kaldı. Hepsini yen!':G.yaz:G.tur==='tas'?(G.n-kuBit(g.b))+' Mühür Taşı kaldı. Haritadaki sarı noktalara git ve kes!':G.tur==='ates'?(G.n-kuBit(g.b))+' mangal kaldı. Yanında bekleyip yak!':G.yaz}
+function kuHatir(){const G=kuG(),g=KUG,k=G.n-g.n;return G.tur==='av'?k<G.n?k+' '+'yaratık kaldı. Hepsini yen!':G.yaz:G.tur==='tas'?(G.n-kuBit(g.b))+' Mühür Taşı kaldı. Haritadaki sarı noktalara git ve kes!':G.tur==='ates'?(G.n-kuBit(g.b))+' mangal kaldı. Yanında bekleyip yak!':G.yaz}
 const kuYukari=()=>kuKat===9?'Kule fethedildi! Ödülünü topla ve güney kapısından çık.':'Kapı açıldı! Kuzey kapısından '+(kuKat+1)+'. kata çık.'+(kuKat===6?' Kule Demircisi de seni bekliyor.':'');
 function kuTirmanis(){const q=kuP();if(!q.bas)return '';const n=Math.max(0,Math.floor((Date.now()-q.bas)/1000));return 'Tırmanış '+Math.floor(n/60)+' dk '+String(n%60).padStart(2,'0')+' sn'}
 /* ---------------- ortak durum ---------------- */
@@ -115,7 +123,7 @@ async function kuYukle(k){const ilk=!kuOn;PAUSED_LD=true;kuYukleniyor=true;KLD.h
  try{step(.05,'Merdivenler çıkılıyor');for(const q of Object.keys(KU_KAT))if(+q!==k)kuKatSil(+q);await new Promise(r=>setTimeout(r,30));const K=await kuKatKur(k,step);if(!K.nesne)kuNesneKur(K);kuKat=k;kuSlotlar(k);step(.78,'Yaratıklar uyanıyor');const T=kuKatTur(k);for(const t of Object.keys(KU_TUR).concat('tas'))if(!T.includes(t)||t==='tas')kuModelBirak(t);await Promise.all(T.map(kuModel));
   for(let i=0;i<240&&Object.entries(zndT).some(([a,t])=>a.startsWith('ku_k')&&!t.userData.ok);i++)await new Promise(r=>setTimeout(r,50));step(.95,'Kapı açılıyor');znEfekt();kuEfekt();navReset();return K}
  finally{kuYukleniyor=false;PAUSED_LD=false;setTimeout(()=>{KLD.classList.add('out');setTimeout(()=>KLD.hidden=true,420)},500)}}
-function kuKatSil(k){const K=KU_KAT[k];if(!K)return;for(const s of KU_SLOT[k]||[])if(s.ent)releaseHuntSlot(s);scene.remove(K.root);K.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});K.hacim.A.dispose();K.hacim.B.dispose();for(const id of Object.keys(kuMatK))if(id.endsWith(String(k))){const m=kuMatK[id],i=csmMats.indexOf(m);if(i>=0)csmMats.splice(i,1);m.dispose();delete kuMatK[id]}delete KU_KAT[k];delete KU_SLOT[k]}
+function kuKatSil(k){const K=KU_KAT[k];if(!K)return;for(const s of KU_SLOT[k]||[])if(s.ent)releaseHuntSlot(s);scene.remove(K.root);K.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});K.hacim.A.dispose();K.hacim.B.dispose();for(const id of Object.keys(kuMatK))if(id.endsWith(String(k))){const m=kuMatK[id],i=csmMats.indexOf(m);if(i>=0)csmMats.splice(i,1);if(id.startsWith('esya_'))kuDokuSil(m);m.dispose();delete kuMatK[id]}delete KU_KAT[k];delete KU_SLOT[k]}
 function kuIsikTak(){for(let i=LSRC.length-1;i>=0;i--)if(LSRC[i].position.x>5500)LSRC.splice(i,1);LSRC.push(...KU_KAT[kuKat].isik)}
 function kuSahne(ac){ // dünya gizlenir, hacim ışığı ve kamera kuleye göre ayarlanır
  if(ac){if(znOn)znLeave();if(skBase.on)skLeave();if(typeof ayBase!=='undefined'&&ayBase.on)ayLeave();if(!kuOn){Object.assign(kuBase,{bg:scene.background,off:sunOff.clone(),dir:csm?csm.lightDirection.clone():null,far:camera.far,exp:renderer.toneMappingExposure,bgi:scene.backgroundIntensity,env:scene.environmentIntensity,A:ZN_U.zA.value,B:ZN_U.zB.value,O:ZN_U.zO.value.clone(),S:ZN_U.zS.value.clone(),gizli:[]});

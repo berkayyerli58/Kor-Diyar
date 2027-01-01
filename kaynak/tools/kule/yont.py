@@ -297,13 +297,15 @@ def uret(y,S,ad,cikti,tex=2048,butce=(22000,7000),olcek=1.,anim=None,onizle=None
     return V,F
 def web(a,q,s=None):
     a=(np.clip(a,0,1)*255+.5).astype('u1');a=cv2.resize(a,(s,s),interpolation=cv2.INTER_AREA) if s and s!=a.shape[0] else a;return cv2.imencode('.webp',cv2.cvtColor(a,cv2.COLOR_RGB2BGR),[cv2.IMWRITE_WEBP_QUALITY,q])[1].tobytes()
-def glb_yaz(ad,cikti,V,N,UV,F,J,Wg,kemik,tx,tex,anim=None,olc=1.):
+def glb_yaz(ad,cikti,V,N,UV,F,J,Wg,kemik,tx,tex,anim=None,olc=1.,uzak=()):
     buf=bytearray();vi=[];ac_=[]
     def view(b,t=None):
         while len(buf)%4:buf.append(0)
         vi.append({'buffer':0,'byteOffset':len(buf),'byteLength':len(b),**({'target':t} if t else {})});buf.extend(b);return len(vi)-1
     def ac(a,ct,ty,t=None,**k):ac_.append({'bufferView':view(np.ascontiguousarray(a).tobytes(),t),'componentType':ct,'count':len(a),'type':ty,**k});return len(ac_)-1
-    P=V.astype('<f4');at={'POSITION':ac(P,5126,'VEC3',34962,min=P.min(0).tolist(),max=P.max(0).tolist()),'NORMAL':ac(nrm(N).astype('<f4'),5126,'VEC3',34962),'TEXCOORD_0':ac(UV.astype('<f4'),5126,'VEC2',34962),'JOINTS_0':ac(J.astype('u1'),5121,'VEC4',34962),'WEIGHTS_0':ac(Wg.astype('u1'),5121,'VEC4',34962,normalized=True)};ix=ac(F.ravel().astype('<u2' if len(P)<65536 else '<u4'),5123 if len(P)<65536 else 5125,'SCALAR',34963)
+    def ag(V,N,UV,F,J,Wg):
+        P=V.astype('<f4');at={'POSITION':ac(P,5126,'VEC3',34962,min=P.min(0).tolist(),max=P.max(0).tolist()),'NORMAL':ac(nrm(N).astype('<f4'),5126,'VEC3',34962),'TEXCOORD_0':ac(UV.astype('<f4'),5126,'VEC2',34962),'JOINTS_0':ac(J.astype('u1'),5121,'VEC4',34962),'WEIGHTS_0':ac(Wg.astype('u1'),5121,'VEC4',34962,normalized=True)};return at,ac(F.ravel().astype('<u2' if len(P)<65536 else '<u4'),5123 if len(P)<65536 else 5125,'SCALAR',34963)
+    at,ix=ag(V,N,UV,F,J,Wg);uz=[[*a.values(),i] for a,i in(ag(*q) for q in uzak)]
     ads=[k[0] for k in kemik];ib=np.tile(np.eye(4,dtype='<f4'),(len(kemik),1,1))
     for i,k in enumerate(kemik):ib[i,3,:3]=-k[2]
     ibm=ac(ib.reshape(-1,16),5126,'MAT4');nodes=[]
@@ -320,7 +322,7 @@ def glb_yaz(ad,cikti,V,N,UV,F,J,Wg,kemik,tx,tex,anim=None,olc=1.):
             sm.append({'input':ta,'output':ac((q*32767).round().astype('<i2'),5122,'VEC4',normalized=True),'interpolation':'LINEAR'});ch.append({'sampler':len(sm)-1,'target':{'node':ads.index(b),'path':'rotation'}})
         for b,q in poz.items():sm.append({'input':ta,'output':ac((q*olc).astype('<f4'),5126,'VEC3'),'interpolation':'LINEAR'});ch.append({'sampler':len(sm)-1,'target':{'node':ads.index(b),'path':'translation'}})
         an.append({'name':nm,'channels':ch,'samplers':sm})
-    g={'asset':{'version':'2.0','generator':'Kor Diyar yont.py'},'scene':0,'scenes':[{'nodes':[0,len(kemik)],'extras':{'kule':{**ekb,'boy':round(boy,3),'en':round(float(np.abs(V[:,0]).max()),3)}}}],'nodes':nodes,'meshes':[{'primitives':[{'attributes':at,'indices':ix,'material':0}]}],'skins':[{'joints':list(range(len(kemik))),'inverseBindMatrices':ibm,'skeleton':0}],
+    g={'asset':{'version':'2.0','generator':'Kor Diyar yont.py'},'scene':0,'scenes':[{'nodes':[0,len(kemik)],'extras':{'kule':{**ekb,**({'uzak':uz} if uz else {}),'boy':round(boy,3),'en':round(float(np.abs(V[:,0]).max()),3)}}}],'nodes':nodes,'meshes':[{'primitives':[{'attributes':at,'indices':ix,'material':0}]}],'skins':[{'joints':list(range(len(kemik))),'inverseBindMatrices':ibm,'skeleton':0}],
       'materials':[{'name':ad,'pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicRoughnessTexture':{'index':2},'metallicFactor':1,'roughnessFactor':1},'normalTexture':{'index':1},'occlusionTexture':{'index':2},**({'emissiveTexture':{'index':3},'emissiveFactor':[1,1,1]} if ek else {})}],'textures':[{'extensions':{'EXT_texture_webp':{'source':i}}} for i in range(len(im))],'images':[{'bufferView':view(b),'mimeType':'image/webp'} for b in im],'extensionsUsed':['EXT_texture_webp'],'extensionsRequired':['EXT_texture_webp'],'accessors':ac_,'bufferViews':vi,**({'animations':an} if an else {})}
     while len(buf)%4:buf.append(0)
     g['buffers']=[{'byteLength':len(buf)}];js=json.dumps(g,separators=(',',':')).encode();js+=b' '*(-len(js)%4);os.makedirs(os.path.dirname(cikti),exist_ok=True);open(cikti,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(js)+len(buf))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(buf),b'BIN\0')+bytes(buf));print('GLB',ad,len(V),'köşe',len(F),'üçgen',len(kemik),'kemik',(len(buf))//1024,'KB',flush=True)
