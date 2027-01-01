@@ -17,8 +17,8 @@ const kdTasCan=l=>Math.round(kdCanOf(l)*(8+Math.min(4,l*.1)));
 // Elit doğuşu oyundaki kdElitZar ile aynı hesaptır: ortak saat ve nokta kimliği aynı sonucu verir.
 const KD_ELIT={oran:2,ara:120,can:2.5};
 function kdElitMi(key,t){const s=key+':'+Math.floor(t/1000/KD_ELIT.ara);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;return (h>>>0)%10000<KD_ELIT.oran*100}
-const KD_YOL_KAMP=[8,5,5,5,4,4,4],KD_YOL_ILK=KD_HERDS.map(h=>h.length);
-KD_YOL_KAMP.forEach((n,b)=>{for(let i=0;i<n;i++)KD_HERDS[b].push(b?KD_HERDS[b][i%KD_YOL_ILK[b]]:[[1,1,1,2],[1,1,2,2],[2,2,2,3],[2,3,3,3]][i>>1])});
+const KD_YOL_KAMP=[11,9,9,9,4,6,4],KD_YOL_ILK=KD_HERDS.map(h=>h.length);
+KD_YOL_KAMP.forEach((n,b)=>{for(let i=0;i<n;i++)KD_HERDS[b].push(b?KD_HERDS[b][i%KD_YOL_ILK[b]]:[[1,1,1,2],[1,1,2,2],[2,2,2,3],[2,3,3,3]][Math.min(3,i>>1)])});
 function kdHerdLevel(band,camp,slot){
  const pack=KD_HERDS[band]?.[camp];if(!pack)return null;
  // Her küme en çok dört hayvandır; bir kamp dört ayrı kümeden oluşur.
@@ -73,6 +73,8 @@ function makeRoom(clock=Date.now,han=null){
  let report=null;
  function news(body,t){report={id:crypto.randomUUID(),body,until:t+30000}}
  const fights=new Map(),elitBiten=new Map();
+ const tas=new Map();let tasV=0;// kesilme sayıları: metnin sıradaki yeri (game_tas.js)
+ const tasArt=(k,n)=>{const e=tas.get(k)||0;if(n>e&&(e||tas.size<300)){tas.set(k,n);tasV+=n-e}};
  const inWorld=(v,t)=>v.pose&&t-v.poseAt<4000;
  const near=(a,b,d)=>Math.hypot(a.x-b.x,a.z-b.z)<=d;
  // Gönderenin güncel konumu, isteği değerlendirilmeden önce işlenir.
@@ -93,6 +95,7 @@ function makeRoom(clock=Date.now,han=null){
   const peers=[...players.values()].filter(v=>v!==p&&!v.hidden&&inWorld(v,t)&&near(v.pose,s,145))
    .sort((a,b)=>Math.hypot(a.pose.x-s.x,a.pose.z-s.z)-Math.hypot(b.pose.x-s.x,b.pose.z-s.z)).slice(0,8)
    .map(v=>({id:v.id,name:v.name,...v.pose,party:!!p.party&&v.party===p.party,guild:v.guild?.name||''}));
+  if(msg.tas&&typeof msg.tas==='object')for(const [k,n] of Object.entries(msg.tas).slice(0,300))if(/^(kor\d{1,2}[abc]?|skm\d\d_\d{1,2}|aym\d\d_\d{1,2})$/.test(k)&&Number.isSafeInteger(n)&&n>0&&n<1e6)tasArt(k,n);
   for(const [key,f] of fights)if(f.until<=t){if(f.boss&&!f.hp)news(f.boss+' yeniden doğdu!',t);fights.delete(key)}
   if(!s.dead&&Array.isArray(msg.hits)&&msg.hits.length){
    p.budget=Math.min(40,(p.budget??40)+(t-(p.budgetAt??t))*.025);p.budgetAt=t;
@@ -100,11 +103,11 @@ function makeRoom(clock=Date.now,han=null){
     if(p.budget<1)break;p.budget--;
     if(!h||typeof h.key!=='string'||![h.x,h.z,h.damage].every(Number.isFinite)||!near(h,s,30)||!Number.isSafeInteger(h.damage)||h.damage<1)continue;
     const match=/^hunt_([0-6])_([0-9]{1,2})_([0-9]|1[0-5])$/.exec(h.key);
-    const mt=/^(?:skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])|aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3]))$/.exec(h.key),ms=mt&&+(mt[1]||mt[3]),stone=mt?[kdTasCan(ms),ms===65?900:180]:/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])$/.test(h.key)?(q=>[kdTasCan(q[0]),q[1]])([[5,60],[10,90],[20,120],[15,105],[25,120],[25,150],[30,150],[3,45],[8,75],[13,95],[18,115],[32,150],[40,150],[42,150]][parseInt(h.key.slice(3),10)-1]):null;
+    const mt=/^(?:skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-6][0-9])|aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3]))$/.exec(h.key),ms=mt&&+(mt[1]||mt[3]),stone=mt?[kdTasCan(ms),ms===65?900:180]:/^kor([1-5][abc]?|[67]|(8|9|10|11)[abc]?|1[2-4])$/.test(h.key)?(q=>[kdTasCan(q[0]),q[1]])([[5,60],[10,90],[20,120],[15,105],[25,120],[25,150],[30,150],[3,45],[8,75],[13,95],[18,115],[32,150],[40,150],[42,150]][parseInt(h.key.slice(3),10)-1]):null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1,gb=/^skr_[0-3]$/.test(h.key)?+h.key[4]:-1,ap=/^ayr_[0-3]$/.test(h.key)?ayazP[+h.key[4]]:null,ay=/^ay(4[5-9]|5[0-9]|60)(b?)(h?)_[0-9]{1,4}$/.exec(h.key);
     const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])(b?)(f?)_[0-9]{1,4}$/.exec(h.key);
     const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:/^zrk_[0-5]$/.test(h.key)?30:0,kral=h.key==='zrq',ku=kdKuleOf(h.key);
-    const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])_[1-3]_[0-7]$|^kg_skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])_[1-3]_[0-7]$|^kg_aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3])_[1-3]_[0-7]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,60000):0;
+    const kin=/^kg_kor([1-5][abc]?|[67]|(8|9|10|11)[abc]?|1[2-4])_[1-3]_[0-7]$|^kg_skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-6][0-9])_[1-3]_[0-7]$|^kg_aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3])_[1-3]_[0-7]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,60000):0;
     if(!match&&!stone&&!sakura&&!ay&&!ap&&!zt&&!kral&&!kin&&!ku&&bi<0&&gb<0)continue;
     const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
     if(match&&herd==null)continue;
@@ -121,6 +124,7 @@ function makeRoom(clock=Date.now,han=null){
     if(f.boss)f.damage.set(p.id,{name:p.name,d:(f.damage.get(p.id)?.d||0)+Math.min(h.damage,tavan,f.hp)});
     f.hp=Math.max(0,f.hp-Math.min(h.damage,tavan));f.contributors.add(p.id);p.katki=t;
     if(!f.hp){
+     if(stone){f.tas=1;tasArt(h.key,(tas.get(h.key)||0)+1)}
      if(f.elit){elitBiten.set(h.key,pencere);if(elitBiten.size>400)elitBiten.delete(elitBiten.keys().next().value)}
      if(f.boss)news(f.boss+' yenildi · '+[...f.damage.values()].sort((a,b)=>b.d-a.d).slice(0,3).map((v,i)=>(i+1)+'. '+v.name+' '+v.d).join(' · '),t);
      f.shares=new Map();
@@ -137,7 +141,7 @@ function makeRoom(clock=Date.now,han=null){
   }
   const state=[];
   for(const f of fights.values()){
-   if(!f.boss&&!near(s,f,125))continue;
+   if(!f.boss&&!(f.tas&&!f.hp)&&!near(s,f,125))continue;
    if(f.hp){
     const owner=[...players.values()].find(v=>v.id===f.owner);
     if(!owner||!inWorld(owner,t)||owner.pose.dead||!near(owner.pose,f,40))f.owner=p.id;
@@ -147,7 +151,7 @@ function makeRoom(clock=Date.now,han=null){
    const credit=!f.hp&&f.contributors.delete(p.id),part=!f.hp&&f.shares?.get(p.id);if(part)f.shares.delete(p.id);
    state.push({...(part?{share:part.s,own:part.own}:{}),key:f.key,hp:f.hp,x:f.x,z:f.z,lead:f.owner===p.id,remaining:f.until-t,credit});
   }
-  return {time:t,peers,state};
+  return {time:t,peers,state,tasV,...(msg.tasV!==tasV&&Number.isFinite(msg.tasV)?{tas:Object.fromEntries(tas)}:{})};
  }
  const find=id=>[...players.values()].find(v=>v.id===id);
  let notice=null,eventUntil=0;

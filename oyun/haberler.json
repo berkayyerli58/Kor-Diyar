@@ -1,6 +1,17 @@
 {
- "surum": "2027.01.01.302",
+ "surum": "2027.01.01.303",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "Gezgin metinler ve kalabalık slotlar",
+   "maddeler": [
+    "Kesilen metin artık aynı yerde çıkmıyor; her seferinde kendi bölgesinde başka bir yerde doğuyor. Yelkor, Sakura ve Ayaz’da geçerli.",
+    "Yelkor’da metin sayısı 27’den 36’ya, Sakura’da 46’dan 62’ye çıktı.",
+    "Birine vurunca slotun tamamı saldırıyor. Yelkor’da da geçerli. Düşük seviyede yardıma gelenler daha hafif vuruyor.",
+    "Yelkor’da yol boylarına, Sakura’da açık alanlara yeni slotlar geldi; çevrende aynı anda daha çok canavar görünüyor.",
+    "Sakura’daki küçük canavarlar büyüdü."
+   ]
+  },
   {
    "tarih": "1 Ocak",
    "baslik": "Vururken yönlendirme",

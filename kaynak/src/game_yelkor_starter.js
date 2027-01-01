@@ -260,8 +260,8 @@ const KD_HERDS=[
  [[21],[23],[22],[21],[25],[22],[23],[21],[25],[21],[21],[22],[22],[23],[23],[24],[25],[25],[25],[24],[23],[22],[24],[25]]
 ];
 // 272: yol boyu sürüleri bandın son kamplarıdır; oyun odası aynı eklemeyi yapar (oyun/sohbet.js).
-const KD_YOL_KAMP=[8,5,5,5,4,4,4],KD_YOL_ILK=KD_HERDS.map(h=>h.length);
-KD_YOL_KAMP.forEach((n,b)=>{for(let i=0;i<n;i++)KD_HERDS[b].push(b?KD_HERDS[b][i%KD_YOL_ILK[b]]:[[1,1,1,2],[1,1,2,2],[2,2,2,3],[2,3,3,3]][i>>1])});
+const KD_YOL_KAMP=[11,9,9,9,4,6,4],KD_YOL_ILK=KD_HERDS.map(h=>h.length);
+KD_YOL_KAMP.forEach((n,b)=>{for(let i=0;i<n;i++)KD_HERDS[b].push(b?KD_HERDS[b][i%KD_YOL_ILK[b]]:[[1,1,1,2],[1,1,2,2],[2,2,2,3],[2,3,3,3]][Math.min(3,i>>1)])});
 function kdHerdLevel(band,camp,slot){
  const pack=KD_HERDS[band]?.[camp];if(!pack)return null;
  // Her küme en çok dört hayvandır; bir kamp dört ayrı kümeden oluşur.
@@ -346,7 +346,7 @@ function spawnHuntSlot(slot){
  if(slot.ent||slot.readyAt>now||!STARTER_MODELS.has(slot.type))return false;
  const e=spawnMob(slot.type,false,...slot.pos);if(!e)return false;e.huntSlot=slot;slot.ent=e;kdElitYenile(e);return true;
 }
-let huntStreamT=0;
+let huntStreamT=0,HUNT_CANLI=76;// aynı anda çizilen en çok yaratık
 function tickHuntStream(dt,initial=false){
  huntStreamT-=dt;if(!initial&&huntStreamT>0)return;huntStreamT=.22;
  const enabled=navRegion(P.x,P.z)==='yelkor'&&!DGS.on,near=[];
@@ -356,10 +356,10 @@ function tickHuntStream(dt,initial=false){
  }
  near.sort((a,b)=>a.d-b.d);let active=ents.filter(e=>e.huntSlot&&!e.chief).length,budget=initial?12:3;
  // Reclaim distant idle models when entering a denser clearing.
- const spare=active>=60?HUNT_SLOTS.filter(v=>v.ent?.state==='idle'&&!v.ent.dead&&(typeof target==='undefined'||v.ent!==target)&&d2(v.ent)>85).sort((a,b)=>d2(a.ent)-d2(b.ent)):[];
+ const spare=active>=HUNT_CANLI?HUNT_SLOTS.filter(v=>v.ent?.state==='idle'&&!v.ent.dead&&(typeof target==='undefined'||v.ent!==target)&&d2(v.ent)>85).sort((a,b)=>d2(a.ent)-d2(b.ent)):[];
  for(const {slot,d} of near){
   if(budget<=0)break;
-  if(active>=60){if(d>60||!spare.length)break;releaseHuntSlot(spare.shift());active--}
+  if(active>=HUNT_CANLI){if(d>60||!spare.length)break;releaseHuntSlot(spare.shift());active--}
   if(spawnHuntSlot(slot)){budget--;active++}
  }
 }
@@ -394,7 +394,7 @@ let kdHuntKeep=null;
 function kdHuntLayout(){
  if(kdHuntKeep)return kdHuntKeep;
  if(!HUNT_SLOTS.length)buildHuntCamps();
- const keep=[...kdPlanKor().values()].map(p=>[...p,8.5]);
+ const keep=[...kdPlanKor().values()].map(p=>[...p,8.5]);for(const L of KD_KOR_EK.values())for(const p of L)keep.push([...p,7]);
  for(const [i,[,type]] of kdBossSites.entries()){const slot=HUNT_SLOTS.filter(s=>s.type===type).at(-1),p=slot&&kdBossPos('chief'+i,slot,DEF.monsters[type].band);if(p)keep.push([...p,5])}
  for(const s of HUNT_SLOTS)keep.push([...s.pos,3.4]);
  const grid=new Map();for(const q of keep){const k=Math.floor(q[0]/16)+','+Math.floor(q[1]/16);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(q)}
@@ -440,16 +440,16 @@ const kdKorSites=[
 ];
 const kdKorOutposts=kdKorSites.flatMap(site=>[site,...['a','b'].map((suffix,i)=>{
  const row=site.slice();row[0]+=suffix;row[3]=['İkiz ','Taçlı '][i]+site[3];row[9]=i+1;return row;
-})]);
+})]).concat(kdKorSites.map(site=>{const row=site.slice();row[0]+='c';row[3]='Kadim '+site[3];row[9]=3;return row}));// dördüncü taş en sona eklenir: eskilerin yeri değişmez
 // Yerler ağaçlardan önce hesaplanır: ağaç sayısı grafik ayarına bağlıdır, taşın yeri ise herkeste aynı olmalıdır.
-const KD_KOR_PLAN=new Map();
+const KD_KOR_PLAN=new Map(),KD_KOR_EK=new Map();// ek: kesildikten sonra sırayla kullanılan yedek yerler (game_tas.js)
 const kdKorFlat=(x,z)=>{const h=[0,1,2,3,4,5].map(i=>gY(x+2.8*Math.cos(i*1.047),z+2.8*Math.sin(i*1.047)));return Math.max(...h)-Math.min(...h)<2.1};
 function kdPlanKor(){
  if(KD_KOR_PLAN.size)return KD_KOR_PLAN;
  for(const [type,band,,,,,,,,route=0] of kdKorOutposts){
   const camps=HUNT_CAMPS.filter(c=>c.band===band&&!c.patika&&c.slots.length);let pos;
   for(let ix=0;ix<camps.length&&!pos;ix++){
-   const camp=camps[(Math.floor(camps.length*route/3)+ix)%camps.length];
+   const camp=camps[(Math.floor(camps.length*(route===3?.5:route/3))+ix)%camps.length];
    const [sx,sz]=camp.slots[0].pos;
    for(let i=0;i<160;i++){
     const r=6+Math.floor(i/12)*1.6,tx=sx+Math.cos(i*2.4)*r,tz=sz+Math.sin(i*2.4)*r;
@@ -459,6 +459,21 @@ function kdPlanKor(){
   }
   if(pos)KD_KOR_PLAN.set(type,pos);
  }
+ const dolu=[...KD_KOR_PLAN.values()];
+ for(const [type,band] of kdKorOutposts){
+  const ilk=KD_KOR_PLAN.get(type);if(!ilk)continue;
+  const camps=HUNT_CAMPS.filter(c=>c.band===band&&c.slots.length),ek=[],no=dolu.length;
+  for(let t=0;t<camps.length*3&&ek.length<4;t++){
+   const camp=camps[(no*5+t*7)%camps.length],[sx,sz]=camp.slots[(t*5)%camp.slots.length].pos;
+   if([ilk,...ek].some(p=>Math.hypot(p[0]-sx,p[1]-sz)<70))continue;
+   for(let i=0;i<48;i++){
+    const r=7+Math.floor(i/12)*2.4,tx=sx+Math.cos(i*2.4+t)*r,tz=sz+Math.sin(i*2.4+t)*r;
+    if(dolu.some(p=>Math.hypot(p[0]-tx,p[1]-tz)<26)||!huntSafe(band,tx,tz)||!kdKorFlat(tx,tz)||!HUNT_SLOTS.every(s=>Math.hypot(s.pos[0]-tx,s.pos[1]-tz)>4))continue;
+    ek.push([tx,tz]);dolu.push([tx,tz]);break;
+   }
+  }
+  KD_KOR_EK.set(type,ek);
+ }
  return KD_KOR_PLAN;
 }
 function kdPlaceKor(){
@@ -467,11 +482,11 @@ function kdPlaceKor(){
   if(ents.some(e=>e.korKey===type))continue;
   if(!plan.has(type))continue;
   const [x,z]=plan.get(type);
-  SEALDEF[type]={...SEALDEF[shape],name,lvl,shape:route?['','twin','crown'][route]:SEALDEF[shape].shape};
+  SEALDEF[type]={...SEALDEF[shape],name,lvl,shape:route?['','twin','crown','twin'][route]:SEALDEF[shape].shape};
   const c={...CFG.stones[shape],name,lvl,hp:kdDengeTas(kdDn(),lvl),guard,color,respawn,count:1,gCount:2,waves:lvl>=15?3:2,zx:x,zz:z,zr:0,skill:'Kor Dalgası',sDmg:lvl*3,def:kdMobDef(lvl),exp:lvl*48,gold:lvl*18};
   if(route){c.guard=['cig_tilkisi','kehribar_dis','tas_yele','gece_pencesi','orman_koru','lav_boynuz','ayaz_dis'][band];c.exp=Math.round(c.exp*1.15)}
   CFG.stones[type]=c;
-  if(!YELKOR_ATLAS.some(f=>f.id===type))YELKOR_ATLAS.push({id:type,name,x,z,type:'field',kor:color,level:'Sv. '+lvl+' · '+name.replace(/^(İkiz|Taçlı) /,'').replace(' Kor Taşı','')+' Sandığı',visit:12});
+  if(!YELKOR_ATLAS.some(f=>f.id===type))YELKOR_ATLAS.push({id:type,name,x,z,type:'field',kor:color,level:'Sv. '+lvl+' · '+name.replace(/^(İkiz|Taçlı|Kadim) /,'').replace(' Kor Taşı','')+' Sandığı',visit:12});
   const e=spawnStone(type);e.korKey=type;e.x=x;e.z=z;e.obj.position.set(x,gY(x,z),z);
  }
 }
@@ -691,18 +706,14 @@ function kdForestStep(e,c,d,dt){
  }
  e.fleeAfter=now+2;return false;
 }
-// Only one neighbouring boar can respond. No chain pulls, bosses or summoned guards.
-function kdBoarDefence(e){
- if(e.guard||e.chief||!e.huntSlot||e.huntSlot.band<2||cfgOf(e).model!=='kd_pig'||dead||inSafe())return;
- const camp=e.huntSlot.id.split('_').slice(0,3).join('_')+'_';
- let ally,range=12;
+// Oyuncu kararı (303): birine vurunca kendi slotunun tamamı birlikte saldırır. Slot, kamptaki dörtlü kümedir; yandaki küme karışmaz.
+const kdSlotAd=e=>{const m=/^(hunt_\d+_\d+)_(\d+)$/.exec(e.huntSlot?.id||'');return m?m[1]+'_'+(m[2]>>2):''};
+function kdSlotKalk(e){
+ const ad=e.guard||e.chief||dead||inSafe()?'':kdSlotAd(e);if(!ad)return;e.kdYan=0;
  for(const o of ents){
-  if(o===e||o.dead||o.chief||o.guard||!o.huntSlot?.id.startsWith(camp)||cfgOf(o).model!=='kd_pig')continue;
-  if(o.state==='chase')return;
-  const d=Math.hypot(o.x-e.x,o.z-e.z);
-  if(o.state==='idle'&&d<range&&d2(o)<19&&moveOk(o.x,o.z,e.x,e.z)){ally=o;range=d}
+  if(o===e||o.dead||o.guard||o.chief||o.state!=='idle'&&o.state!=='flee'||kdSlotAd(o)!==ad||Math.hypot(o.x-e.x,o.z-e.z)>30)continue;
+  o.state='chase';o.kdYan=1;o.wp=null;o.blocked=0;o.atkT=R(.2,.9);if(Math.random()<.5)o.an.once('roar',1.25);
  }
- if(ally){ally.state='chase';ally.wp=null;ally.blocked=0;ally.an.once('roar',1.25)}
 }
 {const old=updMob;updMob=function(e,dt){
  if(!e.starter)return old(e,dt);
@@ -733,8 +744,8 @@ function kdBoarDefence(e){
  }
 }}
 // Light flinches are separate from committed leaps, and never replace the death clip.
-{const old=hurtEnt;hurtEnt=function(e,m,kind){const was=e.dead,hp=e.hp,idle=e.state==='idle';const r=old(e,m,kind);
- if(!was&&idle&&e.starter&&kind!=='dot'&&kind!=='secondary'&&(e.hp<hp||e.state==='chase'))kdBoarDefence(e);
+{const old=hurtEnt;hurtEnt=function(e,m,kind){const was=e.dead,hp=e.hp,idle=e.state==='idle'||e.state==='flee';const r=old(e,m,kind);
+ if(!was&&idle&&e.starter)kdSlotKalk(e);
  if(!was&&!e.dead&&e.starter&&cfgOf(e).model==='kd_saber'&&e.hp<hp&&kind!=='dot'&&kind!=='secondary'&&!e.kdSaberAtk&&e.an.lock<=0&&now-(e.kdSaberFlinch??-99)>.65){
   e.kdSaberFlinch=now;e.an.once('hit',1,.065);e.an.lock=.39;
  }return r}}
