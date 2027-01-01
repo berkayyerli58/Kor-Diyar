@@ -1,7 +1,7 @@
 /* =================== BİNEK VE SİLAH KURALLARI =================== */
-// Binekte: yürürken vurulmaz, silahsız vurulmaz, yetenek kullanılmaz. Savaşçı silahsız yetenek kullanamaz.
+// Binekte: yürürken vurulmaz (başlamış vuruş serisinde yön tuşu yalnız döndürür), silahsız vurulmaz, yetenek kullanılmaz. Savaşçı silahsız yetenek kullanamaz.
 const kdUyar=(k,t)=>{if(throttle('uyar'+k,1.6))log(t,'#ffbd84')};
-{const _b=basicAttack;basicAttack=function(){if(mount){if(!P.eq?.silah){kdUyar('bs','Binek üzerinde silahsız vuramazsın. Önce silah kuşan.');return}if(moving||isMoveKey())return}return _b.apply(this,arguments)}}
+{const _b=basicAttack;basicAttack=function(){if(mount){if(!P.eq?.silah){kdUyar('bs','Binek üzerinde silahsız vuramazsın. Önce silah kuşan.');return}if(moving||isMoveKey()&&!kdVurusSeri())return}return _b.apply(this,arguments)}}
 function isMoveKey(){for(const k of MOVE_KEYS)if(keys[k])return true;return false}
 {const _s=skill;skill=function(i){if(!dead&&!PAUSED&&SKILLS()[i]){if(mount){kdUyar('by','Binek üzerinde yetenek kullanılamaz. Ctrl+G ile in.');return}if(P.cls==='war'&&!P.eq?.silah){kdUyar('ss','Yetenek için önce silahını kuşan.');return}}return _s.apply(this,arguments)}}
 {const _c=castAim;castAim=function(){if(mount){AIM=null;aoe.visible=false;return}return _c.apply(this,arguments)}}

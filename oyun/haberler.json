@@ -1,6 +1,16 @@
 {
- "surum": "2027.01.01.301",
+ "surum": "2027.01.01.302",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "Vururken yönlendirme",
+   "maddeler": [
+    "SPACE basılıyken W, A, S, D artık vuruşu kesmiyor; karakter bastığın yöne dönüp vurmaya devam ediyor.",
+    "Bastığın yönde bir yaratık varsa vuruşlar ona geçiyor.",
+    "Binek üzerinde yürürken vurulmuyor; dururken vurmaya başlayınca yön tuşlarıyla dönülüyor.",
+    "SPACE’i bırakınca karakter hemen yürümeye devam ediyor."
+   ]
+  },
   {
    "tarih": "1 Ocak",
    "baslik": "Kor Kulesi yenilendi",

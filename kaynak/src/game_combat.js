@@ -32,7 +32,15 @@ function kdAutoFront(ranged,stone=false){let t=null,d=Infinity;for(const e of en
  if(e.kind==='boss'||(stone?!e.korKey:e.kind==='stone')||!kdReachable(e,face,Math.PI* .85,ranged))continue;
  const n=d2(e);if(n<d){t=e;d=n}
  }return t||stone?t:kdAutoFront(ranged,true)}
-let kdGirdiYon=null;
+let kdGirdiYon=null,kdVurTus=-Infinity;
+// Vuruş serisi: SPACE basılıyken (ya da art arda basılırken) başlamış vuruşlar sürer. Seride yön tuşları karakteri yürütmez, vuruşu kesmez; yalnız yönlendirir.
+function kdVurusSeri(){return !!me&&ATK.actor===me&&(!!keys.Space||now-kdVurTus<.45)&&(ATK.on||now>=ATK.end&&now-ATK.end<.16)}
+const KD_YON_ACI=Math.PI*.85,KD_YON_HIZ=11;// seçili hedefi bırakmayan açı · dönüş (radyan/sn)
+function kdVurusYonle(dt){
+ const y=kdGirdiYon;if(y===null||!ATK.on||ATK.ranged||ATK.actor!==me||dead||dash)return;
+ if(kdAttackable(ATK.t)&&d2(ATK.t)<=atkRange(ATK.t)+.6&&kdFront(ATK.t,y,KD_YON_ACI))return;
+ const f=Math.atan2(Math.sin(y-face),Math.cos(y-face)),s=KD_YON_HIZ*dt;face+=Math.max(-s,Math.min(s,f));ATK.dir=face;
+}
 // One press requests exactly one strike. A held key (or a buffered tap)
 // requests the next strike only after the preceding contact/recovery.
 let kdFanQueuedUntil=-Infinity,kdQueuedActor=null;
@@ -62,6 +70,7 @@ function kdMarkContact(actor,heavy,critical){
 }
 function kdFanAttackRequested(){return keys.Space||(kdQueuedActor===me&&now<=kdFanQueuedUntil)}
 function kdQueueFanAttack(){
+ kdVurTus=now;
  kdQueuedActor=me;
  const recovery=ATK.on?Math.max(ATK.end-now,atkCd):Math.max(0,atkCd);
  kdFanQueuedUntil=now+Math.max(.20,Math.min(.95,recovery)+.12);
@@ -76,7 +85,9 @@ basicAttack=function(){if(P.cls==='nin'&&(kdNinKos||kdNinIlerle))return;if(dead|
   if(!kdNinOkHazir(t))return;
  }
  if(P.cls==='nin')kdNinAcigaCik();
- if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
+ // Basılı yön tuşu hedeften önce gelir: o yöndeki yaratığa geçilir, kimse yoksa o yöne savrulur. Menzilli sınıf boşa atmaz, hedefinde kalır.
+ if(kdGirdiYon!==null&&!(t&&kdFront(t,kdGirdiYon,KD_YON_ACI))){const f=face;face=kdGirdiYon;const y=kdAutoFront(ranged);if(y){t=y;setTarget(y)}else if(ranged)face=f;else t=null}
+ else if(!t){t=kdAutoFront(ranged);if(t)setTarget(t)}
  if(P.cls!=='war'&&P.cls!=='spi'&&P.cls!=='nin'&&!t)return;
  if(t)faceTo(t);else if(kdGirdiYon!==null)face=kdGirdiYon;const iki=!!mount&&!ranged&&P.cls!=='mag'&&typeof kdBvBasla==='function',KM=iki?KD_KOMBO_BINEK:kdKombo(),ns=KM.pay.length,iv0=atkInterval();// iki: binekte sağ/sol iki yönlü kesiş
  if(iki&&now-ATK.end>.20)combo=0;if(now-comboT>iv0*Math.max(...KM.pay)+KD_KOMBO_SURE)combo=0;
@@ -288,9 +299,9 @@ function tickKnock(dt){
   if(!e.kt)e.kdRecoilDuration=0;
  }
 }
-// hareket tuşuna basmak saldırıyı iptal eder (oyuncu her zaman hareket edebilir)
+// hareket tuşuna basmak saldırıyı iptal eder (oyuncu her zaman hareket edebilir); vuruş serisinde iptal etmez, yönlendirir
 const MOVE_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
-addEventListener('keydown',e=>{if(!started||typing(e))return;if(MOVE_KEYS.has(e.code))kdFanQueuedUntil=-Infinity;if(MOVE_KEYS.has(e.code)&&me&&me.an.cur&&/atk|^kd_magic_volley/.test(me.an.cur.getClip().name)){if(ATK.fan){atkCd=Math.min(atkCd,.15);kdFanQueuedUntil=-Infinity;combo=0}ATK.chain=null;ATK.on=false;me.an.lock=0}},true);
+addEventListener('keydown',e=>{if(!started||typing(e)||MOVE_KEYS.has(e.code)&&(e.repeat||kdVurusSeri()))return;if(MOVE_KEYS.has(e.code))kdFanQueuedUntil=-Infinity;if(MOVE_KEYS.has(e.code)&&me&&me.an.cur&&/atk|^kd_magic_volley/.test(me.an.cur.getClip().name)){if(ATK.fan){atkCd=Math.min(atkCd,.15);kdFanQueuedUntil=-Infinity;combo=0}ATK.chain=null;ATK.on=false;me.an.lock=0}},true);
 
 /* ---- hasar alırken: yetenek kesilme ihtimali %3 (elit %8, patron ağır vuruşu %15) ---- */
 let castT=0,lastFlinch=-Infinity;// yetenek animasyonu süresi, geri tepme aralığı

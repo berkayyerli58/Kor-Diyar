@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.302 — Vururken yönlendirme
+- Vuruş serisi (kdVurusSeri, game_combat.js): SPACE basılıyken yön tuşu iptal etmez ve yürütmez; kdVurusYonle yüzü saniyede 11 radyan döndürür, ATK.dir izler. Kombo klipleri, süreleri ve hasarı aynıdır.
+- Basılı yön seçili hedeften önce gelir (KD_YON_ACI); menzilli sınıf boşa atmaz, hedefinde kalır. Binekte moving iken vuruş yoktur, başlamış seride yön tuşu yalnız döndürür.
+- Oyunda ölçüldü: savaşçı (yaya ve at), ninja, şaman; dört yönde koşu karesi 0. Büyücü ve yay yalnız birim testle sınandı. Test: tests/vurus-yon-302.test.cjs.
+
 ## 2027.01.01.301 — Kor Kulesi yenilendi
 - Kule: KU_R=46, katlar aşamalı (KU_GOREV.asama), tek vuruş sınırı (KU_TAVAN), yönlendirme şeridi yalnız kattaki oyuncuda (kuYaz).
 - 26 yaratık türü + 9 patron; slotlar kuSlotlar/kuSlotTur, oda aynı sayıları bilir (KD_KULE). Modeller Meshy Topluluğu CC0, kullanıcı indirdi.
