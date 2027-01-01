@@ -1,9 +1,8 @@
 
-{const _zn=zoneName;zoneName=function(){if(DGS.on)return'Kadim Mağara';return _zn()}}
 {const _zp=zonePoint;zonePoint=function(c){for(let i=0;i<6;i++){const p=_zp(c);if(Math.hypot(p[0]-DG.x,p[1]-DG.z)>DG.r+14)return p}return _zp(c)}}
 
 // Preserve the trainer and the dungeon entrance on opposite sides of the town square.
-NPCS.push({id:'bekci',n:'Zindan Bekçisi Kaya',r:'Kadim Mağara girişi',x:VILLAGE.x-19,z:VILLAGE.z,f:Math.PI/2,open:()=>openSys('dungeon')},
+NPCS.push({id:'bekci',n:'Zindan Bekçisi Kaya',r:'Kor Kulesi · Sv. 35–66',x:VILLAGE.x-19,z:VILLAGE.z,f:Math.PI/2,open:()=>openSys('kule')},
  {id:'terbiye',n:'Hayvan Terbiyecisi İlay',r:'Evcil hayvanlar',x:VILLAGE.x+19,z:VILLAGE.z,f:-Math.PI/2,open:()=>openSys('pets')});
 /* ---- evcil hayvanlar ---- */
 // modelin baş kemiğine bakarak yönünü otomatik hizala (baş +Z'ye bakmalı)
@@ -33,7 +32,7 @@ const MOUNTS={// rig, tören koşumunun kullandığı temel iskelet
 let mount=null,mSeq=0;
 async function rideMount(id){const my=++mSeq;
  if(mount){kdMountDispose(mount);mount=null;P.ride=null;calc();if(me){kdMountResetRider(me);me.obj.position.set(P.x,P.y,P.z);me.an.lock=0;me.an.loop('idle')}if(!id)log('Binekten indin.','#b9a98a')}
- if(!id)return;const D=MOUNTS[id];if(!D)return;if(DGS.on){log('Zindanda bineğe binilemez.','#ff8a70');return}let g;try{g=await loadChar(D.model)}catch(e){log('Binek modeli yüklenemedi.','#ff8a70');return}
+ if(!id)return;const D=MOUNTS[id];if(!D)return;if(typeof kuOn!=='undefined'&&kuOn){log('Kulede bineğe binilemez.','#ff8a70');return}let g;try{g=await loadChar(D.model)}catch(e){log('Binek modeli yüklenemedi.','#ff8a70');return}
  if(my!==mSeq||!me||dead||DGS.on)return;if(mount)kdMountDispose(mount);
  const ch=makeChar(g,D.h,m=>reg(m.clone()));mount=kdMountBuild(ch,id,D);scene.add(mount.obj);mount.obj.visible=false;lastPX=P.x;lastPZ=P.z;P.ride=id;calc();log(`${D.n} bineğine bindin.`,'#9fd0ff')}
 mountSoon=()=>{if(mount)rideMount(null);else if(P.mnt&&MOUNTS[P.mnt])rideMount(P.mnt);else log("Bineğin yok. Yelkor'taki Seyis Aras'tan alabilirsin.",'#b9a98a')};
@@ -42,41 +41,23 @@ function tickMount(dt,travel){if(!mount||!me)return;const D=MOUNTS[mount.id],sp=
  kdMountTick(mount,dt,P.x,P.y,P.z,me.obj.rotation.y,sp,CFG.player.walk*(1+(S.mspd||0)/100),TIME,D);mount.obj.visible=true}
 {const _c=calc;calc=function(){_c();if(!S)return;if(P.ride&&MOUNTS[P.ride])S.mspd=(S.mspd||0)+MOUNTS[P.ride].spd}}
 
-/* =================== KADİM MAĞARA (zindan) =================== */
-const DGS={on:false,wave:0,list:[],t:0,boss:null,cd:0};
-const dgType=()=>{const L=Object.entries(CFG.monsters).sort((a,b)=>a[1].lvl-b[1].lvl);let t=L[0][0];for(const [k,c] of L)if(c.lvl<=P.lvl+3)t=k;return t};
-function dgEnter(){if(P.lvl<8){log('Kadim Mağara için en az Sv. 8 olmalısın.','#ff8a70');return}if(DGS.cd>0){log(`Mağara ${Math.ceil(DGS.cd)} sn sonra yeniden açılır.`,'#b9a98a');return}
- if(mount)rideMount(null);closeAll();cancelCmd();teleFx&&teleFx(P.x,P.z);DGS.ret=[P.x,P.z];P.x=DG.x;P.z=DG.z+DG.r-6;P.y=gY(P.x,P.z);face=Math.PI;DGS.on=true;DGS.wave=0;DGS.t=3;DGS.list=[];banner('Kadim Mağara');log('Üç dalga canavar ve mağaranın hükümdarı seni bekliyor. Çıkmak için zindan bekçisi penceresini kullan.','#f3d36a')}
-function dgLeave(win){DGS.list.forEach(e=>{if(!e.dead)removeEnt(e)});DGS.list=[];if(DGS.boss){removeEnt(DGS.boss);delete CFG.bosses.zindan;DGS.boss=null}DGS.on=false;DGS.cd=win?60:20;const [x,z]=DGS.ret||[SPAWN.x,SPAWN.z];P.x=x;P.z=z;P.y=gY(x,z);log(win?'Mağaradan zaferle döndün.':'Mağaradan ayrıldın.','#b9a98a')}
-function dgWave(){DGS.wave++;const t=dgType(),c=CFG.monsters[t];
- if(DGS.wave<=2){const n=DGS.wave===1?6:9;for(let i=0;i<n;i++){const a=R(0,6.28),r=R(4,DG.r-6);const e=spawnMob(t,true,DG.x+Math.cos(a)*r,DG.z+Math.sin(a)*r-4);e.dg=1;if(DGS.wave===2&&i<2)makeElite(e);DGS.list.push(e)}banner(`Dalga ${DGS.wave}/3: ${c.name}`)}
- else{const lv=Math.max(c.lvl+4,P.lvl+2);CFG.bosses.zindan={name:'Mağara Hükümdarı Gürzek',model:'Warrok',lvl:lv,hp:Math.round(c.hp*22),atk:Math.round(c.atk*2.2),def:c.def+6,spd:5.5,exp:c.exp*40,gold:c.gold*60,size:2.4,x:DG.x,z:DG.z-6,respawn:1e9,slamDmg:Math.round(c.atk*3.2),slamR:9,slamCd:7,chargeDmg:Math.round(c.atk*2.6),chargeCd:10,summon:t,sumCount:3,enrage:30,color:'#5a3a2a'};
-  BOSSMODEL.zindan='wrok';DGS.boss=spawnBoss('zindan');DGS.boss.dg=1;banner('Mağara Hükümdarı Gürzek uyandı!',true)}}
-function tickDungeon(dt){if(DGS.cd>0)DGS.cd-=dt;if(!DGS.on)return;
- const dx=P.x-DG.x,dz=P.z-DG.z,d=Math.hypot(dx,dz);if(d>DG.r){P.x=DG.x+dx/d*DG.r;P.z=DG.z+dz/d*DG.r}// doğal sınır: kayalık halka
- if(dead)return;if(DGS.t>0){DGS.t-=dt;if(DGS.t<=0&&DGS.wave<3)dgWave();return}
- if(DGS.wave<3&&DGS.list.every(e=>e.dead)){DGS.list=DGS.list.filter(e=>!e.dead);DGS.t=4;log(`Dalga ${DGS.wave} temizlendi.`,'#9fe8b0')}
- if(DGS.wave===3&&DGS.boss&&DGS.boss.dead&&!DGS.won){DGS.won=true;banner('Kadim Mağara fethedildi!');P.mats.chest_alkarisi=(P.mats.chest_alkarisi||0)+1;log('Ödül: Alkarısı Sandığı envantere eklendi.','#f3d36a');later(12,()=>{DGS.won=false;dgLeave(true)});log('12 saniye içinde köye döneceksin.','#f3d36a')}}
-{const _u=update;update=function(dt){_u(dt);tickDungeon(dt);tickPet(dt);lastPX=P.x;lastPZ=P.z}}
+// Kadim Mağara 299'da kaldırıldı; yerini Kor Kulesi aldı (game_kule.js). DGS.on bayrağı eski denetimler için hep kapalı durur.
+const DGS={on:false};
+{const _u=update;update=function(dt){_u(dt);tickPet(dt);lastPX=P.x;lastPZ=P.z}}
 
 /* ---- pencereler: zindan, ahır, evcil hayvanlar ---- */
-{const _r=renderSysBody;renderSysBody=function(){if(!['dungeon','stable','pets'].includes(sysKind))return _r();if($('#wSys').hidden)return;let h='',title='';
- if(sysKind==='dungeon'){title='Kadim Mağara';h=DGS.on?`<p class="note">Şu an mağaradasın. Dalga ${DGS.wave}/3.</p><button class="mb" data-dg="out">Mağaradan çık</button>`:
-  `<p class="note">Kayalık bir halkanın içinde üç dalga: iki canavar dalgası ve Mağara Hükümdarı. Canavarlar seviyene göre seçilir. Ödül: patron sandığı, bol tecrübe ve akçe.</p><p class="note">Gereken: Sv. 8 · Bekleme: zaferden sonra 60 sn</p><button class="mb" data-dg="in" ${P.lvl<8||DGS.cd>0?'disabled':''}>${DGS.cd>0?'Bekleme '+Math.ceil(DGS.cd)+' sn':'Mağaraya gir'}</button>`}
+{const _r=renderSysBody;renderSysBody=function(){if(!['stable','pets'].includes(sysKind))return _r();if($('#wSys').hidden)return;let h='',title='';
  if(sysKind==='stable'){title='Ahır';const L=Object.entries(MOUNTS);h=L.length?`<p class="note">R: bin/in. Binek hareket hızını artırır; zindanda kullanılamaz.</p>`+L.map(([k,m])=>{const own=(P.mounts||[]).includes(k);return`<div class="skr"><div class="skn"><b>${esc(m.n)}</b><small>Sv. ${m.lvl} · ${fmt(m.price)} akçe</small></div><div class="ske">Hız +%${m.spd}</div>${own?`<button class="mb" data-mnt="${k}">${P.mnt===k?'Seçili':'Seç'}</button>`:`<button class="mb" data-mntb="${k}" ${P.lvl<m.lvl||P.gold<m.price?'disabled':''}>Satın al</button>`}</div>`}).join(''):
   `<p class="note">Binek yok.</p>`}
  if(sysKind==='stable')h+=`<p class="note">Modeller (CC BY 4.0): Eşek, Ayı — WildMesh 3D; Afrika Mandası — voltairevillela; Anka — norberto3d; Orman Geyiği — chemchamroeun1988; Kızıl Ejder — Regina Cachoa (Sketchfab).</p>`;
  $('#sysT').textContent=title;$('#sysBd').innerHTML=h}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dg],[data-mnt],[data-mntb]');if(!b)return;const d=b.dataset;
- if(d.dg==='in')dgEnter();if(d.dg==='out'){dgLeave(false);closeAll()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mnt],[data-mntb]');if(!b)return;const d=b.dataset;
  if(d.mntb){const m=MOUNTS[d.mntb];if(P.gold<m.price)return;P.gold-=m.price;P.mounts=[...(P.mounts||[]),d.mntb];P.mnt=d.mntb;save()}
  if(d.mnt){P.mnt=d.mnt;save()}
  renderSysBody()});
 // giriş/çıkışta evcil hayvan ve binek durumu
 {const _e=enterWorld;enterWorld=async function(){await _e();if(me)me.legs=null;if(P.pet&&PETS[P.pet])summonPet(P.pet);P.ride=null;calc()}}
-{const _b=backToSelect;backToSelect=function(){if(pet){scene.remove(pet.obj);pet=null}++mSeq;if(mount){kdMountDispose(mount);mount=null;kdMountResetRider(me)}if(DGS.on)dgLeave(false);_b()}}
-window.__dg=()=>({on:DGS.on,wave:DGS.wave,alive:DGS.list.filter(e=>!e.dead).length,boss:DGS.boss?[DGS.boss.hp,DGS.boss.dead]:null});
-window.__dgIn=()=>{P.lvl=Math.max(P.lvl,10);dgEnter()};window.__dgKill=()=>{DGS.list.forEach(e=>{if(!e.dead)hurtEnt(e,1e6)});if(DGS.boss&&!DGS.boss.dead)DGS.boss.hp=1};
+{const _b=backToSelect;backToSelect=function(){if(pet){scene.remove(pet.obj);pet=null}++mSeq;if(mount){kdMountDispose(mount);mount=null;kdMountResetRider(me)}_b()}}
 window.__mnt=id=>{P.binek=P.mnt=id;rideMount(id)};
 
 /* =================== MENÜ MÜZİĞİ: özgün, kodla üretilen (lisans gerekmez) =================== */

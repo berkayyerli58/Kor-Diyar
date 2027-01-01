@@ -23,7 +23,7 @@ float zWet=0.;`);
  diffuseColor.rgb*=.66+.68*n;
  ${o.yer?`zWet=smoothstep(.575,.66,a*.62+b*.38);float ks=smoothstep(.50,.68,b*.55+c*.45);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.80,.70,.56),ks*.6);diffuseColor.rgb*=1.-.45*zWet;`
   :`float yk=1.-smoothstep(.0,1.9,q.y-b*1.1);float ak=smoothstep(.56,.80,zn(vec3(q.x*1.9+q.z*1.9,q.y*.16,q.z*.6)))*smoothstep(8.,1.,q.y);diffuseColor.rgb*=1.-.42*yk-.34*ak;zWet=ak*.55;`}
- float ys=smoothstep(.55,.74,zn(q*.42+31.)*.6+c*.4)*${o.yer?'.30':'(1.-smoothstep(.6,3.6,q.y))*.9'};diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.012,.021,.006),ys);}`)
+ float ys=smoothstep(.55,.74,zn(q*.42+31.)*.6+c*.4)*${o.yer?'.30':'(1.-smoothstep(.6,3.6,q.y))*.9'}${o.kule?'*.25':''};diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.012,.021,.006),ys);}`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.13,zWet);')
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,nonPerturbedNormal,zWet*.82));');
   f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -95,7 +95,7 @@ function znBake(rects,L,box,cell=1){
 /* ---------------- canlı yüzeyler ---------------- */
 const ZN_NOISE='float zh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float zn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(zh(i),zh(i+vec2(1,0)),f.x),mix(zh(i+vec2(0,1)),zh(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return zn(p)*.55+zn(p*2.1+7.)*.28+zn(p*4.3+3.)*.17;}';
 const ZNF={};
-function znFx(){if(ZNF.zehir)return ZNF;const V='varying vec2 vU;varying vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',F={uT:ZN_U.uT,fC:{value:new THREE.Color()},fD:{value:.01}};ZNF.fog=F;
+function znFx(){if(ZNF.zehir)return ZNF;const V='varying vec2 vU;varying vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',F={uT:ZN_U.uT,fC:{value:new THREE.Color()},fD:{value:.01},uKor:{value:0}};ZNF.fog=F;
  // zehir: koyu, ağır akan sıvı; damarlar parlar, kabarcıklar kabarıp söner
  const Z=fall=>new THREE.ShaderMaterial({uniforms:{...F,uAk:{value:fall?1:0}},transparent:!!fall,depthWrite:!fall,side:fall?THREE.DoubleSide:THREE.FrontSide,vertexShader:V,fragmentShader:`uniform float uT,fD,uAk;uniform vec3 fC;varying vec2 vU;varying vec3 vW;${ZN_NOISE}
  void main(){vec2 p=uAk>.5?vec2(vU.x*2.2,vU.y*1.1+uT*1.25):vW.xz*.85+vec2(uT*.035,uT*.10);vec2 q=vec2(fb(p*1.3+uT*.03),fb(p*1.3+5.-uT*.04));float n=fb(p*1.6+q*1.9),e=.05;float nx=fb((p+vec2(e,0))*1.6+q*1.9)-n,nz=fb((p+vec2(0,e))*1.6+q*1.9)-n;

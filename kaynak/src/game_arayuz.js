@@ -57,7 +57,6 @@ function kdUstKapat(){
 
 /* ---- ana menü ---- */
 escItems=function(){const L=[['yardim','keys','Yardım'],['sistem','eye','Sistem Ayarları'],['oyun','gear','Oyun Ayarları']];
- if(DGS.on)L.push(['dgleave','cave','Zindandan Ayrıl']);
  L.push(['char','mask','Karakter Değiştir'],['quit','power','Oyundan Çık']);return L};// Oyuna sağ üstteki çarpı ya da Esc ile dönülür; hesap çıkışı karakter seçiminde durur.
 const kdEscBas=t=>'<div class="k-esc-bas">'+t+'<button type="button" data-esc="resume" aria-label="Kapat"></button></div>';
 renderEsc=(o=>function(){

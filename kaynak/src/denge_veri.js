@@ -39,7 +39,7 @@ const kdMalzAz=L=>L.map(([k,v])=>[k,Math.round(v*KD_MALZ_KAT*100)/100]);
 function kdMalzVars(tip){
  if(KD_MALZ_YELKOR[tip])return kdMalzAz(KD_MALZ_YELKOR[tip]);const m=/^(sk|ay)_(\d+b?)([fh]?)$/.exec(tip);
  if(m){const q=(m[1]==='sk'?KD_MALZ_GULCAN:KD_MALZ_AYAZ)[m[2]];return q?kdMalzAz([[q[0],q[1]*(m[3]?2:1)]]):[]}
- return /^zn_/.test(tip)&&tip!=='zn_kralice'?kdMalzAz([['mz_ag',5]]):[]}
+ if(/^ku_/.test(tip))return typeof KU_TUR!=='undefined'&&KU_TUR[tip.slice(3)]&&!KU_TUR[tip.slice(3)][2]?[['kule_ozu',.8]]:[];return /^zn_/.test(tip)&&tip!=='zn_kralice'?kdMalzAz([['mz_ag',5]]):[]}
 // Seçilmiş harita: sandıkta düşebilen bölge malzemeleri [kimlik, ağırlık].
 const KD_BOLGE_MALZ={yelkor:[['mz_tavsan',12],['mz_tavdis',10],['mz_yun',12],['mz_tilki',10],['mz_domuz',9],['mz_geyik',8],['mz_kurt',7],['mz_ayi',6],['mz_kaplan',5],['mz_orman',5],['mz_hudut',4]],
  gulcan:[['mz_kumas',12],['mz_bicak',11],['mz_okucu',10],['mz_deri',9],['mz_demir',8],['mz_kizil',7],['mz_madalyon',5],['mz_muhur',4],['mz_gulcan',3],['mz_silah',3]],

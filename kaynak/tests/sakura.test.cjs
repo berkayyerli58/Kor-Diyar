@@ -23,7 +23,7 @@ test('üretilmiş varlıklar depoda',()=>{
  for(const f of ['maps/sakura_h','maps/sakura_m1','maps/sakura_m2','maps/sakura_map','sakura/blossom','sakura/maple','sakura/pine','sakura/bamboo','sakura/meadow','sakura/kawara_d','sakura/kawara_n','sakura/thatch_d','sakura/thatch_n'])assert.ok(fs.statSync(path.join(root,'../oyun/assets',f+'.webp')).size>2000,f);
 });
 test('sunucu Sakura konumlarını ve av anahtarlarını kabul ediyor',()=>{
- const s=read('../oyun/sohbet.js');assert.ok(s.includes('>4200'));assert.match(s,/\^sk\(2\[5-9\]/);
+ const s=read('../oyun/sohbet.js');assert.ok(s.includes('>8200'));assert.match(s,/\^sk\(2\[5-9\]/);
 });
 test('Gülçan haydutları: her türün modeli, sesi, vuruşları ve kampı var; köylü modeli kullanılmıyor',()=>{
  const h=read('src/game_haydut.js'),t=read('src/sakura_town.js'),ix=JSON.parse(read('../oyun/assets/sfx/index.json'));

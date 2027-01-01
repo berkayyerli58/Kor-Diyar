@@ -17,6 +17,14 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.299 — Kor Kulesi: dokuz katlı yeni zindan
+- Modüller: `kule_veri.js` (kat, tür, görev, ödül tabloları), `kule_yapi.js` (mimari, lav, fırtına göğü, kat başına ışık pişirme), `game_kule.js` (bölge, geçiş, görev akışı, ortak durum, pencere), `kule_savas.js` (davranış, yetenek, efekt havuzu). Bölge `kule`: x=6000+260·(kat−1), yalnız bulunulan kat bellekte.
+- Modeller `tools/kule/`: her yaratık kodla yontulur (hacim → ağ → doku pişirme) ve aynı betikte canlandırılır. Yeniden üretim: `python3 tools/kule/<ad>.py cikti.glb`.
+- Oda: `oyun/sohbet.js` `KD_KULE` tablosu `KU_KATLAR` ile aynı olmalı (tests/kule-299). Konum sınırı 4200 → 8200.
+- Görev durumu `KUG`: ölen yaratık sayısı ve nokta bitleri; `kuHal`/`kuNokta` bildirimleriyle eşitlenir. Mühür, anahtar, gerçek taş ve doğru sandık bu durumdan hesaplanır.
+- Eski Kadim Mağara kodu silindi; `DGS.on` hep kapalıdır.
+- Oyunda denendi: dokuz kat baştan sona, dokuz patronun yetenekleri, dört ölüm ve kovulma, çıkış, karakter seçiminden kata dönüş, demirci, Örümcek Zindanı’na geçiş. Orta ve yüksek ayar. Denenmedi: iki gerçek bilgisayar, GTX 1660 Ti'de FPS; sesler kulakla dinlenmedi.
+
 ## 2027.01.01.298 — Heybetli ninja silahları ve doğal bıçak tutuşu
 - `game_ninja.js` `kdHeybet`: kostüm hançeri ve yayı yüklenirken modelin kendi eninden ölçülerek büyür (kabza sabit). Yay boyu çarpanı kostümde 1.28 (`kdYayK`), ince üç yay `KD_YAY_INCE`.
 - Tutuş: `KD_NIN_SAP_T` .80→.30 (sap parmak köklerine paralel), sapın avuçtaki yeri `KD_NIN_KAV`, bilek payı .48, bekleme ve koşuda uçlar arkaya ve biraz aşağı bakar.

@@ -1,6 +1,20 @@
 {
- "surum": "2027.01.01.298",
+ "surum": "2027.01.01.299",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "Kor Kulesi: dokuz katlı yeni zindan",
+   "maddeler": [
+    "Zindan Bekçisi Kaya artık Kor Kulesi’nin kapısını açıyor. Eski Kadim Mağara ve canavarları kaldırıldı.",
+    "Dokuz kat, dokuz ayrı mekân ve görev: mahkûm avı, tazı yatağı, Mühür Taşı, sahte taşlar, çan kulesinde mühürler, dökümhanede dalgalar, anahtarlar ve sandıklar, karanlık kat ve fırtınalı çatı.",
+    "Oyuna özel yontulmuş on yedi yeni yaratık. Her katın sonunda kendi becerileri olan bir patron bekler; tepede kanatlı efendi Azhar var, canı yarıya inince zırhı patlar.",
+    "Patron becerileri önce yerde gösterilir: zincirle çekme, kor nefesi, dalış, kor yağmuru, yer yarma. Alev yakar, halkadan çıkan kurtulur.",
+    "6. katı geçince Kule Demircisi gelir ve tırmanış başına bir eşyanı daha yüksek şansla döver. Tutmazsa eşya yanmaz.",
+    "Ölünce aynı katta yeniden başlarsın, üç hakkın var. Haklar biterse 1, 4 ya da 7. kattan devam edersin.",
+    "Patronlar kule sandığı ve Kule Özü bırakır; özü Kaya’da takas edersin. Kuleyi bitiren “Kule Fatihi” unvanını alır.",
+    "İlk iki kat Sv. 35’te, yukarısı Sv. 50’de açılır. Birlikte girilebilir."
+   ]
+  },
   {
    "tarih": "1 Ocak",
    "baslik": "Heybetli ninja silahları ve doğal bıçak tutuşu",
