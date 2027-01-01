@@ -11,6 +11,9 @@ const kuP=()=>P.kule||={acik:1,olum:0,fetih:0,dem:0};
 {const _s=inSafe;inSafe=function(){return kuHere()?false:_s()}}
 {const _z=zoneName;zoneName=function(){return kuHere()?'Kor Kulesi · '+kuKat+'. Kat · '+KU_KATLAR[kuKat][0]:_z()}}
 const kuTaslar=()=>KU_SLOT[kuKat]?.filter(s=>s.type==='ku_tas')||[],kuTasEngel=(x,z)=>{for(const s of kuTaslar())if(s.ent&&!s.ent.dead&&Math.hypot(x-s.pos[0],z-s.pos[1])<1.15)return true;return false};
+// Mühür Taşı yürünmez bir yerdir; vuruşun yolu taşın yüzünde biter, yoksa yakın dövüş ve beceriler taşa hiç işlemez.
+function kuTasUc(ax,az,bx,bz){if(!(bx>5500)||!kuOn)return null;for(const s of kuTaslar())if(s.ent&&Math.hypot(bx-s.pos[0],bz-s.pos[1])<.3){const d=Math.hypot(ax-bx,az-bz);return d<=1.3?[ax,az]:[bx+(ax-bx)/d*1.3,bz+(az-bz)/d*1.3]}return null}
+{const m=moveOk;moveOk=function(ax,az,bx,bz){const u=kuTasUc(ax,az,bx,bz);return u?m(ax,az,...u):m(ax,az,bx,bz)};const l=losOk;losOk=function(ax,az,bx,bz){const u=kuTasUc(ax,az,bx,bz);return u?l(ax,az,...u):l(ax,az,bx,bz)}}
 /* ---------------- yaratıkların kaydı ---------------- */
 async function kuModel(t){const tip='ku_'+t;if(STARTER_MODELS.has(tip))return;const tas=t==='tas',T=KU_TUR[t],k=tas?kuKat:T[1],K=KU_KATLAR[k],pat=!!T?.[2],lvl=pat?K[2]:K[1];
  const g0=await kdLoadAsset('assets/kule/'+t+'.glb',{profile:'native',fresh:true});let ek={};g0.scene.traverse(o=>{if(o.userData?.kule)ek=o.userData.kule});ek=g0.userData?.kule||g0.scene.userData?.kule||ek;
@@ -133,7 +136,7 @@ let kuSimN=1,kuBitKap=0;
 {const _c=camFit;camFit=function(tx,ty,tz,cx,cy,cz){if(!(tx>5500))return _c(tx,ty,tz,cx,cy,cz);const ox=tx-kuX(kuKat),r=KU_R-1.7,dx=cx-tx,dz=cz-tz,dy=cy-ty,d=Math.hypot(dx,dy,dz)||1,a=dx*dx+dz*dz;let k=1;if(a>1e-6){const b=ox*dx+tz*dz,c=ox*ox+tz*tz-r*r,D=b*b-a*c;if(c<0&&D>0)k=Math.min(k,(-b+Math.sqrt(D))/a);else if(c>=0)k=Math.min(k,b<0?1:.35)}
   const ust=kuKat===9?60:11.6;if(dy>1e-4)k=Math.min(k,(ust-ty)/dy);else if(dy<-1e-4)k=Math.min(k,(.4-ty)/dy);
   // kalın sütunun içine girmez
-  for(const [sx,sz] of KU_SUT[kuKat]){const u=clamp(((sx-ox)*dx+(sz-tz)*dz)/(a||1),0,1);if(u>.15&&Math.hypot(ox+dx*k-sx,tz+dz*k-sz)<1.25)k=Math.min(k,Math.max(.3,u-1.5/Math.sqrt(a||1)))}
+  for(const [sx,sz] of KU_SUT[kuKat]||[]){const u=clamp(((sx-ox)*dx+(sz-tz)*dz)/(a||1),0,1);if(u>.15&&Math.hypot(ox+dx*k-sx,tz+dz*k-sz)<1.25)k=Math.min(k,Math.max(.3,u-1.5/Math.sqrt(a||1)))}
   k=clamp(k,Math.min(1,3.0/d),1);camK+=(k-camK)*(k<camK?.35:.07);return camK}}
 /* ---------------- arayüz ---------------- */
 {const s=document.createElement('style');s.textContent=`#kuBas{position:fixed;left:50%;top:21%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;z-index:22;color:#f3dcb4;text-shadow:0 2px 6px #000,0 0 22px #000}#kuBas.on{animation:kuBas 4.6s ease both}#kuBas b{display:block;font:600 31px KCinzel,Georgia,serif;letter-spacing:.12em;color:#ffcf92}#kuBas span{display:block;font:17px KSans,Georgia,serif;margin-top:5px;color:#e9d9bd}#kuBas i{display:block;width:280px;height:1px;margin:9px auto 0;background:linear-gradient(90deg,transparent,#e07a2e,transparent)}@keyframes kuBas{0%{opacity:0;letter-spacing:.05em}12%{opacity:1}78%{opacity:1}100%{opacity:0}}

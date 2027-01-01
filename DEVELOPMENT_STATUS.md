@@ -17,6 +17,10 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.300 — Kule taşı onarıldı, silah ışıkları kısıldı
+- Kök neden: Mühür Taşı'nın çevresi yürünmez olduğu için `moveOk`/`losOk` taşın merkezine hiç ulaşmıyordu; yakın dövüş ve beceriler vuruşu siliyordu. `kuTasUc` yolu taşın yüzünde bitirir (game_kule.js).
+- `KD_KOS_SILAH=.74`: silah kostümünün hale, yıldız, kıvılcım, şimşek, iç ışık ve +7 üstü parlaması bu oranla çarpılır; zırh değişmez.
+
 ## 2027.01.01.299 — Kor Kulesi: dokuz katlı yeni zindan
 - Modüller: `kule_veri.js` (kat, tür, görev, ödül tabloları), `kule_yapi.js` (mimari, lav, fırtına göğü, kat başına ışık pişirme), `game_kule.js` (bölge, geçiş, görev akışı, ortak durum, pencere), `kule_savas.js` (davranış, yetenek, efekt havuzu). Bölge `kule`: x=6000+260·(kat−1), yalnız bulunulan kat bellekte.
 - Modeller `tools/kule/`: her yaratık kodla yontulur (hacim → ağ → doku pişirme) ve aynı betikte canlandırılır. Yeniden üretim: `python3 tools/kule/<ad>.py cikti.glb`.

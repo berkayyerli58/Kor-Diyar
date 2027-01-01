@@ -106,6 +106,8 @@ document.addEventListener('dragend',()=>{kdKosTas=null;for(const b of document.q
 /* ---- takım efekti: duman, hale, yıldız, küre, kıvılcım, yaprak ve elektriklenme. Zırh ve silah aynı takım satırını (KD_KOS_FX) okur.
    Gerçek ışık yoktur. Oyuncu başına bir parçacık çizimi ve yalnız şimşekli takımda bir şerit çizimi vardır; havuzlar sabittir. ---- */
 const KD_DUMAN={ac:true,guc:1,n:120,say:0};
+// Silah kostümünün bütün ışıkları (hale, yıldız, kıvılcım, şimşek, iç ışık ve +7 üstü parlama) bu oranla çarpılır; zırhın ışığı değişmez.
+const KD_KOS_SILAH=.74;
 const KD_KFX_YER=[['LeftArm',.10,.05],['RightArm',.10,.05],['Spine2',.17,.03],['Spine',.16,0],['Hips',.18,0],['LeftForeArm',.08,0],['RightForeArm',.08,0],['LeftUpLeg',.12,-.12],['RightUpLeg',.12,-.12],['LeftLeg',.10,-.06],['RightLeg',.10,-.06]];
 const KD_KFX_YOL=[[0,5],[1,6],[2,3],[2,0],[2,1],[3,4],[4,7],[4,8],[7,9],[8,10]];// şimşeğin gezdiği komşu yerler
 const KD_DUMAN_VS='attribute vec4 kd;attribute vec4 kr;varying vec4 vK;varying vec4 vR;uniform float px;void main(){vK=kd;vR=kr;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(kd.y*px/max(.5,-m.z),0.,kr.w>3.5&&kr.w<4.5?900.:260.);}';
@@ -148,7 +150,8 @@ function kdKosDog(d,T,f,yer,sil){
  else if(T===1){z.o=R(.45,1.05);z.b=R(.13,.29);z.a=R(1.05,1.5);z.vy=R(-.02,.12);z.c.copy(kdKosR(f.ton)).lerp(kdKosR(f.ton2),r()*.6)}
  else if(T===2){z.o=R(.9,1.9);z.b=R(.07,.16);z.a=R(.7,1.);z.vy=R(.08,.30);z.vx*=2;z.vz*=2;z.c.copy(kdKosR(f.ton)).lerp(kdKosR(f.ton2),r()*.35)}
  else if(T===3){z.o=R(1.3,2.4);z.b=R(.055,.095);z.a=.95;z.vy=R(.10,.35);z.g=-.28;z.vx*=4.5;z.vz*=4.5;z.c.copy(kdKosR(r()<.6?f.ton:0x2a9a48))}
- else{z.o=R(.6,1.3);z.b=R(.030,.060);z.a=R(.9,1.2);z.vy=R(.35,.85);z.vx*=3;z.vz*=3;z.c.copy(kdKosR(r()<.6?f.ton:f.ton2))}}
+ else{z.o=R(.6,1.3);z.b=R(.030,.060);z.a=R(.9,1.2);z.vy=R(.35,.85);z.vx*=3;z.vz*=3;z.c.copy(kdKosR(r()<.6?f.ton:f.ton2))}
+ if(sil&&(T===1||T===2||T===5))z.a*=KD_KOS_SILAH}
 function kdKosSimsek(d,dt,L,f,g){
  // her yay iki yakın nokta arasında kırılır, kısa sürede söner; şekli saniyede yirmi beş kez yenilenir
  const s=d.sim||kdSimKur(d),G=s.m.geometry.attributes;
@@ -156,7 +159,7 @@ function kdKosSimsek(d,dt,L,f,g){
  d.ark=d.ark.filter(e=>(e.y+=dt)<e.o&&(!e.h||e.h.parent));let q=0;
  for(const e of d.ark){e.j+=dt;if(e.j>.04){e.j=0;e.k=Array.from({length:s.N},(_,i)=>i&&i<s.N-1?[Math.random()-.5,Math.random()-.5,Math.random()-.5]:[0,0,0])}
   const A=kdDumanV,B=kdDumanW;if(e.h){kdKosAgiz(e.h,A,e.u);kdKosAgiz(e.h,B,Math.min(1,e.w))}else{const a=d.bones[e.a],b=d.bones[e.b];if(!a||!b)continue;A.copy(a[3]).add(e.A);B.copy(b[3]).add(e.B)}
-  const l=A.distanceTo(B),c=kdKosR(e.fx.ton),par=(e.y<.03?1:.55+.45*Math.random())*(1-e.y/e.o*.6);let px=0,py=0,pz=0;
+  const l=A.distanceTo(B),c=kdKosR(e.fx.ton),par=(e.y<.03?1:.55+.45*Math.random())*(1-e.y/e.o*.6)*(e.h?KD_KOS_SILAH:1);let px=0,py=0,pz=0;
   for(let i=0;i<s.N;i++){const u=i/(s.N-1),w=Math.sin(Math.PI*u),J=e.k[i],x=A.x+(B.x-A.x)*u+J[0]*l*.42*w,y=A.y+(B.y-A.y)*u+J[1]*l*.42*w,z=A.z+(B.z-A.z)*u+J[2]*l*.42*w;
    kdDumanX.set(i?x-px:B.x-A.x,i?y-py:B.y-A.y,i?z-pz:B.z-A.z).cross(kdDumanC2.set(camera.position.x-x,camera.position.y-y,camera.position.z-z)).normalize().multiplyScalar(.030*(d.kalin||1)*(.55+.45*w));px=x;py=y;pz=z;
    for(const n of[-1,1]){G.position.setXYZ(q,x+kdDumanX.x*n,y+kdDumanX.y*n,z+kdDumanX.z*n);G.al.setXY(q,n,par);G.kr.setXYZ(q,c.r,c.g,c.b);q++}}}
@@ -197,7 +200,7 @@ function kdDumanTik(actor,p,dt,ben){
  let n=0;const koy=(x,y,z,u,b,sd,a,c,T)=>{A.position.setXYZ(n,x,y,z);A.kd.setXYZW(n,u,b,sd,a);A.kr.setXYZW(n,c.r,c.g,c.b,T);n++},nab=.86+.14*Math.sin(now*1.9);
  // hale: gövdenin arkasında kalan yumuşak ışık; derinlik testi gövdeyi önde tutar
  if(zf){const c=kdKosR(zf.hale[0]),w=zf.hale[1]*nab*.86*Math.min(1.3,KD_DUMAN.guc);for(const [i,b] of [[2,1.35],[4,1.45],[9,1.05],[10,1.05]]){const e=d.bones[i];if(e)koy(e[3].x,e[3].y,e[3].z,0,b,i*1.7,i>8?w*.55:w,c,4)}}
- for(const [h,k] of S){const f=KD_KOS_FX[k.takim],c=kdKosR(f.hale[0]),m=S.length>1?2:3;for(let i=0;i<m;i++){kdKosAgiz(h,V,(i+.5)/m);koy(V.x,V.y,V.z,0,k.cls==='nin'&&!k.yay?.46:.62,i*2.3+4,f.hale[1]*nab*.70,c,4)}}
+ for(const [h,k] of S){const f=KD_KOS_FX[k.takim],c=kdKosR(f.hale[0]),m=S.length>1?2:3;for(let i=0;i<m;i++){kdKosAgiz(h,V,(i+.5)/m);koy(V.x,V.y,V.z,0,k.cls==='nin'&&!k.yay?.46:.62,i*2.3+4,f.hale[1]*nab*.70*KD_KOS_SILAH,c,4)}}
  for(const z of d.P){z.y+=s;if(z.y>=z.o)continue;const u=z.y/z.o;z.vy+=z.g*s;z.x+=(z.vx+Math.sin(now*1.7+z.s)*.04)*s;z.z+=(z.vz+Math.cos(now*1.4+z.s)*.04)*s;z.v+=z.vy*s;koy(z.x,z.v,z.z,u,z.T===0?z.b*(1+1.5*u):z.b,z.s,z.a,z.c,z.T)}
  d.m.geometry.setDrawRange(0,n);d.m.visible=n>0;A.position.needsUpdate=A.kd.needsUpdate=A.kr.needsUpdate=true;kdDumanMat.uniforms.px.value=innerHeight*.95;kdDumanMat.uniforms.t.value=now%600;
  if(L.length)kdKosSimsek(d,s,L,zf,g);else if(d.sim)d.sim.m.visible=false;
@@ -224,7 +227,7 @@ function kdKosSupur(){
 // Kostüm malzemesi: net renk, düşük pürüz, güçlü yansıma ve takım renginde ince kenar ışığı.
 {const o=kdGearLook;kdGearLook=function(root,plus,armor=false){
  const L=[];root?.traverse?.(q=>{if(!q.isMesh)return;let no=q.userData.kdNinSet?.[0]|0;for(let a=q;a&&!(no>=100);a=a===root?null:a.parent){const m=/^kd_silah_[a-z]+([1-9]\d\d)$/.exec(a.name);if(m)no=+m[1]}if(no>=100&&KD_KOSTUM_NO.has(no))for(const m of [].concat(q.material))if(m?.isMeshStandardMaterial&&!(m.transparent&&m.blending===THREE.AdditiveBlending))L.push([m,no])});
- const r=o(root,plus,armor);for(const [m] of L){const g=m.userData.kdGear,u=m.userData.kdSet;if(g){g.kdSat.value=1.10;g.kdGain.value=armor?1.24:1.18;g.kdRough.value=.74;g.kdRim.value=0;g.kdFlow.value=armor?0:.10;g.kdVein.value=0;g.kdMetal.value=0}m.envMapIntensity=(m.userData.kdEnv??1)*1.9;if(u){u.kdSb.value=1.3;u.kdSd.value=.7;u.kdSk.value=.24}else if(m.emissiveMap)m.emissiveIntensity=1.35}return r}}
+ const r=o(root,plus,armor);for(const [m] of L){const g=m.userData.kdGear,u=m.userData.kdSet;if(g){g.kdSat.value=1.10;g.kdGain.value=armor?1.24:1.18;g.kdRough.value=.74;g.kdRim.value=0;g.kdFlow.value=armor?0:.10;g.kdVein.value=0;g.kdMetal.value=0}m.envMapIntensity=(m.userData.kdEnv??1)*1.9;if(u){u.kdSb.value=armor?1.3:1.3*KD_KOS_SILAH;u.kdSd.value=.7;u.kdSk.value=.24}else if(m.emissiveMap)m.emissiveIntensity=armor?1.35:1.35*KD_KOS_SILAH}return r}}
 {const o=update;update=function(dt){const r=o.apply(this,arguments);if(started&&me)try{kdKosSupur();kdKosYatir(me,dt);kdDumanTik(me,P,dt,true);for(const a of kdPeers.values())if(a.m&&a.p){kdKosYatir(a.m,dt);kdDumanTik(a.m,a.p,dt,false)}}catch(e){if(throttle('duman',20))console.warn('Kostüm dumanı',e)}return r}}
 /* ---- karakter seçme ekranı: zırh ve silah kostümünün efekti orada da çalışır. Parçacıklar seçim sahnesine taşınır, dünya kamerası seçim kamerasını izler. ---- */
 function kdPortreEfekt(dt){
