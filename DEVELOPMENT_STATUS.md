@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.301 — Kor Kulesi yenilendi
+- Kule: KU_R=46, katlar aşamalı (KU_GOREV.asama), tek vuruş sınırı (KU_TAVAN), yönlendirme şeridi yalnız kattaki oyuncuda (kuYaz).
+- 26 yaratık türü + 9 patron; slotlar kuSlotlar/kuSlotTur, oda aynı sayıları bilir (KD_KULE). Modeller Meshy Topluluğu CC0, kullanıcı indirdi.
+- Model hattı kaynak/tools/kule: sekil.mjs → pisir.py (yeni doku haritası, yüksek ağdan pişirme) → model.py (ağırlık, gerilen perde kesimi, ölüm zemini, üç uzak seviye). Ham modeller depoda değildir.
+- Kat değişince bırakılan dokuların ImageBitmap'leri kapatılır; 9 kat ardışık yüklemede bellek birikmiyor (yazılımsal çizimle ölçüldü).
+- Doğrulandı: 9 katın görev akışı komutla baştan sona hatasız; 1-7. katlar ekran görüntüsüyle görüldü. Doğrulanmadı: tırmanışın gerçek süresi, iki gerçek bilgisayarla birlikte oynama, GTX 1660 Ti FPS, seslerin kulakla dinlenmesi.
+
 ## 2027.01.01.300 — Kule taşı onarıldı, silah ışıkları kısıldı
 - Kök neden: Mühür Taşı'nın çevresi yürünmez olduğu için `moveOk`/`losOk` taşın merkezine hiç ulaşmıyordu; yakın dövüş ve beceriler vuruşu siliyordu. `kuTasUc` yolu taşın yüzünde bitirir (game_kule.js).
 - `KD_KOS_SILAH=.74`: silah kostümünün hale, yıldız, kıvılcım, şimşek, iç ışık ve +7 üstü parlaması bu oranla çarpılır; zırh değişmez.

@@ -1,6 +1,17 @@
 {
- "surum": "2027.01.01.300",
+ "surum": "2027.01.01.301",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "Kor Kulesi yenilendi",
+   "maddeler": [
+    "Kor Kulesi’nin bütün yaratıkları ve patronları yenilendi: her katta üç ayrı tür, toplam 36 yaratık var.",
+    "Yaratıklar beşli karışık slotlar hâlinde duruyor. Birine vurunca bütün slot saldırır.",
+    "Kule odaları büyüdü, Mühür Taşları ve yaratıklar çoğaldı. Her katta birkaç aşamalı görev var.",
+    "Ekranın üstünde yalnız o kattakilere görünen görev yönlendirmesi çıkıyor.",
+    "Geçitler, lav, mangallar, Mühür Taşı ve Azhar’ın tahtı yenilendi."
+   ]
+  },
   {
    "tarih": "1 Ocak",
    "baslik": "Kule taşı onarıldı, silah ışıkları kısıldı",

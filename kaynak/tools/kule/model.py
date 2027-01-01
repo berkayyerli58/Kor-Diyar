@@ -161,7 +161,7 @@ def pozla(an,kl,us,P,o,w,K):
     return V
 def kesik(d,m):
     if 'kes' in m:k=m['kes'](d['P']);d['I']=d['I'][~k[d['I']].any(1)]
-def gerik(ad,an,d,o,w,K,oran=3.2,boy=.055):
+def gerik(ad,an,d,o,w,K,oran=3.2,boy=.055,kirp=90):
     """hareket ederken uzayan perde üçgenleri kesilir; kopan kırıntılar da gider"""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
@@ -169,7 +169,7 @@ def gerik(ad,an,d,o,w,K,oran=3.2,boy=.055):
     for kl in an:
         if kl=='_ek':continue
         for V in pozla(an,kl,np.linspace(.08,.92,7),P,o,w,K):L=np.stack([np.linalg.norm(V[I[:,a]]-V[I[:,b]],axis=1) for a,b in E],1);k|=((L>L0*oran)&(L>boy)).any(1)
-    _,t=np.unique(np.round(P*60000).astype('i8'),axis=0,return_inverse=True);t=t.ravel();F=t[I];n=t.max()+1;bil=lambda F:connected_components(coo_matrix((np.ones(len(F)*2),(np.r_[F[:,0],F[:,1]],np.r_[F[:,1],F[:,2]])),shape=(n,n)),directed=False)[1];c0=bil(F);s0=np.bincount(c0[F[:,0]],minlength=n);G=F[~k];c1=bil(G);s1=np.bincount(c1[G[:,0]],minlength=n);kir=(s1[c1[F[:,0]]]<90)&(s0[c0[F[:,0]]]>=90)&~k if k.any() else k;d['I']=I[~(k|kir)];print(ad,'gerilen',int(k.sum()),'kırıntı',int(kir.sum()))
+    _,t=np.unique(np.round(P*60000).astype('i8'),axis=0,return_inverse=True);t=t.ravel();F=t[I];n=t.max()+1;bil=lambda F:connected_components(coo_matrix((np.ones(len(F)*2),(np.r_[F[:,0],F[:,1]],np.r_[F[:,1],F[:,2]])),shape=(n,n)),directed=False)[1];c0=bil(F);s0=np.bincount(c0[F[:,0]],minlength=n);G=F[~k];c1=bil(G);s1=np.bincount(c1[G[:,0]],minlength=n);kir=(s1[c1[F[:,0]]]<kirp)&(s0[c0[F[:,0]]]>=kirp)&~k if k.any() else k;d['I']=I[~(k|kir)];print(ad,'gerilen',int(k.sum()),'kırıntı',int(kir.sum()))
 def zemin(ad,an,d,o,w,K):
     """ölürken gövde yere girmez, havada da kalmaz: kalça, ağın o karedeki en alt noktasına göre kaydırılır"""
     ts,Q,X=an['death'];X=X['Kalca'];n=len(ts);ix=np.flatnonzero(~np.isin(o[np.arange(len(o)),w.argmax(1)],[i for i,k in enumerate(K) if k[0][:3] in('El_','Par','On_')]));ix=np.random.default_rng(1).choice(ix,min(3500,len(ix)),False);P,o,w=d['P'][ix],o[ix],w[ix];adl=[k[0] for k in K];p={k[0]:k[2] for k in K};M={};T={}
@@ -198,7 +198,7 @@ def uzak(d,o,b8,oran=(.5,.27,.13)):
 def yap(ad):
     m=MV.M[ad];d=temiz(ad);K=eklem(ad);o,w=agirlik(ad,d,K)
     class Y:kemik=K
-    hareket.T_[ad]=(getattr(hareket,m['hr'][0]),*m['hr'][1:]) if 'hr' in m else hareket.T_[ad];an=hareket.kur(ad,Y);kesik(d,m);gerik(ad,an,d,o,w,K,m.get('gerik',3.2));zemin(ad,an,d,o,w,K);T=dokular(ad,d)
+    hareket.T_[ad]=(getattr(hareket,m['hr'][0]),*m['hr'][1:]) if 'hr' in m else hareket.T_[ad];an=hareket.kur(ad,Y);kesik(d,m);gerik(ad,an,d,o,w,K,m.get('gerik',3.2),kirp=m.get('kirp',90));zemin(ad,an,d,o,w,K);T=dokular(ad,d)
     b8=np.round(w*255).astype(int);b8[:,0]+=255-b8.sum(1);o=np.where(b8==0,0,o);yont.glb_yaz(ad,CIK+ad+'.glb',d['P'],d['N'],d['U'],d['I'],o,b8,[(k[0],k[1],k[2]) for k in K],T,m.get('tex',2048),an,1.,uzak(d,o,b8))
 if __name__=='__main__':
     for a in sys.argv[2:]:{'izgara':izgara,'yap':yap}[sys.argv[1]](a)
