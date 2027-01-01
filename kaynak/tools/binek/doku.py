@@ -22,10 +22,22 @@ AY=dict(
  bronz=dict(on=lambda a:ton(ton(a,44,34,28,.95,.95),352,22,14,1.1,1.2),isik=[(14,14,.80,.62,1.5)]),
  anka=dict(on=lambda a:grad(a,[(16,3,3),(92,12,6),(190,42,10),(244,120,24),(255,196,74),(255,236,170)],.88,.92),isik=[(28,24,.55,.80,.55)]),
  sovalye=dict(on=lambda a:soval(a),isik=[(44,20,.40,.80,1.2)]),yarasa=dict(on=lambda a:ton(a,24,26,358,1.08,1.05,.4),isik=[(358,22,.62,.5,1.6)]),seytan=dict(isik=[(10,26,.62,.42,1.5)]),
- zincir=dict(on=lambda a:ton(a,22,26,4,1.05,1.05,.35),isik=[(6,24,.6,.42,1.7)]),firtina=dict(isik=[(208,24,.38,.74,1.1)]),saat=dict(isik=[(30,14,.45,.90,.9)]),
+ zincir=dict(on=lambda a:ton(a,22,26,4,1.05,1.05,.35),isik=[(6,24,.6,.42,1.7)]),firtina=dict(isik=[(208,24,.38,.74,1.1)]),saat=dict(on=lambda a:pirinc(a),orm=lambda o,a:cila(o,a),isik=[(37,12,.52,.885,.55)]),
  tutulma=dict(on=lambda a:ton(a,345,30,352,1.15,1.18),isik=[(352,18,.72,.44,1.0)]),hilal=dict(on=lambda a:ton(a,222,40,254,1.35,1.03,.06),isik=[(195,30,.35,.75,1.5),(254,24,.42,.62,.8)]),
  deniz=dict(on=lambda a:ton(a,205,45,187,1.05,1.05),isik=[(180,24,.42,.66,1.2)]),diken=dict(on=lambda a:ton(ton(a,200,42,354,1.5,.92,.06),20,18,348,1.05,1.12,.4),isik=[(348,14,.80,.58,1.5)]),
  abis=dict(isik=[(180,24,.55,.36,1.5)]),ilahi=dict(isik=[(356,18,.6,.45,1.0),(44,12,.42,.94,.35)]))
+def metal(a):
+    """pirinç, bakır ve demir yüzeylerin maskesi: deri kayışlar ve derin gölgeler dışarıda kalır"""
+    h,S,V=hsv(a);return yum(V,.16,.34)*np.clip((1-yum(fark(h,30),24,44))*yum(S,.10,.24)+(1-yum(S,.10,.24)),0,1)
+def pirinc(a):
+    # paslı bej pirince, turuncu yele kızıl bakıra, gri iskelet parlak çeliğe döner; parçaların kendi renk ayrımı korunur
+    h,S,V=hsv(a);l=a@np.array([.3,.59,.11]);k=cv2.GaussianBlur(l,(0,0),14);c=np.clip((l-k)*1.5,-.16,.22);bk=(1-yum(fark(h,16),7,14))*yum(S,.46,.62);pr=(1-yum(fark(h,34),18,34))*yum(S,.12,.28)*(1-bk)*yum(V,.20,.40);ck=(1-yum(S,.16,.30))*yum(V,.16,.34)*(1-pr)
+    v=np.clip(V*1.12+c,0,.90);x=a*1.04;G=rgb(np.full_like(h,37.)+(h-34)*.2,np.clip(S*1.05+.30,0,.80),np.clip(v*1.06,0,.90));B=rgb(np.full_like(h,17.),np.clip(S*1.10,0,.84),np.clip(v*1.34,0,.92));C=rgb(np.full_like(h,208.),np.clip(S*.5+.10,0,.24),np.clip(v*1.42,0,.88))
+    for M,r in((G,pr),(B,bk),(C,ck)):x=x*(1-r[...,None])+M*r[...,None]
+    return x
+def cila(o,a):
+    # ORM: metal parlatılır (pürüz .20-.38), deri mat kalır
+    p=np.asarray(o).astype(np.float32);m=cv2.resize(metal(a),(p.shape[1],p.shape[0]),interpolation=cv2.INTER_AREA);r=p[...,1]/255;p[...,1]=255*(r*(1-m)+(.20+.18*r)*m);p[...,2]=255*np.maximum(p[...,2]/255*(1-m),.86*m);return Image.fromarray(np.clip(p,0,255).astype(np.uint8))
 def soval(a):
     h,S,V=hsv(a);mv=1-yum(fark(h,215),40,60);par=yum(V,.62,.8)*yum(S,.42,.6)*(1-yum(fark(h,192),14,28));der=mv*yum(S,.50,.66)*(1-par)
     kr=rgb(np.full_like(h,40.),S*.10,np.clip(V*1.10,0,1));al=rgb(np.full_like(h,36.),np.clip(S*.78,0,1),np.clip(V*1.25+.03,0,1));is_=rgb(np.full_like(h,45.),np.clip(S*.85,0,1),np.clip(V*1.1,0,1))
@@ -44,6 +56,7 @@ def yap(ad,d):
         for kt,h0,gen,v0 in s['sil']:
             m=kutu(d,kt,RP);h,S,V=hsv(a);q=((m>0)&(fark(h,h0)<gen)&(V>v0)).astype(np.uint8)*255;q=cv2.dilate(q,np.ones((9,9)));a=cv2.inpaint((a*255).astype(np.uint8),q,7,cv2.INPAINT_TELEA).astype(np.float32)/255
             n=np.asarray(nor).copy();qn=cv2.resize(q,(NP,NP));nor=Image.fromarray(cv2.inpaint(n,cv2.dilate(qn,np.ones((5,5))),7,cv2.INPAINT_TELEA))
+    if 'orm' in s:o=s['orm'](o,a)
     if 'on' in s:a=np.clip(s['on'](a),0,1)
     h,S,V=hsv(a);E=np.zeros_like(a)
     for m,g,smin,vmin,guc in s['isik']:

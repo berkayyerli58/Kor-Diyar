@@ -17,6 +17,15 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.297 — 26 pet, iki sekmeli beceri çubuğu ve hızlı giriş
+- Pet: `game_pet.js` PETS = 26 takım kimliği; model `assets/binek/<t>.glb` (kdBkYukle, LOD1/2). `kdPetScale` .25→.64, baş oranı `kdPetBas`. Eski kayıt `kdPetTasi` (kaplumbağa→deniz, tilki→tutulma, örümcek→yılan, golem→bronz, ejder→diken; `P.yavru` bir kez pete döner). Bırakma/silme `kdPetBirak`. Panel: `KD_GIVE.pet`.
+- Çubuk: `game_cubuk.js`. `KD_KEYS` 10 yuva; ikinci sekme `P.quick2[yol]`; `kind:'atb'` at becerisi. Alt+tuş öteki sekme.
+- Beceri arası: `game_beceri_sure.js`, klip süresinin %88'i, .55–1.25 sn.
+- Binek gücü: `game_binek_guc.js` (KD_GUC 18 sahne), kanat `KD_KANAT` + `kdKanatTik`.
+- Ağız kapatma `tools/binek/agiz.py`; saat dokusu `doku.py` pirinc/cila.
+- Giriş: ışık havuzu ilk derlemeden önce kurulur (15 ışıklı 46 program hiç derlenmez; 174→125 program), yerel sunucuda Cache Storage kopyası yok, yaratık sesleri ilk çalınışta çözülür. Yazılımsal çizimde giriş 123→101 sn; kullanıcı bilgisayarında ölçülmedi.
+- Karşı ekran: kendi yayınını iki oyuncu gibi geri okutan `__ayna` ile denendi; oyuncu başına ~15 çizim çağrısı, ~165 bin üçgen. İkinci gerçek bilgisayarda denenmedi.
+
 ## 2027.01.01.296 — At seviyesi ve H tuşu düzeltmesi
 - H tuşu iki ekranı birden açıyordu: `base_pre.js` içindeki eski `#intro` yardım kısayolu kaldırıldı, H yalnız Atım penceresinindir.
 - Yönetim paneli > Oyuncular > At seviyesi: `KD_GIVE.at` (sayı: o seviye, `{art:n}`: üstüne ekle). İmzalı yönetici yolundan gider; atı olmayana at ve madalyon verir, adı korur. Görünen seviye `look.atLv` ile gelir.

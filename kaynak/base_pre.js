@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2027.01.01.296';window.__version=GAME_BUILD;
+const GAME_BUILD='2027.01.01.297';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -34,8 +34,11 @@ const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.25,1400);
 camera.position.set(-150,58,150);
 
 /* ---------------- Asset önbelleği (Cache Storage + bellek) ---------------- */
-async function cachedFetch(url){try{const c=await caches.open('kut-assets-'+GAME_BUILD);let r=await c.match(url);if(!r){r=await fetch(url);if(r.ok)c.put(url,r.clone())}return r}catch(e){return fetch(url)}}
-const gltfL=new GLTFLoader();gltfL.setMeshoptDecoder(MeshoptDecoder);try{caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('kut-assets-')&&k!=='kut-assets-'+GAME_BUILD).map(k=>caches.delete(k)))).catch(()=>{})}catch(e){}const texL=new THREE.TextureLoader();
+// Başlatıcı bütün dosyaları zaten diskte tutar ve ETag ile doğrular. Tarayıcı önbelleğine ikinci bir kopya çıkarmak her güncellemede
+// yüzlerce dosyayı yeniden okuyup yazıyordu; yerel sunucuda dosya doğrudan okunur. Sesler, model ve dokuların önüne geçmez.
+const KD_YEREL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+async function cachedFetch(url){const ek=/assets\/sfx\//.test(url)?{priority:'low'}:undefined;if(KD_YEREL)return fetch(url,ek);try{const c=await caches.open('kut-assets-'+GAME_BUILD);let r=await c.match(url);if(!r){r=await fetch(url,ek);if(r.ok)c.put(url,r.clone())}return r}catch(e){return fetch(url)}}
+const gltfL=new GLTFLoader();gltfL.setMeshoptDecoder(MeshoptDecoder);try{caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('kut-assets-')&&(KD_YEREL||k!=='kut-assets-'+GAME_BUILD)).map(k=>caches.delete(k)))).catch(()=>{})}catch(e){}const texL=new THREE.TextureLoader();
 const _cib=window.createImageBitmap?window.createImageBitmap.bind(window):null;try{window.createImageBitmap=undefined}catch(e){}
 function b64(s){const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function toGLB(txt){const j=JSON.parse(txt);const parts=[];let off=0;const add=u=>{const o=off;parts.push(u);off+=u.length;const pad=(4-off%4)%4;if(pad){parts.push(new Uint8Array(pad));off+=pad}return o};
@@ -969,7 +972,7 @@ addEventListener('keydown',e=>{if(typing(e))return;const k=e.code;
  if(k==='Space'||k==='Tab'||MOVE_KEYS.has(k))e.preventDefault();
  if(e.repeat)return;
  if(k==='Space'&&!kdBlkTus())kdQueueFanAttack();
- ({Digit1:()=>kdQuickUse(0),Digit2:()=>kdQuickUse(1),Digit3:()=>kdQuickUse(2),Digit4:()=>kdQuickUse(3),Digit5:()=>kdQuickUse(4),Digit6:()=>kdQuickUse(5),Digit7:()=>kdQuickUse(6),Digit8:()=>kdQuickUse(7),KeyQ:()=>kdQuickUse(8),KeyE:talkNear,KeyT:()=>sakuraMenu(),KeyJ:()=>kdCharToggle('quest'),KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyP:()=>toggleWin('wPet'),
+ ({Digit1:()=>kdQuickUse(0),Digit2:()=>kdQuickUse(1),Digit3:()=>kdQuickUse(2),Digit4:()=>kdQuickUse(3),Digit5:()=>kdQuickUse(4),Digit6:()=>kdQuickUse(5),Digit7:()=>kdQuickUse(6),Digit8:()=>kdQuickUse(7),Digit9:()=>kdQuickUse(8),KeyQ:()=>kdQuickUse(9),KeyE:talkNear,KeyT:()=>sakuraMenu(),KeyJ:()=>kdCharToggle('quest'),KeyG:()=>openSys('guide'),KeyZ:pickNear,KeyL:()=>toggleWin('wSk'),KeyP:()=>toggleWin('wPet'),
    Tab:tabTarget,KeyO:()=>openSys('opts'),KeyI:()=>toggleWin('wInv'),KeyC:()=>toggleWin('wChar'),KeyU:()=>toggleWin('wUp')}[k]||(()=>{}))()});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;kdFanQueuedUntil=-Infinity});
 // Text input must not steer the avatar; clicking ordinary panel buttons does not reset keys.
@@ -1894,7 +1897,8 @@ function warmFx(){const g=new THREE.Group();const add=m=>{const x=new THREE.Mesh
 function warmAudio(){
  if(!AC)return;
  for(const cat in SND.list){
-  if(/^ui_(al|is)_/.test(cat))continue;
+  // yaratık, balık ve öteki sınıf sesleri ilk çalındığında açılır (playSnd bekletir); girişte altı yüz ses birden çözülmez
+  if(/^(ui_(al|is)_|hy_|ay_|sv_|olta_)/.test(cat))continue;
   SND.list[cat].forEach((ab,k)=>{
    const key=cat+k;SND.pending??={};
    if(!ab||SND.buf[key]||SND.pending[key])return;

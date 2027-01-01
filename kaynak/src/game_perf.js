@@ -98,7 +98,9 @@ function tickLights(dt){if(!LPOOL.length)return;lpT-=dt;
  for(const p of LPOOL){const s=p.userData.src;if(!s){p.intensity=0;continue}p.position.copy(s.position);p.color.copy(s.color);p.intensity=s.intensity;p.distance=s.distance;p.decay=s.decay}}
 
 /* ---------- 6) Isınma: shader derleme + doku yükleme yüklenme ekranında ---------- */
-{const _wf=warmFx;warmFx=function(){_wf();setupLightPool();
+// Işık havuzu ilk derlemeden ÖNCE kurulur: sahnede 15 kaynak ışık varken derlenen programların hepsi, havuz 4 ışığa indirince
+// yeniden derleniyordu. En ağır yirmi beş otuz program iki kez hazırlanıyor, giriş bu yüzden uzuyordu.
+{const _wf=warmFx;warmFx=function(){setupLightPool();_wf();
   const hidden=[];scene.traverse(o=>{if(o.userData&&o.userData.cell&&!o.visible){o.visible=true;hidden.push(o)}});
   const texs=new Set();scene.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{for(const k of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','alphaMap'])if(m[k]&&m[k].isTexture)texs.add(m[k])})});
   try{renderer.compile(scene,camera)}catch(e){console.warn(e)}
@@ -106,7 +108,8 @@ function tickLights(dt){if(!LPOOL.length)return;lpT-=dt;
   hidden.forEach(o=>o.visible=false);
   // 8 yönde bir kez çiz: ilk dönüşte takılma olmasın
   const cp=camera.position.clone(),cq=camera.quaternion.clone();const tx=P.x||SPAWN.x,tz=P.z||SPAWN.z,ty=H(tx,tz)+1.7;
-  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;camera.position.set(tx+12*Math.sin(a),ty+5,tz+12*Math.cos(a));camera.lookAt(tx,ty,tz);camera.updateMatrixWorld();try{renderer.render(scene,camera)}catch(_){}}
+  const yon=window.__isitildi?2:8;window.__isitildi=1;// dünya kurulurken sekiz yön çizildi; girişte yalnız yeni konum için iki yön yeter
+  for(let i=0;i<yon;i++){const a=i/yon*Math.PI*2;camera.position.set(tx+12*Math.sin(a),ty+5,tz+12*Math.cos(a));camera.lookAt(tx,ty,tz);camera.updateMatrixWorld();try{renderer.render(scene,camera)}catch(_){}}
   camera.position.copy(cp);camera.quaternion.copy(cq)}}
 
 /* ---------- 7) Uzak yaratık yapay zekâsı seyrek ---------- */

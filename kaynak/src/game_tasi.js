@@ -16,7 +16,7 @@ const kdTasiAdet=(n,ad)=>n>1?'<label class="kd-adet"><span>'+ad+'</span><input t
 const kdTasiOku=(d,n)=>n>1?clamp(Math.floor(+d.querySelector('.kd-adet input')?.value)||1,1,n):1;
 // Üç seçenek: yere bırak, sil, vazgeç. Değerli eşya silinirken bir kez daha sorulur.
 function kdTasiSor(t){
- const binek=MATDEF[t.id]?.mount;if(binek){kdBinekBirak(t);return}if(MATDEF[t.id]?.pet){log('Pet yere bırakılamaz.','#ffbd84');return}
+ const binek=MATDEF[t.id]?.mount;if(binek){kdBinekBirak(t);return}if(MATDEF[t.id]?.pet){kdPetBirak(t);return}
  const n=kdTasiSay(t);if(!n||dead)return;t.ad=kdTasiAd(t);let q=1;
  const d=kdSor({baslik:'Eşyayı Bırak',sinif:'dar kd-birak',evet:'Yere bırak',hayir:'Vazgeç',html:'<div class="slot big">'+kdTasiSimge(t)+'</div><p><b>'+esc(t.ad)+'</b></p>'+kdTasiAdet(n,'Adet')+'<p class="kd-kucuk">Yere bıraktığını Z ile geri alabilirsin. Sildiğin geri gelmez.</p>',ok:()=>{if(kdTasiDus(t,q)){calc();refreshWins();save()}}});
  const oku=()=>q=kdTasiOku(d,n);d.addEventListener('click',oku,true);d.querySelector('input')?.addEventListener('keydown',e=>e.stopPropagation());

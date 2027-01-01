@@ -1,6 +1,21 @@
 {
- "surum": "2027.01.01.296",
+ "surum": "2027.01.01.297",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "26 pet, iki sekmeli beceri çubuğu ve hızlı giriş",
+   "maddeler": [
+    "Yirmi altı bineğin yavrusu gerçek pet oldu. Petler seninle avlandıkça seviye atlar ve gözle görülür biçimde büyür: Yavru, Genç, Yetişkin, Kadim. Eski beş pet kaldırıldı; sahibinin seviyesi ve adı yeni pete geçti.",
+    "Petler Hayvan Terbiyecisi İlay’da satılır. Çantadan sürükleyip yere bırakabilir ya da silebilirsin.",
+    "Beceri çubuğu iki sekme oldu; ikisinde de 1-9 ve Q var. Yandaki 1/2 kutusuyla geçilir, Alt ile basılan tuş öteki sekmeyi kullanır.",
+    "At becerileri artık çubuğa kendiliğinden gelmez. Atım penceresinden (H) sürükleyip istediğin yuvaya koyarsın. İksir de istediğin yere taşınır ya da kaldırılır.",
+    "Kanatlı binekler Rüzgâr Nefesi’nde ve X gösterisinde kendi kanatlarını açar. Kanatsız on sekiz bineğin her birinin kendi gücü var: yıldırım, kızıl elektrik, ruh kurtları, buz kristalleri, örümcek ağı ve daha fazlası.",
+    "At becerilerinin hasarı büyük ölçüde düşürüldü.",
+    "Bir beceri bitmeden yenisi çıkmaz; kural bütün karakterlerde aynıdır. Erken bastığın beceri sıraya girer.",
+    "Açık ağzı kötü duran yedi bineğin ağzı kapatıldı. Çarklı Tekboynuz parlak pirinç, bakır ve çeliğe kavuştu.",
+    "Oyuna giriş hızlandırıldı."
+   ]
+  },
   {
    "tarih": "1 Ocak",
    "baslik": "At seviyesi ve H tuşu düzeltmesi",

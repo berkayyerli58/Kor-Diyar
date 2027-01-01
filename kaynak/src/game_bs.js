@@ -59,7 +59,7 @@ function kdMagDalSec(k,sessiz=false){
  const B=P.magCd&&typeof P.magCd==='object'?P.magCd:(P.magCd={});if(eski)B[eski]={t:Date.now(),c:kdMagCdSon};const z=B[k];if(z&&Array.isArray(z.c))z.c.forEach((c,i)=>{if(i<cds.length)cds[i]=Math.max(0,(+c||0)-(Date.now()-z.t)/1000)});
  if(typeof auraWeapon!=='undefined'&&auraWeapon)kdClearWeaponAura();wKey='';updWeapon();refreshBooks();calc();renderHot();qEvent('spec','*');refreshWins();save();banner(SPECS[k].n);
  log(SPECS[k].n+' · '+SPECS[k].act.map(a=>a.n).join(' · '),'#ffd78a');if(k==='mag_silah')log('İki yolda da asanı kullanabilirsin.','#ffbd84');return true}
-{const o=kdQuickSlots;kdQuickSlots=function(){if(kdMagSilahMi()&&!Array.isArray(P.quickSlots)){P.quickSlots=KD_KEYS.map((_,i)=>i<6?{kind:'skill',id:i}:i===8?{kind:'pot',id:'hp'}:null);P.kdAuraQuick=1}return o()}}
+{const o=kdQuickSlots;kdQuickSlots=function(){if(kdMagSilahMi()&&!Array.isArray(P.quickSlots)){P.quickSlots=KD_KEYS.map((_,i)=>i<6?{kind:'skill',id:i}:i===9?{kind:'pot',id:'hp'}:null);P.kdAuraQuick=1}return o()}}
 function kdMagDalHtml(){
  if(P.lvl<SPEC_LV&&!spec())return '<p>Henüz hazır değilsin. 5. seviyeye ulaştığında yanıma dön.</p>';const sec=spec()?P.spec:null;
  return '<p class="k-note">'+(sec?'Yolun: <b>'+esc(SPECS[sec].n)+'</b>. İki yolun kademeleri ayrı saklanır; geçiş ücretsizdir, hiçbir şey kaybetmezsin.':'Eğitime hazırsın, '+esc(P.name)+'. İki yoldan birini seç.')+'</p><div class="kd-nin-dal">'+KD_MAG_DAL.map(k=>{const s=SPECS[k],a=P.ss?.[k]?.a;

@@ -1,6 +1,6 @@
 """python3 uret.py takım… : modeli iskelete bağlar, klipleri üretir, dokuları hazırlar ve ham GLB yazar (/root/binek/ham). --bak: önizleme"""
 import sys,json,struct,io,os,numpy as np;from PIL import Image
-import norm,iskelet,hareket,glb,doku;from nokta import N as NOK
+import norm,iskelet,hareket,glb,doku,agiz;from nokta import N as NOK
 HAM='/root/binek/ham/';OLCU='/root/binek/olcu.json'
 def tepe(d,x,z,r=.05,ust=None):
     S,_,_,_=glb.ornek(d['P'],d['I'],d['N'],d['U'],300000,3);L=(d['P'][:,2].max()-d['P'][:,2].min())/1.9;k=(abs(S[:,0]-x)<r*L)&(abs(S[:,2]-z)<r*L)
@@ -45,6 +45,7 @@ def yaz(ad,d,K,o4,w4,KL,olcek,T,ek):
     j=json.dumps(g).encode();j+=b' '*(-len(j)%4);open(HAM+ad+'.glb','wb').write(struct.pack('<III',0x46546C67,2,28+len(j)+len(B))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(B),0x004E4942)+bytes(B))
 def yap(ad,bak=False):
     s=NOK[ad];d=norm.al(ad)
+    if ad in agiz.A:d['P'],d['N']=agiz.kapat(ad,d)
     if s.get('yassi'):yassi(d,s,s['bel'][1][1])
     K,v=iskelet.kur(d,ad);sp=next(k for k in K if k[0]=='spine2')[2][1]
     W=iskelet.agirlik(d,K,v);o4,w4=iskelet.duzle(d['P'],d['I'],W)
