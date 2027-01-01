@@ -34,3 +34,19 @@ test('muhtar, zindan ve diğer haritaların demircileri kendi seçeneklerini aç
  start('zn_kael');rows[0].onclick();assert.deepEqual(calls,['zn_kael']);
  start('ay_demirci','demirci');assert.equal(rows.length,1);ctx.dead=true;ctx.npcWatch();assert.ok(box.hidden)
 });
+test('Salih ve Hiro görev varken de tek menü açar, karşılama aynı panelde yazılır',()=>{
+ for(const id of ['balikci','sk_balikci']){
+  const {ctx,start,box,rows,timers,calls}=setup();
+  ctx.QUEST_DEF.push({id:'balik',npc:'balikci',durum:'yeni',ad:'İlk balık'});
+  const panel=ctx.$('#sysBd'),win=ctx.$('#wSys');
+  const soz={textContent:'Irmak bugün bereketli.',isConnected:true,style:{},offsetHeight:44,setAttribute(){}};
+  panel.querySelector=s=>s==='.blk-p-blk .blk-soz'?soz:null;
+  start('depocu');
+  const n={id,blk:1,open(){calls.push('blk');win.hidden=false;panel.scrollTop=180}};
+  ctx.kdNpcKonus(n);
+  assert.deepEqual(calls,['blk']);assert.equal(ctx.NPC_OPEN,n);
+  assert.ok(box.hidden);assert.equal(rows.length,0);assert.equal(win.hidden,false);
+  assert.equal(panel.scrollTop,0);assert.equal(soz.textContent,'I');assert.equal(timers.size,1);
+  soz.onclick();assert.equal(soz.textContent,'Irmak bugün bereketli.');assert.equal(timers.size,0)
+ }
+});
