@@ -210,7 +210,7 @@ const KD_EQUIP_LABEL={silah:'Silah',zirh:'Zırh',kask:'Miğfer',ayak:'Ayakkabı'
 // Yuvalar vücuttaki yerlerinde durur; silah ve zırh yuvası eşyanın gerçek boyunu gösterir.
 function kdEquipCabinet(){const on=typeof pet!=='undefined'&&pet&&PETS[pet.id]?.tur?pet:null;return '<div class="kd-eq-grid kd-eq-beden"><img class="kd-eq-siluet" src="assets/ui/siluet_'+(KD_PLAYABLE_CLASSES.includes(P.cls)?P.cls:'war')+'.webp" alt="" draggable="false">'+(typeof kdKosDugme==='function'?kdKosDugme():'')+SLOTS.filter(s=>s!=='kanat').map(slot=>{
  const it=P.eq[slot],name=KD_EQUIP_LABEL[slot]||TYPES[slot].n||slot,bos={type:slot,tier:slot==='kanat'?0:1,plus:0,b:[],gearClass:P.cls};return '<button type="button" class="kd-eq-cell kd-eq-e'+kdCellSpan(it||bos)+' '+(it?'kd-equipped ':'')+(typeof isSel==='function'&&isSel('eq',slot)?'sel':'')+'" data-eq="'+slot+'" draggable="'+!!it+'" aria-label="'+esc(name+(it?': '+itemName(it):' yuvası boş'))+'"><span class="kd-eq-icon">'+(it?kdItemIcon(it)+(kdArtisiz(it)?'':'<span class="kd-count">+'+(it.plus||0)+'</span>'):'<span class="kd-ghost">'+kdItemIcon(bos)+'</span>')+'</span></button>'}).join('')+
- '<button type="button" class="kd-eq-cell kd-eq-pet '+(on?'kd-equipped':'')+'" data-w="wPet" title="Pet (P)" aria-label="Pet penceresi"><span class="kd-eq-icon">'+(on?kdGearArt('ic_pet_'+on.id+'.webp')+'<span class="kd-count">'+on.lvl+'</span>':'<span class="kd-ghost">'+kdGearArt('ic_pet_tilki.webp')+'</span>')+'</span></button>'+'</div>'}
+ '<button type="button" class="kd-eq-cell kd-eq-pet '+(on?'kd-equipped':'')+'" data-w="wPet" title="Pet (P)" aria-label="Pet penceresi"><span class="kd-eq-icon">'+(on?kdGearArt('ic_pet_'+on.id+'.webp')+'<span class="kd-count">'+on.lvl+'</span>':'<span class="kd-ghost">'+kdGearArt('ic_pet_kurt.webp')+'</span>')+'</span></button>'+'</div>'}
 renderInv=function(){
  const bd=$('#wInv .bd'),eq=$('#eqs'),grid=$('#grid');let nav=$('#kdBagNav');if(!nav){nav=document.createElement('div');nav.id='kdBagNav';grid.before(nav)}
  // Keep equipped slots independent from the bag grid.
@@ -239,10 +239,13 @@ document.addEventListener('dragover',e=>{if(!kdGearDrag)return;const el=e.target
 document.addEventListener('dragleave',e=>{const el=e.target.closest('#wInv [data-eq]');if(el&&!el.contains(e.relatedTarget))el.classList.remove('kd-eq-drop')});
 document.addEventListener('drop',e=>{if(!kdGearDrag)return;const el=e.target.closest('#wInv [data-eq]'),bag=e.target.closest('#wInv #grid'),d=kdGearDrag;kdGearDrag=null;if(el){el.classList.remove('kd-eq-drop');if(!d.slot&&el.dataset.eq===d.it.type){e.preventDefault();kdEquipDrop(d.it,el.dataset.eq)}}else if(bag&&d.slot&&P.eq[d.slot]===d.it&&!dead){e.preventDefault();sel={src:'eq',slot:d.slot};equipSel()}});
 document.addEventListener('dragend',()=>{kdGearDrag=null;if(document.querySelectorAll)for(const el of document.querySelectorAll('.kd-eq-drop'))el.classList.remove('kd-eq-drop')});
-const KD_KEYS=['1','2','3','4','5','6','7','8','Q'];
-function kdValidQuick(a){return !!a&&(a.kind==='skill'&&Number.isInteger(a.id)&&a.id>=0&&a.id<8||a.kind==='olta'||a.kind==='pot'&&kdHotDrink(a.id))}
+const KD_KEYS=['1','2','3','4','5','6','7','8','9','Q'];
+// 296 ve öncesinde dokuz yuva vardı (1-8, Q): 9 araya boş girer, Q yerinde kalır.
+const kdQuickOn=a=>Array.isArray(a)&&a.length===9?[...a.slice(0,8),null,a[8]]:a;
+function kdValidQuick(a){return !!a&&(a.kind==='skill'&&Number.isInteger(a.id)&&a.id>=0&&a.id<8||a.kind==='olta'||a.kind==='atb'&&[0,1,2,3].includes(a.id)||a.kind==='pot'&&kdHotDrink(a.id))}
 function kdQuickSlots(){
- if(!Array.isArray(P.quickSlots))P.quickSlots=KD_KEYS.map((_,i)=>i<(P.cls==='mag'?6:5)?{kind:'skill',id:P.cls==='mag'&&typeof KD_ACT_SIRA!=='undefined'?KD_ACT_SIRA.mag_element[i]:P.cls==='war'&&typeof KD_ACT_SIRA!=='undefined'?KD_ACT_SIRA.war_yikim[i]:i}:i===8?{kind:'pot',id:'hp'}:null);
+ if(P.quickSlots?.length===9)P.quickSlots=kdQuickOn(P.quickSlots);
+ if(!Array.isArray(P.quickSlots))P.quickSlots=KD_KEYS.map((_,i)=>i<(P.cls==='mag'?6:5)?{kind:'skill',id:P.cls==='mag'&&typeof KD_ACT_SIRA!=='undefined'?KD_ACT_SIRA.mag_element[i]:P.cls==='war'&&typeof KD_ACT_SIRA!=='undefined'?KD_ACT_SIRA.war_yikim[i]:i}:i===9?{kind:'pot',id:'hp'}:null);
  if(P.quickSlots.length!==KD_KEYS.length||P.quickSlots.some(a=>a!==null&&!kdValidQuick(a)))P.quickSlots=KD_KEYS.map((_,i)=>kdValidQuick(P.quickSlots[i])?P.quickSlots[i]:null);
  if(P.cls==='mag'&&!P.kdAtesQuick&&typeof SPECS!=='undefined'&&SPECS.mag_element.act[5]){if(!P.quickSlots.some(a=>a?.kind==='skill'&&a.id===5)){const i=P.quickSlots.findIndex((a,i)=>i<8&&a===null);if(i>=0)P.quickSlots[i]={kind:'skill',id:5}}P.kdAtesQuick=1}
  if(!P.kdAuraQuick){if(!P.quickSlots.some(a=>a?.kind==='skill'&&a.id===4)){const i=P.quickSlots.findIndex((a,i)=>i<8&&a===null);if(i>=0)P.quickSlots[i]={kind:'skill',id:4}}P.kdAuraQuick=1}

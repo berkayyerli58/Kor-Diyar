@@ -38,7 +38,7 @@ function kdWarDalSec(k,sessiz=false){
 let kdWarCdSon=[];
 {const o=update;update=function(dt){o(dt);if(P.cls!=='war')return;kdWarCdSon=Array.from(cds);if(dead&&P.fx?.irade){delete P.fx.irade;calc()}}}
 // Kısayollar: Zihinsel Savaşçı'nın ilk açılışında altı beceri sırayla dizilir.
-{const o=kdQuickSlots;kdQuickSlots=function(){kdZihinBes(P);if(kdZihinMi()&&!Array.isArray(P.quickSlots)){P.quickSlots=KD_KEYS.map((_,i)=>i<5?{kind:'skill',id:i}:i===8?{kind:'pot',id:'hp'}:null);P.kdAuraQuick=1}return o()}}
+{const o=kdQuickSlots;kdQuickSlots=function(){kdZihinBes(P);if(kdZihinMi()&&!Array.isArray(P.quickSlots)){P.quickSlots=KD_KEYS.map((_,i)=>i<5?{kind:'skill',id:i}:i===9?{kind:'pot',id:'hp'}:null);P.kdAuraQuick=1}return o()}}
 function kdWarDalHtml(){
  if(P.lvl<SPEC_LV&&!spec())return '<p>Henüz hazır değilsin. 5. seviyeye ulaştığında yanıma dön.</p>';const sec=spec()?P.spec:null;
  return '<p class="k-note">'+(sec?'Yolun: <b>'+esc(SPECS[sec].n)+'</b>. İki yolun kademeleri ayrı saklanır; geçiş ücretsizdir, hiçbir şey kaybetmezsin.':'Eğitime hazırsın, '+esc(P.name)+'. İki yoldan birini seç.')+'</p><div class="kd-nin-dal">'+KD_WAR_DAL.map(k=>{const s=SPECS[k],a=P.ss?.[k]?.a;

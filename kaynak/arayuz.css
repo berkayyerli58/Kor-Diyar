@@ -445,8 +445,15 @@ html:not(#a#b#c){
 & #kbar::before,& #kbar::after{content:""!important;display:block!important;position:absolute!important;top:auto!important;bottom:0!important;width:104px!important;height:76px!important;transform:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:none;z-index:-1}
 & #kbar::before{left:-102px!important;right:auto!important;background:url(assets/ui/klasik/cubuk_sol.webp) 0 0/104px 76px no-repeat!important}
 & #kbar::after{right:-102px!important;left:auto!important;background:url(assets/ui/klasik/cubuk_sag.webp) 0 0/104px 76px no-repeat!important}
-& #kbar .k-slots{display:grid!important;grid-template-columns:repeat(5,44px) 6px repeat(5,44px)!important;gap:2px!important;padding:0!important;margin:0!important}
-& #kslots>.k-slot:nth-child(6){grid-column:7!important}
+& #kbar .k-slots{display:grid!important;grid-template-columns:repeat(6,44px) 6px repeat(5,44px) 22px!important;gap:2px!important;padding:0!important;margin:0!important}
+& #kslots>.k-slot:nth-child(6){grid-column:auto!important}
+& #kslots>.k-slot:nth-child(7){grid-column:8!important}
+& #kslots>.kd-sekme{display:grid;grid-template-rows:1fr 1fr;gap:2px;height:44px;margin-left:2px}
+& #kslots>.kd-sekme button{appearance:none;box-sizing:border-box;width:20px;padding:0;cursor:pointer;font:700 11px/1 var(--kf);color:var(--kc);background:none;border:1px solid transparent;border-radius:0;border-image:url(assets/ui/klasik/yuva.webp) 24 fill/7px stretch;opacity:.8}
+& #kslots>.kd-sekme button:is(:hover,:focus-visible){color:var(--ka);opacity:1}
+& #kslots>.kd-sekme button.on{color:#ffe6ad;opacity:1;border-image-source:url(assets/ui/klasik/yuva_a.webp)}
+& #kslots>.kd-sekme button.kd-bas{color:#fff;filter:brightness(1.5)}
+& #kslots .kd-atb.yaya .sk-ic{filter:saturate(.45) brightness(.62)}
 & #kbar .k-slot{position:relative;width:44px!important;height:44px!important;margin:0!important;padding:0!important;border:1px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;opacity:1!important;overflow:hidden;border-image:url(assets/ui/klasik/beceri_yuva.webp) 24 fill/11px stretch!important}
 & #kbar .k-slot::before,& #kbar .k-slot::after{display:none!important}
 & #kbar .k-slot:hover{border-image-source:url(assets/ui/klasik/beceri_yuva_a.webp)!important}
@@ -700,7 +707,7 @@ html.kd-sinemada{cursor:none}
 #kdNpcSoz #kdNpcMetin{width:100%;background:none;border:0;min-height:85px;font:400 14px/1.5 KSans,sans-serif;padding:0 2px;text-align:left;display:flex;align-items:flex-start}
 #kdNpcSec{display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#a58b61 #0c0907}
 #kdNpcSoz #kdNpcSon{color:#d9c9aa}
-/* at becerileri ve yavru binekler (295) */
+/* at becerileri (295) */
 .kd-atb-h{margin:14px 0 7px}
 .kd-atb-liste{display:grid;gap:6px}
 .kd-atb-liste>div{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:start;padding:7px 9px;border:1px solid #3a2b1b;background:linear-gradient(#241b13,#17110c)}
@@ -710,10 +717,17 @@ html.kd-sinemada{cursor:none}
 .kd-atb-liste p{margin:0;font-size:12px;line-height:1.4;color:#cfc2ab}
 .kd-atb-liste .kapali{opacity:.55}.kd-atb-liste .kapali .sk-ic{filter:grayscale(1)}
 #kslots .kd-atb .sk-ic{filter:none}#kslots .kd-atb.lock .sk-ic{filter:grayscale(1) brightness(.55)}
-.kd-yavru-b{position:relative;margin-top:22px}
-.kd-pet-vitrin+.kd-yavru-b{margin-top:50px}
-.kd-yavru{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:6px 0}
-.kd-yavru button{aspect-ratio:1;padding:2px;cursor:pointer;border:1px solid #4a3722;background:radial-gradient(circle at 50% 42%,#3a2b1c,#15100c 78%)}
-.kd-yavru button:is(:hover,:focus-visible){border-color:#c79a55}
-.kd-yavru button.on{border-color:#f0c878;box-shadow:inset 0 0 9px #d79a3c88}
-.kd-yavru img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000c)}
+
+/* pet penceresi (297): 26 pet, büyüme çizgisi */
+.kd-pet-raf{grid-template-columns:repeat(6,1fr)!important}
+.kd-pet-vitrin{grid-template-columns:repeat(6,1fr)!important}
+.kd-pet-vitrin figcaption{font-size:11px;line-height:1.2}
+.kd-pet-raf img,.kd-pet-vitrin img,.kd-pet-por img{display:block;width:100%;height:100%;object-fit:contain}
+.kd-pet-evre{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 8px;text-align:center}
+.kd-pet-evre div{position:relative;display:grid;grid-template-rows:46px auto auto;opacity:.5}
+.kd-pet-evre div.gec{opacity:.75}.kd-pet-evre div.on{opacity:1}
+.kd-pet-evre i{align-self:end;justify-self:center;height:var(--b);aspect-ratio:.62;border-radius:50% 50% 8% 8%/62% 62% 8% 8%;background:linear-gradient(#6b5a44,#2b231a);box-shadow:inset 0 1px 0 #a48c66}
+.kd-pet-evre .on i{background:linear-gradient(#f2c878,#8a5a22);box-shadow:inset 0 1px 0 #ffeec0,0 0 9px #e9a84a66}
+.kd-pet-evre b{margin-top:4px;font-weight:600;font-size:12px;color:#d9c7a4}.kd-pet-evre .on b{color:#ffd88a}
+.kd-pet-evre small{font-size:11px;color:#a8987d}
+[data-atb-sur]{cursor:grab}

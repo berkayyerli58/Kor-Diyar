@@ -46,7 +46,7 @@ function kdDress(a,dt){
   if((mount?.id||null)!==P.ride&&a.riding!==P.ride){const id=a.riding=P.ride;if(mount){kdMountDispose(mount);mount=null;kdMountResetRider(me);me.an.lock=0}
    if(id)loadChar(MOUNTS[id].model).then(g=>{if(kdPeers.get(a.v.id)!==a||a.riding!==id)return;const c=makeChar(g,MOUNTS[id].h,m=>reg(m.clone()));kdWith(a,()=>{if(mount)kdMountDispose(mount);mount=kdMountBuild(c,id,MOUNTS[id]);scene.add(mount.obj)})}).catch(()=>{a.riding=undefined})}
   if((pet?.id||null)!==P.pet&&a.petting!==P.pet){const id=a.petting=P.pet;kdPetDrop();
-   if(id)kdPetMake(id,P.petLv||1).then(q=>{if(kdPeers.get(a.v.id)!==a||a.petting!==id){q.free();return}kdWith(a,()=>{kdPetDrop(false);kdPetPlace(q)})}).catch(()=>{a.petting=undefined})}
+   if(id)kdPetMake(id,P.petLv||1,true).then(q=>{if(kdPeers.get(a.v.id)!==a||a.petting!==id){q.free();return}kdWith(a,()=>{kdPetDrop(false);kdPetPlace(q)})}).catch(()=>{a.petting=undefined})}
   else if(pet&&pet.lvl!==P.petLv){pet.level(P.petLv||1);pet.an.once('joy')}})}
 /* ---- karşı oyuncunun her karesi ---- */
 kdPeerMove=function(a,dt){

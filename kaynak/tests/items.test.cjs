@@ -64,20 +64,20 @@ state.sysKind='shop';assert.equal(run("kdDepotTransfer('depot','0','gear','all')
 state.SHOPF='w';run("kdShopTab='al';kdShopQty=1");let gold=P.gold;run("kdBuy('hp')");assert.equal(P.gold,gold);
 console.log('PASS: portrait atlas image crops, storage legacy items, stack conservation, capacity, proximity and specialty vendor restrictions.');
 
-assert.equal(run('kdQuickSlots().length'),9);
-assert.equal(run('kdQuickSlots()[8].id'),'hp');
+assert.equal(run('kdQuickSlots().length'),10);
+assert.equal(run('kdQuickSlots()[9].id'),'hp');
 assert.equal(run("kdQuickAssign(4,{kind:'pot',id:'pot_mp_s'})"),true);
 assert.equal(run("kdQuickAssign(5,{kind:'skill',id:0})"),true);
-assert.equal(run("kdQuickAssign(8,{kind:'skill',id:0},5)"),true);
+assert.equal(run("kdQuickAssign(9,{kind:'skill',id:0},5)"),true);
 assert.equal(run("kdQuickSlots()[5].id"),'hp');
-assert.equal(run("kdQuickSlots()[8].kind"),'skill');
+assert.equal(run("kdQuickSlots()[9].kind"),'skill');
 assert.equal(run("kdQuickAssign(6,{kind:'pot',id:'pot_town'})"),false);
 assert.equal(run("kdQuickUse(4)"),'mp_s');assert.equal(state.usedPot,'mp_s');
-assert.equal(run("kdQuickUse(8)"),true);assert.equal(state.usedSkill,0);
-assert.equal(run("kdQuickAssign(8,null)"),true);
-assert.equal(run("kdQuickSlots()[8]"),null);
+assert.equal(run("kdQuickUse(9)"),true);assert.equal(state.usedSkill,0);
+assert.equal(run("kdQuickAssign(9,null)"),true);
+assert.equal(run("kdQuickSlots()[9]"),null);
 run("kdRenderQuick()");assert.match(els['#kslots'].innerHTML,/data-qslot="8"/);assert.match(els['#kslots'].innerHTML,/kd-rank-mark">M1/);
-console.log('PASS: saved 9 shortcuts, moving/swapping and clearing, pot/skill activation, invalid scroll rejection.');
+console.log('PASS: saved 10 shortcuts, moving/swapping and clearing, pot/skill activation, invalid scroll rejection.');
 // Execute the production consumption and equip functions in a small isolated game state.
 const pre=fs.readFileSync(path.join(__dirname,'../base_pre.js'),'utf8');
 const hpCode=pre.slice(pre.indexOf('function potion(){'),pre.indexOf('\nconst mountSoon'));

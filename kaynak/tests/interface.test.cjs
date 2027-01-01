@@ -28,7 +28,7 @@ test('existing shortcut order and drag/drop stay unchanged; character panel clos
  assert.match(hud,/id="kslots"><\/div>\s*<button id="kdKure"/);
  assert.match(css,/repeat\(5,50px\) var\(--kd-gap\) repeat\(5,50px\)/);
  assert.match(css,/#kslots>.k-slot:nth-child\(6\)\{grid-column:7\}/);
- assert.match(items,/const KD_KEYS=\['1','2','3','4','5','6','7','8','Q'\]/);
+ assert.match(items,/const KD_KEYS=\['1','2','3','4','5','6','7','8','9','Q'\]/);
  assert.match(items,/const el=els\[i\+1\]/);assert.match(items,/KD_PAGE_SIZE=50,KD_BAG_COLUMNS=5,KD_BAG_PAGES=4/);
  assert.match(shell,/id="wChar" hidden/);assert.match(pre,/KeyC:\(\)=>toggleWin\('wChar'\)/);assert.match(pre,/function closeAll\(\).*'wChar'/);
  assert.match(pre,/function renderWin\(id\)\{if\(id==='wChar'\)kdRenderCharacter\(true\)/);

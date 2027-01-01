@@ -266,7 +266,7 @@ const KD_KOSTUM=Object.freeze([
  {id:'seytan_binek',no:412,tur:'binek',takim:'seytan',ad:'Üç Başlı Bekçi',ozel:'Üç başlı cehennem köpeği, kuyruğunda alev',yan:0.44,hiz:[2.1,9.5],kal:1.0,ara:1.01},
  {id:'zincir_binek',no:413,tur:'binek',takim:'zincir',ad:'Kor Boğa',ozel:'Boynuzlarında ateş gezen kara boğa',yan:0.48,hiz:[2.1,9.5],kal:1.04,ara:1,adim:'nal'},
  {id:'firtina_binek',no:414,tur:'binek',takim:'firtina',ad:'Fırtına Kristali',ozel:'Sırtı kristalle kaplı, yıldırım damarlı canavar',yan:0.46,hiz:[2.0,9.5],kal:1.04,ara:1.11},
- {id:'saat_binek',no:415,tur:'binek',takim:'saat',ad:'Çarklı Tekboynuz',ozel:'Bakır dişliler, metal kanatlar ve buharlı yürek',yan:0.42,hiz:[2.1,9.5],kal:0.88,ara:1.09,adim:'nal'},
+ {id:'saat_binek',no:415,tur:'binek',takim:'saat',ad:'Çarklı Tekboynuz',ozel:'Bakır dişliler, metal kanatlar ve buharlı yürek',yan:0.42,hiz:[2.1,9.5],kal:0.88,ara:1.09,adim:'nal',yans:2.1,isi:2.0},
  {id:'buz_binek',no:416,tur:'binek',takim:'buz',ad:'Ayaz Hayaleti',ozel:'Donmuş kemikler ve mavi alevden yele',yan:0.32,hiz:[2.1,9.5],kal:0.77,ara:1,adim:'nal'},
  {id:'yilan_binek',no:417,tur:'binek',takim:'yilan',ad:'Zehir Anası',ozel:'Zehir keseleri parlayan zırhlı dişi örümcek',yan:0.57,hiz:[2.3,6.9],kal:1.01,ara:1.32,bocek:1},
  {id:'bosluk_binek',no:418,tur:'binek',takim:'bosluk',ad:'Boşluk Dişi',ozel:'Bedeninde yıldızlar gezen boşluk yırtıcısı',yan:0.49,hiz:[1.9,9.5],kal:1.25,ara:1.13},

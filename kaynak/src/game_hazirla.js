@@ -6,7 +6,7 @@
 try{renderer.debug.checkShaderErrors=localStorage.getItem('kut_shader_denetim')==='1'}catch(_){renderer.debug.checkShaderErrors=false}
 const kdNefes=ms=>new Promise(r=>setTimeout(r,ms||0));
 // Bütün programlar hazır olana dek bekler; sürücü yanıt vermezse süre dolunca oyun yine açılır.
-async function kdProgramBekle(sure=12000,L=()=>renderer.info.programs||[],bekle=kdNefes,saat=()=>performance.now()){
+async function kdProgramBekle(sure=8000,L=()=>renderer.info.programs||[],bekle=kdNefes,saat=()=>performance.now()){
  const son=saat()+sure;let kalan=0;
  for(;;){kalan=0;for(const p of L())if(p.isReady&&!p.isReady())kalan++;if(!kalan||saat()>=son)break;await bekle(25)}
  return kalan;
@@ -29,7 +29,7 @@ async function kdYaratikIsit(){
   const T=new Set();G.traverse(o=>{for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[])for(const k in m)if(m[k]?.isTexture)T.add(m[k])});
   let i=0;for(const t of T){try{renderer.initTexture(t)}catch(_){}if(++i%6===0)await kdNefes()}
   // İki çizim: gölge programları ilkinde derlenmeye başlar.
-  for(let k=0;k<2;k++){renderer.shadowMap.needsUpdate=true;renderer.info.render.frame++;try{renderer.setRenderTarget(null);renderer.render(scene,camera)}catch(e){console.warn('Isınma çizimi',e.message)}await kdProgramBekle(6000)}
+  for(let k=0;k<2;k++){renderer.shadowMap.needsUpdate=true;renderer.info.render.frame++;try{renderer.setRenderTarget(null);renderer.render(scene,camera)}catch(e){console.warn('Isınma çizimi',e.message)}await kdProgramBekle(3000)}
   if(typeof kdPinPrograms==='function')kdPinPrograms();
  }finally{
   scene.remove(G);camera.position.copy(cp);camera.quaternion.copy(cq);camera.updateMatrixWorld(true);

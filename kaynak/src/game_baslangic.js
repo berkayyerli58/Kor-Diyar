@@ -19,7 +19,7 @@ function kdBecIlk(p,k,is){
 {const o=kdMagDalSec;kdMagDalSec=function(k,s){return kdBecIlk(P,k,()=>o(k,s))}}
 {const o=kdNinDalSec;kdNinDalSec=function(k){// Ninja yol değiştirince harcadığı puan geri gelir; açılış puanı ikinci kez verilmez.
  const e=P.ninDal,a=P.kdSerbest&&e?P.ss?.[e]?.a:null;if(!a)return kdBecIlk(P,k,()=>o(k));
- const n=a.filter(v=>v>0).length;P.ss[k]=kdBecBos(k);const r=o(k);if(!r){delete P.ss[k];return r}P.ss[k]=kdBecBos(k);P.sp=(P.sp||0)+n;P.quickSlots=kdBecTus();calc();renderHot();refreshWins();save();return r}}
+ const n=a.filter(v=>v>0).length;P.ss[k]=kdBecBos(k);const r=o(k);if(!r){delete P.ss[k];return r}P.ss[k]=kdBecBos(k);P.sp=(P.sp||0)+n;P.quickSlots=Array.isArray(P.quickSlots)?P.quickSlots.map(q=>q?.kind==='skill'?null:q):kdBecTus();calc();renderHot();refreshWins();save();return r}}
 {const o=kdLesson;kdLesson=function(p,near){if(!near||p.lvl<SPEC_LV||p.specInit)return o(p,near);const k=kdDalOf(p);return k?kdBecIlk(p,k,()=>o(p,near)):o(p,near)}}
 window.__bec=()=>({sp:P.sp,ss:P.ss,q:P.quickSlots,s:P.kdSerbest,spec:P.spec});
 // Sınama: verilen seviye ve artıdaki oyuncu en yakın uygun sürüyle iksirsiz dövüşür; kaybedilen can, vuruş sayısı ve süre ölçülür.
