@@ -1,6 +1,15 @@
 {
- "surum": "2027.01.01.297",
+ "surum": "2027.01.01.298",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "Heybetli ninja silahları ve doğal bıçak tutuşu",
+   "maddeler": [
+    "Ninjanın bıçak kostümleri kalınlaştı ve genişledi; boyları biraz kısaldı.",
+    "Yay kostümleri daha büyük ve geniş oldu. En çok, ince kalan tüylü ve kurdeleli yaylar büyüdü.",
+    "Bıçak tutuşu yenilendi: sap avucun içinde durur, parmaklar ve başparmak sapı sarar, bilek düz kalır. Bütün bıçaklarda geçerlidir."
+   ]
+  },
   {
    "tarih": "1 Ocak",
    "baslik": "26 pet, iki sekmeli beceri çubuğu ve hızlı giriş",

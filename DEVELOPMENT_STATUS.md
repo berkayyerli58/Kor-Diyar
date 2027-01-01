@@ -17,6 +17,11 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.298 — Heybetli ninja silahları ve doğal bıçak tutuşu
+- `game_ninja.js` `kdHeybet`: kostüm hançeri ve yayı yüklenirken modelin kendi eninden ölçülerek büyür (kabza sabit). Yay boyu çarpanı kostümde 1.28 (`kdYayK`), ince üç yay `KD_YAY_INCE`.
+- Tutuş: `KD_NIN_SAP_T` .80→.30 (sap parmak köklerine paralel), sapın avuçtaki yeri `KD_NIN_KAV`, bilek payı .48, bekleme ve koşuda uçlar arkaya ve biraz aşağı bakar.
+- Oyunda bakıldı: 13 bıçak ve 13 yay kostümü, bekleme, koşu, saldırı, at üstü, ok çekişi. Hasar ve menzil değişmedi.
+
 ## 2027.01.01.297 — 26 pet, iki sekmeli beceri çubuğu ve hızlı giriş
 - Pet: `game_pet.js` PETS = 26 takım kimliği; model `assets/binek/<t>.glb` (kdBkYukle, LOD1/2). `kdPetScale` .25→.64, baş oranı `kdPetBas`. Eski kayıt `kdPetTasi` (kaplumbağa→deniz, tilki→tutulma, örümcek→yılan, golem→bronz, ejder→diken; `P.yavru` bir kez pete döner). Bırakma/silme `kdPetBirak`. Panel: `KD_GIVE.pet`.
 - Çubuk: `game_cubuk.js`. `KD_KEYS` 10 yuva; ikinci sekme `P.quick2[yol]`; `kind:'atb'` at becerisi. Alt+tuş öteki sekme.
