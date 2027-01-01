@@ -17,6 +17,12 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.304 — Kor Kulesi yeniden düzenlendi
+- Kat düzeni KU_GOREV (kule_veri.js): 1 tek taş · 2 katı temizle · 3 muhafız + Baş Cellat · 4 yedi taştan gerçeği · 5 beş mühür · 6 Örs Kıran + demirci · 7 üç taş + sandık · 8 altı mangal · 9 muhafız + Kor Yürek (kordev modeli; Azhar sahneden çekildi, vuruşları bozuktu). Av aşamasında ölen geri gelmez (KUG.b bitleri).
+- kule_kosu.js: her tırmanışın altı harflik kimliği var (P.kule.run.ins); yaratık anahtarı `ku3_4@ab12cd`, duruşta `ins`. Oda ve istemci başka kimliği göstermez. Grup durumu `ki` bildirimiyle (1,2 sn) birleşir, çağrı `kg`. Kayıt: run.s, 3 sn'de bir.
+- Kapı yok: KU_BEKLE (5 sn, 3. kat 12, 6. kat 60) sonunda kuCikUst; yerdeki ganimet çantaya alınır. Kulede otomatik sürüm yenilemesi beklenir (game_coop.js).
+- Oyunda görüldü: dokuz kat baştan sona, bekçiyle iniş, kayıttan devam, sayfa yenilenince aynı kata dönüş, yeni patronun yetenekleri. İki istemcili grup akışı gerçek kodla testte sınandı (kule-kosu-304). Denenmedi: iki gerçek bilgisayar, GTX 1660 Ti FPS, elle oynanan gerçek süre.
+
 ## 2027.01.01.303 — Gezgin metinler ve kalabalık slotlar
 - Gezgin metinler: src/game_tas.js. Her taşın ilk yeri + en çok dört yedeği var (KD_KOR_EK, SK_METIN[].ek, AY_METIN[].ek), bitkiden önce seçilir. Sıra = kesilme sayısı (KD_TAS_N, localStorage kut_tas_v1); oda `tas`/`tasV` ile birleştirir, sayılar yalnız büyür. Kesilen metin uzaktaki oyuncuya da bildirilir.
 - Slot: Yelkor'da kdSlotKalk (id>>2 dörtlü küme), Sakura/Ayaz'da kdHydGrup (bütün kamp, 30 m). İlk vuruşta ölse de slot gelir. Yardımcıların hasarı kdYanGuc ile Sv. 15'e kadar azaltılır.

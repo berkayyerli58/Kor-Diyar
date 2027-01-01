@@ -39,18 +39,8 @@ function kuFx(){if(KUF.lav)return KUF;const F=znFx().fog,V='varying vec2 vU;vary
  // fırtına: katmanlı bulut, ara sıra şimşek (uS)
  const gok=(kubbe)=>`uniform float uT,uS;varying vec2 vU;varying vec3 vW;${ZN_NOISE} void main(){${kubbe?'vec3 d=normalize(vW-cameraPosition);vec2 p=d.xz/(abs(d.y)+.22)*1.3;float uf=smoothstep(-.10,.22,d.y);':'vec2 p=vU*vec2(2.2,3.)+vec2(floor(vW.x*.1)*3.,0.);float uf=1.;'}p+=vec2(uT*.030,uT*.012);float n=fb(p*1.4+fb(p*2.3+uT*.02)*1.3),m=fb(p*3.3-uT*.04);vec3 c=mix(vec3(.020,.024,.040),vec3(.20,.17,.20),smoothstep(.30,.78,n)*.75+m*.18);c=mix(c,vec3(.50,.17,.06),smoothstep(.60,.86,n)*${kubbe?'.45*(1.-d.y)':'.16'});float s=uS*smoothstep(.35,.75,fb(p*.7+uS*3.));c+=vec3(.62,.72,1.)*s*(.35+n);c*=.35+.65*uf;gl_FragColor=vec4(c,1.);`+son;
  KUF.pencere=new THREE.ShaderMaterial({uniforms:{uT:ZN_U.uT,uS:KUF.u.uS},vertexShader:V,fragmentShader:gok(false)});KUF.gok=new THREE.ShaderMaterial({uniforms:{uT:ZN_U.uT,uS:KUF.u.uS},vertexShader:V,fragmentShader:gok(true),side:THREE.BackSide,depthWrite:false});
- KUF.gecit=new THREE.ShaderMaterial({uniforms:{uT:ZN_U.uT,uA:KUF.u.uA},transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:V,fragmentShader:`uniform float uT,uA;varying vec2 vU;varying vec3 vW;${ZN_NOISE}
- void main(){vec2 p=(vU-.5)*2.;float r=length(p)+1e-3,L=log(r);vec2 e=p/r;float s=0.,f=0.;
- // üç duman katı ayrı hızlarda içe çekilerek döner; derinlik hissi katların farkından gelir
- for(int i=0;i<3;i++){float k=float(i),a=-uT*(.10+.05*k)-L*(1.9+.5*k)+k*2.1;vec2 d=mat2(cos(a),-sin(a),sin(a),cos(a))*e;float n=fb(d*(1.5+.8*k)+vec2(k*7.3,L*(1.5+.35*k)+uT*(.20+.09*k)));n=mix(n,fb(d*(4.2+k)+vec2(L*3.+uT*.3,k*3.)),.28);s+=n*(.5-.1*k);f+=pow(1.-abs(2.*n-1.),15.)*(.55-.13*k);}
- float ken=(1.-length(vU-.5)*2.)*1.3,hal=exp(-max(0.,ken)*15.),du=smoothstep(.50,.86,s*1.06);
- vec3 c=mix(vec3(.004,.002,.004),vec3(.105,.018,.010),du);c+=vec3(.30,.040,.008)*pow(du,2.6)*.8;c+=vec3(1.15,.24,.03)*pow(f,1.8)*smoothstep(.12,.85,r)*.42;
- // dipte uzak bir ateş; kenarda taşı yalayan ince kor
- float ic=exp(-r*r*9.);c=mix(c,vec3(.002,.001,.002),smoothstep(.50,.16,r)*.85);c+=vec3(1.3,.40,.09)*exp(-r*r*120.)*(.40+.2*sin(uT*1.7))+vec3(.35,.05,.01)*ic*.22;c+=vec3(1.15,.27,.04)*hal*(.35+1.1*fb(vec2(vU.x*7.,vU.y*9.-uT*.9)));
- gl_FragColor=vec4(c*(.55+.5*uA),.97);`+son});
  KUF.huzme=new THREE.ShaderMaterial({uniforms:{uT:ZN_U.uT,uS:KUF.u.uS},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,vertexShader:V,fragmentShader:`uniform float uT,uS;varying vec2 vU;varying vec3 vW;${ZN_NOISE} void main(){float a=smoothstep(0.,.35,vU.x)*smoothstep(1.,.65,vU.x)*smoothstep(0.,.45,vU.y)*smoothstep(1.,.97,vU.y);float n=.55+.7*fb(vec2(vU.x*5.,vU.y*1.5-uT*.03)+vW.x*.1);float d=smoothstep(2.,8.,distance(vW,cameraPosition));gl_FragColor=vec4(vec3(.34,.46,.80)*a*n*d*(.11+uS*.45),1.);`+son});
  return KUF}
-const KU_HALKA={s:1,y:-.85,z:.95,rx:1.46,ry:2.16,cy:2.46}; // kaya halkası: ölçü, gömülme, duvardan uzaklık, deliğin yarı eni ve boyu
 /* ---- duvar parçaları (yerel: x duvar boyunca, z içeri) ---- */
 const KU_GEN=2*KU_R*Math.tan(Math.PI/KU_N),kuAo=(w,H)=>(u,y)=>(.40+.60*sm(y/1.8))*(.62+.38*sm(Math.min(u,w-u)/1.4))*(1-.62*sm((y-H*.60)/(H*.40)));
 function kuDelik(K,w,H,a,yk){ // a: yarı açıklık, yk: kemer başlangıcı; duvarı açıklığın çevresine örer
@@ -104,8 +94,8 @@ const KU_PLAN={
 const kuHalka=(n,r,f=0)=>Array.from({length:n},(_,i)=>{const a=f+i/n*6.28319;return [Math.sin(a)*r,Math.cos(a)*r]});
 const KU_SUT={1:[...kuHalka(12,30,.2618),...kuHalka(6,16,.5236)],2:kuHalka(10,31.5,.3142),3:[...kuHalka(12,34,.2618),...kuHalka(4,15.5,.7854)],4:kuHalka(8,19,.3927),5:kuHalka(12,31.5,.2618),6:kuHalka(12,30.5,.2618),7:[...kuHalka(12,27,.2618),...kuHalka(4,13.5,.7854)],8:[...kuHalka(12,31,.2618),...kuHalka(4,12,.7854)],9:[]};
 const KU_NOKTA={4:kuHalka(6,32.5,.5236),5:kuHalka(5,20.5,.0),7:kuHalka(5,35.5,.6283),8:kuHalka(6,20.5,.5236)};
-// Mühür Taşlarının yeri; 4. katta ilk altısı sahte ve gerçek taşlardır
-const KU_TASY={1:kuHalka(4,23.5,.7854),2:kuHalka(4,22,.7854),3:[...kuHalka(3,28,.05),...kuHalka(3,28,1.05)],4:[...KU_NOKTA[4],...kuHalka(4,11,.7854)],5:kuHalka(5,26,.6283),6:kuHalka(4,17,.3),7:kuHalka(5,20,.6283),8:kuHalka(4,26,.7854),9:kuHalka(5,25,.6283)};
+// Mühür Taşlarının yeri; 4. katta yediden biri gerçektir
+const KU_TASY={1:[[0,-23.5]],2:[],3:[],4:[...KU_NOKTA[4],[0,-4]],5:[],6:[],7:kuHalka(3,20,.5236),8:[],9:[]};
 // Mangallar: aynı liste hem çizilir hem yürümeyi keser
 const KU_MANGAL={1:[...ku_([[-9,9],[9,-9]]),[-27,0],[27,0],[-9,36],[9,-37]],2:[...kuHalka(4,15.5,.7854),...kuHalka(4,37,.7854)],3:[...ku_([[-8,-12],[8,-12],[-9,13],[9,13]]),[-38,8],[38,-8]],4:[[-11.5,0],[11.5,0],...kuHalka(4,27,.7854)],5:[...ku_([[-10,-16],[10,-16],[-16,9],[16,9]]),[0,-36.5],[-9,38],[9,38]],6:ku_([[-5,-16],[5,-16],[-5,17],[5,17]]),7:[...kuHalka(4,21,.7854),[-10,38],[10,38]],8:KU_NOKTA[8],9:[...ku_([[-7,-20],[7,-20],[-19,-6],[19,-6],[-17,12],[17,12]]),[-12,32],[12,32]]};
 const KU_ENGEL={1:[],2:[[0,0,0]],3:[[-21.5,3,2.3],[21.5,-6,2.3]],4:[],5:[],6:ku_([[-9,10,.9],[9,10,.9],[-10,-9,.9],[10,-9,.9]]),7:[],8:[],9:[[0,-39,4.6]]};
@@ -132,8 +122,9 @@ async function kuKatKur(k,step){
  // pencere gökleri, ocak lavı, geçitler
  for(const [M,a,y0,y1] of o.pen||[]){const m=new THREE.Mesh(new THREE.PlaneGeometry(2*a+.3,y1-y0+.3),F.pencere);m.position.set(0,(y0+y1)/2,-.85);m.updateMatrix();m.applyMatrix4(M);root.add(m);if(o.huz=(o.huz||0)+1,o.huz%2)for(const q of[-.45,.45]){const h=new THREE.Mesh(new THREE.PlaneGeometry(2.3,13,1,1),F.huzme);h.position.set(q*.6,(y0+y1)/2-4.1,4.6);h.rotation.set(-.84,0,0);h.rotation.order='YXZ';h.rotation.y=q*.5;h.updateMatrix();h.applyMatrix4(M);h.renderOrder=7;root.add(h)}const p=new THREE.Vector3(0,(y0+y1)/2,2.2).applyMatrix4(M);I.push({x:p.x,y:p.y,z:p.z,c:[.42,.55,.95],i:3.6,R:15,f:0})}
  for(const [M,x0,x1,z0,z1,y] of o.lav||[]){const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),F.lav);m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,y,(z0+z1)/2);m.updateMatrix();m.applyMatrix4(M);root.add(m);const p=new THREE.Vector3(0,1.4,.9).applyMatrix4(M);I.push({x:p.x,y:1.4,z:p.z,c:[1,.36,.09],i:8.5,R:15,f:.35})}
- const kapilar=[];for(const [M,a,yk,yuk] of o.kap||[]){const g=new THREE.Group();g.applyMatrix4(M);const hal=new THREE.Vector3(0,0,KU_HALKA.z).applyMatrix4(M),hy=new THREE.Euler().setFromRotationMatrix(M,'YXZ').y;kuEs(K,'halka',hal.x,hal.z,hy,KU_HALKA.s,KU_HALKA.y);const pg=new THREE.CircleGeometry(1,48);pg.scale(KU_HALKA.rx,KU_HALKA.ry,1);const p=new THREE.Mesh(pg,F.gecit);p.position.set(0,KU_HALKA.cy,KU_HALKA.z);p.renderOrder=5;g.add(p);p.visible=!yuk;
-  const Kd=new KuKit(5,k);for(let i=-6;i<=6;i++){const x=i*.40,y=yk+1.12*Math.sqrt(Math.max(0,a*a-x*x));Kd.torna('demir',x,0,[[0,-.06],[.045,.08],[.040,.30],[.036,y]],7)}for(const y of[.9,2.2,3.5,4.9])Kd.blok('demir',0,y,0,2*a*(y>4?.82:1),.11,.085,{bev:.02,j:0});const gr=new THREE.Group();Kd.bitir(gr);gr.visible=yuk;gr.position.z=.05;g.add(gr);root.add(g);kapilar.push({yuk,isik:p,demir:gr,M})}
+ // Kapılar süstür ve demirle kapalıdır: üst kata iş bitince kendiliğinden, aşağı Kule Bekçisi’yle gidilir (kule_kosu.js)
+ for(const [M,a,yk] of o.kap||[]){const g=new THREE.Group();g.applyMatrix4(M);
+  const Kd=new KuKit(5,k);for(let i=-6;i<=6;i++){const x=i*.40,y=yk+1.12*Math.sqrt(Math.max(0,a*a-x*x));Kd.torna('demir',x,0,[[0,-.06],[.045,.08],[.040,.30],[.036,y]],7)}for(const y of[.9,2.2,3.5,4.9])Kd.blok('demir',0,y,0,2*a*(y>4?.82:1),.11,.085,{bev:.02,j:0});const gr=new THREE.Group();Kd.bitir(gr);gr.position.z=.05;g.add(gr);root.add(g)}
  step?.(.70,'Işık ve gölgeler pişiriliyor');I.push({x:0,y:k===9?14:9,z:0,c:KU_TEPE[k][0],i:KU_TEPE[k][1]*1.25,R:60,f:0});for(const [x,z] of kuHalka(5,27,.3))I.push({x,y:k===9?12:8.5,z,c:KU_TEPE[k][0],i:KU_TEPE[k][1]*.62,R:44,f:0});K.bitir(root);await kuEsyaKur(K,root,k);
  // alevler
  const A=K.alev||[];let alev=null;if(A.length){const g=new THREE.PlaneGeometry(1,1.5);g.translate(0,.62,0);alev=new THREE.InstancedMesh(g,znFx().alev,A.length);const s=new Float32Array(A.length),m=new THREE.Matrix4();A.forEach((a,i)=>{m.makeScale(a[3],a[3],a[3]).setPosition(a[0],a[1],a[2]);alev.setMatrixAt(i,m);s[i]=(i*.618)%1});g.setAttribute('s',new THREE.InstancedBufferAttribute(s,1));alev.frustumCulled=false;alev.renderOrder=6;root.add(alev)}
@@ -143,7 +134,7 @@ async function kuKatKur(k,step){
  // hacim ışığı bu kat için ayrı pişer
  const es={A:ZN_U.zA.value,B:ZN_U.zB.value,O:ZN_U.zO.value.clone(),S:ZN_U.zS.value.clone()};{const a=KU_R+1,b=KU_R+3;znBake([[-a,a,-a,a]],I,[-b,b,-b,b,12.5])}const hacim={A:ZN_U.zA.value,B:ZN_U.zB.value,O:ZN_U.zO.value.clone().setX(kuX(k)-KU_R-3),S:ZN_U.zS.value.clone()};ZN_U.zA.value=es.A;ZN_U.zB.value=es.B;ZN_U.zO.value.copy(es.O);ZN_U.zS.value.copy(es.S);
  const isik=[];for(const l of I){if(l.f<.3&&l.c[2]>.5)continue;const p=new THREE.PointLight(new THREE.Color(...l.c),l.i*6.5,Math.min(16,l.R),1.7);p.position.set(l.x+kuX(k),l.y,l.z);isik.push(p)}
- scene.add(root);root.updateMatrixWorld(true);return KU_KAT[k]={k,root,hacim,isik,I,kapilar,alev,A,hey:o.hey||[],dolu:o}}
+ scene.add(root);root.updateMatrixWorld(true);return KU_KAT[k]={k,root,hacim,isik,I,alev,A,hey:o.hey||[],dolu:o}}
 // tavan ışığı [renk, güç, sis rengi]
 const KU_TEPE={1:[[.50,.60,.78],26,[.085,.088,.095]],2:[[.95,.50,.30],24,[.10,.055,.04]],3:[[.95,.56,.40],27,[.10,.05,.045]],4:[[.74,.70,.66],30,[.09,.09,.09]],5:[[.50,.64,1.0],28,[.07,.085,.12]],6:[[1,.48,.22],26,[.12,.055,.03]],7:[[.90,.72,.46],28,[.095,.085,.06]],8:[[.36,.42,.72],8.5,[.035,.04,.07]],9:[[.72,.56,.56],42,[.1,.05,.04]]};
 function kuMazgal(K,w,i,o,t){ // çatı: yıkık siper duvarı; kuzeyde taht, güneyde merdiven
