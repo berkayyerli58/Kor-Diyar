@@ -30,3 +30,14 @@ test('tam takım: üç kostüm aynı takımdan ve üçü de etkin olmalı',()=>{
  const p={cls:'war',eq:{silah:{tier:1},zirh:{tier:1}},kos:{binek:k('anka_binek'),zirh:k('anka_zirh'),silah:k('anka_tek_r')}};assert.equal(f.f(p),'anka');
  assert.equal(f.f({...p,kos:{...p.kos,binek:k('gok_binek')}}),'');assert.equal(f.f({...p,kos:{...p.kos,silah:null}}),'');assert.equal(f.f({...p,eq:{silah:{tier:1}}}),'');assert.equal(f.f({...p,eq:{zirh:{},silah:{yay:1}}}),'');assert.equal(f.f({...p,cls:'spi'}),'');assert.deepEqual(Object.keys(f.T).sort(),Object.keys(f.K).sort())});
 test('gerçek ışık eklenmez, eski atılış yolu yerinde durur, modül derlemededir ve simgeler vardır',()=>{assert.doesNotMatch(A,/PointLight|SpotLight|lightBurst/);const pre=oku('base_pre.js');assert.match(pre,/if\(dash\?\.at\)\{if\(kdAtbAdim\(dt\)\)moving=true\}/);assert.match(pre,/else if\(dash\)\{const st=Math\.min\(dash\.left,40\*dt\)/);assert.match(oku('build2.py'),/game_binek_kostum\.js','src\/game_at_beceri\.js'/);assert.ok(fs.existsSync(path.join(k,'../oyun/assets/ui/at_beceri.webp')))});
+
+test('At simgesi aynı kalır, açık beceride yalnız M/G/P görünür',()=>{
+ const ikon=Function(kes(A,'const KD_ATB=[','/* ---- kullanım')+';return kdAtbIkon')();
+ for(const [lv,harf] of [[9,''],[10,'M'],[19,'M'],[20,'G'],[24,'G'],[25,'P']]){
+  for(let i=0;i<4;i++){
+   const html=ikon(i,46,lv);
+   assert.ok(html.includes('background-position:0 '+(-i*46)+'px'));
+   assert.equal(html.replace(/<[^>]*>/g,''),i===3&&lv<15?'':harf);
+  }
+ }
+});

@@ -453,7 +453,7 @@ html:not(#a#b#c){
 & #kslots>.kd-sekme button:is(:hover,:focus-visible){color:var(--ka);opacity:1}
 & #kslots>.kd-sekme button.on{color:#ffe6ad;opacity:1;border-image-source:url(assets/ui/klasik/yuva_a.webp)}
 & #kslots>.kd-sekme button.kd-bas{color:#fff;filter:brightness(1.5)}
-& #kslots .kd-atb.yaya .sk-ic{filter:saturate(.45) brightness(.62)}
+& #kslots .kd-atb.yaya .sk-ic{--at-isik:.62}
 & #kbar .k-slot{position:relative;width:44px!important;height:44px!important;margin:0!important;padding:0!important;border:1px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;opacity:1!important;overflow:hidden;border-image:url(assets/ui/klasik/beceri_yuva.webp) 24 fill/11px stretch!important}
 & #kbar .k-slot::before,& #kbar .k-slot::after{display:none!important}
 & #kbar .k-slot:hover{border-image-source:url(assets/ui/klasik/beceri_yuva_a.webp)!important}
@@ -716,7 +716,14 @@ html.kd-sinemada{cursor:none}
 .kd-atb-liste small{display:block;margin:2px 0 3px;font-size:11.5px;line-height:1.4;color:#c7a873}
 .kd-atb-liste p{margin:0;font-size:12px;line-height:1.4;color:#cfc2ab}
 .kd-atb-liste .kapali{opacity:.55}.kd-atb-liste .kapali .sk-ic{filter:grayscale(1)}
-#kslots .kd-atb .sk-ic{filter:none}#kslots .kd-atb.lock .sk-ic{filter:grayscale(1) brightness(.55)}
+.kd-atb-liste>div{position:relative}
+.kd-atb-liste .sk-ic,html:not(#a#b#c) #kbar #kslots .kd-atb .sk-ic{filter:grayscale(1) brightness(.765) contrast(2.12) brightness(var(--at-isik,1))!important}
+#kslots .kd-atb.lock .sk-ic{--at-isik:.5!important}
+#kslots .kd-atb.nomp .sk-ic{--at-isik:.42!important}
+.kd-at-harf{position:absolute;right:2px;bottom:2px;z-index:5;pointer-events:none;box-sizing:border-box;width:13px;height:13px;border:1px solid #777;background:#141414;font:700 10px/11px Arial,sans-serif;text-align:center;color:#86d5ff}
+.kd-atb-liste .kd-at-harf{grid-area:1/1;top:32px;bottom:auto;right:1px}
+.kd-at-harf[data-kademe="2"]{color:#ffda68}
+.kd-at-harf[data-kademe="3"]{color:#ff626d}
 
 /* pet penceresi (297): 26 pet, büyüme çizgisi */
 .kd-pet-raf{grid-template-columns:repeat(6,1fr)!important}

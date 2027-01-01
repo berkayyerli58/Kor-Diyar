@@ -15,7 +15,11 @@ const kdAtbAcik=()=>!!(started&&!kdReplay&&!dead&&mount&&mount.id==='at'&&mount=
 const kdAtbSp=b=>Math.max(5,Math.round((S?.mp||100)*b.sp));
 const kdAtbSayi=(b,lv)=>[b.kat?'Hasar '+(b.vur?b.vur+' × ':'')+'%'+Math.round(kdAtbOran(b.kat,lv)*100)+' (düz vuruşa göre)':'',b.len?'Mesafe '+b.len+' m':'',b.r?'Alan '+String(b.r).replace('.',',')+' m':'',b.stun?'Sersemletme '+String(b.stun).replace('.',',')+' sn':'',b.hiz?'Hız +%'+Math.round(kdAtbOran(b.hiz,lv)):'',b.dur?'Süre '+b.dur+' sn':'','SP '+kdAtbSp(b),'Bekleme '+b.cd+' sn'].filter(Boolean).join(' · ');
 const kdAtbKademe=lv=>lv>=25?3:lv>=20?2:lv>=10?1:0;
-const kdAtbIkon=(i,sz=46,lv=kdAtbLv())=>'<i class="sk-ic" style="background-image:url(assets/ui/at_beceri.webp);background-position:'+-kdAtbKademe(lv)*sz+'px '+-i*sz+'px;background-size:'+4*sz+'px auto"></i>';
+const kdAtbIkon=(i,sz=46,lv=kdAtbLv())=>{
+ const r=lv<KD_ATB[i].at?0:kdAtbKademe(lv);
+ const rozet=r?'<span class="kd-at-harf" data-kademe="'+r+'" aria-label="'+['','Master','Grand Master','Perfect Master'][r]+'">'+' MGP'[r]+'</span>':'';
+ return '<i class="sk-ic" style="background-image:url(assets/ui/at_beceri.webp);background-position:0 '+-i*sz+'px;background-size:'+4*sz+'px auto"></i>'+rozet
+};
 
 /* ---- kullanım ---- */
 // Yön: basılı yön tuşu, yoksa yakındaki hedef, yoksa bakılan yer.
