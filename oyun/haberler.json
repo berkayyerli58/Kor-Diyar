@@ -1,6 +1,14 @@
 {
- "surum": "2027.01.01.304",
+ "surum": "2027.01.01.306",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "Kulede binek ve pet serbest",
+   "maddeler": [
+    "Kor Kulesi’nin her katında at ve bütün binekler kullanılabiliyor. Üst kata binili çıkarsan binili kalırsın.",
+    "Petin ve yerdeki atın da yeni katta hemen yanında beliriyor."
+   ]
+  },
   {
    "tarih": "1 Ocak",
    "baslik": "Kor Kulesi yeniden düzenlendi",

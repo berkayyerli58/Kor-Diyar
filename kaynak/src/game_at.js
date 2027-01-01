@@ -98,7 +98,7 @@ class KdAt{
   this.bas+=((this.basH&&!yuru?1:0)-this.bas)*(1-Math.exp(-dt*1.9));
   if(this.bas>.01){const e=this.bas*(.9+.1*Math.sin(now*1.3)),X=KD_AT_V.set(1,0,0);for(const [i,v] of b.entries()){v.q.copy(v.b.quaternion);v.b.quaternion.multiply(KD_AT_Q.setFromAxisAngle(X,e*[.34,.34,.30,-.10][i]))}m.kdEgik=true}
   m.obj.rotation.order='YXZ';m.obj.position.set(this.x,kdAtY(this.x,this.z),this.z);m.obj.rotation.set(m.egim,this.yaw,0);kdAtEgim(m,this.x,this.z,this.yaw,dt||.1);
-  if(yuru&&uzak<55){this.nal-=dt;if(this.nal<=0){this.n=(this.n||0)+1;this.nal=kos?[.105,.125,.215][this.n%3]:.29;playSnd(navRegion(this.x,this.z)==='yelkor'&&inSafe()?'nal_tas':'nal_ot',this.x,this.z,kos?.30:.17,R(.95,1.05));if(kos&&this.n%3===0&&uzak<30&&typeof kdTozFx==='function')kdTozFx(this.x-Math.sin(this.yaw),kdAtY(this.x,this.z)+.05,this.z-Math.cos(this.yaw),4,.55,.30)}}}
+  if(yuru&&uzak<55){this.nal-=dt;if(this.nal<=0){this.n=(this.n||0)+1;this.nal=kos?[.105,.125,.215][this.n%3]:.29;playSnd(navRegion(this.x,this.z)==='kule'||navRegion(this.x,this.z)==='yelkor'&&inSafe()?'nal_tas':'nal_ot',this.x,this.z,kos?.30:.17,R(.95,1.05));if(kos&&this.n%3===0&&uzak<30&&typeof kdTozFx==='function')kdTozFx(this.x-Math.sin(this.yaw),kdAtY(this.x,this.z)+.05,this.z-Math.cos(this.yaw),4,.55,.30)}}}
 }
 const KD_AT_V=new THREE.Vector3(),KD_AT_Q=new THREE.Quaternion();
 // Kameranın arkasında, yürünebilir ve oyuncuya yolu açık bir nokta
@@ -112,7 +112,7 @@ let AT=null,kdAtIslik=0,kdAtNo=0;
 const kdAtSahip={ben:true,get x(){return P.x},get z(){return P.z},get face(){return face},get moving(){return moving},get hiz(){return CFG.player.walk*(1+(S?.mspd||0)/100)},get hizli(){return moving&&!(keys.ShiftLeft||keys.ShiftRight)},
  savas(){let y=null,q=11;for(const e of ents)if(!e.dead&&e.state==='chase'){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<q){q=d;y=e}}if(!y&&target&&!target.dead&&target.kind!=='npc'&&now-(kdAtVurus||-99)<4)y=target;return y}};
 let kdAtVurus=-99;
-const kdAtYasak=()=>DGS.on?'Zindanda at çağrılamaz.':typeof znOn!=='undefined'&&znOn||/zindan|kule/.test(navRegion(P.x,P.z))?'Zindanda at çağrılamaz.':'';
+const kdAtYasak=()=>DGS.on?'Zindanda at çağrılamaz.':typeof znOn!=='undefined'&&znOn||navRegion(P.x,P.z)==='zindan'?'Zindanda at çağrılamaz.':'';
 function kdAtUyar(t){if(throttle('at'+t,1.4))log(t,'#ffbd84')}
 async function kdAtCagir(){
  if(!started||dead||!kdAtVar())return false;if(AT){if(AT.durum!=='gidiyor'||!AT.m)return false;AT.durum='geliyor';AT.t=0;AT.yol=null;AT.yolT=0;AT.cagri=now;kdAtTazele();return true}const y=kdAtYasak();if(y){kdAtUyar(y);return false}if(mount){kdAtUyar('Önce bineğinden in.');return false}
