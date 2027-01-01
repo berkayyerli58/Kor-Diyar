@@ -4,7 +4,7 @@ const KD_SOZLER={
  demirci:['Ocağımın ateşi hiç sönmez, yolcu. Silahını ya da zırhını çantandan alıp üzerime bırak. Çekici vurmadan önce sana gerekenleri ve başarı şansını gösteririm.'],
  depocu:['Yolun uzun, yükün ağır görünüyor. Eşyalarını bana emanet etmek ister misin?','Depoyu Aç'],
  muhtar:['Hoş geldin, yolcu. Köyde yardımını bekleyenler var. İstersen önce seni dinleyeyim.'],
- bekci:['Kadim Mağara’nın kapısını ben beklerim. İçeride seni nelerin beklediğini öğrenmeden yola çıkma.','Kadim Mağara’ya Bak'],
+ bekci:['Kor Kulesi’nin kapısını ben beklerim. Dokuz kat, dokuz efendi. Yukarıdan inen ateşi gördüysen ne beklediğini biliyorsundur.','Kor Kulesi’ne Bak'],
  zn_kael:['Bu geçit Karanlık Ağ’a açılır. Hazırsan giriş koşullarını birlikte gözden geçirelim.','Zindan Girişini İncele'],
  zn_kael2:['Dönmek isteyenlere yol gösteririm. Ayrılmadan önce arkadaşlarının hazır olduğundan emin ol.','Çıkış Seçenekleri'],
  simyaci:['Kristalin içindeki ışığı görüyor musun? Doğru parçaları bir araya getirirsek gücünü açığa çıkarabiliriz.','Simyayı Aç'],

@@ -4,7 +4,7 @@
 const kdSimResim=(ad,s='kd-malz')=>'<img src="assets/ui/'+ad+'.webp" alt="" draggable="false" decoding="async" class="'+s+'">';
 const KD_AKCE_SIM=kdSimResim('mz_akce');
 /* ---- tanımlar ---- */
-const KD_BOLGE_AD={yelkor:'Yelkor',gulcan:'Gülçan',ayaz:'Ayaz Dağları',zindan:'Karanlık Ağ Zindanı'},KD_TUR_AD={silah:'Silah',zirh:'Zırh',kask:'Kask',kalkan:'Kalkan',kolye:'Kolye',bilezik:'Bilezik',ayak:'Ayakkabı'};
+const KD_BOLGE_AD={yelkor:'Yelkor',gulcan:'Gülçan',ayaz:'Ayaz Dağları',zindan:'Karanlık Ağ Zindanı',kule:'Kor Kulesi'},KD_TUR_AD={silah:'Silah',zirh:'Zırh',kask:'Kask',kalkan:'Kalkan',kolye:'Kolye',bilezik:'Bilezik',ayak:'Ayakkabı'};
 for(const [id,[n,c,tur,b]] of Object.entries(KD_MALZ))MATDEF[id]={...(MATDEF[id]||{}),n,c,d:KD_BOLGE_AD[b]+' yaratıklarından düşer. +7, +8 ve +9 geliştirmesinde kullanılır.',malz:tur,bolge:b};
 for(const [id,s] of Object.entries(KD_SANDIK))MATDEF['chest_'+id]={n:s[0],c:s[3],d:s[4]+(s[5]?' yenilince':' kırılınca')+' düşer · '+KD_BOLGE_AD[s[1]]+' · Sv. '+s[2],chest:id,sandik:1};
 // Eski genel malzemeler artık düşmez; eldekiler bölge malzemesine çevrilebilir. Görevlerin istediği malzeme görev etkinken düşmeyi sürdürür.
@@ -34,7 +34,7 @@ function kdMalzKaynak(id){
 function kdMobYer(t){
  if(/^sk_/.test(t)){const n=t.slice(3).replace(/f$/,''),m=SK_MOBS.find(q=>String(q[0])===n),z=SK_ZONES.find(z=>z.id===m?.[2]);return {h:'gulcan',z:z?.id,ad:z?.name||'Gülçan'}}
  if(/^ay_/.test(t)){const l=parseInt(t.slice(3),10),z=AY_ZONES.find(z=>z.min&&l>=z.min&&l<=z.max);return {h:'ayaz',z:z?.id,ad:z?.name||'Ayaz Dağları'}}
- if(/^zn_/.test(t))return {h:'zindan',ad:'Karanlık Ağ Zindanı'};
+ if(/^ku_/.test(t))return {h:'kule',ad:'Kor Kulesi'};if(/^zn_/.test(t))return {h:'zindan',ad:'Karanlık Ağ Zindanı'};
  const b=HUNT_BANDS[YELKOR_STARTERS[t]?.band];return {h:'yelkor',ad:b?.name||'Yelkor'}}
 const KD_URETIM_KAYNAK={saf_kor:'Kor Taşı 45+, köy ve Ayaz patronları, bölge hâkimleri',buzul_cekirdek:'Buz Golemi, Grumar, Ayaz Kor Taşları',upstone:'Kor Taşı ve patron sandıkları, görevler'};
 function kdMalzKullanim(id){const o=new Map();for(const [tur,T] of Object.entries(kdDn().tarif))T.forEach((k,t)=>k.forEach((r,i)=>{if(r[id]>0){const a=tur+'|'+(i+7);(o.get(a)||o.set(a,[]).get(a)).push(KD_KADEME[t])}}));

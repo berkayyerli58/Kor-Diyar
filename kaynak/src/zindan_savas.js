@@ -6,7 +6,7 @@ const znTur=e=>ZN_TUR[e.type.slice(3)]||{},znHar=e=>STARTER_MODELS.get(e.type)?.
 /* ================= efekt havuzu ================= */
 const ZE={};
 function znEfekt(){if(ZE.kok)return ZE;const kok=new THREE.Group();kok.name='zn_efekt';scene.add(kok);ZE.kok=kok;const F=znFx().fog,mk=(geo,n,mat,sira)=>{const m=new THREE.InstancedMesh(geo,mat,n),a=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4),z=new THREE.Matrix4().makeScale(0,0,0);a.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('a',a);for(let i=0;i<n;i++)m.setMatrixAt(i,z);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.renderOrder=sira;m.castShadow=m.receiveShadow=false;kok.add(m);return m};
- const V='attribute vec4 a;varying vec4 vA;varying vec2 vU;varying vec3 vN,vW;void main(){vA=a;vU=uv;vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',son='\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n',H='uniform float uT;varying vec4 vA;varying vec2 vU;varying vec3 vN,vW;'+ZN_NOISE;
+ const V='attribute vec4 a;varying vec4 vA;varying vec2 vU;varying vec3 vN,vW;void main(){vA=a;vU=uv;vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',son='\ngl_FragColor.rgb*=mix(vec3(1.),vec3(1.22,.42,.22),uKor);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n',H='uniform float uT,uKor;varying vec4 vA;varying vec2 vU;varying vec3 vN,vW;'+ZN_NOISE;
  // a: x yaşam 0..1, y tür (0 yeşil, 1 altın), z tohum, w güç
  ZE.top=mk(new THREE.IcosahedronGeometry(1,2),112,new THREE.ShaderMaterial({uniforms:F,transparent:true,depthWrite:false,vertexShader:V,fragmentShader:H+'void main(){float f=max(dot(normalize(vN),normalize(cameraPosition-vW)),0.);vec3 c=mix(vec3(.10,.55,.03),vec3(1.,.62,.10),vA.y);vec3 k=c*(.35+.9*pow(1.-f,2.))+mix(vec3(.55,1.,.25),vec3(1.,.9,.5),vA.y)*pow(f,9.)*.9;gl_FragColor=vec4(k*1.25,(.55+.45*f)*vA.w);'+son+'}'}),6);
  const yer=new THREE.PlaneGeometry(2,2);yer.rotateX(-Math.PI/2);
@@ -47,10 +47,10 @@ function znDumanKur(){const g=new THREE.InstancedBufferGeometry(),b=new THREE.Pl
 function znDumanCiz(L){const D=(ZE.duman||=new Map()),v=new Set();for(const [id,x,y,z,g] of L){v.add(id);let m=D.get(id);if(!m)D.set(id,m=[...D.entries()].find(([k,q])=>!q.visible&&!L.some(l=>l[0]===k)&&D.delete(k)&&1)?.[1]||znDumanKur());m.visible=true;m.position.set(x,y,z);m.material.uniforms.uG.value+=(g-m.material.uniforms.uG.value)*.12;if(!znHere())ZN_U.uT.value=now%3600}for(const [k,m] of D)if(!v.has(k)&&m.visible){m.material.uniforms.uG.value*=.90;if(m.material.uniforms.uG.value<.02)m.visible=false}}
 /* ================= kalabalıkta okunur darbe ================= */
 // Aynı anda gelen vuruşların yazısı toplanır, ekran sarsıntısı ve irkilme seyrekleşir: takılma hissi vermez
-let znTopla=0,znToplaT=0,znSarsT=0;
-{const _p=pop;pop=function(x,y,z,t,cls){if(cls==='me'&&znOn&&/^-/.test(t)){znTopla+=+String(t).replace(/[^\d]/g,'')||0;if(znToplaT<=0)znToplaT=.22;return}return _p.apply(this,arguments)}}
-{const _k=kdImpactKick;kdImpactKick=function(k){if(znOn&&(k==='hurt'||k==='elite')){if(now<znSarsT)return;znSarsT=now+(k==='elite'?.7:1.6)}return _k.apply(this,arguments)}}
-{const _h=hitReact;hitReact=function(s){if(znOn&&s!=='boss'){if(now<(hitReact.t||0))return;hitReact.t=now+2.2}return _h.apply(this,arguments)}}
+const znKalabalik=()=>znOn||typeof kuOn!=='undefined'&&kuOn;let znTopla=0,znToplaT=0,znSarsT=0;
+{const _p=pop;pop=function(x,y,z,t,cls){if(cls==='me'&&znKalabalik()&&/^-/.test(t)){znTopla+=+String(t).replace(/[^\d]/g,'')||0;if(znToplaT<=0)znToplaT=.22;return}return _p.apply(this,arguments)}}
+{const _k=kdImpactKick;kdImpactKick=function(k){if(znKalabalik()&&(k==='hurt'||k==='elite')){if(now<znSarsT)return;znSarsT=now+(k==='elite'?.7:1.6)}return _k.apply(this,arguments)}}
+{const _h=hitReact;hitReact=function(s){if(znKalabalik()&&s!=='boss'){if(now<(hitReact.t||0))return;hitReact.t=now+2.2}return _h.apply(this,arguments)}}
 /* ================= hareket ================= */
 let znCanli=[],znKare=-1;
 function znListe(){if(znKare!==frameN){znKare=frameN;znCanli=ents.filter(e=>znEnt(e)&&!e.dead)}return znCanli}
@@ -130,5 +130,5 @@ function znKraliceTick(dt){const e=znKralice();let b=$('#znBos');const gor=e&&!e
 {const _k=kill;kill=function(e){const r=_k.apply(this,arguments);if(e.type==='zn_kralice'){banner(KR.ad+' yenildi!');log(KR.ad+' yenildi! 15 dakika sonra geri döner.','#f3d36a');znHalka(e.x,e.z,14,1.2,1,1);znSac(e.x,2,e.z,90,1,9,{r:3,yuk:1.5,sure:1.8})}return r}}
 // Efektler yükleme ekranında bir kez çizilir; ilk vuruşta takılma olmaz
 let znIsit=0;function znIsindir(){znEfekt();const x=P.x,z=P.z-3;znTop(x,1,z,x+1,z+1,{gol:1});znGolcuk(x,z,1,.4);znHalka(x,z,1,.4);znHalka(x,z,1,.4,1,1);znHilal(x,1,z,0,1);znSac(x,1,z,4);const m=znDumanKur();m.position.set(x,0,z);m.material.uniforms.uG.value=.03;ZE.duman.set('isit',m);znIsit=1}
-function znSavasTick(dt){znEfektTick(dt);if(znToplaT>0&&(znToplaT-=dt)<=0&&znTopla){const n=znTopla;znTopla=0;pop(P.x,P.y+2.6,P.z,'−'+fmt(n),'me')}if(znOn)znKraliceTick(dt);else{const b=$('#znBos');if(b&&!b.hidden)b.hidden=true}}
-{const _u=update;update=function(dt){_u(dt);if(!started)return;znZehirTick(dt);if(ZE.kok){ZE.kok.visible=znOn;if(znOn)znSavasTick(dt)}}}
+function znSavasTick(dt){znEfektTick(dt);if(znToplaT>0&&(znToplaT-=dt)<=0&&znTopla){const n=znTopla;znTopla=0;pop(P.x,P.y+2.6,P.z,'−'+fmt(n),'me')}if(znOn)znKraliceTick(dt)}
+{const _u=update;update=function(dt){_u(dt);if(!started)return;znZehirTick(dt);if(ZE.kok){ZE.kok.visible=znKalabalik();if(znKalabalik())znSavasTick(dt)}}}

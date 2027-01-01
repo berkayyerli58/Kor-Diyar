@@ -994,7 +994,7 @@ function kdRushStart(e,c,hit,duration,heavy,weapon=null,lastHit=hit){
  const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz),size=sizeOf(e);
  const small=/fox|rabbit/.test(c.model),brute=weapon?.agir||/bear|bison|forest_ox/.test(c.model);
  const stop=weapon?(brute?1.72:weapon.atilir?1.14:1.34):
-  e.type?.startsWith('zn_')?Math.min(2.1,.4+size):c.quad?Math.max(.66,Math.min(2.25,.39+size*(small?1.15:1.36))):1.28;
+  /^(zn|ku)_/.test(e.type||'')?Math.min(2.1,.4+size):c.quad?Math.max(.66,Math.min(2.25,.39+size*(small?1.15:1.36))):1.28;
  const face=d>.001?Math.atan2(dx,dz):e.face||0;
  const a=e.kdRush={face,x:Math.sin(face),z:Math.cos(face),start:now,hit:Math.max(.01,hit),
   lastHit,end:Math.max(lastHit+.04,duration*.86),action:e.an.cur,stop,heavy,brute,weapon,small,
@@ -1267,10 +1267,10 @@ function kdSandikKimlik(e){ // kaynağın gerçek haritası ve kimliği; taşın
  const k=e.korKey||'';let m;
  if(m=/^kor(\d+)[ab]?$/.exec(k))return ({8:'ks_yosun',1:'ks_kehribar',9:'ks_tunc',2:'ks_gece',10:'ks_golge',4:'ks_orman',11:'ks_kan',3:'ks_hudut',5:'ks_ayazkor'})[m[1]]||'kg_cayir';
  if(/^skm/.test(k))return 'kg_'+(CFG.stones[k]?.sandik||'cayir');if(m=/^aym(\d+)_/.exec(k))return 'ka_'+m[1];
- if(e.type==='zn_kralice')return 'kp_kralice';if(!e.chief)return e.kind==='boss'&&KD_SANDIK[e.type]?e.type:'';
+ if(e.type==='zn_kralice')return 'kp_kralice';if(/^ku_/.test(e.type||''))return typeof kuSandikOf==='function'?kuSandikOf(e.type.slice(3)):'';if(!e.chief)return e.kind==='boss'&&KD_SANDIK[e.type]?e.type:'';
  const s=e.huntSlot?.id||'';if(/^chief\d$/.test(s))return 'kp_'+s;const p='kp_'+String(e.type).replace(/^(sk|ay)_/,'');return KD_SANDIK[p]?p:''}
 const kdSandikMat=id=>KD_SANDIK[id]?'chest_'+id:'';
-const kdSandikSatir=id=>kdDn().sandikOzel[id]||kdDn().sandik[kdSandikTablo(id)]||[];
+const kdSandikSatir=id=>{const L=kdDn().sandikOzel[id]||kdDn().sandik[kdSandikTablo(id)]||[];return typeof kuOzSatir==='function'?kuOzSatir(id,L):L};
 // Kaynağın düşürebileceği satırlar; elit malzeme oranını katlar. Koruyucular ve patronlar genel ganimet bırakmaz.
 function kdGanimetSatir(e){
  const D=kdDn(),q=P.q&&typeof QUEST_DEF!=='undefined'&&e.kind==='mob'?Object.keys(P.q.act||{}).map(id=>QUEST_DEF.find(x=>x.id===id)).find(x=>x?.ev==='collect'&&x.t===ZMAT[e.type]):null,sn=kdSandikMat(kdSandikKimlik(e)),R_=[];

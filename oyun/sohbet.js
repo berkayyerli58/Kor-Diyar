@@ -28,6 +28,10 @@ function kdHerdLevel(band,camp,slot){
 }
 // Karanlık Ağ Zindanı: oda numarasına göre [seviye, adet] (game_zindan.js ZN_MOBS ile aynı)
 const KD_ZN=[[30,34],[32,32],[34,30],[36,28],[38,26],[40,26],[42,24],[44,22],[47,20],[50,14]];
+// Kor Kulesi: kat → [yaratık seviyesi, patron seviyesi, patron can katı, yaratık can katı, adet] (src/kule_veri.js ile aynı)
+const KD_KULE=[null,[40,42,8,1.1,14],[43,45,8,1,14],[46,48,9,1.4,8],[49,51,10,1.7,9],[52,54,10,1.1,12],[55,57,12,1.5,15],[58,60,12,1.2,12],[61,63,13,1.3,10],[64,66,22,1.4,6]];
+const KD_KULE_PAT=['','Zincirbaş','Kızılyele','Baş Cellat','Kor Yürekli Dev','Kan Kanat','Örs Kıran','Bin Kollu','Fener Taşıyan','Azhar, Kulenin Efendisi'];
+function kdKuleOf(key){let m=/^ku([1-9])_([0-9]|1[0-4])$/.exec(key);if(m){const k=KD_KULE[m[1]];return +m[2]<k[4]?{can:Math.round(kdCanOf(k[0])*k[3]),sn:12,sur:18}:null}m=/^kup([1-9])$/.exec(key);if(m){const k=KD_KULE[m[1]];return {can:Math.round(kdCanOf(k[1])*k[2]),sn:150,sur:60,boss:m[1]==='9'?KD_KULE_PAT[9]:''}}if(key==='kut3_0')return {can:Math.round(kdCanOf(46)*12),sn:150,sur:60};if(/^kut4_[0-5]$/.test(key))return {can:Math.round(kdCanOf(49)*3),sn:150,sur:60};return null}
 /* ---- Loncalar ----
    Sunucu yokken kalıcı kayıt üyelerin kendi karakter kaydında durur. Oda, gelen kopyaları birleştirir ve değişen hâlini üyelere yollar.
    Sayaçlar (katkı, yatırılan, çekilen) yalnız artar; depo eşyası kimliğiyle bir kez alınır. Bu yüzden kopyalar hangi sırayla gelirse gelsin sonuç aynıdır.
@@ -74,7 +78,7 @@ function makeRoom(clock=Date.now,han=null){
  // Gönderenin güncel konumu, isteği değerlendirilmeden önce işlenir.
  function konum(p,msg,t){
   const s=msg.pose;
-  if(!s||!['war','mag','spi','nin','asn'].includes(s.cls)||![s.x,s.z,s.face].every(Number.isFinite)||Math.max(Math.abs(s.x),Math.abs(s.z))>4200){
+  if(!s||!['war','mag','spi','nin','asn'].includes(s.cls)||![s.x,s.z,s.face].every(Number.isFinite)||Math.max(Math.abs(s.x),Math.abs(s.z))>8200){
    p.pose=null;return false;
   }
   if(!p.pose||Math.hypot(p.pose.x-s.x,p.pose.z-s.z)>.5||s.destek)p.kipir=t;if(s.destek&&p.party)p.katki=t;
@@ -99,17 +103,17 @@ function makeRoom(clock=Date.now,han=null){
     const mt=/^(?:skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])|aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3]))$/.exec(h.key),ms=mt&&+(mt[1]||mt[3]),stone=mt?[kdTasCan(ms),ms===65?900:180]:/^kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])$/.test(h.key)?(q=>[kdTasCan(q[0]),q[1]])([[5,60],[10,90],[20,120],[15,105],[25,120],[25,150],[30,150],[3,45],[8,75],[13,95],[18,115],[32,150],[40,150],[42,150]][parseInt(h.key.slice(3),10)-1]):null;
     const bi=/^chief[0-4]$/.test(h.key)?Number(h.key[5]):-1,gb=/^skr_[0-3]$/.test(h.key)?+h.key[4]:-1,ap=/^ayr_[0-3]$/.test(h.key)?ayazP[+h.key[4]]:null,ay=/^ay(4[5-9]|5[0-9]|60)(b?)(h?)_[0-9]{1,4}$/.exec(h.key);
     const sakura=/^sk(2[5-9]|3[0-9]|4[0-5])(b?)(f?)_[0-9]{1,4}$/.exec(h.key);
-    const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:/^zrk_[0-5]$/.test(h.key)?30:0,kral=h.key==='zrq';
+    const zn=/^zr([1-9]|10)_([0-9]|[12][0-9]|3[0-3])$/.exec(h.key),zt=zn&&+zn[2]<KD_ZN[zn[1]-1][1]?KD_ZN[zn[1]-1][0]:/^zrk_[0-5]$/.test(h.key)?30:0,kral=h.key==='zrq',ku=kdKuleOf(h.key);
     const kin=/^kg_kor([1-5][ab]?|[67]|(8|9|10|11)[ab]?|1[2-4])_[1-3]_[0-7]$|^kg_skm(2[5-9]|3[0-9]|4[0-5])_([0-9]|[1-4][0-9])_[1-3]_[0-7]$|^kg_aym(45|50|55|60|65)_([0-9]|[12][0-9]|3[0-3])_[1-3]_[0-7]$/.test(h.key)&&Number.isSafeInteger(h.hp)&&h.hp>0?Math.min(h.hp,60000):0;
-    if(!match&&!stone&&!sakura&&!ay&&!ap&&!zt&&!kral&&!kin&&bi<0&&gb<0)continue;
+    if(!match&&!stone&&!sakura&&!ay&&!ap&&!zt&&!kral&&!kin&&!ku&&bi<0&&gb<0)continue;
     const herd=match&&kdHerdLevel(+match[1],+match[2],+match[3]);
     if(match&&herd==null)continue;
-    const lvl=ap?ap[1]:ay?+ay[1]:gb>=0?30+gb*5:bi>=0?(bi+1)*5:stone||kin?0:sakura?+sakura[1]:zt?zt:kral?50:Math.abs(parseInt(herd,10));
+    const lvl=ap?ap[1]:ay?+ay[1]:gb>=0?30+gb*5:bi>=0?(bi+1)*5:stone||kin||ku?0:sakura?+sakura[1]:zt?zt:kral?50:Math.abs(parseInt(herd,10));
     let f=fights.get(h.key);
     const pencere=Math.floor(t/1000/KD_ELIT.ara),elit=!f&&lvl>=3&&/^hunt_\d_\d+_\d+$|^sk(2[5-9]|3\d|4[0-5])b?_\d+$|^ay(4[5-9]|5\d|60)b?_\d+$/.test(h.key)&&elitBiten.get(h.key)!==pencere&&kdElitMi(h.key,t);
     if(!f){
      if(fights.size>=600)continue;
-     f={key:h.key,elit,boss:ap?ap[0]:kral?'Altın Kraliçe Arkhelya':gb>=0?gulcan[gb]:chiefs[bi],damage:new Map(),hp:kin||Math.round(stone?.[0]??(ap?ap[2]:ay?(AY_ROL[ay[1]+ay[2]]||1)*(ay[3]?6:1):gb>=0?15:sakura?(SK_ROL[sakura[1]+sakura[2]]||1)*(sakura[3]?2:1):bi>=0?10:kral?10:zt===50?2.2:1)*kdCanOf(lvl)*(elit?KD_ELIT.can:1)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
+     f={key:h.key,elit,boss:ku?ku.boss:ap?ap[0]:kral?'Altın Kraliçe Arkhelya':gb>=0?gulcan[gb]:chiefs[bi],damage:new Map(),hp:kin||ku?.can||Math.round(stone?.[0]??(ap?ap[2]:ay?(AY_ROL[ay[1]+ay[2]]||1)*(ay[3]?6:1):gb>=0?15:sakura?(SK_ROL[sakura[1]+sakura[2]]||1)*(sakura[3]?2:1):bi>=0?10:kral?10:zt===50?2.2:1)*kdCanOf(lvl)*(elit?KD_ELIT.can:1)),x:h.x,z:h.z,contributors:new Set(),owner:p.id};
      fights.set(h.key,f);
     }
     if(!f.hp||!near(f,h,32))continue;
@@ -128,7 +132,7 @@ function makeRoom(clock=Date.now,han=null){
       for(const v of list)f.shares.set(v.id,{s:Math.round(1000*pool*(g.share==='eq'?1/list.length:(v.pose.lvl||1)/sum))/1000,own:f.contributors.has(v.id)});
      }
     }
-    f.until=t+(f.hp?18000:(ap?.[3]??(ay?.[3]?600:null)??[900,1200,1500,1800][gb]??[900,1800,2700,3600,7200][bi]??stone?.[1]??(kin?20:kral?900:zt===50?30:12+lvl%5))*1000);
+    f.until=t+(f.hp?ku?ku.sur*1000:18000:(ku?.sn??ap?.[3]??(ay?.[3]?600:null)??[900,1200,1500,1800][gb]??[900,1800,2700,3600,7200][bi]??stone?.[1]??(kin?20:kral?900:zt===50?30:12+lvl%5))*1000);
    }
   }
   const state=[];

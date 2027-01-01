@@ -112,7 +112,7 @@ let AT=null,kdAtIslik=0,kdAtNo=0;
 const kdAtSahip={ben:true,get x(){return P.x},get z(){return P.z},get face(){return face},get moving(){return moving},get hiz(){return CFG.player.walk*(1+(S?.mspd||0)/100)},get hizli(){return moving&&!(keys.ShiftLeft||keys.ShiftRight)},
  savas(){let y=null,q=11;for(const e of ents)if(!e.dead&&e.state==='chase'){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<q){q=d;y=e}}if(!y&&target&&!target.dead&&target.kind!=='npc'&&now-(kdAtVurus||-99)<4)y=target;return y}};
 let kdAtVurus=-99;
-const kdAtYasak=()=>DGS.on?'Zindanda at çağrılamaz.':typeof znOn!=='undefined'&&znOn||navRegion(P.x,P.z)==='zindan'?'Zindanda at çağrılamaz.':'';
+const kdAtYasak=()=>DGS.on?'Zindanda at çağrılamaz.':typeof znOn!=='undefined'&&znOn||/zindan|kule/.test(navRegion(P.x,P.z))?'Zindanda at çağrılamaz.':'';
 function kdAtUyar(t){if(throttle('at'+t,1.4))log(t,'#ffbd84')}
 async function kdAtCagir(){
  if(!started||dead||!kdAtVar())return false;if(AT){if(AT.durum!=='gidiyor'||!AT.m)return false;AT.durum='geliyor';AT.t=0;AT.yol=null;AT.yolT=0;AT.cagri=now;kdAtTazele();return true}const y=kdAtYasak();if(y){kdAtUyar(y);return false}if(mount){kdAtUyar('Önce bineğinden in.');return false}

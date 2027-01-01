@@ -36,7 +36,7 @@ const kdPvpBen=()=>({lvl:P.lvl,guild:kdPvp.guild});
 function kdPvpO(id){const a=kdPeers.get(id),l=kdFast.get(id)?.look,k=l?.dr;return a?{lvl:l?.lvl||a.v.lvl||1,kademe:Number.isInteger(k)&&k>=0&&k<9?k:4,guild:a.v.guild||'',party:!!a.v.party,sal:l?.sg===1}:null}
 const kdPvpSal=(pay=0)=>now<kdPvp.sal+pay;
 // Güvenli bölge denetimi oyunun kendi kuralıyla, başka bir nokta için yapılır.
-function kdPvpGuven(x,z){const a=P.x,b=P.z;P.x=x;P.z=z;try{return inSafe()||(typeof znHere==='function'&&znHere())}finally{P.x=a;P.z=b}}
+function kdPvpGuven(x,z){const a=P.x,b=P.z;P.x=x;P.z=z;try{return inSafe()||(typeof znHere==='function'&&znHere())||navRegion(x,z)==='kule'}finally{P.x=a;P.z=b}}
 const kdPvpAlan=()=>started&&!dead&&!DGS.on&&!kdDuel.id&&kdNet.live&&kdInField()&&!kdPvpGuven(P.x,P.z);
 const kdPvpDovus=()=>now-kdPvp.son<KD_PVP.savas&&now>=kdPvp.son;
 function kdPvpBirak(id){const e=kdPvp.ent.get(id);if(!e)return;kdPvp.ent.delete(id);e.dead=true;const i=ents.indexOf(e);if(i>=0)ents.splice(i,1);scene.remove(e.obj);if(target===e)setTarget(null);if(CMD?.e===e)cancelCmd()}
