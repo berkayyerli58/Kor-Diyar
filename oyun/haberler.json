@@ -1,6 +1,18 @@
 {
- "surum": "2027.01.01.303",
+ "surum": "2027.01.01.304",
  "haberler": [
+  {
+   "tarih": "1 Ocak",
+   "baslik": "Kor Kulesi yeniden düzenlendi",
+   "maddeler": [
+    "Kule artık klasik kule düzeninde: patron yalnız 3, 6 ve 9. katta, Mühür Taşı yalnız 1, 4 ve 7. katta. Her katın görevi farklı.",
+    "Işınlanma kapıları kalktı. Katın görevi bitince kısa bir sayımla doğrudan üst kata çıkılıyor.",
+    "Aşağı inmek için her katın girişinde Kule Bekçisi duruyor.",
+    "Kaya’da üç seçenek var: Kaldığın Yerden Devam Et, Kuleye Grup ile Giriş Yap, Kuleye Tek Giriş Yap.",
+    "Oyun kapansa da kat ve görev kayıtlı kalıyor. Grupta biri üst kata çıkınca diğeri de birkaç saniye sonra çıkıyor.",
+    "9. katın yeni patronu Kor Yürek. Kule kolaylaştı, ölüm hakkı sınırı kalktı."
+   ]
+  },
   {
    "tarih": "1 Ocak",
    "baslik": "Gezgin metinler ve kalabalık slotlar",
