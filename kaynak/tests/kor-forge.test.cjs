@@ -3,7 +3,8 @@ const src=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const base=src('base_pre.js'),starter=src('src/game_yelkor_starter.js');
 const part=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const sites=Function(part(starter,'const kdKorSites','function kdPlaceKor')+'return kdKorOutposts')();
-test('all twenty-seven stones replicate damage, credit only once per contributor and respect cooldown',()=>{
+assert.equal(sites.length,36);
+test('all thirty-six stones replicate damage, credit only once per contributor and respect cooldown',()=>{
  assert.deepEqual([...new Set(sites.map(s=>s[2]))].sort((a,b)=>a-b),[3,5,8,10,13,15,18,20,25]);
  for(const [key,,lvl,name,,,,cd] of sites){
   const hp=kdDengeTas(kdDn(),lvl);
@@ -56,7 +57,7 @@ test('Koruma Tılsımı eşyayı kurtarır, korumasız eşya yanar',()=>{
 test('başlangıç eşyasının ilk +7 denemesi bir kez ücretsiz korunur',()=>{
  const a=forge(6,.99,{bound:true});a.$('#upProt').checked=true;a.doUp();assert.ok(a.P.inv.includes(a.it));assert.equal(a.P.mats.protect,1);assert.equal(a.P.ucretsizKoruma,1);a.$('#upProt').checked=false;a.doUp();assert.equal(a.P.inv.length,0);
 });
-test('twenty-seven separate Kor sites use walkable ground off roads and fixed respawn locations',()=>{
+test('thirty-six separate Kor sites use walkable ground off roads and fixed respawn locations',()=>{
  const maps=src('src/game_maps.js');
  const create=Function(part(base,'function hash(','/* YELKOR_TERRAIN */')+src('src/yelkor_terrain.js')+`
  const COL=[],ents=[];let walkable;
@@ -70,9 +71,9 @@ test('twenty-seven separate Kor sites use walkable ground off roads and fixed re
  `+part(starter,'const HUNT_POOL=','function releaseHuntSlot')+part(starter,'const kdKorSites=','function kdKorWaves')+
  `buildHuntCamps();kdPlaceKor();kdPlaceKor();return {ents,CFG,huntSafe,HUNT_SLOTS,YELKOR_ATLAS}`);
  const {ents,CFG,huntSafe,HUNT_SLOTS,YELKOR_ATLAS}=create();
- assert.equal(ents.length,27);assert.equal(YELKOR_ATLAS.filter(f=>f.kor).length,27);
+ assert.equal(ents.length,36);assert.equal(YELKOR_ATLAS.filter(f=>f.kor).length,36);
  assert.ok(ents.every(e=>ents.every(q=>e===q||Math.hypot(q.x-e.x,q.z-e.z)>=65)));
- assert.equal(new Set(ents.map(e=>e.korKey)).size,27);
+ assert.equal(new Set(ents.map(e=>e.korKey)).size,36);
  assert.ok(HUNT_SLOTS.length>=800);
  for(const s of HUNT_SLOTS.filter(s=>CFG.monsters[s.type].coat))assert.equal(CFG.monsters[s.type].lvl,[3,5,8,10,15,19,24][s.band]);
  for(const [key,band] of sites){

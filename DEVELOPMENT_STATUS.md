@@ -17,6 +17,13 @@
 
 # Geliştirme Durumu
 
+## 2027.01.01.303 — Gezgin metinler ve kalabalık slotlar
+- Gezgin metinler: src/game_tas.js. Her taşın ilk yeri + en çok dört yedeği var (KD_KOR_EK, SK_METIN[].ek, AY_METIN[].ek), bitkiden önce seçilir. Sıra = kesilme sayısı (KD_TAS_N, localStorage kut_tas_v1); oda `tas`/`tasV` ile birleştirir, sayılar yalnız büyür. Kesilen metin uzaktaki oyuncuya da bildirilir.
+- Slot: Yelkor'da kdSlotKalk (id>>2 dörtlü küme), Sakura/Ayaz'da kdHydGrup (bütün kamp, 30 m). İlk vuruşta ölse de slot gelir. Yardımcıların hasarı kdYanGuc ile Sv. 15'e kadar azaltılır.
+- Sıklık: KD_YOL_KAMP [11,9,9,9,4,6,4] (oyun + sohbet.js aynı), HUNT_CANLI 76, SK_CANLI 80, skAcikSlot aralığı 36/30/26 m ve 4-6 üye. Ayaz'ın sayısı değişmedi.
+- Sakura boyları: 2,35 m altındaki türler 1,22+0,5×boy.
+- Oyunda görüldü: üç haritada taş yer değiştirme, Yelkor'da beş seviyede 4/4 slot, Sakura ve Ayaz'da slot. Ölçülmedi: GTX 1660 Ti FPS, iki gerçek bilgisayarla metin eşitliği (oda testle sınandı).
+
 ## 2027.01.01.302 — Vururken yönlendirme
 - Vuruş serisi (kdVurusSeri, game_combat.js): SPACE basılıyken yön tuşu iptal etmez ve yürütmez; kdVurusYonle yüzü saniyede 11 radyan döndürür, ATK.dir izler. Kombo klipleri, süreleri ve hasarı aynıdır.
 - Basılı yön seçili hedeften önce gelir (KD_YON_ACI); menzilli sınıf boşa atmaz, hedefinde kalır. Binekte moving iken vuruş yoktur, başlamış seride yön tuşu yalnız döndürür.

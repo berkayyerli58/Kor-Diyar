@@ -61,12 +61,12 @@ test('G guide picks closest living stone at the nearest level, handles empty fie
  assert.equal(mark($,ents),'kor2b');assert.ok($('#wSys').hidden);
  $('#wSys').hidden=false;assert.equal(mark($,[]),undefined);
 });
-const behaviour=part(s,'function kdForestStep','{const old=updMob;');
+const behaviour=part(s,'function kdForestStep','{const old=updMob;updMob=function(e,dt){\n if(!e.starter)');
 function forest(ents,options={}){
  const {target=null,clear=true,safe=false}=options;
  return Function('target','clear','safe','ents',`
- const now=50,P={x:0,z:0},dead=false,inSafe=()=>safe,starterSafe=()=>clear,moveOk=()=>clear,starterMove=()=>false,cfgOf=o=>o,d2=o=>Math.hypot(o.x,o.z);
- `+behaviour+';return {step:kdForestStep,defend:kdBoarDefence}')(target,clear,safe,ents);
+ const R=()=>.5,now=50,P={x:0,z:0},dead=false,inSafe=()=>safe,starterSafe=()=>clear,moveOk=()=>clear,starterMove=()=>false,cfgOf=o=>o,d2=o=>Math.hypot(o.x,o.z);
+ `+behaviour+';return {step:kdForestStep,defend:kdSlotKalk}')(target,clear,safe,ents);
 }
 const actor=(i,x,model='kd_pig',camp=4)=>({model,state:'idle',x,z:0,an:{lock:0,once(){}},huntSlot:{id:'hunt_4_'+camp+'_'+i,band:4}});
 test('deer and rabbits retreat briefly, keep blocked paths and quest targets playable',()=>{
@@ -79,12 +79,15 @@ test('deer and rabbits retreat briefly, keep blocked paths and quest targets pla
   step(e,e,2,2);assert.equal(e.state,'idle');assert.equal(step(e,e,2,.1),false);
  }
 });
-test('boars call one nearby ally from the same camp, never through obstacles or in the village',()=>{
- const a=actor(0,2),b=actor(1,5),c=actor(2,6),other=actor(3,3,'kd_pig',5);
- const group=[a,b,c,other];a.state='chase';
- for(const opt of [{safe:true},{clear:false}]){forest(group,opt).defend(a);assert.equal(b.state,'idle')}
- forest(group).defend(a);forest(group).defend(b);
- assert.deepEqual(group.map(v=>v.state),['chase','chase','idle','idle']);
+test('birine vurunca kendi dörtlü slotunun tamamı saldırır; yandaki slot, komşu kamp ve köy içi karışmaz',()=>{
+ for(const model of ['kd_pig','kd_rabbit','mnt_deer']){
+  const slot=[0,1,2,3].map(i=>actor(i,2+i,model)),yan=actor(4,6,model),kamp=actor(1,3,model,5),olu={...actor(2,3,model),dead:true};
+  const hepsi=[...slot,yan,kamp,olu];slot[0].state='chase';slot[2].state='flee';
+  forest(hepsi,{safe:true}).defend(slot[0]);assert.equal(slot[1].state,'idle');
+  forest(hepsi).defend(slot[0]);assert.ok(slot.every(o=>o.state==='chase'),model);assert.equal(yan.state,'idle');assert.equal(kamp.state,'idle');assert.equal(olu.state,'idle');
+ }
+ assert.match(s,/if\(!was&&idle&&e\.starter\)kdSlotKalk\(e\)/,'ilk vuruşta ölse bile slot gelir');
+ const h=fs.readFileSync(new URL('../src/game_haydut.js',import.meta.url),'utf8');assert.match(h,/if\(!oldu&&o==='idle'\)kdHydGrup\(e\)/);assert.match(h,/Y\.slice\(0,7\)/);
 });
 test('existing first hunt accepts both rabbits and retains saved progress',()=>{
  const q={id:'ys1',t:'vadi_manda',also:['vadi_geyik'],n:4,ev:'kill'};

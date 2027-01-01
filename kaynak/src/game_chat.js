@@ -105,7 +105,7 @@ function kdWorldReply(w){
   const key=e.korKey||e.huntSlot?.id||e.kdKey,f=kdFights.get(key);
   if(!f&&previous.has(key)&&e.chief&&e.dead)e.rT=0;
   if(!f&&previous.has(key)&&!e.dead){e.hp=e.maxhp;if(e.korKey){e.waveDone=0;e.obj.userData.crack=0}}
-  if(!f||Math.hypot(f.x-(e.hx??e.x),f.z-(e.hz??e.z))>34)continue;
+  if(!f||!(e.korKey&&f.hp===0)&&Math.hypot(f.x-(e.hx??e.x),f.z-(e.hz??e.z))>34)continue;// kesilen metin uzaktaki oyuncuda da kesilmiş sayılır
   if(f.hp===0){
    if(!e.dead){
     kdElitBitir(e);

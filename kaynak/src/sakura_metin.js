@@ -7,9 +7,13 @@ const skMetinHp=l=>kdDengeTas(kdDn(),l);
 function skMetinYer(){
  if(SK_METIN.length)return;const S=[];for(let x=-744;x<=744;x+=12)for(let z=-744;z<=744;z+=12)S.push([x+7*Math.sin(x*1.7+z*.9),z+7*Math.sin(z*1.3-x*.7)]);
  const kar=(a,b)=>((Math.sin(a*12.9898+b*78.233)*43758.5453)%1+1)%1;S.sort((a,b)=>kar(...a)-kar(...b));
- for(const ara of [135,105])for(const [x,z] of S){if(SK_METIN.length>=46)break;if(SK_METIN.some(m=>Math.hypot(m.x-x,m.z-z)<ara)||Math.hypot(x,z-240)<228||SK_ARENAS.some(q=>Math.hypot(q[3]-x,q[4]-z)<q[5]+16)||SK_CAMPS.some(c=>Math.hypot(c.x-x,c.z-z)<17)||!skClearAt(x,z,3))continue;
+ for(const ara of [135,105,86,72])for(const [x,z] of S){if(SK_METIN.length>=62)break;if(SK_METIN.some(m=>Math.hypot(m.x-x,m.z-z)<ara)||Math.hypot(x,z-240)<228||SK_ARENAS.some(q=>Math.hypot(q[3]-x,q[4]-z)<q[5]+16)||SK_CAMPS.some(c=>Math.hypot(c.x-x,c.z-z)<17)||!skClearAt(x,z,3))continue;
   let ok=0;for(let k=0;k<8;k++)if(skClearAt(x+Math.cos(k*.785)*6,z+Math.sin(k*.785)*6,1)&&Math.abs(skGround(x+Math.cos(k*.785)*3,z+Math.sin(k*.785)*3)-skGround(x,z))<1.1)ok++;if(ok<7)continue;
-  const zn=skBolgeAt(x,z),lvl=zn.min+(SK_METIN.length*3)%(zn.max-zn.min+1);SK_METIN.push({x,z,zn:zn.id,lvl,key:'skm'+lvl+'_'+SK_METIN.length})}
+  const zn=skBolgeAt(x,z),lvl=zn.min+(SK_METIN.length*3)%(zn.max-zn.min+1);SK_METIN.push({x,z,zn:zn.id,lvl,key:'skm'+lvl+'_'+SK_METIN.length,ek:[]})}
+ // Yedek yerler: aynı bölgede, öteki taşlardan ve kamplardan uzak.
+ const dolu=SK_METIN.map(m=>[m.x,m.z]);for(const [x,z] of S){if(dolu.some(p=>Math.hypot(p[0]-x,p[1]-z)<24)||Math.hypot(x,z-240)<228||SK_CAMPS.some(c=>Math.hypot(c.x-x,c.z-z)<12)||SK_ARENAS.some(q=>Math.hypot(q[3]-x,q[4]-z)<q[5]+16)||!skClearAt(x,z,2))continue;
+  const zn=skBolgeAt(x,z).id;let m=null;for(const q of SK_METIN)if(q.zn===zn&&q.ek.length<4&&(!m||q.ek.length<m.ek.length)&&![[q.x,q.z],...q.ek].some(p=>Math.hypot(p[0]-x,p[1]-z)<55))m=q;if(!m)continue;
+  let ok=0;for(let k=0;k<8;k++)if(skClearAt(x+Math.cos(k*.785)*4,z+Math.sin(k*.785)*4)&&Math.abs(skGround(x+Math.cos(k*.785)*3,z+Math.sin(k*.785)*3)-skGround(x,z))<1.1)ok++;if(ok<7)continue;m.ek.push([x,z]);dolu.push([x,z])}
 }
 /* ---- biçim ---- */
 const SK_MGEO=new Map();

@@ -4,36 +4,36 @@
    Poz alanları: r/l sağ-sol el (omuza göre, kol boyu birimi), b silah yönü, y sol el silahı yönü,
    eğ eğilme, dön dönme, yat yana yatma, çök çömelme, adım, zıp sıçrama, tur tam dönüş, kafa. */
 const KD_HYD={
- satir:{no:26,ad:'Kızıl Satırcı',boy:2.06,hiz:4.9,yetenek:'Ağır Satır',carp:1.7,ses:'hy_satir',en:1.1},
- okcu:{no:27,ad:'Kızıl Haydut Okçusu',boy:1.86,hiz:5.2,yetenek:'Delici Ok',carp:1.6,ses:'hy_okcu',en:.95,menzil:11,yay:1},
- pence:{no:28,ad:'Kızıl Pençe',boy:1.80,hiz:6.9,yetenek:'Pençe Sıçrayışı',carp:1.6,ses:'hy_pence',en:.9},
- yagma:{no:30,ad:'Bambu Yağmacısı',boy:1.88,hiz:5.5,yetenek:'Yarım Ay Kesişi',carp:1.7,ses:'hy_yagma',en:1.0},
- maske:{no:31,ad:'Bambu Okçusu',boy:1.80,hiz:5.6,yetenek:'Çifte Ok',carp:1.6,ses:'hy_maske',en:.9,menzil:13,yay:1},
+ satir:{no:26,ad:'Kızıl Satırcı',boy:2.25,hiz:4.9,yetenek:'Ağır Satır',carp:1.7,ses:'hy_satir',en:1.20},
+ okcu:{no:27,ad:'Kızıl Haydut Okçusu',boy:2.15,hiz:5.2,yetenek:'Delici Ok',carp:1.6,ses:'hy_okcu',en:1.10,menzil:11,yay:1},
+ pence:{no:28,ad:'Kızıl Pençe',boy:2.12,hiz:6.9,yetenek:'Pençe Sıçrayışı',carp:1.6,ses:'hy_pence',en:1.06},
+ yagma:{no:30,ad:'Bambu Yağmacısı',boy:2.16,hiz:5.5,yetenek:'Yarım Ay Kesişi',carp:1.7,ses:'hy_yagma',en:1.15},
+ maske:{no:31,ad:'Bambu Okçusu',boy:2.12,hiz:5.6,yetenek:'Çifte Ok',carp:1.6,ses:'hy_maske',en:1.06,menzil:13,yay:1},
  mizrak:{no:32,ad:'Bambu Mızrakçısı',boy:2.72,hiz:4.4,yetenek:'Kasırga Kesişi',carp:1.9,ses:'hy_mizrak',en:1.5,agir:1,iki:.62},
  gurz:{no:33,ad:'Bambu Gürzcüsü',boy:2.92,hiz:4.0,yetenek:'Yer Sarsan',carp:2.0,ses:'hy_gurz',en:1.6,agir:1},
- haydut:{no:25,ad:'Kızıl Haydut',boy:1.82,hiz:5.6,yetenek:'Balta Savuruşu',carp:1.6,ses:'hy_haydut',en:.95,stil:'satir'},
- reis:{no:29,isik:1.08,ad:'Kızıl Çete Reisi',boy:2.3,hiz:5.4,yetenek:'Çifte Pala',carp:1.9,ses:'hy_reis',en:1.2,stil:'cift'},
- lider:{no:34,ad:'Bambu Çetesi Lideri',boy:1.90,hiz:5.6,yetenek:'Rüzgâr Kesiği',carp:1.9,ses:'hy_lider',en:1.0,stil:'katana',iki:-.17},
- sis:{no:35,ad:'Kara Sis Haydudu',boy:1.82,hiz:6.2,yetenek:'Orak Dansı',carp:1.7,ses:'hy_sis',en:.9,stil:'cift'},
- nisan:{no:36,ad:'Kara Sis Nişancısı',boy:1.80,hiz:5.6,yetenek:'Gölge Oku',carp:1.7,ses:'hy_nisan',en:.9,menzil:14,yay:1,stil:'okcu'},
- suikast:{no:37,ad:'Kara Sis Suikastçısı',boy:1.76,hiz:7.2,yetenek:'Gölge Sıçrayışı',carp:1.8,ses:'hy_suikast',en:.85,stil:'cift',atilir:1},
+ haydut:{no:25,ad:'Kızıl Haydut',boy:2.13,hiz:5.6,yetenek:'Balta Savuruşu',carp:1.6,ses:'hy_haydut',en:1.11,stil:'satir'},
+ reis:{no:29,isik:1.08,ad:'Kızıl Çete Reisi',boy:2.37,hiz:5.4,yetenek:'Çifte Pala',carp:1.9,ses:'hy_reis',en:1.24,stil:'cift'},
+ lider:{no:34,ad:'Bambu Çetesi Lideri',boy:2.17,hiz:5.6,yetenek:'Rüzgâr Kesiği',carp:1.9,ses:'hy_lider',en:1.14,stil:'katana',iki:-.17},
+ sis:{no:35,ad:'Kara Sis Haydudu',boy:2.13,hiz:6.2,yetenek:'Orak Dansı',carp:1.7,ses:'hy_sis',en:1.05,stil:'cift'},
+ nisan:{no:36,ad:'Kara Sis Nişancısı',boy:2.12,hiz:5.6,yetenek:'Gölge Oku',carp:1.7,ses:'hy_nisan',en:1.06,menzil:14,yay:1,stil:'okcu'},
+ suikast:{no:37,ad:'Kara Sis Suikastçısı',boy:2.10,hiz:7.2,yetenek:'Gölge Sıçrayışı',carp:1.8,ses:'hy_suikast',en:1.01,stil:'cift',atilir:1},
  cellat:{no:38,ad:'Kara Sis Celladı',boy:2.86,hiz:4.0,yetenek:'İnfaz',carp:2.1,ses:'hy_cellat',en:1.6,stil:'mizrak',agir:1,iki:.52},
- komutan:{no:39,ad:'Kara Sis Komutanı',boy:2.22,hiz:5.8,yetenek:'Sis Yarığı',carp:2.0,ses:'hy_komutan',en:1.12,stil:'katana',iki:-.17},
- samuray:{no:40,ad:'Sürgün Samuray',boy:1.88,hiz:5.4,yetenek:'Tek Kesiş',carp:1.9,ses:'hy_samuray',en:1.0,stil:'katana',iki:-.17},
- hortlak:{no:41,ad:'Hortlak Okçu',boy:1.86,hiz:5.0,yetenek:'Lanetli Ok',carp:1.8,ses:'hy_hortlak',en:.9,menzil:13,yay:1,stil:'okcu'},
- kmizrak:{no:42,isik:.95,ad:'Kızıl Mızrak Muhafızı',boy:2.06,hiz:5.3,yetenek:'Kargı Fırtınası',carp:1.9,ses:'hy_kmizrak',en:1.1,stil:'mizrak',iki:.60},
+ komutan:{no:39,ad:'Kara Sis Komutanı',boy:2.33,hiz:5.8,yetenek:'Sis Yarığı',carp:2.0,ses:'hy_komutan',en:1.18,stil:'katana',iki:-.17},
+ samuray:{no:40,ad:'Sürgün Samuray',boy:2.16,hiz:5.4,yetenek:'Tek Kesiş',carp:1.9,ses:'hy_samuray',en:1.15,stil:'katana',iki:-.17},
+ hortlak:{no:41,ad:'Hortlak Okçu',boy:2.15,hiz:5.0,yetenek:'Lanetli Ok',carp:1.8,ses:'hy_hortlak',en:1.04,menzil:13,yay:1,stil:'okcu'},
+ kmizrak:{no:42,isik:.95,ad:'Kızıl Mızrak Muhafızı',boy:2.25,hiz:5.3,yetenek:'Kargı Fırtınası',carp:1.9,ses:'hy_kmizrak',en:1.20,stil:'mizrak',iki:.60},
  oni:{no:43,isik:1.08,ad:'Kızıl Oni',boy:3.25,hiz:4.4,yetenek:'Dağ Yıkan',carp:2.2,ses:'hy_oni',en:1.85,stil:'gurz',agir:1},
  oni2:{no:44,ad:'Yıldırım Onisi',boy:3.35,hiz:4.8,yetenek:'Gök Yaran',carp:2.2,ses:'hy_oni2',en:1.75,stil:'mizrak',agir:1,iki:.52},
  general:{no:45,isik:.82,ad:'Sürgün Samuray Generali',boy:2.5,hiz:5.6,yetenek:'Son Emir',carp:2.3,ses:'hy_general',en:1.3,stil:'katana',iki:-.17},
- kurtpost:{no:'26b',ad:'Kurt Postlu Akıncı',boy:1.98,hiz:6.0,yetenek:'Kurt Hamlesi',carp:1.7,ses:'hy_kurtpost',en:1.05,stil:'cift'},
- tilki:{no:'28b',ad:'Tilki Maskeli Kılıççı',boy:1.78,hiz:6.6,yetenek:'Tilki Ateşi',carp:1.7,ses:'hy_tilki',en:.9,stil:'katana',iki:-.17,atilir:1},
- kappa:{no:'31b',ad:'Kappa',boy:1.74,hiz:5.2,yetenek:'Nehir Zıpkını',carp:1.7,ses:'hy_kappa',en:1.05,stil:'mizrak',iki:.55},
+ kurtpost:{no:'26b',ad:'Kurt Postlu Akıncı',boy:2.21,hiz:6.0,yetenek:'Kurt Hamlesi',carp:1.7,ses:'hy_kurtpost',en:1.17,stil:'cift'},
+ tilki:{no:'28b',ad:'Tilki Maskeli Kılıççı',boy:2.11,hiz:6.6,yetenek:'Tilki Ateşi',carp:1.7,ses:'hy_tilki',en:1.07,stil:'katana',iki:-.17,atilir:1},
+ kappa:{no:'31b',ad:'Kappa',boy:2.09,hiz:5.2,yetenek:'Nehir Zıpkını',carp:1.7,ses:'hy_kappa',en:1.26,stil:'mizrak',iki:.55},
  gures:{no:'33b',isik:1.0,ad:'Bambu Güreşçisi',boy:2.62,hiz:4.6,yetenek:'Dağ Tokadı',carp:2.0,ses:'hy_gures',en:1.75,stil:'pence',agir:1},
- tengu:{no:'36b',ad:'Kara Tengu',boy:2.14,hiz:6.2,yetenek:'Kanat Fırtınası',carp:1.8,ses:'hy_tengu',en:1.15,stil:'mizrak',iki:.58},
- kunoici:{no:'37b',ad:'Gölge Kunoiçi',boy:1.72,hiz:7.4,yetenek:'Mor Pençe',carp:1.8,ses:'hy_kunoici',en:.85,stil:'pence',atilir:1},
- hsamuray:{no:'40b',isik:1.25,ad:'Hortlak Samuray',boy:2.10,hiz:4.8,yetenek:'Mezar Kesiği',carp:2.0,ses:'hy_hsamuray',en:1.05,stil:'katana',iki:-.17},
- gaki:{no:'41b',isik:1.15,ad:'Gulyabani',boy:1.66,hiz:7.0,yetenek:'Aç Pençe',carp:1.7,ses:'hy_gaki',en:.9,stil:'pence',atilir:1},
- rahip:{no:'42b',ad:'Lanetli Rahip',boy:2.06,hiz:5.2,yetenek:'Kara Dua',carp:1.9,ses:'hy_rahip',en:1.1,stil:'mizrak',iki:.60},
+ tengu:{no:'36b',ad:'Kara Tengu',boy:2.29,hiz:6.2,yetenek:'Kanat Fırtınası',carp:1.8,ses:'hy_tengu',en:1.23,stil:'mizrak',iki:.58},
+ kunoici:{no:'37b',ad:'Gölge Kunoiçi',boy:2.08,hiz:7.4,yetenek:'Mor Pençe',carp:1.8,ses:'hy_kunoici',en:1.03,stil:'pence',atilir:1},
+ hsamuray:{no:'40b',isik:1.25,ad:'Hortlak Samuray',boy:2.27,hiz:4.8,yetenek:'Mezar Kesiği',carp:2.0,ses:'hy_hsamuray',en:1.14,stil:'katana',iki:-.17},
+ gaki:{no:'41b',isik:1.15,ad:'Gulyabani',boy:2.05,hiz:7.0,yetenek:'Aç Pençe',carp:1.7,ses:'hy_gaki',en:1.11,stil:'pence',atilir:1},
+ rahip:{no:'42b',ad:'Lanetli Rahip',boy:2.25,hiz:5.2,yetenek:'Kara Dua',carp:1.9,ses:'hy_rahip',en:1.20,stil:'mizrak',iki:.60},
  karaoni:{no:'44b',ad:'Kara Oni',boy:3.45,hiz:4.6,yetenek:'Çifte Gürz',carp:2.3,ses:'hy_karaoni',en:1.95,stil:'cift',agir:1},
  // bölge patronları
  gorak:{no:'gorak',isik:1.1,ad:'Kancalı Gorak',boy:3.30,hiz:5.6,yetenek:'Kanca Çekişi',carp:1.9,ses:'hy_gorak',en:1.8,stil:'satir',agir:1,patron:1},
@@ -205,8 +205,8 @@ function kdHydYayTik(e){const y=e.ch.kdYay;if(!y)return;const c=e.an.cur,u=c?.ge
  y.ok.visible=ok;const p=y.ln.geometry.attributes.position;p.setXYZ(0,y.a.x,y.a.y,y.a.z);p.setXYZ(1,v.x,v.y,v.z);p.setXYZ(2,y.b.x,y.b.y,y.b.z);p.needsUpdate=true}
 /* ---- savaş ---- */
 const kdHydMenzil=e=>KD_HYD[KD_HYD_TIP.get(e?.type)]?.menzil||0;
-// Oyuncu kararı: birine vurunca kendi slotu (en çok 4 kişi) birlikte saldırır; yandaki slotlar karışmaz, kimse durup dururken saldırmaz.
-function kdHydGrup(e){const s=e.huntSlot;if(!s)return;const Y=[];for(const o of ents)if(o!==e&&!o.dead&&o.state==='idle'&&o.huntSlot&&o.huntSlot.camp===s.camp){const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<22)Y.push([d,o])}Y.sort((a,b)=>a[0]-b[0]);for(const [,o] of Y.slice(0,3)){o.state='chase';o.wp=null;o.blocked=0;o.atkT=R(.2,.9);if(Math.random()<.4)o.an.lock=o.an.once('roar',R(1.2,1.5),.16)*.92}}
+// Oyuncu kararı: birine vurunca kendi slotunun tamamı birlikte saldırır; yandaki slotlar karışmaz, kimse durup dururken saldırmaz.
+function kdHydGrup(e){const s=e.huntSlot;if(!s)return;const Y=[];for(const o of ents)if(o!==e&&!o.dead&&o.state==='idle'&&o.huntSlot&&o.huntSlot.camp===s.camp){const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<30)Y.push([d,o])}Y.sort((a,b)=>a[0]-b[0]);for(const [,o] of Y.slice(0,7)){o.state='chase';o.wp=null;o.blocked=0;o.atkT=R(.2,.9);if(Math.random()<.4)o.an.lock=o.an.once('roar',R(1.2,1.5),.16)*.92}}
 // Kovalamaya bir anda tam hızla fırlamaz; çeyrek saniyede hızlanır.
 {const _s=starterMove;starterMove=function(e,x,z,v,dt){if(e.state==='chase'&&KD_HYD_TIP.has(e.type)){if(now-(e.kosT||0)>.12)e.kosV=.3;e.kosT=now;e.kosV=Math.min(1,e.kosV+dt*3);v*=e.kosV}return _s(e,x,z,v,dt)}}
 function kdHydOkAt(e,c,m,yan=0){const y=e.ch.kdYay;if(!y||e.dead)return;const a=y.L.localToWorld(y.kb.clone()),tx=P.x+R(-.15,.15)+yan,tz=P.z+R(-.15,.15),ty=P.y+1.15;playSnd('hy_yay',e.x,e.z,.5,R(.94,1.06));
@@ -261,7 +261,7 @@ function kdSisPat(x,z){for(let i=0;i<3;i++)ringFx(x,gY(x,z)+.3+i*.7,z,2.2-.4*i,0
  // iç içe girmez: yakındaki arkadaşından yana kayar, oyuncunun çevresine dağılır
  if(e.state==='chase')for(const o of ents){if(o===e||o.dead||!KD_HYD_TIP.has(o.type))continue;const dx=e.x-o.x,dz=e.z-o.z,q=dx*dx+dz*dz,r=(T.en+KD_HYD[KD_HYD_TIP.get(o.type)].en)*(e.kdYer?.44:.62);if(q>=r*r)continue;const d=Math.sqrt(q)||.01,g=Math.min(r-d,(e.moving?1.5:.35)*dt),a=q<1e-4?e.yanS??=R(0,6.28):Math.atan2(dx,dz),nx=e.x+Math.sin(a)*g,nz=e.z+Math.cos(a)*g;if(moveOk(e.x,e.z,nx,nz)){e.x=nx;e.z=nz}}}}
 const c_=e=>cfgOf(e);
-{const _h=hurtEnt;hurtEnt=function(e,m,k){const o=e.state,oldu=e.dead,r=_h.apply(this,arguments);if(KD_HYD_TIP.has(e.type)){if(!oldu&&!e.dead){if(o==='idle')kdHydGrup(e);if(k!=='dot')kdHydSes(e,'aci',.4)}else if(!oldu&&e.dead)kdHydSes(e,'ol',1)}return r}}
+{const _h=hurtEnt;hurtEnt=function(e,m,k){const o=e.state,oldu=e.dead,r=_h.apply(this,arguments);if(KD_HYD_TIP.has(e.type)){if(!oldu&&o==='idle')kdHydGrup(e);if(!oldu&&!e.dead){if(k!=='dot')kdHydSes(e,'aci',.4)}else if(!oldu&&e.dead)kdHydSes(e,'ol',1)}return r}}
 // Gezinirken birbirinin önünü kesip dur kalk yapmasınlar: hedef seçerken komşu sayılır, önü kapanan yolunu bırakıp bekler.
 function kdHydGez(e,c,dt){e.moving=false;e.wait-=dt;if(e.wait>0)return;
  if(!e.wp){for(let i=0;i<6&&!e.wp;i++){const a=R(0,6.28),r=R(2,5.5),x=e.hx+Math.cos(a)*r,z=e.hz+Math.sin(a)*r;if(Math.hypot(x-e.x,z-e.z)<1.6||!starterSafe(c,x,z,e)||ents.some(o=>o!==e&&o.starter&&!o.dead&&Math.hypot(o.x-x,o.z-z)<2.6))continue;e.wp=[x,z]}if(!e.wp){e.wait=R(2,5);return}e.blocked=0;e.gezT=0}
