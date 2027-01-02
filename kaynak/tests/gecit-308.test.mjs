@@ -14,7 +14,7 @@ test('50 ayrı doğuş konumu, simetrik yollar, açık merkez',()=>{
  }
  assert.equal(set.size,50);
  for(let z=-55;z<=55;z++){
-  if(Math.abs(z)<16)assert.ok(yol(0,z));for(let x=-38;x<=38;x++)assert.equal(yol(x,z),yol(-x,-z))
+  if(Math.abs(z)<16)assert.ok(yol(0,z)||yol(1.5,z));for(let x=-51;x<=51;x++)assert.equal(yol(x,z),yol(-x,-z))
  }
  assert.ok(yol(11,9)&&!yol(0,25)&&!yol(0,50))
 });
@@ -51,12 +51,12 @@ test('Her doğuş noktasından meydana ve geri A* rotası, uçurumdan kestirme y
   assert.ok(api.kdLsY(x,z+1800)-api.kdLsY(0,0)>10);
   assert.ok(!api.moveOk(x,z,0,-1800));
   for(const [a,b] of [[[x,z],[0,-1800]],[[0,-1800],[x,z]]]){
-   const path=api.findPath(...a,...b);assert.ok(path?.length>1);
+   const path=api.findPath(...a,...b);assert.ok(path?.length>=4);
    let p=a;for(const q of path){assert.ok(api.moveOk(...p,...q));p=q}
    assert.deepEqual(p,b)
   }
  }
- const width=Array.from({length:76},(_,i)=>i-38).filter(x=>api.kdLsYol(x,22)).length;
+ const width=Array.from({length:100},(_,i)=>i-50).filter(x=>x< -18&&api.kdLsYol(x,12)).length;
  assert.ok(width>=5&&width<=8);
  assert.ok(api.kdLsY(0,26)<0)
 });
