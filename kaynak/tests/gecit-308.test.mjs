@@ -59,7 +59,7 @@ test('Her doğuş noktasından meydana ve geri A* rotası, uçurumdan kestirme y
   }
  }
  const width=Array.from({length:100},(_,i)=>i-50).filter(x=>x< -26&&api.kdLsYol(x,12)).length;
- assert.ok(width>=5&&width<=8);
+ assert.ok(width>=8&&width<=9);
  assert.ok(api.kdLsY(-10,34)>25&&api.kdLsY(10,-34)>25);assert.ok(api.kdLsY(-45,12)<0)
 });
 test('Gün batımı sadece geçitte etkin, çıkışta güneş ve dolgu geri yüklenir',()=>{
@@ -123,3 +123,16 @@ test('Geçit kademeli kurulur, su altında kalan yüzleri çizmez',async()=>{
  assert.ok(idx.length/3<40000);
  for(let i=0;i<idx.length;i+=3)assert.ok(Math.max(pos.getY(idx[i]),pos.getY(idx[i+1]),pos.getY(idx[i+2]))>=0)
 })
+test('İki üs girişindeki ateşler yürünebilir, son viraj ve kapı açık',()=>{
+ const [fires,walk,edge]=Function(zemin+'return [kdLsUsAtes,kdLsYol,kdLsKenar]')();
+ assert.equal(fires.length,2);
+ for(const d of [-1,1]){
+  for(const [x,z] of fires){
+   assert.ok(Math.abs(z-60-(x+18)/8)>5);
+   for(let k=0;k<16;k++)assert.ok(walk(d*(x+.85*Math.cos(k)),d*(z+.85*Math.sin(k))))
+  }
+  for(const x of [-27,-9])assert.ok(walk(d*x,d*64));
+  assert.ok(edge(-28*d,14*d)>.4);
+  for(const v of [-3.28,3.28])assert.ok(walk(d*(-23+.2425356*v),d*(7+.9701425*v)))
+ }
+});

@@ -98,7 +98,10 @@ function kdLsKenar(x,z,iz=kdLsIz(x,z)){
  const d=z<0?-1:1;
  const merkez=22.6-Math.hypot(x*.86,z)+.56*Math.cos(.55*x)*Math.cos(.45*z);
  const us=13.1-Math.hypot(x*d+18,(z*d-60)*1.1);
- return Math.max(merkez,us,3.15+.55*Math.cos(z*.7)-iz)
+ // Son virajı iki tarafta eşit aç. İç omuzdaki ani girintiyi yumuşat.
+ const pay=kdLsKis((16-Math.abs(z*d-13))/9)*kdLsKis((13-Math.abs(x*d+29))/6);
+ const omuz=3.65-Math.hypot(x*d+31.2,(z*d-14)*.82);
+ return Math.max(merkez,us,omuz,3.15+.55*Math.cos(z*.7)+.50*pay-iz)
 }
 // Basamaklar ve yürüyüş yüksekliği aynı sekizgenin kenar uzaklığını kullanır.
 const kdLsOlcek=.75,kdLsBasamak=[8.4,7.72,7.04],kdLsRise=.19;
@@ -107,14 +110,15 @@ const kdLsOcakModel=Array.from({length:8},(_,i)=>{
  const a=(i+.5)*Math.PI/4;return [9.98*Math.cos(a),9.98*Math.sin(a)]
 });
 const kdLsOcak=kdLsOcakModel.map(([x,z])=>[x*kdLsOlcek,z*kdLsOlcek]);
+// Üs girişinde patika eksenine dik, merkezden yaklaşık 5.2 birim uzakta.
+const kdLsUsAtes=[[-28.65,63.91],[-27.35,53.59]];
 // Kapı koordinatları: u içeri, v kapının sağına doğru. Açıklık iki yönde aynı.
 function kdLsKapi(x,z,d){
  const u=(x*d+23)*.9701425-(z*d-7)*.2425356,v=Math.abs((x*d+23)*.2425356+(z*d-7)*.9701425);
- return Math.abs(u)<.62&&v>3.12&&v<7.6||Math.abs(u-2.7)<1.66&&Math.abs(v-6)<1.66
+ return Math.abs(u)<.62&&v>3.40&&v<7.6||Math.abs(u-2.7)<1.66&&Math.abs(v-6)<1.66
 }
 function kdLsYol(x,z){
  const a=Math.abs(x+(z<0?-18:18)),b=Math.abs(z);
- if(a>7.8&&a<10.2&&Math.abs(b-64)<1.18)return false;
  if(a<14&&b>69-(Math.max(0,a-6)*.43))return false;
  if(Math.abs(x)>66||kdLsKenar(x,z)<=0||kdLsKapi(x,z,1)||kdLsKapi(x,z,-1))return false;
  return true
@@ -413,12 +417,12 @@ function* kdLsHisar(root){
    for(const dy of [.25,h*.55])kiris(p(u,v,y+h-dy),p(u,v,y+h-dy+.13),r*1.075,demir)
   }
   for(const s of [-1,1]){
-   kazik(0,3.55*s,.39,6.3);
-   for(let j=0;j<10;j++)kazik(-.3*Math.sin(j*.38),s*(4.12+j*.35),.176,2.7+.34*Math.cos(j*2.5));
-   for(const h of [12.7,13.75])kiris(p(-.47,3.75*s,h),p(-.47,7.45*s,h),.113);
-   kiris(p(-.04,3.5*s,16.1),p(-.04,1.88*s,17.64),.17);
-   for(let i=0;i<3;i++)kiris(p(-.13,3.6*s,15.2+i*.6),p(-1.03,4.26*s,15.94+i*.6),.16,tahta,.01);
-   const q=p(-.65,s*3.54,15.12);kiris(q.clone().add(new THREE.Vector3(0,-1,0)),q,.13,demir);mesale.push(q);
+   kazik(0,3.83*s,.39,6.3);
+   for(let j=0;j<10;j++)kazik(-.3*Math.sin(j*.38),s*(4.4+j*.32),.176,2.7+.34*Math.cos(j*2.5));
+   for(const h of [12.7,13.75])kiris(p(-.47,4.03*s,h),p(-.47,7.45*s,h),.113);
+   kiris(p(-.04,3.78*s,16.1),p(-.04,2.16*s,17.64),.17);
+   for(let i=0;i<3;i++)kiris(p(-.13,3.88*s,15.2+i*.6),p(-1.03,4.54*s,15.94+i*.6),.16,tahta,.01);
+   const q=p(-.65,s*3.82,15.12);kiris(q.clone().add(new THREE.Vector3(0,-1,0)),q,.13,demir);mesale.push(q);
    // Gözetleme kulesinin dört ayağı, çapraz payandaları, döşemesi ve açık korkulukları.
    const kule=(x,z,h)=>p(2.7+x,6*s+z,h);
    for(const a of [-1,1])for(const b of [-1,1]){
@@ -449,7 +453,7 @@ function* kdLsHisar(root){
  }
  // Giriş sahnesinin meşale gölgelendiricisi. Işık zemine işlenir, ek gölge geçişi yok.
  for(const [x,z] of kdLsOcak)mesale.push(new THREE.Vector3(x,12+1.71*kdLsOlcek,z));
- for(const d of [-1,1])for(const x of [-27,-9])mesale.push(new THREE.Vector3(d*x,16.49,d*64));
+ for(const d of [-1,1])for(const [x,z] of kdLsUsAtes)mesale.push(new THREE.Vector3(d*x,kdLsY(x,z)+.49,d*z));
  const g=new THREE.PlaneGeometry(1.54,2.35);g.translate(0,1.05,0);
  mesale.forEach((v,i)=>{
   const m=new THREE.Mesh(g,new THREE.ShaderMaterial({defines:kdMsTanim(),uniforms:{t:kdLs.saat,seed:{value:1.3+i*2.7},guc:{value:1},parla:{value:0},kat:{value:1},ton:{value:new THREE.Color(0,0,0)}},
@@ -489,7 +493,7 @@ function* kdLsKur(){
   stone.push(kdLsKis((12-plaza)/4));
   let light=0;
   if(Math.abs(x)<15&&Math.abs(z)<15)for(const [a,b] of kdLsOcak)light+=kdLsOlcek/(1+.6*((x-a)**2+(z-b)**2));
-  light+=1/(1+.24*((Math.abs(bx)-9)**2+(bz-4)**2));
+  if(Math.abs(bz)<16)for(const [ax,az] of kdLsUsAtes)light+=1/(1+.24*((x*d-ax)**2+(z*d-az)**2));
   const iz=dist+.34*Math.sin(z*1.7+x*.62),yol=kdLsKis((2.8-iz)*.8);
   im.data.set(rgb[y<0?0:k<=0?1:iz<1.6?3:2],i*4);im.data[i*4+3]=255;
   p.setY(i,y);uv.setXY(i,(x+y*.33)/5,(z+y*.54)/5);
@@ -546,7 +550,7 @@ async function kdLsRuins(root){
  for(const id of ['stone_fire_pit','shrub_02']){
   const g=(await loadModel(id+'_lod1')).scene;
   for(const d of [-1,1]){
-   if(id==='stone_fire_pit')for(const x of [-27,-9])koy(g,d*x,64*d,1.55,.68,1.55,0,-.08);
+   if(id==='stone_fire_pit')for(const [x,z] of kdLsUsAtes)koy(g,d*x,z*d,1.55,.68,1.55,0,-.08);
    else for(let j=0;j<160;j++){
     const x=58*Math.sin(j*13.28),z=j*.45,k=kdLsKenar(x,z);
     if(k<-.7||k>1.35)continue;
