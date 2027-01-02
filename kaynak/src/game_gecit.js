@@ -101,12 +101,12 @@ function kdLsKenar(x,z,iz=kdLsIz(x,z)){
  return Math.max(merkez,us,3.15+.55*Math.cos(z*.7)-iz)
 }
 // Basamaklar ve yürüyüş yüksekliği aynı sekizgenin kenar uzaklığını kullanır.
-const kdLsBasamak=[8.4,7.72,7.04],kdLsRise=.19;
+const kdLsOlcek=.75,kdLsBasamak=[8.4,7.72,7.04],kdLsRise=.19;
 const kdLsSekiz=(x,z)=>Math.max(Math.abs(x),Math.abs(z),(Math.abs(x)+Math.abs(z))*Math.SQRT1_2);
-const kdLsOcak=Array.from({length:8},(_,i)=>{
+const kdLsOcakModel=Array.from({length:8},(_,i)=>{
  const a=(i+.5)*Math.PI/4;return [9.98*Math.cos(a),9.98*Math.sin(a)]
 });
-const kdLsSiper=[-1,1].flatMap(d=>[-5.6,0,5.6].map(x=>[x,d*17.6]));
+const kdLsOcak=kdLsOcakModel.map(([x,z])=>[x*kdLsOlcek,z*kdLsOlcek]);
 // Kapı koordinatları: u içeri, v kapının sağına doğru. Açıklık iki yönde aynı.
 function kdLsKapi(x,z,d){
  const u=(x*d+23)*.9701425-(z*d-7)*.2425356,v=Math.abs((x*d+23)*.2425356+(z*d-7)*.9701425);
@@ -117,14 +117,13 @@ function kdLsYol(x,z){
  if(a>7.8&&a<10.2&&Math.abs(b-64)<1.18)return false;
  if(a<14&&b>69-(Math.max(0,a-6)*.43))return false;
  if(Math.abs(x)>66||kdLsKenar(x,z)<=0||kdLsKapi(x,z,1)||kdLsKapi(x,z,-1))return false;
- if(Math.abs(z)>21||Math.abs(x)>12)return true;
- return kdLsOcak.every(([a,b])=>(x-a)**2+(z-b)**2>.72)&&kdLsSiper.every(([a,b])=>(x-a)**2+(z-b)**2>1.85)
+ return true
 }
 // Tek yüzeyli sırtlar. Ters yüz, iç kabuk ve kesik uçurum modeli yok.
 const kdLsZirve=[[-12,34,17,12,33],[-21,39,13,10,28],[-3,30,12,13,23],[-36,43,10,7,24],[14,21,10,12,24],[33,11,13,10,21],[47,45,18,19,27]];
 function kdLsY(x,z,k=kdLsKenar(x,z),floorOnly=false){
- if(!floorOnly&&Math.abs(x)<=8.4&&Math.abs(z)<=8.4){
-  const a=kdLsSekiz(x,z);return 12+kdLsRise*kdLsBasamak.filter(r=>a<=r).length
+ if(!floorOnly&&Math.abs(x)<=kdLsBasamak[0]*kdLsOlcek&&Math.abs(z)<=kdLsBasamak[0]*kdLsOlcek){
+  const a=kdLsSekiz(x,z)/kdLsOlcek;return 12+kdLsOlcek*kdLsRise*kdLsBasamak.filter(r=>a<=r).length
  }
  const t=kdLsKis((Math.abs(z)-15)/39),r=Math.sin(x*.7+z*.48)*Math.cos(z*.71-x*.29);
  const h=12+4*t*t*(3-2*t)+.07*r*kdLsKis((Math.abs(z)-12)/6)*kdLsKis((52-Math.abs(z))/6);
@@ -344,9 +343,9 @@ function kdLsDag(root){
  }
 }
 // Bütün kazık ve kirişler tek yerel kalıptan çıkar. Malzeme başına tek çizim.
-// Sekizgen taş döşeme ve iki kanat. Üç ortak malzeme, gölgesiz sıcak zemin ışığı.
+// Sekizgen taş döşeme ve geçilebilir meşaleler. İki ortak malzeme, gölgesiz sıcak zemin ışığı.
 function kdLsMeydan(root){
- const stone=[],trim=[],wood=[],up=new THREE.Vector3(0,1,0);
+ const stone=[],trim=[],up=new THREE.Vector3(0,1,0);
  function add(list,g){list.push(g.index?g.toNonIndexed():g)}
  function disk(list,x,z,y,lo,hi,h,n=12){
   const g=new THREE.CylinderGeometry(hi,lo,h,n).rotateY(Math.PI/n).translate(x,y+h/2,z);
@@ -381,7 +380,7 @@ function kdLsMeydan(root){
   }
   g.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();add(trim,g)
  }
- for(const [x,z] of kdLsOcak){
+ for(const [x,z] of kdLsOcakModel){
   disk(stone,x,z,11.95,.53,.42,.33,8);disk(trim,x,z,12.28,.4,.25,.15);
   disk(stone,x,z,12.43,.24,.19,.98,8);disk(trim,x,z,13.41,.25,.57,.31);
   disk(trim,x,z,13.72,.59,.59,.085);
@@ -390,35 +389,9 @@ function kdLsMeydan(root){
    beam(trim,[x+c*.49,13.62,z+s*.49],[x+c*.66,14.1,z+s*.66],.062,.007)
   }
  }
- for(const [x,z] of kdLsSiper){
-  disk(stone,x,z,11.88,1.15,1.02,.4,8);disk(trim,x,z,12.28,.96,.89,.14,8);
-  if(z>0){
-   disk(stone,x,z,12.42,.69,.53,3.73,8);
-   for(const y of [12.5,15.84,16.12])disk(trim,x,z,y,.78,.82,.14,8);
-   disk(stone,x,z,16.26,.8,1.17,.41,8);
-   disk(stone,x,z,16.67,1.18,1.18,.2,8)
-  }else{
-   for(const s of [-1,1]){
-    beam(wood,[x+s*.85,12.4,z],[x+s*.85,15.34,z],.15);
-    beam(wood,[x+s*.84,12.4,z-.63],[x+s*.84,13.73,z],.13);
-    disk(trim,x+s*.85,z,15.34,.24,.025,.42,8);
-    beam(trim,[x,14.13,z+s*.55],[x,14.13,z+s*.68],1.12,1.09,24);
-    beam(stone,[x,14.13,z+s*.68],[x,14.13,z+s*.697],.96,.96,24);
-    for(let j=0;j<16;j++){
-     const t=j*Math.PI/8;
-     beam(trim,[x+1.025*Math.cos(t),14.13+1.025*Math.sin(t),z+s*.67],[x+1.025*Math.cos(t),14.13+1.025*Math.sin(t),z+s*.72],.04,.03,6)
-    }
-   }
-   beam(wood,[x,14.13,z-.55],[x,14.13,z+.55],1.09,1.09,24);
-   beam(wood,[x-1,13.03,z],[x+1,13.03,z],.14)
-  }
- }
- for(const s of [-1,1]){
-  beam(wood,[-7,17.08,17.6+s*.47],[7,17.08,17.6+s*.47],.29);
-  beam(trim,[7*s,17.08,17.6],[8*s,17.6,17.6],.42,.09)
- }
- for(const [list,id,col] of [[stone,'cobblestone_floor_08',0xc0b2a2],[wood,'medieval_wood',0x9c5037],[trim,'grey_roof_tiles',0xc49250]]){
+ for(const [list,id,col] of [[stone,'cobblestone_floor_08',0xc0b2a2],[trim,'grey_roof_tiles',0xc49250]]){
   const geo=mergeGeometries(list),mat=pbr(id,1,{size:1,mat:{color:col,metalness:list===trim?.58:.04}});
+  geo.scale(kdLsOlcek,kdLsOlcek,kdLsOlcek).translate(0,12*(1-kdLsOlcek),0);
   const o=new THREE.Mesh(geo,mat);o.receiveShadow=true;root.add(o);list.forEach(g=>g.dispose())
  }
 }
@@ -475,14 +448,14 @@ function* kdLsHisar(root){
   m.castShadow=m.receiveShadow=true;root.add(m);a.forEach(o=>o.dispose());yield
  }
  // Giriş sahnesinin meşale gölgelendiricisi. Işık zemine işlenir, ek gölge geçişi yok.
- for(const [x,z] of kdLsOcak)mesale.push(new THREE.Vector3(x,13.71,z));
+ for(const [x,z] of kdLsOcak)mesale.push(new THREE.Vector3(x,12+1.71*kdLsOlcek,z));
  for(const d of [-1,1])for(const x of [-27,-9])mesale.push(new THREE.Vector3(d*x,16.49,d*64));
  const g=new THREE.PlaneGeometry(1.54,2.35);g.translate(0,1.05,0);
  mesale.forEach((v,i)=>{
   const m=new THREE.Mesh(g,new THREE.ShaderMaterial({defines:kdMsTanim(),uniforms:{t:kdLs.saat,seed:{value:1.3+i*2.7},guc:{value:1},parla:{value:0},kat:{value:1},ton:{value:new THREE.Color(0,0,0)}},
    vertexShader:`varying vec2 vUv;void main(){vUv=uv;vec4 q=modelViewMatrix[3];q.xy+=position.xy*length(modelMatrix[0].xyz);gl_Position=projectionMatrix*q;}`,
    fragmentShader:KD_MS_ALEV_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
-  m.position.copy(v);if(i<4)m.scale.setScalar(.64);root.add(m)
+  m.position.copy(v);if(i<4)m.scale.setScalar(.64);else if(i<4+kdLsOcak.length)m.scale.setScalar(kdLsOlcek);root.add(m)
  })
 }
 // Savaş kartı veya kontrol sekmesi açıldığında sınırlı süreli ön hazırlık.
@@ -515,7 +488,7 @@ function* kdLsKur(){
   const plaza=Math.min(Math.hypot(x*.86,z)*.64,Math.hypot(bx,bz))+.7*Math.sin(x*.88+z*.57);
   stone.push(kdLsKis((12-plaza)/4));
   let light=0;
-  if(Math.abs(x)<15&&Math.abs(z)<15)for(const [a,b] of kdLsOcak)light+=1/(1+.38*((x-a)**2+(z-b)**2));
+  if(Math.abs(x)<15&&Math.abs(z)<15)for(const [a,b] of kdLsOcak)light+=kdLsOlcek/(1+.6*((x-a)**2+(z-b)**2));
   light+=1/(1+.24*((Math.abs(bx)-9)**2+(bz-4)**2));
   const iz=dist+.34*Math.sin(z*1.7+x*.62),yol=kdLsKis((2.8-iz)*.8);
   im.data.set(rgb[y<0?0:k<=0?1:iz<1.6?3:2],i*4);im.data[i*4+3]=255;
