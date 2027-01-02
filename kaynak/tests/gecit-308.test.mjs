@@ -94,7 +94,7 @@ test('Geçit kademeli kurulur, su altında kalan yüzleri çizmez',async()=>{
  const kdLs={},scene=new THREE.Scene(),kdMsTanim=()=>({}),KD_MS_ALEV_FS='',FALL_END=0,lazyTex=()=>{};
  const pbr=()=>new THREE.MeshStandardMaterial(),tex=()=>null,kdLsRuins=async()=>{};
  const document={createElement:()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})})};
- `+base.slice(base.indexOf('function stableWaterMaterial'),base.indexOf('return m;',base.indexOf('function stableWaterMaterial'))+9)+'}'+src.slice(src.indexOf('function kdLsUfuk'),src.indexOf('async function kdLsRuins'))+'return {kdLs,kdLsKur,kdLsY,kdLsYol,kdLsOcak,kdLsSiper}')(THREE,mergeGeometries);
+ `+base.slice(base.indexOf('function stableWaterMaterial'),base.indexOf('return m;',base.indexOf('function stableWaterMaterial'))+9)+'}'+src.slice(src.indexOf('function kdLsUfuk'),src.indexOf('async function kdLsRuins'))+'return {kdLs,kdLsKur,kdLsY,kdLsYol,kdLsOcak}')(THREE,mergeGeometries);
  assert.ok([...api.kdLsKur()].length>25);
  const {root,water}=api.kdLs;
  assert.ok(!root.visible&&water.uniforms.uKanal.value.isDataTexture);
@@ -109,9 +109,15 @@ test('Geçit kademeli kurulur, su altında kalan yüzleri çizmez',async()=>{
  for(const [x,z] of [[43,-55],[47,-54],[57,-47],[60,-39],[-43,55],[-57,47],[-60,39]])ayak(x,z);
  for(let i=0;i<16;i++){
   const a=i*Math.PI/8;
-  for(const r of [2,7.2,7.95,8.55])ayak(r*Math.cos(a),r*Math.sin(a))
+  for(const r of [2,5.4,5.96,6.42,8.55])ayak(r*Math.cos(a),r*Math.sin(a))
  }
- for(const [x,z] of [...api.kdLsOcak,...api.kdLsSiper])assert.ok(!api.kdLsYol(x,z));
+ assert.equal(api.kdLsOcak.length,8);
+ for(const [x,z] of api.kdLsOcak){
+  for(let d=-1;d<=1;d+=.1)assert.ok(api.kdLsYol(x+d,z));
+  assert.equal(api.kdLsY(x,z),12)
+ }
+ for(const x of [-5.6,0,5.6])for(const z of [-17.6,17.6])ayak(x,z);
+ assert.equal(api.kdLsY(6.31,0),12);assert.ok(api.kdLsY(6.29,0)>12);
  const geo=root.children.find(c=>c.geometry?.attributes.kdStone).geometry;
  const idx=geo.index.array,pos=geo.attributes.position;
  assert.ok(idx.length/3<40000);
