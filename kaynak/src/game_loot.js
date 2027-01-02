@@ -56,9 +56,9 @@ function srcOf(e){const c=cfgOf(e);if(e.kind==='mob')return{lvl:c.lvl,gold:c.gol
 function dropLoot(e){const s=srcOf(e),m=lvlMult(s.lvl),tab=loot().tables[s.tab];const out=rollTable(tab,s,m,s.key);
  const g=Math.max(1,Math.round(s.gold*(tab.gold||1)*R(.8,1.25)*Math.min(1,m)*(1+(S.goldb||0)/100)));out.unshift({kind:'gold',q:g});
  const n=out.length;out.forEach((d,i)=>{const a=i/n*6.283+R(-.3,.3),r=n>1?R(1.2,2.6)+sizeOf(e)*.3:0;spawnDrop(d,e.x+Math.cos(a)*r,e.z+Math.sin(a)*r)})}
-const ddesc=d=>d.kind==='cry'?cryName(d.id)+(d.q>1?` x${d.q}`:''):d.kind==='gold'?`${fmt(d.q)} akçe`:d.kind==='pot'?`HP İksiri x${d.q}`:d.kind==='mat'?MATDEF[d.id].n+(d.q>1?` x${d.q}`:''):itemName(d.it);
-const dcol=d=>d.kind==='cry'?CRY[d.id.split('_')[0]].c:d.kind==='gold'?'#f3d36a':d.kind==='item'?rarOf(d.it).c:d.kind==='mat'?MATDEF[d.id].c:'#ff9a8a';
-const drank=d=>d.kind==='item'?d.it.r:d.kind==='mat'&&(MATDEF[d.id].book!==undefined||MATDEF[d.id].chest)?3:0;
+const ddesc=d=>d.kind==='kuSeal'?'Kanatlı Mührü':d.kind==='cry'?cryName(d.id)+(d.q>1?` x${d.q}`:''):d.kind==='gold'?`${fmt(d.q)} akçe`:d.kind==='pot'?`HP İksiri x${d.q}`:d.kind==='mat'?MATDEF[d.id].n+(d.q>1?` x${d.q}`:''):itemName(d.it);
+const dcol=d=>d.kind==='kuSeal'?'#ffcd64':d.kind==='cry'?CRY[d.id.split('_')[0]].c:d.kind==='gold'?'#f3d36a':d.kind==='item'?rarOf(d.it).c:d.kind==='mat'?MATDEF[d.id].c:'#ff9a8a';
+const drank=d=>d.kind==='kuSeal'?2:d.kind==='item'?d.it.r:d.kind==='mat'&&(MATDEF[d.id].book!==undefined||MATDEF[d.id].chest)?3:0;
 
 /* ---- yerdeki eşyalar: nesne havuzu ---- */
 const coinMat=new THREE.MeshStandardMaterial({color:0xd9a441,metalness:1,roughness:.32,envMapIntensity:1.4});
@@ -66,25 +66,25 @@ const coinGeo=(()=>{const gs=[];for(let i=0;i<9;i++){const g=new THREE.CylinderG
 const pouchMat=new THREE.MeshStandardMaterial({color:0x5a3b22,roughness:.85});
 const beamGeo=new THREE.CylinderGeometry(.06,.18,3.2,10,1,true);beamGeo.translate(0,1.6,0);
 const DROPS=[],DPOOL=[];const LL=$('#lootL');
-function spawnDrop(d,x,z){if(DROPS.length>=loot().maxGround){const o=DROPS.shift();freeDrop(o)}
+function spawnDrop(d,x,z){if(DROPS.length>=loot().maxGround){const i=DROPS.findIndex(o=>o.d?.kind!=='kuSeal');if(i>=0)freeDrop(DROPS.splice(i,1)[0])}
  let o=DPOOL.pop();if(!o){const g=new THREE.Group();const coin=new THREE.Mesh(coinGeo,reg(coinMat));coin.castShadow=true;const pouch=new THREE.Group();const beam=new THREE.Mesh(beamGeo,fxMat(0xffffff,.5));
   g.add(coin,pouch,beam);const el=document.createElement('div');el.className='lt';LL.appendChild(el);o={g,coin,pouch,beam,el};el.onclick=ev=>{ev.stopPropagation();cmdPick(o)}}
  o.d=d;o.x=x;o.z=z;o.t=0;o.vy=4;o.h=1.2;o.g.visible=true;scene.add(o.g);
  o.coin.visible=d.kind==='gold';o.pouch.clear();
  if(d.kind!=='gold'){const isW=d.kind==='item'&&d.it.type==='silah'&&WPN[d.it.tier-1];const m=isW?WPN[d.it.tier-1].clone(true):(BAG?BAG.clone(true):null);if(m){if(isW){const w=new THREE.Group();w.add(m);w.quaternion.setFromUnitVectors(WPN[d.it.tier-1].userData.axis,new THREE.Vector3(1,0,0));w.position.y=.06;o.pouch.add(w)}else o.pouch.add(m)}}
  const rk=drank(d);o.beam.visible=rk>=2;if(rk>=2)o.beam.material.color.set(dcol(d));
- o.el.textContent=ddesc(d);o.el.style.color=dcol(d);o.el.style.display='';o.el.classList.toggle('rare',rk>=3);
+ o.el.textContent=ddesc(d);if(d.kind==='kuSeal'){const icon=document.createElement('span');icon.style.cssText='display:inline-block;width:25px;height:25px;vertical-align:middle;pointer-events:none';icon.innerHTML=kuMuIcon();o.el.prepend(icon)}o.el.style.color=dcol(d);o.el.style.display='';o.el.classList.toggle('rare',rk>=3);
  o.g.position.set(x,gY(x,z)+1.2,z);DROPS.push(o);if(rk>=3)rareNote(d)}
 function freeDrop(o){scene.remove(o.g);o.el.style.display='none';o.d=null;DPOOL.push(o)}
 function invFree(){return INV_N-P.inv.length}
 function pickDrop(o,click){if(!o.d)return false;const dist=Math.hypot(o.x-P.x,o.z-P.z);if(dist>loot().pickRange*(click?2:1)){if(click)log('Eşya çok uzakta, biraz yaklaş.','#b9a98a');return false}
- const d=o.d;if(d.kind==='item'&&invFree()<=0){if(!o.warned){log('Envanter dolu! Eşya yerde bekliyor.','#ff8a70');o.warned=1}return false}
+ const d=o.d;if(d.kind==='kuSeal')return kuMuAl(o);if(d.kind==='item'&&invFree()<=0){if(!o.warned){log('Envanter dolu! Eşya yerde bekliyor.','#ff8a70');o.warned=1}return false}
  if(d.kind==='gold')P.gold+=d.q;else if(d.kind==='pot')P.pot+=d.q;else if(d.kind==='mat'){P.mats[d.id]=(P.mats[d.id]||0)+d.q;qEvent('collect',d.id,d.q)}else if(d.kind==='cry')P.cry[d.id]=(P.cry[d.id]||0)+d.q;else P.inv.push(d.it);
  log('Toplandı: '+ddesc(d),dcol(d));d.kind==='gold'?(playSnd('coin',undefined,undefined,.5)||tone(1320,.06,'sine',.03)):sfx.drop();
  const i=DROPS.indexOf(o);if(i>=0)DROPS.splice(i,1);freeDrop(o);refreshWins();return true}
 function pickNear(){let n=0;for(const o of DROPS.slice())if(Math.hypot(o.x-P.x,o.z-P.z)<loot().pickRange*1.6&&pickDrop(o))n++;if(!n)log('Yakında toplanacak eşya yok.','#b9a98a')}
 function tickDrops(dt){const w=innerWidth,h=innerHeight;
- for(const o of DROPS.slice()){o.t+=dt;if(o.t>loot().despawn){DROPS.splice(DROPS.indexOf(o),1);freeDrop(o);continue}
+ for(const o of DROPS.slice()){o.t+=dt;if(o.d.kind!=='kuSeal'&&o.t>loot().despawn){DROPS.splice(DROPS.indexOf(o),1);freeDrop(o);continue}
   const gy=gY(o.x,o.z);if(o.h>0){o.vy-=18*dt;o.h=Math.max(0,o.h+o.vy*dt)}o.g.position.set(o.x,gy+o.h+.02,o.z);o.pouch.rotation.y+=dt*.4;
   if(o.d.kind==='gold'&&Math.hypot(o.x-P.x,o.z-P.z)<1.6&&!dead){pickDrop(o);continue}
   if(o.beam.visible)o.beam.material.opacity=.3+.15*Math.sin(now*3+o.x);
