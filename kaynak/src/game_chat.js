@@ -146,7 +146,7 @@ function kdFollowHunt(e,dt){
   if(!v.dead){if(a.dead)an.reset();an.loop(Object.hasOwn(ch.acts,v.clip)&&v.clip!=='ride'?v.clip:'idle')}
   a.dead=v.dead;an.update(dt);
   }
-  const hiddenNinja=v.cls==='nin'&&!v.dead&&((a.net?kdFast.get(v.id)?.hide:undefined)??(v.clip==='kd_hide'||a.p?.fx?.gizli?.t>0));
+  const hiddenNinja=(typeof kdGecitAcik!=='undefined'&&kdGecitAcik&&Math.hypot(p.x-P.x,p.z-P.z)>43)||v.cls==='nin'&&!v.dead&&((a.net?kdFast.get(v.id)?.hide:undefined)??(v.clip==='kd_hide'||a.p?.fx?.gizli?.t>0));
   if(hiddenNinja||a.kdHidden){
    ch.obj.visible=!hiddenNinja;
    const ride=a.ctx?.[7],companion=a.ctx?.[23];

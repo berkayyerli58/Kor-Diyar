@@ -13,8 +13,8 @@ test('50 ayrı doğuş konumu, simetrik yollar, açık merkez',()=>{
   const [x,z]=yer(t,i);assert.ok(yol(x,z+1800));set.add(x+','+z)
  }
  assert.equal(set.size,50);
- for(let z=-55;z<=55;z++){
-  if(Math.abs(z)<16)assert.ok(yol(0,z)||yol(1.5,z));for(let x=-51;x<=51;x++)assert.equal(yol(x,z),yol(-x,-z))
+ for(let z=-75;z<=75;z++){
+  if(Math.abs(z)<16)assert.ok(yol(0,z)||yol(1.5,z));for(let x=-67;x<=67;x++)assert.equal(yol(x,z),yol(-x,-z))
  }
  assert.ok(yol(11,9)&&!yol(0,25)&&!yol(0,50))
 });
@@ -31,7 +31,8 @@ test('Kül Geçidi gerçek sıkıştırılmış modellerle sahneye yerleşir',as
  const kur=Function('THREE','loadModel',zemin+src.slice(src.indexOf('async function kdLsRuins'))+'return kdLsRuins')(THREE,load);
  await kur(root);
  const say=root.children.map(o=>o.count);
- for(const n of [2,4,10,16])assert.ok(say.includes(n),say.join(','));
+ assert.ok(say.includes(8)&&say.some(n=>n>8));
+ assert.doesNotMatch(src,/modular_fort_01|namaqualand_cliff_01|boulder_01|kdLs.flags|RingGeometry/);
  const box=new THREE.Box3().setFromObject(root);
  assert.ok(box.min.z< -50&&box.max.z>50&&box.max.y>15)
 });
@@ -48,17 +49,18 @@ test('Her doğuş noktasından meydana ve geri A* rotası, uçurumdan kestirme y
  return {findPath,moveOk,kdLsYer,kdLsY,kdLsYol}`)(2000,[],(a,b,t)=>a+(b-a)*t);
  for(const t of ['A','B'])for(let i=0;i<25;i++){
   const [x,z]=api.kdLsYer(t,i);
-  assert.ok(api.kdLsY(x,z+1800)-api.kdLsY(0,0)>10);
+  assert.equal(api.kdLsY(x,z+1800)-api.kdLsY(0,0),4);
   assert.ok(!api.moveOk(x,z,0,-1800));
   for(const [a,b] of [[[x,z],[0,-1800]],[[0,-1800],[x,z]]]){
    const path=api.findPath(...a,...b);assert.ok(path?.length>=4);
-   let p=a;for(const q of path){assert.ok(api.moveOk(...p,...q));p=q}
+   let p=a,len=0;for(const q of path){assert.ok(api.moveOk(...p,...q));len+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q}
+   assert.ok(len>100,String(len));
    assert.deepEqual(p,b)
   }
  }
  const width=Array.from({length:100},(_,i)=>i-50).filter(x=>x< -18&&api.kdLsYol(x,12)).length;
  assert.ok(width>=5&&width<=8);
- assert.ok(api.kdLsY(0,26)<0)
+ assert.ok(api.kdLsY(-10,34)>25&&api.kdLsY(10,-34)>25);assert.ok(api.kdLsY(-45,12)<0)
 });
 test('Gün batımı sadece geçitte etkin, çıkışta güneş ve dolgu geri yüklenir',()=>{
  const scene=new THREE.Scene(),sun=new THREE.DirectionalLight(0xffeeaa,1.82),hemi=new THREE.HemisphereLight(0xbbccff,0x777777,.71);
@@ -66,7 +68,7 @@ test('Gün batımı sadece geçitte etkin, çıkışta güneş ve dolgu geri yü
  const api=Function('THREE','scene','sunOff','sun',`
  let kdGecitAcik=false;const kdLs={base:{}},csm=null;
  `+src.slice(src.indexOf('function kdLsIsik'),src.indexOf('function kdLsDag'))+'return {kdLsIsik,kdLsUfuk,on:()=>kdGecitAcik}')(THREE,scene,off,sun);
- const root=new THREE.Group();api.kdLsUfuk(root);assert.equal(root.children.length,2);
+ const root=new THREE.Group();api.kdLsUfuk(root);assert.equal(root.children.length,1);
  api.kdLsIsik(true);assert.ok(api.on());assert.equal(sun.color.getHex(),0xff9857);
  api.kdLsIsik(false);assert.ok(!api.on());assert.deepEqual(off,base);assert.equal(sun.intensity,1.82);assert.equal(hemi.intensity,.71);assert.equal(hemi.color.getHex(),0xbbccff)
 });
@@ -84,4 +86,20 @@ test('Yedi kontrol noktası, imzalı çağrı sınırları ve savaş koruması',
  for(const [,x,z] of api.kdLsNokta){assert.ok(api.kdLsYol(x,z));call(x,z)}
  assert.equal(moves.length,7);assert.ok(moves.every(([x,z])=>api.kdLsYol(x,z+1800)));
  call(0,0,'gmffff');assert.equal(moves.length,7)
+})
+test('Geçit kademeli kurulur, su altında kalan yüzleri çizmez',async()=>{
+ const {mergeGeometries}=await import('three/addons/utils/BufferGeometryUtils.js');
+ const base=readFileSync(new URL('../base_pre.js',import.meta.url),'utf8');
+ const api=Function('THREE','mergeGeometries',zemin+`
+ const kdLs={},scene=new THREE.Scene(),kdMsTanim=()=>({}),KD_MS_ALEV_FS='',FALL_END=0,lazyTex=()=>{};
+ const pbr=()=>new THREE.MeshStandardMaterial(),tex=()=>null,kdLsRuins=async()=>{};
+ const document={createElement:()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})})};
+ `+base.slice(base.indexOf('function stableWaterMaterial'),base.indexOf('return m;',base.indexOf('function stableWaterMaterial'))+9)+'}'+src.slice(src.indexOf('function kdLsUfuk'),src.indexOf('async function kdLsRuins'))+'return {kdLs,kdLsKur}')(THREE,mergeGeometries);
+ assert.ok([...api.kdLsKur()].length>25);
+ const {root,water}=api.kdLs;
+ assert.ok(!root.visible&&water.uniforms.uKanal.value.isDataTexture);
+ const geo=root.children.find(c=>c.geometry?.attributes.kdStone).geometry;
+ const idx=geo.index.array,pos=geo.attributes.position;
+ assert.ok(idx.length/3<40000);
+ for(let i=0;i<idx.length;i+=3)assert.ok(Math.max(pos.getY(idx[i]),pos.getY(idx[i+1]),pos.getY(idx[i+2]))>=0)
 })

@@ -194,7 +194,7 @@ function makeRoom(clock=Date.now,han=null){
   return 'Bilinmeyen lonca işlemi.'}
  // Kül Geçidi. Rütbe numaraları eski kayıtlarla aynıdır. Savaşlar sadece odada yaşar.
  const savYet=(G,rt,i)=>rt===0||rt===2&&(G.b.sub?.[i]??1)===1;
- const savYer=(w,p)=>p?.pose?.ins===w.key&&Math.abs(p.pose.x)<=51&&Math.abs(p.pose.z+1800)<=56;
+ const savYer=(w,p)=>p?.pose?.ins===w.key&&Math.abs(p.pose.x)<=67&&Math.abs(p.pose.z+1800)<=75;
  function savDuy(body,t){
   history.push({seq:++seq,time:t,id:'lonca-arena',name:'Savaş Meydanı',to:'',body});
   for(const p of players.values())p.savHaber={t,body};
