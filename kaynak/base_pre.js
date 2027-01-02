@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $=s=>document.querySelector(s);const L=$('#load');let say=t=>console.debug('[Kor Diyar]',t);
-const GAME_BUILD='2027.01.02.311';window.__version=GAME_BUILD;
+const GAME_BUILD='2027.01.02.312';window.__version=GAME_BUILD;
 /* ---------------- Grafik ayar seviyeleri (GRAPHICS.md ile aynı) ---------------- */
 const PRESETS={
  low:   {name:'Düşük', pr:.75,tex:1,shadow:'none',smaa:false,msaa:0,bloom:false,grass:12000,grassR:28,treeMul:.5,fog:.0062,lod:.6,sharpen:0},
@@ -304,7 +304,7 @@ function refillGrass(cp){const R2=Q.grassR;gUni.uR.value=R2;const m=new THREE.Ma
 const waterMats=[], WF={};
 // Opak ırmak: yatak, emilme ve ışık ağı gölgelendiricide hesaplanır; saydam sıralama ve ek çizim hedefi gerekmez.
 // uKanal ırmak uzayında derinlik, engel köpüğü ve akış sapmasını taşır (game_su.js).
-function stableWaterMaterial(fall=false){
+function stableWaterMaterial(fall=false,basin=null){
  const flat=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1,THREE.RGBAFormat);flat.needsUpdate=true;
  const uniforms=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{
   uTime:{value:0},uFall:{value:fall?1:0},uNormals:{value:flat},uDropZ:{value:FALL_END},uKanal:{value:null},uGok:{value:null},uRain:{value:0},uGece:{value:0},uYan:{value:new THREE.Vector2()},
@@ -338,7 +338,8 @@ function stableWaterMaterial(fall=false){
   vec2 p=vWaterWorld.xz;float t=uTime,z=p.y;
   vec3 see=cameraPosition-vWaterWorld;float wd=length(see);vec3 V=see/wd;
   float day=uSky3.x,du=uSky3.y,cl=uSky3.z,acik=1.-cl*.72,isik=.10+.90*day+.55*du+.10*uGece;
-  float ax=p.x-irmakX(z);vec4 kn=texture2D(uKanal,vec2(ax/72.+.5,z/1400.+.5));
+  float ax=p.x-irmakX(z);vec4 kn=texture2D(uKanal,${basin?'vWaterUV':'vec2(ax/72.+.5,z/1400.+.5)'});
+  ${basin?'kn.ba=vec2(.5);':''}
   float D=kn.r*4.+.02,engel=kn.g;vec2 sap=(kn.ba-.5)*2.;
   vec2 F=normalize(vec2(.224*cos(z*.008)+.252*cos(z*.021+.4),1.)+sap*1.5);
   bool yan=dot(uYan,uYan)>.5;if(yan){F=uYan;ax=dot(p,vec2(-uYan.y,uYan.x));z=dot(p,uYan);D=.30;engel=0.;sap=vec2(0.);}
@@ -366,7 +367,7 @@ function stableWaterMaterial(fall=false){
   vec3 su=mix(vec3(.085,.185,.105),vec3(.014,.105,.098),smoothstep(.15,1.25,D))*vec3(1.12,.86,.86);su=mix(su,vec3(.006,.044,.070),smoothstep(1.2,3.2,D));
   vec3 govde=altta+su*(ortam*.75+gunes*.42)*(1.-exp(-yol*.95));
   // Yansıma: gerçek gökyüzü haritası; kıyıya yatık bakışta ağaç koyuluğu.
-  vec3 Rf=reflect(-V,N);Rf.y=abs(Rf.y)+.012;Rf=normalize(Rf);vec3 gok=pow(gokOku(Rf).rgb,vec3(2.35))*.86;
+  vec3 Rf=reflect(-V,N);Rf.y=abs(Rf.y)+.012;Rf=normalize(Rf);vec3 gok=${basin?'mix(vec3(1.4,.32,.09),vec3(.09,.045,.12),smoothstep(.0,.55,Rf.y))':'pow(gokOku(Rf).rgb,vec3(2.35))*.86'};
   float kiyi=smoothstep(.03,.27,Rf.y+.07*waterNoise(vec2(atan(Rf.x,Rf.z)*22.,2.))-.035);gok=mix(vec3(.050,.078,.046)*(isik+.12),gok,mix(.26,1.,kiyi));
   vec3 renk=mix(govde,gok,fres);
   vec3 Hv=normalize(uGv+V);float nh=max(dot(N,Hv),0.);float par=pow(nh,900.)*7.+pow(nh,140.)*.55+pow(nh,26.)*.045;
@@ -384,7 +385,7 @@ function stableWaterMaterial(fall=false){
   gl_FragColor=vec4(pow(max(renk,vec3(.0)),vec3(.4545)),1.);
   #include <fog_fragment>
  }`});
- m.userData.water=true;m.userData.fall=fall;waterMats.push(m);
+ m.userData.water=true;m.userData.fall=fall;if(basin)m.uniforms.uKanal.value=basin;else waterMats.push(m);
  // Keep a valid neutral normal until the existing asset finishes loading.
  lazyTex('assets/tex/water_nor.webp',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;m.uniforms.uNormals.value=t;flat.dispose()});
  return m;
