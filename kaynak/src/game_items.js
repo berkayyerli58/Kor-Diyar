@@ -198,7 +198,9 @@ function kdPackCells(entries,columns=KD_BAG_COLUMNS,page=KD_PAGE_SIZE,yer=null){
 function kdCellFree(cells,i,span,columns=KD_BAG_COLUMNS){for(let r=0;r<span;r++)if(cells[i+r*columns])return false;return true}
 function kdBagEntries(){
  const fish=typeof blkYiginlar==='function'?blkYiginlar():[];
- return [...P.inv.map((it,i)=>({it,i})),...kdStacks().concat(fish).map(st=>({st}))];
+ const entries=[...P.inv.map((it,i)=>({it,i})),...kdStacks().concat(fish).map(st=>({st}))];
+ if(typeof kuMuSay==='function'&&kuMuSay())entries.push({st:{id:'kuSeal',count:kuMuSay()}});
+ return entries;
 }
 function kdUpdateBagDetail(){
  // Bilgi yalnız fare ipucunda gösterilir; çantanın altında sabit eşya paneli yoktur.
@@ -224,7 +226,7 @@ renderInv=function(){
  if(!extra)grid.scrollTop=0;
  grid.innerHTML=Array.from({length:count},(_,j)=>{const e=list[kdBagPage*KD_PAGE_SIZE+j];if(e===true)return '';const yer='grid-area:'+(1+Math.floor(j/KD_BAG_COLUMNS))+'/'+(1+j%KD_BAG_COLUMNS);if(!e)return '<div class="kd-bag-cell kd-blank" style="'+yer+'" aria-hidden="true"></div>';
  if(e.it){const it=e.it;return '<button style="'+yer+'/span '+e.span+'" class="slot kd-bag-cell kd-span'+e.span+' '+(typeof isSel==='function'&&isSel('inv',e.i)?'sel':'')+'" data-i="'+e.i+'" draggable="true" aria-label="'+esc(itemName(it))+'">'+kdItemIcon(it)+(kdArtisiz(it)?'':'<span class="kd-count">+'+(it.plus||0)+'</span>')+'</button>'}
- const st=e.st;return '<button style="'+yer+'" class="kd-bag-cell kd-tile '+(kdSelected===st.id?'on':'')+'" data-kd-stack="'+esc(st.id)+'" draggable="true" aria-label="'+esc(st.name)+' · '+fmt(st.count)+'">'+st.art()+(st.group==='beast'&&st.count<2?'':'<span class="kd-count">'+fmt(st.count)+'</span>')+'</button>'}).join('');
+ const st=e.st;if(st.id==='kuSeal')return kuMuButton(st.count,yer);return '<button style="'+yer+'" class="kd-bag-cell kd-tile '+(kdSelected===st.id?'on':'')+'" data-kd-stack="'+esc(st.id)+'" draggable="true" aria-label="'+esc(st.name)+' · '+fmt(st.count)+'">'+st.art()+(st.group==='beast'&&st.count<2?'':'<span class="kd-count">'+fmt(st.count)+'</span>')+'</button>'}).join('');
  $('#kdBagMoney').innerHTML='<span class="kd-coin" aria-hidden="true">✦</span><span>Akçe</span><b>'+fmt(P.gold)+'</b>';{const m=$('#kdBagMoney');if(m.dataset)m.dataset.kdAkce='';m.draggable=P.gold>0;m.title='Ticarette karşı tarafa vermek için sürükle';m.onclick=()=>{if(typeof kdTrade!=='undefined'&&kdTrade)kdAkceSor()}}
  if(kdSelected&&!kdStBul(kdSelected))kdSelected=null;kdUpdateBagDetail();
 };

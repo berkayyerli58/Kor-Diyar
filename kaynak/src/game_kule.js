@@ -54,14 +54,15 @@ function kuNokB(){const L=KU_GOREV[kuKat].asama,i=L.findIndex(q=>['muhur','ates'
 function kuAsama(ev,n=0,b=0,cag=0){const g=KUG;Object.assign(g,{ev,n,b,cag,as:0});kuSonMsj=null;for(const s of KU_SLOT[kuKat]){if(s.type==='ku_tas'){if(s.ent&&!s.ent.dead&&!kuAcik(s)){kuDagil(s.ent);releaseHuntSlot(s)}s.readyAt=0;s.say=0}else if(!s.ent)s.readyAt=Math.min(s.readyAt,now+1.5)}navReset();if(kuG().tur!=='patron')kuYaz(kuG().yaz);kuSes(kuG().tur==='tas'||kuG().tur==='gercek'?'ku_titre':'ku_kor',0,0,.8);if(kuG().tur==='tas')kdImpactKick('boss');kuNesneGuncel()}
 // Hangi yuva şu an açık: av, pusu, patron ve çağrı burada belirlenir. Av aşamasında ölen yaratık yeniden gelmez (b: ölenlerin bitleri)
 function kuAcik(s){const g=KUG,G=KU_GOREV[s.kat].asama[g.ev];if(s.pat)return g.as===2;if(s.type==='ku_tas')return g.as===0&&!(g.b>>s.no&1)&&(G.tur==='tas'?s.no>=G.bas&&s.no<G.bas+G.n:G.tur==='gercek'&&s.no<KU_GERCEK);if(g.as>=2)return s.no<g.cag;if(g.as===1||G.tur==='patron')return false;
+ if(G.tur==='muhur'){const m=kuMu();return !g.as&&m.w<=m.plan[4][0]&&!(m.mask>>s.no&1)&&now>=(g.nextWave||0)}
  if(G.tur==='av')return s.no<G.n&&!(g.b>>s.no&1);
  if(G.tur==='tas'||G.tur==='gercek')return s.no<10+Math.min(10,g.cag);if(G.tur==='ates')return s.no<10+2*kuBit(g.b);return true}
 function kuAkis(dt){const g=KUG;if(!g)return;const L=KU_SLOT[kuKat];
  for(const s of L){const e=s.ent;if(!e)continue;if(!e.dead){s.say=0;continue}if(s.say)continue;s.say=1;
   if(s.pat){kuKatAc(e);continue}
   if(s.type==='ku_tas'){if(g.as===0){g.b|=1<<s.no;kuTasKirildi(s,e)}continue}
-  if(g.as===0){const T=kuG().tur;if(T==='av'){if(s.no<kuG().n)g.b|=1<<s.no;continue}const m0=kuMuhurVar(g.n);g.n++;
-   if(T==='muhur'&&kuMuhurVar(g.n)>m0){kuDuyuru('Mühür düştü','Boş bir kaidenin yanına götür');znSac(e.x,1,e.z,30,1,5)}}}
+  if(g.as===0){const T=kuG().tur;if(T==='av'){if(s.no<kuG().n)g.b|=1<<s.no;continue}if(T==='muhur'){kuMuKill(s,e);continue}g.n++}}
+ if(kuKat===5&&!g.as)kuMuTick();
  if(g.as===0&&kuBitti()){if(g.ev<KU_GOREV[kuKat].asama.length-1)kuAsama(g.ev+1);else kuKatAc(null)}
  if(g.as===0&&kuG().tur==='patron'){g.as=1;g.t=now;kuPatronGeliyor()}
  // Arkadaşın katı bitirmiş: kendi gözümle görmediysem kısa bir beklemeden sonra bende de açılır
@@ -69,7 +70,7 @@ function kuAkis(dt){const g=KUG;if(!g)return;const L=KU_SLOT[kuKat];
  if(g.as===1&&now-g.t>4.2){g.as=2;g.t=now;g.cag=0;kuSes('ku_kapi',0,kuPZ(kuKat),.9)}
  if((g.as===0||g.as===3)&&now-kuYazT>80)kuYaz(g.as?kuYukari():kuHatir())
  // yuvalar
- kuHuntT-=dt;if(kuHuntT<=0){kuHuntT=.10;let n=0;for(const s of L){const a=kuAcik(s);if(s.ent&&!a&&!s.ent.dead&&!s.pat){if(s.type!=='ku_tas'&&!g.as)continue;if(s.type!=='ku_tas')kuDagil(s.ent);releaseHuntSlot(s)}else if(s.ent?.dead&&!(s.ent.dyingT>0)&&!(s.pat&&g.as===3))releaseHuntSlot(s);else if(!s.ent&&a&&n<3&&s.readyAt<=now&&STARTER_MODELS.has(s.type)&&spawnHuntSlot(s)){n++;kuDogdu(s)}}}}
+ kuHuntT-=dt;if(kuHuntT<=0){kuHuntT=.10;let n=0;for(const s of L){const a=kuAcik(s);if(s.ent&&!a&&!s.ent.dead&&!s.pat){if(s.type!=='ku_tas'&&!g.as&&kuKat!==5)continue;if(s.type!=='ku_tas')kuDagil(s.ent);releaseHuntSlot(s)}else if(s.ent?.dead&&!(s.ent.dyingT>0)&&!(s.pat&&g.as===3))releaseHuntSlot(s);else if(!s.ent&&a&&n<3&&s.readyAt<=now&&STARTER_MODELS.has(s.type)&&spawnHuntSlot(s)){n++;kuDogdu(s)}}}}
 function kuDogdu(s){const e=s.ent;e.kuNo=s.no;if(s.pat)kuSinir(e,KU_TAVAN.patron);if(s.type==='ku_tas'){kuSinir(e,KU_TAVAN.tas);navReset();znHalka(e.x,e.z,6,1,1,1);znSac(e.x,.3,e.z,34,1,6,{r:1.2,yuk:1.3})}for(const m of e.mats)if(m.emissiveMap&&m.userData.baseEm){m.userData.baseEm.setScalar(1);m.emissive.copy(m.userData.baseEm)}if(s.pat){e.kuPat=1;e.elite=false;e.state='idle';e.face=0;e.kuGir=1.9;e.obj.visible=true;const d=e.an.once('roar',1);e.an.lock=Math.min(2.2,d);kuPatronGirdi(e)}else if(s.type!=='ku_tas'){znSac(e.x,.3,e.z,10,1,3);if(KUG.as>=2||['tas','gercek'].includes(kuG().tur)&&Math.hypot(e.x-P.x,e.z-P.z)<26){e.state='chase';e.atkT=R(.2,.9);e.kuGel=.5}}}
 function kuDagil(e){znSac(e.x,1,e.z,16,1,3,{g:-1});kuAlevPus(e.x,.8,e.z,6,1)}
 function kuPatronGeliyor(){const t=KU_SLOT[kuKat].find(s=>s.pat).type.slice(3);kuYaz(KU_TUR[t][0]+' uyandı! '+(kuKat===9?'Onu yen ve kuleyi fethet.':'Onu yenince üst kata çıkarsın.'));kdImpactKick('boss');kuSes('ku_titre',0,-8,1);for(let i=0;i<4;i++)later(.5+i*.85,()=>{if(!kuOn)return;const z=kuPZ(kuKat);znHalka(kuX(kuKat),z,4+i*2,.9,1,1);znSac(kuX(kuKat),.2,z,26,1,6,{r:2.5});if(i===3)kdImpactKick('boss')})}
@@ -98,8 +99,8 @@ function kuBirles([ev,n,b,as,cag]){const g=KUG,k=kuKat;if(!g||![ev,n,b,as,cag].e
  if(as>g.as){if(as===1)kuPatronGeliyor();g.as=as;g.t=now}
  // Aynı ölümü iki kez saymamak için fark iki bildirim boyunca sürerse alınır
  const m=kuSonMsj;if(n>g.n&&m&&m.n===n&&m.g===g.n)g.n=n;kuSonMsj={n,g:g.n}}
-function kuBitKoy(i){if(KUG.b>>i&1)return;KUG.b|=1<<i;if(kdSharing())kdEmit(['v','kuNokta',[kuKat,KUG.tur,i,KUG.ev]]);kuNoktaFx(i);kuNesneGuncel()}
-kdFX.kuNokta=(k,tur,i,ev)=>{if(!kuOn||k!==kuKat||tur!==KUG?.tur||ev!==KUG.ev||!(i>=0&&i<8)||KUG.b>>i&1)return;KUG.b|=1<<i;kuNoktaFx(i);kuNesneGuncel()};
+function kuBitKoy(i){if(kuKat===5||KUG.b>>i&1)return;KUG.b|=1<<i;if(kdSharing())kdEmit(['v','kuNokta',[kuKat,KUG.tur,i,KUG.ev]]);kuNoktaFx(i);kuNesneGuncel()}
+kdFX.kuNokta=(k,tur,i,ev)=>{if(k===5||!kuOn||k!==kuKat||tur!==KUG?.tur||ev!==KUG.ev||!(i>=0&&i<8)||KUG.b>>i&1)return;KUG.b|=1<<i;kuNoktaFx(i);kuNesneGuncel()};
 function kuNoktaFx(i){const q=KU_NOKTA[kuKat]?.[i];if(!q)return;const X=kuX(kuKat)+q[0];znHalka(X,q[1],5,.8,1,1);znSac(X,1.7,q[1],40,1,5,{r:.5});kuAlevPus(X,1.6,q[1],14,1.3);
  if(kuKat===8){kuSes('ku_kor',...q,1);kuAydinlat();for(const s of KU_SLOT[8])if(/^ku8_/.test(s.id)&&!s.ent)s.readyAt=Math.min(s.readyAt,now+1)}else if(kuKat===5){kuSes('ku_can',0,0,.9)}else if(kuKat===7){playSnd('chest',X,q[1],.9,.8);if(i===kuSecim(7,KUG.tur,5))kuDuyuru('Doğru sandık','Yol açıldı');else{kuDuyuru('Boş sandık','Pusu kuruldu');for(const s of KU_SLOT[7])if(/^ku7_/.test(s.id)&&!s.ent)s.readyAt=0;for(const e of ents)if(e.type==='ku_surungen'&&!e.dead){e.state='chase';e.provoked=true}}}}
 /* ---------------- kattaki nesneler ve bekleyerek yapılan işler ---------------- */
@@ -115,9 +116,9 @@ function kuNesneGuncel(){const K=KU_KAT[kuKat],N=K?.nesne;if(!N||!KUG)return;con
 function kuAydinlat(){const K=KU_KAT[8];const B=kuNokB();if(!K||K.yanan===B)return;K.yanan=B;const ek=KU_NOKTA[8].filter((_,i)=>B>>i&1).map(([x,z])=>({x,y:2.1,z,c:[1,.46,.17],i:11,R:30,f:1})),es={A:ZN_U.zA.value,B:ZN_U.zB.value,O:ZN_U.zO.value.clone(),S:ZN_U.zS.value.clone()};
  {const a=KU_R+1,b=KU_R+3;znBake([[-a,a,-a,a]],[...K.I,...ek],[-b,b,-b,b,12.5])}const h=K.hacim;for(const t of[h.A,h.B])t.dispose();h.A=ZN_U.zA.value;h.B=ZN_U.zB.value;if(kuOn&&kuKat===8){ZN_U.zO.value.copy(h.O);ZN_U.zS.value.copy(h.S)}else{ZN_U.zA.value=es.A;ZN_U.zB.value=es.B;ZN_U.zO.value.copy(es.O);ZN_U.zS.value.copy(es.S)}
  K.isik=[...K.nesne.L0,...K.nesne.ek.filter((_,i)=>B>>i&1)];if(kuOn)kuIsikTak()}
-function kuTutus(dt){const G=kuG().tur,N=KU_NOKTA[kuKat],g=KUG;let i=-1;const el=kuTutEl();if(N&&g.as===0&&!dead&&['muhur','anahtar','ates'].includes(G)){const [x,z]=kuL();let b=2.6;N.forEach((q,j)=>{const d=Math.hypot(q[0]-x,q[1]-z);if(d<b&&!(g.b>>j&1)){b=d;i=j}});if(i>=0){if(G==='muhur'&&kuMuhurVar(g.n)<=kuBit(g.b)){if(throttle('kutut',4))log('Önce bir mühür düşürmelisin.','#ffbd84');i=-1}}}
- if(i!==kuTut.i){kuTut={i,t:0};if(i>=0&&G!=='muhur')playSnd(G==='ates'?'fire':'metal',undefined,undefined,.3,.8)}
- if(i<0){if(!el.hidden)el.hidden=true;return}kuTut.t+=dt;const u=clamp(kuTut.t/KU_TUT_SN,0,1);el.hidden=false;const y=G==='muhur'?'Mühür yerleştiriliyor':G==='anahtar'?'Kilit açılıyor':'Mangal tutuşuyor';if(el.firstChild.textContent!==y)el.firstChild.textContent=y;el.querySelector('i').style.transform='scaleX('+u.toFixed(3)+')';if(u>=1){kuTut={i:-1,t:0};kuBitKoy(i)}}
+function kuTutus(dt){const G=kuG().tur,N=KU_NOKTA[kuKat],g=KUG;let i=-1;const el=kuTutEl();if(N&&g.as===0&&!dead&&['anahtar','ates'].includes(G)){const [x,z]=kuL();let b=2.6;N.forEach((q,j)=>{const d=Math.hypot(q[0]-x,q[1]-z);if(d<b&&!(g.b>>j&1)){b=d;i=j}});}
+ if(i!==kuTut.i){kuTut={i,t:0};if(i>=0)playSnd(G==='ates'?'fire':'metal',undefined,undefined,.3,.8)}
+ if(i<0){if(!el.hidden)el.hidden=true;return}kuTut.t+=dt;const u=clamp(kuTut.t/KU_TUT_SN,0,1);el.hidden=false;const y=G==='anahtar'?'Kilit açılıyor':'Mangal tutuşuyor';if(el.firstChild.textContent!==y)el.firstChild.textContent=y;el.querySelector('i').style.transform='scaleX('+u.toFixed(3)+')';if(u>=1){kuTut={i:-1,t:0};kuBitKoy(i)}}
 /* ---------------- yükleme ve geçiş ---------------- */
 const kuBase={};
 async function kuYukle(k){const ilk=!kuOn;PAUSED_LD=true;kuYukleniyor=true;KLD.hidden=false;KLD.classList.remove('out');KLD.innerHTML='<div class="kl-in"><div class="kl-crest">KOR KULESİ</div><h2>'+k+'. Kat · '+esc(KU_KATLAR[k][0])+'</h2><p class="skl-t"></p><div class="kl-bar"><i></i></div><small>'+esc(KU_GOREV[k].ad)+'</small></div>';const bar=KLD.querySelector('.kl-bar i'),tx=KLD.querySelector('.skl-t'),step=(v,t)=>{bar.style.width=v*100+'%';if(t)tx.textContent=t};
@@ -136,12 +137,12 @@ function kuSahne(ac){ // dünya gizlenir, hacim ışığı ve kamera kuleye gör
 // Binek ve pet her katta serbesttir: binili çıkan binili kalır, yerdeki at ve pet oyuncunun yanında belirir
 function kuYoldas(){if(mount===null&&AT?.m&&AT.durum!=='gidiyor'&&AT.durum!=='olu'){const p=walkable(P.x+2.2,P.z+.6)?[P.x+2.2,P.z+.6]:[P.x,P.z];Object.assign(AT,{x:p[0],z:p[1],yaw:Math.PI,hiz:0,yol:null,ey:null,uzakT:0,takil:0,durum:'takip'})}else if(mount&&mount===AT?.m){AT.x=P.x;AT.z=P.z;AT.yaw=Math.PI}
  if(pet?.inner){const [a,c]=kdPetYer();Object.assign(pet,{x:walkable(a,c)?a:P.x,z:walkable(a,c)?c:P.z,go:false,hiz:0,born:0})}}
-function kuVar(k,x=0,z=KU_BAS){cancelCmd();setTarget(null);dash=null;NPC_OPEN=null;closeAll();P.x=lastPX=kuX(k)+x;P.z=lastPZ=z;P.y=0;me.obj.position.set(P.x,0,z);kuYoldas();SAFEP.ok=false;cambT=0;kuSahne(true);yaw=0;face=Math.PI;me.obj.rotation.y=face;pitch=.30;camPT=null;protT=Math.max(protT,3.5);KUG=kuYeni(k);kuSonMsj=null;
+function kuVar(k,x=0,z=KU_BAS){kuMuSil();cancelCmd();setTarget(null);dash=null;NPC_OPEN=null;closeAll();P.x=lastPX=kuX(k)+x;P.z=lastPZ=z;P.y=0;me.obj.position.set(P.x,0,z);kuYoldas();SAFEP.ok=false;cambT=0;kuSahne(true);yaw=0;face=Math.PI;me.obj.rotation.y=face;pitch=.30;camPT=null;protT=Math.max(protT,3.5);KUG=kuYeni(k);kuSonMsj=null;
  for(const s of KU_SLOT[k]){if(s.ent)releaseHuntSlot(s);s.readyAt=0;s.say=0}P.kuLast=k;kuKayittan(k);kuBekciKoy();kuNesneGuncel();kuBaslik(k);kuYazT=now;const g=KUG;later(4.2,()=>{if(KUG===g&&kuOn)kuYaz(g.as===3?kuYukari():g.as?'Patronu yen!':g.ev||g.n||g.b?kuHatir():kuG().yaz)});save()}
 const kuYetki=()=>staffCan('teleport');
 function kuGit(k){if(!started||dead||DGS.on||PAUSED_LD||kuYukleniyor)return false;k=clamp(k|0,1,KU_KAT_SAYI);if(P.lvl<KU_GIRIS&&!kuYetki()){log('Kor Kulesi için en az Sv. '+KU_GIRIS+' gerekir.','#ffbd84');return false}if(!kuRun())kuRunYeni('tek');
  if(!kuHere())kuBase.don=[P.x,P.z];kuSakla();cancelCmd();kuIlanEt(k);kuYukle(k).then(()=>kuVar(k)).catch(e=>{console.error(e);log('Kat yüklenemedi. Bağlantını kontrol edip tekrar dene.','#ff8a70');if(kuOn)kuCik()});return true}
-function kuCik(neden){if(!kuOn&&!kuHere())return;const r=kuRun();kuSahne(false);delete P.kuLast;if(r?.bitti)delete P.kule.run;closeAll();kuKapiya('Yelkor · Kor Kulesi kapısı');if(neden)log(neden,'#ffbd84');for(const q of Object.keys(KU_KAT))kuKatSil(+q);for(const t of Object.keys(KU_TUR).concat('tas'))kuModelBirak(t);kuKat=0;save()}
+function kuCik(neden){if(!kuOn&&!kuHere())return;const r=kuRun();kuMuSil();kuSahne(false);delete P.kuLast;if(r?.bitti)delete P.kule.run;closeAll();kuKapiya('Yelkor · Kor Kulesi kapısı');if(neden)log(neden,'#ffbd84');for(const q of Object.keys(KU_KAT))kuKatSil(+q);for(const t of Object.keys(KU_TUR).concat('tas'))kuModelBirak(t);kuKat=0;save()}
 function kuKapiya(ad){const n=NPCS.find(q=>q.id==='bekci'),x=n?n.x+2.6:SPAWN.x,z=n?n.z+1.2:SPAWN.z;skArrive(...(walkable(x,z)?[x,z]:[SPAWN.x,SPAWN.z]),ad)}
 {const _a=skArrive;skArrive=function(x,z,n){if(kuOn&&!(x>5500))kuSahne(false);return _a(x,z,n)}}
 // Kuleden doğrudan başka bir bölgeye geçilirse önce kulenin sahnesi kapanır
@@ -179,7 +180,7 @@ function kuBaslik(k){let e=$('#kuBas');if(!e){e=document.createElement('div');e.
 function kuDuyuru(b,s,kz){let e=$('#kuDuy');if(!e){e=document.createElement('div');e.id='kuDuy';document.body.appendChild(e)}e.innerHTML='<b>'+esc(b)+'</b><span>'+esc(s||'')+'</span>';e.className='';void e.offsetWidth;e.className=kz?'on kz':'on'}
 const kuTutEl=()=>{let e=$('#kuTut');if(!e){e=document.createElement('div');e.id='kuTut';e.hidden=true;e.innerHTML='<span></span><u><i></i></u>';document.body.appendChild(e)}return e};
 let kuPanK='';function kuPanel(){let e=$('#kuG');if(!e){e=document.createElement('div');e.id='kuG';e.className='k-track';document.body.appendChild(e)}e.hidden=false;const g=KUG,L=KU_GOREV[kuKat].asama,G=kuG(),ps=KU_SLOT[kuKat].find(s=>s.pat),pat=ps?KU_TUR[ps.type.slice(3)][0]:'';let b=G.ad,a=G.alt,o=-1,y='';
- if(g.as===0){const B=kuBit(g.b);if(G.tur==='av'){o=B/G.n;y=B+' / '+G.n}if(G.tur==='muhur'){o=B/5;y='Yerleşen '+B+' / 5 · Elde '+Math.max(0,kuMuhurVar(g.n)-B)}if(G.tur==='ates'){o=B/G.n;y=B+' / '+G.n}if(G.tur==='anahtar')y=B?B+' sandık boş çıktı':'Bir sandık seç';if(G.tur==='tas'||G.tur==='gercek'){const e=ents.filter(e=>e.type==='ku_tas'&&!e.dead&&e.hp<e.maxhp).sort((a,b)=>d2(a)-d2(b))[0],c=e?1-e.hp/e.maxhp:0;if(G.tur==='tas'){o=(B+c)/G.n;y=B+' / '+G.n+(e?' · Çatlak %'+Math.round(c*100):'')}else if(e){o=c;y='Çatlak %'+Math.round(c*100)}}}
+ if(g.as===0){const B=kuBit(g.b);if(G.tur==='av'){o=B/G.n;y=B+' / '+G.n}if(G.tur==='muhur'){o=B/5;y='Dalga '+Math.min(kuMu().w+1,kuMu().plan[4][0]+1)+' · Kaide '+B+'/5 · Çanta '+kuMuSay()}if(G.tur==='ates'){o=B/G.n;y=B+' / '+G.n}if(G.tur==='anahtar')y=B?B+' sandık boş çıktı':'Bir sandık seç';if(G.tur==='tas'||G.tur==='gercek'){const e=ents.filter(e=>e.type==='ku_tas'&&!e.dead&&e.hp<e.maxhp).sort((a,b)=>d2(a)-d2(b))[0],c=e?1-e.hp/e.maxhp:0;if(G.tur==='tas'){o=(B+c)/G.n;y=B+' / '+G.n+(e?' · Çatlak %'+Math.round(c*100):'')}else if(e){o=c;y='Çatlak %'+Math.round(c*100)}}}
  else if(g.as<3){b=pat+(g.as===1?' geliyor':'');a='Kızıl halkaların dışına çık.'}else{b=kuKat===9?'Kule fethedildi':'Kat temizlendi';a=kuKat===9?'Ödülünü topla, Kule Bekçisi’yle in.':Math.max(0,Math.ceil(g.cik??KU_BEKLE(kuKat)))+' saniye sonra '+(kuKat+1)+'. kata çıkıyorsun.'+(kuKat===6?' Demirci ile konuşabilirsin.':'')}
  const h='<div class="k-tt">Kor Kulesi · '+kuKat+'. Kat'+(g.as===0&&L.length>1?' · Görev '+(g.ev+1)+' / '+L.length:'')+'</div><b>'+esc(b)+'</b>'+(o>=0?'<u><i style="transform:scaleX('+clamp(o,0,1).toFixed(3)+')"></i></u>':'')+(y?'<span>'+y+'</span>':'')+'<small>'+esc(a)+'</small><div class="hak">'+kuEkip()+kuTirmanis()+'</div>';if(h!==kuPanK){kuPanK=h;e.innerHTML=h}}
 function kuMap(c,w,span){const s=w/span,[px,pz]=kuL(),pr=(x,z)=>[w/2+(x-px)*s,w/2+(z-pz)*s];c.fillStyle='#090706';c.fillRect(0,0,w,w);const top=(x,z,r,f,st,lw)=>{const [a,b]=pr(x,z);c.beginPath();c.arc(a,b,r,0,7);if(f){c.fillStyle=f;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=lw||1.2;c.stroke()}};top(0,0,KU_R*s,'#3f3630','#a07a4c',2.2);top(0,0,7.7*s,'rgba(0,0,0,.25)','rgba(230,190,130,.35)');
@@ -208,3 +209,40 @@ MATDEF.kule_ozu={n:'Kule Özü',c:'#ff9a4a',d:'Kor Kulesi patronlarının yüre�
 /* ---- kare ---- */
 {const _u=update;update=function(dt){_u(dt);if(!started)return;if(!kuHere()){if(kuOn&&!kuYukleniyor)kuSahne(false);return}if(!KU_KAT[kuKat]||!KU_SLOT[kuKat]||!kuOn||!KUG)return;
  ZN_U.uT.value=now%3600;ZN_U.zP.value.set(P.x,P.y+1.2,P.z);kuAtmos(dt);znHavuzIsik();if(!PAUSED_LD){kuAkis(dt);if(!KUG||!kuOn)return;kuGrupTick(dt);if(!kuOn||kuYukleniyor||!KUG)return;kuTutus(dt);kuYuksel(dt)}if(!kuOn||kuYukleniyor||!KU_SLOT[kuKat])return;kuSavasTick(dt);kuSaveT-=dt;if(kuSaveT<=0){kuSaveT=.25;kuPanel();kuSakla(0,1)}}}
+
+// Tırmanışa bağlı görev yığını. Satış, takas, depo ve normal eşya atma olaylarına girmez.
+function kuMuIcon(){
+ return '<svg aria-hidden="true" style="width:92%;height:92%;pointer-events:none" viewBox="0 0 48 48"><path fill="#211520" stroke="#ba7c3c" stroke-width="2" d="M24 3 40 12 43 28 32 42 16 42 5 28 8 12Z"/><path fill="#6f2521" stroke="#ffcf70" d="M24 6 38 14 39 27 31 38 17 38 9 27 10 14Z"/><path fill="#f9c46b" stroke="#502211" d="M22 21 3 10 7 20 15 24 6 22 12 30 22 32ZM26 21 45 10 41 20 33 24 42 22 36 30 26 32Z"/><path fill="#391126" stroke="#ffdf91" stroke-width="2" d="M24 9 33 23 24 37 15 23Z"/><path fill="#ff531c" d="M24 13 30 23 24 33 18 23Z"/><path fill="#fff6ba" d="M24 13 24 25 18 23Z"/><path fill="#ffbd41" d="M24 25 30 23 24 33Z"/></svg>'
+}
+function kuMuButton(n,yer){
+ return '<button class="kd-bag-cell kd-tile" style="'+yer+'" draggable="true" data-ku-mu title="Kanatlı Mührü · 5. kat — Boş kaideye yaklaş ve üzerine sürükle.">'+kuMuIcon()+'<span class="kd-count">'+n+'</span></button>'
+}
+let kuMuDrag=null;
+function kuMuHedef(e){
+ if(!kuMuDrag||kuMuDrag!==KUG||!kuMuSay()||!kdTasiBos(e))return -1;
+ const box=renderer.domElement.getBoundingClientRect();
+ let i=-1,best=Infinity;
+ KU_NOKTA[5].forEach(([x,z],j)=>{
+  x+=kuX(5);if(KUG.b>>j&1||Math.hypot(P.x-x,P.z-z)>4)return;
+  const v=new THREE.Vector3(x,1.3,z).project(camera);if(Math.abs(v.z)>1)return;
+  const r=Math.max(25,box.height*camera.projectionMatrix.elements[5]*.58/Math.max(1,camera.position.distanceTo(new THREE.Vector3(x,1.3,z))));
+  const d=Math.hypot(box.left+(v.x+1)*box.width/2-e.clientX,(box.top+(1-v.y)*box.height/2-e.clientY)*.76);
+  if(d<r&&d<best){best=d;i=j}
+ });
+ return i
+}
+document.addEventListener('dragstart',e=>{
+ if(!e.target.closest?.('#wInv [data-ku-mu]'))return;
+ e.stopImmediatePropagation();if(dead||!kuMuSay()){e.preventDefault();return}
+ kuMuDrag=KUG;e.dataTransfer.setData('text/plain','Kanatlı Mührü');e.dataTransfer.effectAllowed='move'
+},true);
+document.addEventListener('dragover',e=>{
+ if(!kuMuDrag)return;
+ e.preventDefault();e.stopImmediatePropagation();e.dataTransfer.dropEffect=kuMuHedef(e)>=0?'move':'none'
+},true);
+document.addEventListener('drop',e=>{
+ if(!kuMuDrag)return;
+ e.preventDefault();e.stopImmediatePropagation();const i=kuMuHedef(e);kuMuDrag=null;
+ if(!kuMuKoy(i))log('Boş bir kaideye yaklaş ve mührü üzerine bırak.','#ffca79')
+},true);
+document.addEventListener('dragend',()=>{kuMuDrag=null},true);

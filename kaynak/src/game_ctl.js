@@ -185,7 +185,7 @@ function optsHTML(){const c=P.ctl;const cb=(k,l,o=c,g='ctl')=>`<label class="chk
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.opt;if(!p)return;const [g,k]=p.split('.');const o=g==='ctl'?P.ctl:g==='opt'?P.opt:P.ctl.lootF;o[k]=e.target.type==='checkbox'?e.target.checked:parseFloat(e.target.value);const b=e.target.parentNode.querySelector('b');if(b)b.textContent=o[k];save()});
 // otomatik toplama (filtreli)
 let alT=0;function tickAutoLoot(dt){if(!P.ctl.autoLoot||dead)return;alT-=dt;if(alT>0)return;alT=.4;const f=P.ctl.lootF;
- for(const o of DROPS){if(!o.d||Math.hypot(o.x-P.x,o.z-P.z)>loot().pickRange)continue;const d=o.d;const ok=d.kind==='gold'?f.gold:d.kind==='pot'?f.pot:d.kind==='item'?(f.equip||(f.rare&&d.it.r>=f.minRar)):d.kind==='mat'?(MATDEF[d.id].book!==undefined?f.book:f.mat):f.mat;if(ok){pickDrop(o);break}}}
+ for(const o of DROPS){if(!o.d||Math.hypot(o.x-P.x,o.z-P.z)>loot().pickRange)continue;const d=o.d;if(d.kind==='kuSeal')continue;const ok=d.kind==='gold'?f.gold:d.kind==='pot'?f.pot:d.kind==='item'?(f.equip||(f.rare&&d.it.r>=f.minRar)):d.kind==='mat'?(MATDEF[d.id].book!==undefined?f.book:f.mat):f.mat;if(ok){pickDrop(o);break}}}
 
 /* ---- shader ön derleme: bütün efekt materyalleri bir kez çizilir, sonra havuza döner ---- */
 function warmFx(){const g=new THREE.Group();const add=m=>{const x=new THREE.Mesh(GEO.plane,m);x.position.copy(camera.position).add(new THREE.Vector3(0,-500,0));g.add(x)};

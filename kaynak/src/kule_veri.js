@@ -36,7 +36,7 @@ const KU_GOREV=[null,
  {ad:'Katı temizle',asama:[{tur:'av',n:25,ad:'Kattaki bütün yaratıkları yen',yaz:'Kattaki 25 yaratığın hepsini yen! Yenisi gelmez.',alt:'Haritadaki noktalar kalan yaratıklardır.'}]},
  {ad:'Baş Cellat’ı yen',asama:[{tur:'av',n:15,ad:'Cellatları yen',yaz:'Meydandaki 15 yaratığı yen! Baş Cellat seni izliyor.',alt:'Yerde parlayan çizgiden uzak dur.'},{tur:'patron',ad:'Baş Cellat’ı yen',yaz:'Baş Cellat iniyor! Onu yen.',alt:'Kızıl halkaların dışına çık.'}]},
  {ad:'Gerçek Mühür Taşını bul',asama:[{tur:'gercek',ad:'Gerçek Mühür Taşını bul',yaz:'Yedi taştan yalnız biri gerçek! Kıvılcım saçan taşı bul ve kes.',alt:'Yanlış taşı kırarsan muhafızlar pusu kurar.'}]},
- {ad:'Beş mührü yerleştir',asama:[{tur:'muhur',n:5,ad:'Mühürleri beş kaideye yerleştir',yaz:'Kanatlılardan 5 mühür düşür ve kaidelere yerleştir!',alt:'Her dört yaratıkta bir mühür düşer. Kaidenin yanında bekle.'}]},
+ {ad:'Beş mührü yerleştir',asama:[{tur:'muhur',n:5,ad:'Mühürleri beş kaideye yerleştir',yaz:'Kanatlılardan düşen 5 mührü topla. Çantandan boş kaidelere sürükle!',alt:'Her dalgada 1–2 mühür düşer. Sonraki dalga için tüm yaratıkları yen.'}]},
  {ad:'Örs Kıran’ı yen',asama:[{tur:'patron',ad:'Örs Kıran’ı yen',yaz:'Örs Kıran ocağın başında! Onu yen.',alt:'Yenilince Kule Demircisi gelir.'}]},
  {ad:'Taşları kır, doğru sandığı aç',asama:[{tur:'tas',bas:0,n:3,ad:'Mühür Taşlarını kes',yaz:'3 Mühür Taşını kes! Kırılınca sandıkların kilidi çözülür.',alt:'Haritadaki sarı noktalar taşların yeridir.'},{tur:'anahtar',ad:'Doğru sandığı bul',yaz:'Kilitler çözüldü. Beş sandıktan doğrusunu aç!',alt:'Sandığın yanında bekle. Yanlış sandık pusu kurar.'}]},
  {ad:'Mangalları yak',asama:[{tur:'ates',n:6,ad:'Altı mangalı yak',yaz:'6 mangalı yak! Karanlıkta avlanırlar.',alt:'Mangalın yanında bekle.'}]},
@@ -46,8 +46,17 @@ const kuPatronlu=k=>KU_GOREV[k].asama.some(a=>a.tur==='patron');
 const KU_ADET={1:20,2:25,3:15,4:20,5:25,6:15,7:20,8:20,9:15},KU_TASN={1:1,2:0,3:0,4:7,5:0,6:0,7:3,8:0,9:0};
 // Tek vuruş taşın ve patronun canından en çok bu payı alır: çok güçlü oyuncu da katı birkaç saniyede geçemez.
 const KU_TAVAN={tas:1/26,patron:1/70};
-// Mühür sayısı yalnız ölen yaratık sayısından çıkar: herkesin ekranında aynıdır.
-const kuMuhurVar=n=>Math.min(5,Math.floor(n/4));
+// Her tırmanışta 3 veya 4 dalga. Yalnız iki kanatlı türündeki yuvalar seçilir.
+function kuMuhurPlan(tur){
+ const adet=kuSecim(53,tur,2)?[2,2,1]:[1,1,1,2];
+ const i=kuSecim(55,tur,adet.length);adet.push(...adet.splice(0,i));
+ const plan=[];
+ adet.forEach((n,w)=>{
+  const slots=Array.from({length:KU_ADET[5]},(_,i)=>i).filter(i=>['gozcu','maymun'].includes(kuSlotTur(5,i)));
+  for(let j=0;j<n;j++)plan.push([w,slots.splice(kuSecim(61+w*2+j,tur,slots.length),1)[0]])
+ });
+ return plan
+}
 const kuSecim=(k,tur,n)=>{let h=(k*2654435761^tur*40503)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)%n};
 const kuBit=b=>{let n=0;for(;b;b&=b-1)n++;return n};
 const KU_TAKAS=[['upstone',3,1],['protect',6,1],['grandstone',9,1],['kader',18,1]]; // Kule Özü karşılığı
