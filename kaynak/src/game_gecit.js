@@ -26,6 +26,7 @@ function kdLsMenu(G,r){
 document.addEventListener('click',e=>{
  const el=e.target.closest?.('[data-ls]');if(!el||!started)return;
  const a=el.dataset.ls,w=kdLonDurum.sav;
+ if(kdLs.test){if(a==='don')kdLsDon();return}
  if(a==='savYet')return kdLonYolla({a,v:[...$('#sysBd').querySelectorAll('[data-subay]')].map(q=>+q.checked)});
  if(a==='sav'){
   const v=$('#lsAd').value.trim(),n=Number($('#lsN').value);
@@ -45,6 +46,7 @@ function kdLsHtml(el,h){el.hidden=!h;if(el.dataset.last!==h){el.dataset.last=h;e
 function kdLsSync(){
  const G=kdLonG(),w=G&&kdLonDurum.sav,r=kdLonRut();
  kdLs.seen=kdMs();
+ if(kdLs.test)return;
  if(kdLs.on&&(!w?.katildi||w.key!==kdLs.on))kdLsDon();
  if(!kdLs.on&&w?.katildi&&kdLs.want===w.key&&kdLs.until>kdMs()&&!dead&&!DGS.on&&!kuOn&&!kdDuel.id)kdLsGir(w);
  const kart=w&&(w.acik?(!kdLs.on||w.gelmedi&&kdLsYet(G,r,2)):w.gelen&&kdLsYet(G,r,1));
@@ -73,7 +75,8 @@ const kdLsPaket=new Set(['f','e','ph','pr','po','ps']);
 {const o=kdNet.send;kdNet.send=function(to,m,fast){if(kdLs.on&&kdLsPaket.has(m?.t)){m.ls=kdLs.on;if(kdLs.down&&m.t==='f')m.d=1}return o.call(kdNet,to,m,fast)}}
 for(const k of kdLsPaket){
  const o=kdNet.on[k];if(!o)continue;
- kdNet.on[k]=(m,p)=>{if((m.ls||'')!==kdLs.on||kdLs.on&&k==='po')return;o(m,p)}
+ kdNet.on[k]=(m,p)=>{if(k==='f'&&kdLs.test&&m.ls===kdLs.on&&p.id===kdLs.test.host)kdLs.test.at=kdMs();
+ if((m.ls||'')!==kdLs.on||kdLs.on&&k==='po')return;o(m,p);if(k==='f'&&kdFast.has(m.r))kdFast.get(m.r).testKey=m.ls}
 }
 {const o=kdGoPeer;kdGoPeer=function(id){if(kdLs.on||kdPeerSpot(id)?.z< -1600)return log('Savaş alanına görev kartından katıl.');return o(id)}}
 
@@ -146,11 +149,11 @@ function kdLsGir(w){
  if(skBase.on)skLeave();if(ayBase.on)ayLeave();
  kdLs.base={pos:[P.x,P.z,face],bg:scene.background,env:scene.environmentIntensity,fog:scene.fog.clone(),hp:P.hp,mp:P.mp};
  kdLs.on=w.key;kdLs.want='';kdLs.root.visible=true;kdLsIsik(true);
- kdLsKonum(...kdLsYer(w.taraf,w.sira));banner('Kül Geçidi · '+kdLsAlan())
+ kdLsKonum(...(w.testPos||kdLsYer(w.taraf,w.sira)));banner('Kül Geçidi · '+kdLsAlan())
 }
 function kdLsDon(){
  const b=kdLs.base;if(!kdLs.on)return;
- kdLs.on=kdLs.want='';kdLs.down=kdHold=0;kdLs.root.visible=false;
+ kdLs.test=null;kdLs.on=kdLs.want='';kdLs.down=kdHold=0;kdLs.root.visible=false;
  kdLsIsik(false);scene.background=b.bg;scene.environmentIntensity=b.env;scene.fog.color.copy(b.fog.color);scene.fog.density=b.fog.density;
  P.hp=Math.min(S.hp,b.hp);P.mp=Math.min(S.mp,b.mp);kdLsKonum(...b.pos);
  kdLsHtml(kdLonSerit,'');kdLsHtml(kdLsKart,'');document.body.classList.remove('ls-gorev')
@@ -159,7 +162,11 @@ function kdLsDon(){
 {const o=update;update=function(dt){
  o(dt);if(!kdLs.on)return;
  const w=kdLonDurum.sav,t=kdMs();
- if(!kdNet.live||t-kdLs.seen>12000||w?.key!==kdLs.on||Math.abs(P.z-LS_Z)>57){kdLsDon();return}
+ if(kdLs.test){
+  if(kdLs.test.host&&(!kdNet.live||t-kdLs.test.at>12000)){kdLsDon();banner('Harita kontrolü sona erdi.');return}
+  kdLsTestHud()
+ }
+ if((!kdLs.test&&(!kdNet.live||t-kdLs.seen>12000||w?.key!==kdLs.on))||Math.abs(P.z-LS_Z)>57){kdLsDon();return}
  if(kdLs.down&&t>=kdLs.down){
   kdLs.down=kdHold=0;P.hp=S.hp;P.mp=S.mp;kdLsKonum(...kdLsYer(w.taraf,w.sira))
  }
@@ -184,9 +191,64 @@ function kdLsDon(){
  c.drawImage(kdLs.harita,-90,-90);
  c.textAlign='center';c.font='bold 14px sans-serif';c.fillStyle='#ffc095';c.fillText('A',-26,65);c.fillStyle='#b0e5ff';c.fillText('B',26,-55);
  function nokta(x,z,r,k){c.fillStyle=k;c.beginPath();c.arc(x*1.46,z*1.46,r,0,7);c.fill()}
- for(const [id,f] of kdFast)if(f.last&&!f.hide&&(w.a.includes(id)||w.b.includes(id)))nokta(f.last.x,f.last.z-LS_Z,2.5,w.a.includes(id)?'#ff7542':'#5cbfff');
+ for(const [id,f] of kdFast)if(f.last&&!f.hide&&(kdLs.test?f.testKey===kdLs.on&&kdMs()-f.at<3000:w.a.includes(id)||w.b.includes(id)))nokta(f.last.x,f.last.z-LS_Z,2.5,!kdLs.test&&w.a.includes(id)?'#ff7542':'#5cbfff');
  nokta(P.x,P.z-LS_Z,3.5,'#fffab7');c.restore()
 }}
+
+// Harita denetimi. Savaş anahtarları altı hex karakterdir, gm önekiyle kesişmez.
+const kdLsNokta=[
+ ['A · Kızıl Burç',-18,41,4.5],['A · Patika',-44,23,2.1],['A · Kapı',-21,6,1.8],
+ ['Orta Meydan',0,0,1.8],['B · Kapı',21,-6,4.94],['B · Patika',44,-23,5.24],['B · Ayaz Burcu',18,-41,1.36]
+];
+function kdLsTestHud(){
+ document.body.classList.add('ls-gorev');
+ kdLsHtml(kdLsKart,'');
+ kdLsHtml(kdLonSerit,'<footer>Kontrol · '+kdLsAlan()+kdLsBut('don','Geri dön')+'</footer>')
+}
+function kdLsTestGir(key,host,pos){
+ if(!started||!me||dead||DGS.on||kuOn||znHere()||kdDuel.id||!kdInField()||kdLonDurum.sav?.katildi||
+    (kdLs.want&&kdLs.until>kdMs())||(kdLs.on&&(!kdLs.test||kdLs.on!==key||kdLs.test.host!==host)))return 'Geçiş yapılamadı. Önce normal haritaya dön.';
+ if(!kdLs.on)kdLsGir({key,testPos:pos});
+ else kdLsKonum(...pos);
+ kdLs.test={host,at:kdMs()};kdLsTestHud();banner('Kül Geçidi · Harita kontrolü');
+ return 'Kül Geçidi’ne ışınlandı.'
+}
+function kdLsCek(o,p){
+ const {key,x,z,host}=o.v||{};
+ if(!kdNet.live||!kdRoomId||!host||host!==p.id||!/^gm[0-9a-f]{4}$/.test(key)||!Number.isFinite(o.ts)||Math.abs(Date.now()-o.ts)>15000||
+    !Number.isFinite(x)||!Number.isFinite(z)||Math.abs(z)>56||!kdLsYol(x,z))return 'Çağrı geçersiz veya süresi doldu.';
+ for(let i=0;i<16;i++){
+  const a=i*Math.PI/8,u=x+1.8*Math.cos(a),v=z+1.8*Math.sin(a);
+  if(kdLsYol(u,v)&&Math.abs(kdLsY(u,v)-kdLsY(x,z))<1.4)return kdLsTestGir(key,host,[u,LS_Z+v,-Math.PI/2-a])
+ }
+ return 'Yakında uygun zemin yok.'
+}
+TABPERM.gecit='players';TABS.unshift(['gecit','Kül Geçidi']);kdAdmTabs.push('gecit');
+{const old=admExtra;admExtra=function(t){
+ if(t!=='gecit')return old(t);
+ const own=kdLs.test&&!kdLs.test.host;
+ const rows=kdOnline().slice(1).map(([id,n])=>'<p>'+esc(n)+' <button class="mb sm" data-cek="'+esc(id)+'">Yanıma çek</button></p>').join('');
+ return '<h4>Kül Geçidi · Harita kontrolü</h4><p class="note">Lonca gerekmez. Savaş ve puanlama kapalıdır. Işınlanmak için bir bölge seç.</p>'+
+ kdLsNokta.map(([n],i)=>'<button class="mb" data-gecit="'+i+'">'+n+'</button>').join(' ')+
+ (kdLs.test?' <button class="mb" data-ls="don">Geri dön</button>':'')+
+ '<h4>Oyuncular</h4><button class="mb sm" data-gecit="yenile">Listeyi yenile</button>'+
+ (!own?'<p>Önce bir bölgeye ışınlan.</p>':!kdAuth.key||!kdNet.live||!kdRoomId?'<p>Oyuncu çekmek için yönetici başlatıcısıyla canlı odaya bağlan.</p>':rows||'<p>Odada başka oyuncu yok.</p>')
+}}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('#admBd [data-gecit],#admBd [data-cek]');
+ if(!b||!started||!staffCan('players'))return;
+ const {gecit,cek}=b.dataset;
+ if(gecit==='yenile')return renderAdm();
+ if(cek){
+  if(!kdLs.test||kdLs.test.host||!kdAuth.key||!kdNet.live||!kdRoomId)return log('Önce harita kontrolüne gir.');
+  const f=kdFast.get(cek);if(!f?.look?.pid)return renderAdm();
+  kdAdminDo(cek,'gecit',{key:kdLs.on,host:kdNet.id,x:P.x,z:P.z-LS_Z},f.look.name);return
+ }
+ const point=kdLsNokta[Number(gecit)];if(!point)return;
+ const [name,x,z,face]=point;
+ const msg=kdLsTestGir(kdLs.on||'gm'+crypto.randomUUID().slice(0,4),'',[x,LS_Z+z,face]);
+ log(msg);admLog(name+' · '+msg)
+});
 
 // Geometri yalnızca ilk girişte kurulur. Tekrarlanan fotogrametri parçaları ortak çizilir.
 function kdLsIsik(ac){
