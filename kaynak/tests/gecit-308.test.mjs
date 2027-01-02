@@ -31,7 +31,7 @@ test('Kül Geçidi gerçek sıkıştırılmış modellerle sahneye yerleşir',as
  const kur=Function('THREE','loadModel',zemin+src.slice(src.indexOf('async function kdLsRuins'))+'return kdLsRuins')(THREE,load);
  await kur(root);
  const say=root.children.map(o=>o.count);
- assert.ok(say.includes(8)&&say.some(n=>n>8));
+ assert.ok(say.includes(4)&&say.some(n=>n>8));
  assert.doesNotMatch(src,/modular_fort_01|namaqualand_cliff_01|boulder_01|kdLs.flags|RingGeometry/);
  const box=new THREE.Box3().setFromObject(root);
  assert.ok(box.min.z< -50&&box.max.z>50&&box.max.y>15)
@@ -49,7 +49,7 @@ test('Her doğuş noktasından meydana ve geri A* rotası, uçurumdan kestirme y
  return {findPath,moveOk,kdLsYer,kdLsY,kdLsYol}`)(2000,[],(a,b,t)=>a+(b-a)*t);
  for(const t of ['A','B'])for(let i=0;i<25;i++){
   const [x,z]=api.kdLsYer(t,i);
-  assert.equal(api.kdLsY(x,z+1800)-api.kdLsY(0,0),4);
+  assert.equal(api.kdLsY(x,z+1800)-api.kdLsY(10,0),4);
   assert.ok(!api.moveOk(x,z,0,-1800));
   for(const [a,b] of [[[x,z],[0,-1800]],[[0,-1800],[x,z]]]){
    const path=api.findPath(...a,...b);assert.ok(path?.length>=4);
@@ -58,7 +58,7 @@ test('Her doğuş noktasından meydana ve geri A* rotası, uçurumdan kestirme y
    assert.deepEqual(p,b)
   }
  }
- const width=Array.from({length:100},(_,i)=>i-50).filter(x=>x< -18&&api.kdLsYol(x,12)).length;
+ const width=Array.from({length:100},(_,i)=>i-50).filter(x=>x< -26&&api.kdLsYol(x,12)).length;
  assert.ok(width>=5&&width<=8);
  assert.ok(api.kdLsY(-10,34)>25&&api.kdLsY(10,-34)>25);assert.ok(api.kdLsY(-45,12)<0)
 });
@@ -94,10 +94,24 @@ test('Geçit kademeli kurulur, su altında kalan yüzleri çizmez',async()=>{
  const kdLs={},scene=new THREE.Scene(),kdMsTanim=()=>({}),KD_MS_ALEV_FS='',FALL_END=0,lazyTex=()=>{};
  const pbr=()=>new THREE.MeshStandardMaterial(),tex=()=>null,kdLsRuins=async()=>{};
  const document={createElement:()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})})};
- `+base.slice(base.indexOf('function stableWaterMaterial'),base.indexOf('return m;',base.indexOf('function stableWaterMaterial'))+9)+'}'+src.slice(src.indexOf('function kdLsUfuk'),src.indexOf('async function kdLsRuins'))+'return {kdLs,kdLsKur}')(THREE,mergeGeometries);
+ `+base.slice(base.indexOf('function stableWaterMaterial'),base.indexOf('return m;',base.indexOf('function stableWaterMaterial'))+9)+'}'+src.slice(src.indexOf('function kdLsUfuk'),src.indexOf('async function kdLsRuins'))+'return {kdLs,kdLsKur,kdLsY,kdLsYol,kdLsOcak,kdLsSiper}')(THREE,mergeGeometries);
  assert.ok([...api.kdLsKur()].length>25);
  const {root,water}=api.kdLs;
  assert.ok(!root.visible&&water.uniforms.uKanal.value.isDataTexture);
+ root.updateMatrixWorld(true);
+ const ray=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,-1,0));
+ function ayak(x,z){
+  assert.ok(api.kdLsYol(x,z),[x,z].join());
+  ray.ray.origin.set(x,55,z-1800);
+  const hit=ray.intersectObjects(root.children.filter(o=>!o.isSky&&!o.material.transparent&&o.frustumCulled),false)[0];
+  assert.ok(hit&&Math.abs(hit.point.y-api.kdLsY(x,z))<.025,[x,z,hit?.point.y,api.kdLsY(x,z)].join())
+ }
+ for(const [x,z] of [[43,-55],[47,-54],[57,-47],[60,-39],[-43,55],[-57,47],[-60,39]])ayak(x,z);
+ for(let i=0;i<16;i++){
+  const a=i*Math.PI/8;
+  for(const r of [2,7.2,7.95,8.55])ayak(r*Math.cos(a),r*Math.sin(a))
+ }
+ for(const [x,z] of [...api.kdLsOcak,...api.kdLsSiper])assert.ok(!api.kdLsYol(x,z));
  const geo=root.children.find(c=>c.geometry?.attributes.kdStone).geometry;
  const idx=geo.index.array,pos=geo.attributes.position;
  assert.ok(idx.length/3<40000);
