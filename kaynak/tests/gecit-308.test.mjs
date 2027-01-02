@@ -70,3 +70,18 @@ test('Gün batımı sadece geçitte etkin, çıkışta güneş ve dolgu geri yü
  api.kdLsIsik(true);assert.ok(api.on());assert.equal(sun.color.getHex(),0xff9857);
  api.kdLsIsik(false);assert.ok(!api.on());assert.deepEqual(off,base);assert.equal(sun.intensity,1.82);assert.equal(hemi.intensity,.71);assert.equal(hemi.color.getHex(),0xbbccff)
 });
+test('Yedi kontrol noktası, imzalı çağrı sınırları ve savaş koruması',()=>{
+ const st={on:''},moves=[];
+ const api=Function('kdLs','moves',zemin+`
+ const kdNet={live:true},kdRoomId='oda',started=true,me={},dead=false,DGS={},kuOn=false,znHere=()=>false,kdDuel={},kdInField=()=>true,kdLonDurum={},kdMs=()=>2,banner=()=>{};
+ function kdLsGir(w){kdLs.on=w.key;moves.push(w.testPos)}
+ function kdLsKonum(...p){moves.push(p)}
+ function kdLsTestHud(){}
+ `+src.slice(src.indexOf('const kdLsNokta='),src.indexOf('function kdLsTestHud'))+src.slice(src.indexOf('function kdLsTestGir'),src.indexOf('TABPERM.gecit'))+'return {kdLsCek,kdLsNokta,kdLsYol}')(st,moves);
+ const call=(x,z,key='gm12af',id='admin',age=0)=>api.kdLsCek({ts:Date.now()-age,v:{key,host:'admin',x,z}},{id});
+ call(0,0,'123abc');call(0,0,'gm12af','fake');call(0,0,'gm12af','admin',20000);call(49,49);
+ st.on='abcf12';call(0,0);assert.equal(moves.length,0);st.on='';
+ for(const [,x,z] of api.kdLsNokta){assert.ok(api.kdLsYol(x,z));call(x,z)}
+ assert.equal(moves.length,7);assert.ok(moves.every(([x,z])=>api.kdLsYol(x,z+1800)));
+ call(0,0,'gmffff');assert.equal(moves.length,7)
+})

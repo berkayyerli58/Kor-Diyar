@@ -56,10 +56,10 @@ kdNet.on.g=async(m,p)=>{
   if(last.includes(o.id)||!started)return;if(Date.now()-o.ts>864e5)return;
   kdSeenAdm.add(o.id);try{localStorage.setItem('kd_islem',JSON.stringify([o.id,...last].slice(0,300)))}catch(_){}
   if(o.op==='role'){let was=0;try{const q=JSON.parse(localStorage.getItem('kut_yetki')||'null');was=q?JSON.parse(q.b).ts:0}catch(_){}if(o.ts<=was)return;kdAuth.role=o.v;try{localStorage.setItem('kut_yetki',JSON.stringify(m.g))}catch(_){}applyRoleUI()}
-  t=kdGiveSelf(o.op,o.v);if(t)log(o.op==='say'?'Yönetici: '+t:'Yönetici verdi: '+t,'#ffd27a');kdSeenAdm[o.id]=t}
+  if(o.op==="gecit")t=kdLsCek(o,p);else t=kdGiveSelf(o.op,o.v);if(t&&o.op!=="gecit")log(o.op==='say'?'Yönetici: '+t:'Yönetici verdi: '+t,'#ffd27a');kdSeenAdm[o.id]=t}
  else t=kdSeenAdm[o.id]||'';
  kdNet.send(p.id,{t:'ga',id:o.id,r:t.slice(0,90)})};
-kdNet.on.ga=m=>{const n=kdWaitAdm.get(m.id);if(!n)return;kdWaitAdm.delete(m.id);log(m.r?n+' aldı: '+m.r:n+' alamadı. Envanteri dolu olabilir.',m.r?'#9fe0a8':'#ff8a70')};
+kdNet.on.ga=m=>{const n=kdWaitAdm.get(m.id);if(!n)return;kdWaitAdm.delete(m.id);log(m.r?n+" · "+m.r:n+' alamadı. Envanteri dolu olabilir.',m.r?'#9fe0a8':'#ff8a70')};
 {const old=kdNet.on.join;kdNet.on.join=p=>{old(p);if(kdSkyMsg)setTimeout(()=>kdNet.send(p.id,{t:'g',g:kdSkyMsg}),1500)}}
 
 /* ---- panel ---- */
